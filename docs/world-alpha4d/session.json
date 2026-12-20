@@ -1,0 +1,1439 @@
+{
+ "cache": {
+  "0ac1f225d107b93d7e6630f83368357c4b8f4b38db44a5e6a4966be54bea48e0": "d2e96a8551e3b5c12efca8a1193f10752474fe44f862e252ed506fc91d918fae",
+  "2305cb5c3cece0750fe4a62fd31ae1fc08d14fd2a4757122cfc59ccdfe0fc3c5": "b7b05d6a861fe5858cd194d13c8aefc84deea5085d36ab7b6b83e544c9404f45",
+  "3e0a74aec3c77eabc87da1a23a9ab0371d09cac2452207e1bc4c6460313b60bb": "752b198cc9666d8cde778b74a69d10c4e1825293e7496978d2b5e8fd43213467",
+  "031c8f28724ac9811db28f77a8b7b4541b970590e593488e58b16e324cd1b462": "af9b1659671e4fbaa670a3f2ca423a198f257f3f872c2ae261df5e3070d7819a",
+  "17a2e9bbe0cdbdb50c2d06dadf92219ffd00f77913f67bf383f30d092b4f440d": "011b8e6c3e2729c9b5bb8d7e3f89893d398a047664e80f2d849ae6e1fb0030a1",
+  "29897bbc6f7ca095df628394acd39892b0b46b09d52106f7cbcfef071767fc05": "b62fa94d51cc6b75bfb9ea4440e24b704431b861f5e1694592938b745d615317",
+  "6763728b6b986441507759fa932b7d589447c3c06bf7efd2d8fab5f11679ddc6": "dc2d74db86ba2c2699fe0553b94a6d155d9bef81f710b95000490e76e59767bb",
+  "de6c7981eca9e21deab4458b6bc66e103c77d3ef19d12bc6ef81df03bfc51304": "a9d52ba93b6b511974c1dd9a64ffdef7c8f557a2c9ef7a66801dc1c9eaca03cf",
+  "21e9e32b183cb352c7c0bb1c71fd729abdd4aeb1938ea2868b8218236ada08fd": "125c4ad3fa15a65a8f262622904f0eefaa2a8b6c5ab521995c3b9351c3569957",
+  "a1fa7c8c402b0adf88c0fd293c461c1131575bb8cff959aa05092ab0e5c40007": "9a3afef7d855f8666fc868e7cd71420aa4d607bb1bb6fe10fade3e2da15e100f",
+  "4f3a15b9f38cef929e4ed5bd1cd5d4a40ed3576b0b0f2c6e58180df0fa26d986": "b963e81e6d44ea657dd14ee846be495ef962fc1ea90a2989e230df75b1d669f2",
+  "4294d04891129e8f6f720e53ffa1cbf30495aaf7b6d389eaad51820505c1cb0c": "8f50d4e29b21e8520f27f860b30a2328c2a2391619aedd06c9bf3bb423292524",
+  "e2e283103074baacf352df22b7389d0248d095bc93a028c3be683dacab5e0d33": "924c6bd34bd05c219ec52736c6bc2b72631972eae8259a726db349e65c81caa2",
+  "105af1676c4f06435d083a8f026d4b9d52dcbd5884dda455512bc235d50d9b58": "36c3fb1272b1eeeff2674fa37f7d08ba8f9e11002b4205377f3f6895174f625d",
+  "389f7cb60a01a5529556e486128ead351c8ec011aad05550259156d753f3d550": "2b3293fc4e095eae35265f0714c6fe802b70329032b511c03a24809d39eb59b1",
+  "ec7092c164bcbfd73cb809b35a779799ec92969b43d8ff25f2c496d85e483aaf": "c706365605aa4046ed886d187231e98f8eea212f894170987adda0e06478a2bf",
+  "67c823b6851fbd5503c8e8bfd6cf192fcf16e7ea79ef078126e930c9f2af6847": "72c7cfaed023c869fb3f3f85734f649c783acf8c0d40b7707af52269a4626340",
+  "c71194a22fb8f0b242874b2dee9b84464e762a2ddae89afbbae156b6891612c0": "4810dcba09c9c8b276cb34db5ed0de94b61f91e698d14b96026249f2379e6067",
+  "3e93e6d1c36a36fb68d73d7d43ae8e2f0e570c10cf48f9de9284745ade47a636": "15b0928755ff71639e1cf73868009656a49507007f5ad1db11ebfb753ab29696",
+  "24832961d1b8d9d47858b95abe4867d3586f5277243857757dc9682589d4f9c3": "763ad17eb13a5b2f1be78eb232aff824c98b34b430c2c7fa9d39f768b98fb33d",
+  "f46eb5e1fa506dc4ec5aa1ad553a3b9cdeb23bf22416c8fb64094e3529b272cf": "7b54d923a81abd04a42b4126c174215450a31e162c24f69d0d702926e18ad9bd",
+  "71f7009ad54dbf0b65ecf3c9ea63fd7cfabb37e9fbfb3bff5aaeed3bc9a413d5": "32a6e2895146acb39573fd0a04c1c9343b1d013b696cde22265049edb7fc4c8f",
+  "6c92d96278f2301cad49633329b96842adcabce78bb944557d61619ec77561e8": "578d8a5c16981be7444d5e64d319a7565b1d6ed69835eb19d2a95700f4755a52",
+  "c8ad15a81470a2af8fd1024e5adb9ee50bfdb191f370a2b43e81dae5cecdf5b2": "7b45b8ff752bc1c1400e490c60bf6ef734ab23fc939e0144b4ff3afa4b0fc843",
+  "726952eb41c761c83b00c95122bcc607df0bff8396fefbcfcdd081c86649e3ea": "2f95831a86a127e3f6cdf30e1d1f7e44b4cd03e5a065a68cfbcda2c4809b53c8",
+  "8431dd46c093070fc2f4f9b319ceb1cda0627fa017f61d090387d195f2d9e632": "a270fe9aa6549033bad4a043c117d0b790783e15750b707270b61de7ea5fa138",
+  "5ca09d4705f5c0abca5d93d3fe5c06fb105644e0cb609f78bf8d0414e16ada3b": "e35e22e4cf8f7043f2fc1ef185d6f98f9a009ffe73c75362a94d6117ef900641",
+  "eca3af50b862cf5787b2f533ff63c86e483aa7a0aad2a967597527cbc2cb4eb9": "decddc42f779bc9de9e66359c0263c1424fd91afb27fe14447d342eb652c2cc4",
+  "0e142e38428d38e5531351c340a6dbf0425585d23905bf5dde99545dd39ce3ee": "3a92fd86b8151728f140b06b93f9ac48d866f1db67c61b163cb55fe57d8f26bc",
+  "60495eefb586217f2645f7ddc885bce9eb03cbe8a5116bea682fb1161c7c8eb1": "82e9597568e12ebef4b893737fc0b53e8ec054cc9b73256a8220c5491da1aa52",
+  "65377a7c89185f80efa14606f4fee114fb0effc88e2031522db04eae074f4ec3": "ff57708a0f6b62a0c6cb12eaf22d0c199236e859a45a5a2a1a7066c1960672bf",
+  "9817a69c7eaee29a0dad8c9ef304d4d2b34042823a0001fa2199d775cbdb4162": "39fd446d9ea6016856300054ac851bce766e74dc4778d3eb24f76b746317d49a",
+  "431c762738ceb4d34cdacecd6d18349677d0ad22a62f6e07f5143de84b9ff562": "c2d2f51515c1e59315ce139b848d6066875e2dbc537ee4a1f9f29af797d7e61e",
+  "8785b31222db996f46bd65ac1b7593969d8f6421ef4415ed5669c23c9b5fc7a7": "16a0c961439c922a5f66412662401e2855fa036b07d0de1e9b2799143b51026e",
+  "ff424f88760f58117835f582ad841fb538db14d0607f8d4fb16ba0982059d493": "24b55385e333ac7f13952d8dde688d077202f4dd54431c7a01723db80d224bdc",
+  "2c448deab902017004978f876b8df966bd416acdbb4162a2e6aca704ae407924": "43f6f17550cb6ec7c3a1245bda84ead99c82e45c762d920a906346a1e8037d78",
+  "f675717a3eebc0a231421e7b0b01522ca7c192f37a474bb30f34497892612d24": "44bc10601e853444866d112561f2d4ca61686e51b294b318a463383aa0b2bbd2",
+  "277e325c232db42c67b2ba25fb51824c21642205538be4ae481b76c802de0e90": "475d36a8f58b61bd2f132c459ef5cf079434d8f7e63988e516df518d67ef76f1",
+  "6e2aadbad78d1215c1973c4b94460a56e81d2881dcce50b688ff355a8db0c55f": "2c4cbb8713c44d17c8dde381d442a70732a4f7a25ac6b108741312bfae080f66",
+  "8e56281c2d81c370b39dfcef945c3cebea5cffc45c36225f396388dd88868cbb": "48309a60d71e3bd12696e98205aec42d16482b9d2c037b25cfadb8fa495f598d",
+  "229db903085befc62a9bd37361397ae8c30960c70aa56bd919e6b8a51bc973ff": "cbca8d9626cc6e675dc1e4d3c35dbe730c2ae39173becafa3ce4d350a4315685",
+  "c549bcfa91ac9a62c0cb4b2ed2fb299dffe8a5d8bdea88877f461eecd9e8728f": "beea3e019c85a6bbb1b20b189965125c33bf307d2d3152d4781548c0da1c6244",
+  "da5c57aa2447c936ba0d3e6155a69bc485e27d0adca3c1e0e2ed75bbd4b14bc9": "ee9a9af1dc10213559f4b295c1d1cc026a64b60614223d504a3dc014e758b394",
+  "ba2186cf92ce642a3e0688e8c021637ad547eb47a3541e3921336e10193d472f": "59310179a5f582f36086be89f5aa4ea99f76cfa39aba5a4d15ecb4d21e2f6b45",
+  "51cdde156cbd77c3cc86c9bea9d8c2e7a953f3f8a2da0cddbba585c0c0f797ec": "6b7878f0c39944df5c17ae5127a81a3a2ed2505910131b05dc06ecefbe162ec6",
+  "40fb38d8893ca597d6e2369816998c6ebb77fad71def7c1b86cf69afd3b692dc": "1051663bf6c64d7cde7cc7dcdb7612a04fd0e208cd377ec8a5a1f5fbf7574a3f",
+  "f7194c89642ab77aac2421dc467e5f2d99adf1603c5be249252d72dbeb2c8680": "ccdbe58a15f71ff202d993eda89f3e6c755d07b3944fa2d5a30f8e211c30d6ae",
+  "d1f2eb0dbae99ff54df0e3949e368d95176c095b81f1bc34afb9f82289dbee5f": "2ef1ae406a645c776ac7084e97148bc35c3dc8238f23599f544913af4caea78b",
+  "5e6154fc0df87ab408adcfa48ff97ab74da1662462a64a791c5c7bb33b629087": "83535d31717527d41db8874313795b3feaf881b8b432a76409c6876fd60fcb50",
+  "c04e61befb60b3bb0883f7a26a9e68d8bc336bc8378aae2b3f2f8321f117a64c": "c8fbf61a4ec68efbd0a4dce1d22457413ef653d57f874225e928915ada078b91",
+  "4e014cd7b946b05cd80cf89e06d07a673632cf80be1229fc50a65a1f9454bf3c": "312f6be4d90154618676ea74f3b6679a75d5674ecbdd1fa09bb6f52bf7954330",
+  "3f5e0dacda9e2ae7d161612f1e99ac2d6f6c960d04641ca9bdbda174121a6107": "25a7ebb7516160061219f6ca51990afb06098d1c444a51fa49afb196932d2622",
+  "f25c3822939cae102cf851987cc1d97e06b0e534bde9f62efb0c0a36779c4f97": "a486e4a9646ef2be61873c4ff72f2e08dec0a7a069fef4d370b429cf0af98e3c",
+  "a957eb77f6d331f15d79a50e5765c35bf89e78c5dbfd77915e85c831ff50702d": "fadb63536c526873be39ce9820984f05fb1f5936a5924b3e11fe6332cf9a4337",
+  "7465cb3886a6e5d50926b5f7e56d2ab724f84d891bae6ddc150f1b07569b43b0": "d0ba898f2d804e5dbb4c780851fcff3af9ac1ff6f39f41eb06a1942204406b41",
+  "9361181f9c9b0e651e4a8f3bf2416a9feb3bd5eab6c56fd8f6a0c11038947bd2": "dda1756025b1e6e6d9fd27a94faffaaa937643831b59958808218832ab9ac9bc",
+  "975f709170918556ab790d3225d878f7b1fba61e721ddde4208b0c7543382084": "05a7477b82a0dee97956aec6f4cd1c26e0a652a8b843b2675243a7453c6a93b3",
+  "cf664421bd2f027e45102157df57c13305c34985d8b7384114eefff7afb53548": "c1345436fd6f2fe1f7c5415215c0402f14c3060d1e6411f38dbbdba11c7b0862",
+  "27b1ff8d841521dab58f536ee5edbd15c33d6971a04622cb6d0139f7f6d1bbd9": "542d9ff7756ee364242b6981e6b602d9ed4d751a6b3bcc9242e58f6c7c969034",
+  "42d31f73f2e04153ee9d3115ac34b266e16810736603b8b8419352c034279243": "312f6be4d90154618676ea74f3b6679a75d5674ecbdd1fa09bb6f52bf7954330",
+  "d06040ac19fd89a64e3330334c4991e30a5317390cd1c4663887f523a6630c14": "6d01671631d2d8656a0690b9d99489e14b0e8cdd94fb99eb2f4ac8475aacd0f6",
+  "4015ab5a82afa6947f2cb681a9926b7624b025d88b54cb893879cc8550b999c6": "0a40d8eed129e911ffd41c13c04be4542c972842d5aade6ddb04be71a59513f4",
+  "2266f9070a44921cc21eaa0bc6809c957382f8de1db22ef8d1fba7883fbff593": "84242c2cb8d5362633fcb79cc5cdc7380a3efec37b913f1defcce6f59df4b5cb",
+  "c270468178062ee9301ab15a40cc84d79046f354658b74bdf2f6de0e0070c0cc": "ccdbe58a15f71ff202d993eda89f3e6c755d07b3944fa2d5a30f8e211c30d6ae",
+  "c66566843365a4b7cb5b2a29ddf0107f86e0ae42688f7202e9e12c4bd670cefb": "9393cac20b0288f787c52beb0937a9d9d09166994f3affbd97086eb2a6f04fc2",
+  "408b4b39a8f713288761c9be5f768989e3b32e086d3444b3684219eb8f5617bc": "0bc77c16f1269752a8386d2e4eb5cc65ed96afd27c2a6736f7d567ba2c18ee39",
+  "0291719e214569b9d2afb9470a1ef08a69a561a05d578b60546801404e8273b1": "fa9ac97cde79c8a30f50f9a9da855c26ccca5f4e0dbb733bbe17605593de95a7",
+  "a5058650d3647ae87da1cd1ff9a1c1de82eb072587bc848b69b11093dc6db679": "73b9d55fa5344de859eeeb27d17b9e6fa88549c5d48adc453508a019d2f730c4",
+  "2c32363b4ae71dd8321fbe2e99d2d5e4e24f11275f2709c8a0fb2be481117503": "6efde5e041c41a96446682670008b3e71645ded8a38909365d87f9b4611537e3",
+  "69bca32d1c0c705869dfc48fa5807f39ba8f8abeac8e70aba28c2a50332ec9f7": "21a8a4a67519a399ce0799a2c71aa9667e12aad654be5925e951447083340d20",
+  "cf55c7f97b76b7fca9f7ccacc3c1e7a29c7b2958d15602ba29cdf74765714e4a": "fa9ac97cde79c8a30f50f9a9da855c26ccca5f4e0dbb733bbe17605593de95a7",
+  "b7707b7ede45669e6c25a2f30757e4120b05d2d843bc1917760a0ee89403f09b": "167eab8cde3d24171c83d565c418e06ddd707c4e33fe329703194063f00c7d4d"
+ },
+ "plans": {
+  "A": {
+   "plan": [
+    {
+     "south": [
+      0.54,
+      0.42,
+      0,
+      0
+     ],
+     "middle": [
+      0.62,
+      0.38,
+      0,
+      0
+     ],
+     "north": [
+      0.52,
+      0.2,
+      0,
+      0
+     ],
+     "bridge": [
+      0.18,
+      0.23,
+      0,
+      0
+     ],
+     "plaza": [
+      0.13,
+      0.14,
+      0,
+      0
+     ]
+    },
+    {
+     "belfry": [
+      1,
+      0.7,
+      0,
+      0
+     ],
+     "bridge": [
+      0.45,
+      0.42,
+      0,
+      0
+     ],
+     "ascent": [
+      0.21,
+      0.15,
+      0,
+      0
+     ]
+    },
+    {
+     "river": [
+      0.72,
+      0.21,
+      0,
+      0
+     ],
+     "water stair": [
+      0.47,
+      0.31,
+      0,
+      0
+     ]
+    }
+   ],
+   "locks": [],
+   "cost": 8.0,
+   "parent": null
+  },
+  "B": {
+   "plan": [
+    {
+     "south": [
+      0.47,
+      0.38,
+      0,
+      0
+     ],
+     "middle": [
+      0.65,
+      0.23,
+      0,
+      0
+     ],
+     "north": [
+      0.57,
+      0,
+      0,
+      0
+     ],
+     "bridge": [
+      0.25,
+      0.48,
+      0,
+      0
+     ],
+     "arcade": [
+      0.21,
+      0.16,
+      0,
+      0
+     ]
+    },
+    {
+     "belfry": [
+      1,
+      0.84,
+      0,
+      0
+     ],
+     "bridge": [
+      0.27,
+      -0.39,
+      0,
+      0
+     ],
+     "ascent": [
+      0.24,
+      0.17,
+      0,
+      0
+     ]
+    },
+    {
+     "river": [
+      0.44,
+      0.39,
+      0,
+      0
+     ],
+     "water stair": [
+      0.48,
+      0.38,
+      0,
+      0
+     ]
+    }
+   ],
+   "locks": [],
+   "cost": 8.0,
+   "parent": null
+  },
+  "C": {
+   "plan": [
+    {
+     "south": [
+      0.62,
+      0.46,
+      0,
+      0
+     ],
+     "middle": [
+      0.69,
+      0.36,
+      0,
+      0
+     ],
+     "north": [
+      0.5,
+      0,
+      0,
+      0
+     ],
+     "plaza": [
+      0.35,
+      0.47,
+      0,
+      0
+     ]
+    },
+    {
+     "belfry": [
+      1,
+      0.96,
+      0,
+      0
+     ],
+     "bridge": [
+      0.37,
+      0.27,
+      0,
+      0
+     ]
+    },
+    {
+     "river": [
+      0.52,
+      0,
+      0.15,
+      0
+     ],
+     "water stair": [
+      0.41,
+      0.4,
+      0,
+      0
+     ],
+     "undercroft": [
+      0.29,
+      0.18,
+      0,
+      0
+     ]
+    }
+   ],
+   "locks": [],
+   "cost": 8.0,
+   "parent": null
+  },
+  "D": {
+   "plan": [
+    {
+     "south": [
+      0.5,
+      0.36,
+      0,
+      0.35
+     ],
+     "middle": [
+      0.72,
+      0.29,
+      0,
+      0.17
+     ],
+     "north": [
+      0.48,
+      0.11,
+      0,
+      0
+     ],
+     "bridge": [
+      0.2,
+      0.45,
+      0,
+      0
+     ],
+     "arcade": [
+      0.12,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "belfry": [
+      1,
+      0.83,
+      0,
+      0
+     ],
+     "bridge": [
+      0.48,
+      0,
+      0,
+      0
+     ],
+     "south": [
+      -0.16,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "river": [
+      0.47,
+      0.22,
+      0,
+      0
+     ],
+     "water stair": [
+      0.53,
+      0.41,
+      0,
+      0
+     ],
+     "north": [
+      0.24,
+      0.14,
+      0,
+      0
+     ]
+    }
+   ],
+   "locks": [],
+   "cost": 7.97,
+   "parent": null
+  },
+  "E": {
+   "plan": [
+    {
+     "south": [
+      0.58,
+      0.43,
+      0,
+      0
+     ],
+     "middle": [
+      0.72,
+      0.34,
+      0,
+      0
+     ],
+     "north": [
+      0.4,
+      0,
+      0,
+      0
+     ],
+     "bridge": [
+      0.26,
+      0.41,
+      0,
+      0
+     ]
+    },
+    {
+     "belfry": [
+      1,
+      0.78,
+      0,
+      0
+     ],
+     "bridge": [
+      -0.23,
+      0,
+      0,
+      0
+     ],
+     "plaza": [
+      0.44,
+      0.27,
+      0,
+      0
+     ],
+     "ascent": [
+      0.35,
+      0.07,
+      0,
+      0
+     ]
+    },
+    {
+     "river": [
+      0.48,
+      0.18,
+      0,
+      0
+     ],
+     "water stair": [
+      0.54,
+      0.52,
+      0,
+      0
+     ]
+    }
+   ],
+   "locks": [],
+   "cost": 8.0,
+   "parent": null
+  },
+  "F": {
+   "plan": [
+    {
+     "south": [
+      0.56,
+      0.46,
+      0,
+      0.055
+     ],
+     "middle": [
+      0.7,
+      0.24,
+      0,
+      0.045
+     ],
+     "north": [
+      0.45,
+      0.15,
+      0,
+      0
+     ],
+     "bridge": [
+      0.17,
+      0.41,
+      0,
+      0
+     ],
+     "arcade": [
+      0.16,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "belfry": [
+      1,
+      0.92,
+      0,
+      0
+     ],
+     "bridge": [
+      0.37,
+      0,
+      0,
+      0
+     ],
+     "ascent": [
+      0.18,
+      0,
+      0,
+      0
+     ],
+     "south": [
+      -0.15,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "river": [
+      0.4,
+      0.12,
+      0,
+      0.38
+     ],
+     "water stair": [
+      0.46,
+      0.46,
+      0,
+      0
+     ],
+     "north": [
+      0.18,
+      0.14,
+      0,
+      0
+     ]
+    }
+   ],
+   "locks": [
+    "1/belfry"
+   ],
+   "cost": 7.92,
+   "parent": null
+  },
+  "G": {
+   "plan": [
+    {
+     "south": [
+      0.62,
+      0.48,
+      0,
+      0
+     ],
+     "middle": [
+      0.65,
+      0.33,
+      0,
+      0
+     ],
+     "north": [
+      0.47,
+      0,
+      0,
+      0
+     ],
+     "plaza": [
+      0.4,
+      0.46,
+      0,
+      0
+     ]
+    },
+    {
+     "belfry": [
+      1,
+      0.9,
+      0,
+      0
+     ],
+     "bridge": [
+      0.36,
+      0.2,
+      0,
+      0
+     ],
+     "south": [
+      -0.22,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "river": [
+      0.45,
+      0.06,
+      0,
+      0.13
+     ],
+     "water stair": [
+      0.46,
+      0.46,
+      0,
+      0
+     ],
+     "undercroft": [
+      0.27,
+      0.14,
+      0,
+      0
+     ]
+    }
+   ],
+   "locks": [
+    "1/belfry"
+   ],
+   "cost": 7.995,
+   "parent": null
+  },
+  "H": {
+   "plan": [
+    {
+     "south": [
+      0.56,
+      0.46,
+      0,
+      0.055
+     ],
+     "middle": [
+      0.7,
+      0.24,
+      0,
+      0.045
+     ],
+     "north": [
+      0.45,
+      0.15,
+      0,
+      0
+     ],
+     "bridge": [
+      0.17,
+      0.41,
+      0,
+      0
+     ],
+     "arcade": [
+      0.16,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "belfry": [
+      1,
+      0.92,
+      0,
+      0
+     ],
+     "bridge": [
+      0.37,
+      0,
+      0,
+      0
+     ],
+     "ascent": [
+      0.26,
+      0,
+      0,
+      0
+     ],
+     "south": [
+      -0.15,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "river": [
+      0.42,
+      0.09,
+      0,
+      0.225
+     ],
+     "water stair": [
+      0.46,
+      0.46,
+      0,
+      0.055
+     ],
+     "north": [
+      0.2,
+      0.18,
+      0,
+      0
+     ]
+    }
+   ],
+   "locks": [
+    "1/belfry"
+   ],
+   "cost": 8.0,
+   "parent": "F"
+  },
+  "J": {
+   "plan": [
+    {
+     "south": [
+      0.56,
+      0.46,
+      0,
+      0.055
+     ],
+     "middle": [
+      0.7,
+      0.24,
+      0,
+      0.045
+     ],
+     "north": [
+      0.45,
+      0.15,
+      0,
+      0
+     ],
+     "bridge": [
+      0.17,
+      0.41,
+      0,
+      0
+     ],
+     "arcade": [
+      0.16,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "belfry": [
+      1,
+      0.92,
+      0,
+      0
+     ],
+     "bridge": [
+      0.37,
+      0,
+      0,
+      0
+     ],
+     "ascent": [
+      0.26,
+      0,
+      0,
+      0
+     ],
+     "south": [
+      -0.15,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "river": [
+      0.32,
+      0.04,
+      0,
+      0.15
+     ],
+     "water stair": [
+      0.46,
+      0.46,
+      0,
+      0.055
+     ],
+     "north": [
+      0.2,
+      0.18,
+      0,
+      0
+     ],
+     "undercroft": [
+      0.1,
+      0.08,
+      0,
+      0
+     ]
+    }
+   ],
+   "locks": [
+    "1/belfry"
+   ],
+   "cost": 7.9925,
+   "parent": "H"
+  }
+ },
+ "log": [
+  {
+   "request": {
+    "why": "Carry amber from cloth to masonry to the landing. Test bridge as the audible signal when the tower is out of frame and a pale green river with a warmer stair.",
+    "items": [
+     {
+      "id": "A",
+      "patch": [
+       {
+        "south": [
+         0.54,
+         0.42,
+         0,
+         0
+        ],
+        "middle": [
+         0.62,
+         0.38,
+         0,
+         0
+        ],
+        "north": [
+         0.52,
+         0.2,
+         0,
+         0
+        ],
+        "bridge": [
+         0.18,
+         0.23,
+         0,
+         0
+        ],
+        "plaza": [
+         0.13,
+         0.14,
+         0,
+         0
+        ]
+       },
+       {
+        "belfry": [
+         1,
+         0.7,
+         0,
+         0
+        ],
+        "bridge": [
+         0.45,
+         0.42,
+         0,
+         0
+        ],
+        "ascent": [
+         0.21,
+         0.15,
+         0,
+         0
+        ]
+       },
+       {
+        "river": [
+         0.72,
+         0.21,
+         0,
+         0
+        ],
+        "water stair": [
+         0.47,
+         0.31,
+         0,
+         0
+        ]
+       }
+      ],
+      "see": "all"
+     }
+    ]
+   },
+   "charged": 9,
+   "remaining": 63,
+   "overlap": true
+  },
+  {
+   "request": {
+    "why": "Keep the plaza distinct from the stalls to fit both routes. Compare the color of the signal and the reach of the river.",
+    "items": [
+     {
+      "id": "B",
+      "patch": [
+       {
+        "south": [
+         0.47,
+         0.38,
+         0,
+         0
+        ],
+        "middle": [
+         0.65,
+         0.23,
+         0,
+         0
+        ],
+        "north": [
+         0.57,
+         0,
+         0,
+         0
+        ],
+        "bridge": [
+         0.25,
+         0.48,
+         0,
+         0
+        ],
+        "arcade": [
+         0.21,
+         0.16,
+         0,
+         0
+        ]
+       },
+       {
+        "belfry": [
+         1,
+         0.84,
+         0,
+         0
+        ],
+        "bridge": [
+         0.27,
+         -0.39,
+         0,
+         0
+        ],
+        "ascent": [
+         0.24,
+         0.17,
+         0,
+         0
+        ]
+       },
+       {
+        "river": [
+         0.44,
+         0.39,
+         0,
+         0
+        ],
+        "water stair": [
+         0.48,
+         0.38,
+         0,
+         0
+        ]
+       }
+      ],
+      "see": "all"
+     },
+     {
+      "id": "C",
+      "patch": [
+       {
+        "south": [
+         0.62,
+         0.46,
+         0,
+         0
+        ],
+        "middle": [
+         0.69,
+         0.36,
+         0,
+         0
+        ],
+        "north": [
+         0.5,
+         0,
+         0,
+         0
+        ],
+        "plaza": [
+         0.35,
+         0.47,
+         0,
+         0
+        ]
+       },
+       {
+        "belfry": [
+         1,
+         0.96,
+         0,
+         0
+        ],
+        "bridge": [
+         0.37,
+         0.27,
+         0,
+         0
+        ]
+       },
+       {
+        "river": [
+         0.52,
+         0,
+         0.15,
+         0
+        ],
+        "water stair": [
+         0.41,
+         0.4,
+         0,
+         0
+        ],
+        "undercroft": [
+         0.29,
+         0.18,
+         0,
+         0
+        ]
+       }
+      ],
+      "see": "all"
+     }
+    ]
+   },
+   "charged": 18,
+   "remaining": 45,
+   "overlap": true
+  },
+  {
+   "request": {
+    "why": "Compare a pale bridge and a single returning light at the far stall with a darker bridge bracketed by lit ascent and plaza. Check for intrusive cloth grain.",
+    "items": [
+     {
+      "id": "D",
+      "patch": [
+       {
+        "south": [
+         0.5,
+         0.36,
+         0,
+         0.35
+        ],
+        "middle": [
+         0.72,
+         0.29,
+         0,
+         0.17
+        ],
+        "north": [
+         0.48,
+         0.11,
+         0,
+         0
+        ],
+        "bridge": [
+         0.2,
+         0.45,
+         0,
+         0
+        ],
+        "arcade": [
+         0.12,
+         0,
+         0,
+         0
+        ]
+       },
+       {
+        "belfry": [
+         1,
+         0.83,
+         0,
+         0
+        ],
+        "bridge": [
+         0.48,
+         0,
+         0,
+         0
+        ],
+        "south": [
+         -0.16,
+         0,
+         0,
+         0
+        ]
+       },
+       {
+        "river": [
+         0.47,
+         0.22,
+         0,
+         0
+        ],
+        "water stair": [
+         0.53,
+         0.41,
+         0,
+         0
+        ],
+        "north": [
+         0.24,
+         0.14,
+         0,
+         0
+        ]
+       }
+      ],
+      "see": "all"
+     },
+     {
+      "id": "E",
+      "patch": [
+       {
+        "south": [
+         0.58,
+         0.43,
+         0,
+         0
+        ],
+        "middle": [
+         0.72,
+         0.34,
+         0,
+         0
+        ],
+        "north": [
+         0.4,
+         0,
+         0,
+         0
+        ],
+        "bridge": [
+         0.26,
+         0.41,
+         0,
+         0
+        ]
+       },
+       {
+        "belfry": [
+         1,
+         0.78,
+         0,
+         0
+        ],
+        "bridge": [
+         -0.23,
+         0,
+         0,
+         0
+        ],
+        "plaza": [
+         0.44,
+         0.27,
+         0,
+         0
+        ],
+        "ascent": [
+         0.35,
+         0.07,
+         0,
+         0
+        ]
+       },
+       {
+        "river": [
+         0.48,
+         0.18,
+         0,
+         0
+        ],
+        "water stair": [
+         0.54,
+         0.52,
+         0,
+         0
+        ]
+       }
+      ],
+      "see": "all"
+     }
+    ]
+   },
+   "charged": 18,
+   "remaining": 27,
+   "overlap": true
+  },
+  {
+   "request": {
+    "why": "Look for moving reflections that still read as quiet water. Bring the cloth texture down by a factor of six, keep the closest stall hushed during the signal.",
+    "items": [
+     {
+      "id": "F",
+      "patch": [
+       {
+        "south": [
+         0.56,
+         0.46,
+         0,
+         0.055
+        ],
+        "middle": [
+         0.7,
+         0.24,
+         0,
+         0.045
+        ],
+        "north": [
+         0.45,
+         0.15,
+         0,
+         0
+        ],
+        "bridge": [
+         0.17,
+         0.41,
+         0,
+         0
+        ],
+        "arcade": [
+         0.16,
+         0,
+         0,
+         0
+        ]
+       },
+       {
+        "belfry": [
+         1,
+         0.92,
+         0,
+         0
+        ],
+        "bridge": [
+         0.37,
+         0,
+         0,
+         0
+        ],
+        "ascent": [
+         0.18,
+         0,
+         0,
+         0
+        ],
+        "south": [
+         -0.15,
+         0,
+         0,
+         0
+        ]
+       },
+       {
+        "river": [
+         0.4,
+         0.12,
+         0,
+         0.38
+        ],
+        "water stair": [
+         0.46,
+         0.46,
+         0,
+         0
+        ],
+        "north": [
+         0.18,
+         0.14,
+         0,
+         0
+        ]
+       }
+      ],
+      "see": "all",
+      "lock": [
+       "1/belfry"
+      ]
+     },
+     {
+      "id": "G",
+      "patch": [
+       {
+        "south": [
+         0.62,
+         0.48,
+         0,
+         0
+        ],
+        "middle": [
+         0.65,
+         0.33,
+         0,
+         0
+        ],
+        "north": [
+         0.47,
+         0,
+         0,
+         0
+        ],
+        "plaza": [
+         0.4,
+         0.46,
+         0,
+         0
+        ]
+       },
+       {
+        "belfry": [
+         1,
+         0.9,
+         0,
+         0
+        ],
+        "bridge": [
+         0.36,
+         0.2,
+         0,
+         0
+        ],
+        "south": [
+         -0.22,
+         0,
+         0,
+         0
+        ]
+       },
+       {
+        "river": [
+         0.45,
+         0.06,
+         0,
+         0.13
+        ],
+        "water stair": [
+         0.46,
+         0.46,
+         0,
+         0
+        ],
+        "undercroft": [
+         0.27,
+         0.14,
+         0,
+         0
+        ]
+       }
+      ],
+      "see": "all",
+      "lock": [
+       "1/belfry"
+      ]
+     }
+    ]
+   },
+   "charged": 18,
+   "remaining": 9,
+   "overlap": true
+  },
+  {
+   "request": {
+    "why": "Hold F\u2019s market and tower. Pull back the restless water to let the far stall pick up the color of the stair. Strengthen the route to the tower.",
+    "items": [
+     {
+      "id": "H",
+      "parent": "F",
+      "patch": [
+       {},
+       {
+        "ascent": [
+         0.26,
+         0,
+         0,
+         0
+        ]
+       },
+       {
+        "river": [
+         0.42,
+         0.09,
+         0,
+         0.225
+        ],
+        "water stair": [
+         0.46,
+         0.46,
+         0,
+         0.055
+        ],
+        "north": [
+         0.2,
+         0.18,
+         0,
+         0
+        ]
+       }
+      ],
+      "see": "all"
+     }
+    ]
+   },
+   "charged": 6,
+   "remaining": 3,
+   "overlap": true
+  },
+  {
+   "request": {
+    "why": "The distant bright water ends abruptly at full size. Try a lower glint and give the reclaimed light to the landing.",
+    "items": [
+     {
+      "id": "J",
+      "parent": "H",
+      "patch": [
+       {},
+       {},
+       {
+        "river": [
+         0.32,
+         0.04,
+         0,
+         0.15
+        ],
+        "undercroft": [
+         0.1,
+         0.08,
+         0,
+         0
+        ]
+       }
+      ],
+      "see": "all"
+     }
+    ]
+   },
+   "charged": 3,
+   "remaining": 0,
+   "overlap": true
+  },
+  {
+   "request": {
+    "why": "J retains the ripples in the market corner, lets the landing catch a trace of the stair light and softens the far edge in the cut. All nine frames reviewed.",
+    "items": [],
+    "stop": "J"
+   },
+   "charged": 0,
+   "remaining": 0,
+   "overlap": false
+  }
+ ],
+ "selected": "J"
+}
