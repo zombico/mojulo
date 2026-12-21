@@ -1,0 +1,84 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>Bellwater · The Observer</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101719;color:#f3f1e4;font:15px/1.5 Arial,sans-serif}main{max-width:1470px;margin:auto;padding:22px 3.5%}header,.row,.controls,.caption{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}header{margin-bottom:12px}small,summary,.tag{font:12px/1.5 monospace;letter-spacing:1.25px;color:#9cc7be;text-transform:uppercase}h1,h2,p{margin:0}h1{font:normal clamp(32px,4.3vw,54px) Georgia,serif;margin-top:4px}h2{font:normal 24px Georgia,serif}button,select{font:inherit;color:#e2eeea;border:1px solid #405555;background:#172526;border-radius:5px;padding:8px 12px;cursor:pointer}button:hover,select:hover,button:focus-visible{border-color:#ffe6a2}#play,.active{background:#f7dda3;color:#162327;border-color:#f7dda3}#play{min-width:100px}.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}figure{margin:0;min-width:0}img{width:100%;display:block;aspect-ratio:16/9;border-radius:6px}figcaption{margin:8px 0 11px;color:#bed1cb;font-size:14px}.caption b{color:#f9ebcb;font-weight:550}#pair.show #draft,#pair.draft #show{display:none}#pair.show,#pair.draft{grid-template-columns:1fr;max-width:960px;margin:auto}.controls{justify-content:flex-start;gap:6px}#position{font:14px monospace;color:#d6e4df}#timeline{display:grid;grid-template-columns:repeat(50,1fr);gap:3px;margin:12px 0 4px}#timeline button{height:44px;padding:0;position:relative;border:0;border-radius:2px;background:#233131;display:flex;align-items:end}#timeline button i{display:block;width:100%;background:#53726f}#timeline button.kept{border-top:4px solid #9bd9c5}#timeline button.here{outline:2px solid #ffdf9b}#timeline button.here i{background:#ffdf9b}#timeline button:hover{background:#627e78}#beats{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}#beats button{font-size:13px;padding:7px 0}#note{color:#adbfbf;font-size:13px;margin:8px 0 18px}section{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:center;background:#182426;padding:16px 22px;border-radius:7px;margin:16px 0}section p,details p{color:#bdd0ce;margin:8px 0}svg{width:100%;display:block}svg text{font:12px monospace;fill:#bed4ce}details{padding:14px 0;border-top:1px solid #374c4c}summary{cursor:pointer}b{color:#f7dda3}#metrics{font-size:14px;color:#b9d3cc}#beat{margin:5px 0}#evidence{font:13px monospace;color:#ffdf9b}
+@media(max-width:760px){main{padding:16px 3%}.pair,section{grid-template-columns:1fr;gap:4px}button,select{font-size:13px;padding:7px 9px}#timeline{gap:2px}#beats button{font-size:11px}section{padding:14px}.caption{font-size:13px}#timeline button{height:32px}small{font-size:11px}}
+</style>
+<main>
+<header><div><small>MOJULO　 /　 ALPHA 5B　　 BELLWATER CUT</small><h1>The Observer</h1></div>
+<div class=controls><select aria-label="Treatment" id=mode><option value=pair>Compare treatments</option><option value=show>Bridge only</option><option value=draft>Whole town</option></select><select aria-label="Playback" id=schedule><option value=full>Full walk · 50 views</option><option value=paired>Selected · 15 views</option></select></div></header>
+<div class=pair id=pair>
+<figure id=show><img alt="Bridge-only direction from the hoverbot"><figcaption class=caption><b>01　Bridge only</b><span></span></figcaption></figure>
+<figure id=draft><img alt="Whole-town direction from the same eye"><figcaption class=caption><b>02　Whole town</b><span></span></figcaption></figure>
+</div>
+<div class=row><div class=controls><button id=play>Play</button><button aria-label="Previous" id=prev>←</button><button aria-label="Next" id=next>→</button><button id=peak>Inspect peak difference</button></div><span id=position></span></div>
+<div id=timeline></div><div id=beats></div>
+<p id=note>Mint marks show the selected viewpoints. Bar height shows how many pixels differ between treatments. Select any bar to inspect the full walk.</p>
+<section><div><small id=station></small><h2 id=beat></h2><p id=story></p><div id=evidence></div></div>
+<svg viewBox="0 0 460 135" role=img aria-label="Hoverbot trajectory viewed from above">
+<rect x=133 width=232 height=135 fill="#193444" rx=5 /><path d="M133 38H365V76H133Z" fill="#594c40"/><path d="M133 38H365M133 76H365" stroke="#bd9c75"/>
+<text x=12 y=20>MARKET</text><text x=214 y=20>CROSSING</text><text x=383 y=20>LANDING</text>
+<path id=trail fill=none stroke="#96b7b6" stroke-width=2 stroke-dasharray="3 4"/>
+<g id=stations></g><g id=eye><path d="M0 0 L43 -39 L43 39 Z" fill="#95ffe0" opacity=".19"/><path d="M11 0 L-7 6 L-4 0 L-7 -6Z" fill="#b9ffeb"/></g>
+<text x=151 y=118>17.15 m　 /　 1.4 m per second</text>
+</svg></section>
+<div id=metrics></div>
+<details><summary>What the observer kept</summary><p>The hoverbot sampled the walk four times a second. A new beat, a sharp turn or a change in visible festival or passage lamps could request a frame. Checking lamp centres alone missed a bright glow at the top left. The next pass also checked whether a nearby lantern could spill light into the frame.</p><p>Both treatments were captured whenever either requested a frame. Selected playback advances through those observations at equal viewing intervals. The readout retains the original time. The full walk uses the original quarter-second spacing.</p></details>
+<details><summary>How to read this experiment</summary><p>The camera follows the original S19 walkable surfaces, turning with the route. The lamps are new 3D placements for Alpha 5 decisions. The published bridge-only treatment preserves other festivities. The whole-town preview quiets the surroundings. A rest at the keystone protects a signal. The last beat loses the bridge feed.</p><p>Bars count decoded JPEG pixels whose largest RGB channel difference exceeds 32. This measures image change, not artistic quality. The comparison includes full reference frames for inspection. The measured savings concern selected renders and JPEG bytes. All 50 positions still need geometry checks. No model ran during playback.</p></details>
+</main>
+<script>
+const d=/*DATA*/, $=q=>document.querySelector(q), bridge='WHLCR',stations=['West gate','First arch','Keystone','East arch','East gate']
+let index=0,timer=null
+const selected=Object.keys(d.shots.paired.show).map(Number), full=d.views.map((_,i)=>i)
+function point(v){return [249+v.at[0]*19.54,57-v.at[1]*16]}
+$('#trail').setAttribute('d','M'+d.views.map(point).join(' L'))
+$('#stations').innerHTML=stations.map((_,i)=>'<circle cx="'+(133+i*58)+'" cy="'+(i%2?40:74)+'" r="5"/>').join('')
+function stop(){clearInterval(timer);timer=null;$('#play').textContent='Play'}
+function sequence(){return $('#schedule').value==='full'?full:selected}
+function jump(i){stop();if(!sequence().includes(i))$('#schedule').value='full';index=i;draw()}
+function step(n){let a=sequence();index=a[(a.indexOf(index)+n+a.length)%a.length];draw()}
+for(const i of full){
+ const b=document.createElement('button')
+ b.title=(i/4).toFixed(2)+' s · '+d.diff[i]+' pixels'
+ b.setAttribute('aria-label',b.title)
+ b.innerHTML='<i style="height:'+Math.max(3,100*d.diff[i]/Math.max(...d.diff))+'%"></i>'
+ b.onclick=()=>jump(i)
+ if(selected.includes(i))b.classList.add('kept')
+ $('#timeline').append(b)
+}
+stations.forEach((s,i)=>{let b=document.createElement('button');b.textContent=s;b.onclick=()=>jump(i*10);$('#beats').append(b)})
+function draw(){
+ const v=d.views[index],t=v.beat
+ for(let m of ['show','draft']){
+  $('#'+m+' img').src=d.images[m][index]
+  $('#'+m+' span').textContent=d.shots.paired[m][index]||'Reference only'
+ }
+ $('#position').textContent=(index/4).toFixed(2)+' s　 /　 '+v.s.toFixed(2)+' m　 /　 '+d.diff[index].toLocaleString('en')+' px'
+ $('#eye').setAttribute('transform','translate('+point(v).join(' ')+') rotate('+(-v.heading*180/Math.PI)+')')
+ document.querySelectorAll('#stations circle').forEach((c,j)=>c.setAttribute('fill',({F:'#fff661',G:'#39c9f5',V:'#8782a3'})[d.ledger.show[t][bridge[j]][2]]||'#21292a'))
+ document.querySelectorAll('#timeline button').forEach((b,i)=>b.classList.toggle('here',index===i))
+ document.querySelectorAll('#beats button').forEach((b,i)=>b.classList.toggle('active',i===t))
+ $('#station').textContent='BEAT 0'+(t+1)+'　 /　 EVENING STEP '+(18+t)
+ $('#beat').textContent=stations[t]+([' · Light',' · Light',' · Rest',' · Light',' · Rest'][t])
+ $('#story').textContent=index===d.peak?'Look at the upper left. A market lantern sits beyond the frame, but its glow creates the largest difference of the walk.':[
+ 'The west gate answers through the fog. The market retains its own festival lamps in the bridge-only treatment.',
+ 'Watch the first arch move out of view just before the turn. The two treatments separate again as the landing comes into sight.',
+ 'The keystone protects the signal. Compare the landing behind it and the pier below on the right.',
+ 'The messenger returns at the east arch. Both treatments now share most of the view.',
+ 'The bridge feed drops. Both treatments reach the same view of the landing.'][t]
+ $('#evidence').textContent=selected.includes(index)?'Selected for both treatments':'Skipped by both · full reference'
+}
+$('#mode').onchange=()=>{$('#pair').className='pair '+$('#mode').value}
+$('#schedule').onchange=()=>jump(sequence().find(i=>i>=index)??0)
+$('#peak').onclick=()=>jump(d.peak)
+$('#next').onclick=()=>{stop();step(1)}
+$('#prev').onclick=()=>{stop();step(-1)}
+$('#play').onclick=()=>{
+ if(timer)return stop()
+ if(index===sequence().at(-1)){index=0;draw()}
+ $('#play').textContent='Pause'
+ timer=setInterval(()=>{if(index===sequence().at(-1))stop();else step(1)},sequence()===full?250:850)
+}
+$('#metrics').textContent='100 reference renders　 /　 30 paired renders　 /　 1.76 MB selected from 6.34 MB'
+draw()
+</script></html>
