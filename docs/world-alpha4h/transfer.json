@@ -1,0 +1,125 @@
+{
+ "handoff": {
+  "absent": {
+   "status": true,
+   "preserved": true,
+   "queue": true,
+   "needs_direction": true
+  },
+  "healthy": {
+   "status": true,
+   "preserved": true,
+   "queue": true,
+   "needs_direction": true
+  },
+  "change": {
+   "status": true,
+   "preserved": true,
+   "queue": true,
+   "needs_direction": true
+  },
+  "collision": {
+   "status": true,
+   "preserved": true,
+   "queue": true,
+   "needs_direction": true
+  }
+ },
+ "fork": {
+  "15": {
+   "revision": 1,
+   "episode": null,
+   "status": "expired"
+  },
+  "16": {
+   "revision": 1,
+   "episode": null,
+   "status": "expired"
+  },
+  "17": {
+   "revision": 1,
+   "episode": null,
+   "status": "expired"
+  },
+  "18": {
+   "revision": 1,
+   "episode": "empty_steps@18",
+   "status": "active",
+   "witness": {
+    "tick": 18,
+    "value": 1.002880748817574,
+    "revision": 1
+   }
+  },
+  "19": {
+   "revision": 1,
+   "episode": "empty_steps@18",
+   "status": "active",
+   "witness": {
+    "tick": 19,
+    "value": 1.0,
+    "revision": 1
+   }
+  },
+  "20": {
+   "revision": 1,
+   "episode": "empty_steps@18",
+   "status": "active",
+   "witness": {
+    "tick": 20,
+    "value": 1.0052129733851154,
+    "revision": 1
+   }
+  },
+  "21": {
+   "revision": 1,
+   "episode": null,
+   "status": "expired"
+  },
+  "22": {
+   "revision": 1,
+   "episode": null,
+   "status": "expired"
+  },
+  "23": {
+   "revision": 1,
+   "episode": null,
+   "status": "expired"
+  },
+  "24": {
+   "revision": 1,
+   "episode": null,
+   "status": "expired"
+  },
+  "25": {
+   "revision": 1,
+   "episode": null,
+   "status": "expired"
+  },
+  "26": {
+   "revision": 1,
+   "episode": null,
+   "status": "expired"
+  },
+  "27": {
+   "revision": 1,
+   "episode": null,
+   "status": "expired"
+  },
+  "28": {
+   "revision": 1,
+   "episode": null,
+   "status": "expired"
+  },
+  "29": {
+   "revision": 1,
+   "episode": null,
+   "status": "expired"
+  },
+  "30": {
+   "revision": 1,
+   "episode": null,
+   "status": "expired"
+  }
+ }
+}

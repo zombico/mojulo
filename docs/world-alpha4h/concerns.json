@@ -1,0 +1,196 @@
+[
+  {
+    "id": "land",
+    "meaning": "Keep the cliffs, waterfall and maple untouched.",
+    "source": "Commission, protected scenery",
+    "scope": [
+      "market0",
+      "market1",
+      "market2",
+      "span0",
+      "span1",
+      "span2",
+      "cut0",
+      "cut1",
+      "cut2"
+    ],
+    "priority": 100,
+    "exceptions": [
+      "Changes outside the sampled scenery need separate inspection."
+    ],
+    "reach": [
+      "cliffs",
+      "waterfall",
+      "maple"
+    ],
+    "revision": 1,
+    "parent": "",
+    "intent": "any",
+    "open": 1,
+    "release": 0,
+    "authority": "review",
+    "uncertainty": "Exact RGB witnesses cover interiors only. Check edges by eye."
+  },
+  {
+    "id": "trade",
+    "meaning": "Let each stall stay awake until the call and then subside.",
+    "source": "Approved amber awnings at the opening and their retreat at the signal",
+    "scope": [
+      "market0",
+      "market1",
+      "cut0",
+      "cut1"
+    ],
+    "priority": 75,
+    "exceptions": [
+      "The small back stall may start dimmer than its neighbours."
+    ],
+    "reach": [
+      "market",
+      "listening"
+    ],
+    "revision": 1,
+    "parent": "",
+    "intent": "any",
+    "open": 0.45,
+    "release": 0.25,
+    "authority": "auto",
+    "uncertainty": "Canopy light stands in for activity beneath the roof."
+  },
+  {
+    "id": "call",
+    "meaning": "The tower must visibly break the silence in both sightlines.",
+    "source": "Commission, signal from the tower",
+    "scope": [
+      "span0",
+      "span1",
+      "cut0",
+      "cut1"
+    ],
+    "priority": 90,
+    "exceptions": [
+      "No direct view from the stalls."
+    ],
+    "reach": [
+      "tower",
+      "listening"
+    ],
+    "revision": 1,
+    "parent": "",
+    "intent": "any",
+    "open": 0.35,
+    "release": 0.18,
+    "authority": "review",
+    "uncertainty": "The gain alone cannot establish dominance over every rival."
+  },
+  {
+    "id": "crossing",
+    "meaning": "Carry the change to listening across the same bridge everywhere.",
+    "source": "Approved bridge rails and masonry cool together",
+    "scope": [
+      "market0",
+      "market1",
+      "span0",
+      "span1",
+      "cut0",
+      "cut1"
+    ],
+    "priority": 65,
+    "exceptions": [
+      "Brightness may vary with view."
+    ],
+    "reach": [
+      "bridge",
+      "listening",
+      "continuity"
+    ],
+    "revision": 1,
+    "parent": "",
+    "intent": "any",
+    "open": 0.5,
+    "release": 0.28,
+    "authority": "auto",
+    "uncertainty": "Blue minus red measures cooling. A global tint could imitate it."
+  },
+  {
+    "id": "current",
+    "meaning": "Bring the answer along the channel, from open water to the edge under the bridge.",
+    "source": "Commission, water carries the answer",
+    "scope": [
+      "cut1",
+      "cut2",
+      "market1",
+      "market2"
+    ],
+    "priority": 85,
+    "exceptions": [
+      "The span view has no clear channel."
+    ],
+    "reach": [
+      "water",
+      "arrival"
+    ],
+    "revision": 1,
+    "parent": "",
+    "intent": "any",
+    "open": 0.4,
+    "release": 0.22,
+    "authority": "review",
+    "uncertainty": "Surface brightness cannot distinguish a reflection from a broad wash."
+  },
+  {
+    "id": "landing",
+    "meaning": "Let warmth reach the steps where someone could come ashore.",
+    "source": "Approved relief on the lower stair in both views",
+    "scope": [
+      "span1",
+      "span2",
+      "cut1",
+      "cut2"
+    ],
+    "priority": 70,
+    "exceptions": [
+      "No stair cue needed from the market."
+    ],
+    "reach": [
+      "stairs",
+      "arrival",
+      "relief"
+    ],
+    "revision": 1,
+    "parent": "",
+    "intent": "relief",
+    "open": 0.45,
+    "release": 0.25,
+    "authority": "auto",
+    "uncertainty": "The long view includes a little cliff shadow beside the stairs."
+  },
+  {
+    "id": "hush",
+    "meaning": "Keep the public lights quiet so this news belongs to one household.",
+    "source": "Commission, relieved but private",
+    "scope": [
+      "market2",
+      "span2",
+      "cut2"
+    ],
+    "priority": 80,
+    "exceptions": [
+      "A modest afterglow at the stalls and the warm landing are already allowed."
+    ],
+    "reach": [
+      "tower",
+      "market",
+      "bridge",
+      "stairs",
+      "privacy"
+    ],
+    "revision": 1,
+    "parent": "",
+    "intent": "relief",
+    "open": 15,
+    "release": 7,
+    "authority": "review",
+    "uncertainty": "Patch averages may miss a small sharp highlight."
+  }
+]

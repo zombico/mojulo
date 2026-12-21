@@ -1,0 +1,207 @@
+{
+ "stalls": {
+  "optimistic": {
+   "opened": [
+    "land",
+    "call",
+    "trade",
+    "crossing"
+   ],
+   "false_retirements": [
+    [
+     2,
+     "trade"
+    ],
+    [
+     2,
+     "crossing"
+    ],
+    [
+     4,
+     "trade"
+    ],
+    [
+     4,
+     "crossing"
+    ]
+   ],
+   "unmarked": 8,
+   "released": [
+    "trade",
+    "crossing"
+   ],
+   "reactivated": [
+    "trade",
+    "crossing"
+   ]
+  },
+  "hold": {
+   "opened": [
+    "land",
+    "call",
+    "trade",
+    "crossing"
+   ],
+   "false_retirements": [],
+   "unmarked": 8,
+   "released": [
+    "trade",
+    "crossing"
+   ],
+   "reactivated": [
+    "trade",
+    "crossing"
+   ]
+  },
+  "explicit": {
+   "opened": [
+    "land",
+    "call",
+    "trade",
+    "crossing"
+   ],
+   "false_retirements": [],
+   "unmarked": 0,
+   "released": [
+    "trade",
+    "crossing"
+   ],
+   "reactivated": [
+    "trade",
+    "crossing"
+   ]
+  }
+ },
+ "signal": {
+  "optimistic": {
+   "opened": [
+    "land",
+    "call",
+    "trade",
+    "crossing"
+   ],
+   "false_retirements": [
+    [
+     2,
+     "trade"
+    ],
+    [
+     2,
+     "crossing"
+    ],
+    [
+     4,
+     "trade"
+    ],
+    [
+     4,
+     "crossing"
+    ]
+   ],
+   "unmarked": 8,
+   "released": [
+    "trade",
+    "crossing"
+   ],
+   "reactivated": [
+    "trade",
+    "crossing"
+   ]
+  },
+  "hold": {
+   "opened": [
+    "land",
+    "call",
+    "trade",
+    "crossing"
+   ],
+   "false_retirements": [],
+   "unmarked": 8,
+   "released": [
+    "trade",
+    "crossing"
+   ],
+   "reactivated": [
+    "trade",
+    "crossing"
+   ]
+  },
+  "explicit": {
+   "opened": [
+    "land",
+    "call",
+    "trade",
+    "crossing"
+   ],
+   "false_retirements": [],
+   "unmarked": 0,
+   "released": [
+    "trade",
+    "crossing"
+   ],
+   "reactivated": [
+    "trade",
+    "crossing"
+   ]
+  }
+ },
+ "answer": {
+  "optimistic": {
+   "opened": [
+    "land",
+    "current",
+    "hush",
+    "landing"
+   ],
+   "false_retirements": [
+    [
+     2,
+     "landing"
+    ],
+    [
+     4,
+     "landing"
+    ]
+   ],
+   "unmarked": 8,
+   "released": [
+    "landing"
+   ],
+   "reactivated": [
+    "landing"
+   ]
+  },
+  "hold": {
+   "opened": [
+    "land",
+    "current",
+    "hush",
+    "landing"
+   ],
+   "false_retirements": [],
+   "unmarked": 8,
+   "released": [
+    "landing"
+   ],
+   "reactivated": [
+    "landing"
+   ]
+  },
+  "explicit": {
+   "opened": [
+    "land",
+    "current",
+    "hush",
+    "landing"
+   ],
+   "false_retirements": [],
+   "unmarked": 0,
+   "released": [
+    "landing"
+   ],
+   "reactivated": [
+    "landing"
+   ]
+  }
+ }
+}

@@ -1,0 +1,99 @@
+{
+  "absent": {
+    "queue": [
+      "land",
+      "call",
+      "current",
+      "hush",
+      "trade",
+      "landing",
+      "crossing"
+    ],
+    "status": {
+      "land": "unknown",
+      "call": "unknown",
+      "current": "unknown",
+      "hush": "unknown",
+      "trade": "unknown",
+      "landing": "unknown",
+      "crossing": "unknown"
+    },
+    "preserved": [
+      "land",
+      "call",
+      "hush"
+    ],
+    "needs_direction": false
+  },
+  "healthy": {
+    "queue": [
+      "land",
+      "call",
+      "hush"
+    ],
+    "status": {
+      "land": "confirmation",
+      "call": "confirmation",
+      "current": "clear",
+      "hush": "confirmation",
+      "trade": "clear",
+      "landing": "clear",
+      "crossing": "clear"
+    },
+    "preserved": [
+      "land",
+      "call",
+      "hush"
+    ],
+    "needs_direction": false
+  },
+  "change": {
+    "queue": [
+      "land",
+      "call",
+      "current",
+      "trade",
+      "crossing"
+    ],
+    "status": {
+      "land": "unknown",
+      "call": "unknown",
+      "current": "unknown",
+      "hush": "expired",
+      "trade": "unknown",
+      "landing": "expired",
+      "crossing": "unknown"
+    },
+    "preserved": [
+      "land",
+      "call"
+    ],
+    "needs_direction": true
+  },
+  "collision": {
+    "queue": [
+      "land",
+      "call",
+      "current",
+      "hush",
+      "trade",
+      "landing",
+      "crossing"
+    ],
+    "status": {
+      "land": "active",
+      "call": "active",
+      "current": "active",
+      "hush": "active",
+      "trade": "active",
+      "landing": "active",
+      "crossing": "active"
+    },
+    "preserved": [
+      "land",
+      "call",
+      "hush"
+    ],
+    "needs_direction": false
+  }
+}

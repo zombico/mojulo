@@ -1,0 +1,16 @@
+{
+  "id":"empty_steps",
+  "meaning":"Let the water arrive without a welcome. Keep the lower steps as cold as they were during the signal.",
+  "source":"Incoming director proposal for dread, pending artist approval",
+  "scope":["span1","span2","cut1","cut2"],
+  "priority":82,
+  "exceptions":["The stairs are out of the market view. Keep the water cue there."],
+  "reach":["stairs","arrival","dread"],
+  "revision":1,
+  "parent":"",
+  "intent":"dread",
+  "open":0.30,
+  "release":0.10,
+  "authority":"review",
+  "uncertainty":"The score measures the largest remaining fraction of the original stair warmth increase. Brightening the stairs early could hide it. Judge the cold landing and the emotional reading in context."
+}

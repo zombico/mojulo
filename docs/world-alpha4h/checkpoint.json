@@ -1,0 +1,116 @@
+{
+ "tick": 14,
+ "intent": "relief",
+ "duties": {
+  "land": {
+   "revision": 1,
+   "episode": "land@1",
+   "witness": {
+    "tick": 13,
+    "value": 68.0,
+    "revision": 1
+   },
+   "status": "unknown"
+  },
+  "call": {
+   "revision": 1,
+   "episode": "call@13",
+   "witness": {
+    "tick": 13,
+    "value": 1.0,
+    "revision": 1
+   },
+   "status": "unknown"
+  },
+  "current": {
+   "revision": 1,
+   "episode": null,
+   "witness": {
+    "tick": 13,
+    "value": 0.005886169416483011,
+    "revision": 1
+   },
+   "status": "unknown"
+  },
+  "hush": {
+   "revision": 1,
+   "episode": "hush@7",
+   "witness": {
+    "tick": 13,
+    "value": 1.185884485884472,
+    "revision": 1
+   },
+   "status": "unknown"
+  },
+  "trade": {
+   "revision": 1,
+   "episode": null,
+   "witness": {
+    "tick": 13,
+    "value": 0.0058722882913330166,
+    "revision": 1
+   },
+   "status": "unknown"
+  },
+  "landing": {
+   "revision": 1,
+   "episode": null,
+   "witness": {
+    "tick": 13,
+    "value": 0.0,
+    "revision": 1
+   },
+   "status": "unknown"
+  },
+  "crossing": {
+   "revision": 1,
+   "episode": null,
+   "witness": {
+    "tick": 13,
+    "value": 0.0016881976328828596,
+    "revision": 1
+   },
+   "status": "unknown"
+  }
+ },
+ "queue": [
+  "land",
+  "call",
+  "current",
+  "hush",
+  "trade",
+  "landing",
+  "crossing"
+ ],
+ "events": [
+  [
+   "land",
+   "unknown"
+  ],
+  [
+   "call",
+   "unknown"
+  ],
+  [
+   "current",
+   "unknown"
+  ],
+  [
+   "hush",
+   "unknown"
+  ],
+  [
+   "trade",
+   "unknown"
+  ],
+  [
+   "landing",
+   "unknown"
+  ],
+  [
+   "crossing",
+   "unknown"
+  ]
+ ],
+ "needs_direction": false
+}

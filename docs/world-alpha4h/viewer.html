@@ -1,0 +1,71 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>Bellwater • The keeper</title>
+<style>
+*{box-sizing:border-box}body{background:#0c1420;color:#e9e6db;max-width:1480px;padding:22px 3vw;margin:auto;font:14px/1.5 system-ui}
+header,nav,footer,.bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+small{font:12px monospace;letter-spacing:2px;color:#e4b579}h1,h2,h3{font:normal 40px Georgia;margin:6px 0}h2{font-size:24px}h3{font-size:19px}
+p,footer{color:#b7c5da}button,select{background:#1b2a3e;border:1px solid #35455c;border-radius:5px;padding:8px 11px;color:inherit;font:inherit;cursor:pointer}
+button:hover,button:focus-visible{outline:1px solid #ffcb88}#grid{overflow:auto;margin:12px 0}
+.line{display:grid;grid-template-columns:125px repeat(31,1fr);min-width:835px;gap:3px;margin:3px 0}
+.line button{padding:2px;font-size:12px;min-height:21px;border:none;border-radius:2px}
+.line button.sel{outline:2px solid white;outline-offset:-2px}
+.line label{position:sticky;left:0;background:#0c1420;text-transform:capitalize}
+.clear{background:#3c897e}.unknown{background:repeating-linear-gradient(135deg,#68758e,#68758e 4px,#4c5b74 4px,#4c5b74 8px)}
+.expired{background:#232b3a}.active{background:#df775c}.confirmation{background:#d4ac60}
+i{display:inline-block;margin:0 5px 0 9px;width:11px;height:11px}#art{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;text-align:center}
+#art button{border:none;border-radius:2px;overflow:hidden;padding:0;position:relative;cursor:zoom-in}
+img{width:100%;aspect-ratio:16/9;display:block}.lost img{opacity:0}.lost:after{content:"Feed unavailable";position:absolute;inset:45% 0;color:#c9d6e7}
+#focus{color:#ffd193}#explain{padding:10px 14px;background:#142235;border-radius:6px;margin:10px 0}
+dialog{background:#142235;color:inherit;width:min(1050px,96vw);border:1px solid #39506c}dialog::backdrop{background:#080c14ef}
+@media(max-width:600px){body{font-size:12px}h3{font-size:15px}.lost:after{inset:25% 0}}
+</style>
+<header><div><small>MOJULO　 /　 BELLWATER　 04H</small><h1>The keeper</h1></div>
+<select id=policy aria-label="Evidence policy"><option value=explicit>Mark uncertainty</option><option value=hold>Hold last status</option><option value=optimistic>Assume healthy</option></select></header>
+<p>Seven artistic duties follow a changing town. Select a square to inspect a duty and its last reading. The second director inherits the record at step 14.</p>
+<div id=legend></div><div id=grid></div>
+<nav><h2 id=title></h2><div><button id=prev>← Earlier</button> <button id=next>Later →</button></div></nav>
+<div id=explain><div id=focus></div><div id=meaning></div><div id=queue></div></div>
+<section id=art><h3>I　Vigil</h3><h3>II　Signal</h3><h3>III　Answer</h3></section>
+<footer><p>Market · Span · Cut, from top to bottom</p><label><input type=checkbox id=behind> Reveal the world behind missing feeds</label></footer>
+<p id=outcome></p>
+<dialog><img id=big alt="Selected frame"><button id=close>Close</button></dialog>
+<script>
+const data=/*DATA*/, $=s=>document.querySelector(s),rules=data.rules.sort((a,b)=>b.priority-a.priority)
+const labels={clear:'Clear',active:'Concern',unknown:'Unknown',confirmation:'Awaiting confirmation',expired:'Expired'}
+$('#legend').innerHTML=Object.entries(labels).map(([k,v])=>'<i class="'+k+'"></i>'+v).join('')
+let t=14,id='call'
+const cells=[]
+for(const r of [null,...rules]){
+ let line=document.createElement('div'),name=document.createElement('label');line.className='line';name.textContent=r?r.id:'Step';line.append(name)
+ data.timeline.forEach((_,i)=>{let b=document.createElement('button');if(!r)b.textContent=i
+ b.onclick=()=>{t=i;if(r)id=r.id;show()};line.append(b);cells.push({b,r,i})})
+ $('#grid').append(line)
+}
+const tiles=Array.from({length:9},(_,i)=>{
+ let b=document.createElement('button');b.innerHTML='<img alt="">'
+ b.onclick=()=>{$('#big').src=b.firstChild.src;$('dialog').showModal()};$('#art').append(b);return b
+})
+function show(){
+ const p=$('#policy').value,history=data.report.record[p],row=history[t],d=row.duties[id],r=rules.find(x=>x.id===id)
+ const [n,intent,off,title]=data.timeline[t],w=d.witness
+ for(const {b,r,i} of cells){
+  const status=r?history[i].duties[r.id].status:''
+  b.className=status+(i===t&&(!r||r.id===id)?' sel':'')
+  b.title=(r?r.id+' · '+labels[status]+' · ':'')+data.timeline[i][3];b.setAttribute('aria-label',b.title)
+ }
+ $('#title').textContent=t+'　'+title+'　·　'+intent
+ const absent=r.scope.some(k=>off.includes(k.slice(0,-1)))
+ $('#focus').textContent=id.toUpperCase()+'　 /　'+labels[d.status]+'　 /　'+(d.episode||'no open episode')+'　 /　'+(absent?'missing evidence':w?'measurement '+w.value.toFixed(3):'no reading')+(w&&w.tick!==t?' · last seen at '+w.tick:'')
+ $('#meaning').textContent=r.meaning+'　Open ≥ '+r.open+' · release ≤ '+r.release+' · '+(r.authority==='auto'?'automatic':'artist confirmation')
+ $('#queue').textContent='Review order · '+(row.queue.join(' → ')||'none')+(row.needs_direction?'　 /　 New direction needed. The successor proposes cold, empty steps.':'')
+ tiles.forEach((b,i)=>{const v=['market','span','cut'][Math.floor(i/3)],lost=off.includes(v)&&!$('#behind').checked
+ b.classList.toggle('lost',lost);b.disabled=lost;b.firstChild.alt=v+' '+(i%3);b.firstChild.src=data.pool[data.frames[n][i]]})
+ const s=data.report.stats[p]
+ $('#outcome').textContent='Across the sequence · '+s.unmarked+' of '+s.missing+' missing readings left unmarked · '+s.unsupportedClearStates+' unsupported clear states. The monitor samples fixed image regions and can miss artistic changes. The viewer uses archived preview frames.'
+}
+function step(x){t=(t+x+31)%31;show()}
+$('#prev').onclick=()=>step(-1);$('#next').onclick=()=>step(1);$('#policy').onchange=$('#behind').onchange=show
+$('#close').onclick=()=>$('dialog').close()
+onkeydown=e=>{if(e.target.tagName==='SELECT'||$('dialog').open)return;if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1)}
+show()
+</script></html>
