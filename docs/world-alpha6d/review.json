@@ -1,0 +1,991 @@
+{
+ "substring": {
+  "total": 70,
+  "routes": 7,
+  "matched": 16,
+  "probes": 10,
+  "candidate": 6,
+  "unresolved": 9,
+  "hold": 55
+ },
+ "units": {
+  "warmth": [
+   "Red minus blue",
+   "levels",
+   18
+  ],
+  "light": [
+   "Brightest 5% boundary",
+   "luma",
+   24
+  ],
+  "rhythm": [
+   "Repeating edge strength",
+   "%",
+   12
+  ],
+  "relief": [
+   "Fine-scale contrast",
+   "levels",
+   2.5
+  ],
+  "direction": [
+   "Axis concentration",
+   "%",
+   18
+  ],
+  "depth": [
+   "Broad tonal range",
+   "luma",
+   28
+  ],
+  "restraint": [
+   "Strong edge coverage",
+   "%",
+   6
+  ]
+ },
+ "summary": {
+  "total": 67,
+  "routes": 7,
+  "matched": 16,
+  "probes": 10,
+  "candidate": 6,
+  "unresolved": 9,
+  "hold": 52
+ },
+ "results": [
+  {
+   "id": "bend",
+   "box": [
+    490,
+    592,
+    1235,
+    1024
+   ],
+   "checks": [
+    {
+     "key": "rhythm",
+     "cue": "pav",
+     "target": 78.719,
+     "current": 83.46,
+     "gap": 4.741,
+     "verdict": "hold"
+    },
+    {
+     "key": "relief",
+     "cue": "edge",
+     "target": 6.359,
+     "current": 4.416,
+     "gap": 1.943,
+     "verdict": "hold"
+    },
+    {
+     "key": "direction",
+     "cue": "bend",
+     "target": 25.659,
+     "current": 19.447,
+     "gap": 6.212,
+     "verdict": "hold"
+    },
+    {
+     "key": "depth",
+     "cue": "behind",
+     "target": 60.447,
+     "current": 52.752,
+     "gap": 7.695,
+     "verdict": "hold"
+    }
+   ]
+  },
+  {
+   "id": "bed",
+   "box": [
+    568,
+    666,
+    1230,
+    1024
+   ],
+   "checks": [
+    {
+     "key": "warmth",
+     "cue": "red",
+     "target": 13.801,
+     "current": 12.362,
+     "gap": 1.439,
+     "verdict": "hold"
+    },
+    {
+     "key": "light",
+     "cue": "bright",
+     "target": 111.673,
+     "current": 109.507,
+     "gap": 2.166,
+     "verdict": "hold"
+    },
+    {
+     "key": "rhythm",
+     "cue": "repeat",
+     "target": 83.046,
+     "current": 82.056,
+     "gap": 0.99,
+     "verdict": "hold"
+    },
+    {
+     "key": "relief",
+     "cue": "stone",
+     "target": 6.459,
+     "current": 4.438,
+     "gap": 2.021,
+     "verdict": "hold"
+    },
+    {
+     "key": "direction",
+     "cue": "line",
+     "target": 29.484,
+     "current": 23.046,
+     "gap": 6.438,
+     "verdict": "hold"
+    },
+    {
+     "key": "restraint",
+     "cue": "detail",
+     "target": 20.725,
+     "current": 10.461,
+     "gap": 10.264,
+     "gains": {
+      "F": 0.0,
+      "A": -0.042,
+      "B": 0.0,
+      "C": 0.083,
+      "D": 0.088,
+      "E": -0.042
+     },
+     "best": "D",
+     "verdict": "unresolved",
+     "reach": 1.808,
+     "review": "no strong gain"
+    }
+   ]
+  },
+  {
+   "id": "pavers",
+   "box": [
+    119,
+    653,
+    739,
+    1024
+   ],
+   "checks": [
+    {
+     "key": "warmth",
+     "cue": "orange",
+     "target": 45.413,
+     "current": 30.364,
+     "gap": 15.049,
+     "verdict": "hold"
+    },
+    {
+     "key": "light",
+     "cue": "light",
+     "target": 143.701,
+     "current": 111.756,
+     "gap": 31.945,
+     "gains": {
+      "F": 0.0,
+      "A": 11.321,
+      "B": -0.044,
+      "C": 9.829,
+      "D": -2.074,
+      "E": 10.163
+     },
+     "best": "A",
+     "verdict": "candidate",
+     "before": 27.7786,
+     "alternative": 28.3199,
+     "review": "conflict"
+    },
+    {
+     "key": "rhythm",
+     "cue": "regular",
+     "target": 69.11,
+     "current": 86.281,
+     "gap": 17.171,
+     "gains": {
+      "F": 0.0,
+      "A": -2.702,
+      "B": 0.493,
+      "C": -3.045,
+      "D": -0.285,
+      "E": -1.975
+     },
+     "best": "B",
+     "verdict": "unresolved",
+     "reach": 39.374,
+     "review": "no strong gain"
+    },
+    {
+     "key": "relief",
+     "cue": "block",
+     "target": 6.645,
+     "current": 5.066,
+     "gap": 1.579,
+     "verdict": "hold"
+    }
+   ]
+  },
+  {
+   "id": "levels",
+   "box": [
+    675,
+    606,
+    1536,
+    1024
+   ],
+   "checks": [
+    {
+     "key": "light",
+     "cue": "lamp",
+     "target": 109.757,
+     "current": 111.104,
+     "gap": 1.347,
+     "verdict": "hold"
+    },
+    {
+     "key": "rhythm",
+     "cue": "pav",
+     "target": 81.272,
+     "current": 68.424,
+     "gap": 12.848,
+     "gains": {
+      "F": 0.0,
+      "A": 0.002,
+      "B": 0.0,
+      "C": 0.002,
+      "D": 0.0,
+      "E": 0.002
+     },
+     "best": "A",
+     "verdict": "unresolved",
+     "reach": 0.0,
+     "review": "little reach"
+    },
+    {
+     "key": "relief",
+     "cue": "stone",
+     "target": 6.018,
+     "current": 3.944,
+     "gap": 2.074,
+     "verdict": "hold"
+    },
+    {
+     "key": "direction",
+     "cue": "track",
+     "target": 19.752,
+     "current": 19.722,
+     "gap": 0.03,
+     "verdict": "hold"
+    }
+   ]
+  },
+  {
+   "id": "roof",
+   "box": [
+    37,
+    63,
+    734,
+    489
+   ],
+   "checks": [
+    {
+     "key": "direction",
+     "cue": "diagonal",
+     "target": 12.971,
+     "current": 3.092,
+     "gap": 9.879,
+     "verdict": "hold"
+    },
+    {
+     "key": "depth",
+     "cue": "overlap",
+     "target": 116.295,
+     "current": 105.953,
+     "gap": 10.342,
+     "verdict": "hold"
+    }
+   ]
+  },
+  {
+   "id": "frame",
+   "box": [
+    197,
+    254,
+    729,
+    687
+   ],
+   "checks": [
+    {
+     "key": "rhythm",
+     "cue": "post",
+     "target": 53.402,
+     "current": 57.785,
+     "gap": 4.383,
+     "verdict": "hold"
+    },
+    {
+     "key": "relief",
+     "cue": "stone",
+     "target": 6.58,
+     "current": 4.329,
+     "gap": 2.251,
+     "verdict": "hold"
+    },
+    {
+     "key": "direction",
+     "cue": "vertical",
+     "target": 6.933,
+     "current": 2.22,
+     "gap": 4.713,
+     "verdict": "hold"
+    }
+   ]
+  },
+  {
+   "id": "openings",
+   "box": [
+    65,
+    303,
+    383,
+    717
+   ],
+   "checks": [
+    {
+     "key": "light",
+     "cue": "dark",
+     "target": 156.41,
+     "current": 156.202,
+     "gap": 0.208,
+     "verdict": "hold"
+    },
+    {
+     "key": "rhythm",
+     "cue": "block",
+     "target": 57.413,
+     "current": 65.312,
+     "gap": 7.899,
+     "verdict": "hold"
+    },
+    {
+     "key": "relief",
+     "cue": "inset",
+     "target": 8.907,
+     "current": 5.983,
+     "gap": 2.924,
+     "gains": {
+      "F": 0.0,
+      "A": 0.79,
+      "B": -0.175,
+      "C": 1.063,
+      "D": 0.004,
+      "E": 0.877
+     },
+     "best": "C",
+     "verdict": "candidate",
+     "before": 36.0954,
+     "alternative": 37.9248,
+     "review": "conflict"
+    },
+    {
+     "key": "depth",
+     "cue": "behind",
+     "target": 88.38,
+     "current": 62.688,
+     "gap": 25.692,
+     "verdict": "hold"
+    }
+   ]
+  },
+  {
+   "id": "pools",
+   "box": [
+    239,
+    332,
+    621,
+    928
+   ],
+   "checks": [
+    {
+     "key": "warmth",
+     "cue": "amber",
+     "target": 66.643,
+     "current": 40.973,
+     "gap": 25.67,
+     "gains": {
+      "F": 0.0,
+      "A": 6.963,
+      "B": 0.053,
+      "C": 6.378,
+      "D": -0.637,
+      "E": 5.795
+     },
+     "best": "A",
+     "verdict": "candidate",
+     "before": 29.5687,
+     "alternative": 30.0535,
+     "review": "conflict"
+    },
+    {
+     "key": "light",
+     "cue": "light",
+     "target": 154.243,
+     "current": 116.961,
+     "gap": 37.282,
+     "gains": {
+      "F": 0.0,
+      "A": 16.243,
+      "B": 1.407,
+      "C": 13.38,
+      "D": -2.226,
+      "E": 13.878
+     },
+     "best": "A",
+     "verdict": "candidate",
+     "before": 29.5687,
+     "alternative": 30.0535,
+     "review": "conflict"
+    },
+    {
+     "key": "rhythm",
+     "cue": "pav",
+     "target": 48.425,
+     "current": 85.508,
+     "gap": 37.083,
+     "gains": {
+      "F": 0.0,
+      "A": -1.237,
+      "B": 0.157,
+      "C": -0.259,
+      "D": 0.988,
+      "E": -0.883
+     },
+     "best": "D",
+     "verdict": "unresolved",
+     "reach": 51.742,
+     "review": "no strong gain"
+    },
+    {
+     "key": "relief",
+     "cue": "stone",
+     "target": 7.177,
+     "current": 4.808,
+     "gap": 2.369,
+     "verdict": "hold"
+    },
+    {
+     "key": "restraint",
+     "cue": "contrast",
+     "target": 21.083,
+     "current": 11.075,
+     "gap": 10.008,
+     "gains": {
+      "F": 0.0,
+      "A": 2.227,
+      "B": -0.252,
+      "C": 2.509,
+      "D": -0.115,
+      "E": 2.5
+     },
+     "best": "C",
+     "verdict": "candidate",
+     "before": 29.5687,
+     "alternative": 30.45,
+     "review": "conflict"
+    }
+   ]
+  },
+  {
+   "id": "seat",
+   "box": [
+    121,
+    639,
+    338,
+    841
+   ],
+   "checks": [
+    {
+     "key": "warmth",
+     "cue": "color",
+     "target": 59.958,
+     "current": 51.93,
+     "gap": 8.028,
+     "verdict": "hold"
+    },
+    {
+     "key": "light",
+     "cue": "dark",
+     "target": 142.3,
+     "current": 122.746,
+     "gap": 19.554,
+     "verdict": "hold"
+    },
+    {
+     "key": "rhythm",
+     "cue": "spac",
+     "target": 47.658,
+     "current": 64.682,
+     "gap": 17.024,
+     "gains": {
+      "F": 0.0,
+      "A": 7.593,
+      "B": 3.799,
+      "C": 1.454,
+      "D": 0.834,
+      "E": 0.057
+     },
+     "best": "A",
+     "verdict": "candidate",
+     "before": 37.2605,
+     "alternative": 40.3554,
+     "review": "conflict"
+    },
+    {
+     "key": "direction",
+     "cue": "curve",
+     "target": 28.117,
+     "current": 21.327,
+     "gap": 6.79,
+     "verdict": "hold"
+    },
+    {
+     "key": "depth",
+     "cue": "scale",
+     "target": 75.541,
+     "current": 57.746,
+     "gap": 17.795,
+     "verdict": "hold"
+    }
+   ]
+  },
+  {
+   "id": "canopy",
+   "box": [
+    0,
+    0,
+    821,
+    326
+   ],
+   "checks": [
+    {
+     "key": "warmth",
+     "cue": "red",
+     "target": 24.89,
+     "current": 31.097,
+     "gap": 6.207,
+     "verdict": "hold"
+    },
+    {
+     "key": "light",
+     "cue": "dark",
+     "target": 159.858,
+     "current": 167.368,
+     "gap": 7.51,
+     "verdict": "hold"
+    },
+    {
+     "key": "relief",
+     "cue": "edge",
+     "target": 5.123,
+     "current": 3.977,
+     "gap": 1.146,
+     "verdict": "hold"
+    },
+    {
+     "key": "depth",
+     "cue": "frame",
+     "target": 124.663,
+     "current": 117.271,
+     "gap": 7.392,
+     "verdict": "hold"
+    },
+    {
+     "key": "restraint",
+     "cue": "foliage",
+     "target": 12.761,
+     "current": 8.339,
+     "gap": 4.422,
+     "verdict": "hold"
+    }
+   ]
+  },
+  {
+   "id": "flowers",
+   "box": [
+    0,
+    175,
+    254,
+    897
+   ],
+   "checks": [
+    {
+     "key": "warmth",
+     "cue": "red",
+     "target": 48.94,
+     "current": 42.725,
+     "gap": 6.215,
+     "verdict": "hold"
+    },
+    {
+     "key": "relief",
+     "cue": "edge",
+     "target": 7.305,
+     "current": 5.022,
+     "gap": 2.283,
+     "verdict": "hold"
+    },
+    {
+     "key": "depth",
+     "cue": "overlap",
+     "target": 76.544,
+     "current": 66.705,
+     "gap": 9.839,
+     "verdict": "hold"
+    },
+    {
+     "key": "restraint",
+     "cue": "flower",
+     "target": 23.033,
+     "current": 12.247,
+     "gap": 10.786,
+     "gains": {
+      "F": 0.0,
+      "A": 1.668,
+      "B": -0.734,
+      "C": 2.459,
+      "D": 0.065,
+      "E": 1.842
+     },
+     "best": "C",
+     "verdict": "unresolved",
+     "reach": 53.027,
+     "review": "no strong gain"
+    }
+   ]
+  },
+  {
+   "id": "ridges",
+   "box": [
+    640,
+    276,
+    1536,
+    584
+   ],
+   "checks": [
+    {
+     "key": "warmth",
+     "cue": "blue",
+     "target": -41.177,
+     "current": -35.937,
+     "gap": 5.24,
+     "verdict": "hold"
+    },
+    {
+     "key": "light",
+     "cue": "dark",
+     "target": 127.413,
+     "current": 126.842,
+     "gap": 0.571,
+     "verdict": "hold"
+    },
+    {
+     "key": "rhythm",
+     "cue": "irregular",
+     "target": 70.026,
+     "current": 60.081,
+     "gap": 9.945,
+     "verdict": "hold"
+    },
+    {
+     "key": "relief",
+     "cue": "irregular",
+     "target": 3.222,
+     "current": 2.356,
+     "gap": 0.866,
+     "verdict": "hold"
+    },
+    {
+     "key": "direction",
+     "cue": "slope",
+     "target": 14.364,
+     "current": 24.305,
+     "gap": 9.941,
+     "verdict": "hold"
+    },
+    {
+     "key": "depth",
+     "cue": "mist",
+     "target": 51.713,
+     "current": 39.213,
+     "gap": 12.5,
+     "verdict": "hold"
+    },
+    {
+     "key": "restraint",
+     "cue": "tree",
+     "target": 7.221,
+     "current": 4.511,
+     "gap": 2.71,
+     "verdict": "hold"
+    }
+   ]
+  },
+  {
+   "id": "peaks",
+   "box": [
+    942,
+    147,
+    1536,
+    364
+   ],
+   "checks": [
+    {
+     "key": "warmth",
+     "cue": "blue",
+     "target": -37.951,
+     "current": -21.557,
+     "gap": 16.394,
+     "verdict": "hold"
+    },
+    {
+     "key": "light",
+     "cue": "light",
+     "target": 138.706,
+     "current": 147.158,
+     "gap": 8.452,
+     "verdict": "hold"
+    }
+   ]
+  },
+  {
+   "id": "sky",
+   "box": [
+    535,
+    0,
+    1270,
+    335
+   ],
+   "checks": [
+    {
+     "key": "warmth",
+     "cue": "yellow",
+     "target": -3.618,
+     "current": 12.275,
+     "gap": 15.893,
+     "verdict": "hold"
+    },
+    {
+     "key": "light",
+     "cue": "bright",
+     "target": 161.486,
+     "current": 170.229,
+     "gap": 8.743,
+     "verdict": "hold"
+    },
+    {
+     "key": "direction",
+     "cue": "bend",
+     "target": 20.103,
+     "current": 38.444,
+     "gap": 18.341,
+     "gains": {
+      "F": 0.0,
+      "A": -0.015,
+      "B": 0.0,
+      "C": -0.015,
+      "D": 0.0,
+      "E": -0.015
+     },
+     "best": "F",
+     "verdict": "unresolved",
+     "reach": 3.43,
+     "review": "no strong gain"
+    }
+   ]
+  },
+  {
+   "id": "town",
+   "box": [
+    872,
+    377,
+    1536,
+    830
+   ],
+   "checks": [
+    {
+     "key": "warmth",
+     "cue": "warm",
+     "target": -25.628,
+     "current": -25.125,
+     "gap": 0.503,
+     "verdict": "hold"
+    },
+    {
+     "key": "light",
+     "cue": "lit",
+     "target": 113.955,
+     "current": 110.326,
+     "gap": 3.629,
+     "verdict": "hold"
+    },
+    {
+     "key": "rhythm",
+     "cue": "block",
+     "target": 78.65,
+     "current": 75.379,
+     "gap": 3.271,
+     "verdict": "hold"
+    },
+    {
+     "key": "relief",
+     "cue": "block",
+     "target": 5.242,
+     "current": 3.1,
+     "gap": 2.142,
+     "verdict": "hold"
+    },
+    {
+     "key": "depth",
+     "cue": "scale",
+     "target": 45.616,
+     "current": 39.448,
+     "gap": 6.168,
+     "verdict": "hold"
+    },
+    {
+     "key": "restraint",
+     "cue": "dense",
+     "target": 14.944,
+     "current": 8.012,
+     "gap": 6.932,
+     "gains": {
+      "F": 0.0,
+      "A": 0.0,
+      "B": 0.0,
+      "C": 0.0,
+      "D": 0.0,
+      "E": 0.0
+     },
+     "best": "F",
+     "verdict": "unresolved",
+     "reach": 0.0,
+     "review": "little reach"
+    }
+   ]
+  },
+  {
+   "id": "river",
+   "box": [
+    1098,
+    628,
+    1325,
+    788
+   ],
+   "checks": [
+    {
+     "key": "warmth",
+     "cue": "blue",
+     "target": -10.095,
+     "current": -14.661,
+     "gap": 4.566,
+     "verdict": "hold"
+    },
+    {
+     "key": "light",
+     "cue": "bright",
+     "target": 141.876,
+     "current": 106.254,
+     "gap": 35.622,
+     "gains": {
+      "F": 0.0,
+      "A": 0.0,
+      "B": 0.0,
+      "C": 0.0,
+      "D": 0.0,
+      "E": 0.0
+     },
+     "best": "F",
+     "verdict": "unresolved",
+     "reach": 0.0,
+     "review": "little reach"
+    },
+    {
+     "key": "depth",
+     "cue": "depth",
+     "target": 61.754,
+     "current": 26.071,
+     "gap": 35.683,
+     "gains": {
+      "F": 0.0,
+      "A": 0.0,
+      "B": 0.0,
+      "C": 0.0,
+      "D": 0.0,
+      "E": 0.0
+     },
+     "best": "F",
+     "verdict": "unresolved",
+     "reach": 0.0,
+     "review": "little reach"
+    }
+   ]
+  }
+ ],
+ "opposite": {
+  "total": 67,
+  "routes": 7,
+  "matched": 16,
+  "probes": 12,
+  "candidate": 3,
+  "unresolved": 13,
+  "hold": 51
+ },
+ "same": {
+  "total": 67,
+  "routes": 7,
+  "matched": 16,
+  "probes": 0,
+  "candidate": 0,
+  "unresolved": 0,
+  "hold": 67
+ },
+ "review": {
+  "no strong gain": 5,
+  "conflict": 6,
+  "little reach": 4
+ },
+ "wall": {
+  "R": {
+   "error": 0.0,
+   "relief": 8.907,
+   "rhythm": 57.413
+  },
+  "F": {
+   "error": 36.0954,
+   "relief": 5.983,
+   "rhythm": 65.312
+  },
+  "C": {
+   "error": 37.9248,
+   "relief": 7.046,
+   "rhythm": 61.154
+  },
+  "G": {
+   "error": 36.2149,
+   "relief": 5.985,
+   "rhythm": 66.784
+  }
+ },
+ "whole": {
+  "F": 26.48699,
+  "G": 26.51887
+ }
+}

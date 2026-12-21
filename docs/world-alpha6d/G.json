@@ -1,0 +1,107 @@
+{
+  "id": "G",
+  "parts": [
+    "facade",
+    "supports"
+  ],
+  "maps": [
+    "near",
+    "sky"
+  ],
+  "shots": [
+    {
+      "i": 0,
+      "eye": [
+        0,
+        0,
+        1.72
+      ],
+      "calls": 196,
+      "triangles": 325118,
+      "ms": 5098
+    },
+    {
+      "i": 1,
+      "eye": [
+        -2.94,
+        10,
+        1.72
+      ],
+      "calls": 75,
+      "triangles": 324876,
+      "ms": 4472
+    },
+    {
+      "i": 2,
+      "eye": [
+        -7.1,
+        27,
+        1.72
+      ],
+      "calls": 12,
+      "triangles": 324750,
+      "ms": 3980
+    },
+    {
+      "i": 3,
+      "eye": [
+        4.7,
+        13,
+        0.6950000000000001
+      ],
+      "calls": 10,
+      "triangles": 324746,
+      "ms": 1585
+    },
+    {
+      "i": 4,
+      "eye": [
+        4.7,
+        13,
+        0.6950000000000001
+      ],
+      "calls": 253,
+      "triangles": 325232,
+      "ms": 1145
+    },
+    {
+      "i": 5,
+      "eye": [
+        -2.94,
+        10,
+        1.72
+      ],
+      "calls": 4,
+      "triangles": 324734,
+      "ms": 1673
+    }
+  ],
+  "walks": [
+    {
+      "length": 27.9,
+      "samples": 280,
+      "holes": [],
+      "steps": [],
+      "steepest": 0,
+      "groups": {
+        "platform": 280
+      },
+      "rays": 1400,
+      "failures": 0,
+      "first": []
+    },
+    {
+      "length": 16.5,
+      "samples": 166,
+      "holes": [],
+      "steps": [],
+      "steepest": 0.055,
+      "groups": {
+        "descent": 166
+      },
+      "rays": 830,
+      "failures": 0,
+      "first": []
+    }
+  ]
+}

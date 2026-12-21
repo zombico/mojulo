@@ -1,0 +1,171 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Last Train · Field notes</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101420;color:#f5eee0;font:14px Arial,sans-serif}main{width:min(1380px,96%);margin:auto;padding:23px 0}
+header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}header{margin-bottom:19px}
+small{font:bold 10px Arial;letter-spacing:1.6px;color:#ffc387;text-transform:uppercase}
+h1,h2{font:normal 39px Georgia,serif;letter-spacing:-.6px;margin:5px 0}h2{font-size:25px}
+button,a,select{border:1px solid #424960;background:#1a2031;color:#ede9e7;padding:10px 13px;border-radius:6px;font:inherit;cursor:pointer;text-decoration:none}
+button:hover,a:hover{border-color:#ffc387}button.on{color:#191829;background:#ffcd97;border-color:transparent}
+section{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(365px,1fr);gap:20px}
+#stage{position:relative;aspect-ratio:3/2;overflow:hidden;border-radius:8px;touch-action:none;user-select:none;background:#1e2330}
+#stage canvas,#stage img{position:absolute;inset:0;width:100%!important;height:100%!important;pointer-events:none}
+#outline{position:absolute;box-shadow:0 0 0 1500px #05091c57;border:2px solid #ffdfac;pointer-events:none}
+#pins button{position:absolute;transform:translate(-50%,-50%);border-radius:50%;padding:0;width:27px;height:27px;background:#101527d9;font:bold 12px Arial;border-color:#eecc94}
+#pins .on{background:#ffcc92;color:#101420;z-index:2;box-shadow:0 0 0 4px #ffcc9266}
+#pins button:hover{z-index:3;background:white;color:black}
+p{line-height:1.48;color:#c5ccdc;margin:7px 0 14px}aside{background:#191e2c;border:1px solid #2f374c;padding:17px;border-radius:8px}
+#note{width:100%;font-size:13px;margin:8px 0 11px;background:#111522}
+#evidence{color:#fff4df;font-size:15px}
+#choices{margin:10px 0;display:flex;flex-wrap:wrap;gap:5px}#choices button{padding:7px 9px;font-size:12px}#choices .flag{border-color:#f2ac71}
+#reading{border-top:1px solid #424960;padding-top:13px}#numbers{display:grid;grid-template-columns:repeat(3,1fr);margin:10px 0;color:#bfc4d2;font-size:12px}
+strong{display:block;font:23px Georgia;color:#f7e2c3;margin:2px 0}
+#result{background:#111622;border-left:3px solid #eab17b;padding:11px;line-height:1.55;font-size:13px}
+#toolbar{margin:12px 0}#crops{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}#crops canvas{width:100%;border-radius:5px;margin-top:6px;display:block}
+#caption{font-size:13px}#walkbar{margin:10px 0}input{accent-color:#ffc387;min-width:60px;flex:1}
+#summary{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0}#summary div{background:#1b2131;padding:12px;border-radius:7px;color:#c3cbdf}
+details{border-top:1px solid #3f4557;margin-top:20px;padding:15px 0}summary{cursor:pointer}footer{margin-top:16px}footer a{display:inline-block;font-size:12px}
+[hidden]{display:none!important}
+@media(max-width:920px){section{display:block}aside{margin-top:12px}button,select{font-size:12px;padding:9px}#summary{grid-template-columns:1fr 1fr}#pins button{width:20px;height:20px;font-size:10px}#crops small{font-size:9px;letter-spacing:.4px}#crops{gap:4px}h1{font-size:32px}#note{max-width:100%}aside{min-width:0;padding:12px}}
+</style>
+<!--IMPORTS-->
+<main><header><div><small>Mojulo · Alpha 6D &nbsp; / &nbsp; Last Train</small><h1>Station field notes</h1></div>
+<nav><button id="notes">Discoveries</button><button id="wall">Stonework test</button><button id="live">Walk in 3D</button></nav></header>
+<section><div>
+<div id="stage"><img id="frame" alt="Alpine station at dusk"><div id="outline"></div><div id="pins"></div></div>
+<div class="row" id="toolbar"><nav><button id="R">Painting</button><button id="F">6C · F</button><button id="G">6D · G</button></nav><label id="toggle"><input type="checkbox" checked id="show"> Show pins</label><select hidden id="pose" aria-label="View"></select></div>
+<div class="row" hidden id="walkbar"><button id="back">Back</button><input id="distance" type="range" min="0" max="1000" aria-label="Path position"><button id="next">Forward</button><button id="reset">Reset</button></div>
+<p id="caption"></p>
+<div id="crops"><div><small>Painting</small><canvas></canvas></div><div><small>6C · F</small><canvas></canvas></div><div><small id="third"></small><canvas></canvas></div></div>
+</div>
+<aside><div class="row"><small id="number"></small><nav><button id="prev" aria-label="Previous note">←</button><button id="after" aria-label="Next note">→</button></nav></div>
+<select id="note" aria-label="Select a finding"></select>
+<h2 id="title"></h2><p id="evidence"></p><small>Observer’s interpretation</small><p id="intent"></p>
+<div id="chain"><small>Triggered lookers</small><div id="choices"></div>
+<div id="reading"><div id="measure"></div><div id="numbers"></div><div id="result"></div></div></div>
+<div id="experiment" hidden><small>Follow-up · G</small><p>The blind observer saw the fan of arch stones. It described uneven rectangles on the ground. It did not report varying wall courses.</p>
+<p>The follow-up changes only the near wall. The construction check sampled 135 uncut stones across 15 rows. In F, depth already varied from 166 to 243 mm, while every blank was 276 mm tall. G varies their height from 141 to 409 mm. Joints shift, some blocks split and their tones vary. The aperture and lighting stay fixed.</p>
+<div id="wallscore"></div><p>G remains an experiment. Its stonework differs visibly, but its RGB match gets slightly worse. The glass and window occupy much of this crop.</p></div></aside></section>
+<div id="summary"></div>
+<details><summary>How the lookers work</summary>
+<p>One independent observer received the painting alone. The notes separate visible evidence from the observer’s proposed construction. A fixed vocabulary scans the title, evidence and tags. The inference is excluded. One finding may invite several checks. A second pass required word starts after substring matches confused “shared” with “red”, among other cases. This reduced 70 checks to 67 without changing the 15 escalations.</p>
+<p>Each looker measures one quantity in the same rectangle of the painting and the 6C render. Light uses the 95th percentile of brightness. Rhythm tests repeating edges along the image axes. Relief uses fine contrast. Depth uses broad tonal range. These are clues. A single image cannot prove geometry, material history or artistic intent.</p>
+<p>Only an above-threshold difference requests five cached alternatives. A candidate must close at least 25% of the gap on that measurement. A separate check then compares mean absolute RGB error across the entire region. No treatment is applied automatically. Other checks test how much of the region the available treatments actually changed.</p>
+<p>A is the older baseline. B adds shadows. C adds relief. D combines them. E is selective. F combines selective relief with near and directional shadows. G is an additional masonry experiment created after the blind reading. Only the arrival frame has a target. Walking uses separate paths, with the rest of the valley as scenery.</p>
+<p>Control runs on identical images escalated zero checks. Moving each rectangle to the opposite part of the picture escalated 16. The count alone cannot tell whether a finding is meaningful.</p></details>
+<footer class="row"><a id="metadata" download="station-observations.json">Save observations and checks</a><a id="save" download="reference.png">Save original PNG</a></footer></main>
+<script>
+const {inputs,ledger,views,routes,scripts,images}=/*DATA*/
+const $=id=>document.getElementById(id),stage=$('stage'),names={relief:'Relief',depth:'Depth',direction:'Direction',warmth:'Warmth',rhythm:'Rhythm',restraint:'Detail',light:'Light'}
+let index=inputs.findIndex(r=>r.id==='openings'),mode='notes',id='R',choice=0,idx=5,bot,active,loading,canvas,path,yaw,pitch,drag
+const ims={}
+for(const key in images){const im=ims[key]=new Image();im.onload=crop;im.src=images[key]}
+$('save').href=images.R
+$('metadata').href=URL.createObjectURL(new Blob([JSON.stringify({inputs,ledger},null,2)],{type:'application/json'}))
+const pins=inputs.map((r,i)=>{
+ $('note').append(new Option((i+1)+' · '+r.title,i))
+ const b=document.createElement('button'),[x,y,u,v]=r.region
+ b.textContent=i+1;b.title=r.title;b.style.left=(x+u)/30.72+'%';b.style.top=(y+v)/20.48+'%'
+ b.onclick=()=>select(i);$('pins').append(b);return b
+})
+const fmt=n=>n.toFixed(2)
+const score=(n,t)=>'<div><strong>'+n+'</strong>'+t+'</div>'
+$('summary').innerHTML=score(inputs.length,'Independent findings')+score(ledger.summary.total,'Regional checks')+score(ledger.summary.hold,'Below threshold')+score(ledger.summary.candidate+ledger.summary.unresolved,'Escalated checks')
+$('wallscore').innerHTML=score(fmt(ledger.wall.F.error)+' → '+fmt(ledger.wall.G.error),'Window region · RGB error')+score(fmt(ledger.whole.F)+' → '+fmt(ledger.whole.G),'Whole frame · RGB error')
+function select(i){
+ index=(i+inputs.length)%inputs.length
+ const checks=ledger.results[index].checks
+ choice=Math.max(0,checks.findIndex(c=>c.verdict!=='hold'))
+ update()
+}
+function crop(){
+ const [x,y,u,v]=inputs[index].region
+ const alt=mode==='notes'?ledger.results[index].checks[choice]?.best:null
+ const third=alt&&alt!=='F'&&images[alt]&&ledger.results[index].checks[choice].verdict==='candidate'?alt:'G'
+ $('third').textContent=third==='G'?'6D · Wall test G':'6C · Candidate '+third
+ document.querySelectorAll('#crops canvas').forEach((c,i)=>{
+  const im=ims[['R','F',third][i]]
+  if(!im?.naturalWidth)return
+  c.width=u-x;c.height=v-y;c.getContext('2d').drawImage(im,x,y,u-x,v-y,0,0,u-x,v-y)
+ })
+}
+function chain(){
+ const checks=ledger.results[index].checks,c=checks[choice]
+ $('choices').replaceChildren(...checks.map((v,i)=>{
+  const b=document.createElement('button');b.textContent=names[v.key]+(v.verdict==='hold'?'':' +')
+  b.className=(v.verdict!=='hold'?'flag ':'')+(choice===i?'on':'')
+  b.onclick=()=>{choice=i;chain();crop()};return b
+ }))
+ const [label,unit,limit]=ledger.units[c.key]
+ $('measure').textContent=label+' · '+unit+' · cue “'+c.cue+'”'
+ $('numbers').innerHTML=score(fmt(c.target),'Painting')+score(fmt(c.current),'6C · F')+score(fmt(c.gap),'Difference')
+ $('result').textContent=c.verdict==='hold'?'Below the threshold of '+limit+'. No alternative requested.':
+ c.verdict==='candidate'?'Threshold '+limit+' reached. Treatment '+c.best+' closes '+Math.round(100*c.gains[c.best]/c.gap)+'% of this gap. Regional RGB error rises from '+fmt(c.before)+' to '+fmt(c.alternative)+'. Keep F pending review.':
+ 'Threshold '+limit+' reached. No alternative closes a quarter of the gap. At most '+fmt(c.reach)+'% of pixels change by over 8 levels in any channel. '+(c.review==='little reach'?'This part of the image is largely outside the available edits.':'The cause remains open.')
+}
+function update(){
+ const live=mode==='live',notes=mode==='notes',row=inputs[index]
+ for(const k of ['notes','wall','live'])$(k).classList.toggle('on',k===mode)
+ for(const k of 'RFG')$(k).classList.toggle('on',k===id)
+ for(const k of ['note','prev','after','chain','toggle'])$(k).hidden=!notes
+ $('experiment').hidden=notes;$('G').hidden=notes;$('R').hidden=live;$('pose').hidden=!live;$('walkbar').hidden=!live
+ $('outline').hidden=!notes;$('pins').hidden=!notes||!$('show').checked
+ pins.forEach((p,i)=>p.classList.toggle('on',i===index))
+ const [x,y,u,v]=row.region
+ $('outline').style.cssText='left:'+x/15.36+'%;top:'+y/10.24+'%;width:'+(u-x)/15.36+'%;height:'+(v-y)/10.24+'%'
+ if($('frame').dataset.key!==id){$('frame').dataset.key=id;$('frame').src=images[id]}
+ $('number').textContent=notes?'Finding '+(index+1)+' of '+inputs.length:'From observation to test'
+ $('note').value=index;$('title').textContent=row.title;$('evidence').textContent=row.observation;$('intent').textContent=row.inference
+ $('caption').textContent=notes?'Choose a pin or a finding. The crops show the same area across treatments.':live?'Drag to look around. W / S follows the path. A / D turns. Crops stay on the arrival frame.':'Toggle F and G to inspect the joints beside the window. Compare the original crop below.'
+ if(canvas)canvas.hidden=!live||active!==id
+ chain();crop();if(live)start()
+}
+$('show').onchange=update;$('prev').onclick=()=>select(index-1);$('after').onclick=()=>select(index+1);$('note').onchange=e=>select(+e.target.value)
+for(const k of ['notes','wall','live'])$(k).onclick=()=>{mode=k;id=k==='notes'?'R':'G';select(inputs.findIndex(r=>r.id==='openings'))}
+for(const k of 'RFG')$(k).onclick=()=>{id=k;update()}
+;['Arrival','Canopy','Reverse','Uphill','Valley','Window'].forEach((s,i)=>$('pose').append(new Option(s,i)))
+$('pose').value=idx;$('pose').onchange=e=>{idx=+e.target.value;update()}
+async function start(){
+ if(active!==id){
+  $('caption').textContent='Building the 3D scene…'
+  if(loading)return
+  loading=true
+  if(canvas){window.releaseStation();canvas=null;bot=null;active=null}
+  const requested=id,url=URL.createObjectURL(new Blob([scripts[id]],{type:'text/javascript'}))
+  try{
+   await import(url);bot=window.__mojCapture;canvas=document.querySelector('body>canvas');stage.append(canvas);active=requested
+  }catch(e){mode='wall';update();$('caption').textContent='WebGL 2 is unavailable. All still comparisons remain available.';console.error(e);return}
+  finally{URL.revokeObjectURL(url);loading=false}
+  update();return
+ }
+ path=routes[+(idx===3||idx===4)]
+ const q=views[idx],p=q.pos||q.at,h=bot.ground(...p).z+1.72
+ const [x,d,y]=q.look?q.look.map((v,i)=>v-[p[0],p[1],h][i]):[0,1,0]
+ yaw=Math.atan2(d,x);pitch=Math.atan2(y,Math.hypot(x,d))
+ $('distance').value=1000*(p[1]-path[0][1])/(path.at(-1)[1]-path[0][1])
+ bot.hover({...q,live:true})
+}
+function draw(){
+ if(mode!=='live'||!bot)return
+ const d=path[0][1]+$('distance').value/1000*(path.at(-1)[1]-path[0][1])
+ const i=Math.max(1,path.findIndex(p=>p[1]>=d)),a=path[i-1],b=path[i]
+ bot.hover({at:[a[0]+(b[0]-a[0])*(d-a[1])/(b[1]-a[1]),d],heading:yaw,pitch,vfov:views[idx].vfov,live:true})
+}
+function go(n){$('distance').value=Number($('distance').value)+n;draw()}
+$('back').onclick=()=>go(-32);$('next').onclick=()=>go(32);$('reset').onclick=update
+$('distance').oninput=draw
+function move(e){
+ if(!drag)return
+ if(mode==='live'&&bot){yaw+=(e.clientX-drag[0])*1.45/stage.clientWidth;pitch=Math.max(-1.4,Math.min(1.4,pitch+(e.clientY-drag[1])*1.45/stage.clientWidth));draw()}
+ drag=[e.clientX,e.clientY]
+}
+stage.onpointerdown=e=>{if(mode!=='live')return;stage.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY];move(e)}
+stage.onpointermove=move;stage.onlostpointercapture=()=>drag=null
+window.onkeydown=e=>{
+ if(mode!=='live'||!bot)return
+ const k=e.key.toLowerCase()
+ if(k==='w'||k==='s')go(k==='w'?14:-14)
+ if(k==='a'||k==='d'){yaw+=k==='a'?.09:-.09;draw()}
+}
+select(index)
+</script></html>

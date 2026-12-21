@@ -1,0 +1,29 @@
+{
+  "triggers": [
+    "openings"
+  ],
+  "F": {
+    "rows": 15,
+    "samples": 135,
+    "heightMm": [
+      276,
+      276
+    ],
+    "depthMm": [
+      166,
+      243
+    ]
+  },
+  "G": {
+    "rows": 15,
+    "samples": 135,
+    "heightMm": [
+      141,
+      409
+    ],
+    "depthMm": [
+      166,
+      243
+    ]
+  }
+}

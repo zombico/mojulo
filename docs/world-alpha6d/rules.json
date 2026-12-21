@@ -1,0 +1,9 @@
+{
+ "warmth": "warm|cool|amber|orange|gold|sunset|dusk|blue|pink|violet|temperature|purple|red|yellow|palette|colour|color",
+ "light": "lamp|\\blit\\b|lights?|glow|lumin|shadow|shade|reflect|highlight|bright|illumin|sun|dark|cast|shine|value",
+ "rhythm": "repeat|interval|period|rhythm|spac|\\brow|serial|pattern|regular|irregular|uneven|alternat|course|joint|brick|masonry|block|tile|pav|slab|plank|sleeper|post|railing|tie\\b",
+ "relief": "rough|worn|weather|irregular|uneven|seam|joint|texture|relief|brick|masonry|stone|mortar|block|recess|bevel|grain|edge|carv|inset|chip|crack|slab",
+ "direction": "perspect|vanish|converg|diagonal|lead|\\bline|sweep|\\barc\\b|curve|bend|track|rail|angle|parallel|vertical|horizontal|slope|path|route|align|axis",
+ "depth": "occlu|overlap|behind|layer|distance|farther|nearer|foreground|background|scale|reced|depth|haze|fog|mist|atmospher|silhouette|interrupt|frame|framing|obscur|parallax",
+ "restraint": "quiet|restraint|contrast|focus|focal|detail|cluster|sparse|dense|texture|foliage|leaf|leaves|flower|tree|vegetation|negative|empty|busy|simpl|noise|gradien|soft|sharp"
+}
