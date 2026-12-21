@@ -1,0 +1,285 @@
+{
+  "frames": [
+    {
+      "A": {
+        "extra": 0,
+        "calls": 196,
+        "levels": "-----",
+        "error": 0.08378,
+        "changed": 34.29689,
+        "plan": 26.51299
+      },
+      "B": {
+        "extra": 3840,
+        "calls": 201,
+        "levels": "LLLLL",
+        "error": 0.02063,
+        "changed": 8.04746,
+        "plan": 26.536
+      },
+      "C": {
+        "extra": 3840,
+        "calls": 201,
+        "levels": "LLLLL",
+        "error": 0.01384,
+        "changed": 5.24276,
+        "plan": 26.53929
+      },
+      "D": {
+        "extra": 61440,
+        "calls": 201,
+        "levels": "HHHHH",
+        "error": 0.0,
+        "changed": 0.0,
+        "plan": 26.54333
+      },
+      "E": {
+        "extra": 3840,
+        "calls": 201,
+        "levels": "LLLLL",
+        "error": 0.02063,
+        "changed": 8.04746,
+        "plan": 26.536
+      }
+    },
+    {
+      "A": {
+        "extra": 0,
+        "calls": 47,
+        "levels": "-----",
+        "error": 9.28241,
+        "changed": 34.62334
+      },
+      "B": {
+        "extra": 3840,
+        "calls": 52,
+        "levels": "LLLLL",
+        "error": 3.12066,
+        "changed": 11.61489
+      },
+      "C": {
+        "extra": 3840,
+        "calls": 52,
+        "levels": "LLLLL",
+        "error": 1.42326,
+        "changed": 5.27805
+      },
+      "D": {
+        "extra": 61440,
+        "calls": 52,
+        "levels": "HHHHH",
+        "error": 0.0,
+        "changed": 0.0
+      },
+      "E": {
+        "extra": 15360,
+        "calls": 52,
+        "levels": "HLLLL",
+        "error": 1.34848,
+        "changed": 5.00408
+      }
+    },
+    {
+      "A": {
+        "extra": 0,
+        "calls": 27,
+        "levels": "-----",
+        "error": 15.04701,
+        "changed": 28.25616
+      },
+      "B": {
+        "extra": 3840,
+        "calls": 32,
+        "levels": "LLLLL",
+        "error": 7.02157,
+        "changed": 13.1413
+      },
+      "C": {
+        "extra": 3840,
+        "calls": 32,
+        "levels": "LLLLL",
+        "error": 4.16557,
+        "changed": 7.77074
+      },
+      "D": {
+        "extra": 61440,
+        "calls": 32,
+        "levels": "HHHHH",
+        "error": 0.0,
+        "changed": 0.0
+      },
+      "E": {
+        "extra": 26880,
+        "calls": 32,
+        "levels": "HHLLL",
+        "error": 2.1602,
+        "changed": 4.00574
+      }
+    },
+    {
+      "A": {
+        "extra": 0,
+        "calls": 14,
+        "levels": "-----",
+        "error": 19.20302,
+        "changed": 33.06014
+      },
+      "B": {
+        "extra": 3840,
+        "calls": 19,
+        "levels": "LLLLL",
+        "error": 8.3368,
+        "changed": 14.27425
+      },
+      "C": {
+        "extra": 3840,
+        "calls": 19,
+        "levels": "LLLLL",
+        "error": 4.27158,
+        "changed": 7.25507
+      },
+      "D": {
+        "extra": 61440,
+        "calls": 19,
+        "levels": "HHHHH",
+        "error": 0.0,
+        "changed": 0.0
+      },
+      "E": {
+        "extra": 38400,
+        "calls": 19,
+        "levels": "HHHLL",
+        "error": 1.0754,
+        "changed": 1.75237
+      }
+    },
+    {
+      "A": {
+        "extra": 0,
+        "calls": 2,
+        "levels": "-----",
+        "error": 25.09557,
+        "changed": 25.09602
+      },
+      "B": {
+        "extra": 2304,
+        "calls": 5,
+        "levels": "LLLLL",
+        "error": 14.88185,
+        "changed": 14.88189
+      },
+      "C": {
+        "extra": 2304,
+        "calls": 5,
+        "levels": "LLLLL",
+        "error": 7.4042,
+        "changed": 7.40428
+      },
+      "D": {
+        "extra": 36864,
+        "calls": 5,
+        "levels": "HHHHH",
+        "error": 0.0,
+        "changed": 0.0
+      },
+      "E": {
+        "extra": 36864,
+        "calls": 5,
+        "levels": "HHHLL",
+        "error": 0.0,
+        "changed": 0.0
+      }
+    }
+  ],
+  "walks": [
+    {
+      "length": 29.9,
+      "samples": 300,
+      "holes": [],
+      "steps": [],
+      "steepest": 0,
+      "groups": {
+        "platform": 300
+      },
+      "rays": 1500,
+      "failures": 0,
+      "first": [],
+      "gap": 1.0341324602655888
+    },
+    {
+      "length": 16.5,
+      "samples": 166,
+      "holes": [],
+      "steps": [],
+      "steepest": 0.055,
+      "groups": {
+        "descent": 166
+      },
+      "rays": 830,
+      "failures": 0,
+      "first": [],
+      "gap": null
+    },
+    {
+      "length": 29.8,
+      "samples": 299,
+      "holes": [],
+      "steps": [],
+      "steepest": 0,
+      "groups": {
+        "platform": 299
+      },
+      "rays": 1495,
+      "failures": 0,
+      "first": [],
+      "gap": 1.0247323182809795
+    }
+  ],
+  "audit": {
+    "hits": 120,
+    "maxError": 7.243626374275891e-07,
+    "seamError": 7.152557373046875e-07,
+    "first": {
+      "bakeMs": 460.80000000074506,
+      "builds": 3,
+      "reuses": 6,
+      "geometryBytes": 749184,
+      "mapBytes": 995880,
+      "levels": "HHHLL"
+    },
+    "again": {
+      "bakeMs": 460.80000000074506,
+      "builds": 3,
+      "reuses": 15,
+      "geometryBytes": 749184,
+      "mapBytes": 995880,
+      "levels": "HHHLL"
+    },
+    "times": {
+      "0": {
+        "D": [
+          1429,
+          1314,
+          1280
+        ],
+        "E": [
+          1388,
+          1301,
+          1251
+        ]
+      },
+      "3": {
+        "D": [
+          1489,
+          1403,
+          1528
+        ],
+        "E": [
+          1592,
+          1812,
+          1303
+        ]
+      }
+    }
+  }
+}
