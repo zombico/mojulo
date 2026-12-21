@@ -1,0 +1,107 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>Last Train · Intervals</title>
+<style>
+*{box-sizing:border-box}body{background:#10141a;color:#f5ebd8;margin:0;font:15px/1.5 Arial,sans-serif;--a:#ffbb74;--line:#353943}main{max-width:1250px;padding:3vw;margin:auto}
+header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}header{margin-bottom:20px}small{color:var(--a);font:12px monospace;letter-spacing:1.4px;text-transform:uppercase}
+h1,h2{font:normal 46px Georgia;margin:5px 0}h2{font-size:25px}p{color:#c0c5cc;margin:9px 0 17px}button,select{font:inherit;border:1px solid #424855;color:inherit;background:#1c212c;border-radius:5px;padding:8px 12px;cursor:pointer}button:hover,select:hover{border-color:var(--a)}button.active{background:var(--a);color:#13151a}
+article{display:grid;grid-template-columns:minmax(0,1fr) 302px;gap:25px}#scene{position:relative;aspect-ratio:1.5;background:#222833;border-radius:7px;overflow:hidden}
+#scene canvas,#scene img{position:absolute;width:100%!important;height:100%!important;inset:0}#scene span{position:absolute;bottom:12px;left:12px;padding:6px 12px;background:#10141ade;border-radius:4px;z-index:2}
+#scene #wait{top:42%;bottom:auto;left:50%;transform:translateX(-50%);text-align:center}
+nav{justify-content:start;margin-top:12px}hr{margin:18px 0;border:0;border-top:1px solid var(--line)}
+strong{font:27px Georgia;color:#ffe4bf}#counters div{display:grid;gap:3px}#counters{margin-top:10px}
+#cursor{width:100%;accent-color:var(--a);margin:3px 0}#strip{width:100%;height:70px;cursor:crosshair;display:block;margin-top:10px}
+#ticks{font:13px monospace;color:#ffcf9f}.quiet{font-size:13px;color:#b3b8c1}
+#tiles{display:grid;gap:8px;margin:12px 0}#tiles div{display:grid;grid-template-columns:90px repeat(5,1fr);gap:5px;align-items:center;font:13px monospace}i{height:13px;background:#434e61;border-radius:2px}i.high{background:var(--a)}
+table{width:100%;text-align:right;border-collapse:collapse}td,th{padding:8px 4px;border-bottom:1px solid var(--line)}td:first-child,th:first-child{text-align:left}th{font-weight:400;color:#adb6c3}
+[hidden]{display:none!important}@media(max-width:850px){article{grid-template-columns:1fr;gap:12px}main{padding:16px}h1{font-size:39px}button,select{font-size:13px;padding:8px}table{font-size:13px}}
+</style>
+<!--IMPORTS-->
+<main>
+<header><div><small>Last Train &nbsp; / &nbsp; Alpha 6H</small><h1>Between observations</h1></div>
+<select id=route aria-label="Route"><option value=0>Outbound · 720 steps</option><option value=1>Return · 360 steps</option></select></header>
+<article><div><div id=scene><img id=photo alt="The railway cutting at the selected step"><span id=tag></span><span id=wait hidden>Preparing WebGL…</span></div>
+<nav id=modes><button data-m=adaptive>Adaptive</button><button data-m=truth>Every step</button><button data-m=fixed>Fixed interval</button></nav>
+<p id=quality class=quiet></p></div>
+<aside><small>Three clocks</small><div id=counters class=row><div>World<strong id=world></strong></div><div>Reviews<strong id=mind></strong></div><div>Forecast<strong id=branch></strong></div></div>
+<hr><h2 id=status></h2><p id=detail></p>
+<small>Rock detail &nbsp; / &nbsp; 22–42 m</small><div id=tiles></div><p class=quiet>Amber patches use dense geometry. Each patch spans four metres along the track.</p>
+<button id=miss>Next disagreement →</button></aside></article>
+<hr>
+<div class=row><small>Observation timeline</small><span id=ticks></span></div>
+<canvas id=strip width=2160 height=140></canvas>
+<input type=range min=0 id=cursor aria-label="World step">
+<div class=row><div class=quiet>Amber shows adaptive reviews. Blue shows periodic reviews. Red marks adaptive disagreements.</div><div><button id=back aria-label="Previous step">−1</button> <button id=next aria-label="Next step">+1</button></div></div>
+<nav id=events></nav>
+<hr><h2>Route totals</h2><table><thead><tr><th>Policy</th><th>Reviews</th><th>Steps differing</th><th>Missed patches</th></tr></thead><tbody id=totals></tbody></table>
+<p id=summary></p>
+<p class=quiet>The world clock counts camera steps. A review runs the observer once. Forecasts count isolated steps of predicted motion and never advance the world. The clocks above follow the adaptive run. Scrubbing replays logged decisions. Captured disagreements work offline, and other steps render locally with WebGL 2.</p></main>
+<script>
+const data=/*DATA*/,el=id=>document.getElementById(id)
+let j=0,i=233,mode='adaptive',r,report,loading,token=0
+const names={adaptive:'Adaptive',truth:'Every step',fixed:'Fixed interval'}
+const scene=el('scene'),photo=el('photo'),wait=el('wait')
+async function display(q,m){
+ const n=++token,key=j+'-'+i+'-'+m
+ if(window.cut)cut.renderer.domElement.hidden=true
+ photo.hidden=true
+ if(data.images[key]){photo.src=data.images[key];photo.hidden=false;wait.hidden=true;return}
+ wait.hidden=false
+ try{
+  if(!loading){
+   const url=URL.createObjectURL(new Blob([data.script],{type:'text/javascript'}))
+   loading=import(url).then(()=>{cut.resize(768);cut.set('G');cut.renderer.domElement.hidden=true;scene.append(cut.renderer.domElement)}).finally(()=>URL.revokeObjectURL(url))
+  }
+  await loading
+  if(n!==token)return
+  cut.observer.override=Array.from(m,k=>Number(k==='H'))
+  __mojCapture.hover({...q,live:true})
+  cut.renderer.domElement.hidden=false;wait.hidden=true
+ }catch(e){if(n===token)wait.textContent='WebGL unavailable. Choose Next disagreement for a captured frame.'}
+}
+function strip(){
+ const c=el('strip'),ctx=c.getContext('2d'),w=c.width/r.frames.length
+ ctx.fillStyle='#1e2531';ctx.fillRect(0,0,c.width,c.height)
+ for(const [k,a] of r.adaptive.log.entries()){
+  if(a.reason){ctx.fillStyle='#ffb870';ctx.fillRect(w*k,8,Math.max(2,w*.74),53)}
+  if(r.fixed.log[k].reason){ctx.fillStyle='#80b3db';ctx.fillRect(w*k,85,Math.max(2,w*.74),45)}
+  if(a.mask!==r.truth[k]){ctx.fillStyle='#ff685a';ctx.fillRect(w*k-2,61,w+4,24)}
+ }
+ ctx.fillStyle='white';ctx.fillRect(i*w,0,4,140)
+}
+function seek(t){
+ i=Math.min(r.frames.length-1,Math.max(t,0))
+ const a=r.adaptive.log[i],q=r.frames[i],all=r.truth[i],f=r.fixed.log[i],masks={adaptive:a.mask,truth:all,fixed:f.mask}
+ el('cursor').value=i;el('ticks').textContent='Step '+(i+1)+' / '+r.frames.length+' · '+q.label
+ el('tag').textContent=names[mode]+' · '+q.label
+ el('world').textContent=a.world;el('mind').textContent=a.cognitive;el('branch').textContent=a.branch
+ const why={start:'First observation',movement:'Motion budget reached',deadline:'Forecast expired',cut:'Sudden turn',contact:'Contact requested',release:'Contact released'}
+ el('status').textContent=why[a.reason]||'Reusing the last decision'
+ let k=i
+ while(k>0&&!r.adaptive.log[k].reason)k--
+ el('detail').textContent='Last review at step '+(k+1)+'. Next due at '+a.due+' unless movement or contact intervenes.'
+ el('tiles').innerHTML=Object.keys(names).map(key=>'<div>'+({truth:'Every step',adaptive:'Adaptive',fixed:'Fixed'})[key]+[...masks[key]].map(c=>'<i class="'+(c==='H'?'high':'')+'"></i>').join('')+'</div>').join('')
+ const change=report.changes.find(c=>c.tick===i+1)
+ el('quality').textContent=change?'Adaptive differs from every step at '+change.pixels.toLocaleString('en-US')+' pixels. Mean RGB error is '+change.mae.toFixed(3)+' / 255.':'Adaptive and every step chose identical geometry.'
+ for(const b of el('modes').children)b.classList.toggle('active',b.dataset.m===mode)
+ strip();display(q,masks[mode])
+}
+function setup(){
+ r=data.runs[j];report=data.results[j];el('cursor').max=r.frames.length-1
+ const a=r.adaptive,f=r.fixed,v=r.movement
+ el('totals').innerHTML=[['Every step',r.frames.length,0,0],['Every '+f.period+' steps + interrupts',f.calls,f.wrong,f.under],['Adaptive',a.calls,a.wrong,a.under],['Without forecasts',v.calls,v.wrong,v.under]].map(row=>'<tr>'+row.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')
+ el('summary').textContent='Removing forecasts saved '+(a.calls-v.calls)+' reviews. It changed '+v.different+' geometry decisions on this route.'
+ el('events').replaceChildren()
+ r.frames.forEach((q,k)=>{
+  if(k&&r.frames[k-1].label===q.label)return
+  const b=document.createElement('button');b.textContent=q.label;b.onclick=()=>seek(k);el('events').append(b)
+ })
+ seek(report.changes.reduce((a,b)=>a.mae>b.mae?a:b).tick-1)
+}
+el('route').onchange=e=>{j=+e.target.value;setup()}
+el('miss').onclick=()=>seek((report.changes.find(c=>c.tick>i+1)||report.changes[0]).tick-1)
+el('cursor').oninput=e=>seek(+e.target.value)
+el('strip').onclick=e=>seek(Math.floor(e.offsetX/el('strip').clientWidth*r.frames.length))
+el('next').onclick=()=>seek(i+1);el('back').onclick=()=>seek(i-1)
+for(const b of el('modes').children)b.onclick=()=>{mode=b.dataset.m;seek(i)}
+setup()
+</script></html>

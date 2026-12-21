@@ -1,0 +1,157 @@
+[
+  {
+    "steps": 720,
+    "adaptive": {
+      "period": 0,
+      "calls": 107,
+      "wrong": 10,
+      "under": 1,
+      "over": 9,
+      "longest": 5,
+      "worst": 95,
+      "peak": 126.94,
+      "branch": 799
+    },
+    "fixed": {
+      "period": 7,
+      "calls": 105,
+      "wrong": 20,
+      "under": 7,
+      "over": 13,
+      "longest": 5,
+      "worst": 605,
+      "peak": 3085.22,
+      "branch": 0
+    },
+    "movement": {
+      "period": 0,
+      "calls": 104,
+      "wrong": 10,
+      "under": 1,
+      "over": 9,
+      "longest": 5,
+      "worst": 95,
+      "peak": 126.94,
+      "branch": 0,
+      "different": 0
+    },
+    "changes": [
+      {
+        "tick": 96,
+        "mae": 0.121493,
+        "pixels": 5124
+      },
+      {
+        "tick": 100,
+        "mae": 0.124626,
+        "pixels": 5275
+      },
+      {
+        "tick": 234,
+        "mae": 0.3746,
+        "pixels": 34429
+      },
+      {
+        "tick": 235,
+        "mae": 0.309994,
+        "pixels": 31025
+      },
+      {
+        "tick": 236,
+        "mae": 0.253293,
+        "pixels": 27540
+      },
+      {
+        "tick": 237,
+        "mae": 0.21202,
+        "pixels": 23926
+      },
+      {
+        "tick": 238,
+        "mae": 0.168421,
+        "pixels": 20134
+      },
+      {
+        "tick": 578,
+        "mae": 0.246894,
+        "pixels": 13883
+      },
+      {
+        "tick": 663,
+        "mae": 0.341978,
+        "pixels": 28592
+      },
+      {
+        "tick": 664,
+        "mae": 0.242444,
+        "pixels": 22861
+      }
+    ],
+    "fixedPeakScoreFrame": {
+      "tick": 606,
+      "mae": 1.200412,
+      "pixels": 61881
+    },
+    "meanError": 0.0033274
+  },
+  {
+    "steps": 360,
+    "adaptive": {
+      "period": 0,
+      "calls": 114,
+      "wrong": 3,
+      "under": 2,
+      "over": 1,
+      "longest": 2,
+      "worst": 261,
+      "peak": 708.81,
+      "branch": 412
+    },
+    "fixed": {
+      "period": 3,
+      "calls": 120,
+      "wrong": 9,
+      "under": 5,
+      "over": 4,
+      "longest": 2,
+      "worst": 158,
+      "peak": 2805.83,
+      "branch": 0
+    },
+    "movement": {
+      "period": 0,
+      "calls": 113,
+      "wrong": 3,
+      "under": 2,
+      "over": 1,
+      "longest": 2,
+      "worst": 261,
+      "peak": 708.81,
+      "branch": 0,
+      "different": 0
+    },
+    "changes": [
+      {
+        "tick": 99,
+        "mae": 0.117261,
+        "pixels": 13165
+      },
+      {
+        "tick": 261,
+        "mae": 0.470746,
+        "pixels": 40768
+      },
+      {
+        "tick": 262,
+        "mae": 0.563105,
+        "pixels": 46437
+      }
+    ],
+    "fixedPeakScoreFrame": {
+      "tick": 159,
+      "mae": 1.074338,
+      "pixels": 57005
+    },
+    "meanError": 0.0031975
+  }
+]
