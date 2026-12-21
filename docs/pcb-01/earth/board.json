@@ -1,0 +1,584 @@
+{
+  "nodes": [
+    {
+      "id": "evening",
+      "label": "Evening tickets",
+      "purpose": "Freeze 400 site and time inputs, inherited rules, history and initial decisions.",
+      "evidence": [
+        "docs/world-alpha4m/store.py",
+        "docs/world-alpha4l/propagation.py",
+        "docs/world-alpha4n/record.py"
+      ],
+      "status": "observed"
+    },
+    {
+      "id": "edit",
+      "label": "Submitted edits",
+      "purpose": "Introduce a reading, restriction or preference with a scope and an end revision. An empty batch is valid.",
+      "evidence": [
+        "docs/world-alpha4m/events.py",
+        "docs/world-alpha4n/record.py"
+      ],
+      "status": "observed"
+    },
+    {
+      "id": "admission",
+      "label": "Revision checks",
+      "purpose": "Check the expected head, provider versions and rule shape inside the transaction.",
+      "evidence": [
+        "docs/world-alpha4m/store.py",
+        "docs/world-alpha4m/test_store.py"
+      ],
+      "status": "observed"
+    },
+    {
+      "id": "rules",
+      "label": "Rule lifetimes",
+      "purpose": "Find retiring rules and assemble the ordered rules still in force, including any new ones.",
+      "evidence": [
+        "docs/world-alpha4m/store.py",
+        "docs/world-alpha4m/test_store.py"
+      ],
+      "status": "observed"
+    },
+    {
+      "id": "index",
+      "label": "Dependency index",
+      "purpose": "Find online tickets by site, requested accent or route fog dependency, and time range.",
+      "evidence": [
+        "docs/world-alpha4m/store.py",
+        "docs/world-alpha4m/test_store.py"
+      ],
+      "status": "observed"
+    },
+    {
+      "id": "lookup",
+      "label": "Decision reuse",
+      "purpose": "Look up a ticket under its effective readings, restrictions and ordered preferences.",
+      "evidence": [
+        "docs/world-alpha4m/store.py",
+        "docs/world-alpha4m/test_store.py"
+      ],
+      "status": "observed"
+    },
+    {
+      "id": "menu",
+      "label": "Legal menu and path",
+      "purpose": "Resolve permitted accents and passage duty before ranking.",
+      "evidence": [
+        "docs/world-alpha4m/store.py",
+        "docs/world-alpha4l/propagation.py"
+      ],
+      "status": "observed"
+    },
+    {
+      "id": "rank",
+      "label": "Accent choice",
+      "purpose": "Apply inherited judgment and eligible local preferences, leaving some choices open.",
+      "evidence": [
+        "docs/world-alpha4m/store.py",
+        "docs/world-alpha4l/propagation.py",
+        "docs/world-alpha4n/record.py"
+      ],
+      "status": "observed"
+    },
+    {
+      "id": "stage",
+      "label": "Pending differences",
+      "purpose": "Save new cache entries and stage changes only where the output triple differs.",
+      "evidence": [
+        "docs/world-alpha4m/store.py",
+        "docs/world-alpha4n/record.py"
+      ],
+      "status": "observed"
+    },
+    {
+      "id": "publish",
+      "label": "Ledger transaction",
+      "purpose": "Commit policies, cache, rows, receipt and head together or discard pending effects.",
+      "evidence": [
+        "docs/world-alpha4m/store.py",
+        "docs/world-alpha4m/test_store.py",
+        "docs/world-alpha4n/record.py"
+      ],
+      "status": "observed"
+    },
+    {
+      "id": "replay",
+      "label": "All-row replay",
+      "purpose": "Evaluate the submitted program without memoization and compare all output fields.",
+      "evidence": [
+        "docs/world-alpha4n/record.py"
+      ],
+      "status": "observed"
+    },
+    {
+      "id": "judge",
+      "label": "Scope and intent checks",
+      "purpose": "Compare with the prescribed evening and score against simulated creator answers, tracking open choices separately.",
+      "evidence": [
+        "docs/world-alpha4n/record.py",
+        "docs/world-alpha4m/oracle.py"
+      ],
+      "status": "observed"
+    },
+    {
+      "id": "record",
+      "label": "Execution record",
+      "purpose": "Group observed calls and SQL counts with the final outcome and audit results for playback.",
+      "evidence": [
+        "docs/world-alpha4n/record.py",
+        "control/lib/machine/execution.json",
+        "docs/world-alpha4n/execution.test.mjs"
+      ],
+      "status": "observed"
+    },
+    {
+      "id": "rock",
+      "label": "Rock properties",
+      "purpose": "Calculate material, joints and local relief from track distance and height.",
+      "evidence": [
+        "docs/world-alpha6f/cliff.js"
+      ],
+      "status": "observed"
+    },
+    {
+      "id": "base",
+      "label": "Coarse wall",
+      "purpose": "Interpolate the large wall shape over 25 cm triangles.",
+      "evidence": [
+        "docs/world-alpha6f/cliff.js"
+      ],
+      "status": "observed"
+    },
+    {
+      "id": "face",
+      "label": "Relief samples",
+      "purpose": "Add local rock relief to the coarse wall at a specified coordinate.",
+      "evidence": [
+        "docs/world-alpha6f/cliff.js"
+      ],
+      "status": "observed"
+    },
+    {
+      "id": "touch",
+      "label": "Contact surface",
+      "purpose": "Interpolate displaced vertices spaced 6.25 cm apart to answer contact queries.",
+      "evidence": [
+        "docs/world-alpha6f/cliff.js"
+      ],
+      "status": "observed"
+    },
+    {
+      "id": "sight",
+      "label": "Visible samples",
+      "purpose": "Project coarse triangles into a small depth buffer and identify visible rock coordinates.",
+      "evidence": [
+        "docs/world-alpha6g/observer.js"
+      ],
+      "status": "observed"
+    },
+    {
+      "id": "score",
+      "label": "Visible discrepancy",
+      "purpose": "Accumulate predicted screen shift, outline, motion and light differences per patch.",
+      "evidence": [
+        "docs/world-alpha6g/observer.js"
+      ],
+      "status": "observed"
+    },
+    {
+      "id": "request",
+      "label": "Contact demand",
+      "purpose": "Compare contact with coarse geometry at a requested location, even out of view.",
+      "evidence": [
+        "docs/world-alpha6g/observer.js",
+        "docs/world-alpha6f/cliff.js"
+      ],
+      "status": "observed"
+    },
+    {
+      "id": "selection",
+      "label": "Detail weights",
+      "purpose": "Select detail from visible discrepancy or contact, including neighbours near a contact seam.",
+      "evidence": [
+        "docs/world-alpha6g/observer.js"
+      ],
+      "status": "observed"
+    },
+    {
+      "id": "mesh",
+      "label": "Dense patch geometry",
+      "purpose": "Build indexed triangles with a displacement per vertex, independently testable by raycast.",
+      "evidence": [
+        "docs/world-alpha6f/cliff.js"
+      ],
+      "status": "observed"
+    },
+    {
+      "id": "display",
+      "label": "Live patch display",
+      "purpose": "Use selected geometry and transition weights to draw the cutting.",
+      "evidence": [
+        "docs/world-alpha6g/page.mjs",
+        "docs/world-alpha6f/cliff.js"
+      ],
+      "status": "inferred"
+    }
+  ],
+  "edges": [
+    {
+      "from": "evening",
+      "to": "index",
+      "relation": "Online requests and route flags populate the postings once.",
+      "evidence": [
+        "docs/world-alpha4m/store.py",
+        "docs/world-alpha4m/test_store.py"
+      ],
+      "status": "observed"
+    },
+    {
+      "from": "evening",
+      "to": "lookup",
+      "relation": "Initial decisions seed the cache under the unmodified inputs.",
+      "evidence": [
+        "docs/world-alpha4m/store.py"
+      ],
+      "status": "observed"
+    },
+    {
+      "from": "edit",
+      "to": "admission",
+      "relation": "The batch supplies a base revision and zero or more policies.",
+      "evidence": [
+        "docs/world-alpha4m/events.py",
+        "docs/world-alpha4n/record.py"
+      ],
+      "status": "observed"
+    },
+    {
+      "from": "publish",
+      "to": "admission",
+      "relation": "The committed head becomes the base for the next attempt.",
+      "evidence": [
+        "docs/world-alpha4m/store.py",
+        "docs/world-alpha4m/test_store.py"
+      ],
+      "status": "observed"
+    },
+    {
+      "from": "admission",
+      "to": "rules",
+      "relation": "Accepted inputs and target revision determine the next active set.",
+      "evidence": [
+        "docs/world-alpha4m/store.py"
+      ],
+      "status": "observed"
+    },
+    {
+      "from": "rules",
+      "to": "index",
+      "relation": "Both retiring and incoming scopes trigger dependency searches.",
+      "evidence": [
+        "docs/world-alpha4m/store.py"
+      ],
+      "status": "observed"
+    },
+    {
+      "from": "index",
+      "to": "lookup",
+      "relation": "The union of affected row IDs bounds lookups.",
+      "evidence": [
+        "docs/world-alpha4m/store.py",
+        "docs/world-alpha4n/record.py"
+      ],
+      "status": "observed"
+    },
+    {
+      "from": "rules",
+      "to": "lookup",
+      "relation": "Only applicable rules and effective readings contribute to the key.",
+      "evidence": [
+        "docs/world-alpha4m/store.py"
+      ],
+      "status": "observed"
+    },
+    {
+      "from": "lookup",
+      "to": "menu",
+      "relation": "Misses require fresh evaluation.",
+      "evidence": [
+        "docs/world-alpha4m/store.py",
+        "docs/world-alpha4n/record.py"
+      ],
+      "status": "observed"
+    },
+    {
+      "from": "rules",
+      "to": "menu",
+      "relation": "Reading overrides and privacy blocks affect what is permitted.",
+      "evidence": [
+        "docs/world-alpha4m/store.py",
+        "docs/world-alpha4l/propagation.py"
+      ],
+      "status": "observed"
+    },
+    {
+      "from": "menu",
+      "to": "rank",
+      "relation": "The permitted menu constrains each winner.",
+      "evidence": [
+        "docs/world-alpha4m/store.py",
+        "docs/world-alpha4l/propagation.py"
+      ],
+      "status": "observed"
+    },
+    {
+      "from": "rules",
+      "to": "rank",
+      "relation": "Applicable rank rules can prefer only available accents.",
+      "evidence": [
+        "docs/world-alpha4m/store.py"
+      ],
+      "status": "observed"
+    },
+    {
+      "from": "lookup",
+      "to": "stage",
+      "relation": "Hits supply complete values for comparison with current rows.",
+      "evidence": [
+        "docs/world-alpha4m/store.py",
+        "docs/world-alpha4n/record.py"
+      ],
+      "status": "observed"
+    },
+    {
+      "from": "rank",
+      "to": "stage",
+      "relation": "Fresh triples supply cache inserts and candidate replacements.",
+      "evidence": [
+        "docs/world-alpha4m/store.py",
+        "docs/world-alpha4n/record.py"
+      ],
+      "status": "observed"
+    },
+    {
+      "from": "rules",
+      "to": "publish",
+      "relation": "New policies and expiry identities enter the transaction even when no row changes.",
+      "evidence": [
+        "docs/world-alpha4m/store.py",
+        "docs/world-alpha4m/test_store.py"
+      ],
+      "status": "observed"
+    },
+    {
+      "from": "stage",
+      "to": "publish",
+      "relation": "The receipt includes hits, misses and before-and-after changes.",
+      "evidence": [
+        "docs/world-alpha4m/store.py",
+        "docs/world-alpha4n/record.py"
+      ],
+      "status": "observed"
+    },
+    {
+      "from": "publish",
+      "to": "replay",
+      "relation": "Read the surviving head, active rules and actual outputs after the attempt.",
+      "evidence": [
+        "docs/world-alpha4n/record.py"
+      ],
+      "status": "observed"
+    },
+    {
+      "from": "publish",
+      "to": "judge",
+      "relation": "The surviving revision selects the comparison case and committed decisions.",
+      "evidence": [
+        "docs/world-alpha4n/record.py",
+        "docs/world-alpha4m/oracle.py"
+      ],
+      "status": "observed"
+    },
+    {
+      "from": "evening",
+      "to": "judge",
+      "relation": "The fixture supplies the locations, history and scenario for the prescribed comparison.",
+      "evidence": [
+        "docs/world-alpha4m/oracle.py"
+      ],
+      "status": "observed"
+    },
+    {
+      "from": "publish",
+      "to": "record",
+      "relation": "The observer captures the transaction outcome, including forced rollback.",
+      "evidence": [
+        "docs/world-alpha4n/record.py",
+        "control/lib/machine/execution.json"
+      ],
+      "status": "observed"
+    },
+    {
+      "from": "replay",
+      "to": "record",
+      "relation": "Record differences against full evaluation.",
+      "evidence": [
+        "docs/world-alpha4n/record.py",
+        "control/lib/machine/execution.json"
+      ],
+      "status": "observed"
+    },
+    {
+      "from": "judge",
+      "to": "record",
+      "relation": "Record scope deviations, wrong choices and unresolved totals.",
+      "evidence": [
+        "docs/world-alpha4n/record.py",
+        "control/lib/machine/execution.json"
+      ],
+      "status": "observed"
+    },
+    {
+      "from": "rock",
+      "to": "face",
+      "relation": "Local relief supplies the displacement.",
+      "evidence": [
+        "docs/world-alpha6f/cliff.js"
+      ],
+      "status": "observed"
+    },
+    {
+      "from": "base",
+      "to": "face",
+      "relation": "The coarse position anchors the displaced position.",
+      "evidence": [
+        "docs/world-alpha6f/cliff.js"
+      ],
+      "status": "observed"
+    },
+    {
+      "from": "face",
+      "to": "touch",
+      "relation": "Three sampled positions define the contact triangle.",
+      "evidence": [
+        "docs/world-alpha6f/cliff.js"
+      ],
+      "status": "observed"
+    },
+    {
+      "from": "base",
+      "to": "sight",
+      "relation": "Coarse mesh positions provide camera projection inputs.",
+      "evidence": [
+        "docs/world-alpha6f/cliff.js",
+        "docs/world-alpha6g/observer.js"
+      ],
+      "status": "observed"
+    },
+    {
+      "from": "sight",
+      "to": "score",
+      "relation": "Visible coordinates address a 12.5 cm sampling lattice.",
+      "evidence": [
+        "docs/world-alpha6g/observer.js"
+      ],
+      "status": "observed"
+    },
+    {
+      "from": "face",
+      "to": "score",
+      "relation": "Predicted displacement and shadow changes use sampled face values.",
+      "evidence": [
+        "docs/world-alpha6g/observer.js"
+      ],
+      "status": "observed"
+    },
+    {
+      "from": "base",
+      "to": "score",
+      "relation": "Coarse positions supply the comparison values.",
+      "evidence": [
+        "docs/world-alpha6g/observer.js"
+      ],
+      "status": "observed"
+    },
+    {
+      "from": "touch",
+      "to": "request",
+      "relation": "The dense surface supplies the contact answer.",
+      "evidence": [
+        "docs/world-alpha6g/observer.js",
+        "docs/world-alpha6f/cliff.js"
+      ],
+      "status": "observed"
+    },
+    {
+      "from": "base",
+      "to": "request",
+      "relation": "The coarse approximation sets the baseline for error in millimetres.",
+      "evidence": [
+        "docs/world-alpha6g/observer.js",
+        "docs/world-alpha6f/cliff.js"
+      ],
+      "status": "observed"
+    },
+    {
+      "from": "request",
+      "to": "selection",
+      "relation": "A discrepancy above 10 mm forces local detail independent of visibility.",
+      "evidence": [
+        "docs/world-alpha6g/observer.js"
+      ],
+      "status": "observed"
+    },
+    {
+      "from": "score",
+      "to": "selection",
+      "relation": "A visual score of at least 120 also requests detail.",
+      "evidence": [
+        "docs/world-alpha6g/observer.js"
+      ],
+      "status": "observed"
+    },
+    {
+      "from": "rock",
+      "to": "mesh",
+      "relation": "Sampled relief supplies per-vertex offsets.",
+      "evidence": [
+        "docs/world-alpha6f/cliff.js"
+      ],
+      "status": "observed"
+    },
+    {
+      "from": "base",
+      "to": "mesh",
+      "relation": "The grid starts at the same coarse wall positions.",
+      "evidence": [
+        "docs/world-alpha6f/cliff.js"
+      ],
+      "status": "observed"
+    },
+    {
+      "from": "mesh",
+      "to": "display",
+      "relation": "Dense geometry is available to replace a coarse patch.",
+      "evidence": [
+        "docs/world-alpha6f/cliff.js",
+        "docs/world-alpha6g/page.mjs"
+      ],
+      "status": "inferred"
+    },
+    {
+      "from": "selection",
+      "to": "display",
+      "relation": "Mode G uses positive weights to choose detailed patches.",
+      "evidence": [
+        "docs/world-alpha6g/page.mjs",
+        "docs/world-alpha6g/observer.js"
+      ],
+      "status": "inferred"
+    }
+  ]
+}

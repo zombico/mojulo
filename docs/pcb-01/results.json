@@ -1,0 +1,379 @@
+{
+  "earth": {
+    "nodes": 23,
+    "edges": 37,
+    "pairs": 37,
+    "weak": 2,
+    "strong": 16,
+    "cycles": [
+      [
+        "admission",
+        "index",
+        "lookup",
+        "menu",
+        "publish",
+        "rank",
+        "rules",
+        "stage"
+      ]
+    ],
+    "branches": 7,
+    "joins": 15,
+    "degree": [
+      [
+        6,
+        "rules"
+      ],
+      [
+        6,
+        "publish"
+      ],
+      [
+        5,
+        "lookup"
+      ],
+      [
+        5,
+        "base"
+      ],
+      [
+        4,
+        "score"
+      ]
+    ]
+  },
+  "sky": {
+    "nodes": 18,
+    "edges": 36,
+    "pairs": 36,
+    "weak": 1,
+    "strong": 5,
+    "cycles": [
+      [
+        "anchors",
+        "audience",
+        "decision",
+        "direction",
+        "look",
+        "owner",
+        "record",
+        "rehearsal",
+        "scope",
+        "score",
+        "site",
+        "takes",
+        "views",
+        "voices"
+      ]
+    ],
+    "branches": 11,
+    "joins": 11,
+    "degree": [
+      [
+        6,
+        "rehearsal"
+      ],
+      [
+        6,
+        "decision"
+      ],
+      [
+        5,
+        "voices"
+      ],
+      [
+        5,
+        "takes"
+      ],
+      [
+        5,
+        "owner"
+      ]
+    ]
+  },
+  "aligned": {
+    "aligned": 5,
+    "comparable": [
+      2,
+      4
+    ],
+    "direct": [
+      [
+        [
+          "publish",
+          "record"
+        ],
+        [
+          "owner",
+          "record"
+        ]
+      ]
+    ],
+    "reverse": [],
+    "via": [
+      [
+        [
+          [
+            "rules",
+            "publish"
+          ],
+          [
+            "scope",
+            "score",
+            "look",
+            "decision",
+            "owner"
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            "takes",
+            "owner"
+          ],
+          [
+            "edit",
+            "admission",
+            "rules",
+            "publish"
+          ]
+        ]
+      ]
+    ]
+  },
+  "strict": {
+    "aligned": 3,
+    "comparable": [
+      1,
+      0
+    ],
+    "direct": [],
+    "reverse": [],
+    "via": [
+      [
+        [
+          [
+            "rules",
+            "publish"
+          ],
+          [
+            "scope",
+            "score",
+            "look",
+            "decision",
+            "owner"
+          ]
+        ]
+      ],
+      []
+    ]
+  },
+  "leaveOneOut": {
+    "rules": 1,
+    "publish": 0,
+    "selection": 1,
+    "record": 0,
+    "edit": 1
+  },
+  "overlay": {
+    "nodes": 36,
+    "edges": 72,
+    "pairs": 72,
+    "weak": 1,
+    "strong": 15,
+    "cycles": [
+      [
+        "e-admission",
+        "e-edit",
+        "e-index",
+        "e-judge",
+        "e-lookup",
+        "e-menu",
+        "e-publish",
+        "e-rank",
+        "e-record",
+        "e-replay",
+        "e-rules",
+        "e-selection",
+        "e-stage",
+        "s-anchors",
+        "s-audience",
+        "s-decision",
+        "s-direction",
+        "s-look",
+        "s-rehearsal",
+        "s-score",
+        "s-site",
+        "s-voices"
+      ]
+    ],
+    "branches": 18,
+    "joins": 24,
+    "degree": [
+      [
+        10,
+        "e-publish"
+      ],
+      [
+        8,
+        "e-rules"
+      ],
+      [
+        7,
+        "e-selection"
+      ],
+      [
+        6,
+        "s-rehearsal"
+      ],
+      [
+        6,
+        "s-decision"
+      ]
+    ],
+    "cutVertices": {
+      "e-selection": [
+        9,
+        26
+      ],
+      "s-rehearsal": [
+        1,
+        34
+      ]
+    }
+  },
+  "strictOverlay": {
+    "nodes": 38,
+    "edges": 73,
+    "pairs": 73,
+    "weak": 1,
+    "strong": 19,
+    "cycles": [
+      [
+        "e-admission",
+        "e-index",
+        "e-lookup",
+        "e-menu",
+        "e-publish",
+        "e-rank",
+        "e-rules",
+        "e-selection",
+        "e-stage",
+        "s-anchors",
+        "s-audience",
+        "s-decision",
+        "s-direction",
+        "s-look",
+        "s-record",
+        "s-rehearsal",
+        "s-score",
+        "s-site",
+        "s-takes",
+        "s-voices"
+      ]
+    ],
+    "branches": 18,
+    "joins": 25,
+    "degree": [
+      [
+        11,
+        "e-publish"
+      ],
+      [
+        8,
+        "e-rules"
+      ],
+      [
+        7,
+        "e-selection"
+      ],
+      [
+        6,
+        "s-rehearsal"
+      ],
+      [
+        6,
+        "s-decision"
+      ]
+    ],
+    "cutVertices": {
+      "e-admission": [
+        1,
+        36
+      ],
+      "e-selection": [
+        9,
+        28
+      ],
+      "s-rehearsal": [
+        1,
+        36
+      ]
+    }
+  },
+  "alternateSite": {
+    "nodes": 35,
+    "edges": 72,
+    "pairs": 72,
+    "weak": 1,
+    "strong": 13,
+    "cycles": [
+      [
+        "e-admission",
+        "e-edit",
+        "e-index",
+        "e-judge",
+        "e-lookup",
+        "e-menu",
+        "e-publish",
+        "e-rank",
+        "e-record",
+        "e-replay",
+        "e-request",
+        "e-rules",
+        "e-selection",
+        "e-stage",
+        "e-touch",
+        "s-anchors",
+        "s-audience",
+        "s-decision",
+        "s-direction",
+        "s-look",
+        "s-rehearsal",
+        "s-score",
+        "s-voices"
+      ]
+    ],
+    "branches": 18,
+    "joins": 25,
+    "degree": [
+      [
+        10,
+        "e-publish"
+      ],
+      [
+        8,
+        "e-rules"
+      ],
+      [
+        7,
+        "e-selection"
+      ],
+      [
+        6,
+        "s-rehearsal"
+      ],
+      [
+        6,
+        "s-decision"
+      ]
+    ],
+    "cutVertices": {
+      "s-rehearsal": [
+        1,
+        33
+      ]
+    }
+  }
+}
