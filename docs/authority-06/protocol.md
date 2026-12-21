@@ -1,0 +1,7 @@
+# Frozen design
+
+Six fresh independent contexts, same default model, one submission each. Cedar, dune and iris receive brief.txt. Bay, elm and fern receive guided.txt. The sole difference is a domain-neutral paraphrase derived from the observer rule in Authority 05. No prior examples, director feedback, private labels or permission profiles. Names and arm assignments are fixed before generation.
+
+The invented director requires the composition at the first accessible sample for arrival, garden and receiver, even if nothing qualifying is present. Solo explicitly allows waiting until the first visible dancer. Each task has six annotated sample types. Test all 216 three-sample sequences as individual takes and in competition against two tied valid alternatives. Count exact choices, wrong choices, deferrals and runtime failures separately. Report the subset on which first access and first perceived content disagree, alongside all cases. Score subjects separately. An exact task requires all 432 choices. A late reveal accepted at solo is correct even though it would fail the other rule.
+
+These are correlated deterministic cases, not independent participants. Compare three agents per arm descriptively. Evidence of incremental benefit requires better guided results on distinguishing inputs. If controls already solve the task, report a ceiling. No effect on this test does not imply general futility. This is an offline test of selecting among supplied takes, not a renderer or perception model.
