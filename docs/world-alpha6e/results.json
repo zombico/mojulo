@@ -1,0 +1,907 @@
+{
+ "specs": [
+  {
+   "id": "projected_gauge",
+   "title": "Rail crown spacing at row 960",
+   "reason": "The apparent track width sets foreground scale even when both rails have the right direction.",
+   "region": [
+    700,
+    930,
+    1300,
+    991
+   ],
+   "unit": "px",
+   "prediction": "Shifting only the right rail 20 px right increases the spacing by about 20 px.",
+   "limitation": "Assumes the reflective crowns remain visible within the two search strips. A continuous bright sleeper edge could attract the detector."
+  },
+  {
+   "id": "amber_footprint",
+   "title": "Area of the main amber pool on the platform",
+   "reason": "Light should spread across multiple paving stones between the bench and platform edge.",
+   "region": [
+    330,
+    710,
+    555,
+    850
+   ],
+   "unit": "px\u00b2",
+   "prediction": "Broadening the station lamp footprint while keeping peak intensity fixed increases the amber area.",
+   "limitation": "Counts only the portion within the paving crop. Exposure and surface color also influence the threshold."
+  },
+  {
+   "id": "high_hamlet_y",
+   "title": "Height of the uppermost settlement lights",
+   "reason": "The highest cluster of small windows locates the inhabited hillside relative to the ridges above it.",
+   "region": [
+    1240,
+    335,
+    1536,
+    480
+   ],
+   "unit": "px from top",
+   "prediction": "Moving the uppermost houses down by 20 px increases the row by roughly 20 px.",
+   "limitation": "Uses up to five warm peaks. The bottom of the crop is returned if none survive. Haze can hide the highest windows."
+  }
+ ],
+ "rows": {
+  "reference": {
+   "values": [
+    298.0,
+    16133.0,
+    388.0
+   ],
+   "area": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "mae": 0.0,
+   "old": [
+    {
+     "warmth": 4.509,
+     "light": 79.137,
+     "depth": 42.954,
+     "relief": 4.662,
+     "direction": 36.578,
+     "restraint": 12.426,
+     "rhythm": 65.756
+    },
+    {
+     "warmth": 102.59,
+     "light": 174.498,
+     "depth": 83.987,
+     "relief": 6.496,
+     "direction": 48.497,
+     "restraint": 20.413,
+     "rhythm": 34.414
+    },
+    {
+     "warmth": -56.098,
+     "light": 81.834,
+     "depth": 22.311,
+     "relief": 2.675,
+     "direction": 14.583,
+     "restraint": 4.322,
+     "rhythm": 31.398
+    }
+   ],
+   "valid": [
+    true,
+    true,
+    true
+   ]
+  },
+  "base": {
+   "values": [
+    303.0,
+    5336.0,
+    400.0
+   ],
+   "area": [
+    25.9798,
+    32.7426,
+    24.56
+   ],
+   "mae": 26.48699,
+   "old": [
+    {
+     "warmth": 9.43,
+     "light": 94.059,
+     "depth": 42.873,
+     "relief": 3.284,
+     "direction": 25.179,
+     "restraint": 6.929,
+     "rhythm": 67.575
+    },
+    {
+     "warmth": 56.694,
+     "light": 143.688,
+     "depth": 61.933,
+     "relief": 7.517,
+     "direction": 27.632,
+     "restraint": 25.213,
+     "rhythm": 72.923
+    },
+    {
+     "warmth": -45.861,
+     "light": 103.379,
+     "depth": 32.969,
+     "relief": 1.999,
+     "direction": 21.973,
+     "restraint": 4.159,
+     "rhythm": 41.669
+    }
+   ],
+   "valid": [
+    true,
+    true,
+    true
+   ]
+  },
+  "shift": {
+   "values": [
+    303.0,
+    5319.0,
+    400.0
+   ],
+   "area": [
+    23.2268,
+    30.9136,
+    24.5709
+   ],
+   "mae": 26.49087,
+   "old": [
+    {
+     "warmth": 8.337,
+     "light": 94.046,
+     "depth": 32.218,
+     "relief": 3.188,
+     "direction": 24.186,
+     "restraint": 6.626,
+     "rhythm": 69.649
+    },
+    {
+     "warmth": 56.753,
+     "light": 144.544,
+     "depth": 60.436,
+     "relief": 7.548,
+     "direction": 28.3,
+     "restraint": 25.235,
+     "rhythm": 74.521
+    },
+    {
+     "warmth": -45.847,
+     "light": 103.404,
+     "depth": 33.024,
+     "relief": 1.981,
+     "direction": 22.883,
+     "restraint": 4.243,
+     "rhythm": 40.967
+    }
+   ],
+   "valid": [
+    false,
+    false,
+    false
+   ]
+  },
+  "railSmall": {
+   "values": [
+    314.0,
+    5336.0,
+    400.0
+   ],
+   "area": [
+    26.14,
+    32.7426,
+    24.56
+   ],
+   "mae": 26.49248,
+   "old": [
+    {
+     "warmth": 9.446,
+     "light": 95.046,
+     "depth": 43.188,
+     "relief": 3.281,
+     "direction": 25.135,
+     "restraint": 7.011,
+     "rhythm": 69.785
+    },
+    {
+     "warmth": 56.694,
+     "light": 143.688,
+     "depth": 61.933,
+     "relief": 7.517,
+     "direction": 27.632,
+     "restraint": 25.213,
+     "rhythm": 72.923
+    },
+    {
+     "warmth": -45.861,
+     "light": 103.379,
+     "depth": 32.969,
+     "relief": 1.999,
+     "direction": 21.973,
+     "restraint": 4.159,
+     "rhythm": 41.669
+    }
+   ],
+   "valid": [
+    true,
+    true,
+    true
+   ]
+  },
+  "railLarge": {
+   "values": [
+    323.0,
+    5336.0,
+    400.0
+   ],
+   "area": [
+    25.9244,
+    32.7426,
+    24.56
+   ],
+   "mae": 26.48005,
+   "old": [
+    {
+     "warmth": 9.468,
+     "light": 95.484,
+     "depth": 43.675,
+     "relief": 3.281,
+     "direction": 25.921,
+     "restraint": 6.995,
+     "rhythm": 69.348
+    },
+    {
+     "warmth": 56.694,
+     "light": 143.688,
+     "depth": 61.933,
+     "relief": 7.517,
+     "direction": 27.632,
+     "restraint": 25.213,
+     "rhythm": 72.923
+    },
+    {
+     "warmth": -45.861,
+     "light": 103.379,
+     "depth": 32.969,
+     "relief": 1.999,
+     "direction": 21.973,
+     "restraint": 4.159,
+     "rhythm": 41.669
+    }
+   ],
+   "valid": [
+    true,
+    true,
+    true
+   ]
+  },
+  "railReverse": {
+   "values": [
+    283.0,
+    5336.0,
+    400.0
+   ],
+   "area": [
+    25.1467,
+    32.7426,
+    24.56
+   ],
+   "mae": 26.43812,
+   "old": [
+    {
+     "warmth": 9.381,
+     "light": 93.059,
+     "depth": 42.866,
+     "relief": 3.225,
+     "direction": 25.827,
+     "restraint": 6.784,
+     "rhythm": 70.969
+    },
+    {
+     "warmth": 56.694,
+     "light": 143.688,
+     "depth": 61.933,
+     "relief": 7.517,
+     "direction": 27.632,
+     "restraint": 25.213,
+     "rhythm": 72.923
+    },
+    {
+     "warmth": -45.861,
+     "light": 103.379,
+     "depth": 32.969,
+     "relief": 1.999,
+     "direction": 21.973,
+     "restraint": 4.159,
+     "rhythm": 41.669
+    }
+   ],
+   "valid": [
+    true,
+    true,
+    true
+   ]
+  },
+  "poolSmall": {
+   "values": [
+    303.0,
+    7699.0,
+    400.0
+   ],
+   "area": [
+    25.9858,
+    29.9252,
+    24.56
+   ],
+   "mae": 26.41037,
+   "old": [
+    {
+     "warmth": 9.452,
+     "light": 94.074,
+     "depth": 42.898,
+     "relief": 3.285,
+     "direction": 25.155,
+     "restraint": 6.921,
+     "rhythm": 67.608
+    },
+    {
+     "warmth": 67.452,
+     "light": 153.166,
+     "depth": 64.482,
+     "relief": 8.365,
+     "direction": 27.373,
+     "restraint": 30.771,
+     "rhythm": 69.913
+    },
+    {
+     "warmth": -45.861,
+     "light": 103.379,
+     "depth": 32.969,
+     "relief": 1.999,
+     "direction": 21.973,
+     "restraint": 4.159,
+     "rhythm": 41.669
+    }
+   ],
+   "valid": [
+    true,
+    true,
+    true
+   ]
+  },
+  "poolLarge": {
+   "values": [
+    303.0,
+    11177.0,
+    400.0
+   ],
+   "area": [
+    26.0372,
+    29.0861,
+    24.56
+   ],
+   "mae": 26.44391,
+   "old": [
+    {
+     "warmth": 9.667,
+     "light": 94.259,
+     "depth": 43.073,
+     "relief": 3.296,
+     "direction": 25.118,
+     "restraint": 6.937,
+     "rhythm": 67.513
+    },
+    {
+     "warmth": 78.784,
+     "light": 162.573,
+     "depth": 66.347,
+     "relief": 9.255,
+     "direction": 27.157,
+     "restraint": 36.873,
+     "rhythm": 63.949
+    },
+    {
+     "warmth": -45.861,
+     "light": 103.379,
+     "depth": 32.969,
+     "relief": 1.999,
+     "direction": 21.973,
+     "restraint": 4.159,
+     "rhythm": 41.669
+    }
+   ],
+   "valid": [
+    true,
+    true,
+    true
+   ]
+  },
+  "poolReverse": {
+   "values": [
+    303.0,
+    2834.0,
+    400.0
+   ],
+   "area": [
+    25.9794,
+    38.9757,
+    24.56
+   ],
+   "mae": 26.65947,
+   "old": [
+    {
+     "warmth": 9.429,
+     "light": 94.059,
+     "depth": 42.874,
+     "relief": 3.284,
+     "direction": 25.182,
+     "restraint": 6.923,
+     "rhythm": 67.577
+    },
+    {
+     "warmth": 41.802,
+     "light": 128.733,
+     "depth": 56.374,
+     "relief": 6.332,
+     "direction": 27.995,
+     "restraint": 18.003,
+     "rhythm": 73.857
+    },
+    {
+     "warmth": -45.861,
+     "light": 103.379,
+     "depth": 32.969,
+     "relief": 1.999,
+     "direction": 21.973,
+     "restraint": 4.159,
+     "rhythm": 41.669
+    }
+   ],
+   "valid": [
+    true,
+    true,
+    true
+   ]
+  },
+  "townSmall": {
+   "values": [
+    303.0,
+    5336.0,
+    412.0
+   ],
+   "area": [
+    25.9798,
+    32.7426,
+    23.3696
+   ],
+   "mae": 26.4432,
+   "old": [
+    {
+     "warmth": 9.43,
+     "light": 94.059,
+     "depth": 42.873,
+     "relief": 3.284,
+     "direction": 25.179,
+     "restraint": 6.929,
+     "rhythm": 67.575
+    },
+    {
+     "warmth": 56.694,
+     "light": 143.688,
+     "depth": 61.933,
+     "relief": 7.517,
+     "direction": 27.632,
+     "restraint": 25.213,
+     "rhythm": 72.923
+    },
+    {
+     "warmth": -46.707,
+     "light": 102.123,
+     "depth": 33.17,
+     "relief": 1.898,
+     "direction": 23.906,
+     "restraint": 3.642,
+     "rhythm": 53.394
+    }
+   ],
+   "valid": [
+    true,
+    true,
+    true
+   ]
+  },
+  "townLarge": {
+   "values": [
+    303.0,
+    5336.0,
+    419.0
+   ],
+   "area": [
+    25.9798,
+    32.7426,
+    21.8122
+   ],
+   "mae": 26.3944,
+   "old": [
+    {
+     "warmth": 9.43,
+     "light": 94.059,
+     "depth": 42.873,
+     "relief": 3.284,
+     "direction": 25.179,
+     "restraint": 6.929,
+     "rhythm": 67.575
+    },
+    {
+     "warmth": 56.694,
+     "light": 143.688,
+     "depth": 61.933,
+     "relief": 7.517,
+     "direction": 27.632,
+     "restraint": 25.213,
+     "rhythm": 72.923
+    },
+    {
+     "warmth": -47.078,
+     "light": 100.91,
+     "depth": 32.092,
+     "relief": 1.79,
+     "direction": 24.965,
+     "restraint": 3.103,
+     "rhythm": 58.867
+    }
+   ],
+   "valid": [
+    true,
+    true,
+    true
+   ]
+  },
+  "townReverse": {
+   "values": [
+    303.0,
+    5336.0,
+    380.0
+   ],
+   "area": [
+    25.9798,
+    32.7426,
+    25.8306
+   ],
+   "mae": 26.49151,
+   "old": [
+    {
+     "warmth": 9.43,
+     "light": 94.059,
+     "depth": 42.873,
+     "relief": 3.284,
+     "direction": 25.179,
+     "restraint": 6.929,
+     "rhythm": 67.575
+    },
+    {
+     "warmth": 56.694,
+     "light": 143.688,
+     "depth": 61.933,
+     "relief": 7.517,
+     "direction": 27.632,
+     "restraint": 25.213,
+     "rhythm": 72.923
+    },
+    {
+     "warmth": -44.611,
+     "light": 104.195,
+     "depth": 29.212,
+     "relief": 2.205,
+     "direction": 21.582,
+     "restraint": 4.725,
+     "rhythm": 32.052
+    }
+   ],
+   "valid": [
+    true,
+    true,
+    true
+   ]
+  },
+  "exposure": {
+   "values": [
+    303.0,
+    11128.0,
+    400.0
+   ],
+   "area": [
+    25.98004553734062,
+    27.212603174603174,
+    24.55995650823237
+   ],
+   "mae": 26.594941669040256,
+   "old": [
+    {
+     "warmth": 9.431,
+     "light": 94.059,
+     "depth": 42.874,
+     "relief": 3.284,
+     "direction": 25.176,
+     "restraint": 6.929,
+     "rhythm": 67.568
+    },
+    {
+     "warmth": 78.17,
+     "light": 177.295,
+     "depth": 86.762,
+     "relief": 9.109,
+     "direction": 27.593,
+     "restraint": 35.286,
+     "rhythm": 74.288
+    },
+    {
+     "warmth": -45.861,
+     "light": 103.379,
+     "depth": 32.969,
+     "relief": 1.999,
+     "direction": 21.973,
+     "restraint": 4.159,
+     "rhythm": 41.669
+    }
+   ],
+   "valid": [
+    true,
+    true,
+    true
+   ]
+  },
+  "unlit": {
+   "values": [
+    303.0,
+    5336.0,
+    480.0
+   ],
+   "area": [
+    25.979799635701276,
+    32.742603174603175,
+    22.958799316557936
+   ],
+   "mae": 26.088143242730034,
+   "old": [
+    {
+     "warmth": 9.43,
+     "light": 94.059,
+     "depth": 42.873,
+     "relief": 3.284,
+     "direction": 25.179,
+     "restraint": 6.929,
+     "rhythm": 67.575
+    },
+    {
+     "warmth": 56.694,
+     "light": 143.688,
+     "depth": 61.933,
+     "relief": 7.517,
+     "direction": 27.632,
+     "restraint": 25.213,
+     "rhythm": 72.923
+    },
+    {
+     "warmth": -48.063,
+     "light": 98.979,
+     "depth": 29.318,
+     "relief": 1.645,
+     "direction": 30.617,
+     "restraint": 2.029,
+     "rhythm": 25.239
+    }
+   ],
+   "valid": [
+    true,
+    true,
+    false
+   ]
+  },
+  "turn": {
+   "values": [
+    310.0,
+    4168.0,
+    408.0
+   ],
+   "area": [
+    22.610054644808745,
+    35.41315343915344,
+    22.97364864864865
+   ],
+   "mae": 30.14487436082628,
+   "old": [
+    {
+     "warmth": 7.938,
+     "light": 94.987,
+     "depth": 36.036,
+     "relief": 3.212,
+     "direction": 27.124,
+     "restraint": 6.555,
+     "rhythm": 71.636
+    },
+    {
+     "warmth": 48.317,
+     "light": 142.191,
+     "depth": 69.62,
+     "relief": 7.17,
+     "direction": 26.158,
+     "restraint": 22.448,
+     "rhythm": 70.78
+    },
+    {
+     "warmth": -45.495,
+     "light": 103.318,
+     "depth": 34.779,
+     "relief": 1.763,
+     "direction": 16.542,
+     "restraint": 3.397,
+     "rhythm": 58.56
+    }
+   ],
+   "valid": [
+    false,
+    false,
+    false
+   ]
+  }
+ },
+ "tests": [
+  {
+   "small": 11.0,
+   "large": 20.0,
+   "reverse": -20.0,
+   "directional": true,
+   "cross": 0.0,
+   "camera": 0.0,
+   "previous": {
+    "railSmall": [],
+    "railLarge": [],
+    "railReverse": []
+   }
+  },
+  {
+   "small": 2363.0,
+   "large": 5841.0,
+   "reverse": -2502.0,
+   "directional": true,
+   "cross": 0.0,
+   "camera": -17.0,
+   "previous": {
+    "poolSmall": [],
+    "poolLarge": [
+     "warmth",
+     "restraint"
+    ],
+    "poolReverse": [
+     "restraint"
+    ]
+   }
+  },
+  {
+   "small": 12.0,
+   "large": 19.0,
+   "reverse": -20.0,
+   "directional": true,
+   "cross": 0.0,
+   "camera": 0.0,
+   "previous": {
+    "townSmall": [],
+    "townLarge": [
+     "rhythm"
+    ],
+    "townReverse": []
+   }
+  }
+ ],
+ "blank": {
+  "projected_gauge": 265.0,
+  "amber_footprint": 0.0,
+  "high_hamlet_y": 480.0
+ },
+ "bindings": [
+  [
+   "bend",
+   "bed",
+   "levels"
+  ],
+  [
+   "pavers",
+   "pools"
+  ],
+  [
+   "ridges",
+   "town"
+  ]
+ ],
+ "appeal": {
+  "relativeDifference": 0.0043840028630222775,
+  "looker": "light",
+  "peak": {
+   "reference": 174.498,
+   "base": 143.688,
+   "poolLarge": 162.573,
+   "exposure": 177.295
+  }
+ },
+ "decision": {
+  "rail": {
+   "held": {
+    "railSmall": [
+     "fixed rail alignment",
+     "feature",
+     "regional RGB",
+     "frame RGB"
+    ],
+    "railLarge": [
+     "fixed rail alignment",
+     "feature"
+    ],
+    "railReverse": [
+     "fixed rail alignment",
+     "feature"
+    ]
+   },
+   "pick": "base"
+  },
+  "pool": {
+   "held": {
+    "poolSmall": [],
+    "poolLarge": [],
+    "poolReverse": [
+     "feature",
+     "regional RGB",
+     "frame RGB"
+    ]
+   },
+   "pick": "poolLarge"
+  },
+  "town": {
+   "held": {
+    "townSmall": [
+     "feature"
+    ],
+    "townLarge": [
+     "feature"
+    ],
+    "townReverse": [
+     "regional RGB",
+     "frame RGB"
+    ]
+   },
+   "pick": "base"
+  }
+ },
+ "walks": [
+  {
+   "length": 27.9,
+   "samples": 280,
+   "holes": [],
+   "steps": [],
+   "steepest": 0,
+   "groups": {
+    "platform": 280
+   },
+   "rays": 1400,
+   "failures": 0,
+   "first": []
+  },
+  {
+   "length": 16.5,
+   "samples": 166,
+   "holes": [],
+   "steps": [],
+   "steepest": 0.055,
+   "groups": {
+    "descent": 166
+   },
+   "rays": 830,
+   "failures": 0,
+   "first": []
+  }
+ ]
+}

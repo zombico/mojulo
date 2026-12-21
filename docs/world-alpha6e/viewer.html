@@ -1,0 +1,192 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Last Train · Three new lookers</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#f6f0e6;background:#101420;font:14px Arial,sans-serif}
+main{width:min(1360px,95%);margin:auto;padding:25px 0}
+header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}header{margin-bottom:18px}
+small{font:bold 10px Arial;letter-spacing:1.65px;color:#ffc38a;text-transform:uppercase}
+h1,h2{font:normal 40px Georgia,serif;letter-spacing:-.6px;margin:5px 0}h2{font-size:25px}
+button,a,select{border:1px solid #454c60;background:#1a2031;color:#ede9e7;padding:10px 13px;border-radius:6px;font:inherit;cursor:pointer;text-decoration:none}
+button:hover,a:hover{border-color:#ffc387}button.on{color:#18182a;background:#ffcd97;border-color:transparent}
+section{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(350px,1fr);gap:20px}
+#stage{position:relative;aspect-ratio:3/2;overflow:hidden;border-radius:8px;touch-action:none;user-select:none;background:#1e2330}
+#stage canvas,#stage img{position:absolute;inset:0;width:100%!important;height:100%!important;pointer-events:none}
+#markers button{position:absolute;background:#0001;border:1px dashed #fff7dfba;padding:0}
+#markers button.on{background:#ffb44816;border:2px solid #ffe3b6;box-shadow:0 0 0 1300px #080c1a4a}
+#markers button span{position:absolute;top:-27px;left:0;background:#111622ed;color:white;padding:5px 9px;border-radius:4px;white-space:nowrap}
+#markers button.on span{color:#17172a;background:#ffd193}
+p{line-height:1.48;color:#c5ccdc;margin:7px 0 14px}aside{background:#191e2c;border:1px solid #2f374c;padding:17px;border-radius:8px}
+#choices{display:flex;gap:5px;margin-bottom:14px}#choices button{flex:1}
+#stats{display:grid;grid-template-columns:1fr 1fr 1fr;font-size:12px;color:#bfc5d6;margin:14px 0}
+strong{display:block;font:24px Georgia;color:#ffdebb;margin:4px 0}
+#info{padding:12px;background:#111622;border-left:3px solid #eab17b;line-height:1.48;font-size:13px}
+#toolbar,#walkbar,#controls{margin:12px 0}input{accent-color:#ffc387;min-width:50px;flex:1}
+#strip{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}#strip canvas{width:100%;border-radius:5px;display:block}
+#strip .row{margin:8px 0}#strip b{font:20px Georgia;color:#eae9e4}
+table{border-collapse:collapse;width:100%;text-align:right;margin:12px 0;font-variant-numeric:tabular-nums}
+td,th{border-bottom:1px solid #353c50;padding:9px 3px}th{color:#abb4cc;font:12px Arial}td:first-child,th:first-child{text-align:left}
+tr.chosen{color:#ffc48d}details{border-top:1px solid #3f4557;margin-top:18px;padding:14px 0}summary{cursor:pointer}
+#probe{max-width:100%}footer a{display:inline-block;font-size:13px}
+[hidden]{display:none!important}
+@media(max-width:900px){section{display:block}aside{margin-top:10px}button,select{padding:9px;font-size:12px}#markers button span{font-size:10px;padding:4px;top:-23px}#strip{gap:5px}#strip small{letter-spacing:.2px;font-size:9px}#strip b{font-size:15px}h1{font-size:32px}aside{min-width:0;padding:12px}#choices button{padding:9px 3px}}
+</style>
+<!--IMPORTS-->
+<main>
+<header><div><small>Mojulo · Alpha 6E &nbsp; / &nbsp; Last Train</small><h1>Three new lookers</h1></div><nav><button id="notes">Investigate</button><button id="live">Walk in 3D</button></nav></header>
+<section><div>
+<div id="stage"><img id="frame" alt="Last Train at dusk"><div id="markers"></div></div>
+<div class="row" id="toolbar"><nav id="stillKeys"></nav><nav hidden id="liveKeys"><button id="base">6C station</button><button id="trial">Wider light</button></nav><select hidden id="pose" aria-label="Walk position"></select></div>
+<div class="row" hidden id="walkbar"><button id="back">Back</button><input id="distance" type="range" min="0" max="1000" aria-label="Path position"><button id="next">Forward</button><button id="reset">Reset</button></div>
+<p id="caption"></p></div>
+<aside><div id="choices"></div><small id="unit"></small><h2 id="title"></h2><p id="reason"></p>
+<small>Prediction before testing</small><p id="prediction"></p>
+<table><thead><tr><th>Scene change</th><th>Reading</th><th>Change</th></tr></thead><tbody id="data"></tbody></table>
+<div id="info"></div><p id="limits"></p></aside></section>
+<div id="controls" class="row"><small>Original pixels · measurement overlay</small><label><input type="checkbox" checked id="show"> Show evidence</label><select id="probe" aria-label="Compare a test"></select></div>
+<div id="strip"></div><p id="desc"></p><div id="appeal"></div>
+<details><summary>Methods and limits</summary>
+<p>An independent agent saw the painting, the 6C render and the previous field notes and measurements. It chose the three properties and wrote its own Python detectors. The test builder separately rendered three changes per property. The detector code was frozen before scoring. All measures are specific to the registration and resolution of this scene.</p>
+<p>Rail marks show the centres of narrow highlights. Amber pixels exceed colour and brightness thresholds after smoothing. Town markers show the first five qualifying local maxima, which may include neighbouring pixels from the same window. The settlement reading is their median image row. A larger number means a lower position.</p>
+<p>The original detector returns a 265 px gauge and row 480 on a blank frame. The later review rejects flat regions, sparse settlement evidence and unregistered cameras. These checks cannot rule out every false response. Raw diagnostic results remain available. An area measurement alone cannot identify what caused the light to spread.</p>
+<p>The trial keeps the rail fixed and requires an improvement in the chosen property, regional mean absolute RGB error and full-frame error. The additional brightness test is diagnostic only. Both paths and all alternate views use the same geometry as 6C. The full scene buttons are independent of the crop selector. All comparisons work without WebGL 2.</p></details>
+<footer class="row"><a id="download" download="looker-results.json">Save measurements</a><a id="save" download="reference.png">Save original PNG</a></footer></main>
+<script>
+const {audit,scripts,full,crops,views,routes}=/*DATA*/
+const {rows,specs,tests}=audit
+const $=s=>document.getElementById(s),stage=$('stage')
+let which=1,key='poolLarge',mode='notes',id='trial',idx=0,active,loading,bot,canvas,drag,path,yaw,pitch
+const titles=['Rail spacing','Amber pool','Upper lights']
+const groups=['rail','pool','town']
+const options={railReverse:'Rail inward 10 cm',railSmall:'Rail outward 5 cm',railLarge:'Rail outward 10 cm',poolReverse:'Footprint −25%',poolSmall:'Footprint +20%',poolLarge:'Footprint +45%',townReverse:'Terrace up 6 m',townSmall:'Terrace down 3 m',townLarge:'Terrace down 6 m',shift:'Camera right 15 cm',turn:'Camera turns 4.3°',exposure:'Local light +55%',unlit:'House windows off'}
+const names={reference:'Painting',base:'6C station',poolLarge:'Wider light',exposure:'Brighter light'}
+const num=n=>n.toLocaleString('en-US',{maximumFractionDigits:1})
+const button=(label,parent,fn)=>{const b=document.createElement('button');b.textContent=label;b.onclick=fn;$(parent).append(b);return b}
+const tabs=titles.map((label,i)=>button(label,'choices',()=>choose(i)))
+const markers=specs.map((s,i)=>{
+ const [x,y,r,b]=s.region,el=button('','markers',()=>choose(i))
+ el.innerHTML='<span>'+titles[i]+'</span>'
+ el.style.cssText='left:'+x/15.36+'%;top:'+y/10.24+'%;width:'+(r-x)/15.36+'%;height:'+(b-y)/10.24+'%'
+ return el
+})
+const frames=Object.entries(names).map(([k,label])=>button(label,'stillKeys',()=>{key=k;update()}))
+$('save').href=full.reference
+$('download').href=URL.createObjectURL(new Blob([JSON.stringify(audit,null,2)],{type:'application/json'}))
+;['Arrival','Canopy','Reverse','Uphill','Valley','Window'].forEach((s,i)=>$('pose').append(new Option(s,i)))
+$('pose').onchange=e=>{idx=+e.target.value;update()}
+for(const k of ['notes','live'])$(k).onclick=()=>{mode=k;update()}
+for(const k of ['base','trial'])$(k).onclick=()=>{id=k;update()}
+function choose(i){
+ which=i
+ $('probe').replaceChildren(...Object.keys(options).sort((a,b)=>Number(b.startsWith(groups[i]))-Number(a.startsWith(groups[i]))).map(k=>new Option(options[k],k)))
+ $('probe').value=groups[i]+'Large'
+ tabs.forEach((b,j)=>b.classList.toggle('on',j===i))
+ markers.forEach((b,j)=>b.classList.toggle('on',j===i))
+ const s=specs[i]
+ $('unit').textContent='Looker 0'+(i+1)+' · '+s.unit
+ for(const name of ['title','reason','prediction'])$(name).textContent=s[name]
+ $('limits').textContent=s.limitation
+ $('info').textContent=[
+ 'The 10 cm outward move added 20 pixels. The detector held steady when the camera moved 15 cm right. Rail alignment remains locked.',
+ 'Widening the first light pool closed 54% of the area gap. Increasing local brightness produced almost the same area. Switch between the two lighting tests below.',
+ 'Lowering the terrace by 6 m shifted the reading 19 pixels down. Raising it brought the detected lights closer to the target but made the regional RGB match worse.'
+ ][i]
+ update()
+}
+function drawEvidence(c,k,i){
+ const [x,y,r,b]=specs[i].region,im=new Image(),ctx=c.getContext('2d')
+ c.width=r-x;c.height=b-y
+ im.onload=()=>{
+  ctx.drawImage(im,0,0)
+  if(!$('show').checked)return
+  ctx.translate(-x,-y)
+  ctx.fillStyle='#69ffe85c';ctx.strokeStyle='#77ffe5';ctx.lineWidth=1.5
+  const ev=rows[k].evidence[i]
+  if(i===0){
+   for(const u of ev)ctx.fillRect(u-2,y,4,b-y)
+   ctx.beginPath();ctx.moveTo(ev[0],960);ctx.lineTo(ev[1],960);ctx.stroke()
+  }else if(i===1){for(const [a,h,w] of ev)ctx.fillRect(a,h,w,1)}
+  else for(const [a,h] of ev){ctx.beginPath();ctx.arc(a,h,4,0,Math.PI*2);ctx.stroke()}
+ }
+ im.src=crops[k][i]
+}
+function detail(){
+ const probe=$('probe').value,i=which
+ const val=k=>rows[k].values[i]
+ const changes=['base',...['Small','Large','Reverse'].map(v=>groups[i]+v)]
+ if(!changes.includes(probe))changes.push(probe)
+ $('data').innerHTML=changes.map(k=>{
+  const delta=val(k)-val('base')
+  return '<tr class="'+(probe===k?'chosen':'')+'"><td>'+(options[k]||names[k])+'</td><td>'+num(val(k))+'</td><td>'+(delta>0?'+':'')+num(delta)+'</td></tr>'
+ }).join('')
+ $('strip').replaceChildren(...['reference','base',probe].map(k=>{
+  const d=document.createElement('div')
+  d.innerHTML='<div class="row"><small>'+(names[k]||options[k])+'</small><b>'+num(val(k))+' '+specs[i].unit+'</b></div><canvas></canvas>'
+  drawEvidence(d.lastChild,k,i)
+  return d
+ }))
+ const ok=rows[probe].valid[i]
+ $('appeal').hidden=i!==1
+ if(i===1&&audit.appeal){
+  const peak=audit.appeal.peak
+  $('appeal').innerHTML='<small>Follow-up · 6D light check</small><p>The two lighting tests differ by only 49 amber pixels. The 95th percentile of brightness separates them. It measures '+peak.poolLarge.toFixed(1)+' for the wider light and '+peak.exposure.toFixed(1)+' for the brighter light, against '+peak.reference.toFixed(1)+' in the painting. Brighter light better matches this crop, but raises whole-frame error from '+rows.base.mae.toFixed(3)+' to '+rows.exposure.mae.toFixed(3)+'. The walk keeps the wider light.</p>'
+ }
+ $('desc').textContent=!ok?'Reading withheld. The raw value is shown for diagnosis. '+(probe==='unlit'?'Too few warm peaks remain.':'The camera changed. Register the image again before acting.'):
+ 'The other six targeted changes moved this looker by at most '+num(tests[i].cross)+' '+specs[i].unit+'. Regional RGB error in the test crop is '+rows[probe].area[i].toFixed(2)+' versus '+rows.base.area[i].toFixed(2)+' for 6C.'
+}
+$('probe').onchange=detail;$('show').onchange=detail
+function update(){
+ const live=mode==='live'
+ for(const k of ['live','notes'])$(k).classList.toggle('on',k===mode)
+ for(const k of ['base','trial'])$(k).classList.toggle('on',k===id)
+ for(const k of ['pose','liveKeys','walkbar'])$(k).hidden=!live
+ $('markers').hidden=live;$('stillKeys').hidden=live
+ frames.forEach((b,i)=>b.classList.toggle('on',Object.keys(names)[i]===key))
+ if($('frame').dataset.key!==key){$('frame').dataset.key=key;$('frame').src=full[key]}
+ if(canvas)canvas.hidden=!live||active!==id
+ $('caption').textContent=live?'Drag to turn. W / S follows the path. A / D turns. Measurements below stay on the original camera.':'Select an outlined area to inspect its detector. Use the controls below to see the exact pixels measured.'
+ detail();if(live)start()
+}
+async function start(){
+ if(active!==id){
+  $('caption').textContent='Building the 3D scene…'
+  if(loading)return
+  loading=true
+  if(canvas){window.releaseStation();canvas=null;bot=null;active=null}
+  const requested=id,url=URL.createObjectURL(new Blob([scripts[id]],{type:'text/javascript'}))
+  try{
+   await import(url);bot=window.__mojCapture;canvas=document.querySelector('body>canvas');stage.append(canvas);active=requested
+  }catch(e){mode='notes';update();$('caption').textContent='WebGL 2 is unavailable. All still comparisons remain available.';console.error(e);return}
+  finally{URL.revokeObjectURL(url);loading=false}
+  update();return
+ }
+ path=routes[+(idx===3||idx===4)]
+ const q=views[idx],p=q.pos||q.at,h=bot.ground(...p).z+1.72
+ const [x,d,y]=q.look?q.look.map((v,i)=>v-[p[0],p[1],h][i]):[0,1,0]
+ yaw=Math.atan2(d,x);pitch=Math.atan2(y,Math.hypot(x,d))
+ $('distance').value=1000*(p[1]-path[0][1])/(path.at(-1)[1]-path[0][1])
+ bot.hover({...q,live:true})
+}
+function draw(){
+ if(mode!=='live'||!bot)return
+ const d=path[0][1]+$('distance').value/1000*(path.at(-1)[1]-path[0][1])
+ const i=Math.max(1,path.findIndex(p=>p[1]>=d)),a=path[i-1],b=path[i]
+ bot.hover({at:[a[0]+(b[0]-a[0])*(d-a[1])/(b[1]-a[1]),d],heading:yaw,pitch,vfov:views[idx].vfov,live:true})
+}
+function go(n){$('distance').value=Number($('distance').value)+n;draw()}
+$('back').onclick=()=>go(-32);$('next').onclick=()=>go(32);$('reset').onclick=update
+$('distance').oninput=draw
+function move(e){
+ if(!drag)return
+ if(mode==='live'&&bot){yaw+=(e.clientX-drag[0])*1.45/stage.clientWidth;pitch=Math.max(-1.4,Math.min(1.4,pitch+(e.clientY-drag[1])*1.45/stage.clientWidth));draw()}
+ drag=[e.clientX,e.clientY]
+}
+stage.onpointerdown=e=>{if(mode!=='live')return;stage.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY];move(e)}
+stage.onpointermove=move;stage.onlostpointercapture=()=>drag=null
+window.onkeydown=e=>{
+ if(mode!=='live'||!bot)return
+ const k=e.key.toLowerCase()
+ if(k==='w'||k==='s')go(k==='w'?14:-14)
+ if(k==='a'||k==='d'){yaw+=k==='a'?.09:-.09;draw()}
+}
+choose(1)
+</script></html>
