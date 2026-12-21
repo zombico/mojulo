@@ -1,0 +1,97 @@
+{
+  "title": "A Spark Across Bellwater",
+  "concerns": {
+    "crossing": [
+      "West gate",
+      "First arch",
+      "Keystone",
+      "East arch",
+      "East gate"
+    ],
+    "tempo": "One step per station. A missed light leaves a full beat of space.",
+    "foreground": "On the bridge, only the station whose turn has come may request festival yellow.",
+    "civic_lights": "Favor blue guides at the gates and Keystone between calls. Passage light stays independent.",
+    "background": "Shade the two arches between calls. Leave all off-bridge accents inherited.",
+    "scope": "Only WHLCR during steps 18 through 22 of one revision."
+  },
+  "rules": [
+    {
+      "id": "cool-reserve",
+      "sites": "HC",
+      "lo": 18,
+      "hi": 22,
+      "prefer": "G",
+      "why": "Keep the arches cool if shade is unavailable."
+    },
+    {
+      "id": "ember",
+      "sites": "WR",
+      "lo": 18,
+      "hi": 22,
+      "prefer": "T",
+      "why": "Give the gates a low ember if guide glow is unavailable."
+    },
+    {
+      "id": "shade",
+      "sites": "HLC",
+      "lo": 18,
+      "hi": 22,
+      "prefer": "V",
+      "why": "Shade the arches and give the Keystone a quiet fallback."
+    },
+    {
+      "id": "wayfinding",
+      "sites": "WLR",
+      "lo": 18,
+      "hi": 22,
+      "prefer": "G",
+      "why": "Give the gates and signal a consistent blue guide between calls."
+    },
+    {
+      "id": "beat-18",
+      "sites": "W",
+      "lo": 18,
+      "hi": 18,
+      "prefer": "F",
+      "why": "Carry the spark at West gate for this beat alone."
+    },
+    {
+      "id": "beat-19",
+      "sites": "H",
+      "lo": 19,
+      "hi": 19,
+      "prefer": "F",
+      "why": "Carry the spark at First arch for this beat alone."
+    },
+    {
+      "id": "beat-20",
+      "sites": "L",
+      "lo": 20,
+      "hi": 20,
+      "prefer": "F",
+      "why": "Carry the spark at Keystone for this beat alone."
+    },
+    {
+      "id": "beat-21",
+      "sites": "C",
+      "lo": 21,
+      "hi": 21,
+      "prefer": "F",
+      "why": "Carry the spark at East arch for this beat alone."
+    },
+    {
+      "id": "beat-22",
+      "sites": "R",
+      "lo": 22,
+      "hi": 22,
+      "prefer": "F",
+      "why": "Carry the spark at East gate for this beat alone."
+    }
+  ],
+  "palette": {
+    "T": "#B65B39",
+    "F": "#FFF557",
+    "G": "#39C9F5",
+    "V": "#454562"
+  }
+}

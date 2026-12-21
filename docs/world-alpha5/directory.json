@@ -1,0 +1,107 @@
+{
+ "B": {
+  "name": "Orchard court",
+  "x": 690,
+  "y": 323,
+  "plaque": "plain",
+  "offers": "TFV"
+ },
+ "C": {
+  "name": "East arch",
+  "x": 544,
+  "y": 298,
+  "plaque": "plain",
+  "offers": "FGV"
+ },
+ "D": {
+  "name": "North awning",
+  "x": 231,
+  "y": 245,
+  "plaque": "quiet",
+  "offers": "TFV"
+ },
+ "H": {
+  "name": "First arch",
+  "x": 365,
+  "y": 298,
+  "plaque": "plain",
+  "offers": "FGV"
+ },
+ "J": {
+  "name": "Arcade",
+  "x": 78,
+  "y": 380,
+  "plaque": "plain",
+  "offers": "TFG"
+ },
+ "K": {
+  "name": "South awning",
+  "x": 133,
+  "y": 302,
+  "plaque": "plain",
+  "offers": "TFV"
+ },
+ "L": {
+  "name": "Keystone",
+  "x": 454,
+  "y": 290,
+  "plaque": "signal",
+  "offers": "FGV"
+ },
+ "N": {
+  "name": "Maple bench",
+  "x": 792,
+  "y": 339,
+  "plaque": "quiet",
+  "offers": "FV"
+ },
+ "P": {
+  "name": "Boat pier",
+  "x": 524,
+  "y": 387,
+  "plaque": "route",
+  "offers": "TFGV"
+ },
+ "Q": {
+  "name": "Middle stall",
+  "x": 191,
+  "y": 271,
+  "plaque": "plain",
+  "offers": "TF"
+ },
+ "R": {
+  "name": "East gate",
+  "x": 610,
+  "y": 308,
+  "plaque": "route",
+  "offers": "FTG"
+ },
+ "S": {
+  "name": "Lower stair",
+  "x": 722,
+  "y": 455,
+  "plaque": "quiet",
+  "offers": "FGV"
+ },
+ "V": {
+  "name": "Upper stair",
+  "x": 882,
+  "y": 370,
+  "plaque": "route",
+  "offers": "FGV"
+ },
+ "W": {
+  "name": "West gate",
+  "x": 292,
+  "y": 308,
+  "plaque": "route",
+  "offers": "TFG"
+ },
+ "X": {
+  "name": "Quay rail",
+  "x": 207,
+  "y": 386,
+  "plaque": "route",
+  "offers": "TGV"
+ }
+}

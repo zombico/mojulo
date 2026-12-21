@@ -1,0 +1,76 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>First Light · Bellwater</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0e151e;color:#f7f1de;font:15px/1.55 system-ui}main{max-width:1250px;margin:auto;padding:26px 4%}header,nav,.bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}small,summary,.tag{font:12px/1.5 ui-monospace,monospace;letter-spacing:1.5px;color:#aeccd2;text-transform:uppercase}h1,h2{font:normal clamp(31px,4.2vw,60px)/1.1 Georgia;margin:10px 0 16px}h2{font-size:27px}button,select{background:#152331;color:#e2e8e9;cursor:pointer;border:1px solid #354555;padding:10px 14px;border-radius:6px;font:inherit}button:hover,button:focus-visible,select:focus-visible{border-color:#fff598}button.on,#play{color:#121820;background:#f9eeb1;border-color:#f9eeb1}nav{justify-content:flex-start;margin-bottom:15px}section{display:grid;grid-template-columns:minmax(0,2.65fr) minmax(260px,1fr);gap:22px}canvas{display:block;width:100%;border-radius:10px;border:1px solid #415266}aside{padding:18px;background:#152231;border-radius:10px}p{color:#cad4da;margin:9px 0 16px}.beats{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-top:10px}.beats button{font-size:13px;padding:10px 1px}.beats b{display:block;font:16px Georgia;margin-bottom:3px}#lights{display:grid;grid-template-columns:1fr auto;gap:5px 10px;font-size:14px}#lights>*{border-bottom:1px solid #304152;padding-bottom:6px}i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px}details{border-top:1px solid #374655;padding:16px 0}summary{cursor:pointer}footer{margin-top:22px}strong{color:#fff0a2}#play{min-width:95px}#caption{font-size:13px;color:#a5bac9}#status{color:#fff0a2} @media(max-width:820px){section{display:block}aside{margin-top:12px}.beats button{font-size:11px}main{padding:16px 3%}select{max-width:100%}button{font-size:14px}}
+</style>
+<main><header><div><small>MOJULO　/　ALPHA 5　 ·　BELLWATER</small><h1>A Spark Across Bellwater</h1></div><button id=play>▶ Play</button></header>
+<nav><select id=version aria-label="Direction"><option value=show>Published · Bridge only</option><option value=draft>Withheld · Whole town</option><option value=before>Inherited · Before / after</option></select>
+<select id=weather aria-label="Bridge conditions"><option value=real>Recorded evening</option><option value=clear>Test · All available</option><option value=fog>Test · Fog and signal</option></select></nav>
+<section><div><canvas width=1920 height=1080 aria-label="Bellwater lighting study"></canvas><div class=beats></div><p id=caption>Light study over the original town still. White bars mark required passage lights. An open choice has no lamp. Test conditions change only the bridge.</p></div>
+<aside><small id=status></small><h2 id=station></h2><p id=reason></p><div id=lights></div><p id=audit></p></aside></section>
+<footer>
+<details><summary>01　/　The commission</summary><p>For one performance, let a single festive light travel across Bellwater's bridge from the market toward the landing in five beats, starting at step 18. I want to feel a solitary messenger moving, even in the fog. If a position cannot answer, let the silence take its beat. No one should mistake the town's signals for part of the show. Leave the rest of the evening as you found it.</p><p id=concerns></p></details>
+<details><summary>02　/　Why the first version was held</summary><p>The director quieted the town to isolate the crossing. The gate found <strong>26 changes beyond the bridge</strong> and rolled back all 35 edits. I clarified that the bridge alone was available. Try switching between the two versions at the first beat. The competing lights outside the bridge are part of the inherited town.</p><p id=outside></p></details>
+<details><summary>03　/　Publication and release</summary><p id=receipt></p><p>Two deliberately flawed directions were also stopped. Lighting the whole bridge produced 13 competing accents. Skipping the two silent beats passed the recorded evening, then failed when both stations could answer.</p></details></footer></main>
+<script>
+const d=/*DATA*/, $=s=>document.querySelector(s), image=new Image(), c=$('canvas').getContext('2d'), bridge='WHLCR', palette=d.director.palette
+const labels={F:'Festival',T:'Ember',V:'Shade',G:'Guide','?':'Open','-':'Unavailable'}
+let beat=0,timer
+c.scale(2,2)
+function glow(x,y,r,color,a){
+ const g=c.createRadialGradient(x,y,0,x,y,r)
+ g.addColorStop(0,color);g.addColorStop(1,color+'00')
+ c.globalAlpha=a;c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2);c.globalAlpha=1
+}
+function paint(){
+ const mode=$('#version').value,w=$('#weather').value
+ c.filter='brightness(65%) saturate(85%)';c.drawImage(image,0,0,960,540);c.filter='none'
+ const wash=c.createLinearGradient(0,0,0,540)
+ wash.addColorStop(0,'#0a1d393b');wash.addColorStop(1,'#01132f88')
+ c.fillStyle=wash;c.fillRect(0,0,960,540)
+ if(w==='fog'||(w==='real'&&beat===0))glow(452,230,540,'#bdccd6',.24)
+ let active=false
+ $('#lights').replaceChildren()
+ d.visible.forEach(([s,t,old,current],j)=>{
+  if(t!==beat+18)return
+  const k=bridge.indexOf(s),{x,y,name}=d.places[s]
+  const [menu,path,a]=w!=='real'&&k>=0?d.show.checks[w].decisions[beat*5+k]:mode==='draft'?d.draft.preview[j]:mode==='before'?old:current
+  if(k>=0){
+   if(a==='F')active=true
+   const n=document.createElement('span'),v=document.createElement('span'),dot=document.createElement('i')
+   n.textContent=name;dot.style.background=palette[a]||'#77818b';v.append(dot,labels[a]);$('#lights').append(n,v)
+  }
+  if(path==='required'){c.fillStyle='#fff';c.fillRect(x-9,y+3,18,2);glow(x,y+4,17,'#fffde5',.6)}
+  if(!palette[a])return
+  const color=palette[a],f=a==='F'
+  c.fillStyle='#142233';c.fillRect(x-1,y-17,2,17)
+  c.globalCompositeOperation='screen'
+  glow(x,y-18,f?47:19,color,f?.56:.36);glow(x,y-18,f?17:8,color,.86)
+  if(f&&k>=0)for(let l=0;l<19;l++){
+    c.fillStyle='#ffe769';c.globalAlpha=.28*(1-l/20)
+    c.fillRect(x-6+Math.sin(l*18)*6,403+l*6,9+Math.sin(l)*7,1.6)
+  }
+  c.globalAlpha=1;c.globalCompositeOperation='source-over'
+  c.fillStyle=color;c.beginPath();c.ellipse(x,y-18,f?5:3,f?7:4,0,0,7);c.fill()
+  if(f){c.fillStyle='#fffde1';c.fillRect(x-2,y-22,4,8)}
+ })
+ $('#station').textContent=d.places[bridge[beat]].name
+ $('#status').textContent='Beat 0'+(beat+1)+' / '+(active?'Light':'Rest')
+ $('#reason').textContent=mode==='before'?'The inherited evening carries no messenger.':active?'One yellow lantern marks the crossing. The other stations keep their supporting accents.':beat===2?'The keystone protects the tower signal. The messenger leaves a full beat of silence.':'The bridge feed is unavailable. The final call stays unanswered.'
+ $('#audit').textContent=mode==='before'?'Revisions 12 and 14 agree on all 400 decisions.':mode==='draft'?'Withheld. The director also changed 26 decisions outside the bridge.':w==='real'?'Revision 13 · Nine changes published. The rest of town keeps its own lights.':'Hypothetical bridge offers. No change to the published ledger.'
+ document.querySelectorAll('.beats button').forEach((el,i)=>{el.classList.toggle('on',beat===i);el.setAttribute('aria-pressed',i===beat)})
+}
+function stop(){clearInterval(timer);timer=null;$('#play').textContent='▶ Play'}
+for(let i=0;i<5;i++){
+ let button=document.createElement('button')
+ button.innerHTML='<b>'+(18+i)+'</b>'+d.places[bridge[i]].name
+ button.onclick=()=>{stop();beat=i;paint()};$('.beats').append(button)
+}
+$('#play').onclick=()=>{if(timer)return stop();$('#play').textContent='Ⅱ Pause';timer=setInterval(()=>{beat=(beat+1)%5;paint()},1650)}
+$('#weather').onchange=()=>{$('#version').value='show';paint()}
+$('#version').onchange=()=>{$('#weather').value='real';paint()}
+$('#concerns').textContent=Object.values(d.director.concerns).slice(1).join(' ')
+$('#outside').textContent=d.draft.errors.map(([s,t])=>d.places[s].name+' '+t).join(' · ')
+$('#receipt').textContent=[d.show,d.release].map(r=>'Revision '+r.head+' · '+r.evaluated+' fresh evaluations, '+r.hits+' cache hits and '+r.staged+' changes.').join(' ')+' All 400 inherited decisions returned on expiry.'
+image.onload=paint;image.src='data:image/webp;base64,TOWN_IMAGE'
+</script></html>
