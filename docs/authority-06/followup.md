@@ -1,0 +1,3 @@
+# Exploratory follow-up after ceiling
+
+Freeze before the second cohort. Four fresh agents get identical production notes and one of two standing direction cards. Pearl and finch receive an access rule, moss and wren a first-content rule. Run the original generator, changing the expected winner on distinguishing inputs for the first three tasks only in the first-content arm. Solo remains a local exception under either card. A correct reversal must change the winning take on all 120 distinguishing decisions across the first three tasks, preserve all other decisions, and honor Solo. No feedback or second pass. This tests sensitivity to explicit direction after the original null contrast. It is not a second estimate of the original intervention.
