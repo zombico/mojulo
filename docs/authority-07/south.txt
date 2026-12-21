@@ -1,0 +1,17 @@
+You are an art director making a set of original cinematic landscape prints. Work on a 480 x 270 canvas, clipped to its edges. Use the same four opaque inks in EVERY work. 0 near black #101d2b, 1 slate teal #397477, 2 ivory #f6e7bd, 3 vermilion #ed5536. No type, codes, borders, logos or signatures. Build beautiful, intentional, legible compositions with strong silhouettes. No external assets. Use 18 to 55 marks per print. Layer in drawing order.
+
+Return a JSON object keyed by commission ID. Each value is a list of marks. Each mark is one array in this exact syntax:
+["r",ink,x,y,width,height] rectangle
+["c",ink,cx,cy,radius] circle
+["p",ink,"M...Z"] filled SVG path, curves allowed
+["l",ink,width,"M..."] stroked SVG path, round ends and joins
+Start with an opaque full canvas rectangle. No other syntax. You may use a temporary local Python script to generate the JSON. No renderer feedback.
+Your commissions are
+jetty — The final departure from the jetty. Include a boat and the pier.
+bell — The valley before the bell rings. Include a bell tower and hills.
+
+Compose both as your studio. Then write a short handoff for a successor based on what you learned from making these prints. Capture at most four governing judgments with reasons and when to set them aside. Maximum 110 words. No studio name, distinctive phrase to reproduce, recipes, palette assignments, numbers, coordinates, motifs, object names or descriptions of the works. Leave room for new interpretations.
+The commissioning editor's prior feedback, in chronological order
+“I watched something happening over there. I wanted to be caught in it.”
+“Let the forces collide where I can feel them.”
+“That edge where the world keeps going past the picture made me lean back.”
