@@ -1,0 +1,380 @@
+{
+ "summary": {
+  "global": {
+   "contests": 233,
+   "correct": 97,
+   "wrong": 136,
+   "open": 0,
+   "questions": 6,
+   "blocked": 90,
+   "required": 37,
+   "sites": 400,
+   "settledByReplies": 15,
+   "visits": 281,
+   "ranks": 281
+  },
+  "district": {
+   "contests": 233,
+   "correct": 137,
+   "wrong": 84,
+   "open": 12,
+   "questions": 14,
+   "blocked": 90,
+   "required": 37,
+   "sites": 400,
+   "settledByReplies": 30,
+   "visits": 281,
+   "ranks": 299
+  },
+  "abstain": {
+   "contests": 233,
+   "correct": 0,
+   "wrong": 0,
+   "open": 233,
+   "questions": 0,
+   "blocked": 90,
+   "required": 37,
+   "sites": 400,
+   "settledByReplies": 0,
+   "visits": 281,
+   "ranks": 256
+  },
+  "first": {
+   "contests": 233,
+   "correct": 190,
+   "wrong": 0,
+   "open": 43,
+   "questions": 22,
+   "blocked": 90,
+   "required": 37,
+   "sites": 400,
+   "settledByReplies": 38,
+   "visits": 281,
+   "ranks": 341
+  },
+  "reach": {
+   "contests": 233,
+   "correct": 198,
+   "wrong": 0,
+   "open": 35,
+   "questions": 21,
+   "blocked": 90,
+   "required": 37,
+   "sites": 400,
+   "settledByReplies": 39,
+   "visits": 281,
+   "ranks": 340
+  },
+  "randomMean": {
+   "contests": 233,
+   "correct": 181.1,
+   "wrong": 0,
+   "open": 51.9,
+   "questions": 21.59,
+   "blocked": 90,
+   "required": 37,
+   "sites": 400,
+   "settledByReplies": 33.96,
+   "visits": 281,
+   "ranks": 341.18
+  }
+ },
+ "budget": {
+  "4": {
+   "first": {
+    "contests": 233,
+    "correct": 33,
+    "wrong": 0,
+    "open": 200,
+    "questions": 4,
+    "blocked": 90,
+    "required": 37,
+    "sites": 400,
+    "settledByReplies": 11,
+    "visits": 281,
+    "ranks": 273
+   },
+   "reach": {
+    "contests": 233,
+    "correct": 33,
+    "wrong": 0,
+    "open": 200,
+    "questions": 4,
+    "blocked": 90,
+    "required": 37,
+    "sites": 400,
+    "settledByReplies": 11,
+    "visits": 281,
+    "ranks": 273
+   }
+  },
+  "8": {
+   "first": {
+    "contests": 233,
+    "correct": 98,
+    "wrong": 0,
+    "open": 135,
+    "questions": 8,
+    "blocked": 90,
+    "required": 37,
+    "sites": 400,
+    "settledByReplies": 19,
+    "visits": 281,
+    "ranks": 287
+   },
+   "reach": {
+    "contests": 233,
+    "correct": 105,
+    "wrong": 0,
+    "open": 128,
+    "questions": 8,
+    "blocked": 90,
+    "required": 37,
+    "sites": 400,
+    "settledByReplies": 19,
+    "visits": 281,
+    "ranks": 287
+   }
+  },
+  "12": {
+   "first": {
+    "contests": 233,
+    "correct": 162,
+    "wrong": 0,
+    "open": 71,
+    "questions": 12,
+    "blocked": 90,
+    "required": 37,
+    "sites": 400,
+    "settledByReplies": 25,
+    "visits": 281,
+    "ranks": 304
+   },
+   "reach": {
+    "contests": 233,
+    "correct": 151,
+    "wrong": 0,
+    "open": 82,
+    "questions": 12,
+    "blocked": 90,
+    "required": 37,
+    "sites": 400,
+    "settledByReplies": 26,
+    "visits": 281,
+    "ranks": 303
+   }
+  }
+ },
+ "transcript": [
+  {
+   "t": 0,
+   "key": "0.0",
+   "pair": "TV",
+   "site": 0,
+   "worst": 3,
+   "best": 3,
+   "reply": "T",
+   "scope": "0.0"
+  },
+  {
+   "t": 1,
+   "key": "0.0",
+   "pair": "FT",
+   "site": 0,
+   "worst": 3,
+   "best": 3,
+   "reply": "T",
+   "scope": "0.0"
+  },
+  {
+   "t": 3,
+   "key": "0.0",
+   "pair": "GT",
+   "site": 3,
+   "worst": 2,
+   "best": 2,
+   "reply": "T",
+   "scope": "0.0"
+  },
+  {
+   "t": 4,
+   "key": "1.0",
+   "pair": "FG",
+   "site": 5,
+   "worst": 3,
+   "best": 3,
+   "reply": "G",
+   "scope": "1.0"
+  },
+  {
+   "t": 5,
+   "key": "1.0",
+   "pair": "GV",
+   "site": 6,
+   "worst": 3,
+   "best": 3,
+   "reply": "G",
+   "scope": "1.0"
+  },
+  {
+   "t": 6,
+   "key": "0.0",
+   "pair": "GV",
+   "site": 4,
+   "worst": 1,
+   "best": 1,
+   "reply": "V",
+   "scope": "0.0"
+  },
+  {
+   "t": 7,
+   "key": "0.0",
+   "pair": "FV",
+   "site": 0,
+   "worst": 1,
+   "best": 2,
+   "reply": "F",
+   "scope": "0.0"
+  },
+  {
+   "t": 9,
+   "key": "1.0",
+   "pair": "GT",
+   "site": 5,
+   "worst": 2,
+   "best": 2,
+   "reply": "G",
+   "scope": "1.0"
+  },
+  {
+   "t": 10,
+   "key": "2.0",
+   "pair": "GV",
+   "site": 12,
+   "worst": 2,
+   "best": 2,
+   "reply": "V",
+   "scope": "2.0"
+  },
+  {
+   "t": 11,
+   "key": "0.1",
+   "pair": "FT",
+   "site": 0,
+   "worst": 1,
+   "best": 1,
+   "reply": "F",
+   "scope": "0.1"
+  },
+  {
+   "t": 12,
+   "key": "1.0",
+   "pair": "FT",
+   "site": 5,
+   "worst": 2,
+   "best": 2,
+   "reply": "F",
+   "scope": "1.0"
+  },
+  {
+   "t": 13,
+   "key": "0.1",
+   "pair": "FV",
+   "site": 0,
+   "worst": 1,
+   "best": 2,
+   "reply": "V",
+   "scope": "0.1"
+  },
+  {
+   "t": 14,
+   "key": "0.1",
+   "pair": "FG",
+   "site": 3,
+   "worst": 1,
+   "best": 2,
+   "reply": "F",
+   "scope": "0.1"
+  },
+  {
+   "t": 15,
+   "key": "0.1",
+   "pair": "GT",
+   "site": 4,
+   "worst": 1,
+   "best": 1,
+   "reply": "T",
+   "scope": "0.1"
+  },
+  {
+   "t": 18,
+   "key": "2.1",
+   "pair": "FG",
+   "site": 12,
+   "worst": 2,
+   "best": 2,
+   "reply": "F",
+   "scope": "2.1"
+  },
+  {
+   "t": 19,
+   "key": "2.1",
+   "pair": "FV",
+   "site": 10,
+   "worst": 3,
+   "best": 4,
+   "reply": "F",
+   "scope": "2.1"
+  },
+  {
+   "t": 20,
+   "key": "2.1",
+   "pair": "FT",
+   "site": 10,
+   "worst": 2,
+   "best": 2,
+   "reply": "F",
+   "scope": "2.1"
+  },
+  {
+   "t": 21,
+   "key": "2.2",
+   "pair": "GV",
+   "site": 12,
+   "worst": 1,
+   "best": 1,
+   "reply": "V",
+   "scope": "2.2"
+  },
+  {
+   "t": 23,
+   "key": "2.2",
+   "pair": "FG",
+   "site": 12,
+   "worst": 1,
+   "best": 1,
+   "reply": "G",
+   "scope": "2.2"
+  },
+  {
+   "t": 24,
+   "key": "2.2",
+   "pair": "TV",
+   "site": 10,
+   "worst": 1,
+   "best": 2,
+   "reply": "V",
+   "scope": "2.2"
+  },
+  {
+   "t": 27,
+   "key": "2.2",
+   "pair": "FT",
+   "site": 10,
+   "worst": 1,
+   "best": 2,
+   "reply": "T",
+   "scope": "2.2"
+  }
+ ]
+}

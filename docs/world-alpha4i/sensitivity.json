@@ -1,0 +1,31 @@
+{
+ "global": {
+  "correct": 121.23,
+  "wrong": 111.11,
+  "open": 0.66,
+  "questions": 4.7
+ },
+ "district": {
+  "correct": 158.58,
+  "wrong": 59.66,
+  "open": 14.76,
+  "questions": 13.07
+ },
+ "first": {
+  "correct": 182.92,
+  "wrong": 0,
+  "open": 50.08,
+  "questions": 20.67
+ },
+ "reach": {
+  "correct": 192.45,
+  "wrong": 0,
+  "open": 40.55,
+  "questions": 20.5
+ },
+ "reach_vs_first": {
+  "wins": 85,
+  "ties": 2,
+  "losses": 13
+ }
+}

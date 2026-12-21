@@ -1,0 +1,105 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>Bellwater · Town council</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;background:#0c1421;color:#f4edde;max-width:1420px;padding:24px 3vw;font:14px/1.5 system-ui}
+header,nav,footer,.row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+small{font:12px monospace;letter-spacing:1.8px;color:#f1b973}h1,h2,h3{font:normal 44px Georgia;margin:6px 0}
+h2{font-size:24px}h3{font-size:20px}button,select{background:#1a283d;border:1px solid #394963;color:inherit;border-radius:6px;cursor:pointer;padding:8px 12px;font:inherit;max-width:100%}
+button:focus-visible,button:hover{outline:1px solid #eabe81}button:disabled{opacity:.42;cursor:default}
+p,footer{color:#b5c5db}main{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(285px,1fr);gap:19px;margin:14px 0}
+#map{position:relative}img{display:block;width:100%;border-radius:8px}aside{background:#131f31;padding:17px;border-radius:8px}
+.pin{position:absolute;transform:translate(-50%,-50%);border-radius:50%;width:clamp(19px,2.25vw,33px);height:clamp(19px,2.25vw,33px);font:bold 13px system-ui;border:1px solid #fff9;box-shadow:0 1px 6px #071221b0;padding:0;color:#0a1424}
+.pin[data-route=true]{box-shadow:0 0 0 3px white}.pin[aria-pressed=true]{outline:2px solid #ffe3a8;outline-offset:4px}
+input{width:100%;accent-color:#efbc77}#buttons{display:flex;gap:8px;flex-wrap:wrap}#buttons button{flex-grow:1}
+#legend{font-size:13px;display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}b{font-weight:600}
+#sites{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:12px 0}#sites button{text-align:left;display:block;width:100%;padding:6px 10px;margin-bottom:4px;border-color:transparent;display:flex;justify-content:space-between;gap:4px}
+#sites button[aria-pressed=true]{border-color:#efbc77}#details{border-top:1px solid #364860;margin-top:18px;padding-top:14px}
+#stats{color:#efc78d}#history{color:#afc3db;font-size:13px}#rationale{overflow-wrap:anywhere}
+@media(max-width:830px){main{grid-template-columns:1fr}#sites{grid-template-columns:1fr}h1{font-size:34px}.pin{font-size:11px}body{padding:14px 3vw}}
+</style>
+<header><div><small>MOJULO　/　BELLWATER　 04I</small><h1>Town council</h1></div>
+<select id=mode aria-label="Decision policy"><option value=manual>Your decisions</option><option value=reach>Simulation · by reach</option><option value=first>Simulation · first conflict</option><option value=district>Simulation · district only</option><option value=global>Simulation · town-wide</option></select></header>
+<p>Trade, celebration, a private vigil and passage share the waterfront. Each site can carry one accent. White rings mark a separate route light that no preference can remove.</p>
+<nav><h2 id=title></h2><div><button id=prev>← Earlier</button> <button id=next>Later →</button></div></nav>
+<input id=slider type=range min=0 max=30 value=0 aria-label="World update">
+<main><div><div id=map><img id=town alt="Bellwater market, crossing and landing"></div><div id=legend></div>
+<p id=stats></p><p id=history></p></div>
+<aside><small id=scope></small><h2 id=ask></h2><p id=why></p><div id=buttons></div><div id=details><small>INSPECT A SITE</small><h3 id=site></h3><p id=rationale></p><p id=reads></p></div></aside></main>
+<div class=row><h2>Local decisions</h2><button id=reset>Reset my answers</button></div>
+<div id=sites></div>
+<footer>The markers show recommendations over an archived town view. They do not relight the scene. Your answers stay in this tab. Editing a past answer clears later replies.</footer>
+<script>
+const data=/*DATA*/, $=s=>document.querySelector(s)
+const names={...data.actions,'?':'Open','–':'No accent','×':'No feed'},colors={T:'#ffc56b',V:'#a3bbff',F:'#ffa9c5',G:'#64e2d4','?':'#ffe598','–':'#a0a9b7','×':'#c1c6ce'}
+const all=s=>s?Array.from(s).flatMap(c=>all(s.replace(c,'')).map(p=>c+p)):[''],orders=all('TFVG')
+const win=(e,p)=>[...p].find(c=>e.includes(c))||''
+const opts=(e,ps)=>[...new Set(ps.map(p=>win(e,p)))].sort().join('')
+const filter=(ps,a,b)=>ps.filter(p=>p.indexOf(a)<p.indexOf(b))
+let t=0,site=0,replies={}
+const label=k=>data.districts[+k[0]]+' · revision '+(+k[2]+1)
+const action=r=>r.floor==='unknown'?'×':r.options.length>1?'?':r.options||'–'
+function ask(rows,ps){
+ const seen=new Set(),q=[]
+ rows.forEach((r,i)=>{
+  let e=r.options
+  for(let j=0;j<e.length;j++)for(let k=j+1;k<e.length;k++){
+   const a=e[j],b=e[k],pair=a+b,key=r.scope
+   if(seen.has(key+pair))continue
+   seen.add(key+pair)
+   const gains=[filter(ps[key],a,b),filter(ps[key],b,a)].map(pool=>rows.filter(x=>x.scope===key&&x.options.length>1&&opts(x.eligible,pool).length===1).length)
+   q.push({key,pair,site:i,worst:Math.min(...gains),best:Math.max(...gains)})
+  }
+ })
+ return q.sort((a,b)=>b.worst-a.worst||b.best-a.best||a.site-b.site||a.pair.localeCompare(b.pair))[0]
+}
+function manual(n,answers){
+ let ps={},q,rows
+ for(let tick=0;tick<=n;tick++){
+  rows=data.history.reach[tick].rows.map(x=>({...x,options:opts(x.eligible,ps[x.scope]??=orders)}))
+  q=ask(rows,ps)
+  if(q&&answers[tick]){
+   q.reply=answers[tick]
+   ps[q.key]=filter(ps[q.key],q.reply,q.pair.replace(q.reply,''))
+   rows.forEach(x=>x.options=opts(x.eligible,ps[x.scope]))
+  }
+ }
+ return {rows,question:q}
+}
+function show(){
+ const mode=$('#mode').value,own=mode==='manual',s=data.events[t],rec=own?manual(t,replies):data.history[mode][t],rows=rec.rows,q=rec.question
+ if(site>=rows.length)site=0
+ $('#title').textContent=String(t).padStart(2,'0')+'　'+s.event
+ $('#slider').value=t;$('#prev').disabled=!t;$('#next').disabled=t===30
+ $('#town').src=data.pool[s.image];document.querySelectorAll('.pin').forEach(b=>b.remove())
+ $('#sites').replaceChildren()
+ let group
+ rows.forEach((r,i)=>{
+  const [name,x,y]=data.sites[i],c=action(r)
+  if(i%5===0){group=document.createElement('section');group.innerHTML='<h3>'+label(r.scope)+'</h3>';$('#sites').append(group)}
+  const pin=document.createElement('button');pin.className='pin';pin.title=name+' · '+names[c];pin.textContent=c
+  pin.style.cssText='left:'+x/9.6+'%;top:'+y/5.4+'%;background:'+colors[c];pin.dataset.route=r.floor==='required'
+  const b=document.createElement('button');b.innerHTML='<span>'+name+'</span><b style="color:'+colors[c]+'">'+names[c]+'</b>'
+  for(const item of [b,pin]){item.setAttribute('aria-pressed',site===i);item.onclick=()=>{site=i;show()}}
+  $('#map').append(pin);group.append(b)
+ })
+ const r=rows[site]
+ $('#site').textContent=data.sites[site][0]+' · '+names[action(r)]
+ $('#rationale').textContent='Eligible · '+([...r.eligible].map(c=>names[c]).join(', ')||'none')+'. '+(r.gate?r.gate+'. ':'')+(r.floor==='required'?'Route light required. ':'')+(r.options.length>1?'Awaiting a preference.':'')
+ $('#reads').textContent='Inputs · '+data.history.reach[t].read[site].join(', ')
+ $('#buttons').replaceChildren()
+ $('#scope').textContent=q?(mode==='global'?'Town-wide memory':mode==='district'?data.districts[+q.key]+' · all revisions':label(rows[q.site].scope)):'CURRENT REVIEW'
+ $('#ask').textContent=q?'Which takes priority?':'No question needed'
+ $('#why').textContent=q?(q.reply?'Selected · '+names[q.reply]+'. ':'')+'At '+data.sites[q.site][0]+', the answer settles '+(q.worst===q.best?q.best:q.worst+' to '+q.best)+' contested sites in this scope.': 'Eligible decisions are settled or blocked by missing evidence.'
+ if(q)for(const c of q.pair){
+  let b=document.createElement('button');b.textContent=names[c];b.style.color=colors[c];b.disabled=!own
+  b.onclick=()=>{for(const k in replies)if(+k>=t)delete replies[k];replies[t]=c;show()};$('#buttons').append(b)
+ }
+ $('#stats').textContent=rows.length+' sites　 /　 '+rows.filter(x=>action(x)==='?').length+' open　 /　 '+rows.filter(x=>x.floor==='unknown').length+' missing feeds　 /　 '+data.history.reach[t].visits+' eligibility checks'
+ const m=data.summary[mode]
+ $('#history').textContent=own?Object.keys(replies).filter(k=>+k<=t).length+' replies so far. Use Later to advance. You can skip a question.':'Full replay · '+m.questions+' replies, '+m.correct+' correct, '+m.wrong+' wrong and '+m.open+' open across '+m.contests+' contests.'
+}
+$('#legend').innerHTML=Object.keys(names).map(k=>'<b style="color:'+colors[k]+'">'+k+'　'+names[k]+'</b>').join('')
+$('#slider').oninput=e=>{t=+e.target.value;show()};$('#mode').onchange=show
+$('#prev').onclick=()=>{t--;show()};$('#next').onclick=()=>{t++;show()};$('#reset').onclick=()=>{t=site=0;replies={};$('#mode').value='manual';show()}
+show()
+</script></html>
