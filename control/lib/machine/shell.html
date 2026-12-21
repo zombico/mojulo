@@ -8,7 +8,8 @@ button,input{color:inherit;background:#14232c;border:1px solid #30434d;padding:7
 button:hover,button[aria-pressed=true]{color:#80efcd;border-color:#80efcd}
 input{font:12px monospace;flex:1;min-width:190px;cursor:text}iframe{border:0;flex:1;width:100%}b{margin-right:8px}
 </style>
-<header><b>04J</b>
+<header><b>04N</b>
+<button data-view="execution">Execution</button>
 <button data-view="pcb">PCB</button><button data-view="atlas">Atlas</button>
 <button data-view="links">Recorded links</button><button data-view="ring">File ring</button>
 <button data-view="case">Quay</button>
@@ -35,11 +36,11 @@ window.report = selection => {
 const traces = /*traces*/;
 function show(selection) {
   window.start = selection;
-  frame.srcdoc = ['pcb','trace','signal'].includes(selection[0]) ? pcb : atlas;
+  frame.srcdoc = ['pcb','trace','signal','execution'].includes(selection[0]) ? pcb : atlas;
 }
 for (const b of buttons) b.onclick = () => {
   const view = b.dataset.view;
-  show([view, view==='ring'?0:view==='case'?1:focus]);
+  show([view, view==='execution'?3:view==='ring'?0:view==='case'?1:focus]);
 };
 document.querySelector('#copy').onclick = async e => {
   const button = e.currentTarget;

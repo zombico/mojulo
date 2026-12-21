@@ -95,6 +95,7 @@ For a new cast, read [mech visual identity](docs/mech-identity.md) and run `node
 
 ## Architecture pointers
 
+- For recorded Bellwater operations, run `node control/scripts/mcp-stdio.mjs machine execution 3 --out run.html`. See [Alpha 4N](docs/world-alpha4n/README.md) for verification, cache reuse, rollback and intent controls.
 - For shared visual inspection of the proposed Alpha 4J machine, run `node control/scripts/mcp-stdio.mjs machine` from the repository root. Add `trace quay 3 --out machine.html` to open the disputed transfer. See [machine views](docs/world-alpha4j/machine.md) for the other selections and the historical graph limits.
 
 Everything below is host-neutral. Start with [CLAUDE.md](CLAUDE.md), then use [docs/AGENT-REFERENCE.md](docs/AGENT-REFERENCE.md) for denser agent-facing detail:

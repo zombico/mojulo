@@ -37,6 +37,7 @@ export const USAGE = `Usage:
   mojulo packs                 list pack ids with their recognizers
   mojulo machine               list architecture views, components and traces
   mojulo machine pcb governance --out board.html   inspect and export a linked offline view
+  mojulo machine execution 3 --out run.html   replay recorded Bellwater execution
   mojulo sounds status         check local audio availability and delivery mode
   mojulo sounds prepare <v24-folder> <new-folder>    prepare local render-only instruments
   mojulo sounds coverage       list installed instruments and patches

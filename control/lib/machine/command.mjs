@@ -3,19 +3,23 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { brotliDecompressSync } from 'node:zlib';
+import { operations } from './operations.mjs';
 import { M, routes, names, scenarios, steps, original, owner } from './model.mjs';
 
 const ids = names.map(n => n.toLowerCase().replace('virtual ', ''));
 const traces = ['', 'commission', 'wake', 'quay', 'feedback'];
 const read = name => readFileSync(new URL(name, import.meta.url), 'utf8');
+const recording = () => JSON.parse(read('execution.json'));
 const proposals = 'Alpha 4J proposed architecture. Recorded links are the Study 00.5 snapshot, not live telemetry.';
 const signal = ([a,b,message], i) => ({ signal:i+1, from:ids[a], to:ids[b], message });
 const catalog = {
   components: ids,
+  recordings: recording().map((r,i)=>[i+1,r.title]),
   traces: Object.fromEntries(traces.slice(1).map((t,i)=>[t,scenarios[i+1][1].length])),
   groups: original.map(([name],i)=>[i+1,name]),
   usage: [
     'mojulo machine [pcb|atlas|links] [component|all]',
+    'mojulo machine execution [recording] [event]  (captured Bellwater run)',
     'mojulo machine trace <name> [step]',
     'mojulo machine signal <number>',
     'mojulo machine ring [group number]',
@@ -46,6 +50,21 @@ function select([kind='pcb', arg, next], inventory) {
       }
     }
     return [[kind,id],summary];
+  }
+  if (kind==='execution') {
+    const runs=recording(), i=number(arg??3,runs.length), r=runs[i-1];
+    const events=r.events.map(({op,count},j)=>({
+      step:j+1, component:ids[operations[op][0]], operation:op, count
+    }));
+    const n=next===undefined?0:number(next,events.length);
+    const summary={
+      title:r.title, case:r.case, attempted:r.revision, publishedHead:r.head, active:r.active,
+      expired:r.expired, lookups:r.lookups, hits:r.hits, evaluated:r.evaluated,
+      staged:r.writes, published:r.changed.length, replayDifferences:r.parity.length,
+      wrong:r.wrong.length, open:r.unresolved, permissionErrors:r.menuErrors
+    };
+    if(n) return [[kind,i,n],{...summary,event:events[n-1],source:operations[events[n-1].operation][2]}];
+    return [[kind,i],{...summary,events}];
   }
   if (kind==='trace') {
     const i=traces.indexOf(arg);
@@ -83,7 +102,9 @@ function html(initial, inventory) {
   const view=name=>read(name+'.html').replace('/*model*/',()=>model);
   const payload={
     initial,ids,ends:routes,owners:inventory[0].concat(inventory[2]).map(owner),
-    pcb:view('pcb'),
+    pcb:view('pcb').replace('/*operations*/',()=>read('operations.mjs').replace(/^export .*$/m,''))
+      .replace('/*recordings*/',()=>JSON.stringify(recording()).replaceAll('<','\\u003c'))
+      .replace('/*inspector*/',()=>read('inspector.js')),
     atlas:view('atlas').replace('/*inventory*/',()=>JSON.stringify(inventory).replaceAll('<','\\u003c'))
   };
   const targets=Object.fromEntries(traces.slice(1).map((name,i)=>[name,scenarios[i+1][1].map(j=>routes[j][1])]));
@@ -95,11 +116,13 @@ export function machine(args=[]) {
     out:{type:'string'},force:{type:'boolean'},help:{type:'boolean',short:'h'}
   }});
   if(values.help) return catalog;
-  if(positionals.length>(['file','trace'].includes(positionals[0])?3:2))throw Error('Unexpected arguments');
+  if(positionals.length>(['file','trace','execution'].includes(positionals[0])?3:2))throw Error('Unexpected arguments');
   let data;
   const inventory=()=> data??=JSON.parse(brotliDecompressSync(Buffer.from(read('snapshot.br.txt'),'base64')).toString());
   const [selection,summary]=select(positionals,inventory);
-  const result={scope:proposals,selection,...summary};
+  const result={scope:selection[0]==='execution'
+    ? 'Recorded 4M SQLite and Python execution with 4N validation. Logical chip labels. No live model or renderer.'
+    :proposals,selection,...summary};
   if(values.out!==undefined){
     if(!/\.html$/i.test(values.out))throw Error('Expected an .html output path');
     result.out=resolve(values.out);
