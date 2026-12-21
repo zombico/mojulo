@@ -1,0 +1,82 @@
+[
+ {
+  "A": {
+   "bridge": "W",
+   "others": [
+    "Q"
+   ]
+  },
+  "B": {
+   "bridge": "W",
+   "others": [
+    "Q",
+    "J",
+    "B",
+    "P"
+   ]
+  },
+  "more": "B"
+ },
+ {
+  "A": {
+   "bridge": "H",
+   "others": [
+    "Q"
+   ]
+  },
+  "B": {
+   "bridge": "H",
+   "others": [
+    "Q",
+    "J",
+    "B",
+    "P"
+   ]
+  },
+  "more": "B"
+ },
+ {
+  "A": {
+   "bridge": "-",
+   "others": []
+  },
+  "B": {
+   "bridge": "-",
+   "others": [
+    "Q",
+    "J",
+    "B",
+    "P"
+   ]
+  },
+  "more": "B"
+ },
+ {
+  "A": {
+   "bridge": "C",
+   "others": []
+  },
+  "B": {
+   "bridge": "C",
+   "others": [
+    "Q",
+    "J"
+   ]
+  },
+  "more": "B"
+ },
+ {
+  "A": {
+   "bridge": "-",
+   "others": []
+  },
+  "B": {
+   "bridge": "-",
+   "others": [
+    "Q",
+    "J"
+   ]
+  },
+  "more": "B"
+ }
+]

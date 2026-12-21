@@ -1,0 +1,32 @@
+{
+ "pairs": 9,
+ "eyes": 3,
+ "totals": {
+  "calls": 986,
+  "bytes": 1083882,
+  "triangles": 4775828
+ },
+ "scores": {
+  "A": [
+   true,
+   true,
+   true,
+   true,
+   true
+  ],
+  "B": [
+   true,
+   true,
+   true,
+   true,
+   true
+  ],
+  "more": [
+   true,
+   true,
+   true,
+   true,
+   true
+  ]
+ }
+}

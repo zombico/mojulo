@@ -1,0 +1,104 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1">
+<title>Bellwater · Field review</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#11191d;color:#f4ebd7;font:16px/1.5 Arial,sans-serif}main{max-width:1460px;margin:auto;padding:26px 4%}
+header,.row,.strip{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header,.row{justify-content:space-between}
+small,summary,#meta{font:12px/1.5 monospace;text-transform:uppercase;letter-spacing:1.25px;color:#a0c9bf}
+h1,h2{font:normal clamp(30px,4vw,54px)/1.1 Georgia,serif;margin:6px 0 14px}h2{font-size:25px}
+button,select{font:inherit;cursor:pointer;border:1px solid #425558;background:#182729;color:#e0eae7;border-radius:6px;padding:9px 13px}
+button:hover,select:hover{border-color:#efd591}button.on{background:#f2d99f;color:#182123;border-color:#f2d99f}
+.grid,section{display:grid;grid-template-columns:1fr 1fr;gap:14px}figure{margin:0}img{width:100%;border-radius:6px;display:block;aspect-ratio:16/9}
+figcaption{display:flex;justify-content:space-between;align-items:center;font:20px Georgia,serif;padding:9px 0 11px}
+#photos.a #b,#photos.b #a{display:none}#photos.a,#photos.b{display:block;max-width:940px;margin:auto}
+nav{margin:14px 0 10px}#rail{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:6px;margin:13px 0 20px}#rail.check{grid-template-columns:repeat(5,1fr)}
+#rail button{padding:9px 1px;font-size:14px}#rail span{display:block;font:12px monospace;margin-top:4px;opacity:.8}
+section{grid-template-columns:1.2fr 1fr;background:#19272c;gap:28px;border-radius:8px;padding:20px 24px;margin-bottom:16px}
+p{color:#cad8db;margin:9px 0}b{color:#f5d999}#reason{font:21px/1.45 Georgia,serif;color:#f7ecd3}
+details{border-top:1px solid #38474c;padding:14px 0}summary{cursor:pointer}#words,#log{white-space:pre-line;max-width:900px}
+#score{display:grid;grid-template-columns:1fr repeat(5,1fr);gap:4px;align-items:center;font:13px monospace;margin:12px 0}#score span{text-align:center;background:#22383d;color:#b5e1cf;padding:7px 1px;border-radius:3px}#score .bad{color:#ffb09c}#score .now{outline:1px solid #edce94}
+#checknote{font-size:14px}#subtitle{color:#acbec1;margin-bottom:12px}#focus{border-color:#c3a777;color:#ffdf99}
+@media(max-width:760px){main{padding:16px 3%}.grid,section{grid-template-columns:1fr;gap:5px}#rail{grid-template-columns:repeat(3,1fr)}#rail button{font-size:12px}#rail span{font-size:11px}#rail.check span{display:none}section{padding:16px}button,select{padding:8px;font-size:14px}#reason{font-size:18px}figcaption{font-size:17px}.strip{gap:5px}small,#meta{font-size:11px}}
+</style>
+<main>
+<header><div><small>MOJULO　 /　 ALPHA 5C　 ·　 BELLWATER</small><h1>Through the director’s eyes</h1></div><div class=strip>
+<button id=focus>Inspect the third beat</button><select id=mode aria-label="Treatment"><option value=pair>Compare</option><option value=a>A only</option><option value=b>B only</option></select></div></header>
+<div id=subtitle>The director chose three camera positions and stopped after nine pairs. A fourth position tests the forecast.</div>
+<div class=grid id=photos><figure id=a><figcaption>A　Whole town <small>Quieter surroundings</small></figcaption><img alt="A · Whole-town direction"></figure><figure id=b><figcaption>B　Bridge only <small>Inherited surroundings</small></figcaption><img alt="B · Bridge-only direction"></figure></div>
+<nav class=row><div class=strip><button id=field>Director’s views</button><button id=test>Independent check</button></div><span id=meta></span><div class=strip><button id=prev aria-label="Previous view">←</button><button id=play>Play</button><button id=next aria-label="Next view">→</button></div></nav>
+<div id=rail></div>
+<section><div><small id=where></small><p id=reason></p><div class=strip><button id=other>Change angle</button><button id=match>Check this beat</button></div></div>
+<div><small>Forecast against the fourth camera</small><div id=score></div><div id=checknote></div></div></section>
+<details><summary>The director’s verdict</summary><p id=words></p></details>
+<details><summary>Camera decisions and stopping point</summary><p id=log></p></details>
+<details><summary>Evidence and limitations</summary><p id=cost></p><p>The agent received the commission, geography and camera controls. It knew the check would come from above the water to the south. Its third camera is nearby. The exact test position and its images were withheld. The two treatments share their bridge sequence, so the ten bridge entries repeat five events.</p><p>Only the stated observations are scored. The counts use unoccluded lamp centres in the camera view, excluding stray glow. The agent’s preference is a judgment. The files include both the agent’s views and the ten independent check images.</p></details>
+</main>
+<script>
+const d=/*DATA*/, $=q=>document.querySelector(q)
+let test=false,i=0,timer
+const names=['Market aisle','Bridge foot','Bridge foot','Bridge foot','Bridge foot','Bridge foot','Over water','Over water','Over water']
+const stations={W:'west gate',H:'first arch',L:'keystone',C:'east arch',R:'east gate','-':'no yellow on the crossing'}
+const captions=[
+'A market post cuts across the view. The west gate still shows through the fog. The director moves to the centre of the approach.',
+'The first arch answers. In B, a distant yellow light near the tree lines up with the bridge. The director returns to the first beat without moving the eye.',
+'From the same position, the near lantern on the right establishes where the messenger starts.',
+'The crossing pauses. In B, the light ahead by the tree can look like an early arrival. Move over the water to see where it stands.',
+'Yellow returns on the left rail. From this angle it is hard to tell how far the message has travelled.',
+'The five bridge lamps go dark. What happened beyond the crossing is harder to see from the entrance.',
+'The side view separates the landing from the bridge. B’s yellow light is on the bank. The crown stays cyan in both treatments.',
+'The messenger has reached the east arch. In B the near bank and market still carry the festival.',
+'The bridge is dark in both versions. B retains a warm echo under the market roof. The director stops here.'
+]
+const stop=()=>{clearInterval(timer);timer=null;$('#play').textContent='Play'}
+function pick(check,j){stop();test=check;i=j;draw()}
+function count(){return test?5:d.requests.length}
+function draw(){
+ const r=d.requests[i],t=test?i:r.query.beat-1,v=d.truth[t],eye=test?d.holdout.pos:r.A.eye
+ const pair=(test?d.checks:d.photos)[i]
+ $('#a img').src=pair.A;$('#b img').src=pair.B
+ $('#field').classList.toggle('on',!test);$('#test').classList.toggle('on',test)
+ $('#meta').textContent=(test?'Check ':'View ')+(i+1)+' / '+count()+'　 ·　 Beat '+(t+1)
+ $('#rail').className=test?'check':''
+ $('#rail').replaceChildren()
+ for(let j=0;j<count();j++){
+  const b=document.createElement('button')
+  b.innerHTML=(test?'Beat '+(j+1):'View '+(j+1))+'<span>'+(test?'Holdout':names[j]+' · '+d.requests[j].query.beat)+'</span>'
+  if(i===j)b.className='on'
+  b.onclick=()=>pick(test,j);$('#rail').append(b)
+ }
+ $('#where').textContent=(test?'Independent eye':names[i])+'　 /　 '+eye.join(', ')+' m'
+ $('#reason').textContent=test?'A and B both show '+(v.A.bridge==='-'?'no yellow on the crossing.':'yellow at the '+stations[v.A.bridge]+'.')+' Off the bridge, A has '+v.A.others.length+' visible yellow lamp centres and B has '+v.B.others.length+'.':captions[i]
+ const others=d.requests.flatMap((x,j)=>x.query.beat===t+1?[j]:[])
+ $('#other').hidden=test||others.length===1
+ $('#other').onclick=()=>pick(false,others[(others.indexOf(i)+1)%others.length])
+ $('#match').textContent=test?'See director’s view':'Check this beat'
+ $('#match').onclick=()=>pick(!test,test?others[0]:t)
+ $('#score').replaceChildren()
+ for(let k of ['Beat','A','B','more']){
+  const label=document.createElement('div');label.textContent=k==='more'?'Outside':k;$('#score').append(label)
+  for(let j=0;j<5;j++){
+   const s=document.createElement('span')
+   s.textContent=k==='Beat'?j+1:d.forecast[k][j]
+   if(k!=='Beat'&&!d.summary.scores[k][j])s.className='bad'
+   if(j===t)s.classList.add('now')
+   $('#score').append(s)
+  }
+ }
+ $('#checknote').textContent='W west gate · H first arch · C east arch · – no messenger. Outside identifies which treatment has more yellow lamps beyond the bridge. All 15 entries matched.'
+}
+$('#focus').onclick=()=>pick(false,3)
+$('#mode').onchange=()=>$('#photos').className='grid '+$('#mode').value
+$('#field').onclick=()=>pick(false,0)
+$('#test').onclick=()=>pick(true,test?0:d.requests[i].query.beat-1)
+$('#prev').onclick=()=>pick(test,(i+count()-1)%count())
+$('#next').onclick=()=>pick(test,(i+1)%count())
+$('#play').onclick=()=>{
+ if(timer)return stop()
+ if(i===count()-1){i=0;draw()}
+ $('#play').textContent='Pause'
+ timer=setInterval(()=>{if(i===count()-1)return stop();i++;draw()},1900)
+}
+$('#words').textContent=d.verdict.split('\n').slice(1).join('\n').replaceAll('**','').trim()
+$('#log').textContent=d.log.trim()
+$('#cost').textContent='The agent requested 18 images totalling '+(d.summary.totals.bytes/1e6).toFixed(2)+' MB. These used '+d.summary.totals.calls+' draw calls. The earlier 5B walk used 30 images and 982 calls. The two studies covered different viewpoints.'
+draw()
+</script></html>
