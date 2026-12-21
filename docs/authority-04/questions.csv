@@ -1,0 +1,62 @@
+batch,ordinal,pair,grant,axes,answer
+1,3,L18 W19,"[[""A"", ""guide"", 1, 1, 5, ""bridge"", 0], null]",3,False
+1,7,H19 H21,"[[""A"", ""guide"", 1, 1, 5, ""bridge"", 0], null]",2,False
+1,8,L20 R20,"[[""A"", ""guide"", 1, 1, 5, ""bridge"", 0], null]",1,True
+3,3,L20 H21,"[[""A"", ""escort"", 1, 3, 4, ""keystone"", 1], null]",3,False
+3,19,L20 L22,"[[""A"", ""escort"", 1, 3, 4, ""keystone"", 1], null]",2,False
+3,164,L18 R18,"[[""A"", ""escort"", 1, 3, 4, ""keystone"", 1], null]",1,False
+6,3,H19 L19,"[[""B"", ""guide"", 1, 6, 6, ""bridge"", 0], null]",1,False
+6,61,H19 H20,"[[""B"", ""guide"", 1, 6, 6, ""bridge"", 0], null]",2,True
+7,4,W18 C20,"[[""A"", ""guide"", 2, 7, 7, ""bridge"", 0], null]",3,True
+8,10,W18 R20,one-off,3,False
+8,13,W18 H18,one-off,1,True
+8,20,C18 R19,one-off,3,False
+8,23,H19 R19,one-off,1,True
+8,30,W18 L18,one-off,1,False
+8,35,W18 C18,one-off,1,True
+8,37,C21 R21,one-off,1,True
+8,45,L20 H22,one-off,3,False
+8,48,H19 H21,one-off,2,True
+8,53,L20 L21,one-off,2,False
+8,63,L19 R19,one-off,1,False
+8,72,W18 R19,one-off,3,False
+8,75,W18 R18,one-off,1,False
+8,83,C18 R18,one-off,1,True
+8,89,W18 C20,one-off,3,False
+8,101,W18 H21,one-off,3,False
+8,113,L18 R19,one-off,3,True
+8,114,L20 C22,one-off,3,True
+8,126,L20 R20,one-off,1,False
+8,128,W18 W21,one-off,2,True
+8,131,L18 W19,one-off,3,True
+8,132,C18 W19,one-off,3,False
+8,140,H19 R21,one-off,3,False
+8,151,L20 W21,one-off,3,True
+8,155,C19 R19,one-off,1,True
+8,156,H19 C19,one-off,1,False
+8,164,W18 H20,one-off,3,True
+8,174,L20 L22,one-off,2,True
+8,176,L20 R21,one-off,3,True
+8,178,H19 H20,one-off,2,False
+8,185,W18 C19,one-off,3,False
+8,189,L20 W22,one-off,3,False
+8,190,H19 L21,one-off,3,True
+8,212,H19 W21,one-off,3,False
+8,213,H19 W20,one-off,3,False
+8,221,H18 R19,one-off,3,False
+8,223,W18 R21,one-off,3,True
+8,227,W18 W20,one-off,2,True
+8,243,W18 L21,one-off,3,False
+8,245,W18 L19,one-off,3,True
+8,247,H19 R20,one-off,3,False
+8,256,H18 W19,one-off,3,False
+8,263,W18 W19,one-off,2,False
+8,278,H18 R18,one-off,1,True
+8,292,H19 L19,one-off,1,True
+8,294,L20 C20,one-off,1,True
+8,295,L18 R18,one-off,1,False
+8,299,H19 C20,one-off,3,True
+8,300,L20 H21,one-off,3,False
+9,12,W18 H21,"[[""A"", ""guide"", 3, 9, 10, ""bridge"", 0], null]",3,False
+9,13,H18 R18,"[[""A"", ""guide"", 3, 9, 10, ""bridge"", 0], null]",1,False
+9,18,H19 H21,"[[""A"", ""guide"", 3, 9, 10, ""bridge"", 0], null]",2,True

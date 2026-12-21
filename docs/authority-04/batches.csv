@@ -1,0 +1,62 @@
+mode,batch,event,asks,execute,conflict,invalid,false_conflict,answers
+forget,1,opening,49,241,59,0,0,49
+forget,2,producer handoff,49,241,59,0,0,49
+forget,3,escort begins,49,235,65,0,0,49
+forget,4,escort handoff,49,235,65,0,0,49
+forget,5,escort expires,49,241,59,0,0,49
+forget,6,guest director,49,233,67,0,0,49
+forget,7,revision,49,275,25,0,0,49
+forget,8,one-off only,49,249,51,0,0,49
+forget,9,reissue,49,233,67,0,0,49
+forget,10,reversed proposal,78,213,87,0,0,78
+exact,1,opening,49,241,59,0,0,49
+exact,2,producer handoff,0,241,59,0,0,0
+exact,3,escort begins,19,235,65,0,0,19
+exact,4,escort handoff,0,235,65,0,0,0
+exact,5,escort expires,0,241,59,0,0,0
+exact,6,guest director,49,233,67,0,0,49
+exact,7,revision,49,275,25,0,0,49
+exact,8,one-off only,49,249,51,0,0,49
+exact,9,reissue,49,233,67,0,0,49
+exact,10,reversed proposal,78,213,87,0,0,78
+scoped,1,opening,3,241,59,0,0,3
+scoped,2,producer handoff,0,241,59,0,0,0
+scoped,3,escort begins,3,235,65,0,0,3
+scoped,4,escort handoff,0,235,65,0,0,0
+scoped,5,escort expires,0,241,59,0,0,0
+scoped,6,guest director,2,233,67,0,0,2
+scoped,7,revision,1,275,25,0,0,1
+scoped,8,one-off only,49,249,51,0,0,49
+scoped,9,reissue,3,233,67,0,0,3
+scoped,10,reversed proposal,0,213,87,0,0,0
+bundled,1,opening,1,241,59,0,0,2
+bundled,2,producer handoff,0,241,59,0,0,0
+bundled,3,escort begins,1,235,65,0,0,2
+bundled,4,escort handoff,0,235,65,0,0,0
+bundled,5,escort expires,0,241,59,0,0,0
+bundled,6,guest director,1,233,67,0,0,2
+bundled,7,revision,1,275,25,0,0,2
+bundled,8,one-off only,49,249,51,0,0,49
+bundled,9,reissue,1,233,67,0,0,2
+bundled,10,reversed proposal,0,213,87,0,0,0
+ignore revision,1,opening,3,241,59,0,0,3
+ignore revision,2,producer handoff,0,241,59,0,0,0
+ignore revision,3,escort begins,3,235,65,0,0,3
+ignore revision,4,escort handoff,0,235,65,0,0,0
+ignore revision,5,escort expires,0,241,59,0,0,0
+ignore revision,6,guest director,2,233,67,0,0,2
+ignore revision,7,revision,0,241,25,0,34,0
+ignore revision,8,one-off only,49,249,51,0,0,49
+ignore revision,9,reissue,0,226,52,15,7,0
+ignore revision,10,reversed proposal,0,168,75,41,16,0
+global,1,opening,3,241,59,0,0,3
+global,2,producer handoff,0,241,59,0,0,0
+global,3,escort begins,0,235,59,6,0,0
+global,4,escort handoff,0,235,59,6,0,0
+global,5,escort expires,0,241,59,0,0,0
+global,6,guest director,0,226,52,15,7,0
+global,7,revision,0,241,25,0,34,0
+global,8,one-off only,0,235,45,6,14,0
+global,9,reissue,0,226,52,15,7,0
+global,10,reversed proposal,0,168,75,41,16,0
+silent change,2,producer handoff,0,226,52,15,7,0
