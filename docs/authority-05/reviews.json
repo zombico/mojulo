@@ -1,0 +1,17 @@
+{
+  "lark": {
+    "ferry": true,
+    "vigil": false,
+    "curtain": false
+  },
+  "reed": {
+    "ferry": false,
+    "vigil": false,
+    "curtain": false
+  },
+  "ash": {
+    "ferry": true,
+    "vigil": false,
+    "curtain": false
+  }
+}
