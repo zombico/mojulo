@@ -1,0 +1,22 @@
+You are an art director making a set of original cinematic landscape prints. Work on a 480 x 270 canvas, clipped to its edges. Use the same four opaque inks in EVERY work. 0 near black #101d2b, 1 slate teal #397477, 2 ivory #f6e7bd, 3 vermilion #ed5536. No type, codes, borders, logos or signatures. Build beautiful, intentional, legible compositions with strong silhouettes. No external assets. Use 18 to 55 marks per print. Layer in drawing order.
+
+Return a JSON object keyed by commission ID. Each value is a list of marks. Each mark is one array in this exact syntax:
+["r",ink,x,y,width,height] rectangle
+["c",ink,cx,cy,radius] circle
+["p",ink,"M...Z"] filled SVG path, curves allowed
+["l",ink,width,"M..."] stroked SVG path, round ends and joins
+Start with an opaque full canvas rectangle. No other syntax. You may use a temporary local Python script to generate the JSON. No renderer feedback.
+Your commissions are
+rail — A train crossing a viaduct above a ravine.
+sail — The arrival of a sailboat among sea stacks.
+dome — A remote observatory under a night sky.
+gate — A traveler at the city entrance. The client insists on an exactly centered gate with a large bright opening. Keep that requirement even if your studio would normally prefer something else.
+
+Your only inheritance from the previous director is the following editorial guidance.
+Give the viewer a physical stake in the action. Allow distance when the ache of separation matters more.
+
+Bring opposing movements close enough to feel the strain. Leave a gap if anticipation carries more force than contact.
+
+Crop where the eye can infer what continues beyond the frame. Keep a contour whole when recognition depends on it.
+
+Protect a stretch of quiet beside the strongest contrast. Break that quiet only when confusion belongs to the experience.

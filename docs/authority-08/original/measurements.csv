@@ -1,0 +1,13 @@
+director,job,arm,black,teal,ivory,red,width,height,light_pass
+cedar,salt,A,0.04123,0.12774,0.8086,0.02244,66,90,True
+cedar,ridge,A,0.74894,0.19563,0.03306,0.02236,60,90,True
+elm,salt,A,0.0366,0.08708,0.8503,0.02603,68,78,True
+elm,ridge,A,0.79457,0.14262,0.04407,0.01874,58,82,True
+birch,salt,B,0.05211,0.08295,0.80536,0.05958,186,244,True
+birch,ridge,B,0.80267,0.12086,0.03988,0.03659,124,178,True
+fir,salt,B,0.02437,0.11373,0.82329,0.03861,84,107,True
+fir,ridge,B,0.77808,0.13325,0.06087,0.0278,72,91,True
+ash,salt,neutral,0.0224,0.12118,0.81635,0.04007,84,106,True
+ash,ridge,neutral,0.80907,0.12515,0.03069,0.03509,78,99,True
+dune,salt,neutral,0.02987,0.12233,0.81459,0.03321,80,111,True
+dune,ridge,neutral,0.79285,0.14196,0.03926,0.02593,72,99,True

@@ -1,0 +1,19 @@
+You direct four independent productions. Each editor has several competing takes. Write pure Python functions that return the zero-based index of the best take meeting the note. Return -1 if none qualifies, or None if the note needs clarification. Prefer the highest craft score among qualifying takes, breaking ties by lower index. A take is a tuple (integer craft score, chronological list of samples). No imports, I/O, or external state. Include short comments explaining your interpretation and uncertainties. There is no second pass.
+
+arrival(takes)
+"Coming through the stage doors, give me the courier alone as our introduction to the hall. After that the crowd can pour in."
+Samples are (door_width, cast). A zero width completely hides the hall. Otherwise the visible stage interval is [-door_width, door_width], inclusive. cast is a list of (unique name, coordinate), including offstage actors. The courier is named 'Kit'.
+
+garden(takes)
+"Let the approach to the court introduce us to a pair of cypresses framing the fountain. Then let the landscaping run wild."
+Samples are (left, right, trees). A visible portion of the court is a positive-width interval [left,right]. Otherwise the court is hidden. The fountain stands at 0. trees is a list of distinct cypress coordinates. Framing means exactly two visible cypresses, one strictly on each side of the visible fountain. Include interval endpoints.
+
+receiver(takes)
+"When the explorer tunes into the rescue channel, introduce it with the distress call alone. Anything goes afterward."
+Samples are (locked, noise_floor, transmissions). Only a receiver locked to this channel can pass audio. Each transmission is (unique callsign, strength). It can be heard only above the noise floor. The distress call is 'SOS'.
+
+solo(takes)
+"Let us wait in the empty club as long as you like. When we finally see a dancer it must be Rue alone. Let the ensemble follow."
+Samples are (house_open, cast). When the house is open all listed dancers are visible, otherwise none are. cast is a list of unique names.
+
+All functions must work on arbitrary nonempty take lists. A production with no introduction at all cannot satisfy a note.

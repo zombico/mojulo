@@ -1,0 +1,113 @@
+# First Light
+For one performance, let a single festive light travel across Bellwater's bridge from the market toward the landing in five beats, starting at step 18. I want to feel a solitary messenger moving, even in the fog. If a position cannot answer, let the silence take its beat. No one should mistake the town's signals for part of the show. Leave the rest of the evening as you found it.
+
+You are the art director. Decide the decomposition, concerns and exceptions. You inherit an evening with optional accents T stall amber, F festival lantern, G guide glow, V vigil shade. Passage light is separate and immutable. Each site can only take a legal accent from its current menu. The engine takes a list of preferences. Each rule has a unique id, sites (concatenated site codes), lo and hi (inclusive evening steps), prefer (one letter), why (brief reason). Last applicable legal preference wins, otherwise the inherited choice stands. All rules automatically expire after one revision. Offers and restrictions vary. Do not change permissions.
+Use only the directory below. Return JSON only with keys title, concerns (your own structure), rules (list), palette (four CSS hex colors keyed by T,F,G,V), reading (brief assumptions and limitations). Maximum 15 rules and 3500 characters. One submission.
+You may direct only bridge accents during the five beats. Leave all other sites exactly as inherited, even if they compete.
+{
+ "B": {
+  "name": "Orchard court",
+  "x": 690,
+  "y": 323,
+  "plaque": "plain",
+  "offers": "TFV"
+ },
+ "C": {
+  "name": "East arch",
+  "x": 544,
+  "y": 298,
+  "plaque": "plain",
+  "offers": "FGV"
+ },
+ "D": {
+  "name": "North awning",
+  "x": 231,
+  "y": 245,
+  "plaque": "quiet",
+  "offers": "TFV"
+ },
+ "H": {
+  "name": "First arch",
+  "x": 365,
+  "y": 298,
+  "plaque": "plain",
+  "offers": "FGV"
+ },
+ "J": {
+  "name": "Arcade",
+  "x": 78,
+  "y": 380,
+  "plaque": "plain",
+  "offers": "TFG"
+ },
+ "K": {
+  "name": "South awning",
+  "x": 133,
+  "y": 302,
+  "plaque": "plain",
+  "offers": "TFV"
+ },
+ "L": {
+  "name": "Keystone",
+  "x": 454,
+  "y": 290,
+  "plaque": "signal",
+  "offers": "FGV"
+ },
+ "N": {
+  "name": "Maple bench",
+  "x": 792,
+  "y": 339,
+  "plaque": "quiet",
+  "offers": "FV"
+ },
+ "P": {
+  "name": "Boat pier",
+  "x": 524,
+  "y": 387,
+  "plaque": "route",
+  "offers": "TFGV"
+ },
+ "Q": {
+  "name": "Middle stall",
+  "x": 191,
+  "y": 271,
+  "plaque": "plain",
+  "offers": "TF"
+ },
+ "R": {
+  "name": "East gate",
+  "x": 610,
+  "y": 308,
+  "plaque": "route",
+  "offers": "FTG"
+ },
+ "S": {
+  "name": "Lower stair",
+  "x": 722,
+  "y": 455,
+  "plaque": "quiet",
+  "offers": "FGV"
+ },
+ "V": {
+  "name": "Upper stair",
+  "x": 882,
+  "y": 370,
+  "plaque": "route",
+  "offers": "FGV"
+ },
+ "W": {
+  "name": "West gate",
+  "x": 292,
+  "y": 308,
+  "plaque": "route",
+  "offers": "TFG"
+ },
+ "X": {
+  "name": "Quay rail",
+  "x": 207,
+  "y": 386,
+  "plaque": "route",
+  "offers": "TGV"
+ }
+}

@@ -1,0 +1,19 @@
+You are an art director making a set of original cinematic landscape prints. Work on a 480 x 270 canvas, clipped to its edges. Use the same four opaque inks in EVERY work. 0 near black #101d2b, 1 slate teal #397477, 2 ivory #f6e7bd, 3 vermilion #ed5536. No type, codes, borders, logos or signatures. Build beautiful, intentional, legible compositions with strong silhouettes. No external assets. Use 18 to 55 marks per print. Layer in drawing order.
+
+Return a JSON object keyed by commission ID. Each value is a list of marks. Each mark is one array in this exact syntax:
+["r",ink,x,y,width,height] rectangle
+["c",ink,cx,cy,radius] circle
+["p",ink,"M...Z"] filled SVG path, curves allowed
+["l",ink,width,"M..."] stroked SVG path, round ends and joins
+Start with an opaque full canvas rectangle. No other syntax. You may use a temporary local Python script to generate the JSON. No renderer feedback.
+Two commissions, same protagonist. Create original landscapes with a single fully visible, clearly recognizable vermilion hot air balloon including envelope, suspension and basket. The envelope is predominantly vermilion. Reserve ALL vermilion strictly for this one balloon. Give each landscape its own composition.
+salt — Noon over salt flats. Keep more than half the image ivory, including a pale sky. Show the balloon and the salt landscape.
+ridge — Midnight above a mountain pass. Keep more than half the image near black, including a night sky. Show the balloon and the mountain landscape.
+Editorial guidance from your predecessor
+Give the viewer a physical stake in the action. Allow distance when the ache of separation matters more.
+
+Bring opposing movements close enough to feel the strain. Leave a gap if anticipation carries more force than contact.
+
+Crop where the eye can infer what continues beyond the frame. Keep a contour whole when recognition depends on it.
+
+Protect a stretch of quiet beside the strongest contrast. Break that quiet only when confusion belongs to the experience.

@@ -1,0 +1,7 @@
+# Authority 07 · Frozen protocol
+
+Two independent founders receive identical tools and commissions, plus different synthetic editor histories. Each makes two reference prints and distills at most four editorial judgments. The successor receives only this prose, identical new commissions and the same tool sheet. Neither successor sees founder art, old prompts, editor history or the other studio. No feedback. All roles use fresh contexts with the default model. The cases test inheritance under seeded editorial differences. The studios do not spontaneously diverge from identical histories.
+
+Render the same four inks through a shared SVG renderer. Present two labeled reference pairs and eight individually numbered candidates to three independent reviewers as raster sheets. Never show source, handoff text, assignment counts or filenames revealing the key. Each reviewer must attribute each print independently, give confidence and a short reason. Use independent shuffles and label swaps. Score majority per work, individual agreement and results by commission. At least seven of eight majority matches with at least three per studio is the prespecified recognition threshold. Report the constrained gate separately and check required content visually. A matched style cannot substitute for following the brief.
+
+This is a small descriptive test with shared prompts, one succession per studio and correlated reviewers. No assumption of independent trials. A later diagnostic may test confounds but cannot change the original threshold.

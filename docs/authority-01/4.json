@@ -1,0 +1,22 @@
+{
+  "title": "A Rose Through the Fog",
+  "concerns": {
+    "crossing": "The two gates frame three arches. Read west to east, one position per beat.",
+    "solitude": "Keep the other bridge positions free of festival pink wherever their menus allow.",
+    "signals": "Reserve cool cyan for guidance. The messenger is a bright warm pink, distinct from cyan and the lower amber of the stalls.",
+    "silence": "A missed beat stays empty. Neither neighbor takes it up."
+  },
+  "rules": [
+    {"id":"gates","sites":"WR","lo":18,"hi":22,"prefer":"T","why":"Give the gates a steady amber fallback if guide glow is unavailable."},
+    {"id":"archfallback","sites":"HC","lo":18,"hi":22,"prefer":"G","why":"Keep a resting arch distinct from the messenger if shade is unavailable."},
+    {"id":"shade","sites":"HLC","lo":18,"hi":22,"prefer":"V","why":"Let the span recede around the moving light."},
+    {"id":"guidance","sites":"WLR","lo":18,"hi":22,"prefer":"G","why":"Keep route and signal markers in their own color between calls."},
+    {"id":"departure","sites":"W","lo":18,"hi":18,"prefer":"F","why":"Set out from the market gate."},
+    {"id":"rise","sites":"H","lo":19,"hi":19,"prefer":"F","why":"Climb the first arch."},
+    {"id":"crest","sites":"L","lo":20,"hi":20,"prefer":"F","why":"Cross the keystone only if the signal site permits festival light."},
+    {"id":"descent","sites":"C","lo":21,"hi":21,"prefer":"F","why":"Descend the east arch on time even after a silent crest."},
+    {"id":"arrival","sites":"R","lo":22,"hi":22,"prefer":"F","why":"Reach the landing gate for the final beat."}
+  ],
+  "palette": {"T":"#BC792E","F":"#FF537E","G":"#43DBFF","V":"#32374D"},
+  "reading": "I take the current menu to govern whether a signal position can join the crossing. Passage light remains independent. If every nonfestival option is barred at a resting site, an inherited or compulsory lantern may remain visible. Only the five bridge sites receive preferences, and only for steps 18 through 22."
+}

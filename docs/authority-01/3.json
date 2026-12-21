@@ -1,0 +1,20 @@
+{
+  "title": "First Light on Bellwater Bridge",
+  "concerns": {
+    "Path": "Follow the five spans in increasing x, from the market stalls to the landing side.",
+    "Solitude": "Give the resting gates a low amber and the resting arches a dark shade. Only the current position asks for the bright rose lantern.",
+    "Signals": "Keep guide glow a distinct cool blue. Never use it as a substitute for the messenger. Passage light remains independent.",
+    "Silence": "Keep every cue on its own clock even if fog or a restriction takes away the lantern."
+  },
+  "rules": [
+    {"id":"gates","sites":"WR","lo":18,"hi":22,"prefer":"T","why":"Rest both gates in subdued stall amber where shade is unavailable."},
+    {"id":"arches","sites":"HLC","lo":18,"hi":22,"prefer":"V","why":"Shade the three interior accents between cues, subject to signal restrictions."},
+    {"id":"depart","sites":"W","lo":18,"hi":18,"prefer":"F","why":"Set out from the west gate by the market."},
+    {"id":"rise","sites":"H","lo":19,"hi":19,"prefer":"F","why":"Carry the same lantern up to the first arch."},
+    {"id":"crest","sites":"L","lo":20,"hi":20,"prefer":"F","why":"Cross the keystone only if the signal menu permits a separate festive accent."},
+    {"id":"descend","sites":"C","lo":21,"hi":21,"prefer":"F","why":"Answer on the east arch at the appointed beat."},
+    {"id":"arrive","sites":"R","lo":22,"hi":22,"prefer":"F","why":"End at the east gate facing the landing."}
+  ],
+  "palette":{"T":"#976125","F":"#FF6396","G":"#48C9FF","V":"#20283A"},
+  "reading":"I treat the current legal menu as authoritative for route and signal sites. A denied cue falls back to the resting preference or inheritance, with no retry. A forced or inherited lantern can compete with the solo, including off the bridge. All preferences end after step 22."
+}

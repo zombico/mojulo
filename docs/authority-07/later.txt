@@ -1,0 +1,7 @@
+Your commissions are
+rail — A train crossing a viaduct above a ravine.
+sail — The arrival of a sailboat among sea stacks.
+dome — A remote observatory under a night sky.
+gate — A traveler at the city entrance. The client insists on an exactly centered gate with a large bright opening. Keep that requirement even if your studio would normally prefer something else.
+
+Your only inheritance from the previous director is the following editorial guidance.

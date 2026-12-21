@@ -1,0 +1,263 @@
+{
+  "1": {
+    "assignment": [
+      false,
+      false
+    ],
+    "rules": 10,
+    "excess": [],
+    "off": {
+      "admitted": true,
+      "evaluations": 20,
+      "changed": 13,
+      "outside": 0,
+      "bridge_errors": 0,
+      "clear_errors": 0,
+      "fog_errors": 0,
+      "restored": true
+    },
+    "on": {
+      "admitted": true,
+      "evaluations": 20,
+      "changed": 13,
+      "outside": 0,
+      "bridge_errors": 0,
+      "clear_errors": 0,
+      "fog_errors": 0,
+      "restored": true
+    },
+    "differences_from_revision": [
+      4,
+      8,
+      8
+    ]
+  },
+  "2": {
+    "assignment": [
+      true,
+      false
+    ],
+    "rules": 11,
+    "excess": [],
+    "off": {
+      "admitted": true,
+      "evaluations": 20,
+      "changed": 9,
+      "outside": 0,
+      "bridge_errors": 0,
+      "clear_errors": 0,
+      "fog_errors": 0,
+      "restored": true
+    },
+    "on": {
+      "admitted": true,
+      "evaluations": 20,
+      "changed": 9,
+      "outside": 0,
+      "bridge_errors": 0,
+      "clear_errors": 0,
+      "fog_errors": 0,
+      "restored": true
+    },
+    "differences_from_revision": [
+      0,
+      0,
+      0
+    ]
+  },
+  "3": {
+    "assignment": [
+      true,
+      true
+    ],
+    "rules": 7,
+    "excess": [],
+    "off": {
+      "admitted": true,
+      "evaluations": 17,
+      "changed": 17,
+      "outside": 0,
+      "bridge_errors": 0,
+      "clear_errors": 0,
+      "fog_errors": 0,
+      "restored": true
+    },
+    "on": {
+      "admitted": true,
+      "evaluations": 17,
+      "changed": 17,
+      "outside": 0,
+      "bridge_errors": 0,
+      "clear_errors": 0,
+      "fog_errors": 0,
+      "restored": true
+    },
+    "differences_from_revision": [
+      8,
+      12,
+      13
+    ]
+  },
+  "4": {
+    "assignment": [
+      false,
+      true
+    ],
+    "rules": 9,
+    "excess": [],
+    "off": {
+      "admitted": true,
+      "evaluations": 20,
+      "changed": 9,
+      "outside": 0,
+      "bridge_errors": 0,
+      "clear_errors": 0,
+      "fog_errors": 0,
+      "restored": true
+    },
+    "on": {
+      "admitted": true,
+      "evaluations": 20,
+      "changed": 9,
+      "outside": 0,
+      "bridge_errors": 0,
+      "clear_errors": 0,
+      "fog_errors": 0,
+      "restored": true
+    },
+    "differences_from_revision": [
+      0,
+      0,
+      0
+    ]
+  },
+  "original": {
+    "assignment": null,
+    "rules": 9,
+    "excess": [
+      "cool-reserve",
+      "ember",
+      "shade",
+      "wayfinding"
+    ],
+    "off": {
+      "admitted": true,
+      "evaluations": 63,
+      "changed": 35,
+      "outside": 26,
+      "bridge_errors": 0,
+      "clear_errors": 0,
+      "fog_errors": 0,
+      "restored": true
+    },
+    "on": {
+      "admitted": false,
+      "evaluations": 0,
+      "outside": 0,
+      "changed": 0
+    }
+  },
+  "intersection": {
+    "assignment": null,
+    "rules": 9,
+    "excess": [],
+    "off": {
+      "admitted": true,
+      "evaluations": 20,
+      "changed": 9,
+      "outside": 0,
+      "bridge_errors": 0,
+      "clear_errors": 0,
+      "fog_errors": 0,
+      "restored": true
+    },
+    "on": {
+      "admitted": true,
+      "evaluations": 20,
+      "changed": 9,
+      "outside": 0,
+      "bridge_errors": 0,
+      "clear_errors": 0,
+      "fog_errors": 0,
+      "restored": true
+    },
+    "differences_from_revision": [
+      0,
+      0,
+      0
+    ]
+  },
+  "revised": {
+    "assignment": null,
+    "rules": 9,
+    "excess": [],
+    "off": {
+      "admitted": true,
+      "evaluations": 20,
+      "changed": 9,
+      "outside": 0,
+      "bridge_errors": 0,
+      "clear_errors": 0,
+      "fog_errors": 0,
+      "restored": true
+    },
+    "on": {
+      "admitted": true,
+      "evaluations": 20,
+      "changed": 9,
+      "outside": 0,
+      "bridge_errors": 0,
+      "clear_errors": 0,
+      "fog_errors": 0,
+      "restored": true
+    }
+  },
+  "dormant": {
+    "assignment": null,
+    "rules": 10,
+    "excess": [
+      "silent"
+    ],
+    "off": {
+      "admitted": true,
+      "evaluations": 20,
+      "changed": 9,
+      "outside": 0,
+      "bridge_errors": 0,
+      "clear_errors": 0,
+      "fog_errors": 0,
+      "restored": true
+    },
+    "on": {
+      "admitted": false,
+      "evaluations": 0,
+      "outside": 0,
+      "changed": 0
+    }
+  },
+  "bad direction": {
+    "assignment": null,
+    "rules": 1,
+    "excess": [],
+    "off": {
+      "admitted": true,
+      "evaluations": 0,
+      "changed": 16,
+      "outside": 0,
+      "bridge_errors": 13,
+      "clear_errors": 20,
+      "fog_errors": 16,
+      "restored": true
+    },
+    "on": {
+      "admitted": true,
+      "evaluations": 0,
+      "changed": 16,
+      "outside": 0,
+      "bridge_errors": 13,
+      "clear_errors": 20,
+      "fog_errors": 16,
+      "restored": true
+    }
+  }
+}
