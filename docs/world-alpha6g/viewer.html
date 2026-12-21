@@ -1,0 +1,163 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Last Train · The cutting</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#11141b;color:#f5e9d8;font:15px/1.5 Arial,sans-serif;--gold:#ffbc77;--edge:#353843}main{max-width:1330px;padding:3vw;margin:auto}
+header,footer,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}header{margin-bottom:24px}
+h1,h2{font:normal clamp(36px,4vw,60px)/1.1 Georgia;margin:6px 0}h2{font-size:26px}
+label,small,.tag{font:12px/1.5 monospace;letter-spacing:1.3px;color:var(--gold);text-transform:uppercase}
+button,select{font:inherit;background:#1a1e27;border:1px solid var(--edge);color:inherit;padding:9px 13px;border-radius:5px;cursor:pointer}
+button:hover,select:hover{border-color:var(--gold)}button.on{color:#141722;background:var(--gold);border-color:var(--gold)}
+article{display:grid;grid-template-columns:minmax(0,1fr) 284px;gap:28px}#stage{aspect-ratio:3/2;position:relative;overflow:hidden;background:#222631;border-radius:6px;touch-action:none}
+#stage img,#stage canvas{position:absolute;inset:0;width:100%!important;height:100%!important;display:block}#stage canvas{cursor:grab}
+#bar{position:absolute;top:0;bottom:0;border-left:2px solid ivory;pointer-events:none}#bar:after{content:"↔";position:absolute;top:50%;left:-16px;background:ivory;color:#141722;border-radius:100%;width:30px;text-align:center;font-size:20px}
+#stage span{position:absolute;bottom:12px;left:12px;color:#fff6e9;background:#141722de;padding:5px 10px;border-radius:4px;font-size:13px}
+#stage #right{left:auto;right:12px}#modes button{display:block;width:100%;text-align:left;margin:7px 0}b{font:15px monospace;margin-right:12px}
+p{color:#c2c4ce;margin:11px 0 18px}hr{border:0;border-top:1px solid var(--edge);margin:18px 0}strong{font:25px Georgia}nav{margin:14px 0;gap:5px}nav button{flex:1;font-size:14px;padding:10px 3px}
+input{accent-color:var(--gold);min-width:0;flex:1}#tiles{display:flex;gap:4px;margin-top:9px}#tiles i{flex:1;height:8px;background:#61687c;border-radius:2px}#tiles .high{background:var(--gold)}
+[hidden]{display:none!important}#section{width:100%;height:auto;cursor:crosshair}footer{margin-top:20px;color:#a6acba;font-size:13px}
+@media(max-width:900px){article{grid-template-columns:1fr;gap:16px}#modes{display:flex;flex-wrap:wrap;gap:5px}#modes button{width:auto;margin:0;font-size:13px}nav button{min-width:80px}header{margin-bottom:12px}}
+table{border-collapse:collapse;width:100%;font:14px monospace;text-align:right;color:#b6bacb}td,th{padding:8px;border-bottom:1px solid var(--edge);white-space:nowrap}td:first-child,th:first-child{text-align:left}tr.lit{color:var(--gold);background:#282426}
+</style>
+<!--IMPORTS-->
+<main>
+<header><div><small>Last Train &nbsp; / &nbsp; Alpha 6G</small><h1>Where relief matters</h1></div><div class=row><button id=still class=on>Compare</button><button id=live>Fly the hoverbot</button></div></header>
+<article><div>
+<div id=stage><img id=back alt="Selected treatment"><img id=front alt="Comparison treatment"><div id=bar></div><span id=left></span><span id=right></span></div>
+<nav id=stops></nav>
+<div class=row id=wipe><label for=against>Left side</label><select id=against></select><input type=range id=split aria-label="Comparison divider" value=49></div>
+<div class=row id=flight hidden><label for=track>Route</label><input type=range min=0 max=600 value=200 id=track><button id=reset>Centre view</button></div>
+<p id=hint></p></div>
+<aside><small>01 &nbsp; / &nbsp; Treatment</small><div id=modes></div><p id=desc></p>
+<hr><small id=metrics>02 &nbsp; / &nbsp; Measured frame</small><h2 id=count></h2><div id=tiles></div><p id=level></p><p id=score></p></aside></article>
+<section id=panel><hr>
+<div class=row><h2>What the hoverbot sees</h2><button id=contact hidden>Request contact · 28.625 m</button></div>
+<p id=why>Each row covers four metres. A score of 120 calls for geometry. Amber marks G’s choices, whichever comparison is on screen.</p>
+<div style="overflow:auto"><table><thead><tr><th>Track</th><th>Samples</th><th>Shape</th><th>Edge</th><th>Motion</th><th>Light</th><th>Score</th><th>Decision</th></tr></thead><tbody id=evidence></tbody></table></div>
+<p>Shape and edge scores estimate visible shifts. Motion predicts a sideways step. Light estimates local shadow changes. Contact takes priority above 10 mm of surface error.</p>
+</section>
+<section id=earth hidden><hr><div class=row><h2>Inside the rock</h2><button id=save>Save geology JSON</button></div>
+<p>Move over the elevation to probe Earth. The bands cover 20 metres along the track, from the end of the station to the bend. The probe reads the same surface at every setting.</p>
+<canvas id=section width=1000 height=300></canvas><p id=probe></p></section>
+<hr><footer><span id=checks></span><span>MOJULO &nbsp; / &nbsp; EARTH × SKY</span></footer>
+</main>
+<script>
+const data=/*DATA*/,el=id=>document.getElementById(id)
+const names={D:'Full geometry',E:'6F distance',F:'Distance · full depth',G:'Hoverbot'}
+const notes={D:'Every patch uses the dense grid. This is the image reference for the measurements.',E:'The original 6F rule fades relief with distance along the track.',F:'Same patches as E, with the full relief and shading used by G. Compare F and G to isolate patch selection.',G:'The hoverbot tests visible coarse rock for shape, edge, motion and lighting errors. A contact request can override the view.'}
+let mode='G',i=2,live=false,ready=false,yaw=0,pitch=0,queued=false
+const fmt=n=>n.toLocaleString('en-US')
+for(const [m,name] of Object.entries(names)){
+ const b=document.createElement('button');b.innerHTML='<b>'+m+'</b>'+name;b.onclick=()=>{mode=m;clearContact();update()};el('modes').append(b)
+ el('against').add(new Option(m+' · '+name,m))
+}
+data.poses.forEach((q,j)=>{
+ const b=document.createElement('button');b.textContent=q.name;b.onclick=()=>{i=j;el('track').value=100*j;yaw=pitch=0;update()};el('stops').append(b)
+})
+el('against').value='E'
+el('checks').textContent='60 moving observations · '+data.audit.builds+' dense patches built · '+data.audit.additional+' rebuilt on replay'
+function evidence(rows){
+ el('evidence').innerHTML=rows.map(r=>'<tr class="'+(r.reason==='hold'?'':'lit')+'"><td>'+r.d+'–'+(r.d+4)+' m</td><td>'+r.seen+'</td><td>'+Math.round(r.shape)+'</td><td>'+Math.round(r.outline)+'</td><td>'+Math.round(r.motion)+'</td><td>'+Math.round(r.shadow)+'</td><td>'+r.score.toFixed(1)+'</td><td>'+ (r.reason==='hold'?'Coarse':r.reason==='contact'?'Contact':'Detailed')+'</td></tr>').join('')
+}
+function stats(levels,n){
+ el('tiles').innerHTML=Array.from(levels,c=>'<i class="'+(c==='H'?'high':'')+'"></i>').join('')
+ el('tiles').hidden=false
+ el('count').textContent=fmt(n)+(' total triangles')
+ el('level').textContent=levels.split('H').length-1+' of 5 patches detailed · amber'
+}
+function draw(){
+ if(queued)return
+ queued=true
+ requestAnimationFrame(()=>{
+  queued=false;if(!live)return
+  const t=el('track').value/100,j=Math.min(5,Math.floor(t)),f=t-j,a=data.poses[j],b=data.poses[j+1]
+  const mix=(x,y)=>x+(y-x)*f
+  const angles=q=>q.look?[Math.atan2(q.look[1]-q.pos[1],q.look[0]-q.pos[0]),Math.atan2(q.look[2]-q.pos[2],Math.hypot(q.look[0]-q.pos[0],q.look[1]-q.pos[1]))]:[Math.PI/2,0]
+  const [h,p]=angles(a),[k,r]=angles(b)
+  cut.observer.blend=true;cut.set(mode)
+  const out=__mojCapture.hover({pos:a.pos.map((x,n)=>mix(x,b.pos[n])),heading:h+f*Math.atan2(Math.sin(k-h),Math.cos(k-h))+yaw,pitch:mix(p,r)+pitch,live:true})
+  stats(cut.report().levels,out.triangles)
+  const obs=cut.observer
+  if(mode==='G'){
+   evidence(obs.signals)
+   if(obs.weights.some(w=>w>0&&w<1))draw()
+  }
+  el('score').textContent=out.eye[1].toFixed(2)+' m along the track · '+out.calls+' draw calls'
+ })
+}
+function update(){
+ for(const [box,j] of [['modes','DEFG'.indexOf(mode)],['stops',i]])Array.from(el(box).children).forEach((b,k)=>b.classList.toggle('on',k===j))
+ el('desc').textContent=notes[mode]
+ el('live').classList.toggle('on',live);el('still').classList.toggle('on',!live)
+ el('flight').hidden=!live
+ for(const k of ['wipe','bar','left','right','front','back'])el(k).hidden=live
+ if(ready)cut.renderer.domElement.hidden=!live
+ el('metrics').textContent=live?'02 / Live scene':'02 / Measured frame'
+ el('panel').hidden=live&&mode!=='G'
+ el('contact').hidden=!live||mode!=='G'
+ if(live){el('hint').textContent='Drag the picture to turn. Scrub the route to move. Probe the rock below.';draw();return}
+ const m=el('against').value,r=data.frames[i][mode]
+ el('front').src=data.images[m+i];el('back').src=data.images[mode+i]
+ el('left').textContent=m+' · '+names[m];el('right').textContent=mode+' · '+names[mode]
+ el('hint').textContent=m===mode?'Both sides show the same treatment.':'Drag the divider. Compare F with G at the bend, then try Raking view, Turn away and Look back from the same spot.'
+ stats(r.levels,r.triangles);evidence(data.frames[i].G.signals)
+ el('score').textContent='Mean RGB error against D · '+m+' '+data.frames[i][m].error.toFixed(3)+' / '+mode+' '+r.error.toFixed(3)+' on a 0–255 scale.'+(i===0?' Error against the image plan is '+r.plan.toFixed(3)+'.':'')
+}
+el('split').oninput=()=>{const p=el('split').value;el('front').style.clipPath='inset(0 '+(100-p)+'% 0 0)';el('bar').style.left=p+'%'}
+el('split').oninput();el('against').onchange=update
+el('track').oninput=()=>{i=Math.round(el('track').value/100);update()}
+el('reset').onclick=()=>{yaw=pitch=0;draw()}
+let drag
+el('stage').onpointerdown=e=>{el('stage').setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,yaw,pitch];if(!live)move(e)}
+function move(e){
+ if(!drag)return
+ const r=el('stage').getBoundingClientRect()
+ if(live){yaw=drag[2]+(e.clientX-drag[0])*2/r.width;pitch=Math.max(-1,Math.min(1,drag[3]+(e.clientY-drag[1])/r.height));draw()}
+ else{el('split').value=100*(e.clientX-r.left)/r.width;el('split').oninput()}
+}
+el('stage').onpointermove=move;el('stage').onlostpointercapture=()=>drag=null
+function section(){
+ const c=el('section'),ctx=c.getContext('2d'),a=ctx.createImageData(1000,300)
+ for(let y=0;y<300;y++)for(let x=0;x<1000;x++){
+  const p=cut.field(22+x/50,5.75-y/50)
+  a.data.set([...p.rgba.slice(0,3),255],4*(y*1000+x))
+ }
+ function show(x,y){
+  ctx.putImageData(a,0,0);ctx.strokeStyle='#ffcf90';ctx.strokeRect(x-5,y-5,10,10)
+  const d=22+x/50,h=5.75-y/50,p=cut.field(d,h)
+  el('probe').textContent=p.bed+' · nearest joint '+p.joint+' · '+d.toFixed(2)+' m along track · '+h.toFixed(2)+' m high · '+Math.round(p.relief*1000)+' mm relief · face X '+cut.touch(d,h).toFixed(3)+' m'
+ }
+ show(335,212)
+ c.onpointermove=e=>{const r=c.getBoundingClientRect();show(1000*(e.clientX-r.left)/r.width,300*(e.clientY-r.top)/r.height)}
+ el('earth').hidden=false
+}
+el('save').onclick=()=>{
+ const {beds,edges,strata,faults}=cut,a=document.createElement('a')
+ a.href=URL.createObjectURL(new Blob([JSON.stringify({units:'m',beds,edges,strata,faults},null,2)],{type:'application/json'}));a.download='Cutting.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
+}
+function clearContact(){
+ if(ready)cut.observer.contact=null
+ el('contact').textContent='Request contact · 28.625 m'
+ el('why').textContent='Each row covers four metres. A score of 120 calls for geometry. Amber marks G’s choices, whichever comparison is on screen.'
+}
+el('contact').onclick=()=>{
+ if(cut.observer.contact)clearContact()
+ else{
+  const c=data.audit.contact
+  cut.observer.contact=[c.d,c.y]
+  el('contact').textContent='Release contact'
+  el('why').textContent='At '+c.d+' m and '+c.y+' m high, the coarse face misses Earth by '+c.error.toFixed(1)+' mm. Turn away to see this patch remain active on its own.'
+ }
+ draw()
+}
+el('still').onclick=()=>{live=false;clearContact();update()}
+el('live').onclick=async()=>{
+ if(!ready){
+  el('live').disabled=true;el('hint').textContent='Preparing the station and rock maps…'
+  const url=URL.createObjectURL(new Blob([data.script],{type:'text/javascript'}))
+  try{await import(url);cut.resize(960);el('stage').append(cut.renderer.domElement);section();ready=true}
+  catch(e){el('hint').textContent='WebGL could not start. All five captured views remain available.';console.error(e);return}
+  finally{URL.revokeObjectURL(url);el('live').disabled=false}
+ }
+ live=true;update()
+}
+update()
+</script></html>

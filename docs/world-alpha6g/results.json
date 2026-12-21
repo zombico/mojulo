@@ -1,0 +1,671 @@
+{
+  "frames": [
+    {
+      "D": {
+        "triangles": 387500,
+        "calls": 201,
+        "levels": "HHHHH",
+        "error": 0.0,
+        "changedPixels": 0,
+        "plan": 26.543329
+      },
+      "E": {
+        "triangles": 329900,
+        "calls": 201,
+        "levels": "LLLLL",
+        "error": 0.020634,
+        "changedPixels": 3553,
+        "plan": 26.536004
+      },
+      "F": {
+        "triangles": 329900,
+        "calls": 201,
+        "levels": "LLLLL",
+        "error": 0.013841,
+        "changedPixels": 3410,
+        "plan": 26.539293
+      },
+      "G": {
+        "triangles": 329900,
+        "calls": 201,
+        "levels": "LLLLL",
+        "signals": [
+          {
+            "d": 22,
+            "seen": 3,
+            "outline": 4.3,
+            "shape": 0,
+            "motion": 0,
+            "shadow": 0,
+            "contact": 0,
+            "score": 4.3,
+            "reason": "hold"
+          },
+          {
+            "d": 26,
+            "seen": 7,
+            "outline": 6.83,
+            "shape": 1.27,
+            "motion": 0,
+            "shadow": 2.27,
+            "contact": 0,
+            "score": 10.37,
+            "reason": "hold"
+          },
+          {
+            "d": 30,
+            "seen": 1,
+            "outline": 0,
+            "shape": 0,
+            "motion": 0,
+            "shadow": 0,
+            "contact": 0,
+            "score": 0,
+            "reason": "hold"
+          },
+          {
+            "d": 34,
+            "seen": 0,
+            "outline": 0,
+            "shape": 0,
+            "motion": 0,
+            "shadow": 0,
+            "contact": 0,
+            "score": 0,
+            "reason": "hold"
+          },
+          {
+            "d": 38,
+            "seen": 0,
+            "outline": 0,
+            "shape": 0,
+            "motion": 0,
+            "shadow": 0,
+            "contact": 0,
+            "score": 0,
+            "reason": "hold"
+          }
+        ],
+        "ms": 42.69999999925494,
+        "bytes": 74040,
+        "error": 0.013841,
+        "changedPixels": 3410,
+        "plan": 26.539293
+      }
+    },
+    {
+      "D": {
+        "triangles": 387202,
+        "calls": 52,
+        "levels": "HHHHH",
+        "error": 0.0,
+        "changedPixels": 0
+      },
+      "E": {
+        "triangles": 341122,
+        "calls": 52,
+        "levels": "HLLLL",
+        "error": 1.348481,
+        "changedPixels": 93233
+      },
+      "F": {
+        "triangles": 341122,
+        "calls": 52,
+        "levels": "HLLLL",
+        "error": 0.568459,
+        "changedPixels": 25234
+      },
+      "G": {
+        "triangles": 352642,
+        "calls": 52,
+        "levels": "HHLLL",
+        "signals": [
+          {
+            "d": 22,
+            "seen": 709,
+            "outline": 1475.38,
+            "shape": 2102.51,
+            "motion": 0,
+            "shadow": 76.44,
+            "contact": 0,
+            "score": 3654.32,
+            "reason": "shape"
+          },
+          {
+            "d": 26,
+            "seen": 163,
+            "outline": 86.33,
+            "shape": 221.63,
+            "motion": 0,
+            "shadow": 71.51,
+            "contact": 0,
+            "score": 379.47,
+            "reason": "shape"
+          },
+          {
+            "d": 30,
+            "seen": 24,
+            "outline": 67.35,
+            "shape": 16.86,
+            "motion": 0,
+            "shadow": 4.11,
+            "contact": 0,
+            "score": 88.32,
+            "reason": "hold"
+          },
+          {
+            "d": 34,
+            "seen": 1,
+            "outline": 9.49,
+            "shape": 2.16,
+            "motion": 0,
+            "shadow": 0,
+            "contact": 0,
+            "score": 11.65,
+            "reason": "hold"
+          },
+          {
+            "d": 38,
+            "seen": 0,
+            "outline": 0,
+            "shape": 0,
+            "motion": 0,
+            "shadow": 0,
+            "contact": 0,
+            "score": 0,
+            "reason": "hold"
+          }
+        ],
+        "ms": 10.599999999627471,
+        "bytes": 524136,
+        "error": 0.111104,
+        "changedPixels": 4536
+      }
+    },
+    {
+      "D": {
+        "triangles": 387162,
+        "calls": 32,
+        "levels": "HHHHH",
+        "error": 0.0,
+        "changedPixels": 0
+      },
+      "E": {
+        "triangles": 352602,
+        "calls": 32,
+        "levels": "HHLLL",
+        "error": 2.160204,
+        "changedPixels": 110444
+      },
+      "F": {
+        "triangles": 352602,
+        "calls": 32,
+        "levels": "HHLLL",
+        "error": 0.654281,
+        "changedPixels": 26836
+      },
+      "G": {
+        "triangles": 352602,
+        "calls": 32,
+        "levels": "LHHLL",
+        "signals": [
+          {
+            "d": 22,
+            "seen": 0,
+            "outline": 0,
+            "shape": 0,
+            "motion": 0,
+            "shadow": 0,
+            "contact": 0,
+            "score": 0,
+            "reason": "hold"
+          },
+          {
+            "d": 26,
+            "seen": 1657,
+            "outline": 5.3,
+            "shape": 9274.75,
+            "motion": 105.62,
+            "shadow": 969.4,
+            "contact": 0,
+            "score": 10355.07,
+            "reason": "shape"
+          },
+          {
+            "d": 30,
+            "seen": 169,
+            "outline": 445.38,
+            "shape": 368.2,
+            "motion": 0,
+            "shadow": 99.55,
+            "contact": 0,
+            "score": 913.13,
+            "reason": "outline"
+          },
+          {
+            "d": 34,
+            "seen": 0,
+            "outline": 0,
+            "shape": 0,
+            "motion": 0,
+            "shadow": 0,
+            "contact": 0,
+            "score": 0,
+            "reason": "hold"
+          },
+          {
+            "d": 38,
+            "seen": 0,
+            "outline": 0,
+            "shape": 0,
+            "motion": 0,
+            "shadow": 0,
+            "contact": 0,
+            "score": 0,
+            "reason": "hold"
+          }
+        ],
+        "ms": 10.300000000745058,
+        "bytes": 749184,
+        "error": 0.024052,
+        "changedPixels": 663
+      }
+    },
+    {
+      "D": {
+        "triangles": 387136,
+        "calls": 19,
+        "levels": "HHHHH",
+        "error": 0.0,
+        "changedPixels": 0
+      },
+      "E": {
+        "triangles": 364096,
+        "calls": 19,
+        "levels": "HHHLL",
+        "error": 1.075399,
+        "changedPixels": 55671
+      },
+      "F": {
+        "triangles": 364096,
+        "calls": 19,
+        "levels": "HHHLL",
+        "error": 0.044341,
+        "changedPixels": 1059
+      },
+      "G": {
+        "triangles": 352576,
+        "calls": 19,
+        "levels": "LHHLL",
+        "signals": [
+          {
+            "d": 22,
+            "seen": 0,
+            "outline": 0,
+            "shape": 0,
+            "motion": 0,
+            "shadow": 0,
+            "contact": 0,
+            "score": 0,
+            "reason": "hold"
+          },
+          {
+            "d": 26,
+            "seen": 1549,
+            "outline": 0,
+            "shape": 8805.1,
+            "motion": 291.42,
+            "shadow": 1068.59,
+            "contact": 0,
+            "score": 10165.11,
+            "reason": "shape"
+          },
+          {
+            "d": 30,
+            "seen": 441,
+            "outline": 635.59,
+            "shape": 1885.88,
+            "motion": 6.13,
+            "shadow": 233.61,
+            "contact": 0,
+            "score": 2761.21,
+            "reason": "shape"
+          },
+          {
+            "d": 34,
+            "seen": 2,
+            "outline": 46.46,
+            "shape": 13.49,
+            "motion": 0,
+            "shadow": 0,
+            "contact": 0,
+            "score": 59.95,
+            "reason": "hold"
+          },
+          {
+            "d": 38,
+            "seen": 0,
+            "outline": 0,
+            "shape": 0,
+            "motion": 0,
+            "shadow": 0,
+            "contact": 0,
+            "score": 0,
+            "reason": "hold"
+          }
+        ],
+        "ms": 7.400000000372529,
+        "bytes": 749184,
+        "error": 0.044341,
+        "changedPixels": 1059
+      }
+    },
+    {
+      "D": {
+        "triangles": 362536,
+        "calls": 5,
+        "levels": "HHHHH",
+        "error": 0.0,
+        "changedPixels": 0
+      },
+      "E": {
+        "triangles": 362536,
+        "calls": 5,
+        "levels": "HHHLL",
+        "error": 0.0,
+        "changedPixels": 0
+      },
+      "F": {
+        "triangles": 362536,
+        "calls": 5,
+        "levels": "HHHLL",
+        "error": 0.0,
+        "changedPixels": 0
+      },
+      "G": {
+        "triangles": 339496,
+        "calls": 5,
+        "levels": "LHLLL",
+        "signals": [
+          {
+            "d": 22,
+            "seen": 0,
+            "outline": 0,
+            "shape": 0,
+            "motion": 0,
+            "shadow": 0,
+            "contact": 0,
+            "score": 0,
+            "reason": "hold"
+          },
+          {
+            "d": 26,
+            "seen": 3456,
+            "outline": 0,
+            "shape": 24839.29,
+            "motion": 9886.39,
+            "shadow": 2809.61,
+            "contact": 0,
+            "score": 37535.3,
+            "reason": "shape"
+          },
+          {
+            "d": 30,
+            "seen": 0,
+            "outline": 0,
+            "shape": 0,
+            "motion": 0,
+            "shadow": 0,
+            "contact": 0,
+            "score": 0,
+            "reason": "hold"
+          },
+          {
+            "d": 34,
+            "seen": 0,
+            "outline": 0,
+            "shape": 0,
+            "motion": 0,
+            "shadow": 0,
+            "contact": 0,
+            "score": 0,
+            "reason": "hold"
+          },
+          {
+            "d": 38,
+            "seen": 0,
+            "outline": 0,
+            "shape": 0,
+            "motion": 0,
+            "shadow": 0,
+            "contact": 0,
+            "score": 0,
+            "reason": "hold"
+          }
+        ],
+        "ms": 4.300000000745058,
+        "bytes": 749184,
+        "error": 0.0,
+        "changedPixels": 0
+      }
+    },
+    {
+      "D": {
+        "triangles": 350250,
+        "calls": 5,
+        "levels": "HHHHH",
+        "error": 0.0,
+        "changedPixels": 0
+      },
+      "E": {
+        "triangles": 350250,
+        "calls": 5,
+        "levels": "HHHLL",
+        "error": 0.0,
+        "changedPixels": 0
+      },
+      "F": {
+        "triangles": 350250,
+        "calls": 5,
+        "levels": "HHHLL",
+        "error": 0.0,
+        "changedPixels": 0
+      },
+      "G": {
+        "triangles": 327210,
+        "calls": 5,
+        "levels": "LLLLL",
+        "signals": [
+          {
+            "d": 22,
+            "seen": 0,
+            "outline": 0,
+            "shape": 0,
+            "motion": 0,
+            "shadow": 0,
+            "contact": 0,
+            "score": 0,
+            "reason": "hold"
+          },
+          {
+            "d": 26,
+            "seen": 0,
+            "outline": 0,
+            "shape": 0,
+            "motion": 0,
+            "shadow": 0,
+            "contact": 0,
+            "score": 0,
+            "reason": "hold"
+          },
+          {
+            "d": 30,
+            "seen": 0,
+            "outline": 0,
+            "shape": 0,
+            "motion": 0,
+            "shadow": 0,
+            "contact": 0,
+            "score": 0,
+            "reason": "hold"
+          },
+          {
+            "d": 34,
+            "seen": 0,
+            "outline": 0,
+            "shape": 0,
+            "motion": 0,
+            "shadow": 0,
+            "contact": 0,
+            "score": 0,
+            "reason": "hold"
+          },
+          {
+            "d": 38,
+            "seen": 0,
+            "outline": 0,
+            "shape": 0,
+            "motion": 0,
+            "shadow": 0,
+            "contact": 0,
+            "score": 0,
+            "reason": "hold"
+          }
+        ],
+        "ms": 2.199999999254942,
+        "bytes": 749184,
+        "error": 0.0,
+        "changedPixels": 0
+      }
+    },
+    {
+      "D": {
+        "triangles": 350262,
+        "calls": 11,
+        "levels": "HHHHH",
+        "error": 0.0,
+        "changedPixels": 0
+      },
+      "E": {
+        "triangles": 350262,
+        "calls": 11,
+        "levels": "HHHLL",
+        "error": 1.923511,
+        "changedPixels": 100616
+      },
+      "F": {
+        "triangles": 350262,
+        "calls": 11,
+        "levels": "HHHLL",
+        "error": 0.0,
+        "changedPixels": 0
+      },
+      "G": {
+        "triangles": 350262,
+        "calls": 11,
+        "levels": "HHLLL",
+        "signals": [
+          {
+            "d": 22,
+            "seen": 856,
+            "outline": 745.52,
+            "shape": 4143.23,
+            "motion": 1.63,
+            "shadow": 591.41,
+            "contact": 0,
+            "score": 5481.8,
+            "reason": "shape"
+          },
+          {
+            "d": 26,
+            "seen": 1677,
+            "outline": 0,
+            "shape": 29752.2,
+            "motion": 1502.18,
+            "shadow": 1352,
+            "contact": 0,
+            "score": 32606.38,
+            "reason": "shape"
+          },
+          {
+            "d": 30,
+            "seen": 0,
+            "outline": 0,
+            "shape": 0,
+            "motion": 0,
+            "shadow": 0,
+            "contact": 0,
+            "score": 0,
+            "reason": "hold"
+          },
+          {
+            "d": 34,
+            "seen": 0,
+            "outline": 0,
+            "shape": 0,
+            "motion": 0,
+            "shadow": 0,
+            "contact": 0,
+            "score": 0,
+            "reason": "hold"
+          },
+          {
+            "d": 38,
+            "seen": 0,
+            "outline": 0,
+            "shape": 0,
+            "motion": 0,
+            "shadow": 0,
+            "contact": 0,
+            "score": 0,
+            "reason": "hold"
+          }
+        ],
+        "ms": 6.400000000372529,
+        "bytes": 749184,
+        "error": 0.0,
+        "changedPixels": 0
+      }
+    }
+  ],
+  "audit": {
+    "samples": 60,
+    "builds": 3,
+    "additional": 0,
+    "medianMs": 4.400000000372529,
+    "p95Ms": 5.5,
+    "counts": {
+      "motion": 0,
+      "shadow": 1,
+      "outline": 9,
+      "shape": 7
+    },
+    "transitions": [
+      "HHLLL",
+      "HHHLL",
+      "HHLLL",
+      "HHHLL",
+      "LHHLL",
+      "LHLLL"
+    ],
+    "contact": {
+      "d": 28.625,
+      "y": 1.625,
+      "off": "LLLLL",
+      "on": "LHLLL",
+      "released": "LLLLL",
+      "error": 46.603968983683686,
+      "after": 0.0005879030702260479
+    },
+    "weights": [
+      0.25,
+      0.5,
+      0.75,
+      1,
+      0.75,
+      0.5,
+      0.25,
+      0
+    ]
+  }
+}
