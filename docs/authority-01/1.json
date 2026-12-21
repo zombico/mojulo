@@ -1,0 +1,22 @@
+{
+  "title": "First Light Across Bellwater",
+  "concerns": {
+    "motion": "Read the span west to east. Give each station one whole beat, including any rest.",
+    "fog": "Reserve the brightest, warmest light for the moving lantern. Keep amber low and the town's guide glow cool and distinct.",
+    "limits": "Confine the cue to the five bridge stations and steps 18 through 22. Leave passage light and all permissions alone."
+  },
+  "rules": [
+    {"id":"fallback","sites":"WHCR","lo":18,"hi":22,"prefer":"G","why":"Use a cool guide if the quieter background is unavailable."},
+    {"id":"shade","sites":"L","lo":18,"hi":22,"prefer":"V","why":"Shade the crest when guide glow is unavailable."},
+    {"id":"gates","sites":"WR","lo":18,"hi":22,"prefer":"T","why":"Give the gates a subdued background where amber is allowed."},
+    {"id":"arches","sites":"HC","lo":18,"hi":22,"prefer":"V","why":"Shade both arches before and after the lantern passes."},
+    {"id":"signal","sites":"L","lo":18,"hi":22,"prefer":"G","why":"Keep the keystone in the town's guide color outside its cue."},
+    {"id":"departure","sites":"W","lo":18,"hi":18,"prefer":"F","why":"Send the lantern out from the market gate."},
+    {"id":"rise","sites":"H","lo":19,"hi":19,"prefer":"F","why":"Carry it up the first arch."},
+    {"id":"crest","sites":"L","lo":20,"hi":20,"prefer":"F","why":"Cross the keystone only if its signal restrictions permit. Otherwise hold the beat."},
+    {"id":"fall","sites":"C","lo":21,"hi":21,"prefer":"F","why":"Descend the east arch on time, even after a rest."},
+    {"id":"arrival","sites":"R","lo":22,"hi":22,"prefer":"F","why":"Finish at the gate facing the landing."}
+  ],
+  "palette":{"T":"#985527","F":"#FFF48C","G":"#238DAA","V":"#242C45"},
+  "reading":"The five aligned gates, arches and keystone form the bridge. I assume the current menu excludes festival light whenever a town signal must take priority. A refused cue never moves to another site or step. If no background preference is legal, the inherited accent remains. Lights beyond the bridge are unchanged."
+}
