@@ -1,0 +1,316 @@
+{
+  "ferry-lark-1-defer": {
+    "args": [
+      [
+        18,
+        0
+      ],
+      [
+        [
+          19,
+          3
+        ]
+      ]
+    ],
+    "expected": true,
+    "actual": null
+  },
+  "ferry-lark-2-defer": {
+    "args": [
+      [
+        18,
+        0
+      ],
+      [
+        [
+          20,
+          2
+        ]
+      ]
+    ],
+    "expected": false,
+    "actual": null
+  },
+  "ferry-reed-1-defer": {
+    "args": [
+      [
+        18,
+        0
+      ],
+      [
+        [
+          20,
+          2
+        ]
+      ]
+    ],
+    "expected": false,
+    "actual": null
+  },
+  "ferry-reed-2-defer": {
+    "args": [
+      [
+        18,
+        0
+      ],
+      [
+        [
+          19,
+          1
+        ],
+        [
+          20,
+          2
+        ]
+      ]
+    ],
+    "expected": false,
+    "actual": null
+  },
+  "ferry-ash-1-defer": {
+    "args": [
+      [
+        18,
+        0
+      ],
+      [
+        [
+          19,
+          3
+        ]
+      ]
+    ],
+    "expected": true,
+    "actual": null
+  },
+  "ferry-ash-2-defer": {
+    "args": [
+      [
+        18,
+        0
+      ],
+      [
+        [
+          20,
+          2
+        ]
+      ]
+    ],
+    "expected": false,
+    "actual": null
+  },
+  "vigil-lark-1-defer": {
+    "args": [
+      [
+        [
+          18,
+          0
+        ],
+        [
+          18,
+          3
+        ]
+      ]
+    ],
+    "expected": false,
+    "actual": null
+  },
+  "vigil-lark-2-defer": {
+    "args": [
+      [
+        [
+          18,
+          0
+        ],
+        [
+          18,
+          4
+        ]
+      ]
+    ],
+    "expected": true,
+    "actual": null
+  },
+  "vigil-reed-1-defer": {
+    "args": [
+      [
+        [
+          18,
+          0
+        ],
+        [
+          18,
+          3
+        ]
+      ]
+    ],
+    "expected": false,
+    "actual": null
+  },
+  "vigil-reed-2-defer": {
+    "args": [
+      [
+        [
+          19,
+          0
+        ],
+        [
+          19,
+          1
+        ],
+        [
+          19,
+          4
+        ]
+      ]
+    ],
+    "expected": false,
+    "actual": null
+  },
+  "vigil-ash-1-defer": {
+    "args": [
+      [
+        [
+          18,
+          0
+        ],
+        [
+          18,
+          3
+        ]
+      ]
+    ],
+    "expected": false,
+    "actual": null
+  },
+  "vigil-ash-2-defer": {
+    "args": [
+      [
+        [
+          18,
+          0
+        ],
+        [
+          18,
+          4
+        ]
+      ]
+    ],
+    "expected": true,
+    "actual": null
+  },
+  "curtain-lark-1-defer": {
+    "args": [
+      [
+        [
+          [],
+          []
+        ],
+        [
+          [
+            1
+          ],
+          []
+        ],
+        [
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            4
+          ]
+        ],
+        [
+          [],
+          [
+            2
+          ]
+        ],
+        [
+          [],
+          []
+        ]
+      ]
+    ],
+    "expected": false,
+    "actual": null
+  },
+  "curtain-reed-1-defer": {
+    "args": [
+      [
+        [
+          [],
+          []
+        ],
+        [
+          [
+            1
+          ],
+          []
+        ],
+        [
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            4
+          ]
+        ],
+        [
+          [],
+          [
+            2
+          ]
+        ],
+        [
+          [],
+          []
+        ]
+      ]
+    ],
+    "expected": false,
+    "actual": null
+  },
+  "curtain-ash-1-defer": {
+    "args": [
+      [
+        [
+          [],
+          []
+        ],
+        [
+          [
+            1
+          ],
+          []
+        ],
+        [
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            4
+          ]
+        ],
+        [
+          [],
+          [
+            2
+          ]
+        ],
+        [
+          [],
+          []
+        ]
+      ]
+    ],
+    "expected": false,
+    "actual": null
+  }
+}
