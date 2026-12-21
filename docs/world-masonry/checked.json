@@ -1,0 +1,134 @@
+{
+  "field": {
+    "stones": 198,
+    "walks": [
+      {
+        "length": 27.9,
+        "samples": 280,
+        "holes": [],
+        "steps": [],
+        "steepest": 0,
+        "groups": {
+          "platform": 280
+        },
+        "rays": 1400,
+        "failures": 0,
+        "first": []
+      },
+      {
+        "length": 16.5,
+        "samples": 166,
+        "holes": [],
+        "steps": [],
+        "steepest": 0.055,
+        "groups": {
+          "descent": 166
+        },
+        "rays": 830,
+        "failures": 0,
+        "first": []
+      }
+    ],
+    "triangles": 325676
+  },
+  "move": {
+    "stones": 198,
+    "walks": [
+      {
+        "length": 27.9,
+        "samples": 280,
+        "holes": [],
+        "steps": [],
+        "steepest": 0,
+        "groups": {
+          "platform": 280
+        },
+        "rays": 1400,
+        "failures": 0,
+        "first": []
+      },
+      {
+        "length": 16.5,
+        "samples": 166,
+        "holes": [],
+        "steps": [],
+        "steepest": 0.055,
+        "groups": {
+          "descent": 166
+        },
+        "rays": 830,
+        "failures": 0,
+        "first": []
+      }
+    ],
+    "changed": [
+      "r9s2",
+      "r9s3"
+    ],
+    "triangles": 325676
+  },
+  "running": {
+    "stones": 212,
+    "walks": [
+      {
+        "length": 27.9,
+        "samples": 280,
+        "holes": [],
+        "steps": [],
+        "steepest": 0,
+        "groups": {
+          "platform": 280
+        },
+        "rays": 1400,
+        "failures": 0,
+        "first": []
+      },
+      {
+        "length": 16.5,
+        "samples": 166,
+        "holes": [],
+        "steps": [],
+        "steepest": 0.055,
+        "groups": {
+          "descent": 166
+        },
+        "rays": 830,
+        "failures": 0,
+        "first": []
+      }
+    ],
+    "triangles": 325962
+  },
+  "ashlar": {
+    "stones": 157,
+    "walks": [
+      {
+        "length": 27.9,
+        "samples": 280,
+        "holes": [],
+        "steps": [],
+        "steepest": 0,
+        "groups": {
+          "platform": 280
+        },
+        "rays": 1400,
+        "failures": 0,
+        "first": []
+      },
+      {
+        "length": 16.5,
+        "samples": 166,
+        "holes": [],
+        "steps": [],
+        "steepest": 0.055,
+        "groups": {
+          "descent": 166
+        },
+        "rays": 830,
+        "failures": 0,
+        "first": []
+      }
+    ],
+    "triangles": 324862
+  }
+}

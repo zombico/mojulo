@@ -1,0 +1,172 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stonework · Last Train</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#f9efe4;background:#111521;font:14px Arial,sans-serif}
+main{width:min(1410px,95%);margin:auto;padding:26px 0}
+header,nav,.row{display:flex;gap:9px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+h1,h2{font:normal 40px Georgia;margin:6px 0;letter-spacing:-1px}h2{font-size:24px}
+small{color:#ffc183;font:bold 10px Arial;letter-spacing:1.8px;text-transform:uppercase}
+button,select,.button{border:1px solid #434960;background:#202637;color:inherit;padding:10px 14px;border-radius:6px;cursor:pointer;font:inherit}
+button:hover,.button:hover{border-color:#ffc586}button.on{background:#ffc78e;color:#181520;border-color:transparent}
+button:disabled{opacity:.58;cursor:default}
+section{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:19px}
+article{min-width:0}article>.row{min-height:45px}
+#drawing,#stage{aspect-ratio:6000/4350;border-radius:8px;overflow:hidden;margin:8px 0;position:relative}
+#drawing{background:radial-gradient(ellipse at 64% 56%,#ffdf9b,#f49b42 40%,#794034 79%);box-shadow:inset 0 0 0 1px #000}
+#drawing svg{width:100%;height:100%;display:block}
+polygon{cursor:pointer}polygon:hover{stroke:#fff0bb;stroke-width:15}
+polygon.selected{fill:#f6c783;stroke:#fff5bd;stroke-width:18}
+#stage{background:#202635;touch-action:none;cursor:grab}
+#stage>*{position:absolute;top:0;left:50%;transform:translateX(-50%);height:100%!important;width:auto!important;aspect-ratio:3/2;pointer-events:none}
+p{color:#bfc5d3;line-height:1.55;margin:9px 0}
+#panel{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:20px;background:#1b2131;border:1px solid #353948;border-radius:9px;padding:18px;margin:14px 0}
+input[type=range]{width:100%;margin:16px 0 6px;accent-color:#ffbf7f}
+output{color:#ffcb93;font-variant-numeric:tabular-nums}
+#count{font-variant-numeric:tabular-nums}
+#description{font:23px Georgia;margin:7px 0}details{border-top:1px solid #393d4e;padding:15px 0;margin-top:18px}summary{cursor:pointer}#message{min-height:1.5em}
+@media(max-width:970px){section{grid-template-columns:1fr}#panel{grid-template-columns:1fr 1fr}button,.button,select{font-size:12px;padding:9px}h1{font-size:32px}}
+@media(max-width:480px){#panel{grid-template-columns:1fr;gap:10px}#drawing,#stage{margin:5px 0}small{letter-spacing:1px}}
+</style>
+<!--IMPORTS-->
+<main><header><div><small>Mojulo · Earth &nbsp; / &nbsp; Last Train</small><h1>Stonework</h1></div>
+<nav><label class="button">Load layout<input id="file" hidden type="file" accept=".svg,.json"></label><button id="json">Save JSON</button><button id="svg">Save SVG</button></nav></header>
+<section><article>
+<div class="row"><small>01 &nbsp; Elevation</small><nav><select id="pattern" aria-label="Masonry pattern"><option value="field">Irregular courses</option><option value="ashlar">Coursed ashlar</option><option value="running">Running bond</option></select><button id="seed">New variation</button></nav></div>
+<div id="drawing"></div>
+<div class="row"><p id="count"></p><small>6,000 × 4,350 mm</small></div></article>
+<article><div class="row"><small>02 &nbsp; Earth model</small><nav><select id="pose" aria-label="View"><option>Window</option><option>Elevation</option><option>Arrival</option><option>Canopy</option><option>Uphill</option></select><button id="build" class="on">Build in 3D</button></nav></div>
+<div id="stage"><img src="PREVIEW" alt="Rendered station window" draggable="false"></div><div class="row"><p id="status">Preview · Build to explore the station</p><label><input type="checkbox" id="locate" checked> Locate stone</label></div></article></section>
+<div id="panel"><div><small id="stone">Selected stone</small><div id="description"></div><span id="dims"></span></div>
+<div id="jointGroup"><div class="row"><label for="joint">Shared joint</label><output id="jointValue"></output></div><input id="joint" type="range"><small id="shared"></small></div>
+<div><div class="row"><label for="depth">Projection</label><output id="depthValue"></output></div><input type="range" id="depth"><small>One stone</small></div>
+<div><div class="row"><label for="gap">Mortar width</label><output id="gapValue"></output></div><input id="gap" type="range" min="8" max="26"><small>All field courses</small></div></div>
+<div class="row"><p id="message">Select a stone in the elevation. Rebuild to apply the edits and refresh shadows.</p><nav><button id="undo">Undo</button><button id="reset">Reset</button></nav></div>
+<details><summary>How the elevation becomes a wall</summary>
+<p>The editable state stores the row boundaries, shared joint positions, projection and tone in a wall-local coordinate system. The opening, sill and jambs are fixed to the existing station. Eighteen arch stones follow the opening. The same clipped outlines drive the elevation and the solid 3D faces. The orange window area is transparent in the saved SVG.</p>
+<p>Load either a saved JSON layout or an SVG exported here. SVG import reads the embedded Earth metadata. Editing only the displayed SVG polygons in a vector application will not change the model. Use the controls or edit the JSON. The side jambs and sill are fixed. Projection is measured out from the station face along the east axis.</p>
+<p>The station is a visual model. It does not assess load bearing, drainage or construction safety. Live inspection requires WebGL 2. In 3D, drag to look around and change the view to reset your aim. The selected outline can be visible through other objects.</p>
+</details></main>
+<script type="module">
+/*LAYOUT*/
+const code=/*CODE*/
+const $=id=>document.getElementById(id)
+let state=make(),selection='r9s2',pieces,selected,sourceStone,row,joint,historyStack=[],version=0,shown=-1,bot,runtime,building=false,marker,drag=null
+const views=[{pos:[-2.94,10,1.72],look:[-4.97,9,1.92],vfov:68},{pos:[.18,9.46,2.18],look:[-4.8,8.46,1.86],vfov:54},{pos:[0,0,1.72],look:[0,1,1.72],vfov:49.14},{pos:[-2.94,10,1.72],look:[-5,16,1.9],vfov:49.14},{pos:[4.7,13,.695],look:[-4,10,2.3],vfov:49.14}]
+let yaw,pitch
+function saveUndo(){historyStack.push(JSON.stringify([state,selection]));if(historyStack.length>40)historyStack.shift()}
+function dirty(){version++;$('status').textContent='Edits pending · Build to update';$('build').textContent='Build in 3D';$('undo').disabled=!historyStack.length}
+function refresh(){
+ pieces=compile(state)
+ $('pattern').value=state.pattern
+ $('drawing').innerHTML=svg(state).replace(/<metadata[^>]*>[\s\S]*?<\/metadata>/,'')
+ $('count').textContent=pieces.length+' stones · '+state.rows.length+' rows · Seed '+state.seed
+ $('gap').value=state.mortar;$('gapValue').textContent=state.mortar+' mm'
+ $('undo').disabled=!historyStack.length
+ selectStone(selection)
+}
+function selectStone(id){
+ selected=pieces.find(s=>s.id===id)||pieces.find(s=>s.kind==='block')
+ selection=selected.id
+ $('drawing').querySelectorAll('polygon').forEach(p=>p.classList.toggle('selected',p.id===selection))
+ const {kind,points,col}=selected
+ row=state.rows[selected.row]
+ sourceStone=row?row.stones[col]:state.arch.find(s=>s.id===selection)
+ const size=n=>Math.round(Math.max(...points.map(p=>p[n]))-Math.min(...points.map(p=>p[n])))
+ $('stone').textContent='Stone · '+selection
+ $('description').textContent={block:'Course '+(selected.row+1),jamb:'Window jamb',arch:'Arch stone',sill:'Sill'}[kind]
+ $('dims').textContent=size(0)+' × '+size(1)+' mm'
+ $('depth').min=row?110:260;$('depth').max=row?250:360;$('depth').value=selected.depth;$('depth').disabled=!sourceStone
+ $('depthValue').textContent=selected.depth+' mm'
+ $('joint').disabled=true;$('jointValue').textContent='Fixed';$('shared').textContent='Protected opening'
+ if(row){
+  joint=[col+1,col].find(j=>j>0&&j<row.joints.length-1&&pieces.some(s=>s.row===selected.row&&s.col===(j===col?col-1:col+1)))
+  if(joint!=null){
+   const [a,b]=jointRange(state,selected.row,joint)
+   $('joint').min=a;$('joint').max=b;$('joint').value=row.joints[joint];$('joint').disabled=false
+   $('jointValue').textContent=row.joints[joint]+' mm'
+   $('shared').textContent=row.stones[joint-1].id+' / '+row.stones[joint].id
+  }
+ }
+ if(shown===version)locate()
+}
+$('drawing').onclick=e=>{if(e.target.tagName==='polygon')selectStone(e.target.id)}
+function edit(fn){saveUndo();fn();dirty();refresh()}
+function loadPattern(seed){edit(()=>{state=make($('pattern').value,seed,state.mortar);selection='r9s2'})}
+$('pattern').onchange=()=>loadPattern(state.seed)
+$('seed').onclick=()=>loadPattern((state.seed+1)>>>0)
+$('reset').onclick=()=>edit(()=>{state=make();selection='r9s2'})
+$('undo').onclick=()=>{if(historyStack.length){[state,selection]=JSON.parse(historyStack.pop());dirty();refresh()}}
+for(const key of ['depth','joint','gap']){
+ const input=$(key)
+ let saved=false
+ input.oninput=()=>{
+  if(!saved){saveUndo();saved=true}
+  if(key==='depth')sourceStone.depth=+input.value
+  if(key==='joint')moveJoint(state,selected.row,joint,+input.value)
+  if(key==='gap')state.mortar=+input.value
+  dirty();refresh()
+ }
+ input.onchange=()=>saved=false
+}
+function save(format){
+ const data=format==='svg'?svg(state):JSON.stringify(state,null,2)
+ const a=document.createElement('a')
+ a.href=URL.createObjectURL(new Blob([data],{type:format==='svg'?'image/svg+xml':'application/json'}))
+ a.download='Station-'+state.pattern+'.'+format;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+}
+$('json').onclick=()=>save('json');$('svg').onclick=()=>save('svg')
+$('file').onchange=async e=>{
+ try{
+  const file=e.target.files[0];if(!file)return
+  if(file.size>2000000)throw Error('Expected a small station layout')
+  let txt=await file.text()
+  if(txt.trimStart().startsWith('<')){
+   if(/<!DOCTYPE|<!ENTITY/i.test(txt))throw Error('Unsupported document')
+   txt=new DOMParser().parseFromString(txt,'image/svg+xml').querySelector('metadata#earth')?.textContent
+  }
+  const wall=validate(JSON.parse(txt));compile(wall)
+  edit(()=>{state=wall;selection='r9s2'})
+  $('message').textContent='Layout loaded. Build to see it in 3D.'
+ }catch(e){$('message').textContent='Could not read that layout. Choose a station JSON or an exported SVG.'}
+ $('file').value=''
+}
+function aim(){
+ const q=views[$('pose').selectedIndex],d=q.look.map((n,i)=>n-q.pos[i])
+ yaw=Math.atan2(d[1],d[0]);pitch=Math.atan2(d[2],Math.hypot(d[0],d[1]))
+}
+function draw(){if(bot)bot.hover({pos:views[$('pose').selectedIndex].pos,heading:yaw,pitch,vfov:views[$('pose').selectedIndex].vfov,live:true})}
+function locate(){
+ if(!runtime)return
+ const {scene,T}=runtime
+ if(marker){scene.remove(marker);marker.geometry.dispose();marker.material.dispose();marker=null}
+ const rec=window.stoneLedger[selection]
+ if(rec&&$('locate').checked&&shown===version){
+  const points=rec.outline.map(([x,y,z])=>new T.Vector3(x,y,-z))
+  marker=new T.LineLoop(new T.BufferGeometry().setFromPoints(points),new T.LineBasicMaterial({color:0xffed7e,depthTest:false,transparent:true}))
+  marker.renderOrder=1000;scene.add(marker)
+ }
+ draw()
+}
+async function build(){
+ if(building)return
+ building=true;$('build').disabled=true;$('status').textContent='Building geometry and shadows…'
+ const rev=version
+ window.courseOutlines=compile(state)
+ const url=URL.createObjectURL(new Blob([code],{type:'text/javascript'}))
+ try{
+  if(runtime){runtime.close();runtime=null;marker=null;bot=null}
+  await import(url)
+  runtime=window.wallRuntime;bot=window.__mojCapture
+  $('stage').append(runtime.renderer.domElement);shown=rev;locate();$('message').textContent='Select a stone to locate it. Rebuild after changing the layout.'
+  $('status').textContent=shown===version?'Live · Drag to turn':'Edits pending · Build to update'
+ }catch(e){console.error(e);$('status').textContent='Live model requires WebGL 2 and local scripts'}
+ finally{URL.revokeObjectURL(url);building=false;$('build').disabled=false}
+}
+$('build').onclick=build;$('locate').onchange=locate
+$('pose').onchange=()=>{aim();if(shown!==version)build();else draw()}
+const stage=$('stage')
+stage.onpointerdown=e=>{stage.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY]}
+stage.onlostpointercapture=()=>drag=null
+stage.onpointermove=e=>{if(!drag||!bot)return;yaw+=(e.clientX-drag[0])*1.5/stage.clientWidth;pitch=clamp(pitch+(e.clientY-drag[1])*1.5/stage.clientWidth,-1.4,1.4);drag=[e.clientX,e.clientY];draw()}
+aim();refresh()
+</script></html>
