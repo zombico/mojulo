@@ -2,7 +2,7 @@
 
 **Start with the change the creator expects to make next.** A director asks for a quiet station where the cliff becomes legible on approach. Later they want to move a lamp. Which surfaces should respond? Which parts of the scene must stay quiet? Can a successor recover why?
 
-This baseline preserves those relationships through edits. It combines three research lines in one checkout. Their integration into a single production runtime remains open.
+This baseline preserves those relationships through edits. It combines world, observation, authority, painting and transfer studies in one checkout. Their integration into a single production runtime remains open.
 
 ## Start a commission
 

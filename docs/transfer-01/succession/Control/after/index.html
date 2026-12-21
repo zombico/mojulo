@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>The Last Orange</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101f29;color:#f9eccf;font-family:Arial,sans-serif}
+main{width:min(1200px,94%,151vh);margin:auto;padding:3vh 0}
+header,footer,.switch{display:flex;align-items:center;justify-content:space-between}
+h1{font:normal clamp(32px,4vw,60px)/1.05 Georgia,serif;letter-spacing:-.04em;margin:7px 0 0}
+h1 i{color:#ffae62}
+small,label,output{font:bold 11px/1.3 Arial;letter-spacing:.18em;text-transform:uppercase}
+small{color:#aac3be}
+.switch{border:1px solid #52666a;border-radius:30px;padding:4px;gap:3px}
+button{font:14px Arial;background:none;color:inherit;padding:11px 18px;border-radius:25px;border:none;cursor:pointer}
+button[aria-pressed=true]{background:#faebca;color:#172930}
+button:hover{box-shadow:inset 0 0 0 1px #faebca}
+svg{display:block;width:100%;border-radius:12px;margin:2vh 0;background:#3f5269}
+footer{gap:2%;padding:7px 0}
+output{letter-spacing:.07em;width:105px;text-align:right;color:#ffc68a}
+input{min-width:40px;flex:1;cursor:pointer;appearance:none;background:linear-gradient(to right,#ffb066 var(--p),#557077 var(--p)) center/100% 5px no-repeat;height:34px;margin:0}
+input::-webkit-slider-thumb{appearance:none;background:#ffb066;width:23px;height:23px;border:4px solid #10202b;outline:1px solid #ffb066;border-radius:50%}
+input::-moz-range-thumb{background:#ffb066;width:17px;height:17px;border:4px solid #10202b;outline:1px solid #ffb066;border-radius:50%}
+.icon{font:25px Georgia;color:#efdebe}
+@media(max-width:650px){header{align-items:start;flex-direction:column;gap:18px}main{padding:5vh 0}footer{display:grid;grid-template-columns:auto 1fr auto;row-gap:9px}label{grid-column:1/3}output{grid-row:1;grid-column:3}svg{border-radius:5px}button{font-size:13px}h1{font-size:42px}}
+#controls{display:flex;gap:12px;flex-wrap:wrap}
+@media(max-width:900px){header{flex-wrap:wrap;gap:16px}}
+@media(max-width:530px){#controls{width:100%;gap:6px}#controls .switch{flex:1}button{padding:10px 7px;flex:auto;white-space:nowrap}}
+@media(max-width:410px){#controls{flex-direction:column}}
+.blue{background:#090f21;color:#dfebff}
+.blue small{color:#a4bcec}
+.blue button[aria-pressed=true]{background:#c6dcff;color:#101933}
+.blue #sun,.blue #shaft,.blue #sunpatch,.blue #glow{display:none}
+.blue #horizon{fill:url(#evening)}
+.blue #house,.blue #front,.blue #fruitLeaf{filter:url(#cool)}
+.blue #fruit{fill:url(#eveningPeel);stroke:#da854b}
+.blue #shine{opacity:.25}
+.blue #city{--tier0:#435584;--tier1:#27395d;--tier2:#132242}
+.blue #city path{fill:#9cbce7;opacity:.25}
+</style></head>
+<body><main>
+<header><div><small>Rooftop greenhouse &nbsp; / &nbsp; <span id="time">Dusk</span></small><h1>The Last <i>Orange</i></h1></div>
+<div id="controls">
+<div class="switch" id="lighting" role="group" aria-label="Time of day"><button aria-pressed="true">Dusk</button><button aria-pressed="false">Blue Hour</button></div>
+<div class="switch" id="distance" role="group" aria-label="Viewing distance"><button aria-pressed="true">Greenhouse</button><button aria-pressed="false">Fruit detail</button></div></div></header>
+<svg id="art" viewBox="0 0 1320 660" role="img" aria-label="A single ripe orange hanging in a glass rooftop conservatory above a city at sunset" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="evening" x2="0" y2="1"><stop stop-color="#091531"/><stop offset=".35" stop-color="#264c90"/><stop offset=".62" stop-color="#789bd0"/><stop offset="1" stop-color="#978aba"/></linearGradient>
+<radialGradient id="eveningPeel" cx=".4" cy=".24" r=".8"><stop stop-color="#ffab51"/><stop offset=".5" stop-color="#e96921"/><stop offset="1" stop-color="#76243a"/></radialGradient>
+<filter id="cool" color-interpolation-filters="sRGB">
+<feColorMatrix values=".38 .05 .02 0 0
+                       .02 .63 .11 0 0
+                       .08 .26 .67 0 .045
+                       0 0 0 1 0"/>
+</filter>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#4b5577"/><stop offset=".34" stop-color="#b08291"/><stop offset=".62" stop-color="#fcc398"/><stop offset="1" stop-color="#fece80"/></linearGradient>
+<linearGradient id="bench" x2="0" y2="1"><stop stop-color="#563d42"/><stop offset="1" stop-color="#ac6d50"/></linearGradient>
+<radialGradient id="peel" cx=".28" cy=".23" r=".8"><stop stop-color="#ffcd51"/><stop offset=".45" stop-color="#ff8a13"/><stop offset=".86" stop-color="#ef5013"/><stop offset="1" stop-color="#b82e17"/></radialGradient>
+<radialGradient id="halo"><stop stop-color="#ffdf92" stop-opacity=".95"/><stop offset="1" stop-color="#ffbe6b" stop-opacity="0"/></radialGradient>
+<linearGradient id="beam" x2=".35" y2="1"><stop stop-color="#ffda8b" stop-opacity=".65"/><stop offset="1" stop-color="#ffdd85" stop-opacity=".16"/></linearGradient>
+<pattern id="cloth" width="14" height="14" patternUnits="userSpaceOnUse"><path fill="#263948" d="M0 0H14V14H0Z"/><path stroke="#566068" d="M2 0V14M0 4H14" opacity=".4"/></pattern>
+<pattern id="pulp" width="174" height="174" patternUnits="userSpaceOnUse"><rect width="174" height="174" filter="url(#grain)" opacity=".12"/></pattern>
+<filter id="grain"><feTurbulence baseFrequency=".52" numOctaves="3" stitchTiles="stitch"/></filter>
+<g id="leaf"><path d="M0 0Q30 -42 89 -9Q40 21 0 0" fill="currentColor"/><path d="M0 0Q38 -12 83 -9Q32 19 0 0" fill="#092732" opacity=".32"/><path d="M0 0Q30 -10 69 -9" fill="none" stroke="#fff9ae" stroke-opacity=".46" stroke-width="1.3"/></g>
+<g id="pot"><path fill="#80433c" d="M-69 -96H69L52 0H-52Z"/><path fill="#cb7650" d="M-69 -96H6L1 0H-52Z"/><path fill="#e9995d" d="M-69 -96H-48L-36 0H-52Z"/><path fill="#4b3240" opacity=".65" d="M-69 -96H69L63 -67L-66 -76Z"/><path fill="#aa5240" d="M-77 -108H77V-84H-77Z"/><path fill="#df8556" d="M-77 -108H15V-84H-77Z"/><ellipse cy="-108" rx="77" ry="10" fill="#f3a86c"/><ellipse cy="-108" rx="68" ry="7" fill="#442c33"/></g>
+</defs>
+<path id="horizon" fill="url(#sky)" d="M0 0H1320V660H0Z"/>
+<g id="sun"><circle cx="329" cy="304" r="257" fill="url(#halo)"/><circle cx="329" cy="304" r="55" fill="#fff6bf"/></g>
+<g id="city"></g>
+<g id="house">
+<path fill="#112733" d="M0 536H1320V660H0Z"/><path stroke="#66555a" stroke-width="9" d="M0 538H1320"/>
+<path fill="#233e51" opacity=".28" d="M105 550V242L660 26L1215 242V550Z"/>
+<g fill="none" stroke="#213844" stroke-width="7"><path d="M275 550V274L660 129L1045 274V550M106 242L275 274H1045L1215 242M106 385L275 373H1045L1215 385M660 23V537M400 550V227L287 171M528 550V179L476 99M920 550V227L1033 171M792 550V179L844 99M189 550V258M1131 550V258"/></g>
+<path fill="#182f38" d="M0 575H1320V660H0Z"/>
+<g stroke="#33484b" stroke-width="3"><path d="M660 575V660M530 575L427 660M790 575L893 660M400 575L190 660M920 575L1130 660M0 614H1320"/></g>
+<path id="shaft" fill="url(#beam)"/>
+<g id="shade" transform="matrix(1 -.389 0 1 106 242)"><rect id="blind" fill="url(#cloth)" height="116" y="0"/><path id="rib" stroke="#cfaf82" stroke-width="6" d="M0 0V116"/><path id="cord" d="M0 116V161" stroke="#e2d5ab" stroke-width="2"/><circle id="pull" cy="161" r="5" fill="#dabc84"/></g>
+<path fill="none" stroke="#132d37" stroke-width="19" d="M106 578V242L660 26L1214 242V578M76 253L660 26L1244 253"/>
+<path fill="none" stroke="#dda573" stroke-width="3" d="M76 243L660 16L1244 243M117 250V560M1203 250V560"/>
+<g id="rear"></g>
+<path stroke="#342e33" stroke-width="32" d="M275 550V660M1045 550V660M275 635H1045"/>
+<path fill="#54383a" d="M178 557H1142V590H178Z"/>
+<path fill="url(#bench)" d="M263 475H1057L1142 557H178Z"/>
+<path id="sunpatch" fill="#ffce73"/>
+<path stroke="#452f36" opacity=".7" stroke-width="3" d="M238 499H1082M208 527H1112M426 475L374 557M891 475L948 557"/>
+<path stroke="#e7a16c" stroke-width="4" d="M178 557H1142"/>
+<g id="plants"></g>
+<g transform="translate(695 520)"><ellipse rx="111" ry="12" cx="20" fill="#342632" opacity=".7"/><use href="#pot"/></g>
+<path fill="none" stroke="#513837" stroke-width="17" d="M696 414Q660 341 714 277T719 154M694 319Q631 298 584 233M710 283Q759 226 837 263"/>
+<path fill="none" stroke="#c68a55" stroke-width="4" d="M688 410Q656 334 708 275T713 155M691 314Q631 294 584 229"/>
+<g id="crown"></g>
+<path stroke="#395439" fill="none" stroke-width="6" d="M832 260Q850 276 834 314"/>
+</g>
+<g transform="translate(834 365)">
+<ellipse id="fruit" rx="58" ry="56" fill="url(#peel)" stroke="#ffba38" stroke-width="1.8"/>
+<ellipse id="glow" rx="57" ry="55" fill="url(#halo)"/><g id="specks"></g>
+<path id="shine" d="M-48 -18Q-37 -41 -17 -44" stroke="#fff4b5" stroke-width="5" fill="none" stroke-linecap="round" opacity=".67"/>
+<path fill="#466333" d="M0 -58L19 -51L5 -52L1 -45L-5 -52L-19 -53Z"/>
+<use id="fruitLeaf" href="#leaf" transform="translate(4 -61)rotate(-8)scale(.92)" color="#548959"/>
+</g>
+<g id="front"></g>
+<rect width="1320" height="660" fill="url(#pulp)" pointer-events="none"/>
+</svg>
+<footer><label for="roof">Roof shade</label><span class="icon" aria-hidden="true">◐</span><input id="roof" type="range" min="0" max="100" value="62"><span id="openIcon" class="icon" aria-hidden="true">☀</span><output for="roof"></output></footer></main>
+<script>
+const $=id=>document.getElementById(id);
+let seed=468;
+function rand(){return (seed=seed*16807%2147483647)/2147483647}
+function add(id,s){$(id).insertAdjacentHTML('beforeend',s)}
+function rect(x,y,w,h,c){return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+c+'"/>'}
+let city='';
+for(let i=0;i<65;i++)city+=rect(rand()*1320,rand()*186,2,2,'#edd9bc');
+for(let i=0;i<14;i++){let x=rand()*1320,y=112+rand()*215;city+='<path d="M'+x+' '+y+'q45 -9 97 -3l64 3Z" fill="#ffdfbe" opacity=".44"/>'}
+for(let j=0;j<3;j++)for(let x=-30;x<1320;){
+let w=38+rand()*70,y=301+65*j+rand()*96,c='var(--tier'+j+','+['#947281','#605769','#334356'][j]+')';
+city+=rect(x,y,w,560-y,c)+rect(x+8,y-12,w*.44,15,c);
+if(rand()>.7)city+=rect(x+16,y-54,3,55,c);
+for(let a=x+8;a<x+w-10;a+=15)for(let b=y+13;b<534;b+=20)if(rand()>.72)city+=rect(a,b,6,9,rand()>.4?'#ffcc85':'#bd9891');
+x+=w-2}
+add('city',city);
+const greens=['#1c5351','#337064','#629060','#2f6151','#193f43','#8aa867'];
+function foliage(id,x,y,a,s,n,spread=170){
+let html='';
+for(let i=0;i<n;i++){
+let angle=a+spread*(i/(n-1)-.5)+rand()*14;
+html+='<use href="#leaf" transform="translate('+x+' '+y+') rotate('+angle+') scale('+s*(.62+rand()*.63)+')" color="'+greens[Math.floor(rand()*greens.length)]+'"/>'}
+add(id,html)}
+for(let x=0;x<=1320;x+=61)foliage('rear',x,568,-90,.72+rand()*1.2,11);
+for(let [x,y,s] of [[345,521,.87],[471,536,.54],[1004,532,.68]]){
+add('plants','<g transform="translate('+x+' '+y+') scale('+s+')"><ellipse rx="104" ry="14" cx="22" fill="#302935" opacity=".6"/><use href="#pot"/></g>');
+foliage('plants',x,y-107*s,-90,s*1.35,15,205)}
+for(let [x,y,a,s] of [[710,195,-108,1.4],[660,222,-150,1.31],[600,247,176,1.15],[687,307,167,1.1],[755,234,-60,1.42],[818,256,-35,1.18],[715,268,-110,.95],[653,298,150,.95]])foliage('crown',x,y,a,s,8,148);
+let dots='';
+for(let i=0;i<575;i++){let a=rand()*6.28,r=Math.sqrt(rand())*53;dots+='<circle cx="'+r*Math.cos(a)+'" cy="'+r*Math.sin(a)+'" r="'+(.21+rand()*.65)+'" fill="'+(rand()>.5?'#ffe78f':'#bb3e11')+'" opacity=".42"/>'}
+add('specks',dots);
+for(let x of [0,85,1210,1320])foliage('front',x,687,-90,1.95,12);
+function light(){
+let p=+$('roof').value/100,x=554*(1-p),r=1046-388*p,l=r-320*p;
+$('roof').style.setProperty('--p',100*p+'%');
+$("glow").style.opacity=.38*p;
+let label=p?Math.round(p*100)+'% open':'Full shade';
+$('roof').setAttribute('aria-valuetext',label);
+document.querySelector('output').textContent=label;
+$('blind').setAttribute('x',0);$('blind').setAttribute('width',x);
+for(let id of ['rib','cord','pull'])$(id).setAttribute('transform','translate('+x+' 0)');
+$('shaft').setAttribute('d',`M660 26.494L${106+x} ${242-.389*x}L${l} 475H${r}Z`);
+$('sunpatch').setAttribute('d',`M${l} 475H${r}L${r-74} 556H${l-74}Z`);
+$('sunpatch').style.opacity=.85*Math.sqrt(p);$('shaft').style.opacity=p*.95;
+$('shade').style.opacity=p===1?0:1;
+}
+$('roof').oninput=light;light();
+let zoom=0,frame;
+const duskDescription=$('art').getAttribute('aria-label');
+document.querySelectorAll('#lighting button').forEach((btn,i,all)=>btn.onclick=()=>{
+all.forEach(b=>b.setAttribute('aria-pressed',b===btn));
+document.body.classList.toggle('blue',i===1);
+$('time').textContent=btn.textContent;
+$("openIcon").textContent=i===1?"☾":"☀";
+$('art').setAttribute('aria-label',i===1?duskDescription.replace('at sunset','at blue hour'):duskDescription);
+});
+document.querySelectorAll('#distance button').forEach((btn,i,all)=>btn.onclick=()=>{
+all.forEach(b=>b.setAttribute('aria-pressed',b===btn));cancelAnimationFrame(frame);
+let start=performance.now(),from=zoom;
+function move(t){let k=matchMedia('(prefers-reduced-motion: reduce)').matches?1:Math.min(1,(t-start)/620);
+zoom=from+(i-from)*k*k*(3-2*k);
+$('art').setAttribute('viewBox',[626*zoom,261*zoom,1320-904*zoom,660-452*zoom].join(' '));
+if(k<1)frame=requestAnimationFrame(move)}
+frame=requestAnimationFrame(move)});
+</script></body></html>

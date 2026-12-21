@@ -1,0 +1,32 @@
+branch1
+25 12395 316.9
+50 24962 453.7
+75 37219 589.9
+100 44312 670.3
+repeat True
+branch2
+25 12317 968.9
+50 24783 827.4
+75 37605 685.7
+100 44906 603.6
+repeat True
+branch wide 0 changed px 73889
+branch wide 100 changed px 96388
+branch close 0 changed px 0
+branch close 100 changed px 65504
+control1
+25 1382 469.0
+50 3712 591.8
+75 5487 718.2
+100 7192 838.6
+repeat True
+control2
+25 1824 810.5
+50 3516 685.7
+75 5324 564.6
+100 7007 436.8
+repeat True
+control wide 0 changed px 350
+control wide 100 changed px 136646
+control close 0 changed px 0
+control close 100 changed px 203078

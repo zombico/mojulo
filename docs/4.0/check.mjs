@@ -46,3 +46,36 @@ for (const [method, expected] of [['active', [7,15]], ['random', [10,29]]]) {
 }
 console.log('Archived cliff and synthetic preference evidence checked.')
 run('control/', node, 'node_modules/vitest/vitest.mjs', 'run', 'lib/world/', 'lib/graph/paint-2d/', 'lib/graph/publication/', 'lib/graph/neo-rembrandt/')
+
+// Verify the actual handoff bytes, independently of browser rendering.
+assert.equal(read('docs/cosmos-composition/mandala/Mandala.html'), read('docs/forward-context/Mandala.html'))
+for (const [source, destination] of [['branch2/last-orange.html','Mojulo'], ['control2/index.html','Control']]) {
+  assert.equal(read('docs/transfer-01/commission/'+source), read('docs/transfer-01/succession/'+destination+'/before/index.html'))
+}
+const {scheduler} = await import('../world-alpha6h/policy.mjs')
+for (const forecast of [true,false]) {
+  const policy = scheduler(0, forecast)
+  const input = {pos:[0,0,0], heading:0, pitch:0, revision:1, contact:null}
+  let reviews = 0
+  function step(change, reason) {
+    Object.assign(input, change)
+    const result = policy.tick({...input}, q => {
+      reviews++
+      return [{score:0,reason:q.contact ? 'contact' : 'hold'}]
+    })
+    assert.equal(result.reason, reason)
+    assert.equal(result.cognitive, reviews)
+    assert.equal(result.mask, input.contact ? 'H' : 'L')
+    return result
+  }
+  step({}, 'start')
+  for (let i=2;i<=48;i++) assert.equal(step({}, null).world, i)
+  step({}, 'deadline')
+  step({contact:[1,2]}, 'contact')
+  step({contact:null}, 'release')
+  step({revision:2}, 'revision')
+  const last = step({heading:1}, 'cut')
+  assert.equal(last.world,53)
+  assert.equal(last.branch > 0, forecast)
+}
+console.log('Mandala, successor inputs and observation clock interrupts verified.')

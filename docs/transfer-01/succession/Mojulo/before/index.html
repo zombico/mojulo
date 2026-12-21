@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Last Orange</title>
+<!--
+Creator brief: one ripe orange must be easy to pick out even in full shade.
+Show the rooftop greenhouse at dusk and the fruit up close, with a sliding
+roof shade that sweeps light across the bench. Run offline by opening this file.
+Author choices: a cut-paper botanical print, fixed sunset, a blue ceramic
+planter, and a right-to-left retracting shade. Keep the saturated rind
+independent of direct light. Review both views at 0%, 50% and 100% after edits.
+The lit pass uses the same drawing and seeds as the shaded pass. Only the
+projected aperture reveals it. The sky outside never changes with the shade.
+-->
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#efe7cc;background:#101f26;font:16px system-ui;min-height:100svh;display:grid;place-items:center}
+main{width:min(94vw,1320px,calc(161svh - 245px));min-width:min(94vw,700px);padding:22px 0}
+header,footer,nav{display:flex;align-items:center;justify-content:space-between;gap:14px}
+header{margin-bottom:18px}
+h1{font:normal clamp(34px,4vw,62px)/1 Georgia,serif;letter-spacing:-.04em;margin:0}
+em{color:#ffad53}
+small,label,output{font:bold 12px/1.5 monospace;letter-spacing:.14em;text-transform:uppercase}
+small{display:block;color:#a0c4b7;margin-bottom:6px}
+nav{border:1px solid #607771;padding:4px;gap:0;border-radius:30px}
+button{background:none;color:inherit;border:none;padding:11px 19px;font:500 14px system-ui;cursor:pointer;border-radius:30px}
+button[aria-pressed=true]{background:#e2ead2;color:#142c31}
+button:hover{box-shadow:inset 0 0 0 1px #e2ead2}
+canvas{width:100%;aspect-ratio:30/17;display:block;border-radius:4px}
+footer{padding:19px 0 0;gap:20px}
+input{margin:0;flex:1;min-width:0;accent-color:#ffac54;cursor:ew-resize;height:32px}
+output{color:#ffc584;min-width:10ch;text-align:right}
+@media(max-width:640px){header{align-items:start;flex-direction:column}button{padding:9px 15px}canvas{aspect-ratio:1.18}footer{gap:8px;flex-wrap:wrap}input{order:3;flex-basis:100%}}
+</style>
+<main>
+<header><div><small>Rooftop greenhouse &nbsp; / &nbsp; Dusk</small><h1>The Last <em>Orange</em></h1></div>
+<nav aria-label="View"><button aria-pressed="true">Greenhouse</button><button aria-pressed="false">Fruit detail</button></nav></header>
+<canvas role="img" aria-label="One ripe orange in a leafy potted tree on a greenhouse bench above the city at sunset."></canvas>
+<footer><label for="shade">Roof shade</label><input id="shade" type="range" min="0" max="100" value="57" aria-label="Roof shade opening"><output for="shade"></output></footer>
+</main>
+<script>
+const canvas=document.querySelector('canvas'),c=canvas.getContext('2d'),slider=document.querySelector('input'),buttons=document.querySelectorAll('button');
+const fruit={x:700,y:340,r:58},ink='#112d39',cream='#ffedbd';
+let seed,zoom=0;
+function rand(){let t=seed+=0x6D2B79F5;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return ((t^t>>>14)>>>0)/4294967296}
+function rect(x,y,w,h,f){c.fillStyle=f;c.fillRect(x,y,w,h)}
+function oval(x,y,w,h,f,a=0){c.beginPath();c.ellipse(x,y,w,h,a,0,7);c.fillStyle=f;c.fill()}
+function path(d,f,s,w=1){let p=new Path2D(d);if(f){c.fillStyle=f;c.fill(p)}if(s){c.strokeStyle=s;c.lineWidth=w;c.stroke(p)}}
+function line(x,y,X,Y,s,w=1){path('M'+x+' '+y+'L'+X+' '+Y,null,s,w)}
+function gradient(y,Y,...colors){let g=c.createLinearGradient(0,y,0,Y);colors.forEach((x,i)=>g.addColorStop(i/(colors.length-1),x));return g}
+function city(){
+ seed=247;
+ rect(0,0,1200,680,gradient(0,485,'#575986','#c893a2','#ffca95','#f7aaa0'));
+ for(let i=0;i<26;i++)oval(rand()*1200,120+rand()*210,20+rand()*165,rand()*5,'#ffe4b037');
+ oval(335,276,53,53,'#ffe5aa');
+ for(let i=0;i<4;i++){
+ let x=420+rand()*90,y=190+rand()*44;
+ path('M'+x+' '+y+'q7 -2 11 4q1 -7 10 -9',null,'#534665',2)}
+ for(let j=0;j<3;j++){
+ let f=['#ac7891','#755f80','#414867'][j];
+ for(let x=0;x<1200;){
+ let w=30+rand()*90,y=310+j*66+rand()*90;
+ rect(x,y,w,600-y,f);rect(x+6,y-11,w*.45,14,f);
+ if(rand()<.4){rect(x+13,y-51,2,47,f);rect(x+5,y-43,21,2,f)}
+ for(let a=x+9;a<x+w-9;a+=13)for(let b=y+12;b<540;b+=19)if(rand()<.35)rect(a,b,5,9,rand()<.28?'#ffda9a':'#1928413a');
+ x+=w-1}}
+ rect(0,463,1200,217,ink);rect(0,463,1200,5,'#867788');
+ for(let x=0;x<1300;x+=200){
+ path('M'+x+' 145l-80 220h25l80 -220Z','#fff3db16');
+ rect(x-5,133,11,339,ink);rect(x+6,133,2,330,'#f8c39c')}
+ rect(0,301,1200,6,ink);rect(0,300,1200,1,cream);
+ rect(0,129,1200,16,ink);rect(0,129,1200,2,'#dd9a78');
+ for(let x=0;x<=1200;x+=200)line(x,133,x*1.38-228,0,ink,13);
+ for(let x of [0,1200])line(x,280,x?1050:150,140,ink,14)
+}
+// The mechanism opens from the right. Reflect only the rail and aperture,
+// leaving the illustration and the observer in their original coordinates.
+function reflectAcrossRoof(){c.transform(-1,0,0,1,1200,0)}
+function roof(open){
+ c.save();reflectAcrossRoof();
+ let x=1200*open,top=x*1.38-228;
+ c.save();path('M'+top+' 0L'+x+' 129H1500V0Z','#22394a');
+ c.clip(new Path2D('M'+top+' 0L'+x+' 129H1500V0Z'));
+ for(let i=x;i<1460;i+=35){
+ line(i+16,129,(i+16)*1.38-228,0,'#314e5c',29);
+ line(i+3,129,(i+3)*1.38-228,0,'#94888a',2)}
+ for(let y=12;y<129;y+=8)rect(-50,y,1350,1,'#c5b4ac22');
+ c.restore();line(x,130,top,0,ink,12);line(x-4,130,top-4,0,'#ebb37f',3);c.restore()
+}
+function leaf(x,y,length,angle,i,lit){
+ c.save();c.translate(x,y);c.rotate(angle);c.scale(length/100,length/100);
+ const dark=['#12373f','#184949','#155051','#276461','#397568'],light=['#1d4943','#286453','#418058','#719758','#adbb64'];
+ path('M0 0Q30 -47 102 -8Q55 39 0 0Z',(lit?light:dark)[i]);
+ path('M0 0Q30 -47 102 -8Q65 -1 0 0Z','#faf9ae24');
+ path('M-4 0Q48 -1 93 -7M33 -1l14 -14M49 -2l17 10M58 -3l12 -10M20 -1l13 9',null,lit?'#f4e59388':'#b7d79c68',1.2);
+ c.restore()
+}
+function planter(x,y,w,h,lit){
+ c.save();c.translate(x,y);c.scale(w/200,h/100);
+ oval(12,98,118,12,'#091a2e89');
+ path('M-94 6L-77 94Q0 111 77 94L94 6Z',lit?'#508493':'#31556d');
+ path('M-89 12L-74 90Q-57 98 -20 96L-27 14Z',lit?'#95b6ac':'#467489');
+ path('M45 15L33 99L77 94L94 6Z','#14324888');
+ path('M-99 1V20Q0 37 99 20V1Z',lit?'#75a19b':'#426c7f');
+ oval(0,0,100,11,lit?cream:'#a1b5af');oval(0,1,91,8,'#302a39');
+ for(let i=-75;i<80;i+=15)path('M'+i+' 45l5 10l6 -10',null,'#b8d4c3aa',3);
+ c.restore()
+}
+function orange(lit){
+ const {x,y,r}=fruit;
+ c.save();c.translate(x,y);c.scale(r/58,r/58);
+ let g=c.createRadialGradient(-25,-27,1,-10,-9,74);
+ [lit?'#fff183':'#ffd060',lit?'#ffb521':'#ff9418',lit?'#ff7912':'#f6610d','#b9371a'].forEach((color,i)=>g.addColorStop(i/3,color));
+ path('M0 -55C-65 -65 -82 25 -31 51C6 73 60 50 59 -2C58 -33 37 -62 0 -55Z',g);
+ for(let i=0;i<950;i++){
+ let a=rand()*6.283,d=Math.sqrt(rand())*55;
+ oval(Math.cos(a)*d,Math.sin(a)*d+2,.35+rand()*.7,.75,i%3?'#a2341230':'#fff69f68')}
+ path('M-52 -17Q-45 -43 -23 -44Q-43 -37 -52 -17Z','#fff0a4');
+ path('M-22 -50Q-8 -59 -2 -54L-7 -64L3 -56L18 -53L5 -52L11 -45L-2 -50L-11 -46L-8 -51Z','#4d582b');
+ c.restore()
+}
+function scene(lit){
+ seed=839;
+ rect(0,493,1200,187,lit?'#dd9861':'#735568');
+ for(let y of [509,531,558,593,636]){
+ rect(0,y,1200,4,'#241e35');rect(0,y+4,1200,2,lit?'#ffda8e':'#ab7981')}
+ for(let i=0;i<290;i++)oval(rand()*1200,493+rand()*185,rand()*66,rand()*1.1,'#29192d39');
+ rect(0,648,1200,32,lit?'#a3624e':'#422f45');
+ rect(0,648,1200,5,lit?'#ffe399':'#ab8390');
+ for(let [x,y,w] of [[62,525,166],[1060,515,149],[1185,548,179]]){
+ for(let i=0;i<31;i++){
+ let a=rand()*3.6-3.4,L=rand()*145;
+ line(x,y,x+L*Math.cos(a),y+L*Math.sin(a),ink,3);
+ leaf(x+L*Math.cos(a),y+L*Math.sin(a),40+rand()*90,a,i%5,lit)}
+ planter(x,y,w,w*.48,lit)}
+ // Watering can
+ c.save();c.translate(322,519);
+ let tin=lit?'#a7ac97':'#526c81';
+ path('M41 -4C138 -67 119 81 41 47M-35 -16Q-36 -101 31 -16',null,tin,11);
+ path('M-37 52L-131 -43L-125 -48L-32 10Z',tin);
+ oval(-131,-47,19,7,tin,-.72);
+ rect(-55,-16,113,77,tin);rect(-48,-16,29,77,'#fdfbdd33');
+ oval(1,-16,57,8,'#293c4b');oval(1,61,57,6,tin);
+ for(let y of [-6,50])rect(-57,y,116,4,lit?cream:'#8199a4');
+ c.restore();
+ planter(603,502,233,112,lit);
+ const wood=lit?'#764632':'#493039';
+ path('M588 503Q614 420 574 355Q530 281 593 183M589 384Q562 321 457 286M573 345Q593 270 690 254Q784 234 833 300',null,wood,13);
+ path('M589 496Q606 418 569 355Q524 281 588 183M576 328Q612 265 689 251',null,lit?'#e9a661':'#917064',3);
+ for(let [x,y] of [[520,269],[610,211],[747,250],[821,318],[496,342],[615,302]]){
+ for(let i=0;i<17;i++){
+ let a=rand()*6.28,d=rand()*47;
+ leaf(x+Math.cos(a)*d,y+Math.sin(a)*d,61+rand()*65,a,i%5,lit)}}
+ path('M680 233Q703 247 700 288',null,wood,7);
+ leaf(697,264,104,-.17,4,lit);
+ leaf(696,259,77,-2.49,2,lit);
+ orange(lit);
+ leaf(842,585,85,-.25,2,lit);leaf(794,615,58,3.6,3,lit)
+}
+function draw(){
+ let open=slider.value/100;
+ let label=open?slider.value+'% open':'Closed';
+ document.querySelector('output').value=label;slider.setAttribute('aria-valuetext',label);
+ const w=canvas.width,h=canvas.height,s=h/680*(1+zoom*2.25);
+ c.setTransform(s,0,0,s,w/2-s*(600+zoom*(fruit.x-600)),h/2-s*fruit.y);
+ city();roof(open);scene(false);
+ if(open>0){
+ c.save();
+ // Project from the roof rail to the front edge of the bench.
+ const beam=new Path2D(),edge=1200*open;
+ for(let x=0;x<edge;x+=200){
+ let end=Math.min(x+192,edge);
+ beam.moveTo(x,145);beam.lineTo(end,145);beam.lineTo(end+130,680);beam.lineTo(x+130,680);beam.closePath()}
+ reflectAcrossRoof();c.clip(beam);reflectAcrossRoof();
+ rect(0,145,1200,535,gradient(145,680,'#fff9ba49','#fff9ba03'));scene(true);
+ seed=7;for(let i=0;i<110;i++)oval(rand()*1200,145+rand()*350,1.2,1.2,'#fffbc489');
+ c.restore()}
+}
+new ResizeObserver(()=>{
+ let d=Math.min(2,devicePixelRatio);
+ canvas.width=Math.round(canvas.clientWidth*d);canvas.height=Math.round(canvas.clientHeight*d);draw()
+}).observe(canvas);
+slider.oninput=draw;
+let frame;
+buttons.forEach((b,i)=>b.onclick=()=>{
+ buttons.forEach((v,j)=>v.setAttribute('aria-pressed',j===i));cancelAnimationFrame(frame);
+ let start=performance.now(),old=zoom;
+ function tick(t){let a=matchMedia('(prefers-reduced-motion: reduce)').matches?1:Math.min(1,Math.max(0,(t-start)/580));zoom=old+(i-old)*a*a*(3-2*a);draw();if(a<1)frame=requestAnimationFrame(tick)}
+ frame=requestAnimationFrame(tick)
+})
+</script>
+</html>

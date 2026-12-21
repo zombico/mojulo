@@ -1,0 +1,28 @@
+Mojulo before 57
+errors []
+Mojulo after 57
+Greenhouse 0 changed vs original 0 on return 0
+Greenhouse 50 changed vs original 0 on return 0
+Greenhouse 100 changed vs original 0 on return 0
+Fruit detail 0 changed vs original 0 on return 0
+Fruit detail 50 changed vs original 0 on return 0
+Fruit detail 100 changed vs original 0 on return 0
+errors []
+original fruit RGB [246. 128.  28.] surround [ 95. 105. 110.] distance 173
+original changed pixels upper 40%, lower 29% 252447 167749
+blue fruit RGB [246. 128.  28.] surround [ 44.  76. 106.] distance 223
+blue changed pixels upper 40%, lower 29% 127635 0
+Control before 62
+errors []
+Control after 62
+Greenhouse 0 changed vs original 0 on return 0
+Greenhouse 50 changed vs original 0 on return 0
+Greenhouse 100 changed vs original 2310 on return 0
+Fruit detail 0 changed vs original 0 on return 0
+Fruit detail 50 changed vs original 0 on return 0
+Fruit detail 100 changed vs original 0 on return 0
+errors []
+original fruit RGB [246. 133.  34.] surround [108. 102. 106.] distance 159
+original changed pixels upper 40%, lower 29% 43677 15547
+blue fruit RGB [223. 115.  51.] surround [ 47.  74. 113.] distance 191
+blue changed pixels upper 40%, lower 29% 37831 0
