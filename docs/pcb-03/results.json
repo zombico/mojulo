@@ -1,0 +1,2192 @@
+{
+  "history": {
+    "rounds": [
+      {
+        "native": [
+          {
+            "n": 23,
+            "links": 37,
+            "pieces": 2,
+            "largest": 8,
+            "percent": 34.8,
+            "cycles": [
+              [
+                "admission",
+                "index",
+                "lookup",
+                "menu",
+                "publish",
+                "rank",
+                "rules",
+                "stage"
+              ]
+            ],
+            "withoutProposals": {
+              "n": 23,
+              "links": 37,
+              "pieces": 2,
+              "largest": 8,
+              "percent": 34.8,
+              "cycles": [
+                [
+                  "admission",
+                  "index",
+                  "lookup",
+                  "menu",
+                  "publish",
+                  "rank",
+                  "rules",
+                  "stage"
+                ]
+              ]
+            }
+          },
+          {
+            "n": 18,
+            "links": 36,
+            "pieces": 1,
+            "largest": 14,
+            "percent": 77.8,
+            "cycles": [
+              [
+                "anchors",
+                "audience",
+                "decision",
+                "direction",
+                "look",
+                "owner",
+                "record",
+                "rehearsal",
+                "scope",
+                "score",
+                "site",
+                "takes",
+                "views",
+                "voices"
+              ]
+            ],
+            "withoutProposals": {
+              "n": 18,
+              "links": 19,
+              "pieces": 6,
+              "largest": 6,
+              "percent": 33.3,
+              "cycles": [
+                [
+                  "decision",
+                  "direction",
+                  "owner",
+                  "record",
+                  "site",
+                  "takes"
+                ]
+              ]
+            }
+          }
+        ],
+        "sharedPaths": [
+          "docs/world-alpha4m/store.py",
+          "docs/world-alpha4m/test_store.py"
+        ],
+        "allPaths": 16,
+        "jaccard": 0.125,
+        "overlay": {
+          "n": 36,
+          "links": 72,
+          "pieces": 1,
+          "largest": 22,
+          "percent": 61.1,
+          "cycles": [
+            [
+              "e-admission",
+              "e-edit",
+              "e-index",
+              "e-judge",
+              "e-lookup",
+              "e-menu",
+              "e-publish",
+              "e-rank",
+              "e-record",
+              "e-replay",
+              "e-rules",
+              "e-selection",
+              "e-stage",
+              "s-anchors",
+              "s-audience",
+              "s-decision",
+              "s-direction",
+              "s-look",
+              "s-rehearsal",
+              "s-score",
+              "s-site",
+              "s-voices"
+            ]
+          ],
+          "matched": 5,
+          "shared": [
+            [
+              "e-publish",
+              "e-record"
+            ]
+          ]
+        },
+        "strict": {
+          "n": 38,
+          "links": 73,
+          "pieces": 1,
+          "largest": 20,
+          "percent": 52.6,
+          "cycles": [
+            [
+              "e-admission",
+              "e-index",
+              "e-lookup",
+              "e-menu",
+              "e-publish",
+              "e-rank",
+              "e-rules",
+              "e-selection",
+              "e-stage",
+              "s-anchors",
+              "s-audience",
+              "s-decision",
+              "s-direction",
+              "s-look",
+              "s-record",
+              "s-rehearsal",
+              "s-score",
+              "s-site",
+              "s-takes",
+              "s-voices"
+            ]
+          ],
+          "matched": 3,
+          "shared": []
+        },
+        "fixed": {
+          "n": 36,
+          "links": 72,
+          "pieces": 1,
+          "largest": 22,
+          "percent": 61.1,
+          "cycles": [
+            [
+              "e-admission",
+              "e-edit",
+              "e-index",
+              "e-judge",
+              "e-lookup",
+              "e-menu",
+              "e-publish",
+              "e-rank",
+              "e-record",
+              "e-replay",
+              "e-rules",
+              "e-selection",
+              "e-stage",
+              "s-anchors",
+              "s-audience",
+              "s-decision",
+              "s-direction",
+              "s-look",
+              "s-rehearsal",
+              "s-score",
+              "s-site",
+              "s-voices"
+            ]
+          ],
+          "matched": 5,
+          "shared": [
+            [
+              "e-publish",
+              "e-record"
+            ]
+          ]
+        }
+      },
+      {
+        "native": [
+          {
+            "n": 30,
+            "links": 48,
+            "pieces": 3,
+            "largest": 8,
+            "percent": 26.7,
+            "cycles": [
+              [
+                "admission",
+                "index",
+                "lookup",
+                "menu",
+                "publish",
+                "rank",
+                "rules",
+                "stage"
+              ],
+              [
+                "candidate",
+                "comparison",
+                "coverage",
+                "forecast",
+                "moment",
+                "owner",
+                "verdict"
+              ]
+            ],
+            "withoutProposals": {
+              "n": 30,
+              "links": 45,
+              "pieces": 4,
+              "largest": 8,
+              "percent": 26.7,
+              "cycles": [
+                [
+                  "admission",
+                  "index",
+                  "lookup",
+                  "menu",
+                  "publish",
+                  "rank",
+                  "rules",
+                  "stage"
+                ],
+                [
+                  "candidate",
+                  "moment",
+                  "owner",
+                  "verdict"
+                ]
+              ]
+            }
+          },
+          {
+            "n": 27,
+            "links": 58,
+            "pieces": 1,
+            "largest": 23,
+            "percent": 85.2,
+            "cycles": [
+              [
+                "anchors",
+                "audience",
+                "binding",
+                "contact",
+                "decision",
+                "direction",
+                "evening",
+                "gap",
+                "look",
+                "owner",
+                "parity",
+                "paths",
+                "record",
+                "rehearsal",
+                "rivals",
+                "ruleset",
+                "scope",
+                "score",
+                "site",
+                "takes",
+                "views",
+                "voices",
+                "witness"
+              ]
+            ],
+            "withoutProposals": {
+              "n": 27,
+              "links": 27,
+              "pieces": 9,
+              "largest": 6,
+              "percent": 22.2,
+              "cycles": [
+                [
+                  "decision",
+                  "direction",
+                  "owner",
+                  "record",
+                  "site",
+                  "takes"
+                ]
+              ]
+            }
+          }
+        ],
+        "sharedPaths": [
+          "control/lib/world/clocks.js",
+          "control/lib/world/contracts.js",
+          "docs/world-alpha4m/events.py",
+          "docs/world-alpha4m/oracle.py",
+          "docs/world-alpha4m/store.py",
+          "docs/world-alpha4m/test_store.py"
+        ],
+        "allPaths": 18,
+        "jaccard": 0.3333,
+        "overlay": {
+          "n": 45,
+          "links": 99,
+          "pieces": 1,
+          "largest": 34,
+          "percent": 75.6,
+          "cycles": [
+            [
+              "e-admission",
+              "e-candidate",
+              "e-comparison",
+              "e-coverage",
+              "e-edit",
+              "e-forecast",
+              "e-index",
+              "e-judge",
+              "e-lookup",
+              "e-menu",
+              "e-moment",
+              "e-owner",
+              "e-publish",
+              "e-rank",
+              "e-record",
+              "e-replay",
+              "e-request",
+              "e-rules",
+              "e-selection",
+              "e-stage",
+              "e-touch",
+              "e-verdict",
+              "s-anchors",
+              "s-audience",
+              "s-binding",
+              "s-decision",
+              "s-direction",
+              "s-look",
+              "s-paths",
+              "s-rivals",
+              "s-score",
+              "s-site",
+              "s-voices",
+              "s-witness"
+            ]
+          ],
+          "matched": 12,
+          "shared": [
+            [
+              "e-candidate",
+              "e-forecast"
+            ],
+            [
+              "e-moment",
+              "e-forecast"
+            ],
+            [
+              "e-owner",
+              "e-candidate"
+            ],
+            [
+              "e-publish",
+              "e-judge"
+            ],
+            [
+              "e-publish",
+              "e-replay"
+            ],
+            [
+              "e-replay",
+              "e-record"
+            ],
+            [
+              "e-rules",
+              "e-publish"
+            ]
+          ]
+        },
+        "strict": {
+          "n": 50,
+          "links": 105,
+          "pieces": 1,
+          "largest": 36,
+          "percent": 72.0,
+          "cycles": [
+            [
+              "e-admission",
+              "e-candidate",
+              "e-comparison",
+              "e-coverage",
+              "e-forecast",
+              "e-index",
+              "e-judge",
+              "e-lookup",
+              "e-menu",
+              "e-moment",
+              "e-owner",
+              "e-publish",
+              "e-rank",
+              "e-replay",
+              "e-request",
+              "e-rules",
+              "e-selection",
+              "e-stage",
+              "e-touch",
+              "e-verdict",
+              "s-anchors",
+              "s-audience",
+              "s-binding",
+              "s-decision",
+              "s-direction",
+              "s-evening",
+              "s-look",
+              "s-paths",
+              "s-record",
+              "s-rehearsal",
+              "s-rivals",
+              "s-ruleset",
+              "s-score",
+              "s-site",
+              "s-voices",
+              "s-witness"
+            ]
+          ],
+          "matched": 7,
+          "shared": [
+            [
+              "e-owner",
+              "e-candidate"
+            ]
+          ]
+        },
+        "fixed": {
+          "n": 52,
+          "links": 105,
+          "pieces": 2,
+          "largest": 31,
+          "percent": 59.6,
+          "cycles": [
+            [
+              "e-admission",
+              "e-edit",
+              "e-index",
+              "e-judge",
+              "e-lookup",
+              "e-menu",
+              "e-publish",
+              "e-rank",
+              "e-record",
+              "e-replay",
+              "e-rules",
+              "e-selection",
+              "e-stage",
+              "s-anchors",
+              "s-audience",
+              "s-binding",
+              "s-contact",
+              "s-decision",
+              "s-direction",
+              "s-evening",
+              "s-gap",
+              "s-look",
+              "s-parity",
+              "s-paths",
+              "s-rehearsal",
+              "s-rivals",
+              "s-ruleset",
+              "s-score",
+              "s-site",
+              "s-voices",
+              "s-witness"
+            ],
+            [
+              "e-candidate",
+              "e-comparison",
+              "e-coverage",
+              "e-forecast",
+              "e-moment",
+              "e-owner",
+              "e-verdict"
+            ]
+          ],
+          "matched": 5,
+          "shared": [
+            [
+              "e-publish",
+              "e-record"
+            ]
+          ]
+        }
+      }
+    ],
+    "delta": [
+      {
+        "nodes": {
+          "added": [
+            "candidate",
+            "comparison",
+            "coverage",
+            "forecast",
+            "moment",
+            "owner",
+            "verdict"
+          ],
+          "removed": [],
+          "edited": []
+        },
+        "edges": {
+          "added": [
+            [
+              "candidate",
+              "comparison"
+            ],
+            [
+              "candidate",
+              "forecast"
+            ],
+            [
+              "candidate",
+              "verdict"
+            ],
+            [
+              "comparison",
+              "coverage"
+            ],
+            [
+              "coverage",
+              "verdict"
+            ],
+            [
+              "forecast",
+              "coverage"
+            ],
+            [
+              "moment",
+              "forecast"
+            ],
+            [
+              "moment",
+              "verdict"
+            ],
+            [
+              "owner",
+              "candidate"
+            ],
+            [
+              "owner",
+              "moment"
+            ],
+            [
+              "verdict",
+              "owner"
+            ]
+          ],
+          "removed": [],
+          "edited": []
+        }
+      },
+      {
+        "nodes": {
+          "added": [
+            "binding",
+            "contact",
+            "evening",
+            "gap",
+            "parity",
+            "rivals",
+            "ruleset",
+            "target",
+            "witness"
+          ],
+          "removed": [],
+          "edited": []
+        },
+        "edges": {
+          "added": [
+            [
+              "binding",
+              "look"
+            ],
+            [
+              "binding",
+              "rehearsal"
+            ],
+            [
+              "contact",
+              "binding"
+            ],
+            [
+              "contact",
+              "views"
+            ],
+            [
+              "decision",
+              "direction"
+            ],
+            [
+              "direction",
+              "rivals"
+            ],
+            [
+              "evening",
+              "gap"
+            ],
+            [
+              "evening",
+              "parity"
+            ],
+            [
+              "gap",
+              "witness"
+            ],
+            [
+              "parity",
+              "record"
+            ],
+            [
+              "rivals",
+              "ruleset"
+            ],
+            [
+              "rivals",
+              "witness"
+            ],
+            [
+              "ruleset",
+              "evening"
+            ],
+            [
+              "ruleset",
+              "parity"
+            ],
+            [
+              "scope",
+              "evening"
+            ],
+            [
+              "scope",
+              "witness"
+            ],
+            [
+              "site",
+              "contact"
+            ],
+            [
+              "takes",
+              "binding"
+            ],
+            [
+              "target",
+              "gap"
+            ],
+            [
+              "voices",
+              "binding"
+            ],
+            [
+              "witness",
+              "decision"
+            ],
+            [
+              "witness",
+              "paths"
+            ]
+          ],
+          "removed": [],
+          "edited": []
+        }
+      }
+    ]
+  },
+  "repeat": {
+    "rounds": [
+      {
+        "native": [
+          {
+            "n": 18,
+            "links": 28,
+            "pieces": 1,
+            "largest": 13,
+            "percent": 72.2,
+            "cycles": [
+              [
+                "foot",
+                "grid",
+                "heap",
+                "height",
+                "options",
+                "owner",
+                "post",
+                "publish",
+                "rank",
+                "scoop",
+                "test",
+                "tick",
+                "trial"
+              ]
+            ],
+            "withoutProposals": {
+              "n": 18,
+              "links": 26,
+              "pieces": 2,
+              "largest": 13,
+              "percent": 72.2,
+              "cycles": [
+                [
+                  "foot",
+                  "grid",
+                  "heap",
+                  "height",
+                  "options",
+                  "owner",
+                  "post",
+                  "publish",
+                  "rank",
+                  "scoop",
+                  "test",
+                  "tick",
+                  "trial"
+                ]
+              ]
+            }
+          },
+          {
+            "n": 18,
+            "links": 36,
+            "pieces": 1,
+            "largest": 18,
+            "percent": 100.0,
+            "cycles": [
+              [
+                "attention",
+                "audit",
+                "base",
+                "claims",
+                "commission",
+                "depict",
+                "freedom",
+                "gate",
+                "handoff",
+                "memory",
+                "plan",
+                "return",
+                "scope",
+                "score",
+                "surface",
+                "trial",
+                "verdict",
+                "witness"
+              ]
+            ],
+            "withoutProposals": {
+              "n": 18,
+              "links": 7,
+              "pieces": 12,
+              "largest": 3,
+              "percent": 16.7,
+              "cycles": [
+                [
+                  "base",
+                  "gate",
+                  "trial"
+                ]
+              ]
+            }
+          }
+        ],
+        "sharedPaths": [
+          "control/lib/world/contracts.js"
+        ],
+        "allPaths": 16,
+        "jaccard": 0.0625,
+        "overlay": {
+          "n": 28,
+          "links": 61,
+          "pieces": 1,
+          "largest": 25,
+          "percent": 89.3,
+          "cycles": [
+            [
+              "e-foot",
+              "e-grid",
+              "e-heap",
+              "e-height",
+              "e-history",
+              "e-options",
+              "e-owner",
+              "e-post",
+              "e-publish",
+              "e-rank",
+              "e-scoop",
+              "e-screen",
+              "e-test",
+              "e-tick",
+              "e-trial",
+              "s-attention",
+              "s-claims",
+              "s-commission",
+              "s-freedom",
+              "s-handoff",
+              "s-return",
+              "s-scope",
+              "s-score",
+              "s-verdict",
+              "s-witness"
+            ]
+          ],
+          "matched": 8,
+          "shared": [
+            [
+              "e-grid",
+              "e-screen"
+            ],
+            [
+              "e-publish",
+              "e-history"
+            ],
+            [
+              "e-publish",
+              "e-owner"
+            ]
+          ]
+        },
+        "strict": {
+          "n": 31,
+          "links": 63,
+          "pieces": 1,
+          "largest": 26,
+          "percent": 83.9,
+          "cycles": [
+            [
+              "e-foot",
+              "e-grid",
+              "e-heap",
+              "e-height",
+              "e-options",
+              "e-owner",
+              "e-post",
+              "e-publish",
+              "e-rank",
+              "e-scoop",
+              "e-test",
+              "e-tick",
+              "e-trial",
+              "s-attention",
+              "s-claims",
+              "s-commission",
+              "s-depict",
+              "s-freedom",
+              "s-handoff",
+              "s-memory",
+              "s-return",
+              "s-scope",
+              "s-score",
+              "s-surface",
+              "s-verdict",
+              "s-witness"
+            ]
+          ],
+          "matched": 5,
+          "shared": [
+            [
+              "e-publish",
+              "e-owner"
+            ]
+          ]
+        },
+        "fixed": {
+          "n": 28,
+          "links": 61,
+          "pieces": 1,
+          "largest": 25,
+          "percent": 89.3,
+          "cycles": [
+            [
+              "e-foot",
+              "e-grid",
+              "e-heap",
+              "e-height",
+              "e-history",
+              "e-options",
+              "e-owner",
+              "e-post",
+              "e-publish",
+              "e-rank",
+              "e-scoop",
+              "e-screen",
+              "e-test",
+              "e-tick",
+              "e-trial",
+              "s-attention",
+              "s-claims",
+              "s-commission",
+              "s-freedom",
+              "s-handoff",
+              "s-return",
+              "s-scope",
+              "s-score",
+              "s-verdict",
+              "s-witness"
+            ]
+          ],
+          "matched": 8,
+          "shared": [
+            [
+              "e-grid",
+              "e-screen"
+            ],
+            [
+              "e-publish",
+              "e-history"
+            ],
+            [
+              "e-publish",
+              "e-owner"
+            ]
+          ]
+        }
+      },
+      {
+        "native": [
+          {
+            "n": 23,
+            "links": 43,
+            "pieces": 1,
+            "largest": 18,
+            "percent": 78.3,
+            "cycles": [
+              [
+                "bounds",
+                "bundle",
+                "foot",
+                "grid",
+                "heap",
+                "height",
+                "options",
+                "owner",
+                "post",
+                "publish",
+                "rank",
+                "samples",
+                "scoop",
+                "scopecheck",
+                "tag",
+                "test",
+                "tick",
+                "trial"
+              ]
+            ],
+            "withoutProposals": {
+              "n": 23,
+              "links": 38,
+              "pieces": 3,
+              "largest": 18,
+              "percent": 78.3,
+              "cycles": [
+                [
+                  "bounds",
+                  "bundle",
+                  "foot",
+                  "grid",
+                  "heap",
+                  "height",
+                  "options",
+                  "owner",
+                  "post",
+                  "publish",
+                  "rank",
+                  "samples",
+                  "scoop",
+                  "scopecheck",
+                  "tag",
+                  "test",
+                  "tick",
+                  "trial"
+                ]
+              ]
+            }
+          },
+          {
+            "n": 22,
+            "links": 50,
+            "pieces": 1,
+            "largest": 22,
+            "percent": 100.0,
+            "cycles": [
+              [
+                "attention",
+                "audit",
+                "base",
+                "claims",
+                "clearance",
+                "commission",
+                "depict",
+                "forecast",
+                "freedom",
+                "gate",
+                "handoff",
+                "live",
+                "memory",
+                "plan",
+                "record",
+                "return",
+                "scope",
+                "score",
+                "surface",
+                "trial",
+                "verdict",
+                "witness"
+              ]
+            ],
+            "withoutProposals": {
+              "n": 22,
+              "links": 10,
+              "pieces": 15,
+              "largest": 5,
+              "percent": 22.7,
+              "cycles": [
+                [
+                  "base",
+                  "forecast",
+                  "gate",
+                  "live",
+                  "trial"
+                ]
+              ]
+            }
+          }
+        ],
+        "sharedPaths": [
+          "control/lib/world/contracts.js"
+        ],
+        "allPaths": 17,
+        "jaccard": 0.0588,
+        "overlay": {
+          "n": 32,
+          "links": 86,
+          "pieces": 1,
+          "largest": 30,
+          "percent": 93.8,
+          "cycles": [
+            [
+              "e-bounds",
+              "e-bundle",
+              "e-foot",
+              "e-grid",
+              "e-heap",
+              "e-height",
+              "e-history",
+              "e-options",
+              "e-owner",
+              "e-post",
+              "e-publish",
+              "e-rank",
+              "e-review",
+              "e-samples",
+              "e-scoop",
+              "e-scopecheck",
+              "e-screen",
+              "e-tag",
+              "e-test",
+              "e-tick",
+              "e-trial",
+              "s-attention",
+              "s-claims",
+              "s-clearance",
+              "s-commission",
+              "s-handoff",
+              "s-return",
+              "s-scope",
+              "s-score",
+              "s-witness"
+            ]
+          ],
+          "matched": 13,
+          "shared": [
+            [
+              "e-bundle",
+              "e-publish"
+            ],
+            [
+              "e-grid",
+              "e-screen"
+            ],
+            [
+              "e-options",
+              "e-bundle"
+            ],
+            [
+              "e-publish",
+              "e-history"
+            ],
+            [
+              "e-publish",
+              "e-owner"
+            ],
+            [
+              "e-review",
+              "e-history"
+            ],
+            [
+              "e-tick",
+              "e-samples"
+            ]
+          ]
+        },
+        "strict": {
+          "n": 38,
+          "links": 90,
+          "pieces": 1,
+          "largest": 33,
+          "percent": 86.8,
+          "cycles": [
+            [
+              "e-bounds",
+              "e-bundle",
+              "e-foot",
+              "e-grid",
+              "e-heap",
+              "e-height",
+              "e-options",
+              "e-owner",
+              "e-post",
+              "e-publish",
+              "e-rank",
+              "e-samples",
+              "e-scoop",
+              "e-scopecheck",
+              "e-tag",
+              "e-test",
+              "e-tick",
+              "e-trial",
+              "s-attention",
+              "s-claims",
+              "s-clearance",
+              "s-commission",
+              "s-depict",
+              "s-handoff",
+              "s-live",
+              "s-memory",
+              "s-record",
+              "s-return",
+              "s-scope",
+              "s-score",
+              "s-surface",
+              "s-verdict",
+              "s-witness"
+            ]
+          ],
+          "matched": 7,
+          "shared": [
+            [
+              "e-bundle",
+              "e-publish"
+            ],
+            [
+              "e-options",
+              "e-bundle"
+            ],
+            [
+              "e-publish",
+              "e-owner"
+            ]
+          ]
+        },
+        "fixed": {
+          "n": 37,
+          "links": 90,
+          "pieces": 1,
+          "largest": 35,
+          "percent": 94.6,
+          "cycles": [
+            [
+              "e-bounds",
+              "e-bundle",
+              "e-foot",
+              "e-grid",
+              "e-heap",
+              "e-height",
+              "e-history",
+              "e-options",
+              "e-owner",
+              "e-post",
+              "e-publish",
+              "e-rank",
+              "e-review",
+              "e-samples",
+              "e-scoop",
+              "e-scopecheck",
+              "e-screen",
+              "e-tag",
+              "e-test",
+              "e-tick",
+              "e-trial",
+              "s-attention",
+              "s-claims",
+              "s-clearance",
+              "s-commission",
+              "s-forecast",
+              "s-freedom",
+              "s-handoff",
+              "s-live",
+              "s-record",
+              "s-return",
+              "s-scope",
+              "s-score",
+              "s-verdict",
+              "s-witness"
+            ]
+          ],
+          "matched": 8,
+          "shared": [
+            [
+              "e-grid",
+              "e-screen"
+            ],
+            [
+              "e-publish",
+              "e-history"
+            ],
+            [
+              "e-publish",
+              "e-owner"
+            ]
+          ]
+        }
+      }
+    ],
+    "delta": [
+      {
+        "nodes": {
+          "added": [
+            "bounds",
+            "bundle",
+            "review",
+            "samples",
+            "scopecheck"
+          ],
+          "removed": [],
+          "edited": []
+        },
+        "edges": {
+          "added": [
+            [
+              "bounds",
+              "history"
+            ],
+            [
+              "bounds",
+              "scopecheck"
+            ],
+            [
+              "bundle",
+              "publish"
+            ],
+            [
+              "height",
+              "samples"
+            ],
+            [
+              "options",
+              "bundle"
+            ],
+            [
+              "owner",
+              "bounds"
+            ],
+            [
+              "post",
+              "samples"
+            ],
+            [
+              "publish",
+              "scopecheck"
+            ],
+            [
+              "review",
+              "history"
+            ],
+            [
+              "samples",
+              "publish"
+            ],
+            [
+              "samples",
+              "review"
+            ],
+            [
+              "scopecheck",
+              "publish"
+            ],
+            [
+              "tick",
+              "samples"
+            ],
+            [
+              "trial",
+              "heap"
+            ],
+            [
+              "trial",
+              "tag"
+            ]
+          ],
+          "removed": [],
+          "edited": []
+        }
+      },
+      {
+        "nodes": {
+          "added": [
+            "clearance",
+            "forecast",
+            "live",
+            "record"
+          ],
+          "removed": [],
+          "edited": [
+            "base",
+            "gate",
+            "trial"
+          ]
+        },
+        "edges": {
+          "added": [
+            [
+              "attention",
+              "record"
+            ],
+            [
+              "audit",
+              "record"
+            ],
+            [
+              "base",
+              "live"
+            ],
+            [
+              "clearance",
+              "gate"
+            ],
+            [
+              "clearance",
+              "witness"
+            ],
+            [
+              "forecast",
+              "gate"
+            ],
+            [
+              "forecast",
+              "record"
+            ],
+            [
+              "forecast",
+              "surface"
+            ],
+            [
+              "live",
+              "clearance"
+            ],
+            [
+              "live",
+              "forecast"
+            ],
+            [
+              "live",
+              "record"
+            ],
+            [
+              "record",
+              "clearance"
+            ],
+            [
+              "record",
+              "memory"
+            ],
+            [
+              "trial",
+              "forecast"
+            ],
+            [
+              "verdict",
+              "clearance"
+            ],
+            [
+              "witness",
+              "record"
+            ]
+          ],
+          "removed": [
+            [
+              "trial",
+              "surface"
+            ],
+            [
+              "verdict",
+              "gate"
+            ]
+          ],
+          "edited": []
+        }
+      }
+    ]
+  },
+  "theatre": {
+    "rounds": [
+      {
+        "native": [
+          {
+            "n": 20,
+            "links": 29,
+            "pieces": 1,
+            "largest": 12,
+            "percent": 60.0,
+            "cycles": [
+              [
+                "branch",
+                "clock",
+                "dossier",
+                "merge",
+                "publish",
+                "restore",
+                "review",
+                "route",
+                "rule",
+                "save",
+                "view",
+                "world"
+              ]
+            ],
+            "withoutProposals": {
+              "n": 20,
+              "links": 23,
+              "pieces": 4,
+              "largest": 9,
+              "percent": 45.0,
+              "cycles": [
+                [
+                  "branch",
+                  "clock",
+                  "merge",
+                  "publish",
+                  "restore",
+                  "rule",
+                  "save",
+                  "view",
+                  "world"
+                ],
+                [
+                  "review",
+                  "route"
+                ]
+              ]
+            }
+          },
+          {
+            "n": 19,
+            "links": 36,
+            "pieces": 1,
+            "largest": 18,
+            "percent": 94.7,
+            "cycles": [
+              [
+                "alarm",
+                "arc",
+                "beats",
+                "blocking",
+                "book",
+                "candidate",
+                "company",
+                "echo",
+                "edition",
+                "expression",
+                "judgment",
+                "run",
+                "scope",
+                "sheet",
+                "successor",
+                "trial",
+                "view",
+                "witness"
+              ]
+            ],
+            "withoutProposals": {
+              "n": 19,
+              "links": 5,
+              "pieces": 15,
+              "largest": 3,
+              "percent": 15.8,
+              "cycles": [
+                [
+                  "candidate",
+                  "edition",
+                  "trial"
+                ]
+              ]
+            }
+          }
+        ],
+        "sharedPaths": [
+          "control/lib/world/clocks.js",
+          "control/lib/world/contracts.js"
+        ],
+        "allPaths": 6,
+        "jaccard": 0.3333,
+        "overlay": {
+          "n": 32,
+          "links": 61,
+          "pieces": 1,
+          "largest": 25,
+          "percent": 78.1,
+          "cycles": [
+            [
+              "e-branch",
+              "e-clock",
+              "e-dossier",
+              "e-index",
+              "e-merge",
+              "e-publish",
+              "e-restore",
+              "e-review",
+              "e-route",
+              "e-rule",
+              "e-sample",
+              "e-save",
+              "e-view",
+              "e-world",
+              "s-alarm",
+              "s-arc",
+              "s-beats",
+              "s-blocking",
+              "s-company",
+              "s-echo",
+              "s-judgment",
+              "s-sheet",
+              "s-successor",
+              "s-view",
+              "s-witness"
+            ]
+          ],
+          "matched": 7,
+          "shared": [
+            [
+              "e-branch",
+              "e-sample"
+            ],
+            [
+              "e-clock",
+              "e-sample"
+            ],
+            [
+              "e-index",
+              "e-dossier"
+            ],
+            [
+              "e-world",
+              "e-clock"
+            ]
+          ]
+        },
+        "strict": {
+          "n": 35,
+          "links": 65,
+          "pieces": 1,
+          "largest": 26,
+          "percent": 74.3,
+          "cycles": [
+            [
+              "e-branch",
+              "e-clock",
+              "e-dossier",
+              "e-merge",
+              "e-publish",
+              "e-restore",
+              "e-review",
+              "e-route",
+              "e-rule",
+              "e-save",
+              "e-view",
+              "e-world",
+              "s-alarm",
+              "s-arc",
+              "s-beats",
+              "s-blocking",
+              "s-company",
+              "s-echo",
+              "s-expression",
+              "s-judgment",
+              "s-run",
+              "s-scope",
+              "s-sheet",
+              "s-successor",
+              "s-view",
+              "s-witness"
+            ]
+          ],
+          "matched": 4,
+          "shared": []
+        },
+        "fixed": {
+          "n": 32,
+          "links": 61,
+          "pieces": 1,
+          "largest": 25,
+          "percent": 78.1,
+          "cycles": [
+            [
+              "e-branch",
+              "e-clock",
+              "e-dossier",
+              "e-index",
+              "e-merge",
+              "e-publish",
+              "e-restore",
+              "e-review",
+              "e-route",
+              "e-rule",
+              "e-sample",
+              "e-save",
+              "e-view",
+              "e-world",
+              "s-alarm",
+              "s-arc",
+              "s-beats",
+              "s-blocking",
+              "s-company",
+              "s-echo",
+              "s-judgment",
+              "s-sheet",
+              "s-successor",
+              "s-view",
+              "s-witness"
+            ]
+          ],
+          "matched": 7,
+          "shared": [
+            [
+              "e-branch",
+              "e-sample"
+            ],
+            [
+              "e-clock",
+              "e-sample"
+            ],
+            [
+              "e-index",
+              "e-dossier"
+            ],
+            [
+              "e-world",
+              "e-clock"
+            ]
+          ]
+        }
+      },
+      {
+        "native": [
+          {
+            "n": 26,
+            "links": 43,
+            "pieces": 1,
+            "largest": 18,
+            "percent": 69.2,
+            "cycles": [
+              [
+                "authority",
+                "branch",
+                "clock",
+                "dossier",
+                "gate",
+                "live",
+                "merge",
+                "publish",
+                "restore",
+                "review",
+                "route",
+                "rule",
+                "sample",
+                "save",
+                "sight",
+                "timing",
+                "view",
+                "world"
+              ]
+            ],
+            "withoutProposals": {
+              "n": 26,
+              "links": 32,
+              "pieces": 6,
+              "largest": 11,
+              "percent": 42.3,
+              "cycles": [
+                [
+                  "branch",
+                  "clock",
+                  "gate",
+                  "merge",
+                  "publish",
+                  "restore",
+                  "rule",
+                  "save",
+                  "timing",
+                  "view",
+                  "world"
+                ],
+                [
+                  "review",
+                  "route"
+                ]
+              ]
+            }
+          },
+          {
+            "n": 24,
+            "links": 54,
+            "pieces": 1,
+            "largest": 22,
+            "percent": 91.7,
+            "cycles": [
+              [
+                "alarm",
+                "anchors",
+                "arc",
+                "beats",
+                "blocking",
+                "book",
+                "candidate",
+                "check",
+                "clearance",
+                "company",
+                "echo",
+                "edition",
+                "expression",
+                "judgment",
+                "lineage",
+                "run",
+                "scope",
+                "sheet",
+                "successor",
+                "trial",
+                "view",
+                "witness"
+              ]
+            ],
+            "withoutProposals": {
+              "n": 24,
+              "links": 8,
+              "pieces": 18,
+              "largest": 3,
+              "percent": 12.5,
+              "cycles": [
+                [
+                  "candidate",
+                  "edition",
+                  "trial"
+                ]
+              ]
+            }
+          }
+        ],
+        "sharedPaths": [
+          "control/lib/world/clocks.js",
+          "control/lib/world/contact.js",
+          "control/lib/world/contracts.js"
+        ],
+        "allPaths": 6,
+        "jaccard": 0.5,
+        "overlay": {
+          "n": 36,
+          "links": 85,
+          "pieces": 1,
+          "largest": 29,
+          "percent": 80.6,
+          "cycles": [
+            [
+              "e-authority",
+              "e-branch",
+              "e-clock",
+              "e-dossier",
+              "e-gate",
+              "e-index",
+              "e-live",
+              "e-merge",
+              "e-publish",
+              "e-restore",
+              "e-review",
+              "e-route",
+              "e-rule",
+              "e-sample",
+              "e-save",
+              "e-sight",
+              "e-testimony",
+              "e-timing",
+              "e-view",
+              "e-world",
+              "s-anchors",
+              "s-arc",
+              "s-blocking",
+              "s-company",
+              "s-echo",
+              "s-lineage",
+              "s-sheet",
+              "s-successor",
+              "s-view"
+            ]
+          ],
+          "matched": 14,
+          "shared": [
+            [
+              "e-authority",
+              "e-dossier"
+            ],
+            [
+              "e-authority",
+              "e-gate"
+            ],
+            [
+              "e-branch",
+              "e-sample"
+            ],
+            [
+              "e-clock",
+              "e-sample"
+            ],
+            [
+              "e-gate",
+              "e-clock"
+            ],
+            [
+              "e-index",
+              "e-dossier"
+            ],
+            [
+              "e-sight",
+              "e-authority"
+            ],
+            [
+              "e-survey",
+              "e-dossier"
+            ],
+            [
+              "e-testimony",
+              "e-authority"
+            ],
+            [
+              "e-timing",
+              "e-merge"
+            ],
+            [
+              "e-world",
+              "e-clock"
+            ],
+            [
+              "e-world",
+              "e-gate"
+            ]
+          ]
+        },
+        "strict": {
+          "n": 43,
+          "links": 94,
+          "pieces": 1,
+          "largest": 35,
+          "percent": 81.4,
+          "cycles": [
+            [
+              "e-authority",
+              "e-branch",
+              "e-clock",
+              "e-dossier",
+              "e-gate",
+              "e-live",
+              "e-merge",
+              "e-publish",
+              "e-restore",
+              "e-review",
+              "e-route",
+              "e-rule",
+              "e-sample",
+              "e-save",
+              "e-sight",
+              "e-testimony",
+              "e-timing",
+              "e-view",
+              "e-world",
+              "s-alarm",
+              "s-anchors",
+              "s-arc",
+              "s-beats",
+              "s-blocking",
+              "s-check",
+              "s-clearance",
+              "s-company",
+              "s-echo",
+              "s-expression",
+              "s-lineage",
+              "s-run",
+              "s-scope",
+              "s-sheet",
+              "s-successor",
+              "s-view"
+            ]
+          ],
+          "matched": 7,
+          "shared": [
+            [
+              "e-authority",
+              "e-dossier"
+            ],
+            [
+              "e-survey",
+              "e-dossier"
+            ],
+            [
+              "e-testimony",
+              "e-authority"
+            ]
+          ]
+        },
+        "fixed": {
+          "n": 43,
+          "links": 93,
+          "pieces": 1,
+          "largest": 34,
+          "percent": 79.1,
+          "cycles": [
+            [
+              "e-authority",
+              "e-branch",
+              "e-clock",
+              "e-dossier",
+              "e-gate",
+              "e-index",
+              "e-live",
+              "e-merge",
+              "e-publish",
+              "e-restore",
+              "e-review",
+              "e-route",
+              "e-rule",
+              "e-sample",
+              "e-save",
+              "e-sight",
+              "e-timing",
+              "e-view",
+              "e-world",
+              "s-alarm",
+              "s-anchors",
+              "s-arc",
+              "s-beats",
+              "s-blocking",
+              "s-check",
+              "s-clearance",
+              "s-company",
+              "s-echo",
+              "s-judgment",
+              "s-lineage",
+              "s-sheet",
+              "s-successor",
+              "s-view",
+              "s-witness"
+            ]
+          ],
+          "matched": 7,
+          "shared": [
+            [
+              "e-branch",
+              "e-sample"
+            ],
+            [
+              "e-clock",
+              "e-sample"
+            ],
+            [
+              "e-index",
+              "e-dossier"
+            ],
+            [
+              "e-world",
+              "e-clock"
+            ]
+          ]
+        }
+      }
+    ],
+    "delta": [
+      {
+        "nodes": {
+          "added": [
+            "authority",
+            "gate",
+            "sight",
+            "survey",
+            "testimony",
+            "timing"
+          ],
+          "removed": [],
+          "edited": [
+            "generation",
+            "live",
+            "rule",
+            "sample"
+          ]
+        },
+        "edges": {
+          "added": [
+            [
+              "authority",
+              "dossier"
+            ],
+            [
+              "authority",
+              "gate"
+            ],
+            [
+              "gate",
+              "clock"
+            ],
+            [
+              "live",
+              "sight"
+            ],
+            [
+              "sight",
+              "authority"
+            ],
+            [
+              "survey",
+              "dossier"
+            ],
+            [
+              "survey",
+              "gate"
+            ],
+            [
+              "survey",
+              "sight"
+            ],
+            [
+              "survey",
+              "view"
+            ],
+            [
+              "testimony",
+              "authority"
+            ],
+            [
+              "timing",
+              "merge"
+            ],
+            [
+              "view",
+              "timing"
+            ],
+            [
+              "world",
+              "gate"
+            ],
+            [
+              "world",
+              "sample"
+            ]
+          ],
+          "removed": [],
+          "edited": [
+            [
+              "generation",
+              "route"
+            ],
+            [
+              "votes",
+              "generation"
+            ]
+          ]
+        }
+      },
+      {
+        "nodes": {
+          "added": [
+            "anchors",
+            "check",
+            "clearance",
+            "lineage",
+            "survey-log"
+          ],
+          "removed": [],
+          "edited": []
+        },
+        "edges": {
+          "added": [
+            [
+              "anchors",
+              "judgment"
+            ],
+            [
+              "beats",
+              "anchors"
+            ],
+            [
+              "check",
+              "alarm"
+            ],
+            [
+              "check",
+              "clearance"
+            ],
+            [
+              "clearance",
+              "run"
+            ],
+            [
+              "edition",
+              "check"
+            ],
+            [
+              "edition",
+              "clearance"
+            ],
+            [
+              "edition",
+              "lineage"
+            ],
+            [
+              "judgment",
+              "clearance"
+            ],
+            [
+              "lineage",
+              "book"
+            ],
+            [
+              "lineage",
+              "clearance"
+            ],
+            [
+              "room",
+              "survey-log"
+            ],
+            [
+              "sheet",
+              "anchors"
+            ],
+            [
+              "survey-log",
+              "book"
+            ],
+            [
+              "survey-log",
+              "check"
+            ],
+            [
+              "survey-log",
+              "edition"
+            ],
+            [
+              "trial",
+              "anchors"
+            ],
+            [
+              "witness",
+              "clearance"
+            ]
+          ],
+          "removed": [],
+          "edited": []
+        }
+      }
+    ]
+  }
+}

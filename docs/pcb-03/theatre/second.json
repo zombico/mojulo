@@ -1,0 +1,100 @@
+[
+  [
+    "world",
+    "edition",
+    "Accepted scene",
+    "strong",
+    "Both name the current accepted resources and protect them against a failed edit."
+  ],
+  [
+    "merge",
+    "candidate",
+    "Combined edit",
+    "strong",
+    "Bring compatible writes together and reject competing values."
+  ],
+  [
+    "branch",
+    "trial",
+    "Private rehearsal",
+    "strong",
+    "A provisional branch can run independently of the performance."
+  ],
+  [
+    "clock",
+    "run",
+    "Show time",
+    "qualified",
+    "Earth separates clock counts. Sky models the scene advanced by live time."
+  ],
+  [
+    "sample",
+    "expression",
+    "Audience cues",
+    "qualified",
+    "Position and lettering supply a subset of possible visible cues. Timing alone cannot establish what reaches a given seat."
+  ],
+  [
+    "dossier",
+    "book",
+    "Touring record",
+    "strong",
+    "Keep editable work, venue choices, reasons and unresolved checks for the next crew."
+  ],
+  [
+    "index",
+    "scope",
+    "Local scope",
+    "qualified",
+    "Earth points to a specific external dependency index. Sky requires the broader application of scoped instructions."
+  ],
+  [
+    "survey",
+    "survey-log",
+    "External survey",
+    "strong",
+    "Measurements survive rejection of an attempted response. Earth keeps current readings and Sky retains a history."
+  ],
+  [
+    "gate",
+    "clearance",
+    "Permission to start",
+    "qualified",
+    "Earth checks survey freshness at start. Sky also requires current company approval."
+  ],
+  [
+    "testimony",
+    "witness",
+    "First impressions",
+    "strong",
+    "Both propose collecting unprompted responses before disclosing the ending."
+  ],
+  [
+    "authority",
+    "judgment",
+    "Company ruling",
+    "strong",
+    "Both preserve the company decision about acceptable early guesses."
+  ],
+  [
+    "sight",
+    "alarm",
+    "Seat evidence",
+    "qualified",
+    "Earth proposes recording what is visible at each seat. Sky flags the first unintended clue."
+  ],
+  [
+    "timing",
+    "beats",
+    "Event timing",
+    "qualified",
+    "A local catch time is one anchor in the larger sequence."
+  ],
+  [
+    "route",
+    "check",
+    "Evidence lookup",
+    "qualified",
+    "Earth tests reuse of a venue answer. Sky applies reuse specifically to measured exposure."
+  ]
+]
