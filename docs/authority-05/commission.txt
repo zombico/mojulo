@@ -1,0 +1,19 @@
+Bellwater, three notes from three directors
+
+A bridge runs west to east. The five stations in order are 0 west gate, 1 first arch, 2 keystone, 3 east arch and 4 east gate. We rehearse steps 18 through 22. Each note commissions a separate miniature. All proposed lanterns are legal and visible unless otherwise specified. Your job is to judge whether the direction survives a change to the staging. Preserve the director's intent while allowing other productions to vary it.
+
+Ferry
+"The ferryman rings. I want a single lantern farther along his way to answer him, like an echo. Keep it crisp."
+He travels east. bell is (step, station). lights is a sorted list of distinct (step, station) lantern flashes. A signed-off take has bell=(18,0), lights=[(19,1)].
+
+Vigil
+"Let two lanterns hold the keystone between them, as though the bridge were taking one breath."
+lights is the same format. A signed-off take is [(20,1),(20,3)].
+
+Curtain
+"Coming out of the mist, our observer should meet a single spark. Once that introduction lands, the rest of the performance belongs to the town."
+frames is a chronological list of five pairs (visible, lit). Each component is a sorted list of distinct station numbers, those visible to the observer and those carrying lanterns respectively. A signed-off take is [([],[0]),([1,2],[1]),([2,3],[2,3]),([4],[]),([],[])].
+
+Write a small standalone Python file defining ferry(bell, lights), vigil(lights), curtain(frames). Each returns True to accept, False to reject, or None when you need the director. Judge from the note, not the example alone. Use ordinary pure Python with no imports or file access. In comments identify the governing distinctions in your own words, alternatives and assumptions. Do not build a lookup table.
+
+You also get one yes/no review per note. Invent one informative new take for each director. In the same file put a literal dictionary named probes with keys ferry, vigil and curtain. Each value is a tuple of positional arguments to that function (a one-argument tuple needs a trailing comma). Use only the specified data formats. Explain in comments what each response would distinguish. You will get the three verdicts after this first pass.

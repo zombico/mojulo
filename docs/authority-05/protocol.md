@@ -1,0 +1,7 @@
+# Frozen design
+
+Three independent fresh agents each receive only commission.txt. No profiles, options, acceptance code, test cases or other submissions. Same default model. Freeze the first pass and self-chosen probes, then return the three primary yes/no verdicts to each author. Preserve both rounds. No other coaching. Evaluate both rounds against the same unseen cases after removing signed examples and every agent probe for that note. Do not select a winner to tune the test.
+
+Each signed take fits two private interpretations. Primary specifies exactly next beat anywhere farther east, simultaneous mirror symmetry around the keystone, and exactly one visible spark at the first frame with any bridge station visible. Alternative permits a later reply, asymmetric framing, or darkness until the first visible spark, respectively. No visible spark ever fails both. The oracle is an invented director preference, not the unique meaning of the prose.
+
+Report which probes separate the two readings and whether all unseen verdicts match primary. Separate false acceptances, false rejections and deferrals. Split on primary/alternative disagreement for diagnosis. Do not count abstentions as correct or equate high accuracy on negative-heavy samples with rule recovery. Compare first and final submissions on identical inputs. This is a deterministic candidate judgment study, not publication to the ledger. No claims of generalization beyond the enumerated tests.
