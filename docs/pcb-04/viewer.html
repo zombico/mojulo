@@ -1,0 +1,89 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PCB 04 · The letter home</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#10181c;color:#e9efea;font:15px/1.45 system-ui;--line:#334146;--mint:#81dfbf;--gold:#ffcd7a;--red:#ff9c85}main{max-width:1360px;padding:22px 3vw;margin:auto}header,.row,.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{padding-bottom:18px}small,.tag{font:12px/1.6 monospace;color:#abc0c4;letter-spacing:1px;text-transform:uppercase}h1,h2,h3,p{margin:0}h1,h2{font:normal 32px/1.2 Georgia}h2{font-size:24px}h3{font-size:16px}p{color:#b9c9cb;margin:8px 0 12px}button,select{font:inherit;cursor:pointer;color:inherit;background:#203137;padding:8px 12px;border:1px solid #43565c;border-radius:6px}button:hover,select:hover{border-color:var(--mint)}button:disabled{opacity:.4;cursor:default}input{accent-color:var(--mint)}#range{width:100%;margin:15px 0 5px}.bar{padding:14px 0;border-block:1px solid var(--line)}.main{display:grid;grid-template-columns:1fr 345px;gap:22px;margin-top:20px}section,aside{min-width:0}.houses,.metrics,.controls{display:grid;grid-template-columns:1fr 1fr;gap:10px}.house,aside,.metrics>div,details{background:#18242a;border:1px solid var(--line);border-radius:10px;padding:16px}aside{align-self:start}.metrics{grid-template-columns:repeat(4,1fr);margin-top:15px}.metrics b{font:24px Georgia;display:block}svg{display:block;width:100%;margin:12px 0 5px;border-radius:5px}.yes{color:var(--mint)}.no{color:var(--red)}.hot{color:var(--gold)}.rule{display:grid;grid-template-columns:1fr auto;text-align:left;padding:7px 8px;background:transparent;border:1px solid transparent;border-bottom-color:var(--line);border-radius:4px;width:100%;font-size:14px;gap:4px}.rule[aria-pressed=true]{border-color:#fff;background:#283940}.rule strong{font-weight:500}.rule.ran{background:#ffcd7a12;color:var(--gold)}.rule.flip{background:#81dfbf15;color:var(--mint)}.legend{display:flex;gap:15px;margin:14px 0;color:#a4b9bc;font-size:13px;flex-wrap:wrap}.controls button{font-size:13px;padding:7px}.asidepart{border-top:1px solid var(--line);margin-top:16px;padding-top:14px}.fact{font:13px monospace;display:flex;justify-content:space-between;padding:5px 2px;gap:8px}.fact b{font-weight:500;color:#dbe7de}.fact .hot{color:var(--gold)}details{margin-top:15px}summary{cursor:pointer}label{display:block}#jump{max-width:100%}#policy{margin-top:5px}#explain{padding-top:10px}#findings{margin-top:10px}button:focus-visible{outline:2px solid white}#back,#next{min-width:45px}#next{background:var(--mint);color:#102a23}.event{flex:1;min-width:210px}.status{font-weight:600}#reads{overflow-wrap:anywhere}.row{gap:6px}#banner{margin-top:10px}#banner p{margin:4px 0}#banner:empty{display:none}@media(max-width:960px){.main{grid-template-columns:1fr}.metrics{grid-template-columns:1fr 1fr}.metrics>div{padding:10px}}@media(max-width:610px){.houses{grid-template-columns:1fr}main{padding:14px}h1{font-size:27px}.house{padding:12px}.rule{padding:6px}.metrics b{font-size:20px}.bar{align-items:flex-end}select{max-width:100%}}
+</style>
+<main>
+<header><div><small>Mojulo / PCB 04 &nbsp; · &nbsp; live study</small><h1>The letter home</h1></div><label><small>When to check the audience view</small><br><select id="policy"><option value="tracked">Track the spectator’s inputs</option><option value="unread">Check unread changes only</option><option value="scheduled">Use scheduled inspections</option></select></label></header>
+<div class="bar"><div class="event"><small id="counter"></small><h2 id="title"></h2></div><button id="back" aria-label="Previous event">←</button><button id="next" aria-label="Next event">→</button><button id="reset">Reset</button></div>
+<input type="range" min="0" id="range" aria-label="Position in the tour">
+<div class="row"><select id="jump" aria-label="Jump to a change"></select><small id="version"></small></div>
+<div id="banner" aria-live="polite"></div>
+<div class="main"><section><div class="houses" id="houses"></div>
+<div class="legend"><span class="yes">● Answer changed</span><span class="hot">● Checked, same answer or first run</span><span>○ Reused</span></div>
+<div class="metrics" id="metrics"></div>
+<p id="findings"></p>
+</section><aside>
+<small>Change the world</small><p>Try an intervention. It branches here and replaces later events until reset.</p>
+<div id="actions" class="controls"></div>
+<div class="asidepart"><small>Decision inspector</small><div id="explain"></div><div id="reads"></div></div>
+<div class="asidepart"><small>Seat observation</small><div id="witness"></div></div>
+</aside></div>
+<details><summary>How to read the experiment</summary>
+<p>One production tours two houses. A paper bird must conceal its lettering until the catch. The flight must travel at most 80 units per beat. A fixed cue has to coincide with landing. A crew dispute, missing survey or failed check can hold a house. These are authored study rules. The drawings show the route schematically.</p>
+<p>The engine records the facts and answers each rule actually consults. On the next step it checks those inputs in order, rebuilding a rule’s dependencies when one changes. Select a row to inspect its current inputs and first trigger. A recalculation can return the same answer, stopping further work.</p>
+<p>The separate seat model sees a reflection and bright ink that the basic concealment rule misses. In the default mode the seat check itself records dependencies. Unread mode checks changes with no prior reader in the decision graph and rechecks outstanding conflicts. Scheduled mode uses the inspection events only. A disagreement creates a hold. A single-factor rewind may identify a suspect. The crew must still decide what to change.</p>
+<p>The audit reruns everything including both seats, outside the decision loop. The revision-only comparison reuses all decisions until the owner publishes. All counts are cumulative through the current step. They exclude tracking, diagnostics and audit costs and do not measure speed. Reset restores the scripted tour. Everything runs locally.</p>
+</details>
+</main>
+<script type="module">
+/*PROGRAM*/
+const $=id=>document.getElementById(id)
+let sequence=events.slice(),i=4,focus='B.cue',rows
+function set(t){i=Math.max(0,Math.min(sequence.length-1,t));draw()}
+function run(){rows=replay(sequence,$('policy').value);draw()}
+const actions=[
+ ['Widen B',()=>['B widens to 420',{'B.width':420}]],
+ ['Move B seats',f=>['B gallery moves',{'B.angle':f['B.angle']===10?32:10}]],
+ ['Toggle panel',f=>['B reflection toggled',{'B.reflection':!f['B.reflection']}]],
+ ['Change ink',f=>['B ink changes',{'B.contrast':f['B.contrast']>=95?82:98}]],
+ ['Add a beat',f=>['Extend shared flight',{}, {'shared.beat':f['shared.beat']+1}]],
+ ['Follow landing',()=>['Clear fixed B cue',{}, {'B.fixed':null}]],
+ ['Advance clock',f=>['One tick later',{tick:f.tick+1}]],
+ ['Change poster',f=>['Poster swapped',{poster:f.poster==='silver'?'ochre':'silver'}]],
+ ['Crew dispute',f=>['B crew report',{'B.report':f['B.report']==='agreed'?'conflict':'agreed'}]],
+ ['Inspect both',()=>['Seat inspection',{},null,'force']]
+]
+for(const [label,act] of actions){
+ const b=document.createElement('button');b.textContent=label
+ b.onclick=()=>{sequence=sequence.slice(0,i+1);sequence.push(act(rows[i].facts));i++;run()}
+ $('actions').append(b)
+}
+function stage(t,r){
+ const f=r.facts,w=f[t+'.width'],end=w==null?135:30+255*w/420,x=(end+30)/2
+ return `<svg viewBox="0 0 320 96" role="img" aria-label="House ${t}, ${w??'unknown'} units, landing beat ${r.answers[t+'.arrival']}"><rect width="320" height="96" fill="${t==='A'?'#453631':'#32314c'}"/><path d="M0 0H79Q60 29 18 41L30 96H0ZM320 0H241Q260 29 302 41L290 96H320Z" fill="${t==='A'?'#945340':'#64518a'}"/><path d="M30 72Q${x} -14 ${end} 72" stroke="#eee1b7" stroke-dasharray="3 4" fill="none"/><path d="M25 72H295" stroke="#cfbca9" opacity=".65"/><g transform="translate(${x},28)"><path d="M-23 5L-6 1L-17 -18L6 -3L18 -12L12 3L23 9L1 8L-8 16Z" fill="#ffebba"/><path d="M-17 -18L6 -3L-6 1Z M-8 16L-1 5L12 3Z" fill="#ce9d6a"/></g><circle cx="30" cy="72" r="4" fill="#ffe4ad"/><circle cx="${end}" cy="72" r="4" fill="#ffe4ad"/><text x="160" y="87" text-anchor="middle" font-size="11" fill="#f6ede2">${w??'unknown'} units · ${r.answers[t+'.arrival']} beats</text></svg>`
+}
+function draw(){
+ const r=rows[i],now=rows.slice(0,i+1),sum=fn=>now.reduce((n,v)=>n+fn(v),0)
+ $('range').max=rows.length-1;$('range').value=i
+ $('counter').textContent='Event '+(i+1)+' / '+rows.length+'   ·   '+r.reviews+' of 16 decisions checked'
+ $('title').textContent=r.title
+ $('jump').innerHTML=rows.map((v,j)=>'<option value="'+j+'">'+(j+1)+' · '+v.title+'</option>').join('')
+ $('jump').value=i
+ $('version').textContent='Revision '+r.revision+' · tick '+r.facts.tick+(r.accepted===false?' · edit rejected':'')
+ $('back').disabled=i===0;$('next').disabled=i===rows.length-1
+ $('banner').innerHTML=r.blind.length?'<p class="no">Audit caught an early reveal in '+r.blind.join(', ')+'. The show was cleared incorrectly.</p>':r.auditErrors.length?'<p class="no">The independent audit disagrees with this hold.</p>':''
+ $('houses').innerHTML=places.map(t=>{
+  const go=r.answers[t+'.go']
+  return '<div class="house"><div class="row"><h3>House '+t+'</h3><span class="status '+(go==='Play'?'yes':'no')+'">'+go+'</span></div>'+stage(t,r)+Object.entries(labels).map(([id,label])=>{
+   const k=t+'.'+id,v=r.trace.find(a=>a.key===k)
+   return '<button data-k="'+k+'" aria-pressed="'+(k===focus)+'" class="rule '+(v.changed?'flip':v.ran?'ran':'')+'"><span>'+(v.ran?'● ':'○ ')+label+'</span><strong>'+v.value+'</strong></button>'
+  }).join('')+'</div>'
+ }).join('')
+ document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{focus=b.dataset.k;draw()})
+ const stats=[[sum(v=>v.reviews)+' / '+now.length*16,'Decisions run'],[sum(v=>Object.keys(v.evidence).length),'Seat checks'],[sum(v=>v.auditErrors.length),'Audit differences'],[sum(v=>v.blind.length),'False permissions']]
+ $('metrics').innerHTML=stats.map(([n,label])=>'<div><b>'+n+'</b><small>'+label+'</small></div>').join('')
+ $('findings').textContent='Reusing everything until publication would have given '+sum(v=>v.wrongPermission.length)+' wrong house permissions against fresh evaluation of the same evidence.'
+ const a=r.trace.find(v=>v.key===focus),q=a.trigger
+ $('explain').innerHTML='<h3>'+focus[0]+' · '+labels[focus.split('.')[1]]+'</h3><p>'+(q?q.name+' changed from '+q.before+' to '+q.after+'. '+(a.changed?'The result changed.':'The answer held.'):a.ran?'First evaluation.':'All previously read inputs still agree.')+'</p>'
+ $('reads').innerHTML=Object.entries(a.inputs).map(([k,v])=>'<div class="fact"><span>'+k+'</span><b class="'+(q?.name===k?'hot':'')+'">'+(v===null?'—':v)+'</b></div>').join('')
+ $('witness').innerHTML=Object.entries(r.evidence).map(([k,v])=>'<p>'+k+' · '+v.seen+' observed, '+v.predicted+' predicted.'+(v.trigger?' Triggered by '+v.trigger.name+'.':'')+(v.suspects.length?' Rewind suspects '+v.suspects.join(', ')+'.':'')+'</p>').join('')||'<p>No new seat inspection.</p>'
+}
+$('range').oninput=e=>set(+e.target.value)
+$('jump').onchange=e=>set(+e.target.value)
+$('policy').onchange=run
+$('back').onclick=()=>set(i-1)
+$('next').onclick=()=>set(i+1)
+$('reset').onclick=()=>{sequence=events.slice();i=0;run()}
+run()
+</script></html>
