@@ -1,0 +1,11 @@
+# Alpha 4K · before scoring
+
+One fresh, isolated author receives the same public 4J packet, town image and brief plus the revision challenge. Freeze its submission before scoring. No manual repair. The six-question ceiling is unchanged. Calls to the submitted Python program do not consume model invocations. The prompt does not identify a suspect site. One author and dependent replays limit generalization.
+
+Primary comparison on the original 4I preferences and 4J public workload. Score the 233 genuine contests among 400 decisions, count illegal choices across all 400 and separately check eligibility and passage. Targets are at least 200 correct, at most five wrong and zero forbidden choices. Audit unchanged history on the 150 shifted boards. Use all prefixes. Compare 4J frozen, 4K primary, 4K outcome uncertainty, and 4K receiving 4J's selected replies. Reuse the same 4J interview for the last arm in each world. For each run report precision, coverage, the fate of initially wrong and correct choices, and grouping changes among all pairs of 60 probes at 9, 12, 19, 24. A correct starting guess is not a repair.
+
+Alternative preference worlds move X to Crossing, P to Market, S to Crossing, L to Landing, then all four together. Physical rules stay fixed. Validate that all teaching labels agree. This is a sensitivity test, not five additional independent authors.
+
+Separate matched diagnostic. Replace the sixth 4J board with X at 9, guide versus trade. Compare both predictors immediately before and after on the original and X alternative. Track all previously correct non-X contested decisions retained, plus correction, deferral and new errors. Check whether X changes sharing with K or W at time 9. These results cannot count toward autonomous question choice.
+
+Accounting. Report compact JSON ticket and reply payloads, public brief and deliverable text using o200k_base where available. These are representation sizes, not billed tokens. Record selected board counts, prefix evaluations, changes to decision outputs, retained outputs and stale commitments. All decisions are recomputed for scoring. No actual provider cache or hidden reasoning metrics. A matching prediction is not a cache hit. The adviser and creator in replay are deterministic programs.
