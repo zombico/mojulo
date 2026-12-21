@@ -1,0 +1,6 @@
+B 10 FTV privacy=confirmation => TV V none
+V 21 FGV privacy=expired => FGV V none
+L 21 FGV signal=confirmation => GV G none
+J 13 FGT privacy=confirmation signal=active => FGT F none
+P 20 FGTV privacy=expired signal=confirmation => FGTV F none
+V 19 FGV privacy=expired signal=confirmation => FGV F none

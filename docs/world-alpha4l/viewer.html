@@ -1,0 +1,56 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Bellwater · The handoff</title>
+<style>
+*{box-sizing:border-box}body{max-width:1580px;margin:auto;padding:20px 3vw 40px;background:#0c151c;color:#eeede3;font:14px/1.55 system-ui}h1,h2,p{margin:4px 0}h1,h2{font:42px Georgia}h2{font-size:26px}p{color:#bcccd6}header,nav,.bar{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center}small,summary{font:12px/1.5 monospace;color:#efbe80;letter-spacing:.07em}select,button{background:#182936;color:inherit;font:inherit;border:1px solid #324656;border-radius:6px;cursor:pointer;padding:7px 10px;max-width:100%}button:hover,button:focus-visible,.selected{outline:2px solid white;outline-offset:1px}nav{justify-content:start;margin:15px 0}#stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:20px 0}article,aside{background:#14232d;border:1px solid #2a404c;border-radius:10px;padding:13px}strong{display:block;font:30px Georgia;margin-bottom:3px}main{display:grid;grid-template-columns:minmax(0,2.65fr) minmax(290px,1fr);gap:22px}section{min-width:0}.scroller{overflow:auto;padding:10px 4px 8px 0}#grid{display:grid;gap:4px;align-items:center;min-width:775px}#grid button{border:0;border-radius:3px;height:21px;padding:0;color:#162028;font:bold 12px monospace}#grid b{font-size:12px;font-weight:500;text-align:right;padding-right:6px;position:sticky;left:0;background:#0c151c}#grid span{text-align:center;font:11px monospace;color:#afc0cc}.key{display:inline-block;margin:3px 12px 3px 0}i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px}hr{border:0;border-top:1px solid #36434b;margin:15px 0}details{margin:15px 0}summary{cursor:pointer}pre{white-space:pre-wrap;overflow-wrap:anywhere;color:#a8decf}.pair{padding:8px 0;border-bottom:1px solid #33444f}#desc{margin-top:13px}#next{font-size:12px}footer{font-size:13px;color:#9cb0c0;margin-top:16px}@media(max-width:980px){main{grid-template-columns:minmax(0,1fr)}#stats{grid-template-columns:repeat(2,1fr)}h1{font-size:34px}article{padding:8px}}
+</style>
+<header><div><small>MOJULO　 /　 04L　 ·　 BELLWATER</small><h1>The handoff</h1></div><select id=world aria-label="Workload"><option value=evening>4K evening</option><option value=shift>Changed conditions</option></select></header>
+<p>A successor inherited the director’s decisions. Inspect what changed, what stayed open and what the machine could reuse.</p>
+<nav><select id=arm aria-label="Patch"><option value=all>Complete patch</option><option value=gates>Privacy only</option><option value=rank>Rankings only</option></select>
+<select id=run aria-label="Execution"><option value=scoped>Scoped replay</option><option value=tree>Finer index · follow-up</option><option value=full>Full recomputation</option><option value=direct>Skip downstream review</option><option value=keep>Keep checkpoint</option></select>
+<select id=lens aria-label="Colour by"><option value=change>Show changes</option><option value=work>Show work</option><option value=quality>Show remaining issues</option></select></nav>
+<div id=stats></div>
+<main><section><div class=bar><h2>Site by time</h2><button id=next>Next change or issue →</button></div><div class=scroller><div id=grid></div></div><div id=legend></div><p id=desc></p></section>
+<aside id=focus></aside></main>
+<hr><details><summary>THE SIX CREATOR COMPARISONS</summary><pre id=boards></pre><p>Read the results as permitted letters, winning letter and passage. Defaults are online, clear and dry with no notice.</p></details>
+<details><summary>THE SUCCESSOR’S RULES</summary><div id=rules></div></details>
+<footer>T trade · F festival · G guide · V vigil · ? unresolved · – none. Each cell is one decision. A missing cell is outside the workload. A correct choice can still have a faulty menu. The finer index is a post-run optimization. Full recomputation runs the same patch and is independent of the simulated creator’s reference.</footer>
+<script>
+const data=/*DATA*/,$=s=>document.querySelector(s),colors=['#283e4d','#74dcc1','#eaba75','#ff9183','#86baff','#be99ee'],equal=(a,b)=>JSON.stringify(a)===JSON.stringify(b)
+let focus='B18',rows
+function show(){
+const key=$('#world').value+'-'+$('#arm').value,mode=$('#run').value,lens=$('#lens').value,r=data.results[key][mode==='tree'?'scoped':mode],z=data.tree[key]
+rows=data.rows[key].map((x,i)=>{
+let gate=x.gate,rank=x.rank
+if(mode==='tree'){gate=z.gates.includes(i);rank=z.ranks.includes(i)}
+if(mode==='full')gate=rank=true
+if(mode==='keep')gate=rank=false
+if(mode==='direct')rank=$('#arm').value!=='gates'&&data.patch.some(p=>p.field==='rank'&&p.sites.includes(x.site)&&x.t>=p.from&&x.t<=p.to&&x.ticket.online&&x.ticket.requests.includes(p.order[0]))
+let result=mode==='keep'?x.before:x.after.slice()
+if(mode==='direct'&&!rank)result[2]=x.before[2]
+let stale=!equal(result,x.after),wrong=result[2]!=='?'&&result[2]!==x.target[2],menu=result[0]!==x.target[0],edited=!equal(result,x.before)
+let color=lens==='work'?(gate&&rank?5:gate?4:rank?1:0):lens==='quality'?(wrong?3:menu?5:result[2]==='?'?2:1):stale?3:!edited?0:result[2]==='?'?2:x.before[2]==='?'?4:x.before[2]===result[2]?5:1
+return {...x,id:x.site+x.t,gate,rank,result,stale,wrong,menu,edited,color}
+})
+const total=rows.length,skip=rows.filter(x=>!x.gate&&!x.rank).length
+if(skip!==(mode==='tree'?z.untouched:r.untouched)||rows.filter(x=>x.stale).length!==r.stale||rows.filter(x=>x.edited).length!==r.writes)throw Error(key+mode)
+$('#stats').innerHTML=[[r.right+' / '+total,'correct choices'],[r.wrong+' / '+r.open,'wrong / open'],[skip,'decisions reused'],[r.stale,'differ from full replay']].map(([v,t])=>'<article><strong>'+v+'</strong>'+t+'</article>').join('')
+const times=[...new Set(rows.map(x=>x.t))],grid=$('#grid')
+grid.style.gridTemplateColumns='108px repeat('+times.length+',1fr)'
+grid.innerHTML='<span>STEP</span>'+times.map(t=>'<span>'+t+'</span>').join('')
+if(!rows.some(x=>x.id===focus))focus=rows.find(x=>x.edited)?.id||rows[0].id
+for(let site of data.ids){
+let label=document.createElement('b');label.textContent=data.places[site].name;grid.append(label)
+for(let t of times){let x=rows.find(r=>r.site===site&&r.t===t)
+if(!x){grid.append(document.createElement('span'));continue}
+let b=document.createElement('button');b.title=label.textContent+' · '+t;b.textContent=x.color?x.result[2]:'';b.style.background=colors[x.color];b.className=x.id===focus?'selected':'';b.onclick=()=>{focus=x.id;show()};grid.append(b)}}
+let labels={change:['Unchanged','Repaired','Reopened','Stale','Settled','Menu only'],work:['Reused','Rank','', '', 'Gate','Both'],quality:['','Correct','Open','Wrong','','Menu error']}[lens]
+$('#legend').innerHTML=labels.map((s,i)=>s?'<span class=key><i style="background:'+colors[i]+'"></i>'+s+'</span>':'').join('')
+$('#desc').textContent=r.repaired+' inherited errors repaired · '+r.resolved+' open choices settled correctly · '+r.retained+' earlier correct choices preserved · '+r.menusWrong+' menu errors remain.'
+const x=rows.find(x=>x.id===focus),t=x.ticket
+$('#focus').innerHTML='<small>INSPECT　 /　 '+x.t+'</small><h2>'+data.places[x.site].name+'</h2><p>Requested '+(t.requests||'none')+' · '+(t.online?'online':'offline')+'<br>Privacy '+t.privacy+' · Signal '+t.signal+'<br>Fog '+t.fog+' · Pier notice '+t.pier_notice+'</p>'+[['Inherited',x.before],['Selected run',x.result],['Full replay',x.after],['Creator',x.target]].map(([n,v])=>'<div class=pair><small>'+n+'</small><br>Menu '+(v[0]||'–')+'　→　'+v[2]+'　·　Path '+v[1]+'</div>').join('')+'<p>'+(x.gate?'Gate checked. ':'Gate reused. ')+(x.rank?'Rank checked.':'Rank reused.')+'</p><p>'+(x.asked?'Exact match to a creator question.':'No identical creator question.')+'</p>'
+}
+$('#next').onclick=()=>{const i=rows.findIndex(x=>x.id===focus),next=rows.slice(i+1).concat(rows.slice(0,i+1)).find(x=>x.edited||x.stale||x.wrong||x.menu);if(next){focus=next.id;show();$('.selected').scrollIntoView({block:'nearest',inline:'nearest'})}}
+$('#boards').textContent=data.replies
+for(let p of data.patch){let r=document.createElement('p');r.textContent=p.sites+' · '+p.from+'–'+p.to+' · '+(p.order?'Prefer '+p.order[0]+' within '+p.order:'Suppress F for '+p.block.join(', '))+'. '+p.why;$('#rules').append(r)}
+document.querySelectorAll('select').forEach(el=>el.onchange=show)
+show()
+</script></html>

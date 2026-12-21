@@ -1,0 +1,15 @@
+K South awning TFV plain 31 1 market
+Q Middle stall TF plain 31 0 market
+D North awning TFV quiet 31 0 market
+J Arcade TFG plain 31 4 market
+X Quay rail TGV route 31 11 market
+W West gate TFG route 27 1 bridge
+H First arch FGV plain 27 0 bridge
+L Keystone FGV signal 27 0 bridge
+C East arch FGV plain 27 0 bridge
+R East gate FTG route 27 1 bridge
+B Orchard court TFV plain 22 7 garden
+N Maple bench FV quiet 22 0 garden
+V Upper stair FGV route 22 8 garden
+S Lower stair FGV quiet 22 3 garden
+P Boat pier TFGV route 22 14 water

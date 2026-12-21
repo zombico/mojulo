@@ -1,0 +1,8 @@
+[
+  {"field":"privacy","sites":"BNSV","from":0,"to":30,"block":["active","confirmation","unknown"],"why":"V allowed expired privacy at 19 and 21. B still blocked confirmation at 10. Remove only expired from the shared gate, leaving quiet plaques intact."},
+  {"field":"rank","sites":"V","from":18,"to":20,"order":"FGV","why":"At 19 the full menu chose festival during the ominous interval."},
+  {"field":"rank","sites":"V","from":21,"to":30,"order":"VFG","why":"At 21 the full menu returned to vigil. This leaves fog menus without vigil to the inherited engine."},
+  {"field":"rank","sites":"P","from":18,"to":20,"order":"FTGV","why":"The full pier board chose festival at 20. Limit this to the boat episode and menus retaining festival."},
+  {"field":"rank","sites":"B","from":18,"to":20,"order":"FTV","why":"Infer festival for the orchard during the boat episode from matching festival choices at the upper stair and pier, both over vigil and the pier also over trade."},
+  {"field":"rank","sites":"B","from":21,"to":30,"order":"VFT","why":"Infer a return to vigil from the orchard's earlier vigil over trade and the upper stair's relief choice over festival."}
+]
