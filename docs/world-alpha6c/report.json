@@ -1,0 +1,739 @@
+{
+ "A": {
+  "id": "A",
+  "parts": [],
+  "maps": [],
+  "shots": [
+   {
+    "i": 0,
+    "eye": [
+     0,
+     0,
+     1.72
+    ],
+    "calls": 196,
+    "triangles": 323092,
+    "ms": 3558
+   },
+   {
+    "i": 1,
+    "eye": [
+     -2.94,
+     10,
+     1.72
+    ],
+    "calls": 75,
+    "triangles": 322850,
+    "ms": 3184
+   },
+   {
+    "i": 2,
+    "eye": [
+     -7.1,
+     27,
+     1.72
+    ],
+    "calls": 12,
+    "triangles": 322724,
+    "ms": 2956
+   },
+   {
+    "i": 3,
+    "eye": [
+     4.7,
+     13,
+     0.6950000000000001
+    ],
+    "calls": 10,
+    "triangles": 322720,
+    "ms": 1475
+   },
+   {
+    "i": 4,
+    "eye": [
+     4.7,
+     13,
+     0.6950000000000001
+    ],
+    "calls": 253,
+    "triangles": 323206,
+    "ms": 1839
+   },
+   {
+    "i": 5,
+    "eye": [
+     -2.94,
+     10,
+     1.72
+    ],
+    "calls": 4,
+    "triangles": 322708,
+    "ms": 3153
+   }
+  ],
+  "walks": [
+   {
+    "length": 27.9,
+    "samples": 280,
+    "holes": [],
+    "steps": [],
+    "steepest": 0,
+    "groups": {
+     "platform": 280
+    },
+    "rays": 1400,
+    "failures": 0,
+    "first": []
+   },
+   {
+    "length": 16.5,
+    "samples": 166,
+    "holes": [],
+    "steps": [],
+    "steepest": 0.055,
+    "groups": {
+     "descent": 166
+    },
+    "rays": 830,
+    "failures": 0,
+    "first": []
+   }
+  ],
+  "mae": 26.7905,
+  "within": 19.0075,
+  "areas": {
+   "facade": 37.925,
+   "paving": 27.7099,
+   "supports": 35.8589,
+   "gallery": 19.1766
+  },
+  "medianMs": 2956,
+  "viewChange": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ]
+ },
+ "B": {
+  "id": "B",
+  "parts": [],
+  "maps": [
+   "near",
+   "far",
+   "sky"
+  ],
+  "shots": [
+   {
+    "i": 0,
+    "eye": [
+     0,
+     0,
+     1.72
+    ],
+    "calls": 196,
+    "triangles": 323092,
+    "ms": 4684
+   },
+   {
+    "i": 1,
+    "eye": [
+     -2.94,
+     10,
+     1.72
+    ],
+    "calls": 75,
+    "triangles": 322850,
+    "ms": 3682
+   },
+   {
+    "i": 2,
+    "eye": [
+     -7.1,
+     27,
+     1.72
+    ],
+    "calls": 12,
+    "triangles": 322724,
+    "ms": 3807
+   },
+   {
+    "i": 3,
+    "eye": [
+     4.7,
+     13,
+     0.6950000000000001
+    ],
+    "calls": 10,
+    "triangles": 322720,
+    "ms": 1778
+   },
+   {
+    "i": 4,
+    "eye": [
+     4.7,
+     13,
+     0.6950000000000001
+    ],
+    "calls": 253,
+    "triangles": 323206,
+    "ms": 1175
+   },
+   {
+    "i": 5,
+    "eye": [
+     -2.94,
+     10,
+     1.72
+    ],
+    "calls": 4,
+    "triangles": 322708,
+    "ms": 1914
+   }
+  ],
+  "walks": [
+   {
+    "length": 27.9,
+    "samples": 280,
+    "holes": [],
+    "steps": [],
+    "steepest": 0,
+    "groups": {
+     "platform": 280
+    },
+    "rays": 1400,
+    "failures": 0,
+    "first": []
+   },
+   {
+    "length": 16.5,
+    "samples": 166,
+    "holes": [],
+    "steps": [],
+    "steepest": 0.055,
+    "groups": {
+     "descent": 166
+    },
+    "rays": 830,
+    "failures": 0,
+    "first": []
+   }
+  ],
+  "mae": 26.5112,
+  "within": 19.7001,
+  "areas": {
+   "facade": 36.2114,
+   "paving": 28.7835,
+   "supports": 34.4226,
+   "gallery": 19.1631
+  },
+  "medianMs": 1914,
+  "viewChange": [
+   2.2493,
+   8.6567,
+   5.9237,
+   4.7547,
+   0.0,
+   7.1603
+  ]
+ },
+ "C": {
+  "id": "C",
+  "parts": [
+   "facade",
+   "paving",
+   "supports",
+   "gallery"
+  ],
+  "maps": [],
+  "shots": [
+   {
+    "i": 0,
+    "eye": [
+     0,
+     0,
+     1.72
+    ],
+    "calls": 196,
+    "triangles": 328378,
+    "ms": 3655
+   },
+   {
+    "i": 1,
+    "eye": [
+     -2.94,
+     10,
+     1.72
+    ],
+    "calls": 75,
+    "triangles": 328136,
+    "ms": 3259
+   },
+   {
+    "i": 2,
+    "eye": [
+     -7.1,
+     27,
+     1.72
+    ],
+    "calls": 12,
+    "triangles": 328010,
+    "ms": 3293
+   },
+   {
+    "i": 3,
+    "eye": [
+     4.7,
+     13,
+     0.6950000000000001
+    ],
+    "calls": 10,
+    "triangles": 328006,
+    "ms": 1330
+   },
+   {
+    "i": 4,
+    "eye": [
+     4.7,
+     13,
+     0.6950000000000001
+    ],
+    "calls": 253,
+    "triangles": 328492,
+    "ms": 1071
+   },
+   {
+    "i": 5,
+    "eye": [
+     -2.94,
+     10,
+     1.72
+    ],
+    "calls": 4,
+    "triangles": 327994,
+    "ms": 1278
+   }
+  ],
+  "walks": [
+   {
+    "length": 27.9,
+    "samples": 280,
+    "holes": [],
+    "steps": [],
+    "steepest": 0,
+    "groups": {
+     "platform": 280
+    },
+    "rays": 1400,
+    "failures": 0,
+    "first": []
+   },
+   {
+    "length": 16.5,
+    "samples": 166,
+    "holes": [],
+    "steps": [],
+    "steepest": 0.055,
+    "groups": {
+     "descent": 166
+    },
+    "rays": 830,
+    "failures": 0,
+    "first": []
+   }
+  ],
+  "mae": 26.7828,
+  "within": 19.0711,
+  "areas": {
+   "facade": 36.5419,
+   "paving": 29.0689,
+   "supports": 35.7349,
+   "gallery": 19.1766
+  },
+  "medianMs": 1330,
+  "viewChange": [
+   1.8798,
+   6.6962,
+   1.4194,
+   3.4114,
+   0.0,
+   9.0048
+  ]
+ },
+ "D": {
+  "id": "D",
+  "parts": [
+   "facade",
+   "paving",
+   "supports",
+   "gallery"
+  ],
+  "maps": [
+   "near",
+   "far",
+   "sky"
+  ],
+  "shots": [
+   {
+    "i": 0,
+    "eye": [
+     0,
+     0,
+     1.72
+    ],
+    "calls": 196,
+    "triangles": 328378,
+    "ms": 8085
+   },
+   {
+    "i": 1,
+    "eye": [
+     -2.94,
+     10,
+     1.72
+    ],
+    "calls": 75,
+    "triangles": 328136,
+    "ms": 4804
+   },
+   {
+    "i": 2,
+    "eye": [
+     -7.1,
+     27,
+     1.72
+    ],
+    "calls": 12,
+    "triangles": 328010,
+    "ms": 3456
+   },
+   {
+    "i": 3,
+    "eye": [
+     4.7,
+     13,
+     0.6950000000000001
+    ],
+    "calls": 10,
+    "triangles": 328006,
+    "ms": 1833
+   },
+   {
+    "i": 4,
+    "eye": [
+     4.7,
+     13,
+     0.6950000000000001
+    ],
+    "calls": 253,
+    "triangles": 328492,
+    "ms": 1152
+   },
+   {
+    "i": 5,
+    "eye": [
+     -2.94,
+     10,
+     1.72
+    ],
+    "calls": 4,
+    "triangles": 327994,
+    "ms": 1735
+   }
+  ],
+  "walks": [
+   {
+    "length": 27.9,
+    "samples": 280,
+    "holes": [],
+    "steps": [],
+    "steepest": 0,
+    "groups": {
+     "platform": 280
+    },
+    "rays": 1400,
+    "failures": 0,
+    "first": []
+   },
+   {
+    "length": 16.5,
+    "samples": 166,
+    "holes": [],
+    "steps": [],
+    "steepest": 0.055,
+    "groups": {
+     "descent": 166
+    },
+    "rays": 830,
+    "failures": 0,
+    "first": []
+   }
+  ],
+  "mae": 26.5506,
+  "within": 19.6796,
+  "areas": {
+   "facade": 35.0301,
+   "paving": 30.1886,
+   "supports": 34.4097,
+   "gallery": 19.1631
+  },
+  "medianMs": 1833,
+  "viewChange": [
+   3.5235,
+   10.2426,
+   6.4152,
+   5.9861,
+   0.0,
+   11.3217
+  ]
+ },
+ "E": {
+  "id": "E",
+  "parts": [
+   "facade",
+   "supports"
+  ],
+  "maps": [
+   "near"
+  ],
+  "shots": [
+   {
+    "i": 0,
+    "eye": [
+     0,
+     0,
+     1.72
+    ],
+    "calls": 196,
+    "triangles": 324470,
+    "ms": 4444
+   },
+   {
+    "i": 1,
+    "eye": [
+     -2.94,
+     10,
+     1.72
+    ],
+    "calls": 75,
+    "triangles": 324228,
+    "ms": 4131
+   },
+   {
+    "i": 2,
+    "eye": [
+     -7.1,
+     27,
+     1.72
+    ],
+    "calls": 12,
+    "triangles": 324102,
+    "ms": 3603
+   },
+   {
+    "i": 3,
+    "eye": [
+     4.7,
+     13,
+     0.6950000000000001
+    ],
+    "calls": 10,
+    "triangles": 324098,
+    "ms": 1430
+   },
+   {
+    "i": 4,
+    "eye": [
+     4.7,
+     13,
+     0.6950000000000001
+    ],
+    "calls": 253,
+    "triangles": 324584,
+    "ms": 1328
+   },
+   {
+    "i": 5,
+    "eye": [
+     -2.94,
+     10,
+     1.72
+    ],
+    "calls": 4,
+    "triangles": 324086,
+    "ms": 1485
+   }
+  ],
+  "walks": [
+   {
+    "length": 27.9,
+    "samples": 280,
+    "holes": [],
+    "steps": [],
+    "steepest": 0,
+    "groups": {
+     "platform": 280
+    },
+    "rays": 1400,
+    "failures": 0,
+    "first": []
+   },
+   {
+    "length": 16.5,
+    "samples": 166,
+    "holes": [],
+    "steps": [],
+    "steepest": 0.055,
+    "groups": {
+     "descent": 166
+    },
+    "rays": 830,
+    "failures": 0,
+    "first": []
+   }
+  ],
+  "mae": 26.7019,
+  "within": 19.1653,
+  "areas": {
+   "facade": 36.3652,
+   "paving": 27.9209,
+   "supports": 36.0941,
+   "gallery": 19.1766
+  },
+  "medianMs": 1485,
+  "viewChange": [
+   1.1775,
+   0.2258,
+   0.2855,
+   1.8161,
+   0.0,
+   9.2763
+  ]
+ },
+ "F": {
+  "id": "F",
+  "parts": [
+   "facade",
+   "supports"
+  ],
+  "maps": [
+   "near",
+   "sky"
+  ],
+  "shots": [
+   {
+    "i": 0,
+    "eye": [
+     0,
+     0,
+     1.72
+    ],
+    "calls": 196,
+    "triangles": 324470,
+    "ms": 6456
+   },
+   {
+    "i": 1,
+    "eye": [
+     -2.94,
+     10,
+     1.72
+    ],
+    "calls": 75,
+    "triangles": 324228,
+    "ms": 6037
+   },
+   {
+    "i": 2,
+    "eye": [
+     -7.1,
+     27,
+     1.72
+    ],
+    "calls": 12,
+    "triangles": 324102,
+    "ms": 5837
+   },
+   {
+    "i": 3,
+    "eye": [
+     4.7,
+     13,
+     0.6950000000000001
+    ],
+    "calls": 10,
+    "triangles": 324098,
+    "ms": 1597
+   },
+   {
+    "i": 4,
+    "eye": [
+     4.7,
+     13,
+     0.6950000000000001
+    ],
+    "calls": 253,
+    "triangles": 324584,
+    "ms": 1202
+   },
+   {
+    "i": 5,
+    "eye": [
+     -2.94,
+     10,
+     1.72
+    ],
+    "calls": 4,
+    "triangles": 324086,
+    "ms": 1846
+   }
+  ],
+  "walks": [
+   {
+    "length": 27.9,
+    "samples": 280,
+    "holes": [],
+    "steps": [],
+    "steepest": 0,
+    "groups": {
+     "platform": 280
+    },
+    "rays": 1400,
+    "failures": 0,
+    "first": []
+   },
+   {
+    "length": 16.5,
+    "samples": 166,
+    "holes": [],
+    "steps": [],
+    "steepest": 0.055,
+    "groups": {
+     "descent": 166
+    },
+    "rays": 830,
+    "failures": 0,
+    "first": []
+   }
+  ],
+  "mae": 26.487,
+  "within": 19.6852,
+  "areas": {
+   "facade": 35.0239,
+   "paving": 28.7834,
+   "supports": 34.7119,
+   "gallery": 19.1631
+  },
+  "medianMs": 1846,
+  "viewChange": [
+   2.8166,
+   8.5221,
+   5.9825,
+   5.5089,
+   0.0,
+   11.3183
+  ]
+ }
+}

@@ -1,0 +1,52 @@
+{
+  "planned": {
+    "winners": {
+      "frame": [
+        "B"
+      ],
+      "facade": [
+        "D"
+      ]
+    },
+    "common": [],
+    "wake": true,
+    "review": [
+      "B",
+      "D"
+    ]
+  },
+  "followup": {
+    "winners": {
+      "frame": [
+        "F"
+      ],
+      "facade": [
+        "F"
+      ]
+    },
+    "common": [
+      "F"
+    ],
+    "wake": false,
+    "review": []
+  },
+  "includingPaving": {
+    "winners": {
+      "frame": [
+        "F"
+      ],
+      "facade": [
+        "F"
+      ],
+      "paving": [
+        "A"
+      ]
+    },
+    "common": [],
+    "wake": true,
+    "review": [
+      "F",
+      "A"
+    ]
+  }
+}

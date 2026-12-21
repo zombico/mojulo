@@ -1,0 +1,180 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Last Train · Relief and light</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101320;color:#f7efdf;font:14px Arial,sans-serif}main{width:min(1240px,95%);margin:auto;padding:24px 0}
+header,nav,.row{display:flex;justify-content:space-between;align-items:center;gap:9px;flex-wrap:wrap}header{margin-bottom:18px}
+small,#cap{font:bold 10px Arial,sans-serif;letter-spacing:2px;text-transform:uppercase;color:#ffc488}
+h1{font:normal 44px Georgia,serif;margin:5px 0 0;letter-spacing:-1px}
+button,a{border:1px solid #43485b;color:#dcdbe3;background:#1a2032;padding:11px 14px;border-radius:6px;cursor:pointer;font:inherit;text-decoration:none}
+button:hover,a:hover{border-color:#ffce99}button.on{background:#ffca92;color:#212031;border-color:transparent}
+section{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:20px}
+#stage{position:relative;aspect-ratio:3/2;background:#222536;touch-action:none;overflow:hidden;border-radius:7px;cursor:ew-resize;user-select:none}
+#stage>*{position:absolute;inset:0;width:100%!important;height:100%!important;pointer-events:none}
+#stage #bar{width:2px!important;background:#fff5de;box-shadow:0 0 5px #141018}
+#bar:after{content:'‹  ›';position:absolute;top:50%;left:1px;transform:translate(-50%,-50%);background:#fff5de;color:#171829;border-radius:50%;padding:9px;font:bold 18px Arial;white-space:pre}
+#stage #labels{height:auto!important;display:flex;justify-content:space-between;padding:12px}
+#labels b{background:#0b0d1dd9;border-radius:4px;padding:8px 10px;font-size:11px}
+[hidden]{display:none!important}#rail{display:grid;gap:6px;margin:12px 0 20px}#rail button{text-align:left}#rail span{opacity:.65;margin-right:15px;font-size:11px}
+aside{padding-top:6px}p,#hint{color:#b6bdcf;line-height:1.5;font-size:13px}#hint{margin:11px 0}hr{border:0;border-top:1px solid #373c50;margin:18px 0}
+#score{font:28px Georgia;margin:10px 0 4px}
+input{accent-color:#ffc488;flex:1;min-width:80px}
+#tiles{display:grid;grid-template-columns:repeat(6,1fr);gap:3px;margin-top:9px}#tiles div{text-align:center;padding:6px 0;border-radius:3px;font-size:11px}
+#walk button{touch-action:manipulation}details{border-top:1px solid #373c50;padding:16px 0;margin-top:14px;color:#c6ccdd}summary{cursor:pointer}
+@media(max-width:850px){section{display:block}#rail{display:flex;flex-wrap:wrap}#rail span{display:none}button,a{font-size:12px;padding:9px}h1{font-size:34px}main{padding-top:15px}}
+#treatments{display:grid;gap:5px;margin:10px 0 16px}
+#treatments button{display:flex;text-align:left;align-items:center;gap:12px;padding:10px}
+#treatments b{width:14px}#treatments span{margin-left:auto;font-variant-numeric:tabular-nums}
+#treatments button:last-child{margin-top:5px;border-style:dashed}
+#poses{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+#poses button{font-size:13px;padding:9px}
+select{padding:9px;color:#f7efdf;background:#1a2032;border:1px solid #43485b;border-radius:6px}
+#stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+#stats div{background:#1a2032;padding:10px;border-radius:6px;color:#babdcc;font-size:12px}
+#stats strong{display:block;color:#ffe2be;font:22px Georgia;margin-bottom:3px}
+#comment{min-height:55px}#strip{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+#strip canvas{display:block;width:100%;margin-top:8px;border-radius:6px}
+#close{margin:10px 0 15px}#close strong{font:24px Georgia}
+#stage #labels{opacity:.93}#labels b{font-size:12px}
+@media(max-width:850px){#treatments{grid-template-columns:repeat(2,1fr)}#treatments button{gap:5px}#treatments button:last-child{margin-top:0}#comment{min-height:0}#stats{grid-template-columns:repeat(4,1fr)}#stats strong{font-size:17px}#stats div{padding:6px}#strip{gap:5px}#strip small{letter-spacing:1px}}
+</style>
+<!--IMPORTS-->
+<main>
+<header><div><small>Mojulo &nbsp; / &nbsp; Alpha 6C &nbsp; · &nbsp; Relief and light</small><h1>Last Train</h1></div>
+<nav><button id="wipe">Compare</button><button id="still">Still</button><button id="live">Walk in 3D</button></nav></header>
+<section><div>
+<div id="stage"><img id="right" alt="Selected treatment"><img id="left" alt="Comparison image"><div id="bar"></div><div id="labels"><b></b><b></b></div></div>
+<div id="poses"></div>
+<div class="row" id="pair"><label>Left &nbsp;<select id="against"></select></label><input id="slide" type="range" aria-label="Comparison split" value="27"><button id="swap">Swap</button></div>
+<div id="walk" class="row" hidden><button id="back">Back</button><input type="range" min="0" max="1000" id="distance" aria-label="Path position"><button id="forward">Forward</button><button id="reset">Reset</button></div>
+<p id="hint"></p></div>
+<aside><div class="row"><small>Right treatment</small><small>RGB error</small></div>
+<div id="treatments"></div><p id="comment"></p>
+<hr><small>Original framing</small><div id="stats"></div>
+<p>Lower error means a closer match to the painting. The five other views test how the construction holds up.</p>
+<a id="save" download="reference.png">Save original PNG</a></aside></section>
+<div id="close" class="row"><strong>At the station</strong><select id="area" aria-label="Detail to compare"><option>Window and bench</option><option>Timber supports</option><option>Paving</option><option>Second lantern</option></select></div>
+<div id="strip"><div><small>GenImg</small><canvas></canvas></div><div><small id="a"></small><canvas></canvas></div><div><small id="b"></small><canvas></canvas></div></div>
+<details><summary>What changed and how to compare it</summary>
+<p>Try C against D to see how the same stonework catches shadows. Compare D with F to inspect the paving. Choose the window view to inspect the stone returns from the side. The detail strip always uses the original viewpoint.</p>
+<p>A through D cross two choices, relief and cast shadows. E spends a budget of two assemblies and one light. The baseline's summed RGB differences selected the façade and supports from four predefined regions. F is a follow-up after reviewing results. It adds the directional map to E. Regions overlap and a light can affect adjacent surfaces.</p>
+<p>Diffuse light pools and the old shading beneath the bench stay fixed. The extra maps project actual geometry from the lanterns and a directional source. Only station surfaces receive shadows. The lamps use broad downward cones. A static scene lets us cache the depth maps for a walk.</p>
+<p>RGB error averages absolute differences across all three channels and 1,572,864 pixels, without alignment or postprocessing. Triangle counts cover the camera pass only. Times below are median milliseconds from three warmed 768 × 512 software-rendered frames, including a one-pixel readback. These are approximate and exclude depth map setup. The two walking routes are separate. Still comparisons work without WebGL 2.</p><p id="timing"></p></details></main>
+<script>
+const {ids,scripts,photos,report,times,views,routes}=/*DATA*/
+const $=id=>document.getElementById(id),stage=$('stage')
+const labels={R:'GenImg',A:'6B baseline',B:'Shadows',C:'Relief',D:'Relief + shadows',E:'Selective',F:'Selective + sky'}
+const notes={
+ A:'The original station with fixed pools of light and a soft dark patch beneath the bench.',
+ B:'Two hanging lamps and directional light cast shadows on the original station.',
+ C:'Stone returns, sills, beveled slabs and iron fittings on the original light treatment.',
+ D:'All four assemblies and three shadow maps. Compare the bench and the joints between stones.',
+ E:'The error budget selected the façade, timber supports and nearest hanging lamp.',
+ F:'Follow-up after the five trials. The directional light casts shadows alongside the nearest lamp.'}
+let id='D',other='A',mode='wipe',idx=0,bot,canvas,active,loading,drag,path,pitch,yaw
+const poses=['Arrival','Canopy','Reverse','Uphill','Valley','Window']
+function buttons(container,values,fn){
+ return values.map((key,i)=>{
+  const b=document.createElement('button')
+  b.onclick=()=>fn(key,i);$(container).append(b)
+  return b
+ })
+}
+const positions=buttons('poses',poses,(_,i)=>{idx=i;update()})
+positions.forEach((b,i)=>b.textContent=poses[i])
+const choices=buttons('treatments',ids,key=>{
+ if(other===key)other=id
+ id=key;update()
+})
+choices.forEach((b,i)=>{const k=ids[i];b.innerHTML='<b>'+k+'</b>'+labels[k]+'<span>'+report[k].mae.toFixed(3)+'</span>'})
+$('timing').textContent=ids.map(k=>k+' · '+[...times[k]].sort((a,b)=>a-b)[1]+' ms').join('     /     ')
+$('save').href=photos.R[0]
+const originals={}
+for(const key of ['R',...ids]){
+ const im=originals[key]=new Image()
+ im.onload=detail;im.src=photos[key][0]
+}
+function detail(){
+ const [x,y,w,h]=[[0,300,411,552],[225,299,270,395],[180,690,500,334],[380,415,238,277]][$('area').selectedIndex]
+ const base=other!=='R'?other:id==='A'?'D':'A'
+ $('a').textContent=base+' · '+labels[base];$('b').textContent=id+' · '+labels[id]
+ document.querySelectorAll('#strip canvas').forEach((c,i)=>{
+  const im=originals[['R',base,id][i]]
+  if(!im?.naturalWidth)return
+  c.width=w;c.height=h;c.getContext('2d').drawImage(im,x,y,w,h,0,0,w,h)
+ })
+}
+$('area').onchange=detail
+function split(){
+ const n=$('slide').value
+ $('left').style.clipPath='inset(0 '+(100-n)+'% 0 0)'
+ $('bar').style.left=n+'%'
+}
+$('against').onchange=e=>{other=e.target.value;update()}
+$('swap').onclick=()=>{if(other!=='R'){[id,other]=[other,id];update()}}
+function update(){
+ if(idx&&other==='R')other=id==='A'?'D':'A'
+ const live=mode==='live',wipe=mode==='wipe'
+ for(const k of ['wipe','still','live'])$(k).classList.toggle('on',mode===k)
+ choices.forEach((b,i)=>b.classList.toggle('on',id===ids[i]))
+ positions.forEach((b,i)=>b.classList.toggle('on',idx===i))
+ $('against').replaceChildren(...[...(idx?[]:['R']),...ids].filter(k=>k!==id).map(k=>new Option((k==='R'?'':k+' · ')+labels[k],k)))
+ $('against').value=other;$('swap').disabled=other==='R'
+ $('left').src=photos[other][idx];$('right').src=photos[id][idx]
+ $('labels').firstElementChild.textContent=labels[other]
+ $('labels').lastElementChild.textContent=labels[id]
+ for(const k of ['left','bar','labels','pair'])$(k).hidden=!wipe
+ $('walk').hidden=!live
+ if(canvas)canvas.hidden=!live||active!==id
+ stage.style.cursor=live?'grab':wipe?'ew-resize':'default'
+ $('hint').textContent=live?'Drag to look around. W / S moves along the path. A / D turns.':wipe?'Drag across the image. Choose the left frame below the image and the right treatment beside it.':'Select a treatment to switch views at this position.'
+ $('comment').textContent=notes[id]
+ const r=report[id]
+ $('stats').innerHTML=[[r.areas.facade.toFixed(2),'Façade error'],[r.areas.paving.toFixed(2),'Paving error'],[r.shots[0].triangles.toLocaleString('en-US'),'Triangles'],[r.maps.length,'Shadow maps']].map(([v,s])=>'<div><strong>'+v+'</strong>'+s+'</div>').join('')
+ split();detail();if(live)start()
+}
+async function start(){
+ if(active!==id){
+  $('hint').textContent='Building the 3D scene…'
+  if(loading)return
+  loading=true
+  if(canvas){window.releaseStation();canvas=null;bot=null;active=null}
+  const requested=id,url=URL.createObjectURL(new Blob([scripts[id]],{type:'text/javascript'}))
+  try{
+   await import(url);bot=window.__mojCapture;canvas=document.querySelector('body>canvas');stage.append(canvas);active=requested
+  }catch(e){mode='wipe';update();$('hint').textContent='WebGL 2 is unavailable. All still comparisons remain available.';console.error(e);return}
+  finally{URL.revokeObjectURL(url);loading=false}
+  update();return
+ }
+ path=routes[+(idx===3||idx===4)]
+ const q=views[idx],p=q.pos||q.at,h=bot.ground(...p).z+1.72
+ const [x,d,y]=q.look?q.look.map((v,i)=>v-[p[0],p[1],h][i]):[0,1,0]
+ yaw=Math.atan2(d,x);pitch=Math.atan2(y,Math.hypot(x,d))
+ $('distance').value=1000*(p[1]-path[0][1])/(path.at(-1)[1]-path[0][1])
+ bot.hover({...q,live:true})
+}
+function draw(){
+ if(mode!=='live'||!bot)return
+ const d=path[0][1]+$('distance').value/1000*(path.at(-1)[1]-path[0][1])
+ const i=Math.max(1,path.findIndex(p=>p[1]>=d)),a=path[i-1],b=path[i]
+ bot.hover({at:[a[0]+(b[0]-a[0])*(d-a[1])/(b[1]-a[1]),d],heading:yaw,pitch,vfov:views[idx].vfov,live:true})
+}
+function go(n){$('distance').value=Number($('distance').value)+n;draw()}
+$('back').onclick=()=>go(-32);$('forward').onclick=()=>go(32);$('reset').onclick=update
+$('distance').oninput=draw;$('slide').oninput=split
+for(const id of ['wipe','still','live'])$(id).onclick=()=>{mode=id;update()}
+function move(e){
+ if(!drag)return
+ if(mode==='wipe'){$('slide').value=100*(e.clientX-stage.getBoundingClientRect().left)/stage.clientWidth;split()}
+ if(mode==='live'&&bot){yaw+=(e.clientX-drag[0])*1.45/stage.clientWidth;pitch=Math.max(-1.4,Math.min(1.4,pitch+(e.clientY-drag[1])*1.45/stage.clientWidth));draw()}
+ drag=[e.clientX,e.clientY]
+}
+stage.onpointerdown=e=>{stage.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY];move(e)}
+stage.onpointermove=move;stage.onlostpointercapture=()=>drag=null
+window.onkeydown=e=>{
+ if(mode!=='live'||!bot)return
+ const k=e.key.toLowerCase()
+ if(k==='w'||k==='s')go(k==='w'?14:-14)
+ if(k==='a'||k==='d'){yaw+=k==='a'?.09:-.09;draw()}
+}
+update()
+</script></html>
