@@ -1,0 +1,930 @@
+{
+  "earth": {
+    "nodes": 30,
+    "edges": 48,
+    "pairs": 48,
+    "weak": 3,
+    "strong": 17,
+    "cycles": [
+      [
+        "admission",
+        "index",
+        "lookup",
+        "menu",
+        "publish",
+        "rank",
+        "rules",
+        "stage"
+      ],
+      [
+        "candidate",
+        "comparison",
+        "coverage",
+        "forecast",
+        "moment",
+        "owner",
+        "verdict"
+      ]
+    ],
+    "branches": 10,
+    "joins": 18,
+    "degree": [
+      [
+        6,
+        "rules"
+      ],
+      [
+        6,
+        "publish"
+      ],
+      [
+        5,
+        "lookup"
+      ],
+      [
+        5,
+        "base"
+      ],
+      [
+        4,
+        "verdict"
+      ]
+    ],
+    "delta": {
+      "nodes": {
+        "added": [
+          "candidate",
+          "comparison",
+          "coverage",
+          "forecast",
+          "moment",
+          "owner",
+          "verdict"
+        ],
+        "removed": [],
+        "edited": []
+      },
+      "edges": {
+        "added": [
+          [
+            "candidate",
+            "comparison"
+          ],
+          [
+            "candidate",
+            "forecast"
+          ],
+          [
+            "candidate",
+            "verdict"
+          ],
+          [
+            "comparison",
+            "coverage"
+          ],
+          [
+            "coverage",
+            "verdict"
+          ],
+          [
+            "forecast",
+            "coverage"
+          ],
+          [
+            "moment",
+            "forecast"
+          ],
+          [
+            "moment",
+            "verdict"
+          ],
+          [
+            "owner",
+            "candidate"
+          ],
+          [
+            "owner",
+            "moment"
+          ],
+          [
+            "verdict",
+            "owner"
+          ]
+        ],
+        "removed": [],
+        "edited": []
+      }
+    }
+  },
+  "sky": {
+    "nodes": 27,
+    "edges": 58,
+    "pairs": 58,
+    "weak": 1,
+    "strong": 5,
+    "cycles": [
+      [
+        "anchors",
+        "audience",
+        "binding",
+        "contact",
+        "decision",
+        "direction",
+        "evening",
+        "gap",
+        "look",
+        "owner",
+        "parity",
+        "paths",
+        "record",
+        "rehearsal",
+        "rivals",
+        "ruleset",
+        "scope",
+        "score",
+        "site",
+        "takes",
+        "views",
+        "voices",
+        "witness"
+      ]
+    ],
+    "branches": 19,
+    "joins": 17,
+    "degree": [
+      [
+        7,
+        "rehearsal"
+      ],
+      [
+        7,
+        "decision"
+      ],
+      [
+        6,
+        "voices"
+      ],
+      [
+        6,
+        "takes"
+      ],
+      [
+        6,
+        "direction"
+      ]
+    ],
+    "delta": {
+      "nodes": {
+        "added": [
+          "binding",
+          "contact",
+          "evening",
+          "gap",
+          "parity",
+          "rivals",
+          "ruleset",
+          "target",
+          "witness"
+        ],
+        "removed": [],
+        "edited": []
+      },
+      "edges": {
+        "added": [
+          [
+            "binding",
+            "look"
+          ],
+          [
+            "binding",
+            "rehearsal"
+          ],
+          [
+            "contact",
+            "binding"
+          ],
+          [
+            "contact",
+            "views"
+          ],
+          [
+            "decision",
+            "direction"
+          ],
+          [
+            "direction",
+            "rivals"
+          ],
+          [
+            "evening",
+            "gap"
+          ],
+          [
+            "evening",
+            "parity"
+          ],
+          [
+            "gap",
+            "witness"
+          ],
+          [
+            "parity",
+            "record"
+          ],
+          [
+            "rivals",
+            "ruleset"
+          ],
+          [
+            "rivals",
+            "witness"
+          ],
+          [
+            "ruleset",
+            "evening"
+          ],
+          [
+            "ruleset",
+            "parity"
+          ],
+          [
+            "scope",
+            "evening"
+          ],
+          [
+            "scope",
+            "witness"
+          ],
+          [
+            "site",
+            "contact"
+          ],
+          [
+            "takes",
+            "binding"
+          ],
+          [
+            "target",
+            "gap"
+          ],
+          [
+            "voices",
+            "binding"
+          ],
+          [
+            "witness",
+            "decision"
+          ],
+          [
+            "witness",
+            "paths"
+          ]
+        ],
+        "removed": [],
+        "edited": []
+      }
+    }
+  },
+  "aligned": {
+    "aligned": 12,
+    "comparable": [
+      10,
+      14
+    ],
+    "direct": [
+      [
+        [
+          "candidate",
+          "forecast"
+        ],
+        [
+          "takes",
+          "rehearsal"
+        ]
+      ],
+      [
+        [
+          "moment",
+          "forecast"
+        ],
+        [
+          "time",
+          "rehearsal"
+        ]
+      ],
+      [
+        [
+          "owner",
+          "candidate"
+        ],
+        [
+          "owner",
+          "takes"
+        ]
+      ],
+      [
+        [
+          "publish",
+          "judge"
+        ],
+        [
+          "evening",
+          "gap"
+        ]
+      ],
+      [
+        [
+          "publish",
+          "replay"
+        ],
+        [
+          "evening",
+          "parity"
+        ]
+      ],
+      [
+        [
+          "replay",
+          "record"
+        ],
+        [
+          "parity",
+          "record"
+        ]
+      ],
+      [
+        [
+          "rules",
+          "publish"
+        ],
+        [
+          "scope",
+          "evening"
+        ]
+      ]
+    ],
+    "reverse": [
+      [
+        [
+          "owner",
+          "candidate"
+        ],
+        [
+          "owner",
+          "takes"
+        ]
+      ]
+    ],
+    "via": [
+      [
+        [
+          [
+            "judge",
+            "record"
+          ],
+          [
+            "gap",
+            "witness",
+            "decision",
+            "record"
+          ]
+        ],
+        [
+          [
+            "publish",
+            "record"
+          ],
+          [
+            "evening",
+            "parity",
+            "record"
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            "takes",
+            "owner"
+          ],
+          [
+            "candidate",
+            "verdict",
+            "owner"
+          ]
+        ],
+        [
+          [
+            "ruleset",
+            "evening"
+          ],
+          [
+            "edit",
+            "admission",
+            "rules",
+            "publish"
+          ]
+        ],
+        [
+          [
+            "ruleset",
+            "parity"
+          ],
+          [
+            "edit",
+            "admission",
+            "rules",
+            "publish",
+            "replay"
+          ]
+        ],
+        [
+          [
+            "contact",
+            "views"
+          ],
+          [
+            "touch",
+            "request",
+            "selection"
+          ]
+        ]
+      ]
+    ]
+  },
+  "strict": {
+    "aligned": 7,
+    "comparable": [
+      1,
+      4
+    ],
+    "direct": [
+      [
+        [
+          "owner",
+          "candidate"
+        ],
+        [
+          "owner",
+          "takes"
+        ]
+      ]
+    ],
+    "reverse": [
+      [
+        [
+          "owner",
+          "candidate"
+        ],
+        [
+          "owner",
+          "takes"
+        ]
+      ]
+    ],
+    "via": [
+      [],
+      [
+        [
+          [
+            "takes",
+            "owner"
+          ],
+          [
+            "candidate",
+            "verdict",
+            "owner"
+          ]
+        ],
+        [
+          [
+            "contact",
+            "views"
+          ],
+          [
+            "touch",
+            "request",
+            "selection"
+          ]
+        ]
+      ]
+    ]
+  },
+  "leaveOneOut": {
+    "rules": 6,
+    "selection": 7,
+    "touch": 7,
+    "owner": 6,
+    "candidate": 5,
+    "replay": 5,
+    "judge": 6,
+    "publish": 4,
+    "edit": 7,
+    "record": 6,
+    "forecast": 5,
+    "moment": 6
+  },
+  "fixed": {
+    "aligned": 5,
+    "comparable": [
+      2,
+      4
+    ],
+    "direct": [
+      [
+        [
+          "publish",
+          "record"
+        ],
+        [
+          "owner",
+          "record"
+        ]
+      ]
+    ],
+    "reverse": [],
+    "via": [
+      [
+        [
+          [
+            "rules",
+            "publish"
+          ],
+          [
+            "scope",
+            "witness",
+            "decision",
+            "owner"
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            "takes",
+            "owner"
+          ],
+          [
+            "edit",
+            "admission",
+            "rules",
+            "publish"
+          ]
+        ]
+      ]
+    ]
+  },
+  "fixedOverlay": {
+    "nodes": 52,
+    "edges": 105,
+    "pairs": 105,
+    "weak": 2,
+    "strong": 16,
+    "cycles": [
+      [
+        "e-admission",
+        "e-edit",
+        "e-index",
+        "e-judge",
+        "e-lookup",
+        "e-menu",
+        "e-publish",
+        "e-rank",
+        "e-record",
+        "e-replay",
+        "e-rules",
+        "e-selection",
+        "e-stage",
+        "s-anchors",
+        "s-audience",
+        "s-binding",
+        "s-contact",
+        "s-decision",
+        "s-direction",
+        "s-evening",
+        "s-gap",
+        "s-look",
+        "s-parity",
+        "s-paths",
+        "s-rehearsal",
+        "s-rivals",
+        "s-ruleset",
+        "s-score",
+        "s-site",
+        "s-voices",
+        "s-witness"
+      ],
+      [
+        "e-candidate",
+        "e-comparison",
+        "e-coverage",
+        "e-forecast",
+        "e-moment",
+        "e-owner",
+        "e-verdict"
+      ]
+    ],
+    "branches": 28,
+    "joins": 33,
+    "degree": [
+      [
+        10,
+        "e-rules"
+      ],
+      [
+        10,
+        "e-publish"
+      ],
+      [
+        8,
+        "e-selection"
+      ],
+      [
+        7,
+        "s-rehearsal"
+      ],
+      [
+        7,
+        "s-decision"
+      ]
+    ],
+    "cutVertices": {
+      "e-selection": [
+        7,
+        9,
+        35
+      ],
+      "s-gap": [
+        1,
+        7,
+        43
+      ],
+      "s-rehearsal": [
+        1,
+        7,
+        43
+      ]
+    }
+  },
+  "overlay": {
+    "nodes": 45,
+    "edges": 99,
+    "pairs": 99,
+    "weak": 1,
+    "strong": 12,
+    "cycles": [
+      [
+        "e-admission",
+        "e-candidate",
+        "e-comparison",
+        "e-coverage",
+        "e-edit",
+        "e-forecast",
+        "e-index",
+        "e-judge",
+        "e-lookup",
+        "e-menu",
+        "e-moment",
+        "e-owner",
+        "e-publish",
+        "e-rank",
+        "e-record",
+        "e-replay",
+        "e-request",
+        "e-rules",
+        "e-selection",
+        "e-stage",
+        "e-touch",
+        "e-verdict",
+        "s-anchors",
+        "s-audience",
+        "s-binding",
+        "s-decision",
+        "s-direction",
+        "s-look",
+        "s-paths",
+        "s-rivals",
+        "s-score",
+        "s-site",
+        "s-voices",
+        "s-witness"
+      ]
+    ],
+    "branches": 27,
+    "joins": 32,
+    "degree": [
+      [
+        9,
+        "e-rules"
+      ],
+      [
+        8,
+        "e-selection"
+      ],
+      [
+        8,
+        "e-forecast"
+      ],
+      [
+        8,
+        "e-candidate"
+      ],
+      [
+        7,
+        "s-decision"
+      ]
+    ],
+    "cutVertices": {
+      "e-judge": [
+        1,
+        43
+      ]
+    }
+  },
+  "strictOverlay": {
+    "nodes": 50,
+    "edges": 105,
+    "pairs": 105,
+    "weak": 1,
+    "strong": 15,
+    "cycles": [
+      [
+        "e-admission",
+        "e-candidate",
+        "e-comparison",
+        "e-coverage",
+        "e-forecast",
+        "e-index",
+        "e-judge",
+        "e-lookup",
+        "e-menu",
+        "e-moment",
+        "e-owner",
+        "e-publish",
+        "e-rank",
+        "e-replay",
+        "e-request",
+        "e-rules",
+        "e-selection",
+        "e-stage",
+        "e-touch",
+        "e-verdict",
+        "s-anchors",
+        "s-audience",
+        "s-binding",
+        "s-decision",
+        "s-direction",
+        "s-evening",
+        "s-look",
+        "s-paths",
+        "s-record",
+        "s-rehearsal",
+        "s-rivals",
+        "s-ruleset",
+        "s-score",
+        "s-site",
+        "s-voices",
+        "s-witness"
+      ]
+    ],
+    "branches": 29,
+    "joins": 35,
+    "degree": [
+      [
+        10,
+        "e-rules"
+      ],
+      [
+        9,
+        "e-candidate"
+      ],
+      [
+        8,
+        "e-selection"
+      ],
+      [
+        7,
+        "s-rehearsal"
+      ],
+      [
+        7,
+        "s-decision"
+      ]
+    ],
+    "cutVertices": {
+      "e-admission": [
+        1,
+        48
+      ],
+      "e-judge": [
+        1,
+        48
+      ],
+      "s-rehearsal": [
+        1,
+        48
+      ]
+    }
+  },
+  "leaveOneOutComponents": {
+    "rules": 1,
+    "selection": 1,
+    "touch": 1,
+    "owner": 1,
+    "candidate": 1,
+    "replay": 1,
+    "judge": 1,
+    "publish": 1,
+    "edit": 1,
+    "record": 1,
+    "forecast": 1,
+    "moment": 1
+  },
+  "strictLeaveOneOutComponents": {
+    "rules": 1,
+    "selection": 1,
+    "touch": 1,
+    "owner": 1,
+    "candidate": 1,
+    "replay": 1,
+    "judge": 1
+  },
+  "withoutSelection": {
+    "nodes": 46,
+    "edges": 99,
+    "pairs": 99,
+    "weak": 1,
+    "strong": 14,
+    "cycles": [
+      [
+        "e-admission",
+        "e-candidate",
+        "e-comparison",
+        "e-coverage",
+        "e-edit",
+        "e-forecast",
+        "e-index",
+        "e-judge",
+        "e-lookup",
+        "e-menu",
+        "e-moment",
+        "e-owner",
+        "e-publish",
+        "e-rank",
+        "e-record",
+        "e-replay",
+        "e-rules",
+        "e-stage",
+        "e-touch",
+        "e-verdict",
+        "s-anchors",
+        "s-audience",
+        "s-binding",
+        "s-decision",
+        "s-direction",
+        "s-look",
+        "s-paths",
+        "s-rivals",
+        "s-score",
+        "s-site",
+        "s-views",
+        "s-voices",
+        "s-witness"
+      ]
+    ],
+    "branches": 26,
+    "joins": 33,
+    "degree": [
+      [
+        9,
+        "e-rules"
+      ],
+      [
+        8,
+        "e-forecast"
+      ],
+      [
+        8,
+        "e-candidate"
+      ],
+      [
+        7,
+        "s-decision"
+      ],
+      [
+        7,
+        "e-record"
+      ]
+    ],
+    "cutVertices": {
+      "e-judge": [
+        1,
+        44
+      ],
+      "e-touch": [
+        9,
+        36
+      ]
+    }
+  }
+}
