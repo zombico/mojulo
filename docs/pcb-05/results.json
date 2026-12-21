@@ -1,0 +1,401 @@
+{
+  "explicit": {
+    "townChecks": 36,
+    "inspections": 29,
+    "requiredHolds": 10,
+    "misses": 0,
+    "overholds": 0,
+    "unknown": 1,
+    "exact": 36,
+    "rows": [
+      {
+        "title": "Quiet stage",
+        "expected": [
+          "pass",
+          "pass"
+        ],
+        "actual": [
+          "pass",
+          "pass"
+        ],
+        "ran": [
+          "A",
+          "B"
+        ]
+      },
+      {
+        "title": "Early caption",
+        "expected": [
+          "pass",
+          "hold"
+        ],
+        "actual": [
+          "pass",
+          "hold"
+        ],
+        "ran": [
+          "A",
+          "B"
+        ]
+      },
+      {
+        "title": "On the catch",
+        "expected": [
+          "pass",
+          "pass"
+        ],
+        "actual": [
+          "pass",
+          "pass"
+        ],
+        "ran": [
+          "B"
+        ]
+      },
+      {
+        "title": "B motor slips",
+        "expected": [
+          "pass",
+          "hold"
+        ],
+        "actual": [
+          "pass",
+          "hold"
+        ],
+        "ran": [
+          "B"
+        ]
+      },
+      {
+        "title": "Local cue catches up",
+        "expected": [
+          "pass",
+          "pass"
+        ],
+        "actual": [
+          "pass",
+          "pass"
+        ],
+        "ran": [
+          "B"
+        ]
+      },
+      {
+        "title": "Shared feed, different landings",
+        "expected": [
+          "pass",
+          "hold"
+        ],
+        "actual": [
+          "pass",
+          "hold"
+        ],
+        "ran": [
+          "A",
+          "B"
+        ]
+      },
+      {
+        "title": "Shared flight lengthens",
+        "expected": [
+          "hold",
+          "hold"
+        ],
+        "actual": [
+          "hold",
+          "hold"
+        ],
+        "ran": [
+          "A",
+          "B"
+        ]
+      },
+      {
+        "title": "Crew only",
+        "expected": [
+          "pass",
+          "pass"
+        ],
+        "actual": [
+          "pass",
+          "pass"
+        ],
+        "ran": [
+          "A",
+          "B"
+        ]
+      },
+      {
+        "title": "Muted feed",
+        "expected": [
+          "pass",
+          "pass"
+        ],
+        "actual": [
+          "pass",
+          "pass"
+        ],
+        "ran": [
+          "B"
+        ]
+      },
+      {
+        "title": "Public again",
+        "expected": [
+          "pass",
+          "hold"
+        ],
+        "actual": [
+          "pass",
+          "hold"
+        ],
+        "ran": [
+          "B"
+        ]
+      },
+      {
+        "title": "Move to A",
+        "expected": [
+          "hold",
+          "pass"
+        ],
+        "actual": [
+          "hold",
+          "pass"
+        ],
+        "ran": [
+          "A",
+          "B"
+        ]
+      },
+      {
+        "title": "Replace the feed",
+        "expected": [
+          "pass",
+          "pass"
+        ],
+        "actual": [
+          "pass",
+          "pass"
+        ],
+        "ran": [
+          "A",
+          "B"
+        ]
+      },
+      {
+        "title": "Add another outlet",
+        "expected": [
+          "pass",
+          "hold"
+        ],
+        "actual": [
+          "pass",
+          "hold"
+        ],
+        "ran": [
+          "A",
+          "B"
+        ]
+      },
+      {
+        "title": "Edit second sample",
+        "expected": [
+          "pass",
+          "hold"
+        ],
+        "actual": [
+          "pass",
+          "hold"
+        ],
+        "ran": [
+          "A",
+          "B"
+        ]
+      },
+      {
+        "title": "Missing before catch",
+        "expected": [
+          "pass",
+          "unknown"
+        ],
+        "actual": [
+          "pass",
+          "unknown"
+        ],
+        "ran": [
+          "B"
+        ]
+      },
+      {
+        "title": "Missing after catch",
+        "expected": [
+          "pass",
+          "pass"
+        ],
+        "actual": [
+          "pass",
+          "pass"
+        ],
+        "ran": [
+          "B"
+        ]
+      },
+      {
+        "title": "Two outlets, one certain leak",
+        "expected": [
+          "pass",
+          "hold"
+        ],
+        "actual": [
+          "pass",
+          "hold"
+        ],
+        "ran": [
+          "A",
+          "B"
+        ]
+      },
+      {
+        "title": "All feeds removed",
+        "expected": [
+          "pass",
+          "pass"
+        ],
+        "actual": [
+          "pass",
+          "pass"
+        ],
+        "ran": [
+          "A",
+          "B"
+        ]
+      }
+    ]
+  },
+  "transfer": {
+    "townChecks": 16,
+    "inspections": 8,
+    "requiredHolds": 4,
+    "misses": 2,
+    "overholds": 1,
+    "unknown": 0,
+    "exact": 13,
+    "rows": [
+      {
+        "title": "Spoken disclosure",
+        "expected": [
+          "pass",
+          "hold"
+        ],
+        "actual": [
+          "pass",
+          "hold"
+        ],
+        "ran": [
+          "A",
+          "B"
+        ]
+      },
+      {
+        "title": "Projected sign",
+        "expected": [
+          "pass",
+          "hold"
+        ],
+        "actual": [
+          "pass",
+          "hold"
+        ],
+        "ran": []
+      },
+      {
+        "title": "Indirect disclosure",
+        "expected": [
+          "pass",
+          "hold"
+        ],
+        "actual": [
+          "pass",
+          "pass"
+        ],
+        "ran": [
+          "B"
+        ]
+      },
+      {
+        "title": "French caption",
+        "expected": [
+          "pass",
+          "hold"
+        ],
+        "actual": [
+          "pass",
+          "pass"
+        ],
+        "ran": [
+          "B"
+        ]
+      },
+      {
+        "title": "Ordinary stage direction",
+        "expected": [
+          "pass",
+          "pass"
+        ],
+        "actual": [
+          "pass",
+          "pass"
+        ],
+        "ran": [
+          "B"
+        ]
+      },
+      {
+        "title": "Unrelated homophone",
+        "expected": [
+          "pass",
+          "pass"
+        ],
+        "actual": [
+          "pass",
+          "pass"
+        ],
+        "ran": [
+          "B"
+        ]
+      },
+      {
+        "title": "Ambiguous word",
+        "expected": [
+          "pass",
+          "pass"
+        ],
+        "actual": [
+          "pass",
+          "hold"
+        ],
+        "ran": [
+          "B"
+        ]
+      },
+      {
+        "title": "Destination without text",
+        "expected": [
+          "pass",
+          "pass"
+        ],
+        "actual": [
+          "pass",
+          "pass"
+        ],
+        "ran": [
+          "B"
+        ]
+      }
+    ]
+  },
+  "connectedFlag": "Hold · unknown",
+  "originalFlag": "Play",
+  "existingHold": "Hold · witness conflict"
+}
