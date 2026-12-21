@@ -1,0 +1,229 @@
+{
+  "htmlSHA256": "abbecafba3573ebc0d82a3663cc3066735aa15ad30e147f2125538a619caa085",
+  "adapter": "swiftshader",
+  "submitted": true,
+  "network": [],
+  "blocked": "Protected route",
+  "undo": true,
+  "ticks": [
+    0,
+    40,
+    40,
+    160,
+    160,
+    60,
+    80
+  ],
+  "marks": [
+    {
+      "x": 1.5,
+      "z": 5,
+      "yaw": -0.13,
+      "foot": -1,
+      "strength": 0.690673909088977,
+      "transfer": false,
+      "life": 19.733540259685057,
+      "left": 1
+    },
+    {
+      "x": 1.5,
+      "z": 5.5,
+      "yaw": -0.13,
+      "foot": -1,
+      "strength": 0.34462578373026115,
+      "transfer": false,
+      "life": 19.692901927443497,
+      "left": 1
+    }
+  ],
+  "coldLoad": true,
+  "rain": {
+    "ticks": 40,
+    "rainingCells": 4488,
+    "start": 707.133476868363,
+    "input": 6.732,
+    "pour": 0,
+    "end": 713.8654768683624,
+    "residual": 5.977440764581843e-13,
+    "maxError": {
+      "W": 0,
+      "d": 6.245004513516506e-16,
+      "q": 2.7755575615628914e-16
+    },
+    "referenceMarks": [
+      {
+        "strength": 0.690673909088977,
+        "left": 1,
+        "transfer": false
+      }
+    ]
+  },
+  "dry": {
+    "ticks": 120,
+    "rainingCells": 0,
+    "start": 713.8654768683624,
+    "input": 0,
+    "pour": 0,
+    "end": 713.8654768683662,
+    "residual": 3.751665644813329e-12,
+    "maxError": {
+      "W": 0,
+      "d": 1.9477781713905795e-10,
+      "q": 4.266799934204979e-10
+    },
+    "referenceMarks": [
+      {
+        "strength": 0.690673909088977,
+        "left": 0.6959491342636639,
+        "transfer": false
+      },
+      {
+        "strength": 0.34462578373026115,
+        "left": 0.6953216939734732,
+        "transfer": false
+      }
+    ]
+  },
+  "relocation": {
+    "ticks": 20,
+    "rainingCells": 0,
+    "start": 713.8654768683624,
+    "input": 0,
+    "pour": 0,
+    "end": 713.8654768683621,
+    "residual": 3.410605131648481e-13,
+    "maxError": {
+      "W": 0,
+      "d": 2.220446049250313e-16,
+      "q": 1.6653345369377348e-16
+    },
+    "referenceMarks": [
+      {
+        "strength": 0.690673909088977,
+        "left": 0.9493248557106106,
+        "transfer": false
+      },
+      {
+        "strength": 0.34462578373026115,
+        "left": 0.9492202823289122,
+        "transfer": false
+      }
+    ]
+  },
+  "secondRain": {
+    "ticks": 20,
+    "rainingCells": 4488,
+    "start": 713.8654768683621,
+    "input": 3.366,
+    "pour": 0,
+    "end": 717.23147686837,
+    "residual": 7.94342369658807e-12,
+    "maxError": {
+      "W": 0,
+      "d": 8.881784197001252e-16,
+      "q": 2.14064876935538e-15
+    },
+    "referenceMarks": [
+      {
+        "strength": 0.690673909088977,
+        "left": 0.8868248557106098,
+        "transfer": false
+      },
+      {
+        "strength": 0.34462578373026115,
+        "left": 0.8867202823289113,
+        "transfer": false
+      }
+    ]
+  },
+  "resumeDry": true,
+  "roof": {
+    "old": {
+      "index": 5242,
+      "height": 0.04,
+      "cover": false,
+      "collision": false,
+      "rain": true,
+      "wetness": 0.48000000000000015,
+      "depth": 0.0030000000016937025,
+      "material": "sand",
+      "region": "coast",
+      "softness": 0.42,
+      "clay": 0.35687937990277674
+    },
+    "new": {
+      "index": 6780,
+      "height": 0.04,
+      "cover": true,
+      "collision": false,
+      "rain": false,
+      "wetness": 0.8666666666666669,
+      "depth": 0.0060000000057059515,
+      "material": "sand",
+      "region": "coast",
+      "softness": 0.42,
+      "clay": 0.2799919313578633
+    }
+  },
+  "replay": true,
+  "importedJSON": true,
+  "offlineHTML": true,
+  "postCollision": true,
+  "pour": {
+    "ticks": 27,
+    "rainingCells": 0,
+    "start": 707.133476868363,
+    "input": 0,
+    "pour": 0.16,
+    "end": 707.2934768683631,
+    "residual": 8.185119249048967e-14,
+    "maxError": {
+      "W": 0,
+      "d": 1.6653345369377348e-16,
+      "q": 1.6653345369377348e-16
+    },
+    "referenceMarks": [
+      {
+        "strength": 0.6649999999999999,
+        "left": 0.927777777777778,
+        "transfer": true
+      },
+      {
+        "strength": 0.504,
+        "left": 0.9500000000000002,
+        "transfer": true
+      },
+      {
+        "strength": 0.3751999999999999,
+        "left": 0.9722222222222223,
+        "transfer": true
+      },
+      {
+        "strength": 0.2721599999999999,
+        "left": 0.9944444444444445,
+        "transfer": true
+      }
+    ]
+  },
+  "waterToStone": [
+    {
+      "depth": 0,
+      "strengths": []
+    },
+    {
+      "depth": 0.036200646196469,
+      "strengths": [
+        0.6649999999999999,
+        0.504,
+        0.3751999999999999,
+        0.2721599999999999
+      ]
+    }
+  ],
+  "atomicRejections": 5,
+  "samePointStrength": [
+    0.3453369545444885,
+    0.690673909088977
+  ],
+  "expiredStayGone": true
+}

@@ -1,0 +1,51 @@
+{
+  "crossing": [
+    0.36073333333333424,
+    0.2535866666666672,
+    0.16553600000000027
+  ],
+  "reference": {
+    "dry sand": 1,
+    "one second of rain": 4,
+    "retention and softness": 13,
+    "low strength cutoff": 3,
+    "water to stone": 6,
+    "transfer competes with pressure": 6,
+    "drying and rewetting": 7,
+    "marks in sustained rain": 5,
+    "bounded history": 41,
+    "short ticks": 50
+  },
+  "downpourAndShelter": true,
+  "tuningUndo": true,
+  "walkAndReload": true,
+  "route": [
+    -0.8,
+    -4.573999999999993,
+    -0.8
+  ],
+  "hardMarks": 0,
+  "softMarks": 5,
+  "sha256": "c7acba379cfc7b1b7564438c652caf5350995870115dbc7ed63cb974eaf40636",
+  "seed": 73613,
+  "sourceSteps": 136,
+  "adapter": "swiftshader",
+  "handoff": {
+    "retained": 5,
+    "control": [
+      0.7688849999999999,
+      0.75951,
+      0.74951,
+      0.7401350000000001
+    ],
+    "treatment": [
+      0.256295,
+      0.25317,
+      0.24983666666666665,
+      0.24671166666666666
+    ]
+  },
+  "coldReload": true,
+  "networkRequests": [],
+  "webgpuSubmitted": true
+}

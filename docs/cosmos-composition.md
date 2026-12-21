@@ -23,7 +23,13 @@ Start every reconstruction handoff at L1. The map of the implementation stays in
 
 This extends the separation of routing, vocabulary and disclosure in forward_context. The routing index can remain stable while the interpretation changes. Keep the difference between proposals and measurements explicit in every register. Preserve the distinction between an advisory finding and an edit that was refused. Never infer behaviour from an import. Each inferred responsibility must lead back to evidence or be labelled as a design goal. The [interpretation board](cosmos-composition/l1/) is a view for reviewers. Hand an agent the L1 brief alone.
 
+### What stays deterministic
+
+The same invitation may produce two different coasts. Neither the layout nor the visual expression of sand is a compatibility contract. Hold observations constant for identical physical inputs and calibrated parameters, within stated tolerances. Test how sand interacts with exposure, moisture, stone, feet and shelter. Fix the state, simulation clock, seed and edit history when comparing repeated runs of one accepted artifact. Image quality has its own reference review. It does not require matching pixels across worlds.
+
 ### There is no engine
+
+An independent artifact can include a rendering and simulation runtime assembled from a template or authored for the occasion. Independence concerns what a player must install and what services must remain available after export.
 
 Can a specialist leave behind enough knowledge, instruments and feedback for an unfamiliar agent to do competent work, then for another to continue it without a private conversation? This is the test of transferable expertise. Game creation is the first application.
 
@@ -95,7 +101,8 @@ For a pump move, trace affected ports, pipes, supports, contact, nearby clearanc
 
 00. **[Distillation](cosmos-composition/README.md) — pilot complete, source edit passed, shared world unproved.** Trace an ordinary request, classify what to keep, express as knowledge, derive or retire, and attempt a blind handoff. Record a reproducible failure before redesigning a workflow.
 00.5. **[PCB](cosmos-composition/pcb/).** Inventory the reference revision, label relationships by evidence and overlay real runs. Freeze the original before drawing competing arrangements. Test which decisions a fresh agent can reconstruct from the map and specimens.
-01. **Mandala.** Establish one editable world with Rupa. Inventory the available fields. Ask for coastal rain, softer soil except stone, then elapsed drying time. Prove region scope, time units, replay, undo and a blocked edit across a fresh session. Explicitly report unsupported effects.
+00.6. **[Distill the surface laws](cosmos-composition/coasts/).** Give independent agents the same relationships, tuning and invariants. Compare against the original implementation and visual specimens. Keep art direction open. Defer character construction.
+01. **[Mandala](cosmos-composition/mandala/) — coastal slice verified.** Establish one editable world with Rupa. Inventory the available fields. Ask for coastal rain, softer soil except stone, then elapsed drying time. Prove region scope, time units, replay, undo and a blocked edit across a fresh session. Explicitly report unsupported effects.
 02. **Rendrant.** Compose a CPU drawing, inspect a named surface, revise it and prove unrelated regions survived. Review the ladder visually.
 03. **Parity.** Repeat the handoff with different agent capabilities, CLI and MCP. Record which steps depend on vision, tools or prior vocabulary.
 04. **Freestyle.** Compare the following matched trials against guided authoring using the same primitives and saved state.
