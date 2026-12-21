@@ -1,0 +1,2 @@
+W 19 FTG => FGT F none
+L 19 FGV signal=clear => FGV F none

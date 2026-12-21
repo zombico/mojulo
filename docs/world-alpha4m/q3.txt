@@ -1,0 +1,2 @@
+R 18 FG fog=0 => FG G none
+H 19 FG fog=1 => FG F none

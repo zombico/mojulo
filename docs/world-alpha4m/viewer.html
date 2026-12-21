@@ -1,0 +1,64 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Bellwater · After the handoff</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;background:#0b141e;color:#f3ecde;font:15px/1.5 system-ui;max-width:1550px;padding:2vw 4vw}header,.bar,nav{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}small,summary{font:12px/1.45 monospace;color:#ffca8e;letter-spacing:.07em}h1,h2{font:42px Georgia;margin:6px 0}h2{font-size:26px}p{color:#bdccda;margin:7px 0}button,select{font:14px system-ui;color:inherit;background:#192937;border:1px solid #394858;border-radius:7px;padding:7px 11px;cursor:pointer}button:hover,button:focus-visible,button.on{outline:2px solid #ffc47c;outline-offset:1px}#rail{display:flex;gap:5px;margin:16px 2px}#rail button{flex:1;min-width:0;padding:6px 2px}#rail .on{background:#f1c38e;color:#081621}
+main{display:grid;grid-template-columns:minmax(0,1.72fr) minmax(320px,1fr);gap:20px;margin:17px 0}aside,article{background:#142331;border-radius:13px;padding:17px}#map{position:relative;aspect-ratio:16/9;background:radial-gradient(#284359,#122432);border-radius:13px;background-size:cover}.pin{position:absolute;transform:translate(-50%,-50%);padding:0;width:clamp(18px,2.4vw,33px);aspect-ratio:1;border-radius:50%;border:1px solid #ffffffe0;color:#0e151a;font:bold 13px monospace;box-shadow:0 2px 6px #0008}.pin.on{outline:3px solid #fff;outline-offset:3px}.pin:hover{z-index:2}
+hr{border:0;border-top:1px solid #344651;margin:15px 0}.legend,footer{font-size:13px;color:#adbfcd;margin:10px 0}i{display:inline-block;width:10px;height:10px;margin:0 4px 0 9px}.time{display:flex;align-items:center;gap:14px;margin-top:12px}input{flex:1;min-width:0;accent-color:#ecc38c}#meter{display:flex;height:9px;border-radius:5px;overflow:hidden;margin-top:13px}#metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}#metrics div{font-size:13px;color:#bdcbd4}b{font-size:24px;display:block;font-weight:500;color:#fff4df}#change{font-size:19px;color:#8ce2d2}#trail{display:flex;gap:4px}#trail button{flex:1;min-width:0;padding:3px 0;font:12px monospace}summary{cursor:pointer}pre{white-space:pre-wrap;overflow-wrap:anywhere;color:#8ce2d2}#handoff{margin:15px 0}#handoff p{max-width:90ch}#status{color:#a6e0cb}#note{min-height:44px}#stats{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:920px){main,#stats{grid-template-columns:minmax(0,1fr)}body{padding:14px}h1{font-size:32px}.pin{font-size:10px}#rail button{font-size:12px}#rail{gap:3px}aside{padding:14px}}
+</style>
+<header><div><small>MOJULO　 /　 04M　 ·　 PERSISTENT DECISIONS</small><h1>After the handoff</h1></div><select id=jump aria-label="Jump to event"></select></header>
+<p>Follow one evening through twelve revisions. Choose a revision above the map, then a place and time to inspect its decision.</p>
+<div id=rail></div>
+<nav><h2 id=title></h2><div><button id=prev>← Earlier</button> <button id=next>Later →</button></div></nav>
+<p id=note></p>
+<main><section><div id=map></div><div class=time><label for=time id=tick></label><input type=range id=time min=0 max=30 value=19><select aria-label="Place" id=place></select></div>
+<div class=legend><i style="background:#98adbf"></i>Untouched <i style="background:#86dcca"></i>Cache hit <i style="background:#ffc17f"></i>Evaluated　·　Letters show accents at the chosen step.</div>
+<p class=legend>F festival　 G guide　 T trade　 V vigil　 ? open　 – none</p>
+</section>
+<aside><small>THIS REVISION　 /　 400 DECISIONS</small><div id=meter></div><div id=metrics></div><p id=status></p><hr>
+<small id=site></small><h2 id=change></h2><p id=detail></p><p id=choice></p>
+<div id=trail></div><p class=legend>Accent at this place and time, from the inherited state through revision 12.</p><hr>
+<small>ACTIVE RULES & READINGS</small><p id=active></p><p id=expired></p></aside></main>
+<div id=stats><article><small>FULL REPLAY CHECK</small><p id=check></p></article><article><small>SIMULATED CREATOR</small><p id=quality></p></article></div>
+<article id=handoff><details><summary>THE THREE DIRECTORS　 /　 EVIDENCE & RULES</summary><section id=evidence></section></details></article>
+<footer>Illustrative map with recorded decisions. Each revision ran in a fresh process. No current model calls. The measured work excludes initial indexing, storage and verification. The reference checks exact execution separately from artistic agreement.</footer>
+<script>
+const data=/*DATA*/, $=s=>document.querySelector(s), tags=['Untouched','Cache hit','Evaluated'],colors=['#98adbf','#86dcca','#ffc17f']
+let rev=7,t=19,site='W'
+const msg=['The inherited 4L evening has four incorrect festival permissions at the pier. The choices there are open.','Director 1 extends the privacy duty to the pier. Check step 12 to see the menu narrow.','Privacy expires at the pier on steps 10–16. The old restriction must stop withholding festival.','Director 2 welcomes the crossing with festival lights wherever permitted. A signal still takes precedence.','Fog changes the passage requirement at the gates. It leaves the commission intact.','Director 3 prefers guide light at both approaches during the escort. The arches keep their welcome.','The privacy readings return to their original values. Prior decisions are available again.','The escort expires. Both gates return to the welcome while the independent fog duty remains.','The welcome ends. Fog is still present, so some combinations have never been evaluated before.','Original visibility returns. The pier repair remains in force.','A new commission repeats the earlier welcome. The authority is new, but every affected result is already available.','The new commission lapses. Previously computed results restore the ordinary crossing.','No new edits or expirations. The machine performs no decision evaluations.']
+const names={pier:'Pier privacy',release:'Privacy release',welcome:'Welcome',mist:'Fog',escort:'Escort',encore:'Second welcome'},letters={F:'Festival',T:'Trade',V:'Vigil',G:'Guide','?':'Open','-':'None'}
+const buttons=data.log.map((r,i)=>{let b=document.createElement('button');b.textContent=i;b.title=r.name;b.onclick=()=>show(i);$('#rail').append(b);$('#jump').add(new Option(i+' · '+r.name,i));return b})
+function show(v){
+rev=(v+13)%13
+const r=data.log[rev],d=data.rows[rev],before=data.rows[Math.max(0,rev-1)]
+$('#jump').value=rev;buttons.forEach((b,j)=>b.className=j===rev?'on':'')
+$('#title').textContent=rev+'　/　'+r.name;$('#note').textContent=msg[rev]
+const map=$('#map');map.replaceChildren();const place=$('#place');place.replaceChildren()
+let visible=data.tickets.map((x,i)=>x.time===t?i:-1).filter(i=>i>=0)
+if(!visible.some(i=>data.tickets[i].site===site))site=data.tickets[visible[0]].site
+const kind=i=>rev===0||d.receipt.misses.includes(i)?2:d.receipt.hits.includes(i)?1:0
+for(let i of visible){
+ let s=data.tickets[i].site,p=data.places[s],b=document.createElement('button');place.add(new Option(p.name,s));b.className='pin '+(s===site?'on':'');b.title=p.name+' · '+tags[kind(i)];b.style.cssText='left:'+p.x/9.6+'%;top:'+p.y/5.4+'%;background:'+colors[kind(i)];b.textContent=d.values[i][2];b.onclick=()=>{site=s;show(rev)};map.append(b)}
+place.value=site;$('#tick').textContent='Step '+t;$('#time').value=t
+let nums=[r.untouched,r.hits,r.evaluated]
+$('#meter').innerHTML=nums.map((n,i)=>'<div style="background:'+colors[i]+';width:'+n/4+'%"></div>').join('')
+$('#metrics').innerHTML=nums.map((n,i)=>'<div><b>'+n+'</b>'+tags[i]+'</div>').join('')
+$('#status').textContent=r.changed+' outputs changed · '+r.entries+' stored results'
+let id=visible.find(i=>data.tickets[i].site===site),[m,path,y]=d.values[id],a=before.values[id],g=d.truth[id]
+$('#site').textContent=data.places[site].name+' · '+tags[kind(id)]
+$('#change').textContent=letters[a[2]]+' → '+letters[y]
+$('#detail').textContent='Allowed '+(m||'–')+' · Passage '+path+' · Creator '+letters[g[2]]
+$('#choice').textContent='Prior menu '+(a[0]||'–')+' · Prior passage '+a[1]
+$('#trail').replaceChildren(...data.rows.map((row,i)=>{let b=document.createElement('button');b.textContent=row.values[id][2];b.title='Revision '+i;b.className=i===rev?'on':'';b.onclick=()=>show(i);return b}))
+$('#active').textContent=r.active.map(k=>names[k]).join(' · ')||'Inherited policies only'
+$('#expired').textContent=r.expired.length?'Released · '+r.expired.map(k=>names[k]).join(', '):'No releases'
+$('#check').textContent=r.stale+' differences in menus, passage and accents. '+(rev?'Keeping the preceding revision unchanged would leave '+r.staleNoUpdate+' stale outputs.':'This is the cold start.')
+$('#quality').textContent=r.right+' correct · '+r.wrong+' wrong · '+r.open+' open · '+r.menuErrors+' incorrect menus.'
+}
+if(data.image)$('#map').style.backgroundImage='url('+data.image+')'
+$('#jump').onchange=e=>{let v=+e.target.value;site=[1,2,6].includes(v)?'P':'W';t=site==='P'?12:19;show(v)}
+$('#time').oninput=e=>{t=+e.target.value;show(rev)}
+$('#place').onchange=e=>{site=e.target.value;show(rev)}
+$('#next').onclick=()=>show(rev+1);$('#prev').onclick=()=>show(rev-1)
+data.rules.forEach((r,i)=>{let div=document.createElement('div'),h=document.createElement('h2'),p=document.createElement('p'),pre=document.createElement('pre');h.textContent='Director '+(i+1)+' · '+(r.sites?r.sites+' prefer '+r.prefer:'Pier restrictions');p.textContent=r.why;pre.textContent=data.replies[i];div.append(h,p,pre);$('#evidence').append(div)})
+show(7)
+</script></html>

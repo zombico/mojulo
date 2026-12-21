@@ -1,0 +1,1 @@
+{"block":["active","unknown","confirmation"],"why":"Both comparisons remove F and leave T. This matches the neighbouring privacy rule, which also covers active privacy. The expired record permits F, and there is no evidence to restrict clear privacy."}

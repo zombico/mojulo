@@ -1,0 +1,2 @@
+P 12 FT privacy=confirmation => T T none
+P 12 FT privacy=unknown => T T none
