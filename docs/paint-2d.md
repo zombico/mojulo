@@ -671,6 +671,14 @@ that the head stood dark and warm on a cool sky.
 The text did not catch everything. The first reveal showed a strip of wall
 between the neck and the throat that read as two legs, a mane of shards and a
 jaw like a strap; each area's numbers had been as intended. Two revisions were
-made after looking and are in the script as it stands. A reading that would
-catch such a gap, such as the count of separate dark shapes inside a thing's
-outline, is the next instrument to try.
+made after looking and are in the script as it stands. `shapes` is the reading
+made for that. Colour could not do it: a first attempt called the lit coat a
+break, since a lit coat is the colour of a lit wall. So `owned` watches the
+sheet as it is painted and keeps, for every pixel, which thing its last mark
+was laid down for; the paint itself is unchanged. `shapes` then takes the
+outline a thing was meant to fill and tells how much of it is the thing's, in
+how many pieces, and each break: where, how wide and tall, whose paint shows
+there, and whether it is open to the edge. Run on the first, unrevised masses
+it tells the strip of wall beside the throat and the sky under the cheek. An
+outline is the painter's intention, so a break at its rim may only be a
+loosely drawn outline; a tall break well inside is a gap.

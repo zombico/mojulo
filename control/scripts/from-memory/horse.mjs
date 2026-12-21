@@ -9,10 +9,10 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { encodePng } from '../../lib/graph/landscape/surface-textures.js';
 import { streamOf } from '../../lib/graph/city/plan/dice.js';
 import { canvas } from './brush.mjs';
-import { readings } from './readings.mjs';
+import { readings, owned } from './readings.mjs';
 
 const [dir = 'horse-out', limit = '99', seedArg = '61', ...flags] = process.argv.slice(2);
-const seed = Number(seedArg), scale = 2, sheet = canvas(960, 800, '7d5a44', seed, scale), { stroke, count } = sheet;
+const seed = Number(seedArg), scale = 2, sheet = canvas(960, 800, '7d5a44', seed, scale), { count } = sheet, layer = owned(sheet, scale), { stroke } = layer;
 const rnd = streamOf(seed, 'hand'), r = (a, b) => a + (b - a) * rnd(), pick = a => a[Math.floor(rnd() * a.length)];
 const mark = (c, b, ...p) => stroke(c, b, .94, p, .78);
 const sweep = (c, b, ...p) => stroke(c, b, .69, p, .15);
@@ -27,11 +27,16 @@ function flicks(colors, n, x, y, sx, sy, dx, dy, width, alpha = .6) {
 // Where each thing was meant to be: [x, y, half-width].
 const AREAS = { eye: [538, 262, 14], brow: [530, 228, 16], blaze: [640, 318, 14], bridge: [690, 372, 14], cheek: [500, 350, 40], muzzle: [748, 462, 22], nostril: [757, 437, 9],
   jaw: [610, 468, 18], ear: [470, 110, 14], mane: [300, 400, 26], neck: [300, 560, 50], throat: [430, 520, 30], wall: [90, 140, 60], sky: [820, 150, 60], mesa: [860, 545, 30], ground: [820, 720, 50] };
+// The outline the head and neck were meant to fill.
+const OUTLINE = [[130, 790], [300, 470], [440, 235], [500, 175], [560, 205], [765, 415], [775, 470], [740, 510], [690, 498], [560, 452], [492, 472], [470, 790]];
 function stage(index, name) {
   const read = readings(sheet, scale), stats = Object.fromEntries(Object.entries(AREAS).map(([label, at]) => [label, read.sample(at)]));
   const stands = { 'head on sky': read.stands(AREAS.cheek, AREAS.sky), 'neck on wall': read.stands(AREAS.neck, AREAS.wall), 'blaze on bridge': read.stands(AREAS.blaze, AREAS.cheek), 'eye in head': read.stands(AREAS.eye, AREAS.cheek), 'mane on neck': read.stands(AREAS.mane, AREAS.neck) };
-  const report = { index, name, seed, marks: count(), stats, stands };
+  const whole = read.shapes(OUTLINE, layer, 'horse');
+  const report = { index, name, seed, marks: count(), stats, stands, whole };
   console.log(JSON.stringify({ index, name, marks: count(), stands }));
+  console.log(`   the horse fills ${Math.round(whole.covered * 100)}% of its outline in ${whole.pieces} piece${whole.pieces === 1 ? '' : 's'}` + (whole.breaks.length ? '' : ', unbroken'));
+  for (const b of whole.breaks) console.log(`   break   like the ${b.like} at ${b.at.join(',')}  ${b.wide} wide ${b.tall} tall  ${b.open ? 'open to the edge' : 'closed in'}`);
   for (const [label, s] of Object.entries(stats)) console.log(`   ${label.padEnd(8)} mean ${String(s.mean).padStart(5)}  ${String(s.low).padStart(5)}..${String(s.high).padEnd(5)}  edge ${String(s.edge).padStart(4)}  warm ${s.warm}`);
   if (flags.includes('--map')) console.log(read.map());
   mkdirSync(dir, { recursive: true });
@@ -40,17 +45,21 @@ function stage(index, name) {
   if (index >= Number(limit)) process.exit(0);
 }
 
+layer.as('sky');
 // The evening behind: a cooling sky going to peach at the horizon, a far mesa, warm ground.
 mark('7d92b0', 330, 480, 90, 1010, 110);
 sweep('8ea0ba', 210, 1010, 60, 520, 70);
 mark('a9adb8', 200, 500, 300, 1010, 310);
 sweep('e2bfa4', 150, 520, 440, 1010, 450);
 sweep('f6d3a0', 70, 560, 505, 1010, 500);
+layer.as('mesa');
 mark('6e5169', 60, 600, 548, 760, 536, 1010, 552);
 sweep('8b6278', 22, 640, 522, 800, 515, 980, 528);
+layer.as('ground');
 mark('9c6a45', 240, 420, 700, 1010, 700);
 sweep('b8834f', 80, 560, 610, 1010, 606);
 flicks('8a5a3c b07c4c 6f4a36 c08f58', 40, 760, 700, 220, 80, 60, 6, 16, .35);
+layer.as('wall');
 // The wall on the left, still in the sun, its foot in the horse's shade.
 mark('c08a55', 300, 120, -60, 130, 860);
 mark('cf9b62', 190, 330, -60, 345, 860);
@@ -58,6 +67,7 @@ sweep('e0b176', 110, 90, -40, 110, 520);
 sweep('ebc48a', 46, 395, -30, 405, 600);
 sweep('7a513c', 120, 60, 640, 420, 760);
 flicks('b9824f d8a468 a8744a e6bd84', 60, 200, 300, 200, 300, 4, 90, 16, .2);
+layer.as('horse');
 // The horse in four masses: neck, cheek, the long wedge of the face, the muzzle.
 mark('4f2a1b', 250, 70, 860, 215, 590, 350, 370, 455, 235);
 mark('472619', 210, 290, 860, 390, 580, 450, 410);
@@ -126,8 +136,10 @@ sweep('f0b062', 6, 500, 196, 548, 186);
 sweep('ffd08a', 4, 556, 196, 650, 284, 736, 380);
 sweep('e9a45a', 5, 450, 205, 390, 262, 318, 330);
 sweep('ffcf8c', 3, 506, 168, 510, 86);
+layer.as('shade on the wall');
 sweep('6b4636', 150, 150, 560, 60, 760);
 sweep('5d3d31', 90, 230, 480, 110, 660);
+layer.as('horse');
 flicks('1a1414 2a2020', 14, 300, 330, 60, 30, -16, 60, 3, .6);
 flicks('4a3a36 2a2222', 9, 722, 516, 16, 5, 4, 16, 2, .6);
 mark('0e0b0b', 12, 529, 262, 547, 266);
