@@ -1,0 +1,30 @@
+# Mojulo 4.0 Alpha · 21 December 2026
+
+**Start with the change the creator expects to make next.** A director asks for a quiet station where the cliff becomes legible on approach. Later they want to move a lamp. Which surfaces should respond? Which parts of the scene must stay quiet? Can a successor recover why?
+
+This baseline preserves those relationships through edits. It combines three research lines in one checkout. Their integration into a single production runtime remains open.
+
+## Start a commission
+
+1. Choose the [working agreement](../Mojulo-4.md). In [Freestyle](../Mojulo-Freestyle.md) the artifact and its source carry the decisions. In Engine the project retains the relationships and regenerates affected outputs. Either can run autonomously. Freestyle needs no project conversion or Mojulo runtime.
+2. Record the request, its authority, what must survive and one observable acceptance condition. Mark guesses explicitly. See [Intelligence](INTELLIGENCE.md).
+3. Identify the smallest shared state that supports the next edit. Assign responsibilities with [Architecture](ARCHITECTURE.md). Engine agents can consult [Forward Context](../forward-context/entry/README.md) for bounded discovery.
+4. Build one revision, inspect it from a second use or view, then change one fact. Check consequences and preservation against the [world contract](WORLD.md).
+5. Leave the editable work, decision record and unresolved judgments with the next author. Consult [Evidence](EVIDENCE.md) before claiming a capability.
+
+## What a lock means
+
+A lock is a design obligation for subsequent 4.0 work. A replacement implementation must preserve its observable guarantees. To revise one, identify the affected guarantee, give a failing case, document the successor rule and update its evidence. A study may explore another rule when it labels the departure.
+
+Creative authority, shared state within a work, revision ownership, bounded observation, selective realization and replay are durable. Models, APIs, UI, storage engines, depiction algorithms, thresholds and schedules remain replaceable. The alpha designation leaves package versions and release policy unchanged.
+
+## Verify the checkout
+
+From the repository root with Node 22.14+ or 24, npm and Python 3, install the control dependencies once and run the checks.
+
+```sh
+npm ci --prefix control --ignore-scripts
+node docs/4.0/check.mjs
+```
+
+The runner exits on failure. See [coverage and exclusions](EVIDENCE.md) before interpreting a pass.

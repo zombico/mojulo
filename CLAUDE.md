@@ -1,5 +1,7 @@
 # CLAUDE.md
 
+For 4.0 research, start with the [consolidated baseline](docs/4.0/MOJULO-4.md).
+
 Fast orientation for agents working in this repo. Rules and pointers only. If a line needs a paragraph of
 caveats it belongs in `docs/` with a pointer here. Do not cite `*.plan.md` files from this file, code
 comments, docs, or the changelog: plans are working documents that move to

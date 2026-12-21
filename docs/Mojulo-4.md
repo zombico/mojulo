@@ -1,4 +1,7 @@
 # Mojulo 4.0
+
+See the [4.0 Alpha baseline](4.0/MOJULO-4.md) for design commitments and conformance checks.
+
 ## The creator chooses what the work depends on
 
 Mojulo has two things worth giving people. One is a way of thinking about a world. The other is an engine that can keep that world coherent as people change it.
