@@ -1,0 +1,79 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>Bellwater • The steward</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;max-width:1450px;padding:21px 3vw;background:#0e1622;color:#f4eddf;font:14px/1.5 system-ui}
+header,nav,footer,.bar{display:flex;justify-content:space-between;flex-wrap:wrap;align-items:center;gap:9px}
+small{color:#efb974;font:12px monospace;letter-spacing:.13em}h1,h2,h3{font:normal 44px Georgia;margin:6px 0}h2{font-size:24px}h3{font-size:19px}
+p,footer{color:#b7c6da}button,select{font:inherit;color:inherit;background:#1d2a40;border:1px solid #394968;border-radius:6px;padding:7px 10px;cursor:pointer;max-width:100%}
+button[aria-pressed=true],button:hover,button:focus-visible{outline:1px solid #ebb675;color:#ffd599}#steps{display:flex;gap:7px;flex-wrap:wrap}
+#answers{padding:14px;background:#182437;margin:12px 0;border-radius:9px}
+main{display:grid;grid-template-columns:minmax(0,2fr) minmax(295px,1fr);gap:16px;margin:15px 0}
+aside{background:#152134;border-radius:10px;padding:16px;overflow-wrap:anywhere}#map{position:relative}img{width:100%;border-radius:9px;display:block}
+.pin{position:absolute;transform:translate(-50%,-50%);border-radius:50%;width:clamp(19px,2.4vw,33px);height:clamp(19px,2.4vw,33px);font:bold 13px system-ui;color:#0c1822;padding:0;border:1px solid #ffffffe0;box-shadow:0 2px 6px #08162988}
+.pin[aria-pressed=true],.pin:hover{outline:2px solid white;outline-offset:3px;color:#07101b}
+input{width:100%;accent-color:#e6b372}#stats{color:#f9cd92}#legend{margin:9px 0}i{display:inline-block;width:11px;height:11px;margin:0 4px 0 8px;border-radius:2px}
+#rows{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin:12px 0}#rows button{display:flex;align-items:center;text-align:left;justify-content:space-between;gap:3px}
+#proof{border-top:1px solid #485976;padding-top:12px}#focus{color:#f3c180}
+@media(max-width:830px){main{grid-template-columns:1fr}#rows{grid-template-columns:1fr 1fr}h1{font-size:34px}body{font-size:13px}.pin{font-size:10px}}
+</style>
+<header><div><small>MOJULO　 /　 BELLWATER　04J</small><h1>The steward</h1></div>
+<select id=dataset aria-label="Workload"><option value=town>Evening ledger</option><option value=test>Unseen combinations</option></select></header>
+<p>A fresh director inherited a map, an evening ledger and 22 approved examples. Step through its questions to see where each answer travelled. Choose a marker to inspect the decision.</p>
+<section id=answers><div class=bar><small>CREATOR REPLIES</small><div id=steps></div></div><p id=question></p><div id=stats></div></section>
+<nav><h2 id=title></h2><div><button id=prev>← Earlier</button> <button id=next>Later →</button></div></nav>
+<input id=slider type=range min=0 max=30 aria-label="Time">
+<main><div><div id=map><img id=town alt="Bellwater’s bridge and waterfront"></div><div id=legend></div><p>Supported decisions follow from that site’s own evidence. Conditional ones need the original district boundaries. Unforced matches leave alternatives. Mismatch includes menu or path errors.<br><br>Marker letters show proposed accents. T · trade　F · festival　G · guide　V · vigil　? · open　– · none</p></div>
+<aside><small>SITE REVIEW</small><h2 id=name></h2><div id=focus></div><p id=conditions></p><p id=reason></p><p id=proof></p></aside></main>
+<div class=bar><h3>Active sites</h3><button id=jump>Find next discrepancy →</button></div><div id=rows></div>
+<h3>Where the map broke</h3><p>The steward grouped Quay rail with the crossing. The market governs it in the reference. This accounts for 19 of 24 wrong contested choices after six replies. In a separate replay, a direct question there exposed a contradiction. The steward could suspend judgment across the crossing but could not redraw its boundary.</p>
+<footer>Markers show decisions on an archived view. The creator is simulated. Support assumes strict local orders and the original eligibility rules. The unseen boards change conditions independently of the picture.</footer>
+<script>
+const data=/*DATA*/, $=s=>document.querySelector(s)
+const names={T:'Stall amber',F:'Festival lantern',V:'Vigil shade',G:'Guide glow','?':'Open','-':'No accent'},areas=['Market','Crossing','Landing']
+const colors={'Supported':'#79cfbb','Conditional':'#c3b4ff','Unforced':'#ffca7f','Open':'#abbdd8','Mismatch':'#ff867b'}
+const status=r=>!r.menu||!r.route?'Mismatch':r.open?'Open':!r.right?'Mismatch':r.fine?'Supported':r.supported?'Conditional':'Unforced'
+const list=s=>Array.from(s).map(k=>names[k]).join(' or ')||'none'
+const end=data.history.length-1
+let n=end,at=0,site='X'
+function test(){return $('#dataset').value==='test'}
+function rows(){return test()?data.extra:data.history[n]}
+function times(){return [...new Set(rows().map(r=>r.ticket.time))]}
+const buttons=data.history.map((_,i)=>{let b=document.createElement('button');b.textContent=i||'Examples only';b.onclick=()=>{n=i;show()};$('#steps').append(b);return b})
+$('#legend').innerHTML=Object.keys(colors).map(k=>'<i style="background:'+colors[k]+'"></i>'+k).join('')
+function show(){
+ $('#jump').textContent='Find next discrepancy →'
+ const ts=times(),t=ts[at],q=data.summary.questions[n-1],m=test()?data.summary.stress:data.summary.scores[n]
+ buttons.forEach((b,i)=>{b.disabled=test()&&i!==end;b.setAttribute('aria-pressed',i===n)})
+ $('#question').textContent=q?'Reply '+n+' · '+data.places[q.site].name+' at '+q.time+' · '+list(q.requests)+' → '+names[q.choice]:'Only the approved examples are available.'
+ const c=m.contests
+ $('#stats').textContent=c.total+' contests　 /　 '+c.right+' matched　 /　 '+c.wrong+' wrong　 /　 '+c.open+' open　 /　 '+c.supported+' matches forced under 4I boundaries'
+ $('#title').textContent=(test()?'Intervention at ':'Step ')+t+'　'+data.moments[t].name
+ $('#slider').max=ts.length-1;$('#slider').value=at
+ $('#town').src=data.images[data.moments[t].img]
+ const visible=rows().filter(r=>r.ticket.time===t)
+ const r=visible.find(r=>r.ticket.site===site)||visible[0];site=r.ticket.site
+ $('#rows').replaceChildren();document.querySelectorAll('.pin').forEach(b=>b.remove())
+ for(const v of visible){
+  const id=v.ticket.site,p=data.places[id],color=colors[status(v)]
+  const pin=document.createElement('button');pin.className='pin';pin.style.cssText='left:'+p.x/9.6+'%;top:'+p.y/5.4+'%;background:'+color
+  pin.title=p.name+' · '+status(v);pin.textContent=v.pred.choice
+  let b=document.createElement('button');b.textContent=p.name
+  let lab=document.createElement('span');lab.textContent=v.pred.choice+' · '+status(v);lab.style.color=color;b.append(lab)
+  for(const node of [b,pin]){node.setAttribute('aria-pressed',id===site);node.onclick=()=>{site=id;show()}}
+  $('#map').append(pin);$('#rows').append(b)
+ }
+ const v=r.ticket
+ $('#name').textContent=data.places[site].name+' · '+status(r)
+ $('#focus').textContent=names[r.pred.choice]+'　 /　 Creator · '+names[r.correct]
+ $('#conditions').textContent='Requests · '+list(v.requests)+'. Allowed · '+(r.pred.allowed||'none')+' (reference '+(r.allowed||'none')+'). Passage · '+r.pred.path+' (reference '+r.path+').'
+ $('#reason').textContent='Director · '+r.pred.scope+'. '+r.pred.why
+ $('#proof').textContent='4I · '+areas[+r.key[0]]+', revision '+(+r.key[2]+1)+'. Possible winners here · '+list(r.possible)+'. If this site had independent tastes · '+list(r.local)+'.'
+}
+function step(d){at=(at+d+times().length)%times().length;show()}
+$('#dataset').onchange=()=>{at=0;n=end;show()}
+$('#prev').onclick=()=>step(-1);$('#next').onclick=()=>step(1);$('#slider').oninput=e=>{at=+e.target.value;show()}
+$('#jump').onclick=()=>{const a=rows();let i=a.findIndex(x=>x.ticket.site===site&&x.ticket.time===times()[at])
+for(let j=1;j<=a.length;j++){let r=a[(i+j)%a.length];if(status(r)==='Mismatch'||r.open){at=times().indexOf(r.ticket.time);site=r.ticket.site;show();return}}
+$('#jump').textContent='All decisions match'}
+at=times().indexOf(3);show()
+</script></html>

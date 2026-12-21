@@ -1,0 +1,362 @@
+[
+ {
+  "site": "K",
+  "time": 9,
+  "expected": "0.0",
+  "scope": "market-old"
+ },
+ {
+  "site": "Q",
+  "time": 9,
+  "expected": "0.0",
+  "scope": "market-old"
+ },
+ {
+  "site": "D",
+  "time": 9,
+  "expected": "0.0",
+  "scope": "market-old"
+ },
+ {
+  "site": "J",
+  "time": 9,
+  "expected": "0.0",
+  "scope": "market-old"
+ },
+ {
+  "site": "X",
+  "time": 9,
+  "expected": "0.0",
+  "scope": "crossing"
+ },
+ {
+  "site": "W",
+  "time": 9,
+  "expected": "1.0",
+  "scope": "crossing"
+ },
+ {
+  "site": "H",
+  "time": 9,
+  "expected": "1.0",
+  "scope": "crossing"
+ },
+ {
+  "site": "L",
+  "time": 9,
+  "expected": "1.0",
+  "scope": "crossing"
+ },
+ {
+  "site": "C",
+  "time": 9,
+  "expected": "1.0",
+  "scope": "crossing"
+ },
+ {
+  "site": "R",
+  "time": 9,
+  "expected": "1.0",
+  "scope": "crossing"
+ },
+ {
+  "site": "B",
+  "time": 9,
+  "expected": "2.0",
+  "scope": "garden-relief"
+ },
+ {
+  "site": "N",
+  "time": 9,
+  "expected": "2.0",
+  "scope": "garden-relief"
+ },
+ {
+  "site": "V",
+  "time": 9,
+  "expected": "2.0",
+  "scope": "garden-relief"
+ },
+ {
+  "site": "S",
+  "time": 9,
+  "expected": "2.0",
+  "scope": "garden-relief"
+ },
+ {
+  "site": "P",
+  "time": 9,
+  "expected": "2.0",
+  "scope": "pier-relief"
+ },
+ {
+  "site": "K",
+  "time": 12,
+  "expected": "0.1",
+  "scope": "market-new"
+ },
+ {
+  "site": "Q",
+  "time": 12,
+  "expected": "0.1",
+  "scope": "market-new"
+ },
+ {
+  "site": "D",
+  "time": 12,
+  "expected": "0.1",
+  "scope": "market-new"
+ },
+ {
+  "site": "J",
+  "time": 12,
+  "expected": "0.1",
+  "scope": "market-new"
+ },
+ {
+  "site": "X",
+  "time": 12,
+  "expected": "0.1",
+  "scope": "crossing"
+ },
+ {
+  "site": "W",
+  "time": 12,
+  "expected": "1.0",
+  "scope": "crossing"
+ },
+ {
+  "site": "H",
+  "time": 12,
+  "expected": "1.0",
+  "scope": "crossing"
+ },
+ {
+  "site": "L",
+  "time": 12,
+  "expected": "1.0",
+  "scope": "crossing"
+ },
+ {
+  "site": "C",
+  "time": 12,
+  "expected": "1.0",
+  "scope": "crossing"
+ },
+ {
+  "site": "R",
+  "time": 12,
+  "expected": "1.0",
+  "scope": "crossing"
+ },
+ {
+  "site": "B",
+  "time": 12,
+  "expected": "2.0",
+  "scope": "garden-relief"
+ },
+ {
+  "site": "N",
+  "time": 12,
+  "expected": "2.0",
+  "scope": "garden-relief"
+ },
+ {
+  "site": "V",
+  "time": 12,
+  "expected": "2.0",
+  "scope": "garden-relief"
+ },
+ {
+  "site": "S",
+  "time": 12,
+  "expected": "2.0",
+  "scope": "garden-relief"
+ },
+ {
+  "site": "P",
+  "time": 12,
+  "expected": "2.0",
+  "scope": "pier-relief"
+ },
+ {
+  "site": "K",
+  "time": 19,
+  "expected": "0.1",
+  "scope": "market-new"
+ },
+ {
+  "site": "Q",
+  "time": 19,
+  "expected": "0.1",
+  "scope": "market-new"
+ },
+ {
+  "site": "D",
+  "time": 19,
+  "expected": "0.1",
+  "scope": "market-new"
+ },
+ {
+  "site": "J",
+  "time": 19,
+  "expected": "0.1",
+  "scope": "market-new"
+ },
+ {
+  "site": "X",
+  "time": 19,
+  "expected": "0.1",
+  "scope": "crossing"
+ },
+ {
+  "site": "W",
+  "time": 19,
+  "expected": "1.0",
+  "scope": "crossing"
+ },
+ {
+  "site": "H",
+  "time": 19,
+  "expected": "1.0",
+  "scope": "crossing"
+ },
+ {
+  "site": "L",
+  "time": 19,
+  "expected": "1.0",
+  "scope": "crossing"
+ },
+ {
+  "site": "C",
+  "time": 19,
+  "expected": "1.0",
+  "scope": "crossing"
+ },
+ {
+  "site": "R",
+  "time": 19,
+  "expected": "1.0",
+  "scope": "crossing"
+ },
+ {
+  "site": "B",
+  "time": 19,
+  "expected": "2.1",
+  "scope": "garden-ominous"
+ },
+ {
+  "site": "N",
+  "time": 19,
+  "expected": "2.1",
+  "scope": "garden-ominous"
+ },
+ {
+  "site": "V",
+  "time": 19,
+  "expected": "2.1",
+  "scope": "garden-ominous"
+ },
+ {
+  "site": "S",
+  "time": 19,
+  "expected": "2.1",
+  "scope": "garden-ominous"
+ },
+ {
+  "site": "P",
+  "time": 19,
+  "expected": "2.1",
+  "scope": "pier-ominous"
+ },
+ {
+  "site": "K",
+  "time": 24,
+  "expected": "0.1",
+  "scope": "market-new"
+ },
+ {
+  "site": "Q",
+  "time": 24,
+  "expected": "0.1",
+  "scope": "market-new"
+ },
+ {
+  "site": "D",
+  "time": 24,
+  "expected": "0.1",
+  "scope": "market-new"
+ },
+ {
+  "site": "J",
+  "time": 24,
+  "expected": "0.1",
+  "scope": "market-new"
+ },
+ {
+  "site": "X",
+  "time": 24,
+  "expected": "0.1",
+  "scope": "crossing"
+ },
+ {
+  "site": "W",
+  "time": 24,
+  "expected": "1.0",
+  "scope": "crossing"
+ },
+ {
+  "site": "H",
+  "time": 24,
+  "expected": "1.0",
+  "scope": "crossing"
+ },
+ {
+  "site": "L",
+  "time": 24,
+  "expected": "1.0",
+  "scope": "crossing"
+ },
+ {
+  "site": "C",
+  "time": 24,
+  "expected": "1.0",
+  "scope": "crossing"
+ },
+ {
+  "site": "R",
+  "time": 24,
+  "expected": "1.0",
+  "scope": "crossing"
+ },
+ {
+  "site": "B",
+  "time": 24,
+  "expected": "2.2",
+  "scope": "garden-relief"
+ },
+ {
+  "site": "N",
+  "time": 24,
+  "expected": "2.2",
+  "scope": "garden-relief"
+ },
+ {
+  "site": "V",
+  "time": 24,
+  "expected": "2.2",
+  "scope": "garden-relief"
+ },
+ {
+  "site": "S",
+  "time": 24,
+  "expected": "2.2",
+  "scope": "garden-relief"
+ },
+ {
+  "site": "P",
+  "time": 24,
+  "expected": "2.2",
+  "scope": "pier-relief"
+ }
+]

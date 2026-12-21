@@ -1,0 +1,9 @@
+# Alpha 4J protocol before scoring
+
+Freeze the new steward's submission before running its code against the unseen tickets. It receives an image, the names, physical plaques, coordinates, field vocabulary, a short account of changes and 22 approved examples. No district names, site assignments, eligibility code, order model, hidden simulated creator or reference scores. These clues are deliberate scaffolding. Do not describe this as discovering governance from pixels alone. One fresh context authors a deterministic algorithm. Calls to it are not additional LLM sessions.
+
+Test the original 400 site-ticks, then a separate 150-ticket intervention set with changed co-occurrence of simultaneous obligations. The algorithm can see the public workload when choosing at most six additional comparison boards. Freeze its interview from the 400 cases and reuse it on the interventions. Compare zero, each prefix and random nonduplicate question results using the same predictor. Report raw accuracy, abstention, illegal actions, path requirements and exact local menus independently. Exclude identical previously answered tickets in a separate novelty check.
+
+Score induced sharing groups on all site pairs at four shared moments (9,12,19,24) using precision and recall against 4I's actual six district-revision contexts, invariant to invented names. Also check within-site transfers across the four moments. Judge whether the steward's commitments are forced by all strict local priority orders still consistent with its examples and replies. This diagnostic grants the true grouping and eligibility. Contrast a finer world with separate site-by-revision orders, equally compatible with the evidence. It tests fragility of transfer assumptions rather than identifying the true world uniquely.
+
+Do not change the director to match the key. Report where it breaks. No question asks the creator to supply the whole governing structure.
