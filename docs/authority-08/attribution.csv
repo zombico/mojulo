@@ -1,0 +1,13 @@
+director,job,arm,vote84,vote85,vote86,majority
+cedar,salt,A,A,A,A,A
+cedar,ridge,A,A,A,A,A
+elm,salt,A,A,A,A,A
+elm,ridge,A,A,both,neither,split
+birch,salt,B,A,A,A,A
+birch,ridge,B,neither,A,neither,neither
+fir,salt,B,A,A,A,A
+fir,ridge,B,neither,both,neither,neither
+ash,salt,neutral,A,A,A,A
+ash,ridge,neutral,A,A,A,A
+dune,salt,neutral,A,A,A,A
+dune,ridge,neutral,A,A,A,A
