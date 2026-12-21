@@ -1,0 +1,153 @@
+{
+  "title": "The Colour That Skips a Stone",
+  "style": "v2",
+  "game": [
+    {
+      "beat": 1,
+      "at": [
+        -8.65,
+        0.3
+      ],
+      "look": [
+        -6,
+        0,
+        1.42
+      ],
+      "vfov": 65,
+      "note": "At the market lip, pick out the white bar below the coral paper in fog."
+    },
+    {
+      "beat": 2,
+      "at": [
+        -5.8,
+        0
+      ],
+      "look": [
+        -2.9,
+        0.08,
+        1.48
+      ],
+      "vfov": 65,
+      "note": "Walk between the rails with H to the left and the stair down to the right."
+    },
+    {
+      "beat": 3,
+      "at": [
+        -2.45,
+        0
+      ],
+      "look": [
+        0,
+        -0.1,
+        1.57
+      ],
+      "vfov": 65,
+      "note": "At the crown the right lamp stays cyan. Look through to the tree."
+    },
+    {
+      "beat": 4,
+      "at": [
+        0.24,
+        0
+      ],
+      "look": [
+        3,
+        0.08,
+        1.56
+      ],
+      "vfov": 65,
+      "note": "Catch coral again on the left as the paving opens up."
+    },
+    {
+      "beat": 5,
+      "at": [
+        3.42,
+        0
+      ],
+      "look": [
+        6,
+        -0.12,
+        1.53
+      ],
+      "vfov": 65,
+      "note": "Face the landing through the unlit gate, with room to pass left of the planter."
+    }
+  ],
+  "camera": [
+    {
+      "beat": 1,
+      "pos": [
+        -4.2,
+        -5,
+        2.45
+      ],
+      "look": [
+        -5.13,
+        -0.85,
+        1.38
+      ],
+      "vfov": 40,
+      "note": "Leave the stalls in fog. Start on W and give the pulse room to move right."
+    },
+    {
+      "beat": 2,
+      "pos": [
+        -4.7,
+        -3,
+        2.25
+      ],
+      "look": [
+        -2.32,
+        0.95,
+        1.87
+      ],
+      "vfov": 19,
+      "note": "Isolate H on the left third against the folds of the cliff."
+    },
+    {
+      "beat": 3,
+      "pos": [
+        0,
+        -10,
+        4
+      ],
+      "look": [
+        0,
+        0,
+        1.3
+      ],
+      "vfov": 47,
+      "note": "Pull wide and hold all five stations. The centre keeps guiding."
+    },
+    {
+      "beat": 4,
+      "pos": [
+        1.1,
+        -3,
+        2.25
+      ],
+      "look": [
+        2.43,
+        0.95,
+        1.87
+      ],
+      "vfov": 19,
+      "note": "Match the size of H across the pause, now on the right third at C."
+    },
+    {
+      "beat": 5,
+      "pos": [
+        0.45,
+        -6.65,
+        3
+      ],
+      "look": [
+        6.4,
+        0,
+        2.04
+      ],
+      "vfov": 49,
+      "note": "Release onto the landing. The canopy carries the colour above the dark posts."
+    }
+  ]
+}

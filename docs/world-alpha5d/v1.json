@@ -1,0 +1,53 @@
+{
+  "shared": {
+    "sky": "#8a9dbe",
+    "sun": 1.06,
+    "ambient": 0.87,
+    "rules": [
+      {
+        "actions": "F",
+        "color": "#ff6641",
+        "gain": 1.44,
+        "radius": 1.34
+      },
+      {
+        "actions": "G",
+        "color": "#51ebff",
+        "gain": 0.89,
+        "radius": 0.76
+      },
+      {
+        "actions": "V",
+        "color": "#b48bff",
+        "gain": 0.85,
+        "radius": 0.74
+      },
+      {
+        "actions": "T",
+        "color": "#ffd289",
+        "gain": 0.84,
+        "radius": 0.64
+      }
+    ]
+  },
+  "game": {
+    "fog": 0.85,
+    "rules": [
+      {
+        "actions": "F",
+        "radius": 0.91
+      }
+    ]
+  },
+  "camera": {
+    "fog": 1.06,
+    "rules": [
+      {
+        "sites": "WHLCR",
+        "actions": "F",
+        "gain": 1.58,
+        "radius": 1.54
+      }
+    ]
+  }
+}

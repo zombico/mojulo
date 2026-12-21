@@ -1,0 +1,139 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>Bellwater · Two views</title>
+<!--IMPORTS-->
+<style>
+*{box-sizing:border-box}body{margin:0;background:#10161c;color:#f5efe4;font:15px/1.55 Arial,sans-serif}main{max-width:1440px;margin:auto;padding:24px 4%}
+button,select{cursor:pointer;color:#e0e7ed;background:#1b2630;border:1px solid #3c4a54;border-radius:6px;font:inherit;padding:9px 13px}button.on,button:hover,select:hover{border-color:#ffb18a;color:#ffd5bb}button.on{background:#392b29}button:disabled{opacity:.65}
+header,.row,nav,.tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header,.row{justify-content:space-between}
+h1,h2{font:normal clamp(32px,4vw,55px)/1.05 Georgia,serif;margin:8px 0 14px}h2{font-size:26px;margin:8px 0}
+small,summary,.micro{font:12px/1.5 monospace;letter-spacing:1.25px;text-transform:uppercase;color:#9bbecb}
+.layout{display:grid;grid-template-columns:minmax(0,3.25fr) minmax(255px,1fr);gap:18px;margin-top:12px}#stage{position:relative;aspect-ratio:16/9;background:#1d2735;border-radius:9px;overflow:hidden}
+#stage img,#stage canvas{display:block;width:100%!important;height:100%!important;position:absolute;inset:0}#stage canvas{touch-action:none;cursor:grab}body>canvas{display:none}
+aside{background:#1a242e;padding:20px;border-radius:9px}aside p{color:#cbd8df;margin:10px 0 16px}#note{font:21px/1.36 Georgia,serif;color:#ffdfca}
+#rail{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:12px 0}#rail button{padding:4px;overflow:hidden;text-align:left}#rail img{display:block;width:100%;border-radius:3px}#rail span{display:block;font:13px monospace;padding:6px 2px 2px}
+#guide{font-size:13px;color:#a8bac5;min-height:26px}#play{background:#ffbd97;color:#211813;min-width:83px}#track{color:#ffcaac}
+details{border-top:1px solid #3a4750;padding:14px 0}summary{cursor:pointer}details p{color:#c2d0dc;max-width:880px;white-space:pre-line}
+.rule{border-top:1px solid #42505a;padding-top:13px;margin-top:15px}#lamps{display:flex;justify-content:space-around;padding:16px 0 0}#lamps span{text-align:center;font:12px monospace;color:#b7c8d5}i{display:block;width:12px;height:12px;border-radius:50%;margin:0 auto 7px;background:var(--color);box-shadow:0 0 10px var(--color)}
+#move{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}#move[hidden]{display:none}#move button{padding:6px 12px}
+@media(max-width:870px){.layout{grid-template-columns:1fr;gap:8px}main{padding:15px 3%}button,select{font-size:14px;padding:8px 10px}#rail{gap:4px}#rail span{font-size:11px}aside{margin-bottom:12px}#guide{font-size:12px}#rail button{padding:2px}nav{margin-bottom:10px}#rail span{white-space:nowrap}}
+</style>
+<main><header><div><small>MOJULO　 /　 ALPHA 5D　　 BELLWATER</small><h1 id=title></h1></div>
+<nav><button id=game>Game view</button><button id=camera>Camera view</button><button id=play>Play</button></nav></header>
+<div class=row><div class=tools><select id=eye aria-label="Camera position"><option value=home>Director’s positions</option><option value=test0>Check · Market</option><option value=test1>Check · West gate</option><option value=test2>Check · Looking back</option><option value=test3>Check · North bank</option></select>
+<select id=light aria-label="Light treatment"><option value=auto>Directed light</option><option value=base>Original light</option><option value=shared>Shared light only</option><option value=game>Game light</option><option value=camera>Camera light</option></select></div>
+<div class=tools><button id=live>Explore in 3D</button><button id=reset>Reset view</button></div></div>
+<div class=layout><div>
+<div id=stage><img id=frame alt="Bellwater crossing"></div>
+<div id=rail></div><div id=guide></div>
+<div id=move hidden><button data-step="0,1">Forward</button><button data-step="0,-1">Back</button><button data-step="-1,0">Left</button><button data-step="1,0">Right</button><button data-step="0,0,1">Rise</button><button data-step="0,0,-1">Lower</button></div>
+</div>
+<aside><small id=track></small><h2 id=place></h2><p id=note></p>
+<div class=rule><small>Bridge lights · west to east</small><div id=lamps></div><p id=status></p></div>
+<div class=rule><small>Hoverbot · east, north, up</small><p id=coords></p><small id=style></small></div></aside></div>
+<details><summary>What the four extra positions revealed</summary><p>Choose Check · West gate and beat 01. The messenger is lit, but the camera has already come too close to see the lamp centre. Compare Check · Market at the same beat. The centre was in view on 11 of 12 active beats across the four positions. That is a geometric check. Glare, colour and attention can change what you notice.</p><p>After the director’s review, the final presentation extended the supports to meet the rail and ground. The review notes describe the earlier mounts. The framing and lamp decisions are the director’s.</p></details>
+<details><summary>Director’s notes</summary><p id=words></p></details>
+<details><summary>What prompted each revision</summary><p id=log></p></details>
+<details><summary>How to compare the views</summary><p>Switch between Game view and Camera view to see the same beat through the two sets of shots. Keep the framing fixed and change the light menu to isolate what the treatment does. Choose one of four independent checks to keep a single viewpoint across beats.</p><p>Explore in 3D uses WebGL 2 and the original Bellwater geometry. This is a hovering eye, with no collision or body physics. The offline frames remain available without WebGL. Playback is a sequence of five still compositions. Each beat keeps its underlying civic obligations.</p></details></main>
+<script>
+const D=/*DATA*/, $=s=>document.querySelector(s), sceneCode=/*SCENE*/
+let view='game',beat=0,timer=null,bot=null,free=null,drag=null,live=false,pending=false
+const home=()=>$('#eye').value==='home',key=()=>home()?view:$('#eye').value
+const treatment=()=>$('#light').value==='auto'?view:$('#light').value
+const settings=()=>D.lights[treatment()]?.[beat]||{}
+const imageKey=t=>key()+(t+1)+treatment()
+function stop(){clearInterval(timer);timer=null;$('#play').textContent='Play'}
+function coord(p){$('#coords').textContent=p.map(n=>n.toFixed(2)).join('   /   ')+' m'}
+function render(){
+ if(!live)return
+ const p=free||D.poses[key()][beat]
+ const r=bot.hover({...p,beat,light:settings(),live:true})
+ coord(r.eye)
+}
+function draw(){
+ const active=treatment(),pose=D.poses[key()][beat]
+ $('#game').classList.toggle('on',view==='game');$('#camera').classList.toggle('on',view==='camera')
+ $('#track').textContent=(view==='game'?'Game':'Camera')+'　 /　 Beat 0'+(beat+1)
+ $('#place').textContent=['West gate','First arch','Keystone','East arch','East gate'][beat]
+ $('#note').textContent=home()?D.plan[view][beat].note:'An independent viewpoint. Switch contexts to see how the same scene reads from here.'
+ if(key()==='test1'&&beat===0&&!free)$('#note').textContent='The messenger is lit just outside this view. Compare the market position at the same beat.'
+ $('#status').textContent=['The messenger starts in fog.','The first arch answers.','The signal holds the keystone. The messenger pauses.','The messenger returns on the east arch.','The feed drops. The gate cannot answer.'][beat]
+ $('#style').textContent=active+' light　 /　 '+pose.vfov+'° vertical'
+ $('#frame').src=D.images[imageKey(beat)]
+ $('#lamps').replaceChildren()
+ const row=D.bridge[beat]
+ for(const id of 'WHLCR'){
+  let s=document.createElement('span'),l=document.createElement('i')
+  const a=row[id]
+  l.style.setProperty('--color',settings().lamps?.[id+a]?.color||D.palette[a]||'#48515c')
+  s.append(l,id);$('#lamps').append(s)
+ }
+ $('#rail').replaceChildren()
+ for(let t=0;t<5;t++){
+  const b=document.createElement('button'),im=new Image(),s=document.createElement('span')
+  im.src=D.images[imageKey(t)];im.alt=''
+  s.textContent='0'+(t+1)+'　'+(['W','H','L','C','R'][t])
+  b.append(im,s);b.classList.toggle('on',t===beat);b.onclick=()=>{stop();beat=t;draw()};$('#rail').append(b)
+ }
+ $('#move').hidden=!live
+ $('#guide').textContent=live?'Drag to turn. Move with WASD and Q/E or the controls below. Selecting a beat keeps a moved eye in place.':'Select a beat, then switch views to compare that moment. Explore in 3D unlocks the hoverbot.'
+ if(live)render()
+ else coord(D.eyes[key()][beat])
+}
+function switchView(next){stop();view=next;free=null;draw()}
+$('#game').onclick=()=>switchView('game')
+$('#camera').onclick=()=>switchView('camera')
+$('#eye').onchange=()=>{for(const el of $('#light').options)if(['base','shared'].includes(el.value))el.disabled=!home()
+ if(!home()&&['base','shared'].includes(treatment()))$('#light').value='auto'
+ switchView(view)}
+$('#light').onchange=()=>{stop();draw()}
+$('#reset').onclick=()=>{free=null;stop();draw()}
+$('#play').onclick=()=>{if(timer)return stop();if(beat===4){beat=0;draw()}$('#play').textContent='Pause'
+ timer=setInterval(()=>{if(beat===4)return stop();beat++;draw()},2100)}
+function unlock(){
+ if(free)return
+ const p=D.poses[key()][beat],pos=D.eyes[key()][beat].slice()
+ const [x,y,z]=p.look?p.look.map((v,k)=>v-pos[k]):[0,0,0]
+ free={pos,heading:p.look?Math.atan2(y,x):p.heading,pitch:p.look?Math.atan2(z,Math.hypot(x,y)):p.pitch,vfov:p.vfov}
+}
+function move(x,y,z=0){
+ if(!live)return
+ stop();unlock()
+ const c=Math.cos(free.heading),s=Math.sin(free.heading)
+ free.pos[0]+=.55*(c*y+s*x);free.pos[1]+=.55*(s*y-c*x);free.pos[2]+=.4*z;render()
+}
+for(const b of $('#move').children)b.onclick=()=>move(...b.dataset.step.split(',').map(Number))
+addEventListener('keydown',e=>{
+ if(!live||e.target.tagName==='SELECT')return
+ const v=({w:[0,1],s:[0,-1],a:[-1,0],d:[1,0],q:[0,0,-1],e:[0,0,1]})[e.key.toLowerCase()]
+ if(v)move(...v)
+})
+$('#live').onclick=async()=>{
+ stop()
+ if(pending)return
+ if(!bot){
+  const button=$('#live')
+  pending=true;button.disabled=true;button.textContent='Loading…'
+  const url=URL.createObjectURL(new Blob([sceneCode],{type:'text/javascript'}))
+  try{
+   await import(url)
+   bot=window.__mojCapture
+   const canvas=document.querySelector('body>canvas')
+   $('#stage').append(canvas)
+   canvas.onpointerdown=e=>{stop();canvas.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY]}
+   canvas.onpointermove=e=>{
+    if(!drag)return
+    unlock()
+    free.heading-=(e.clientX-drag[0])*.005;free.pitch=Math.max(-1.5,Math.min(1.5,free.pitch+(e.clientY-drag[1])*.005))
+    drag=[e.clientX,e.clientY];render()
+   }
+   canvas.onlostpointercapture=()=>drag=null
+  }catch(e){button.textContent='3D unavailable';$('#guide').textContent='Use a WebGL 2 browser for free movement. All recorded views are available.';return}
+  finally{URL.revokeObjectURL(url);pending=false;button.disabled=false}
+ }
+ live=!live;free=null;$('#stage canvas').style.display=live?'block':'none'
+ $('#live').textContent=live?'Use recorded frames':'Explore in 3D';draw()
+}
+$('#title').textContent=D.plan.title
+$('#words').textContent=D.verdict.replaceAll('**','').replace(/^#+ /gm,'')
+$('#log').textContent=D.log;draw()
+</script></html>

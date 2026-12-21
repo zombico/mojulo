@@ -1,0 +1,1161 @@
+{
+ "frames": [
+  {
+   "view": "game",
+   "beat": 1,
+   "shots": {
+    "base": {
+     "name": "game1base",
+     "eye": [
+      -8.65,
+      0.3,
+      1.7
+     ],
+     "calls": 62,
+     "triangles": 265444,
+     "bytes": 47585
+    },
+    "shared": {
+     "name": "game1shared",
+     "eye": [
+      -8.65,
+      0.3,
+      1.7
+     ],
+     "calls": 61,
+     "triangles": 265442,
+     "bytes": 47860
+    },
+    "game": {
+     "name": "game1game",
+     "eye": [
+      -8.65,
+      0.3,
+      1.7
+     ],
+     "calls": 61,
+     "triangles": 265442,
+     "bytes": 48791
+    },
+    "camera": {
+     "name": "game1camera",
+     "eye": [
+      -8.65,
+      0.3,
+      1.7
+     ],
+     "calls": 61,
+     "triangles": 265442,
+     "bytes": 46317
+    }
+   },
+   "visible": [
+    "X",
+    "B",
+    "N",
+    "V",
+    "S",
+    "W",
+    "H",
+    "L",
+    "C",
+    "R"
+   ]
+  },
+  {
+   "view": "game",
+   "beat": 2,
+   "shots": {
+    "base": {
+     "name": "game2base",
+     "eye": [
+      -5.8,
+      0,
+      1.7189122807017543
+     ],
+     "calls": 47,
+     "triangles": 265084,
+     "bytes": 65400
+    },
+    "shared": {
+     "name": "game2shared",
+     "eye": [
+      -5.8,
+      0,
+      1.7189122807017543
+     ],
+     "calls": 46,
+     "triangles": 265082,
+     "bytes": 66898
+    },
+    "game": {
+     "name": "game2game",
+     "eye": [
+      -5.8,
+      0,
+      1.7189122807017543
+     ],
+     "calls": 46,
+     "triangles": 265082,
+     "bytes": 67238
+    },
+    "camera": {
+     "name": "game2camera",
+     "eye": [
+      -5.8,
+      0,
+      1.7189122807017543
+     ],
+     "calls": 46,
+     "triangles": 265082,
+     "bytes": 65918
+    }
+   },
+   "visible": [
+    "B",
+    "N",
+    "V",
+    "S",
+    "P",
+    "H",
+    "L",
+    "C",
+    "R"
+   ]
+  },
+  {
+   "view": "game",
+   "beat": 3,
+   "shots": {
+    "base": {
+     "name": "game3base",
+     "eye": [
+      -2.45,
+      0,
+      2.0481715399610136
+     ],
+     "calls": 41,
+     "triangles": 264932,
+     "bytes": 69895
+    },
+    "shared": {
+     "name": "game3shared",
+     "eye": [
+      -2.45,
+      0,
+      2.0481715399610136
+     ],
+     "calls": 41,
+     "triangles": 264932,
+     "bytes": 71261
+    },
+    "game": {
+     "name": "game3game",
+     "eye": [
+      -2.45,
+      0,
+      2.0481715399610136
+     ],
+     "calls": 41,
+     "triangles": 264932,
+     "bytes": 71957
+    },
+    "camera": {
+     "name": "game3camera",
+     "eye": [
+      -2.45,
+      0,
+      2.0481715399610136
+     ],
+     "calls": 41,
+     "triangles": 264932,
+     "bytes": 70721
+    }
+   },
+   "visible": [
+    "B",
+    "N",
+    "V",
+    "S",
+    "P",
+    "L",
+    "C",
+    "R"
+   ]
+  },
+  {
+   "view": "game",
+   "beat": 4,
+   "shots": {
+    "base": {
+     "name": "game4base",
+     "eye": [
+      0.24,
+      0,
+      2.1190568421052633
+     ],
+     "calls": 31,
+     "triangles": 264632,
+     "bytes": 70173
+    },
+    "shared": {
+     "name": "game4shared",
+     "eye": [
+      0.24,
+      0,
+      2.1190568421052633
+     ],
+     "calls": 31,
+     "triangles": 264632,
+     "bytes": 72063
+    },
+    "game": {
+     "name": "game4game",
+     "eye": [
+      0.24,
+      0,
+      2.1190568421052633
+     ],
+     "calls": 31,
+     "triangles": 264632,
+     "bytes": 72045
+    },
+    "camera": {
+     "name": "game4camera",
+     "eye": [
+      0.24,
+      0,
+      2.1190568421052633
+     ],
+     "calls": 31,
+     "triangles": 264632,
+     "bytes": 71599
+    }
+   },
+   "visible": [
+    "B",
+    "N",
+    "V",
+    "S",
+    "C",
+    "R"
+   ]
+  },
+  {
+   "view": "game",
+   "beat": 5,
+   "shots": {
+    "base": {
+     "name": "game5base",
+     "eye": [
+      3.42,
+      0,
+      1.9803525925925924
+     ],
+     "calls": 26,
+     "triangles": 264482,
+     "bytes": 67470
+    },
+    "shared": {
+     "name": "game5shared",
+     "eye": [
+      3.42,
+      0,
+      1.9803525925925924
+     ],
+     "calls": 26,
+     "triangles": 264482,
+     "bytes": 69141
+    },
+    "game": {
+     "name": "game5game",
+     "eye": [
+      3.42,
+      0,
+      1.9803525925925924
+     ],
+     "calls": 26,
+     "triangles": 264482,
+     "bytes": 69322
+    },
+    "camera": {
+     "name": "game5camera",
+     "eye": [
+      3.42,
+      0,
+      1.9803525925925924
+     ],
+     "calls": 26,
+     "triangles": 264482,
+     "bytes": 68831
+    }
+   },
+   "visible": [
+    "B",
+    "N",
+    "V",
+    "S",
+    "R"
+   ]
+  },
+  {
+   "view": "camera",
+   "beat": 1,
+   "shots": {
+    "base": {
+     "name": "camera1base",
+     "eye": [
+      -4.2,
+      -5,
+      2.45
+     ],
+     "calls": 24,
+     "triangles": 264354,
+     "bytes": 57888
+    },
+    "shared": {
+     "name": "camera1shared",
+     "eye": [
+      -4.2,
+      -5,
+      2.45
+     ],
+     "calls": 24,
+     "triangles": 264354,
+     "bytes": 59306
+    },
+    "game": {
+     "name": "camera1game",
+     "eye": [
+      -4.2,
+      -5,
+      2.45
+     ],
+     "calls": 24,
+     "triangles": 264354,
+     "bytes": 59580
+    },
+    "camera": {
+     "name": "camera1camera",
+     "eye": [
+      -4.2,
+      -5,
+      2.45
+     ],
+     "calls": 24,
+     "triangles": 264354,
+     "bytes": 58216
+    }
+   },
+   "visible": [
+    "D",
+    "X",
+    "W",
+    "H"
+   ]
+  },
+  {
+   "view": "camera",
+   "beat": 2,
+   "shots": {
+    "base": {
+     "name": "camera2base",
+     "eye": [
+      -4.7,
+      -3,
+      2.25
+     ],
+     "calls": 6,
+     "triangles": 263882,
+     "bytes": 37947
+    },
+    "shared": {
+     "name": "camera2shared",
+     "eye": [
+      -4.7,
+      -3,
+      2.25
+     ],
+     "calls": 6,
+     "triangles": 263882,
+     "bytes": 38832
+    },
+    "game": {
+     "name": "camera2game",
+     "eye": [
+      -4.7,
+      -3,
+      2.25
+     ],
+     "calls": 6,
+     "triangles": 263882,
+     "bytes": 38286
+    },
+    "camera": {
+     "name": "camera2camera",
+     "eye": [
+      -4.7,
+      -3,
+      2.25
+     ],
+     "calls": 6,
+     "triangles": 263882,
+     "bytes": 37812
+    }
+   },
+   "visible": [
+    "H"
+   ]
+  },
+  {
+   "view": "camera",
+   "beat": 3,
+   "shots": {
+    "base": {
+     "name": "camera3base",
+     "eye": [
+      0,
+      -10,
+      4
+     ],
+     "calls": 33,
+     "triangles": 264658,
+     "bytes": 59619
+    },
+    "shared": {
+     "name": "camera3shared",
+     "eye": [
+      0,
+      -10,
+      4
+     ],
+     "calls": 32,
+     "triangles": 264656,
+     "bytes": 61120
+    },
+    "game": {
+     "name": "camera3game",
+     "eye": [
+      0,
+      -10,
+      4
+     ],
+     "calls": 32,
+     "triangles": 264656,
+     "bytes": 61955
+    },
+    "camera": {
+     "name": "camera3camera",
+     "eye": [
+      0,
+      -10,
+      4
+     ],
+     "calls": 32,
+     "triangles": 264656,
+     "bytes": 60227
+    }
+   },
+   "visible": [
+    "D",
+    "W",
+    "H",
+    "L",
+    "C",
+    "R"
+   ]
+  },
+  {
+   "view": "camera",
+   "beat": 4,
+   "shots": {
+    "base": {
+     "name": "camera4base",
+     "eye": [
+      1.1,
+      -3,
+      2.25
+     ],
+     "calls": 6,
+     "triangles": 263882,
+     "bytes": 33953
+    },
+    "shared": {
+     "name": "camera4shared",
+     "eye": [
+      1.1,
+      -3,
+      2.25
+     ],
+     "calls": 6,
+     "triangles": 263882,
+     "bytes": 34662
+    },
+    "game": {
+     "name": "camera4game",
+     "eye": [
+      1.1,
+      -3,
+      2.25
+     ],
+     "calls": 6,
+     "triangles": 263882,
+     "bytes": 33915
+    },
+    "camera": {
+     "name": "camera4camera",
+     "eye": [
+      1.1,
+      -3,
+      2.25
+     ],
+     "calls": 6,
+     "triangles": 263882,
+     "bytes": 33908
+    }
+   },
+   "visible": [
+    "C"
+   ]
+  },
+  {
+   "view": "camera",
+   "beat": 5,
+   "shots": {
+    "base": {
+     "name": "camera5base",
+     "eye": [
+      0.45,
+      -6.65,
+      3
+     ],
+     "calls": 27,
+     "triangles": 264484,
+     "bytes": 68858
+    },
+    "shared": {
+     "name": "camera5shared",
+     "eye": [
+      0.45,
+      -6.65,
+      3
+     ],
+     "calls": 27,
+     "triangles": 264484,
+     "bytes": 70690
+    },
+    "game": {
+     "name": "camera5game",
+     "eye": [
+      0.45,
+      -6.65,
+      3
+     ],
+     "calls": 27,
+     "triangles": 264484,
+     "bytes": 71421
+    },
+    "camera": {
+     "name": "camera5camera",
+     "eye": [
+      0.45,
+      -6.65,
+      3
+     ],
+     "calls": 27,
+     "triangles": 264484,
+     "bytes": 70088
+    }
+   },
+   "visible": [
+    "B",
+    "N",
+    "V",
+    "C",
+    "R"
+   ]
+  }
+ ],
+ "hidden": [
+  {
+   "i": 0,
+   "beat": 1,
+   "active": true,
+   "visible": true,
+   "distinct": true,
+   "game": {
+    "name": "test01game",
+    "eye": [
+     -8.8,
+     -1.8,
+     1.7
+    ],
+    "calls": 61,
+    "triangles": 265442,
+    "bytes": 47308
+   },
+   "camera": {
+    "name": "test01camera",
+    "eye": [
+     -8.8,
+     -1.8,
+     1.7
+    ],
+    "calls": 61,
+    "triangles": 265442,
+    "bytes": 44479
+   }
+  },
+  {
+   "i": 0,
+   "beat": 2,
+   "active": true,
+   "visible": true,
+   "distinct": true,
+   "game": {
+    "name": "test02game",
+    "eye": [
+     -8.8,
+     -1.8,
+     1.7
+    ],
+    "calls": 56,
+    "triangles": 265382,
+    "bytes": 60282
+   },
+   "camera": {
+    "name": "test02camera",
+    "eye": [
+     -8.8,
+     -1.8,
+     1.7
+    ],
+    "calls": 56,
+    "triangles": 265382,
+    "bytes": 58220
+   }
+  },
+  {
+   "i": 0,
+   "beat": 3,
+   "active": false,
+   "visible": false,
+   "distinct": true,
+   "game": {
+    "name": "test03game",
+    "eye": [
+     -8.8,
+     -1.8,
+     1.7
+    ],
+    "calls": 56,
+    "triangles": 265382,
+    "bytes": 60014
+   },
+   "camera": {
+    "name": "test03camera",
+    "eye": [
+     -8.8,
+     -1.8,
+     1.7
+    ],
+    "calls": 56,
+    "triangles": 265382,
+    "bytes": 57866
+   }
+  },
+  {
+   "i": 0,
+   "beat": 4,
+   "active": true,
+   "visible": true,
+   "distinct": true,
+   "game": {
+    "name": "test04game",
+    "eye": [
+     -8.8,
+     -1.8,
+     1.7
+    ],
+    "calls": 56,
+    "triangles": 265382,
+    "bytes": 59969
+   },
+   "camera": {
+    "name": "test04camera",
+    "eye": [
+     -8.8,
+     -1.8,
+     1.7
+    ],
+    "calls": 56,
+    "triangles": 265382,
+    "bytes": 57891
+   }
+  },
+  {
+   "i": 0,
+   "beat": 5,
+   "active": false,
+   "visible": false,
+   "distinct": true,
+   "game": {
+    "name": "test05game",
+    "eye": [
+     -8.8,
+     -1.8,
+     1.7
+    ],
+    "calls": 56,
+    "triangles": 265382,
+    "bytes": 59495
+   },
+   "camera": {
+    "name": "test05camera",
+    "eye": [
+     -8.8,
+     -1.8,
+     1.7
+    ],
+    "calls": 56,
+    "triangles": 265382,
+    "bytes": 57378
+   }
+  },
+  {
+   "i": 1,
+   "beat": 1,
+   "active": true,
+   "visible": false,
+   "distinct": true,
+   "game": {
+    "name": "test11game",
+    "eye": [
+     -6.6,
+     0.48,
+     1.48
+    ],
+    "calls": 50,
+    "triangles": 265120,
+    "bytes": 52125
+   },
+   "camera": {
+    "name": "test11camera",
+    "eye": [
+     -6.6,
+     0.48,
+     1.48
+    ],
+    "calls": 50,
+    "triangles": 265120,
+    "bytes": 49322
+   }
+  },
+  {
+   "i": 1,
+   "beat": 2,
+   "active": true,
+   "visible": true,
+   "distinct": true,
+   "game": {
+    "name": "test12game",
+    "eye": [
+     -6.6,
+     0.48,
+     1.48
+    ],
+    "calls": 47,
+    "triangles": 265084,
+    "bytes": 65842
+   },
+   "camera": {
+    "name": "test12camera",
+    "eye": [
+     -6.6,
+     0.48,
+     1.48
+    ],
+    "calls": 47,
+    "triangles": 265084,
+    "bytes": 64243
+   }
+  },
+  {
+   "i": 1,
+   "beat": 3,
+   "active": false,
+   "visible": false,
+   "distinct": true,
+   "game": {
+    "name": "test13game",
+    "eye": [
+     -6.6,
+     0.48,
+     1.48
+    ],
+    "calls": 47,
+    "triangles": 265084,
+    "bytes": 65311
+   },
+   "camera": {
+    "name": "test13camera",
+    "eye": [
+     -6.6,
+     0.48,
+     1.48
+    ],
+    "calls": 47,
+    "triangles": 265084,
+    "bytes": 63436
+   }
+  },
+  {
+   "i": 1,
+   "beat": 4,
+   "active": true,
+   "visible": true,
+   "distinct": true,
+   "game": {
+    "name": "test14game",
+    "eye": [
+     -6.6,
+     0.48,
+     1.48
+    ],
+    "calls": 47,
+    "triangles": 265084,
+    "bytes": 65051
+   },
+   "camera": {
+    "name": "test14camera",
+    "eye": [
+     -6.6,
+     0.48,
+     1.48
+    ],
+    "calls": 47,
+    "triangles": 265084,
+    "bytes": 63330
+   }
+  },
+  {
+   "i": 1,
+   "beat": 5,
+   "active": false,
+   "visible": false,
+   "distinct": true,
+   "game": {
+    "name": "test15game",
+    "eye": [
+     -6.6,
+     0.48,
+     1.48
+    ],
+    "calls": 47,
+    "triangles": 265084,
+    "bytes": 64697
+   },
+   "camera": {
+    "name": "test15camera",
+    "eye": [
+     -6.6,
+     0.48,
+     1.48
+    ],
+    "calls": 47,
+    "triangles": 265084,
+    "bytes": 62867
+   }
+  },
+  {
+   "i": 2,
+   "beat": 1,
+   "active": true,
+   "visible": true,
+   "distinct": true,
+   "game": {
+    "name": "test21game",
+    "eye": [
+     7.8,
+     0.25,
+     1.7
+    ],
+    "calls": 54,
+    "triangles": 265252,
+    "bytes": 55602
+   },
+   "camera": {
+    "name": "test21camera",
+    "eye": [
+     7.8,
+     0.25,
+     1.7
+    ],
+    "calls": 54,
+    "triangles": 265252,
+    "bytes": 52760
+   }
+  },
+  {
+   "i": 2,
+   "beat": 2,
+   "active": true,
+   "visible": true,
+   "distinct": true,
+   "game": {
+    "name": "test22game",
+    "eye": [
+     7.8,
+     0.25,
+     1.7
+    ],
+    "calls": 51,
+    "triangles": 265216,
+    "bytes": 64187
+   },
+   "camera": {
+    "name": "test22camera",
+    "eye": [
+     7.8,
+     0.25,
+     1.7
+    ],
+    "calls": 51,
+    "triangles": 265216,
+    "bytes": 62934
+   }
+  },
+  {
+   "i": 2,
+   "beat": 3,
+   "active": false,
+   "visible": false,
+   "distinct": true,
+   "game": {
+    "name": "test23game",
+    "eye": [
+     7.8,
+     0.25,
+     1.7
+    ],
+    "calls": 51,
+    "triangles": 265216,
+    "bytes": 64044
+   },
+   "camera": {
+    "name": "test23camera",
+    "eye": [
+     7.8,
+     0.25,
+     1.7
+    ],
+    "calls": 51,
+    "triangles": 265216,
+    "bytes": 62684
+   }
+  },
+  {
+   "i": 2,
+   "beat": 4,
+   "active": true,
+   "visible": true,
+   "distinct": true,
+   "game": {
+    "name": "test24game",
+    "eye": [
+     7.8,
+     0.25,
+     1.7
+    ],
+    "calls": 51,
+    "triangles": 265216,
+    "bytes": 64416
+   },
+   "camera": {
+    "name": "test24camera",
+    "eye": [
+     7.8,
+     0.25,
+     1.7
+    ],
+    "calls": 51,
+    "triangles": 265216,
+    "bytes": 63267
+   }
+  },
+  {
+   "i": 2,
+   "beat": 5,
+   "active": false,
+   "visible": false,
+   "distinct": true,
+   "game": {
+    "name": "test25game",
+    "eye": [
+     7.8,
+     0.25,
+     1.7
+    ],
+    "calls": 51,
+    "triangles": 265216,
+    "bytes": 62707
+   },
+   "camera": {
+    "name": "test25camera",
+    "eye": [
+     7.8,
+     0.25,
+     1.7
+    ],
+    "calls": 51,
+    "triangles": 265216,
+    "bytes": 61458
+   }
+  },
+  {
+   "i": 3,
+   "beat": 1,
+   "active": true,
+   "visible": true,
+   "distinct": true,
+   "game": {
+    "name": "test31game",
+    "eye": [
+     -2,
+     14,
+     6
+    ],
+    "calls": 75,
+    "triangles": 265864,
+    "bytes": 54968
+   },
+   "camera": {
+    "name": "test31camera",
+    "eye": [
+     -2,
+     14,
+     6
+    ],
+    "calls": 75,
+    "triangles": 265864,
+    "bytes": 50143
+   }
+  },
+  {
+   "i": 3,
+   "beat": 2,
+   "active": true,
+   "visible": true,
+   "distinct": true,
+   "game": {
+    "name": "test32game",
+    "eye": [
+     -2,
+     14,
+     6
+    ],
+    "calls": 71,
+    "triangles": 265816,
+    "bytes": 72944
+   },
+   "camera": {
+    "name": "test32camera",
+    "eye": [
+     -2,
+     14,
+     6
+    ],
+    "calls": 71,
+    "triangles": 265816,
+    "bytes": 70654
+   }
+  },
+  {
+   "i": 3,
+   "beat": 3,
+   "active": false,
+   "visible": false,
+   "distinct": true,
+   "game": {
+    "name": "test33game",
+    "eye": [
+     -2,
+     14,
+     6
+    ],
+    "calls": 71,
+    "triangles": 265816,
+    "bytes": 72801
+   },
+   "camera": {
+    "name": "test33camera",
+    "eye": [
+     -2,
+     14,
+     6
+    ],
+    "calls": 71,
+    "triangles": 265816,
+    "bytes": 70406
+   }
+  },
+  {
+   "i": 3,
+   "beat": 4,
+   "active": true,
+   "visible": true,
+   "distinct": true,
+   "game": {
+    "name": "test34game",
+    "eye": [
+     -2,
+     14,
+     6
+    ],
+    "calls": 71,
+    "triangles": 265816,
+    "bytes": 72811
+   },
+   "camera": {
+    "name": "test34camera",
+    "eye": [
+     -2,
+     14,
+     6
+    ],
+    "calls": 71,
+    "triangles": 265816,
+    "bytes": 70485
+   }
+  },
+  {
+   "i": 3,
+   "beat": 5,
+   "active": false,
+   "visible": false,
+   "distinct": true,
+   "game": {
+    "name": "test35game",
+    "eye": [
+     -2,
+     14,
+     6
+    ],
+    "calls": 71,
+    "triangles": 265816,
+    "bytes": 72387
+   },
+   "camera": {
+    "name": "test35camera",
+    "eye": [
+     -2,
+     14,
+     6
+    ],
+    "calls": 71,
+    "triangles": 265816,
+    "bytes": 70049
+   }
+  }
+ ]
+}

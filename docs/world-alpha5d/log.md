@@ -1,0 +1,5 @@
+01–05 · Follow the aisle and the crossing at eye level to learn the light sequence, obstacles and sight lines.
+06–10 · The axial walk hides which lamp changes, particularly behind the player at the tree. Hold all five stations side-on from the water to map the passage and concurrent changes.
+11–20 · Test vermilion for the messenger against ice, iris and wheat for civic uses. Match the tree without losing the lamp. Walk just behind each station, then alternate oblique portraits with a full span for the missing pulse. Check the last blackout from both sides.
+21–30 · V1 confuses other festivities with the crossing (#13), exposes floating post ends (#17/19) and reverses the travel direction (#16). Differentiate festival gold, pull shade back toward its inherited low value, ease halo off the passage bar. Test steadier forward play, a south-side opener and tighter, advancing matched portraits.
+31–32 · The support tips are still visible above the rail in 27 and 29. Cut both portraits just below the paper and let the cliffs carry the angle.

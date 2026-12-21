@@ -22,7 +22,8 @@ geo.setAttribute('position',new T.Float32BufferAttribute(triangles,3))
 geo.setAttribute('color',new T.BufferAttribute(colors,3))
 geo.computeVertexNormals()
 const town=new T.Mesh(geo,new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}))
-scene.add(town,new T.HemisphereLight(0xb9ceff,0xb8a0ac,1.28))
+const fillLight=new T.HemisphereLight(0xb9ceff,0xb8a0ac,1.28)
+scene.add(town,fillLight)
 const sun=new T.DirectionalLight(0xffd5ac,1.72)
 sun.position.set(-8,11,4)
 scene.add(sun)
@@ -48,7 +49,13 @@ function part(shape,paint,p){
   mesh.position.set(...p);scene.add(mesh);return mesh
 }
 for(const [id,p] of Object.entries(anchors)){
-  const mount=bridge.includes(id)?.57:id==='P'?1.25:id==='X'?.65:'KQDJ'.includes(id)?0:1.31
+  let mount=bridge.includes(id)?.57:id==='P'?1.25:id==='X'?.65:'KQDJ'.includes(id)?0:1.31
+  // 5D final presentation. Seat shafts on the railing, or extend to the floor.
+  if(seatPosts){
+    if(bridge.includes(id))mount='WR'.includes(id) ? .41 : .71
+    else if(mount)mount=p[1]-.16-(groundAt(p[0],-p[2],p[1])?.z??0)+.015
+    else part(new T.CylinderGeometry(.018,.018,.74,6),0x47322d,up(p,.53))
+  }
   if(mount)part(new T.CylinderGeometry(.025,.04,mount,7),0x47322d,up(p,-.16-mount/2))
   const paper=part(new T.CylinderGeometry(.113,.105,.27,10),0xffffff,p)
   for(const h of [-.155,.155])part(new T.CylinderGeometry(.133,.14,.045,10),0x392c2d,up(p,h))
@@ -72,7 +79,7 @@ function groundAt(x,north,from=Infinity){
   })
   return best
 }
-function hover({at,pos,height=1.7,heading=0,pitch=-.07,look,vfov=58,from,render=true,beat=0,mode='show',probe=false}){
+function hover({at,pos,height=1.7,heading=0,pitch=-.07,look,vfov=58,from,render=true,beat=0,mode='show',probe=false,light={},live=false}){
   const floorHit=at?groundAt(...at,from):null
   if(!pos&&!floorHit)return {ground:null}
   const eye=pos??[...at,floorHit.z+height]
@@ -93,18 +100,23 @@ function hover({at,pos,height=1.7,heading=0,pitch=-.07,look,vfov=58,from,render=
     })
   }
   if(!render)return result
-  scene.fog.density=beat===0?.055:.029
+  scene.background.set(light.sky??0x9fadca)
+  scene.fog.color.set(light.sky??0x8c9fc1)
+  fillLight.intensity=1.28*(light.ambient??1)
+  sun.intensity=1.72*(light.sun??1)
+  scene.fog.density=(beat===0?.055:.029)*(light.fog??1)
   for(const [id,[,path,a]] of Object.entries(ledger[mode][beat])){
     const {paper,glow,guide}=lamps[id]
-    const color=palette[a]??'#312c37'
-    paper.material.color.set(color)
-    glow.material.color.set(color)
-    glow.scale.setScalar(a==='F'?1.76:.98)
+    const paint=light.lamps?.[id+a]??{}
+    const color=paint.color??palette[a]??'#312c37'
+    paper.material.color.set(color).multiplyScalar(paint.gain??1)
+    glow.material.color.set(color).multiplyScalar(paint.gain??1)
+    glow.scale.setScalar((a==='F'?1.76:.98)*(paint.radius??1))
     glow.material.opacity=a==='F'?.98:a==='G'?.64:a==='T'?.45:0
     guide.visible=path==='required'
   }
   renderer.render(scene,camera)
   return {...result,triangles:renderer.info.render.triangles,calls:renderer.info.render.calls,
-    jpg:renderer.domElement.toDataURL('image/jpeg',.89)}
+    jpg:live?null:renderer.domElement.toDataURL('image/jpeg',.89)}
 }
-window.__mojCapture={ready:true,ground:groundAt,hover}
+window.__mojCapture={ready:true,ground:groundAt,hover,readLedger:()=>JSON.stringify(ledger)}

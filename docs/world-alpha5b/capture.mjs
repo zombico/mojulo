@@ -5,7 +5,7 @@ import assert from 'node:assert/strict'
 import {registerMojuloLoader} from '../../control/scripts/register-loader.mjs'
 await registerMojuloLoader()
 const {openHoverBot}=await import('../../control/lib/graph/scene/hover-bot.js')
-export async function openBellwater(){
+export function bellwaterPage({seatPosts=false}={}){
 const input=name=>read(new URL(name,import.meta.url),'utf8')
 const study=fileURLToPath(new URL('../world-alpha5/performance.py',import.meta.url))
 const results=JSON.parse(execFileSync('python3',[study]))
@@ -24,11 +24,15 @@ const imports={core:data(vendor('three.core')),three:data(vendor('three.module')
 const html=`<!doctype html><body style="margin:0"><script type=importmap>${JSON.stringify({imports})}</script>
 <script type=module>
 import * as T from 'three'
-const audit=true, tags=[],plan=${sky('Bellwater.json')}, ledger=${JSON.stringify(ledger)},palette=${JSON.stringify(palette)}
+const audit=true, seatPosts=${!!seatPosts}, tags=[],plan=${sky('Bellwater.json')}, ledger=${JSON.stringify(ledger)},palette=${JSON.stringify(palette)}
 ${sky('shape.js').replace('tones.push(t)','tones.push(t);tags.push(group)')}
 ${['sculpt.js','world.js','walk.js'].map(sky).join('\n')}
 ${input('scene.js')}
 </script>`
+return {html,ledger}
+}
+export async function openBellwater(options){
+const {html,ledger}=bellwaterPage(options)
 const bot=await openHoverBot(html,{width:960,height:540,settleMs:10,timeoutMs:30000})
 return {bot,ledger}
 }

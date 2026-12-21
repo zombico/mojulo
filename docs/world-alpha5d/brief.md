@@ -1,0 +1,15 @@
+# Bellwater · Two views
+
+Make the crossing compelling both to someone playing through Bellwater and to someone watching its story unfold. A solitary festive messenger travels from market to landing in five beats, starting in fog. Where a station cannot answer, let that beat pass. The town has its own life. Preserve navigation, civic signals and the actual sequence. You are the art director. Decide what both experiences should share and what belongs to one. Choose a playable viewing convention and an authored sequence of shots. The player may stop or look elsewhere. This is a camera study, no avatar or body physics.
+
+You have a hoverbot. From this desk run ./look with a JSON array of poses. It returns numbered JPEGs. Inspect your images with view_image. At most 32 renders. Use only this brief, the command and files in this desk. Do not inspect the executable. No prior studies or external sources. Append your reasoning for each batch to log.md before running it. Decide for yourself when to stop. Inspect the baseline, author a treatment, render it, critique the result and revisit at least one pose per context after editing. Leave earlier versions intact.
+
+A pose has beat 1–5 and either at:[east,north] ground-relative with optional height (default 1.7), or pos:[east,north,up] free. Give look:[east,north,up] or heading in degrees (0 east, 90 north) with optional pitch in degrees. vfov defaults to 58 degrees (15–110). Example syntax only
+    ./look '[{"beat":1,"at":[-9,2],"look":[0,0,1.5]}]'
+For a treatment add "style":"v1" and "view":"game" or "camera" to each pose. Without style the inherited scene is used. Batch as needed.
+
+Metres. Market x=-14 to -6 and north=-9 to 10, aisle near x=-10.4. Landing plaza x=6 to 20 with a red tree at [12.7,-1]. Ground near 0. Bridge along east x=-5.94 to 5.94, north=0, width 1.9, crown rises .42. Five bridge lamps WHLCR at evenly spaced stations at 1.55 above deck, alternating south rail first. Other site IDs KQDJX market, BNVS landing, P lower pier. Actions F festival, G guide, V shade, T trade. White passage bars are independent.
+
+Write v1.json etc. A style is {"shared":{},"game":{},"camera":{}}. Each layer may have fog (density multiplier .6–1.6), sky (#rrggbb sky and fog tint), sun and ambient (intensity multipliers .5–1.5), rules (array). Each rule may filter by sites (string of IDs), actions (string of action letters), beats (array of integers). Omitted filters match all. Set any of color (#rrggbb), gain (.2–1.6, linear intensity of paper and glow), radius (.35–2, halo size multiplier). Later matching values override, shared then chosen view. Parameters are relative to the inherited version. Dark stations and passage bars are locked. Changes are visual only.
+
+Deliver final.json {"title":"...","style":"v1","game":[...],"camera":[...]} with five poses per context in beat order, each with an extra "note" describing the intended shot. Leave style and view out of these final poses. Describe artistic intent, revisions, evidence and unresolved issues in verdict.md. No need to use the whole budget.
