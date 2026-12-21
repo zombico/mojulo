@@ -1,0 +1,228 @@
+{
+  "sanctuary": {
+    "brief": "Last light. Warm luminous church above a subdued town. Preserve modelling in the walls.",
+    "subject": "church",
+    "goals": {
+      "deltaL": [
+        0.09,
+        0.3
+      ],
+      "warmth": [
+        0.04,
+        1
+      ],
+      "lead": [
+        0.02,
+        1
+      ],
+      "spread": [
+        0.045,
+        0.18
+      ],
+      "key": [
+        0.33,
+        0.58
+      ]
+    },
+    "takes": [
+      {
+        "light": {
+          "az": -118,
+          "el": 14
+        },
+        "key": 0.12,
+        "lift": 0.55,
+        "warmth": 0.55,
+        "quiet": 0.4
+      },
+      {
+        "light": {
+          "az": -118,
+          "el": 14
+        },
+        "key": 0.095,
+        "lift": 0.79,
+        "warmth": 0.48,
+        "quiet": 0.43
+      },
+      {
+        "light": {
+          "az": -118,
+          "el": 14
+        },
+        "key": 0.09,
+        "lift": 0.85,
+        "warmth": 0.35,
+        "quiet": 0.37,
+        "wrap": 0.23
+      }
+    ]
+  },
+  "stray": {
+    "brief": "A lone horse at blue hour. Make its silhouette the strongest of the three, keep a trace of brown in the animal against a cool landscape.",
+    "subject": "horse",
+    "goals": {
+      "deltaL": [
+        -0.5,
+        -0.19
+      ],
+      "lead": [
+        0.08,
+        1
+      ],
+      "blue": [
+        -1,
+        -0.015
+      ],
+      "b": [
+        0.005,
+        0.06
+      ],
+      "key": [
+        0.27,
+        0.46
+      ]
+    },
+    "takes": [
+      {
+        "light": {
+          "az": 112,
+          "el": 26,
+          "tint": [
+            0.35,
+            0.65,
+            1.3
+          ]
+        },
+        "key": 0.06,
+        "lift": -0.45,
+        "warmth": 0.35,
+        "quiet": 0.25
+      },
+      {
+        "light": {
+          "az": 112,
+          "el": 26,
+          "tint": [
+            0.35,
+            0.65,
+            1.3
+          ]
+        },
+        "key": 0.064,
+        "lift": -0.69,
+        "warmth": 0.55,
+        "quiet": 0.34
+      },
+      {
+        "light": {
+          "az": 112,
+          "el": 26,
+          "tint": [
+            0.45,
+            0.67,
+            1.22
+          ]
+        },
+        "key": 0.065,
+        "lift": -0.62,
+        "warmth": 0.8,
+        "quiet": 0.36
+      }
+    ]
+  },
+  "memory": {
+    "brief": "A sun-bleached memory. Let the church nearly disappear in pale air, leave a cool trace of its silhouette and keep the oven legible.",
+    "subject": "church",
+    "goals": {
+      "separation": [
+        0.045,
+        0.095
+      ],
+      "warmth": [
+        -0.06,
+        -0.01
+      ],
+      "oven": [
+        0.11,
+        1
+      ],
+      "key": [
+        0.69,
+        0.84
+      ],
+      "chroma": [
+        0,
+        0.055
+      ]
+    },
+    "takes": [
+      {
+        "light": {
+          "az": 112,
+          "el": 35,
+          "turbidity": 2
+        },
+        "key": 0.43,
+        "lift": 0.2,
+        "warmth": -0.4,
+        "quiet": 0.5,
+        "layers": 4
+      },
+      {
+        "light": {
+          "az": 112,
+          "el": 35,
+          "turbidity": 2
+        },
+        "key": 0.34,
+        "lift": 0.32,
+        "warmth": -0.54,
+        "quiet": 0.08,
+        "layers": 5,
+        "wrap": 0.28
+      },
+      {
+        "light": {
+          "az": 168,
+          "el": 47,
+          "turbidity": 2
+        },
+        "key": 0.27,
+        "lift": 0.24,
+        "warmth": -0.63,
+        "quiet": 0,
+        "layers": 5,
+        "wrap": 0.42
+      },
+      {
+        "light": {
+          "az": 112,
+          "el": 35,
+          "turbidity": 2
+        },
+        "key": 0.43,
+        "lift": 0.31,
+        "warmth": -0.68,
+        "quiet": 0.64,
+        "layers": 4,
+        "after": {
+          "subject": "oven",
+          "lift": -0.55
+        }
+      },
+      {
+        "light": {
+          "az": 112,
+          "el": 35,
+          "turbidity": 2
+        },
+        "key": 0.43,
+        "lift": 0.31,
+        "warmth": -0.68,
+        "quiet": 0.64,
+        "layers": 4
+      }
+    ]
+  }
+}

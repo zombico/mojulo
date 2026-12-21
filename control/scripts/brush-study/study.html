@@ -1,0 +1,52 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>rBrush · A single dip</title>
+<style>
+/*font*/
+*{box-sizing:border-box}body{background:#201c19;color:#f5e9d5;max-width:1290px;margin:auto;padding:28px 4vw;font:16px/1.45 Georgia,serif}
+header,nav,.row,.columns,.settings{display:flex;align-items:center;justify-content:space-between;gap:14px}
+small,label,button,select,output,summary{font:12px/1.4 monospace;letter-spacing:.05em;color:#eabb85;text-transform:uppercase}
+h1,h2{font:normal 46px 'IM Fell English',Georgia,serif;margin:4px 0}h2{font-size:24px}
+button,select{background:#292320;border:1px solid #836647;padding:9px 12px;border-radius:4px;color:#f4e5c9;cursor:pointer}
+button:hover,button[aria-pressed=true]{background:#eabb85;color:#201c19}button:disabled{opacity:.4;cursor:default}
+section{margin-top:18px}p{margin:8px 0 15px;color:#ded0bb}
+article{flex:1;min-width:0}canvas{width:100%;display:block;box-shadow:0 5px 16px #0005;background:#e9d9b6}
+.columns article p{font-size:14px}article output{display:block;margin:10px 0}
+.row{justify-content:flex-start;flex-wrap:wrap}.settings{border-block:1px solid #57493b;padding:14px 0;flex-wrap:wrap}
+nav{gap:6px}input{accent-color:#eabb85;vertical-align:middle}#step{width:min(230px,38vw)}
+#levels{display:flex;gap:3px;height:56px;margin:12px 0 7px}#levels i{background:#493e33;align-content:end;flex:1}#levels span{display:block;background:#e9b776}
+#work{display:grid;grid-template-columns:minmax(250px,430px) 1fr;align-items:start;gap:6vw}
+#work canvas{touch-action:none;cursor:crosshair}#work .row{margin:16px 0}
+footer{margin-top:20px;border-top:1px solid #584534;padding-top:12px}footer p{font-size:14px}
+[hidden]{display:none!important}#error{color:#ffb4a3}select{max-width:100%}
+@media(max-width:800px){header,.columns{display:block}#work{display:flex;flex-direction:column;gap:12px}#work canvas{max-width:380px;margin:auto}
+h1{font-size:36px}nav{justify-content:start}button,select{font-size:11px;padding:7px}.columns article{margin-bottom:18px}body{padding:16px}}
+</style>
+<header><div><small>Mojulo &nbsp; / &nbsp; rBrush 2D</small><h1>A single dip</h1></div>
+<nav><button id="study" aria-pressed="true">Compare</button><button id="draw" aria-pressed="false">Draw by hand</button></nav></header>
+<section id="proof">
+<p>Seven passes of the same brush pen. The eighth follows a fresh dip. The only change between columns is how pigment is supplied.</p>
+<div class="columns">
+<article><h2>Fresh each time</h2><p>Reload every bristle before each pass.</p><canvas></canvas><output></output></article>
+<article><h2>Shared pigment</h2><p>Distribute each release evenly by contact.</p><canvas></canvas><output></output></article>
+<article><h2>Individual bristles</h2><p>Each tip spends only its own pigment.</p><canvas></canvas><output></output></article>
+</div>
+<div class="settings"><label>Inspect pass <input id="step" type="range" min="1" max="8" value="6"> <output id="pass"></output></label>
+<label>Surface <select id="stock"></select></label><label>Pressure <input id="force" type="range" min="20" max="100" value="80"><output id="pressure"></output></label>
+<button id="reset">Reset</button></div>
+</section>
+<section id="work" hidden>
+<canvas width="448" height="608" aria-label="Drawing paper"></canvas>
+<div><h2>Brush pen · Carbon ink</h2>
+<p>Drag across the paper. Lift and draw again to use the same charge. A new sheet keeps what’s left in the brush.</p>
+<div class="row"><label>Width <input id="width" type="range" min="2" max="52" value="26"></label>
+<label>Pressure <input id="hand" type="range" min="10" max="100" value="80"></label></div>
+<div class="row"><button id="dip">Dip</button><button id="undo">Undo</button><button id="clear">New sheet</button></div>
+<div id="dock"></div>
+<div class="row"><button id="png">Save PNG</button><button id="save">Save session</button><button id="open">Open session</button><button id="sample">Load landscape</button><input hidden type="file" id="file" accept=".json"></div>
+<p id="error" role="alert"></p><small>448 × 608 · Laid rag</small>
+<p>Save a session to resume the strokes and brush charge, or use its JSON as a painting block in a publication.</p></div>
+</section>
+<div id="home"><section id="meter"><div class="row"><small id="reading"></small></div><div id="levels"></div><small>Pigment remaining in each bristle</small></section></div>
+<footer id="note"><p>The middle and right strokes spend identical amounts at every step. Coverage compares the number of paper cells receiving more than 0.05 units with a newly dipped stroke, before the ink spreads. The meter follows the right column. Each mark is drawn with the ordinary brush pen.</p></footer>
+<script>/*app*/</script></html>

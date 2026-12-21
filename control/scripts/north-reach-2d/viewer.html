@@ -1,0 +1,128 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>North Reach · Painting study</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#161e22;color:#f5edde;font:17px/1.45 Georgia,serif}
+main{max-width:1580px;margin:auto;padding:24px 4vw 28px}
+header,nav,.work,.controls,.caption{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.controls{flex-wrap:wrap}
+h1,h2{font-weight:400;line-height:1.1;margin:0}
+h1{font-size:clamp(32px,3.6vw,52px);letter-spacing:-.03em}
+h2{font-size:clamp(23px,2.2vw,32px);margin:6px 0}
+small,button,output,figcaption{font:12px/1.3 ui-monospace,monospace;letter-spacing:.09em;text-transform:uppercase}
+small,output{color:#efb780}button{color:inherit;background:transparent;cursor:pointer;border-radius:4px;border:1px solid #627477;padding:10px 15px}
+button:disabled{opacity:.35;cursor:default}
+button:enabled:hover,button[aria-pressed=true]{background:#f3c396;border-color:#f3c396;color:#192027}
+button:focus-visible{outline:2px solid #f5dbb8;outline-offset:3px}
+header{padding-bottom:18px;border-bottom:1px solid #394549}
+.work{margin-top:22px;align-items:stretch;gap:2vw}
+section{min-width:0;flex:1}
+figure{position:relative;margin:0;aspect-ratio:8/5;overflow:hidden;background:#2e3a3f}
+figure img{position:absolute;inset:0;width:100%;height:100%;user-select:none;pointer-events:none}
+figcaption{position:absolute;bottom:12px;left:12px;right:12px;display:flex;justify-content:space-between;pointer-events:none}
+figcaption span{background:#11242bd9;padding:6px}
+#slide{position:absolute;inset:0;width:100%;height:100%;cursor:ew-resize;margin:0;opacity:0;touch-action:pan-y}
+#slide:focus-visible{opacity:.05}figure:has(#slide:focus-visible){outline:2px solid #e9bd90}
+#rule{position:absolute;top:0;bottom:0;width:2px;background:#fff7dc;box-shadow:0 0 3px #1e2027}
+#rule:before{content:'↔';background:#fff7dc;color:#192027;border-radius:50%;width:32px;height:32px;position:absolute;top:50%;left:-15px;text-align:center;font:22px/32px sans-serif}
+nav{flex-direction:column;align-items:stretch;justify-content:flex-start;width:clamp(192px,19vw,285px);gap:5px}
+nav button{text-transform:none;display:flex;align-items:center;gap:10px;padding:5px;text-align:left;border:1px solid transparent;border-bottom-color:#394549;border-radius:0;font:17px Georgia;letter-spacing:0}
+nav button img{width:39%;max-height:7.4vh;aspect-ratio:1.6;object-fit:cover}
+nav button span small{font-size:10px;display:block;margin-bottom:3px;color:inherit;opacity:.8}
+nav button[aria-current=true]{border-color:#efb780;color:#ffd3a8;background:#263338}
+.caption{margin:16px 0 0;align-items:flex-start;gap:20px}
+p{margin:0;max-width:65ch;color:#ced6d3;font-size:clamp(15px,1.35vw,19px)}.caption div{min-width:28%}
+[hidden]{display:none!important}
+@media(max-width:850px){
+main{padding:16px}header,.work,.caption{display:block}header{padding-bottom:12px}
+.controls{margin-top:12px;justify-content:flex-start;gap:6px;flex-wrap:wrap}button{font-size:11px;padding:9px}
+nav{width:auto;display:grid;grid-template-columns:repeat(4,1fr);margin-top:15px}
+nav button{display:block;text-align:center;font-size:14px;padding:3px}
+nav button img{width:100%;display:block;max-height:none;margin-bottom:5px}
+nav button span small{display:none}.caption{min-height:154px}.work{margin-top:14px}
+}
+</style>
+<main>
+<header><div><small>Mojulo &nbsp; / &nbsp; Paint 2D &nbsp; · &nbsp; Study <span id="study">01</span></small><h1>North Reach</h1></div>
+<div class="controls"><button id="prev" aria-label="Previous pass">←</button><button id="next" aria-label="Next pass">→</button>
+<button id="ridge" hidden>Ridge</button><button id="sail" hidden>Sail</button><button id="detail" hidden>Detail</button><button id="base" hidden>Original</button><button id="play">Play</button><button id="split" aria-pressed="false">Compare</button></div></header>
+<div class="work"><section>
+<figure><img id="current" alt="North Reach, a mountain lake at sunset"><div id="under" hidden style="position:absolute;inset:0"><img id="last" alt="Previous pass"></div>
+<div id="rule" hidden></div><figcaption hidden><span></span><span></span></figcaption>
+<input id="slide" type="range" value="50" min="0" max="100" hidden aria-label="Reveal previous pass"></figure>
+<div class="caption" aria-live="polite"><div><output></output><h2></h2></div><p></p></div>
+</section><nav aria-label="Choose a pass"></nav></div>
+</main>
+<script>
+const passes=/*PASSES*/, el=id=>document.getElementById(id), q=s=>document.querySelector(s);
+const end=passes.length-1, review=Array.isArray(passes[0][3]);
+let detail=false,base=false,focusArea=null;
+if(review){el("study").textContent="02 · Review";el("detail").hidden=el("base").hidden=false}
+const edgeStudy=/*EDGE_STUDY*/false;
+if(edgeStudy){
+ el('detail').hidden=true;
+ for(const id of ['ridge','sail']){
+  el(id).hidden=false;
+  el(id).onclick=()=>{stop();focusArea=focusArea===id?null:id;show(active)};
+ }
+}
+let active=end, timer=null, split=false;
+const number=i=>String(i+1).padStart(2,'0');
+function stop(){clearInterval(timer);timer=null;el('play').textContent='Play'}
+function reveal(){
+ const x=el('slide').value;
+ el('rule').style.left=x+'%';
+ el("under").style.clipPath='inset(0 '+(100-x)+'% 0 0)';
+}
+function show(index){
+ active=Math.min(end,Math.max(0,index));
+ const [label,title,text]=passes[active],src=passes[active].at(-2);
+ const prev=base?0:active-1;
+ if(review){
+  const [x,y,zoom]=focusArea==='ridge'?[46,14,2.85]:focusArea==='sail'?[72,73,4.15]:passes[active][3];
+  if(edgeStudy)for(const id of ['ridge','sail'])el(id).setAttribute('aria-pressed',String(focusArea===id));
+  for(const img of [el("current"),el("last")]){img.style.transformOrigin=x+"% "+y+"%";img.style.transform=zoom?"scale("+zoom+")":detail?"scale(2.7)":"none"}
+  el("base").disabled=!active;
+  el("base").setAttribute("aria-pressed",String(base&&split));
+  el("detail").setAttribute("aria-pressed",String(detail));
+ }
+ el('current').src=src;el('current').alt='North Reach · '+title;
+ q('h2').textContent=title;q('output').textContent='Pass '+number(active)+" / "+number(end);q('p').textContent=text;
+ el('prev').disabled=active===0;el('next').disabled=active===end;
+ el('split').disabled=active===0;
+ if(!active)split=false;
+ el('split').setAttribute('aria-pressed',String(split&&!base));
+ for(const x of [el("under"),el("slide"),el('rule'),q('figcaption')])x.hidden=!split;
+ if(split){
+  el('last').src=passes[prev].at(-2);
+  q('figcaption span').textContent=number(prev)+' '+passes[prev][0];
+  q('figcaption span+span').textContent=number(active)+' '+label;
+  reveal();
+ }
+ document.querySelectorAll('nav button').forEach((b,i)=>b.setAttribute('aria-current',String(i===active)));
+}
+passes.forEach((item,i)=>{
+ const label=item[0],thumb=item.at(-1);
+ const b=document.createElement('button');
+ b.innerHTML='<img alt="" src="'+thumb+'"><span><small>'+number(i)+'</small>'+label+'</span>';
+ b.onclick=()=>{stop();show(i)};q('nav').append(b);
+});
+el('prev').onclick=()=>{stop();show(active-1)};
+el('next').onclick=()=>{stop();show(active+1)};
+el('split').onclick=()=>{stop();split=base||!split;base=false;el('slide').value=50;show(active)};
+el("detail").onclick=()=>{stop();detail=!detail;show(active)};
+el("base").onclick=()=>{stop();base=!(base&&split);split=base;el("slide").value=50;show(active)};
+el('slide').oninput=reveal;
+el('play').onclick=()=>{
+ if(timer){stop();return}
+ base=false;split=false;show(active===end?0:active);el('play').textContent='Pause';
+ timer=setInterval(()=>{show(active+1);if(active===end)stop()},2600);
+};
+window.onkeydown=e=>{
+ if(e.target===el('slide'))return;
+ if(e.key==='ArrowRight')el('next').click();
+ if(e.key==='ArrowLeft')el('prev').click();
+};
+show(active);
+</script></html>

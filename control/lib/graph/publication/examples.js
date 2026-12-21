@@ -2,6 +2,7 @@
  * Example publications (publication.js), read by the tests and `scripts/publication.mjs`: a notebook written by
  * hand as a recipe. The lore's own (a bestiary, a grimoire) are made from lorecube parts by from-lore.js.
  */
+import { tideBook } from './tide-book.js';
 import { stillLife } from './props.js';
 
 /** A draughtsman's notebook: studies with their construction left in, and notes in the margin. */
@@ -57,4 +58,4 @@ export const comic = {
   ] }],
 };
 
-export const PUBLICATION_EXAMPLES = Object.freeze({ notebook, fieldManual, comic });
+export const PUBLICATION_EXAMPLES = Object.freeze({ notebook, fieldManual, comic, tideBook });

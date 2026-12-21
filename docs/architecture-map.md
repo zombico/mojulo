@@ -72,6 +72,18 @@ Pointers only; each target carries its own design notes.
   (`kind: 'pixelizer-asset'`: frames of cells on one palette, paint ops, the loupe, clips on the track grammar),
   [pixelizer/game-art.js](../control/lib/graph/pixelizer/game-art.js) (a pixelizer game's slots and its `art`), the
   `pixelizer_asset_painter` tool and the dashboard's `/pixelizer-asset-painter`: [docs/pixelizer-asset-painter.md](pixelizer-asset-painter.md).
+- Paint 2D's form, light and paint: [paint-2d/form.js](../control/lib/graph/paint-2d/form.js) (the form plate),
+  [light.js](../control/lib/graph/paint-2d/light.js) (one light over it), [painter.js](../control/lib/graph/paint-2d/painter.js)
+  (brush strokes over the lit motif), [sand.js](../control/lib/graph/paint-2d/sand.js) (grains as form, and a pool moved
+  by score), [photo.js](../control/lib/graph/paint-2d/photo.js) (a photograph beside the plate),
+  [score.js](../control/lib/graph/paint-2d/score.js) (a score learned from photographs, by word and world size),
+  [solid.js](../control/lib/graph/paint-2d/solid.js) (field-term solids traced onto the plate, casting as solids),
+  [numbers.js](../control/lib/graph/paint-2d/numbers.js) (the drawing and the numbered pots read off the plate),
+  [styles.js](../control/lib/graph/paint-2d/styles.js) (the numbered drawing filled as kit, wash, oil, ink or block),
+  [hand.js](../control/lib/graph/paint-2d/hand.js) (how a style restates the form: in the solid, on the plate, in the picture),
+  [arrange.js](../control/lib/graph/paint-2d/arrange.js) (a hand's arrangement of the whole picture: standpoint, seat and licence, settled before the trace),
+  [mesh.js](../control/lib/graph/paint-2d/mesh.js) (a face list read onto the plate as a solid is: rounded faces, groups as parts, a distance grid standing in for it under the light); studies in
+  `control/scripts/light-study/`: [docs/paint-2d.md](paint-2d.md).
 - Recipe book: [views/recipe-book/](../control/lib/graph/views/recipe-book/). Vocab cards: `*-vocab/` dirs.
 - Retail: [retail/](../control/lib/graph/retail/) (concept cards → the `store` / `mall` kinds; a new store is a card, not code).
 - Historic cultures: [historic/](../control/lib/graph/historic/) (a real place at its period → the `historic` kind and its

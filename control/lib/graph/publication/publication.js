@@ -8,7 +8,7 @@
  *   compilePublication(P)  → { title, kind, style, chapters: [{ id, title?, kind, body }] } the blocks set once, for
  *                          both: a plate is drawn once however many ways the book is read
  *
- *   P: { kind, title, subtitle?, by?, style?, cover?, reads?, chapters: [{ id?, title?, blocks: [block] }] }
+ *   P: { kind, title, subtitle?, by?, style?, cover?, reads?, parchment?, ink?, chapters: [{ id?, title?, blocks: [block] }] }
  *     cover   its front (cover.js): true, or { props, plate, tagline, archetype, palette }; shown on its first page and
  *             on a level's shelf
  *     reads   'ltr' (the default) or 'rtl': which way its pages turn (a manga reads right to left)
@@ -38,6 +38,10 @@
 import { bookHtml, esc, heading, para, aside, facts, statBlock, rollTable, keyed, plate as pressPlate, lines } from '../book/book-press.js';
 import { readBookStyle } from '../book/book-style.js';
 import { drawnPlate, readPlate } from '../book/drawn-plate.js';
+import { readPainting } from '../paint-2d/index.js';
+import { bakePainting } from '../paint-2d/bake.js';
+import { readInk } from './ink.js';
+import { parchmentCss, readParchment } from './parchment.js';
 import { readCover, publicationCover } from './cover.js';
 
 /** What a publication is, and the book style it wears unless it names its own. */
@@ -52,13 +56,13 @@ export const PUBLICATION_KIND_IDS = Object.freeze(Object.keys(PUBLICATION_KINDS)
 
 export const BLOCKS = Object.freeze({
   h: 'a heading', p: 'a paragraph', note: 'a boxed note', margin: 'a marginal remark', facts: '[[label, value]]', stat: '{ name, pairs, note? }',
-  table: '{ rows: [[left, right]], head?, title? }', entry: '{ n, title, blocks }', plate: 'a drawn plate spec', figure: 'an <svg> another tool made',
+  table: '{ rows: [[left, right]], head?, title? }', entry: '{ n, title, blocks }', painting: 'a 2D brush recipe', plate: 'a drawn plate spec', figure: 'an <svg> another tool made',
   specimen: '{ name, epithet?, plate? | figure?, traits?, body? }', panels: '[{ plate? | figure?, caption?, says? }], a comic\'s page', lines: 'ruled lines, a count',
 });
 /** How a comic page's panels are laid: how many across each row holds. */
 export const PANEL_LAYOUTS = Object.freeze({ full: [1], halves: [1, 1], thirds: [1, 1, 1], strip: [3], split: [1, 2], grid: [2, 2], splash: [1, 3] });
 export const PANEL_LAYOUT_IDS = Object.freeze(Object.keys(PANEL_LAYOUTS));
-const BLOCK_EXTRAS = { p: ['drop'], note: ['label'], plate: ['caption', 'span'], figure: ['caption', 'span'], panels: ['layout'] };
+const BLOCK_EXTRAS = { p: ['drop'], note: ['label'], painting: ['caption', 'span'], plate: ['caption', 'span'], figure: ['caption', 'span'], panels: ['layout'] };
 
 const fail = (m) => new Error(`publication: ${m}`);
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -93,6 +97,7 @@ function readBlocks(blocks, at, depth = 0) {
       if (!(isObj(v) && (words(v.n) || Number.isFinite(v.n)) && words(v.title))) throw fail(`${here}.entry is { n, title, blocks }`);
       readBlocks(v.blocks, `${here}.entry.blocks`, 1);
     }
+    if (kind === 'painting') readPainting(v);
     if (kind === 'plate') { try { readPlate(v); } catch (e) { throw fail(`${here}.${e.message}`); } }
     if (kind === 'figure') readFigure(v, here);
     if (kind === 'specimen') {
@@ -131,8 +136,10 @@ export function readPublication(P) {
   if (!PUBLICATION_KINDS[P.kind]) throw fail(`kind is one of ${PUBLICATION_KIND_IDS.join(', ')}`);
   if (!words(P.title)) throw fail('title is the book\'s name, in words');
   for (const k of ['subtitle', 'by']) if (P[k] !== undefined && !words(P[k])) throw fail(`${k} is words`);
-  for (const k of Object.keys(P)) if (!['kind', 'title', 'subtitle', 'by', 'style', 'cover', 'reads', 'chapters'].includes(k)) throw fail(`${k} is not part of a publication (kind, title, subtitle, by, style, cover, reads, chapters)`);
+  for (const k of Object.keys(P)) if (!['kind', 'title', 'subtitle', 'by', 'style', 'cover', 'reads', 'parchment', 'ink', 'chapters'].includes(k)) throw fail(`${k} is not part of a publication (kind, title, subtitle, by, style, cover, reads, parchment, ink, chapters)`);
   readCover(P.cover);
+  readParchment(P.parchment);
+  if (readInk(P.ink) && !P.parchment) throw fail('ink requires parchment: true or a parchment recipe');
   if (P.reads !== undefined && !['ltr', 'rtl'].includes(P.reads)) throw fail("reads is 'ltr' or 'rtl': which way its pages turn");
   if (P.style !== undefined) { try { readBookStyle(P.style); } catch (e) { throw fail(`style: ${e.message}`); } }
   if (!Array.isArray(P.chapters) || !P.chapters.length) throw fail('chapters is a non-empty list of { id?, title?, blocks }');
@@ -162,6 +169,11 @@ function setBlocks(blocks, ctx) {
     if (b.stat !== undefined) return statBlock(b.stat.name, b.stat.pairs, { note: b.stat.note });
     if (b.table !== undefined) return rollTable(b.table.head ?? '', b.table.rows, { title: b.table.title });
     if (b.entry !== undefined) return keyed(b.entry.n, b.entry.title, setBlocks(b.entry.blocks, ctx));
+    if (b.painting !== undefined) {
+      const { png, w, h } = bakePainting(b.painting);
+      const picture = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" style="mix-blend-mode:normal"><image width="${w}" height="${h}" href="data:image/png;base64,${png.toString('base64')}"/></svg>`;
+      return pressPlate(picture, { caption: b.caption, span: !!b.span });
+    }
     if (b.plate !== undefined) return drawnPlate({ finish: ctx.finish, ...b.plate }, { style: ctx.style, caption: b.caption, span: !!b.span, id: `pl${++ctx.plates}`, ...(ctx.res ? { res: ctx.res } : {}) });
     if (b.figure !== undefined) return pressPlate(bare(b.figure), { caption: b.caption, span: !!b.span });
     const picture = (x) => (x.plate !== undefined
@@ -193,7 +205,8 @@ export function compilePublication(P, { res } = {}) {
   const cover = publicationCover(P, { faces: readBookStyle(style).stacks });
   const front = cover ? `<figure class="cover">${cover}</figure>` : `<h1>${esc(P.title)}</h1>${P.subtitle ? `<p class="sub">${esc(P.subtitle)}</p>` : ''}${P.by ? `<p class="mark">${esc(P.by)}</p>` : ''}`;
   return {
-    title: P.title, kind: P.kind, style, ...(P.reads === 'rtl' ? { reads: 'rtl' } : {}),
+    title: P.title, kind: P.kind, style, ...(P.parchment ? { parchment: readParchment(P.parchment) } : {}), ...(P.ink ? { ink: readInk(P.ink) } : {}),
+    ...(P.reads === 'rtl' ? { reads: 'rtl' } : {}),
     chapters: [
       { id: 'title', kind: 'title', body: front },
       ...P.chapters.map((c, i) => ({ id: c.id ?? `c${i + 1}`, ...(c.title ? { title: c.title } : {}), kind: 'flow', body: setBlocks(c.blocks, ctx) })),
@@ -228,5 +241,5 @@ export const PUBLICATION_CSS = [
 /** The publication on the press: one self-contained page that reads on a screen and prints as a book. */
 export function publicationBook(P, opts) {
   const C = compiled(P, opts);
-  return bookHtml({ title: C.title, style: C.style, chapters: C.chapters }).replace('</style>', `${PUBLICATION_CSS}</style>`);
+  return bookHtml({ title: C.title, style: C.style, chapters: C.chapters }).replace('</style>', `${PUBLICATION_CSS}${parchmentCss(C.parchment, C.parchment && readBookStyle(C.style), C.ink)}</style>`);
 }

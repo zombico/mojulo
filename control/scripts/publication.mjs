@@ -3,7 +3,7 @@
  * Publications (lib/graph/publication/) from the shell: each as its press page, its reader (the book held open) and,
  * with --pdf, its print. No database writes. From control/:
  *
- *   node scripts/publication.mjs <out-dir> [notebook,fieldManual,bestiary,grimoire | recipe.json] [--pdf] [--res 2]
+ *   node scripts/publication.mjs <out-dir> [notebook,fieldManual,tideBook,bestiary,grimoire | recipe.json] [--pdf] [--res 2]
  *
  * `bestiary` and `grimoire` are made from the lorecube's sample manual and tree (scripts/lorecube-diagrams.mjs), their
  * diagrams drawn in. Writes <name>.html (the press), <name>-reader.html (the open book), <name>.pdf.
@@ -21,7 +21,7 @@ const has = (name) => { const i = args.indexOf(`--${name}`); return i >= 0 && Bo
 const flag = (name, d) => { const i = args.indexOf(`--${name}`); return i < 0 ? d : args.splice(i, 2)[1]; };
 const pdf = has('pdf'), res = Number(flag('res', 2));
 const [out, pick] = args;
-if (!out) { console.error('usage: node scripts/publication.mjs <out-dir> [notebook,fieldManual,bestiary,grimoire | recipe.json] [--pdf]'); process.exit(2); }
+if (!out) { console.error('usage: node scripts/publication.mjs <out-dir> [notebook,fieldManual,tideBook,bestiary,grimoire | recipe.json] [--pdf]'); process.exit(2); }
 mkdirSync(out, { recursive: true });
 
 async function fromLore(name) {
