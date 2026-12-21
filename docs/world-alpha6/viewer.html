@@ -1,0 +1,126 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Last Train · Mojulo</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101320;color:#f7efdf;font:14px Arial,sans-serif}main{width:min(1240px,95%);margin:auto;padding:24px 0}
+header,nav,.row{display:flex;justify-content:space-between;align-items:center;gap:9px;flex-wrap:wrap}header{margin-bottom:18px}
+small,#cap{font:bold 10px Arial,sans-serif;letter-spacing:2px;text-transform:uppercase;color:#ffc488}
+h1{font:normal 44px Georgia,serif;margin:5px 0 0;letter-spacing:-1px}
+button,a{border:1px solid #43485b;color:#dcdbe3;background:#1a2032;padding:11px 14px;border-radius:6px;cursor:pointer;font:inherit;text-decoration:none}
+button:hover,a:hover{border-color:#ffce99}button.on{background:#ffca92;color:#212031;border-color:transparent}
+section{display:grid;grid-template-columns:minmax(0,1fr) 254px;gap:20px}
+#stage{position:relative;aspect-ratio:3/2;background:#222536;touch-action:none;overflow:hidden;border-radius:7px;cursor:ew-resize;user-select:none}
+#stage>*{position:absolute;inset:0;width:100%!important;height:100%!important;pointer-events:none}
+#stage #bar{width:2px!important;background:#fff5de;box-shadow:0 0 5px #141018}
+#bar:after{content:'‹  ›';position:absolute;top:50%;left:1px;transform:translate(-50%,-50%);background:#fff5de;color:#171829;border-radius:50%;padding:9px;font:bold 18px Arial;white-space:pre}
+#stage #labels{height:auto!important;display:flex;justify-content:space-between;padding:12px}
+#labels b{background:#0b0d1dd9;border-radius:4px;padding:8px 10px;font-size:11px}
+[hidden]{display:none!important}#rail{display:grid;gap:6px;margin:12px 0 20px}#rail button{text-align:left}#rail span{opacity:.65;margin-right:15px;font-size:11px}
+aside{padding-top:6px}p,#hint{color:#b6bdcf;line-height:1.5;font-size:13px}#hint{margin:11px 0}hr{border:0;border-top:1px solid #373c50;margin:18px 0}
+#score{font:28px Georgia;margin:10px 0 4px}
+input{accent-color:#ffc488;flex:1;min-width:80px}
+#tiles{display:grid;grid-template-columns:repeat(6,1fr);gap:3px;margin-top:9px}#tiles div{text-align:center;padding:6px 0;border-radius:3px;font-size:11px}
+#walk button{touch-action:manipulation}details{border-top:1px solid #373c50;padding:16px 0;margin-top:14px;color:#c6ccdd}summary{cursor:pointer}
+@media(max-width:850px){section{display:block}#rail{display:flex;flex-wrap:wrap}#rail span{display:none}button,a{font-size:12px;padding:9px}h1{font-size:34px}main{padding-top:15px}}
+</style>
+<!--IMPORTS-->
+<main>
+<header><div><small>Mojulo &nbsp; / &nbsp; Alpha 06 &nbsp; · &nbsp; Sky</small><h1>Last Train</h1></div>
+<nav><button id="wipe">Compare</button><button id="single">Still</button><button id="live">Walk in 3D</button></nav></header>
+<section><div>
+<div id="stage"><img id="right" draggable="false" alt="Station reconstruction"><img id="left" draggable="false" alt="Comparison"><div id="bar"></div><div id="labels"><b></b><b></b></div></div>
+<p id="hint"></p>
+<div class="row" id="pair"><button id="earlier">First build</button><input id="slide" aria-label="Comparison position" type="range" min="0" max="100" value="47"><button id="later">Refined</button></div>
+<div id="walk" class="row" hidden><button id="back">Step back</button><input type="range" min="0" max="1000" id="distance" aria-label="Walk along path"><button id="forward">Step ahead</button><button id="reset">Reset</button></div>
+</div>
+<aside><small>Hoverbot positions</small><div id="rail"></div>
+<hr><small>Reference frame · RGB error</small><div id="score"></div><p id="readout"></p><div id="tiles"></div>
+<p>Each tile shows mean channel error in that part of the frame. Darker is closer. The other angles have no reference.</p>
+<a id="save" download="reference.png">Save original PNG</a></aside></section>
+<details><summary>How to read this experiment</summary>
+<p>A fresh director studied a single generated painting, chose the camera checks and critiqued the first build. A separate implementer made both 3D passes. Only the comparison uses the reference pixels. The live scene uses geometry, procedural shading and light sprites. Distant ridges were fitted to the reference skyline. Depth beyond the photograph's viewpoint is an interpretation.</p>
+<p>Both passes are scored at 1536 × 1024, without shifting, scaling or recolouring. The 24 tiles compare the selected build with the painting. The tolerance test requires every RGB channel to be within 16 of its target, on a 0–255 scale.</p>
+<p>The two walks follow separate surveyed lines along the platform and lower path. Drag to look around. Movement stays on those lines. The tunnel and distant village are scenery. If WebGL 2 is unavailable, all five still comparisons work offline.</p></details>
+</main>
+<script>
+const {ref,rows,scores,views,routes}=/*DATA*/
+const code=/*SCENE*/
+const $=id=>document.getElementById(id)
+const names=['Original framing','Under the canopy','Back from the bend','Looking uphill','Across the valley']
+let idx=0,mode='wipe',pass=1,canvas,bot,loading,drag=null,yaw,pitch,path
+const buttons=names.map((name,i)=>{
+ const b=document.createElement('button');b.innerHTML='<span>0'+(i+1)+'</span>'+name
+ b.onclick=()=>{idx=i;if(idx&&mode==='wipe')pass=1;update()};$('rail').append(b);return b
+})
+$('save').href=ref
+function split(){
+ const n=$('slide').value
+ $('left').style.clipPath='inset(0 '+(100-n)+'% 0 0)'
+ $('bar').style.left=n+'%'
+}
+function update(){
+ const live=mode==='live',wipe=mode==='wipe'
+ buttons.forEach((b,i)=>b.classList.toggle('on',i===idx))
+ for(const id of ['live','single','wipe'])$(id).classList.toggle('on',id===mode)
+ $('earlier').classList.toggle('on',!pass);$('later').classList.toggle('on',!!pass)
+ $('earlier').disabled=idx>0&&wipe
+ $('left').src=idx?rows[idx][0]:ref;$('right').src=rows[idx][pass]
+ $('labels').firstElementChild.textContent=idx?'First build':'GenImg'
+ $('labels').lastElementChild.textContent=pass?'Refined':'First build'
+ for(const id of ['left','bar','slide','labels'])$(id).hidden=!wipe
+ $('pair').hidden=live;$('walk').hidden=!live
+ if(canvas)canvas.hidden=!live
+ $('stage').style.cursor=live?'grab':wipe?'ew-resize':'default'
+ $('hint').textContent=live?'Drag to turn. Use W / S to walk and A / D to turn. The slider follows the '+(idx<3?'platform.':'lower path.'):wipe?'Drag across the image to compare the two frames.':'Select either build or choose another position.'
+ const s=scores[pass]
+ $('score').textContent=s.mae.toFixed(2)+' / 255'
+ $('readout').textContent=(pass?'Refined':'First build')+' · '+s.within16+'% within tolerance · '+s.exact+' exact pixels'
+ $('tiles').innerHTML=s.tiles.flat().map(n=>'<div style="background:rgba(234,116,63,'+n/68+')">'+n.toFixed(0)+'</div>').join('')
+ split()
+ if(live)start()
+}
+async function start(){
+ if(!bot){
+  $('hint').textContent='Preparing the 3D scene…'
+  if(loading)return
+  loading=true
+  const url=URL.createObjectURL(new Blob([code],{type:'text/javascript'}))
+  try{await import(url);bot=window.__mojCapture;canvas=document.querySelector('body>canvas');$('stage').append(canvas)}
+  catch(e){mode='wipe';update();$('hint').textContent='Live 3D needs WebGL 2 and local scripts. Open the saved file in a desktop browser.';console.error(e);return}
+  finally{URL.revokeObjectURL(url);loading=false}
+  update();return
+ }
+ path=routes[+(idx>=3)]
+ const q=views[idx],p=q.pos||q.at,h=bot.ground(...p).z+1.72
+ const [x,d,y]=q.look?q.look.map((v,i)=>v-[p[0],p[1],h][i]):[0,1,0]
+ yaw=Math.atan2(d,x);pitch=Math.atan2(y,Math.hypot(x,d))
+ $('distance').value=1000*(p[1]-path[0][1])/(path.at(-1)[1]-path[0][1])
+ bot.hover({...q,live:true})
+}
+function draw(){
+ if(mode!=='live'||!bot)return
+ const d=path[0][1]+$('distance').value/1000*(path.at(-1)[1]-path[0][1])
+ const i=Math.max(1,path.findIndex(p=>p[1]>=d)),a=path[i-1],b=path[i]
+ bot.hover({at:[a[0]+(b[0]-a[0])*(d-a[1])/(b[1]-a[1]),d],heading:yaw,pitch,live:true})
+}
+function go(n){$('distance').value=Number($('distance').value)+n;draw()}
+$('back').onclick=()=>go(-32);$('forward').onclick=()=>go(32);$('reset').onclick=update
+$('distance').oninput=draw;$('slide').oninput=split
+for(const id of ['wipe','single','live'])$(id).onclick=()=>{mode=id;if(id==='live'||(idx&&id==='wipe'))pass=1;update()}
+$('earlier').onclick=()=>{pass=0;update()};$('later').onclick=()=>{pass=1;update()}
+const stage=$('stage')
+function move(e){
+ if(!drag)return
+ if(mode==='wipe'){$('slide').value=100*(e.clientX-stage.getBoundingClientRect().left)/stage.clientWidth;split()}
+ if(mode==='live'&&bot){yaw+=(e.clientX-drag[0])*1.45/stage.clientWidth;pitch=Math.max(-1.4,Math.min(1.4,pitch+(e.clientY-drag[1])*1.45/stage.clientWidth));draw()}
+ drag=[e.clientX,e.clientY]
+}
+stage.onpointerdown=e=>{stage.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY];move(e)}
+stage.onpointermove=move;stage.onlostpointercapture=()=>drag=null
+window.onkeydown=e=>{
+ if(mode!=='live'||!bot)return
+ const k=e.key.toLowerCase()
+ if(k==='w'||k==='s')go(k==='w'?14:-14)
+ if(k==='a'||k==='d'){yaw+=k==='a'?.09:-.09;draw()}
+}
+update()
+</script></html>
