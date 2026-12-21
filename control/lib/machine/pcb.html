@@ -1,0 +1,96 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Mojulo · Virtual PCB 04J</title>
+<style>
+*{box-sizing:border-box}body{background:#090f12;color:#e7ece7;margin:auto;max-width:1750px;padding:22px 3vw;font:15px/1.55 system-ui}header,nav,.bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px}header,.bar{justify-content:space-between}header{border-bottom:1px solid #2a373d;padding-bottom:16px}b{font-weight:600}h1,h2,p{margin:0}h1{font-size:24px;letter-spacing:-1px;font-weight:550}h2{font-size:26px;line-height:1.15;font-weight:500;letter-spacing:-.7px;margin:9px 0}small,summary{font:12px/1.5 monospace;letter-spacing:.07em;color:#9cbbb7}p{margin:10px 0;color:#b9c8cc}button,a,select{font:inherit;font-size:13px;background:#111f24;color:#dfeae9;border:1px solid #2b3b40;border-radius:6px;padding:7px 11px;cursor:pointer;text-decoration:none}button:hover,a:hover,select:hover{border-color:#ffce82}button.on{background:#ffce82;color:#121c1c}nav{margin:16px 0}nav small{margin-right:8px}main{display:grid;grid-template-columns:minmax(0,2.6fr) minmax(325px,1fr);gap:22px;align-items:start}aside{padding:19px;background:#101a1f;border:1px solid #2a373b;border-radius:12px;overflow-wrap:anywhere}svg{display:block;width:100%}.chip,.wire{cursor:pointer;outline:0}.chip:hover .rim,.chip:focus .rim{stroke:white;stroke-width:3}.wire:hover path.signal{stroke:white;stroke-width:6}.flow{stroke-dasharray:7 20;animation:pass 1.1s linear infinite;pointer-events:none}@keyframes pass{to{stroke-dashoffset:-54}}@media(prefers-reduced-motion:reduce){.flow{animation:none}}.field{border-top:1px solid #2a373b;padding:10px 0;font-size:14px}.field small{display:block;margin-bottom:3px}#strip{display:flex;gap:4px;margin:12px 0}#strip button{flex:1;padding:4px}.item{display:block;text-align:left;width:100%;margin-top:6px}.item span{color:#87daca}.gold{color:#ffce82}summary{cursor:pointer;margin:13px 0}footer{border-top:1px solid #2a373b;margin-top:20px;padding-top:13px;color:#9cabae;font-size:13px}.legend{margin:12px 0;font-size:13px;color:#9db2b5}.legend span{margin-right:14px;display:inline-block}section{min-width:0}#board{overflow:auto}#board.big svg{min-width:1200px}#guide{border-left:2px solid #ffce82;padding-left:12px}select{max-width:100%}@media(max-width:950px){main{grid-template-columns:1fr}body{padding:15px}h1{font-size:21px}}@media(max-width:570px){#board svg{min-width:710px}#board{max-height:64vh}}
+</style>
+<header><h1><span class=gold>◉</span>　mojulo　 /　Virtual PCB</h1><small>4.0　 ·　 ALPHA 4J　 /　 PROPOSED ARCHITECTURE</small></header>
+<nav id=controls></nav>
+<main><section><div id=board></div><div class=legend id=legend></div>
+<div class=bar><select id=pick aria-label="Inspect component"></select><button onclick="document.getElementById('board').classList.toggle('big')">Fit / enlarge</button></div>
+<p id=guide></p><div id=strip></div></section><aside id=panel></aside></main>
+<footer>Logical signal map based on the Mojulo Atlas. Each bright track represents one named exchange. Fine background copper, pins and sockets are illustrative. The walkthroughs use proposed message sequences. They do not report measured timing or a running simulation. Workbench is an inspection point outside the execution path.</footer>
+<script>
+/*model*/
+
+const $=s=>document.querySelector(s),gold='#ffc675',mint='#70ecd1',blue='#7fbfff',pink='#e9a5d6'
+const jobs=['AGENT INTERFACE','INTENT','SCOPE + RELEASE','EVIDENCE / MMU','REVIEW TIMING','WORKGROUPS','CONSEQUENCES','WORLD OWNER','ASSEMBLY','DEPICTION','EXPERIENCE','TEST HEADER']
+const xy=[[165,170],[455,170],[455,420],[455,670],[165,420],[165,670],[745,670],[745,420],[745,170],[1035,420],[1035,170],[1035,670]]
+const paths=[
+'265 170 355 170','455 235 455 355','430 485 430 605','480 605 480 485','355 420 265 420','165 355 165 235','165 485 165 605',
+'180 735 180 755 201 776 709 776 730 755 730 735','720 605 720 485','770 485 770 605','555 170 645 170',
+'845 180 868 180 884 196 884 655 869 670 845 670','845 210 852 210 866 224 866 287 894 315 993 315 1013 335 1013 355',
+'845 420 935 420','515 235 515 253 533 271 1038 271 1060 293 1060 355','1090 355 1090 235',
+'1035 485 1035 508 1010 533 534 533 515 514 515 485',
+'1035 105 1035 92 1015 72 185 72 165 92 165 105',
+'265 632 280 632 304 608 304 578 325 557 620 557 670 507 670 485',
+'695 485 695 518 647 566 535 566 515 586 515 605',
+'645 670 620 670 600 650 600 468 582 450 555 450',
+'355 461 337 461 314 484 314 517 256 575 222 575 210 587 210 605']
+const colors=[gold,gold,pink,pink,pink,pink,blue,blue,mint,mint,gold,blue,blue,mint,gold,blue,pink,gold,blue,mint,mint,pink]
+let mode=0,step=0,chip=-1,wire=-1
+const rect=(x,y,w,h,f,r=0,s='none',extra='')=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+f+'" rx="'+r+'" stroke="'+s+'" '+extra+'/>'
+const dot=(x,y,r,f,s='none')=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+f+'" stroke="'+s+'"/>'
+const txt=(x,y,t,n,col='#bdcec6',a='middle',font='monospace')=>'<text x="'+x+'" y="'+y+'" fill="'+col+'" font-family="'+font+'" font-size="'+n+'" text-anchor="'+a+'">'+t+'</text>'
+const track=(p,col,w,attr='')=>'<path d="M'+p+'" stroke="'+col+'" stroke-width="'+w+'" fill="none" stroke-linejoin="round" '+attr+'/>'
+function board(){
+let s='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 840" role="group" aria-label="Mojulo logical circuit board"><defs><linearGradient id="pcb" x2="1" y2="1"><stop stop-color="#153f3b"/><stop offset="1" stop-color="#082623"/></linearGradient><linearGradient id="ic" x2=".2" y2="1"><stop stop-color="#243035"/><stop offset="1" stop-color="#0d161b"/></linearGradient><pattern id="grid" width="14" height="14" patternUnits="userSpaceOnUse">'+dot(7,7,1,'#a1cbb42e')+'</pattern></defs>'
+s+=rect(2,2,1196,836,'url(#pcb)',24,'#47766a')+rect(13,13,1174,814,'url(#grid)',17,'#47766a')
+for(let x of [36,1164])for(let y of [36,804])s+=dot(x,y,15,'#d5b579')+dot(x,y,10,'#071416')+dot(x,y,7,'#162124')
+for(let i=0;i<30;i++)s+=rect(365+i*16,806,11,32,'#ccab69',2)
+for(let i=0;i<7;i++)s+=rect(3,130+i*13,23,8,'#d4b373',1)+rect(1174,130+i*13,23,8,'#d4b373',1)
+s+=txt(71,45,'MOJULO    /    VIRTUAL PCB     +     04J',18,'#e1e7d5','start')+txt(1125,44,'LOGICAL LAYOUT    •    REV A',15,'#d3dfcf','end')+txt(68,812,'J01   /   SERVICE BUS',13,'#b4c8b8','start')+txt(1129,812,'ONE WORLD     /     ONE OWNER',13,'#b4c8b8','end')
+for(let [j,[x,y]] of xy.entries()){
+for(let dir of [-1,1])for(let i=0;i<6;i++){
+let X=x+dir*(110+i*5),Y=y+46-i*8
+s+=track([x+dir*95,Y,X,Y,X+dir*9,Y-9,X+dir*9,y-69+i*5,X-dir*11,y-89+i*5].join(' '),'#366158',1.6)+dot(X-dir*11,y-89+i*5,2.5,'#0b2725','#668a75')
+let xx=x-76+i*9,yy=y+dir*(88+i*4)
+s+=track([xx,y+dir*69,xx,yy-dir*11,xx+11,yy,x+53-i*4,yy].join(' '),'#365c50',1.3)+dot(x+53-i*4,yy,2,'#b4a16b')
+}
+for(let z=0;z<3;z++){let X=x+60+z*13,Y=y-94;s+=rect(X,Y,8,14,'#c1ae82',1)+rect(X,Y+3,8,8,'#6d5843')}
+}
+let active=wire>=0?[wire]:routes.map((r,i)=>r.slice(0,2).includes(chip)?i:-1).filter(i=>i>=0)
+for(let i of paths.map((_,i)=>i).sort((a,b)=>Number(active.includes(a))-Number(active.includes(b)))){
+let p=paths[i],lit=active.includes(i),color=colors[i],fade=chip<0&&wire<0||lit?1:.18,[a,b,v]=routes[i]
+s+='<g class="wire" opacity="'+fade+'" onclick="inspectWire('+i+')"><title>'+names[a]+' → '+names[b]+' · '+v+'</title>'+track(p,'#0a2826',10)+track(p,color,lit?6:3,'class="signal"')+track(p,'transparent',17)
+let u=p.split(' ').map(Number),x=u.at(-2),y=u.at(-1),A=Math.atan2(y-u.at(-3),x-u.at(-4))*180/Math.PI
+s+='<g transform="translate('+x+' '+y+') rotate('+A+')"><path d="M-14 0 L-26 -7 V7 Z" fill="'+color+'"/></g>'
+if(lit)s+=track(p,'#ffffff',2.5,'class="flow"')
+s+='</g>'}
+for(let [j,[x,y]] of xy.entries()){
+let col=M[j][1],lit=chip===j||wire>=0&&routes[wire].slice(0,2).includes(j),dim=wire>=0&&!lit
+s+='<g class="chip" role="button" tabindex="0" aria-label="'+names[j]+'" transform="translate('+x+' '+y+')" opacity="'+(dim?.65:1)+'" onclick="inspectChip('+j+')" onkeydown="if(event.key===\'Enter\')inspectChip('+j+')">'
+for(let dir of [-1,1]){
+for(let i=-9;i<=9;i++)s+=rect(i*9-2.5,dir<0?-72:60,5,12,'#c6b892',1)
+for(let i=-5;i<=5;i++)s+=rect(dir<0?-107:95,i*10-3,12,6,'#c6b892',1)}
+s+=rect(-99,-61,202,130,'#071b18',8)+rect(-100,-65,200,130,'url(#ic)',7,lit?'#ffe6a8':'#62746e','class="rim" stroke-width="'+(lit?3:1.2)+'"')+rect(-92,-57,184,114,'none',4,'#3b484b')+dot(-79,-43,4,col)+txt(-65,-38,(j===11?'TP':'U')+String(j+1).padStart(2,'0'),13,'#98aeae','start')+txt(0,9,names[j],j===2?25:27,col,'middle','sans-serif')+txt(0,38,jobs[j],13)
+for(let i=0;i<3;i++)s+=rect(54+i*10,-46,6,7,lit||i===0?col:'#455157',1)
+s+='</g>'}
+$('#board').innerHTML=s+'</svg>'}
+const button=(s,f,on=false)=>'<button class="'+(on?'on':'')+'" onclick="'+f+'">'+s+'</button>'
+const field=(k,v)=>'<div class=field><small>'+k+'</small>'+v+'</div>'
+const item=i=>'<button class=item onclick="inspectWire('+i+')"><span>'+names[routes[i][0]]+' → '+names[routes[i][1]]+'</span><br>'+routes[i][2]+'</button>'
+function inspectChip(i){mode=0;chip=i;wire=-1;render()}
+function inspectWire(i){mode=0;chip=-1;wire=i;render()}
+function run(i,j=0){mode=i;step=j;chip=-1;wire=i?scenarios[i][1][j]:-1;render()}
+function render(){
+ parent.report(mode ? ['trace', ['','commission','wake','quay','feedback'][mode],step+1] :
+   wire>=0 ? ['signal',wire+1] : ['pcb',chip<0?'all':names[chip].toLowerCase().replace('virtual ','')]);
+
+board()
+$('#controls').innerHTML='<small>TRACE</small>'+scenarios.map(([name],i)=>button(name,'run('+i+')',mode===i)).join('')
+$('#pick').value=chip
+let s='',guide='Select a chip to inspect its responsibility. Select a trace to see what moves and who receives it.',strip=''
+if(wire>=0){
+let [a,b,v]=routes[wire],n=mode?scenarios[mode][1].length:0
+s='<small style="color:'+colors[wire]+'">'+(mode?scenarios[mode][0].toUpperCase()+'　 /　 '+(step+1)+' OF '+n:'SIGNAL　 /　 '+(wire+1))+'</small><h2>'+names[a]+' → '+names[b]+'</h2><p class=gold>'+v.toUpperCase()+'</p>'
+if(mode){guide=scenarios[mode][2][step];s+='<p>'+guide+'</p><nav>'+button('← Previous','run('+mode+','+(step+n-1)%n+')')+button(step===n-1?'Restart ↺':'Next signal →','run('+mode+','+(step+1)%n+')',true)+'</nav>';strip=scenarios[mode][1].map((_,i)=>button(i+1,'run('+mode+','+i+')',i===step)).join('')}
+s+=field('SENDER　 /　 '+names[a],M[a][4]+' → '+M[a][5])+field('RECEIVER　 /　 '+names[b],M[b][3])+field('AUTHORITY LIMIT',M[b][6])+'<nav>'+[a,b].map(j=>button('Inspect '+names[j],'inspectChip('+j+')')).join('')+'</nav>'}
+else if(chip>=0){let m=M[chip];s='<small style="color:'+m[1]+'">'+jobs[chip]+'</small><h2>'+m[2]+'</h2><p>'+m[3]+'</p>'+field('RECEIVES',m[4])+field('RETURNS',m[5])+field('AUTHORITY LIMIT',m[6])+'<details><summary>INSIDE THE COMPONENT</summary>'+m.slice(8).map(a=>field(...a.split('|'))).join('')+'</details>'+field('EVIDENCE',m[7])+routes.map(([a,b],i)=>a===chip||b===chip?item(i):'').join('');guide=m[6]}
+else{s='<small class=gold>BOARD NOTES　 /　 01</small><h2>Where authority sits</h2><p>The agent enters through Context. It can commission work, leave duties behind and return when a decision needs attention.</p>'+field('GOVERNANCE　 /　 U03','Determines where a judgment applies, when it expires and which decisions deserve another look. It cannot publish changes.')+field('EARTH　 /　 U07','Computes consequences. A route can require light without dictating its artistic character.')+field('PRIME　 /　 U08','Validates a proposal against the current revision and owns publication.')+field('VIRTUAL GPU　 /　 U10','Decides how to express the brief in a view. It sends visual evidence back for review.')+'<nav>'+button('Trace the quay fault →','run(3)',true)+'</nav><details><summary>ALL 22 SIGNALS</summary>'+routes.map((_,i)=>item(i)).join('')+'</details>'}
+$('#panel').innerHTML=s;$('#strip').innerHTML=strip;$('#guide').textContent=guide}
+$('#pick').innerHTML='<option value="-1">All components</option>'+names.map((n,i)=>'<option value="'+i+'">'+n+'</option>').join('');$('#pick').onchange=e=>inspectChip(+e.target.value)
+$('#legend').innerHTML=[['Intent & feedback',gold],['Judgment & review',pink],['Work & depiction',blue],['State & evidence',mint]].map(([v,c])=>'<span style="color:'+c+'">━　'+v+'</span>').join('')
+const [kind,id,num]=parent.start;
+if(kind==='trace')run(['','commission','wake','quay','feedback'].indexOf(id),num-1)
+else if(kind==='signal')inspectWire(id-1)
+else inspectChip(names.findIndex(n=>n.toLowerCase().replace('virtual ','')===id))
+</script></html>

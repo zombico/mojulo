@@ -95,6 +95,8 @@ For a new cast, read [mech visual identity](docs/mech-identity.md) and run `node
 
 ## Architecture pointers
 
+- For shared visual inspection of the proposed Alpha 4J machine, run `node control/scripts/mcp-stdio.mjs machine` from the repository root. Add `trace quay 3 --out machine.html` to open the disputed transfer. See [machine views](docs/world-alpha4j/machine.md) for the other selections and the historical graph limits.
+
 Everything below is host-neutral. Start with [CLAUDE.md](CLAUDE.md), then use [docs/AGENT-REFERENCE.md](docs/AGENT-REFERENCE.md) for denser agent-facing detail:
 
 - Repo shape and the creative substrate (one table, one row per recipe).

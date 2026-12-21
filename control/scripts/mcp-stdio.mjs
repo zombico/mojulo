@@ -42,6 +42,20 @@ if (nodeMajor < 22 || (nodeMajor === 22 && nodeMinor < 14)) {
   process.exit(1);
 }
 
+// Offline machine views need neither the world store nor MCP initialization.
+if (process.argv[2] === 'machine') {
+  try {
+    const { machine } = await import('../lib/machine/command.mjs');
+    process.stdout.write(JSON.stringify(machine(process.argv.slice(3)), null, 2) + '\n');
+  } catch (error) {
+    console.error('mojulo machine:', error.message);
+    process.exitCode = 1;
+  }
+  // Allow stdout to drain before exiting.
+  await new Promise(resolve => process.stdout.write('', resolve));
+  process.exit(process.exitCode || 0);
+}
+
 if (process.argv[2] === 'sounds') {
   try {
     const { sounds } = await import('../lib/graph/sound-library/command.js');

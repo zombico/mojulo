@@ -35,6 +35,8 @@ export const USAGE = `Usage:
   mojulo tools                 list the connect surface (spine + packs)
   mojulo tools <pack_id>       list one pack's members
   mojulo packs                 list pack ids with their recognizers
+  mojulo machine               list architecture views, components and traces
+  mojulo machine pcb governance --out board.html   inspect and export a linked offline view
   mojulo sounds status         check local audio availability and delivery mode
   mojulo sounds prepare <v24-folder> <new-folder>    prepare local render-only instruments
   mojulo sounds coverage       list installed instruments and patches

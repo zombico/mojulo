@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mojulo · Machine views</title>
+<style>
+*{box-sizing:border-box}body{display:flex;flex-direction:column;height:100dvh;margin:0;background:#0b1217;color:#e2eded;font:14px system-ui}
+header{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:10px 2vw;border-bottom:1px solid #38535b}
+button,input{color:inherit;background:#14232c;border:1px solid #30434d;padding:7px 10px;border-radius:6px;font:13px system-ui;cursor:pointer}
+button:hover,button[aria-pressed=true]{color:#80efcd;border-color:#80efcd}
+input{font:12px monospace;flex:1;min-width:190px;cursor:text}iframe{border:0;flex:1;width:100%}b{margin-right:8px}
+</style>
+<header><b>04J</b>
+<button data-view="pcb">PCB</button><button data-view="atlas">Atlas</button>
+<button data-view="links">Recorded links</button><button data-view="ring">File ring</button>
+<button data-view="case">Quay</button>
+<input readonly aria-label="Command to reproduce this selection" onclick="this.select()">
+<button id="copy">Copy command</button></header>
+<iframe title="Interactive machine inspector"></iframe>
+<script>
+const {initial, pcb, atlas, ids, ends, owners} = /*payload*/;
+const frame = document.querySelector('iframe'), command = document.querySelector('input');
+const buttons = [...document.querySelectorAll('[data-view]')];
+let focus = 'all';
+window.report = selection => {
+  const [kind, id, layout] = selection;
+  if (['pcb','atlas','links'].includes(kind)) focus = id;
+  else if (kind === 'file') focus = ids[owners[id]];
+  else if (kind === 'signal') focus = ids[ends[id-1][1]];
+  else if (kind === 'trace') focus = ids[traces[id][layout-1]];
+  else focus = 'all';
+  command.value = 'mojulo machine ' + selection.join(' ') + ' --out machine.html';
+  document.querySelector('#copy').textContent = 'Copy command';
+  const current = kind==='file'?layout:['signal','trace'].includes(kind)?'pcb':kind;
+  buttons.forEach(b=>b.setAttribute('aria-pressed', b.dataset.view===current));
+};
+const traces = /*traces*/;
+function show(selection) {
+  window.start = selection;
+  frame.srcdoc = ['pcb','trace','signal'].includes(selection[0]) ? pcb : atlas;
+}
+for (const b of buttons) b.onclick = () => {
+  const view = b.dataset.view;
+  show([view, view==='ring'?0:view==='case'?1:focus]);
+};
+document.querySelector('#copy').onclick = async e => {
+  const button = e.currentTarget;
+  try { await navigator.clipboard.writeText(command.value); button.textContent='Copied'; }
+  catch { command.focus(); command.select(); button.textContent='Copy selection'; }
+};
+show(initial);
+</script></html>

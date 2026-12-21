@@ -1,0 +1,132 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Mojulo 4.0 · Machine atlas</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#091017;color:#e5ebee;font:15px/1.5 system-ui,sans-serif;--mint:#7be1ca;--line:#29363e;--sub:#9bafbe;--gold:#ffc37c}body>div{max-width:1680px;margin:auto;padding:0 3vw}header,nav,.flex,.bar{display:flex;align-items:center;gap:9px;flex-wrap:wrap}header,.bar{justify-content:space-between}header{padding:19px 0;border-bottom:1px solid var(--line)}strong{font-size:20px;letter-spacing:-.7px}b{font-weight:600}small,.mono,summary{font:12px/1.45 ui-monospace,monospace;letter-spacing:.055em;color:var(--sub)}em{font-style:normal;color:var(--mint)}button,select,input,a{background:#101d26;color:inherit;border:1px solid var(--line);border-radius:7px;font:inherit;font-size:13px;padding:8px 12px;cursor:pointer;text-decoration:none}button:hover,a:hover,summary:hover{color:white;border-color:#78959f}button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--gold)}button.on{color:#081619;background:var(--mint);border-color:transparent;font-weight:600}nav button{background:transparent;border-color:transparent;color:#b6c6cf}
+h1,h2,h3,p{margin:0}h1,h2{font-weight:500;letter-spacing:-.04em;line-height:1.12}h1{font-size:clamp(29px,3vw,48px)}h2{font-size:29px;margin:9px 0 12px}h3{font-size:16px;font-weight:550}p{color:#bdcbd4;margin:9px 0}main{display:grid;grid-template-columns:minmax(0,1.92fr) minmax(340px,1fr);gap:22px;align-items:start;padding:20px 0}.panel{background:#101a23;border:1px solid var(--line);border-radius:14px;padding:20px;min-width:0;overflow-wrap:anywhere}#plot{position:relative;background:radial-gradient(ellipse,#102431,#09121b 69%);border:1px solid var(--line);border-radius:16px;overflow:hidden}canvas{display:block;width:100%;aspect-ratio:1.16;touch-action:none;cursor:crosshair}#tip{position:absolute;pointer-events:none;background:#091017ee;color:#f6e7ce;max-width:60%;overflow-wrap:anywhere;font:12px/1.4 monospace;padding:8px;border-radius:5px;display:none}#tools{position:absolute;right:10px;bottom:10px}#tools button{padding:6px 10px}#caption{font-size:13px;max-width:80ch}#chips{gap:5px;margin-top:10px}#chips button,.link{padding:6px 9px;font-size:12px}i{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c);margin-right:6px}
+hr{border:0;border-top:1px solid var(--line);margin:16px 0}.row{padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}.row small{display:block;margin-bottom:3px;text-transform:uppercase}.note{border-left:2px solid var(--c,var(--gold));padding:1px 12px;margin:15px 0;background:#ffffff04;font-size:14px}.block{display:block;width:100%;text-align:left;margin:5px 0;overflow-wrap:anywhere}.block span{float:right;color:var(--mint)}#intro{margin-top:21px}#intro p{margin-bottom:0}#mode{color:var(--gold)}summary{cursor:pointer;padding:10px 0;color:#c7d9df}details{margin-top:9px}details p,footer{font-size:13px;color:var(--sub)}input{min-width:0;width:100%;cursor:text}select{max-width:100%}.score{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}.score div{border:1px solid var(--line);padding:9px;border-radius:8px}.score b{font-size:24px;display:block;font-weight:500}.score small{font-size:10px}#matches{max-height:245px;overflow:auto}footer{padding:15px 0 30px;border-top:1px solid var(--line)}#trace{margin:10px 0}.warm{color:var(--gold)}@media(max-width:900px){main{grid-template-columns:1fr}#intro{margin-top:14px}header{padding:11px 0}nav{gap:3px}nav button{padding:7px}.panel{padding:15px}#tools{right:3px;bottom:3px}#tools button{padding:3px 7px}#chips button{padding:5px}main{padding-top:12px;gap:14px}}
+</style>
+<div><header><div class=flex><strong><em>◉</em> mojulo</strong><small>4.0　/　MACHINE ATLAS</small></div><nav><button onclick="mode(0)">01　Virtual machine</button><button onclick="mode(1)">02　File ring</button><button onclick="mode(2)">03　Quay case</button></nav><small>ALPHA 4J</small></header>
+<div id=intro><div class=bar><h1 id=title></h1><small id=mode></small></div><p id=desc></p></div>
+<main><section style="min-width:0"><div id=layers class=flex style="margin-bottom:10px"></div><div id=plot><canvas aria-label="Interactive relational ring. Use the buttons below for each sector."></canvas><div id=tip></div><div id=tools><button onclick="zoom(.75)">−</button> <button onclick="reset()">Fit</button> <button onclick="zoom(1.33)">+</button></div></div>
+<div class=flex id=chips></div><p id=caption></p></section><aside class=panel id=side></aside></main>
+<footer><details><summary>PROVENANCE　 /　 How to read the two rings</summary>
+<p>The Study 00.5 export Mojulo-PCB.json at 3b688c9 supplies 10,693 file paths and 33,863 directed records. The file ring retains the original 20 directory groups, including test files, reads and mentions. These are static records. One pair may have several records. The export also flagged 216 unresolved cases, excluded from these lines.</p>
+<p>The virtual machine adds the 242 paths introduced between 1220-mojulo-4 and Alpha 4J. White marks identify them. These two inventories do not overlap. This is a layered view, not a complete rescan of the merged repository. New paths have no scanned edges in this atlas. File placement follows editable-in-source path rules, with a separate shelf for studies, tests and unassigned material. The named exchanges are an architectural proposal. Open a file to check the underlying evidence.</p>
+<p>Architecture sources include the 02E ownership sketch, Forward Context 4, the Bellwater Alpha studies and the 4J replay. The proposed boundaries combine independently tested systems. The same component can be implemented by multiple providers. The intelligence sits outside the file inventory. The quay trace illustrates a diagnosis using recorded decisions. No live model, telemetry or server runs here.</p>
+<a href="https://github.com/zombico/mojulo/compare/891228f6b5c7fcadb8a7175cc00d754f351cf280...b6f851f451a216a19906aef1de1a78866b091011" target=_blank>Review the Alpha changes ↗</a></details></footer></div>
+<script>
+const [files,edges,added,quay]=/*inventory*/
+const $=s=>document.querySelector(s),cv=$('canvas'),c=cv.getContext('2d'),tau=Math.PI*2,F=files.concat(added),fmt=n=>n.toLocaleString('en-US'),esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const base='https://github.com/zombico/mojulo/blob/',sha='b6f851f451a216a19906aef1de1a78866b091011',old='3b688c9ed04730010c71e4558fd048bda4c17d35';
+/*model*/
+const docs=['3b','4e','4h','3c','3a','3g','2','1','4','4c','3e1','4j'];
+let omit=false,overlay=false;let virt=F.map(owner),raw=files.map(f=>original.findIndex(g=>g[2].test(f))),tab=0,sel=7,file=-1,k=1,x=0,y=0,groups,pos,filter='',part=-1,phase=0,drag,hover=-1,search='',limit=24
+function mode(t,i){omit=false;overlay=false;tab=t;file=-1;filter=search='';limit=24;part=-1;phase=0;sel=i??[-1,-1,2][t];document.querySelectorAll('nav button').forEach((b,j)=>b.classList.toggle('on',j===t));$('#title').textContent=['One world, many responsibilities','The original relational ring','Who governs the quay?'][t];$('#mode').textContent=['PROPOSED DESIGN　 /　 10,693 + 242 PATHS','STUDY 00.5　 /　 33,863 RECORDS','BELLWATER　 /　 REPLAY + DIAGNOSIS'][t];$('#desc').textContent=['Select a sector to inspect its job, its limits and the evidence behind it. The agent enters through Context.','Select a directory group or search for a file. Follow an individual record to its source line.','Follow one wrong affiliation from the initial reading to a proposed repair. Select any step below.'][t];
+groups=(t===1?original:M).map(([name,color],i)=>({name,color:t===1?'#'+color:color,ids:[],i}));(t===1?raw:virt).forEach((a,i)=>groups[a].ids.push(i));pos=[];let a=-Math.PI/2
+for(let g of groups){let span=tau*(t===1?.54/groups.length+.46*g.ids.length/files.length:1/groups.length);g.a=a+.014;g.b=a+span-.014;g.mid=a+span/2;g.ids.forEach((id,j)=>{let angle=g.a+(g.b-g.a)*(j+.5)/g.ids.length;pos[id]=[angle,g.i]});a+=span}
+$('#caption').textContent=['Each tick represents a path. White ticks mark Alpha additions. Equal arcs give each responsibility room. Lines show proposed exchanges, with direction listed in the inspector. Workbench sits outside execution.','Each tick is a file. The curves are static links, including duplicate records. Sector size blends equal space and file count. Zoom with the wheel and drag to pan.','The lit sectors illustrate the roles involved. The figures come from the archived 4J comparison, not a live execution trace.'][t];reset();panel()}
+function choose(i){if(tab===2){phase=i;sel=steps[i][0]}else sel=i;file=-1;search='';part=-1;limit=24;panel();draw()}
+function selectFile(i){omit=false;if(i>=files.length&&tab===1)mode(0);file=i;sel=(tab===1?raw:virt)[i];part=-1;search='';limit=24;panel();draw()}
+function cross(t){let i=file;mode(t);selectFile(i)}
+function reset(){k=1;x=y=0;draw()}
+function zoom(f,a=460,b=397){let n=Math.min(14,Math.max(1,k*f));x=a-460-(a-460-x)*n/k;y=b-397-(b-397-y)*n/k;k=n;if(k===1)x=y=0;draw()}
+function pt(a,r){return [460+r*Math.cos(a),397+r*Math.sin(a)]}
+function arc(a,b,r,width,color){c.beginPath();c.arc(460,397,r,a,b);c.lineWidth=width;c.strokeStyle=color;c.stroke()}
+function label(s,X,Y,col,size=14,font='system-ui'){c.fillStyle=col;c.font='500 '+size+'px '+font;c.textAlign='center';c.textBaseline='middle';c.fillText(s,X,Y)}
+function line(a,b,col,w=1){c.beginPath();c.moveTo(...a);c.lineTo(...b);c.lineWidth=w;c.strokeStyle=col;c.stroke()}
+function link(a,b,col,w,r=251,p=95){c.beginPath();c.moveTo(...pt(a,r));c.bezierCurveTo(...pt(a,p),...pt(b,p),...pt(b,r));c.strokeStyle=col;c.lineWidth=w;c.stroke()}
+function active(e){return (!filter||filter===e[2])&&(file>=0?e[0]===file||e[1]===file:sel<0||raw[e[0]]===sel||raw[e[1]]===sel)}
+function draw(){if(!groups)return
+let w=cv.clientWidth,h=cv.clientHeight,d=Math.min(devicePixelRatio+0.5,2.5);cv.width=w*d;cv.height=h*d;c.setTransform(cv.width/920,0,0,cv.height/794,0,0);c.translate(460+x,397+y);c.scale(k,k);c.translate(-460,-397);
+for(let i=0;i<360;i++)line(pt(i*tau/360,312),pt(i*tau/360,i%5?315:320),'#3c505b',.85)
+for(let r of [142,211,249,312])arc(0,tau,r,.8,'#294150')
+if(tab===1||overlay){
+let L=tab===1?edges.filter(active):edges.filter(([a,b])=>included(a,b)).filter(([a,b])=>file>=0?a===file||b===file:sel<0||virt[a]===sel||virt[b]===sel)
+for(let e of L){let a=pos[e[0]],b=pos[e[1]],col=groups[a[1]].color
+link(a[0],b[0],col+(L.length>12000?'0a':L.length>2000?'18':L.length>160?'35':'a0'),L.length>160?.62:1.25,257,a[1]===b[1]?212:90)}
+}else{
+for(let pass of [0,1])for(let [u,v] of routes){let lit=sel<0||sel===u||sel===v;if(+lit!==pass)continue
+let A=groups[u].mid-.035,B=groups[v].mid+.035,col=groups[u].color;link(A,B,col+(sel<0?'9a':lit?'bf':'28'),sel<0?1.8:lit?2.5:1.3,246,122)
+if(lit){line(pt(B,238),pt(B,250),col,4);arc(A-.016,A+.016,246,6,col)}}
+for(let r of [91,100,111])arc(0,tau,r,1,'#375461')
+c.beginPath();c.arc(460,397,90,0,tau);c.fillStyle='#0b1924';c.fill()
+label(tab===2?'QUAY RAIL':'MOJULO  4.0',460,367,'#8cb0bd',12,'monospace');label(tab===2?['188','188','19 / 24','130','5','4K'][phase]:'One world',460,397,'#ecf6f8',27);label(tab===2?['matches','matches','errors at rail','open','errors left','proposed'][phase]:'REVISION OWNER',460,426,'#77dcc6',12,'monospace')
+}
+for(let g of groups){
+let hit=sel===g.i,col=g.color;arc(g.a,g.b,263,hit?11:6,col+(hit||sel<0?'ff':'99'));arc(g.a,g.b,302,2,col)
+if(hit)arc(g.a,g.b,310,4,col)
+for(let id of g.ids){let a=pos[id][0];line(pt(a,271),pt(a,id===file?318:id>=files.length?301:286+(id*17%13)),id===file?'#fff':id>=files.length?'#eaf5ff':col+(hit||sel<0?'b0':'65'),id===file?3:.78)}
+let [X,Y]=pt(g.mid,350);g.xy=[X,Y];let name=g.name;label(name,X,Y-6,hit?'#ffffff':col,tab===1?14:17);label(fmt(g.ids.length),X,Y+13,hit?col:'#8ba4b2',12,'monospace')
+}
+if(file>=0){let a=pos[file][0];arc(a-.009,a+.009,298,18,'white')}
+}
+const btn=(txt,fn,on=false)=>'<button class="'+(on?'on':'')+'" onclick="'+fn+'">'+txt+'</button>'
+const row=(key,val)=>'<div class=row><small>'+key+'</small>'+val+'</div>'
+const linkTo=(txt,url)=>'<a class=link target=_blank rel=noopener href="'+url+'">'+txt+' ↗</a>'
+const source=(i,n)=>linkTo(n?'Line '+n:'Open source',base+(i<files.length?old:sha)+'/'+F[i].split('/').map(encodeURIComponent).join('/')+(n?'#L'+n:''))
+function entry(i,prefix=''){return '<button class=block onclick="selectFile('+i+')">'+prefix+esc(F[i])+'</button>'}
+function score(a,b,d){return '<div class=score>'+[a,b,d].map((n,i)=>'<div><small>'+['MATCHED','WRONG','OPEN'][i]+'</small><b>'+n+'</b></div>').join('')+'</div>'}
+function included(a,b){return !omit||virt[a]!==11&&virt[b]!==11}
+function layer(b){overlay=b;panel();draw()}
+function panel(){
+ const view = file>=0 ? ['file',file,tab===1?'ring':'atlas'] : tab===2 ? ['case',phase+1] :
+   tab===1 ? ['ring',sel+1] : [overlay?'links':'atlas',sel<0?'all':names[sel].toLowerCase().replace('virtual ','')];
+ parent.report(view);
+
+$('#layers').style.display=tab===0?'flex':'none'
+$('#layers').innerHTML=btn('Proposed exchanges','layer(false)',!overlay)+btn('Recorded links','layer(true)',overlay)+btn('Overview','choose(-1)',sel===-1)+(overlay?btn(omit?'Include workbench':'Hide workbench links','omit=!omit;panel();draw()',omit):'')
+if(tab===0)$('#caption').textContent=overlay?'Recorded links re-grouped by proposed responsibility. Colour follows the source. White Alpha paths have no scanned edges. This does not measure runtime traffic.':'Ticks represent paths. White ticks mark Alpha additions. Equal arcs give each responsibility room. Lines show proposed exchanges. Workbench sits outside execution.'
+
+let g=groups[sel],m=M[sel],s='',t=tab===1;
+$('#chips').innerHTML=tab===2?steps.map((v,i)=>btn((i+1)+' '+['Group','Transfer','Repeat','Probe','Repair','Revisit'][i],'choose('+i+')',phase===i)).join(''):(t?btn('All','choose(-1)',sel<0):'')+groups.map(v=>btn('<i style="--c:'+v.color+'"></i>'+v.name,'choose('+v.i+')',v.i===sel)).join('')
+if(tab===2){
+let [,title,body,src]=steps[phase];s='<small class=warm>0'+(phase+1)+' / 06　 ·　'+src+'</small><h2>'+title+'</h2><p>'+body+'</p>'+(phase===3?score(100,3,130):phase===4?score(198,5,30):phase===5?'':score(188,24,21))+'<div class=flex>'+btn('← Back','choose('+(phase+5)%6+')')+btn(phase===5?'Restart ↺':'Next step →','choose('+(phase+1)%6+')',true)+'</div><hr><small>FROZEN REPLAY　 /　 QUAY RAIL</small><p>Inspect each original step. Red marks a wrong choice. Grey marks an open question.</p><div class=flex>'+quay.map((r,i)=>'<button style="padding:5px 8px;color:'+(r.open?'#a3adb9':r.right?'#80dfcc':'#ff9382')+'" onclick="inspect('+i+')">'+i+'</button>').join('')+'</div><div id=case></div><hr>'+btn('Explore '+g.name,'mode(0,'+sel+')')+' '+linkTo('4J report',base+sha+'/docs/world-alpha4j/README.md');$('#side').innerHTML=s;inspect(3);return}
+if(file>=0){
+let i=file,L=edges.filter(e=>e[0]===i||e[1]===i)
+s=btn('← '+g.name,'choose('+sel+')')+'<h2 style="font-size:21px">'+esc(F[i].split('/').pop())+'</h2><p class=mono>'+esc(F[i])+'</p><div class=flex>'+source(i)+(i<files.length?btn(t?'View in '+M[virt[i]][0]:'View in file ring','cross('+(t?0:1)+')'):'')+'</div>'+row('Proposed home',M[virt[i]][2])
+if(i>=files.length)s+='<p>Alpha addition. No static edge scan is available for this path.</p>'
+else{s+=row('Original group',original[raw[i]][0])+'<p>'+L.filter(e=>e[0]===i).length+' outgoing · '+L.filter(e=>e[1]===i).length+' incoming</p><div style="max-height:440px;overflow:auto">'+L.map(([u,v,type,n])=>'<div class=row>'+source(u,n)+'　'+type+entry(i===u?v:u,i===u?'→ ':'← ')+'</div>').join('')+'</div>'}
+}else if(!t&&sel<0){
+s='<small>THE WHOLE MACHINE</small><h2>'+(overlay?'Where code crosses':'What travels between parts')+'</h2><p>'+(overlay?'These records predate the Alpha additions. A link may be a test or a mention. Inspect a path before concluding two parts must be coupled.':'The director can ask for alternatives, Earth can compute consequences and the virtual GPU can show them. Prime alone owns publication. Select any responsibility to follow the exchange.')+'</p>'
+let bins={}
+for(let [u,v] of edges){if(!included(u,v))continue;let a=virt[u],b=virt[v];if(a===b)continue;let id=a+','+b;bins[id]=(bins[id]||0)+1}
+if(overlay)s+=row('Cross-sector records',fmt(Object.values(bins).reduce((a,b)=>a+b,0))+' of 33,863')+'<p>Most frequent directed pairs '+(omit?'without Workbench':'including Workbench')+'</p>'+Object.entries(bins).sort((a,b)=>b[1]-a[1]).slice(0,8).map(([id,n])=>{let [a,b]=id.split(',');return '<button class=block onclick="choose('+a+')"><span>'+fmt(n)+'</span>'+M[a][0]+' → '+M[b][0]+'</button>'}).join('')
+else s+=routes.map(([a,b,v])=>'<button class=block onclick="choose('+a+')">'+M[a][0]+' → '+M[b][0]+'　<em>'+v+'</em></button>').join('')
+s+='<hr><small>ALL PATHS</small>'
+}else if(!t){
+s='<small style="color:'+g.color+'">'+String(sel+1).padStart(2,'0')+'　/　'+(sel===11?'SUPPORTING MATERIAL':'PROPOSED RESPONSIBILITY')+'</small><h2>'+m[2]+'</h2><h3>'+m[3]+'</h3>'+row('Receives',m[4])+row('Returns',m[5])+'<div class=note style="--c:'+g.color+'"><p>'+m[6]+'</p></div><small>INSIDE THIS COMPONENT</small>'
+m.slice(8).forEach((v,j)=>{let [a,b]=v.split('|');s+='<button class=block onclick="part=part==='+j+'?-1:'+j+';panel()"><span>'+(part===j?'−':'+')+'</span>'+a+'</button>'+(part===j?'<p>'+b+'</p>':'')})
+s+='<hr><small>OBSERVED EVIDENCE</small><p>'+m[7]+'</p>'+linkTo(sel===0?'Related Alpha 3B':'Alpha '+docs[sel].toUpperCase(),base+sha+'/docs/world-alpha'+docs[sel]+'/README.md')
+if(overlay){
+let rel=edges.filter(([a,b])=>included(a,b)).filter(([a,b])=>virt[a]===sel||virt[b]===sel),internal=rel.filter(([a,b])=>virt[a]===virt[b]).length
+s+='<hr><small>RECORDED LINKS · HISTORICAL</small><p>'+fmt(internal)+' internal · '+fmt(rel.length-internal)+' across sectors</p>'
+for(let v of groups){if(v.i===sel)continue;let send=rel.filter(([a,b])=>virt[b]===v.i).length,receive=rel.filter(([a,b])=>virt[a]===v.i).length;if(send+receive)s+='<button class=block onclick="choose('+v.i+')"><span>→ '+send+'　← '+receive+'</span>'+v.name+'</button>'}
+}
+let lines=overlay?[]:routes.filter(([a,b])=>sel===a||sel===b)
+if(lines.length)s+='<hr><small>FOLLOW AN EXCHANGE</small>'+lines.map(([a,b,v])=>'<button class=block onclick="choose('+(a===sel?b:a)+')">'+(a===sel?'→ '+M[b][0]:'← '+M[a][0])+'　<em>'+v+'</em></button>').join('')
+s+='<hr><small>'+fmt(g.ids.length)+' PATHS　 /　 '+g.ids.filter(i=>i>=files.length).length+' ALPHA ADDITIONS</small>'
+}else{
+let L=edges.filter(active);s='<small>ORIGINAL DIRECTORY GROUP</small><h2>'+(g?g.name:'All files')+'</h2><p>'+fmt(g?g.ids.length:files.length)+' files · '+fmt(L.length)+' matching records</p><select aria-label="Record type" onchange="filter=this.value;panel();draw()">'+['',...new Set(edges.map(e=>e[2]))].map(v=>'<option value="'+v+'" '+(v===filter?'selected':'')+'>'+(v||'All record types')+'</option>').join('')+'</select><p>Colour follows the source. Select a file to isolate its neighbours across all record types.</p>'
+if(g){let counts=M.map((m,i)=>[i,g.ids.filter(j=>virt[j]===i).length]).filter(a=>a[1]).sort((a,b)=>b[1]-a[1]);s+='<small>PROPOSED DESTINATIONS</small>'+counts.map(([i,n])=>'<button class=block onclick="mode(0,'+i+')"><span>'+n+'</span>'+M[i][0]+'</button>').join('')}
+s+='<hr><small>FILE INSPECTOR</small>'}
+if(file<0)s+='<p><input type=search aria-label="Filter paths" placeholder="Find a file in this selection…" value="'+esc(search)+'" oninput="search=this.value;limit=24;matches()"></p><div id=matches></div>'
+$('#side').innerHTML=s;if(file<0)matches()}
+function matches(){let ids=sel<0?(tab===1?files:F).map((_,i)=>i):groups[sel].ids.slice();if(tab===0)ids.sort((i,j)=>(j>=files.length)-(i>=files.length));let L=ids.filter(i=>F[i].toLowerCase().includes(search.toLowerCase()));$('#matches').innerHTML='<small>'+fmt(L.length)+' matches</small>'+L.slice(0,limit).map(i=>entry(i,i>=files.length?'<em>α　</em>':'')).join('')+(L.length>limit?btn('Show more','limit+=40;matches()'):'')}
+function inspect(i){let r=quay[i],n={G:'Guide glow',T:'Stall amber',V:'Vigil shade',F:'Festival lantern','-':'None','?':'Open'};$('#case').innerHTML=row('Step '+i+'　 /　 allowed '+(r.allowed||'none'),n[r.pred.choice]+' · reference '+n[r.correct])+row('Steward reasoning',esc(r.pred.why))}
+function xy(e){let b=cv.getBoundingClientRect();return [(e.clientX-b.left)*920/b.width,(e.clientY-b.top)*794/b.height]}
+function locate(e){let [a,b]=xy(e),u=(a-460-x)/k,v=(b-397-y)/k,r=Math.hypot(u,v),h=Math.atan2(v,u);if(h< -Math.PI/2)h+=tau
+let g=groups.find(g=>Math.hypot(g.xy[0]-460-u,g.xy[1]-397-v)<39)||groups.find(g=>h>=g.a&&h<=g.b&&r>=219&&r<=330)
+if(!g||tab===2)return null
+let i=g.ids[Math.floor((h-g.a)/(g.b-g.a)*g.ids.length)]
+return [g,r>=271&&r<=301?i:undefined]}
+cv.onpointerdown=e=>{drag=[...xy(e),x,y];cv.setPointerCapture(e.pointerId)}
+cv.onpointermove=e=>{let [a,b]=xy(e),tip=$('#tip');tip.style.display='none';if(drag){if(k>1){x=drag[2]+a-drag[0];y=drag[3]+b-drag[1];draw()}return}let h=locate(e);if(h){tip.style.display='block';tip.style.left=Math.min(38,a/9.2)+'%';tip.style.top=Math.min(78,b/7.94)+'%';tip.textContent=h[1]!=null?F[h[1]]:h[0].name+' · '+h[0].ids.length+' paths'}}
+cv.onpointerup=e=>{if(!drag)return;let [a,b]=xy(e),m=Math.hypot(a-drag[0],b-drag[1]);drag=null;$('#tip').style.display='none';if(m>7)return;let h=locate(e);if(h)h[1]!=null?selectFile(h[1]):choose(h[0].i);else if(tab===2)choose((phase+1)%6)}
+cv.onpointercancel=()=>drag=null;cv.onpointerleave=()=>$('#tip').style.display='none'
+cv.onwheel=e=>{if(!e.ctrlKey&&k===1&&e.deltaY>0)return;e.preventDefault();zoom(e.deltaY>0?.83:1.2,...xy(e))}
+window.onresize=draw;
+const [kind,id,layout]=parent.start;
+if(kind==='file'){mode(layout==='ring'?1:0);selectFile(id)}
+else if(kind==='case'){mode(2);choose(id-1)}
+else if(kind==='ring')mode(1,id-1);
+else {mode(0,names.findIndex(n=>n.toLowerCase().replace('virtual ','')===id));if(kind==='links')layer(true)}
+</script></html>
