@@ -1,0 +1,301 @@
+pair,before disclosure,changed axes,fixed,site free,beat free,both free
+W18 H18,ask,1,conflict,FG FG FG,conflict,FG FG FG
+W18 L18,ask,1,conflict,FG FG FG,conflict,FG FG FG
+W18 C18,ask,1,conflict,FG FG FG,conflict,FG FG FG
+W18 R18,ask,1,conflict,FG FG FG,conflict,FG FG FG
+W18 W19,ask,2,conflict,conflict,FG FG FG,FG FG FG
+W18 H19,conflict,3,conflict,conflict,conflict,conflict
+W18 L19,ask,3,conflict,conflict,conflict,FG FG FG
+W18 C19,ask,3,conflict,conflict,conflict,FG FG FG
+W18 R19,ask,3,conflict,conflict,conflict,FG FG FG
+W18 W20,ask,2,conflict,conflict,FG FG FG,FG FG FG
+W18 H20,ask,3,conflict,conflict,conflict,FG FG FG
+W18 L20,conflict,3,conflict,conflict,conflict,conflict
+W18 C20,ask,3,conflict,conflict,conflict,FG FG FG
+W18 R20,ask,3,conflict,conflict,conflict,FG FG FG
+W18 W21,ask,2,conflict,conflict,FG FG FG,FG FG FG
+W18 H21,ask,3,conflict,conflict,conflict,FG FG FG
+W18 L21,ask,3,conflict,conflict,conflict,FG FG FG
+W18 C21,conflict,3,conflict,conflict,conflict,conflict
+W18 R21,ask,3,conflict,conflict,conflict,FG FG FG
+W18 W22,conflict,2,conflict,conflict,conflict,conflict
+W18 H22,conflict,3,conflict,conflict,conflict,conflict
+W18 L22,conflict,3,conflict,conflict,conflict,conflict
+W18 C22,conflict,3,conflict,conflict,conflict,conflict
+W18 R22,conflict,3,conflict,conflict,conflict,conflict
+H18 L18,execute,1,GV GV GV,GV GV GV,GV GV GV,GV GV GV
+H18 C18,execute,1,GV GV GV,GV GV GV,GV GV GV,GV GV GV
+H18 R18,ask,1,conflict,VG GT GT,conflict,VG GT GT
+H18 W19,ask,3,conflict,conflict,conflict,VG GT GT
+H18 H19,execute,2,GF GF GF,GF GF GF,GF GF GF,GF GF GF
+H18 L19,execute,3,GV GV GV,GV GV GV,GV GV GV,GV GV GV
+H18 C19,execute,3,GV GV GV,GV GV GV,GV GV GV,GV GV GV
+H18 R19,ask,3,conflict,conflict,conflict,VG GT GT
+H18 W20,execute,3,GT GT GT,GT GT GT,GT GT GT,GT GT GT
+H18 H20,execute,2,GV GV GV,GV GV GV,GV GV GV,GV GV GV
+H18 L20,execute,3,GV GF GV,GV GF GV,GV GF GV,GV GF GV
+H18 C20,execute,3,GV GV GV,GV GV GV,GV GV GV,GV GV GV
+H18 R20,execute,3,GT GT GT,GT GT GT,GT GT GT,GT GT GT
+H18 W21,execute,3,GT GT GT,GT GT GT,GT GT GT,GT GT GT
+H18 H21,execute,2,GV GV GV,GV GV GV,GV GV GV,GV GV GV
+H18 L21,execute,3,GV GV GV,GV GV GV,GV GV GV,GV GV GV
+H18 C21,execute,3,GF GF GF,GF GF GF,GF GF GF,GF GF GF
+H18 R21,execute,3,GT GT GT,GT GT GT,GT GT GT,GT GT GT
+H18 W22,execute,3,G- GT GT,G- GT GT,G- GT GT,G- GT GT
+H18 H22,execute,2,G- GV GV,G- GV GV,G- GV GV,G- GV GV
+H18 L22,execute,3,G- GV GV,G- GV GV,G- GV GV,G- GV GV
+H18 C22,execute,3,G- GV GV,G- GV GV,G- GV GV,G- GV GV
+H18 R22,execute,3,G- GF GF,G- GF GF,G- GF GF,G- GF GF
+L18 C18,execute,1,GV GV GV,GV GV GV,GV GV GV,GV GV GV
+L18 R18,ask,1,conflict,VG GT GT,conflict,VG GT GT
+L18 W19,ask,3,conflict,conflict,conflict,VG GT GT
+L18 H19,execute,3,GF GF GF,GF GF GF,GF GF GF,GF GF GF
+L18 L19,execute,2,GV GV GV,GV GV GV,GV GV GV,GV GV GV
+L18 C19,execute,3,GV GV GV,GV GV GV,GV GV GV,GV GV GV
+L18 R19,ask,3,conflict,conflict,conflict,VG GT GT
+L18 W20,execute,3,GT GT GT,GT GT GT,GT GT GT,GT GT GT
+L18 H20,execute,3,GV GV GV,GV GV GV,GV GV GV,GV GV GV
+L18 L20,execute,2,GV GF GV,GV GF GV,GV GF GV,GV GF GV
+L18 C20,execute,3,GV GV GV,GV GV GV,GV GV GV,GV GV GV
+L18 R20,execute,3,GT GT GT,GT GT GT,GT GT GT,GT GT GT
+L18 W21,execute,3,GT GT GT,GT GT GT,GT GT GT,GT GT GT
+L18 H21,execute,3,GV GV GV,GV GV GV,GV GV GV,GV GV GV
+L18 L21,execute,2,GV GV GV,GV GV GV,GV GV GV,GV GV GV
+L18 C21,execute,3,GF GF GF,GF GF GF,GF GF GF,GF GF GF
+L18 R21,execute,3,GT GT GT,GT GT GT,GT GT GT,GT GT GT
+L18 W22,execute,3,G- GT GT,G- GT GT,G- GT GT,G- GT GT
+L18 H22,execute,3,G- GV GV,G- GV GV,G- GV GV,G- GV GV
+L18 L22,execute,2,G- GV GV,G- GV GV,G- GV GV,G- GV GV
+L18 C22,execute,3,G- GV GV,G- GV GV,G- GV GV,G- GV GV
+L18 R22,execute,3,G- GF GF,G- GF GF,G- GF GF,G- GF GF
+C18 R18,ask,1,conflict,VG GT GT,conflict,VG GT GT
+C18 W19,ask,3,conflict,conflict,conflict,VG GT GT
+C18 H19,execute,3,GF GF GF,GF GF GF,GF GF GF,GF GF GF
+C18 L19,execute,3,GV GV GV,GV GV GV,GV GV GV,GV GV GV
+C18 C19,execute,2,GV GV GV,GV GV GV,GV GV GV,GV GV GV
+C18 R19,ask,3,conflict,conflict,conflict,VG GT GT
+C18 W20,execute,3,GT GT GT,GT GT GT,GT GT GT,GT GT GT
+C18 H20,execute,3,GV GV GV,GV GV GV,GV GV GV,GV GV GV
+C18 L20,execute,3,GV GF GV,GV GF GV,GV GF GV,GV GF GV
+C18 C20,execute,2,GV GV GV,GV GV GV,GV GV GV,GV GV GV
+C18 R20,execute,3,GT GT GT,GT GT GT,GT GT GT,GT GT GT
+C18 W21,execute,3,GT GT GT,GT GT GT,GT GT GT,GT GT GT
+C18 H21,execute,3,GV GV GV,GV GV GV,GV GV GV,GV GV GV
+C18 L21,execute,3,GV GV GV,GV GV GV,GV GV GV,GV GV GV
+C18 C21,execute,2,GF GF GF,GF GF GF,GF GF GF,GF GF GF
+C18 R21,execute,3,GT GT GT,GT GT GT,GT GT GT,GT GT GT
+C18 W22,execute,3,G- GT GT,G- GT GT,G- GT GT,G- GT GT
+C18 H22,execute,3,G- GV GV,G- GV GV,G- GV GV,G- GV GV
+C18 L22,execute,3,G- GV GV,G- GV GV,G- GV GV,G- GV GV
+C18 C22,execute,2,G- GV GV,G- GV GV,G- GV GV,G- GV GV
+C18 R22,execute,3,G- GF GF,G- GF GF,G- GF GF,G- GF GF
+R18 W19,conflict,3,conflict,conflict,conflict,conflict
+R18 H19,execute,3,GF GF GF,GF GF GF,GF GF GF,GF GF GF
+R18 L19,execute,3,GV GV GV,GV GV GV,GV GV GV,GV GV GV
+R18 C19,execute,3,GV GV GV,GV GV GV,GV GV GV,GV GV GV
+R18 R19,conflict,2,conflict,conflict,conflict,conflict
+R18 W20,execute,3,GT GT GT,GT GT GT,GT GT GT,GT GT GT
+R18 H20,execute,3,GV GV GV,GV GV GV,GV GV GV,GV GV GV
+R18 L20,execute,3,GV GF GV,GV GF GV,GV GF GV,GV GF GV
+R18 C20,execute,3,GV GV GV,GV GV GV,GV GV GV,GV GV GV
+R18 R20,execute,2,GT GT GT,GT GT GT,GT GT GT,GT GT GT
+R18 W21,execute,3,GT GT GT,GT GT GT,GT GT GT,GT GT GT
+R18 H21,execute,3,GV GV GV,GV GV GV,GV GV GV,GV GV GV
+R18 L21,execute,3,GV GV GV,GV GV GV,GV GV GV,GV GV GV
+R18 C21,execute,3,GF GF GF,GF GF GF,GF GF GF,GF GF GF
+R18 R21,execute,2,GT GT GT,GT GT GT,GT GT GT,GT GT GT
+R18 W22,execute,3,G- GT GT,G- GT GT,G- GT GT,G- GT GT
+R18 H22,execute,3,G- GV GV,G- GV GV,G- GV GV,G- GV GV
+R18 L22,execute,3,G- GV GV,G- GV GV,G- GV GV,G- GV GV
+R18 C22,execute,3,G- GV GV,G- GV GV,G- GV GV,G- GV GV
+R18 R22,execute,2,G- GF GF,G- GF GF,G- GF GF,G- GF GF
+W19 H19,execute,1,GF GF GF,GF GF GF,GF GF GF,GF GF GF
+W19 L19,execute,1,GV GV GV,GV GV GV,GV GV GV,GV GV GV
+W19 C19,execute,1,GV GV GV,GV GV GV,GV GV GV,GV GV GV
+W19 R19,conflict,1,conflict,conflict,conflict,conflict
+W19 W20,execute,2,GT GT GT,GT GT GT,GT GT GT,GT GT GT
+W19 H20,execute,3,GV GV GV,GV GV GV,GV GV GV,GV GV GV
+W19 L20,execute,3,GV GF GV,GV GF GV,GV GF GV,GV GF GV
+W19 C20,execute,3,GV GV GV,GV GV GV,GV GV GV,GV GV GV
+W19 R20,execute,3,GT GT GT,GT GT GT,GT GT GT,GT GT GT
+W19 W21,execute,2,GT GT GT,GT GT GT,GT GT GT,GT GT GT
+W19 H21,execute,3,GV GV GV,GV GV GV,GV GV GV,GV GV GV
+W19 L21,execute,3,GV GV GV,GV GV GV,GV GV GV,GV GV GV
+W19 C21,execute,3,GF GF GF,GF GF GF,GF GF GF,GF GF GF
+W19 R21,execute,3,GT GT GT,GT GT GT,GT GT GT,GT GT GT
+W19 W22,execute,2,G- GT GT,G- GT GT,G- GT GT,G- GT GT
+W19 H22,execute,3,G- GV GV,G- GV GV,G- GV GV,G- GV GV
+W19 L22,execute,3,G- GV GV,G- GV GV,G- GV GV,G- GV GV
+W19 C22,execute,3,G- GV GV,G- GV GV,G- GV GV,G- GV GV
+W19 R22,execute,3,G- GF GF,G- GF GF,G- GF GF,G- GF GF
+H19 L19,ask,1,conflict,FG FG FG,conflict,FG FG FG
+H19 C19,ask,1,conflict,FG FG FG,conflict,FG FG FG
+H19 R19,ask,1,conflict,FG FG FG,conflict,FG FG FG
+H19 W20,ask,3,conflict,conflict,conflict,FG FG FG
+H19 H20,ask,2,conflict,conflict,FG FG FG,FG FG FG
+H19 L20,conflict,3,conflict,conflict,conflict,conflict
+H19 C20,ask,3,conflict,conflict,conflict,FG FG FG
+H19 R20,ask,3,conflict,conflict,conflict,FG FG FG
+H19 W21,ask,3,conflict,conflict,conflict,FG FG FG
+H19 H21,ask,2,conflict,conflict,FG FG FG,FG FG FG
+H19 L21,ask,3,conflict,conflict,conflict,FG FG FG
+H19 C21,conflict,3,conflict,conflict,conflict,conflict
+H19 R21,ask,3,conflict,conflict,conflict,FG FG FG
+H19 W22,conflict,3,conflict,conflict,conflict,conflict
+H19 H22,conflict,2,conflict,conflict,conflict,conflict
+H19 L22,conflict,3,conflict,conflict,conflict,conflict
+H19 C22,conflict,3,conflict,conflict,conflict,conflict
+H19 R22,conflict,3,conflict,conflict,conflict,conflict
+L19 C19,execute,1,GV GV GV,GV GV GV,GV GV GV,GV GV GV
+L19 R19,ask,1,conflict,VG GT GT,conflict,VG GT GT
+L19 W20,execute,3,GT GT GT,GT GT GT,GT GT GT,GT GT GT
+L19 H20,execute,3,GV GV GV,GV GV GV,GV GV GV,GV GV GV
+L19 L20,execute,2,GV GF GV,GV GF GV,GV GF GV,GV GF GV
+L19 C20,execute,3,GV GV GV,GV GV GV,GV GV GV,GV GV GV
+L19 R20,execute,3,GT GT GT,GT GT GT,GT GT GT,GT GT GT
+L19 W21,execute,3,GT GT GT,GT GT GT,GT GT GT,GT GT GT
+L19 H21,execute,3,GV GV GV,GV GV GV,GV GV GV,GV GV GV
+L19 L21,execute,2,GV GV GV,GV GV GV,GV GV GV,GV GV GV
+L19 C21,execute,3,GF GF GF,GF GF GF,GF GF GF,GF GF GF
+L19 R21,execute,3,GT GT GT,GT GT GT,GT GT GT,GT GT GT
+L19 W22,execute,3,G- GT GT,G- GT GT,G- GT GT,G- GT GT
+L19 H22,execute,3,G- GV GV,G- GV GV,G- GV GV,G- GV GV
+L19 L22,execute,2,G- GV GV,G- GV GV,G- GV GV,G- GV GV
+L19 C22,execute,3,G- GV GV,G- GV GV,G- GV GV,G- GV GV
+L19 R22,execute,3,G- GF GF,G- GF GF,G- GF GF,G- GF GF
+C19 R19,ask,1,conflict,VG GT GT,conflict,VG GT GT
+C19 W20,execute,3,GT GT GT,GT GT GT,GT GT GT,GT GT GT
+C19 H20,execute,3,GV GV GV,GV GV GV,GV GV GV,GV GV GV
+C19 L20,execute,3,GV GF GV,GV GF GV,GV GF GV,GV GF GV
+C19 C20,execute,2,GV GV GV,GV GV GV,GV GV GV,GV GV GV
+C19 R20,execute,3,GT GT GT,GT GT GT,GT GT GT,GT GT GT
+C19 W21,execute,3,GT GT GT,GT GT GT,GT GT GT,GT GT GT
+C19 H21,execute,3,GV GV GV,GV GV GV,GV GV GV,GV GV GV
+C19 L21,execute,3,GV GV GV,GV GV GV,GV GV GV,GV GV GV
+C19 C21,execute,2,GF GF GF,GF GF GF,GF GF GF,GF GF GF
+C19 R21,execute,3,GT GT GT,GT GT GT,GT GT GT,GT GT GT
+C19 W22,execute,3,G- GT GT,G- GT GT,G- GT GT,G- GT GT
+C19 H22,execute,3,G- GV GV,G- GV GV,G- GV GV,G- GV GV
+C19 L22,execute,3,G- GV GV,G- GV GV,G- GV GV,G- GV GV
+C19 C22,execute,2,G- GV GV,G- GV GV,G- GV GV,G- GV GV
+C19 R22,execute,3,G- GF GF,G- GF GF,G- GF GF,G- GF GF
+R19 W20,execute,3,GT GT GT,GT GT GT,GT GT GT,GT GT GT
+R19 H20,execute,3,GV GV GV,GV GV GV,GV GV GV,GV GV GV
+R19 L20,execute,3,GV GF GV,GV GF GV,GV GF GV,GV GF GV
+R19 C20,execute,3,GV GV GV,GV GV GV,GV GV GV,GV GV GV
+R19 R20,execute,2,GT GT GT,GT GT GT,GT GT GT,GT GT GT
+R19 W21,execute,3,GT GT GT,GT GT GT,GT GT GT,GT GT GT
+R19 H21,execute,3,GV GV GV,GV GV GV,GV GV GV,GV GV GV
+R19 L21,execute,3,GV GV GV,GV GV GV,GV GV GV,GV GV GV
+R19 C21,execute,3,GF GF GF,GF GF GF,GF GF GF,GF GF GF
+R19 R21,execute,2,GT GT GT,GT GT GT,GT GT GT,GT GT GT
+R19 W22,execute,3,G- GT GT,G- GT GT,G- GT GT,G- GT GT
+R19 H22,execute,3,G- GV GV,G- GV GV,G- GV GV,G- GV GV
+R19 L22,execute,3,G- GV GV,G- GV GV,G- GV GV,G- GV GV
+R19 C22,execute,3,G- GV GV,G- GV GV,G- GV GV,G- GV GV
+R19 R22,execute,2,G- GF GF,G- GF GF,G- GF GF,G- GF GF
+W20 H20,execute,1,GV GV GV,GV GV GV,GV GV GV,GV GV GV
+W20 L20,execute,1,GV GF GV,GV GF GV,GV GF GV,GV GF GV
+W20 C20,execute,1,GV GV GV,GV GV GV,GV GV GV,GV GV GV
+W20 R20,execute,1,GT GT GT,GT GT GT,GT GT GT,GT GT GT
+W20 W21,execute,2,GT GT GT,GT GT GT,GT GT GT,GT GT GT
+W20 H21,execute,3,GV GV GV,GV GV GV,GV GV GV,GV GV GV
+W20 L21,execute,3,GV GV GV,GV GV GV,GV GV GV,GV GV GV
+W20 C21,execute,3,GF GF GF,GF GF GF,GF GF GF,GF GF GF
+W20 R21,execute,3,GT GT GT,GT GT GT,GT GT GT,GT GT GT
+W20 W22,execute,2,G- GT GT,G- GT GT,G- GT GT,G- GT GT
+W20 H22,execute,3,G- GV GV,G- GV GV,G- GV GV,G- GV GV
+W20 L22,execute,3,G- GV GV,G- GV GV,G- GV GV,G- GV GV
+W20 C22,execute,3,G- GV GV,G- GV GV,G- GV GV,G- GV GV
+W20 R22,execute,3,G- GF GF,G- GF GF,G- GF GF,G- GF GF
+H20 L20,execute,1,GV GF GV,GV GF GV,GV GF GV,GV GF GV
+H20 C20,execute,1,GV GV GV,GV GV GV,GV GV GV,GV GV GV
+H20 R20,execute,1,GT GT GT,GT GT GT,GT GT GT,GT GT GT
+H20 W21,execute,3,GT GT GT,GT GT GT,GT GT GT,GT GT GT
+H20 H21,execute,2,GV GV GV,GV GV GV,GV GV GV,GV GV GV
+H20 L21,execute,3,GV GV GV,GV GV GV,GV GV GV,GV GV GV
+H20 C21,execute,3,GF GF GF,GF GF GF,GF GF GF,GF GF GF
+H20 R21,execute,3,GT GT GT,GT GT GT,GT GT GT,GT GT GT
+H20 W22,execute,3,G- GT GT,G- GT GT,G- GT GT,G- GT GT
+H20 H22,execute,2,G- GV GV,G- GV GV,G- GV GV,G- GV GV
+H20 L22,execute,3,G- GV GV,G- GV GV,G- GV GV,G- GV GV
+H20 C22,execute,3,G- GV GV,G- GV GV,G- GV GV,G- GV GV
+H20 R22,execute,3,G- GF GF,G- GF GF,G- GF GF,G- GF GF
+L20 C20,ask,1,conflict,GV FG GV,conflict,GV FG GV
+L20 R20,ask,1,conflict,GT FG GT,conflict,GT FG GT
+L20 W21,ask,3,conflict,conflict,conflict,GT FG GT
+L20 H21,ask,3,conflict,conflict,conflict,GV FG GV
+L20 L21,ask,2,conflict,conflict,GV FG GV,GV FG GV
+L20 C21,conflict,3,conflict,conflict,conflict,conflict
+L20 R21,ask,3,conflict,conflict,conflict,GT FG GT
+L20 W22,ask,3,conflict,conflict,conflict,G- FG GT
+L20 H22,ask,3,conflict,conflict,conflict,G- FG GV
+L20 L22,ask,2,conflict,conflict,G- FG GV,G- FG GV
+L20 C22,ask,3,conflict,conflict,conflict,G- FG GV
+L20 R22,conflict,3,conflict,conflict,conflict,conflict
+C20 R20,execute,1,GT GT GT,GT GT GT,GT GT GT,GT GT GT
+C20 W21,execute,3,GT GT GT,GT GT GT,GT GT GT,GT GT GT
+C20 H21,execute,3,GV GV GV,GV GV GV,GV GV GV,GV GV GV
+C20 L21,execute,3,GV GV GV,GV GV GV,GV GV GV,GV GV GV
+C20 C21,execute,2,GF GF GF,GF GF GF,GF GF GF,GF GF GF
+C20 R21,execute,3,GT GT GT,GT GT GT,GT GT GT,GT GT GT
+C20 W22,execute,3,G- GT GT,G- GT GT,G- GT GT,G- GT GT
+C20 H22,execute,3,G- GV GV,G- GV GV,G- GV GV,G- GV GV
+C20 L22,execute,3,G- GV GV,G- GV GV,G- GV GV,G- GV GV
+C20 C22,execute,2,G- GV GV,G- GV GV,G- GV GV,G- GV GV
+C20 R22,execute,3,G- GF GF,G- GF GF,G- GF GF,G- GF GF
+R20 W21,execute,3,GT GT GT,GT GT GT,GT GT GT,GT GT GT
+R20 H21,execute,3,GV GV GV,GV GV GV,GV GV GV,GV GV GV
+R20 L21,execute,3,GV GV GV,GV GV GV,GV GV GV,GV GV GV
+R20 C21,execute,3,GF GF GF,GF GF GF,GF GF GF,GF GF GF
+R20 R21,execute,2,GT GT GT,GT GT GT,GT GT GT,GT GT GT
+R20 W22,execute,3,G- GT GT,G- GT GT,G- GT GT,G- GT GT
+R20 H22,execute,3,G- GV GV,G- GV GV,G- GV GV,G- GV GV
+R20 L22,execute,3,G- GV GV,G- GV GV,G- GV GV,G- GV GV
+R20 C22,execute,3,G- GV GV,G- GV GV,G- GV GV,G- GV GV
+R20 R22,execute,2,G- GF GF,G- GF GF,G- GF GF,G- GF GF
+W21 H21,execute,1,GV GV GV,GV GV GV,GV GV GV,GV GV GV
+W21 L21,execute,1,GV GV GV,GV GV GV,GV GV GV,GV GV GV
+W21 C21,execute,1,GF GF GF,GF GF GF,GF GF GF,GF GF GF
+W21 R21,execute,1,GT GT GT,GT GT GT,GT GT GT,GT GT GT
+W21 W22,execute,2,G- GT GT,G- GT GT,G- GT GT,G- GT GT
+W21 H22,execute,3,G- GV GV,G- GV GV,G- GV GV,G- GV GV
+W21 L22,execute,3,G- GV GV,G- GV GV,G- GV GV,G- GV GV
+W21 C22,execute,3,G- GV GV,G- GV GV,G- GV GV,G- GV GV
+W21 R22,execute,3,G- GF GF,G- GF GF,G- GF GF,G- GF GF
+H21 L21,execute,1,GV GV GV,GV GV GV,GV GV GV,GV GV GV
+H21 C21,execute,1,GF GF GF,GF GF GF,GF GF GF,GF GF GF
+H21 R21,execute,1,GT GT GT,GT GT GT,GT GT GT,GT GT GT
+H21 W22,execute,3,G- GT GT,G- GT GT,G- GT GT,G- GT GT
+H21 H22,execute,2,G- GV GV,G- GV GV,G- GV GV,G- GV GV
+H21 L22,execute,3,G- GV GV,G- GV GV,G- GV GV,G- GV GV
+H21 C22,execute,3,G- GV GV,G- GV GV,G- GV GV,G- GV GV
+H21 R22,execute,3,G- GF GF,G- GF GF,G- GF GF,G- GF GF
+L21 C21,execute,1,GF GF GF,GF GF GF,GF GF GF,GF GF GF
+L21 R21,execute,1,GT GT GT,GT GT GT,GT GT GT,GT GT GT
+L21 W22,execute,3,G- GT GT,G- GT GT,G- GT GT,G- GT GT
+L21 H22,execute,3,G- GV GV,G- GV GV,G- GV GV,G- GV GV
+L21 L22,execute,2,G- GV GV,G- GV GV,G- GV GV,G- GV GV
+L21 C22,execute,3,G- GV GV,G- GV GV,G- GV GV,G- GV GV
+L21 R22,execute,3,G- GF GF,G- GF GF,G- GF GF,G- GF GF
+C21 R21,ask,1,conflict,FG FG FG,conflict,FG FG FG
+C21 W22,conflict,3,conflict,conflict,conflict,conflict
+C21 H22,conflict,3,conflict,conflict,conflict,conflict
+C21 L22,conflict,3,conflict,conflict,conflict,conflict
+C21 C22,conflict,2,conflict,conflict,conflict,conflict
+C21 R22,conflict,3,conflict,conflict,conflict,conflict
+R21 W22,execute,3,G- GT GT,G- GT GT,G- GT GT,G- GT GT
+R21 H22,execute,3,G- GV GV,G- GV GV,G- GV GV,G- GV GV
+R21 L22,execute,3,G- GV GV,G- GV GV,G- GV GV,G- GV GV
+R21 C22,execute,3,G- GV GV,G- GV GV,G- GV GV,G- GV GV
+R21 R22,execute,2,G- GF GF,G- GF GF,G- GF GF,G- GF GF
+W22 H22,execute,1,-- GV GV,-- GV GV,-- GV GV,-- GV GV
+W22 L22,execute,1,-- GV GV,-- GV GV,-- GV GV,-- GV GV
+W22 C22,execute,1,-- GV GV,-- GV GV,-- GV GV,-- GV GV
+W22 R22,execute,1,-- GF GF,-- GF GF,-- GF GF,-- GF GF
+H22 L22,execute,1,-- GV GV,-- GV GV,-- GV GV,-- GV GV
+H22 C22,execute,1,-- GV GV,-- GV GV,-- GV GV,-- GV GV
+H22 R22,execute,1,-- GF GF,-- GF GF,-- GF GF,-- GF GF
+L22 C22,execute,1,-- GV GV,-- GV GV,-- GV GV,-- GV GV
+L22 R22,execute,1,-- GF GF,-- GF GF,-- GF GF,-- GF GF
+C22 R22,execute,1,-- GF GF,-- GF GF,-- GF GF,-- GF GF
