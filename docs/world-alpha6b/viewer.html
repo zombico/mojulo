@@ -1,0 +1,181 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Last Train · Alpha 6B</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101320;color:#f7efdf;font:14px Arial,sans-serif}main{width:min(1240px,95%);margin:auto;padding:24px 0}
+header,nav,.row{display:flex;justify-content:space-between;align-items:center;gap:9px;flex-wrap:wrap}header{margin-bottom:18px}
+small,#cap{font:bold 10px Arial,sans-serif;letter-spacing:2px;text-transform:uppercase;color:#ffc488}
+h1{font:normal 44px Georgia,serif;margin:5px 0 0;letter-spacing:-1px}
+button,a{border:1px solid #43485b;color:#dcdbe3;background:#1a2032;padding:11px 14px;border-radius:6px;cursor:pointer;font:inherit;text-decoration:none}
+button:hover,a:hover{border-color:#ffce99}button.on{background:#ffca92;color:#212031;border-color:transparent}
+section{display:grid;grid-template-columns:minmax(0,1fr) 254px;gap:20px}
+#stage{position:relative;aspect-ratio:3/2;background:#222536;touch-action:none;overflow:hidden;border-radius:7px;cursor:ew-resize;user-select:none}
+#stage>*{position:absolute;inset:0;width:100%!important;height:100%!important;pointer-events:none}
+#stage #bar{width:2px!important;background:#fff5de;box-shadow:0 0 5px #141018}
+#bar:after{content:'‹  ›';position:absolute;top:50%;left:1px;transform:translate(-50%,-50%);background:#fff5de;color:#171829;border-radius:50%;padding:9px;font:bold 18px Arial;white-space:pre}
+#stage #labels{height:auto!important;display:flex;justify-content:space-between;padding:12px}
+#labels b{background:#0b0d1dd9;border-radius:4px;padding:8px 10px;font-size:11px}
+[hidden]{display:none!important}#rail{display:grid;gap:6px;margin:12px 0 20px}#rail button{text-align:left}#rail span{opacity:.65;margin-right:15px;font-size:11px}
+aside{padding-top:6px}p,#hint{color:#b6bdcf;line-height:1.5;font-size:13px}#hint{margin:11px 0}hr{border:0;border-top:1px solid #373c50;margin:18px 0}
+#score{font:28px Georgia;margin:10px 0 4px}
+input{accent-color:#ffc488;flex:1;min-width:80px}
+#tiles{display:grid;grid-template-columns:repeat(6,1fr);gap:3px;margin-top:9px}#tiles div{text-align:center;padding:6px 0;border-radius:3px;font-size:11px}
+#walk button{touch-action:manipulation}details{border-top:1px solid #373c50;padding:16px 0;margin-top:14px;color:#c6ccdd}summary{cursor:pointer}
+@media(max-width:850px){section{display:block}#rail{display:flex;flex-wrap:wrap}#rail span{display:none}button,a{font-size:12px;padding:9px}h1{font-size:34px}main{padding-top:15px}}
+
+#regions{display:grid;gap:4px;margin:9px 0 13px}
+#regions button{padding:8px 9px;font-size:13px;display:flex;justify-content:space-between;gap:5px}
+#regions span{font-variant-numeric:tabular-nums}
+#regions button.on{background:#3c2c2e;color:#ffcb92}
+#rail{margin-bottom:14px;gap:4px}#rail button{padding:8px 12px}
+#score{font-size:23px}
+#stage #error{image-rendering:pixelated}
+#stage #rect{border:2px solid #fff4cc;box-shadow:0 0 0 1400px #11132344;inset:auto}
+#crops{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:10px 0}
+#crops canvas{width:100%;display:block;margin-top:8px;border-radius:5px}
+#detail{margin:18px 0 8px}
+#detail b{font:23px Georgia}
+#detail span{color:#ffc488}
+@media(max-width:600px){#crops{gap:5px}#crops small{font-size:9px;letter-spacing:1px}#detail b{font-size:20px}}
+</style>
+<!--IMPORTS-->
+<main>
+<header><div><small>Mojulo &nbsp; / &nbsp; Alpha 6B &nbsp; · &nbsp; Selective refinement</small><h1>Last Train</h1></div>
+<nav><button id="wipe">GenImg</button><button id="changes">6 vs 6B</button><button id="light">Lighting</button><button id="single">Error map</button><button id="live">Walk in 3D</button></nav></header>
+<section><div>
+<div id="stage"><img id="right" draggable="false" alt="Station reconstruction"><img id="left" draggable="false" alt="Comparison"><canvas id="error" width="24" height="16" hidden></canvas><div id="rect" hidden></div><div id="bar"></div><div id="labels"><b></b><b></b></div></div>
+<p id="hint"></p>
+<div class="row" id="pair"><button id="earlier">Alpha 6</button><input id="slide" aria-label="Comparison position" type="range" min="0" max="100" value="36"><button id="later">Alpha 6B</button></div>
+<div id="walk" class="row" hidden><button id="back">Step back</button><input type="range" min="0" max="1000" id="distance" aria-label="Walk along path"><button id="forward">Step ahead</button><button id="reset">Reset</button></div>
+</div>
+<aside><small>Hoverbot positions</small><div id="rail"></div>
+<hr><small>Target areas · RGB error</small><div id="regions"></div>
+<div id="score"></div><p id="readout"></p>
+<a id="save" download="reference.png">Save original PNG</a></aside></section>
+<div id="inspect"><div class="row" id="detail"><b id="detailName"></b><span id="detailScore"></span></div>
+<div id="crops"><div><small>GenImg</small><canvas></canvas></div><div><small>Alpha 6</small><canvas></canvas></div><div><small>Alpha 6B</small><canvas></canvas></div></div></div>
+<details><summary>How to read this experiment</summary>
+<p>A fresh director saw the painting, the five original renders and an error map. Before editing, it chose four overlapping regions. The scores cover the entire original 1536 × 1024 frame. Each number is the mean absolute difference per RGB channel on a 0–255 scale. Lower is closer. Only the original position has a target image.</p>
+<p>GenImg compares the painting with the selected build. Switch to 6 vs 6B to see the changes from any position. Lighting holds the station edits fixed and compares the old shader and lamp glow with the new ones. The scores and crops below always compare Alpha 6 with the director’s full treatment. The error map shows one cell per 64 × 64 pixels. Choose a region for a three-way close-up below the frame.</p>
+<p>Walk in 3D uses the refined scene. It follows two separate routes. The village and tunnel are scenery. The source painting is available only to the comparison tools. If WebGL 2 is unavailable the stills remain accessible.</p></details>
+</main>
+<script>
+const {held,heldScore,ref,rows,audit,views,routes}=/*DATA*/
+const code=/*SCENE*/
+const $=id=>document.getElementById(id)
+const scores=[audit.before,audit.final]
+let region=Object.keys(audit.bounds)[0]
+const images=[ref,...rows[0]].map(src=>{const im=new Image();im.src=src;return im})
+const fmt=n=>n.toFixed(2)
+const values=k=>scores.map(s=>fmt(s.regions[k])).join(' → ')
+const regions=Object.keys(audit.bounds).map(k=>{
+ const b=document.createElement('button')
+ b.innerHTML='<span>'+k+'</span><span>'+values(k)+'</span>'
+ b.onclick=()=>{region=k;idx=0;if(mode==='live')mode='changes';update();$('detail').scrollIntoView({behavior:'smooth',block:'nearest'})}
+ $('regions').append(b)
+ return b
+})
+function focusArea(){
+ const [x,y,r,b]=audit.bounds[region]
+ regions.forEach((el,i)=>el.classList.toggle('on',Object.keys(audit.bounds)[i]===region))
+ $('detailName').textContent=region
+ $('detailScore').textContent=values(region)+'  /  255'
+ const box=$('rect')
+ box.hidden=mode!=='single'
+ box.style.cssText='left:'+x/15.36+'%;top:'+y/10.24+'%;width:'+(r-x)/15.36+'%!important;height:'+(b-y)/10.24+'%!important'
+ document.querySelectorAll('#crops canvas').forEach((c,i)=>{
+  const im=images[i];if(!im.complete){im.onload=focusArea;return}
+  c.width=r-x;c.height=b-y
+  c.getContext('2d').drawImage(im,x,y,c.width,c.height,0,0,c.width,c.height)
+ })
+}
+function heat(){
+ const g=$('error').getContext('2d')
+ scores[pass].tiles.forEach((row,y)=>row.forEach((v,x)=>{
+  const f=Math.min(1,v/88)
+  g.fillStyle='rgb('+[18+237*Math.min(1,f*1.45),22+198*f*f,47+63*f].join(',')+')'
+  g.fillRect(x,y,1,1)
+ }))
+}
+const names=['Original framing','Under the canopy','Back from the bend','Looking uphill','Across the valley']
+let idx=0,mode='wipe',pass=1,canvas,bot,loading,drag=null,yaw,pitch,path
+const buttons=names.map((name,i)=>{
+ const b=document.createElement('button');b.innerHTML='<span>0'+(i+1)+'</span>'+name
+ b.onclick=()=>{idx=i;if(idx&&mode!=='live'){mode='changes';pass=1};update()};$('rail').append(b);return b
+})
+$('save').href=ref
+function split(){
+ const n=$('slide').value
+ $('left').style.clipPath='inset(0 '+(100-n)+'% 0 0)'
+ $('bar').style.left=n+'%'
+}
+function update(){
+ const live=mode==='live',wipe=mode!=='live'&&mode!=='single'
+ buttons.forEach((b,i)=>b.classList.toggle('on',i===idx))
+ for(const id of ['live','single','wipe','changes','light'])$(id).classList.toggle('on',id===mode)
+ $('earlier').classList.toggle('on',!pass);$('later').classList.toggle('on',!!pass)
+ $('earlier').disabled=mode==='changes'
+ $('left').src=mode==='light'?held:mode==='changes'?rows[idx][0]:ref;$('right').src=rows[idx][pass]
+ $('labels').firstElementChild.textContent=mode==='light'?'Original lighting':mode==='changes'?'Alpha 6':'GenImg'
+ $('labels').lastElementChild.textContent=mode==='light'?'Director lighting':pass?'Alpha 6B':'Alpha 6'
+ for(const id of ['left','bar','slide','labels'])$(id).hidden=!wipe
+ $('pair').hidden=live
+ $('earlier').hidden=$('later').hidden=mode==='changes'||mode==='light'
+ $('error').hidden=mode!=='single'
+ if(mode==='single')heat()
+ focusArea()
+ $('walk').hidden=!live
+ if(canvas)canvas.hidden=!live
+ $('stage').style.cursor=live?'grab':wipe?'ew-resize':'default'
+ $('hint').textContent=live?'Drag to turn. Use W / S to walk and A / D to turn. The slider follows the '+(idx<3?'platform.':'lower path.'):wipe?'Drag across the image to compare the two frames.':'Brighter cells mean larger errors. Choose a target area to outline it, or switch builds below.'
+ if(mode==='light')$('hint').textContent='Same station, different light. Mean RGB error with original lighting is '+fmt(heldScore)+' and with the director’s lighting is '+fmt(scores[1].mae)+'.'
+ $('score').textContent=fmt(scores[0].mae)+' → '+fmt(scores[1].mae)+' / 255'
+ $('readout').textContent='Whole frame · '+audit.coverage+'% selected. Outside those areas, error moved from '+values('Outside')+'.'
+ split()
+ if(live)start()
+}
+async function start(){
+ if(!bot){
+  $('hint').textContent='Preparing the 3D scene…'
+  if(loading)return
+  loading=true
+  const url=URL.createObjectURL(new Blob([code],{type:'text/javascript'}))
+  try{await import(url);bot=window.__mojCapture;canvas=document.querySelector('body>canvas');$('stage').append(canvas)}
+  catch(e){mode='changes';update();$('hint').textContent='Live 3D needs WebGL 2 and local scripts. Open the saved file in a desktop browser.';console.error(e);return}
+  finally{URL.revokeObjectURL(url);loading=false}
+  update();return
+ }
+ path=routes[+(idx>=3)]
+ const q=views[idx],p=q.pos||q.at,h=bot.ground(...p).z+1.72
+ const [x,d,y]=q.look?q.look.map((v,i)=>v-[p[0],p[1],h][i]):[0,1,0]
+ yaw=Math.atan2(d,x);pitch=Math.atan2(y,Math.hypot(x,d))
+ $('distance').value=1000*(p[1]-path[0][1])/(path.at(-1)[1]-path[0][1])
+ bot.hover({...q,live:true})
+}
+function draw(){
+ if(mode!=='live'||!bot)return
+ const d=path[0][1]+$('distance').value/1000*(path.at(-1)[1]-path[0][1])
+ const i=Math.max(1,path.findIndex(p=>p[1]>=d)),a=path[i-1],b=path[i]
+ bot.hover({at:[a[0]+(b[0]-a[0])*(d-a[1])/(b[1]-a[1]),d],heading:yaw,pitch,live:true})
+}
+function go(n){$('distance').value=Number($('distance').value)+n;draw()}
+$('back').onclick=()=>go(-32);$('forward').onclick=()=>go(32);$('reset').onclick=update
+$('distance').oninput=draw;$('slide').oninput=split
+for(const id of ['wipe','changes','light','single','live'])$(id).onclick=()=>{mode=id;if(id==='live'||id==='changes'||id==='light')pass=1;if(id==='wipe'||id==='single'||id==='light')idx=0;update()}
+$('earlier').onclick=()=>{pass=0;update()};$('later').onclick=()=>{pass=1;update()}
+const stage=$('stage')
+function move(e){
+ if(!drag)return
+ if(mode==='wipe'||mode==='changes'||mode==='light'){$('slide').value=100*(e.clientX-stage.getBoundingClientRect().left)/stage.clientWidth;split()}
+ if(mode==='live'&&bot){yaw+=(e.clientX-drag[0])*1.45/stage.clientWidth;pitch=Math.max(-1.4,Math.min(1.4,pitch+(e.clientY-drag[1])*1.45/stage.clientWidth));draw()}
+ drag=[e.clientX,e.clientY]
+}
+stage.onpointerdown=e=>{stage.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY];move(e)}
+stage.onpointermove=move;stage.onlostpointercapture=()=>drag=null
+window.onkeydown=e=>{
+ if(mode!=='live'||!bot)return
+ const k=e.key.toLowerCase()
+ if(k==='w'||k==='s')go(k==='w'?14:-14)
+ if(k==='a'||k==='d'){yaw+=k==='a'?.09:-.09;draw()}
+}
+update()
+</script></html>
