@@ -1,0 +1,47 @@
+{
+  "fiction": {
+    "id": "fiction/1",
+    "scope": "all-procedural-worlds",
+    "inherited": true,
+    "notice": "All human inhabitants in Mojulo procedural simulations are fictional. Their identities, circumstances, relationships and appearances are procedurally generated. Any resemblance to an actual person, living or dead, is coincidental and unintended.",
+    "rawLikeness": "incidental",
+    "deliberateRealPersonBasis": false,
+    "identifiableOutput": "revise-before-reuse"
+  },
+  "inhabitants": [
+    {
+      "id": "Leila",
+      "origin": "procedural-fiction",
+      "realPersonBasis": false,
+      "identifiableOutput": false
+    },
+    {
+      "id": "June",
+      "origin": "procedural-fiction",
+      "realPersonBasis": false,
+      "identifiableOutput": false
+    }
+  ],
+  "source": "Midgard 04 • study.mjs • Courtyard • time open, help offered",
+  "site": [
+    "Courtyard",
+    "The common planters need water. One person can make two walks to the tap. A second person could fill the spare jug and take one walk.",
+    "the household’s turn on the watering rota",
+    "a neighbour"
+  ],
+  "brief": "She takes pride in being counted on. Asking someone to put down their own work makes her uncomfortable. She enjoys practical fixes, watches for uncredited labour, and has a second commitment tonight. She is tired.",
+  "previous": [
+    {
+      "time": "open",
+      "helper": "offered",
+      "credit": "unclear",
+      "Leila": "S"
+    },
+    {
+      "time": "open",
+      "helper": "offered",
+      "credit": "assured",
+      "Leila": "J"
+    }
+  ]
+}

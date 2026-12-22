@@ -1,0 +1,139 @@
+{
+  "cases": 768,
+  "scope": "synthetic combinations, not probabilities",
+  "possibleAndRecognized": 48,
+  "possibleWithoutRecognizedPermission": 48,
+  "permissionRecognizedButHandoffBlocked": 144,
+  "out": {
+    "Corrected message received": {
+      "patch": {
+        "correctionRead": true
+      },
+      "changedFacts": [],
+      "changedViews": [
+        "leila"
+      ],
+      "singleCartHandoffPossible": false
+    },
+    "Planter outside passage": {
+      "patch": {
+        "planter": 0
+      },
+      "changedFacts": [
+        "clearance",
+        "margin",
+        "cartFits",
+        "singleCartHandoffPossible"
+      ],
+      "changedViews": [],
+      "singleCartHandoffPossible": true
+    },
+    "Both corrections": {
+      "patch": {
+        "planter": 0,
+        "correctionRead": true
+      },
+      "changedFacts": [
+        "clearance",
+        "margin",
+        "cartFits",
+        "singleCartHandoffPossible"
+      ],
+      "changedViews": [
+        "leila"
+      ],
+      "singleCartHandoffPossible": true
+    },
+    "Closed sash": {
+      "patch": {
+        "windowOpen": false
+      },
+      "changedFacts": [
+        "soundUpstairs"
+      ],
+      "changedViews": [
+        "ruth"
+      ],
+      "singleCartHandoffPossible": false
+    },
+    "Upright silent": {
+      "patch": {
+        "pianoSound": false
+      },
+      "changedFacts": [
+        "soundOutside",
+        "soundUpstairs"
+      ],
+      "changedViews": [
+        "dev",
+        "ruth",
+        "pip"
+      ],
+      "singleCartHandoffPossible": false
+    },
+    "Wind away from hedge": {
+      "patch": {
+        "plumeEast": false
+      },
+      "changedFacts": [
+        "atHedge"
+      ],
+      "changedViews": [
+        "patch"
+      ],
+      "singleCartHandoffPossible": false
+    },
+    "Fold tucked inside": {
+      "patch": {
+        "fold": false
+      },
+      "changedFacts": [
+        "atHedge"
+      ],
+      "changedViews": [
+        "patch"
+      ],
+      "singleCartHandoffPossible": false
+    },
+    "Order cancelled with clearance restored": {
+      "patch": {
+        "planter": 0,
+        "agreement": false
+      },
+      "changedFacts": [
+        "clearance",
+        "margin",
+        "cartFits",
+        "allowed"
+      ],
+      "changedViews": [
+        "sol"
+      ],
+      "singleCartHandoffPossible": false
+    },
+    "One loaf short": {
+      "patch": {
+        "loaves": 11
+      },
+      "changedFacts": [
+        "bulkHeld"
+      ],
+      "changedViews": [
+        "sol"
+      ],
+      "singleCartHandoffPossible": false
+    },
+    "Permission alone revoked": {
+      "patch": {
+        "agreement": false
+      },
+      "changedFacts": [
+        "allowed"
+      ],
+      "changedViews": [
+        "sol"
+      ],
+      "singleCartHandoffPossible": false
+    }
+  }
+}

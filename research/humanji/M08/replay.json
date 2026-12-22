@@ -1,0 +1,94 @@
+{
+  "fiction": {
+    "id": "fiction/1",
+    "scope": "all-procedural-worlds",
+    "inherited": true,
+    "notice": "All human inhabitants in Mojulo procedural simulations are fictional. Their identities, circumstances, relationships and appearances are procedurally generated. Any resemblance to an actual person, living or dead, is coincidental and unintended.",
+    "rawLikeness": "incidental",
+    "deliberateRealPersonBasis": false,
+    "identifiableOutput": "revise-before-reuse"
+  },
+  "inhabitants": [
+    {
+      "id": "Iva",
+      "origin": "procedural-fiction",
+      "realPersonBasis": false,
+      "identifiableOutput": false
+    }
+  ],
+  "visible": {
+    "time": "Wednesday 19:47",
+    "location": "kitchen floor by running dryer",
+    "items": "open bag, goggles, mustard, phone in hand",
+    "screen": "weather, 26 tomorrow",
+    "jar": "in cupboard, leaks"
+  },
+  "snapshots": [
+    {
+      "source": "portrait",
+      "question": "Could I swim before work on Thursdays?",
+      "lookup": "winter weekday timetable",
+      "target": "Thursday option"
+    },
+    {
+      "source": "portrait",
+      "question": "How early can I get in this Saturday?",
+      "lookup": "current Saturday timetable",
+      "target": "Saturday start"
+    },
+    {
+      "source": "extra control",
+      "question": "When is the last swim this Saturday?",
+      "lookup": "current Saturday timetable",
+      "target": "Saturday end"
+    },
+    {
+      "source": "extra control",
+      "question": "Will it cool down tonight?",
+      "lookup": "hourly forecast",
+      "target": "overnight temperature"
+    }
+  ],
+  "results": {
+    "room": [
+      [
+        "Thursday option",
+        "Saturday start",
+        "Saturday end",
+        "overnight temperature"
+      ]
+    ],
+    "withSheet": [
+      [
+        "Thursday option",
+        "Saturday start",
+        "Saturday end",
+        "overnight temperature"
+      ]
+    ],
+    "withTopic": [
+      [
+        "Thursday option",
+        "Saturday start",
+        "Saturday end"
+      ],
+      [
+        "overnight temperature"
+      ]
+    ],
+    "withQuestion": [
+      [
+        "Thursday option"
+      ],
+      [
+        "Saturday start"
+      ],
+      [
+        "Saturday end"
+      ],
+      [
+        "overnight temperature"
+      ]
+    ]
+  }
+}

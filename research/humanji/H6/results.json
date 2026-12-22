@@ -1,0 +1,5407 @@
+{
+  "fiction": {
+    "id": "fiction/1",
+    "scope": "all-procedural-worlds",
+    "inherited": true,
+    "notice": "All human inhabitants in Mojulo procedural simulations are fictional. Their identities, circumstances, relationships and appearances are procedurally generated. Any resemblance to an actual person, living or dead, is coincidental and unintended.",
+    "rawLikeness": "incidental",
+    "deliberateRealPersonBasis": false,
+    "identifiableOutput": "revise-before-reuse"
+  },
+  "inhabitants": [
+    {
+      "id": "Iva",
+      "origin": "procedural-fiction",
+      "realPersonBasis": false,
+      "identifiableOutput": false
+    },
+    {
+      "id": "Jean",
+      "origin": "procedural-fiction",
+      "realPersonBasis": false,
+      "identifiableOutput": false
+    }
+  ],
+  "hand": {
+    "id": "iva.right",
+    "palmWidth": 82,
+    "fingers": {
+      "T": {
+        "reach": 47,
+        "order": 0
+      },
+      "I": {
+        "reach": 71,
+        "order": 1
+      },
+      "M": {
+        "reach": 78,
+        "order": 2
+      },
+      "R": {
+        "reach": 70,
+        "order": 3
+      },
+      "L": {
+        "reach": 55,
+        "order": 4
+      }
+    },
+    "familiar": [
+      "I",
+      "M",
+      "R",
+      "L"
+    ],
+    "traces": {
+      "M": "smooth patch on side",
+      "L": "short white line beside nail"
+    }
+  },
+  "tasks": {
+    "pencil": {
+      "load": "local contact",
+      "parts": [
+        [
+          "oppose",
+          "T",
+          24
+        ],
+        [
+          "guide",
+          "IMRL",
+          51
+        ],
+        [
+          "rest",
+          "IMRL",
+          45
+        ]
+      ],
+      "pairs": [
+        [
+          "guide",
+          "rest"
+        ]
+      ],
+      "dry": false
+    },
+    "brake": {
+      "load": "lever resistance",
+      "parts": [
+        [
+          "retain",
+          "T",
+          24
+        ],
+        [
+          "pull",
+          "IMRL",
+          67
+        ],
+        [
+          "share",
+          "IMRL",
+          67
+        ]
+      ],
+      "pairs": [
+        [
+          "pull",
+          "share"
+        ]
+      ],
+      "dry": false
+    },
+    "water": {
+      "parts": [
+        [
+          "sample",
+          "IMRL",
+          68
+        ]
+      ],
+      "cold": true,
+      "deposit": "water"
+    },
+    "page": {
+      "parts": [
+        [
+          "oppose",
+          "T",
+          24
+        ],
+        [
+          "lift",
+          "IMRL",
+          53
+        ]
+      ],
+      "dry": true
+    },
+    "choir": {
+      "parts": [
+        [
+          "span",
+          "T",
+          0
+        ]
+      ],
+      "spread": true
+    }
+  },
+  "cases": {
+    "ordinary": {},
+    "noPractice": {
+      "practice": false
+    },
+    "indexBusy": {
+      "busy": [
+        "I"
+      ]
+    },
+    "shorter": {},
+    "shelf": {
+      "boxes": [
+        {
+          "id": "shelf",
+          "a": [
+            0,
+            170,
+            0
+          ],
+          "b": [
+            110,
+            190,
+            90
+          ]
+        }
+      ],
+      "revision": 1
+    },
+    "partial": {
+      "complete": false
+    }
+  },
+  "shorter": {
+    "id": "iva.right",
+    "palmWidth": 82,
+    "fingers": {
+      "T": {
+        "reach": 47,
+        "order": 0
+      },
+      "I": {
+        "reach": 65,
+        "order": 1
+      },
+      "M": {
+        "reach": 78,
+        "order": 2
+      },
+      "R": {
+        "reach": 70,
+        "order": 3
+      },
+      "L": {
+        "reach": 55,
+        "order": 4
+      }
+    },
+    "familiar": [
+      "I",
+      "M",
+      "R",
+      "L"
+    ],
+    "traces": {
+      "M": "smooth patch on side",
+      "L": "short white line beside nail"
+    }
+  },
+  "data": {
+    "ordinary": {
+      "pencil": {
+        "clearance": null,
+        "choices": [
+          {
+            "contacts": {
+              "oppose": "T",
+              "guide": "I",
+              "rest": "M"
+            },
+            "digits": [
+              "T",
+              "I",
+              "M"
+            ]
+          },
+          {
+            "contacts": {
+              "oppose": "T",
+              "guide": "M",
+              "rest": "R"
+            },
+            "digits": [
+              "T",
+              "M",
+              "R"
+            ]
+          },
+          {
+            "contacts": {
+              "oppose": "T",
+              "guide": "R",
+              "rest": "L"
+            },
+            "digits": [
+              "T",
+              "R",
+              "L"
+            ]
+          }
+        ],
+        "preferred": [
+          {
+            "contacts": {
+              "oppose": "T",
+              "guide": "I",
+              "rest": "M"
+            },
+            "digits": [
+              "T",
+              "I",
+              "M"
+            ]
+          }
+        ],
+        "rejected": [
+          {
+            "contacts": {
+              "oppose": "T",
+              "guide": "I",
+              "rest": "R"
+            },
+            "digits": [
+              "T",
+              "I",
+              "R"
+            ],
+            "reason": [
+              "not ordered neighbours"
+            ]
+          },
+          {
+            "contacts": {
+              "oppose": "T",
+              "guide": "I",
+              "rest": "L"
+            },
+            "digits": [
+              "T",
+              "I",
+              "L"
+            ],
+            "reason": [
+              "not ordered neighbours"
+            ]
+          },
+          {
+            "contacts": {
+              "oppose": "T",
+              "guide": "M",
+              "rest": "I"
+            },
+            "digits": [
+              "T",
+              "M",
+              "I"
+            ],
+            "reason": [
+              "not ordered neighbours"
+            ]
+          },
+          {
+            "contacts": {
+              "oppose": "T",
+              "guide": "M",
+              "rest": "L"
+            },
+            "digits": [
+              "T",
+              "M",
+              "L"
+            ],
+            "reason": [
+              "not ordered neighbours"
+            ]
+          },
+          {
+            "contacts": {
+              "oppose": "T",
+              "guide": "R",
+              "rest": "I"
+            },
+            "digits": [
+              "T",
+              "R",
+              "I"
+            ],
+            "reason": [
+              "not ordered neighbours"
+            ]
+          },
+          {
+            "contacts": {
+              "oppose": "T",
+              "guide": "R",
+              "rest": "M"
+            },
+            "digits": [
+              "T",
+              "R",
+              "M"
+            ],
+            "reason": [
+              "not ordered neighbours"
+            ]
+          },
+          {
+            "contacts": {
+              "oppose": "T",
+              "guide": "L",
+              "rest": "I"
+            },
+            "digits": [
+              "T",
+              "L",
+              "I"
+            ],
+            "reason": [
+              "not ordered neighbours"
+            ]
+          },
+          {
+            "contacts": {
+              "oppose": "T",
+              "guide": "L",
+              "rest": "M"
+            },
+            "digits": [
+              "T",
+              "L",
+              "M"
+            ],
+            "reason": [
+              "not ordered neighbours"
+            ]
+          },
+          {
+            "contacts": {
+              "oppose": "T",
+              "guide": "L",
+              "rest": "R"
+            },
+            "digits": [
+              "T",
+              "L",
+              "R"
+            ],
+            "reason": [
+              "not ordered neighbours"
+            ]
+          }
+        ]
+      },
+      "brake": {
+        "clearance": null,
+        "choices": [
+          {
+            "contacts": {
+              "retain": "T",
+              "pull": "I",
+              "share": "M"
+            },
+            "digits": [
+              "T",
+              "I",
+              "M"
+            ]
+          },
+          {
+            "contacts": {
+              "retain": "T",
+              "pull": "M",
+              "share": "R"
+            },
+            "digits": [
+              "T",
+              "M",
+              "R"
+            ]
+          }
+        ],
+        "preferred": [
+          {
+            "contacts": {
+              "retain": "T",
+              "pull": "I",
+              "share": "M"
+            },
+            "digits": [
+              "T",
+              "I",
+              "M"
+            ]
+          }
+        ],
+        "rejected": [
+          {
+            "contacts": {
+              "retain": "T",
+              "pull": "I",
+              "share": "R"
+            },
+            "digits": [
+              "T",
+              "I",
+              "R"
+            ],
+            "reason": [
+              "not ordered neighbours"
+            ]
+          },
+          {
+            "contacts": {
+              "retain": "T",
+              "pull": "I",
+              "share": "L"
+            },
+            "digits": [
+              "T",
+              "I",
+              "L"
+            ],
+            "reason": [
+              "share out of reach",
+              "not ordered neighbours"
+            ]
+          },
+          {
+            "contacts": {
+              "retain": "T",
+              "pull": "M",
+              "share": "I"
+            },
+            "digits": [
+              "T",
+              "M",
+              "I"
+            ],
+            "reason": [
+              "not ordered neighbours"
+            ]
+          },
+          {
+            "contacts": {
+              "retain": "T",
+              "pull": "M",
+              "share": "L"
+            },
+            "digits": [
+              "T",
+              "M",
+              "L"
+            ],
+            "reason": [
+              "share out of reach",
+              "not ordered neighbours"
+            ]
+          },
+          {
+            "contacts": {
+              "retain": "T",
+              "pull": "R",
+              "share": "I"
+            },
+            "digits": [
+              "T",
+              "R",
+              "I"
+            ],
+            "reason": [
+              "not ordered neighbours"
+            ]
+          },
+          {
+            "contacts": {
+              "retain": "T",
+              "pull": "R",
+              "share": "M"
+            },
+            "digits": [
+              "T",
+              "R",
+              "M"
+            ],
+            "reason": [
+              "not ordered neighbours"
+            ]
+          },
+          {
+            "contacts": {
+              "retain": "T",
+              "pull": "R",
+              "share": "L"
+            },
+            "digits": [
+              "T",
+              "R",
+              "L"
+            ],
+            "reason": [
+              "share out of reach"
+            ]
+          },
+          {
+            "contacts": {
+              "retain": "T",
+              "pull": "L",
+              "share": "I"
+            },
+            "digits": [
+              "T",
+              "L",
+              "I"
+            ],
+            "reason": [
+              "pull out of reach",
+              "not ordered neighbours"
+            ]
+          },
+          {
+            "contacts": {
+              "retain": "T",
+              "pull": "L",
+              "share": "M"
+            },
+            "digits": [
+              "T",
+              "L",
+              "M"
+            ],
+            "reason": [
+              "pull out of reach",
+              "not ordered neighbours"
+            ]
+          },
+          {
+            "contacts": {
+              "retain": "T",
+              "pull": "L",
+              "share": "R"
+            },
+            "digits": [
+              "T",
+              "L",
+              "R"
+            ],
+            "reason": [
+              "pull out of reach",
+              "not ordered neighbours"
+            ]
+          }
+        ]
+      },
+      "water": {
+        "clearance": null,
+        "choices": [
+          {
+            "contacts": {
+              "sample": "I"
+            },
+            "digits": [
+              "I"
+            ]
+          },
+          {
+            "contacts": {
+              "sample": "M"
+            },
+            "digits": [
+              "M"
+            ]
+          },
+          {
+            "contacts": {
+              "sample": "R"
+            },
+            "digits": [
+              "R"
+            ]
+          }
+        ],
+        "preferred": [
+          {
+            "contacts": {
+              "sample": "I"
+            },
+            "digits": [
+              "I"
+            ]
+          }
+        ],
+        "rejected": [
+          {
+            "contacts": {
+              "sample": "L"
+            },
+            "digits": [
+              "L"
+            ],
+            "reason": [
+              "sample out of reach"
+            ]
+          }
+        ]
+      },
+      "page": {
+        "clearance": null,
+        "choices": [
+          {
+            "contacts": {
+              "oppose": "T",
+              "lift": "I"
+            },
+            "digits": [
+              "T",
+              "I"
+            ]
+          },
+          {
+            "contacts": {
+              "oppose": "T",
+              "lift": "M"
+            },
+            "digits": [
+              "T",
+              "M"
+            ]
+          },
+          {
+            "contacts": {
+              "oppose": "T",
+              "lift": "R"
+            },
+            "digits": [
+              "T",
+              "R"
+            ]
+          },
+          {
+            "contacts": {
+              "oppose": "T",
+              "lift": "L"
+            },
+            "digits": [
+              "T",
+              "L"
+            ]
+          }
+        ],
+        "preferred": [
+          {
+            "contacts": {
+              "oppose": "T",
+              "lift": "I"
+            },
+            "digits": [
+              "T",
+              "I"
+            ]
+          }
+        ],
+        "rejected": []
+      },
+      "choir": {
+        "clearance": {
+          "revision": 0,
+          "region": {
+            "a": [
+              0,
+              0,
+              0
+            ],
+            "b": [
+              110,
+              230,
+              90
+            ]
+          },
+          "witnesses": [],
+          "status": "clear"
+        },
+        "choices": [
+          {
+            "contacts": {
+              "span": "TIMRL"
+            },
+            "digits": [
+              "T",
+              "I",
+              "M",
+              "R",
+              "L"
+            ]
+          }
+        ],
+        "preferred": [
+          {
+            "contacts": {
+              "span": "TIMRL"
+            },
+            "digits": [
+              "T",
+              "I",
+              "M",
+              "R",
+              "L"
+            ]
+          }
+        ],
+        "rejected": []
+      }
+    },
+    "noPractice": {
+      "pencil": {
+        "clearance": null,
+        "choices": [
+          {
+            "contacts": {
+              "oppose": "T",
+              "guide": "I",
+              "rest": "M"
+            },
+            "digits": [
+              "T",
+              "I",
+              "M"
+            ]
+          },
+          {
+            "contacts": {
+              "oppose": "T",
+              "guide": "M",
+              "rest": "R"
+            },
+            "digits": [
+              "T",
+              "M",
+              "R"
+            ]
+          },
+          {
+            "contacts": {
+              "oppose": "T",
+              "guide": "R",
+              "rest": "L"
+            },
+            "digits": [
+              "T",
+              "R",
+              "L"
+            ]
+          }
+        ],
+        "preferred": [
+          {
+            "contacts": {
+              "oppose": "T",
+              "guide": "I",
+              "rest": "M"
+            },
+            "digits": [
+              "T",
+              "I",
+              "M"
+            ]
+          },
+          {
+            "contacts": {
+              "oppose": "T",
+              "guide": "M",
+              "rest": "R"
+            },
+            "digits": [
+              "T",
+              "M",
+              "R"
+            ]
+          },
+          {
+            "contacts": {
+              "oppose": "T",
+              "guide": "R",
+              "rest": "L"
+            },
+            "digits": [
+              "T",
+              "R",
+              "L"
+            ]
+          }
+        ],
+        "rejected": [
+          {
+            "contacts": {
+              "oppose": "T",
+              "guide": "I",
+              "rest": "R"
+            },
+            "digits": [
+              "T",
+              "I",
+              "R"
+            ],
+            "reason": [
+              "not ordered neighbours"
+            ]
+          },
+          {
+            "contacts": {
+              "oppose": "T",
+              "guide": "I",
+              "rest": "L"
+            },
+            "digits": [
+              "T",
+              "I",
+              "L"
+            ],
+            "reason": [
+              "not ordered neighbours"
+            ]
+          },
+          {
+            "contacts": {
+              "oppose": "T",
+              "guide": "M",
+              "rest": "I"
+            },
+            "digits": [
+              "T",
+              "M",
+              "I"
+            ],
+            "reason": [
+              "not ordered neighbours"
+            ]
+          },
+          {
+            "contacts": {
+              "oppose": "T",
+              "guide": "M",
+              "rest": "L"
+            },
+            "digits": [
+              "T",
+              "M",
+              "L"
+            ],
+            "reason": [
+              "not ordered neighbours"
+            ]
+          },
+          {
+            "contacts": {
+              "oppose": "T",
+              "guide": "R",
+              "rest": "I"
+            },
+            "digits": [
+              "T",
+              "R",
+              "I"
+            ],
+            "reason": [
+              "not ordered neighbours"
+            ]
+          },
+          {
+            "contacts": {
+              "oppose": "T",
+              "guide": "R",
+              "rest": "M"
+            },
+            "digits": [
+              "T",
+              "R",
+              "M"
+            ],
+            "reason": [
+              "not ordered neighbours"
+            ]
+          },
+          {
+            "contacts": {
+              "oppose": "T",
+              "guide": "L",
+              "rest": "I"
+            },
+            "digits": [
+              "T",
+              "L",
+              "I"
+            ],
+            "reason": [
+              "not ordered neighbours"
+            ]
+          },
+          {
+            "contacts": {
+              "oppose": "T",
+              "guide": "L",
+              "rest": "M"
+            },
+            "digits": [
+              "T",
+              "L",
+              "M"
+            ],
+            "reason": [
+              "not ordered neighbours"
+            ]
+          },
+          {
+            "contacts": {
+              "oppose": "T",
+              "guide": "L",
+              "rest": "R"
+            },
+            "digits": [
+              "T",
+              "L",
+              "R"
+            ],
+            "reason": [
+              "not ordered neighbours"
+            ]
+          }
+        ]
+      },
+      "brake": {
+        "clearance": null,
+        "choices": [
+          {
+            "contacts": {
+              "retain": "T",
+              "pull": "I",
+              "share": "M"
+            },
+            "digits": [
+              "T",
+              "I",
+              "M"
+            ]
+          },
+          {
+            "contacts": {
+              "retain": "T",
+              "pull": "M",
+              "share": "R"
+            },
+            "digits": [
+              "T",
+              "M",
+              "R"
+            ]
+          }
+        ],
+        "preferred": [
+          {
+            "contacts": {
+              "retain": "T",
+              "pull": "I",
+              "share": "M"
+            },
+            "digits": [
+              "T",
+              "I",
+              "M"
+            ]
+          },
+          {
+            "contacts": {
+              "retain": "T",
+              "pull": "M",
+              "share": "R"
+            },
+            "digits": [
+              "T",
+              "M",
+              "R"
+            ]
+          }
+        ],
+        "rejected": [
+          {
+            "contacts": {
+              "retain": "T",
+              "pull": "I",
+              "share": "R"
+            },
+            "digits": [
+              "T",
+              "I",
+              "R"
+            ],
+            "reason": [
+              "not ordered neighbours"
+            ]
+          },
+          {
+            "contacts": {
+              "retain": "T",
+              "pull": "I",
+              "share": "L"
+            },
+            "digits": [
+              "T",
+              "I",
+              "L"
+            ],
+            "reason": [
+              "share out of reach",
+              "not ordered neighbours"
+            ]
+          },
+          {
+            "contacts": {
+              "retain": "T",
+              "pull": "M",
+              "share": "I"
+            },
+            "digits": [
+              "T",
+              "M",
+              "I"
+            ],
+            "reason": [
+              "not ordered neighbours"
+            ]
+          },
+          {
+            "contacts": {
+              "retain": "T",
+              "pull": "M",
+              "share": "L"
+            },
+            "digits": [
+              "T",
+              "M",
+              "L"
+            ],
+            "reason": [
+              "share out of reach",
+              "not ordered neighbours"
+            ]
+          },
+          {
+            "contacts": {
+              "retain": "T",
+              "pull": "R",
+              "share": "I"
+            },
+            "digits": [
+              "T",
+              "R",
+              "I"
+            ],
+            "reason": [
+              "not ordered neighbours"
+            ]
+          },
+          {
+            "contacts": {
+              "retain": "T",
+              "pull": "R",
+              "share": "M"
+            },
+            "digits": [
+              "T",
+              "R",
+              "M"
+            ],
+            "reason": [
+              "not ordered neighbours"
+            ]
+          },
+          {
+            "contacts": {
+              "retain": "T",
+              "pull": "R",
+              "share": "L"
+            },
+            "digits": [
+              "T",
+              "R",
+              "L"
+            ],
+            "reason": [
+              "share out of reach"
+            ]
+          },
+          {
+            "contacts": {
+              "retain": "T",
+              "pull": "L",
+              "share": "I"
+            },
+            "digits": [
+              "T",
+              "L",
+              "I"
+            ],
+            "reason": [
+              "pull out of reach",
+              "not ordered neighbours"
+            ]
+          },
+          {
+            "contacts": {
+              "retain": "T",
+              "pull": "L",
+              "share": "M"
+            },
+            "digits": [
+              "T",
+              "L",
+              "M"
+            ],
+            "reason": [
+              "pull out of reach",
+              "not ordered neighbours"
+            ]
+          },
+          {
+            "contacts": {
+              "retain": "T",
+              "pull": "L",
+              "share": "R"
+            },
+            "digits": [
+              "T",
+              "L",
+              "R"
+            ],
+            "reason": [
+              "pull out of reach",
+              "not ordered neighbours"
+            ]
+          }
+        ]
+      },
+      "water": {
+        "clearance": null,
+        "choices": [
+          {
+            "contacts": {
+              "sample": "I"
+            },
+            "digits": [
+              "I"
+            ]
+          },
+          {
+            "contacts": {
+              "sample": "M"
+            },
+            "digits": [
+              "M"
+            ]
+          },
+          {
+            "contacts": {
+              "sample": "R"
+            },
+            "digits": [
+              "R"
+            ]
+          }
+        ],
+        "preferred": [
+          {
+            "contacts": {
+              "sample": "I"
+            },
+            "digits": [
+              "I"
+            ]
+          },
+          {
+            "contacts": {
+              "sample": "M"
+            },
+            "digits": [
+              "M"
+            ]
+          },
+          {
+            "contacts": {
+              "sample": "R"
+            },
+            "digits": [
+              "R"
+            ]
+          }
+        ],
+        "rejected": [
+          {
+            "contacts": {
+              "sample": "L"
+            },
+            "digits": [
+              "L"
+            ],
+            "reason": [
+              "sample out of reach"
+            ]
+          }
+        ]
+      },
+      "page": {
+        "clearance": null,
+        "choices": [
+          {
+            "contacts": {
+              "oppose": "T",
+              "lift": "I"
+            },
+            "digits": [
+              "T",
+              "I"
+            ]
+          },
+          {
+            "contacts": {
+              "oppose": "T",
+              "lift": "M"
+            },
+            "digits": [
+              "T",
+              "M"
+            ]
+          },
+          {
+            "contacts": {
+              "oppose": "T",
+              "lift": "R"
+            },
+            "digits": [
+              "T",
+              "R"
+            ]
+          },
+          {
+            "contacts": {
+              "oppose": "T",
+              "lift": "L"
+            },
+            "digits": [
+              "T",
+              "L"
+            ]
+          }
+        ],
+        "preferred": [
+          {
+            "contacts": {
+              "oppose": "T",
+              "lift": "I"
+            },
+            "digits": [
+              "T",
+              "I"
+            ]
+          },
+          {
+            "contacts": {
+              "oppose": "T",
+              "lift": "M"
+            },
+            "digits": [
+              "T",
+              "M"
+            ]
+          },
+          {
+            "contacts": {
+              "oppose": "T",
+              "lift": "R"
+            },
+            "digits": [
+              "T",
+              "R"
+            ]
+          },
+          {
+            "contacts": {
+              "oppose": "T",
+              "lift": "L"
+            },
+            "digits": [
+              "T",
+              "L"
+            ]
+          }
+        ],
+        "rejected": []
+      },
+      "choir": {
+        "clearance": {
+          "revision": 0,
+          "region": {
+            "a": [
+              0,
+              0,
+              0
+            ],
+            "b": [
+              110,
+              230,
+              90
+            ]
+          },
+          "witnesses": [],
+          "status": "clear"
+        },
+        "choices": [
+          {
+            "contacts": {
+              "span": "TIMRL"
+            },
+            "digits": [
+              "T",
+              "I",
+              "M",
+              "R",
+              "L"
+            ]
+          }
+        ],
+        "preferred": [
+          {
+            "contacts": {
+              "span": "TIMRL"
+            },
+            "digits": [
+              "T",
+              "I",
+              "M",
+              "R",
+              "L"
+            ]
+          }
+        ],
+        "rejected": []
+      }
+    },
+    "indexBusy": {
+      "pencil": {
+        "clearance": null,
+        "choices": [
+          {
+            "contacts": {
+              "oppose": "T",
+              "guide": "M",
+              "rest": "R"
+            },
+            "digits": [
+              "T",
+              "M",
+              "R"
+            ]
+          },
+          {
+            "contacts": {
+              "oppose": "T",
+              "guide": "R",
+              "rest": "L"
+            },
+            "digits": [
+              "T",
+              "R",
+              "L"
+            ]
+          }
+        ],
+        "preferred": [
+          {
+            "contacts": {
+              "oppose": "T",
+              "guide": "M",
+              "rest": "R"
+            },
+            "digits": [
+              "T",
+              "M",
+              "R"
+            ]
+          }
+        ],
+        "rejected": [
+          {
+            "contacts": {
+              "oppose": "T",
+              "guide": "I",
+              "rest": "M"
+            },
+            "digits": [
+              "T",
+              "I",
+              "M"
+            ],
+            "reason": [
+              "occupied digit"
+            ]
+          },
+          {
+            "contacts": {
+              "oppose": "T",
+              "guide": "I",
+              "rest": "R"
+            },
+            "digits": [
+              "T",
+              "I",
+              "R"
+            ],
+            "reason": [
+              "occupied digit",
+              "not ordered neighbours"
+            ]
+          },
+          {
+            "contacts": {
+              "oppose": "T",
+              "guide": "I",
+              "rest": "L"
+            },
+            "digits": [
+              "T",
+              "I",
+              "L"
+            ],
+            "reason": [
+              "occupied digit",
+              "not ordered neighbours"
+            ]
+          },
+          {
+            "contacts": {
+              "oppose": "T",
+              "guide": "M",
+              "rest": "I"
+            },
+            "digits": [
+              "T",
+              "M",
+              "I"
+            ],
+            "reason": [
+              "occupied digit",
+              "not ordered neighbours"
+            ]
+          },
+          {
+            "contacts": {
+              "oppose": "T",
+              "guide": "M",
+              "rest": "L"
+            },
+            "digits": [
+              "T",
+              "M",
+              "L"
+            ],
+            "reason": [
+              "not ordered neighbours"
+            ]
+          },
+          {
+            "contacts": {
+              "oppose": "T",
+              "guide": "R",
+              "rest": "I"
+            },
+            "digits": [
+              "T",
+              "R",
+              "I"
+            ],
+            "reason": [
+              "occupied digit",
+              "not ordered neighbours"
+            ]
+          },
+          {
+            "contacts": {
+              "oppose": "T",
+              "guide": "R",
+              "rest": "M"
+            },
+            "digits": [
+              "T",
+              "R",
+              "M"
+            ],
+            "reason": [
+              "not ordered neighbours"
+            ]
+          },
+          {
+            "contacts": {
+              "oppose": "T",
+              "guide": "L",
+              "rest": "I"
+            },
+            "digits": [
+              "T",
+              "L",
+              "I"
+            ],
+            "reason": [
+              "occupied digit",
+              "not ordered neighbours"
+            ]
+          },
+          {
+            "contacts": {
+              "oppose": "T",
+              "guide": "L",
+              "rest": "M"
+            },
+            "digits": [
+              "T",
+              "L",
+              "M"
+            ],
+            "reason": [
+              "not ordered neighbours"
+            ]
+          },
+          {
+            "contacts": {
+              "oppose": "T",
+              "guide": "L",
+              "rest": "R"
+            },
+            "digits": [
+              "T",
+              "L",
+              "R"
+            ],
+            "reason": [
+              "not ordered neighbours"
+            ]
+          }
+        ]
+      },
+      "brake": {
+        "clearance": null,
+        "choices": [
+          {
+            "contacts": {
+              "retain": "T",
+              "pull": "M",
+              "share": "R"
+            },
+            "digits": [
+              "T",
+              "M",
+              "R"
+            ]
+          }
+        ],
+        "preferred": [
+          {
+            "contacts": {
+              "retain": "T",
+              "pull": "M",
+              "share": "R"
+            },
+            "digits": [
+              "T",
+              "M",
+              "R"
+            ]
+          }
+        ],
+        "rejected": [
+          {
+            "contacts": {
+              "retain": "T",
+              "pull": "I",
+              "share": "M"
+            },
+            "digits": [
+              "T",
+              "I",
+              "M"
+            ],
+            "reason": [
+              "occupied digit"
+            ]
+          },
+          {
+            "contacts": {
+              "retain": "T",
+              "pull": "I",
+              "share": "R"
+            },
+            "digits": [
+              "T",
+              "I",
+              "R"
+            ],
+            "reason": [
+              "occupied digit",
+              "not ordered neighbours"
+            ]
+          },
+          {
+            "contacts": {
+              "retain": "T",
+              "pull": "I",
+              "share": "L"
+            },
+            "digits": [
+              "T",
+              "I",
+              "L"
+            ],
+            "reason": [
+              "share out of reach",
+              "occupied digit",
+              "not ordered neighbours"
+            ]
+          },
+          {
+            "contacts": {
+              "retain": "T",
+              "pull": "M",
+              "share": "I"
+            },
+            "digits": [
+              "T",
+              "M",
+              "I"
+            ],
+            "reason": [
+              "occupied digit",
+              "not ordered neighbours"
+            ]
+          },
+          {
+            "contacts": {
+              "retain": "T",
+              "pull": "M",
+              "share": "L"
+            },
+            "digits": [
+              "T",
+              "M",
+              "L"
+            ],
+            "reason": [
+              "share out of reach",
+              "not ordered neighbours"
+            ]
+          },
+          {
+            "contacts": {
+              "retain": "T",
+              "pull": "R",
+              "share": "I"
+            },
+            "digits": [
+              "T",
+              "R",
+              "I"
+            ],
+            "reason": [
+              "occupied digit",
+              "not ordered neighbours"
+            ]
+          },
+          {
+            "contacts": {
+              "retain": "T",
+              "pull": "R",
+              "share": "M"
+            },
+            "digits": [
+              "T",
+              "R",
+              "M"
+            ],
+            "reason": [
+              "not ordered neighbours"
+            ]
+          },
+          {
+            "contacts": {
+              "retain": "T",
+              "pull": "R",
+              "share": "L"
+            },
+            "digits": [
+              "T",
+              "R",
+              "L"
+            ],
+            "reason": [
+              "share out of reach"
+            ]
+          },
+          {
+            "contacts": {
+              "retain": "T",
+              "pull": "L",
+              "share": "I"
+            },
+            "digits": [
+              "T",
+              "L",
+              "I"
+            ],
+            "reason": [
+              "pull out of reach",
+              "occupied digit",
+              "not ordered neighbours"
+            ]
+          },
+          {
+            "contacts": {
+              "retain": "T",
+              "pull": "L",
+              "share": "M"
+            },
+            "digits": [
+              "T",
+              "L",
+              "M"
+            ],
+            "reason": [
+              "pull out of reach",
+              "not ordered neighbours"
+            ]
+          },
+          {
+            "contacts": {
+              "retain": "T",
+              "pull": "L",
+              "share": "R"
+            },
+            "digits": [
+              "T",
+              "L",
+              "R"
+            ],
+            "reason": [
+              "pull out of reach",
+              "not ordered neighbours"
+            ]
+          }
+        ]
+      },
+      "water": {
+        "clearance": null,
+        "choices": [
+          {
+            "contacts": {
+              "sample": "M"
+            },
+            "digits": [
+              "M"
+            ]
+          },
+          {
+            "contacts": {
+              "sample": "R"
+            },
+            "digits": [
+              "R"
+            ]
+          }
+        ],
+        "preferred": [
+          {
+            "contacts": {
+              "sample": "M"
+            },
+            "digits": [
+              "M"
+            ]
+          }
+        ],
+        "rejected": [
+          {
+            "contacts": {
+              "sample": "I"
+            },
+            "digits": [
+              "I"
+            ],
+            "reason": [
+              "occupied digit"
+            ]
+          },
+          {
+            "contacts": {
+              "sample": "L"
+            },
+            "digits": [
+              "L"
+            ],
+            "reason": [
+              "sample out of reach"
+            ]
+          }
+        ]
+      },
+      "page": {
+        "clearance": null,
+        "choices": [
+          {
+            "contacts": {
+              "oppose": "T",
+              "lift": "M"
+            },
+            "digits": [
+              "T",
+              "M"
+            ]
+          },
+          {
+            "contacts": {
+              "oppose": "T",
+              "lift": "R"
+            },
+            "digits": [
+              "T",
+              "R"
+            ]
+          },
+          {
+            "contacts": {
+              "oppose": "T",
+              "lift": "L"
+            },
+            "digits": [
+              "T",
+              "L"
+            ]
+          }
+        ],
+        "preferred": [
+          {
+            "contacts": {
+              "oppose": "T",
+              "lift": "M"
+            },
+            "digits": [
+              "T",
+              "M"
+            ]
+          }
+        ],
+        "rejected": [
+          {
+            "contacts": {
+              "oppose": "T",
+              "lift": "I"
+            },
+            "digits": [
+              "T",
+              "I"
+            ],
+            "reason": [
+              "occupied digit"
+            ]
+          }
+        ]
+      },
+      "choir": {
+        "clearance": {
+          "revision": 0,
+          "region": {
+            "a": [
+              0,
+              0,
+              0
+            ],
+            "b": [
+              110,
+              230,
+              90
+            ]
+          },
+          "witnesses": [],
+          "status": "clear"
+        },
+        "choices": [],
+        "preferred": [],
+        "rejected": [
+          {
+            "contacts": {
+              "span": "TIMRL"
+            },
+            "digits": [
+              "T",
+              "I",
+              "M",
+              "R",
+              "L"
+            ],
+            "reason": [
+              "occupied digit"
+            ]
+          }
+        ]
+      }
+    },
+    "shorter": {
+      "pencil": {
+        "clearance": null,
+        "choices": [
+          {
+            "contacts": {
+              "oppose": "T",
+              "guide": "I",
+              "rest": "M"
+            },
+            "digits": [
+              "T",
+              "I",
+              "M"
+            ]
+          },
+          {
+            "contacts": {
+              "oppose": "T",
+              "guide": "M",
+              "rest": "R"
+            },
+            "digits": [
+              "T",
+              "M",
+              "R"
+            ]
+          },
+          {
+            "contacts": {
+              "oppose": "T",
+              "guide": "R",
+              "rest": "L"
+            },
+            "digits": [
+              "T",
+              "R",
+              "L"
+            ]
+          }
+        ],
+        "preferred": [
+          {
+            "contacts": {
+              "oppose": "T",
+              "guide": "I",
+              "rest": "M"
+            },
+            "digits": [
+              "T",
+              "I",
+              "M"
+            ]
+          }
+        ],
+        "rejected": [
+          {
+            "contacts": {
+              "oppose": "T",
+              "guide": "I",
+              "rest": "R"
+            },
+            "digits": [
+              "T",
+              "I",
+              "R"
+            ],
+            "reason": [
+              "not ordered neighbours"
+            ]
+          },
+          {
+            "contacts": {
+              "oppose": "T",
+              "guide": "I",
+              "rest": "L"
+            },
+            "digits": [
+              "T",
+              "I",
+              "L"
+            ],
+            "reason": [
+              "not ordered neighbours"
+            ]
+          },
+          {
+            "contacts": {
+              "oppose": "T",
+              "guide": "M",
+              "rest": "I"
+            },
+            "digits": [
+              "T",
+              "M",
+              "I"
+            ],
+            "reason": [
+              "not ordered neighbours"
+            ]
+          },
+          {
+            "contacts": {
+              "oppose": "T",
+              "guide": "M",
+              "rest": "L"
+            },
+            "digits": [
+              "T",
+              "M",
+              "L"
+            ],
+            "reason": [
+              "not ordered neighbours"
+            ]
+          },
+          {
+            "contacts": {
+              "oppose": "T",
+              "guide": "R",
+              "rest": "I"
+            },
+            "digits": [
+              "T",
+              "R",
+              "I"
+            ],
+            "reason": [
+              "not ordered neighbours"
+            ]
+          },
+          {
+            "contacts": {
+              "oppose": "T",
+              "guide": "R",
+              "rest": "M"
+            },
+            "digits": [
+              "T",
+              "R",
+              "M"
+            ],
+            "reason": [
+              "not ordered neighbours"
+            ]
+          },
+          {
+            "contacts": {
+              "oppose": "T",
+              "guide": "L",
+              "rest": "I"
+            },
+            "digits": [
+              "T",
+              "L",
+              "I"
+            ],
+            "reason": [
+              "not ordered neighbours"
+            ]
+          },
+          {
+            "contacts": {
+              "oppose": "T",
+              "guide": "L",
+              "rest": "M"
+            },
+            "digits": [
+              "T",
+              "L",
+              "M"
+            ],
+            "reason": [
+              "not ordered neighbours"
+            ]
+          },
+          {
+            "contacts": {
+              "oppose": "T",
+              "guide": "L",
+              "rest": "R"
+            },
+            "digits": [
+              "T",
+              "L",
+              "R"
+            ],
+            "reason": [
+              "not ordered neighbours"
+            ]
+          }
+        ]
+      },
+      "brake": {
+        "clearance": null,
+        "choices": [
+          {
+            "contacts": {
+              "retain": "T",
+              "pull": "M",
+              "share": "R"
+            },
+            "digits": [
+              "T",
+              "M",
+              "R"
+            ]
+          }
+        ],
+        "preferred": [
+          {
+            "contacts": {
+              "retain": "T",
+              "pull": "M",
+              "share": "R"
+            },
+            "digits": [
+              "T",
+              "M",
+              "R"
+            ]
+          }
+        ],
+        "rejected": [
+          {
+            "contacts": {
+              "retain": "T",
+              "pull": "I",
+              "share": "M"
+            },
+            "digits": [
+              "T",
+              "I",
+              "M"
+            ],
+            "reason": [
+              "pull out of reach"
+            ]
+          },
+          {
+            "contacts": {
+              "retain": "T",
+              "pull": "I",
+              "share": "R"
+            },
+            "digits": [
+              "T",
+              "I",
+              "R"
+            ],
+            "reason": [
+              "pull out of reach",
+              "not ordered neighbours"
+            ]
+          },
+          {
+            "contacts": {
+              "retain": "T",
+              "pull": "I",
+              "share": "L"
+            },
+            "digits": [
+              "T",
+              "I",
+              "L"
+            ],
+            "reason": [
+              "pull out of reach",
+              "share out of reach",
+              "not ordered neighbours"
+            ]
+          },
+          {
+            "contacts": {
+              "retain": "T",
+              "pull": "M",
+              "share": "I"
+            },
+            "digits": [
+              "T",
+              "M",
+              "I"
+            ],
+            "reason": [
+              "share out of reach",
+              "not ordered neighbours"
+            ]
+          },
+          {
+            "contacts": {
+              "retain": "T",
+              "pull": "M",
+              "share": "L"
+            },
+            "digits": [
+              "T",
+              "M",
+              "L"
+            ],
+            "reason": [
+              "share out of reach",
+              "not ordered neighbours"
+            ]
+          },
+          {
+            "contacts": {
+              "retain": "T",
+              "pull": "R",
+              "share": "I"
+            },
+            "digits": [
+              "T",
+              "R",
+              "I"
+            ],
+            "reason": [
+              "share out of reach",
+              "not ordered neighbours"
+            ]
+          },
+          {
+            "contacts": {
+              "retain": "T",
+              "pull": "R",
+              "share": "M"
+            },
+            "digits": [
+              "T",
+              "R",
+              "M"
+            ],
+            "reason": [
+              "not ordered neighbours"
+            ]
+          },
+          {
+            "contacts": {
+              "retain": "T",
+              "pull": "R",
+              "share": "L"
+            },
+            "digits": [
+              "T",
+              "R",
+              "L"
+            ],
+            "reason": [
+              "share out of reach"
+            ]
+          },
+          {
+            "contacts": {
+              "retain": "T",
+              "pull": "L",
+              "share": "I"
+            },
+            "digits": [
+              "T",
+              "L",
+              "I"
+            ],
+            "reason": [
+              "pull out of reach",
+              "share out of reach",
+              "not ordered neighbours"
+            ]
+          },
+          {
+            "contacts": {
+              "retain": "T",
+              "pull": "L",
+              "share": "M"
+            },
+            "digits": [
+              "T",
+              "L",
+              "M"
+            ],
+            "reason": [
+              "pull out of reach",
+              "not ordered neighbours"
+            ]
+          },
+          {
+            "contacts": {
+              "retain": "T",
+              "pull": "L",
+              "share": "R"
+            },
+            "digits": [
+              "T",
+              "L",
+              "R"
+            ],
+            "reason": [
+              "pull out of reach",
+              "not ordered neighbours"
+            ]
+          }
+        ]
+      },
+      "water": {
+        "clearance": null,
+        "choices": [
+          {
+            "contacts": {
+              "sample": "M"
+            },
+            "digits": [
+              "M"
+            ]
+          },
+          {
+            "contacts": {
+              "sample": "R"
+            },
+            "digits": [
+              "R"
+            ]
+          }
+        ],
+        "preferred": [
+          {
+            "contacts": {
+              "sample": "M"
+            },
+            "digits": [
+              "M"
+            ]
+          }
+        ],
+        "rejected": [
+          {
+            "contacts": {
+              "sample": "I"
+            },
+            "digits": [
+              "I"
+            ],
+            "reason": [
+              "sample out of reach"
+            ]
+          },
+          {
+            "contacts": {
+              "sample": "L"
+            },
+            "digits": [
+              "L"
+            ],
+            "reason": [
+              "sample out of reach"
+            ]
+          }
+        ]
+      },
+      "page": {
+        "clearance": null,
+        "choices": [
+          {
+            "contacts": {
+              "oppose": "T",
+              "lift": "I"
+            },
+            "digits": [
+              "T",
+              "I"
+            ]
+          },
+          {
+            "contacts": {
+              "oppose": "T",
+              "lift": "M"
+            },
+            "digits": [
+              "T",
+              "M"
+            ]
+          },
+          {
+            "contacts": {
+              "oppose": "T",
+              "lift": "R"
+            },
+            "digits": [
+              "T",
+              "R"
+            ]
+          },
+          {
+            "contacts": {
+              "oppose": "T",
+              "lift": "L"
+            },
+            "digits": [
+              "T",
+              "L"
+            ]
+          }
+        ],
+        "preferred": [
+          {
+            "contacts": {
+              "oppose": "T",
+              "lift": "I"
+            },
+            "digits": [
+              "T",
+              "I"
+            ]
+          }
+        ],
+        "rejected": []
+      },
+      "choir": {
+        "clearance": {
+          "revision": 0,
+          "region": {
+            "a": [
+              0,
+              0,
+              0
+            ],
+            "b": [
+              110,
+              230,
+              90
+            ]
+          },
+          "witnesses": [],
+          "status": "clear"
+        },
+        "choices": [
+          {
+            "contacts": {
+              "span": "TIMRL"
+            },
+            "digits": [
+              "T",
+              "I",
+              "M",
+              "R",
+              "L"
+            ]
+          }
+        ],
+        "preferred": [
+          {
+            "contacts": {
+              "span": "TIMRL"
+            },
+            "digits": [
+              "T",
+              "I",
+              "M",
+              "R",
+              "L"
+            ]
+          }
+        ],
+        "rejected": []
+      }
+    },
+    "shelf": {
+      "pencil": {
+        "clearance": null,
+        "choices": [
+          {
+            "contacts": {
+              "oppose": "T",
+              "guide": "I",
+              "rest": "M"
+            },
+            "digits": [
+              "T",
+              "I",
+              "M"
+            ]
+          },
+          {
+            "contacts": {
+              "oppose": "T",
+              "guide": "M",
+              "rest": "R"
+            },
+            "digits": [
+              "T",
+              "M",
+              "R"
+            ]
+          },
+          {
+            "contacts": {
+              "oppose": "T",
+              "guide": "R",
+              "rest": "L"
+            },
+            "digits": [
+              "T",
+              "R",
+              "L"
+            ]
+          }
+        ],
+        "preferred": [
+          {
+            "contacts": {
+              "oppose": "T",
+              "guide": "I",
+              "rest": "M"
+            },
+            "digits": [
+              "T",
+              "I",
+              "M"
+            ]
+          }
+        ],
+        "rejected": [
+          {
+            "contacts": {
+              "oppose": "T",
+              "guide": "I",
+              "rest": "R"
+            },
+            "digits": [
+              "T",
+              "I",
+              "R"
+            ],
+            "reason": [
+              "not ordered neighbours"
+            ]
+          },
+          {
+            "contacts": {
+              "oppose": "T",
+              "guide": "I",
+              "rest": "L"
+            },
+            "digits": [
+              "T",
+              "I",
+              "L"
+            ],
+            "reason": [
+              "not ordered neighbours"
+            ]
+          },
+          {
+            "contacts": {
+              "oppose": "T",
+              "guide": "M",
+              "rest": "I"
+            },
+            "digits": [
+              "T",
+              "M",
+              "I"
+            ],
+            "reason": [
+              "not ordered neighbours"
+            ]
+          },
+          {
+            "contacts": {
+              "oppose": "T",
+              "guide": "M",
+              "rest": "L"
+            },
+            "digits": [
+              "T",
+              "M",
+              "L"
+            ],
+            "reason": [
+              "not ordered neighbours"
+            ]
+          },
+          {
+            "contacts": {
+              "oppose": "T",
+              "guide": "R",
+              "rest": "I"
+            },
+            "digits": [
+              "T",
+              "R",
+              "I"
+            ],
+            "reason": [
+              "not ordered neighbours"
+            ]
+          },
+          {
+            "contacts": {
+              "oppose": "T",
+              "guide": "R",
+              "rest": "M"
+            },
+            "digits": [
+              "T",
+              "R",
+              "M"
+            ],
+            "reason": [
+              "not ordered neighbours"
+            ]
+          },
+          {
+            "contacts": {
+              "oppose": "T",
+              "guide": "L",
+              "rest": "I"
+            },
+            "digits": [
+              "T",
+              "L",
+              "I"
+            ],
+            "reason": [
+              "not ordered neighbours"
+            ]
+          },
+          {
+            "contacts": {
+              "oppose": "T",
+              "guide": "L",
+              "rest": "M"
+            },
+            "digits": [
+              "T",
+              "L",
+              "M"
+            ],
+            "reason": [
+              "not ordered neighbours"
+            ]
+          },
+          {
+            "contacts": {
+              "oppose": "T",
+              "guide": "L",
+              "rest": "R"
+            },
+            "digits": [
+              "T",
+              "L",
+              "R"
+            ],
+            "reason": [
+              "not ordered neighbours"
+            ]
+          }
+        ]
+      },
+      "brake": {
+        "clearance": null,
+        "choices": [
+          {
+            "contacts": {
+              "retain": "T",
+              "pull": "I",
+              "share": "M"
+            },
+            "digits": [
+              "T",
+              "I",
+              "M"
+            ]
+          },
+          {
+            "contacts": {
+              "retain": "T",
+              "pull": "M",
+              "share": "R"
+            },
+            "digits": [
+              "T",
+              "M",
+              "R"
+            ]
+          }
+        ],
+        "preferred": [
+          {
+            "contacts": {
+              "retain": "T",
+              "pull": "I",
+              "share": "M"
+            },
+            "digits": [
+              "T",
+              "I",
+              "M"
+            ]
+          }
+        ],
+        "rejected": [
+          {
+            "contacts": {
+              "retain": "T",
+              "pull": "I",
+              "share": "R"
+            },
+            "digits": [
+              "T",
+              "I",
+              "R"
+            ],
+            "reason": [
+              "not ordered neighbours"
+            ]
+          },
+          {
+            "contacts": {
+              "retain": "T",
+              "pull": "I",
+              "share": "L"
+            },
+            "digits": [
+              "T",
+              "I",
+              "L"
+            ],
+            "reason": [
+              "share out of reach",
+              "not ordered neighbours"
+            ]
+          },
+          {
+            "contacts": {
+              "retain": "T",
+              "pull": "M",
+              "share": "I"
+            },
+            "digits": [
+              "T",
+              "M",
+              "I"
+            ],
+            "reason": [
+              "not ordered neighbours"
+            ]
+          },
+          {
+            "contacts": {
+              "retain": "T",
+              "pull": "M",
+              "share": "L"
+            },
+            "digits": [
+              "T",
+              "M",
+              "L"
+            ],
+            "reason": [
+              "share out of reach",
+              "not ordered neighbours"
+            ]
+          },
+          {
+            "contacts": {
+              "retain": "T",
+              "pull": "R",
+              "share": "I"
+            },
+            "digits": [
+              "T",
+              "R",
+              "I"
+            ],
+            "reason": [
+              "not ordered neighbours"
+            ]
+          },
+          {
+            "contacts": {
+              "retain": "T",
+              "pull": "R",
+              "share": "M"
+            },
+            "digits": [
+              "T",
+              "R",
+              "M"
+            ],
+            "reason": [
+              "not ordered neighbours"
+            ]
+          },
+          {
+            "contacts": {
+              "retain": "T",
+              "pull": "R",
+              "share": "L"
+            },
+            "digits": [
+              "T",
+              "R",
+              "L"
+            ],
+            "reason": [
+              "share out of reach"
+            ]
+          },
+          {
+            "contacts": {
+              "retain": "T",
+              "pull": "L",
+              "share": "I"
+            },
+            "digits": [
+              "T",
+              "L",
+              "I"
+            ],
+            "reason": [
+              "pull out of reach",
+              "not ordered neighbours"
+            ]
+          },
+          {
+            "contacts": {
+              "retain": "T",
+              "pull": "L",
+              "share": "M"
+            },
+            "digits": [
+              "T",
+              "L",
+              "M"
+            ],
+            "reason": [
+              "pull out of reach",
+              "not ordered neighbours"
+            ]
+          },
+          {
+            "contacts": {
+              "retain": "T",
+              "pull": "L",
+              "share": "R"
+            },
+            "digits": [
+              "T",
+              "L",
+              "R"
+            ],
+            "reason": [
+              "pull out of reach",
+              "not ordered neighbours"
+            ]
+          }
+        ]
+      },
+      "water": {
+        "clearance": null,
+        "choices": [
+          {
+            "contacts": {
+              "sample": "I"
+            },
+            "digits": [
+              "I"
+            ]
+          },
+          {
+            "contacts": {
+              "sample": "M"
+            },
+            "digits": [
+              "M"
+            ]
+          },
+          {
+            "contacts": {
+              "sample": "R"
+            },
+            "digits": [
+              "R"
+            ]
+          }
+        ],
+        "preferred": [
+          {
+            "contacts": {
+              "sample": "I"
+            },
+            "digits": [
+              "I"
+            ]
+          }
+        ],
+        "rejected": [
+          {
+            "contacts": {
+              "sample": "L"
+            },
+            "digits": [
+              "L"
+            ],
+            "reason": [
+              "sample out of reach"
+            ]
+          }
+        ]
+      },
+      "page": {
+        "clearance": null,
+        "choices": [
+          {
+            "contacts": {
+              "oppose": "T",
+              "lift": "I"
+            },
+            "digits": [
+              "T",
+              "I"
+            ]
+          },
+          {
+            "contacts": {
+              "oppose": "T",
+              "lift": "M"
+            },
+            "digits": [
+              "T",
+              "M"
+            ]
+          },
+          {
+            "contacts": {
+              "oppose": "T",
+              "lift": "R"
+            },
+            "digits": [
+              "T",
+              "R"
+            ]
+          },
+          {
+            "contacts": {
+              "oppose": "T",
+              "lift": "L"
+            },
+            "digits": [
+              "T",
+              "L"
+            ]
+          }
+        ],
+        "preferred": [
+          {
+            "contacts": {
+              "oppose": "T",
+              "lift": "I"
+            },
+            "digits": [
+              "T",
+              "I"
+            ]
+          }
+        ],
+        "rejected": []
+      },
+      "choir": {
+        "clearance": {
+          "revision": 1,
+          "region": {
+            "a": [
+              0,
+              0,
+              0
+            ],
+            "b": [
+              110,
+              230,
+              90
+            ]
+          },
+          "witnesses": [
+            "shelf"
+          ],
+          "status": "occupied"
+        },
+        "choices": [],
+        "preferred": [],
+        "rejected": [
+          {
+            "contacts": {
+              "span": "TIMRL"
+            },
+            "digits": [
+              "T",
+              "I",
+              "M",
+              "R",
+              "L"
+            ],
+            "reason": [
+              "occupied"
+            ]
+          }
+        ]
+      }
+    },
+    "partial": {
+      "pencil": {
+        "clearance": null,
+        "choices": [
+          {
+            "contacts": {
+              "oppose": "T",
+              "guide": "I",
+              "rest": "M"
+            },
+            "digits": [
+              "T",
+              "I",
+              "M"
+            ]
+          },
+          {
+            "contacts": {
+              "oppose": "T",
+              "guide": "M",
+              "rest": "R"
+            },
+            "digits": [
+              "T",
+              "M",
+              "R"
+            ]
+          },
+          {
+            "contacts": {
+              "oppose": "T",
+              "guide": "R",
+              "rest": "L"
+            },
+            "digits": [
+              "T",
+              "R",
+              "L"
+            ]
+          }
+        ],
+        "preferred": [
+          {
+            "contacts": {
+              "oppose": "T",
+              "guide": "I",
+              "rest": "M"
+            },
+            "digits": [
+              "T",
+              "I",
+              "M"
+            ]
+          }
+        ],
+        "rejected": [
+          {
+            "contacts": {
+              "oppose": "T",
+              "guide": "I",
+              "rest": "R"
+            },
+            "digits": [
+              "T",
+              "I",
+              "R"
+            ],
+            "reason": [
+              "not ordered neighbours"
+            ]
+          },
+          {
+            "contacts": {
+              "oppose": "T",
+              "guide": "I",
+              "rest": "L"
+            },
+            "digits": [
+              "T",
+              "I",
+              "L"
+            ],
+            "reason": [
+              "not ordered neighbours"
+            ]
+          },
+          {
+            "contacts": {
+              "oppose": "T",
+              "guide": "M",
+              "rest": "I"
+            },
+            "digits": [
+              "T",
+              "M",
+              "I"
+            ],
+            "reason": [
+              "not ordered neighbours"
+            ]
+          },
+          {
+            "contacts": {
+              "oppose": "T",
+              "guide": "M",
+              "rest": "L"
+            },
+            "digits": [
+              "T",
+              "M",
+              "L"
+            ],
+            "reason": [
+              "not ordered neighbours"
+            ]
+          },
+          {
+            "contacts": {
+              "oppose": "T",
+              "guide": "R",
+              "rest": "I"
+            },
+            "digits": [
+              "T",
+              "R",
+              "I"
+            ],
+            "reason": [
+              "not ordered neighbours"
+            ]
+          },
+          {
+            "contacts": {
+              "oppose": "T",
+              "guide": "R",
+              "rest": "M"
+            },
+            "digits": [
+              "T",
+              "R",
+              "M"
+            ],
+            "reason": [
+              "not ordered neighbours"
+            ]
+          },
+          {
+            "contacts": {
+              "oppose": "T",
+              "guide": "L",
+              "rest": "I"
+            },
+            "digits": [
+              "T",
+              "L",
+              "I"
+            ],
+            "reason": [
+              "not ordered neighbours"
+            ]
+          },
+          {
+            "contacts": {
+              "oppose": "T",
+              "guide": "L",
+              "rest": "M"
+            },
+            "digits": [
+              "T",
+              "L",
+              "M"
+            ],
+            "reason": [
+              "not ordered neighbours"
+            ]
+          },
+          {
+            "contacts": {
+              "oppose": "T",
+              "guide": "L",
+              "rest": "R"
+            },
+            "digits": [
+              "T",
+              "L",
+              "R"
+            ],
+            "reason": [
+              "not ordered neighbours"
+            ]
+          }
+        ]
+      },
+      "brake": {
+        "clearance": null,
+        "choices": [
+          {
+            "contacts": {
+              "retain": "T",
+              "pull": "I",
+              "share": "M"
+            },
+            "digits": [
+              "T",
+              "I",
+              "M"
+            ]
+          },
+          {
+            "contacts": {
+              "retain": "T",
+              "pull": "M",
+              "share": "R"
+            },
+            "digits": [
+              "T",
+              "M",
+              "R"
+            ]
+          }
+        ],
+        "preferred": [
+          {
+            "contacts": {
+              "retain": "T",
+              "pull": "I",
+              "share": "M"
+            },
+            "digits": [
+              "T",
+              "I",
+              "M"
+            ]
+          }
+        ],
+        "rejected": [
+          {
+            "contacts": {
+              "retain": "T",
+              "pull": "I",
+              "share": "R"
+            },
+            "digits": [
+              "T",
+              "I",
+              "R"
+            ],
+            "reason": [
+              "not ordered neighbours"
+            ]
+          },
+          {
+            "contacts": {
+              "retain": "T",
+              "pull": "I",
+              "share": "L"
+            },
+            "digits": [
+              "T",
+              "I",
+              "L"
+            ],
+            "reason": [
+              "share out of reach",
+              "not ordered neighbours"
+            ]
+          },
+          {
+            "contacts": {
+              "retain": "T",
+              "pull": "M",
+              "share": "I"
+            },
+            "digits": [
+              "T",
+              "M",
+              "I"
+            ],
+            "reason": [
+              "not ordered neighbours"
+            ]
+          },
+          {
+            "contacts": {
+              "retain": "T",
+              "pull": "M",
+              "share": "L"
+            },
+            "digits": [
+              "T",
+              "M",
+              "L"
+            ],
+            "reason": [
+              "share out of reach",
+              "not ordered neighbours"
+            ]
+          },
+          {
+            "contacts": {
+              "retain": "T",
+              "pull": "R",
+              "share": "I"
+            },
+            "digits": [
+              "T",
+              "R",
+              "I"
+            ],
+            "reason": [
+              "not ordered neighbours"
+            ]
+          },
+          {
+            "contacts": {
+              "retain": "T",
+              "pull": "R",
+              "share": "M"
+            },
+            "digits": [
+              "T",
+              "R",
+              "M"
+            ],
+            "reason": [
+              "not ordered neighbours"
+            ]
+          },
+          {
+            "contacts": {
+              "retain": "T",
+              "pull": "R",
+              "share": "L"
+            },
+            "digits": [
+              "T",
+              "R",
+              "L"
+            ],
+            "reason": [
+              "share out of reach"
+            ]
+          },
+          {
+            "contacts": {
+              "retain": "T",
+              "pull": "L",
+              "share": "I"
+            },
+            "digits": [
+              "T",
+              "L",
+              "I"
+            ],
+            "reason": [
+              "pull out of reach",
+              "not ordered neighbours"
+            ]
+          },
+          {
+            "contacts": {
+              "retain": "T",
+              "pull": "L",
+              "share": "M"
+            },
+            "digits": [
+              "T",
+              "L",
+              "M"
+            ],
+            "reason": [
+              "pull out of reach",
+              "not ordered neighbours"
+            ]
+          },
+          {
+            "contacts": {
+              "retain": "T",
+              "pull": "L",
+              "share": "R"
+            },
+            "digits": [
+              "T",
+              "L",
+              "R"
+            ],
+            "reason": [
+              "pull out of reach",
+              "not ordered neighbours"
+            ]
+          }
+        ]
+      },
+      "water": {
+        "clearance": null,
+        "choices": [
+          {
+            "contacts": {
+              "sample": "I"
+            },
+            "digits": [
+              "I"
+            ]
+          },
+          {
+            "contacts": {
+              "sample": "M"
+            },
+            "digits": [
+              "M"
+            ]
+          },
+          {
+            "contacts": {
+              "sample": "R"
+            },
+            "digits": [
+              "R"
+            ]
+          }
+        ],
+        "preferred": [
+          {
+            "contacts": {
+              "sample": "I"
+            },
+            "digits": [
+              "I"
+            ]
+          }
+        ],
+        "rejected": [
+          {
+            "contacts": {
+              "sample": "L"
+            },
+            "digits": [
+              "L"
+            ],
+            "reason": [
+              "sample out of reach"
+            ]
+          }
+        ]
+      },
+      "page": {
+        "clearance": null,
+        "choices": [
+          {
+            "contacts": {
+              "oppose": "T",
+              "lift": "I"
+            },
+            "digits": [
+              "T",
+              "I"
+            ]
+          },
+          {
+            "contacts": {
+              "oppose": "T",
+              "lift": "M"
+            },
+            "digits": [
+              "T",
+              "M"
+            ]
+          },
+          {
+            "contacts": {
+              "oppose": "T",
+              "lift": "R"
+            },
+            "digits": [
+              "T",
+              "R"
+            ]
+          },
+          {
+            "contacts": {
+              "oppose": "T",
+              "lift": "L"
+            },
+            "digits": [
+              "T",
+              "L"
+            ]
+          }
+        ],
+        "preferred": [
+          {
+            "contacts": {
+              "oppose": "T",
+              "lift": "I"
+            },
+            "digits": [
+              "T",
+              "I"
+            ]
+          }
+        ],
+        "rejected": []
+      },
+      "choir": {
+        "clearance": {
+          "revision": 0,
+          "region": {
+            "a": [
+              0,
+              0,
+              0
+            ],
+            "b": [
+              110,
+              230,
+              90
+            ]
+          },
+          "witnesses": [],
+          "status": "unknown"
+        },
+        "choices": [],
+        "preferred": [],
+        "rejected": [
+          {
+            "contacts": {
+              "span": "TIMRL"
+            },
+            "digits": [
+              "T",
+              "I",
+              "M",
+              "R",
+              "L"
+            ],
+            "reason": [
+              "unknown"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "wetState": {
+    "wet": [
+      "I"
+    ],
+    "evidence": [
+      {
+        "digit": "I",
+        "temperature": "cold",
+        "pressure": null
+      }
+    ]
+  },
+  "otherPage": {
+    "clearance": null,
+    "choices": [
+      {
+        "contacts": {
+          "oppose": "T",
+          "lift": "I"
+        },
+        "digits": [
+          "T",
+          "I"
+        ]
+      },
+      {
+        "contacts": {
+          "oppose": "T",
+          "lift": "R"
+        },
+        "digits": [
+          "T",
+          "R"
+        ]
+      },
+      {
+        "contacts": {
+          "oppose": "T",
+          "lift": "L"
+        },
+        "digits": [
+          "T",
+          "L"
+        ]
+      }
+    ],
+    "preferred": [
+      {
+        "contacts": {
+          "oppose": "T",
+          "lift": "I"
+        },
+        "digits": [
+          "T",
+          "I"
+        ]
+      }
+    ],
+    "rejected": [
+      {
+        "contacts": {
+          "oppose": "T",
+          "lift": "M"
+        },
+        "digits": [
+          "T",
+          "M"
+        ],
+        "reason": [
+          "would wet paper"
+        ]
+      }
+    ]
+  },
+  "withoutDryRule": {
+    "clearance": null,
+    "choices": [
+      {
+        "contacts": {
+          "oppose": "T",
+          "lift": "I"
+        },
+        "digits": [
+          "T",
+          "I"
+        ]
+      },
+      {
+        "contacts": {
+          "oppose": "T",
+          "lift": "M"
+        },
+        "digits": [
+          "T",
+          "M"
+        ]
+      },
+      {
+        "contacts": {
+          "oppose": "T",
+          "lift": "R"
+        },
+        "digits": [
+          "T",
+          "R"
+        ]
+      },
+      {
+        "contacts": {
+          "oppose": "T",
+          "lift": "L"
+        },
+        "digits": [
+          "T",
+          "L"
+        ]
+      }
+    ],
+    "preferred": [
+      {
+        "contacts": {
+          "oppose": "T",
+          "lift": "I"
+        },
+        "digits": [
+          "T",
+          "I"
+        ]
+      }
+    ],
+    "rejected": []
+  },
+  "wet": [
+    "I"
+  ],
+  "afterWater": {
+    "pencil": {
+      "clearance": null,
+      "choices": [
+        {
+          "contacts": {
+            "oppose": "T",
+            "guide": "I",
+            "rest": "M"
+          },
+          "digits": [
+            "T",
+            "I",
+            "M"
+          ]
+        },
+        {
+          "contacts": {
+            "oppose": "T",
+            "guide": "M",
+            "rest": "R"
+          },
+          "digits": [
+            "T",
+            "M",
+            "R"
+          ]
+        },
+        {
+          "contacts": {
+            "oppose": "T",
+            "guide": "R",
+            "rest": "L"
+          },
+          "digits": [
+            "T",
+            "R",
+            "L"
+          ]
+        }
+      ],
+      "preferred": [
+        {
+          "contacts": {
+            "oppose": "T",
+            "guide": "I",
+            "rest": "M"
+          },
+          "digits": [
+            "T",
+            "I",
+            "M"
+          ]
+        }
+      ],
+      "rejected": [
+        {
+          "contacts": {
+            "oppose": "T",
+            "guide": "I",
+            "rest": "R"
+          },
+          "digits": [
+            "T",
+            "I",
+            "R"
+          ],
+          "reason": [
+            "not ordered neighbours"
+          ]
+        },
+        {
+          "contacts": {
+            "oppose": "T",
+            "guide": "I",
+            "rest": "L"
+          },
+          "digits": [
+            "T",
+            "I",
+            "L"
+          ],
+          "reason": [
+            "not ordered neighbours"
+          ]
+        },
+        {
+          "contacts": {
+            "oppose": "T",
+            "guide": "M",
+            "rest": "I"
+          },
+          "digits": [
+            "T",
+            "M",
+            "I"
+          ],
+          "reason": [
+            "not ordered neighbours"
+          ]
+        },
+        {
+          "contacts": {
+            "oppose": "T",
+            "guide": "M",
+            "rest": "L"
+          },
+          "digits": [
+            "T",
+            "M",
+            "L"
+          ],
+          "reason": [
+            "not ordered neighbours"
+          ]
+        },
+        {
+          "contacts": {
+            "oppose": "T",
+            "guide": "R",
+            "rest": "I"
+          },
+          "digits": [
+            "T",
+            "R",
+            "I"
+          ],
+          "reason": [
+            "not ordered neighbours"
+          ]
+        },
+        {
+          "contacts": {
+            "oppose": "T",
+            "guide": "R",
+            "rest": "M"
+          },
+          "digits": [
+            "T",
+            "R",
+            "M"
+          ],
+          "reason": [
+            "not ordered neighbours"
+          ]
+        },
+        {
+          "contacts": {
+            "oppose": "T",
+            "guide": "L",
+            "rest": "I"
+          },
+          "digits": [
+            "T",
+            "L",
+            "I"
+          ],
+          "reason": [
+            "not ordered neighbours"
+          ]
+        },
+        {
+          "contacts": {
+            "oppose": "T",
+            "guide": "L",
+            "rest": "M"
+          },
+          "digits": [
+            "T",
+            "L",
+            "M"
+          ],
+          "reason": [
+            "not ordered neighbours"
+          ]
+        },
+        {
+          "contacts": {
+            "oppose": "T",
+            "guide": "L",
+            "rest": "R"
+          },
+          "digits": [
+            "T",
+            "L",
+            "R"
+          ],
+          "reason": [
+            "not ordered neighbours"
+          ]
+        }
+      ]
+    },
+    "brake": {
+      "clearance": null,
+      "choices": [
+        {
+          "contacts": {
+            "retain": "T",
+            "pull": "I",
+            "share": "M"
+          },
+          "digits": [
+            "T",
+            "I",
+            "M"
+          ]
+        },
+        {
+          "contacts": {
+            "retain": "T",
+            "pull": "M",
+            "share": "R"
+          },
+          "digits": [
+            "T",
+            "M",
+            "R"
+          ]
+        }
+      ],
+      "preferred": [
+        {
+          "contacts": {
+            "retain": "T",
+            "pull": "I",
+            "share": "M"
+          },
+          "digits": [
+            "T",
+            "I",
+            "M"
+          ]
+        }
+      ],
+      "rejected": [
+        {
+          "contacts": {
+            "retain": "T",
+            "pull": "I",
+            "share": "R"
+          },
+          "digits": [
+            "T",
+            "I",
+            "R"
+          ],
+          "reason": [
+            "not ordered neighbours"
+          ]
+        },
+        {
+          "contacts": {
+            "retain": "T",
+            "pull": "I",
+            "share": "L"
+          },
+          "digits": [
+            "T",
+            "I",
+            "L"
+          ],
+          "reason": [
+            "share out of reach",
+            "not ordered neighbours"
+          ]
+        },
+        {
+          "contacts": {
+            "retain": "T",
+            "pull": "M",
+            "share": "I"
+          },
+          "digits": [
+            "T",
+            "M",
+            "I"
+          ],
+          "reason": [
+            "not ordered neighbours"
+          ]
+        },
+        {
+          "contacts": {
+            "retain": "T",
+            "pull": "M",
+            "share": "L"
+          },
+          "digits": [
+            "T",
+            "M",
+            "L"
+          ],
+          "reason": [
+            "share out of reach",
+            "not ordered neighbours"
+          ]
+        },
+        {
+          "contacts": {
+            "retain": "T",
+            "pull": "R",
+            "share": "I"
+          },
+          "digits": [
+            "T",
+            "R",
+            "I"
+          ],
+          "reason": [
+            "not ordered neighbours"
+          ]
+        },
+        {
+          "contacts": {
+            "retain": "T",
+            "pull": "R",
+            "share": "M"
+          },
+          "digits": [
+            "T",
+            "R",
+            "M"
+          ],
+          "reason": [
+            "not ordered neighbours"
+          ]
+        },
+        {
+          "contacts": {
+            "retain": "T",
+            "pull": "R",
+            "share": "L"
+          },
+          "digits": [
+            "T",
+            "R",
+            "L"
+          ],
+          "reason": [
+            "share out of reach"
+          ]
+        },
+        {
+          "contacts": {
+            "retain": "T",
+            "pull": "L",
+            "share": "I"
+          },
+          "digits": [
+            "T",
+            "L",
+            "I"
+          ],
+          "reason": [
+            "pull out of reach",
+            "not ordered neighbours"
+          ]
+        },
+        {
+          "contacts": {
+            "retain": "T",
+            "pull": "L",
+            "share": "M"
+          },
+          "digits": [
+            "T",
+            "L",
+            "M"
+          ],
+          "reason": [
+            "pull out of reach",
+            "not ordered neighbours"
+          ]
+        },
+        {
+          "contacts": {
+            "retain": "T",
+            "pull": "L",
+            "share": "R"
+          },
+          "digits": [
+            "T",
+            "L",
+            "R"
+          ],
+          "reason": [
+            "pull out of reach",
+            "not ordered neighbours"
+          ]
+        }
+      ]
+    },
+    "water": {
+      "clearance": null,
+      "choices": [
+        {
+          "contacts": {
+            "sample": "I"
+          },
+          "digits": [
+            "I"
+          ]
+        },
+        {
+          "contacts": {
+            "sample": "M"
+          },
+          "digits": [
+            "M"
+          ]
+        },
+        {
+          "contacts": {
+            "sample": "R"
+          },
+          "digits": [
+            "R"
+          ]
+        }
+      ],
+      "preferred": [
+        {
+          "contacts": {
+            "sample": "I"
+          },
+          "digits": [
+            "I"
+          ]
+        }
+      ],
+      "rejected": [
+        {
+          "contacts": {
+            "sample": "L"
+          },
+          "digits": [
+            "L"
+          ],
+          "reason": [
+            "sample out of reach"
+          ]
+        }
+      ]
+    },
+    "page": {
+      "clearance": null,
+      "choices": [
+        {
+          "contacts": {
+            "oppose": "T",
+            "lift": "M"
+          },
+          "digits": [
+            "T",
+            "M"
+          ]
+        },
+        {
+          "contacts": {
+            "oppose": "T",
+            "lift": "R"
+          },
+          "digits": [
+            "T",
+            "R"
+          ]
+        },
+        {
+          "contacts": {
+            "oppose": "T",
+            "lift": "L"
+          },
+          "digits": [
+            "T",
+            "L"
+          ]
+        }
+      ],
+      "preferred": [
+        {
+          "contacts": {
+            "oppose": "T",
+            "lift": "M"
+          },
+          "digits": [
+            "T",
+            "M"
+          ]
+        }
+      ],
+      "rejected": [
+        {
+          "contacts": {
+            "oppose": "T",
+            "lift": "I"
+          },
+          "digits": [
+            "T",
+            "I"
+          ],
+          "reason": [
+            "would wet paper"
+          ]
+        }
+      ]
+    },
+    "choir": {
+      "clearance": {
+        "revision": 0,
+        "region": {
+          "a": [
+            0,
+            0,
+            0
+          ],
+          "b": [
+            110,
+            230,
+            90
+          ]
+        },
+        "witnesses": [],
+        "status": "clear"
+      },
+      "choices": [
+        {
+          "contacts": {
+            "span": "TIMRL"
+          },
+          "digits": [
+            "T",
+            "I",
+            "M",
+            "R",
+            "L"
+          ]
+        }
+      ],
+      "preferred": [
+        {
+          "contacts": {
+            "span": "TIMRL"
+          },
+          "digits": [
+            "T",
+            "I",
+            "M",
+            "R",
+            "L"
+          ]
+        }
+      ],
+      "rejected": []
+    }
+  },
+  "afterDrying": {
+    "pencil": {
+      "clearance": null,
+      "choices": [
+        {
+          "contacts": {
+            "oppose": "T",
+            "guide": "I",
+            "rest": "M"
+          },
+          "digits": [
+            "T",
+            "I",
+            "M"
+          ]
+        },
+        {
+          "contacts": {
+            "oppose": "T",
+            "guide": "M",
+            "rest": "R"
+          },
+          "digits": [
+            "T",
+            "M",
+            "R"
+          ]
+        },
+        {
+          "contacts": {
+            "oppose": "T",
+            "guide": "R",
+            "rest": "L"
+          },
+          "digits": [
+            "T",
+            "R",
+            "L"
+          ]
+        }
+      ],
+      "preferred": [
+        {
+          "contacts": {
+            "oppose": "T",
+            "guide": "I",
+            "rest": "M"
+          },
+          "digits": [
+            "T",
+            "I",
+            "M"
+          ]
+        }
+      ],
+      "rejected": [
+        {
+          "contacts": {
+            "oppose": "T",
+            "guide": "I",
+            "rest": "R"
+          },
+          "digits": [
+            "T",
+            "I",
+            "R"
+          ],
+          "reason": [
+            "not ordered neighbours"
+          ]
+        },
+        {
+          "contacts": {
+            "oppose": "T",
+            "guide": "I",
+            "rest": "L"
+          },
+          "digits": [
+            "T",
+            "I",
+            "L"
+          ],
+          "reason": [
+            "not ordered neighbours"
+          ]
+        },
+        {
+          "contacts": {
+            "oppose": "T",
+            "guide": "M",
+            "rest": "I"
+          },
+          "digits": [
+            "T",
+            "M",
+            "I"
+          ],
+          "reason": [
+            "not ordered neighbours"
+          ]
+        },
+        {
+          "contacts": {
+            "oppose": "T",
+            "guide": "M",
+            "rest": "L"
+          },
+          "digits": [
+            "T",
+            "M",
+            "L"
+          ],
+          "reason": [
+            "not ordered neighbours"
+          ]
+        },
+        {
+          "contacts": {
+            "oppose": "T",
+            "guide": "R",
+            "rest": "I"
+          },
+          "digits": [
+            "T",
+            "R",
+            "I"
+          ],
+          "reason": [
+            "not ordered neighbours"
+          ]
+        },
+        {
+          "contacts": {
+            "oppose": "T",
+            "guide": "R",
+            "rest": "M"
+          },
+          "digits": [
+            "T",
+            "R",
+            "M"
+          ],
+          "reason": [
+            "not ordered neighbours"
+          ]
+        },
+        {
+          "contacts": {
+            "oppose": "T",
+            "guide": "L",
+            "rest": "I"
+          },
+          "digits": [
+            "T",
+            "L",
+            "I"
+          ],
+          "reason": [
+            "not ordered neighbours"
+          ]
+        },
+        {
+          "contacts": {
+            "oppose": "T",
+            "guide": "L",
+            "rest": "M"
+          },
+          "digits": [
+            "T",
+            "L",
+            "M"
+          ],
+          "reason": [
+            "not ordered neighbours"
+          ]
+        },
+        {
+          "contacts": {
+            "oppose": "T",
+            "guide": "L",
+            "rest": "R"
+          },
+          "digits": [
+            "T",
+            "L",
+            "R"
+          ],
+          "reason": [
+            "not ordered neighbours"
+          ]
+        }
+      ]
+    },
+    "brake": {
+      "clearance": null,
+      "choices": [
+        {
+          "contacts": {
+            "retain": "T",
+            "pull": "I",
+            "share": "M"
+          },
+          "digits": [
+            "T",
+            "I",
+            "M"
+          ]
+        },
+        {
+          "contacts": {
+            "retain": "T",
+            "pull": "M",
+            "share": "R"
+          },
+          "digits": [
+            "T",
+            "M",
+            "R"
+          ]
+        }
+      ],
+      "preferred": [
+        {
+          "contacts": {
+            "retain": "T",
+            "pull": "I",
+            "share": "M"
+          },
+          "digits": [
+            "T",
+            "I",
+            "M"
+          ]
+        }
+      ],
+      "rejected": [
+        {
+          "contacts": {
+            "retain": "T",
+            "pull": "I",
+            "share": "R"
+          },
+          "digits": [
+            "T",
+            "I",
+            "R"
+          ],
+          "reason": [
+            "not ordered neighbours"
+          ]
+        },
+        {
+          "contacts": {
+            "retain": "T",
+            "pull": "I",
+            "share": "L"
+          },
+          "digits": [
+            "T",
+            "I",
+            "L"
+          ],
+          "reason": [
+            "share out of reach",
+            "not ordered neighbours"
+          ]
+        },
+        {
+          "contacts": {
+            "retain": "T",
+            "pull": "M",
+            "share": "I"
+          },
+          "digits": [
+            "T",
+            "M",
+            "I"
+          ],
+          "reason": [
+            "not ordered neighbours"
+          ]
+        },
+        {
+          "contacts": {
+            "retain": "T",
+            "pull": "M",
+            "share": "L"
+          },
+          "digits": [
+            "T",
+            "M",
+            "L"
+          ],
+          "reason": [
+            "share out of reach",
+            "not ordered neighbours"
+          ]
+        },
+        {
+          "contacts": {
+            "retain": "T",
+            "pull": "R",
+            "share": "I"
+          },
+          "digits": [
+            "T",
+            "R",
+            "I"
+          ],
+          "reason": [
+            "not ordered neighbours"
+          ]
+        },
+        {
+          "contacts": {
+            "retain": "T",
+            "pull": "R",
+            "share": "M"
+          },
+          "digits": [
+            "T",
+            "R",
+            "M"
+          ],
+          "reason": [
+            "not ordered neighbours"
+          ]
+        },
+        {
+          "contacts": {
+            "retain": "T",
+            "pull": "R",
+            "share": "L"
+          },
+          "digits": [
+            "T",
+            "R",
+            "L"
+          ],
+          "reason": [
+            "share out of reach"
+          ]
+        },
+        {
+          "contacts": {
+            "retain": "T",
+            "pull": "L",
+            "share": "I"
+          },
+          "digits": [
+            "T",
+            "L",
+            "I"
+          ],
+          "reason": [
+            "pull out of reach",
+            "not ordered neighbours"
+          ]
+        },
+        {
+          "contacts": {
+            "retain": "T",
+            "pull": "L",
+            "share": "M"
+          },
+          "digits": [
+            "T",
+            "L",
+            "M"
+          ],
+          "reason": [
+            "pull out of reach",
+            "not ordered neighbours"
+          ]
+        },
+        {
+          "contacts": {
+            "retain": "T",
+            "pull": "L",
+            "share": "R"
+          },
+          "digits": [
+            "T",
+            "L",
+            "R"
+          ],
+          "reason": [
+            "pull out of reach",
+            "not ordered neighbours"
+          ]
+        }
+      ]
+    },
+    "water": {
+      "clearance": null,
+      "choices": [
+        {
+          "contacts": {
+            "sample": "I"
+          },
+          "digits": [
+            "I"
+          ]
+        },
+        {
+          "contacts": {
+            "sample": "M"
+          },
+          "digits": [
+            "M"
+          ]
+        },
+        {
+          "contacts": {
+            "sample": "R"
+          },
+          "digits": [
+            "R"
+          ]
+        }
+      ],
+      "preferred": [
+        {
+          "contacts": {
+            "sample": "I"
+          },
+          "digits": [
+            "I"
+          ]
+        }
+      ],
+      "rejected": [
+        {
+          "contacts": {
+            "sample": "L"
+          },
+          "digits": [
+            "L"
+          ],
+          "reason": [
+            "sample out of reach"
+          ]
+        }
+      ]
+    },
+    "page": {
+      "clearance": null,
+      "choices": [
+        {
+          "contacts": {
+            "oppose": "T",
+            "lift": "I"
+          },
+          "digits": [
+            "T",
+            "I"
+          ]
+        },
+        {
+          "contacts": {
+            "oppose": "T",
+            "lift": "M"
+          },
+          "digits": [
+            "T",
+            "M"
+          ]
+        },
+        {
+          "contacts": {
+            "oppose": "T",
+            "lift": "R"
+          },
+          "digits": [
+            "T",
+            "R"
+          ]
+        },
+        {
+          "contacts": {
+            "oppose": "T",
+            "lift": "L"
+          },
+          "digits": [
+            "T",
+            "L"
+          ]
+        }
+      ],
+      "preferred": [
+        {
+          "contacts": {
+            "oppose": "T",
+            "lift": "I"
+          },
+          "digits": [
+            "T",
+            "I"
+          ]
+        }
+      ],
+      "rejected": []
+    },
+    "choir": {
+      "clearance": {
+        "revision": 0,
+        "region": {
+          "a": [
+            0,
+            0,
+            0
+          ],
+          "b": [
+            110,
+            230,
+            90
+          ]
+        },
+        "witnesses": [],
+        "status": "clear"
+      },
+      "choices": [
+        {
+          "contacts": {
+            "span": "TIMRL"
+          },
+          "digits": [
+            "T",
+            "I",
+            "M",
+            "R",
+            "L"
+          ]
+        }
+      ],
+      "preferred": [
+        {
+          "contacts": {
+            "span": "TIMRL"
+          },
+          "digits": [
+            "T",
+            "I",
+            "M",
+            "R",
+            "L"
+          ]
+        }
+      ],
+      "rejected": []
+    }
+  },
+  "cue": {
+    "region": {
+      "a": [
+        0,
+        0,
+        0
+      ],
+      "b": [
+        110,
+        230,
+        90
+      ]
+    },
+    "boxes": [],
+    "coverage": true,
+    "revision": 0,
+    "ready": true,
+    "performed": true,
+    "intent": "wait",
+    "access": true,
+    "noticed": true,
+    "reading": null
+  },
+  "readings": [
+    {
+      "clearance": {
+        "revision": 0,
+        "region": {
+          "a": [
+            0,
+            0,
+            0
+          ],
+          "b": [
+            110,
+            230,
+            90
+          ]
+        },
+        "witnesses": [],
+        "status": "clear"
+      },
+      "feasible": "yes",
+      "motion": "hand rises",
+      "bodilyIntimation": "wait",
+      "witness": {
+        "motion": "hand rises",
+        "reading": "unsettled"
+      }
+    },
+    {
+      "clearance": {
+        "revision": 0,
+        "region": {
+          "a": [
+            0,
+            0,
+            0
+          ],
+          "b": [
+            110,
+            230,
+            90
+          ]
+        },
+        "witnesses": [],
+        "status": "clear"
+      },
+      "feasible": "yes",
+      "motion": "hand rises",
+      "bodilyIntimation": null,
+      "witness": {
+        "motion": "hand rises",
+        "reading": "unsettled"
+      }
+    },
+    {
+      "clearance": {
+        "revision": 0,
+        "region": {
+          "a": [
+            0,
+            0,
+            0
+          ],
+          "b": [
+            110,
+            230,
+            90
+          ]
+        },
+        "witnesses": [],
+        "status": "clear"
+      },
+      "feasible": "yes",
+      "motion": "hand rises",
+      "bodilyIntimation": "wait",
+      "witness": {
+        "motion": "hand rises",
+        "reading": "enter"
+      }
+    },
+    {
+      "clearance": {
+        "revision": 0,
+        "region": {
+          "a": [
+            0,
+            0,
+            0
+          ],
+          "b": [
+            110,
+            230,
+            90
+          ]
+        },
+        "witnesses": [],
+        "status": "clear"
+      },
+      "feasible": "yes",
+      "motion": "hand rises",
+      "bodilyIntimation": "wait",
+      "witness": null
+    }
+  ],
+  "sweep": [
+    {
+      "reach": 45,
+      "preferred": [
+        "TMR",
+        "TMR",
+        "M",
+        "TM",
+        "TIMRL"
+      ]
+    },
+    {
+      "reach": 46,
+      "preferred": [
+        "TMR",
+        "TMR",
+        "M",
+        "TM",
+        "TIMRL"
+      ]
+    },
+    {
+      "reach": 47,
+      "preferred": [
+        "TMR",
+        "TMR",
+        "M",
+        "TM",
+        "TIMRL"
+      ]
+    },
+    {
+      "reach": 48,
+      "preferred": [
+        "TMR",
+        "TMR",
+        "M",
+        "TM",
+        "TIMRL"
+      ]
+    },
+    {
+      "reach": 49,
+      "preferred": [
+        "TMR",
+        "TMR",
+        "M",
+        "TM",
+        "TIMRL"
+      ]
+    },
+    {
+      "reach": 50,
+      "preferred": [
+        "TMR",
+        "TMR",
+        "M",
+        "TM",
+        "TIMRL"
+      ]
+    },
+    {
+      "reach": 51,
+      "preferred": [
+        "TIM",
+        "TMR",
+        "M",
+        "TM",
+        "TIMRL"
+      ]
+    },
+    {
+      "reach": 52,
+      "preferred": [
+        "TIM",
+        "TMR",
+        "M",
+        "TM",
+        "TIMRL"
+      ]
+    },
+    {
+      "reach": 53,
+      "preferred": [
+        "TIM",
+        "TMR",
+        "M",
+        "TI",
+        "TIMRL"
+      ]
+    },
+    {
+      "reach": 54,
+      "preferred": [
+        "TIM",
+        "TMR",
+        "M",
+        "TI",
+        "TIMRL"
+      ]
+    },
+    {
+      "reach": 55,
+      "preferred": [
+        "TIM",
+        "TMR",
+        "M",
+        "TI",
+        "TIMRL"
+      ]
+    },
+    {
+      "reach": 56,
+      "preferred": [
+        "TIM",
+        "TMR",
+        "M",
+        "TI",
+        "TIMRL"
+      ]
+    },
+    {
+      "reach": 57,
+      "preferred": [
+        "TIM",
+        "TMR",
+        "M",
+        "TI",
+        "TIMRL"
+      ]
+    },
+    {
+      "reach": 58,
+      "preferred": [
+        "TIM",
+        "TMR",
+        "M",
+        "TI",
+        "TIMRL"
+      ]
+    },
+    {
+      "reach": 59,
+      "preferred": [
+        "TIM",
+        "TMR",
+        "M",
+        "TI",
+        "TIMRL"
+      ]
+    },
+    {
+      "reach": 60,
+      "preferred": [
+        "TIM",
+        "TMR",
+        "M",
+        "TI",
+        "TIMRL"
+      ]
+    },
+    {
+      "reach": 61,
+      "preferred": [
+        "TIM",
+        "TMR",
+        "M",
+        "TI",
+        "TIMRL"
+      ]
+    },
+    {
+      "reach": 62,
+      "preferred": [
+        "TIM",
+        "TMR",
+        "M",
+        "TI",
+        "TIMRL"
+      ]
+    },
+    {
+      "reach": 63,
+      "preferred": [
+        "TIM",
+        "TMR",
+        "M",
+        "TI",
+        "TIMRL"
+      ]
+    },
+    {
+      "reach": 64,
+      "preferred": [
+        "TIM",
+        "TMR",
+        "M",
+        "TI",
+        "TIMRL"
+      ]
+    },
+    {
+      "reach": 65,
+      "preferred": [
+        "TIM",
+        "TMR",
+        "M",
+        "TI",
+        "TIMRL"
+      ]
+    },
+    {
+      "reach": 66,
+      "preferred": [
+        "TIM",
+        "TMR",
+        "M",
+        "TI",
+        "TIMRL"
+      ]
+    },
+    {
+      "reach": 67,
+      "preferred": [
+        "TIM",
+        "TIM",
+        "M",
+        "TI",
+        "TIMRL"
+      ]
+    },
+    {
+      "reach": 68,
+      "preferred": [
+        "TIM",
+        "TIM",
+        "I",
+        "TI",
+        "TIMRL"
+      ]
+    },
+    {
+      "reach": 69,
+      "preferred": [
+        "TIM",
+        "TIM",
+        "I",
+        "TI",
+        "TIMRL"
+      ]
+    },
+    {
+      "reach": 70,
+      "preferred": [
+        "TIM",
+        "TIM",
+        "I",
+        "TI",
+        "TIMRL"
+      ]
+    },
+    {
+      "reach": 71,
+      "preferred": [
+        "TIM",
+        "TIM",
+        "I",
+        "TI",
+        "TIMRL"
+      ]
+    },
+    {
+      "reach": 72,
+      "preferred": [
+        "TIM",
+        "TIM",
+        "I",
+        "TI",
+        "TIMRL"
+      ]
+    },
+    {
+      "reach": 73,
+      "preferred": [
+        "TIM",
+        "TIM",
+        "I",
+        "TI",
+        "TIMRL"
+      ]
+    },
+    {
+      "reach": 74,
+      "preferred": [
+        "TIM",
+        "TIM",
+        "I",
+        "TI",
+        "TIMRL"
+      ]
+    },
+    {
+      "reach": 75,
+      "preferred": [
+        "TIM",
+        "TIM",
+        "I",
+        "TI",
+        "TIMRL"
+      ]
+    },
+    {
+      "reach": 76,
+      "preferred": [
+        "TIM",
+        "TIM",
+        "I",
+        "TI",
+        "TIMRL"
+      ]
+    },
+    {
+      "reach": 77,
+      "preferred": [
+        "TIM",
+        "TIM",
+        "I",
+        "TI",
+        "TIMRL"
+      ]
+    },
+    {
+      "reach": 78,
+      "preferred": [
+        "TIM",
+        "TIM",
+        "I",
+        "TI",
+        "TIMRL"
+      ]
+    },
+    {
+      "reach": 79,
+      "preferred": [
+        "TIM",
+        "TIM",
+        "I",
+        "TI",
+        "TIMRL"
+      ]
+    },
+    {
+      "reach": 80,
+      "preferred": [
+        "TIM",
+        "TIM",
+        "I",
+        "TI",
+        "TIMRL"
+      ]
+    }
+  ],
+  "changes": [
+    {
+      "reach": 45,
+      "preferred": [
+        "TMR",
+        "TMR",
+        "M",
+        "TM",
+        "TIMRL"
+      ]
+    },
+    {
+      "reach": 51,
+      "preferred": [
+        "TIM",
+        "TMR",
+        "M",
+        "TM",
+        "TIMRL"
+      ]
+    },
+    {
+      "reach": 53,
+      "preferred": [
+        "TIM",
+        "TMR",
+        "M",
+        "TI",
+        "TIMRL"
+      ]
+    },
+    {
+      "reach": 67,
+      "preferred": [
+        "TIM",
+        "TIM",
+        "M",
+        "TI",
+        "TIMRL"
+      ]
+    },
+    {
+      "reach": 68,
+      "preferred": [
+        "TIM",
+        "TIM",
+        "I",
+        "TI",
+        "TIMRL"
+      ]
+    }
+  ]
+}

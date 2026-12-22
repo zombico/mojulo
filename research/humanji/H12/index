@@ -1,0 +1,25 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Humanji 12 · After the weight</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f3e9;color:#173944;font:15px/1.5 system-ui}main{max-width:1090px;margin:auto;padding:18px 24px}header,nav,.row,aside{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header,aside{justify-content:space-between}header{padding-top:9px;border-top:3px solid;color:#286761;font:bold 12px monospace;letter-spacing:.12em}h1,h2{font:normal clamp(37px,5vw,56px)/1 Georgia;margin:17px 0 8px;letter-spacing:-.04em}h2{font-size:32px}p{margin:7px 0 14px}button,select{border:1px solid #a2b5ae;color:inherit;border-radius:6px;padding:8px 11px;font:600 13px system-ui;background:transparent;cursor:pointer}button:hover,#play,#reveal{background:#20595b;color:white}input{accent-color:#24615b;vertical-align:middle}nav{border-block:1px solid #bfc7bc;padding:10px 0}#play{min-width:86px}#scrub{flex:1;min-width:110px}output{font:13px monospace}section{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}figure{margin:0;position:relative}canvas{display:block;width:100%;border-radius:9px}figcaption{position:absolute;left:3%;top:5%;background:#102731dc;color:white;padding:4px 9px;border-radius:5px;font:bold 14px monospace}aside{margin-top:5px;font-size:13px}aside select{padding:5px;max-width:50%}aside span{font:13px monospace}label{font-size:13px}.row{margin:10px 0}#score{font-weight:600;color:#21655a}article{max-width:780px;margin:30px auto}summary{font-weight:600;cursor:pointer}footer{border-top:1px solid #bfc7bc;padding:14px 0;font-size:12px}table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px solid #c5cec6;text-align:left;padding:7px 3px}#result{background:#e3ebe1;padding:12px;border-radius:6px}small{font-size:12px}
+@media(max-width:700px){main{padding:12px}section{gap:7px}aside select{max-width:100%;font-size:12px}aside span{font-size:11px}figcaption{font-size:10px;padding:3px 5px}header{font-size:10px}nav{gap:5px}button,select{padding:7px}#scrub{order:5;flex-basis:100%}}
+</style>
+<main><header><span>HUMANJI &nbsp; / &nbsp; 12</span><span>VAJRA &nbsp; · &nbsp; ACTING STUDY</span></header>
+<h1>After the weight</h1>
+<p>One pose, four takes. The case drops away from its handle. Can you tell how Iva was holding it?</p>
+<nav><button id=play>Play</button><input id=scrub aria-label="Scene time" type=range min=0 max=3200 value=0><output id=stamp></output>
+<select id=speed aria-label="Playback speed"><option value=1>1× speed</option><option value=.5 selected>½ speed</option><option value=.25>¼ speed</option></select>
+<button id=peak>+200 ms</button><button id=again>Shuffle</button></nav>
+<section id=grid></section>
+<div class=row><button id=reveal>Reveal takes</button><span id=score></span></div>
+<div class=row><select id=mass aria-label="Case mass"><option>4</option><option selected>6</option><option>8</option></select><label for=mass>kg</label><label><input type=checkbox id=trail> Trace wrists</label><label><input type=checkbox id=held> Keep case attached</label><label><input type=checkbox id=equal> Equal tension</label></div>
+<div id=result hidden></div>
+<article>
+<h2>What does the actor inherit?</h2>
+<p>The scene supplies the moment of release. The body supplies the response. Every take starts in the same two-handed hold from Humanji 11. At 0.60 s the weight detaches. The hands keep the handle. For 85 ms the arms still apply the old lifting effort, then that effort fades.</p>
+<p>Only the tension at the shoulder and elbow varies. Opposing pulls cancel at rest. When the load disappears, those pulls change how strongly each joint resists displacement and slows down. The elbow and shoulder affect each other through the moving mass of the arm.</p>
+<details><summary>How to test the explanation</summary><p>Try a different mass. Then keep the case attached or equalize both tension settings. Either control should remove every difference between takes. The dotted line marks the starting height of the near wrist. Tick spacing is 50 mm. The +200 ms button pauses just after release.</p>
+<p>The four names are acting hypotheses. A correct guess means your reading matched the intended direction. Different motions alone cannot establish an emotion or diagnose fatigue. The torso, face and Groundfall stance are held still. Arm motion is a simplified planar model, with no dynamic balance or finger simulation.</p></details>
+<details><summary>What changed since the 3.3 actor?</summary><p>The old actor scheduled preparation, a gesture peak and a return. Here, a physical event takes control of both arms. The actor still supplies the shared clock, independent channels and one-shot playback. The release has no authored recovery keys. The original gesture system remains useful for intentional communication.</p></details>
+</article><footer>NOTICE</footer></main><script>
+CODE
+</script></html>

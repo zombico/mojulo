@@ -1,0 +1,538 @@
+{
+  "scope": {
+    "world": "Foxglove Cut",
+    "revision": "22:30/[920,270,710,440,92,true,true,false,false,true,true,true,true,true,12,12,true]",
+    "boundary": "block plus named dependencies",
+    "obligation": "one present • no actions committed"
+  },
+  "s": {
+    "gate": 920,
+    "planter": 270,
+    "cart": 710,
+    "personWidth": 440,
+    "lowGap": 92,
+    "bakeryKey": true,
+    "agreement": true,
+    "postedOpen": false,
+    "correctionRead": false,
+    "fold": true,
+    "plumeEast": true,
+    "windowOpen": true,
+    "pianoSound": true,
+    "lessonPaid": true,
+    "reserve": 12,
+    "loaves": 12,
+    "shopClosed": true
+  },
+  "facts": {
+    "clearance": 650,
+    "margin": -60,
+    "personFits": true,
+    "cartFits": false,
+    "allowed": true,
+    "singleCartHandoffPossible": false,
+    "bulkHeld": 12,
+    "freeLoaves": 0,
+    "soundOutside": true,
+    "soundUpstairs": true,
+    "atHedge": true,
+    "locked": true,
+    "gapBelow": 92
+  },
+  "views": {
+    "sol": {
+      "place": "shop",
+      "concern": "Keep a promise without writing off tonight’s wages.",
+      "evidence": {
+        "order": 12,
+        "reserved": 12,
+        "contract": true,
+        "frontClosed": true
+      },
+      "account": [
+        "Handoff authorized",
+        "0 loaves free for sale",
+        "clearance"
+      ]
+    },
+    "leila": {
+      "place": "lane",
+      "concern": "Complete one paid cart trip before her other shift.",
+      "evidence": {
+        "cart": 710,
+        "hasKey": true,
+        "oldNotice": false,
+        "estimate": "a person-sized opening"
+      },
+      "account": [
+        "I lack permission",
+        "I can operate the gate",
+        "exact width"
+      ]
+    },
+    "june": {
+      "place": "flat",
+      "concern": "Keep the basil and the shared supper going.",
+      "evidence": {
+        "leaves": "drooping",
+        "ownPassage": true,
+        "assignment": "bin",
+        "smell": "basil"
+      },
+      "account": [
+        "I can get through",
+        "The basil needs attention",
+        "cart width"
+      ]
+    },
+    "dev": {
+      "place": "room",
+      "concern": "Get one difficult passage right on a borrowed piano.",
+      "evidence": {
+        "tone": true,
+        "paid": true,
+        "room": "booked",
+        "instrument": "upright"
+      },
+      "account": [
+        "The lesson is paid",
+        "I can hear the passage",
+        "bedroom sound"
+      ]
+    },
+    "ruth": {
+      "place": "upstairs",
+      "concern": "Sleep before an early shift without losing the music altogether.",
+      "evidence": {
+        "audible": true,
+        "shift": "early",
+        "contribution": "piano fund"
+      },
+      "account": [
+        "I hear the piano",
+        "An early start matters",
+        "room occupancy"
+      ]
+    },
+    "vic": {
+      "place": "depot",
+      "concern": "Keep tomorrow’s collection route clear.",
+      "evidence": {
+        "address": "west collection point",
+        "assignment": "tomorrow",
+        "reported": "normal"
+      },
+      "account": [
+        "No obstruction reported",
+        "Collection is assigned",
+        "current lane condition"
+      ]
+    },
+    "patch": {
+      "place": "east",
+      "concern": "Attend to reachable food and cover.",
+      "evidence": {
+        "odor": true,
+        "cover": "dense",
+        "metalMemory": "hard edge resisted"
+      },
+      "account": [
+        "Localized food cue",
+        "Cover available",
+        "lid and contents"
+      ]
+    },
+    "pip": {
+      "place": "flat",
+      "concern": "Stay close to the familiar player and away from sharp sound.",
+      "evidence": {
+        "tone": true,
+        "pattern": "familiar",
+        "cover": "under table"
+      },
+      "account": [
+        "Familiar phrase",
+        "Shelter available",
+        "player identity from sound alone"
+      ]
+    }
+  },
+  "world": {
+    "revision": "22:30/[920,270,710,440,92,true,true,false,false,true,true,true,true,true,12,12,true]",
+    "entities": {
+      "city": "Toronto",
+      "block": "Foxglove Cut",
+      "house": "Rear house",
+      "court": "Shared court",
+      "shop": "The bakery",
+      "flat": "June’s rented kitchen",
+      "upstairs": "Ruth’s bedroom",
+      "room": "Co-op music room",
+      "lane": "Service lane",
+      "east": "East hedge",
+      "depot": "Off-site depot",
+      "opening": {
+        "name": "West passage",
+        "clearance": 650
+      },
+      "leaf": "Gate",
+      "stop": "Stop",
+      "lip": "Impact edge",
+      "paint": "Blue enamel",
+      "pot": "Basil planter",
+      "trolley": {
+        "name": "Bread cart",
+        "width": 710
+      },
+      "batch": {
+        "count": 12
+      },
+      "list": "Supper ledger",
+      "bin": "Locked bin",
+      "rim": {
+        "exposed": true
+      },
+      "upright": "Piano",
+      "pane": {
+        "open": true
+      },
+      "paper": "Old paper rota",
+      "rota": {
+        "authorization": true
+      },
+      "route": "Morning work order",
+      "roof": "Shared eaves",
+      "yard": "Laundry yard",
+      "shopfront": "Front counter",
+      "drain": "Paving seam",
+      "kitty": "Care envelope",
+      "sol": "Sol",
+      "leila": "Leila",
+      "june": "June",
+      "dev": "Dev",
+      "ruth": "Ruth",
+      "vic": "Vic",
+      "patch": "Patch",
+      "pip": "Pip"
+    }
+  },
+  "group": {
+    "revision": "22:30/[920,270,710,440,92,true,true,false,false,true,true,true,true,true,12,12,true]",
+    "concern": "block",
+    "members": [
+      "city",
+      "block",
+      "house",
+      "court",
+      "shop",
+      "flat",
+      "upstairs",
+      "room",
+      "lane",
+      "east",
+      "depot",
+      "opening",
+      "leaf",
+      "stop",
+      "lip",
+      "paint",
+      "pot",
+      "trolley",
+      "batch",
+      "list",
+      "bin",
+      "rim",
+      "upright",
+      "pane",
+      "paper",
+      "rota",
+      "route",
+      "roof",
+      "yard",
+      "shopfront",
+      "drain",
+      "kitty",
+      "sol",
+      "leila",
+      "june",
+      "dev",
+      "ruth",
+      "vic",
+      "patch",
+      "pip"
+    ],
+    "relations": [
+      [
+        "city",
+        "contains",
+        "block"
+      ],
+      [
+        "block",
+        "contains",
+        "house"
+      ],
+      [
+        "house",
+        "opens onto",
+        "court"
+      ],
+      [
+        "court",
+        "has assembly",
+        "opening"
+      ],
+      [
+        "opening",
+        "has moving object",
+        "leaf"
+      ],
+      [
+        "leaf",
+        "bears component",
+        "stop"
+      ],
+      [
+        "stop",
+        "has detail",
+        "lip"
+      ],
+      [
+        "lip",
+        "has surface",
+        "paint"
+      ],
+      [
+        "house",
+        "contains",
+        "flat"
+      ],
+      [
+        "house",
+        "contains",
+        "upstairs"
+      ],
+      [
+        "house",
+        "has",
+        "roof"
+      ],
+      [
+        "block",
+        "contains",
+        "lane"
+      ],
+      [
+        "block",
+        "contains",
+        "shop"
+      ],
+      [
+        "block",
+        "contains",
+        "room"
+      ],
+      [
+        "room",
+        "holds",
+        "upright"
+      ],
+      [
+        "upstairs",
+        "has",
+        "pane"
+      ],
+      [
+        "room",
+        "faces",
+        "pane"
+      ],
+      [
+        "court",
+        "shares air with",
+        "room"
+      ],
+      [
+        "lane",
+        "ends at",
+        "east"
+      ],
+      [
+        "opening",
+        "connects",
+        "lane"
+      ],
+      [
+        "opening",
+        "constricted by",
+        "pot"
+      ],
+      [
+        "flat",
+        "tends",
+        "pot"
+      ],
+      [
+        "shop",
+        "holds",
+        "batch"
+      ],
+      [
+        "shop",
+        "has",
+        "shopfront"
+      ],
+      [
+        "shopfront",
+        "displays",
+        "paper"
+      ],
+      [
+        "batch",
+        "committed by",
+        "list"
+      ],
+      [
+        "list",
+        "served via",
+        "trolley"
+      ],
+      [
+        "trolley",
+        "requires",
+        "opening"
+      ],
+      [
+        "rota",
+        "supersedes",
+        "paper"
+      ],
+      [
+        "lane",
+        "contains",
+        "bin"
+      ],
+      [
+        "bin",
+        "has rim condition",
+        "rim"
+      ],
+      [
+        "bin",
+        "assigned to",
+        "route"
+      ],
+      [
+        "depot",
+        "issues",
+        "route"
+      ],
+      [
+        "yard",
+        "abuts",
+        "court"
+      ],
+      [
+        "yard",
+        "drains to",
+        "drain"
+      ],
+      [
+        "drain",
+        "runs under",
+        "leaf"
+      ],
+      [
+        "kitty",
+        "pays for",
+        "upright"
+      ],
+      [
+        "sol",
+        "located at",
+        "shop"
+      ],
+      [
+        "leila",
+        "located at",
+        "lane"
+      ],
+      [
+        "june",
+        "located at",
+        "flat"
+      ],
+      [
+        "dev",
+        "located at",
+        "room"
+      ],
+      [
+        "ruth",
+        "located at",
+        "upstairs"
+      ],
+      [
+        "vic",
+        "located at",
+        "depot"
+      ],
+      [
+        "patch",
+        "located at",
+        "east"
+      ],
+      [
+        "pip",
+        "located at",
+        "flat"
+      ],
+      [
+        "june",
+        "tends",
+        "pot"
+      ],
+      [
+        "sol",
+        "signed",
+        "list"
+      ],
+      [
+        "leila",
+        "controls",
+        "trolley"
+      ],
+      [
+        "dev",
+        "plays",
+        "upright"
+      ],
+      [
+        "ruth",
+        "helped fund",
+        "kitty"
+      ],
+      [
+        "vic",
+        "assigned",
+        "route"
+      ],
+      [
+        "patch",
+        "downwind site",
+        "east"
+      ],
+      [
+        "pip",
+        "recognizes",
+        "dev"
+      ],
+      [
+        "june",
+        "responsible for",
+        "bin"
+      ]
+    ],
+    "checks": []
+  }
+}

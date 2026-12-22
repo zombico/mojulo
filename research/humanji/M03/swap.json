@@ -1,0 +1,141 @@
+{
+  "role": {
+    "fee": "work",
+    "shift": "work",
+    "cart": "work",
+    "key": "access",
+    "card": "access",
+    "message": "access",
+    "opening": "other"
+  },
+  "first": {
+    "panel": {
+      "work": [
+        1,
+        1,
+        2,
+        1,
+        6,
+        2
+      ],
+      "access": [
+        1,
+        3,
+        6,
+        1,
+        0,
+        2
+      ],
+      "other": [
+        1,
+        2,
+        4,
+        1,
+        3,
+        2
+      ]
+    },
+    "rows": [
+      {
+        "id": "message",
+        "subject": "access",
+        "score": 27
+      },
+      {
+        "id": "card",
+        "subject": "access",
+        "score": 24
+      },
+      {
+        "id": "fee",
+        "subject": "work",
+        "score": 23
+      },
+      {
+        "id": "cart",
+        "subject": "work",
+        "score": 23
+      },
+      {
+        "id": "shift",
+        "subject": "work",
+        "score": 22
+      },
+      {
+        "id": "key",
+        "subject": "access",
+        "score": 20
+      },
+      {
+        "id": "opening",
+        "subject": "other",
+        "score": 15
+      }
+    ]
+  },
+  "second": {
+    "panel": {
+      "work": [
+        1,
+        3,
+        6,
+        1,
+        0,
+        2
+      ],
+      "access": [
+        1,
+        1,
+        2,
+        1,
+        6,
+        2
+      ],
+      "other": [
+        1,
+        2,
+        4,
+        1,
+        3,
+        2
+      ]
+    },
+    "rows": [
+      {
+        "id": "message",
+        "subject": "access",
+        "score": 25
+      },
+      {
+        "id": "cart",
+        "subject": "work",
+        "score": 25
+      },
+      {
+        "id": "card",
+        "subject": "access",
+        "score": 20
+      },
+      {
+        "id": "opening",
+        "subject": "other",
+        "score": 15
+      },
+      {
+        "id": "shift",
+        "subject": "work",
+        "score": 14
+      },
+      {
+        "id": "fee",
+        "subject": "work",
+        "score": 11
+      },
+      {
+        "id": "key",
+        "subject": "access",
+        "score": 10
+      }
+    ]
+  }
+}
