@@ -1,0 +1,28 @@
+{
+  "name": "The Last Hoist",
+  "principle": "Let the courier launch before committing to a landing and steer a second jump toward either the high cargo or a sheltered pontoon.",
+  "routes": [
+    {"name":"Bonded Cargo","x":-2.2,"intent":"Cut across the loading basin by spending the air jump on a high crate, then leap from its roof over the outbound sweep."},
+    {"name":"Inspectors’ Floats","x":2.2,"intent":"Take low, broad landings and keep the air jump in reserve to correct an early takeoff or stay above the patrol beam."}
+  ],
+  "blocks": [
+    {"x":[-6,-1.15],"y":[-1.2,0.95],"h":2.18},
+    {"x":[-0.85,6.5],"y":[-1.75,0.3],"h":0.64},
+    {"x":[0.3,6.5],"y":[2.35,4.35],"h":0.91}
+  ],
+  "gaps": [
+    {"x":[-9,-0.98],"y":[-4.55,-1.2]},
+    {"x":[-9,-0.98],"y":[0.95,4.4]},
+    {"x":[-0.98,9],"y":[0.3,2.35]}
+  ],
+  "shelters": [
+    {"x":[-0.85,5.8],"y":[-1.75,0.25]},
+    {"x":[-5.6,-1.25],"y":[-1.1,0.8]}
+  ],
+  "sentries": [
+    {"x":[-8,-1],"y":[0.5,4.25],"height":1.55,"period":90,"phase":9,"on":40},
+    {"x":[-0.9,7],"y":[-0.55,1.85],"height":0.82,"period":80,"phase":11,"on":25}
+  ],
+  "prediction":"At full north run, withholding the air jump makes Bonded Cargo impassable at the crate face, while two well-timed ground jumps suffice on Inspectors’ Floats.",
+  "risk":"A late sideways change of plan may catch the crate corner before the courier reaches the sheltered float."
+}

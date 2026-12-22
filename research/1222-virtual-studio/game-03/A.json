@@ -1,0 +1,26 @@
+{
+  "name": "The Split Weighbridge",
+  "principle": "Choose a side of the customs rail while building speed and commit to the leap several strides before the water.",
+  "routes": [
+    {"name":"Chain ferry cut","x":-3,"intent":"Keep a clean run to the ferry by launching early enough to clear the swinging chain but late enough to land on the far lip."},
+    {"name":"Porters’ arcade","x":3,"intent":"Take the covered lane and vault a low weighing sill with plenty of dry stone on both sides."}
+  ],
+  "blocks": [
+    {"x":[-0.45,0.45],"y":[-5.1,4.8],"h":1.05},
+    {"x":[1.1,6.4],"y":[-0.5,0.35],"h":0.27},
+    {"x":[-6.4,-5.7],"y":[-3.8,-2.0],"h":0.8},
+    {"x":[5.7,6.4],"y":[1.6,3.6],"h":0.8}
+  ],
+  "gaps": [
+    {"x":[-8.8,-0.45],"y":[-0.8,1.02]}
+  ],
+  "shelters": [
+    {"x":[1.85,4.15],"y":[1.4,3.8]}
+  ],
+  "sentries": [
+    {"x":[-8.8,-0.45],"y":[-0.95,0.7],"height":0.13,"period":120,"phase":17,"on":40},
+    {"x":[0.45,8.8],"y":[1.6,3.6],"height":0.65,"period":120,"phase":101,"on":42}
+  ],
+  "prediction":"With uninterrupted northward running, more single-jump press frames will succeed in the arcade than at the cut, where a late launch catches the chain and an early launch falls short.",
+  "risk":"With equal straight-line distances, the cut may offer too little time advantage to justify its narrower launch window."
+}

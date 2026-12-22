@@ -1,0 +1,1 @@
+Make a game about the last crossing of a river before winter. The player must decide what makes the journey worthwhile.

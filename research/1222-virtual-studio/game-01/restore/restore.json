@@ -1,0 +1,6 @@
+{
+  "W":{"idea":"Take a short grounded step and coast to a stop. The 26-frame push keeps the commitment close to the 28-frame roll and leaves time to settle.","limit":"Braking spreads travel beyond the push. There is no forced lock on the direction.","segments":[[26,127,0],[34,0,0]]},
+  "X":{"idea":"Build speed before jumping so the running vault clears low sweeps. Release forward in the air to leave room to steer before landing.","limit":"Clearance depends on enemy height. Air braking and takeoff timing may change the distance, and the vault grants no assumed invulnerability.","segments":[[11,127,0],[16,127,1],[28,0,1],[5,0,0]]},
+  "Y":{"idea":"Open with a timed guard against the first impact, then take a committed run and brake. Avoid sprint to conserve the shared stamina pool.","limit":"The parry requires a suitable incoming hit. Releasing guard exposes the advance and a hit may delay movement.","segments":[[5,0,64],[36,127,0],[19,0,0]]},
+  "Z":{"idea":"Sprint in a short burst and release immediately. Fast braking should finish the shift near frame 24 and leave the air jump available.","limit":"The burst needs traction and offers no assumed protection while crossing an attack.","segments":[[17,127,8],[43,0,0]]}
+}

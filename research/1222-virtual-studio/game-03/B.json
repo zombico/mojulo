@@ -1,0 +1,25 @@
+{
+  "name": "The Broken Weighbridge",
+  "principle": "Give the courier a dry, sheltered place to try a missed jump again, with a faster exposed crossing for those who trust their timing.",
+  "routes": [
+    {"name":"Chain ferry cut","x":-3,"intent":"Leap the missing span and clear the patrol beam in one arc, or lose the crossing in the water."},
+    {"name":"Bonded scales","x":3,"intent":"Take the raised scale deck under the awning, where even a mistimed approach can end safely against the lip until the beam passes."}
+  ],
+  "blocks": [
+    {"x":[1.4,4.6],"y":[-2.2,-0.55],"h":0.32},
+    {"x":[-1.2,1.2],"y":[-2.2,0.55],"h":0.92},
+    {"x":[-5.8,-4.6],"y":[-1.7,0.55],"h":0.68}
+  ],
+  "gaps": [
+    {"x":[-4.6,-1.2],"y":[-1.7,0.55]}
+  ],
+  "shelters": [
+    {"x":[1.3,4.7],"y":[-3.7,-1.25]}
+  ],
+  "sentries": [
+    {"x":[-4.6,-1.2],"y":[-1.2,0.5],"height":0.8,"period":120,"phase":60,"on":45},
+    {"x":[1.4,4.6],"y":[-3.4,0.8],"height":0.55,"period":120,"phase":78,"on":36}
+  ],
+  "prediction": "A jump pressed on frame 60 will carry either route. Delaying that press to frame 76 will drown the courier at the cut but still allow a crossing from the sheltered lip of the scales.",
+  "risk": "The awning may hide the danger so well that runners never notice the sweep ending as they leave cover."
+}

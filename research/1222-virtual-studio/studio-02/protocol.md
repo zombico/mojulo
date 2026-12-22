@@ -1,0 +1,13 @@
+# Studio Bible 02 • Virtual Producer
+
+## Trial plan
+One commission per model context, then one revision in that same context. Separate working folders by instruction. Each first receives brief.txt and the treatment below. The change is withheld until each has kept its first choice. No new trials after keep. All attempts logged with notes. Same catalogue (80 combinations before withdrawal, 20 afterwards), six optional trials and one mandatory keep render per round. Roles are prompted, not trained.
+
+A sequential individual commissions. Change one slot, inspect, repeat.
+B individual commissions with dependency awareness. Identify unmet needs and record dependencies in reasoning. No programmed dependency advantage.
+C sample whole alternatives at 480 × 300, then procure one bundle at 1440 × 900. These are deterministic low-resolution renders chosen by a model, not exhaustive search.
+
+Change: all electricity is lost. Lamps must be removed. Maintain the same journey, emotional intention and evidence of care. Reuse what survives. No other change.
+Count a new slot request for the first test of that slot in a round, and a reissue on another test of that slot in that round. C uses one bundle per round. Also report total slot writes at commit relative to previous approval, including power removal. This distinction matters because the original Mojulo ledger can group departments under one req. No actual legacy producer service, external purchases or live SQLite writes. The prototype models a particular old workflow, not every possible use of that service.
+All keeps are full verification renders even when a full trial already exists. Report full and proxy renders separately, with output pixel count as a narrow cost proxy. No inference token telemetry. Report producer invocations and UTF-8 bytes of common brief, change and serialized events as separate facts, not effective model context. Each image is regenerated from the source buffers. Check changed pixels outside the permitted union and exact inherited-pixel differences during the blackout. The union consists of selected surface tags plus lamp fields where applicable. Verify removal by rendering with lamps off and comparing the revision to the old code with lamps independently disabled.
+Blind reviewers see anonymous outputs together. Round one order B C A. Blackout order C A B. Ask for preference, route, destination and cost to composition. A fresh successor sees event records without the original briefs and infers direction, change and the decisions held or remade. These readings are small model observations. No estimates of human behaviour or statistical significance.

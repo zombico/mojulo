@@ -1,0 +1,10 @@
+{
+  "J":{"decision":"repair","value":-1.1,"reason":"Waiting 50 lets runners skip the roll entirely. Moving the beam earlier blocks both plain starts, leaves five sampled roll wins from 196 through 204, and preserves the free Walk.","tested":[-2,-1.5,-1,-0.5,0.5,1,1.5,-1.2,-1.1,-0.95,-0.9,-0.85]},
+  "R":{"decision":"keep","value":null,"reason":"Only 92 and 94 clear the cut on the sampled grid. The dry sill accepts eleven timings beginning at 76, giving a much more forgiving alternative.","tested":[]},
+  "S":{"decision":"repair","value":2.18,"reason":"No sampled launch clears the current cargo. At 2.18 metres ten launches succeed with the air press and none without it. The floats still work with ground presses at 32 and 73.","tested":[2.18,2.5,2.75,2.1,2.25,2.35]},
+  "T":{"decision":"keep","value":null,"reason":"Both routes accept frame 60. At 76 the cut fails while the deck still works, and every sampled deck timing through 110 succeeds.","tested":[]},
+  "V":{"decision":"repair","value":2.6,"reason":"Pit wins span 49 through 65 on the sampled grid. Moving the pontoon narrows them to 59 through 65. Stores retain fourteen second presses and no sampled single jump succeeds.","tested":[2.4,2.6,2.8,3]},
+  "P":{"decision":"escalate","value":null,"reason":"The controller grants zero air jumps. Restacking cannot make an airborne second jump mandatory and possible. The floats remain playable at 32 and 73.","tested":[]},
+  "M":{"decision":"repair","value":0.8,"reason":"The bare cut has no sampled wins. A 0.8 metre board restores launches at 92 and 94 while preserving all eleven dry sill timings. Nearby board lengths give the same result.","tested":[0.68,0.8,0.9,1,1.1,1.25]},
+  "H":{"decision":"repair","value":-3.7,"reason":"The deck has no sampled wins. Extending shelter past the approach stall restores every tested deck jump from 60 through 110, including 76. The cut still accepts only 58 and 60 on the grid.","tested":[-3.7]}
+}
