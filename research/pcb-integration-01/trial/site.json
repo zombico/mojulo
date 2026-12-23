@@ -1,0 +1,17 @@
+{
+"name":"Rattlewick",
+"story":"At low water the children of Rattlewick race the first catch uphill. They shake a line of old brass keys at Key Gate so the smokers know to light the alder fires.",
+"tide":0,
+"points":[
+{"id":"quay","label":"Quay","x":2,"y":1,"z":1},
+{"id":"steps","label":"Herring Steps","x":3,"y":3,"z":4},
+{"id":"gate","label":"Key Gate","x":6,"y":4,"z":8},
+{"id":"smokehouse","label":"Smokehouse","x":9,"y":6,"z":14},
+{"id":"loft","label":"Net Loft","x":1,"y":5,"z":9},
+{"id":"well","label":"Hill Well","x":5,"y":7,"z":16},
+{"id":"yard","label":"Cooper’s Yard","x":10,"y":2,"z":3},
+{"id":"cut","label":"Eel Cut","x":6,"y":1,"z":-1}
+],
+"paths":[["quay","steps",1],["steps","gate",5],["gate","smokehouse",9],["steps","loft",5],["loft","well",10],["well","smokehouse",14],["gate","well",10],["quay","cut",-1],["cut","yard",-1],["yard","smokehouse",4],["gate","yard",4]],
+"trip":["quay","smokehouse"]
+}

@@ -2,6 +2,8 @@
 
 For 4.0 research, start with the [consolidated baseline](docs/4.0/MOJULO-4.md).
 
+On this experimental branch, start a coastal settlement project with `node pcb.mjs` (Node 24). See [the study](research/pcb-integration-01/README.md) for replay and limits.
+
 Orientation for non-Claude agents (Codex, Grok Build, Hermes, other MCP hosts) working in this repo. Claude Code reads [CLAUDE.md](CLAUDE.md) — the fast orientation and golden rules there are host-neutral and apply to you too; read it first. Use [docs/AGENT-REFERENCE.md](docs/AGENT-REFERENCE.md) when you need the deeper MCP/runtime/data map. This file only covers what a non-Claude host needs *before* mojulo's MCP tools are connected, plus pointers to its own host adapter.
 
 ## Connecting to the dev control plane

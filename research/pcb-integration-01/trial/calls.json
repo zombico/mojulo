@@ -1,0 +1,1038 @@
+[
+  {
+    "utc": "2026-12-23T07:58:43.651032812Z",
+    "args": [],
+    "input": null,
+    "result": {
+      "revision": 0,
+      "purpose": "Local coastal map editor. JSON input on standard input. Coordinates in grid cells, elevations in metres. This is fictional terrain.",
+      "create": "node pcb.mjs create < site.json  | saves the initial local project and writes map-1.svg",
+      "schema": {
+        "name": "text up to 48",
+        "story": "text up to 220",
+        "tide": "number",
+        "points": "2..20 objects {id,label,x,y,z}. Unique lowercase slug id up to 20, label up to 30. Unique integer cells x=0..12 west to east, y=0..8 shore to inland. z is elevation.",
+        "paths": "arrays [id,id,interior elevation]. Undirected. A path and both endpoints must be strictly above tide. Crossings do not connect.",
+        "trip": "[startId,endId]. Route minimizes number of paths. All heights -10..100."
+      },
+      "show": "node pcb.mjs show  | current project, revision, route and last evidence",
+      "preview": "node pcb.mjs preview REV < patch.json  | temporary change, writes a separate forecast SVG",
+      "edit": "node pcb.mjs edit REV < patch.json  | commit to this local project only",
+      "patch": "Object with any of tide, trip, story, heights (object by point id), decks (object by zero-based path index). REV is current integer revision.",
+      "render": "node pcb.mjs render  | regenerate saved map",
+      "history": "node pcb.mjs history  | accepted edits and causes",
+      "limits": "Fixed graph after creation. Each request allows at most 71 rule calls. No live weather or physical safety claims."
+    },
+    "status": 0,
+    "error": ""
+  },
+  {
+    "utc": "2026-12-23T07:58:53.317892992Z",
+    "args": [
+      "create"
+    ],
+    "input": {
+      "name": "Rattlewick",
+      "story": "At low water the children of Rattlewick race the first catch uphill. They shake a line of old brass keys at Key Gate so the smokers know to light the alder fires.",
+      "tide": 0,
+      "points": [
+        {
+          "id": "quay",
+          "label": "Quay",
+          "x": 2,
+          "y": 1,
+          "z": 1
+        },
+        {
+          "id": "steps",
+          "label": "Herring Steps",
+          "x": 3,
+          "y": 3,
+          "z": 4
+        },
+        {
+          "id": "gate",
+          "label": "Key Gate",
+          "x": 6,
+          "y": 4,
+          "z": 8
+        },
+        {
+          "id": "smokehouse",
+          "label": "Smokehouse",
+          "x": 9,
+          "y": 6,
+          "z": 14
+        },
+        {
+          "id": "loft",
+          "label": "Net Loft",
+          "x": 1,
+          "y": 5,
+          "z": 9
+        },
+        {
+          "id": "well",
+          "label": "Hill Well",
+          "x": 5,
+          "y": 7,
+          "z": 16
+        },
+        {
+          "id": "yard",
+          "label": "Cooper’s Yard",
+          "x": 10,
+          "y": 2,
+          "z": 3
+        },
+        {
+          "id": "cut",
+          "label": "Eel Cut",
+          "x": 6,
+          "y": 1,
+          "z": -1
+        }
+      ],
+      "paths": [
+        [
+          "quay",
+          "steps",
+          1
+        ],
+        [
+          "steps",
+          "gate",
+          5
+        ],
+        [
+          "gate",
+          "smokehouse",
+          9
+        ],
+        [
+          "steps",
+          "loft",
+          5
+        ],
+        [
+          "loft",
+          "well",
+          10
+        ],
+        [
+          "well",
+          "smokehouse",
+          14
+        ],
+        [
+          "gate",
+          "well",
+          10
+        ],
+        [
+          "quay",
+          "cut",
+          -1
+        ],
+        [
+          "cut",
+          "yard",
+          -1
+        ],
+        [
+          "yard",
+          "smokehouse",
+          4
+        ],
+        [
+          "gate",
+          "yard",
+          4
+        ]
+      ],
+      "trip": [
+        "quay",
+        "smokehouse"
+      ]
+    },
+    "result": {
+      "map": "map-1.svg",
+      "revision": 1,
+      "preview": false,
+      "tide": 0,
+      "route": [
+        "quay",
+        "steps",
+        "gate",
+        "smokehouse"
+      ],
+      "closed": [
+        [
+          "quay",
+          "cut",
+          -1
+        ],
+        [
+          "cut",
+          "yard",
+          -1
+        ]
+      ],
+      "wet": [
+        "cut"
+      ],
+      "base": 0,
+      "change": "created",
+      "ran": [
+        "dry:quay",
+        "dry:steps",
+        "dry:gate",
+        "dry:smokehouse",
+        "dry:loft",
+        "dry:well",
+        "dry:yard",
+        "dry:cut",
+        "climb:0",
+        "open:0",
+        "climb:1",
+        "open:1",
+        "climb:2",
+        "open:2",
+        "climb:3",
+        "open:3",
+        "climb:4",
+        "open:4",
+        "climb:5",
+        "open:5",
+        "climb:6",
+        "open:6",
+        "climb:7",
+        "open:7",
+        "climb:8",
+        "open:8",
+        "climb:9",
+        "open:9",
+        "climb:10",
+        "open:10",
+        "route"
+      ],
+      "reused": 0,
+      "clocks": {
+        "world": 0,
+        "cognitive": 32,
+        "speculative": 0
+      },
+      "causes": []
+    },
+    "status": 0,
+    "error": ""
+  },
+  {
+    "utc": "2026-12-23T07:59:10.801055731Z",
+    "args": [
+      "preview",
+      "1"
+    ],
+    "input": {
+      "tide": 2
+    },
+    "result": {
+      "map": "forecast-1-9ecc429d.svg",
+      "revision": 1,
+      "preview": true,
+      "tide": 2,
+      "route": [],
+      "closed": [
+        [
+          "quay",
+          "steps",
+          1
+        ],
+        [
+          "quay",
+          "cut",
+          -1
+        ],
+        [
+          "cut",
+          "yard",
+          -1
+        ]
+      ],
+      "wet": [
+        "quay",
+        "cut"
+      ],
+      "base": 1,
+      "change": {
+        "tide": 2
+      },
+      "ran": [
+        "dry:quay",
+        "dry:steps",
+        "dry:gate",
+        "dry:smokehouse",
+        "dry:loft",
+        "dry:well",
+        "dry:yard",
+        "dry:cut",
+        "open:0",
+        "open:1",
+        "open:2",
+        "open:3",
+        "open:4",
+        "open:5",
+        "open:6",
+        "open:7",
+        "open:9",
+        "open:10",
+        "route"
+      ],
+      "reused": 12,
+      "clocks": {
+        "world": 0,
+        "cognitive": 20,
+        "speculative": 1
+      },
+      "causes": [
+        [
+          "dry:quay",
+          {
+            "name": "tide",
+            "before": 0,
+            "after": 2
+          }
+        ],
+        [
+          "dry:steps",
+          {
+            "name": "tide",
+            "before": 0,
+            "after": 2
+          }
+        ],
+        [
+          "dry:gate",
+          {
+            "name": "tide",
+            "before": 0,
+            "after": 2
+          }
+        ],
+        [
+          "dry:smokehouse",
+          {
+            "name": "tide",
+            "before": 0,
+            "after": 2
+          }
+        ],
+        [
+          "dry:loft",
+          {
+            "name": "tide",
+            "before": 0,
+            "after": 2
+          }
+        ],
+        [
+          "dry:well",
+          {
+            "name": "tide",
+            "before": 0,
+            "after": 2
+          }
+        ],
+        [
+          "dry:yard",
+          {
+            "name": "tide",
+            "before": 0,
+            "after": 2
+          }
+        ],
+        [
+          "dry:cut",
+          {
+            "name": "tide",
+            "before": 0,
+            "after": 2
+          }
+        ],
+        [
+          "open:0",
+          {
+            "name": "dry:quay",
+            "before": true,
+            "after": false
+          }
+        ],
+        [
+          "open:1",
+          {
+            "name": "tide",
+            "before": 0,
+            "after": 2
+          }
+        ],
+        [
+          "open:2",
+          {
+            "name": "tide",
+            "before": 0,
+            "after": 2
+          }
+        ],
+        [
+          "open:3",
+          {
+            "name": "tide",
+            "before": 0,
+            "after": 2
+          }
+        ],
+        [
+          "open:4",
+          {
+            "name": "tide",
+            "before": 0,
+            "after": 2
+          }
+        ],
+        [
+          "open:5",
+          {
+            "name": "tide",
+            "before": 0,
+            "after": 2
+          }
+        ],
+        [
+          "open:6",
+          {
+            "name": "tide",
+            "before": 0,
+            "after": 2
+          }
+        ],
+        [
+          "open:7",
+          {
+            "name": "dry:quay",
+            "before": true,
+            "after": false
+          }
+        ],
+        [
+          "open:9",
+          {
+            "name": "tide",
+            "before": 0,
+            "after": 2
+          }
+        ],
+        [
+          "open:10",
+          {
+            "name": "tide",
+            "before": 0,
+            "after": 2
+          }
+        ],
+        [
+          "route",
+          {
+            "name": "open:0",
+            "before": true,
+            "after": false
+          }
+        ]
+      ]
+    },
+    "status": 0,
+    "error": ""
+  },
+  {
+    "utc": "2026-12-23T07:59:10.983405715Z",
+    "args": [
+      "show"
+    ],
+    "input": null,
+    "result": {
+      "version": "cd87f7c7a708b4183c7aa2879f8bf5273d6a4a2e8381de5940c9eaf7846f6dbe",
+      "revision": 1,
+      "site": {
+        "name": "Rattlewick",
+        "paths": [
+          [
+            "quay",
+            "steps",
+            1
+          ],
+          [
+            "steps",
+            "gate",
+            5
+          ],
+          [
+            "gate",
+            "smokehouse",
+            9
+          ],
+          [
+            "steps",
+            "loft",
+            5
+          ],
+          [
+            "loft",
+            "well",
+            10
+          ],
+          [
+            "well",
+            "smokehouse",
+            14
+          ],
+          [
+            "gate",
+            "well",
+            10
+          ],
+          [
+            "quay",
+            "cut",
+            -1
+          ],
+          [
+            "cut",
+            "yard",
+            -1
+          ],
+          [
+            "yard",
+            "smokehouse",
+            4
+          ],
+          [
+            "gate",
+            "yard",
+            4
+          ]
+        ],
+        "points": [
+          {
+            "id": "quay",
+            "label": "Quay",
+            "x": 2,
+            "y": 1,
+            "z": 1
+          },
+          {
+            "id": "steps",
+            "label": "Herring Steps",
+            "x": 3,
+            "y": 3,
+            "z": 4
+          },
+          {
+            "id": "gate",
+            "label": "Key Gate",
+            "x": 6,
+            "y": 4,
+            "z": 8
+          },
+          {
+            "id": "smokehouse",
+            "label": "Smokehouse",
+            "x": 9,
+            "y": 6,
+            "z": 14
+          },
+          {
+            "id": "loft",
+            "label": "Net Loft",
+            "x": 1,
+            "y": 5,
+            "z": 9
+          },
+          {
+            "id": "well",
+            "label": "Hill Well",
+            "x": 5,
+            "y": 7,
+            "z": 16
+          },
+          {
+            "id": "yard",
+            "label": "Cooper’s Yard",
+            "x": 10,
+            "y": 2,
+            "z": 3
+          },
+          {
+            "id": "cut",
+            "label": "Eel Cut",
+            "x": 6,
+            "y": 1,
+            "z": -1
+          }
+        ],
+        "story": "At low water the children of Rattlewick race the first catch uphill. They shake a line of old brass keys at Key Gate so the smokers know to light the alder fires.",
+        "tide": 0,
+        "trip": [
+          "quay",
+          "smokehouse"
+        ]
+      },
+      "answers": {
+        "dry:quay": true,
+        "dry:steps": true,
+        "dry:gate": true,
+        "dry:smokehouse": true,
+        "dry:loft": true,
+        "dry:well": true,
+        "dry:yard": true,
+        "dry:cut": false,
+        "climb:0": 3,
+        "open:0": true,
+        "climb:1": 4,
+        "open:1": true,
+        "climb:2": 6,
+        "open:2": true,
+        "climb:3": 5,
+        "open:3": true,
+        "climb:4": 7,
+        "open:4": true,
+        "climb:5": 2,
+        "open:5": true,
+        "climb:6": 8,
+        "open:6": true,
+        "climb:7": 2,
+        "open:7": false,
+        "climb:8": 4,
+        "open:8": false,
+        "climb:9": 11,
+        "open:9": true,
+        "climb:10": 5,
+        "open:10": true,
+        "route": "[\"quay\",\"steps\",\"gate\",\"smokehouse\"]"
+      },
+      "trace": [
+        {
+          "key": "dry:quay",
+          "ran": true,
+          "changed": false,
+          "trigger": null,
+          "value": true,
+          "inputs": {
+            "z:quay": 1,
+            "tide": 0
+          }
+        },
+        {
+          "key": "dry:steps",
+          "ran": true,
+          "changed": false,
+          "trigger": null,
+          "value": true,
+          "inputs": {
+            "z:steps": 4,
+            "tide": 0
+          }
+        },
+        {
+          "key": "dry:gate",
+          "ran": true,
+          "changed": false,
+          "trigger": null,
+          "value": true,
+          "inputs": {
+            "z:gate": 8,
+            "tide": 0
+          }
+        },
+        {
+          "key": "dry:smokehouse",
+          "ran": true,
+          "changed": false,
+          "trigger": null,
+          "value": true,
+          "inputs": {
+            "z:smokehouse": 14,
+            "tide": 0
+          }
+        },
+        {
+          "key": "dry:loft",
+          "ran": true,
+          "changed": false,
+          "trigger": null,
+          "value": true,
+          "inputs": {
+            "z:loft": 9,
+            "tide": 0
+          }
+        },
+        {
+          "key": "dry:well",
+          "ran": true,
+          "changed": false,
+          "trigger": null,
+          "value": true,
+          "inputs": {
+            "z:well": 16,
+            "tide": 0
+          }
+        },
+        {
+          "key": "dry:yard",
+          "ran": true,
+          "changed": false,
+          "trigger": null,
+          "value": true,
+          "inputs": {
+            "z:yard": 3,
+            "tide": 0
+          }
+        },
+        {
+          "key": "dry:cut",
+          "ran": true,
+          "changed": false,
+          "trigger": null,
+          "value": false,
+          "inputs": {
+            "z:cut": -1,
+            "tide": 0
+          }
+        },
+        {
+          "key": "climb:0",
+          "ran": true,
+          "changed": false,
+          "trigger": null,
+          "value": 3,
+          "inputs": {
+            "z:quay": 1,
+            "z:steps": 4
+          }
+        },
+        {
+          "key": "open:0",
+          "ran": true,
+          "changed": false,
+          "trigger": null,
+          "value": true,
+          "inputs": {
+            "dry:quay": true,
+            "dry:steps": true,
+            "level:0": 1,
+            "tide": 0
+          }
+        },
+        {
+          "key": "climb:1",
+          "ran": true,
+          "changed": false,
+          "trigger": null,
+          "value": 4,
+          "inputs": {
+            "z:steps": 4,
+            "z:gate": 8
+          }
+        },
+        {
+          "key": "open:1",
+          "ran": true,
+          "changed": false,
+          "trigger": null,
+          "value": true,
+          "inputs": {
+            "dry:steps": true,
+            "dry:gate": true,
+            "level:1": 5,
+            "tide": 0
+          }
+        },
+        {
+          "key": "climb:2",
+          "ran": true,
+          "changed": false,
+          "trigger": null,
+          "value": 6,
+          "inputs": {
+            "z:gate": 8,
+            "z:smokehouse": 14
+          }
+        },
+        {
+          "key": "open:2",
+          "ran": true,
+          "changed": false,
+          "trigger": null,
+          "value": true,
+          "inputs": {
+            "dry:gate": true,
+            "dry:smokehouse": true,
+            "level:2": 9,
+            "tide": 0
+          }
+        },
+        {
+          "key": "climb:3",
+          "ran": true,
+          "changed": false,
+          "trigger": null,
+          "value": 5,
+          "inputs": {
+            "z:steps": 4,
+            "z:loft": 9
+          }
+        },
+        {
+          "key": "open:3",
+          "ran": true,
+          "changed": false,
+          "trigger": null,
+          "value": true,
+          "inputs": {
+            "dry:steps": true,
+            "dry:loft": true,
+            "level:3": 5,
+            "tide": 0
+          }
+        },
+        {
+          "key": "climb:4",
+          "ran": true,
+          "changed": false,
+          "trigger": null,
+          "value": 7,
+          "inputs": {
+            "z:loft": 9,
+            "z:well": 16
+          }
+        },
+        {
+          "key": "open:4",
+          "ran": true,
+          "changed": false,
+          "trigger": null,
+          "value": true,
+          "inputs": {
+            "dry:loft": true,
+            "dry:well": true,
+            "level:4": 10,
+            "tide": 0
+          }
+        },
+        {
+          "key": "climb:5",
+          "ran": true,
+          "changed": false,
+          "trigger": null,
+          "value": 2,
+          "inputs": {
+            "z:well": 16,
+            "z:smokehouse": 14
+          }
+        },
+        {
+          "key": "open:5",
+          "ran": true,
+          "changed": false,
+          "trigger": null,
+          "value": true,
+          "inputs": {
+            "dry:well": true,
+            "dry:smokehouse": true,
+            "level:5": 14,
+            "tide": 0
+          }
+        },
+        {
+          "key": "climb:6",
+          "ran": true,
+          "changed": false,
+          "trigger": null,
+          "value": 8,
+          "inputs": {
+            "z:gate": 8,
+            "z:well": 16
+          }
+        },
+        {
+          "key": "open:6",
+          "ran": true,
+          "changed": false,
+          "trigger": null,
+          "value": true,
+          "inputs": {
+            "dry:gate": true,
+            "dry:well": true,
+            "level:6": 10,
+            "tide": 0
+          }
+        },
+        {
+          "key": "climb:7",
+          "ran": true,
+          "changed": false,
+          "trigger": null,
+          "value": 2,
+          "inputs": {
+            "z:quay": 1,
+            "z:cut": -1
+          }
+        },
+        {
+          "key": "open:7",
+          "ran": true,
+          "changed": false,
+          "trigger": null,
+          "value": false,
+          "inputs": {
+            "dry:quay": true,
+            "dry:cut": false
+          }
+        },
+        {
+          "key": "climb:8",
+          "ran": true,
+          "changed": false,
+          "trigger": null,
+          "value": 4,
+          "inputs": {
+            "z:cut": -1,
+            "z:yard": 3
+          }
+        },
+        {
+          "key": "open:8",
+          "ran": true,
+          "changed": false,
+          "trigger": null,
+          "value": false,
+          "inputs": {
+            "dry:cut": false
+          }
+        },
+        {
+          "key": "climb:9",
+          "ran": true,
+          "changed": false,
+          "trigger": null,
+          "value": 11,
+          "inputs": {
+            "z:yard": 3,
+            "z:smokehouse": 14
+          }
+        },
+        {
+          "key": "open:9",
+          "ran": true,
+          "changed": false,
+          "trigger": null,
+          "value": true,
+          "inputs": {
+            "dry:yard": true,
+            "dry:smokehouse": true,
+            "level:9": 4,
+            "tide": 0
+          }
+        },
+        {
+          "key": "climb:10",
+          "ran": true,
+          "changed": false,
+          "trigger": null,
+          "value": 5,
+          "inputs": {
+            "z:gate": 8,
+            "z:yard": 3
+          }
+        },
+        {
+          "key": "open:10",
+          "ran": true,
+          "changed": false,
+          "trigger": null,
+          "value": true,
+          "inputs": {
+            "dry:gate": true,
+            "dry:yard": true,
+            "level:10": 4,
+            "tide": 0
+          }
+        },
+        {
+          "key": "route",
+          "ran": true,
+          "changed": false,
+          "trigger": null,
+          "value": "[\"quay\",\"steps\",\"gate\",\"smokehouse\"]",
+          "inputs": {
+            "trip": "[\"quay\",\"smokehouse\"]",
+            "open:0": true,
+            "open:7": false,
+            "open:1": true,
+            "open:3": true,
+            "open:2": true,
+            "open:6": true,
+            "open:10": true
+          }
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "base": 0,
+          "change": "created",
+          "ran": [
+            "dry:quay",
+            "dry:steps",
+            "dry:gate",
+            "dry:smokehouse",
+            "dry:loft",
+            "dry:well",
+            "dry:yard",
+            "dry:cut",
+            "climb:0",
+            "open:0",
+            "climb:1",
+            "open:1",
+            "climb:2",
+            "open:2",
+            "climb:3",
+            "open:3",
+            "climb:4",
+            "open:4",
+            "climb:5",
+            "open:5",
+            "climb:6",
+            "open:6",
+            "climb:7",
+            "open:7",
+            "climb:8",
+            "open:8",
+            "climb:9",
+            "open:9",
+            "climb:10",
+            "open:10",
+            "route"
+          ],
+          "reused": 0,
+          "clocks": {
+            "world": 0,
+            "cognitive": 32,
+            "speculative": 0
+          },
+          "causes": []
+        }
+      ]
+    },
+    "status": 0,
+    "error": ""
+  }
+]
