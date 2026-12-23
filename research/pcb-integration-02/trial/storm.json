@@ -1,0 +1,5 @@
+{
+  "people": {"Mara":"quay", "Oren":"loft", "Tess":"yard", "Lua":"smokehouse"},
+  "refuges": ["well", "smokehouse"],
+  "forecast": [0,2,4,7,10]
+}
