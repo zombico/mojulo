@@ -1,0 +1,12 @@
+*/*.html
+*.glb
+H17/*.png
+H18/*.png
+H18/head.json
+H18/profiles.json
+H14/results.json
+H15/results.json
+H16/results.json
+mid/evidence.json
+M09/Midgard-09.md
+H9/poses.json

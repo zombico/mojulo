@@ -1,0 +1,50 @@
+[
+  {
+    "operation": "Reused body and rig",
+    "builds": 1,
+    "updates": 1,
+    "vertices": 123987,
+    "bones": 37,
+    "profile": "athletic",
+    "experience": 13,
+    "familiar": 0.66,
+    "cautious": 0.631818634207456,
+    "identicalBytes": true
+  },
+  {
+    "operation": "Reused body and rig",
+    "builds": 2,
+    "updates": 3,
+    "vertices": 123987,
+    "bones": 37,
+    "profile": "heavyset",
+    "experience": 13,
+    "familiar": 0.66,
+    "cautious": 0.631818634207456,
+    "identicalBytes": true
+  },
+  {
+    "operation": "Reused body and rig",
+    "builds": 3,
+    "updates": 5,
+    "vertices": 123987,
+    "bones": 37,
+    "profile": "skinny",
+    "experience": 13,
+    "familiar": 0.66,
+    "cautious": 0.631818634207456,
+    "identicalBytes": true
+  },
+  {
+    "operation": "Reused body and rig",
+    "builds": 4,
+    "updates": 7,
+    "vertices": 123987,
+    "bones": 37,
+    "profile": "jacked",
+    "experience": 13,
+    "familiar": 0.66,
+    "cautious": 0.631818634207456,
+    "identicalBytes": true
+  }
+]

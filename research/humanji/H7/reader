@@ -1,0 +1,51 @@
+<nav><button onclick="show(0)">The scene</button><button onclick="show(1)">Change the take</button><button onclick="show(2)">What carries</button></nav>
+<article><h2>The second wink</h2><small>For a singing actor · The choir branch</small>
+<p>Jean has asked how she’ll know, if she takes another breath, that Iva is still waiting for her.</p>
+<p>“I’ll give you a wink.”</p>
+<p>“Which eye?”</p>
+<p>Iva has to try it.</p>
+<p>“That one.”</p>
+<p><i>She touches the corner of her right eye with the finger she’s just had under the cold tap. She’s left a little water there.</i></p>
+<p>“Now. In the event of my sudden death during the second verse, you’ll have to use your own discretion.”</p>
+<p><i>She gets as far as “death” without laughing. A small bright sound gets out on “during.” Both eyes go tight, the right one a little wet. Somewhere in that business she gives Jean the wink.</i></p>
+<p>“Did you get that?”</p>
+<p><i>She listens.</i></p>
+<p>“Well, there was one in there.”</p>
+<p><i>She lets her face come to rest. Both eyes open. She waits until Jean looks up.</i></p>
+<p><i>The right eye closes. Opens.</i></p>
+<p>“That much.”</p>
+<p><i>Jean sings. The low note goes on and on. At last she takes a breath.</i></p>
+<p><i>Iva keeps both eyes wide open.</i></p>
+<p><i>She has forgotten which one.</i></p>
+<p><i>Jean comes back in laughing on exactly the right note.</i></p>
+<button class=next onclick="show(1)">Change the take →</button></article>
+<article hidden><h2>What did Jean get?</h2><small>One beat · Eight possible histories</small>
+<p>Keep the cue they agreed on. Change what happens at the instant Iva tries it. These are stage directions in words.</p>
+<fieldset><legend>Iva’s side</legend>
+<label><input type=checkbox id=wet checked> The finger that touched her eye was wet.</label>
+<label><input type=checkbox id=laugh checked> The little laugh escapes.</label>
+<label><input type=checkbox id=signal checked> She tries to give the agreed wink.</label></fieldset>
+<label>Jean’s access <select id=view><option value=near>Right eye only</option><option value=both>Both eyes</option><option value=heard>Both eyes, mouth and sound</option><option value=close selected>Close enough to see the bead of water</option></select></label>
+<blockquote id=seen aria-live=polite></blockquote>
+<p id=answer></p>
+<details><summary>Which histories fit?</summary><ul id=options></ul></details>
+<h3>Try again after a clear beat</h3>
+<p id=retry></p><small>Assuming Jean keeps watching</small>
+<p id=timing></p>
+<button class=next onclick="show(2)">Read the study →</button></article>
+<article hidden><h2>A face can already be busy</h2>
+<p>In Humanji 06 a wet finger was unavailable for the page because Iva wanted the score dry. Here the finger carries water to her face. The same trace has a different consequence. A movement she means to make can disappear into a movement that’s already happening.</p>
+<h3>The body we kept</h3>
+<p>Iva’s broad face and two white streaks are there for continuity. Neither explains her conduct. Her little laugh after a serious word comes from the interview rehearsal in Midgard 07. I borrowed that habit for the conductor, who remains a separate version of Iva. Her agreement with Jean, the touch and the particular way her eyes close are new.</p>
+<p>The index comes from the hand selector. It chooses a contact at the tap and records which digit is wet. I supplied the touch at the eye. If the finger is damp, this Iva squeezes her right eye shut for the beat. If the laugh escapes, both eyes shut and her mouth lifts. An attempted wink closes just the right eye. Several causes can share one closure.</p>
+<h3>How much can a witness distinguish?</h3>
+<table><thead><tr><th>Evidence at one beat</th><th>Distinct readings of 8</th></tr></thead><tbody>
+<tr><td>Right eye</td><td>2</td></tr><tr><td>Both eyes</td><td>3</td></tr><tr><td>Both eyes, mouth and sound</td><td>3</td></tr><tr><td>All of those plus the water trace</td><td>5</td></tr></tbody></table>
+<p>In these eight authored possibilities the laugh always closes both eyes, so hearing it adds no distinction once both eyes are visible. That result belongs to these rules. It says nothing general about the value of sound.</p>
+<p>Even with every listed detail available, two histories produce the scene’s first visible beat. Take away the deliberate wink. Every outward fact stays the same. The intended signal makes no observable difference at that instant.</p>
+<h3>What time buys</h3>
+<p>Require one open beat before an isolated wink. With both eyes busy at beat one and open at beat two, the earliest fresh opportunity is beat three. The second closure can now be distinguished from the first. The decision to try again belongs to Iva. Whether Jean understands belongs to Jean.</p>
+<p>In a wider story a stray blink might mimic even the second attempt. The eight possibilities are a closed set, with no probabilities, eyelid mechanics or general facial inference. The last joke, the forgotten eye and Jean’s response are writing choices. This exercise measures differences in available evidence, not anyone’s feelings.</p>
+<h3>What to preserve</h3>
+<p>Save the agreement, what Iva attempted, and what Jean could actually witness separately. If the scene cuts after the first wink, leave Jean’s understanding open. The promise to wait still holds.</p>
+<button onclick="show(0)">Return to the scene</button></article>

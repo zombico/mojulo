@@ -1,0 +1,30 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Bellwater • The virtual producer</title><style>
+*{box-sizing:border-box}body{background:#151b1d;color:#f6efdd;font:16px/1.54 system-ui;max-width:1580px;padding:3vw;margin:auto}h1,h2{font:normal clamp(38px,5vw,68px)/1.05 Georgia;margin:18px 0}h2{font-size:29px}p{max-width:77ch;color:#c3cfca}small,th{font:600 12px/1.6 monospace;text-transform:uppercase;color:#e6bd78;letter-spacing:.09em}nav,header{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header{justify-content:space-between;border-bottom:1px solid #4f5b58;padding:15px 0}button{color:inherit;background:#243032;border:1px solid #586564;border-radius:4px;font:inherit;padding:8px 13px;cursor:pointer}button:hover,.on{background:#efc580;color:#1b2526}main,section{display:grid;grid-template-columns:1fr 1fr;gap:24px}article{min-width:0}img{width:100%;aspect-ratio:1.6;display:block}main{grid-template-columns:1.65fr 1fr;margin:24px 0}aside{background:#202a2d;padding:18px}table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid #435150;text-align:left;padding:12px 6px}section{margin:16px 0}#ledger{overflow:auto}#a,#b{white-space:pre-line}summary{cursor:pointer} @media(max-width:840px){main,section{grid-template-columns:1fr}body{padding:5vw}button{font-size:14px}nav{gap:4px}}
+</style><small>Mojulo &nbsp; / &nbsp; Studio Bible 02</small><h1>Who keeps the crossing?</h1>
+<p>Bellwater is in decline. Show that someone still cares for the route from the right stairs across the bridge to the arcade. Then withdraw electricity and preserve that journey.</p>
+<header><nav id=ways></nav><nav id=rounds></nav></header>
+<main><article><img id=art alt="Bellwater market crossing"><header><small id=caption></small><button onclick="see(-1)">Before this round</button><button onclick="see()">Kept image</button></header></article><aside><small id=label></small><h2 id=decision></h2><nav id=steps></nav><p id=why></p><small id=metric></small><p id=impact></p></aside></main>
+<h2>Two rounds of procurement</h2>
+<div id=ledger><table><thead><tr><th>Producer</th><th>Requests*</th><th>Slot changes</th><th>Full renders</th><th>Previews</th><th>Output MP</th><th>Log bytes</th></tr></thead><tbody id=cost></tbody></table></div>
+<p>*Individual requests for A and B, one bundle per round for C, including its mandatory confirmation. If every producer bundles by round and omits empty changes, the counts become 2, 2 and 1. All used two producer sessions or turns apiece and no same-round reissues. Output megapixels count rendered samples, not time or token spend.</p>
+<section><article><small>Blind art reading</small><h2>The warmer route won</h2><p id=a>@@review</p><p>Reading order, top to bottom<br>First round · B / C / A<br>Outage · C / A / B</p></article>
+<article><small>Fresh successor · notes only</small><h2>What the ledger preserved</h2><p id=b>@@successor</p><p>Trace order · B / C / A</p></article></section>
+<details><summary>Method and limits</summary><p>Three separate model contexts, two turns each. The same renderer allowed up to six trials then one full confirmation. A and B commissioned individual slot changes. C could try combinations at one third width and height. The outage was withheld until the first selections. The 3-digit codes denote lamps, route finish and arcade finish. The two warm results were identical in each round. The reviewer saw all three panels, so duplication could affect judgment. The observer and successor were separate model contexts. This is one trial with a fixed catalogue and no actual legacy database transactions or human playtest.</p></details>
+<script>
+const [d,pics]=PAYLOAD,by=id=>document.getElementById(id),ways=['A · Sequential','B · Dependencies','C · Sampling'],rounds=['Power available','Power withdrawn']
+let k=2,r=0
+function buttons(id,names,index,func){by(id).innerHTML=names.map((n,i)=>'<button class="'+(i===index?'on':'')+'" onclick="'+func+'('+i+')">'+n+'</button>').join('')}
+function way(i){k=i;see()}function round(i){r=i;see()}
+function see(i){
+ buttons('ways',ways,k,'way');buttons('rounds',rounds,r,'round')
+ const q=d['ABC'[k]][r],es=q.events;i=i??es.length-1
+ const e=i<0?{image:q.parent,code:q.parent,op:'parent',why:'The previous state, before this round’s work.'}:es[i]
+ buttons('steps',es.map((v,j)=>v.op==='keep'?'Keep':j+1),i,'see')
+ by('art').src=pics[e.image];by('label').textContent=ways[k]+' / '+rounds[r];by('caption').textContent=e.op+' · '+e.code+' / '+(e.op==='sample'?'480 × 300':'1440 × 900')
+ by('decision').textContent=({'000':'Original crossing','121':'Lamps lead the way','041':'A cool path in daylight','031':'Warm stone replaces light','021':'A gap in the route'})[e.code]||'Trial '+e.code
+ by('why').textContent=e.why;by('metric').textContent='Round result · '+q.writes+' changed slots'
+ by('impact').textContent=q.changed.toLocaleString()+' changed pixels from the previous state.'+(r?' After lamp removal alone, '+q.afterRemoval.toLocaleString()+' pixels differ.':'')
+}
+by('cost').innerHTML=Object.values(d).map((rows,i)=>'<tr><td>'+ways[i]+'</td>'+['requests','writes','full','low','mp','bytes'].map(key=>'<td>'+Number((rows[0][key]+rows[1][key]).toFixed(3))+'</td>').join('')+'</tr>').join('')
+see()
+</script></html>

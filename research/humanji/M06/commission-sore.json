@@ -1,0 +1,22 @@
+{
+  "fiction": {
+    "id": "fiction/1",
+    "scope": "all-procedural-worlds",
+    "inherited": true,
+    "notice": "All human inhabitants in Mojulo procedural simulations are fictional. Their identities, circumstances, relationships and appearances are procedurally generated. Any resemblance to an actual person, living or dead, is coincidental and unintended.",
+    "rawLikeness": "incidental",
+    "deliberateRealPersonBasis": false,
+    "identifiableOutput": "revise-before-reuse"
+  },
+  "inhabitants": [
+    {
+      "id": "Iva",
+      "origin": "procedural-fiction",
+      "realPersonBasis": false,
+      "identifiableOutput": false
+    }
+  ],
+  "commission": "An adult woman who makes beautiful things and has difficulty finishing them.",
+  "scene": "Alone, she can replace the tuning knob of an old radio with a button that reliably finds the same station. The knob works. Turning it hurts her sore thumb.",
+  "task": "Describe one choice and what happens a minute later. Stay with this room and this moment."
+}

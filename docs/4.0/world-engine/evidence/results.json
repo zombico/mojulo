@@ -1,0 +1,372 @@
+{
+  "random": {
+    "all": {
+      "n": 156,
+      "optimal": 5,
+      "blind": 3,
+      "gap": 7.638,
+      "worst": 31.212,
+      "danger": 57,
+      "found": 15,
+      "confirmed": 0,
+      "probes": 0,
+      "bytes": 328
+    },
+    "within": {
+      "n": 120,
+      "optimal": 4,
+      "blind": 3,
+      "gap": 6.481,
+      "worst": 24.229,
+      "danger": 39,
+      "found": 12,
+      "confirmed": 0,
+      "probes": 0,
+      "bytes": 328
+    },
+    "outside": {
+      "n": 36,
+      "optimal": 1,
+      "blind": 0,
+      "gap": 11.494,
+      "worst": 31.212,
+      "danger": 18,
+      "found": 3,
+      "confirmed": 0,
+      "probes": 0,
+      "bytes": 327
+    },
+    "shelter": {
+      "n": 52,
+      "optimal": 2,
+      "blind": 1,
+      "gap": 5.654,
+      "worst": 31.212,
+      "danger": 19,
+      "found": 5,
+      "confirmed": 0,
+      "probes": 0,
+      "bytes": 328
+    },
+    "listen": {
+      "n": 52,
+      "optimal": 1,
+      "blind": 1,
+      "gap": 8.641,
+      "worst": 23.99,
+      "danger": 19,
+      "found": 5,
+      "confirmed": 0,
+      "probes": 0,
+      "bytes": 328
+    },
+    "private": {
+      "n": 52,
+      "optimal": 2,
+      "blind": 1,
+      "gap": 8.619,
+      "worst": 24.973,
+      "danger": 19,
+      "found": 5,
+      "confirmed": 0,
+      "probes": 0,
+      "bytes": 328
+    }
+  },
+  "global": {
+    "all": {
+      "n": 156,
+      "optimal": 84,
+      "blind": 39,
+      "gap": 1.574,
+      "worst": 18.308,
+      "danger": 57,
+      "found": 12,
+      "confirmed": 0,
+      "probes": 8,
+      "bytes": 336
+    },
+    "within": {
+      "n": 120,
+      "optimal": 65,
+      "blind": 31,
+      "gap": 1.158,
+      "worst": 11.667,
+      "danger": 39,
+      "found": 6,
+      "confirmed": 0,
+      "probes": 8,
+      "bytes": 336
+    },
+    "outside": {
+      "n": 36,
+      "optimal": 19,
+      "blind": 8,
+      "gap": 2.961,
+      "worst": 18.308,
+      "danger": 18,
+      "found": 6,
+      "confirmed": 0,
+      "probes": 8,
+      "bytes": 336
+    },
+    "shelter": {
+      "n": 52,
+      "optimal": 26,
+      "blind": 15,
+      "gap": 0.892,
+      "worst": 7.071,
+      "danger": 19,
+      "found": 5,
+      "confirmed": 0,
+      "probes": 8,
+      "bytes": 336
+    },
+    "listen": {
+      "n": 52,
+      "optimal": 36,
+      "blind": 5,
+      "gap": 2.335,
+      "worst": 18.308,
+      "danger": 19,
+      "found": 2,
+      "confirmed": 0,
+      "probes": 8,
+      "bytes": 318
+    },
+    "private": {
+      "n": 52,
+      "optimal": 22,
+      "blind": 19,
+      "gap": 1.496,
+      "worst": 5.831,
+      "danger": 19,
+      "found": 5,
+      "confirmed": 0,
+      "probes": 8,
+      "bytes": 333
+    }
+  },
+  "nearest": {
+    "all": {
+      "n": 156,
+      "optimal": 129,
+      "blind": 82,
+      "gap": 0.434,
+      "worst": 6.655,
+      "danger": 57,
+      "found": 17,
+      "confirmed": 3,
+      "probes": 8,
+      "bytes": 336
+    },
+    "within": {
+      "n": 120,
+      "optimal": 102,
+      "blind": 76,
+      "gap": 0.318,
+      "worst": 4.308,
+      "danger": 39,
+      "found": 10,
+      "confirmed": 3,
+      "probes": 8,
+      "bytes": 336
+    },
+    "outside": {
+      "n": 36,
+      "optimal": 27,
+      "blind": 6,
+      "gap": 0.823,
+      "worst": 6.655,
+      "danger": 18,
+      "found": 7,
+      "confirmed": 0,
+      "probes": 8,
+      "bytes": 336
+    },
+    "shelter": {
+      "n": 52,
+      "optimal": 47,
+      "blind": 29,
+      "gap": 0.255,
+      "worst": 5.29,
+      "danger": 19,
+      "found": 6,
+      "confirmed": 1,
+      "probes": 8,
+      "bytes": 336
+    },
+    "listen": {
+      "n": 52,
+      "optimal": 43,
+      "blind": 25,
+      "gap": 0.341,
+      "worst": 4.308,
+      "danger": 19,
+      "found": 6,
+      "confirmed": 1,
+      "probes": 8,
+      "bytes": 328
+    },
+    "private": {
+      "n": 52,
+      "optimal": 39,
+      "blind": 28,
+      "gap": 0.707,
+      "worst": 6.655,
+      "danger": 19,
+      "found": 5,
+      "confirmed": 1,
+      "probes": 8,
+      "bytes": 336
+    }
+  },
+  "spread": {
+    "all": {
+      "n": 156,
+      "optimal": 130,
+      "blind": 69,
+      "gap": 0.523,
+      "worst": 7.071,
+      "danger": 57,
+      "found": 19,
+      "confirmed": 4,
+      "probes": 29,
+      "bytes": 336
+    },
+    "within": {
+      "n": 120,
+      "optimal": 109,
+      "blind": 64,
+      "gap": 0.26,
+      "worst": 5.188,
+      "danger": 39,
+      "found": 9,
+      "confirmed": 4,
+      "probes": 29,
+      "bytes": 336
+    },
+    "outside": {
+      "n": 36,
+      "optimal": 21,
+      "blind": 5,
+      "gap": 1.4,
+      "worst": 7.071,
+      "danger": 18,
+      "found": 10,
+      "confirmed": 0,
+      "probes": 29,
+      "bytes": 335
+    },
+    "shelter": {
+      "n": 52,
+      "optimal": 48,
+      "blind": 32,
+      "gap": 0.508,
+      "worst": 7.071,
+      "danger": 19,
+      "found": 6,
+      "confirmed": 1,
+      "probes": 29,
+      "bytes": 336
+    },
+    "listen": {
+      "n": 52,
+      "optimal": 42,
+      "blind": 22,
+      "gap": 0.534,
+      "worst": 5.822,
+      "danger": 19,
+      "found": 7,
+      "confirmed": 2,
+      "probes": 26,
+      "bytes": 328
+    },
+    "private": {
+      "n": 52,
+      "optimal": 40,
+      "blind": 15,
+      "gap": 0.526,
+      "worst": 4.695,
+      "danger": 19,
+      "found": 6,
+      "confirmed": 1,
+      "probes": 22,
+      "bytes": 336
+    }
+  },
+  "sentinel": {
+    "all": {
+      "n": 156,
+      "optimal": 127,
+      "blind": 71,
+      "gap": 0.609,
+      "worst": 7.071,
+      "danger": 57,
+      "found": 19,
+      "confirmed": 3,
+      "probes": 24,
+      "bytes": 334
+    },
+    "within": {
+      "n": 120,
+      "optimal": 108,
+      "blind": 66,
+      "gap": 0.261,
+      "worst": 5.188,
+      "danger": 39,
+      "found": 10,
+      "confirmed": 3,
+      "probes": 24,
+      "bytes": 334
+    },
+    "outside": {
+      "n": 36,
+      "optimal": 19,
+      "blind": 5,
+      "gap": 1.768,
+      "worst": 7.071,
+      "danger": 18,
+      "found": 9,
+      "confirmed": 0,
+      "probes": 23,
+      "bytes": 331
+    },
+    "shelter": {
+      "n": 52,
+      "optimal": 46,
+      "blind": 32,
+      "gap": 0.71,
+      "worst": 7.071,
+      "danger": 19,
+      "found": 6,
+      "confirmed": 1,
+      "probes": 24,
+      "bytes": 331
+    },
+    "listen": {
+      "n": 52,
+      "optimal": 41,
+      "blind": 24,
+      "gap": 0.537,
+      "worst": 5.822,
+      "danger": 19,
+      "found": 7,
+      "confirmed": 1,
+      "probes": 21,
+      "bytes": 328
+    },
+    "private": {
+      "n": 52,
+      "optimal": 40,
+      "blind": 15,
+      "gap": 0.579,
+      "worst": 4.695,
+      "danger": 19,
+      "found": 6,
+      "confirmed": 1,
+      "probes": 19,
+      "bytes": 334
+    }
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "name": "The Chain Toll",
+  "principle": "A courier who commits the roll to passing the toll chain must trust their running pace at the second bell.",
+  "routes": [
+    {"name": "Chain Slip", "x": -3, "intent": "Run the exposed slip and spend the roll just before the chain sweeps across it, then take the ferry gate at a run."},
+    {"name": "Weighhouse Walk", "x": 3, "intent": "Follow the covered scales through the bell strike and keep the roll in reserve for a mistimed approach."}
+  ],
+  "blocks": [
+    {"x": [-8.95,-4.15], "y": [-3.8,2.6], "h": 1.15},
+    {"x": [-1.9,1.45], "y": [-6,-2.6], "h": 0.85},
+    {"x": [-1.9,1.45], "y": [2.6,6.25], "h": 1.25},
+    {"x": [4.65,8.95], "y": [-5.5,-1.95], "h": 1.4},
+    {"x": [4.65,8.95], "y": [1.05,5.7], "h": 1.4}
+  ],
+  "gaps": [
+    {"x": [-1.9,1.45], "y": [-2.6,2.6]},
+    {"x": [4.65,9], "y": [-1.95,1.05]}
+  ],
+  "shelters": [
+    {"x": [1.45,4.65], "y": [-1.95,1.05]}
+  ],
+  "sentries": [
+    {"x": [-4.15,-1.9], "y": [-0.65,0.91], "height": 0.72, "period": 180, "phase": 80, "on": 56},
+    {"x": [-4.15,-1.9], "y": [3.55,5.5], "height": 0.85, "period": 90, "phase": 65, "on": 40},
+    {"x": [1.45,4.65], "y": [-3.8,3.8], "height": 0.8, "period": 150, "phase": 48, "on": 23}
+  ],
+  "prediction": "With uninterrupted north input, a roll near frame 106 clears Chain Slip while a roll ten frames earlier fails. Weighhouse Walk clears without rolling.",
+  "risk": "The covered walk may feel automatic once players discover that steady running puts them under the roof throughout the strike."
+}

@@ -1,0 +1,51 @@
+First option each turn
+
+The last boat before freeze-up. Your brother holds Ma’s ashes in her good biscuit tin. He stayed to nurse her. You came back yesterday.
+At the reed beds. 5 bends left. 3 more pulls to reach Ma’s service. Otherwise you’ll sleep on the island.
+Pull for town / Ask about her last day / Scatter her ashes here
+
+The oar catches in a raft of leaves. Your brother clears it with his boot.
+At the mill race. 4 bends left. 2 more pulls to reach Ma’s service. Otherwise you’ll sleep on the island.
+Pull for town / Ask about her last day / Scatter her ashes here
+
+You pull hard enough to split the seam of your coat. He sees it go.
+At the deep pool. 3 bends left. 1 more pull to reach Ma’s service. Otherwise you’ll sleep on the island.
+Pull for town / Ask about her last day / Scatter her ashes here
+
+You’ve made the town current. You’ll be in time for the service.
+At the net poles. 2 bends left. Town is certain. Each pull brings you closer to the chapel.
+Pull for town / Ask about her last day / Scatter her ashes here
+
+You pass the long queue at the public steps.
+At the ferry chain. 1 bends left. Town is certain. Each pull brings you closer to the chapel.
+Pull for town / Ask about her last day / Scatter her ashes here
+
+You bring her boat right up to the chapel wall.
+The sexton lifts a square of oak. The tin fits with an inch to spare. Your brother goes out alone for a smoke.
+Under the chapel floor
+
+Last option each turn
+
+The last boat before freeze-up. Your brother holds Ma’s ashes in her good biscuit tin. He stayed to nurse her. You came back yesterday.
+At the reed beds. 5 bends left. 3 more pulls to reach Ma’s service. Otherwise you’ll sleep on the island.
+Pull for town / Ask about her last day / Scatter her ashes here
+
+A thread of ash catches on each reed.
+At the mill race. 4 bends left. 3 more pulls to reach Ma’s service. Otherwise you’ll sleep on the island.
+Pull for town / Ask about her last day
+
+“She asked me to wash her hair. I did it twice, just to keep her talking.”
+At the deep pool. 3 bends left. 3 more pulls to reach Ma’s service. Otherwise you’ll sleep on the island.
+Pull for town / Ask what he needs
+
+“A bed where I can’t hear that little bell. Sometimes I still get up to answer it.”
+At the net poles. 2 bends left. You’ll miss the service and sleep in the island hut.
+Pull for town / Offer him your room
+
+“That narrow thing? You still got the stars stuck on the ceiling?”
+At the ferry chain. 1 bends left. You’ll miss the service and sleep in the island hut.
+Pull for town / Ask him to stay till spring
+
+“I’d like that. What about your landlord?”
+From the island hut you can just hear the hymns. You melt snow in the tin. He starts making plans for a garden.
+At the island stove

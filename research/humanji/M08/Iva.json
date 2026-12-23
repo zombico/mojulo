@@ -1,0 +1,171 @@
+{
+  "fiction": {
+    "id": "fiction/1",
+    "scope": "all-procedural-worlds",
+    "inherited": true,
+    "notice": "All human inhabitants in Mojulo procedural simulations are fictional. Their identities, circumstances, relationships and appearances are procedurally generated. Any resemblance to an actual person, living or dead, is coincidental and unintended.",
+    "rawLikeness": "incidental",
+    "deliberateRealPersonBasis": false,
+    "identifiableOutput": "revise-before-reuse"
+  },
+  "inhabitants": [
+    {
+      "id": "Iva",
+      "origin": "procedural-fiction",
+      "realPersonBasis": false,
+      "identifiableOutput": false
+    }
+  ],
+  "sheet": [
+    {
+      "says": "Iva is thirty-eight, with a broad face, a short neck and two white streaks above her ears.",
+      "kind": "trait",
+      "basis": "inferred"
+    },
+    {
+      "says": "She dyes the rest of her hair darker to show off the white.",
+      "kind": "habit",
+      "basis": "inferred"
+    },
+    {
+      "says": "She likes the way she carries speed downhill on her bicycle.",
+      "kind": "like",
+      "basis": "inferred"
+    },
+    {
+      "says": "She goes round the reservoir again to see how far she can coast.",
+      "kind": "habit",
+      "basis": "inferred"
+    },
+    {
+      "says": "She adjusts a rubbing brake the day she hears it.",
+      "kind": "habit",
+      "basis": "inferred"
+    },
+    {
+      "says": "She can sleep hard in her jeans. The crease on her cheek lasts for an hour.",
+      "kind": "habit",
+      "basis": "inferred"
+    },
+    {
+      "says": "She enjoys tracking a household hum to its source.",
+      "kind": "like",
+      "basis": "inferred"
+    },
+    {
+      "says": "She does the crossword in ink and sometimes looks up an answer.",
+      "kind": "habit",
+      "basis": "inferred"
+    },
+    {
+      "says": "She handles bookings and reconciles charges for a two-pad rink.",
+      "kind": "trait",
+      "basis": "inferred"
+    },
+    {
+      "says": "She caught a duplicate ice charge by checking the key log after her first explanation fell apart.",
+      "kind": "past",
+      "basis": "inferred"
+    },
+    {
+      "says": "She wants the permanent operations job partly for the income.",
+      "kind": "want",
+      "basis": "inferred"
+    },
+    {
+      "says": "She wants the authority to close the building herself.",
+      "kind": "want",
+      "basis": "inferred"
+    },
+    {
+      "says": "She worries that a change of ownership could price her out of her apartment.",
+      "kind": "fear",
+      "basis": "inferred"
+    },
+    {
+      "says": "She resents giving up Saturday swims for weekend duty.",
+      "kind": "dislike",
+      "basis": "inferred"
+    },
+    {
+      "says": "She can puncture her own certainty aloud. “There goes my very good explanation.”",
+      "kind": "speech",
+      "basis": "inferred"
+    },
+    {
+      "says": "She gives small domestic exceptions the language of municipal government.",
+      "kind": "speech",
+      "basis": "inferred"
+    },
+    {
+      "says": "She sometimes gives a bright little laugh after a serious word when rehearsing.",
+      "kind": "speech",
+      "basis": "inferred"
+    },
+    {
+      "says": "She writes reminders on her wrist.",
+      "kind": "habit",
+      "basis": "inferred"
+    },
+    {
+      "says": "She has toured both empty buildings rehearsing the closing announcement for the pleasure of hearing it carry.",
+      "kind": "secret",
+      "basis": "inferred"
+    },
+    {
+      "says": "She can swim eight lengths comfortably and ten if she swallows her pride and starts slowly.",
+      "kind": "trait",
+      "basis": "inferred"
+    },
+    {
+      "says": "She likes the pull across her back in the pool.",
+      "kind": "like",
+      "basis": "inferred"
+    },
+    {
+      "says": "She would like the scale to say what it said in April.",
+      "kind": "want",
+      "basis": "inferred"
+    },
+    {
+      "says": "She checks how she looks from her good side and sometimes prefers the unguarded picture.",
+      "kind": "habit",
+      "basis": "inferred"
+    },
+    {
+      "says": "She reads old street directories for traces of buried creeks.",
+      "kind": "like",
+      "basis": "inferred"
+    },
+    {
+      "says": "She believes every east-end diagonal follows water. Her own map contains a counterexample.",
+      "kind": "trait",
+      "basis": "inferred"
+    },
+    {
+      "says": "She keeps a bus transfer at the page of her childhood apartment. She misses the smells on the landing.",
+      "kind": "bond",
+      "basis": "inferred"
+    },
+    {
+      "says": "She has no wish to move back to the old building.",
+      "kind": "dislike",
+      "basis": "inferred"
+    },
+    {
+      "says": "She submitted the operations application and said yes to weekends. The outcome is unknown.",
+      "kind": "past",
+      "basis": "inferred"
+    },
+    {
+      "says": "Cold salted potatoes straight from the saucepan.",
+      "kind": "like",
+      "basis": "inferred"
+    },
+    {
+      "says": "She eats on the couch but forbids herself to eat in bed.",
+      "kind": "habit",
+      "basis": "inferred"
+    }
+  ]
+}

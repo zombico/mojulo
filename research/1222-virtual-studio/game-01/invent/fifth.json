@@ -1,0 +1,11 @@
+{
+  "name": "Pole Vault",
+  "idea": "Line up a vault with quick ground corrections, then commit to the takeoff direction. A tall single jump carries the runner over obstacles with little steering until touchdown. A short roll gives a way to dodge without leaving the approach lane.",
+  "prediction": "At 60 Hz, reversing at frame 40 will reverse travel within 6 frames on the ground. A single held jump will rise above 1.9 m. No other profile meets both thresholds. At full run, holding reverse immediately after takeoff should still leave the runner moving forward at the apex.",
+  "base": "X",
+  "patch": {
+    "ground": {"run": 5.1, "sprint": 7.2, "accel": 65, "decel": 85, "turn": 1620},
+    "jump": {"commit": 5, "height": 2.2, "gRise": 24, "gFall": 38, "air": 0.045, "land": 6},
+    "dodge": {"frames": 30, "speed": 3.6}
+  }
+}

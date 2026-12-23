@@ -1,0 +1,83 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mojulo • PCB 02</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101720;color:#eff2f5;font:15px/1.45 system-ui;--e:#74dbbc;--s:#a2baff;--both:#ffcc79;--line:#34414e}header,nav,.tools,.key{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{padding:16px 24px;justify-content:space-between;border-bottom:1px solid var(--line)}h1{font:500 24px Georgia;margin:0}small,.tag{font:11px/1.6 monospace;letter-spacing:1.3px;color:#a2b0bc;text-transform:uppercase}button,select{background:#18232e;color:#eef4fa;border:1px solid #40505f;padding:8px 13px;border-radius:6px;cursor:pointer;font:inherit}button:hover,select:hover{border-color:#fff}button[aria-pressed=true]{background:#ebefe9;color:#12222c}main{display:grid;grid-template-columns:minmax(0,1fr) 344px;height:calc(100dvh - 85px);min-height:520px}section{display:flex;flex-direction:column;min-width:0}.tools,.key{padding:13px 20px;font-size:13px}.key{justify-content:center;gap:20px;border-top:1px solid var(--line)}#pick{max-width:200px}#map{flex:1;width:100%;min-height:0;cursor:grab;touch-action:none;background:radial-gradient(#ffffff12 .85px,transparent 1px) 0 0/18px 18px}aside{overflow:auto;background:#151f2a;padding:24px 22px;border-left:1px solid var(--line);font-size:14px}h2{font:500 26px/1.14 Georgia;margin:9px 0 16px}h3{font-size:16px;margin:6px 0}p{color:#c8d3dc;margin:6px 0 16px}.earth{color:var(--e)}.sky{color:var(--s)}.both{color:var(--both)}article{border-top:1px solid var(--line);padding:15px 0 5px}.jump{display:block;text-align:left;width:100%;margin:6px 0;font-size:13px}.jump span{display:block;color:#c0ced9;margin-top:4px}summary{cursor:pointer;color:#bcc7d4;font-size:12px}details{margin-bottom:10px;overflow-wrap:anywhere}a{color:#a8cafd;display:block;font:12px/1.6 monospace;margin:6px 0}.node{cursor:pointer}.node:hover rect,.node:focus rect{stroke:white;stroke-width:2}.node text{pointer-events:none;font:600 13px system-ui;fill:#f3f5fa}.tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:15px}.tiles div{background:#202d39;padding:10px;border-radius:6px;font-size:12px;color:#cdd8e0}.tiles b{display:block;font-size:22px;color:white}#note{margin-left:auto;color:#aab9c7}button:focus-visible{outline:2px solid #fff}@media(max-width:850px){main{display:block;height:auto}section{height:74vh}aside{border:0;border-top:1px solid var(--line)}header{padding:12px 15px}.key{gap:10px}.tools{padding:10px}#note{display:none}nav button{font-size:13px}}
+#rounds button[aria-pressed=true]{background:#ffcc79}#rounds button{font-size:14px}label{cursor:pointer}input{accent-color:#ffcc79}.tools{gap:7px}@media(min-width:851px) and (max-width:1050px){main{height:calc(100dvh - 134px)}}
+</style>
+<header><div><small>Mojulo &nbsp; / &nbsp; PCB 02 &nbsp; · &nbsp; ed607def1</small><h1>After one exchange</h1></div><div id="rounds"><button>01 &nbsp; Independent</button> <button>02 &nbsp; Revised</button></div><nav><button>Overlay</button><button>Earth</button><button>Sky</button></nav></header>
+<main><section><div class="tools"><select id="pick" aria-label="Inspect a function"></select><button id="minus" aria-label="Zoom out">−</button><button id="plus" aria-label="Zoom in">+</button><button id="fit">Reset</button><label><input type="checkbox" id="diff"> Show changes</label><span id="note">Drag to pan</span></div>
+<svg id="map" aria-label="Directed function graph"></svg>
+<div class="key"><span class="earth">● Earth</span><span class="sky">● Sky</span><span class="both">● Matched</span><span>→ Provider to recipient</span></div></section><aside id="info"></aside></main>
+<script>
+const rounds=__BOARD__;let data=rounds[1],round=1;
+const $=id=>document.getElementById(id),svg=$('map'),info=$('info'),pick=$('pick'),esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+let mode=0,current='',model,box,full;
+const colors={earth:'#74dbbc',sky:'#a2baff',both:'#ffcc79'};
+const match=n=>n.earth&&n.sky&&data.align.matches.find(m=>m[0]===n.earth.id);
+const name=n=>match(n)?.[2]||Object.values(n)[0].label;
+function wrap(s){let lines=[''];for(const w of s.split(' ')){if((lines.at(-1)+' '+w).length>19&&lines.at(-1))lines.push(w);else lines[lines.length-1]+=(lines.at(-1)?' ':'')+w}return lines}
+function view(){svg.setAttribute('viewBox',box.join(' '))}
+function openMode(k){
+ document.querySelectorAll('#rounds button').forEach((b,i)=>{
+   b.setAttribute('aria-pressed',i===round);
+   b.onclick=()=>{let prior=current;round=i;data=rounds[i];openMode(mode);if(prior&&model.nodes[prior])select(prior)}
+ });
+ mode=k;model=data.models[k];current='';
+ document.querySelectorAll('nav button').forEach((b,i)=>{b.setAttribute('aria-pressed',i===k);b.onclick=()=>openMode(i)});
+ const p=Object.values(model.points);full=[0,0,Math.max(...p.map(v=>v[0]))+88,Math.max(...p.map(v=>v[1]))+42];box=full.slice();view();
+ pick.innerHTML='<option value="">All functions</option>'+Object.entries(model.nodes).sort((a,b)=>name(a[1]).localeCompare(name(b[1]))).map(([id,n])=>'<option value="'+esc(id)+'">'+esc(name(n))+'</option>').join('');
+ draw()
+}
+function draw(){
+ const {nodes,edges,points}=model,near=new Set([current]),active=([a,b,links,changed])=>current?[a,b].includes(current):!$('diff').checked||changed;
+ pick.value=current;
+ let out='<defs>'+Object.entries(colors).map(([k,c])=>'<marker id="'+k+'" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="'+c+'"/></marker>').join('')+'</defs>';
+ for(const arc of edges.slice().sort((a,b)=>Number(active(a))-Number(active(b)))){
+  const [a,b,links]=arc,on=active(arc);if(on){near.add(a);near.add(b)}
+  let [x,y]=points[a],[u,v]=points[b],dx=u-x,dy=v-y,d=Math.hypot(dx,dy)||1;
+  const k=links.some(l=>l.layer!==links[0].layer)?'both':links[0].layer;
+  const bend=edges.some(([i,j])=>i===b&&j===a)?24:0;
+  const clip=(i,j)=>1/Math.max(Math.abs(i)/73,Math.abs(j)/26);
+  const tx=-dy/d*bend,ty=dx/d*bend,fa=clip(dx+tx*2,dy+ty*2),fb=clip(dx-tx*2,dy-ty*2);
+  out+='<path d="M'+(x+fa*(dx+2*tx))+' '+(y+fa*(dy+2*ty))+' Q'+((x+u)/2+tx)+' '+((y+v)/2+ty)+' '+(u-fb*(dx-2*tx))+' '+(v-fb*(dy-2*ty))+'" fill="none" stroke="'+colors[k]+'" stroke-width="'+(on&&(current||k==='both')?2.5:1.5)+'" opacity="'+(on?current||k==='both'?1:.56:.07)+'" marker-end="url(#'+k+')"><title>'+esc(links.map(e=>e.relation).join(' / '))+'</title></path>'
+ }
+ for(const [id,n] of Object.entries(nodes)){
+  let [x,y]=points[id],k=match(n)?'both':Object.keys(n)[0],lines=wrap(name(n));
+  out+='<g class="node" tabindex="0" role="button" aria-label="'+esc(name(n))+'" data-key="'+esc(id)+'" transform="translate('+x+' '+y+')" opacity="'+(near.has(id)||(!current&&model.unique.includes(id))?1:.12)+'"><rect x="-70" y="-23" width="140" height="46" rx="8" stroke="'+colors[k]+'" stroke-width="'+(current===id||($('diff').checked&&model.unique.includes(id))?3:1.2)+'" fill="'+(current===id?'#374353':'#192530')+'"/><circle cx="-61" cy="-14" r="3" fill="'+colors[k]+'"/>'+lines.map((l,i)=>'<text text-anchor="middle" y="'+(4+(i-(lines.length-1)/2)*(lines.length>2?13:15))+'" '+(l.length>16?'textLength="116" lengthAdjust="spacingAndGlyphs"':'')+'>'+esc(l)+'</text>').join('')+'</g>'
+ }
+ svg.innerHTML=out;
+ const link=(id,desc='')=>'<button class="jump" data-key="'+esc(id)+'">'+esc(name(nodes[id]))+desc+'</button>';
+ const sources=e=>e.evidence.length?'<details><summary>Source paths ('+e.evidence.length+')</summary>'+e.evidence.map(p=>'<a target="_blank" rel="noopener" href="https://github.com/zombico/mojulo/blob/ed607def1415134bbcd6b394eca8bb50f33453f4/'+encodeURI(p)+'">'+esc(p)+'</a>').join('')+'</details>':'';
+ if(current){
+  const n=nodes[current],m=match(n);
+  info.innerHTML='<button id="back">← Overview</button><h2>'+esc(name(n))+'</h2>'+(m?'<small class="both">'+esc(m[3])+' match</small><p>'+esc(m[4])+'</p>':'')+Object.entries(n).map(([k,a])=>'<article><small class="'+k+'">'+k+' · '+esc(a.status)+'</small><h3>'+esc(a.label)+'</h3><p>'+esc(a.purpose)+'</p>'+sources(a)+'</article>').join('')+
+  ['Incoming','Outgoing'].map((t,i)=>'<article><small>'+t+'</small>'+ (edges.filter(e=>e[1-i]===current).map(e=>link(e[i],e[2].map(l=>'<span><b class="'+l.layer+'">'+l.layer+' · '+esc(l.status)+'</b><br>'+esc(l.relation)+'</span>').join(''))+e[2].map(sources).join('')).join('')||'<p>None recorded</p>')+'</article>').join('');
+  $('back').onclick=()=>openMode(mode)
+ }else{
+  const text=data.align.intro[mode],s=data.stats[mode===1?'earth':'sky'];
+  let numbers=mode?[[s.nodes,'Functions'],[s.edges,'Links'],[s.joins,'Multiple inputs'],[s.branches,'Multiple outputs']]:[[data.stats.earth.nodes,'Earth functions'],[data.stats.sky.nodes,'Sky functions'],[data.stats.aligned.aligned,'Matched pairs'],[data.stats.aligned.direct.length,'Shared links']];
+  info.innerHTML='<small>Round &nbsp; / &nbsp; 0'+(round+1)+'</small><h2>'+esc(text.title)+'</h2><div class="tiles">'+numbers.map(([v,t])=>'<div><b>'+v+'</b>'+t+'</div>').join('')+'</div><p>'+esc(text.body)+'</p><article><small>Inspect</small>'+text.picks.map(id=>link(id)).join('')+'</article><article><small>Reading the map</small><p>Positions are fixed across rounds. Show changes highlights endpoint pairs unique to this round and outlines unique nodes. In Overlay, changes in pairing can move links. Use Earth or Sky to inspect original edits. A gold link joins the same matched endpoints in the same direction. Inspect the two meanings before treating them as equivalent. Unmatched functions may reflect different levels of detail.</p><p>Source links open the pinned checkout online.</p></article>'
+ }
+ if(!current&&round&&mode===0){
+ const detail=document.createElement('article');
+ detail.innerHTML='<small>Test the mapping</small><p>Holding the old five matches fixed leaves two pieces and one common arrow. The seven strongest revised matches join all three studies, with one common arrow. Five more tentative pairs raise the common count to seven.</p><p>In round 1 detail selection was the only connection to the cliff. Sky now includes contact too. Select Contact query to trace this second route.</p>';
+ info.insertBefore(detail,info.lastElementChild)
+}
+if(!current&&$('diff').checked){
+ const count=model.edges.filter(e=>e[3]).length;
+ info.insertAdjacentHTML('afterbegin','<article><small>'+(round?'Added':'Removed')+' in round 2</small><h3>'+model.unique.length+' nodes · '+count+' links</h3>'+model.unique.map(id=>link(id)).join('')+'</article>')
+}
+info.scrollTop=0;
+}
+function select(id){if(!id)return openMode(mode);current=id;const [x,y]=model.points[id];if(box[2]<full[2]){box[0]=x-box[2]/2;box[1]=y-box[3]/2;view()}draw()}
+$('diff').onchange=()=>{current='';draw()};
+pick.onchange=()=>select(pick.value);
+let drag,moved=false;
+svg.onpointerdown=e=>{moved=false;drag=[e.clientX,e.clientY,...box]};
+window.onpointermove=e=>{if(!drag)return;let dx=e.clientX-drag[0],dy=e.clientY-drag[1];if(Math.hypot(dx,dy)>4)moved=true;let scale=svg.getScreenCTM().a;box[0]=drag[2]-dx/scale;box[1]=drag[3]-dy/scale;view()};
+window.onpointerup=window.onpointercancel=()=>drag=null;
+document.addEventListener('click',e=>{let a=e.target.closest('[data-key]');if(a&&(!moved||!svg.contains(a)))select(a.dataset.key);moved=false});
+svg.onpointercancel=()=>drag=null;
+document.onkeydown=e=>{if(e.key==='Escape')openMode(mode);if(e.key==='Enter'&&e.target.matches('.node'))select(e.target.dataset.key)};
+function zoom(f){const [x,y,w,h]=box;if(w*f<full[2]*.15||w*f>full[2]*1.5)return;box=[x+w*(1-f)/2,y+h*(1-f)/2,w*f,h*f];view()}
+$('plus').onclick=()=>zoom(.75);$('minus').onclick=()=>zoom(4/3);$('fit').onclick=()=>openMode(mode);openMode(0)
+</script></html>

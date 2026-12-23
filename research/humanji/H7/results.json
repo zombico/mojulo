@@ -1,0 +1,448 @@
+{
+  "fiction": {
+    "id": "fiction/1",
+    "scope": "all-procedural-worlds",
+    "inherited": true,
+    "notice": "All human inhabitants in Mojulo procedural simulations are fictional. Their identities, circumstances, relationships and appearances are procedurally generated. Any resemblance to an actual person, living or dead, is coincidental and unintended.",
+    "rawLikeness": "incidental",
+    "deliberateRealPersonBasis": false,
+    "identifiableOutput": "revise-before-reuse"
+  },
+  "inhabitants": [
+    {
+      "id": "Iva",
+      "origin": "procedural-fiction",
+      "realPersonBasis": false,
+      "identifiableOutput": false
+    },
+    {
+      "id": "Jean",
+      "origin": "procedural-fiction",
+      "realPersonBasis": false,
+      "identifiableOutput": false
+    }
+  ],
+  "face": {
+    "bearer": "Iva",
+    "shape": "broad face",
+    "temples": "white streaks",
+    "repertoire": "A small bright laugh sometimes escapes after a serious word."
+  },
+  "views": {
+    "near": [
+      "right"
+    ],
+    "both": [
+      "right",
+      "left"
+    ],
+    "heard": [
+      "right",
+      "left",
+      "mouth",
+      "sound"
+    ],
+    "close": [
+      "right",
+      "left",
+      "cheek",
+      "mouth",
+      "sound"
+    ]
+  },
+  "counts": {
+    "near": 2,
+    "both": 3,
+    "heard": 3,
+    "close": 5
+  },
+  "takes": [
+    {
+      "wet": false,
+      "laugh": false,
+      "signal": false,
+      "late": false,
+      "beats": [
+        {
+          "right": "open",
+          "left": "open",
+          "cheek": "dry",
+          "mouth": "still",
+          "sound": "quiet"
+        },
+        {
+          "right": "open",
+          "left": "open",
+          "cheek": "dry",
+          "mouth": "still",
+          "sound": "quiet"
+        },
+        {
+          "right": "open",
+          "left": "open",
+          "cheek": "dry",
+          "mouth": "still",
+          "sound": "quiet"
+        },
+        {
+          "right": "open",
+          "left": "open",
+          "cheek": "dry",
+          "mouth": "still",
+          "sound": "quiet"
+        },
+        {
+          "right": "open",
+          "left": "open",
+          "cheek": "dry",
+          "mouth": "still",
+          "sound": "quiet"
+        }
+      ]
+    },
+    {
+      "wet": false,
+      "laugh": false,
+      "signal": true,
+      "late": false,
+      "beats": [
+        {
+          "right": "open",
+          "left": "open",
+          "cheek": "dry",
+          "mouth": "still",
+          "sound": "quiet"
+        },
+        {
+          "right": "shut",
+          "left": "open",
+          "cheek": "dry",
+          "mouth": "still",
+          "sound": "quiet"
+        },
+        {
+          "right": "open",
+          "left": "open",
+          "cheek": "dry",
+          "mouth": "still",
+          "sound": "quiet"
+        },
+        {
+          "right": "open",
+          "left": "open",
+          "cheek": "dry",
+          "mouth": "still",
+          "sound": "quiet"
+        },
+        {
+          "right": "open",
+          "left": "open",
+          "cheek": "dry",
+          "mouth": "still",
+          "sound": "quiet"
+        }
+      ]
+    },
+    {
+      "wet": false,
+      "laugh": true,
+      "signal": false,
+      "late": false,
+      "beats": [
+        {
+          "right": "open",
+          "left": "open",
+          "cheek": "dry",
+          "mouth": "still",
+          "sound": "quiet"
+        },
+        {
+          "right": "shut",
+          "left": "shut",
+          "cheek": "dry",
+          "mouth": "corners lift",
+          "sound": "small laugh"
+        },
+        {
+          "right": "open",
+          "left": "open",
+          "cheek": "dry",
+          "mouth": "still",
+          "sound": "quiet"
+        },
+        {
+          "right": "open",
+          "left": "open",
+          "cheek": "dry",
+          "mouth": "still",
+          "sound": "quiet"
+        },
+        {
+          "right": "open",
+          "left": "open",
+          "cheek": "dry",
+          "mouth": "still",
+          "sound": "quiet"
+        }
+      ]
+    },
+    {
+      "wet": false,
+      "laugh": true,
+      "signal": true,
+      "late": false,
+      "beats": [
+        {
+          "right": "open",
+          "left": "open",
+          "cheek": "dry",
+          "mouth": "still",
+          "sound": "quiet"
+        },
+        {
+          "right": "shut",
+          "left": "shut",
+          "cheek": "dry",
+          "mouth": "corners lift",
+          "sound": "small laugh"
+        },
+        {
+          "right": "open",
+          "left": "open",
+          "cheek": "dry",
+          "mouth": "still",
+          "sound": "quiet"
+        },
+        {
+          "right": "open",
+          "left": "open",
+          "cheek": "dry",
+          "mouth": "still",
+          "sound": "quiet"
+        },
+        {
+          "right": "open",
+          "left": "open",
+          "cheek": "dry",
+          "mouth": "still",
+          "sound": "quiet"
+        }
+      ]
+    },
+    {
+      "wet": true,
+      "laugh": false,
+      "signal": false,
+      "late": false,
+      "beats": [
+        {
+          "right": "open",
+          "left": "open",
+          "cheek": "bead",
+          "mouth": "still",
+          "sound": "quiet"
+        },
+        {
+          "right": "shut",
+          "left": "open",
+          "cheek": "bead",
+          "mouth": "still",
+          "sound": "quiet"
+        },
+        {
+          "right": "open",
+          "left": "open",
+          "cheek": "bead",
+          "mouth": "still",
+          "sound": "quiet"
+        },
+        {
+          "right": "open",
+          "left": "open",
+          "cheek": "bead",
+          "mouth": "still",
+          "sound": "quiet"
+        },
+        {
+          "right": "open",
+          "left": "open",
+          "cheek": "bead",
+          "mouth": "still",
+          "sound": "quiet"
+        }
+      ]
+    },
+    {
+      "wet": true,
+      "laugh": false,
+      "signal": true,
+      "late": false,
+      "beats": [
+        {
+          "right": "open",
+          "left": "open",
+          "cheek": "bead",
+          "mouth": "still",
+          "sound": "quiet"
+        },
+        {
+          "right": "shut",
+          "left": "open",
+          "cheek": "bead",
+          "mouth": "still",
+          "sound": "quiet"
+        },
+        {
+          "right": "open",
+          "left": "open",
+          "cheek": "bead",
+          "mouth": "still",
+          "sound": "quiet"
+        },
+        {
+          "right": "open",
+          "left": "open",
+          "cheek": "bead",
+          "mouth": "still",
+          "sound": "quiet"
+        },
+        {
+          "right": "open",
+          "left": "open",
+          "cheek": "bead",
+          "mouth": "still",
+          "sound": "quiet"
+        }
+      ]
+    },
+    {
+      "wet": true,
+      "laugh": true,
+      "signal": false,
+      "late": false,
+      "beats": [
+        {
+          "right": "open",
+          "left": "open",
+          "cheek": "bead",
+          "mouth": "still",
+          "sound": "quiet"
+        },
+        {
+          "right": "shut",
+          "left": "shut",
+          "cheek": "bead",
+          "mouth": "corners lift",
+          "sound": "small laugh"
+        },
+        {
+          "right": "open",
+          "left": "open",
+          "cheek": "bead",
+          "mouth": "still",
+          "sound": "quiet"
+        },
+        {
+          "right": "open",
+          "left": "open",
+          "cheek": "bead",
+          "mouth": "still",
+          "sound": "quiet"
+        },
+        {
+          "right": "open",
+          "left": "open",
+          "cheek": "bead",
+          "mouth": "still",
+          "sound": "quiet"
+        }
+      ]
+    },
+    {
+      "wet": true,
+      "laugh": true,
+      "signal": true,
+      "late": false,
+      "beats": [
+        {
+          "right": "open",
+          "left": "open",
+          "cheek": "bead",
+          "mouth": "still",
+          "sound": "quiet"
+        },
+        {
+          "right": "shut",
+          "left": "shut",
+          "cheek": "bead",
+          "mouth": "corners lift",
+          "sound": "small laugh"
+        },
+        {
+          "right": "open",
+          "left": "open",
+          "cheek": "bead",
+          "mouth": "still",
+          "sound": "quiet"
+        },
+        {
+          "right": "open",
+          "left": "open",
+          "cheek": "bead",
+          "mouth": "still",
+          "sound": "quiet"
+        },
+        {
+          "right": "open",
+          "left": "open",
+          "cheek": "bead",
+          "mouth": "still",
+          "sound": "quiet"
+        }
+      ]
+    }
+  ],
+  "late": {
+    "wet": true,
+    "laugh": true,
+    "signal": true,
+    "late": true,
+    "beats": [
+      {
+        "right": "open",
+        "left": "open",
+        "cheek": "bead",
+        "mouth": "still",
+        "sound": "quiet"
+      },
+      {
+        "right": "shut",
+        "left": "shut",
+        "cheek": "bead",
+        "mouth": "corners lift",
+        "sound": "small laugh"
+      },
+      {
+        "right": "open",
+        "left": "open",
+        "cheek": "bead",
+        "mouth": "still",
+        "sound": "quiet"
+      },
+      {
+        "right": "shut",
+        "left": "open",
+        "cheek": "bead",
+        "mouth": "still",
+        "sound": "quiet"
+      },
+      {
+        "right": "open",
+        "left": "open",
+        "cheek": "bead",
+        "mouth": "still",
+        "sound": "quiet"
+      }
+    ]
+  }
+}

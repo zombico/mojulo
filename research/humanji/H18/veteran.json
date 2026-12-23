@@ -1,0 +1,5 @@
+{
+  "guidance": {"tuck":0.6,"shieldLead":0.55,"gripPolish":0.8,"hemFade":0.4},
+  "motion": {"tuck":0.84,"shieldLead":0.88,"reserve":0.68},
+  "materials": {"shieldWear":0.9}
+}

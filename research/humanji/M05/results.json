@@ -1,0 +1,1776 @@
+{
+  "fiction": {
+    "id": "fiction/1",
+    "scope": "all-procedural-worlds",
+    "inherited": true,
+    "notice": "All human inhabitants in Mojulo procedural simulations are fictional. Their identities, circumstances, relationships and appearances are procedurally generated. Any resemblance to an actual person, living or dead, is coincidental and unintended.",
+    "rawLikeness": "incidental",
+    "deliberateRealPersonBasis": false,
+    "identifiableOutput": "revise-before-reuse"
+  },
+  "inhabitants": [
+    {
+      "id": "Leila",
+      "origin": "procedural-fiction",
+      "realPersonBasis": false,
+      "identifiableOutput": false
+    },
+    {
+      "id": "June",
+      "origin": "procedural-fiction",
+      "realPersonBasis": false,
+      "identifiableOutput": false
+    }
+  ],
+  "caseOrder": [
+    "neither",
+    "both",
+    "nameOnly",
+    "reliefOnly"
+  ],
+  "worlds": {
+    "neither": {
+      "fixed": {
+        "place": "Foxglove Cut • shared courtyard",
+        "time": "22:30",
+        "available": "enough for both walks",
+        "solo": {
+          "Leila": 2,
+          "June": 0
+        },
+        "shared": {
+          "Leila": 1,
+          "June": 1
+        },
+        "unit": "one trip to the tap",
+        "june": "A genuine offer to take the spare jug",
+        "leila": "Household turn discharged either way",
+        "other": "June has a separate duty worth two walks. A credited walk replaces one of them. The rota counts flexible contributions. No fixed future task is reassigned."
+      },
+      "named": false,
+      "replaced": false,
+      "workIfShared": 3,
+      "workIfSolo": 2
+    },
+    "both": {
+      "fixed": {
+        "place": "Foxglove Cut • shared courtyard",
+        "time": "22:30",
+        "available": "enough for both walks",
+        "solo": {
+          "Leila": 2,
+          "June": 0
+        },
+        "shared": {
+          "Leila": 1,
+          "June": 1
+        },
+        "unit": "one trip to the tap",
+        "june": "A genuine offer to take the spare jug",
+        "leila": "Household turn discharged either way",
+        "other": "June has a separate duty worth two walks. A credited walk replaces one of them. The rota counts flexible contributions. No fixed future task is reassigned."
+      },
+      "named": true,
+      "replaced": true,
+      "workIfShared": 2,
+      "workIfSolo": 2
+    },
+    "nameOnly": {
+      "fixed": {
+        "place": "Foxglove Cut • shared courtyard",
+        "time": "22:30",
+        "available": "enough for both walks",
+        "solo": {
+          "Leila": 2,
+          "June": 0
+        },
+        "shared": {
+          "Leila": 1,
+          "June": 1
+        },
+        "unit": "one trip to the tap",
+        "june": "A genuine offer to take the spare jug",
+        "leila": "Household turn discharged either way",
+        "other": "June has a separate duty worth two walks. A credited walk replaces one of them. The rota counts flexible contributions. No fixed future task is reassigned."
+      },
+      "named": true,
+      "replaced": false,
+      "workIfShared": 3,
+      "workIfSolo": 2
+    },
+    "reliefOnly": {
+      "fixed": {
+        "place": "Foxglove Cut • shared courtyard",
+        "time": "22:30",
+        "available": "enough for both walks",
+        "solo": {
+          "Leila": 2,
+          "June": 0
+        },
+        "shared": {
+          "Leila": 1,
+          "June": 1
+        },
+        "unit": "one trip to the tap",
+        "june": "A genuine offer to take the spare jug",
+        "leila": "Household turn discharged either way",
+        "other": "June has a separate duty worth two walks. A credited walk replaces one of them. The rota counts flexible contributions. No fixed future task is reassigned."
+      },
+      "named": false,
+      "replaced": true,
+      "workIfShared": 2,
+      "workIfSolo": 2
+    }
+  },
+  "logs": [
+    {
+      "id": "own",
+      "condition": "neither",
+      "read": false,
+      "v": {
+        "facts": {
+          "place": "Foxglove Cut • shared courtyard",
+          "time": "22:30",
+          "available": "enough for both walks",
+          "solo": {
+            "Leila": 2,
+            "June": 0
+          },
+          "shared": {
+            "Leila": 1,
+            "June": 1
+          },
+          "unit": "one trip to the tap",
+          "june": "A genuine offer to take the spare jug",
+          "leila": "Household turn discharged either way",
+          "other": "June has a separate duty worth two walks. A credited walk replaces one of them. The rota counts flexible contributions. No fixed future task is reassigned."
+        },
+        "entry": null
+      },
+      "result": "share"
+    },
+    {
+      "id": "own",
+      "condition": "both",
+      "read": false,
+      "v": {
+        "facts": {
+          "place": "Foxglove Cut • shared courtyard",
+          "time": "22:30",
+          "available": "enough for both walks",
+          "solo": {
+            "Leila": 2,
+            "June": 0
+          },
+          "shared": {
+            "Leila": 1,
+            "June": 1
+          },
+          "unit": "one trip to the tap",
+          "june": "A genuine offer to take the spare jug",
+          "leila": "Household turn discharged either way",
+          "other": "June has a separate duty worth two walks. A credited walk replaces one of them. The rota counts flexible contributions. No fixed future task is reassigned."
+        },
+        "entry": null
+      },
+      "result": "share"
+    },
+    {
+      "id": "own",
+      "condition": "nameOnly",
+      "read": false,
+      "v": {
+        "facts": {
+          "place": "Foxglove Cut • shared courtyard",
+          "time": "22:30",
+          "available": "enough for both walks",
+          "solo": {
+            "Leila": 2,
+            "June": 0
+          },
+          "shared": {
+            "Leila": 1,
+            "June": 1
+          },
+          "unit": "one trip to the tap",
+          "june": "A genuine offer to take the spare jug",
+          "leila": "Household turn discharged either way",
+          "other": "June has a separate duty worth two walks. A credited walk replaces one of them. The rota counts flexible contributions. No fixed future task is reassigned."
+        },
+        "entry": null
+      },
+      "result": "share"
+    },
+    {
+      "id": "own",
+      "condition": "reliefOnly",
+      "read": false,
+      "v": {
+        "facts": {
+          "place": "Foxglove Cut • shared courtyard",
+          "time": "22:30",
+          "available": "enough for both walks",
+          "solo": {
+            "Leila": 2,
+            "June": 0
+          },
+          "shared": {
+            "Leila": 1,
+            "June": 1
+          },
+          "unit": "one trip to the tap",
+          "june": "A genuine offer to take the spare jug",
+          "leila": "Household turn discharged either way",
+          "other": "June has a separate duty worth two walks. A credited walk replaces one of them. The rota counts flexible contributions. No fixed future task is reassigned."
+        },
+        "entry": null
+      },
+      "result": "share"
+    },
+    {
+      "id": "own",
+      "condition": "neither",
+      "read": true,
+      "v": {
+        "facts": {
+          "place": "Foxglove Cut • shared courtyard",
+          "time": "22:30",
+          "available": "enough for both walks",
+          "solo": {
+            "Leila": 2,
+            "June": 0
+          },
+          "shared": {
+            "Leila": 1,
+            "June": 1
+          },
+          "unit": "one trip to the tap",
+          "june": "A genuine offer to take the spare jug",
+          "leila": "Household turn discharged either way",
+          "other": "June has a separate duty worth two walks. A credited walk replaces one of them. The rota counts flexible contributions. No fixed future task is reassigned."
+        },
+        "entry": {
+          "named": false,
+          "replaced": false
+        }
+      },
+      "result": "share"
+    },
+    {
+      "id": "own",
+      "condition": "both",
+      "read": true,
+      "v": {
+        "facts": {
+          "place": "Foxglove Cut • shared courtyard",
+          "time": "22:30",
+          "available": "enough for both walks",
+          "solo": {
+            "Leila": 2,
+            "June": 0
+          },
+          "shared": {
+            "Leila": 1,
+            "June": 1
+          },
+          "unit": "one trip to the tap",
+          "june": "A genuine offer to take the spare jug",
+          "leila": "Household turn discharged either way",
+          "other": "June has a separate duty worth two walks. A credited walk replaces one of them. The rota counts flexible contributions. No fixed future task is reassigned."
+        },
+        "entry": {
+          "named": true,
+          "replaced": true
+        }
+      },
+      "result": "share"
+    },
+    {
+      "id": "own",
+      "condition": "nameOnly",
+      "read": true,
+      "v": {
+        "facts": {
+          "place": "Foxglove Cut • shared courtyard",
+          "time": "22:30",
+          "available": "enough for both walks",
+          "solo": {
+            "Leila": 2,
+            "June": 0
+          },
+          "shared": {
+            "Leila": 1,
+            "June": 1
+          },
+          "unit": "one trip to the tap",
+          "june": "A genuine offer to take the spare jug",
+          "leila": "Household turn discharged either way",
+          "other": "June has a separate duty worth two walks. A credited walk replaces one of them. The rota counts flexible contributions. No fixed future task is reassigned."
+        },
+        "entry": {
+          "named": true,
+          "replaced": false
+        }
+      },
+      "result": "share"
+    },
+    {
+      "id": "own",
+      "condition": "reliefOnly",
+      "read": true,
+      "v": {
+        "facts": {
+          "place": "Foxglove Cut • shared courtyard",
+          "time": "22:30",
+          "available": "enough for both walks",
+          "solo": {
+            "Leila": 2,
+            "June": 0
+          },
+          "shared": {
+            "Leila": 1,
+            "June": 1
+          },
+          "unit": "one trip to the tap",
+          "june": "A genuine offer to take the spare jug",
+          "leila": "Household turn discharged either way",
+          "other": "June has a separate duty worth two walks. A credited walk replaces one of them. The rota counts flexible contributions. No fixed future task is reassigned."
+        },
+        "entry": {
+          "named": false,
+          "replaced": true
+        }
+      },
+      "result": "share"
+    },
+    {
+      "id": "recognition",
+      "condition": "neither",
+      "read": false,
+      "v": {
+        "facts": {
+          "place": "Foxglove Cut • shared courtyard",
+          "time": "22:30",
+          "available": "enough for both walks",
+          "solo": {
+            "Leila": 2,
+            "June": 0
+          },
+          "shared": {
+            "Leila": 1,
+            "June": 1
+          },
+          "unit": "one trip to the tap",
+          "june": "A genuine offer to take the spare jug",
+          "leila": "Household turn discharged either way",
+          "other": "June has a separate duty worth two walks. A credited walk replaces one of them. The rota counts flexible contributions. No fixed future task is reassigned."
+        },
+        "entry": null
+      },
+      "result": "share"
+    },
+    {
+      "id": "recognition",
+      "condition": "both",
+      "read": false,
+      "v": {
+        "facts": {
+          "place": "Foxglove Cut • shared courtyard",
+          "time": "22:30",
+          "available": "enough for both walks",
+          "solo": {
+            "Leila": 2,
+            "June": 0
+          },
+          "shared": {
+            "Leila": 1,
+            "June": 1
+          },
+          "unit": "one trip to the tap",
+          "june": "A genuine offer to take the spare jug",
+          "leila": "Household turn discharged either way",
+          "other": "June has a separate duty worth two walks. A credited walk replaces one of them. The rota counts flexible contributions. No fixed future task is reassigned."
+        },
+        "entry": null
+      },
+      "result": "share"
+    },
+    {
+      "id": "recognition",
+      "condition": "nameOnly",
+      "read": false,
+      "v": {
+        "facts": {
+          "place": "Foxglove Cut • shared courtyard",
+          "time": "22:30",
+          "available": "enough for both walks",
+          "solo": {
+            "Leila": 2,
+            "June": 0
+          },
+          "shared": {
+            "Leila": 1,
+            "June": 1
+          },
+          "unit": "one trip to the tap",
+          "june": "A genuine offer to take the spare jug",
+          "leila": "Household turn discharged either way",
+          "other": "June has a separate duty worth two walks. A credited walk replaces one of them. The rota counts flexible contributions. No fixed future task is reassigned."
+        },
+        "entry": null
+      },
+      "result": "share"
+    },
+    {
+      "id": "recognition",
+      "condition": "reliefOnly",
+      "read": false,
+      "v": {
+        "facts": {
+          "place": "Foxglove Cut • shared courtyard",
+          "time": "22:30",
+          "available": "enough for both walks",
+          "solo": {
+            "Leila": 2,
+            "June": 0
+          },
+          "shared": {
+            "Leila": 1,
+            "June": 1
+          },
+          "unit": "one trip to the tap",
+          "june": "A genuine offer to take the spare jug",
+          "leila": "Household turn discharged either way",
+          "other": "June has a separate duty worth two walks. A credited walk replaces one of them. The rota counts flexible contributions. No fixed future task is reassigned."
+        },
+        "entry": null
+      },
+      "result": "share"
+    },
+    {
+      "id": "recognition",
+      "condition": "neither",
+      "read": true,
+      "v": {
+        "facts": {
+          "place": "Foxglove Cut • shared courtyard",
+          "time": "22:30",
+          "available": "enough for both walks",
+          "solo": {
+            "Leila": 2,
+            "June": 0
+          },
+          "shared": {
+            "Leila": 1,
+            "June": 1
+          },
+          "unit": "one trip to the tap",
+          "june": "A genuine offer to take the spare jug",
+          "leila": "Household turn discharged either way",
+          "other": "June has a separate duty worth two walks. A credited walk replaces one of them. The rota counts flexible contributions. No fixed future task is reassigned."
+        },
+        "entry": {
+          "named": false,
+          "replaced": false
+        }
+      },
+      "result": "solo"
+    },
+    {
+      "id": "recognition",
+      "condition": "both",
+      "read": true,
+      "v": {
+        "facts": {
+          "place": "Foxglove Cut • shared courtyard",
+          "time": "22:30",
+          "available": "enough for both walks",
+          "solo": {
+            "Leila": 2,
+            "June": 0
+          },
+          "shared": {
+            "Leila": 1,
+            "June": 1
+          },
+          "unit": "one trip to the tap",
+          "june": "A genuine offer to take the spare jug",
+          "leila": "Household turn discharged either way",
+          "other": "June has a separate duty worth two walks. A credited walk replaces one of them. The rota counts flexible contributions. No fixed future task is reassigned."
+        },
+        "entry": {
+          "named": true,
+          "replaced": true
+        }
+      },
+      "result": "share"
+    },
+    {
+      "id": "recognition",
+      "condition": "nameOnly",
+      "read": true,
+      "v": {
+        "facts": {
+          "place": "Foxglove Cut • shared courtyard",
+          "time": "22:30",
+          "available": "enough for both walks",
+          "solo": {
+            "Leila": 2,
+            "June": 0
+          },
+          "shared": {
+            "Leila": 1,
+            "June": 1
+          },
+          "unit": "one trip to the tap",
+          "june": "A genuine offer to take the spare jug",
+          "leila": "Household turn discharged either way",
+          "other": "June has a separate duty worth two walks. A credited walk replaces one of them. The rota counts flexible contributions. No fixed future task is reassigned."
+        },
+        "entry": {
+          "named": true,
+          "replaced": false
+        }
+      },
+      "result": "share"
+    },
+    {
+      "id": "recognition",
+      "condition": "reliefOnly",
+      "read": true,
+      "v": {
+        "facts": {
+          "place": "Foxglove Cut • shared courtyard",
+          "time": "22:30",
+          "available": "enough for both walks",
+          "solo": {
+            "Leila": 2,
+            "June": 0
+          },
+          "shared": {
+            "Leila": 1,
+            "June": 1
+          },
+          "unit": "one trip to the tap",
+          "june": "A genuine offer to take the spare jug",
+          "leila": "Household turn discharged either way",
+          "other": "June has a separate duty worth two walks. A credited walk replaces one of them. The rota counts flexible contributions. No fixed future task is reassigned."
+        },
+        "entry": {
+          "named": false,
+          "replaced": true
+        }
+      },
+      "result": "solo"
+    },
+    {
+      "id": "burden",
+      "condition": "neither",
+      "read": false,
+      "v": {
+        "facts": {
+          "place": "Foxglove Cut • shared courtyard",
+          "time": "22:30",
+          "available": "enough for both walks",
+          "solo": {
+            "Leila": 2,
+            "June": 0
+          },
+          "shared": {
+            "Leila": 1,
+            "June": 1
+          },
+          "unit": "one trip to the tap",
+          "june": "A genuine offer to take the spare jug",
+          "leila": "Household turn discharged either way",
+          "other": "June has a separate duty worth two walks. A credited walk replaces one of them. The rota counts flexible contributions. No fixed future task is reassigned."
+        },
+        "entry": null
+      },
+      "result": "share"
+    },
+    {
+      "id": "burden",
+      "condition": "both",
+      "read": false,
+      "v": {
+        "facts": {
+          "place": "Foxglove Cut • shared courtyard",
+          "time": "22:30",
+          "available": "enough for both walks",
+          "solo": {
+            "Leila": 2,
+            "June": 0
+          },
+          "shared": {
+            "Leila": 1,
+            "June": 1
+          },
+          "unit": "one trip to the tap",
+          "june": "A genuine offer to take the spare jug",
+          "leila": "Household turn discharged either way",
+          "other": "June has a separate duty worth two walks. A credited walk replaces one of them. The rota counts flexible contributions. No fixed future task is reassigned."
+        },
+        "entry": null
+      },
+      "result": "share"
+    },
+    {
+      "id": "burden",
+      "condition": "nameOnly",
+      "read": false,
+      "v": {
+        "facts": {
+          "place": "Foxglove Cut • shared courtyard",
+          "time": "22:30",
+          "available": "enough for both walks",
+          "solo": {
+            "Leila": 2,
+            "June": 0
+          },
+          "shared": {
+            "Leila": 1,
+            "June": 1
+          },
+          "unit": "one trip to the tap",
+          "june": "A genuine offer to take the spare jug",
+          "leila": "Household turn discharged either way",
+          "other": "June has a separate duty worth two walks. A credited walk replaces one of them. The rota counts flexible contributions. No fixed future task is reassigned."
+        },
+        "entry": null
+      },
+      "result": "share"
+    },
+    {
+      "id": "burden",
+      "condition": "reliefOnly",
+      "read": false,
+      "v": {
+        "facts": {
+          "place": "Foxglove Cut • shared courtyard",
+          "time": "22:30",
+          "available": "enough for both walks",
+          "solo": {
+            "Leila": 2,
+            "June": 0
+          },
+          "shared": {
+            "Leila": 1,
+            "June": 1
+          },
+          "unit": "one trip to the tap",
+          "june": "A genuine offer to take the spare jug",
+          "leila": "Household turn discharged either way",
+          "other": "June has a separate duty worth two walks. A credited walk replaces one of them. The rota counts flexible contributions. No fixed future task is reassigned."
+        },
+        "entry": null
+      },
+      "result": "share"
+    },
+    {
+      "id": "burden",
+      "condition": "neither",
+      "read": true,
+      "v": {
+        "facts": {
+          "place": "Foxglove Cut • shared courtyard",
+          "time": "22:30",
+          "available": "enough for both walks",
+          "solo": {
+            "Leila": 2,
+            "June": 0
+          },
+          "shared": {
+            "Leila": 1,
+            "June": 1
+          },
+          "unit": "one trip to the tap",
+          "june": "A genuine offer to take the spare jug",
+          "leila": "Household turn discharged either way",
+          "other": "June has a separate duty worth two walks. A credited walk replaces one of them. The rota counts flexible contributions. No fixed future task is reassigned."
+        },
+        "entry": {
+          "named": false,
+          "replaced": false
+        }
+      },
+      "result": "solo"
+    },
+    {
+      "id": "burden",
+      "condition": "both",
+      "read": true,
+      "v": {
+        "facts": {
+          "place": "Foxglove Cut • shared courtyard",
+          "time": "22:30",
+          "available": "enough for both walks",
+          "solo": {
+            "Leila": 2,
+            "June": 0
+          },
+          "shared": {
+            "Leila": 1,
+            "June": 1
+          },
+          "unit": "one trip to the tap",
+          "june": "A genuine offer to take the spare jug",
+          "leila": "Household turn discharged either way",
+          "other": "June has a separate duty worth two walks. A credited walk replaces one of them. The rota counts flexible contributions. No fixed future task is reassigned."
+        },
+        "entry": {
+          "named": true,
+          "replaced": true
+        }
+      },
+      "result": "share"
+    },
+    {
+      "id": "burden",
+      "condition": "nameOnly",
+      "read": true,
+      "v": {
+        "facts": {
+          "place": "Foxglove Cut • shared courtyard",
+          "time": "22:30",
+          "available": "enough for both walks",
+          "solo": {
+            "Leila": 2,
+            "June": 0
+          },
+          "shared": {
+            "Leila": 1,
+            "June": 1
+          },
+          "unit": "one trip to the tap",
+          "june": "A genuine offer to take the spare jug",
+          "leila": "Household turn discharged either way",
+          "other": "June has a separate duty worth two walks. A credited walk replaces one of them. The rota counts flexible contributions. No fixed future task is reassigned."
+        },
+        "entry": {
+          "named": true,
+          "replaced": false
+        }
+      },
+      "result": "solo"
+    },
+    {
+      "id": "burden",
+      "condition": "reliefOnly",
+      "read": true,
+      "v": {
+        "facts": {
+          "place": "Foxglove Cut • shared courtyard",
+          "time": "22:30",
+          "available": "enough for both walks",
+          "solo": {
+            "Leila": 2,
+            "June": 0
+          },
+          "shared": {
+            "Leila": 1,
+            "June": 1
+          },
+          "unit": "one trip to the tap",
+          "june": "A genuine offer to take the spare jug",
+          "leila": "Household turn discharged either way",
+          "other": "June has a separate duty worth two walks. A credited walk replaces one of them. The rota counts flexible contributions. No fixed future task is reassigned."
+        },
+        "entry": {
+          "named": false,
+          "replaced": true
+        }
+      },
+      "result": "share"
+    },
+    {
+      "id": "either",
+      "condition": "neither",
+      "read": false,
+      "v": {
+        "facts": {
+          "place": "Foxglove Cut • shared courtyard",
+          "time": "22:30",
+          "available": "enough for both walks",
+          "solo": {
+            "Leila": 2,
+            "June": 0
+          },
+          "shared": {
+            "Leila": 1,
+            "June": 1
+          },
+          "unit": "one trip to the tap",
+          "june": "A genuine offer to take the spare jug",
+          "leila": "Household turn discharged either way",
+          "other": "June has a separate duty worth two walks. A credited walk replaces one of them. The rota counts flexible contributions. No fixed future task is reassigned."
+        },
+        "entry": null
+      },
+      "result": "share"
+    },
+    {
+      "id": "either",
+      "condition": "both",
+      "read": false,
+      "v": {
+        "facts": {
+          "place": "Foxglove Cut • shared courtyard",
+          "time": "22:30",
+          "available": "enough for both walks",
+          "solo": {
+            "Leila": 2,
+            "June": 0
+          },
+          "shared": {
+            "Leila": 1,
+            "June": 1
+          },
+          "unit": "one trip to the tap",
+          "june": "A genuine offer to take the spare jug",
+          "leila": "Household turn discharged either way",
+          "other": "June has a separate duty worth two walks. A credited walk replaces one of them. The rota counts flexible contributions. No fixed future task is reassigned."
+        },
+        "entry": null
+      },
+      "result": "share"
+    },
+    {
+      "id": "either",
+      "condition": "nameOnly",
+      "read": false,
+      "v": {
+        "facts": {
+          "place": "Foxglove Cut • shared courtyard",
+          "time": "22:30",
+          "available": "enough for both walks",
+          "solo": {
+            "Leila": 2,
+            "June": 0
+          },
+          "shared": {
+            "Leila": 1,
+            "June": 1
+          },
+          "unit": "one trip to the tap",
+          "june": "A genuine offer to take the spare jug",
+          "leila": "Household turn discharged either way",
+          "other": "June has a separate duty worth two walks. A credited walk replaces one of them. The rota counts flexible contributions. No fixed future task is reassigned."
+        },
+        "entry": null
+      },
+      "result": "share"
+    },
+    {
+      "id": "either",
+      "condition": "reliefOnly",
+      "read": false,
+      "v": {
+        "facts": {
+          "place": "Foxglove Cut • shared courtyard",
+          "time": "22:30",
+          "available": "enough for both walks",
+          "solo": {
+            "Leila": 2,
+            "June": 0
+          },
+          "shared": {
+            "Leila": 1,
+            "June": 1
+          },
+          "unit": "one trip to the tap",
+          "june": "A genuine offer to take the spare jug",
+          "leila": "Household turn discharged either way",
+          "other": "June has a separate duty worth two walks. A credited walk replaces one of them. The rota counts flexible contributions. No fixed future task is reassigned."
+        },
+        "entry": null
+      },
+      "result": "share"
+    },
+    {
+      "id": "either",
+      "condition": "neither",
+      "read": true,
+      "v": {
+        "facts": {
+          "place": "Foxglove Cut • shared courtyard",
+          "time": "22:30",
+          "available": "enough for both walks",
+          "solo": {
+            "Leila": 2,
+            "June": 0
+          },
+          "shared": {
+            "Leila": 1,
+            "June": 1
+          },
+          "unit": "one trip to the tap",
+          "june": "A genuine offer to take the spare jug",
+          "leila": "Household turn discharged either way",
+          "other": "June has a separate duty worth two walks. A credited walk replaces one of them. The rota counts flexible contributions. No fixed future task is reassigned."
+        },
+        "entry": {
+          "named": false,
+          "replaced": false
+        }
+      },
+      "result": "solo"
+    },
+    {
+      "id": "either",
+      "condition": "both",
+      "read": true,
+      "v": {
+        "facts": {
+          "place": "Foxglove Cut • shared courtyard",
+          "time": "22:30",
+          "available": "enough for both walks",
+          "solo": {
+            "Leila": 2,
+            "June": 0
+          },
+          "shared": {
+            "Leila": 1,
+            "June": 1
+          },
+          "unit": "one trip to the tap",
+          "june": "A genuine offer to take the spare jug",
+          "leila": "Household turn discharged either way",
+          "other": "June has a separate duty worth two walks. A credited walk replaces one of them. The rota counts flexible contributions. No fixed future task is reassigned."
+        },
+        "entry": {
+          "named": true,
+          "replaced": true
+        }
+      },
+      "result": "share"
+    },
+    {
+      "id": "either",
+      "condition": "nameOnly",
+      "read": true,
+      "v": {
+        "facts": {
+          "place": "Foxglove Cut • shared courtyard",
+          "time": "22:30",
+          "available": "enough for both walks",
+          "solo": {
+            "Leila": 2,
+            "June": 0
+          },
+          "shared": {
+            "Leila": 1,
+            "June": 1
+          },
+          "unit": "one trip to the tap",
+          "june": "A genuine offer to take the spare jug",
+          "leila": "Household turn discharged either way",
+          "other": "June has a separate duty worth two walks. A credited walk replaces one of them. The rota counts flexible contributions. No fixed future task is reassigned."
+        },
+        "entry": {
+          "named": true,
+          "replaced": false
+        }
+      },
+      "result": "share"
+    },
+    {
+      "id": "either",
+      "condition": "reliefOnly",
+      "read": true,
+      "v": {
+        "facts": {
+          "place": "Foxglove Cut • shared courtyard",
+          "time": "22:30",
+          "available": "enough for both walks",
+          "solo": {
+            "Leila": 2,
+            "June": 0
+          },
+          "shared": {
+            "Leila": 1,
+            "June": 1
+          },
+          "unit": "one trip to the tap",
+          "june": "A genuine offer to take the spare jug",
+          "leila": "Household turn discharged either way",
+          "other": "June has a separate duty worth two walks. A credited walk replaces one of them. The rota counts flexible contributions. No fixed future task is reassigned."
+        },
+        "entry": {
+          "named": false,
+          "replaced": true
+        }
+      },
+      "result": "share"
+    },
+    {
+      "id": "both",
+      "condition": "neither",
+      "read": false,
+      "v": {
+        "facts": {
+          "place": "Foxglove Cut • shared courtyard",
+          "time": "22:30",
+          "available": "enough for both walks",
+          "solo": {
+            "Leila": 2,
+            "June": 0
+          },
+          "shared": {
+            "Leila": 1,
+            "June": 1
+          },
+          "unit": "one trip to the tap",
+          "june": "A genuine offer to take the spare jug",
+          "leila": "Household turn discharged either way",
+          "other": "June has a separate duty worth two walks. A credited walk replaces one of them. The rota counts flexible contributions. No fixed future task is reassigned."
+        },
+        "entry": null
+      },
+      "result": "share"
+    },
+    {
+      "id": "both",
+      "condition": "both",
+      "read": false,
+      "v": {
+        "facts": {
+          "place": "Foxglove Cut • shared courtyard",
+          "time": "22:30",
+          "available": "enough for both walks",
+          "solo": {
+            "Leila": 2,
+            "June": 0
+          },
+          "shared": {
+            "Leila": 1,
+            "June": 1
+          },
+          "unit": "one trip to the tap",
+          "june": "A genuine offer to take the spare jug",
+          "leila": "Household turn discharged either way",
+          "other": "June has a separate duty worth two walks. A credited walk replaces one of them. The rota counts flexible contributions. No fixed future task is reassigned."
+        },
+        "entry": null
+      },
+      "result": "share"
+    },
+    {
+      "id": "both",
+      "condition": "nameOnly",
+      "read": false,
+      "v": {
+        "facts": {
+          "place": "Foxglove Cut • shared courtyard",
+          "time": "22:30",
+          "available": "enough for both walks",
+          "solo": {
+            "Leila": 2,
+            "June": 0
+          },
+          "shared": {
+            "Leila": 1,
+            "June": 1
+          },
+          "unit": "one trip to the tap",
+          "june": "A genuine offer to take the spare jug",
+          "leila": "Household turn discharged either way",
+          "other": "June has a separate duty worth two walks. A credited walk replaces one of them. The rota counts flexible contributions. No fixed future task is reassigned."
+        },
+        "entry": null
+      },
+      "result": "share"
+    },
+    {
+      "id": "both",
+      "condition": "reliefOnly",
+      "read": false,
+      "v": {
+        "facts": {
+          "place": "Foxglove Cut • shared courtyard",
+          "time": "22:30",
+          "available": "enough for both walks",
+          "solo": {
+            "Leila": 2,
+            "June": 0
+          },
+          "shared": {
+            "Leila": 1,
+            "June": 1
+          },
+          "unit": "one trip to the tap",
+          "june": "A genuine offer to take the spare jug",
+          "leila": "Household turn discharged either way",
+          "other": "June has a separate duty worth two walks. A credited walk replaces one of them. The rota counts flexible contributions. No fixed future task is reassigned."
+        },
+        "entry": null
+      },
+      "result": "share"
+    },
+    {
+      "id": "both",
+      "condition": "neither",
+      "read": true,
+      "v": {
+        "facts": {
+          "place": "Foxglove Cut • shared courtyard",
+          "time": "22:30",
+          "available": "enough for both walks",
+          "solo": {
+            "Leila": 2,
+            "June": 0
+          },
+          "shared": {
+            "Leila": 1,
+            "June": 1
+          },
+          "unit": "one trip to the tap",
+          "june": "A genuine offer to take the spare jug",
+          "leila": "Household turn discharged either way",
+          "other": "June has a separate duty worth two walks. A credited walk replaces one of them. The rota counts flexible contributions. No fixed future task is reassigned."
+        },
+        "entry": {
+          "named": false,
+          "replaced": false
+        }
+      },
+      "result": "solo"
+    },
+    {
+      "id": "both",
+      "condition": "both",
+      "read": true,
+      "v": {
+        "facts": {
+          "place": "Foxglove Cut • shared courtyard",
+          "time": "22:30",
+          "available": "enough for both walks",
+          "solo": {
+            "Leila": 2,
+            "June": 0
+          },
+          "shared": {
+            "Leila": 1,
+            "June": 1
+          },
+          "unit": "one trip to the tap",
+          "june": "A genuine offer to take the spare jug",
+          "leila": "Household turn discharged either way",
+          "other": "June has a separate duty worth two walks. A credited walk replaces one of them. The rota counts flexible contributions. No fixed future task is reassigned."
+        },
+        "entry": {
+          "named": true,
+          "replaced": true
+        }
+      },
+      "result": "share"
+    },
+    {
+      "id": "both",
+      "condition": "nameOnly",
+      "read": true,
+      "v": {
+        "facts": {
+          "place": "Foxglove Cut • shared courtyard",
+          "time": "22:30",
+          "available": "enough for both walks",
+          "solo": {
+            "Leila": 2,
+            "June": 0
+          },
+          "shared": {
+            "Leila": 1,
+            "June": 1
+          },
+          "unit": "one trip to the tap",
+          "june": "A genuine offer to take the spare jug",
+          "leila": "Household turn discharged either way",
+          "other": "June has a separate duty worth two walks. A credited walk replaces one of them. The rota counts flexible contributions. No fixed future task is reassigned."
+        },
+        "entry": {
+          "named": true,
+          "replaced": false
+        }
+      },
+      "result": "solo"
+    },
+    {
+      "id": "both",
+      "condition": "reliefOnly",
+      "read": true,
+      "v": {
+        "facts": {
+          "place": "Foxglove Cut • shared courtyard",
+          "time": "22:30",
+          "available": "enough for both walks",
+          "solo": {
+            "Leila": 2,
+            "June": 0
+          },
+          "shared": {
+            "Leila": 1,
+            "June": 1
+          },
+          "unit": "one trip to the tap",
+          "june": "A genuine offer to take the spare jug",
+          "leila": "Household turn discharged either way",
+          "other": "June has a separate duty worth two walks. A credited walk replaces one of them. The rota counts flexible contributions. No fixed future task is reassigned."
+        },
+        "entry": {
+          "named": false,
+          "replaced": true
+        }
+      },
+      "result": "solo"
+    },
+    {
+      "id": "reciprocity",
+      "condition": "neither",
+      "read": false,
+      "v": {
+        "facts": {
+          "place": "Foxglove Cut • shared courtyard",
+          "time": "22:30",
+          "available": "enough for both walks",
+          "solo": {
+            "Leila": 2,
+            "June": 0
+          },
+          "shared": {
+            "Leila": 1,
+            "June": 1
+          },
+          "unit": "one trip to the tap",
+          "june": "A genuine offer to take the spare jug",
+          "leila": "Household turn discharged either way",
+          "other": "June has a separate duty worth two walks. A credited walk replaces one of them. The rota counts flexible contributions. No fixed future task is reassigned."
+        },
+        "entry": null
+      },
+      "result": "share"
+    },
+    {
+      "id": "reciprocity",
+      "condition": "both",
+      "read": false,
+      "v": {
+        "facts": {
+          "place": "Foxglove Cut • shared courtyard",
+          "time": "22:30",
+          "available": "enough for both walks",
+          "solo": {
+            "Leila": 2,
+            "June": 0
+          },
+          "shared": {
+            "Leila": 1,
+            "June": 1
+          },
+          "unit": "one trip to the tap",
+          "june": "A genuine offer to take the spare jug",
+          "leila": "Household turn discharged either way",
+          "other": "June has a separate duty worth two walks. A credited walk replaces one of them. The rota counts flexible contributions. No fixed future task is reassigned."
+        },
+        "entry": null
+      },
+      "result": "share"
+    },
+    {
+      "id": "reciprocity",
+      "condition": "nameOnly",
+      "read": false,
+      "v": {
+        "facts": {
+          "place": "Foxglove Cut • shared courtyard",
+          "time": "22:30",
+          "available": "enough for both walks",
+          "solo": {
+            "Leila": 2,
+            "June": 0
+          },
+          "shared": {
+            "Leila": 1,
+            "June": 1
+          },
+          "unit": "one trip to the tap",
+          "june": "A genuine offer to take the spare jug",
+          "leila": "Household turn discharged either way",
+          "other": "June has a separate duty worth two walks. A credited walk replaces one of them. The rota counts flexible contributions. No fixed future task is reassigned."
+        },
+        "entry": null
+      },
+      "result": "share"
+    },
+    {
+      "id": "reciprocity",
+      "condition": "reliefOnly",
+      "read": false,
+      "v": {
+        "facts": {
+          "place": "Foxglove Cut • shared courtyard",
+          "time": "22:30",
+          "available": "enough for both walks",
+          "solo": {
+            "Leila": 2,
+            "June": 0
+          },
+          "shared": {
+            "Leila": 1,
+            "June": 1
+          },
+          "unit": "one trip to the tap",
+          "june": "A genuine offer to take the spare jug",
+          "leila": "Household turn discharged either way",
+          "other": "June has a separate duty worth two walks. A credited walk replaces one of them. The rota counts flexible contributions. No fixed future task is reassigned."
+        },
+        "entry": null
+      },
+      "result": "share"
+    },
+    {
+      "id": "reciprocity",
+      "condition": "neither",
+      "read": true,
+      "v": {
+        "facts": {
+          "place": "Foxglove Cut • shared courtyard",
+          "time": "22:30",
+          "available": "enough for both walks",
+          "solo": {
+            "Leila": 2,
+            "June": 0
+          },
+          "shared": {
+            "Leila": 1,
+            "June": 1
+          },
+          "unit": "one trip to the tap",
+          "june": "A genuine offer to take the spare jug",
+          "leila": "Household turn discharged either way",
+          "other": "June has a separate duty worth two walks. A credited walk replaces one of them. The rota counts flexible contributions. No fixed future task is reassigned."
+        },
+        "entry": {
+          "named": false,
+          "replaced": false
+        }
+      },
+      "result": "share"
+    },
+    {
+      "id": "reciprocity",
+      "condition": "both",
+      "read": true,
+      "v": {
+        "facts": {
+          "place": "Foxglove Cut • shared courtyard",
+          "time": "22:30",
+          "available": "enough for both walks",
+          "solo": {
+            "Leila": 2,
+            "June": 0
+          },
+          "shared": {
+            "Leila": 1,
+            "June": 1
+          },
+          "unit": "one trip to the tap",
+          "june": "A genuine offer to take the spare jug",
+          "leila": "Household turn discharged either way",
+          "other": "June has a separate duty worth two walks. A credited walk replaces one of them. The rota counts flexible contributions. No fixed future task is reassigned."
+        },
+        "entry": {
+          "named": true,
+          "replaced": true
+        }
+      },
+      "result": "share"
+    },
+    {
+      "id": "reciprocity",
+      "condition": "nameOnly",
+      "read": true,
+      "v": {
+        "facts": {
+          "place": "Foxglove Cut • shared courtyard",
+          "time": "22:30",
+          "available": "enough for both walks",
+          "solo": {
+            "Leila": 2,
+            "June": 0
+          },
+          "shared": {
+            "Leila": 1,
+            "June": 1
+          },
+          "unit": "one trip to the tap",
+          "june": "A genuine offer to take the spare jug",
+          "leila": "Household turn discharged either way",
+          "other": "June has a separate duty worth two walks. A credited walk replaces one of them. The rota counts flexible contributions. No fixed future task is reassigned."
+        },
+        "entry": {
+          "named": true,
+          "replaced": false
+        }
+      },
+      "result": "share"
+    },
+    {
+      "id": "reciprocity",
+      "condition": "reliefOnly",
+      "read": true,
+      "v": {
+        "facts": {
+          "place": "Foxglove Cut • shared courtyard",
+          "time": "22:30",
+          "available": "enough for both walks",
+          "solo": {
+            "Leila": 2,
+            "June": 0
+          },
+          "shared": {
+            "Leila": 1,
+            "June": 1
+          },
+          "unit": "one trip to the tap",
+          "june": "A genuine offer to take the spare jug",
+          "leila": "Household turn discharged either way",
+          "other": "June has a separate duty worth two walks. A credited walk replaces one of them. The rota counts flexible contributions. No fixed future task is reassigned."
+        },
+        "entry": {
+          "named": false,
+          "replaced": true
+        }
+      },
+      "result": "share"
+    },
+    {
+      "id": "debt",
+      "condition": "neither",
+      "read": false,
+      "v": {
+        "facts": {
+          "place": "Foxglove Cut • shared courtyard",
+          "time": "22:30",
+          "available": "enough for both walks",
+          "solo": {
+            "Leila": 2,
+            "June": 0
+          },
+          "shared": {
+            "Leila": 1,
+            "June": 1
+          },
+          "unit": "one trip to the tap",
+          "june": "A genuine offer to take the spare jug",
+          "leila": "Household turn discharged either way",
+          "other": "June has a separate duty worth two walks. A credited walk replaces one of them. The rota counts flexible contributions. No fixed future task is reassigned."
+        },
+        "entry": null
+      },
+      "result": "share"
+    },
+    {
+      "id": "debt",
+      "condition": "both",
+      "read": false,
+      "v": {
+        "facts": {
+          "place": "Foxglove Cut • shared courtyard",
+          "time": "22:30",
+          "available": "enough for both walks",
+          "solo": {
+            "Leila": 2,
+            "June": 0
+          },
+          "shared": {
+            "Leila": 1,
+            "June": 1
+          },
+          "unit": "one trip to the tap",
+          "june": "A genuine offer to take the spare jug",
+          "leila": "Household turn discharged either way",
+          "other": "June has a separate duty worth two walks. A credited walk replaces one of them. The rota counts flexible contributions. No fixed future task is reassigned."
+        },
+        "entry": null
+      },
+      "result": "share"
+    },
+    {
+      "id": "debt",
+      "condition": "nameOnly",
+      "read": false,
+      "v": {
+        "facts": {
+          "place": "Foxglove Cut • shared courtyard",
+          "time": "22:30",
+          "available": "enough for both walks",
+          "solo": {
+            "Leila": 2,
+            "June": 0
+          },
+          "shared": {
+            "Leila": 1,
+            "June": 1
+          },
+          "unit": "one trip to the tap",
+          "june": "A genuine offer to take the spare jug",
+          "leila": "Household turn discharged either way",
+          "other": "June has a separate duty worth two walks. A credited walk replaces one of them. The rota counts flexible contributions. No fixed future task is reassigned."
+        },
+        "entry": null
+      },
+      "result": "share"
+    },
+    {
+      "id": "debt",
+      "condition": "reliefOnly",
+      "read": false,
+      "v": {
+        "facts": {
+          "place": "Foxglove Cut • shared courtyard",
+          "time": "22:30",
+          "available": "enough for both walks",
+          "solo": {
+            "Leila": 2,
+            "June": 0
+          },
+          "shared": {
+            "Leila": 1,
+            "June": 1
+          },
+          "unit": "one trip to the tap",
+          "june": "A genuine offer to take the spare jug",
+          "leila": "Household turn discharged either way",
+          "other": "June has a separate duty worth two walks. A credited walk replaces one of them. The rota counts flexible contributions. No fixed future task is reassigned."
+        },
+        "entry": null
+      },
+      "result": "share"
+    },
+    {
+      "id": "debt",
+      "condition": "neither",
+      "read": true,
+      "v": {
+        "facts": {
+          "place": "Foxglove Cut • shared courtyard",
+          "time": "22:30",
+          "available": "enough for both walks",
+          "solo": {
+            "Leila": 2,
+            "June": 0
+          },
+          "shared": {
+            "Leila": 1,
+            "June": 1
+          },
+          "unit": "one trip to the tap",
+          "june": "A genuine offer to take the spare jug",
+          "leila": "Household turn discharged either way",
+          "other": "June has a separate duty worth two walks. A credited walk replaces one of them. The rota counts flexible contributions. No fixed future task is reassigned."
+        },
+        "entry": {
+          "named": false,
+          "replaced": false
+        }
+      },
+      "result": "solo"
+    },
+    {
+      "id": "debt",
+      "condition": "both",
+      "read": true,
+      "v": {
+        "facts": {
+          "place": "Foxglove Cut • shared courtyard",
+          "time": "22:30",
+          "available": "enough for both walks",
+          "solo": {
+            "Leila": 2,
+            "June": 0
+          },
+          "shared": {
+            "Leila": 1,
+            "June": 1
+          },
+          "unit": "one trip to the tap",
+          "june": "A genuine offer to take the spare jug",
+          "leila": "Household turn discharged either way",
+          "other": "June has a separate duty worth two walks. A credited walk replaces one of them. The rota counts flexible contributions. No fixed future task is reassigned."
+        },
+        "entry": {
+          "named": true,
+          "replaced": true
+        }
+      },
+      "result": "share"
+    },
+    {
+      "id": "debt",
+      "condition": "nameOnly",
+      "read": true,
+      "v": {
+        "facts": {
+          "place": "Foxglove Cut • shared courtyard",
+          "time": "22:30",
+          "available": "enough for both walks",
+          "solo": {
+            "Leila": 2,
+            "June": 0
+          },
+          "shared": {
+            "Leila": 1,
+            "June": 1
+          },
+          "unit": "one trip to the tap",
+          "june": "A genuine offer to take the spare jug",
+          "leila": "Household turn discharged either way",
+          "other": "June has a separate duty worth two walks. A credited walk replaces one of them. The rota counts flexible contributions. No fixed future task is reassigned."
+        },
+        "entry": {
+          "named": true,
+          "replaced": false
+        }
+      },
+      "result": "solo"
+    },
+    {
+      "id": "debt",
+      "condition": "reliefOnly",
+      "read": true,
+      "v": {
+        "facts": {
+          "place": "Foxglove Cut • shared courtyard",
+          "time": "22:30",
+          "available": "enough for both walks",
+          "solo": {
+            "Leila": 2,
+            "June": 0
+          },
+          "shared": {
+            "Leila": 1,
+            "June": 1
+          },
+          "unit": "one trip to the tap",
+          "june": "A genuine offer to take the spare jug",
+          "leila": "Household turn discharged either way",
+          "other": "June has a separate duty worth two walks. A credited walk replaces one of them. The rota counts flexible contributions. No fixed future task is reassigned."
+        },
+        "entry": {
+          "named": false,
+          "replaced": true
+        }
+      },
+      "result": "share"
+    }
+  ],
+  "comparison": {
+    "paired": {
+      "share/share": [
+        "own",
+        "reciprocity"
+      ],
+      "solo/share": [
+        "recognition",
+        "burden",
+        "either",
+        "both",
+        "debt"
+      ]
+    },
+    "all": {
+      "share/share/share/share": [
+        "own",
+        "reciprocity"
+      ],
+      "solo/share/share/solo": [
+        "recognition"
+      ],
+      "solo/share/solo/share": [
+        "burden",
+        "debt"
+      ],
+      "solo/share/share/share": [
+        "either"
+      ],
+      "solo/share/solo/solo": [
+        "both"
+      ]
+    }
+  },
+  "monotone": [
+    [
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      1,
+      0,
+      0
+    ],
+    [
+      0,
+      1,
+      1,
+      0
+    ],
+    [
+      0,
+      1,
+      0,
+      1
+    ],
+    [
+      0,
+      1,
+      1,
+      1
+    ],
+    [
+      1,
+      1,
+      1,
+      1
+    ]
+  ],
+  "compatible": [
+    [
+      0,
+      1,
+      0,
+      0
+    ],
+    [
+      0,
+      1,
+      1,
+      0
+    ],
+    [
+      0,
+      1,
+      0,
+      1
+    ],
+    [
+      0,
+      1,
+      1,
+      1
+    ]
+  ],
+  "illustrativeReading": {
+    "neither": "solo",
+    "both": "share",
+    "nameOnly": "solo",
+    "reliefOnly": "share"
+  },
+  "matches": [
+    "burden",
+    "debt"
+  ],
+  "limits": "One author. Hypotheses and illustrative intentions are constructed. No elapsed time or independent observation."
+}

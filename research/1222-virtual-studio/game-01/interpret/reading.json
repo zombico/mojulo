@@ -1,0 +1,22 @@
+{
+  "W": {
+    "name": "Weight and advance planning",
+    "reason": "A 20-frame reversal, a low hop with little steering and a short roll without invulnerability reward choosing a line early.",
+    "limit": "The court cannot show whether climbing or contextual moves open other routes."
+  },
+  "X": {
+    "name": "Forgiving traversal and evasive combat",
+    "reason": "Strong air steering and a single jump put the actor on each block in 11 of 12 trials. A long, cancelable roll gives room to recover from danger.",
+    "limit": "One contact during repeated taps cannot establish how reliably a deliberately timed combo connects."
+  },
+  "Y": {
+    "name": "Grounded combat and stamina management",
+    "reason": "With jumping disabled, shared stamina, an 18-frame attack startup and a committed roll with generous invulnerability, timing and resource choices carry weight.",
+    "limit": "Without stamina costs, regeneration or enemy attacks, the pressure on those choices is unclear."
+  },
+  "Z": {
+    "name": "Fast aerial improvisation",
+    "reason": "Four-frame reversals, an air dash and a second jump that lifts the peak from 1.50 to 2.73 m let players revise a route midair. Fast strikes pause sharply on impact.",
+    "limit": "Two low-block landings in 12 trials cannot distinguish overshooting from difficulty with precise landings."
+  }
+}

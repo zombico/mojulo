@@ -1,0 +1,10 @@
+{
+  "J":{"decision":"repair","value":-1,"reason":"Waiting 50 frames currently lets runners skip the roll. Moving the beam back a metre blocks both plain starts, leaves five sampled rolls from 196 through 204 after waiting, and preserves the free Walk.","tested":[-2,-1.5,-1,-0.5,0.5,1,1.5,-1.1,-0.9,-0.8]},
+  "R":{"decision":"keep","value":null,"reason":"Only launches at 92 and 94 cleared the cut on the grid. The dry sill accepted eleven sampled timings from 76 through 96.","tested":[]},
+  "S":{"decision":"repair","value":2.1,"reason":"No sampled launch reached the high crate successfully. At 2.1 metres, ten sampled launches work with the air press and none without it. The floats still work at 32 and 73.","tested":[1.9,2.1,2.3,2.5,2.7]},
+  "T":{"decision":"keep","value":null,"reason":"Both routes accept frame 60. At 76 only the deck works, and every sampled deck launch through 110 succeeds.","tested":[]},
+  "V":{"decision":"repair","value":2.6,"reason":"The original pit accepted launches spanning 49 through 65. Moving the pontoon to 2.6 leaves four sampled timings from 59 through 65. Stores retain fourteen sampled second presses and no sampled single jump wins.","tested":[2,2.2,2.4,2.6,2.8]},
+  "P":{"decision":"escalate","value":null,"reason":"The controller grants zero air jumps. No crate height can restore the required airborne press. The floats remain passable with ground jumps at 32 and 73.","tested":[]},
+  "M":{"decision":"repair","value":0.8,"reason":"The cut had no sampled wins. A 0.8 metre board restores launches at 92 and 94 while the sill keeps eleven choices. Longer boards gave no additional sampled wins.","tested":[0.6,0.7,0.8,0.9,1,1.1,1.2,1.25]},
+  "H":{"decision":"repair","value":-3.7,"reason":"The exposed approach left the deck with no sampled wins. Extending shelter to -3.7 covers the stall point and restores every sampled deck launch from 60 through 110. The cut still rejects 76.","tested":[-3.7]}
+}

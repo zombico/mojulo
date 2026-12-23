@@ -1,0 +1,39 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Humanji 09 · The weight of a gesture</title>
+<style>
+*{box-sizing:border-box}body{background:#f7f2e7;color:#17303a;font:16px/1.5 system-ui;margin:0}main{max-width:1210px;margin:auto;padding:22px}header,.bar,nav,.pair{display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap}header,small,button,summary,label,select{font:600 13px/1.45 system-ui}header,small{letter-spacing:.08em;text-transform:uppercase;color:#22635c}header{border-top:3px solid;padding-top:10px}h1,h2{font:normal clamp(36px,5vw,61px)/1.12 Georgia;letter-spacing:-.04em;margin:18px 0}h2{font-size:30px}section{display:grid;grid-template-columns:1.75fr 1fr;gap:24px}canvas{display:block;width:100%;height:auto;border-radius:9px}button,select{cursor:pointer;border:1px solid #bdc4b8;border-radius:4px;background:none;color:inherit;padding:7px 10px}button:hover,button[aria-pressed=true],#play{background:#24635d;color:white}input{accent-color:#20786b;vertical-align:middle}input[type=range]{flex:1;min-width:100px}nav{justify-content:flex-start;gap:5px}.bar,nav{margin:12px 0}.pair{margin:6px 0}.pair strong,output{font:600 16px ui-monospace,monospace}#play{min-width:76px}aside{padding-top:5px}aside p,section p{font-size:14px;margin:9px 0 14px}hr{margin:17px 0;border:0;border-top:1px solid #c4c7bd}article{max-width:760px;margin:40px auto;font:19px/1.56 Georgia}summary{cursor:pointer;color:#24635d}footer{font-size:12px;color:#54666a;padding:18px 0;border-top:1px solid #c4c7bd}a{color:#296260}#stock{padding:12px 14px;border-radius:6px;background:#e0ebe0}#stock.bad{background:#f8dcc6}#stock p{margin-bottom:0}#plot{margin:10px 0}.mark{color:#a1442c}details{margin:15px 0}
+@media(max-width:810px){section{display:block}main{padding:12px}header{font-size:10px}button{font-size:12px}nav{gap:5px}}
+</style>
+<main><header><span>Humanji &nbsp; 09 &nbsp; / &nbsp; Vajra</span><span>Rūpa · Load study</span></header>
+<h1>The weight of a gesture</h1>
+<section><div><canvas id=scene width=1185 height=990 aria-label="Articulated arm lifting a wrist weight with force and moment indicators"></canvas>
+<div class=bar><button id=play>Play</button><input aria-label="Lift time" type=range min=0 max=360 value=180 id=time><output id=clock></output></div>
+<nav><button data-step=0>Rest</button><button data-step=84>Lift</button><button data-step=180>Hold</button><button data-step=276>Lower</button><button data-step=360>Set down</button></nav>
+<p>Gold arrow · load on the wrist. Teal arrow · support on the weight. Gold arcs · moment magnitude about each pivot. The wrist marker gives the mass in kg. The view is oblique.</p>
+<label><input type=checkbox id=lines checked> Show Vajra’s paired strands</label>
+</div>
+<aside><small>01 &nbsp; / &nbsp; Prescribed motion</small>
+<div class=bar><label for=mass>Load</label><input id=mass type=range min=0 max=5 value=2 step=.5><output id=kg></output>
+<select id=speed aria-label="Motion speed"><option value=.5>½ speed</option><option value=1 selected>1× speed</option><option value=2>2× speed</option></select></div>
+<hr><small>02 &nbsp; / &nbsp; External load</small>
+<div id=loads></div><canvas id=plot width=720 height=160 aria-label="Shoulder and elbow moment through the cycle"></canvas>
+<div class=pair><label class=mark>Shoulder · rust</label><label>Elbow · teal</label></div>
+<div class=pair>Payload energy change<strong id=energy></strong></div><div class=pair>Power into load<strong id=power></strong></div>
+<hr><small>03 &nbsp; / &nbsp; One flexor envelope</small>
+<nav><button id=lock>Conserve volume</button><button id=free>Fixed radius</button></nav>
+<div id=stock><div class=pair>Length<strong id=length></strong></div><div class=pair>Peak radius<strong id=radius></strong></div><div class=pair>Volume<strong id=volume></strong></div><div class=pair>Drift<strong id=drift></strong></div><p id=explain></p></div>
+</aside></section>
+<article><h2>Follow the load back</h2>
+<p>Start at rest. A small support carries the weight. In the opening pause the arm takes its share. At the top of the lift the wrist is still, the support is clear and the weight pulls down. At the default 2 kg, the arm is bearing 19.62 N even though mechanical power into the stationary weight is zero.</p>
+<p>Try the lift at two speeds. The same pose still looks the same. The acceleration required to get there changes. At the hold, changing the speed makes no difference. Set the load to zero to isolate the motion.</p>
+<h2>Where did the material go?</h2>
+<p>At the hold, switch to fixed radius. The red spindle shortens with its anchors and loses 11.45% of its starting volume. With conservation enabled, each of its nine sections gets wider as it shortens. At a fixed density this preserves that section’s modeled mass. The cubical centimetres describe the spindle, not a measured human muscle.</p>
+<p>A conserved material can move from one compartment to another. This example has zero exchange. Each section keeps its stock. Forces have a different rule. Moving a force to another reference point changes the moment that goes with it.</p>
+<details><summary>How the numbers are made</summary>
+<p>The 361 samples come from Mojulo’s <a href="https://github.com/zombico/mojulo/blob/main/control/lib/graph/polygonizer/figure-vajra.js">figure-vajra</a> and <a href="https://github.com/zombico/mojulo/blob/main/control/lib/graph/polygonizer/vajra-body.js">vajra-body</a> with a 1.65 m reference height. The paired paths use <i>yyStrands</i>. The right hand uses the Humanji 08 skeletal points transformed into the moving forearm frame. The shoulder, elbow and trunk angles follow an authored motion. The strands describe form, and their colours carry no measured tension.</p>
+<p>Gravity is 9.81 m/s². The wrist carries a point load. With support S and vector gravity g, the arm applies m(a − g) − S to the load. The displayed reaction F is the opposite. At each upstream pivot the load moment becomes the previous moment plus the vector from that pivot to its child crossed with F. The values are 3D magnitudes, including the trunk reference. They describe the same external load at different points. Adding the numbers would double-count it.</p>
+<p>Speed changes the duration of the entire take. Acceleration comes from central differences. A change of slider compares separate takes without modeling a sudden impact. The display excludes the body’s own weight and inertia, joint contact, internal muscle forces, energy cost, foot reactions and balance. The arm and route are a diagram, with no tissue collision guarantee.</p>
+<p>For each tapered section, V = πL(r₀² + r₀r₁ + r₁²)/3. Scale each radius by √(rest length / current length). The red spindle uses one straight span and a fixed profile. Its radius starts from a fraction of the <a href="https://github.com/zombico/mojulo/blob/main/control/lib/graph/polygonizer/figure-musculature.js">upper-arm ratio</a>. It is an independent analytic proxy. The rendered overlaps and the remaining body have no volume constraint.</p></details>
+<details><summary>Replay checks</summary><p>Four loads, three speeds, 361 samples each. Tests compare each successive moment with the direct wrist-to-pivot result, check force balance and segment lengths, and compare volume in every cell against rest. A separate work check integrates applied force against displacement and compares against the payload’s change in kinetic plus gravitational energy.</p></details></article>
+<footer>Humanji 09 · Fictional adult movement study. Original Mojulo source and license in the replay archive.<br>NOTICE</footer></main><script>
+CODE
+</script></html>

@@ -1,0 +1,1 @@
+Make a game about the first night in a newly opened mountain observatory. The player must decide what deserves to be remembered.

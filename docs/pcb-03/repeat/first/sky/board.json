@@ -1,0 +1,445 @@
+{
+  "nodes": [
+    {
+      "id": "commission",
+      "label": "Creator’s brief",
+      "purpose": "Name the experience, the next edit, what must survive and how the creator wants to take the work away.",
+      "status": "inferred",
+      "evidence": [
+        "docs/Mojulo-4.md",
+        "docs/4.0/INTELLIGENCE.md"
+      ]
+    },
+    {
+      "id": "claims",
+      "label": "Sources of direction",
+      "purpose": "Keep explicit instructions, references, guesses and contested readings distinct, each with its reach and release condition.",
+      "status": "inferred",
+      "evidence": [
+        "docs/4.0/INTELLIGENCE.md"
+      ]
+    },
+    {
+      "id": "scope",
+      "label": "Active rules",
+      "purpose": "Resolve temporary preferences and restrictions by site and time while retaining the instructions beneath them.",
+      "status": "observed",
+      "evidence": [
+        "docs/world-alpha4m/store.py",
+        "docs/world-alpha4m/test_store.py"
+      ]
+    },
+    {
+      "id": "score",
+      "label": "Audience score",
+      "purpose": "For each beat and audience, specify what should command attention, what may be discovered and what must remain hidden.",
+      "status": "proposed",
+      "evidence": []
+    },
+    {
+      "id": "freedom",
+      "label": "Allowed changes",
+      "purpose": "Distinguish the requested intervention, permitted compensation and protected causes. Record unknown permissions.",
+      "status": "proposed",
+      "evidence": [
+        "docs/transfer-01/commission/README.md"
+      ]
+    },
+    {
+      "id": "witness",
+      "label": "Review positions",
+      "purpose": "Choose views, times and uses that could disagree, including controls where no effect is expected.",
+      "status": "proposed",
+      "evidence": [
+        "docs/4.0/WORLD.md"
+      ]
+    },
+    {
+      "id": "plan",
+      "label": "Staging alternatives",
+      "purpose": "Offer different arrangements of movement, shape, light or sound for the same reading. State each tradeoff.",
+      "status": "proposed",
+      "evidence": []
+    },
+    {
+      "id": "base",
+      "label": "Published work",
+      "purpose": "Supply one named, immutable revision of the authored world for inspection and editing.",
+      "status": "observed",
+      "evidence": [
+        "control/lib/world/contracts.js"
+      ]
+    },
+    {
+      "id": "trial",
+      "label": "Rehearsal",
+      "purpose": "Combine candidate changes in a provisional view of that revision.",
+      "status": "observed",
+      "evidence": [
+        "control/lib/world/contracts.js"
+      ]
+    },
+    {
+      "id": "surface",
+      "label": "Shared physical facts",
+      "purpose": "Answer geometry, surface and contact questions independently of the chosen view.",
+      "status": "inferred",
+      "evidence": [
+        "docs/4.0/WORLD.md"
+      ]
+    },
+    {
+      "id": "depict",
+      "label": "Audience rendition",
+      "purpose": "Express the rehearsal for one use with enough detail to judge it. Keep depiction choices local.",
+      "status": "inferred",
+      "evidence": [
+        "docs/4.0/WORLD.md",
+        "docs/4.0/ARCHITECTURE.md"
+      ]
+    },
+    {
+      "id": "attention",
+      "label": "Attention comparison",
+      "purpose": "Compare competing subjects across the whole sequence, including unintended early reveals and the order of discovery.",
+      "status": "proposed",
+      "evidence": []
+    },
+    {
+      "id": "audit",
+      "label": "Preservation check",
+      "purpose": "Compare protected facts and expected differences against the original, checking both affected and control views.",
+      "status": "proposed",
+      "evidence": [
+        "docs/transfer-01/commission/README.md"
+      ]
+    },
+    {
+      "id": "verdict",
+      "label": "Creative judgment",
+      "purpose": "Record which perceptual differences matter to this creator, with dissent, uncertainty and a route to request more evidence.",
+      "status": "proposed",
+      "evidence": [
+        "docs/4.0/INTELLIGENCE.md",
+        "docs/world-alpha6d/README.md"
+      ]
+    },
+    {
+      "id": "gate",
+      "label": "Revision decision",
+      "purpose": "Validate combined resources and either advance the revision or leave it untouched.",
+      "status": "observed",
+      "evidence": [
+        "control/lib/world/contracts.js"
+      ]
+    },
+    {
+      "id": "handoff",
+      "label": "Editable delivery",
+      "purpose": "Carry the work, source, accepted decisions and how to inspect them into the next author’s hands.",
+      "status": "inferred",
+      "evidence": [
+        "docs/Mojulo-4.md",
+        "docs/transfer-01/succession/README.md"
+      ]
+    },
+    {
+      "id": "memory",
+      "label": "Decision history",
+      "purpose": "Keep replayable changes, reasons, rejected alternatives, exact outputs and unresolved readings across handoffs.",
+      "status": "proposed",
+      "evidence": [
+        "docs/4.0/INTELLIGENCE.md"
+      ]
+    },
+    {
+      "id": "return",
+      "label": "Successor rehearsal",
+      "purpose": "Have an independent successor predict what must stay fixed and repeat a scoped edit using only delivered material.",
+      "status": "proposed",
+      "evidence": [
+        "docs/transfer-01/succession/README.md"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "commission",
+      "to": "claims",
+      "relation": "The request establishes who can authorize a change and what remains conjecture.",
+      "status": "inferred",
+      "evidence": [
+        "docs/4.0/INTELLIGENCE.md"
+      ]
+    },
+    {
+      "from": "claims",
+      "to": "scope",
+      "relation": "Translate applicable direction into dated local rules where that vocabulary suffices.",
+      "status": "proposed",
+      "evidence": [
+        "docs/world-alpha4m/events.py"
+      ]
+    },
+    {
+      "from": "claims",
+      "to": "score",
+      "relation": "Attach an owner and strength of evidence to each desired reading.",
+      "status": "proposed",
+      "evidence": []
+    },
+    {
+      "from": "scope",
+      "to": "score",
+      "relation": "Remove expired exceptions and recover the surviving priorities for each beat.",
+      "status": "proposed",
+      "evidence": []
+    },
+    {
+      "from": "commission",
+      "to": "freedom",
+      "relation": "Identify the requested change and the explicit protections.",
+      "status": "proposed",
+      "evidence": []
+    },
+    {
+      "from": "claims",
+      "to": "freedom",
+      "relation": "Limit which adjacent changes can be made without further direction.",
+      "status": "proposed",
+      "evidence": []
+    },
+    {
+      "from": "score",
+      "to": "witness",
+      "relation": "A promise to different audiences calls for separate tests at the boundaries of each beat.",
+      "status": "proposed",
+      "evidence": []
+    },
+    {
+      "from": "score",
+      "to": "plan",
+      "relation": "One perceptual target admits several physical solutions.",
+      "status": "proposed",
+      "evidence": []
+    },
+    {
+      "from": "freedom",
+      "to": "plan",
+      "relation": "Exclude unsupported changes or present them as requests for approval.",
+      "status": "proposed",
+      "evidence": []
+    },
+    {
+      "from": "base",
+      "to": "trial",
+      "relation": "Bind each edit to the current world, epoch and revision.",
+      "status": "observed",
+      "evidence": [
+        "control/lib/world/contracts.js"
+      ]
+    },
+    {
+      "from": "plan",
+      "to": "trial",
+      "relation": "Translate a staging choice into named resource edits.",
+      "status": "proposed",
+      "evidence": []
+    },
+    {
+      "from": "trial",
+      "to": "surface",
+      "relation": "Derive physical consequences from the combined candidate.",
+      "status": "inferred",
+      "evidence": [
+        "docs/4.0/WORLD.md",
+        "docs/4.0/ARCHITECTURE.md"
+      ]
+    },
+    {
+      "from": "surface",
+      "to": "depict",
+      "relation": "Supply stable locations and contact constraints across changes in detail.",
+      "status": "inferred",
+      "evidence": [
+        "docs/4.0/WORLD.md"
+      ]
+    },
+    {
+      "from": "witness",
+      "to": "depict",
+      "relation": "Choose viewpoint, instant and accuracy needed for inspection.",
+      "status": "proposed",
+      "evidence": []
+    },
+    {
+      "from": "score",
+      "to": "depict",
+      "relation": "Set visual emphasis without granting permission to move physical objects.",
+      "status": "proposed",
+      "evidence": [
+        "docs/4.0/WORLD.md",
+        "docs/4.0/ARCHITECTURE.md"
+      ]
+    },
+    {
+      "from": "depict",
+      "to": "attention",
+      "relation": "Collect comparable views of the candidate and its rivals for attention.",
+      "status": "proposed",
+      "evidence": []
+    },
+    {
+      "from": "score",
+      "to": "attention",
+      "relation": "Define expected timing, subject order and forbidden disclosures.",
+      "status": "proposed",
+      "evidence": []
+    },
+    {
+      "from": "base",
+      "to": "audit",
+      "relation": "Supply the before state for comparisons.",
+      "status": "proposed",
+      "evidence": []
+    },
+    {
+      "from": "freedom",
+      "to": "audit",
+      "relation": "Specify which underlying causes must remain fixed even if the image looks right.",
+      "status": "proposed",
+      "evidence": []
+    },
+    {
+      "from": "surface",
+      "to": "audit",
+      "relation": "Check physical invariants even where the camera sees no change.",
+      "status": "proposed",
+      "evidence": []
+    },
+    {
+      "from": "depict",
+      "to": "audit",
+      "relation": "Expose unintended differences in control views.",
+      "status": "proposed",
+      "evidence": []
+    },
+    {
+      "from": "attention",
+      "to": "verdict",
+      "relation": "Present gains and losses by audience without reducing them to one score.",
+      "status": "proposed",
+      "evidence": [
+        "docs/world-alpha6d/README.md"
+      ]
+    },
+    {
+      "from": "audit",
+      "to": "verdict",
+      "relation": "Present failures and unknowns separately from subjective preferences.",
+      "status": "proposed",
+      "evidence": []
+    },
+    {
+      "from": "verdict",
+      "to": "witness",
+      "relation": "A dispute may require another seat or a closer look at a transition.",
+      "status": "proposed",
+      "evidence": []
+    },
+    {
+      "from": "verdict",
+      "to": "plan",
+      "relation": "A rejected reading prompts a different staging attempt.",
+      "status": "proposed",
+      "evidence": []
+    },
+    {
+      "from": "verdict",
+      "to": "gate",
+      "relation": "Supply a decision bound to the exact candidate when creative review is required.",
+      "status": "proposed",
+      "evidence": []
+    },
+    {
+      "from": "trial",
+      "to": "gate",
+      "relation": "Submit a combined candidate for validation. An obsolete view cannot publish.",
+      "status": "observed",
+      "evidence": [
+        "control/lib/world/contracts.js"
+      ]
+    },
+    {
+      "from": "gate",
+      "to": "base",
+      "relation": "An accepted candidate replaces the current revision atomically in this synchronous owner.",
+      "status": "observed",
+      "evidence": [
+        "control/lib/world/contracts.js"
+      ]
+    },
+    {
+      "from": "gate",
+      "to": "memory",
+      "relation": "Keep the result, changed fields and revision beside the reasons for the attempt.",
+      "status": "proposed",
+      "evidence": [
+        "control/lib/world/contracts.js"
+      ]
+    },
+    {
+      "from": "verdict",
+      "to": "memory",
+      "relation": "Retain the alternatives shown and the creator’s reasons, including unanswered questions.",
+      "status": "proposed",
+      "evidence": []
+    },
+    {
+      "from": "memory",
+      "to": "claims",
+      "relation": "A later edit can recover why a protection exists and whether it still applies.",
+      "status": "proposed",
+      "evidence": []
+    },
+    {
+      "from": "memory",
+      "to": "handoff",
+      "relation": "Export the relevant explanations, evidence and outstanding decisions.",
+      "status": "proposed",
+      "evidence": []
+    },
+    {
+      "from": "base",
+      "to": "handoff",
+      "relation": "For managed work, deliver source tied to the accepted revision.",
+      "status": "proposed",
+      "evidence": []
+    },
+    {
+      "from": "commission",
+      "to": "handoff",
+      "relation": "Choose standalone source or a managed project according to the working agreement.",
+      "status": "inferred",
+      "evidence": [
+        "docs/Mojulo-4.md"
+      ]
+    },
+    {
+      "from": "handoff",
+      "to": "return",
+      "relation": "Supply the successor’s only evidence about the original intention.",
+      "status": "proposed",
+      "evidence": [
+        "docs/transfer-01/succession/README.md"
+      ]
+    },
+    {
+      "from": "return",
+      "to": "commission",
+      "relation": "A successor’s next request opens a new edit with prior protections made explicit.",
+      "status": "proposed",
+      "evidence": []
+    }
+  ]
+}

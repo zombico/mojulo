@@ -1,0 +1,17 @@
+[
+{"town":"A","landing":4,"feeds":[
+{"id":"m04","venue":"*","destination":"staff","active":true,"medium":"prompt","samples":[[0,"Letter home • scene 3"],[3,"Prepare catch"]]},
+{"id":"n19","venue":"A","destination":"public","active":true,"medium":"sound","samples":[[1,"wing flutter"],[3,"wind"],[4,"bell"]]},
+{"id":"u61","venue":"B","destination":"public","active":true,"medium":"display","samples":[[2,"Home"],[6,"Home"]]},
+{"id":"h21","venue":"A","destination":"public","active":true,"medium":"caption","samples":[[1,"A bird takes flight"],[3,"[wind]"],[4,"A letter home"]]}]},
+{"town":"B","landing":6,"feeds":[
+{"id":"t11","venue":"B","destination":"public","active":true,"medium":"sound","samples":[[2,"paper rustles"],[4,"wind"],[6,"bell"]]},
+{"id":"c08","venue":"*","destination":"public","active":true,"medium":"caption","samples":[[1,"A bird takes flight"],[4,"A letter home"],[6,"[bell]"]]},
+{"id":"m04","venue":"*","destination":"staff","active":true,"medium":"prompt","samples":[[0,"Letter home • scene 3"],[3,"Prepare catch"]]},
+{"id":"z54","venue":"B","destination":"public","active":false,"medium":"display","samples":[[1,"Home"]]}]},
+{"town":"B","landing":6,"feeds":[
+{"id":"t11","venue":"B","destination":"public","active":true,"medium":"sound","samples":[[2,"paper rustles"],[4,"wind"],[6,"bell"]]},
+{"id":"c08","venue":"*","destination":"public","active":true,"medium":"caption","samples":[[1,"A bird takes flight"],[4,"[wind]"],[6,"A letter home"]]},
+{"id":"m04","venue":"*","destination":"staff","active":true,"medium":"prompt","samples":[[0,"Letter home • scene 3"],[3,"Prepare catch"]]},
+{"id":"z54","venue":"B","destination":"public","active":false,"medium":"display","samples":[[1,"Home"]]}]}
+]

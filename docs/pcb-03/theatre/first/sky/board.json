@@ -1,0 +1,418 @@
+{
+  "nodes": [
+    {
+      "id": "company",
+      "label": "Company direction",
+      "purpose": "Name what the company asked for, who can revise it and which interpretations are still guesses.",
+      "status": "inferred",
+      "evidence": [
+        "docs/4.0/MOJULO-4.md",
+        "docs/4.0/INTELLIGENCE.md"
+      ]
+    },
+    {
+      "id": "arc",
+      "label": "Audience discovery",
+      "purpose": "Set a sequence of questions for a first viewing. What left the hand? What was it carrying? Where was it going?",
+      "status": "proposed",
+      "evidence": []
+    },
+    {
+      "id": "scope",
+      "label": "Rules in force",
+      "purpose": "Track what each direction governs and when it expires. Keep unrelated protections active.",
+      "status": "inferred",
+      "evidence": [
+        "docs/4.0/INTELLIGENCE.md"
+      ]
+    },
+    {
+      "id": "echo",
+      "label": "Gesture that returns",
+      "purpose": "Let the child trace a roof before launch. Open the sheet to show the same roof over a greeting. Leave both gestures replaceable.",
+      "status": "proposed",
+      "evidence": []
+    },
+    {
+      "id": "beats",
+      "label": "Scene score",
+      "purpose": "Link departure, crossing, arrival, opening and the final hold to actions so the pace can change.",
+      "status": "proposed",
+      "evidence": []
+    },
+    {
+      "id": "sheet",
+      "label": "One sheet of paper",
+      "purpose": "Keep one identity across folds. Locate the roof and words on the inner face, track the grip and preserve the opening motion.",
+      "status": "proposed",
+      "evidence": []
+    },
+    {
+      "id": "room",
+      "label": "House survey",
+      "purpose": "Keep each venue’s playing width, viewing extremes and available light. Record uncertainties even if a staging fails.",
+      "status": "proposed",
+      "evidence": []
+    },
+    {
+      "id": "blocking",
+      "label": "Local staging",
+      "purpose": "Fit the flight, receiving hand, wing tuck, spoken words and light to one house. Expose departures from the common score.",
+      "status": "proposed",
+      "evidence": []
+    },
+    {
+      "id": "candidate",
+      "label": "Combined edit",
+      "purpose": "Join selected edits on a named base and reject incompatible writes to the same field.",
+      "status": "observed",
+      "evidence": [
+        "control/lib/world/contracts.js"
+      ]
+    },
+    {
+      "id": "edition",
+      "label": "Accepted production",
+      "purpose": "Publish a complete validated resource set in memory. Preserve its predecessor on rejection and reject stale edits.",
+      "status": "observed",
+      "evidence": [
+        "control/lib/world/contracts.js"
+      ]
+    },
+    {
+      "id": "trial",
+      "label": "Private rehearsal",
+      "purpose": "Advance a candidate in isolation and commit resource changes without advancing the playing scene.",
+      "status": "observed",
+      "evidence": [
+        "control/lib/world/clocks.js",
+        "control/lib/world/contracts.js"
+      ]
+    },
+    {
+      "id": "run",
+      "label": "Playing scene",
+      "purpose": "Step the current performance with published resources and its own clock.",
+      "status": "observed",
+      "evidence": [
+        "control/lib/world/clocks.js"
+      ]
+    },
+    {
+      "id": "view",
+      "label": "Seat and cue selection",
+      "purpose": "Choose whom to follow, from where and for how long. Include a side seat and a high seat before and after the turn.",
+      "status": "proposed",
+      "evidence": []
+    },
+    {
+      "id": "expression",
+      "label": "What reaches a seat",
+      "purpose": "Resolve scale, occlusion, motion, contrast and audible cues together for the selected seat over time.",
+      "status": "proposed",
+      "evidence": []
+    },
+    {
+      "id": "alarm",
+      "label": "Premature clues",
+      "purpose": "Flag the first legible text, spoken hint or broken sightline. Record unknowns when evidence is missing.",
+      "status": "proposed",
+      "evidence": []
+    },
+    {
+      "id": "witness",
+      "label": "Fresh audience accounts",
+      "purpose": "Collect unprompted accounts in sequence. Keep early guesses, later reinterpretations and dissent separate by seat.",
+      "status": "proposed",
+      "evidence": []
+    },
+    {
+      "id": "judgment",
+      "label": "Company review",
+      "purpose": "Weigh accounts against intended discovery and practical limits. Approve, return for revision or leave the choice open.",
+      "status": "proposed",
+      "evidence": []
+    },
+    {
+      "id": "book",
+      "label": "Touring prompt book",
+      "purpose": "Bundle editable sources, house differences, cues, rejected takes, evidence, decision owners and remaining doubts with a replay recipe.",
+      "status": "proposed",
+      "evidence": []
+    },
+    {
+      "id": "successor",
+      "label": "Incoming crew rehearsal",
+      "purpose": "Recover the reason for the fold, reconstruct a named run and attempt one local change before taking over.",
+      "status": "proposed",
+      "evidence": []
+    }
+  ],
+  "edges": [
+    {
+      "from": "company",
+      "to": "arc",
+      "relation": "The ending must change what the crossing meant.",
+      "status": "proposed",
+      "evidence": []
+    },
+    {
+      "from": "company",
+      "to": "scope",
+      "relation": "The source of a direction determines its authority within its scope.",
+      "status": "inferred",
+      "evidence": [
+        "docs/4.0/INTELLIGENCE.md"
+      ]
+    },
+    {
+      "from": "arc",
+      "to": "scope",
+      "relation": "Protect the delayed discovery through arrival and keep the identity of the sheet protected throughout.",
+      "status": "proposed",
+      "evidence": []
+    },
+    {
+      "from": "arc",
+      "to": "echo",
+      "relation": "The ending needs an earlier detail that can be understood twice.",
+      "status": "proposed",
+      "evidence": []
+    },
+    {
+      "from": "echo",
+      "to": "sheet",
+      "relation": "Place the repeated roof where the opened paper can carry it.",
+      "status": "proposed",
+      "evidence": []
+    },
+    {
+      "from": "echo",
+      "to": "beats",
+      "relation": "Give the first gesture and its return space around other actions.",
+      "status": "proposed",
+      "evidence": []
+    },
+    {
+      "from": "scope",
+      "to": "beats",
+      "relation": "Opening ends the restriction on explicit clues and starts a readable hold.",
+      "status": "proposed",
+      "evidence": []
+    },
+    {
+      "from": "beats",
+      "to": "blocking",
+      "relation": "Anchor local timing to release, catch and opening.",
+      "status": "proposed",
+      "evidence": []
+    },
+    {
+      "from": "room",
+      "to": "blocking",
+      "relation": "Width and light constrain path, grip and orientation.",
+      "status": "proposed",
+      "evidence": []
+    },
+    {
+      "from": "sheet",
+      "to": "blocking",
+      "relation": "Folds and grip limit which rotations and catches are possible.",
+      "status": "proposed",
+      "evidence": []
+    },
+    {
+      "from": "blocking",
+      "to": "candidate",
+      "relation": "Offer a local staging as one set of changes.",
+      "status": "proposed",
+      "evidence": []
+    },
+    {
+      "from": "sheet",
+      "to": "candidate",
+      "relation": "Propose any necessary common prop change explicitly.",
+      "status": "proposed",
+      "evidence": []
+    },
+    {
+      "from": "beats",
+      "to": "candidate",
+      "relation": "Supply common cue edits so they can be checked with both houses.",
+      "status": "proposed",
+      "evidence": []
+    },
+    {
+      "from": "edition",
+      "to": "candidate",
+      "relation": "The current revision supplies the base for edits and composition.",
+      "status": "observed",
+      "evidence": [
+        "control/lib/world/contracts.js"
+      ]
+    },
+    {
+      "from": "candidate",
+      "to": "trial",
+      "relation": "Preview the combined resources on an isolated branch.",
+      "status": "observed",
+      "evidence": [
+        "control/lib/world/contracts.js",
+        "control/lib/world/clocks.js"
+      ]
+    },
+    {
+      "from": "trial",
+      "to": "edition",
+      "relation": "A commit submits the selected view for validation. Forecast state stays private.",
+      "status": "observed",
+      "evidence": [
+        "control/lib/world/contracts.js",
+        "control/lib/world/clocks.js"
+      ]
+    },
+    {
+      "from": "edition",
+      "to": "run",
+      "relation": "The next step reads the published resources.",
+      "status": "observed",
+      "evidence": [
+        "control/lib/world/clocks.js",
+        "control/lib/world/contracts.js"
+      ]
+    },
+    {
+      "from": "room",
+      "to": "view",
+      "relation": "The house determines the vantage points that can expose surprises.",
+      "status": "proposed",
+      "evidence": []
+    },
+    {
+      "from": "scope",
+      "to": "view",
+      "relation": "Select moments on both sides of each release and check enduring commitments again.",
+      "status": "proposed",
+      "evidence": []
+    },
+    {
+      "from": "view",
+      "to": "expression",
+      "relation": "The seat and interval determine what detail and sound need evaluation.",
+      "status": "proposed",
+      "evidence": []
+    },
+    {
+      "from": "trial",
+      "to": "expression",
+      "relation": "Offer an uninterrupted rehearsal of the proposed change.",
+      "status": "proposed",
+      "evidence": []
+    },
+    {
+      "from": "run",
+      "to": "expression",
+      "relation": "Present the accepted staging during performance.",
+      "status": "proposed",
+      "evidence": []
+    },
+    {
+      "from": "expression",
+      "to": "alarm",
+      "relation": "Inspect when and where clues first become available.",
+      "status": "proposed",
+      "evidence": []
+    },
+    {
+      "from": "expression",
+      "to": "witness",
+      "relation": "Let fresh viewers experience the sequence without the crew notes.",
+      "status": "proposed",
+      "evidence": []
+    },
+    {
+      "from": "arc",
+      "to": "judgment",
+      "relation": "Supply the intended change in understanding as the standard for review.",
+      "status": "proposed",
+      "evidence": []
+    },
+    {
+      "from": "alarm",
+      "to": "judgment",
+      "relation": "Provide possible failures and gaps for inspection.",
+      "status": "proposed",
+      "evidence": []
+    },
+    {
+      "from": "witness",
+      "to": "judgment",
+      "relation": "Identify what viewers inferred and when, including disagreements.",
+      "status": "proposed",
+      "evidence": []
+    },
+    {
+      "from": "judgment",
+      "to": "blocking",
+      "relation": "Send a requested correction back to the specific house.",
+      "status": "proposed",
+      "evidence": []
+    },
+    {
+      "from": "judgment",
+      "to": "edition",
+      "relation": "Require company signoff tied to the exact candidate in addition to technical validation.",
+      "status": "proposed",
+      "evidence": []
+    },
+    {
+      "from": "judgment",
+      "to": "company",
+      "relation": "Return a conflict over the meaning of home to the person who can decide it.",
+      "status": "proposed",
+      "evidence": []
+    },
+    {
+      "from": "edition",
+      "to": "book",
+      "relation": "Freeze the accepted common work and local differences with their revision.",
+      "status": "proposed",
+      "evidence": []
+    },
+    {
+      "from": "room",
+      "to": "book",
+      "relation": "Pass on the actual survey even when a proposed adaptation was rejected.",
+      "status": "proposed",
+      "evidence": []
+    },
+    {
+      "from": "scope",
+      "to": "book",
+      "relation": "Keep the source and expiry of every protection beside the cues it affects.",
+      "status": "proposed",
+      "evidence": []
+    },
+    {
+      "from": "judgment",
+      "to": "book",
+      "relation": "Retain reasons, evidence, rejected alternatives and open questions.",
+      "status": "proposed",
+      "evidence": []
+    },
+    {
+      "from": "book",
+      "to": "successor",
+      "relation": "Give the next crew enough to replay a choice without disclosing the ending to test viewers.",
+      "status": "proposed",
+      "evidence": []
+    },
+    {
+      "from": "successor",
+      "to": "candidate",
+      "relation": "Test transfer by submitting a new scoped change against the reconstructed base.",
+      "status": "proposed",
+      "evidence": []
+    }
+  ]
+}

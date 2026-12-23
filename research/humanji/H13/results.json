@@ -1,0 +1,730 @@
+{
+  "checks": 108180,
+  "bone": 2.8421709430404007e-13,
+  "drift": 0,
+  "refine": 0.5224621616600871,
+  "grip": 2.5421149729252077e-13,
+  "baseline": 4.547473508864641e-13,
+  "rows": [
+    {
+      "mass": 4,
+      "at": 1,
+      "mode": "both",
+      "inPhasePeak": 82.97216515847481,
+      "oppositePeak": 77.65998560883463,
+      "gap": 5.312179549640177
+    },
+    {
+      "mass": 4,
+      "at": 1,
+      "mode": "pose",
+      "inPhasePeak": 87.73040865382313,
+      "oppositePeak": 72.97997063549633,
+      "gap": 14.750438018326804
+    },
+    {
+      "mass": 4,
+      "at": 1,
+      "mode": "force",
+      "inPhasePeak": 75.92416960334913,
+      "oppositePeak": 85.43523672992069,
+      "gap": 9.511067126571561
+    },
+    {
+      "mass": 4,
+      "at": 1,
+      "mode": "none",
+      "inPhasePeak": 80.24612541432134,
+      "oppositePeak": 80.24612541432134,
+      "gap": 0
+    },
+    {
+      "mass": 4,
+      "at": 1,
+      "mode": "reverse",
+      "inPhasePeak": 93.45898039318467,
+      "oppositePeak": 69.07337100999234,
+      "gap": 24.38560938319233
+    },
+    {
+      "mass": 4,
+      "at": 1,
+      "mode": "attached",
+      "inPhasePeak": 2.2737367544323206e-13,
+      "oppositePeak": 2.2737367544323206e-13,
+      "gap": 0
+    },
+    {
+      "mass": 4,
+      "at": 1.5,
+      "mode": "both",
+      "inPhasePeak": 64.45653945386334,
+      "oppositePeak": 112.16179034434549,
+      "gap": 47.70525089048215
+    },
+    {
+      "mass": 4,
+      "at": 1.5,
+      "mode": "pose",
+      "inPhasePeak": 84.22418022155307,
+      "oppositePeak": 76.29206103279239,
+      "gap": 7.93211918876068
+    },
+    {
+      "mass": 4,
+      "at": 1.5,
+      "mode": "force",
+      "inPhasePeak": 61.210555806240336,
+      "oppositePeak": 117.23765768048179,
+      "gap": 56.02710187424145
+    },
+    {
+      "mass": 4,
+      "at": 1.5,
+      "mode": "none",
+      "inPhasePeak": 80.24612541432134,
+      "oppositePeak": 80.24612541432134,
+      "gap": 0
+    },
+    {
+      "mass": 4,
+      "at": 1.5,
+      "mode": "reverse",
+      "inPhasePeak": 122.31694632828953,
+      "oppositePeak": 57.995975574214754,
+      "gap": 64.32097075407478
+    },
+    {
+      "mass": 4,
+      "at": 1.5,
+      "mode": "attached",
+      "inPhasePeak": 2.2737367544323206e-13,
+      "oppositePeak": 2.2737367544323206e-13,
+      "gap": 0
+    },
+    {
+      "mass": 4,
+      "at": 2,
+      "mode": "both",
+      "inPhasePeak": 56.705541679532644,
+      "oppositePeak": 132.08765670095568,
+      "gap": 75.38211502142303
+    },
+    {
+      "mass": 4,
+      "at": 2,
+      "mode": "pose",
+      "inPhasePeak": 78.49562982095995,
+      "oppositePeak": 82.03155810331464,
+      "gap": 3.535928282354689
+    },
+    {
+      "mass": 4,
+      "at": 2,
+      "mode": "force",
+      "inPhasePeak": 57.82410213941853,
+      "oppositePeak": 128.51210784678528,
+      "gap": 70.68800570736676
+    },
+    {
+      "mass": 4,
+      "at": 2,
+      "mode": "none",
+      "inPhasePeak": 80.24612541432134,
+      "oppositePeak": 80.24612541432134,
+      "gap": 0
+    },
+    {
+      "mass": 4,
+      "at": 2,
+      "mode": "reverse",
+      "inPhasePeak": 125.03238855675727,
+      "oppositePeak": 58.963088635676286,
+      "gap": 66.06929992108098
+    },
+    {
+      "mass": 4,
+      "at": 2,
+      "mode": "attached",
+      "inPhasePeak": 2.2737367544323206e-13,
+      "oppositePeak": 2.2737367544323206e-13,
+      "gap": 0
+    },
+    {
+      "mass": 4,
+      "at": 2.5,
+      "mode": "both",
+      "inPhasePeak": 59.842289394130376,
+      "oppositePeak": 111.38708074299916,
+      "gap": 51.544791348868785
+    },
+    {
+      "mass": 4,
+      "at": 2.5,
+      "mode": "pose",
+      "inPhasePeak": 73.89371086374422,
+      "oppositePeak": 86.82740908276446,
+      "gap": 12.933698219020243
+    },
+    {
+      "mass": 4,
+      "at": 2.5,
+      "mode": "force",
+      "inPhasePeak": 65.05485604561522,
+      "oppositePeak": 103.10567738279087,
+      "gap": 38.05082133717565
+    },
+    {
+      "mass": 4,
+      "at": 2.5,
+      "mode": "none",
+      "inPhasePeak": 80.24612541432134,
+      "oppositePeak": 80.24612541432134,
+      "gap": 0
+    },
+    {
+      "mass": 4,
+      "at": 2.5,
+      "mode": "reverse",
+      "inPhasePeak": 95.1124689580131,
+      "oppositePeak": 70.45993031341732,
+      "gap": 24.65253864459578
+    },
+    {
+      "mass": 4,
+      "at": 2.5,
+      "mode": "attached",
+      "inPhasePeak": 2.2737367544323206e-13,
+      "oppositePeak": 2.2737367544323206e-13,
+      "gap": 0
+    },
+    {
+      "mass": 4,
+      "at": 3,
+      "mode": "both",
+      "inPhasePeak": 77.65998560883463,
+      "oppositePeak": 82.97216515847481,
+      "gap": 5.312179549640177
+    },
+    {
+      "mass": 4,
+      "at": 3,
+      "mode": "pose",
+      "inPhasePeak": 72.97997063549633,
+      "oppositePeak": 87.73040865382313,
+      "gap": 14.750438018326804
+    },
+    {
+      "mass": 4,
+      "at": 3,
+      "mode": "force",
+      "inPhasePeak": 85.43523672992069,
+      "oppositePeak": 75.92416960334913,
+      "gap": 9.511067126571561
+    },
+    {
+      "mass": 4,
+      "at": 3,
+      "mode": "none",
+      "inPhasePeak": 80.24612541432134,
+      "oppositePeak": 80.24612541432134,
+      "gap": 0
+    },
+    {
+      "mass": 4,
+      "at": 3,
+      "mode": "reverse",
+      "inPhasePeak": 69.07337100999234,
+      "oppositePeak": 93.45898039318467,
+      "gap": 24.38560938319233
+    },
+    {
+      "mass": 4,
+      "at": 3,
+      "mode": "attached",
+      "inPhasePeak": 2.2737367544323206e-13,
+      "oppositePeak": 2.2737367544323206e-13,
+      "gap": 0
+    },
+    {
+      "mass": 6,
+      "at": 1,
+      "mode": "both",
+      "inPhasePeak": 115.19288558832545,
+      "oppositePeak": 106.91988759291371,
+      "gap": 8.272997995411743
+    },
+    {
+      "mass": 6,
+      "at": 1,
+      "mode": "pose",
+      "inPhasePeak": 121.26723376945529,
+      "oppositePeak": 100.94712078437396,
+      "gap": 20.320112985081323
+    },
+    {
+      "mass": 6,
+      "at": 1,
+      "mode": "force",
+      "inPhasePeak": 105.3911010816621,
+      "oppositePeak": 117.51384802712323,
+      "gap": 12.122746945461131
+    },
+    {
+      "mass": 6,
+      "at": 1,
+      "mode": "none",
+      "inPhasePeak": 110.9286066469997,
+      "oppositePeak": 110.9286066469997,
+      "gap": 0
+    },
+    {
+      "mass": 6,
+      "at": 1,
+      "mode": "reverse",
+      "inPhasePeak": 128.50232540529987,
+      "oppositePeak": 95.91806989276824,
+      "gap": 32.58425551253163
+    },
+    {
+      "mass": 6,
+      "at": 1,
+      "mode": "attached",
+      "inPhasePeak": 2.2737367544323206e-13,
+      "oppositePeak": 2.2737367544323206e-13,
+      "gap": 0
+    },
+    {
+      "mass": 6,
+      "at": 1.5,
+      "mode": "both",
+      "inPhasePeak": 90.61673382983895,
+      "oppositePeak": 150.96032696624366,
+      "gap": 60.34359313640471
+    },
+    {
+      "mass": 6,
+      "at": 1.5,
+      "mode": "pose",
+      "inPhasePeak": 116.42436852996275,
+      "oppositePeak": 105.48608384862291,
+      "gap": 10.938284681339837
+    },
+    {
+      "mass": 6,
+      "at": 1.5,
+      "mode": "force",
+      "inPhasePeak": 86.02950998506594,
+      "oppositePeak": 157.58455399124068,
+      "gap": 71.55504400617474
+    },
+    {
+      "mass": 6,
+      "at": 1.5,
+      "mode": "none",
+      "inPhasePeak": 110.9286066469997,
+      "oppositePeak": 110.9286066469997,
+      "gap": 0
+    },
+    {
+      "mass": 6,
+      "at": 1.5,
+      "mode": "reverse",
+      "inPhasePeak": 164.2342962167652,
+      "oppositePeak": 81.50176699672647,
+      "gap": 82.73252922003871
+    },
+    {
+      "mass": 6,
+      "at": 1.5,
+      "mode": "attached",
+      "inPhasePeak": 2.2737367544323206e-13,
+      "oppositePeak": 2.2737367544323206e-13,
+      "gap": 0
+    },
+    {
+      "mass": 6,
+      "at": 2,
+      "mode": "both",
+      "inPhasePeak": 79.91955380318632,
+      "oppositePeak": 176.40930068284501,
+      "gap": 96.4897468796587
+    },
+    {
+      "mass": 6,
+      "at": 2,
+      "mode": "pose",
+      "inPhasePeak": 108.5268110516713,
+      "oppositePeak": 113.38215022700592,
+      "gap": 4.8553391753346204
+    },
+    {
+      "mass": 6,
+      "at": 2,
+      "mode": "force",
+      "inPhasePeak": 81.49695407706963,
+      "oppositePeak": 171.84662460075106,
+      "gap": 90.34967052368143
+    },
+    {
+      "mass": 6,
+      "at": 2,
+      "mode": "none",
+      "inPhasePeak": 110.9286066469997,
+      "oppositePeak": 110.9286066469997,
+      "gap": 0
+    },
+    {
+      "mass": 6,
+      "at": 2,
+      "mode": "reverse",
+      "inPhasePeak": 167.3998636792544,
+      "oppositePeak": 83.10559942562259,
+      "gap": 84.29426425363181
+    },
+    {
+      "mass": 6,
+      "at": 2,
+      "mode": "attached",
+      "inPhasePeak": 2.2737367544323206e-13,
+      "oppositePeak": 2.2737367544323206e-13,
+      "gap": 0
+    },
+    {
+      "mass": 6,
+      "at": 2.5,
+      "mode": "both",
+      "inPhasePeak": 83.78105837541557,
+      "oppositePeak": 151.25832025075624,
+      "gap": 67.47726187534067
+    },
+    {
+      "mass": 6,
+      "at": 2.5,
+      "mode": "pose",
+      "inPhasePeak": 102.20357193549467,
+      "oppositePeak": 120.00980126617128,
+      "gap": 17.806229330676615
+    },
+    {
+      "mass": 6,
+      "at": 2.5,
+      "mode": "force",
+      "inPhasePeak": 91.0708305277733,
+      "oppositePeak": 140.1698095694585,
+      "gap": 49.0989790416852
+    },
+    {
+      "mass": 6,
+      "at": 2.5,
+      "mode": "none",
+      "inPhasePeak": 110.9286066469997,
+      "oppositePeak": 110.9286066469997,
+      "gap": 0
+    },
+    {
+      "mass": 6,
+      "at": 2.5,
+      "mode": "reverse",
+      "inPhasePeak": 129.50763400169512,
+      "oppositePeak": 98.66023656574089,
+      "gap": 30.847397435954235
+    },
+    {
+      "mass": 6,
+      "at": 2.5,
+      "mode": "attached",
+      "inPhasePeak": 2.2737367544323206e-13,
+      "oppositePeak": 2.2737367544323206e-13,
+      "gap": 0
+    },
+    {
+      "mass": 6,
+      "at": 3,
+      "mode": "both",
+      "inPhasePeak": 106.91988759291371,
+      "oppositePeak": 115.19288558832545,
+      "gap": 8.272997995411743
+    },
+    {
+      "mass": 6,
+      "at": 3,
+      "mode": "pose",
+      "inPhasePeak": 100.94712078437396,
+      "oppositePeak": 121.26723376945529,
+      "gap": 20.320112985081323
+    },
+    {
+      "mass": 6,
+      "at": 3,
+      "mode": "force",
+      "inPhasePeak": 117.51384802712323,
+      "oppositePeak": 105.3911010816621,
+      "gap": 12.122746945461131
+    },
+    {
+      "mass": 6,
+      "at": 3,
+      "mode": "none",
+      "inPhasePeak": 110.9286066469997,
+      "oppositePeak": 110.9286066469997,
+      "gap": 0
+    },
+    {
+      "mass": 6,
+      "at": 3,
+      "mode": "reverse",
+      "inPhasePeak": 95.91806989276847,
+      "oppositePeak": 128.50232540529987,
+      "gap": 32.5842555125314
+    },
+    {
+      "mass": 6,
+      "at": 3,
+      "mode": "attached",
+      "inPhasePeak": 2.2737367544323206e-13,
+      "oppositePeak": 2.2737367544323206e-13,
+      "gap": 0
+    },
+    {
+      "mass": 8,
+      "at": 1,
+      "mode": "both",
+      "inPhasePeak": 142.9509001333347,
+      "oppositePeak": 132.2557992309096,
+      "gap": 10.69510090242511
+    },
+    {
+      "mass": 8,
+      "at": 1,
+      "mode": "pose",
+      "inPhasePeak": 149.99833491028267,
+      "oppositePeak": 125.24850870111754,
+      "gap": 24.74982620916512
+    },
+    {
+      "mass": 8,
+      "at": 1,
+      "mode": "force",
+      "inPhasePeak": 130.91989226647343,
+      "oppositePeak": 145.04459203819283,
+      "gap": 14.124699771719406
+    },
+    {
+      "mass": 8,
+      "at": 1,
+      "mode": "none",
+      "inPhasePeak": 137.38936176080983,
+      "oppositePeak": 137.38936176080983,
+      "gap": 0
+    },
+    {
+      "mass": 8,
+      "at": 1,
+      "mode": "reverse",
+      "inPhasePeak": 158.33837511751517,
+      "oppositePeak": 119.32701126494862,
+      "gap": 39.01136385256655
+    },
+    {
+      "mass": 8,
+      "at": 1,
+      "mode": "attached",
+      "inPhasePeak": 2.2737367544323206e-13,
+      "oppositePeak": 2.2737367544323206e-13,
+      "gap": 0
+    },
+    {
+      "mass": 8,
+      "at": 1.5,
+      "mode": "both",
+      "inPhasePeak": 113.63014111714074,
+      "oppositePeak": 184.56548447085493,
+      "gap": 70.93534335371419
+    },
+    {
+      "mass": 8,
+      "at": 1.5,
+      "mode": "pose",
+      "inPhasePeak": 144.09747034771863,
+      "oppositePeak": 130.7599745009461,
+      "gap": 13.337495846772526
+    },
+    {
+      "mass": 8,
+      "at": 1.5,
+      "mode": "force",
+      "inPhasePeak": 107.89867600367506,
+      "oppositePeak": 192.26059272661155,
+      "gap": 84.36191672293648
+    },
+    {
+      "mass": 8,
+      "at": 1.5,
+      "mode": "none",
+      "inPhasePeak": 137.38936176080983,
+      "oppositePeak": 137.38936176080983,
+      "gap": 0
+    },
+    {
+      "mass": 8,
+      "at": 1.5,
+      "mode": "reverse",
+      "inPhasePeak": 199.98482100648084,
+      "oppositePeak": 102.25514033788954,
+      "gap": 97.7296806685913
+    },
+    {
+      "mass": 8,
+      "at": 1.5,
+      "mode": "attached",
+      "inPhasePeak": 2.2737367544323206e-13,
+      "oppositePeak": 2.2737367544323206e-13,
+      "gap": 0
+    },
+    {
+      "mass": 8,
+      "at": 2,
+      "mode": "both",
+      "inPhasePeak": 100.48175016689993,
+      "oppositePeak": 214.70664841036523,
+      "gap": 114.2248982434653
+    },
+    {
+      "mass": 8,
+      "at": 2,
+      "mode": "pose",
+      "inPhasePeak": 134.47379299001386,
+      "oppositePeak": 140.36524464467084,
+      "gap": 5.891451654656976
+    },
+    {
+      "mass": 8,
+      "at": 2,
+      "mode": "force",
+      "inPhasePeak": 102.45247325831178,
+      "oppositePeak": 209.55455002514464,
+      "gap": 107.10207676683285
+    },
+    {
+      "mass": 8,
+      "at": 2,
+      "mode": "none",
+      "inPhasePeak": 137.38936176080983,
+      "oppositePeak": 137.38936176080983,
+      "gap": 0
+    },
+    {
+      "mass": 8,
+      "at": 2,
+      "mode": "reverse",
+      "inPhasePeak": 204.51759599149568,
+      "oppositePeak": 104.46028806033632,
+      "gap": 100.05730793115936
+    },
+    {
+      "mass": 8,
+      "at": 2,
+      "mode": "attached",
+      "inPhasePeak": 2.2737367544323206e-13,
+      "oppositePeak": 2.2737367544323206e-13,
+      "gap": 0
+    },
+    {
+      "mass": 8,
+      "at": 2.5,
+      "mode": "both",
+      "inPhasePeak": 104.8303102669804,
+      "oppositePeak": 185.01227853704336,
+      "gap": 80.18196827006295
+    },
+    {
+      "mass": 8,
+      "at": 2.5,
+      "mode": "pose",
+      "inPhasePeak": 126.77895561666674,
+      "oppositePeak": 148.45151910393724,
+      "gap": 21.67256348727051
+    },
+    {
+      "mass": 8,
+      "at": 2.5,
+      "mode": "force",
+      "inPhasePeak": 113.85643913176978,
+      "oppositePeak": 171.91159997947716,
+      "gap": 58.055160847707384
+    },
+    {
+      "mass": 8,
+      "at": 2.5,
+      "mode": "none",
+      "inPhasePeak": 137.38936176080983,
+      "oppositePeak": 137.38936176080983,
+      "gap": 0
+    },
+    {
+      "mass": 8,
+      "at": 2.5,
+      "mode": "reverse",
+      "inPhasePeak": 159.31324378925683,
+      "oppositePeak": 123.27624408597922,
+      "gap": 36.036999703277615
+    },
+    {
+      "mass": 8,
+      "at": 2.5,
+      "mode": "attached",
+      "inPhasePeak": 2.2737367544323206e-13,
+      "oppositePeak": 2.2737367544323206e-13,
+      "gap": 0
+    },
+    {
+      "mass": 8,
+      "at": 3,
+      "mode": "both",
+      "inPhasePeak": 132.2557992309096,
+      "oppositePeak": 142.9509001333347,
+      "gap": 10.69510090242511
+    },
+    {
+      "mass": 8,
+      "at": 3,
+      "mode": "pose",
+      "inPhasePeak": 125.24850870111754,
+      "oppositePeak": 149.99833491028267,
+      "gap": 24.74982620916512
+    },
+    {
+      "mass": 8,
+      "at": 3,
+      "mode": "force",
+      "inPhasePeak": 145.04459203819283,
+      "oppositePeak": 130.91989226647343,
+      "gap": 14.124699771719406
+    },
+    {
+      "mass": 8,
+      "at": 3,
+      "mode": "none",
+      "inPhasePeak": 137.38936176080983,
+      "oppositePeak": 137.38936176080983,
+      "gap": 0
+    },
+    {
+      "mass": 8,
+      "at": 3,
+      "mode": "reverse",
+      "inPhasePeak": 119.32701126494862,
+      "oppositePeak": 158.33837511751517,
+      "gap": 39.01136385256655
+    },
+    {
+      "mass": 8,
+      "at": 3,
+      "mode": "attached",
+      "inPhasePeak": 2.2737367544323206e-13,
+      "oppositePeak": 2.2737367544323206e-13,
+      "gap": 0
+    }
+  ]
+}

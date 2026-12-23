@@ -1,0 +1,447 @@
+{
+  "nodes": [
+    {
+      "id": "world",
+      "label": "Accepted scene",
+      "purpose": "Holds the current fields and revision within an epoch.",
+      "status": "observed",
+      "evidence": [
+        "control/lib/world/contracts.js"
+      ]
+    },
+    {
+      "id": "view",
+      "label": "Candidate edits",
+      "purpose": "Stages a change such as a wider playing area.",
+      "status": "observed",
+      "evidence": [
+        "control/lib/world/contracts.js"
+      ]
+    },
+    {
+      "id": "field",
+      "label": "Field comparison",
+      "purpose": "Checks which raw readings still agree across candidates.",
+      "status": "observed",
+      "evidence": [
+        "control/lib/world/contracts.js"
+      ]
+    },
+    {
+      "id": "merge",
+      "label": "Combined edits",
+      "purpose": "Combines compatible writes and rejects contradictory ones.",
+      "status": "observed",
+      "evidence": [
+        "control/lib/world/contracts.js"
+      ]
+    },
+    {
+      "id": "rule",
+      "label": "Cue check",
+      "purpose": "A supplied validator protects the last beat and message.",
+      "status": "observed",
+      "evidence": [
+        "control/lib/world/contracts.js"
+      ]
+    },
+    {
+      "id": "publish",
+      "label": "Publication decision",
+      "purpose": "Returns a verdict and records the attempted changes in a receipt.",
+      "status": "observed",
+      "evidence": [
+        "control/lib/world/contracts.js"
+      ]
+    },
+    {
+      "id": "clock",
+      "label": "Show time",
+      "purpose": "Counts live ticks separately from review and forecast work.",
+      "status": "observed",
+      "evidence": [
+        "control/lib/world/clocks.js"
+      ]
+    },
+    {
+      "id": "branch",
+      "label": "Rehearsal",
+      "purpose": "Runs a candidate from a copy of live state.",
+      "status": "observed",
+      "evidence": [
+        "control/lib/world/clocks.js"
+      ]
+    },
+    {
+      "id": "sample",
+      "label": "Position and lettering",
+      "purpose": "The probe computes a position and gates a text entrance at the chosen beat.",
+      "status": "observed",
+      "evidence": [
+        "control/lib/world/clocks.js",
+        "control/lib/motion/interpolate.js"
+      ]
+    },
+    {
+      "id": "entrance",
+      "label": "Fixed flight preset",
+      "purpose": "Offsets a target by 280 units for a left entrance.",
+      "status": "observed",
+      "evidence": [
+        "control/lib/motion/interpolate.js"
+      ]
+    },
+    {
+      "id": "live",
+      "label": "Live samples",
+      "purpose": "Records the initial state and four advances for comparison.",
+      "status": "observed",
+      "evidence": [
+        "control/lib/world/clocks.js"
+      ]
+    },
+    {
+      "id": "save",
+      "label": "Saved resources",
+      "purpose": "The probe writes both town settings and the accepted receipt to JSON.",
+      "status": "observed",
+      "evidence": [
+        "control/lib/world/contracts.js"
+      ]
+    },
+    {
+      "id": "restore",
+      "label": "Fresh owner",
+      "purpose": "The probe instantiates a new epoch using saved fields and supplied code.",
+      "status": "observed",
+      "evidence": [
+        "control/lib/world/contracts.js"
+      ]
+    },
+    {
+      "id": "votes",
+      "label": "Crew evidence",
+      "purpose": "Keeps scalar reports by source and scope in a separate SQLite file.",
+      "status": "observed",
+      "evidence": [
+        "control/lib/world/session-memory.js"
+      ]
+    },
+    {
+      "id": "recall",
+      "label": "Stored answer",
+      "purpose": "Offers a verified answer or signals disagreement.",
+      "status": "observed",
+      "evidence": [
+        "control/lib/world/session-memory.js"
+      ]
+    },
+    {
+      "id": "route",
+      "label": "Question cache",
+      "purpose": "Looks up an answer by route facts and revision before consulting local evidence.",
+      "status": "observed",
+      "evidence": [
+        "control/lib/world/contact.js"
+      ]
+    },
+    {
+      "id": "review",
+      "label": "Review callback",
+      "purpose": "Supplies an explicit unresolved result when fresh evidence conflicts.",
+      "status": "observed",
+      "evidence": [
+        "control/lib/world/contact.js"
+      ]
+    },
+    {
+      "id": "index",
+      "label": "Scoped rule index",
+      "purpose": "The Bellwater study narrows reevaluation when temporary instructions expire.",
+      "status": "inferred",
+      "evidence": [
+        "docs/world-alpha4m/README.md"
+      ]
+    },
+    {
+      "id": "dossier",
+      "label": "Crew record",
+      "purpose": "Carry the original cue reason, code version, venue scopes and unresolved tests across epochs.",
+      "status": "proposed",
+      "evidence": [
+        "docs/4.0/INTELLIGENCE.md"
+      ]
+    },
+    {
+      "id": "generation",
+      "label": "Evidence version",
+      "purpose": "Change a declared route input whenever relevant reports change.",
+      "status": "proposed",
+      "evidence": [
+        "control/lib/world/contact.js",
+        "control/lib/world/session-memory.js"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "world",
+      "to": "view",
+      "relation": "Provides base revision and prior values.",
+      "status": "observed",
+      "evidence": [
+        "control/lib/world/contracts.js"
+      ]
+    },
+    {
+      "from": "view",
+      "to": "field",
+      "relation": "Provides candidate values for checking a prior observation.",
+      "status": "observed",
+      "evidence": [
+        "control/lib/world/contracts.js"
+      ]
+    },
+    {
+      "from": "view",
+      "to": "merge",
+      "relation": "Supplies the edits selected together.",
+      "status": "observed",
+      "evidence": [
+        "control/lib/world/contracts.js"
+      ]
+    },
+    {
+      "from": "merge",
+      "to": "rule",
+      "relation": "Sends the complete candidate through validation at publication.",
+      "status": "observed",
+      "evidence": [
+        "control/lib/world/contracts.js"
+      ]
+    },
+    {
+      "from": "rule",
+      "to": "publish",
+      "relation": "Returns the decision and reason.",
+      "status": "observed",
+      "evidence": [
+        "control/lib/world/contracts.js"
+      ]
+    },
+    {
+      "from": "publish",
+      "to": "world",
+      "relation": "Only acceptance advances the revision and replaces the fields.",
+      "status": "observed",
+      "evidence": [
+        "control/lib/world/contracts.js"
+      ]
+    },
+    {
+      "from": "world",
+      "to": "clock",
+      "relation": "Supplies current revision and the resources for live advances.",
+      "status": "observed",
+      "evidence": [
+        "control/lib/world/contracts.js",
+        "control/lib/world/clocks.js"
+      ]
+    },
+    {
+      "from": "clock",
+      "to": "branch",
+      "relation": "Seeds the rehearsal with time and detached state.",
+      "status": "observed",
+      "evidence": [
+        "control/lib/world/clocks.js"
+      ]
+    },
+    {
+      "from": "view",
+      "to": "branch",
+      "relation": "Supplies tentative fields through preview.",
+      "status": "observed",
+      "evidence": [
+        "control/lib/world/contracts.js",
+        "control/lib/world/clocks.js"
+      ]
+    },
+    {
+      "from": "branch",
+      "to": "rule",
+      "relation": "Commit submits the original candidate for validation.",
+      "status": "observed",
+      "evidence": [
+        "control/lib/world/contracts.js",
+        "control/lib/world/clocks.js"
+      ]
+    },
+    {
+      "from": "clock",
+      "to": "sample",
+      "relation": "Passes the live tick and accepted resources to the step function.",
+      "status": "observed",
+      "evidence": [
+        "control/lib/world/clocks.js"
+      ]
+    },
+    {
+      "from": "branch",
+      "to": "sample",
+      "relation": "Passes speculative time and tentative resources to the same function.",
+      "status": "observed",
+      "evidence": [
+        "control/lib/world/clocks.js"
+      ]
+    },
+    {
+      "from": "sample",
+      "to": "live",
+      "relation": "Supplies position and visible text on the live run.",
+      "status": "observed",
+      "evidence": [
+        "control/lib/world/clocks.js",
+        "control/lib/motion/interpolate.js"
+      ]
+    },
+    {
+      "from": "world",
+      "to": "entrance",
+      "relation": "The probe tests each stage width as the target coordinate.",
+      "status": "observed",
+      "evidence": [
+        "control/lib/world/contracts.js",
+        "control/lib/motion/interpolate.js"
+      ]
+    },
+    {
+      "from": "world",
+      "to": "save",
+      "relation": "Provides the accepted snapshot.",
+      "status": "observed",
+      "evidence": [
+        "control/lib/world/contracts.js"
+      ]
+    },
+    {
+      "from": "publish",
+      "to": "save",
+      "relation": "Supplies the change receipt.",
+      "status": "observed",
+      "evidence": [
+        "control/lib/world/contracts.js"
+      ]
+    },
+    {
+      "from": "save",
+      "to": "restore",
+      "relation": "Reloads accepted fields from the JSON file.",
+      "status": "observed",
+      "evidence": [
+        "control/lib/world/contracts.js"
+      ]
+    },
+    {
+      "from": "restore",
+      "to": "clock",
+      "relation": "Starts another simulation for the replay check.",
+      "status": "observed",
+      "evidence": [
+        "control/lib/world/contracts.js",
+        "control/lib/world/clocks.js"
+      ]
+    },
+    {
+      "from": "votes",
+      "to": "recall",
+      "relation": "Opposing verified reports for one key produce a conflict.",
+      "status": "observed",
+      "evidence": [
+        "control/lib/world/session-memory.js"
+      ]
+    },
+    {
+      "from": "recall",
+      "to": "route",
+      "relation": "On a cache miss the local rule yields a verified value or abstains.",
+      "status": "observed",
+      "evidence": [
+        "control/lib/world/session-memory.js",
+        "control/lib/world/contact.js"
+      ]
+    },
+    {
+      "from": "clock",
+      "to": "route",
+      "relation": "Supplies revision and review eligibility.",
+      "status": "observed",
+      "evidence": [
+        "control/lib/world/clocks.js",
+        "control/lib/world/contact.js"
+      ]
+    },
+    {
+      "from": "route",
+      "to": "review",
+      "relation": "Requests a decision when cache and local rule provide none.",
+      "status": "observed",
+      "evidence": [
+        "control/lib/world/contact.js"
+      ]
+    },
+    {
+      "from": "review",
+      "to": "route",
+      "relation": "The returned scalar fills the answer cache.",
+      "status": "observed",
+      "evidence": [
+        "control/lib/world/contact.js"
+      ]
+    },
+    {
+      "from": "votes",
+      "to": "generation",
+      "relation": "Trigger a new version when a relevant record is committed.",
+      "status": "proposed",
+      "evidence": []
+    },
+    {
+      "from": "generation",
+      "to": "route",
+      "relation": "Include that version among the facts in the cache key.",
+      "status": "proposed",
+      "evidence": []
+    },
+    {
+      "from": "index",
+      "to": "dossier",
+      "relation": "Borrow the scope and expiry treatment for venue exceptions.",
+      "status": "proposed",
+      "evidence": [
+        "docs/world-alpha4m/README.md"
+      ]
+    },
+    {
+      "from": "save",
+      "to": "dossier",
+      "relation": "Retain the accepted data and receipt alongside the reasons.",
+      "status": "proposed",
+      "evidence": []
+    },
+    {
+      "from": "review",
+      "to": "dossier",
+      "relation": "Retain disputed judgments and when to revisit them.",
+      "status": "proposed",
+      "evidence": []
+    },
+    {
+      "from": "dossier",
+      "to": "rule",
+      "relation": "Give the successor the basis for reconstructing the cue check.",
+      "status": "proposed",
+      "evidence": []
+    }
+  ]
+}

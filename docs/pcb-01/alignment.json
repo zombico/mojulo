@@ -1,0 +1,100 @@
+{
+  "matches": [
+    [
+      "rules",
+      "scope",
+      "Rule lifetimes",
+      "strong",
+      "Both preserve an underlying instruction and restore it when a temporary exception expires."
+    ],
+    [
+      "publish",
+      "owner",
+      "Revision owner",
+      "strong",
+      "Both commit one accepted revision or reject a change. Earth demonstrates Bellwater transactions. Sky exercised a separate world owner. This is a functional match, not object identity."
+    ],
+    [
+      "selection",
+      "views",
+      "Detail selection",
+      "strong",
+      "Choose what a view needs to realize while maintaining contact. Earth selects patches and weights. Sky asks for the general capability."
+    ],
+    [
+      "record",
+      "record",
+      "Revision history",
+      "qualified",
+      "Both keep an outcome tied to a revision. Execution counts alone cannot recover editorial reasons or rejected alternatives."
+    ],
+    [
+      "edit",
+      "takes",
+      "Candidate edit",
+      "qualified",
+      "Each supplies a proposed change against a base. Earth submits a policy batch. Sky also needs alternatives that can be combined before publication."
+    ]
+  ],
+  "partial": [
+    [
+      "touch",
+      "site",
+      "The contact query is one use of a setting, not the full shared setting."
+    ],
+    [
+      "judge",
+      "look",
+      "Earth compares prescribed answers after publication. Sky inspects a performance before its editorial decision."
+    ],
+    [
+      "rank",
+      "decision",
+      "A local accent preference ranks permitted options. It cannot authorize a whole performance."
+    ],
+    [
+      "score",
+      "score",
+      "The identical ID is misleading. Earth estimates projected geometric discrepancy. Sky sequences discoveries."
+    ],
+    [
+      "replay",
+      "rehearsal",
+      "Full replay checks program agreement. Rehearsal asks what the audience can encounter across competing cues."
+    ]
+  ],
+  "intro": [
+    {
+      "title": "Where the two readings meet",
+      "body": "The cliff meets the rest of the board at detail selection. Bellwater meets Sky at the revision owner. Of five matches, two are tentative. Only owner → history shares a direct link, and that depends on counting a transaction log as part of editorial history.",
+      "picks": [
+        "e-publish",
+        "e-record",
+        "e-selection",
+        "s-rehearsal",
+        "e-judge"
+      ]
+    },
+    {
+      "title": "Two working systems",
+      "body": "Bellwater loops back through a revision check. Rock detail flows toward a display. Earth found no working link between the two in its selected traces. Follow the contact request to see why an invisible surface can still demand detail.",
+      "picks": [
+        "e-publish",
+        "e-judge",
+        "e-touch",
+        "e-selection"
+      ]
+    },
+    {
+      "title": "A rehearsal before release",
+      "body": "Sky asks when people should learn something. Fourteen functions can reach one another through feedback. A candidate can go back for new cues before it reaches the owner. These links mix tested behaviors with proposals.",
+      "picks": [
+        "s-score",
+        "s-voices",
+        "s-rehearsal",
+        "s-decision",
+        "s-owner"
+      ]
+    }
+  ]
+}

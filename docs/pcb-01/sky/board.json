@@ -1,0 +1,475 @@
+{
+  "nodes": [
+    {
+      "id": "commission",
+      "label": "Creator agreement",
+      "purpose": "Set the experience, the next likely edit, the approval rights and what the creator will keep.",
+      "status": "inferred",
+      "evidence": [
+        "docs/4.0/MOJULO-4.md",
+        "docs/Mojulo-4.md"
+      ]
+    },
+    {
+      "id": "direction",
+      "label": "Standing directions",
+      "purpose": "Keep the author, limits and release condition of each instruction. Preserve uncertain preferences separately.",
+      "status": "inferred",
+      "evidence": [
+        "docs/4.0/INTELLIGENCE.md"
+      ]
+    },
+    {
+      "id": "scope",
+      "label": "Active exceptions",
+      "purpose": "Retain overlapping choices through temporary overrides and restore the applicable one on expiry in Bellwater.",
+      "status": "observed",
+      "evidence": [
+        "docs/world-alpha4m/store.py",
+        "docs/world-alpha4m/test_store.py"
+      ]
+    },
+    {
+      "id": "score",
+      "label": "Experience score",
+      "purpose": "Describe the order in which an audience should notice, infer and do things. Give each beat an intended focus and something to keep in reserve.",
+      "status": "proposed",
+      "evidence": []
+    },
+    {
+      "id": "paths",
+      "label": "Audience paths",
+      "purpose": "Specify whose experience counts, including alternate entrances, pauses, return visits and missing sensory channels.",
+      "status": "proposed",
+      "evidence": [
+        "docs/4.0/WORLD.md"
+      ]
+    },
+    {
+      "id": "anchors",
+      "label": "Protected relationships",
+      "purpose": "Name what a proposed edit must leave true and a situation that would expose a violation.",
+      "status": "proposed",
+      "evidence": [
+        "docs/transfer-01/README.md"
+      ]
+    },
+    {
+      "id": "voices",
+      "label": "Cue assignments",
+      "purpose": "Give sound, action, image and interface distinct jobs in each beat. Record which cue may substitute for another.",
+      "status": "proposed",
+      "evidence": []
+    },
+    {
+      "id": "site",
+      "label": "Shared setting",
+      "purpose": "Keep positions, material, motion and contact consistent across uses of the same place.",
+      "status": "inferred",
+      "evidence": [
+        "docs/4.0/WORLD.md",
+        "docs/4.0/ARCHITECTURE.md"
+      ]
+    },
+    {
+      "id": "time",
+      "label": "Independent clocks",
+      "purpose": "Permit rehearsal, deliberation and world movement to consume different amounts of time.",
+      "status": "inferred",
+      "evidence": [
+        "docs/4.0/ARCHITECTURE.md",
+        "control/lib/world/clocks.js"
+      ]
+    },
+    {
+      "id": "takes",
+      "label": "Candidate changes",
+      "purpose": "Hold alternative edits on a common base and combine selected fields.",
+      "status": "observed",
+      "evidence": [
+        "control/lib/world/contracts.js"
+      ]
+    },
+    {
+      "id": "views",
+      "label": "Selective depiction",
+      "purpose": "Choose how much to realize for a viewpoint while respecting the shared setting.",
+      "status": "inferred",
+      "evidence": [
+        "docs/4.0/WORLD.md"
+      ]
+    },
+    {
+      "id": "rehearsal",
+      "label": "Whole performance",
+      "purpose": "Rehearse each route with all competing cues present and log first exposure to each cue.",
+      "status": "proposed",
+      "evidence": []
+    },
+    {
+      "id": "look",
+      "label": "Focused checks",
+      "purpose": "Inspect local differences, controls and omissions. Keep disagreement between measures visible.",
+      "status": "inferred",
+      "evidence": [
+        "docs/4.0/INTELLIGENCE.md",
+        "docs/world-alpha6d/README.md"
+      ]
+    },
+    {
+      "id": "audience",
+      "label": "Audience judgment",
+      "purpose": "Ask what drew attention, what was anticipated and whether the work succeeded. Retain context and uncertainty.",
+      "status": "inferred",
+      "evidence": [
+        "docs/4.0/INTELLIGENCE.md",
+        "docs/4.0/ARCHITECTURE.md"
+      ]
+    },
+    {
+      "id": "decision",
+      "label": "Editorial decision",
+      "purpose": "Weigh the experience against the commission, record dissent and authorize a specific change or send it back.",
+      "status": "inferred",
+      "evidence": [
+        "docs/4.0/INTELLIGENCE.md"
+      ]
+    },
+    {
+      "id": "owner",
+      "label": "Revision owner",
+      "purpose": "Validate the combined candidate, publish one accepted state and reject stale attempts.",
+      "status": "observed",
+      "evidence": [
+        "control/lib/world/contracts.js"
+      ]
+    },
+    {
+      "id": "record",
+      "label": "Decision history",
+      "purpose": "Keep reasons, inputs, actual outputs, rejected alternatives and a trigger for reconsideration.",
+      "status": "inferred",
+      "evidence": [
+        "docs/4.0/INTELLIGENCE.md",
+        "docs/4.0/MOJULO-4.md"
+      ]
+    },
+    {
+      "id": "handoff",
+      "label": "Editable work",
+      "purpose": "Deliver the experience and enough source and direction for another person to make the next change.",
+      "status": "inferred",
+      "evidence": [
+        "docs/Mojulo-4.md",
+        "docs/transfer-01/README.md"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "relation": "Identifies explicit instructions and who can revise them.",
+      "to": "direction",
+      "from": "commission",
+      "status": "inferred",
+      "evidence": [
+        "docs/4.0/INTELLIGENCE.md",
+        "docs/4.0/MOJULO-4.md"
+      ]
+    },
+    {
+      "relation": "Defines audiences and circumstances to cover.",
+      "to": "paths",
+      "from": "commission",
+      "status": "proposed",
+      "evidence": []
+    },
+    {
+      "relation": "Sets whether editable source or a continuing project carries the work.",
+      "to": "handoff",
+      "from": "commission",
+      "status": "inferred",
+      "evidence": [
+        "docs/Mojulo-4.md"
+      ]
+    },
+    {
+      "relation": "Supplies approved time and place limits for a temporary exception.",
+      "to": "scope",
+      "from": "direction",
+      "status": "inferred",
+      "evidence": [
+        "docs/4.0/INTELLIGENCE.md",
+        "docs/world-alpha4m/store.py"
+      ]
+    },
+    {
+      "relation": "Restores the underlying focus when a temporary priority ends.",
+      "to": "score",
+      "from": "scope",
+      "status": "proposed",
+      "evidence": []
+    },
+    {
+      "relation": "Distinguishes a protected relationship from a tentative guess.",
+      "to": "anchors",
+      "from": "direction",
+      "status": "proposed",
+      "evidence": [
+        "docs/4.0/INTELLIGENCE.md"
+      ]
+    },
+    {
+      "relation": "Gives a reveal a condition on each route, including routes that skip a beat.",
+      "to": "score",
+      "from": "paths",
+      "status": "proposed",
+      "evidence": []
+    },
+    {
+      "relation": "Requests a lead cue, support and deliberate absences per beat.",
+      "to": "voices",
+      "from": "score",
+      "status": "proposed",
+      "evidence": []
+    },
+    {
+      "relation": "Rules out substitutions that compromise a protection.",
+      "to": "voices",
+      "from": "anchors",
+      "status": "proposed",
+      "evidence": []
+    },
+    {
+      "relation": "Identifies achievable cues such as a shadow cast by an actual shutter.",
+      "to": "voices",
+      "from": "site",
+      "status": "proposed",
+      "evidence": []
+    },
+    {
+      "relation": "Turns cue assignments into alternative timing, staging or material edits.",
+      "to": "takes",
+      "from": "voices",
+      "status": "proposed",
+      "evidence": []
+    },
+    {
+      "relation": "Provides the physical facts the edit must reconcile.",
+      "to": "takes",
+      "from": "site",
+      "status": "inferred",
+      "evidence": [
+        "docs/4.0/ARCHITECTURE.md",
+        "docs/4.0/WORLD.md"
+      ]
+    },
+    {
+      "relation": "Supplies the current base revision for a new branch.",
+      "to": "takes",
+      "from": "owner",
+      "status": "observed",
+      "evidence": [
+        "control/lib/world/contracts.js"
+      ]
+    },
+    {
+      "relation": "Provides the candidate state to depict without committing it.",
+      "to": "views",
+      "from": "takes",
+      "status": "inferred",
+      "evidence": [
+        "docs/4.0/ARCHITECTURE.md",
+        "docs/4.0/WORLD.md"
+      ]
+    },
+    {
+      "relation": "Selects the viewpoint, distance and needed detail.",
+      "to": "views",
+      "from": "paths",
+      "status": "inferred",
+      "evidence": [
+        "docs/4.0/WORLD.md"
+      ]
+    },
+    {
+      "relation": "Supplies surfaces whose contact answers must remain stable.",
+      "to": "views",
+      "from": "site",
+      "status": "inferred",
+      "evidence": [
+        "docs/4.0/WORLD.md"
+      ]
+    },
+    {
+      "relation": "Supplies the image seen at each point in the performance.",
+      "to": "rehearsal",
+      "from": "views",
+      "status": "proposed",
+      "evidence": []
+    },
+    {
+      "relation": "Supplies concurrent sound, controls and action from the same candidate.",
+      "to": "rehearsal",
+      "from": "takes",
+      "status": "proposed",
+      "evidence": []
+    },
+    {
+      "relation": "Lets a trial run ahead while the accepted scene stays put.",
+      "to": "rehearsal",
+      "from": "time",
+      "status": "proposed",
+      "evidence": [
+        "control/lib/world/clocks.js"
+      ]
+    },
+    {
+      "relation": "Specifies the route and sensory conditions to run.",
+      "to": "rehearsal",
+      "from": "paths",
+      "status": "proposed",
+      "evidence": []
+    },
+    {
+      "relation": "Supplies aligned events and evidence of premature cues.",
+      "to": "look",
+      "from": "rehearsal",
+      "status": "proposed",
+      "evidence": []
+    },
+    {
+      "relation": "Identifies where a change in emphasis would matter.",
+      "to": "look",
+      "from": "score",
+      "status": "proposed",
+      "evidence": []
+    },
+    {
+      "relation": "Supplies a control for each intended change.",
+      "to": "look",
+      "from": "anchors",
+      "status": "proposed",
+      "evidence": []
+    },
+    {
+      "relation": "Offers a complete take before disclosing the intended reading.",
+      "to": "audience",
+      "from": "rehearsal",
+      "status": "proposed",
+      "evidence": []
+    },
+    {
+      "relation": "Reports measured gains, regressions and unknowns.",
+      "to": "decision",
+      "from": "look",
+      "status": "inferred",
+      "evidence": [
+        "docs/4.0/INTELLIGENCE.md",
+        "docs/world-alpha6d/README.md"
+      ]
+    },
+    {
+      "relation": "Supplies contextual judgments with their source.",
+      "to": "decision",
+      "from": "audience",
+      "status": "inferred",
+      "evidence": [
+        "docs/4.0/INTELLIGENCE.md",
+        "docs/4.0/ARCHITECTURE.md"
+      ]
+    },
+    {
+      "relation": "Limits which changes are authorized and which need a ruling.",
+      "to": "decision",
+      "from": "direction",
+      "status": "inferred",
+      "evidence": [
+        "docs/4.0/INTELLIGENCE.md"
+      ]
+    },
+    {
+      "relation": "Sends a failed reading back for a different arrangement.",
+      "to": "voices",
+      "from": "decision",
+      "status": "proposed",
+      "evidence": []
+    },
+    {
+      "relation": "Identifies the permitted candidate for final validation.",
+      "to": "owner",
+      "from": "decision",
+      "status": "inferred",
+      "evidence": [
+        "docs/4.0/ARCHITECTURE.md",
+        "docs/4.0/INTELLIGENCE.md"
+      ]
+    },
+    {
+      "relation": "Supplies combined field changes that can fail validation together.",
+      "to": "owner",
+      "from": "takes",
+      "status": "observed",
+      "evidence": [
+        "control/lib/world/contracts.js"
+      ]
+    },
+    {
+      "relation": "Establishes the accepted spatial and material state for the next edit.",
+      "to": "site",
+      "from": "owner",
+      "status": "inferred",
+      "evidence": [
+        "docs/4.0/ARCHITECTURE.md",
+        "docs/4.0/WORLD.md"
+      ]
+    },
+    {
+      "relation": "Preserves the reasons for adoption, refusal or deferral.",
+      "to": "record",
+      "from": "decision",
+      "status": "inferred",
+      "evidence": [
+        "docs/4.0/INTELLIGENCE.md"
+      ]
+    },
+    {
+      "relation": "Identifies the revision to which the reasons apply.",
+      "to": "record",
+      "from": "owner",
+      "status": "inferred",
+      "evidence": [
+        "docs/4.0/ARCHITECTURE.md",
+        "docs/4.0/WORLD.md"
+      ]
+    },
+    {
+      "relation": "Lets a successor recover scope and distinguish a guess from a command.",
+      "to": "direction",
+      "from": "record",
+      "status": "inferred",
+      "evidence": [
+        "docs/4.0/INTELLIGENCE.md"
+      ]
+    },
+    {
+      "relation": "Carries the rationale and next review procedure alongside editable source.",
+      "to": "handoff",
+      "from": "record",
+      "status": "inferred",
+      "evidence": [
+        "docs/transfer-01/README.md",
+        "docs/4.0/MOJULO-4.md"
+      ]
+    },
+    {
+      "relation": "Provides the accepted state for a managed project delivery.",
+      "to": "handoff",
+      "from": "owner",
+      "status": "inferred",
+      "evidence": [
+        "docs/Mojulo-4.md",
+        "docs/4.0/WORLD.md"
+      ]
+    }
+  ]
+}

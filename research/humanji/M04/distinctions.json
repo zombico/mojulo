@@ -1,0 +1,415 @@
+{
+  "fiction": {
+    "id": "fiction/1",
+    "scope": "all-procedural-worlds",
+    "inherited": true,
+    "notice": "All human inhabitants in Mojulo procedural simulations are fictional. Their identities, circumstances, relationships and appearances are procedurally generated. Any resemblance to an actual person, living or dead, is coincidental and unintended.",
+    "rawLikeness": "incidental",
+    "deliberateRealPersonBasis": false,
+    "identifiableOutput": "revise-before-reuse"
+  },
+  "inhabitants": [
+    {
+      "id": "Leila",
+      "description": "She takes pride in being counted on. Asking someone to put down their own work makes her uncomfortable. She enjoys practical fixes, watches for uncredited labour, and has a second commitment tonight. She is tired.",
+      "origin": "procedural-fiction",
+      "realPersonBasis": false,
+      "identifiableOutput": false
+    },
+    {
+      "id": "Noor",
+      "description": "She likes to know exactly who owns a task. She considers a written arrangement a kindness. Once the terms are clear, she is quite at ease directing other people.",
+      "origin": "procedural-fiction",
+      "realPersonBasis": false,
+      "identifiableOutput": false
+    },
+    {
+      "id": "Tess",
+      "description": "She thinks work is best done in company. A favour is an opening for reciprocity. She is comfortable settling small imbalances another day.",
+      "origin": "procedural-fiction",
+      "realPersonBasis": false,
+      "identifiableOutput": false
+    },
+    {
+      "id": "Ivo",
+      "description": "He prizes an uninterrupted run of work and prefers handling things himself. He dislikes waiting on replies. He would rather report a limit early than make a doubtful commitment.",
+      "origin": "procedural-fiction",
+      "realPersonBasis": false,
+      "identifiableOutput": false
+    }
+  ],
+  "pairs": [
+    [
+      2,
+      12
+    ],
+    [
+      2,
+      18
+    ],
+    [
+      2,
+      20
+    ],
+    [
+      2,
+      21
+    ],
+    [
+      2,
+      28
+    ],
+    [
+      2,
+      29
+    ],
+    [
+      3,
+      12
+    ],
+    [
+      3,
+      18
+    ],
+    [
+      3,
+      20
+    ],
+    [
+      3,
+      21
+    ],
+    [
+      3,
+      28
+    ],
+    [
+      3,
+      29
+    ],
+    [
+      4,
+      12
+    ],
+    [
+      4,
+      18
+    ],
+    [
+      4,
+      20
+    ],
+    [
+      4,
+      21
+    ],
+    [
+      4,
+      28
+    ],
+    [
+      4,
+      29
+    ],
+    [
+      5,
+      12
+    ],
+    [
+      5,
+      18
+    ],
+    [
+      5,
+      20
+    ],
+    [
+      5,
+      21
+    ],
+    [
+      5,
+      28
+    ],
+    [
+      5,
+      29
+    ],
+    [
+      6,
+      12
+    ],
+    [
+      6,
+      18
+    ],
+    [
+      6,
+      20
+    ],
+    [
+      6,
+      21
+    ],
+    [
+      6,
+      28
+    ],
+    [
+      6,
+      29
+    ],
+    [
+      10,
+      12
+    ],
+    [
+      10,
+      18
+    ],
+    [
+      10,
+      20
+    ],
+    [
+      10,
+      21
+    ],
+    [
+      10,
+      28
+    ],
+    [
+      10,
+      29
+    ],
+    [
+      11,
+      12
+    ],
+    [
+      11,
+      18
+    ],
+    [
+      11,
+      20
+    ],
+    [
+      11,
+      21
+    ],
+    [
+      11,
+      28
+    ],
+    [
+      11,
+      29
+    ],
+    [
+      12,
+      13
+    ],
+    [
+      12,
+      14
+    ],
+    [
+      12,
+      19
+    ],
+    [
+      12,
+      22
+    ],
+    [
+      12,
+      26
+    ],
+    [
+      12,
+      27
+    ],
+    [
+      13,
+      18
+    ],
+    [
+      13,
+      20
+    ],
+    [
+      13,
+      21
+    ],
+    [
+      13,
+      28
+    ],
+    [
+      13,
+      29
+    ],
+    [
+      14,
+      18
+    ],
+    [
+      14,
+      20
+    ],
+    [
+      14,
+      21
+    ],
+    [
+      14,
+      28
+    ],
+    [
+      14,
+      29
+    ],
+    [
+      18,
+      19
+    ],
+    [
+      18,
+      22
+    ],
+    [
+      18,
+      26
+    ],
+    [
+      18,
+      27
+    ],
+    [
+      19,
+      20
+    ],
+    [
+      19,
+      21
+    ],
+    [
+      19,
+      28
+    ],
+    [
+      19,
+      29
+    ],
+    [
+      20,
+      22
+    ],
+    [
+      20,
+      26
+    ],
+    [
+      20,
+      27
+    ],
+    [
+      21,
+      22
+    ],
+    [
+      21,
+      26
+    ],
+    [
+      21,
+      27
+    ],
+    [
+      22,
+      28
+    ],
+    [
+      22,
+      29
+    ],
+    [
+      26,
+      28
+    ],
+    [
+      26,
+      29
+    ],
+    [
+      27,
+      28
+    ],
+    [
+      27,
+      29
+    ]
+  ],
+  "totalPairs": 496,
+  "sameSite": 14,
+  "crossSite": 64,
+  "local": [
+    {
+      "site": "Gate",
+      "indistinguishable": [
+        "Noor"
+      ],
+      "pairs": 0
+    },
+    {
+      "site": "Music room",
+      "indistinguishable": [],
+      "pairs": 4
+    },
+    {
+      "site": "Courtyard",
+      "indistinguishable": [],
+      "pairs": 6
+    },
+    {
+      "site": "Laundry",
+      "indistinguishable": [],
+      "pairs": 4
+    }
+  ],
+  "byType": [
+    "SSSS",
+    "SSSS",
+    "QQSJ",
+    "JJJJ",
+    "QRRR",
+    "JJRR",
+    "QQQJ",
+    "JJJJ"
+  ],
+  "uniform": 4,
+  "histograms": [
+    {
+      "id": "Leila",
+      "uniquePatterns": 4,
+      "contextsWithFixedDecision": 4
+    },
+    {
+      "id": "Noor",
+      "uniquePatterns": 2,
+      "contextsWithFixedDecision": 6
+    },
+    {
+      "id": "Tess",
+      "uniquePatterns": 2,
+      "contextsWithFixedDecision": 7
+    },
+    {
+      "id": "Ivo",
+      "uniquePatterns": 2,
+      "contextsWithFixedDecision": 7
+    }
+  ]
+}

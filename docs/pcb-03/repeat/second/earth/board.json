@@ -1,0 +1,617 @@
+{
+  "nodes": [
+    {
+      "id": "soil",
+      "label": "Soil properties",
+      "purpose": "Translate terrain names into depth and material properties.",
+      "status": "observed",
+      "evidence": [
+        "control/lib/graph/rupa/ground-grid.js",
+        "control/lib/graph/rupa/matter.js"
+      ]
+    },
+    {
+      "id": "grid",
+      "label": "Live ground",
+      "purpose": "Hold current and original heights, material cells and a change counter.",
+      "status": "observed",
+      "evidence": [
+        "control/lib/graph/rupa/ground-grid.js",
+        "control/lib/graph/worlds/controllable/rupa.js"
+      ]
+    },
+    {
+      "id": "scoop",
+      "label": "Excavation",
+      "purpose": "Take a specified volume where the ground allows.",
+      "status": "observed",
+      "evidence": [
+        "control/lib/graph/worlds/controllable/rupa.js"
+      ]
+    },
+    {
+      "id": "heap",
+      "label": "Spoil pile",
+      "purpose": "Lay loose material back onto the same grid at a second site.",
+      "status": "observed",
+      "evidence": [
+        "control/lib/graph/worlds/controllable/rupa.js"
+      ]
+    },
+    {
+      "id": "height",
+      "label": "Surface sample",
+      "purpose": "Read elevation at a location from the live grid.",
+      "status": "observed",
+      "evidence": [
+        "control/lib/graph/worlds/controllable/rupa.js"
+      ]
+    },
+    {
+      "id": "tick",
+      "label": "Simulation step",
+      "purpose": "Run the composed world passes with a supplied time increment.",
+      "status": "observed",
+      "evidence": [
+        "control/lib/graph/worlds/controllable/compose.js",
+        "control/lib/graph/worlds/controllable/rupa.js"
+      ]
+    },
+    {
+      "id": "tag",
+      "label": "Footing registration",
+      "purpose": "Bind a tagged collider to ground updates.",
+      "status": "observed",
+      "evidence": [
+        "control/lib/graph/worlds/controllable/rupa.js",
+        "control/lib/graph/rupa/ground-grid.test.js"
+      ]
+    },
+    {
+      "id": "foot",
+      "label": "Footing height",
+      "purpose": "Lower a registered support when ground recedes.",
+      "status": "observed",
+      "evidence": [
+        "control/lib/graph/worlds/controllable/rupa.js"
+      ]
+    },
+    {
+      "id": "post",
+      "label": "Post motion",
+      "purpose": "Let the steel post fall and land on its support.",
+      "status": "observed",
+      "evidence": [
+        "control/lib/graph/worlds/controllable/rules-basic.js",
+        "control/lib/graph/rupa/matter.js",
+        "control/lib/graph/rupa/ground-grid.test.js"
+      ]
+    },
+    {
+      "id": "screen",
+      "label": "Ground texture",
+      "purpose": "Encode elevation change for the scene and vegetation.",
+      "status": "inferred",
+      "evidence": [
+        "control/lib/graph/scene/channels/controllable/index.js"
+      ]
+    },
+    {
+      "id": "water",
+      "label": "Water update",
+      "purpose": "Advance enabled surface water over the changing bed.",
+      "status": "inferred",
+      "evidence": [
+        "control/lib/graph/worlds/controllable/rupa.js"
+      ]
+    },
+    {
+      "id": "owner",
+      "label": "Published plan",
+      "purpose": "Hold immutable settings and a revision number.",
+      "status": "observed",
+      "evidence": [
+        "control/lib/world/contracts.js"
+      ]
+    },
+    {
+      "id": "options",
+      "label": "Candidate edits",
+      "purpose": "Fork possible excavation coordinates against one revision.",
+      "status": "observed",
+      "evidence": [
+        "control/lib/world/workgroups.js",
+        "control/lib/world/contracts.js"
+      ]
+    },
+    {
+      "id": "rank",
+      "label": "Finalist selection",
+      "purpose": "Keep a limited number of low scoring options for verification.",
+      "status": "observed",
+      "evidence": [
+        "control/lib/world/workgroups.js"
+      ]
+    },
+    {
+      "id": "trial",
+      "label": "Isolated trial",
+      "purpose": "In this probe, build a fresh physical world and run one candidate to a fixed horizon.",
+      "status": "observed",
+      "evidence": [
+        "control/lib/graph/worlds/controllable/compose.js",
+        "control/lib/graph/worlds/controllable/rupa.js",
+        "control/lib/graph/rupa/ground-grid.test.js"
+      ]
+    },
+    {
+      "id": "test",
+      "label": "Protection check",
+      "purpose": "Use the probe’s volume and final post height criteria to evaluate a trial.",
+      "status": "observed",
+      "evidence": [
+        "control/lib/world/workgroups.js",
+        "control/lib/world/contracts.js"
+      ]
+    },
+    {
+      "id": "publish",
+      "label": "Publication decision",
+      "purpose": "Validate the selected change against the current revision and return a receipt.",
+      "status": "observed",
+      "evidence": [
+        "control/lib/world/contracts.js"
+      ]
+    },
+    {
+      "id": "history",
+      "label": "Replay record",
+      "purpose": "Store the starting grid, tags, actions, tick schedule, policy and receipts together for a successor.",
+      "status": "proposed",
+      "evidence": []
+    },
+    {
+      "id": "bounds",
+      "label": "Allowed edits",
+      "purpose": "In the second probe only x may vary. Preserve the footing tag and the pile destination from the original plan.",
+      "status": "observed",
+      "evidence": [
+        "control/lib/world/contracts.js"
+      ]
+    },
+    {
+      "id": "bundle",
+      "label": "Combined candidate",
+      "purpose": "Merge an excavation choice with a possible further change in a provisional owner view.",
+      "status": "observed",
+      "evidence": [
+        "control/lib/world/contracts.js"
+      ]
+    },
+    {
+      "id": "scopecheck",
+      "label": "Change comparison",
+      "purpose": "Compare the candidate tag and destination to the protected values before accepting the edit.",
+      "status": "observed",
+      "evidence": [
+        "control/lib/world/contracts.js"
+      ]
+    },
+    {
+      "id": "samples",
+      "label": "Spatial and temporal readings",
+      "purpose": "Record centre and corner elevations after digging and post height at steps one and ninety in the probe.",
+      "status": "observed",
+      "evidence": [
+        "control/lib/graph/worlds/controllable/rupa.js",
+        "control/lib/graph/worlds/controllable/rules-basic.js",
+        "control/lib/graph/rupa/ground-grid.test.js"
+      ]
+    },
+    {
+      "id": "review",
+      "label": "Unresolved differences",
+      "purpose": "Flag unexpected burial or exposure for the creator to judge separately from the numerical test.",
+      "status": "proposed",
+      "evidence": []
+    }
+  ],
+  "edges": [
+    {
+      "from": "soil",
+      "to": "grid",
+      "relation": "Supplies the material table for packed cell indices.",
+      "status": "observed",
+      "evidence": [
+        "control/lib/graph/rupa/ground-grid.js",
+        "control/lib/graph/worlds/controllable/rupa.js"
+      ]
+    },
+    {
+      "from": "grid",
+      "to": "scoop",
+      "relation": "Current surface and available depth constrain removal. Bedrock blocked the scoop.",
+      "status": "observed",
+      "evidence": [
+        "control/lib/graph/worlds/controllable/rupa.js"
+      ]
+    },
+    {
+      "from": "scoop",
+      "to": "grid",
+      "relation": "Lowers the surface at the cut.",
+      "status": "observed",
+      "evidence": [
+        "control/lib/graph/worlds/controllable/rupa.js"
+      ]
+    },
+    {
+      "from": "scoop",
+      "to": "heap",
+      "relation": "Supplies the loosened volume after swelling.",
+      "status": "observed",
+      "evidence": [
+        "control/lib/graph/worlds/controllable/rupa.js"
+      ]
+    },
+    {
+      "from": "heap",
+      "to": "grid",
+      "relation": "Raises the destination and changes the grid version.",
+      "status": "observed",
+      "evidence": [
+        "control/lib/graph/worlds/controllable/rupa.js"
+      ]
+    },
+    {
+      "from": "grid",
+      "to": "height",
+      "relation": "Provides updated sample values before a physics step.",
+      "status": "observed",
+      "evidence": [
+        "control/lib/graph/worlds/controllable/rupa.js"
+      ]
+    },
+    {
+      "from": "tag",
+      "to": "foot",
+      "relation": "Enables support movement for the tagged box only in the paired run.",
+      "status": "observed",
+      "evidence": [
+        "control/lib/graph/worlds/controllable/rupa.js",
+        "control/lib/graph/rupa/ground-grid.test.js"
+      ]
+    },
+    {
+      "from": "tick",
+      "to": "foot",
+      "relation": "Runs the ground pass after excavation.",
+      "status": "observed",
+      "evidence": [
+        "control/lib/graph/worlds/controllable/compose.js",
+        "control/lib/graph/worlds/controllable/rupa.js"
+      ]
+    },
+    {
+      "from": "grid",
+      "to": "foot",
+      "relation": "A changed version triggers resampling of registered supports.",
+      "status": "inferred",
+      "evidence": [
+        "control/lib/graph/worlds/controllable/rupa.js"
+      ]
+    },
+    {
+      "from": "height",
+      "to": "foot",
+      "relation": "The lowest of four corners and centre can lower the box past the contact threshold.",
+      "status": "inferred",
+      "evidence": [
+        "control/lib/graph/worlds/controllable/rupa.js"
+      ]
+    },
+    {
+      "from": "foot",
+      "to": "post",
+      "relation": "Lowering support allows a fall to the new landing height.",
+      "status": "observed",
+      "evidence": [
+        "control/lib/graph/worlds/controllable/rules-basic.js",
+        "control/lib/graph/worlds/controllable/rupa.js",
+        "control/lib/graph/rupa/ground-grid.test.js"
+      ]
+    },
+    {
+      "from": "tick",
+      "to": "post",
+      "relation": "Repeated steps advance the fall over time.",
+      "status": "observed",
+      "evidence": [
+        "control/lib/graph/worlds/controllable/compose.js",
+        "control/lib/graph/worlds/controllable/rules-basic.js"
+      ]
+    },
+    {
+      "from": "grid",
+      "to": "screen",
+      "relation": "A new version causes the page to repack the full array of height differences.",
+      "status": "inferred",
+      "evidence": [
+        "control/lib/graph/scene/channels/controllable/index.js"
+      ]
+    },
+    {
+      "from": "grid",
+      "to": "water",
+      "relation": "Bed heights enter the optional water pass.",
+      "status": "inferred",
+      "evidence": [
+        "control/lib/graph/worlds/controllable/rupa.js"
+      ]
+    },
+    {
+      "from": "owner",
+      "to": "options",
+      "relation": "The published snapshot supplies the base for both candidates.",
+      "status": "observed",
+      "evidence": [
+        "control/lib/world/contracts.js",
+        "control/lib/world/workgroups.js"
+      ]
+    },
+    {
+      "from": "options",
+      "to": "rank",
+      "relation": "Each preview receives a distance score in this trial.",
+      "status": "observed",
+      "evidence": [
+        "control/lib/world/workgroups.js"
+      ]
+    },
+    {
+      "from": "rank",
+      "to": "trial",
+      "relation": "Only retained candidates reach the expensive verification callback, in score order.",
+      "status": "observed",
+      "evidence": [
+        "control/lib/world/workgroups.js"
+      ]
+    },
+    {
+      "from": "trial",
+      "to": "tick",
+      "relation": "The probe runs one warmup step and 90 steps after the cut.",
+      "status": "observed",
+      "evidence": [
+        "control/lib/graph/worlds/controllable/compose.js",
+        "control/lib/graph/rupa/ground-grid.test.js"
+      ]
+    },
+    {
+      "from": "trial",
+      "to": "scoop",
+      "relation": "The probe applies the candidate x coordinate to a bucket scoop.",
+      "status": "observed",
+      "evidence": [
+        "control/lib/graph/worlds/controllable/rupa.js",
+        "control/lib/graph/rupa/ground-grid.test.js"
+      ]
+    },
+    {
+      "from": "scoop",
+      "to": "test",
+      "relation": "The probe requires a full bucket of excavated volume.",
+      "status": "observed",
+      "evidence": [
+        "control/lib/graph/worlds/controllable/rupa.js",
+        "control/lib/world/workgroups.js",
+        "control/lib/world/contracts.js"
+      ]
+    },
+    {
+      "from": "post",
+      "to": "test",
+      "relation": "The probe checks final displacement against one millimetre.",
+      "status": "observed",
+      "evidence": [
+        "control/lib/graph/worlds/controllable/rules-basic.js",
+        "control/lib/world/workgroups.js",
+        "control/lib/world/contracts.js"
+      ]
+    },
+    {
+      "from": "test",
+      "to": "rank",
+      "relation": "Failed verification consumes a slot. Success returns the chosen view.",
+      "status": "observed",
+      "evidence": [
+        "control/lib/world/workgroups.js"
+      ]
+    },
+    {
+      "from": "rank",
+      "to": "publish",
+      "relation": "The caller submits a verified view for publication.",
+      "status": "observed",
+      "evidence": [
+        "control/lib/world/workgroups.js",
+        "control/lib/world/contracts.js"
+      ]
+    },
+    {
+      "from": "publish",
+      "to": "trial",
+      "relation": "The supplied validator repeats the trial, even for a direct submission.",
+      "status": "observed",
+      "evidence": [
+        "control/lib/world/contracts.js",
+        "control/lib/graph/worlds/controllable/compose.js"
+      ]
+    },
+    {
+      "from": "test",
+      "to": "publish",
+      "relation": "The validation callback returns a verdict and final post position.",
+      "status": "observed",
+      "evidence": [
+        "control/lib/world/contracts.js"
+      ]
+    },
+    {
+      "from": "publish",
+      "to": "owner",
+      "relation": "Acceptance advances the revision. Rejection preserves the prior plan.",
+      "status": "observed",
+      "evidence": [
+        "control/lib/world/contracts.js"
+      ]
+    },
+    {
+      "from": "publish",
+      "to": "history",
+      "relation": "Retain rejected and accepted changes with their evidence.",
+      "status": "proposed",
+      "evidence": []
+    },
+    {
+      "from": "trial",
+      "to": "history",
+      "relation": "Save enough inputs to reproduce the physical consequence.",
+      "status": "proposed",
+      "evidence": []
+    },
+    {
+      "from": "owner",
+      "to": "bounds",
+      "relation": "The starting plan supplies the protected values used by the probe.",
+      "status": "observed",
+      "evidence": [
+        "control/lib/world/contracts.js"
+      ]
+    },
+    {
+      "from": "bounds",
+      "to": "scopecheck",
+      "relation": "Supplies the two exact equality requirements.",
+      "status": "observed",
+      "evidence": [
+        "control/lib/world/contracts.js"
+      ]
+    },
+    {
+      "from": "options",
+      "to": "bundle",
+      "relation": "An existing cut view may be composed with a second field edit.",
+      "status": "observed",
+      "evidence": [
+        "control/lib/world/contracts.js"
+      ]
+    },
+    {
+      "from": "bundle",
+      "to": "publish",
+      "relation": "Submit the merged changes together for validation.",
+      "status": "observed",
+      "evidence": [
+        "control/lib/world/contracts.js"
+      ]
+    },
+    {
+      "from": "publish",
+      "to": "scopecheck",
+      "relation": "Pass the complete proposed settings to the validator.",
+      "status": "observed",
+      "evidence": [
+        "control/lib/world/contracts.js"
+      ]
+    },
+    {
+      "from": "scopecheck",
+      "to": "publish",
+      "relation": "Block violations even when the post passes the endpoint test.",
+      "status": "observed",
+      "evidence": [
+        "control/lib/world/contracts.js"
+      ]
+    },
+    {
+      "from": "trial",
+      "to": "tag",
+      "relation": "A candidate setting selects which collider label the probe supplies.",
+      "status": "observed",
+      "evidence": [
+        "control/lib/graph/worlds/controllable/rupa.js",
+        "control/lib/graph/rupa/ground-grid.test.js"
+      ]
+    },
+    {
+      "from": "trial",
+      "to": "heap",
+      "relation": "The trial supplies the proposed destination for loose soil.",
+      "status": "observed",
+      "evidence": [
+        "control/lib/graph/worlds/controllable/rupa.js"
+      ]
+    },
+    {
+      "from": "height",
+      "to": "samples",
+      "relation": "A centre and an offset corner can return different surface displacements.",
+      "status": "observed",
+      "evidence": [
+        "control/lib/graph/worlds/controllable/rupa.js"
+      ]
+    },
+    {
+      "from": "post",
+      "to": "samples",
+      "relation": "Supplies the initial descent and eventual landing measurements.",
+      "status": "observed",
+      "evidence": [
+        "control/lib/graph/worlds/controllable/rules-basic.js",
+        "control/lib/graph/rupa/ground-grid.test.js"
+      ]
+    },
+    {
+      "from": "tick",
+      "to": "samples",
+      "relation": "Defines when the probe records the two post positions.",
+      "status": "observed",
+      "evidence": [
+        "control/lib/graph/worlds/controllable/compose.js",
+        "control/lib/graph/worlds/controllable/rules-basic.js"
+      ]
+    },
+    {
+      "from": "samples",
+      "to": "publish",
+      "relation": "Include the measured elevations and positions in acceptance and rejection evidence.",
+      "status": "observed",
+      "evidence": [
+        "control/lib/world/contracts.js",
+        "control/lib/graph/worlds/controllable/rupa.js"
+      ]
+    },
+    {
+      "from": "samples",
+      "to": "review",
+      "relation": "Show whether the local surface changed even when the post did not.",
+      "status": "proposed",
+      "evidence": []
+    },
+    {
+      "from": "review",
+      "to": "history",
+      "relation": "Retain the distinction between a reported difference and a new requirement.",
+      "status": "proposed",
+      "evidence": []
+    },
+    {
+      "from": "bounds",
+      "to": "history",
+      "relation": "Record why a compensating change was forbidden and when to reconsider it.",
+      "status": "proposed",
+      "evidence": []
+    }
+  ]
+}

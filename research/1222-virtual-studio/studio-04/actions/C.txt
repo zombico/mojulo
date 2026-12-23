@@ -1,0 +1,27 @@
+First option each turn
+Send a ramp / Keep the floor
+Send runners / Keep the floor
+Send a bench / Keep the floor
+Send shutters / Keep the floor
+Open the dancing / Set the table
+Last option each turn
+Send a ramp / Keep the floor
+Send runners / Keep the floor
+Send a bench / Keep the floor
+Send shutters / Keep the floor
+Open the dancing / Set the table
+
+Next game
+
+First option each turn
+Print the moon ring / Keep the run lit
+Print the fox / Keep the run lit
+Print the falling stars / Keep the run lit
+Print the six mittens / Keep the run lit
+First train / Fish market
+Last option each turn
+Print the moon ring / Keep the run lit
+Print the fox / Keep the run lit
+Print the falling stars / Keep the run lit
+Print the six mittens / Keep the run lit
+First train / Fish market

@@ -1,0 +1,9 @@
+[
+ ["world","edition","Accepted scene","strong","Both name the current accepted resources and protect them against a failed edit."],
+ ["merge","candidate","Combined edit","strong","Bring compatible writes together and reject competing values."],
+ ["branch","trial","Private rehearsal","strong","A provisional branch can run independently of the performance."],
+ ["clock","run","Show time","qualified","Earth separates clock counts. Sky models the scene advanced by live time."],
+ ["sample","expression","Audience cues","qualified","Position and lettering supply a subset of possible visible cues. Timing alone cannot establish what reaches a given seat."],
+ ["dossier","book","Touring record","strong","Keep editable work, venue choices, reasons and unresolved checks for the next crew."],
+ ["index","scope","Local scope","qualified","Earth points to a specific external dependency index. Sky requires the broader application of scoped instructions."]
+]

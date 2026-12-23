@@ -1,0 +1,1 @@
+{"edges":[1.8,4.95],"reason":"Only the six preferred late departures succeed on foot. At wait 50, a single precise roll wins and the covered walk stays open. The winning press is 25 frames earlier than preferred.","observed":"Plain departures 0–79 win only at 74–79 inclusive. Neither 0 nor 50 wins. With wait 50, presses 50–299 win only at 195. walk=true.","candidates":74}

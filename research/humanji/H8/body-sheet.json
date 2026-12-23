@@ -1,0 +1,280 @@
+{
+  "fiction": {
+    "id": "fiction/1",
+    "scope": "all-procedural-worlds",
+    "inherited": true,
+    "notice": "All human inhabitants in Mojulo procedural simulations are fictional. Their identities, circumstances, relationships and appearances are procedurally generated. Any resemblance to an actual person, living or dead, is coincidental and unintended.",
+    "rawLikeness": "incidental",
+    "deliberateRealPersonBasis": false,
+    "identifiableOutput": "revise-before-reuse"
+  },
+  "inhabitants": [
+    {
+      "id": "Iva body study",
+      "origin": "procedural-fiction",
+      "realPersonBasis": false,
+      "identifiableOutput": false
+    }
+  ],
+  "study": "Humanji 08",
+  "names": [
+    "cranium",
+    "midface",
+    "mandible",
+    "teeth",
+    "nasal opening",
+    "vertebral column",
+    "spinous processes",
+    "lumbar link",
+    "sacrum",
+    "sternum",
+    "brain",
+    "trachea",
+    "heart",
+    "liver",
+    "stomach",
+    "bowel coils",
+    "colon",
+    "aortic axis",
+    "venous axis",
+    "cord and roots",
+    "rib margin",
+    "orbit",
+    "brow",
+    "clavicle",
+    "scapula",
+    "coracoid proxy",
+    "rib 1",
+    "rib 2",
+    "rib 3",
+    "rib 4",
+    "rib 5",
+    "rib 6",
+    "rib 7",
+    "rib 8",
+    "rib 9",
+    "rib 10",
+    "rib 11",
+    "rib 12",
+    "ilium",
+    "pelvic ring",
+    "humerus",
+    "radius",
+    "ulna",
+    "carpals",
+    "metacarpal",
+    "digit",
+    "femur",
+    "patella",
+    "tibia",
+    "fibula",
+    "heel",
+    "arch",
+    "foot rays",
+    "bronchus",
+    "lung",
+    "apex",
+    "kidney",
+    "arm supply",
+    "radial branch",
+    "ulnar branch",
+    "palm arc",
+    "palmar branches",
+    "arm return",
+    "leg supply",
+    "leg return",
+    "neck supply",
+    "renal branch",
+    "arm nerve",
+    "digital routes",
+    "leg nerve",
+    "intercostal route",
+    "neck",
+    "trapezius",
+    "deltoid",
+    "biceps",
+    "distal tendon",
+    "triceps",
+    "upper arm",
+    "forearm",
+    "extensor mass",
+    "chest fan",
+    "back fan",
+    "flank",
+    "abdominal wall",
+    "gluteal mass",
+    "thigh",
+    "hamstrings",
+    "sartorius",
+    "calf",
+    "shin",
+    "Achilles",
+    "temporal fan",
+    "frontalis",
+    "cheek band",
+    "orbital ring",
+    "mouth ring",
+    "jaw"
+  ],
+  "relations": [
+    {
+      "kind": "frame",
+      "parts": [
+        "carpals",
+        "humerus",
+        "radius",
+        "ulna"
+      ],
+      "when": "joint coordinate",
+      "reconsider": "bend changes distal frame",
+      "support": "length checked"
+    },
+    {
+      "kind": "attachment",
+      "parts": [
+        "biceps",
+        "coracoid proxy",
+        "distal tendon",
+        "radius"
+      ],
+      "when": "elbow flexion",
+      "reconsider": "endpoints follow designated coordinates",
+      "support": "landmark only"
+    },
+    {
+      "kind": "passage",
+      "parts": [
+        "arm supply",
+        "humerus",
+        "radius",
+        "ulna"
+      ],
+      "when": "pose and guide",
+      "reconsider": "recheck route",
+      "support": "proxy clearance checked"
+    },
+    {
+      "kind": "branch",
+      "parts": [
+        "arm supply",
+        "radial branch",
+        "ulnar branch",
+        "palm arc"
+      ],
+      "when": "shape edit",
+      "reconsider": "preserve common fork",
+      "support": "fork checked"
+    },
+    {
+      "kind": "reception",
+      "parts": [
+        "digital routes",
+        "arm nerve",
+        "cord and roots",
+        "digit"
+      ],
+      "when": "touch",
+      "reconsider": "possible evidence",
+      "support": "schematic only"
+    },
+    {
+      "kind": "containment",
+      "parts": [
+        "heart",
+        "lung",
+        "rib 5",
+        "sternum"
+      ],
+      "when": "expansion",
+      "reconsider": "requires free volume",
+      "support": "unverified"
+    },
+    {
+      "kind": "movement",
+      "parts": [
+        "orbital ring",
+        "orbit",
+        "frontalis",
+        "brow"
+      ],
+      "when": "wet touch or cue",
+      "reconsider": "one possible lid action",
+      "support": "no face rig"
+    }
+  ],
+  "traits": [
+    {
+      "family": "constitution",
+      "condition": "Authored adult body frame. One plan mirrored with distinct elbow poses.",
+      "scope": "Landmarks in model mm."
+    },
+    {
+      "family": "structure",
+      "condition": "A changed elbow carries the wrist, digits, insertion and distal paths together.",
+      "scope": "Rigid span checked. Joint limits open."
+    },
+    {
+      "family": "tissue",
+      "condition": "Bone, tendon and muscle have separate radii, colours and envelopes.",
+      "scope": "No compliance or tension solver."
+    },
+    {
+      "family": "pigmentation",
+      "condition": "No skin layer. Tissue colours distinguish groups.",
+      "scope": "No inherited complexion inferred."
+    },
+    {
+      "family": "metabolism",
+      "condition": "Visceral volumes and route placeholders.",
+      "scope": "No modeled flow, thermal exchange or nutrition."
+    },
+    {
+      "family": "faculties",
+      "condition": "Digital and orbital regions can be addressed separately.",
+      "scope": "Reception needs contact and access evidence."
+    },
+    {
+      "family": "capacity",
+      "condition": "A clear route can coexist with an obstructed hand path.",
+      "scope": "Check the proposed action separately from arterial clearance."
+    },
+    {
+      "family": "cultivation",
+      "condition": "The prior writing preference favours an index lead if available.",
+      "scope": "A recalled authoring choice from Humanji 06. No geometry forces it."
+    },
+    {
+      "family": "accumulation",
+      "condition": "The smooth middle-finger patch belongs to one contact region.",
+      "scope": "Persistent story detail. No surface rendered."
+    },
+    {
+      "family": "expression",
+      "condition": "A raised hand can signal waiting.",
+      "scope": "Needs intent and a witness. Neither follows from elbow angle."
+    },
+    {
+      "family": "present",
+      "condition": "Right elbow bend and route setting are live. A damp finger would require its own state.",
+      "scope": "No forced carryover of wetness between scenes."
+    }
+  ],
+  "stats": {
+    "rest": 36,
+    "sparse": 24,
+    "full": 24,
+    "falseClear": 0
+  },
+  "pick": {
+    "offset": 28,
+    "follow": 16,
+    "values": [
+      4.467783185608315,
+      4.467783185608315,
+      4.467783185608315,
+      4.467783185608315,
+      4.467783185608315
+    ],
+    "score": 4.467783185608315
+  }
+}

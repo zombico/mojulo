@@ -1,0 +1,10 @@
+{
+  "J":{"decision":"repair","value":-1,"reason":"Waiting 50 frames currently lets runners skip the roll. Moving the beam back one metre blocks both plain Slip starts, leaves sampled rolls from 196 through 204 viable and keeps the Walk free.","tested":[-2,-1.5,-1,-0.5,0.5,1,1.5]},
+  "R":{"decision":"keep","value":null,"reason":"Only 92 and 94 clear the cut on the tested grid. The dry sill accepts eleven sampled launches from 76 through 96, giving runners a much more forgiving alternative.","tested":[]},
+  "S":{"decision":"repair","value":2.3,"reason":"No sampled launch clears the original cargo. At 2.3 metres, launches 11 through 27 on the grid work with the air press and none work without it. The floats still accept 73 after 32.","tested":[2.1,2.3,2.5,2.7,2.9]},
+  "T":{"decision":"keep","value":null,"reason":"Both routes work at 60. At 76 only the deck works, and every sampled deck jump through 110 succeeds.","tested":[]},
+  "V":{"decision":"repair","value":2.6,"reason":"Pit wins originally span 49–65. At 2.6 metres, failures at 57 and 67 bound the four sampled wins to at most nine consecutive frames. Stores retain fourteen second presses and no sampled singles.","tested":[2,2.3,2.6,2.9,3.2]},
+  "P":{"decision":"escalate","value":null,"reason":"The controller grants zero air jumps. Changing crate height cannot restore the required airborne press. Neither cargo sequence succeeds on the grid, though the floats still work at 32 and 73.","tested":[]},
+  "M":{"decision":"repair","value":0.8,"reason":"The bare cut has no sampled wins. A board extending 0.8 metres restores launches at 92 and 94 while the arcade retains all eleven sampled choices.","tested":[0.6,0.7,0.8,0.9,1]},
+  "H":{"decision":"repair","value":-3.7,"reason":"The deck initially rejects every sampled jump. Extending shelter to −3.7 restores all sampled deck launches from 60 through 110, including 76. The exposed cut still accepts only 58 and 60 on the grid.","tested":[-3.7]}
+}

@@ -1,0 +1,41 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Studio Bible 01 · Art Director</title>
+<style>
+*{box-sizing:border-box}body{max-width:1700px;margin:auto;padding:3vw;background:#171c1c;color:#f8f3e7;font:16px/1.52 system-ui}header,nav,footer{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}header{border-bottom:1px solid #616464;padding-bottom:18px}small,summary{font:600 12px/1.5 monospace;letter-spacing:.1em;color:#e4bd85;text-transform:uppercase}h1,h2,blockquote{font:normal 54px/1.1 Georgia;margin:12px 0}h2{font-size:29px}blockquote{font-size:clamp(20px,2vw,29px);line-height:1.32}p{color:#c4ceca;margin:8px 0 16px}button,select,textarea{padding:10px 13px;background:#23302f;color:inherit;border:1px solid #64726f;border-radius:4px;font:inherit;cursor:pointer}button:hover,.on{background:#f1d19c;color:#182420}button:disabled{opacity:.45;cursor:default}input{accent-color:#eac383}label{display:block;padding:5px 0}textarea{width:100%;cursor:text}main{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(320px,1fr);gap:3vw;margin:25px 0}article{position:sticky;top:12px;align-self:start}img{width:100%;display:block;aspect-ratio:1.6}section,aside{padding:14px 0;border-top:1px solid #475552}section.hot{background:#263936;padding:14px;box-shadow:inset 3px 0 #edc47f}section p{margin-bottom:0}nav{margin:12px 0}#status{color:#abdccd}pre{white-space:pre-wrap;overflow-wrap:anywhere}details{margin-top:20px}summary{cursor:pointer}@media(max-width:880px){main{grid-template-columns:1fr}article{position:static}h1{font-size:38px}body{padding:5vw}}
+</style>
+<header><div><small>Mojulo &nbsp; / &nbsp; Studio Bible 01</small><h1>Art Director</h1></div><select id=commission aria-label="Commission" onchange="act('commission',this.value)"><option value=decline>Civilizational decline</option><option value=childhood>Remembered childhood</option><option value=adventure>Imminent adventure</option></select></header>
+<main><article><img id=art alt="Bellwater belfry"><nav id=options></nav><small id=origin></small><h2 id=title></h2><p id=reading></p>
+<aside><small>Local review</small><p id=last></p><textarea id=note aria-label="Review note" placeholder="What should survive here, and why?"></textarea>
+<label><input type=checkbox id=check> I reviewed this plate against the current direction.</label><nav><button onclick="act('approve',null)">Approve locally</button><button id=restore onclick="act('restore')">Restore approval</button><button onclick="save()">Export record</button></nav></aside></article>
+<div><small>Founding intention</small><blockquote id=spirit></blockquote>
+<label><input type=checkbox id=law onchange="act('law',this.checked)"> Inherit the relationship as well</label>
+<label><input type=checkbox id=guide onchange="act('guide',this.checked)"> Request a gameplay reading</label>
+<p>These switches revise instructions for the next review. The image changes only when you select another existing plate.</p>
+<small id=rev></small><p id=status aria-live=polite></p><div id=cards></div>
+<details open><summary>Next location · artist receives</summary><pre id=handoff></pre></details><details><summary>Decision history</summary><pre id=history></pre></details></div></main>
+<footer><small>Bellwater / Belltower approach</small><button onclick="act('geometry')">Test a prohibited stair edit</button></footer>
+<p>Local prototype. The four paintings come from Art Direction 01 and 02. The handoff is a proposal until approved. Export before closing to keep the session. The game team retains control of navigation and mechanics.</p>
+<script>
+__CODE__
+const images=__PICS__,el=id=>document.getElementById(id)
+let state=initial()
+function act(op,value){
+ if(op==="approve"&&el("art").src===images.base){el("status").textContent="Return to the painted plate before approving.";return}
+ const result=reduce(state,{op,value,actor:role.id,parent:state.rev,...(op==='approve'?{checked:el('check').checked,note:el('note').value}:{})})
+ if(result.error){el('status').textContent=result.error;return}
+ state=result.state;el('check').checked=false;el('note').value='';show(result.changed)
+}
+function show(changed=[]){
+ const s=state,r=packet(s),t=takes[s.take],b=briefs[s.brief]
+ el('commission').value=s.brief;el('law').checked=s.law;el('guide').checked=s.guide
+ el('spirit').textContent=b.principle;el('art').src=images[s.take];el('title').textContent=t.title;el('reading').textContent=t.reason
+ el('options').innerHTML=b.choices.map(k=>'<button class="'+(k===s.take?'on':'')+'" onclick="act(\'take\',\''+k+'\')">'+takes[k].title+'</button>').join('')+'<button onclick="base()">Toggle bare scene</button>'
+ el('origin').textContent='Existing plate · Art Direction '+t.origin;el('rev').textContent='Revision '+s.rev+' / Decision cascade'
+ el('status').textContent=changed.length?'Changed · '+changed.join(' / '):'Choose a commission or adjust the grant.'
+ el('cards').innerHTML=Object.entries(r.reading).filter(([k])=>k!=='Direction').map(([k,v])=>'<section class="'+(changed.includes(k)?'hot':'')+'"><small>'+k+'</small><p>'+v+'</p></section>').join('')
+ el('handoff').textContent=JSON.stringify(r.nextLocation,null,2);el('history').textContent=JSON.stringify(s.history,null,2)
+ el('restore').disabled=!s.accepted;el('last').textContent=s.accepted?'Last approved · '+takes[s.accepted.take].title+' / r'+s.accepted.rev+' — '+s.accepted.note:'No approval recorded.'
+}
+function base(){const bare=el('art').src!==images.base;el('art').src=bare?images.base:images[state.take];el('origin').textContent=bare?'Bare scene · reference only':'Existing plate · Art Direction '+takes[state.take].origin;el('check').checked=false}
+function save(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(packet(state),null,2)],{type:'application/json'}));a.download='Bellwater-r'+state.rev+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+show()
+</script></html>

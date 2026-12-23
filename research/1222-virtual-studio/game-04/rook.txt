@@ -1,0 +1,5 @@
+I require Walk to leave immediately and finish without rolling. I enumerate every unrolled Slip start because even one early escape matters. I interpret patient as the last fifth, small as at most nine starts, allowing some variation around the approved six. Before frame 55, over twelve starts, or no opening falsifies this reading. Intermediate cases need review.
+
+I sample rolls relative to each actual collision, broadening the search when rescues are scarce. I count protection only on exposed active beam frames in finished runs. I also try early rolls because slowing can bypass danger, as observed on the reference. Over sixteen bypass starts before the opening contradicts the intended timing challenge.
+
+I seek four rescued departures and refine promising starts frame by frame until three consecutive protective wins sit between beam losses. Above ten bypass starts I withhold acceptance. I stop on decisive failures, sufficient evidence or 480 calls. Zero observed rescues suggests rejection, though sparse sampling can miss narrow rescues or bypasses. These thresholds are judgments. Human playability remains untested.

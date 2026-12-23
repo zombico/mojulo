@@ -1,0 +1,152 @@
+{
+ "replay": {
+  "8": {
+   "recommend": 156,
+   "opt": 136,
+   "miss": 15,
+   "checks": 1536,
+   "pages": {
+    "8": 192
+   },
+   "bytes": 62473
+  },
+  "matched": {
+   "recommend": 171,
+   "opt": 142,
+   "miss": 0,
+   "checks": 2832,
+   "pages": {
+    "15": 144,
+    "14": 48
+   },
+   "bytes": 114734
+  },
+  "16": {
+   "recommend": 171,
+   "opt": 142,
+   "miss": 0,
+   "checks": 3072,
+   "pages": {
+    "16": 192
+   },
+   "bytes": 124317
+  },
+  "32": {
+   "recommend": 171,
+   "opt": 146,
+   "miss": 0,
+   "checks": 6144,
+   "pages": {
+    "32": 192
+   },
+   "bytes": 248106
+  },
+  "64": {
+   "recommend": 171,
+   "opt": 158,
+   "miss": 0,
+   "checks": 12288,
+   "pages": {
+    "64": 192
+   },
+   "bytes": 495342
+  },
+  "adaptive": {
+   "recommend": 171,
+   "opt": 137,
+   "miss": 0,
+   "checks": 2832,
+   "pages": {
+    "64": 21,
+    "8": 156,
+    "16": 15
+   },
+   "bytes": 114107
+  },
+  "256": {
+   "recommend": 171,
+   "opt": 171,
+   "miss": 0,
+   "checks": 49152,
+   "pages": {
+    "256": 192
+   },
+   "bytes": 1953894
+  }
+ },
+ "fresh": {
+  "8": {
+   "recommend": 208,
+   "opt": 181,
+   "miss": 32,
+   "checks": 2304,
+   "pages": {
+    "8": 288
+   },
+   "bytes": 93762
+  },
+  "matched": {
+   "recommend": 240,
+   "opt": 189,
+   "miss": 0,
+   "checks": 5248,
+   "pages": {
+    "19": 64,
+    "18": 224
+   },
+   "bytes": 212390
+  },
+  "16": {
+   "recommend": 240,
+   "opt": 189,
+   "miss": 0,
+   "checks": 4608,
+   "pages": {
+    "16": 288
+   },
+   "bytes": 186518
+  },
+  "32": {
+   "recommend": 240,
+   "opt": 198,
+   "miss": 0,
+   "checks": 9216,
+   "pages": {
+    "32": 288
+   },
+   "bytes": 372201
+  },
+  "64": {
+   "recommend": 240,
+   "opt": 218,
+   "miss": 0,
+   "checks": 18432,
+   "pages": {
+    "64": 288
+   },
+   "bytes": 742560
+  },
+  "adaptive": {
+   "recommend": 240,
+   "opt": 182,
+   "miss": 0,
+   "checks": 5248,
+   "pages": {
+    "8": 208,
+    "16": 32,
+    "64": 48
+   },
+   "bytes": 210723
+  },
+  "256": {
+   "recommend": 240,
+   "opt": 240,
+   "miss": 0,
+   "checks": 73728,
+   "pages": {
+    "256": 288
+   },
+   "bytes": 2921880
+  }
+ }
+}

@@ -1,0 +1,26 @@
+{
+  "name": "The Broken Weighbridge",
+  "principle": "Give the courier room to brake and reset on the quay, then make the launch decide the crossing.",
+  "routes": [
+    {"name":"Scale pit","x":-3,"intent":"Trust one late takeoff to clear the flooded pit and the beam that sweeps its centre."},
+    {"name":"Bonded stores","x":3,"intent":"Trade a single long leap for two short vaults with a sheltered loading apron to reset between them."}
+  ],
+  "blocks": [
+    {"x":[1.2,4.8],"y":[-4.1,-3.25],"h":0.65},
+    {"x":[-5.8,-4.85],"y":[-3.8,-2.1],"h":1.15},
+    {"x":[-1.15,-0.2],"y":[-3.8,-2.1],"h":1.15}
+  ],
+  "gaps": [
+    {"x":[-5,-1],"y":[-1.65,1.71]},
+    {"x":[1,5],"y":[2.05,3.45]}
+  ],
+  "shelters": [
+    {"x":[1.3,4.7],"y":[-1.8,1.4]}
+  ],
+  "sentries": [
+    {"x":[-5,-1],"y":[-0.4,0.56],"height":1.75,"period":120,"phase":50,"on":65},
+    {"x":[1,5],"y":[0.2,2.7],"height":0.48,"period":100,"phase":5,"on":55}
+  ],
+  "prediction":"At full run the scale pit admits fewer than ten consecutive successful jump-press frames, while the stores allow at least twelve choices for the second press after a clean first vault.",
+  "risk":"The sheltered apron may conceal the start of the second beam, making a late launch look safer than it is."
+}

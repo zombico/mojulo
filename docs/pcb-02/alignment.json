@@ -1,0 +1,27 @@
+{
+ "matches":[
+ ["rules","scope","Rule lifetimes","strong","Current exceptions can hide earlier permissions until expiry."],
+ ["selection","views","Detail selection","strong","Choose visible detail in response to need without changing physical contact."],
+ ["touch","contact","Contact query","strong","Both use a camera-independent contact answer. Earth passes it to a distinct request step."],
+ ["owner","owner","Revision owner","strong","The same JavaScript owner installs or rejects the proposed chapel state. Earth separates validation from storage."],
+ ["candidate","takes","Candidate edits","strong","Both exercise forked field changes and composition against a common revision."],
+ ["replay","parity","Full replay","strong","Both compare the submitted Bellwater rules with full recomputation."],
+ ["judge","gap","Scope comparison","strong","Both check Bellwater outputs against a prescribed evening and distinguish open choices."],
+ ["publish","evening","Published evening","qualified","Earth models the transaction. Sky models the 400 answers that survive it. This pairs the output role only."],
+ ["edit","ruleset","Submitted rules","qualified","Sky's specific welcome is an instance of Earth's more general batch of edits."],
+ ["record","record","Revision history","qualified","Execution records preserve outcomes but do not supply all the editorial reasons Sky asks for."],
+ ["forecast","rehearsal","Rehearsal","qualified","Earth can preview supplied event rules. Sky requires a performance across cues. A synthetic event trace only covers declared inputs."],
+ ["moment","time","Review clocks","qualified","Earth checks the live moment against a review snapshot. Sky also separates world, deliberation and branch time."]
+ ],
+ "partial":[
+ ["coverage","binding","Both demand evidence for the selected take. Sky binds individual cues to their sources before rehearsal. Earth consumes route traces before a verdict."],
+ ["verdict","decision","The JavaScript validator has no editorial authority."],
+ ["comparison","look","Equality of named inputs alone cannot establish that a route is equivalent."],
+ ["score","score","One estimates geometric discrepancy. The other sequences audience discoveries."]
+ ],
+ "intro":[
+ {"title":"Three systems, one connected map","body":"Earth added a chapel rehearsal. Sky added a way to find the moment when two interpretations disagree. Their strongest overlap is in working examples. Neither has demonstrated a general check for missing cues.","picks":["e-forecast","s-witness","e-coverage","s-binding","e-touch"]},
+ {"title":"A third working example","body":"The chapel tests a candidate against two routes. A branch can reveal a spoiler that the publication check ignores. The proposed evidence check would connect the two. Earth keeps the chapel, Bellwater and cliff separate.","picks":["e-forecast","e-moment","e-verdict","e-coverage"]},
+ {"title":"Which observation would decide?","body":"A temporary escort hid an incorrect welcome at step 19. Sky proposes testing rival interpretations after the escort ends and binding each cue to the reviewed candidate.","picks":["s-rivals","s-witness","s-gap","s-binding","s-contact"]}
+ ]
+}

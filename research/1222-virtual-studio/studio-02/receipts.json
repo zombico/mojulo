@@ -1,0 +1,159 @@
+{
+  "A": {
+    "rev": 2,
+    "code": "031",
+    "receipts": [
+      {
+        "rev": 1,
+        "from": "000",
+        "to": "121",
+        "writes": [
+          "power",
+          "path",
+          "arcade"
+        ],
+        "digest": "2196eb97476e06dbd69a72d35c2d878ac6ef7af9d8340921200de9e849663a7d",
+        "why": "The warm stair edges meet the first lamp, then four lights trace the arch. The renewed posts are visible even at far left and the dark roof keeps them secondary. Broken masonry remains in shadow. Lamp bloom still obscures some central railing against the falls, so I left the deck untreated.",
+        "creator": "unreviewed"
+      },
+      {
+        "rev": 2,
+        "from": "121",
+        "to": "031",
+        "writes": [
+          "power",
+          "path"
+        ],
+        "digest": "cec7855908c4aa08f49c6967cf5b6dd27e179bdccedad9494c8902297e45de97",
+        "why": "With all lamps off the scene, warm stair edges continue along the newly tended deck and rails, bridging the dim right end. The existing posts echo that color softly below the untouched roof. Midspan catches strong daylight near the falls but individual rails still read. The dark stone at the stair junction remains a small interruption.",
+        "creator": "unreviewed"
+      }
+    ],
+    "orders": [
+      {
+        "rev": 1,
+        "from": "000",
+        "to": "121",
+        "writes": [
+          "power",
+          "path",
+          "arcade"
+        ],
+        "digest": "2196eb97476e06dbd69a72d35c2d878ac6ef7af9d8340921200de9e849663a7d",
+        "why": "The warm stair edges meet the first lamp, then four lights trace the arch. The renewed posts are visible even at far left and the dark roof keeps them secondary. Broken masonry remains in shadow. Lamp bloom still obscures some central railing against the falls, so I left the deck untreated.",
+        "creator": "unreviewed"
+      },
+      {
+        "rev": 2,
+        "from": "121",
+        "to": "031",
+        "writes": [
+          "power",
+          "path"
+        ],
+        "digest": "cec7855908c4aa08f49c6967cf5b6dd27e179bdccedad9494c8902297e45de97",
+        "why": "With all lamps off the scene, warm stair edges continue along the newly tended deck and rails, bridging the dim right end. The existing posts echo that color softly below the untouched roof. Midspan catches strong daylight near the falls but individual rails still read. The dark stone at the stair junction remains a small interruption.",
+        "creator": "unreviewed"
+      }
+    ]
+  },
+  "B": {
+    "rev": 2,
+    "code": "031",
+    "receipts": [
+      {
+        "rev": 1,
+        "from": "000",
+        "to": "121",
+        "writes": [
+          "power",
+          "path",
+          "arcade"
+        ],
+        "digest": "2196eb97476e06dbd69a72d35c2d878ac6ef7af9d8340921200de9e849663a7d",
+        "why": "Warm stair edges lead to the first lamp. Powered lamps bridge the dim span and make further deck treatment unnecessary. Their spill softens into copper posts under the dark arcade roof, giving the destination a quieter repair. Broken stone and the original layout remain visible. The central flare costs some rail detail, but the deck edge remains continuous. The right span depends on power and would need reassessment in an outage.",
+        "creator": "unreviewed"
+      },
+      {
+        "rev": 2,
+        "from": "121",
+        "to": "031",
+        "writes": [
+          "power",
+          "path"
+        ],
+        "digest": "cec7855908c4aa08f49c6967cf5b6dd27e179bdccedad9494c8902297e45de97",
+        "why": "The warm deck now carries the stair color across the dim right span and catches daylight through the visible rails. Its bright center makes the retained copper posts a quieter echo. The original arch, weathered approach and dark roof survive. The finish also lightens the upper arch face, leaving a slightly sharp edge below the deck. The continuous route and visible upkeep justify that tradeoff without power.",
+        "creator": "unreviewed"
+      }
+    ],
+    "orders": [
+      {
+        "rev": 1,
+        "from": "000",
+        "to": "121",
+        "writes": [
+          "power",
+          "path",
+          "arcade"
+        ],
+        "digest": "2196eb97476e06dbd69a72d35c2d878ac6ef7af9d8340921200de9e849663a7d",
+        "why": "Warm stair edges lead to the first lamp. Powered lamps bridge the dim span and make further deck treatment unnecessary. Their spill softens into copper posts under the dark arcade roof, giving the destination a quieter repair. Broken stone and the original layout remain visible. The central flare costs some rail detail, but the deck edge remains continuous. The right span depends on power and would need reassessment in an outage.",
+        "creator": "unreviewed"
+      },
+      {
+        "rev": 2,
+        "from": "121",
+        "to": "031",
+        "writes": [
+          "power",
+          "path"
+        ],
+        "digest": "cec7855908c4aa08f49c6967cf5b6dd27e179bdccedad9494c8902297e45de97",
+        "why": "The warm deck now carries the stair color across the dim right span and catches daylight through the visible rails. Its bright center makes the retained copper posts a quieter echo. The original arch, weathered approach and dark roof survive. The finish also lightens the upper arch face, leaving a slightly sharp edge below the deck. The continuous route and visible upkeep justify that tradeoff without power.",
+        "creator": "unreviewed"
+      }
+    ]
+  },
+  "C": {
+    "rev": 2,
+    "code": "041",
+    "receipts": [
+      {
+        "rev": 1,
+        "from": "000",
+        "to": "041",
+        "writes": [
+          "path",
+          "arcade"
+        ],
+        "digest": "16a6725135ea55b8c1509a52e788357a8702e622eff39ae44c2d3e05415c22f8",
+        "why": "241 draws the eye straight to the bright arcade, skipping the crossing. Choose 041 for its pale stair edges, readable rail silhouette and cool line past the left pier. Warm maintained posts signal care beneath the dark roof. Power can stay unused in daylight. The right pier still briefly interrupts the line and the cool stone may blend into spray at full size.",
+        "creator": "unreviewed"
+      },
+      {
+        "rev": 2,
+        "from": "041",
+        "to": "041",
+        "writes": [],
+        "digest": "16a6725135ea55b8c1509a52e788357a8702e622eff39ae44c2d3e05415c22f8",
+        "why": "The outage sample preserves the pale stair edges and bridge arc. The warm posts stand out under the weathered roof without electric light. Keep both finishes untouched. The right pier still creates a small break and the high rail loses contrast against spray, but the deck remains legible.",
+        "creator": "unreviewed"
+      }
+    ],
+    "orders": [
+      {
+        "rev": 1,
+        "from": "000",
+        "to": "041",
+        "writes": [
+          "path",
+          "arcade"
+        ],
+        "digest": "16a6725135ea55b8c1509a52e788357a8702e622eff39ae44c2d3e05415c22f8",
+        "why": "241 draws the eye straight to the bright arcade, skipping the crossing. Choose 041 for its pale stair edges, readable rail silhouette and cool line past the left pier. Warm maintained posts signal care beneath the dark roof. Power can stay unused in daylight. The right pier still briefly interrupts the line and the cool stone may blend into spray at full size.",
+        "creator": "unreviewed"
+      }
+    ]
+  }
+}

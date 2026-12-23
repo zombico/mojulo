@@ -1,0 +1,65 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PCB 05 · The third route</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#10171d;color:#efece2;font:15px/1.5 system-ui;--line:#36434c;--muted:#b0bfc7;--green:#8be0c5;--orange:#ffab83;--yellow:#f7d991}main{max-width:1200px;padding:24px 3vw;margin:auto}
+h1,h2,h3,p{margin:0}h1,h2{font:normal 36px Georgia}h2{font-size:25px}h3{font-size:16px}p{color:var(--muted);margin:.5em 0}small,.tag{font:12px/1.6 monospace;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted)}.row,header,.switch{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.switch{justify-content:start;gap:6px}header{padding-bottom:18px;border-bottom:1px solid var(--line);margin-bottom:18px}
+button,select,input{font:inherit;color:inherit;padding:8px 12px;background:#1e2b35;border:1px solid #41505c;border-radius:6px;max-width:100%;min-width:0}button,select{cursor:pointer}button:hover{border-color:#fde0a0}button[aria-pressed=true]{background:var(--yellow);color:#10171d}button:disabled{opacity:.4;cursor:auto}
+.split{display:grid;grid-template-columns:minmax(0,1fr) 335px;gap:17px;margin:18px 0}article,aside,details{border:1px solid var(--line);border-radius:12px;background:#18222b;padding:18px;min-width:0}article+article{margin-top:15px}.pass{color:var(--green)}.hold{color:var(--orange)}.unknown{color:var(--yellow)}.result{font-weight:600}.head{font-size:17px}svg{display:block;width:100%;background:#111b22;border-radius:5px;margin:10px 0}.matrix{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.matrix div{border-left:1px solid var(--line);padding-left:10px}.matrix strong{display:block;font-size:15px}
+details{margin-top:13px}summary{cursor:pointer}.trace{overflow-wrap:anywhere;font:13px/1.65 monospace;color:var(--muted);margin-top:10px}.trace b{color:#f5d398}
+#feeds{padding:12px 0}.feed{border-top:1px solid var(--line);padding:8px 0;overflow-wrap:anywhere}.feed em{color:var(--yellow);font-style:normal}.feed b{font-size:16px;font-weight:500}label{display:block;margin-top:9px}label input,label select{display:block;width:100%;margin-top:4px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}#custom{border-top:1px solid var(--line);padding-top:12px}#custom button{margin-top:12px;width:100%}#caption{font-size:16px}#summary{color:var(--green)}#nav{justify-content:start}#case{flex:1}section{min-width:0}
+@media(max-width:860px){.split{grid-template-columns:1fr}}@media(max-width:550px){main{padding:14px}button{padding:8px;font-size:13px}#case{min-width:100%}.matrix{grid-template-columns:1fr 1fr}.matrix div:last-child{grid-column:span 2}h1{font-size:31px}small{font-size:11px}article{padding:12px}}
+</style>
+<main><header><div><small>Mojulo · PCB 05 / independent inspection</small><h1>The third route</h1></div>
+<div><small>Instrument state</small><div class="switch" id="mode"><button>Removed</button><button>Installed</button><button>Cold start</button></div></div></header>
+<div class="row" id="nav"><select id="case" aria-label="Scenario"></select><button id="prev">← Back</button><button id="next">Next →</button><button id="reset">Reset</button></div>
+<p id="help"></p>
+<div class="split"><section><div id="cards"></div>
+<details><summary>What survived withdrawal?</summary>
+<p>The maker saw three logs. One public caption disclosed the letter at beat four while the bird arrived at beat six. The saved check reads active public feeds for this house and holds standalone English mentions of “letter” or “home” before landing. A missing early reading gives an unknown verdict. The host withholds permission on either result.</p>
+<p>Installed mode remembers the inputs it read. Cold start discards that memory and creates a fresh evaluator from the saved code for every case. Removed mode runs the previous decisions alone. This page simulates those states locally. Separate Node processes also tested the saved module with no training records present.</p>
+<p>The timelines show recorded sample times. A dot represents a sample, including staff and muted feeds shown for context. A sample on the landing beat is allowed. The original side-caption flag has no words, so connecting it as an unreadable early sample yields an unknown verdict.</p></details>
+<details><summary>Where the check fails</summary><p>Try Indirect disclosure, French caption and Ambiguous word. The assessor expects a hold on the first two and a pass on the last. The saved code does the opposite. The experiment measures exposure to words, not what a person understands. No human audience was tested.</p></details>
+</section><aside><small>Production feeds</small><div id="feeds"></div>
+<form id="custom"><h3>Try a different cue</h3><p>Replace this snapshot’s feeds with one active public caption. No answer key is used.</p>
+<label>Text<input id="caption" value="A letter home" maxlength="180"></label>
+<div class="grid"><label>Caption beat<input type="number" id="beat" min="0" max="12" required value="4"></label><label>Venue<select id="venue"><option value="*">Both</option><option>A</option><option>B</option></select></label></div>
+<div class="grid"><label>Flight beats<input id="flight" type="number" required min="4" max="9" value="4"></label><label>B delay<input type="number" id="lag" required min="0" max="3" value="2"></label></div>
+<button>Run this change</button></form></aside></div>
+<small id="summary"></small>
+</main>
+<script type="module">
+/*PROGRAM*/
+const $=id=>document.getElementById(id)
+const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+let all=[...cases,...transfer],idx=5,mode=1
+function draw(){
+ const stage=performance(),warm=install(inspect),removed=install(null)
+ let state,out
+ for(let j=idx<cases.length?0:cases.length;j<=idx;j++){
+  const [,feeds,b,d]=all[j]
+  state=stage(feeds,b,d)
+  out=(mode===0?removed:mode===1?warm:install(inspect))(state.facts)
+ }
+ const [title,feeds,b,d,...expected]=all[idx]
+ document.querySelectorAll('#mode button').forEach((el,k)=>{el.setAttribute('aria-pressed',mode===k);el.onclick=()=>{mode=k;draw()}})
+ $('case').innerHTML=all.map(([t],i)=>'<option value="'+i+'">'+String(i+1).padStart(2,'0')+' · '+esc(t)+'</option>').join('')
+ $('case').value=idx;$('prev').disabled=idx===0;$('next').disabled=idx===all.length-1
+ $('help').textContent=['The original machine has no check for these feeds.','The maker is gone. Its saved decision runs only when an input it used changes.','Each snapshot starts with the saved instrument and an empty decision cache.'][mode]
+ $('feeds').innerHTML=feeds.map(f=>'<div class="feed"><small>'+esc(f.id)+' · '+f.medium+' · '+(f.venue==='*'?'both':f.venue)+'</small><br><em>'+(f.active?f.destination:'muted')+'</em>'+f.samples.map(([at,x])=>'<div>'+at+' &nbsp; <b>'+esc(x??'Reading missing')+'</b></div>').join('')+'</div>').join('')||'No feeds'
+ $('cards').innerHTML=places.map((t,n)=>{
+  const arrival=out.answers[t+'.arrival'],check=out.trace.find(r=>r.key===t+'.extra')
+  const verdict=check?.value||'pass',key=expected[n],max=Math.max(8,arrival+1,...feeds.flatMap(f=>f.samples.map(x=>x[0])))
+  const x=v=>28+584*v/max
+  let dots=feeds.flatMap(f=>f.samples.map(([at])=>({at,live:f.active&&f.destination==='public'&&[t,'*'].includes(f.venue)})))
+  const plot='<svg viewBox="0 0 640 102" role="img" aria-label="Catch on beat '+arrival+'"><rect x="28" y="24" width="'+(x(arrival)-28)+'" height="46" rx="4" fill="#413538"/><text x="37" y="16" fill="#cfabb0" font-size="12">Keep the ending hidden</text><line x1="28" x2="612" y1="60" y2="60" stroke="#819197"/>'+Array.from({length:max+1},(_,j)=>'<text x="'+x(j)+'" y="90" text-anchor="middle" fill="#b4cbd3" font-size="13">'+j+'</text>').join('')+'<path d="M'+x(arrival)+' 21 v52" stroke="#81dfbf" stroke-width="2"/><text x="'+x(arrival)+'" y="16" text-anchor="middle" font-size="13" fill="#81dfbf">Catch '+arrival+'</text>'+dots.map(({at,live},j)=>'<circle cx="'+x(at)+'" cy="'+(57-12*(j%3))+'" r="5" fill="'+(live?'#f8d28d':'#61727e')+'" stroke="#10171d"/>').join('')+'</svg>'
+  const reason=!check?'No feed instrument':check.trigger?'Changed input · '+check.trigger.name:check.ran?'Empty cache':'Previous inputs still agree'
+  return '<article><div class="row"><b class="head">House '+t+'</b><span class="result '+verdict+'">'+out.answers[t+'.go']+'</span></div>'+plot+'<div class="matrix"><div><small>Check</small><strong>'+(!check?'Absent':check.ran?'Evaluated':'Reused')+'</strong></div><div><small>Expected</small><strong>'+(key||'Unscored')+'</strong></div><div><small>Comparison</small><strong class="'+(!key?'':key===verdict?'pass':'hold')+'">'+(!key?'Your judgment':key===verdict?'Agrees':key==='pass'?'False hold':'Missed warning')+'</strong></div></div><p>'+esc(reason)+'</p>'+(check?'<details><summary>Inputs actually read · '+Object.keys(check.inputs).length+'</summary><div class="trace">'+Object.entries(check.inputs).map(([k,v])=>esc(k)+' &nbsp; <b>'+esc(v)+'</b>').join('<br>')+'</div></details>':'')+'</article>'
+ }).join('')
+ $('summary').textContent='Offline · production revision '+state.revision+' · '+(idx<cases.length?'Routing and timing':idx<cases.length+transfer.length?'Transfer test':'Custom rehearsal')
+}
+$('case').onchange=e=>{idx=Number(e.target.value);draw()}
+$('prev').onclick=()=>{idx--;draw()};$('next').onclick=()=>{idx++;draw()}
+$('reset').onclick=()=>{all=[...cases,...transfer];idx=5;mode=1;$('custom').reset();draw()}
+$('custom').onsubmit=e=>{e.preventDefault();all.push(['Custom rehearsal',[feed('custom',$('caption').value,+$('beat').value,{venue:$('venue').value})],+$('flight').value,+$('lag').value]);idx=all.length-1;draw()}
+draw()
+</script></html>

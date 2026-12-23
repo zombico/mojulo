@@ -1,0 +1,192 @@
+{
+  "fiction": {
+    "id": "fiction/1",
+    "scope": "all-procedural-worlds",
+    "inherited": true,
+    "notice": "All human inhabitants in Mojulo procedural simulations are fictional. Their identities, circumstances, relationships and appearances are procedurally generated. Any resemblance to an actual person, living or dead, is coincidental and unintended.",
+    "rawLikeness": "incidental",
+    "deliberateRealPersonBasis": false,
+    "identifiableOutput": "revise-before-reuse"
+  },
+  "identity": {
+    "name": "Iva",
+    "face": {
+      "bearer": "Iva",
+      "shape": "broad face",
+      "temples": "white streaks",
+      "repertoire": "A small bright laugh sometimes escapes after a serious word."
+    },
+    "hand": {
+      "id": "iva.right",
+      "palmWidth": 82,
+      "fingers": {
+        "T": {
+          "reach": 47,
+          "order": 0
+        },
+        "I": {
+          "reach": 71,
+          "order": 1
+        },
+        "M": {
+          "reach": 78,
+          "order": 2
+        },
+        "R": {
+          "reach": 70,
+          "order": 3
+        },
+        "L": {
+          "reach": 55,
+          "order": 4
+        }
+      },
+      "familiar": [
+        "I",
+        "M",
+        "R",
+        "L"
+      ],
+      "traces": {
+        "M": "smooth patch on side",
+        "L": "short white line beside nail"
+      }
+    }
+  },
+  "body": {
+    "physique": "athletic",
+    "height": 1.65,
+    "armScale": 1,
+    "breadth": 1
+  },
+  "rest": {
+    "headTop": [
+      0,
+      0,
+      1.6099999999999999
+    ],
+    "headBase": [
+      0,
+      0,
+      1.4769354838709674
+    ],
+    "neckHub": [
+      0,
+      0,
+      1.3438709677419354
+    ],
+    "navel": [
+      0,
+      0,
+      1.0688709677419352
+    ],
+    "pelvisHub": [
+      0,
+      0,
+      0.7938709677419353
+    ],
+    "shoulderL": [
+      -0.23064516129032256,
+      0,
+      1.3438709677419354
+    ],
+    "shoulderR": [
+      0.23064516129032256,
+      0,
+      1.3438709677419354
+    ],
+    "hipL": [
+      -0.17741935483870966,
+      0.07983870967741934,
+      0.7938709677419353
+    ],
+    "hipR": [
+      0.17741935483870966,
+      0.07983870967741934,
+      0.7938709677419353
+    ],
+    "elbowL": [
+      -0.27499999999999997,
+      0,
+      1.0245161290322577
+    ],
+    "elbowR": [
+      0.27499999999999997,
+      0,
+      1.0245161290322577
+    ],
+    "wristL": [
+      -0.34596774193548385,
+      0,
+      0.7583870967741935
+    ],
+    "wristR": [
+      0.34596774193548385,
+      0,
+      0.7583870967741935
+    ],
+    "kneeL": [
+      -0.17741935483870966,
+      0.07983870967741934,
+      0.40354838709677415
+    ],
+    "kneeR": [
+      0.17741935483870966,
+      0.07983870967741934,
+      0.40354838709677415
+    ],
+    "ankleL": [
+      -0.17741935483870966,
+      0,
+      -0.004516129032258072
+    ],
+    "ankleR": [
+      0.17741935483870966,
+      0,
+      -0.004516129032258072
+    ]
+  },
+  "experiences": [
+    {
+      "id": 9,
+      "history": [
+        6,
+        6,
+        6
+      ],
+      "spread": 0,
+      "prior": 6,
+      "pulls": 1
+    },
+    {
+      "id": 13,
+      "history": [
+        6,
+        6,
+        6,
+        2
+      ],
+      "spread": 1.7320508075688772,
+      "prior": 3.3545517328095666,
+      "pulls": 3
+    },
+    {
+      "id": 18,
+      "history": [
+        6,
+        6,
+        6,
+        6
+      ],
+      "spread": 0,
+      "prior": 6,
+      "pulls": 1
+    }
+  ],
+  "craft": {
+    "gripPolish": 0.75,
+    "hemFade": 0.32
+  },
+  "motion": {},
+  "materials": {}
+}

@@ -1,0 +1,38 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bellwater • Principles alone</title>
+<style>
+*{box-sizing:border-box}body{background:#151918;color:#f6f0df;font:16px/1.5 system-ui;margin:auto;max-width:2000px;padding:3vw}header,nav,footer,.row{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+header,footer{padding:14px 0;border-block:1px solid #565a50}footer{margin-top:26px}small,summary{font:600 12px/1.6 monospace;color:#d4b67f;text-transform:uppercase;letter-spacing:.095em}
+h1,h2,blockquote{font:normal clamp(38px,5vw,72px)/1.1 Georgia;margin:24px 0 12px}h2{font-size:28px}blockquote{font-size:21px;line-height:1.4;margin:14px 0}p{max-width:80ch;color:#ccd1cb}img{display:block;width:100%;cursor:zoom-in;aspect-ratio:1.6;object-fit:contain;background:#101413}button,select{border:1px solid #64675f;border-radius:5px;background:#232826;color:inherit;padding:9px 13px;cursor:pointer;font:inherit}button:hover,.active{color:#151918;background:#e5bc7d}main{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,1.3vw,25px)}article{min-width:0}article img{margin:10px 0 20px}summary{cursor:pointer}dialog{padding:0;border:none;background:#101413;max-height:96vh;max-width:96vw}dialog img{width:auto;max-width:95vw;max-height:93vh;cursor:zoom-out}dialog::backdrop{background:#000e}.gray img{filter:grayscale(1)}input{width:100%;accent-color:#e5bc7d}.wide{grid-column:1/-1;max-width:1320px;width:100%;margin:auto}#note{background:#202624;padding:1px 20px;margin:18px 0} @media(max-width:760px){main{grid-template-columns:1fr}body{padding:5vw}button,select{font-size:14px;padding:8px}.row{margin:8px 0}article{border-bottom:1px solid #67675e}}
+</style>
+<header><small>Mojulo &nbsp; / &nbsp; Art direction 02</small><nav><button onclick="tab(0)">Blind test</button><button onclick="tab(1)">Inheritance</button><button onclick="tab(2)">Compare</button></nav><button onclick="this.textContent=document.body.classList.toggle('gray')?'Restore colour':'Grayscale'">Grayscale</button></header>
+<h1>Principles alone</h1><div id="intro"></div><main></main><footer></footer><section id="notes"></section><dialog onclick="this.close()"><img alt="Enlarged painting"></dialog>
+<script>
+const D=__PAYLOAD__,names=['Childhood','Decline','Adventure'],key=[1,2,0],picks=['','',''],sel=s=>document.querySelector(s)
+let chosen=0,previous=0
+function img(i,t){return '<img alt="'+t+'" src="'+D.pics[i]+'" onclick="zoom(this)">'}
+function zoom(e){sel('dialog img').src=e.src;sel('dialog').showModal()}
+function grade(){sel('#result').textContent=picks.includes('')||new Set(picks).size!=3?'Choose each crossing once.':picks.filter((p,i)=>Number(p)==key[i]).length+' / 3 paired correctly. See Inheritance for the key.'}
+function tab(n){
+ document.querySelectorAll('header nav button').forEach((e,i)=>e.classList.toggle('active',i==n))
+ let a='',f='',b='',h=''
+ if(n===0){
+ h='<p>Match the three belfries to the original crossings. Each new artist received one short intention and the same bare scene. None received a crossing painting. Click a plate to enlarge.</p>'
+ for(let i=0;i<3;i++)a+='<article><small>Crossing '+ 'ABC'[i]+'</small>'+img(i,'Crossing '+ 'ABC'[i])+'<div class="row"><small>Belfry '+(i+1)+'</small><select aria-label="Pair belfry '+(i+1)+'" onchange="picks['+i+']=this.value"><option value="">Match to…</option>'+[0,1,2].map(j=>'<option value="'+j+'" '+(picks[i]===String(j)?'selected':'')+'>Crossing '+ 'ABC'[j]+'</option>').join('')+'</select></div>'+img(6+key[i],'Belfry '+(i+1))+'</article>'
+ f='<button onclick="grade()">Check matches</button><span id="result"></span><button onclick="tab(1)">Reveal pairings →</button>'
+ }
+ if(n===1){
+ h='<p>Read down each column. The first two rows are from Study 01. The last row shows what a new artist made from the principle alone.</p>'
+ for(let i=0;i<3;i++)a+='<article><h2>'+names[i]+'</h2><small>'+ 'ABC'[i]+' · Original crossing</small>'+img(i,names[i])+'<small>01 · Full bible</small>'+img(i+3,'Full direction')+'<small>02 · Principle alone / Belfry '+(key.indexOf(i)+1)+'</small>'+img(i+6,'Principle alone')+'<blockquote>'+D.brief[i]+'</blockquote><small>Artist’s account</small><p>'+D.why[i]+'</p><details><summary>Original art bible</summary><p>'+D.old[i]+'</p></details></article>'
+ f='<small>Independent readings</small><button onclick="tab(2)">Inspect the differences →</button>'
+ b=D.notes
+ }
+ if(n===2){
+ h='<p>Drag to compare the same belfry, or click the image for the new treatment at full size.</p><div class="row"><nav>'+names.map((x,i)=>'<button class="'+(chosen==i?'active':'')+'" onclick="chosen='+i+';tab(2)">'+x+'</button>').join('')+'</nav><nav><button class="'+(!previous?'active':'')+'" onclick="previous=0;tab(2)">Full bible</button><button class="'+(previous?'active':'')+'" onclick="previous=1;tab(2)">Bare scene</button></nav></div>'
+ a='<div class="wide"><div class="row"><small>'+(previous?'Bare scene':'01 · Full bible')+'</small><small>02 · Principle alone</small></div><div style="position:relative">'+img(6+chosen,'New painting')+'<img id="wipe" alt="Comparison" style="position:absolute;inset:0;clip-path:inset(0 50% 0 0);pointer-events:none" src="'+D.pics[previous?9:chosen+3]+'"></div><input type="range" aria-label="Divide the two paintings" oninput="wipeTo(this.value)"><blockquote>'+D.brief[chosen]+'</blockquote></div>'
+ f='<button onclick="tab(1)">Read the artists’ accounts</button>'
+ }
+ sel('#intro').innerHTML=h;sel('main').innerHTML=a;sel('footer').innerHTML=f;sel('#notes').innerHTML=b
+}
+function wipeTo(v){sel('#wipe').style.clipPath='inset(0 '+(100-v)+'% 0 0)'}
+tab(0)
+</script></html>

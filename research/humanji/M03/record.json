@@ -1,0 +1,620 @@
+{
+  "evidence": {
+    "at": "Foxglove Cut, west passage, 22:30",
+    "fee": "I am paid by the cart trip.",
+    "shift": "I have another shift after this. I do not have a precise time budget in this study.",
+    "key": "The blue gate key is in my hand.",
+    "card": "The posted hours have ended.",
+    "message": "A message from the supper group. Previews are off.",
+    "opening": "A person looks able to pass. The widest part of the planter is hidden from here.",
+    "cart": "The bread cart is empty and 710 mm wide.",
+    "belief": "I lack permission"
+  },
+  "columns": [
+    "ease",
+    "standing",
+    "possibility",
+    "familiarity",
+    "acquisition",
+    "relief"
+  ],
+  "cues": {
+    "fee": [
+      0,
+      1,
+      1,
+      0,
+      3,
+      1
+    ],
+    "shift": [
+      1,
+      0,
+      1,
+      1,
+      2,
+      3
+    ],
+    "key": [
+      2,
+      3,
+      1,
+      3,
+      0,
+      0
+    ],
+    "card": [
+      1,
+      3,
+      1,
+      2,
+      1,
+      3
+    ],
+    "message": [
+      2,
+      1,
+      3,
+      0,
+      2,
+      2
+    ],
+    "opening": [
+      3,
+      0,
+      2,
+      2,
+      0,
+      1
+    ],
+    "cart": [
+      1,
+      1,
+      3,
+      3,
+      2,
+      0
+    ]
+  },
+  "weights": {
+    "Deva": [
+      6,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "Asura": [
+      1,
+      6,
+      1,
+      1,
+      1,
+      1
+    ],
+    "Human": [
+      1,
+      1,
+      6,
+      1,
+      1,
+      1
+    ],
+    "Animal": [
+      1,
+      1,
+      1,
+      6,
+      1,
+      1
+    ],
+    "Preta": [
+      1,
+      1,
+      1,
+      1,
+      6,
+      1
+    ],
+    "Naraka": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      6
+    ],
+    "Mixed": [
+      1,
+      2,
+      4,
+      1,
+      3,
+      2
+    ],
+    "Equal": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ]
+  },
+  "runs": {
+    "Deva": {
+      "first": [
+        "opening",
+        "message"
+      ],
+      "remaining": [
+        "key",
+        "card",
+        "cart",
+        "shift",
+        "fee"
+      ],
+      "rows": [
+        {
+          "id": "opening",
+          "text": "A person looks able to pass. The widest part of the planter is hidden from here.",
+          "score": 23
+        },
+        {
+          "id": "message",
+          "text": "A message from the supper group. Previews are off.",
+          "score": 20
+        },
+        {
+          "id": "key",
+          "text": "The blue gate key is in my hand.",
+          "score": 19
+        },
+        {
+          "id": "card",
+          "text": "The posted hours have ended.",
+          "score": 16
+        },
+        {
+          "id": "cart",
+          "text": "The bread cart is empty and 710 mm wide.",
+          "score": 15
+        },
+        {
+          "id": "shift",
+          "text": "I have another shift after this. I do not have a precise time budget in this study.",
+          "score": 13
+        },
+        {
+          "id": "fee",
+          "text": "I am paid by the cart trip.",
+          "score": 6
+        }
+      ]
+    },
+    "Asura": {
+      "first": [
+        "card",
+        "key"
+      ],
+      "remaining": [
+        "cart",
+        "message",
+        "fee",
+        "opening",
+        "shift"
+      ],
+      "rows": [
+        {
+          "id": "card",
+          "text": "The posted hours have ended.",
+          "score": 26
+        },
+        {
+          "id": "key",
+          "text": "The blue gate key is in my hand.",
+          "score": 24
+        },
+        {
+          "id": "cart",
+          "text": "The bread cart is empty and 710 mm wide.",
+          "score": 15
+        },
+        {
+          "id": "message",
+          "text": "A message from the supper group. Previews are off.",
+          "score": 15
+        },
+        {
+          "id": "fee",
+          "text": "I am paid by the cart trip.",
+          "score": 11
+        },
+        {
+          "id": "opening",
+          "text": "A person looks able to pass. The widest part of the planter is hidden from here.",
+          "score": 8
+        },
+        {
+          "id": "shift",
+          "text": "I have another shift after this. I do not have a precise time budget in this study.",
+          "score": 8
+        }
+      ]
+    },
+    "Human": {
+      "first": [
+        "cart",
+        "message"
+      ],
+      "remaining": [
+        "opening",
+        "card",
+        "key",
+        "shift",
+        "fee"
+      ],
+      "rows": [
+        {
+          "id": "cart",
+          "text": "The bread cart is empty and 710 mm wide.",
+          "score": 25
+        },
+        {
+          "id": "message",
+          "text": "A message from the supper group. Previews are off.",
+          "score": 25
+        },
+        {
+          "id": "opening",
+          "text": "A person looks able to pass. The widest part of the planter is hidden from here.",
+          "score": 18
+        },
+        {
+          "id": "card",
+          "text": "The posted hours have ended.",
+          "score": 16
+        },
+        {
+          "id": "key",
+          "text": "The blue gate key is in my hand.",
+          "score": 14
+        },
+        {
+          "id": "shift",
+          "text": "I have another shift after this. I do not have a precise time budget in this study.",
+          "score": 13
+        },
+        {
+          "id": "fee",
+          "text": "I am paid by the cart trip.",
+          "score": 11
+        }
+      ]
+    },
+    "Animal": {
+      "first": [
+        "cart",
+        "key"
+      ],
+      "remaining": [
+        "card",
+        "opening",
+        "shift",
+        "message",
+        "fee"
+      ],
+      "rows": [
+        {
+          "id": "cart",
+          "text": "The bread cart is empty and 710 mm wide.",
+          "score": 25
+        },
+        {
+          "id": "key",
+          "text": "The blue gate key is in my hand.",
+          "score": 24
+        },
+        {
+          "id": "card",
+          "text": "The posted hours have ended.",
+          "score": 21
+        },
+        {
+          "id": "opening",
+          "text": "A person looks able to pass. The widest part of the planter is hidden from here.",
+          "score": 18
+        },
+        {
+          "id": "shift",
+          "text": "I have another shift after this. I do not have a precise time budget in this study.",
+          "score": 13
+        },
+        {
+          "id": "message",
+          "text": "A message from the supper group. Previews are off.",
+          "score": 10
+        },
+        {
+          "id": "fee",
+          "text": "I am paid by the cart trip.",
+          "score": 6
+        }
+      ]
+    },
+    "Preta": {
+      "first": [
+        "fee",
+        "cart",
+        "message"
+      ],
+      "remaining": [
+        "shift",
+        "card",
+        "key",
+        "opening"
+      ],
+      "rows": [
+        {
+          "id": "fee",
+          "text": "I am paid by the cart trip.",
+          "score": 21
+        },
+        {
+          "id": "cart",
+          "text": "The bread cart is empty and 710 mm wide.",
+          "score": 20
+        },
+        {
+          "id": "message",
+          "text": "A message from the supper group. Previews are off.",
+          "score": 20
+        },
+        {
+          "id": "shift",
+          "text": "I have another shift after this. I do not have a precise time budget in this study.",
+          "score": 18
+        },
+        {
+          "id": "card",
+          "text": "The posted hours have ended.",
+          "score": 16
+        },
+        {
+          "id": "key",
+          "text": "The blue gate key is in my hand.",
+          "score": 9
+        },
+        {
+          "id": "opening",
+          "text": "A person looks able to pass. The widest part of the planter is hidden from here.",
+          "score": 8
+        }
+      ]
+    },
+    "Naraka": {
+      "first": [
+        "card",
+        "shift"
+      ],
+      "remaining": [
+        "message",
+        "opening",
+        "fee",
+        "cart",
+        "key"
+      ],
+      "rows": [
+        {
+          "id": "card",
+          "text": "The posted hours have ended.",
+          "score": 26
+        },
+        {
+          "id": "shift",
+          "text": "I have another shift after this. I do not have a precise time budget in this study.",
+          "score": 23
+        },
+        {
+          "id": "message",
+          "text": "A message from the supper group. Previews are off.",
+          "score": 20
+        },
+        {
+          "id": "opening",
+          "text": "A person looks able to pass. The widest part of the planter is hidden from here.",
+          "score": 13
+        },
+        {
+          "id": "fee",
+          "text": "I am paid by the cart trip.",
+          "score": 11
+        },
+        {
+          "id": "cart",
+          "text": "The bread cart is empty and 710 mm wide.",
+          "score": 10
+        },
+        {
+          "id": "key",
+          "text": "The blue gate key is in my hand.",
+          "score": 9
+        }
+      ]
+    },
+    "Mixed": {
+      "first": [
+        "message",
+        "cart"
+      ],
+      "remaining": [
+        "card",
+        "shift",
+        "fee",
+        "key",
+        "opening"
+      ],
+      "rows": [
+        {
+          "id": "message",
+          "text": "A message from the supper group. Previews are off.",
+          "score": 26
+        },
+        {
+          "id": "cart",
+          "text": "The bread cart is empty and 710 mm wide.",
+          "score": 24
+        },
+        {
+          "id": "card",
+          "text": "The posted hours have ended.",
+          "score": 22
+        },
+        {
+          "id": "shift",
+          "text": "I have another shift after this. I do not have a precise time budget in this study.",
+          "score": 18
+        },
+        {
+          "id": "fee",
+          "text": "I am paid by the cart trip.",
+          "score": 17
+        },
+        {
+          "id": "key",
+          "text": "The blue gate key is in my hand.",
+          "score": 15
+        },
+        {
+          "id": "opening",
+          "text": "A person looks able to pass. The widest part of the planter is hidden from here.",
+          "score": 15
+        }
+      ]
+    },
+    "Equal": {
+      "first": [
+        "card",
+        "cart",
+        "message"
+      ],
+      "remaining": [
+        "key",
+        "opening",
+        "shift",
+        "fee"
+      ],
+      "rows": [
+        {
+          "id": "card",
+          "text": "The posted hours have ended.",
+          "score": 11
+        },
+        {
+          "id": "cart",
+          "text": "The bread cart is empty and 710 mm wide.",
+          "score": 10
+        },
+        {
+          "id": "message",
+          "text": "A message from the supper group. Previews are off.",
+          "score": 10
+        },
+        {
+          "id": "key",
+          "text": "The blue gate key is in my hand.",
+          "score": 9
+        },
+        {
+          "id": "opening",
+          "text": "A person looks able to pass. The widest part of the planter is hidden from here.",
+          "score": 8
+        },
+        {
+          "id": "shift",
+          "text": "I have another shift after this. I do not have a precise time budget in this study.",
+          "score": 8
+        },
+        {
+          "id": "fee",
+          "text": "I am paid by the cart trip.",
+          "score": 6
+        }
+      ]
+    }
+  },
+  "sensitivity": {
+    "Deva": {
+      "n": 65,
+      "kept": 53,
+      "lead": 62
+    },
+    "Asura": {
+      "n": 65,
+      "kept": 65,
+      "lead": 64
+    },
+    "Human": {
+      "n": 65,
+      "kept": 65,
+      "lead": 9
+    },
+    "Animal": {
+      "n": 65,
+      "kept": 61,
+      "lead": 55
+    },
+    "Preta": {
+      "n": 65,
+      "kept": 43,
+      "lead": 50
+    },
+    "Naraka": {
+      "n": 65,
+      "kept": 62,
+      "lead": 63
+    },
+    "Mixed": {
+      "n": 65,
+      "kept": 59,
+      "lead": 57
+    },
+    "Equal": {
+      "n": 65,
+      "kept": 42,
+      "lead": 50
+    }
+  },
+  "removals": {
+    "ease": [
+      "message",
+      "cart"
+    ],
+    "standing": [
+      "message",
+      "cart"
+    ],
+    "possibility": [
+      "card",
+      "message",
+      "shift"
+    ],
+    "familiarity": [
+      "message",
+      "cart"
+    ],
+    "acquisition": [
+      "message",
+      "card"
+    ],
+    "relief": [
+      "cart",
+      "message"
+    ]
+  },
+  "hiddenVariants": {
+    "matching": 48,
+    "possible": 6
+  }
+}

@@ -1,0 +1,36 @@
+bypass {
+  allowed: false,
+  center: -0.7448924779891968,
+  corner: -0.5112903308868416,
+  first: 0,
+  ok: false,
+  outcome: true,
+  post: 0
+} 0
+burial {
+  allowed: false,
+  center: 0.627092719078064,
+  corner: 0.4449090623855596,
+  first: 0,
+  ok: false,
+  outcome: true,
+  post: 0
+} 0
+edge {
+  allowed: true,
+  center: 0,
+  corner: -0.13443548679351774,
+  first: -0.005,
+  ok: false,
+  outcome: false,
+  post: -0.13443548679351774
+} 0
+valid {
+  allowed: true,
+  center: 0,
+  corner: 0,
+  first: 0,
+  ok: true,
+  outcome: true,
+  post: 0
+} 1

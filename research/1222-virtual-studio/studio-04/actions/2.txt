@@ -1,0 +1,12 @@
+First option each turn
+Low · door / Middle / High · school
+Low / Middle · both
+Low · door / Middle
+Low / Middle · both
+Low · door / Middle
+Last option each turn
+Low · door / Middle / High · school
+Middle · both / High
+Middle / High · school
+Middle · both / High
+Middle / High · school

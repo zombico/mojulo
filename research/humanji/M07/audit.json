@@ -1,0 +1,157 @@
+{
+  "ordinaryBlocks": 1000,
+  "seed": 7,
+  "explicitReveal": true,
+  "points": [
+    {
+      "n": 1,
+      "kind": "trait",
+      "count": 47
+    },
+    {
+      "n": 2,
+      "kind": "habit",
+      "count": 33
+    },
+    {
+      "n": 3,
+      "kind": "like",
+      "count": 33
+    },
+    {
+      "n": 4,
+      "kind": "habit",
+      "count": 40
+    },
+    {
+      "n": 5,
+      "kind": "habit",
+      "count": 37
+    },
+    {
+      "n": 6,
+      "kind": "habit",
+      "count": 41
+    },
+    {
+      "n": 7,
+      "kind": "like",
+      "count": 39
+    },
+    {
+      "n": 8,
+      "kind": "habit",
+      "count": 40
+    },
+    {
+      "n": 9,
+      "kind": "trait",
+      "count": 32
+    },
+    {
+      "n": 10,
+      "kind": "past",
+      "count": 38
+    },
+    {
+      "n": 11,
+      "kind": "want",
+      "count": 343
+    },
+    {
+      "n": 12,
+      "kind": "want",
+      "count": 367
+    },
+    {
+      "n": 13,
+      "kind": "fear",
+      "count": 26
+    },
+    {
+      "n": 14,
+      "kind": "dislike",
+      "count": 34
+    },
+    {
+      "n": 15,
+      "kind": "speech",
+      "count": 671
+    },
+    {
+      "n": 16,
+      "kind": "speech",
+      "count": 714
+    },
+    {
+      "n": 17,
+      "kind": "speech",
+      "count": 656
+    },
+    {
+      "n": 18,
+      "kind": "habit",
+      "count": 43
+    },
+    {
+      "n": 19,
+      "kind": "secret",
+      "count": 0
+    },
+    {
+      "n": 20,
+      "kind": "trait",
+      "count": 45
+    },
+    {
+      "n": 21,
+      "kind": "like",
+      "count": 39
+    },
+    {
+      "n": 22,
+      "kind": "want",
+      "count": 355
+    },
+    {
+      "n": 23,
+      "kind": "habit",
+      "count": 45
+    },
+    {
+      "n": 24,
+      "kind": "like",
+      "count": 32
+    },
+    {
+      "n": 25,
+      "kind": "trait",
+      "count": 35
+    },
+    {
+      "n": 26,
+      "kind": "bond",
+      "count": 43
+    },
+    {
+      "n": 27,
+      "kind": "dislike",
+      "count": 57
+    },
+    {
+      "n": 28,
+      "kind": "past",
+      "count": 42
+    },
+    {
+      "n": 29,
+      "kind": "like",
+      "count": 37
+    },
+    {
+      "n": 30,
+      "kind": "habit",
+      "count": 36
+    }
+  ]
+}

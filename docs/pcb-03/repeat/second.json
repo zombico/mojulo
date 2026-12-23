@@ -1,0 +1,93 @@
+[
+  [
+    "owner",
+    "base",
+    "Published base",
+    "strong",
+    "Both supply the named current plan for the next edit."
+  ],
+  [
+    "options",
+    "plan",
+    "Alternatives",
+    "strong",
+    "Both describe alternative arrangements against a base."
+  ],
+  [
+    "publish",
+    "gate",
+    "Publication",
+    "strong",
+    "A combined revision can advance or remain untouched."
+  ],
+  [
+    "test",
+    "audit",
+    "Protection check",
+    "strong",
+    "Examine a protected fact against the intended change. Earth tests a particular endpoint."
+  ],
+  [
+    "grid",
+    "surface",
+    "Physical state",
+    "qualified",
+    "Earth's live ground is a particular source of shared surface facts."
+  ],
+  [
+    "screen",
+    "depict",
+    "Depiction",
+    "qualified",
+    "An elevation texture is only one input to what an audience sees."
+  ],
+  [
+    "history",
+    "memory",
+    "Decision history",
+    "qualified",
+    "Both retain the change and decision record. Earth's proposed fixture does not recover artistic intent by itself."
+  ],
+  [
+    "trial",
+    "forecast",
+    "Timed rehearsal",
+    "strong",
+    "Both step an isolated candidate to examine consequences. Sky now separates this from the provisional view."
+  ],
+  [
+    "bundle",
+    "trial",
+    "Candidate view",
+    "strong",
+    "Combine selected changes against the current revision before running them."
+  ],
+  [
+    "bounds",
+    "freedom",
+    "Allowed changes",
+    "strong",
+    "Both explicitly protect causes while allowing a requested edit."
+  ],
+  [
+    "samples",
+    "record",
+    "Rehearsal readings",
+    "qualified",
+    "Earth retains center, corner and post samples. Sky also requires starting conditions and coverage."
+  ],
+  [
+    "tick",
+    "live",
+    "Live progression",
+    "qualified",
+    "Earth advances the physical system. Sky holds live state and time."
+  ],
+  [
+    "review",
+    "verdict",
+    "Creative review",
+    "qualified",
+    "Earth flags unresolved differences. Sky also asks the creator to decide."
+  ]
+]

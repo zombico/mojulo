@@ -4,6 +4,10 @@
 
 This baseline preserves those relationships through edits. It combines world, observation, authority, painting and transfer studies in one checkout. Their integration into a single production runtime remains open.
 
+## Bellwater research runtime
+
+For the resident Stand, start with the [consolidation handoff](world-engine/HANDOFF.md). The [local runtime](world-engine/README.md) runs in isolation from the control plane. Its acceptance tests are separate from the baseline check below.
+
 ## Start a commission
 
 1. Choose the [working agreement](../Mojulo-4.md). In [Freestyle](../Mojulo-Freestyle.md) the artifact and its source carry the decisions. In Engine the project retains the relationships and regenerates affected outputs. Either can run autonomously. Freestyle needs no project conversion or Mojulo runtime.
