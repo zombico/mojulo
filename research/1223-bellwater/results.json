@@ -1,0 +1,484 @@
+{
+  "cases": [
+    {
+      "case": "cold",
+      "evidence_revision": 0,
+      "session": 1,
+      "new_grant": true,
+      "host_reads": 2,
+      "cache_reads": 6,
+      "hits": 0,
+      "requested": 6,
+      "writes": 6,
+      "fields": [
+        "rain",
+        "view",
+        "speech"
+      ],
+      "sample_bytes": 1232,
+      "status": "VERIFIED_AT_SNAPSHOT",
+      "observations": {
+        "000000010101": {
+          "rain": [
+            91,
+            103,
+            117
+          ],
+          "view": 1320,
+          "speech": 12
+        },
+        "000200111121": {
+          "rain": [
+            117,
+            117,
+            117
+          ],
+          "view": 1080,
+          "speech": 160
+        }
+      },
+      "meets_floor": {
+        "000000010101": false,
+        "000200111121": true
+      }
+    },
+    {
+      "case": "duplicate",
+      "evidence_revision": 0,
+      "session": 1,
+      "new_grant": false,
+      "host_reads": 2,
+      "cache_reads": 6,
+      "hits": 6,
+      "requested": 0,
+      "writes": 0,
+      "fields": [],
+      "sample_bytes": 0,
+      "status": "VERIFIED_AT_SNAPSHOT",
+      "observations": {
+        "000000010101": {
+          "rain": [
+            91,
+            103,
+            117
+          ],
+          "view": 1320,
+          "speech": 12
+        },
+        "000200111121": {
+          "rain": [
+            117,
+            117,
+            117
+          ],
+          "view": 1080,
+          "speech": 160
+        }
+      },
+      "meets_floor": {
+        "000000010101": false,
+        "000200111121": true
+      }
+    },
+    {
+      "case": "unavailable before edit",
+      "evidence_revision": 0,
+      "session": 1,
+      "new_grant": false,
+      "host_reads": 1,
+      "cache_reads": 0,
+      "hits": 0,
+      "requested": 0,
+      "writes": 0,
+      "fields": [],
+      "sample_bytes": 0,
+      "status": "HOLD",
+      "reason": "Need a live host snapshot with matching instruments"
+    },
+    {
+      "case": "unavailable after edit",
+      "evidence_revision": 0,
+      "session": 1,
+      "new_grant": false,
+      "host_reads": 1,
+      "cache_reads": 0,
+      "hits": 0,
+      "requested": 0,
+      "writes": 0,
+      "fields": [],
+      "sample_bytes": 0,
+      "status": "HOLD",
+      "reason": "Need a live host snapshot with matching instruments"
+    },
+    {
+      "case": "snapshot only, no notice",
+      "evidence_revision": 0,
+      "session": 1,
+      "new_grant": false,
+      "host_reads": 1,
+      "cache_reads": 6,
+      "hits": 4,
+      "requested": 0,
+      "writes": 0,
+      "fields": [],
+      "sample_bytes": 0,
+      "status": "HOLD",
+      "reason": "Need a separate grant covering 2 instrument calls"
+    },
+    {
+      "case": "bearing",
+      "evidence_revision": 1,
+      "session": 1,
+      "new_grant": true,
+      "host_reads": 2,
+      "cache_reads": 6,
+      "hits": 4,
+      "requested": 2,
+      "writes": 2,
+      "fields": [
+        "rain"
+      ],
+      "sample_bytes": 430,
+      "status": "VERIFIED_AT_SNAPSHOT",
+      "observations": {
+        "000000010101": {
+          "view": 1320,
+          "speech": 12,
+          "rain": [
+            104,
+            117,
+            114
+          ]
+        },
+        "000200111121": {
+          "view": 1080,
+          "speech": 160,
+          "rain": [
+            117,
+            117,
+            114
+          ]
+        }
+      },
+      "meets_floor": {
+        "000000010101": true,
+        "000200111121": true
+      }
+    },
+    {
+      "case": "repeat notice",
+      "evidence_revision": 1,
+      "session": 1,
+      "new_grant": false,
+      "host_reads": 2,
+      "cache_reads": 6,
+      "hits": 6,
+      "requested": 0,
+      "writes": 0,
+      "fields": [],
+      "sample_bytes": 0,
+      "status": "VERIFIED_AT_SNAPSHOT",
+      "observations": {
+        "000000010101": {
+          "rain": [
+            104,
+            117,
+            114
+          ],
+          "view": 1320,
+          "speech": 12
+        },
+        "000200111121": {
+          "rain": [
+            117,
+            117,
+            114
+          ],
+          "view": 1080,
+          "speech": 160
+        }
+      },
+      "meets_floor": {
+        "000000010101": true,
+        "000200111121": true
+      }
+    },
+    {
+      "case": "floor 110",
+      "evidence_revision": 1,
+      "session": 1,
+      "new_grant": false,
+      "host_reads": 2,
+      "cache_reads": 6,
+      "hits": 6,
+      "requested": 0,
+      "writes": 0,
+      "fields": [],
+      "sample_bytes": 0,
+      "status": "VERIFIED_AT_SNAPSHOT",
+      "observations": {
+        "000000010101": {
+          "rain": [
+            104,
+            117,
+            114
+          ],
+          "view": 1320,
+          "speech": 12
+        },
+        "000200111121": {
+          "rain": [
+            117,
+            117,
+            114
+          ],
+          "view": 1080,
+          "speech": 160
+        }
+      },
+      "meets_floor": {
+        "000000010101": false,
+        "000200111121": true
+      }
+    },
+    {
+      "case": "insufficient grant",
+      "evidence_revision": 1,
+      "session": 1,
+      "new_grant": true,
+      "host_reads": 1,
+      "cache_reads": 6,
+      "hits": 4,
+      "requested": 0,
+      "writes": 0,
+      "fields": [],
+      "sample_bytes": 0,
+      "status": "HOLD",
+      "reason": "Need a separate grant covering 2 instrument calls"
+    },
+    {
+      "case": "handoff 1",
+      "evidence_revision": 1,
+      "session": 1,
+      "new_grant": false,
+      "host_reads": 1,
+      "cache_reads": 6,
+      "hits": 4,
+      "requested": 0,
+      "writes": 0,
+      "fields": [],
+      "sample_bytes": 0,
+      "status": "HOLD",
+      "reason": "Need a separate grant covering 2 instrument calls"
+    },
+    {
+      "case": "handoff 2",
+      "evidence_revision": 1,
+      "session": 1,
+      "new_grant": false,
+      "host_reads": 1,
+      "cache_reads": 6,
+      "hits": 4,
+      "requested": 0,
+      "writes": 0,
+      "fields": [],
+      "sample_bytes": 0,
+      "status": "HOLD",
+      "reason": "Need a separate grant covering 2 instrument calls"
+    },
+    {
+      "case": "height extension",
+      "evidence_revision": 2,
+      "session": 3,
+      "new_grant": true,
+      "host_reads": 2,
+      "cache_reads": 6,
+      "hits": 4,
+      "requested": 2,
+      "writes": 2,
+      "fields": [
+        "speech"
+      ],
+      "sample_bytes": 405,
+      "status": "VERIFIED_AT_SNAPSHOT",
+      "observations": {
+        "000000010101": {
+          "rain": [
+            104,
+            117,
+            114
+          ],
+          "view": 1320,
+          "speech": 49
+        },
+        "000200111121": {
+          "rain": [
+            117,
+            117,
+            114
+          ],
+          "view": 1080,
+          "speech": 160
+        }
+      },
+      "meets_floor": {
+        "000000010101": true,
+        "000200111121": true
+      }
+    },
+    {
+      "case": "combined",
+      "evidence_revision": 3,
+      "session": 3,
+      "new_grant": true,
+      "host_reads": 2,
+      "cache_reads": 6,
+      "hits": 2,
+      "requested": 4,
+      "writes": 4,
+      "fields": [
+        "rain",
+        "speech"
+      ],
+      "sample_bytes": 838,
+      "status": "VERIFIED_AT_SNAPSHOT",
+      "observations": {
+        "000000010101": {
+          "view": 1320,
+          "rain": [
+            117,
+            117,
+            117
+          ],
+          "speech": 12
+        },
+        "000200111121": {
+          "view": 1080,
+          "rain": [
+            117,
+            117,
+            117
+          ],
+          "speech": 86
+        }
+      },
+      "meets_floor": {
+        "000000010101": true,
+        "000200111121": true
+      }
+    },
+    {
+      "case": "return",
+      "evidence_revision": 4,
+      "session": 3,
+      "new_grant": false,
+      "host_reads": 2,
+      "cache_reads": 6,
+      "hits": 6,
+      "requested": 0,
+      "writes": 0,
+      "fields": [],
+      "sample_bytes": 0,
+      "status": "VERIFIED_AT_SNAPSHOT",
+      "observations": {
+        "000000010101": {
+          "rain": [
+            91,
+            103,
+            117
+          ],
+          "view": 1320,
+          "speech": 12
+        },
+        "000200111121": {
+          "rain": [
+            117,
+            117,
+            117
+          ],
+          "view": 1080,
+          "speech": 160
+        }
+      },
+      "meets_floor": {
+        "000000010101": false,
+        "000200111121": true
+      }
+    },
+    {
+      "case": "damaged sample",
+      "evidence_revision": 4,
+      "session": 3,
+      "new_grant": false,
+      "host_reads": 1,
+      "cache_reads": 6,
+      "hits": 5,
+      "requested": 0,
+      "writes": 0,
+      "fields": [],
+      "sample_bytes": 0,
+      "status": "HOLD",
+      "reason": "Need a separate grant covering 1 instrument calls"
+    },
+    {
+      "case": "repair",
+      "evidence_revision": 4,
+      "session": 3,
+      "new_grant": true,
+      "host_reads": 2,
+      "cache_reads": 6,
+      "hits": 5,
+      "requested": 1,
+      "writes": 1,
+      "fields": [
+        "rain"
+      ],
+      "sample_bytes": 214,
+      "status": "VERIFIED_AT_SNAPSHOT",
+      "observations": {
+        "000000010101": {
+          "view": 1320,
+          "speech": 12,
+          "rain": [
+            91,
+            103,
+            117
+          ]
+        },
+        "000200111121": {
+          "rain": [
+            117,
+            117,
+            117
+          ],
+          "view": 1080,
+          "speech": 160
+        }
+      },
+      "meets_floor": {
+        "000000010101": false,
+        "000200111121": true
+      }
+    },
+    {
+      "case": "late retry",
+      "evidence_revision": 4,
+      "session": 3,
+      "new_grant": false,
+      "host_reads": 1,
+      "cache_reads": 6,
+      "hits": 4,
+      "requested": 0,
+      "writes": 0,
+      "fields": [],
+      "sample_bytes": 0,
+      "status": "HOLD",
+      "reason": "Need a separate grant covering 2 instrument calls"
+    }
+  ],
+  "late_result": "Host changed during review. Recheck the current snapshot",
+  "stale_session": "rejected",
+  "stale_ticket": "rejected",
+  "published": 0,
+  "notebook_bytes": 24576
+}

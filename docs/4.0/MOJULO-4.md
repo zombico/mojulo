@@ -6,6 +6,8 @@ This baseline preserves those relationships through edits. It combines world, ob
 
 ## Bellwater research runtime
 
+For the December 23 private comparison and the two-stage operator study, see [Bellwater 1223](../../research/1223-bellwater/README.md).
+
 For the resident Stand, start with the [consolidation handoff](world-engine/HANDOFF.md). The [local runtime](world-engine/README.md) runs in isolation from the control plane. Its acceptance tests are separate from the baseline check below.
 
 ## Start a commission
