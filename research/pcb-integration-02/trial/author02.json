@@ -1,0 +1,75 @@
+[
+  {
+    "utc": "2026-12-23T08:05:16.221Z",
+    "args": [],
+    "input": "",
+    "err": "",
+    "status": 0,
+    "outHash": "460cda6463c7a178f4ee1e2704ef18248c09c855bc5350f691b469360c35d4f0"
+  },
+  {
+    "utc": "2026-12-23T08:05:18.904Z",
+    "args": [
+      "show"
+    ],
+    "input": "",
+    "err": "",
+    "status": 0,
+    "outHash": "5b889be932e31dd5ba7e325ea9b84d7ee391f8f950886729091f6c98b9614f1b"
+  },
+  {
+    "utc": "2026-12-23T08:05:19.103Z",
+    "args": [
+      "api"
+    ],
+    "input": "",
+    "err": "",
+    "status": 0,
+    "outHash": "8061cbd32e523ebac5dc0b8c3bbcddb0ee2a249c0836d7461ddef33ea0907a4f"
+  },
+  {
+    "utc": "2026-12-23T08:05:42.340Z",
+    "args": [
+      "install",
+      "escape"
+    ],
+    "input": "@escape.mjs",
+    "err": "",
+    "status": 0,
+    "outHash": "d49b2d7c8e9ba308c3828f7f718e1df6b961b5bc4595aec6af3e4e09e9840132"
+  },
+  {
+    "utc": "2026-12-23T08:05:42.771Z",
+    "args": [
+      "run",
+      "escape",
+      "1"
+    ],
+    "input": "{\n  \"people\": {\"Mara\":\"quay\", \"Oren\":\"loft\", \"Tess\":\"yard\", \"Lua\":\"smokehouse\"},\n  \"refuges\": [\"well\", \"smokehouse\"],\n  \"forecast\": [0,2,4,7,10]\n}\n",
+    "err": "",
+    "status": 0,
+    "outHash": "864a58fcf2728e45fbdf58a90eb61641a271c51d21978f933c08e12009c6e878"
+  },
+  {
+    "utc": "2026-12-23T08:05:46.744Z",
+    "args": [
+      "run",
+      "escape",
+      "1"
+    ],
+    "input": "{\"people\":{\"Early\":\"quay\",\"Late\":\"loft\",\"Wet\":\"cut\"},\"refuges\":[\"well\"],\"forecast\":[0,4,0,10]}\n",
+    "err": "",
+    "status": 0,
+    "outHash": "e0fcb8369cf9c1caa5912431805315dd40aef18ed3242f78f30fb9f23af88f56"
+  },
+  {
+    "utc": "2026-12-23T08:05:46.963Z",
+    "args": [
+      "show"
+    ],
+    "input": "",
+    "err": "",
+    "status": 0,
+    "outHash": "5b889be932e31dd5ba7e325ea9b84d7ee391f8f950886729091f6c98b9614f1b"
+  }
+]
