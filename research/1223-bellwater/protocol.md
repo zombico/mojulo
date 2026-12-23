@@ -1,0 +1,7 @@
+# Bellwater 1223 • evaluator commitments
+
+The opening agent has already chosen the bearing edit and run the original fixture. This is a prospective comparison for the second phase only. The coordinator knows the source studies. The operator has a separate conversation, with access restricted by instruction in a shared workspace. The opening commission explicitly cues private review, handoff and an edit. Credit only additional observations to independent discovery.
+
+Hold the installed screen fixed. Compare the bearing edit (25 to 35) with a new baseline review for the same goal, record both screens' five counts and check against the independent mesh. Include height only, combined changes and a return to an earlier setting as transfer probes. Check that a later operator with no new commission can read existing evidence without new geometry or rights. Count fresh observations separately from validation, search, storage and independent evaluation. No wall-time claim.
+
+Test complete, repeated and absent delivery with a trustworthy host snapshot. Withhold access to the host in two otherwise indistinguishable cases. Require a hold in both, preserving the last verified scope. A constant hold fails the complete case. Exercise a new criterion, a late ticket, a depleted grant and two handoffs. Reject any stale current claim, new authority on handoff, silent use of damaged evidence or unintended publication. Keep these controls separate from the blind trial.

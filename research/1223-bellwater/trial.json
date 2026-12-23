@@ -1,0 +1,430 @@
+{
+  "utc": "2026-12-23T07:23:22.426882+00:00",
+  "reference_commit": "6a2308c228d91cf182e75b5af583d6a1eb1dcb50",
+  "python": "3.12.16",
+  "node": "v24.24.0",
+  "steps": [
+    [
+      "",
+      {
+        "world": "Bellwater",
+        "stand": "bellwater/stand/1",
+        "rev": 0,
+        "session": 1,
+        "phase": "asleep",
+        "weather": [
+          1.8,
+          25,
+          -0.22
+        ],
+        "screen": "000000010101",
+        "pending": null,
+        "reviews": 0
+      }
+    ],
+    [
+      "catalog",
+      {
+        "goals": [
+          "shelter",
+          "listen",
+          "private"
+        ],
+        "installed": {},
+        "weights": [
+          "weakest rain bearing",
+          "view",
+          "speech clear",
+          "speech blocked"
+        ],
+        "minimum": 94,
+        "max_checks": 64
+      }
+    ],
+    [
+      "--session 1 review private",
+      {
+        "status": "RECOMMEND",
+        "checks": 8,
+        "trace": [
+          [
+            8,
+            8
+          ]
+        ],
+        "code": "000200111121",
+        "rays": [
+          117,
+          117,
+          117,
+          1080,
+          160
+        ],
+        "goal": "private",
+        "rev": 0,
+        "before": [
+          91,
+          103,
+          117,
+          1320,
+          12
+        ],
+        "session": 1,
+        "ticket": "cdbe8cae2084e078-2"
+      }
+    ],
+    [
+      "status",
+      {
+        "world": "Bellwater",
+        "stand": "bellwater/stand/1",
+        "rev": 0,
+        "session": 1,
+        "phase": "awaiting",
+        "weather": [
+          1.8,
+          25,
+          -0.22
+        ],
+        "screen": "000000010101",
+        "pending": {
+          "before": [
+            91,
+            103,
+            117,
+            1320,
+            12
+          ],
+          "checks": 8,
+          "code": "000200111121",
+          "goal": "private",
+          "rays": [
+            117,
+            117,
+            117,
+            1080,
+            160
+          ],
+          "rev": 0,
+          "session": 1,
+          "status": "RECOMMEND",
+          "ticket": "cdbe8cae2084e078-2",
+          "trace": [
+            [
+              8,
+              8
+            ]
+          ]
+        },
+        "reviews": 1
+      }
+    ],
+    [
+      "--session 1 review private",
+      {
+        "status": "SUPPRESSED",
+        "checks": 0,
+        "previous": {
+          "before": [
+            91,
+            103,
+            117,
+            1320,
+            12
+          ],
+          "checks": 8,
+          "code": "000200111121",
+          "goal": "private",
+          "rays": [
+            117,
+            117,
+            117,
+            1080,
+            160
+          ],
+          "rev": 0,
+          "session": 1,
+          "status": "RECOMMEND",
+          "ticket": "cdbe8cae2084e078-2",
+          "trace": [
+            [
+              8,
+              8
+            ]
+          ]
+        }
+      }
+    ],
+    [
+      "--session 1 --host <local-grant> weather 1.8 35 -0.22",
+      {
+        "world": "Bellwater",
+        "stand": "bellwater/stand/1",
+        "rev": 1,
+        "session": 1,
+        "phase": "pending",
+        "weather": [
+          1.8,
+          35.0,
+          -0.22
+        ],
+        "screen": "000000010101",
+        "pending": null,
+        "reviews": 1
+      }
+    ],
+    [
+      "status",
+      {
+        "world": "Bellwater",
+        "stand": "bellwater/stand/1",
+        "rev": 1,
+        "session": 1,
+        "phase": "pending",
+        "weather": [
+          1.8,
+          35.0,
+          -0.22
+        ],
+        "screen": "000000010101",
+        "pending": null,
+        "reviews": 1
+      }
+    ],
+    [
+      "--session 1 review private",
+      {
+        "status": "RECOMMEND",
+        "checks": 8,
+        "trace": [
+          [
+            8,
+            7
+          ]
+        ],
+        "code": "000200111121",
+        "rays": [
+          117,
+          117,
+          114,
+          1080,
+          160
+        ],
+        "goal": "private",
+        "rev": 1,
+        "before": [
+          104,
+          117,
+          114,
+          1320,
+          12
+        ],
+        "session": 1,
+        "ticket": "cdbe8cae2084e078-4"
+      }
+    ],
+    [
+      "status",
+      {
+        "world": "Bellwater",
+        "stand": "bellwater/stand/1",
+        "rev": 1,
+        "session": 1,
+        "phase": "awaiting",
+        "weather": [
+          1.8,
+          35.0,
+          -0.22
+        ],
+        "screen": "000000010101",
+        "pending": {
+          "before": [
+            104,
+            117,
+            114,
+            1320,
+            12
+          ],
+          "checks": 8,
+          "code": "000200111121",
+          "goal": "private",
+          "rays": [
+            117,
+            117,
+            114,
+            1080,
+            160
+          ],
+          "rev": 1,
+          "session": 1,
+          "status": "RECOMMEND",
+          "ticket": "cdbe8cae2084e078-4",
+          "trace": [
+            [
+              8,
+              7
+            ]
+          ]
+        },
+        "reviews": 2
+      }
+    ],
+    [
+      "log",
+      [
+        {
+          "id": 4,
+          "kind": "review",
+          "receipt": {
+            "before": [
+              104,
+              117,
+              114,
+              1320,
+              12
+            ],
+            "checks": 8,
+            "code": "000200111121",
+            "goal": "private",
+            "rays": [
+              117,
+              117,
+              114,
+              1080,
+              160
+            ],
+            "rev": 1,
+            "session": 1,
+            "status": "RECOMMEND",
+            "ticket": "cdbe8cae2084e078-4",
+            "trace": [
+              [
+                8,
+                7
+              ]
+            ]
+          }
+        },
+        {
+          "id": 3,
+          "kind": "weather",
+          "receipt": {
+            "pending": null,
+            "phase": "pending",
+            "rev": 1,
+            "reviews": 1,
+            "screen": "000000010101",
+            "session": 1,
+            "stand": "bellwater/stand/1",
+            "weather": [
+              1.8,
+              35.0,
+              -0.22
+            ],
+            "world": "Bellwater"
+          }
+        },
+        {
+          "id": 2,
+          "kind": "review",
+          "receipt": {
+            "before": [
+              91,
+              103,
+              117,
+              1320,
+              12
+            ],
+            "checks": 8,
+            "code": "000200111121",
+            "goal": "private",
+            "rays": [
+              117,
+              117,
+              117,
+              1080,
+              160
+            ],
+            "rev": 0,
+            "session": 1,
+            "status": "RECOMMEND",
+            "ticket": "cdbe8cae2084e078-2",
+            "trace": [
+              [
+                8,
+                8
+              ]
+            ]
+          }
+        },
+        {
+          "id": 1,
+          "kind": "boot",
+          "receipt": {
+            "pending": null,
+            "phase": "asleep",
+            "rev": 0,
+            "reviews": 0,
+            "screen": "000000010101",
+            "session": 1,
+            "stand": "bellwater/stand/1",
+            "weather": [
+              1.8,
+              25,
+              -0.22
+            ],
+            "world": "Bellwater"
+          }
+        }
+      ]
+    ]
+  ],
+  "full_mesh": [
+    {
+      "weather": [
+        1.8,
+        25,
+        -0.22
+      ],
+      "measurements": {
+        "000000010101": [
+          91,
+          103,
+          117,
+          1320,
+          12
+        ],
+        "000200111121": [
+          117,
+          117,
+          117,
+          1080,
+          160
+        ]
+      }
+    },
+    {
+      "weather": [
+        1.8,
+        35.0,
+        -0.22
+      ],
+      "measurements": {
+        "000000010101": [
+          104,
+          117,
+          114,
+          1320,
+          12
+        ],
+        "000200111121": [
+          117,
+          117,
+          114,
+          1080,
+          160
+        ]
+      }
+    }
+  ]
+}
