@@ -1,0 +1,1 @@
+Dawn at the harbour. The laundress has the scarf from the cottage rail. Complete the return ticket using the continuity book in book.txt. Write ticket.json with owner (a person's name or null), action (up to 25 words for the laundress) and basis (up to 40 words).

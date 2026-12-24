@@ -64,3 +64,5 @@ For a blind continuation, give the operator only the commission, legitimate inte
 [Gravity 21 × INDRA × Zawarudo](../gravity-21/README.md) prices commitments across nine forecast transitions. Two canceled bookings enabled at least three additional finish assignments. One greeter served an independent creative purpose.
 
 [Gravity 22 × INDRA × Skandha](../gravity-22/README.md) separates an actor, the effects of her actions and her availability at midnight. Identical stills can carry different obligations.
+
+[Gravity 23 × INDRA × Skandha × World Seed](../gravity-23/README.md) tests what survives into a new shift. A distributed seed recovers the clock and the supper ritual while losing the scarf’s owner.
