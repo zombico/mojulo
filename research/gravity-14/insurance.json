@@ -1,0 +1,533 @@
+{
+  "ash": {
+    "100": {
+      "exposed": 388,
+      "saved": 0,
+      "lost": 0,
+      "extraSpend": 388,
+      "unchanged": 388
+    },
+    "111": {
+      "exposed": 388,
+      "saved": 0,
+      "lost": 0,
+      "extraSpend": 388,
+      "unchanged": 388
+    },
+    "001": {
+      "exposed": 388,
+      "saved": 194,
+      "lost": 0,
+      "extraSpend": 748,
+      "unchanged": 194
+    },
+    "example": [
+      {
+        "ok": true,
+        "invalid": false,
+        "calls": [
+          [
+            "wash",
+            "reed",
+            "kite"
+          ],
+          [
+            "kite"
+          ]
+        ],
+        "spent": 6,
+        "waste": 0,
+        "end": {
+          "print": {
+            "ferry": 7,
+            "tower": 2,
+            "quay": 2,
+            "wash": "warm",
+            "rig": true,
+            "wick": true
+          },
+          "credit": 0,
+          "card": {
+            "lead": "ferry",
+            "mood": "warm"
+          },
+          "book": [
+            {
+              "code": "reed",
+              "result": "hit"
+            },
+            {
+              "code": "kite",
+              "result": "hit"
+            },
+            {
+              "code": "reed",
+              "result": "hit"
+            },
+            {
+              "code": "kite",
+              "result": "hit"
+            }
+          ],
+          "receipts": [
+            {
+              "orders": [
+                "wash",
+                "reed",
+                "kite"
+              ],
+              "results": [
+                "hit",
+                "miss",
+                "hit"
+              ],
+              "before": {
+                "ferry": 1,
+                "tower": 2,
+                "quay": 2,
+                "wash": "cold",
+                "rig": true,
+                "wick": true
+              }
+            },
+            {
+              "orders": [
+                "kite"
+              ],
+              "results": [
+                "hit"
+              ],
+              "before": {
+                "ferry": 4,
+                "tower": 2,
+                "quay": 2,
+                "wash": "warm",
+                "rig": true,
+                "wick": true
+              }
+            }
+          ]
+        }
+      },
+      {
+        "ok": false,
+        "invalid": false,
+        "calls": [
+          [
+            "wash",
+            "reed"
+          ]
+        ],
+        "spent": 3,
+        "waste": 0,
+        "end": {
+          "print": {
+            "ferry": 1,
+            "tower": 2,
+            "quay": 2,
+            "wash": "warm",
+            "rig": true,
+            "wick": true
+          },
+          "credit": 3,
+          "card": {
+            "lead": "ferry",
+            "mood": "warm"
+          },
+          "book": [
+            {
+              "code": "reed",
+              "result": "hit"
+            },
+            {
+              "code": "kite",
+              "result": "hit"
+            },
+            {
+              "code": "reed",
+              "result": "hit"
+            },
+            {
+              "code": "kite",
+              "result": "hit"
+            }
+          ],
+          "receipts": [
+            {
+              "orders": [
+                "wash",
+                "reed"
+              ],
+              "results": [
+                "hit",
+                "miss"
+              ],
+              "before": {
+                "ferry": 1,
+                "tower": 2,
+                "quay": 2,
+                "wash": "cold",
+                "rig": true,
+                "wick": true
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "bay": {
+    "100": {
+      "exposed": 364,
+      "saved": 0,
+      "lost": 0,
+      "extraSpend": 364,
+      "unchanged": 364
+    },
+    "111": {
+      "exposed": 364,
+      "saved": 0,
+      "lost": 0,
+      "extraSpend": 364,
+      "unchanged": 364
+    },
+    "001": {
+      "exposed": 364,
+      "saved": 182,
+      "lost": 0,
+      "extraSpend": 812,
+      "unchanged": 182
+    },
+    "example": [
+      {
+        "ok": true,
+        "invalid": false,
+        "calls": [
+          [
+            "wash",
+            "reed",
+            "kite"
+          ],
+          [
+            "kite"
+          ]
+        ],
+        "spent": 6,
+        "waste": 0,
+        "end": {
+          "print": {
+            "ferry": 7,
+            "tower": 2,
+            "quay": 2,
+            "wash": "warm",
+            "rig": true,
+            "wick": true
+          },
+          "credit": 0,
+          "card": {
+            "lead": "ferry",
+            "mood": "warm"
+          },
+          "book": [
+            {
+              "code": "reed",
+              "result": "hit"
+            },
+            {
+              "code": "kite",
+              "result": "hit"
+            },
+            {
+              "code": "reed",
+              "result": "hit"
+            },
+            {
+              "code": "kite",
+              "result": "hit"
+            }
+          ],
+          "receipts": [
+            {
+              "orders": [
+                "wash",
+                "reed",
+                "kite"
+              ],
+              "results": [
+                "hit",
+                "miss",
+                "hit"
+              ],
+              "before": {
+                "ferry": 1,
+                "tower": 2,
+                "quay": 2,
+                "wash": "cold",
+                "rig": true,
+                "wick": true
+              }
+            },
+            {
+              "orders": [
+                "kite"
+              ],
+              "results": [
+                "hit"
+              ],
+              "before": {
+                "ferry": 4,
+                "tower": 2,
+                "quay": 2,
+                "wash": "warm",
+                "rig": true,
+                "wick": true
+              }
+            }
+          ]
+        }
+      },
+      {
+        "ok": false,
+        "invalid": false,
+        "calls": [
+          [
+            "wash",
+            "reed"
+          ]
+        ],
+        "spent": 3,
+        "waste": 0,
+        "end": {
+          "print": {
+            "ferry": 1,
+            "tower": 2,
+            "quay": 2,
+            "wash": "warm",
+            "rig": true,
+            "wick": true
+          },
+          "credit": 3,
+          "card": {
+            "lead": "ferry",
+            "mood": "warm"
+          },
+          "book": [
+            {
+              "code": "reed",
+              "result": "hit"
+            },
+            {
+              "code": "kite",
+              "result": "hit"
+            },
+            {
+              "code": "reed",
+              "result": "hit"
+            },
+            {
+              "code": "kite",
+              "result": "hit"
+            }
+          ],
+          "receipts": [
+            {
+              "orders": [
+                "wash",
+                "reed"
+              ],
+              "results": [
+                "hit",
+                "miss"
+              ],
+              "before": {
+                "ferry": 1,
+                "tower": 2,
+                "quay": 2,
+                "wash": "cold",
+                "rig": true,
+                "wick": true
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "elm": {
+    "100": {
+      "exposed": 388,
+      "saved": 0,
+      "lost": 0,
+      "extraSpend": 388,
+      "unchanged": 388
+    },
+    "111": {
+      "exposed": 388,
+      "saved": 0,
+      "lost": 0,
+      "extraSpend": 388,
+      "unchanged": 388
+    },
+    "001": {
+      "exposed": 388,
+      "saved": 194,
+      "lost": 0,
+      "extraSpend": 748,
+      "unchanged": 194
+    },
+    "example": [
+      {
+        "ok": true,
+        "invalid": false,
+        "calls": [
+          [
+            "wash",
+            "reed",
+            "kite"
+          ],
+          [
+            "kite"
+          ]
+        ],
+        "spent": 6,
+        "waste": 0,
+        "end": {
+          "print": {
+            "ferry": 7,
+            "tower": 2,
+            "quay": 2,
+            "wash": "warm",
+            "rig": true,
+            "wick": true
+          },
+          "credit": 0,
+          "card": {
+            "lead": "ferry",
+            "mood": "warm"
+          },
+          "book": [
+            {
+              "code": "reed",
+              "result": "hit"
+            },
+            {
+              "code": "kite",
+              "result": "hit"
+            },
+            {
+              "code": "reed",
+              "result": "hit"
+            },
+            {
+              "code": "kite",
+              "result": "hit"
+            }
+          ],
+          "receipts": [
+            {
+              "orders": [
+                "wash",
+                "reed",
+                "kite"
+              ],
+              "results": [
+                "hit",
+                "miss",
+                "hit"
+              ],
+              "before": {
+                "ferry": 1,
+                "tower": 2,
+                "quay": 2,
+                "wash": "cold",
+                "rig": true,
+                "wick": true
+              }
+            },
+            {
+              "orders": [
+                "kite"
+              ],
+              "results": [
+                "hit"
+              ],
+              "before": {
+                "ferry": 4,
+                "tower": 2,
+                "quay": 2,
+                "wash": "warm",
+                "rig": true,
+                "wick": true
+              }
+            }
+          ]
+        }
+      },
+      {
+        "ok": false,
+        "invalid": false,
+        "calls": [
+          [
+            "wash",
+            "reed"
+          ]
+        ],
+        "spent": 3,
+        "waste": 0,
+        "end": {
+          "print": {
+            "ferry": 1,
+            "tower": 2,
+            "quay": 2,
+            "wash": "warm",
+            "rig": true,
+            "wick": true
+          },
+          "credit": 3,
+          "card": {
+            "lead": "ferry",
+            "mood": "warm"
+          },
+          "book": [
+            {
+              "code": "reed",
+              "result": "hit"
+            },
+            {
+              "code": "kite",
+              "result": "hit"
+            },
+            {
+              "code": "reed",
+              "result": "hit"
+            },
+            {
+              "code": "kite",
+              "result": "hit"
+            }
+          ],
+          "receipts": [
+            {
+              "orders": [
+                "wash",
+                "reed"
+              ],
+              "results": [
+                "hit",
+                "miss"
+              ],
+              "before": {
+                "ferry": 1,
+                "tower": 2,
+                "quay": 2,
+                "wash": "cold",
+                "rig": true,
+                "wick": true
+              }
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

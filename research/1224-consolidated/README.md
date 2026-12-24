@@ -46,3 +46,5 @@ For a blind continuation, give the operator only the commission, legitimate inte
 ## Follow-up · Gravity
 
 [Gravity 13](../gravity-13/README.md) adds the principle to the skandha and tests private ordering against fixed schedules. Its replay is separate from the original consolidation counts.
+
+[Gravity 14](../gravity-14/README.md) tests how three independent policies use past evidence, present state and a desired composition. All corrected failed purchases. Redistribution of the same edits across deliveries remains unobserved.

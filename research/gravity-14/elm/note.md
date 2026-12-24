@@ -1,0 +1,3 @@
+For each possible number of lead lifts, I calculate the fewest reductions needed and add the delivery count, which is the longest sequence on any field. I take the cheapest plan, batch independent work, and recalculate after each delivery. If the card is already complete or completion is impossible, I return the remaining credit.
+
+A miss identifies the faulty press. Until then I favor the press with more hits. With one spare credit and no room to share a retry delivery, I order both presses for the same lift. If all proofs succeeded and the budget is exact, a single miss can still defeat the plan.

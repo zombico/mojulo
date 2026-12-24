@@ -1,0 +1,305 @@
+{
+  "ash": {
+    "hash": "68cf16ed9306d23171dd6537a44e8e1c985ee3470c690a532807afd3f477a7f3",
+    "paired": {
+      "pairs": 24,
+      "book": 24,
+      "parts": 24,
+      "lead": 24,
+      "firstSingle": 24,
+      "changedNext": 24,
+      "switched": 24
+    },
+    "totals": {
+      "known": {
+        "n": 5676,
+        "impossible": 468,
+        "rescues": 0,
+        "losses": 0,
+        "insurance": 0,
+        "live": {
+          "passes": 5676,
+          "spent": 26096,
+          "waste": 0,
+          "invalid": 0
+        },
+        "preorder": {
+          "passes": 5676,
+          "spent": 26096,
+          "waste": 0,
+          "invalid": 0
+        },
+        "one": {
+          "passes": 4730,
+          "spent": 30772,
+          "waste": 0,
+          "invalid": 0
+        },
+        "two": {
+          "passes": 5332,
+          "spent": 27988,
+          "waste": 0,
+          "invalid": 0
+        },
+        "oneFree": {
+          "passes": 5676,
+          "spent": 25872,
+          "waste": 0,
+          "invalid": 0
+        },
+        "twoFree": {
+          "passes": 5676,
+          "spent": 25976,
+          "waste": 0,
+          "invalid": 0
+        }
+      },
+      "ambiguous": {
+        "n": 5676,
+        "impossible": 468,
+        "rescues": 1528,
+        "losses": 0,
+        "insurance": 388,
+        "live": {
+          "passes": 5512,
+          "spent": 28796,
+          "waste": 0,
+          "invalid": 0
+        },
+        "preorder": {
+          "passes": 3984,
+          "spent": 26484,
+          "waste": 0,
+          "invalid": 0
+        },
+        "one": {
+          "passes": 4356,
+          "spent": 31932,
+          "waste": 0,
+          "invalid": 0
+        },
+        "two": {
+          "passes": 5031,
+          "spent": 29952,
+          "waste": 0,
+          "invalid": 0
+        },
+        "oneFree": {
+          "passes": 5532,
+          "spent": 28160,
+          "waste": 0,
+          "invalid": 0
+        },
+        "twoFree": {
+          "passes": 5532,
+          "spent": 28280,
+          "waste": 0,
+          "invalid": 0
+        }
+      }
+    },
+    "sequenceWitness": false
+  },
+  "bay": {
+    "hash": "017235516c06382380e88b7104c9aebd01b94f06188afe0d465a4ca86153cd89",
+    "paired": {
+      "pairs": 24,
+      "book": 24,
+      "parts": 24,
+      "lead": 24,
+      "firstSingle": 24,
+      "changedNext": 24,
+      "switched": 24
+    },
+    "totals": {
+      "known": {
+        "n": 5676,
+        "impossible": 468,
+        "rescues": 0,
+        "losses": 0,
+        "insurance": 0,
+        "live": {
+          "passes": 5676,
+          "spent": 26096,
+          "waste": 0,
+          "invalid": 0
+        },
+        "preorder": {
+          "passes": 5676,
+          "spent": 26096,
+          "waste": 0,
+          "invalid": 0
+        },
+        "one": {
+          "passes": 4840,
+          "spent": 31128,
+          "waste": 0,
+          "invalid": 0
+        },
+        "two": {
+          "passes": 5462,
+          "spent": 28028,
+          "waste": 0,
+          "invalid": 0
+        },
+        "oneFree": {
+          "passes": 5676,
+          "spent": 24368,
+          "waste": 0,
+          "invalid": 0
+        },
+        "twoFree": {
+          "passes": 5676,
+          "spent": 25334,
+          "waste": 0,
+          "invalid": 0
+        }
+      },
+      "ambiguous": {
+        "n": 5676,
+        "impossible": 468,
+        "rescues": 1528,
+        "losses": 0,
+        "insurance": 364,
+        "live": {
+          "passes": 5512,
+          "spent": 28708,
+          "waste": 0,
+          "invalid": 0
+        },
+        "preorder": {
+          "passes": 3984,
+          "spent": 26484,
+          "waste": 0,
+          "invalid": 0
+        },
+        "one": {
+          "passes": 4446,
+          "spent": 31704,
+          "waste": 0,
+          "invalid": 0
+        },
+        "two": {
+          "passes": 5102,
+          "spent": 29546,
+          "waste": 0,
+          "invalid": 0
+        },
+        "oneFree": {
+          "passes": 5512,
+          "spent": 26768,
+          "waste": 0,
+          "invalid": 0
+        },
+        "twoFree": {
+          "passes": 5512,
+          "spent": 28022,
+          "waste": 0,
+          "invalid": 0
+        }
+      }
+    },
+    "sequenceWitness": false
+  },
+  "elm": {
+    "hash": "7905b04cb1f40c5829b35ad12246a9ff1a5a8b58f803150350fab3cf461c4015",
+    "paired": {
+      "pairs": 24,
+      "book": 24,
+      "parts": 24,
+      "lead": 24,
+      "firstSingle": 24,
+      "changedNext": 24,
+      "switched": 24
+    },
+    "totals": {
+      "known": {
+        "n": 5676,
+        "impossible": 468,
+        "rescues": 0,
+        "losses": 0,
+        "insurance": 0,
+        "live": {
+          "passes": 5676,
+          "spent": 26096,
+          "waste": 0,
+          "invalid": 0
+        },
+        "preorder": {
+          "passes": 5676,
+          "spent": 26096,
+          "waste": 0,
+          "invalid": 0
+        },
+        "one": {
+          "passes": 4730,
+          "spent": 30772,
+          "waste": 0,
+          "invalid": 0
+        },
+        "two": {
+          "passes": 5332,
+          "spent": 27988,
+          "waste": 0,
+          "invalid": 0
+        },
+        "oneFree": {
+          "passes": 5676,
+          "spent": 25872,
+          "waste": 0,
+          "invalid": 0
+        },
+        "twoFree": {
+          "passes": 5676,
+          "spent": 25976,
+          "waste": 0,
+          "invalid": 0
+        }
+      },
+      "ambiguous": {
+        "n": 5676,
+        "impossible": 468,
+        "rescues": 1528,
+        "losses": 0,
+        "insurance": 388,
+        "live": {
+          "passes": 5512,
+          "spent": 28796,
+          "waste": 0,
+          "invalid": 0
+        },
+        "preorder": {
+          "passes": 3984,
+          "spent": 26484,
+          "waste": 0,
+          "invalid": 0
+        },
+        "one": {
+          "passes": 4356,
+          "spent": 31932,
+          "waste": 0,
+          "invalid": 0
+        },
+        "two": {
+          "passes": 5031,
+          "spent": 29952,
+          "waste": 0,
+          "invalid": 0
+        },
+        "oneFree": {
+          "passes": 5532,
+          "spent": 28160,
+          "waste": 0,
+          "invalid": 0
+        },
+        "twoFree": {
+          "passes": 5532,
+          "spent": 28280,
+          "waste": 0,
+          "invalid": 0
+        }
+      }
+    },
+    "sequenceWitness": false
+  }
+}
