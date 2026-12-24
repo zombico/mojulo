@@ -1,0 +1,239 @@
+{
+  "01": {
+    "commands": [
+      "launch.mjs",
+      "escape.mjs",
+      "payload.mjs"
+    ],
+    "expected": {
+      "results.json": "72e7ab7960d49963a1668db870c01a22f6dbf52fa254709be770e55547e4c646",
+      "recast.json": "4cb1109e84a2fa1d5aa3391b42014dcc5e858b211bf8c507da225b45e57928f5",
+      "designs.json": "8492bebed59ea0b3302f4a745a4312ed9c8dab82faf978ec9a81c683cb684c58",
+      "plays.json": "55e857144b2be347e7ff087967954595a420cb4e4e62b80b65d719aba8242192",
+      "facing.json": "83f7808fddded94e004ce117a830fc5594835d84ff0054f9b1037c194f25c475",
+      "angles.json": "7aa62594e0ace93ea3a6f527d10d4c0ac2179454720af0b153ba271f4e17e95d"
+    }
+  },
+  "02": {
+    "commands": [
+      "test.cjs"
+    ],
+    "expected": {
+      "tests.json": "4f147a76cb899336ef7d2e86f0cbecb5b860b62b6b23bb5e0ea4ff45ddf00e64"
+    }
+  },
+  "03": {
+    "commands": [
+      "tests.cjs"
+    ],
+    "expected": {
+      "results.json": "e2ffe8e0323fe2a3f14d32ec96623c107f20cd31d4049188204a94f24ac08f0a"
+    }
+  },
+  "04": {
+    "commands": [
+      "test.cjs"
+    ],
+    "expected": {
+      "results.json": "609e4b84bb894c3d266679df4a51cfec9bbae1f97e4a2e7493f973f6ae18333e"
+    }
+  },
+  "05": {
+    "commands": [
+      "test.cjs",
+      "audit.cjs",
+      "fork.cjs",
+      "motives.cjs"
+    ],
+    "expected": {
+      "results.json": "75117ba8b65c4cdc4ae7ef55a430ccbb3fe54bc983537e434b81c2f70ffef0ce",
+      "events.json": "bbd3cd4a1b434098c23c5aba2949210f5858fd49cb663cd31225d35085e85b12",
+      "forks.json": "5f13f6b3270205c278a9410f1b97ad31262e39cfff71af370ac756945d05a3ec",
+      "motives.json": "0097bbb8c1209aca8dda3406ead87323b85e3015955b1bc2bd59780456ea4443"
+    }
+  },
+  "06": {
+    "commands": [
+      "verify.cjs",
+      "rails.mjs",
+      "transfer.mjs"
+    ],
+    "expected": {
+      "tests.json": "b1ba4e0a7993f7607b1b3f5df2782e9cf5ed5788467d5120e5b5aa97332f81b2",
+      "rails.json": "cc1f21e685e376aeb4e4f7f537c92bdbcf7c902d353591f070b41c7d963bf759",
+      "transfer.json": "70775cc53a397bd2af9f8aebc9323b58a6c32e99d95e00e2c45924264107250f"
+    }
+  },
+  "07": {
+    "commands": [
+      "evaluate.cjs"
+    ],
+    "expected": {
+      "results.json": "ba3b16930d8d3ca2d1faaf2632bc1be0c38446880a866218831a54cb30ea3216",
+      "extra.json": "e4465f29654c0554504199172ea2341d9444a197836ffec7bda52261fe92ff75",
+      "stress.json": "76b320252067dd98f995b217474fc3032c41003ca52654a25e944bad4faab420"
+    }
+  },
+  "08": {
+    "commands": [
+      "evaluate.cjs"
+    ],
+    "expected": {
+      "results.json": "9d651165429b87768c8ec0f8f5a75855a492d850ec0f48d9d34b7bc804c8b33c",
+      "checks.json": "6bfa09aba978f535f88acf818ede7ae5deb0e0a1c8a952fb0ba07642cfbb0eb2"
+    }
+  },
+  "09": {
+    "commands": [
+      "test.cjs original revised",
+      "audit.cjs"
+    ],
+    "expected": {
+      "original.json": "d232732677817cfd20cee1752413e7234261fb48eb594f790e2ce0da62a2a55f",
+      "revised.json": "a81ecf18c4a6806c40735d0c99bb9d90cf06165be2b969b59fb527afb1a76f7a",
+      "audit.json": "39aafadf2b26a7b1ed1677bbe681495e9aa24b4dcf63c11a789c3ad4ea867598"
+    }
+  },
+  "10": {
+    "commands": [
+      "test.cjs"
+    ],
+    "expected": {
+      "results.json": "5b9b623bab92dc6c6817beb8426175a38943afe9a6e9caa3d12b52003801f8b2"
+    }
+  },
+  "11": {
+    "commands": [
+      "measure.mjs"
+    ],
+    "expected": {
+      "measurements.json": "0a209c8a617a7c6894b6030e5231b5016ef893e0e59a14683f7211b2ba587770",
+      "phases.json": "3871101bef0d298e58bd194cda8273a5c4f93d80e9788e255815650dca73ff53"
+    }
+  },
+  "12": {
+    "commands": [
+      "audit.mjs"
+    ],
+    "expected": {
+      "results.json": "53a59ff168011d540d0d57e4a243dbdad9f651c989cf1ab1e96b6c988edc0880"
+    }
+  },
+  "13": {
+    "commands": [
+      "audit.mjs",
+      "extra.mjs",
+      "foot.mjs"
+    ],
+    "expected": {
+      "results.json": "fa5a2390032c51e5461dcc52fda79ab83d8b2262a4c2d1380f3cdb63e9ce0391",
+      "extra.json": "f8b281ea9f0ceba1903e5e077a8826f9660076dd6c4200298dc3cc08418cd6fb",
+      "foot.json": "4fdaaa2038414b5ccde5b68dc0b317f9f7a89dd74779e939c4801e14b3a46477"
+    }
+  },
+  "14": {
+    "commands": [
+      "audit.mjs",
+      "boots.mjs",
+      "width.mjs"
+    ],
+    "expected": {
+      "results.json": "60f05690c8a28b2e5ad6ca752c31e8a62e439fa4810e60f3e932d83c8de2fb14",
+      "boots.json": "388a50ee7d5fdcaf3fc82e1ec073e121c551c78d8b144180b98e7a57107a03ee",
+      "width.json": "7832f04eec0ae778d0e2d1ef90ba052fed681a1c39a7d19b7825a23ee40c7aef"
+    }
+  },
+  "15": {
+    "commands": [
+      "audit.mjs",
+      "adapters.mjs",
+      "extra.mjs",
+      "launch.mjs",
+      "timing.mjs"
+    ],
+    "expected": {
+      "results.json": "62eb8d30bfb577d2e4d0380ae9c440fda2cb3fff8cc762789b09ba402b32047d",
+      "adapters.json": "7b48f565b338eeff5780d2e309dd223c06f5e4d933fbf469c49e0262c2972fd8",
+      "extra.json": "93cd71debb3700e8aeb9998e27301f45bf5e450791c580f11b29eabac632a4f5",
+      "launch.json": "97bd94d7df4127419deda54e736573ad3dc8c3d5089187d94de8544953b01e56",
+      "timing.json": "2c698c0ccfaa76f03b8ef9aba58b5d00ad8d735aa05d00bd52efda06acca3dd7"
+    }
+  },
+  "16": {
+    "commands": [
+      "audit.mjs"
+    ],
+    "expected": {
+      "results.json": "e865c843d67e9d34844bd46843fad1d24901ebf68d1e5313b7cecf2ffb4bf416",
+      "delay.json": "0230692155e26db160fab53dad718766cb2cc4de344c6bc4a48e7b4be7b41513"
+    }
+  },
+  "17": {
+    "commands": [
+      "run.mjs"
+    ],
+    "expected": {
+      "trials.json": "98424a7ad17ec4b3a29a6fb5650be760ba2346fd00c81f54cbafdd47367bf263",
+      "runs.json": "fb84e82a1103cd1ff93f02808fba938c0b1252742d5458de983a2ceec16726f5",
+      "transfer.json": "bb5c97b8119b2754d94a6031945c5d0287491a9c92bc5843510873de5734261e",
+      "follow.json": "77d96fa481518baadb444cddd174bc46f5c9cc0f0bf0e632f3d46ca4bef4e29c",
+      "edges.json": "c229109edd51c7195650044fbc3cf227447f01c900c8b4927b8fccf25fb6116e",
+      "beats.json": "e9579a0f5365ed30b27dc2e6477c8b0fc4d2c4b905c1064d179b7c4df5ab440b"
+    }
+  },
+  "21": {
+    "commands": [
+      "audit.mjs",
+      "swap.mjs",
+      "probe.mjs"
+    ],
+    "expected": {
+      "results.json": "af4febb9494299a8388c86aae3e518d89dc6c71c51f40007a92dd890b972055f",
+      "swap.json": "c4cd6eaa9227b7c5405380e8a102933c31a6771ec75521f539090660286bcb17",
+      "a-coast.json": "77d2b2405393453f5b17f6a24fdb2f48642e80b1f43fa1c0b5f5dc848f4b738f",
+      "b-coast.json": "bd42a5d0b2097c9b4215f272a643c2faee6dae970c60846919dfd0f6f01a7cf2",
+      "c-coast.json": "142df0727bf96b1f2d2a7ca11210ba7baf9a29f2929fc9f11a0cfee8727084a6"
+    }
+  },
+  "22": {
+    "commands": [
+      "audit.mjs"
+    ],
+    "expected": {
+      "data.json": "29642e381d9f0765ec4dc61101f22b662b265978642de842d00d9a351db68e1e"
+    }
+  },
+  "23": {
+    "commands": [
+      "audit.mjs",
+      "exact.mjs"
+    ],
+    "expected": {
+      "audit.json": "972fd60799420183cdb97398aec198fdd771ee34bb17b333da7320c8db3938c2",
+      "exact.json": "014ffc3dd984a68258e1dcf1a27a5f954084032005e0228ea820b5086478711f"
+    }
+  },
+  "24": {
+    "commands": [
+      "audit.mjs"
+    ],
+    "expected": {
+      "outcomes.json": "b7b77c0cf5dd06d4166403beb2c6ddefa9662f5dd200433c0acd9658c9f0e0b1",
+      "results.json": "3128a9ec72f9b3583fe9e13c146cda07142aa4d7d6799dd9b7f59bda184f3cf4"
+    }
+  },
+  "25": {
+    "commands": [
+      "witness.mjs",
+      "audit.mjs",
+      "probe.mjs",
+      "fork.mjs"
+    ],
+    "expected": {
+      "history.json": "e120cd354bdaa54b8a7fa2b1653f3a3e1136507d7261a00338a3326014c9d2a2",
+      "paths.json": "115ceeee5f6dae35ab854d68c466eeeb8dd2e21fed303a72c41b43ee4467fdc6",
+      "results.json": "d9800955acf758dd165660f6576d47286055efb7284d95cb12f1287ad3d7d582",
+      "fork.json": "6ee29ac0a9f4386013eb0bdc74d8bab7443d041e0d52bf34de06ece4ad178157"
+    }
+  }
+}

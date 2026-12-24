@@ -1,0 +1,25 @@
+[
+  {
+    "name":"Bell Well", "start":1.26, "reach":2.33, "hit":58, "step":0, "stride":10, "check":10, "wall":2.49, "width":0.43,
+    "floor":"#192833",
+    "rings":[
+      {"r":2.18,"width":0.19,"color":"#ffda82"},
+      {"r":2.49,"width":0.16,"color":"#a1e6da"}
+    ]
+  },
+  {
+    "name":"Spillway", "start":1.26, "reach":2.33, "hit":58, "step":0.4, "stride":12, "check":10, "wall":4.85, "width":0.5,
+    "floor":"#192833",
+    "rings":[
+      {"r":2.18,"width":0.19,"color":"#ffda82"},
+      {"r":2.64,"width":0.31,"color":"#a1e6da"}
+    ]
+  },
+  {
+    "name":"Tidal Flats", "start":1.21, "reach":2.46, "hit":77, "step":0.32, "stride":10, "check":10, "wall":5.3, "width":0,
+    "floor":"#192833",
+    "rings":[
+      {"r":2.67,"width":0.21,"color":"#548481"}
+    ]
+  }
+]

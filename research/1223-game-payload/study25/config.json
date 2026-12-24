@@ -1,0 +1,60 @@
+{
+  "fir": {
+    "x": "m",
+    "note": "Two cleats remember two successful trips. Walking backward does not charge the sail.",
+    "offset": 1
+  },
+  "ash": {
+    "x": "you",
+    "key": "folds",
+    "label": "Ridges",
+    "note": "Ma stumbles when her pull consumes the last ridge. This reverses the source game\u2019s use of stored cloth."
+  },
+  "elm": {
+    "x": "you",
+    "key": "ridges",
+    "label": "Ridges",
+    "tape": "01103",
+    "note": "Two gathers sandwich two inland glides. The flip needs an exact amount on a draw. The original finishes on a rush."
+  },
+  "reference": {
+    "x": "pos",
+    "offset": 2,
+    "key": "folds",
+    "label": "Folds",
+    "note": "Step through moves 2 and 5. Both reach spot 5. Only the second has five folds. Clear them before the final snap to isolate the contribution of the cloth."
+  },
+  "oak": {
+    "x": "p",
+    "key": "r",
+    "label": "Ridges",
+    "tape": "011022",
+    "note": "Yield twice against rushes and press inland through two feints. The five-ridge hook also requires a cleat and a rush."
+  },
+  "birch": {
+    "x": "ma",
+    "offset": 1,
+    "note": "Ma changes a rush once with slack. Three throws consume three cleats. There is no growing cloth reserve."
+  },
+  "pine": {
+    "x": "you",
+    "sign": -1,
+    "key": "folds",
+    "label": "Ridges",
+    "note": "Retreat from a cleat adds a ridge. A stationary pleat adds two. You can spend the cloth to delay Ma, but you cannot reverse direction."
+  },
+  "lime": {
+    "x": "spot",
+    "key": "ridges",
+    "label": "Ridges",
+    "tape": "01102",
+    "note": "Two rushes supply two ridges apiece. Two inland moves between them preserve the old three. The heel hook wins against a probe."
+  },
+  "beech": {
+    "x": "a",
+    "key": "ridges",
+    "label": "Ridges",
+    "tape": "01102",
+    "note": "Each plank given adds one ridge. Press keeps the cloth. The landing needs two planks of room behind you, so even a strong throw can fail."
+  }
+}

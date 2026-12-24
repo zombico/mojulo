@@ -1,0 +1,5 @@
+Tidepool offers a straight retreat and a forgiving return. The gold band inside the sweep and the mint band outside sit one braking distance apart (0.33 m). A player who runs to safety and misses can try letting go at gold and watch the body settle on mint. The flash gives a shared beat for tapping C. Salt Channel widens the lane, backs the target away and counters hesitation. Open Sound keeps only faint gold and the sweep itself. I expect players to start judging the gap to the red edge as the inlays fade.
+
+99 simulated attempts. Starting B + full back at lock, releasing both after 10–18, 11–16 and 13–15 ticks respectively, then tapping neutral C one tick after impact scored. Aim for 10, 12 and 14 ticks to release inside. In Open Sound the 14-tick draw went from 2.14 m to 2.47 m across the 2.36 m edge. Keeping back missed. Waiting until +9 to tap took damage in the last two rooms.
+
+Risk: keeping B alone brakes identically and also scored in all three tests. The rooms cannot distinguish those releases. Early rooms also allow late braking. Players may learn a distance without discovering both releases.
