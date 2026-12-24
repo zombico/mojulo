@@ -56,3 +56,5 @@ For a blind continuation, give the operator only the commission, legitimate inte
 [Gravity 17](../gravity-17/README.md) distinguishes seeing, identifying and freely retaining a landing. Fifteen saw the original, seven kept it. The proof lock alone did not increase the observed retention count.
 
 [Gravity 18](../gravity-18/README.md) gives 16 builders the same empty pier. All proposed a dog. All 12 with a diary or next event revised before proof. Only the causal records distinguish identical outcomes reached for different reasons.
+
+[Gravity 19 × INDRA](../gravity-19/README.md) replaces the forecast with instantaneous readings. All twelve approaching-object drafts supported the inferred event. Three receding controls retained the dog at proof.

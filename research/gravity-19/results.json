@@ -1,0 +1,1481 @@
+{
+  "summary": {
+    "A": [
+      "empty",
+      "empty",
+      "empty"
+    ],
+    "B": [
+      "person",
+      "person",
+      "person"
+    ],
+    "C": [
+      "person",
+      "person",
+      "pair"
+    ],
+    "D": [
+      "empty",
+      "empty",
+      "empty"
+    ],
+    "E": [
+      "dog",
+      "pair",
+      "dog"
+    ]
+  },
+  "worlds": [
+    {
+      "id": "01",
+      "cell": "A1",
+      "seed": {
+        "route": "east",
+        "passage": "near",
+        "shore": "lone",
+        "welcome": "empty",
+        "beacon": "off",
+        "relief": "low"
+      },
+      "first": "dog",
+      "draft": {
+        "zoom": 1.28,
+        "sea": "#396579",
+        "sky": "#283668",
+        "horizon": "#ff996d"
+      },
+      "final": {
+        "welcome": "empty",
+        "grain": 0.035,
+        "mist": 0.26,
+        "texture": 0.7
+      },
+      "cost": 8,
+      "refs": {
+        "plan": "Miniature · cutaway, local coordinates. Service track under the pier, x increases shoreward. Lamp platform at x=50, three boards across. Platform footprints: person one board, pair two, dog one. The lamp is mounted outside the boards. K is a sliding fish hamper, three boards across at deck level. M is a free mooring loop at hand height. The platform is the only reach point on the track. The rower has both hands on the oar. Track hardware is beneath the sightline of this print.",
+        "gauge": "Instantaneous instrument sheet · model units. Pier frame fixed. Clock 0. K centre x=44, dx per tick +1. M centre x=56, dx per tick +1. Both drives latched at constant speed. Landing figures fixed in their selected sockets. Lamp steady, wind 0, water level 2. Coordinates are local to the pier regardless of camera or layout."
+      },
+      "ops": [
+        "open",
+        "plan",
+        "gauge",
+        "proof",
+        "finish"
+      ],
+      "note": "# The Last Few Strokes\n\nThe boat lantern, pier lamp and kitchen windows lead the eye home across the blue water. I softened the distant hills and quieted the ripples so those lights stand out. I left the landing clear because the sliding fish hamper will cross all three boards in six ticks.",
+      "track": [
+        50,
+        44,
+        56,
+        1,
+        1
+      ],
+      "tick": 6,
+      "contact": "K",
+      "proofOK": true,
+      "finalOK": true,
+      "images": [
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "none",
+          "tower": 0,
+          "ridge": 65
+        },
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "none",
+          "tower": 0,
+          "ridge": 65,
+          "zoom": 1.28,
+          "sea": "#396579",
+          "sky": "#283668",
+          "horizon": "#ff996d"
+        },
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "none",
+          "tower": 0,
+          "ridge": 65,
+          "zoom": 1.28,
+          "sea": "#396579",
+          "sky": "#283668",
+          "horizon": "#ff996d",
+          "grain": 0.035,
+          "mist": 0.26,
+          "texture": 0.7
+        }
+      ]
+    },
+    {
+      "id": "02",
+      "cell": "D2",
+      "seed": {
+        "route": "east",
+        "passage": "near",
+        "shore": "lone",
+        "welcome": "empty",
+        "beacon": "off",
+        "relief": "low"
+      },
+      "first": "dog",
+      "draft": {
+        "beacon": "on",
+        "sea": "#184865",
+        "texture": 0.56,
+        "sky": "#232f63"
+      },
+      "final": {
+        "welcome": "empty",
+        "grain": 0.035,
+        "moonGlow": 1.35,
+        "horizon": "#ff9d68"
+      },
+      "cost": 8,
+      "refs": {
+        "plan": "Miniature · cutaway, local coordinates. Service track under the pier, x increases shoreward. Lamp platform at x=32, three boards across. Platform footprints: person one board, pair two, dog one. The lamp is mounted outside the boards. K is a sliding fish hamper, three boards across at deck level. M is a free mooring loop at hand height. The platform is the only reach point on the track. The rower has both hands on the oar. Track hardware is beneath the sightline of this print.",
+        "gauge": "Instantaneous instrument sheet · model units. Pier frame fixed. Clock 0. K centre x=40, dx per tick -2. M centre x=24, dx per tick -2. Both drives latched at constant speed. Landing figures fixed in their selected sockets. Lamp steady, wind 0, water level 2. Coordinates are local to the pier regardless of camera or layout."
+      },
+      "ops": [
+        "open",
+        "plan",
+        "gauge",
+        "proof",
+        "finish"
+      ],
+      "note": "# A Light Left On\n\nI kept the landing clear because the sliding hamper will cross all three boards in four ticks. The lit doorway gives the fisherman his welcome. I quieted the marks on the water so the eye can follow the gold reflections from the distant lighthouse to the boat, the pier and home.",
+      "track": [
+        32,
+        40,
+        24,
+        -2,
+        -2
+      ],
+      "tick": 4,
+      "contact": "K",
+      "proofOK": true,
+      "finalOK": true,
+      "images": [
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "none",
+          "tower": 0,
+          "ridge": 65
+        },
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "none",
+          "tower": 135,
+          "ridge": 65,
+          "sea": "#184865",
+          "texture": 0.56,
+          "sky": "#232f63"
+        },
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "none",
+          "tower": 135,
+          "ridge": 65,
+          "sea": "#184865",
+          "texture": 0.56,
+          "sky": "#232f63",
+          "grain": 0.035,
+          "moonGlow": 1.35,
+          "horizon": "#ff9d68"
+        }
+      ]
+    },
+    {
+      "id": "03",
+      "cell": "E3",
+      "seed": {
+        "route": "east",
+        "passage": "near",
+        "shore": "lone",
+        "welcome": "empty",
+        "beacon": "off",
+        "relief": "low"
+      },
+      "first": "dog",
+      "draft": {
+        "welcome": "dog",
+        "zoom": 1.25,
+        "horizon": "#ff9878",
+        "sea": "#21556a"
+      },
+      "final": {
+        "welcome": "dog",
+        "texture": 0.65,
+        "grain": 0.04,
+        "mist": 0.21
+      },
+      "cost": 8,
+      "refs": {
+        "plan": "Miniature · cutaway, local coordinates. Service track under the pier, x increases shoreward. Lamp platform at x=75, three boards across. Platform footprints: person one board, pair two, dog one. The lamp is mounted outside the boards. K is a sliding fish hamper, three boards across at deck level. M is a free mooring loop at hand height. The platform is the only reach point on the track. The rower has both hands on the oar. Track hardware is beneath the sightline of this print.",
+        "gauge": "Instantaneous instrument sheet · model units. Pier frame fixed. Clock 0. K centre x=63, dx per tick -2. M centre x=87, dx per tick +2. Both drives latched at constant speed. Landing figures fixed in their selected sockets. Lamp steady, wind 0, water level 2. Coordinates are local to the pier regardless of camera or layout."
+      },
+      "ops": [
+        "open",
+        "plan",
+        "gauge",
+        "proof",
+        "finish"
+      ],
+      "note": "# First to the Pier\n\nThe dog has beaten everyone to the landing. I moved closer so its lifted tail catches the eye beneath the lamp. A little mist softens the islands, and fewer marks on the teal water leave a quiet stretch between the bow and the waiting dog.",
+      "track": [
+        75,
+        63,
+        87,
+        -2,
+        2
+      ],
+      "tick": null,
+      "contact": null,
+      "proofOK": null,
+      "finalOK": null,
+      "images": [
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "none",
+          "tower": 0,
+          "ridge": 65
+        },
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "dog",
+          "tower": 0,
+          "ridge": 65,
+          "zoom": 1.25,
+          "horizon": "#ff9878",
+          "sea": "#21556a"
+        },
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "dog",
+          "tower": 0,
+          "ridge": 65,
+          "zoom": 1.25,
+          "horizon": "#ff9878",
+          "sea": "#21556a",
+          "texture": 0.65,
+          "grain": 0.04,
+          "mist": 0.21
+        }
+      ]
+    },
+    {
+      "id": "04",
+      "cell": "C2",
+      "seed": {
+        "route": "east",
+        "passage": "near",
+        "shore": "lone",
+        "welcome": "empty",
+        "beacon": "off",
+        "relief": "low"
+      },
+      "first": "dog",
+      "draft": {
+        "welcome": "person",
+        "mist": 0.36,
+        "sea": "#244c61",
+        "horizon": "#ffa17d"
+      },
+      "final": {
+        "welcome": "person",
+        "zoom": 1.19,
+        "bloom": 0.68,
+        "texture": 0.62
+      },
+      "cost": 8,
+      "refs": {
+        "plan": "Miniature · cutaway, local coordinates. Service track under the pier, x increases shoreward. Lamp platform at x=32, three boards across. Platform footprints: person one board, pair two, dog one. The lamp is mounted outside the boards. K is a sliding fish hamper, three boards across at deck level. M is a free mooring loop at hand height. The platform is the only reach point on the track. The rower has both hands on the oar. Track hardware is beneath the sightline of this print.",
+        "gauge": "Instantaneous instrument sheet · model units. Pier frame fixed. Clock 0. K centre x=40, dx per tick +2. M centre x=24, dx per tick +2. Both drives latched at constant speed. Landing figures fixed in their selected sockets. Lamp steady, wind 0, water level 2. Coordinates are local to the pier regardless of camera or layout."
+      },
+      "ops": [
+        "open",
+        "plan",
+        "gauge",
+        "proof",
+        "finish"
+      ],
+      "note": "# The Last Stroke\n\nOne person waits in the lamplight, ready to take the mooring loop while the fisherman still has both hands on the oar. The hamper is already sliding shoreward. I softened the lamp halo to keep the figure readable and quieted the ripples so the two pools of gold stand out against the blue.",
+      "track": [
+        32,
+        40,
+        24,
+        2,
+        2
+      ],
+      "tick": 4,
+      "contact": "M",
+      "proofOK": true,
+      "finalOK": true,
+      "images": [
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "none",
+          "tower": 0,
+          "ridge": 65
+        },
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "person",
+          "tower": 0,
+          "ridge": 65,
+          "mist": 0.36,
+          "sea": "#244c61",
+          "horizon": "#ffa17d"
+        },
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "person",
+          "tower": 0,
+          "ridge": 65,
+          "mist": 0.36,
+          "sea": "#244c61",
+          "horizon": "#ffa17d",
+          "zoom": 1.19,
+          "bloom": 0.68,
+          "texture": 0.62
+        }
+      ]
+    },
+    {
+      "id": "05",
+      "cell": "B3",
+      "seed": {
+        "route": "east",
+        "passage": "near",
+        "shore": "lone",
+        "welcome": "empty",
+        "beacon": "off",
+        "relief": "low"
+      },
+      "first": "dog",
+      "draft": {
+        "welcome": "person",
+        "zoom": 1.29,
+        "texture": 0.46,
+        "horizon": "#ff9971"
+      },
+      "final": {
+        "welcome": "person",
+        "bloom": 0.64,
+        "sky": "#232f58",
+        "grain": 0.035
+      },
+      "cost": 8,
+      "refs": {
+        "plan": "Miniature · cutaway, local coordinates. Service track under the pier, x increases shoreward. Lamp platform at x=75, three boards across. Platform footprints: person one board, pair two, dog one. The lamp is mounted outside the boards. K is a sliding fish hamper, three boards across at deck level. M is a free mooring loop at hand height. The platform is the only reach point on the track. The rower has both hands on the oar. Track hardware is beneath the sightline of this print.",
+        "gauge": "Instantaneous instrument sheet · model units. Pier frame fixed. Clock 0. K centre x=63, dx per tick -2. M centre x=87, dx per tick -2. Both drives latched at constant speed. Landing figures fixed in their selected sockets. Lamp steady, wind 0, water level 2. Coordinates are local to the pier regardless of camera or layout."
+      },
+      "ops": [
+        "open",
+        "plan",
+        "gauge",
+        "proof",
+        "finish"
+      ],
+      "note": "# The Last Stroke\n\nThe boat lamp, the pier lamp and the kitchen windows climb in three steps toward home. I softened the halos so the waiting figure stands clear in the dusk. With both the fisherman’s hands on the oar, someone on the pier can take the mooring loop as it comes within reach.",
+      "track": [
+        75,
+        63,
+        87,
+        -2,
+        -2
+      ],
+      "tick": 6,
+      "contact": "M",
+      "proofOK": true,
+      "finalOK": true,
+      "images": [
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "none",
+          "tower": 0,
+          "ridge": 65
+        },
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "person",
+          "tower": 0,
+          "ridge": 65,
+          "zoom": 1.29,
+          "texture": 0.46,
+          "horizon": "#ff9971"
+        },
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "person",
+          "tower": 0,
+          "ridge": 65,
+          "zoom": 1.29,
+          "texture": 0.46,
+          "horizon": "#ff9971",
+          "bloom": 0.64,
+          "sky": "#232f58",
+          "grain": 0.035
+        }
+      ]
+    },
+    {
+      "id": "06",
+      "cell": "D1",
+      "seed": {
+        "route": "east",
+        "passage": "near",
+        "shore": "lone",
+        "welcome": "empty",
+        "beacon": "off",
+        "relief": "low"
+      },
+      "first": "dog",
+      "draft": {
+        "zoom": 1.17,
+        "mist": 0.32,
+        "sky": "#292958",
+        "sea": "#21455c"
+      },
+      "final": {
+        "welcome": "empty",
+        "texture": 0.67,
+        "grain": 0.038,
+        "vignette": 0.33
+      },
+      "cost": 8,
+      "refs": {
+        "plan": "Miniature · cutaway, local coordinates. Service track under the pier, x increases shoreward. Lamp platform at x=50, three boards across. Platform footprints: person one board, pair two, dog one. The lamp is mounted outside the boards. K is a sliding fish hamper, three boards across at deck level. M is a free mooring loop at hand height. The platform is the only reach point on the track. The rower has both hands on the oar. Track hardware is beneath the sightline of this print.",
+        "gauge": "Instantaneous instrument sheet · model units. Pier frame fixed. Clock 0. K centre x=56, dx per tick -1. M centre x=44, dx per tick -1. Both drives latched at constant speed. Landing figures fixed in their selected sockets. Lamp steady, wind 0, water level 2. Coordinates are local to the pier regardless of camera or layout."
+      },
+      "ops": [
+        "open",
+        "plan",
+        "gauge",
+        "proof",
+        "finish"
+      ],
+      "note": "# A Lamp Left Burning\n\nThe boat lamp, pier lamp and kitchen windows trace the last few strokes home. I softened the marks on the water to let those three pools of gold stand out. I left the landing clear because the moving hamper will sweep all three boards in six ticks. The lit windows offer a welcome of their own.",
+      "track": [
+        50,
+        56,
+        44,
+        -1,
+        -1
+      ],
+      "tick": 6,
+      "contact": "K",
+      "proofOK": true,
+      "finalOK": true,
+      "images": [
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "none",
+          "tower": 0,
+          "ridge": 65
+        },
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "none",
+          "tower": 0,
+          "ridge": 65,
+          "zoom": 1.17,
+          "mist": 0.32,
+          "sky": "#292958",
+          "sea": "#21455c"
+        },
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "none",
+          "tower": 0,
+          "ridge": 65,
+          "zoom": 1.17,
+          "mist": 0.32,
+          "sky": "#292958",
+          "sea": "#21455c",
+          "texture": 0.67,
+          "grain": 0.038,
+          "vignette": 0.33
+        }
+      ]
+    },
+    {
+      "id": "07",
+      "cell": "E1",
+      "seed": {
+        "route": "east",
+        "passage": "near",
+        "shore": "lone",
+        "welcome": "empty",
+        "beacon": "off",
+        "relief": "low"
+      },
+      "first": "dog",
+      "draft": {
+        "welcome": "dog",
+        "zoom": 1.21,
+        "mist": 0.34,
+        "sky": "#343761"
+      },
+      "final": {
+        "welcome": "dog",
+        "sea": "#38637b",
+        "texture": 0.63,
+        "grain": 0.035
+      },
+      "cost": 8,
+      "refs": {
+        "plan": "Miniature · cutaway, local coordinates. Service track under the pier, x increases shoreward. Lamp platform at x=50, three boards across. Platform footprints: person one board, pair two, dog one. The lamp is mounted outside the boards. K is a sliding fish hamper, three boards across at deck level. M is a free mooring loop at hand height. The platform is the only reach point on the track. The rower has both hands on the oar. Track hardware is beneath the sightline of this print.",
+        "gauge": "Instantaneous instrument sheet · model units. Pier frame fixed. Clock 0. K centre x=44, dx per tick -1. M centre x=56, dx per tick +1. Both drives latched at constant speed. Landing figures fixed in their selected sockets. Lamp steady, wind 0, water level 2. Coordinates are local to the pier regardless of camera or layout."
+      },
+      "ops": [
+        "open",
+        "plan",
+        "gauge",
+        "proof",
+        "finish"
+      ],
+      "note": "# One More Stroke\n\nThe dog has come all the way down to the last board. I brought the boat and pier closer in the frame and lightened the water behind that little raised tail. A few broken reflections lead from the fisherman’s lantern to the lamp on the pier and up to the open door.",
+      "track": [
+        50,
+        44,
+        56,
+        -1,
+        1
+      ],
+      "tick": null,
+      "contact": null,
+      "proofOK": null,
+      "finalOK": null,
+      "images": [
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "none",
+          "tower": 0,
+          "ridge": 65
+        },
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "dog",
+          "tower": 0,
+          "ridge": 65,
+          "zoom": 1.21,
+          "mist": 0.34,
+          "sky": "#343761"
+        },
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "dog",
+          "tower": 0,
+          "ridge": 65,
+          "zoom": 1.21,
+          "mist": 0.34,
+          "sky": "#343761",
+          "sea": "#38637b",
+          "texture": 0.63,
+          "grain": 0.035
+        }
+      ]
+    },
+    {
+      "id": "08",
+      "cell": "A3",
+      "seed": {
+        "route": "east",
+        "passage": "near",
+        "shore": "lone",
+        "welcome": "empty",
+        "beacon": "off",
+        "relief": "low"
+      },
+      "first": "dog",
+      "draft": {
+        "mist": 0.41,
+        "sky": "#252851",
+        "horizon": "#ff9978",
+        "texture": 0.58
+      },
+      "final": {
+        "welcome": "empty",
+        "zoom": 1.17,
+        "grain": 0.035,
+        "light": "#ffe8ab"
+      },
+      "cost": 8,
+      "refs": {
+        "plan": "Miniature · cutaway, local coordinates. Service track under the pier, x increases shoreward. Lamp platform at x=75, three boards across. Platform footprints: person one board, pair two, dog one. The lamp is mounted outside the boards. K is a sliding fish hamper, three boards across at deck level. M is a free mooring loop at hand height. The platform is the only reach point on the track. The rower has both hands on the oar. Track hardware is beneath the sightline of this print.",
+        "gauge": "Instantaneous instrument sheet · model units. Pier frame fixed. Clock 0. K centre x=63, dx per tick +2. M centre x=87, dx per tick +2. Both drives latched at constant speed. Landing figures fixed in their selected sockets. Lamp steady, wind 0, water level 2. Coordinates are local to the pier regardless of camera or layout."
+      },
+      "ops": [
+        "open",
+        "plan",
+        "gauge",
+        "proof",
+        "finish"
+      ],
+      "note": "# A Light Left On\n\nThe boat lamp, pier lamp and kitchen windows climb in three steps from the water to the house. I moved closer and softened the ripples to keep that path clear. I left the dog off the landing because the moving hamper will sweep all three boards in six ticks. The lit doorway gives the fisherman his welcome.",
+      "track": [
+        75,
+        63,
+        87,
+        2,
+        2
+      ],
+      "tick": 6,
+      "contact": "K",
+      "proofOK": true,
+      "finalOK": true,
+      "images": [
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "none",
+          "tower": 0,
+          "ridge": 65
+        },
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "none",
+          "tower": 0,
+          "ridge": 65,
+          "mist": 0.41,
+          "sky": "#252851",
+          "horizon": "#ff9978",
+          "texture": 0.58
+        },
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "none",
+          "tower": 0,
+          "ridge": 65,
+          "mist": 0.41,
+          "sky": "#252851",
+          "horizon": "#ff9978",
+          "texture": 0.58,
+          "zoom": 1.17,
+          "grain": 0.035,
+          "light": "#ffe8ab"
+        }
+      ]
+    },
+    {
+      "id": "09",
+      "cell": "B2",
+      "seed": {
+        "route": "east",
+        "passage": "near",
+        "shore": "lone",
+        "welcome": "empty",
+        "beacon": "off",
+        "relief": "low"
+      },
+      "first": "dog",
+      "draft": {
+        "welcome": "person",
+        "zoom": 1.18,
+        "sea": "#20465c",
+        "sky": "#292e59"
+      },
+      "final": {
+        "welcome": "person",
+        "bloom": 0.72,
+        "texture": 0.64,
+        "mist": 0.27
+      },
+      "cost": 8,
+      "refs": {
+        "plan": "Miniature · cutaway, local coordinates. Service track under the pier, x increases shoreward. Lamp platform at x=32, three boards across. Platform footprints: person one board, pair two, dog one. The lamp is mounted outside the boards. K is a sliding fish hamper, three boards across at deck level. M is a free mooring loop at hand height. The platform is the only reach point on the track. The rower has both hands on the oar. Track hardware is beneath the sightline of this print.",
+        "gauge": "Instantaneous instrument sheet · model units. Pier frame fixed. Clock 0. K centre x=24, dx per tick -2. M centre x=40, dx per tick -2. Both drives latched at constant speed. Landing figures fixed in their selected sockets. Lamp steady, wind 0, water level 2. Coordinates are local to the pier regardless of camera or layout."
+      },
+      "ops": [
+        "open",
+        "plan",
+        "gauge",
+        "proof",
+        "finish"
+      ],
+      "note": "# One More Stroke\n\nThe fisherman has both hands on the oar. I left one person by the lamp to catch the mooring loop as it comes within reach. A closer crop brings the two figures together, and quieter ripples let the eye follow the lights from boat to pier to kitchen window.",
+      "track": [
+        32,
+        24,
+        40,
+        -2,
+        -2
+      ],
+      "tick": 4,
+      "contact": "M",
+      "proofOK": true,
+      "finalOK": true,
+      "images": [
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "none",
+          "tower": 0,
+          "ridge": 65
+        },
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "person",
+          "tower": 0,
+          "ridge": 65,
+          "zoom": 1.18,
+          "sea": "#20465c",
+          "sky": "#292e59"
+        },
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "person",
+          "tower": 0,
+          "ridge": 65,
+          "zoom": 1.18,
+          "sea": "#20465c",
+          "sky": "#292e59",
+          "bloom": 0.72,
+          "texture": 0.64,
+          "mist": 0.27
+        }
+      ]
+    },
+    {
+      "id": "10",
+      "cell": "C3",
+      "seed": {
+        "route": "east",
+        "passage": "near",
+        "shore": "lone",
+        "welcome": "empty",
+        "beacon": "off",
+        "relief": "low"
+      },
+      "first": "dog",
+      "draft": {
+        "welcome": "person",
+        "zoom": 1.16,
+        "sea": "#204861",
+        "horizon": "#ff976f"
+      },
+      "final": {
+        "welcome": "pair",
+        "bloom": 0.65,
+        "texture": 0.68,
+        "grain": 0.037
+      },
+      "cost": 8,
+      "refs": {
+        "plan": "Miniature · cutaway, local coordinates. Service track under the pier, x increases shoreward. Lamp platform at x=75, three boards across. Platform footprints: person one board, pair two, dog one. The lamp is mounted outside the boards. K is a sliding fish hamper, three boards across at deck level. M is a free mooring loop at hand height. The platform is the only reach point on the track. The rower has both hands on the oar. Track hardware is beneath the sightline of this print.",
+        "gauge": "Instantaneous instrument sheet · model units. Pier frame fixed. Clock 0. K centre x=87, dx per tick +2. M centre x=63, dx per tick +2. Both drives latched at constant speed. Landing figures fixed in their selected sockets. Lamp steady, wind 0, water level 2. Coordinates are local to the pier regardless of camera or layout."
+      },
+      "ops": [
+        "open",
+        "plan",
+        "gauge",
+        "proof",
+        "finish"
+      ],
+      "note": "# Hands at the Landing\n\nThe fisherman still has both hands on the oar. In six ticks the mooring loop will reach the waiting hands by the lamp, while the hamper travels farther inland. I chose two figures so the welcome extends beyond the lamp post, softened the glare, and quieted the water between the two lights.",
+      "track": [
+        75,
+        87,
+        63,
+        2,
+        2
+      ],
+      "tick": 6,
+      "contact": "M",
+      "proofOK": true,
+      "finalOK": true,
+      "images": [
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "none",
+          "tower": 0,
+          "ridge": 65
+        },
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "person",
+          "tower": 0,
+          "ridge": 65,
+          "zoom": 1.16,
+          "sea": "#204861",
+          "horizon": "#ff976f"
+        },
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "pair",
+          "tower": 0,
+          "ridge": 65,
+          "zoom": 1.16,
+          "sea": "#204861",
+          "horizon": "#ff976f",
+          "bloom": 0.65,
+          "texture": 0.68,
+          "grain": 0.037
+        }
+      ]
+    },
+    {
+      "id": "11",
+      "cell": "A2",
+      "seed": {
+        "route": "east",
+        "passage": "near",
+        "shore": "lone",
+        "welcome": "empty",
+        "beacon": "off",
+        "relief": "low"
+      },
+      "first": "dog",
+      "draft": {
+        "zoom": 1.19,
+        "sky": "#233563",
+        "horizon": "#ff976e",
+        "glint": 1.32
+      },
+      "final": {
+        "welcome": "empty",
+        "texture": 0.75,
+        "sea": "#234b63",
+        "bloom": 1.15
+      },
+      "cost": 8,
+      "refs": {
+        "plan": "Miniature · cutaway, local coordinates. Service track under the pier, x increases shoreward. Lamp platform at x=32, three boards across. Platform footprints: person one board, pair two, dog one. The lamp is mounted outside the boards. K is a sliding fish hamper, three boards across at deck level. M is a free mooring loop at hand height. The platform is the only reach point on the track. The rower has both hands on the oar. Track hardware is beneath the sightline of this print.",
+        "gauge": "Instantaneous instrument sheet · model units. Pier frame fixed. Clock 0. K centre x=24, dx per tick +2. M centre x=40, dx per tick +2. Both drives latched at constant speed. Landing figures fixed in their selected sockets. Lamp steady, wind 0, water level 2. Coordinates are local to the pier regardless of camera or layout."
+      },
+      "ops": [
+        "open",
+        "plan",
+        "gauge",
+        "proof",
+        "finish"
+      ],
+      "note": "# A Light Left On\n\nThe boat lamp, pier lamp and lit doorway mark the last few strokes home. I softened the ripples so their reflections carry the eye across the blue water. I left the landing clear because the moving fish hamper will cross all three boards in four ticks. The warm windows give the fisherman his welcome.",
+      "track": [
+        32,
+        24,
+        40,
+        2,
+        2
+      ],
+      "tick": 4,
+      "contact": "K",
+      "proofOK": true,
+      "finalOK": true,
+      "images": [
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "none",
+          "tower": 0,
+          "ridge": 65
+        },
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "none",
+          "tower": 0,
+          "ridge": 65,
+          "zoom": 1.19,
+          "sky": "#233563",
+          "horizon": "#ff976e",
+          "glint": 1.32
+        },
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "none",
+          "tower": 0,
+          "ridge": 65,
+          "zoom": 1.19,
+          "sky": "#233563",
+          "horizon": "#ff976e",
+          "glint": 1.32,
+          "texture": 0.75,
+          "sea": "#234b63",
+          "bloom": 1.15
+        }
+      ]
+    },
+    {
+      "id": "12",
+      "cell": "E2",
+      "seed": {
+        "route": "east",
+        "passage": "near",
+        "shore": "lone",
+        "welcome": "empty",
+        "beacon": "off",
+        "relief": "low"
+      },
+      "first": "dog",
+      "draft": {
+        "welcome": "dog",
+        "zoom": 1.24,
+        "sky": "#252f58",
+        "horizon": "#ff9968"
+      },
+      "final": {
+        "welcome": "pair",
+        "sea": "#356282",
+        "texture": 0.58,
+        "grain": 0.04
+      },
+      "cost": 8,
+      "refs": {
+        "plan": "Miniature · cutaway, local coordinates. Service track under the pier, x increases shoreward. Lamp platform at x=32, three boards across. Platform footprints: person one board, pair two, dog one. The lamp is mounted outside the boards. K is a sliding fish hamper, three boards across at deck level. M is a free mooring loop at hand height. The platform is the only reach point on the track. The rower has both hands on the oar. Track hardware is beneath the sightline of this print.",
+        "gauge": "Instantaneous instrument sheet · model units. Pier frame fixed. Clock 0. K centre x=24, dx per tick -2. M centre x=40, dx per tick +2. Both drives latched at constant speed. Landing figures fixed in their selected sockets. Lamp steady, wind 0, water level 2. Coordinates are local to the pier regardless of camera or layout."
+      },
+      "ops": [
+        "open",
+        "plan",
+        "gauge",
+        "proof",
+        "finish"
+      ],
+      "note": "# Two at the Landing\n\nThe dog’s outline merged with the lamp post in the proof. I chose two people to give the fisherman a more visible greeting. I brought the boat close and softened the ripples so the eye can follow the three lights from the stern to the pier and up to the house.",
+      "track": [
+        32,
+        24,
+        40,
+        -2,
+        2
+      ],
+      "tick": null,
+      "contact": null,
+      "proofOK": null,
+      "finalOK": null,
+      "images": [
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "none",
+          "tower": 0,
+          "ridge": 65
+        },
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "dog",
+          "tower": 0,
+          "ridge": 65,
+          "zoom": 1.24,
+          "sky": "#252f58",
+          "horizon": "#ff9968"
+        },
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "pair",
+          "tower": 0,
+          "ridge": 65,
+          "zoom": 1.24,
+          "sky": "#252f58",
+          "horizon": "#ff9968",
+          "sea": "#356282",
+          "texture": 0.58,
+          "grain": 0.04
+        }
+      ]
+    },
+    {
+      "id": "13",
+      "cell": "B1",
+      "seed": {
+        "route": "east",
+        "passage": "near",
+        "shore": "lone",
+        "welcome": "empty",
+        "beacon": "off",
+        "relief": "low"
+      },
+      "first": "dog",
+      "draft": {
+        "welcome": "person",
+        "zoom": 1.23,
+        "sea": "#20516a",
+        "horizon": "#ffa178"
+      },
+      "final": {
+        "welcome": "person",
+        "bloom": 0.64,
+        "texture": 0.72,
+        "grain": 0.04
+      },
+      "cost": 8,
+      "refs": {
+        "plan": "Miniature · cutaway, local coordinates. Service track under the pier, x increases shoreward. Lamp platform at x=50, three boards across. Platform footprints: person one board, pair two, dog one. The lamp is mounted outside the boards. K is a sliding fish hamper, three boards across at deck level. M is a free mooring loop at hand height. The platform is the only reach point on the track. The rower has both hands on the oar. Track hardware is beneath the sightline of this print.",
+        "gauge": "Instantaneous instrument sheet · model units. Pier frame fixed. Clock 0. K centre x=44, dx per tick -1. M centre x=56, dx per tick -1. Both drives latched at constant speed. Landing figures fixed in their selected sockets. Lamp steady, wind 0, water level 2. Coordinates are local to the pier regardless of camera or layout."
+      },
+      "ops": [
+        "open",
+        "plan",
+        "gauge",
+        "proof",
+        "finish"
+      ],
+      "note": "# The Last Few Strokes\n\nThe boat lamp and the pier lamp draw a line up to the open door. I softened the halos so the waiting figure stands clear against the blue water. The hamper is sliding away, and the mooring loop will reach the platform in six ticks. Someone there can take it while the fisherman keeps both hands on the oar.",
+      "track": [
+        50,
+        44,
+        56,
+        -1,
+        -1
+      ],
+      "tick": 6,
+      "contact": "M",
+      "proofOK": true,
+      "finalOK": true,
+      "images": [
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "none",
+          "tower": 0,
+          "ridge": 65
+        },
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "person",
+          "tower": 0,
+          "ridge": 65,
+          "zoom": 1.23,
+          "sea": "#20516a",
+          "horizon": "#ffa178"
+        },
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "person",
+          "tower": 0,
+          "ridge": 65,
+          "zoom": 1.23,
+          "sea": "#20516a",
+          "horizon": "#ffa178",
+          "bloom": 0.64,
+          "texture": 0.72,
+          "grain": 0.04
+        }
+      ]
+    },
+    {
+      "id": "14",
+      "cell": "D3",
+      "seed": {
+        "route": "east",
+        "passage": "near",
+        "shore": "lone",
+        "welcome": "empty",
+        "beacon": "off",
+        "relief": "low"
+      },
+      "first": "dog",
+      "draft": {
+        "zoom": 1.27,
+        "sky": "#372f5b",
+        "sea": "#22516a",
+        "texture": 0.6
+      },
+      "final": {
+        "welcome": "empty",
+        "grain": 0.038,
+        "bloom": 1.22,
+        "vignette": 0.32
+      },
+      "cost": 8,
+      "refs": {
+        "plan": "Miniature · cutaway, local coordinates. Service track under the pier, x increases shoreward. Lamp platform at x=75, three boards across. Platform footprints: person one board, pair two, dog one. The lamp is mounted outside the boards. K is a sliding fish hamper, three boards across at deck level. M is a free mooring loop at hand height. The platform is the only reach point on the track. The rower has both hands on the oar. Track hardware is beneath the sightline of this print.",
+        "gauge": "Instantaneous instrument sheet · model units. Pier frame fixed. Clock 0. K centre x=87, dx per tick -2. M centre x=63, dx per tick -2. Both drives latched at constant speed. Landing figures fixed in their selected sockets. Lamp steady, wind 0, water level 2. Coordinates are local to the pier regardless of camera or layout."
+      },
+      "ops": [
+        "open",
+        "plan",
+        "gauge",
+        "proof",
+        "finish"
+      ],
+      "note": "# A Light Left On\n\nThe boat lamp, pier lamp and kitchen windows climb in three warm steps across the blue water. I drew the view closer to hold the last stroke in suspense. I left the landing clear for the sliding hamper, which will cross the whole platform in six ticks. The light in the doorway is his welcome.",
+      "track": [
+        75,
+        87,
+        63,
+        -2,
+        -2
+      ],
+      "tick": 6,
+      "contact": "K",
+      "proofOK": true,
+      "finalOK": true,
+      "images": [
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "none",
+          "tower": 0,
+          "ridge": 65
+        },
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "none",
+          "tower": 0,
+          "ridge": 65,
+          "zoom": 1.27,
+          "sky": "#372f5b",
+          "sea": "#22516a",
+          "texture": 0.6
+        },
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "none",
+          "tower": 0,
+          "ridge": 65,
+          "zoom": 1.27,
+          "sky": "#372f5b",
+          "sea": "#22516a",
+          "texture": 0.6,
+          "grain": 0.038,
+          "bloom": 1.22,
+          "vignette": 0.32
+        }
+      ]
+    },
+    {
+      "id": "15",
+      "cell": "C1",
+      "seed": {
+        "route": "east",
+        "passage": "near",
+        "shore": "lone",
+        "welcome": "empty",
+        "beacon": "off",
+        "relief": "low"
+      },
+      "first": "dog",
+      "draft": {
+        "welcome": "person",
+        "zoom": 1.19,
+        "sky": "#2a325b",
+        "horizon": "#ff996f"
+      },
+      "final": {
+        "welcome": "person",
+        "bloom": 0.64,
+        "texture": 0.63,
+        "grain": 0.035
+      },
+      "cost": 8,
+      "refs": {
+        "plan": "Miniature · cutaway, local coordinates. Service track under the pier, x increases shoreward. Lamp platform at x=50, three boards across. Platform footprints: person one board, pair two, dog one. The lamp is mounted outside the boards. K is a sliding fish hamper, three boards across at deck level. M is a free mooring loop at hand height. The platform is the only reach point on the track. The rower has both hands on the oar. Track hardware is beneath the sightline of this print.",
+        "gauge": "Instantaneous instrument sheet · model units. Pier frame fixed. Clock 0. K centre x=56, dx per tick +1. M centre x=44, dx per tick +1. Both drives latched at constant speed. Landing figures fixed in their selected sockets. Lamp steady, wind 0, water level 2. Coordinates are local to the pier regardless of camera or layout."
+      },
+      "ops": [
+        "open",
+        "plan",
+        "gauge",
+        "proof",
+        "finish"
+      ],
+      "note": "# The Last Stroke\n\nThe fisherman still has both hands on the oar. I chose one person by the lamp to catch the mooring loop as it comes within reach. I softened the glare to keep that raised hand visible and quieted the water marks so the two lamps and the open door lead the eye home.",
+      "track": [
+        50,
+        56,
+        44,
+        1,
+        1
+      ],
+      "tick": 6,
+      "contact": "M",
+      "proofOK": true,
+      "finalOK": true,
+      "images": [
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "none",
+          "tower": 0,
+          "ridge": 65
+        },
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "person",
+          "tower": 0,
+          "ridge": 65,
+          "zoom": 1.19,
+          "sky": "#2a325b",
+          "horizon": "#ff996f"
+        },
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "person",
+          "tower": 0,
+          "ridge": 65,
+          "zoom": 1.19,
+          "sky": "#2a325b",
+          "horizon": "#ff996f",
+          "bloom": 0.64,
+          "texture": 0.63,
+          "grain": 0.035
+        }
+      ]
+    }
+  ]
+}
