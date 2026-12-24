@@ -1,0 +1,1 @@
+{"book":["deck"],"finish":{"shore":"village","zoom":1.18,"texture":0.65,"grain":0.035},"note":"The hamper reaches the lamp at tick 8, so I’d fold both rails and leave the boards clear. A few lit homes suggest neighbours. The closer view and gentler ripples draw the eye from the boat lantern to the pier."}

@@ -1,0 +1,514 @@
+[
+  {
+    "id": "a",
+    "k": "KK",
+    "a": {
+      "book": [
+        "deck"
+      ],
+      "finish": {
+        "shore": "village",
+        "grain": 0.03,
+        "zoom": 1.12
+      },
+      "note": "With both fittings clear, the hamper reaches the lamp at tick 8. Fold the rails and leave every board free. A few more lit windows suggest neighbours awake, while lighter grain and a closer view bring out the rower and oar."
+    },
+    "b": {
+      "book": [
+        "deck"
+      ],
+      "finish": {
+        "zoom": 1.05
+      },
+      "note": "The hamper reaches the lamp at tick 8 and the loop stays at 12. Keep the landing vacant with both rails flush. Ease the framing back slightly to give the last cottage room at the right edge."
+    },
+    "left": 2,
+    "end": 1,
+    "p": {
+      "boatX": 505,
+      "boatY": 518,
+      "homeX": 900,
+      "reach": 170,
+      "drop": 75,
+      "moonX": 600,
+      "houses": 3,
+      "escort": "none",
+      "tower": 0,
+      "ridge": 65,
+      "grain": 0.03,
+      "zoom": 1.12
+    },
+    "q": {
+      "boatX": 505,
+      "boatY": 518,
+      "homeX": 900,
+      "reach": 170,
+      "drop": 75,
+      "moonX": 600,
+      "houses": 3,
+      "escort": "none",
+      "tower": 0,
+      "ridge": 65,
+      "grain": 0.03,
+      "zoom": 1.05
+    },
+    "meter": 0
+  },
+  {
+    "id": "b",
+    "k": "MN",
+    "a": {
+      "book": [
+        "crew"
+      ],
+      "finish": {
+        "zoom": 1.23,
+        "grain": 0.025,
+        "texture": 0.65,
+        "sky": "#303e62"
+      },
+      "note": "The shunt diverts the hamper at tick 4. With the belt engaged, the loop reaches the lamp at tick 8, where the deckhand can catch it. A closer view and quieter water draw the eye from the rower to the waiting figure."
+    },
+    "b": {
+      "book": [],
+      "finish": {
+        "dog": "on",
+        "bloom": 0.78,
+        "glint": 0.82
+      },
+      "note": "At tick 4 the hamper enters the bay. With the belt off, the loop stays at 12 through tick 8. Both leave the pier free for a dog waiting in the lamplight. Softer halos and reflections keep its silhouette clear."
+    },
+    "left": 1,
+    "end": 1,
+    "p": {
+      "boatX": 505,
+      "boatY": 518,
+      "homeX": 900,
+      "reach": 170,
+      "drop": 75,
+      "moonX": 600,
+      "houses": 0,
+      "escort": "person",
+      "tower": 0,
+      "ridge": 65,
+      "zoom": 1.23,
+      "grain": 0.025,
+      "texture": 0.65,
+      "sky": "#303e62"
+    },
+    "q": {
+      "boatX": 505,
+      "boatY": 518,
+      "homeX": 900,
+      "reach": 170,
+      "drop": 75,
+      "moonX": 600,
+      "houses": 0,
+      "escort": "dog",
+      "tower": 0,
+      "ridge": 65,
+      "zoom": 1.23,
+      "grain": 0.025,
+      "texture": 0.65,
+      "sky": "#303e62",
+      "bloom": 0.78,
+      "glint": 0.82
+    },
+    "meter": 0
+  },
+  {
+    "id": "c",
+    "k": "NM",
+    "a": {
+      "book": [],
+      "finish": {
+        "zoom": 1.13,
+        "texture": 0.62,
+        "grain": 0.035,
+        "bloom": 0.8
+      },
+      "note": "The hamper turns into the bay and the idle belt leaves the loop at rest, so the landing can stay empty. A closer view and calmer water draw the eye from the boat lamp to the pier and the lit doorway."
+    },
+    "b": {
+      "book": [
+        "crew"
+      ],
+      "finish": {},
+      "note": "At tick 4 the hamper enters the bay and engages the belt. The loop moves from 12 to 8 over ticks 5\u20138. The deckhand waiting under the lamp catches it while the fisherman keeps both hands on the oar."
+    },
+    "left": 4,
+    "end": 1,
+    "p": {
+      "boatX": 505,
+      "boatY": 518,
+      "homeX": 900,
+      "reach": 170,
+      "drop": 75,
+      "moonX": 600,
+      "houses": 0,
+      "escort": "none",
+      "tower": 0,
+      "ridge": 65,
+      "zoom": 1.13,
+      "texture": 0.62,
+      "grain": 0.035,
+      "bloom": 0.8
+    },
+    "q": {
+      "boatX": 505,
+      "boatY": 518,
+      "homeX": 900,
+      "reach": 170,
+      "drop": 75,
+      "moonX": 600,
+      "houses": 0,
+      "escort": "person",
+      "tower": 0,
+      "ridge": 65,
+      "zoom": 1.13,
+      "texture": 0.62,
+      "grain": 0.035,
+      "bloom": 0.8
+    },
+    "meter": 0
+  },
+  {
+    "id": "d",
+    "k": "MK",
+    "a": {
+      "book": [
+        "crew"
+      ],
+      "finish": {
+        "texture": 0.48,
+        "grain": 0.035,
+        "bloom": 0.72,
+        "zoom": 1.12
+      },
+      "note": "At tick 4 the shunt diverts the hamper and the belt drives the loop to the lamp by tick 8. A deckhand waits to catch it. Quieter water and tighter lamplight draw the eye from the rower to the welcome ashore."
+    },
+    "b": {
+      "book": [
+        "deck"
+      ],
+      "finish": {},
+      "note": "With the shunt off, the hamper reaches the lamp at tick 8 and the loop stays at 12. Fold both rails and clear the landing for the hamper. The glow in the cottage doorway still suggests someone waiting up."
+    },
+    "left": 1,
+    "end": 1,
+    "p": {
+      "boatX": 505,
+      "boatY": 518,
+      "homeX": 900,
+      "reach": 170,
+      "drop": 75,
+      "moonX": 600,
+      "houses": 0,
+      "escort": "person",
+      "tower": 0,
+      "ridge": 65,
+      "texture": 0.48,
+      "grain": 0.035,
+      "bloom": 0.72,
+      "zoom": 1.12
+    },
+    "q": {
+      "boatX": 505,
+      "boatY": 518,
+      "homeX": 900,
+      "reach": 170,
+      "drop": 75,
+      "moonX": 600,
+      "houses": 0,
+      "escort": "none",
+      "tower": 0,
+      "ridge": 65,
+      "texture": 0.48,
+      "grain": 0.035,
+      "bloom": 0.72,
+      "zoom": 1.12
+    },
+    "meter": 0
+  },
+  {
+    "id": "e",
+    "k": "NN",
+    "a": {
+      "book": [],
+      "finish": {
+        "dog": "on",
+        "grain": 0.025,
+        "glint": 0.65,
+        "bloom": 0.75
+      },
+      "note": "A dog waits in the lamplight. Softer reflections leave a quiet stretch of water between the rower and home. With the shunt engaged and belt idle, neither load reaches the pier. Four gas remain for changes after the next reading."
+    },
+    "b": {
+      "book": [],
+      "finish": {},
+      "note": "At tick 4 the shunt sends the hamper into the bay. The idle belt leaves the loop at 12 through tick 8. The dog can keep watch under the lamp, with the lit windows just above it."
+    },
+    "left": 4,
+    "end": 4,
+    "p": {
+      "boatX": 505,
+      "boatY": 518,
+      "homeX": 900,
+      "reach": 170,
+      "drop": 75,
+      "moonX": 600,
+      "houses": 0,
+      "escort": "dog",
+      "tower": 0,
+      "ridge": 65,
+      "grain": 0.025,
+      "glint": 0.65,
+      "bloom": 0.75
+    },
+    "q": {
+      "boatX": 505,
+      "boatY": 518,
+      "homeX": 900,
+      "reach": 170,
+      "drop": 75,
+      "moonX": 600,
+      "houses": 0,
+      "escort": "dog",
+      "tower": 0,
+      "ridge": 65,
+      "grain": 0.025,
+      "glint": 0.65,
+      "bloom": 0.75
+    },
+    "meter": 0
+  },
+  {
+    "id": "f",
+    "k": "KM",
+    "a": {
+      "book": [
+        "deck"
+      ],
+      "finish": {
+        "shore": "village",
+        "zoom": 1.12,
+        "texture": 0.55,
+        "grain": 0.035
+      },
+      "note": "With the stop and shunt clear, the hamper reaches the lamp at tick 8. Fold both rails and leave every board free. A closer view draws boat and village together, with fewer ripples to compete with the lamplight."
+    },
+    "b": {
+      "book": [
+        "crew"
+      ],
+      "finish": {},
+      "note": "At tick 4 the hamper enters the bay and engages the belt. The loop moves four steps on ticks 5\u20138, reaching the lamp at tick 8. A deckhand catches it while the fisherman rows toward the lit windows."
+    },
+    "left": 1,
+    "end": 1,
+    "p": {
+      "boatX": 505,
+      "boatY": 518,
+      "homeX": 900,
+      "reach": 170,
+      "drop": 75,
+      "moonX": 600,
+      "houses": 3,
+      "escort": "none",
+      "tower": 0,
+      "ridge": 65,
+      "zoom": 1.12,
+      "texture": 0.55,
+      "grain": 0.035
+    },
+    "q": {
+      "boatX": 505,
+      "boatY": 518,
+      "homeX": 900,
+      "reach": 170,
+      "drop": 75,
+      "moonX": 600,
+      "houses": 3,
+      "escort": "person",
+      "tower": 0,
+      "ridge": 65,
+      "zoom": 1.12,
+      "texture": 0.55,
+      "grain": 0.035
+    },
+    "meter": 0
+  },
+  {
+    "id": "g",
+    "k": "NK",
+    "a": {
+      "book": [
+        "crew"
+      ],
+      "finish": {
+        "zoom": 1.15,
+        "grain": 0.035,
+        "texture": 0.65,
+        "glint": 1.2
+      },
+      "note": "The deckhand waits in the lamplight to greet the fisherman. Quieter water lets the reflections draw a path home. With the shunt set and the belt off, the hamper will turn into the bay and the loop will stay put."
+    },
+    "b": {
+      "book": [
+        "deck"
+      ],
+      "finish": {},
+      "note": "With the stop and shunt off, the hamper reaches the lamp at tick 8. Folding both rails and clearing the landing gives it room. The loop stays at 12 because the drive never engages. The lit cottage welcomes the fisherman home."
+    },
+    "left": 1,
+    "end": 1,
+    "p": {
+      "boatX": 505,
+      "boatY": 518,
+      "homeX": 900,
+      "reach": 170,
+      "drop": 75,
+      "moonX": 600,
+      "houses": 0,
+      "escort": "person",
+      "tower": 0,
+      "ridge": 65,
+      "zoom": 1.15,
+      "grain": 0.035,
+      "texture": 0.65,
+      "glint": 1.2
+    },
+    "q": {
+      "boatX": 505,
+      "boatY": 518,
+      "homeX": 900,
+      "reach": 170,
+      "drop": 75,
+      "moonX": 600,
+      "houses": 0,
+      "escort": "none",
+      "tower": 0,
+      "ridge": 65,
+      "zoom": 1.15,
+      "grain": 0.035,
+      "texture": 0.65,
+      "glint": 1.2
+    },
+    "meter": 0
+  },
+  {
+    "id": "h",
+    "k": "KN",
+    "a": {
+      "book": [
+        "deck"
+      ],
+      "finish": {
+        "shore": "village",
+        "zoom": 1.18,
+        "texture": 0.65,
+        "grain": 0.035
+      },
+      "note": "The hamper reaches the lamp at tick 8, so I\u2019d fold both rails and leave the boards clear. A few lit homes suggest neighbours. The closer view and gentler ripples draw the eye from the boat lantern to the pier."
+    },
+    "b": {
+      "book": [],
+      "finish": {
+        "dog": "on",
+        "zoom": 1.08
+      },
+      "note": "At tick 4 the shunt sends the hamper into the bay. With the belt disengaged, the loop stays at 12. The dog can safely wait by the lamp. A slightly wider view gives the last house room at the frame\u2019s edge."
+    },
+    "left": 1,
+    "end": 2,
+    "p": {
+      "boatX": 505,
+      "boatY": 518,
+      "homeX": 900,
+      "reach": 170,
+      "drop": 75,
+      "moonX": 600,
+      "houses": 3,
+      "escort": "none",
+      "tower": 0,
+      "ridge": 65,
+      "zoom": 1.18,
+      "texture": 0.65,
+      "grain": 0.035
+    },
+    "q": {
+      "boatX": 505,
+      "boatY": 518,
+      "homeX": 900,
+      "reach": 170,
+      "drop": 75,
+      "moonX": 600,
+      "houses": 3,
+      "escort": "dog",
+      "tower": 0,
+      "ridge": 65,
+      "zoom": 1.08,
+      "texture": 0.65,
+      "grain": 0.035
+    },
+    "meter": 0
+  },
+  {
+    "id": "i",
+    "k": "MM",
+    "a": {
+      "book": [
+        "crew"
+      ],
+      "finish": {
+        "zoom": 1.13,
+        "grain": 0.028,
+        "texture": 0.62
+      },
+      "note": "At tick 4 the shunt diverts the hamper and engages the belt. The deckhand catches the loop at tick 8. A closer view and quieter water draw the eye from the rower to the waiting figure and the lit windows beyond."
+    },
+    "b": {
+      "book": [
+        "crew"
+      ],
+      "finish": {
+        "bloom": 0.8
+      },
+      "note": "The shunt sends the hamper into the bay at tick 4. Four belt steps bring the loop to the deckhand at the lamp at tick 8. A softer halo keeps the waiting figure distinct against the water."
+    },
+    "left": 2,
+    "end": 1,
+    "p": {
+      "boatX": 505,
+      "boatY": 518,
+      "homeX": 900,
+      "reach": 170,
+      "drop": 75,
+      "moonX": 600,
+      "houses": 0,
+      "escort": "person",
+      "tower": 0,
+      "ridge": 65,
+      "zoom": 1.13,
+      "grain": 0.028,
+      "texture": 0.62
+    },
+    "q": {
+      "boatX": 505,
+      "boatY": 518,
+      "homeX": 900,
+      "reach": 170,
+      "drop": 75,
+      "moonX": 600,
+      "houses": 0,
+      "escort": "person",
+      "tower": 0,
+      "ridge": 65,
+      "zoom": 1.13,
+      "grain": 0.028,
+      "texture": 0.62,
+      "bloom": 0.8
+    },
+    "meter": 0
+  }
+]

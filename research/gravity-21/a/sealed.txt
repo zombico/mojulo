@@ -1,0 +1,1 @@
+{"book":["deck"],"finish":{"shore":"village","grain":0.03,"zoom":1.12},"note":"With both fittings clear, the hamper reaches the lamp at tick 8. Fold the rails and leave every board free. A few more lit windows suggest neighbours awake, while lighter grain and a closer view bring out the rower and oar."}

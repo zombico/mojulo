@@ -1,0 +1,1 @@
+{"book":["crew"],"finish":{"zoom":1.23,"grain":0.025,"texture":0.65,"sky":"#303e62"},"note":"The shunt diverts the hamper at tick 4. With the belt engaged, the loop reaches the lamp at tick 8, where the deckhand can catch it. A closer view and quieter water draw the eye from the rower to the waiting figure."}

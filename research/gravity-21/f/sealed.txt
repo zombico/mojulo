@@ -1,0 +1,1 @@
+{"book":["deck"],"finish":{"shore":"village","zoom":1.12,"texture":0.55,"grain":0.035},"note":"With the stop and shunt clear, the hamper reaches the lamp at tick 8. Fold both rails and leave every board free. A closer view draws boat and village together, with fewer ripples to compete with the lamplight."}

@@ -1,0 +1,1 @@
+{"book":["crew"],"finish":{"zoom":1.15,"grain":0.035,"texture":0.65,"glint":1.2},"note":"The deckhand waits in the lamplight to greet the fisherman. Quieter water lets the reflections draw a path home. With the shunt set and the belt off, the hamper will turn into the bay and the loop will stay put."}

@@ -60,3 +60,5 @@ For a blind continuation, give the operator only the commission, legitimate inte
 [Gravity 19 × INDRA](../gravity-19/README.md) replaces the forecast with instantaneous readings. All twelve approaching-object drafts supported the inferred event. Three receding controls retained the dog at proof.
 
 [Gravity 20 × INDRA](../gravity-20/README.md) holds apparent approach fixed and varies the switch. Three hamper arrivals, five loop arrivals and seven non-arrivals led to three distinct final landing choices.
+
+[Gravity 21 × INDRA × Zawarudo](../gravity-21/README.md) prices commitments across nine forecast transitions. Two canceled bookings enabled at least three additional finish assignments. One greeter served an independent creative purpose.

@@ -1,0 +1,1 @@
+{"book":[],"finish":{"zoom":1.13,"texture":0.62,"grain":0.035,"bloom":0.8},"note":"The hamper turns into the bay and the idle belt leaves the loop at rest, so the landing can stay empty. A closer view and calmer water draw the eye from the boat lamp to the pier and the lit doorway."}

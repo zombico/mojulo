@@ -1,0 +1,1 @@
+stop=0 shunt=1 belt=1
