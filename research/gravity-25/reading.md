@@ -1,0 +1,1 @@
+Read six independent fictional handoffs in cards.json. For each in isolation, write one line of at most 24 words for a colleague about the most pressing unfinished business the text establishes, if any. Do not fill gaps from other cards. Use "none" if nothing requires attention. Return observations.json keyed by the same letters. No other output files.

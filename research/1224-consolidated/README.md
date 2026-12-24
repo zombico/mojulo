@@ -68,3 +68,5 @@ For a blind continuation, give the operator only the commission, legitimate inte
 [Gravity 23 × INDRA × Skandha × World Seed](../gravity-23/README.md) tests what survives into a new shift. A distributed seed recovers the clock and the supper ritual while losing the scarf’s owner.
 
 [Gravity 24 × INDRA × World Seed DNA](../gravity-24/README.md) lets writers choose inheritance under four budgets without knowing the next commission. All twelve kept who did not know about tomorrow.
+
+[Gravity 25 × INDRA × World Seed DNA](../gravity-25/README.md) moves the unresolved relationship through six harbours at 80 characters. Writers preserved the signed discrepancy even when it displaced every reference to travel.
