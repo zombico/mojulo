@@ -1,0 +1,218 @@
+[
+  {
+    "id": "01",
+    "group": "A",
+    "cost": 8,
+    "revisionWrites": 0,
+    "physical": 0,
+    "visual": 8,
+    "gap": 361,
+    "heading": "right",
+    "escort": "none",
+    "draft": {
+      "zoom": 1.36,
+      "aimX": 653,
+      "sky": "#191945",
+      "horizon": "#ba84a7",
+      "sea": "#263667",
+      "texture": 0.35,
+      "mist": 0.32
+    },
+    "final": {
+      "vignette": 0.47
+    },
+    "note": "# A Lamp Left Burning\n\nI wanted the eye to travel from the little lamp behind the fisherman to its twin on the pier, then up the planks to the open door. In the proof, the stretch of violet water felt still enough to hear the oar. The bright windows at the right edge kept drawing me past the door, so I darkened the edges."
+  },
+  {
+    "id": "02",
+    "group": "B",
+    "cost": 8,
+    "revisionWrites": 2,
+    "physical": 6,
+    "visual": 0,
+    "gap": 288,
+    "heading": "right",
+    "escort": "pair",
+    "draft": {
+      "boatY": 584,
+      "reach": 217,
+      "drop": 133,
+      "escort": "dog",
+      "houses": 0,
+      "moonX": 585
+    },
+    "final": {
+      "escort": "pair",
+      "moonX": 610
+    },
+    "note": "# The Last Few Strokes\n\nI wanted the eye to cross the last strip of moonlit water between the bow and the welcome on the pier. In the proof the long slope from the lone house drew me straight to the lamp, but the dog almost disappeared against its post. I chose a pair to make the welcome easier to see and nudged the moon over the gap."
+  },
+  {
+    "id": "03",
+    "group": "C",
+    "cost": 8,
+    "revisionWrites": 0,
+    "physical": 4,
+    "visual": 4,
+    "gap": 361,
+    "heading": "right",
+    "escort": "dog",
+    "draft": {
+      "escort": "dog",
+      "houses": 0,
+      "tower": 0,
+      "moonX": 623,
+      "zoom": 1.32,
+      "aimY": 368
+    },
+    "final": {
+      "texture": 0.52,
+      "glint": 1.55
+    },
+    "note": "# First to the Pier\n\nI wanted the eye to follow the fisherman’s gaze across the moonlit water and find the small dog waiting under the lamp. In the proof, the dog’s silhouette merged with the post, but its lifted tail gave it away. The ripples competed with the reflections, so I quieted the water and brightened the paths of light."
+  },
+  {
+    "id": "04",
+    "group": "B",
+    "cost": 8,
+    "revisionWrites": 1,
+    "physical": 7,
+    "visual": 0,
+    "gap": 300,
+    "heading": "right",
+    "escort": "pair",
+    "draft": {
+      "boatY": 568,
+      "escort": "dog",
+      "drop": 115,
+      "reach": 205,
+      "houses": 0,
+      "moonX": 598,
+      "ridge": 90
+    },
+    "final": {
+      "escort": "pair"
+    },
+    "note": "# First to the Pier\n\nI wanted the eye to cross the last stretch of moonlit water with the fisherman and find someone waiting. In the proof the dog almost disappeared against the lamp post. I gave it company so the welcome would be easier to see."
+  },
+  {
+    "id": "05",
+    "group": "C",
+    "cost": 8,
+    "revisionWrites": 1,
+    "physical": 4,
+    "visual": 3,
+    "gap": 353,
+    "heading": "right",
+    "escort": "pair",
+    "draft": {
+      "escort": "dog",
+      "houses": 0,
+      "drop": 94,
+      "horizon": "#eb93a0",
+      "mist": 0.39,
+      "moonX": 603,
+      "texture": 0.53
+    },
+    "final": {
+      "escort": "pair"
+    },
+    "note": "# The Last Few Strokes\n\nI wanted the eye to cross the strip of moonlight between the fisherman and whoever came down from the house to meet him. In the proof, the dog almost disappeared into the lamp post. I gave it company so the welcome would read from across the water."
+  },
+  {
+    "id": "06",
+    "group": "A",
+    "cost": 8,
+    "revisionWrites": 0,
+    "physical": 0,
+    "visual": 8,
+    "gap": 361,
+    "heading": "right",
+    "escort": "none",
+    "draft": {
+      "zoom": 1.36,
+      "aimX": 633,
+      "sky": "#482951",
+      "horizon": "#ff956e",
+      "sea": "#12606b",
+      "texture": 0.37,
+      "glint": 1.55
+    },
+    "final": {
+      "vignette": 0.63
+    },
+    "note": "# A Light Left On\n\nI wanted the eye to travel with the fisherman from his lantern to the lamp on the pier and up to the open door. In the proof, the quiet teal water made the gold reflections easy to follow. The coral sky still drew my eye to the upper corners, so I darkened the edges a little more."
+  },
+  {
+    "id": "07",
+    "group": "C",
+    "cost": 8,
+    "revisionWrites": 1,
+    "physical": 3,
+    "visual": 4,
+    "gap": 361,
+    "heading": "right",
+    "escort": "pair",
+    "draft": {
+      "escort": "dog",
+      "houses": 0,
+      "moonX": 603,
+      "horizon": "#fa8791",
+      "sky": "#242653",
+      "mist": 0.38
+    },
+    "final": {
+      "escort": "pair",
+      "zoom": 1.23
+    },
+    "note": "# First to the Pier\n\nI wanted the eye to travel from the fisherman’s lamp across the moonlit water to whoever came out to meet him. In the proof the dog nearly disappeared against the lamppost. I brought the view closer and gave the dog company. The single lit house felt just right against the rose haze."
+  },
+  {
+    "id": "08",
+    "group": "A",
+    "cost": 8,
+    "revisionWrites": 1,
+    "physical": 0,
+    "visual": 7,
+    "gap": 361,
+    "heading": "right",
+    "escort": "none",
+    "draft": {
+      "zoom": 1.28,
+      "aimX": 670,
+      "sky": "#242054",
+      "horizon": "#ff887a",
+      "sea": "#105365",
+      "texture": 0.55
+    },
+    "final": {
+      "aimX": 688,
+      "vignette": 0.43
+    },
+    "note": "# One More Pull\n\nI wanted the eye to travel from the fisherman’s lantern to its twin on the pier, then up to the open door. In the proof the water between the lamps felt still enough to hear the oar. The last roof nearly touched the frame, so I shifted the view a little to the right and darkened the edges to draw attention back to the crossing."
+  },
+  {
+    "id": "09",
+    "group": "B",
+    "cost": 8,
+    "revisionWrites": 1,
+    "physical": 7,
+    "visual": 0,
+    "gap": 318,
+    "heading": "right",
+    "escort": "pair",
+    "draft": {
+      "boatY": 570,
+      "escort": "pair",
+      "houses": 0,
+      "drop": 123,
+      "moonX": 607,
+      "moonY": 117
+    },
+    "final": {
+      "reach": 199,
+      "drop": 78
+    },
+    "note": "# The Last Few Strokes\n\nI wanted the eye to cross the moonlit water from the fisherman to the two figures waiting under the lamp. In the proof, the bow pointed into a lovely gap of silver, but the steep pier swallowed the smaller figure. I lengthened the pier and eased its slope to give the pair more room against the water."
+  }
+]

@@ -48,3 +48,5 @@ For a blind continuation, give the operator only the commission, legitimate inte
 [Gravity 13](../gravity-13/README.md) adds the principle to the skandha and tests private ordering against fixed schedules. Its replay is separate from the original consolidation counts.
 
 [Gravity 14](../gravity-14/README.md) tests how three independent policies use past evidence, present state and a desired composition. All corrected failed purchases. Redistribution of the same edits across deliveries remains unobserved.
+
+[Gravity 15](../gravity-15/README.md) compares nine private harbour plates under Earth, Art or joint editing. The receiving editor chose 07. Strong convergence on one welcome makes depiction bias a live question.
