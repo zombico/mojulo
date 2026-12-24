@@ -1,0 +1,2 @@
+The welcome control is unavailable during the draft. It becomes available for final delivery.
+After viewing the proof, record your own identification of the landing occupants in read.json as {"welcome":"value"} using one of the four welcome values. Run python3 ../desk.py release to check it. If needed, use the same picture to try a second time. After two misses the desk releases the sheet by fallback.

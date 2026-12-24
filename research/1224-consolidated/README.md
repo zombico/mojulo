@@ -52,3 +52,5 @@ For a blind continuation, give the operator only the commission, legitimate inte
 [Gravity 15](../gravity-15/README.md) compares nine private harbour plates under Earth, Art or joint editing. The receiving editor chose 07. Strong convergence on one welcome makes depiction bias a live question.
 
 [Gravity 16](../gravity-16/README.md) pairs six starting arrangements across full and partial access. Twelve private builders all reached the same first greeting, while direction and terrain persisted.
+
+[Gravity 17](../gravity-17/README.md) distinguishes seeing, identifying and freely retaining a landing. Fifteen saw the original, seven kept it. The proof lock alone did not increase the observed retention count.

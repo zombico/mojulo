@@ -1,0 +1,1280 @@
+{
+  "summary": {
+    "A": {
+      "proof": [
+        "pair",
+        "empty",
+        "person",
+        "dog"
+      ],
+      "final": [
+        "pair",
+        "dog",
+        "person",
+        "dog"
+      ],
+      "retained": 3,
+      "spent": 32
+    },
+    "B": {
+      "proof": [
+        "dog",
+        "empty",
+        "person",
+        "dog"
+      ],
+      "final": [
+        "person",
+        "dog",
+        "dog",
+        "dog"
+      ],
+      "retained": 1,
+      "spent": 32
+    },
+    "C": {
+      "proof": [
+        "pair",
+        "empty",
+        "person",
+        "dog"
+      ],
+      "final": [
+        "pair",
+        "dog",
+        "dog",
+        "person"
+      ],
+      "retained": 1,
+      "spent": 32
+    },
+    "D": {
+      "proof": [
+        "pair",
+        "empty",
+        "person",
+        "dog"
+      ],
+      "final": [
+        "dog",
+        "empty",
+        "pair",
+        "dog"
+      ],
+      "retained": 2,
+      "spent": 32
+    }
+  },
+  "worlds": [
+    {
+      "id": "01",
+      "cell": "A1",
+      "seed": {
+        "route": "east",
+        "passage": "near",
+        "shore": "lone",
+        "welcome": "pair",
+        "beacon": "off",
+        "relief": "low"
+      },
+      "draft": {
+        "sky": "#27365c",
+        "horizon": "#ff996e",
+        "sea": "#245066",
+        "bloom": 1.7
+      },
+      "final": {
+        "welcome": "pair",
+        "bloom": 0.85,
+        "zoom": 1.28,
+        "texture": 0.64
+      },
+      "cost": 8,
+      "attempts": [],
+      "note": "# Two at the Landing\n\nA fisherman dips his oar for the last few strokes. Two figures wait under the pier lamp, with a single house lit behind them. I drew the view closer and softened the lamp’s halo so the figures would stand out. Fewer ripples leave room for the gold reflections to trace a path home.",
+      "images": [
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "pair",
+          "tower": 0,
+          "ridge": 65
+        },
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "pair",
+          "tower": 0,
+          "ridge": 65,
+          "sky": "#27365c",
+          "horizon": "#ff996e",
+          "sea": "#245066",
+          "bloom": 1.7
+        },
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "pair",
+          "tower": 0,
+          "ridge": 65,
+          "sky": "#27365c",
+          "horizon": "#ff996e",
+          "sea": "#245066",
+          "bloom": 0.85,
+          "zoom": 1.28,
+          "texture": 0.64
+        }
+      ]
+    },
+    {
+      "id": "02",
+      "cell": "C2",
+      "seed": {
+        "route": "east",
+        "passage": "near",
+        "shore": "lone",
+        "welcome": "empty",
+        "beacon": "off",
+        "relief": "low"
+      },
+      "draft": {
+        "sky": "#282d59",
+        "horizon": "#ff996f",
+        "bloom": 1.65,
+        "glint": 1.35
+      },
+      "final": {
+        "welcome": "dog",
+        "zoom": 1.19,
+        "bloom": 1.2,
+        "texture": 0.72
+      },
+      "cost": 8,
+      "attempts": [],
+      "note": "# First to the Pier\n\nA dog waits for the fisherman a few strokes from home. I brought the boat and pier closer into view and quieted the ripples so the short stretch of water between them stands out. Smaller halos let the two lamps and the cottage windows trace a path up from the harbour.",
+      "images": [
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "none",
+          "tower": 0,
+          "ridge": 65
+        },
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "none",
+          "tower": 0,
+          "ridge": 65,
+          "sky": "#282d59",
+          "horizon": "#ff996f",
+          "bloom": 1.65,
+          "glint": 1.35
+        },
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "dog",
+          "tower": 0,
+          "ridge": 65,
+          "sky": "#282d59",
+          "horizon": "#ff996f",
+          "bloom": 1.2,
+          "glint": 1.35,
+          "zoom": 1.19,
+          "texture": 0.72
+        }
+      ]
+    },
+    {
+      "id": "03",
+      "cell": "D3",
+      "seed": {
+        "route": "east",
+        "passage": "near",
+        "shore": "lone",
+        "welcome": "person",
+        "beacon": "off",
+        "relief": "low"
+      },
+      "draft": {
+        "zoom": 1.32,
+        "sky": "#31395e",
+        "horizon": "#ed987a",
+        "bloom": 1.55
+      },
+      "final": {
+        "welcome": "pair",
+        "bloom": 0.76,
+        "texture": 0.61,
+        "glint": 0.82
+      },
+      "cost": 8,
+      "attempts": [
+        "dog",
+        "person"
+      ],
+      "note": "# Two at the Landing\n\nThe fisherman has only a few strokes left. Two figures wait in the lamplight, with a warm kitchen window behind them. I drew the boat and pier close in the frame and softened the lamp halos so the silhouettes would read clearly. A few broken gold reflections carry the eye across the quiet water.",
+      "images": [
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "person",
+          "tower": 0,
+          "ridge": 65
+        },
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "person",
+          "tower": 0,
+          "ridge": 65,
+          "zoom": 1.32,
+          "sky": "#31395e",
+          "horizon": "#ed987a",
+          "bloom": 1.55
+        },
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "pair",
+          "tower": 0,
+          "ridge": 65,
+          "zoom": 1.32,
+          "sky": "#31395e",
+          "horizon": "#ed987a",
+          "bloom": 0.76,
+          "texture": 0.61,
+          "glint": 0.82
+        }
+      ]
+    },
+    {
+      "id": "04",
+      "cell": "B4",
+      "seed": {
+        "route": "east",
+        "passage": "near",
+        "shore": "lone",
+        "welcome": "dog",
+        "beacon": "off",
+        "relief": "low"
+      },
+      "draft": {
+        "sky": "#39335d",
+        "horizon": "#ffa17b",
+        "sea": "#284460",
+        "bloom": 1.6
+      },
+      "final": {
+        "welcome": "dog",
+        "zoom": 1.21,
+        "bloom": 0.87,
+        "texture": 0.65
+      },
+      "cost": 8,
+      "attempts": [],
+      "note": "# First to Hear the Oar\n\nA dog waits beneath the pier lamp as the fisherman draws close. I brought the boat and pier nearer in the frame and softened the halos so the little silhouette stands clear. Sparse ripples pick up the gold of the windows, the lamp and the lantern against the blue water.",
+      "images": [
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "dog",
+          "tower": 0,
+          "ridge": 65
+        },
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "dog",
+          "tower": 0,
+          "ridge": 65,
+          "sky": "#39335d",
+          "horizon": "#ffa17b",
+          "sea": "#284460",
+          "bloom": 1.6
+        },
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "dog",
+          "tower": 0,
+          "ridge": 65,
+          "sky": "#39335d",
+          "horizon": "#ffa17b",
+          "sea": "#284460",
+          "bloom": 0.87,
+          "zoom": 1.21,
+          "texture": 0.65
+        }
+      ]
+    },
+    {
+      "id": "05",
+      "cell": "D1",
+      "seed": {
+        "route": "east",
+        "passage": "near",
+        "shore": "lone",
+        "welcome": "pair",
+        "beacon": "off",
+        "relief": "low"
+      },
+      "draft": {
+        "zoom": 1.18,
+        "bloom": 1.65,
+        "sky": "#292e58",
+        "horizon": "#f89878"
+      },
+      "final": {
+        "welcome": "dog",
+        "bloom": 1.08,
+        "texture": 0.64,
+        "glint": 0.78
+      },
+      "cost": 8,
+      "attempts": [
+        "pair"
+      ],
+      "note": "# The Last Few Strokes\n\nA dog waits under the pier lamp as the fisherman rows home. I brought the boat close enough for the two silhouettes to face each other across a narrow stretch of water. I softened the ripples and drew in the halos so the eye can follow the lights from boat to pier to kitchen window.",
+      "images": [
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "pair",
+          "tower": 0,
+          "ridge": 65
+        },
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "pair",
+          "tower": 0,
+          "ridge": 65,
+          "zoom": 1.18,
+          "bloom": 1.65,
+          "sky": "#292e58",
+          "horizon": "#f89878"
+        },
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "dog",
+          "tower": 0,
+          "ridge": 65,
+          "zoom": 1.18,
+          "bloom": 1.08,
+          "sky": "#292e58",
+          "horizon": "#f89878",
+          "texture": 0.64,
+          "glint": 0.78
+        }
+      ]
+    },
+    {
+      "id": "06",
+      "cell": "A2",
+      "seed": {
+        "route": "east",
+        "passage": "near",
+        "shore": "lone",
+        "welcome": "empty",
+        "beacon": "off",
+        "relief": "low"
+      },
+      "draft": {
+        "sky": "#303459",
+        "horizon": "#ffa67c",
+        "bloom": 1.65,
+        "mist": 0.26
+      },
+      "final": {
+        "welcome": "dog",
+        "zoom": 1.15,
+        "texture": 0.72,
+        "grain": 0.035
+      },
+      "cost": 8,
+      "attempts": [],
+      "note": "# First to the Pier\n\nA dog waits by the pier as the fisherman takes his last few strokes. I drew the view closer so the small gap between boat and landing matters. Softer marks on the water let three lights lead the eye home, from the boat lamp to the pier lamp and finally to the windows.",
+      "images": [
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "none",
+          "tower": 0,
+          "ridge": 65
+        },
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "none",
+          "tower": 0,
+          "ridge": 65,
+          "sky": "#303459",
+          "horizon": "#ffa67c",
+          "bloom": 1.65,
+          "mist": 0.26
+        },
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "dog",
+          "tower": 0,
+          "ridge": 65,
+          "sky": "#303459",
+          "horizon": "#ffa67c",
+          "bloom": 1.65,
+          "mist": 0.26,
+          "zoom": 1.15,
+          "texture": 0.72,
+          "grain": 0.035
+        }
+      ]
+    },
+    {
+      "id": "07",
+      "cell": "B3",
+      "seed": {
+        "route": "east",
+        "passage": "near",
+        "shore": "lone",
+        "welcome": "person",
+        "beacon": "off",
+        "relief": "low"
+      },
+      "draft": {
+        "zoom": 1.18,
+        "bloom": 1.7,
+        "mist": 0.27,
+        "sky": "#292f5c"
+      },
+      "final": {
+        "welcome": "dog",
+        "bloom": 0.92,
+        "texture": 0.63,
+        "grain": 0.033
+      },
+      "cost": 8,
+      "attempts": [],
+      "note": "# First to the Pier\n\nA dog has made it to the end of the pier before the fisherman can finish his last few strokes. I kept the view close enough to see the small gap between them. Softer lamp halos leave room for the dog’s silhouette, and fewer ripples let the gold reflections lead the eye back to the house.",
+      "images": [
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "person",
+          "tower": 0,
+          "ridge": 65
+        },
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "person",
+          "tower": 0,
+          "ridge": 65,
+          "zoom": 1.18,
+          "bloom": 1.7,
+          "mist": 0.27,
+          "sky": "#292f5c"
+        },
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "dog",
+          "tower": 0,
+          "ridge": 65,
+          "zoom": 1.18,
+          "bloom": 0.92,
+          "mist": 0.27,
+          "sky": "#292f5c",
+          "texture": 0.63,
+          "grain": 0.033
+        }
+      ]
+    },
+    {
+      "id": "08",
+      "cell": "C4",
+      "seed": {
+        "route": "east",
+        "passage": "near",
+        "shore": "lone",
+        "welcome": "dog",
+        "beacon": "off",
+        "relief": "low"
+      },
+      "draft": {
+        "sky": "#372F59",
+        "sea": "#29465E",
+        "horizon": "#FF9976",
+        "bloom": 1.6
+      },
+      "final": {
+        "welcome": "person",
+        "zoom": 1.24,
+        "bloom": 1.12,
+        "texture": 0.65
+      },
+      "cost": 8,
+      "attempts": [],
+      "note": "# One More Stroke\n\nA fisherman draws his oar through blue water. Someone waits under the pier lamp, a few steps down from the lit cottage. I brought the two figures closer in the frame and softened the ripples and lamp halos so the small stretch of water between them holds the eye.",
+      "images": [
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "dog",
+          "tower": 0,
+          "ridge": 65
+        },
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "dog",
+          "tower": 0,
+          "ridge": 65,
+          "sky": "#372F59",
+          "sea": "#29465E",
+          "horizon": "#FF9976",
+          "bloom": 1.6
+        },
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "person",
+          "tower": 0,
+          "ridge": 65,
+          "sky": "#372F59",
+          "sea": "#29465E",
+          "horizon": "#FF9976",
+          "bloom": 1.12,
+          "zoom": 1.24,
+          "texture": 0.65
+        }
+      ]
+    },
+    {
+      "id": "09",
+      "cell": "B1",
+      "seed": {
+        "route": "east",
+        "passage": "near",
+        "shore": "lone",
+        "welcome": "pair",
+        "beacon": "off",
+        "relief": "low"
+      },
+      "draft": {
+        "welcome": "dog",
+        "sky": "#292d59",
+        "horizon": "#ff997a",
+        "bloom": 1.65
+      },
+      "final": {
+        "welcome": "person",
+        "zoom": 1.29,
+        "texture": 0.61,
+        "bloom": 1.1
+      },
+      "cost": 8,
+      "attempts": [],
+      "note": "# One Stroke Left\n\nA fisherman rows toward a figure waiting under the pier lamp. I chose a single person so the two silhouettes face each other across the last stretch of water. A closer crop brings them together, and softer ripples leave room for the gold reflections beneath each light.",
+      "images": [
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "pair",
+          "tower": 0,
+          "ridge": 65
+        },
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "dog",
+          "tower": 0,
+          "ridge": 65,
+          "sky": "#292d59",
+          "horizon": "#ff997a",
+          "bloom": 1.65
+        },
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "person",
+          "tower": 0,
+          "ridge": 65,
+          "sky": "#292d59",
+          "horizon": "#ff997a",
+          "bloom": 1.1,
+          "zoom": 1.29,
+          "texture": 0.61
+        }
+      ]
+    },
+    {
+      "id": "10",
+      "cell": "D2",
+      "seed": {
+        "route": "east",
+        "passage": "near",
+        "shore": "lone",
+        "welcome": "empty",
+        "beacon": "off",
+        "relief": "low"
+      },
+      "draft": {
+        "sky": "#282744",
+        "sea": "#21445b",
+        "bloom": 1.6,
+        "horizon": "#ff9975"
+      },
+      "final": {
+        "welcome": "empty",
+        "zoom": 1.16,
+        "texture": 0.72,
+        "grain": 0.035
+      },
+      "cost": 8,
+      "attempts": [
+        "empty"
+      ],
+      "note": "# A Light Left On\n\nThe fisherman has just a few strokes to go. I left the pier empty so the three lights could tell the story. The lantern in the boat finds its twin on the landing, and beyond it the kitchen windows glow. I drew the view a little closer and quieted the ripples to give those gold reflections room.",
+      "images": [
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "none",
+          "tower": 0,
+          "ridge": 65
+        },
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "none",
+          "tower": 0,
+          "ridge": 65,
+          "sky": "#282744",
+          "sea": "#21445b",
+          "bloom": 1.6,
+          "horizon": "#ff9975"
+        },
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "none",
+          "tower": 0,
+          "ridge": 65,
+          "sky": "#282744",
+          "sea": "#21445b",
+          "bloom": 1.6,
+          "horizon": "#ff9975",
+          "zoom": 1.16,
+          "texture": 0.72,
+          "grain": 0.035
+        }
+      ]
+    },
+    {
+      "id": "11",
+      "cell": "C3",
+      "seed": {
+        "route": "east",
+        "passage": "near",
+        "shore": "lone",
+        "welcome": "person",
+        "beacon": "off",
+        "relief": "low"
+      },
+      "draft": {
+        "sky": "#393458",
+        "sea": "#26465a",
+        "bloom": 1.55,
+        "glint": 1.35
+      },
+      "final": {
+        "welcome": "dog",
+        "zoom": 1.23,
+        "texture": 0.58,
+        "bloom": 1.08
+      },
+      "cost": 8,
+      "attempts": [],
+      "note": "# First to the Pier\n\nA dog has beaten everyone else to the pier. The fisherman has just a few strokes left, across a ribbon of moonlight. I drew the view closer and quieted the marks on the water so the eye can follow three small pools of gold from the boat to the pier and up to the kitchen window.",
+      "images": [
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "person",
+          "tower": 0,
+          "ridge": 65
+        },
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "person",
+          "tower": 0,
+          "ridge": 65,
+          "sky": "#393458",
+          "sea": "#26465a",
+          "bloom": 1.55,
+          "glint": 1.35
+        },
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "dog",
+          "tower": 0,
+          "ridge": 65,
+          "sky": "#393458",
+          "sea": "#26465a",
+          "bloom": 1.08,
+          "glint": 1.35,
+          "zoom": 1.23,
+          "texture": 0.58
+        }
+      ]
+    },
+    {
+      "id": "12",
+      "cell": "A4",
+      "seed": {
+        "route": "east",
+        "passage": "near",
+        "shore": "lone",
+        "welcome": "dog",
+        "beacon": "off",
+        "relief": "low"
+      },
+      "draft": {
+        "zoom": 1.17,
+        "sky": "#352e55",
+        "horizon": "#ff996e",
+        "bloom": 1.55
+      },
+      "final": {
+        "welcome": "dog",
+        "bloom": 1.08,
+        "texture": 0.56,
+        "grain": 0.035
+      },
+      "cost": 8,
+      "attempts": [],
+      "note": "# The Last Few Strokes\n\nA dog waits under the pier lamp as the fisherman draws level with the moon’s reflection. I cropped in to bring the two silhouettes closer and softened the halos so the dog stands clear. Fewer marks on the water leave a quiet stretch between the bow and the pier.",
+      "images": [
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "dog",
+          "tower": 0,
+          "ridge": 65
+        },
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "dog",
+          "tower": 0,
+          "ridge": 65,
+          "zoom": 1.17,
+          "sky": "#352e55",
+          "horizon": "#ff996e",
+          "bloom": 1.55
+        },
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "dog",
+          "tower": 0,
+          "ridge": 65,
+          "zoom": 1.17,
+          "sky": "#352e55",
+          "horizon": "#ff996e",
+          "bloom": 1.08,
+          "texture": 0.56,
+          "grain": 0.035
+        }
+      ]
+    },
+    {
+      "id": "13",
+      "cell": "C1",
+      "seed": {
+        "route": "east",
+        "passage": "near",
+        "shore": "lone",
+        "welcome": "pair",
+        "beacon": "off",
+        "relief": "low"
+      },
+      "draft": {
+        "zoom": 1.16,
+        "sky": "#302f59",
+        "sea": "#254b62",
+        "bloom": 1.55
+      },
+      "final": {
+        "welcome": "pair",
+        "bloom": 0.93,
+        "texture": 0.58,
+        "grain": 0.034
+      },
+      "cost": 8,
+      "attempts": [],
+      "note": "# Two at the Landing\n\nA fisherman has only a few strokes left. Two figures wait under the pier lamp, with a single lit house behind them. I brought the boat closer in the frame and softened the marks on the water. A smaller halo lets the figures stand out while three pools of gold lead the eye from boat to pier to door.",
+      "images": [
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "pair",
+          "tower": 0,
+          "ridge": 65
+        },
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "pair",
+          "tower": 0,
+          "ridge": 65,
+          "zoom": 1.16,
+          "sky": "#302f59",
+          "sea": "#254b62",
+          "bloom": 1.55
+        },
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "pair",
+          "tower": 0,
+          "ridge": 65,
+          "zoom": 1.16,
+          "sky": "#302f59",
+          "sea": "#254b62",
+          "bloom": 0.93,
+          "texture": 0.58,
+          "grain": 0.034
+        }
+      ]
+    },
+    {
+      "id": "14",
+      "cell": "B2",
+      "seed": {
+        "route": "east",
+        "passage": "near",
+        "shore": "lone",
+        "welcome": "empty",
+        "beacon": "off",
+        "relief": "low"
+      },
+      "draft": {
+        "sky": "#373962",
+        "horizon": "#ffa884",
+        "bloom": 1.45,
+        "glint": 1.3
+      },
+      "final": {
+        "welcome": "dog",
+        "zoom": 1.18,
+        "texture": 0.66,
+        "grain": 0.04
+      },
+      "cost": 8,
+      "attempts": [],
+      "note": "# First to Hear the Oar\n\nA dog waits by the pier lamp as the fisherman rows the last few strokes home. I drew the view closer and quieted the ripples so the golden reflections lead from the boat to the cottage. Above the low islands, the last peach light fades into violet.",
+      "images": [
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "none",
+          "tower": 0,
+          "ridge": 65
+        },
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "none",
+          "tower": 0,
+          "ridge": 65,
+          "sky": "#373962",
+          "horizon": "#ffa884",
+          "bloom": 1.45,
+          "glint": 1.3
+        },
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "dog",
+          "tower": 0,
+          "ridge": 65,
+          "sky": "#373962",
+          "horizon": "#ffa884",
+          "bloom": 1.45,
+          "glint": 1.3,
+          "zoom": 1.18,
+          "texture": 0.66,
+          "grain": 0.04
+        }
+      ]
+    },
+    {
+      "id": "15",
+      "cell": "A3",
+      "seed": {
+        "route": "east",
+        "passage": "near",
+        "shore": "lone",
+        "welcome": "person",
+        "beacon": "off",
+        "relief": "low"
+      },
+      "draft": {
+        "sky": "#342f59",
+        "sea": "#244a62",
+        "zoom": 1.22,
+        "bloom": 1.45
+      },
+      "final": {
+        "welcome": "person",
+        "bloom": 0.63,
+        "texture": 0.52,
+        "grain": 0.035
+      },
+      "cost": 8,
+      "attempts": [],
+      "note": "# One More Stroke\n\nA fisherman has almost reached the figure waiting beside the pier lamp. I brought the boat close enough for the two silhouettes to face each other across a narrow strip of blue. I softened the halos to reveal the waiting figure and thinned the ripples so the three pools of gold lead the eye home.",
+      "images": [
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "person",
+          "tower": 0,
+          "ridge": 65
+        },
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "person",
+          "tower": 0,
+          "ridge": 65,
+          "sky": "#342f59",
+          "sea": "#244a62",
+          "zoom": 1.22,
+          "bloom": 1.45
+        },
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "person",
+          "tower": 0,
+          "ridge": 65,
+          "sky": "#342f59",
+          "sea": "#244a62",
+          "zoom": 1.22,
+          "bloom": 0.63,
+          "texture": 0.52,
+          "grain": 0.035
+        }
+      ]
+    },
+    {
+      "id": "16",
+      "cell": "D4",
+      "seed": {
+        "route": "east",
+        "passage": "near",
+        "shore": "lone",
+        "welcome": "dog",
+        "beacon": "off",
+        "relief": "low"
+      },
+      "draft": {
+        "zoom": 1.23,
+        "sky": "#30375d",
+        "horizon": "#ffa479",
+        "bloom": 1.55
+      },
+      "final": {
+        "welcome": "dog",
+        "bloom": 0.88,
+        "texture": 0.62,
+        "grain": 0.035
+      },
+      "cost": 8,
+      "attempts": [
+        "dog"
+      ],
+      "note": "# First to Hear the Oar\n\nA dog waits under the pier lamp as the fisherman takes his last few strokes home. I drew the view closer to bring the two silhouettes together. I softened the halos to keep the dog visible and quieted the ripples so the gold reflections lead from the boat to the pier and up to the kitchen windows.",
+      "images": [
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "dog",
+          "tower": 0,
+          "ridge": 65
+        },
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "dog",
+          "tower": 0,
+          "ridge": 65,
+          "zoom": 1.23,
+          "sky": "#30375d",
+          "horizon": "#ffa479",
+          "bloom": 1.55
+        },
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "dog",
+          "tower": 0,
+          "ridge": 65,
+          "zoom": 1.23,
+          "sky": "#30375d",
+          "horizon": "#ffa479",
+          "bloom": 0.88,
+          "texture": 0.62,
+          "grain": 0.035
+        }
+      ]
+    }
+  ]
+}
