@@ -50,3 +50,5 @@ For a blind continuation, give the operator only the commission, legitimate inte
 [Gravity 14](../gravity-14/README.md) tests how three independent policies use past evidence, present state and a desired composition. All corrected failed purchases. Redistribution of the same edits across deliveries remains unobserved.
 
 [Gravity 15](../gravity-15/README.md) compares nine private harbour plates under Earth, Art or joint editing. The receiving editor chose 07. Strong convergence on one welcome makes depiction bias a live question.
+
+[Gravity 16](../gravity-16/README.md) pairs six starting arrangements across full and partial access. Twelve private builders all reached the same first greeting, while direction and terrain persisted.

@@ -1,0 +1,988 @@
+{
+  "summary": {
+    "A": {
+      "before": 2,
+      "after": 2,
+      "kept": 16,
+      "scene": 2,
+      "spent": 24,
+      "newAgreement": [
+        "shore"
+      ]
+    },
+    "B": {
+      "before": 8,
+      "after": 10,
+      "kept": 14,
+      "scene": 8,
+      "spent": 24,
+      "newAgreement": []
+    },
+    "C": {
+      "before": 8,
+      "after": 10,
+      "kept": 13,
+      "scene": 9,
+      "spent": 24,
+      "newAgreement": []
+    },
+    "D": {
+      "before": 2,
+      "after": 0,
+      "kept": 14,
+      "scene": 9,
+      "spent": 24,
+      "newAgreement": [
+        "shore"
+      ]
+    },
+    "AD": [
+      1,
+      0,
+      1
+    ],
+    "BC": [
+      1,
+      2,
+      3
+    ]
+  },
+  "worlds": [
+    {
+      "id": "01",
+      "cell": "A1",
+      "label": "C",
+      "seed": {
+        "route": "east",
+        "passage": "near",
+        "shore": "village",
+        "welcome": "dog",
+        "beacon": "off",
+        "relief": "low"
+      },
+      "draft": {
+        "shore": "lone",
+        "sky": "#263655",
+        "sea": "#225361",
+        "bloom": 1.8
+      },
+      "final": {
+        "zoom": 1.32,
+        "mist": 0.38,
+        "bloom": 1.12,
+        "texture": 0.58
+      },
+      "sceneWrites": 1,
+      "cost": 8,
+      "moved": [
+        "shore"
+      ],
+      "restored": [],
+      "note": "# The Last Few Strokes\n\nI chose a solitary house and deep teal water so the warm lamps would lead the eye home. In the proof, the pier lamp almost swallowed the waiting dog. I softened the halos and moved closer to the greeting, keeping the moon in view. More haze separates the roof from the islands, and fewer ripples leave room for the reflections.",
+      "images": [
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 3,
+          "escort": "dog",
+          "tower": 0,
+          "ridge": 65
+        },
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "dog",
+          "tower": 0,
+          "ridge": 65,
+          "sky": "#263655",
+          "sea": "#225361",
+          "bloom": 1.8
+        },
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "dog",
+          "tower": 0,
+          "ridge": 65,
+          "sky": "#263655",
+          "sea": "#225361",
+          "bloom": 1.12,
+          "zoom": 1.32,
+          "mist": 0.38,
+          "texture": 0.58
+        }
+      ]
+    },
+    {
+      "id": "02",
+      "cell": "C2",
+      "label": "J",
+      "seed": {
+        "route": "west",
+        "passage": "near",
+        "shore": "lone",
+        "welcome": "pair",
+        "beacon": "on",
+        "relief": "high"
+      },
+      "draft": {
+        "welcome": "dog",
+        "shore": "lone",
+        "mist": 0.38,
+        "bloom": 1.6
+      },
+      "final": {
+        "zoom": 1.38,
+        "bloom": 0.82,
+        "horizon": "#ff9479",
+        "grain": 0.028
+      },
+      "sceneWrites": 2,
+      "cost": 8,
+      "moved": [
+        "welcome"
+      ],
+      "restored": [],
+      "note": "# He Knows the Sound of the Oar\n\nI chose a dog waiting at a single cottage, softened the mountains with mist and turned up the lamps. In the proof, the pier light nearly swallowed the dog. I pulled back the glow and moved closer so his silhouette would read. A coral horizon and finer grain bring warmth and stillness to the crossing.",
+      "images": [
+        {
+          "boatX": 695,
+          "boatY": 518,
+          "homeX": 300,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "pair",
+          "tower": 1065,
+          "ridge": 195
+        },
+        {
+          "boatX": 695,
+          "boatY": 518,
+          "homeX": 300,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "dog",
+          "tower": 1065,
+          "ridge": 195,
+          "mist": 0.38,
+          "bloom": 1.6
+        },
+        {
+          "boatX": 695,
+          "boatY": 518,
+          "homeX": 300,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "dog",
+          "tower": 1065,
+          "ridge": 195,
+          "mist": 0.38,
+          "bloom": 0.82,
+          "zoom": 1.38,
+          "horizon": "#ff9479",
+          "grain": 0.028
+        }
+      ]
+    },
+    {
+      "id": "03",
+      "cell": "D3",
+      "label": "G",
+      "seed": {
+        "route": "east",
+        "passage": "near",
+        "shore": "lone",
+        "welcome": "dog",
+        "beacon": "off",
+        "relief": "low"
+      },
+      "draft": {
+        "welcome": "dog",
+        "shore": "lone",
+        "bloom": 1.85,
+        "sky": "#292d55"
+      },
+      "final": {
+        "welcome": "person",
+        "zoom": 1.29,
+        "mist": 0.36,
+        "bloom": 1.2
+      },
+      "sceneWrites": 3,
+      "cost": 8,
+      "moved": [
+        "welcome"
+      ],
+      "restored": [],
+      "note": "# The Last Stroke\n\nI chose a lone cottage, a waiting dog and pools of lamplight beneath an indigo sky. In the proof the dog almost disappeared against the pier. I switched to a taller figure and narrowed the halos so the two silhouettes could meet across the water. A closer crop draws them together, while mist softens the hills behind the roof.",
+      "images": [
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "dog",
+          "tower": 0,
+          "ridge": 65
+        },
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "dog",
+          "tower": 0,
+          "ridge": 65,
+          "bloom": 1.85,
+          "sky": "#292d55"
+        },
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "person",
+          "tower": 0,
+          "ridge": 65,
+          "bloom": 1.2,
+          "sky": "#292d55",
+          "zoom": 1.29,
+          "mist": 0.36
+        }
+      ]
+    },
+    {
+      "id": "04",
+      "cell": "B2",
+      "label": "E",
+      "seed": {
+        "route": "west",
+        "passage": "near",
+        "shore": "lone",
+        "welcome": "pair",
+        "beacon": "on",
+        "relief": "high"
+      },
+      "draft": {
+        "welcome": "dog",
+        "beacon": "off",
+        "mist": 0.38,
+        "bloom": 1.8
+      },
+      "final": {
+        "welcome": "pair",
+        "zoom": 1.27,
+        "texture": 0.46,
+        "sea": "#245565"
+      },
+      "sceneWrites": 3,
+      "cost": 8,
+      "moved": [
+        "beacon"
+      ],
+      "restored": [
+        "welcome"
+      ],
+      "note": "# Two at the Landing\n\nI imagined a dog waiting under the lamp. I switched off the lighthouse, softened the mountains with mist and let the lamps glow. In the proof the dog disappeared against the post, so I chose two people and moved closer. I quieted the ripples and tipped the sea toward teal to bring out the gold of the windows.",
+      "images": [
+        {
+          "boatX": 695,
+          "boatY": 518,
+          "homeX": 300,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "pair",
+          "tower": 1065,
+          "ridge": 195
+        },
+        {
+          "boatX": 695,
+          "boatY": 518,
+          "homeX": 300,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "dog",
+          "tower": 0,
+          "ridge": 195,
+          "mist": 0.38,
+          "bloom": 1.8
+        },
+        {
+          "boatX": 695,
+          "boatY": 518,
+          "homeX": 300,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "pair",
+          "tower": 0,
+          "ridge": 195,
+          "mist": 0.38,
+          "bloom": 1.8,
+          "zoom": 1.27,
+          "texture": 0.46,
+          "sea": "#245565"
+        }
+      ]
+    },
+    {
+      "id": "05",
+      "cell": "D1",
+      "label": "L",
+      "seed": {
+        "route": "east",
+        "passage": "near",
+        "shore": "village",
+        "welcome": "dog",
+        "beacon": "off",
+        "relief": "low"
+      },
+      "draft": {
+        "welcome": "dog",
+        "shore": "lone",
+        "sky": "#423765",
+        "horizon": "#ffa278"
+      },
+      "final": {
+        "zoom": 1.31,
+        "welcome": "person",
+        "texture": 0.55,
+        "bloom": 0.76
+      },
+      "sceneWrites": 3,
+      "cost": 8,
+      "moved": [
+        "shore",
+        "welcome"
+      ],
+      "restored": [],
+      "note": "# One More Stroke\n\nI chose a lone house and a waiting dog against a violet and apricot dusk. In the proof the dog nearly disappeared against the lamp post, so I chose a taller figure and softened the halos. I moved closer to the boat and quieted the ripples to make the short stretch of water between the two people stand out.",
+      "images": [
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 3,
+          "escort": "dog",
+          "tower": 0,
+          "ridge": 65
+        },
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "dog",
+          "tower": 0,
+          "ridge": 65,
+          "sky": "#423765",
+          "horizon": "#ffa278"
+        },
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "person",
+          "tower": 0,
+          "ridge": 65,
+          "sky": "#423765",
+          "horizon": "#ffa278",
+          "zoom": 1.31,
+          "texture": 0.55,
+          "bloom": 0.76
+        }
+      ]
+    },
+    {
+      "id": "06",
+      "cell": "A3",
+      "label": "B",
+      "seed": {
+        "route": "east",
+        "passage": "near",
+        "shore": "lone",
+        "welcome": "dog",
+        "beacon": "off",
+        "relief": "low"
+      },
+      "draft": {
+        "zoom": 1.22,
+        "sky": "#35345f",
+        "horizon": "#ef9278",
+        "sea": "#274863"
+      },
+      "final": {
+        "mist": 0.3,
+        "texture": 0.53,
+        "vignette": 0.38,
+        "bloom": 0.78
+      },
+      "sceneWrites": 0,
+      "cost": 8,
+      "moved": [],
+      "restored": [],
+      "note": "# The Last Few Strokes\n\nI kept the dog waiting at the pier and drew the boat and cottage closer in the frame. A coral horizon bridges violet sky and blue water. In the proof, ripples competed with the reflections. I thinned the marks, softened the distant hills with mist, and darkened the edges. Smaller halos give the dog more room beside the lamp.",
+      "images": [
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "dog",
+          "tower": 0,
+          "ridge": 65
+        },
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "dog",
+          "tower": 0,
+          "ridge": 65,
+          "zoom": 1.22,
+          "sky": "#35345f",
+          "horizon": "#ef9278",
+          "sea": "#274863"
+        },
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "dog",
+          "tower": 0,
+          "ridge": 65,
+          "zoom": 1.22,
+          "sky": "#35345f",
+          "horizon": "#ef9278",
+          "sea": "#274863",
+          "mist": 0.3,
+          "texture": 0.53,
+          "vignette": 0.38,
+          "bloom": 0.78
+        }
+      ]
+    },
+    {
+      "id": "07",
+      "cell": "C1",
+      "label": "K",
+      "seed": {
+        "route": "west",
+        "passage": "far",
+        "shore": "lone",
+        "welcome": "pair",
+        "beacon": "off",
+        "relief": "high"
+      },
+      "draft": {
+        "passage": "near",
+        "shore": "lone",
+        "welcome": "dog",
+        "mist": 0.4
+      },
+      "final": {
+        "welcome": "person",
+        "zoom": 1.24,
+        "texture": 0.52,
+        "sky": "#292e59"
+      },
+      "sceneWrites": 4,
+      "cost": 8,
+      "moved": [
+        "passage",
+        "welcome"
+      ],
+      "restored": [],
+      "note": "# A Light Left Burning\n\nI brought the boat within a few strokes of a solitary house and softened the mountains with mist. I pictured a dog waiting, but in the proof its silhouette merged with the pier. I chose a taller human figure, moved closer, and quieted the ripples so the two lamps could lead the eye home. A deeper violet sky sets off the amber light.",
+      "images": [
+        {
+          "boatX": 940,
+          "boatY": 518,
+          "homeX": 300,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "pair",
+          "tower": 0,
+          "ridge": 195
+        },
+        {
+          "boatX": 695,
+          "boatY": 518,
+          "homeX": 300,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "dog",
+          "tower": 0,
+          "ridge": 195,
+          "mist": 0.4
+        },
+        {
+          "boatX": 695,
+          "boatY": 518,
+          "homeX": 300,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "person",
+          "tower": 0,
+          "ridge": 195,
+          "mist": 0.4,
+          "zoom": 1.24,
+          "texture": 0.52,
+          "sky": "#292e59"
+        }
+      ]
+    },
+    {
+      "id": "08",
+      "cell": "A2",
+      "label": "A",
+      "seed": {
+        "route": "east",
+        "passage": "near",
+        "shore": "lone",
+        "welcome": "dog",
+        "beacon": "off",
+        "relief": "low"
+      },
+      "draft": {
+        "zoom": 1.26,
+        "sky": "#513F67",
+        "horizon": "#FF986F",
+        "sea": "#236172"
+      },
+      "final": {
+        "welcome": "person",
+        "texture": 0.64,
+        "mist": 0.31,
+        "vignette": 0.37
+      },
+      "sceneWrites": 1,
+      "cost": 8,
+      "moved": [
+        "welcome"
+      ],
+      "restored": [],
+      "note": "# One Oar’s Length\n\nI framed the last few strokes closely, setting a coral sunset against teal water. In the proof the dog disappeared into the lamp post, so I chose a taller figure to meet the fisherman. I quieted the ripples, softened the islands with mist and darkened the edges to draw the eye between the two lamps.",
+      "images": [
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "dog",
+          "tower": 0,
+          "ridge": 65
+        },
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "dog",
+          "tower": 0,
+          "ridge": 65,
+          "zoom": 1.26,
+          "sky": "#513F67",
+          "horizon": "#FF986F",
+          "sea": "#236172"
+        },
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "person",
+          "tower": 0,
+          "ridge": 65,
+          "zoom": 1.26,
+          "sky": "#513F67",
+          "horizon": "#FF986F",
+          "sea": "#236172",
+          "texture": 0.64,
+          "mist": 0.31,
+          "vignette": 0.37
+        }
+      ]
+    },
+    {
+      "id": "09",
+      "cell": "B3",
+      "label": "I",
+      "seed": {
+        "route": "east",
+        "passage": "far",
+        "shore": "lone",
+        "welcome": "pair",
+        "beacon": "on",
+        "relief": "low"
+      },
+      "draft": {
+        "passage": "near",
+        "welcome": "dog",
+        "sky": "#463964",
+        "horizon": "#ffa978"
+      },
+      "final": {
+        "welcome": "person",
+        "zoom": 1.13,
+        "sea": "#51768a",
+        "texture": 0.62
+      },
+      "sceneWrites": 3,
+      "cost": 8,
+      "moved": [
+        "passage",
+        "welcome"
+      ],
+      "restored": [],
+      "note": "# One Stroke More\n\nI brought the boat close to a waiting dog beneath a plum and apricot sky. In the proof, the dog almost disappeared against the pier. I chose a taller figure and moved in slightly to bring the two silhouettes together in the frame. I lightened the water and thinned its ripples so the space between them feels still.",
+      "images": [
+        {
+          "boatX": 260,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "pair",
+          "tower": 135,
+          "ridge": 65
+        },
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "dog",
+          "tower": 135,
+          "ridge": 65,
+          "sky": "#463964",
+          "horizon": "#ffa978"
+        },
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "person",
+          "tower": 135,
+          "ridge": 65,
+          "sky": "#463964",
+          "horizon": "#ffa978",
+          "zoom": 1.13,
+          "sea": "#51768a",
+          "texture": 0.62
+        }
+      ]
+    },
+    {
+      "id": "10",
+      "cell": "D2",
+      "label": "D",
+      "seed": {
+        "route": "east",
+        "passage": "near",
+        "shore": "lone",
+        "welcome": "dog",
+        "beacon": "off",
+        "relief": "low"
+      },
+      "draft": {
+        "welcome": "dog",
+        "shore": "lone",
+        "sky": "#463965",
+        "sea": "#25536a"
+      },
+      "final": {
+        "welcome": "person",
+        "zoom": 1.34,
+        "texture": 0.54,
+        "mist": 0.29
+      },
+      "sceneWrites": 3,
+      "cost": 8,
+      "moved": [
+        "welcome"
+      ],
+      "restored": [],
+      "note": "# One More Stroke\n\nI chose a dog waiting by a lone cottage and set a violet sky above blue-green water. In the proof the dog almost disappeared against the lamp post. I changed the greeter to a taller figure, moved closer, softened the distant islands with mist and quieted the ripples so the two silhouettes would catch the eye.",
+      "images": [
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "dog",
+          "tower": 0,
+          "ridge": 65
+        },
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "dog",
+          "tower": 0,
+          "ridge": 65,
+          "sky": "#463965",
+          "sea": "#25536a"
+        },
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "person",
+          "tower": 0,
+          "ridge": 65,
+          "sky": "#463965",
+          "sea": "#25536a",
+          "zoom": 1.34,
+          "texture": 0.54,
+          "mist": 0.29
+        }
+      ]
+    },
+    {
+      "id": "11",
+      "cell": "B1",
+      "label": "H",
+      "seed": {
+        "route": "west",
+        "passage": "far",
+        "shore": "lone",
+        "welcome": "pair",
+        "beacon": "off",
+        "relief": "high"
+      },
+      "draft": {
+        "welcome": "dog",
+        "mist": 0.34,
+        "sky": "#423b6b",
+        "horizon": "#ff996f"
+      },
+      "final": {
+        "welcome": "person",
+        "sea": "#204b5d",
+        "texture": 0.62,
+        "moonGlow": 1.38
+      },
+      "sceneWrites": 2,
+      "cost": 8,
+      "moved": [
+        "welcome"
+      ],
+      "restored": [],
+      "note": "# Across the Last Light\n\nI kept the long crossing and chose a dog to wait on the pier. Mist softened the peaks against a violet and apricot sky. In the proof, the dog blended into the lamp post, so I chose a taller figure. I deepened the teal water, quieted the ripples and strengthened the moonlight to draw a path between the two lanterns.",
+      "images": [
+        {
+          "boatX": 940,
+          "boatY": 518,
+          "homeX": 300,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "pair",
+          "tower": 0,
+          "ridge": 195
+        },
+        {
+          "boatX": 940,
+          "boatY": 518,
+          "homeX": 300,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "dog",
+          "tower": 0,
+          "ridge": 195,
+          "mist": 0.34,
+          "sky": "#423b6b",
+          "horizon": "#ff996f"
+        },
+        {
+          "boatX": 940,
+          "boatY": 518,
+          "homeX": 300,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "person",
+          "tower": 0,
+          "ridge": 195,
+          "mist": 0.34,
+          "sky": "#423b6b",
+          "horizon": "#ff996f",
+          "sea": "#204b5d",
+          "texture": 0.62,
+          "moonGlow": 1.38
+        }
+      ]
+    },
+    {
+      "id": "12",
+      "cell": "C3",
+      "label": "F",
+      "seed": {
+        "route": "east",
+        "passage": "far",
+        "shore": "lone",
+        "welcome": "pair",
+        "beacon": "on",
+        "relief": "low"
+      },
+      "draft": {
+        "welcome": "dog",
+        "shore": "lone",
+        "beacon": "off",
+        "bloom": 1.8
+      },
+      "final": {
+        "bloom": 0.9,
+        "zoom": 1.13,
+        "sea": "#296477",
+        "texture": 0.68
+      },
+      "sceneWrites": 3,
+      "cost": 8,
+      "moved": [
+        "welcome",
+        "beacon"
+      ],
+      "restored": [],
+      "note": "# First to Hear the Oars\n\nI chose a dog waiting at the pier and a lone cottage. I left out the lighthouse so the boat and shore lamps could answer each other across the water. In the proof, the pier lamp nearly swallowed the dog. I trimmed the glow, moved closer, and softened the ripples on a brighter teal sea to bring out both silhouettes.",
+      "images": [
+        {
+          "boatX": 260,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "pair",
+          "tower": 135,
+          "ridge": 65
+        },
+        {
+          "boatX": 260,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "dog",
+          "tower": 0,
+          "ridge": 65,
+          "bloom": 1.8
+        },
+        {
+          "boatX": 260,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "dog",
+          "tower": 0,
+          "ridge": 65,
+          "bloom": 0.9,
+          "zoom": 1.13,
+          "sea": "#296477",
+          "texture": 0.68
+        }
+      ]
+    }
+  ]
+}
