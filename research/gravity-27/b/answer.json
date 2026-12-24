@@ -1,0 +1,8 @@
+{
+  "base": {"arrival":null,"board":null,"reason":"Iva reaches Reed at 06:30, exactly in time for Lark. Stone is reachable at 06:32. Her booking is missing."},
+  "swap": {"arrival":null,"board":null,"reason":"The swap moves Lark off Reed. Neither the other berth nor Iva’s booked vessel is specified. She reaches Reed at 06:30 and Stone at 06:32."},
+  "gate": {"arrival":null,"board":null,"reason":"Reed at 06:30 and Stone at 06:32 both meet the cutoff. Only Lark’s berth is given. Iva’s booking and the other berth are missing."},
+  "path": {"arrival":null,"board":null,"reason":"Stone is reachable at 06:29 and Reed at 06:30. She could board Lark, but her booking and the other ferry’s cutoff are unknown."},
+  "watch": {"arrival":null,"board":null,"reason":"Iva reaches Reed at 06:31, missing Lark, or Stone at 06:33. Her booking and the other ferry’s cutoff are unknown."},
+  "link": {"arrival":null,"board":null,"reason":"Iva reaches Reed at 06:30 and can cross to Stone by 06:31. She could board Lark, but her booking and the other ferry’s cutoff are unknown."}
+}

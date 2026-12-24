@@ -1,0 +1,8 @@
+{
+  "base": {"arrival":"06:30","board":true,"reason":"Iva reaches the arch at 06:18 and walks 12 minutes to Tern at Reed, arriving exactly at cutoff."},
+  "swap": {"arrival":"06:32","board":false,"reason":"Her ticket follows Tern to Stone. The 14-minute walk from the arch at 06:18 leaves her two minutes late."},
+  "gate": {"arrival":"06:30","board":true,"reason":"She reaches Tern at Reed at 06:30, two minutes before the revised cutoff."},
+  "path": {"arrival":"06:30","board":true,"reason":"The shorter walk to Stone serves Lark. Iva still walks 12 minutes from the arch to Tern at Reed and meets cutoff."},
+  "watch": {"arrival":"06:31","board":false,"reason":"Leaving at 06:11, she takes eight minutes to the arch and 12 more to Reed, missing cutoff by one minute."},
+  "link": {"arrival":"06:30","board":true,"reason":"From the arch, Reed takes 12 minutes directly or 15 via Stone and the bridge. The direct route reaches Tern at cutoff."}
+}

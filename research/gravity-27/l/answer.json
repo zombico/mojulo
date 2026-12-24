@@ -1,0 +1,8 @@
+{
+  "base": {"arrival": null, "board": null, "reason": "Iva can reach Reed at 06:30, exactly Lark’s cutoff. Neither her booked vessel nor Lark’s pier is given."},
+  "swap": {"arrival": null, "board": null, "reason": "Without the original berths or Iva’s booking, the exchange cannot establish whether her ferry is at Reed when she arrives there at 06:30."},
+  "gate": {"arrival": null, "board": null, "reason": "Reed is reachable at 06:30, before the common cutoff. The booked pier is unknown, and no travel time to the other pier is given."},
+  "path": {"arrival": null, "board": null, "reason": "The handoff does not place the arch on the walk to Reed or give a tower-to-arch time. Iva’s booked pier is also unknown."},
+  "watch": {"arrival": null, "board": null, "reason": "Iva reaches Reed at 06:31, one minute after Lark’s cutoff. The handoff does not establish that she needs Lark at Reed."},
+  "link": {"arrival": null, "board": null, "reason": "Iva can reach Reed at 06:30 and continue to Stone by 06:31. Her booking and the vessels’ berths remain unknown, and only Lark’s cutoff is given."}
+}

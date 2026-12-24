@@ -1,0 +1,8 @@
+{
+  "base": {"arrival":"06:32","board":false,"reason":"Iva leaves the tower at 06:10. Eight minutes to the arch and fourteen to Stone put her two minutes past the Lark’s 06:30 cutoff."},
+  "swap": {"arrival":"06:30","board":true,"reason":"Her ticket follows the Lark to Reed. Leaving at 06:10, she walks eight minutes to the arch and twelve to Reed, arriving exactly at the cutoff."},
+  "gate": {"arrival":"06:32","board":true,"reason":"The 22-minute walk from the tower at 06:10 brings her to the Lark at Stone exactly at the revised 06:32 cutoff."},
+  "path": {"arrival":"06:29","board":true,"reason":"She leaves at 06:10, reaches the arch at 06:18 and walks eleven minutes to Stone, one minute before boarding closes for the Lark."},
+  "watch": {"arrival":"06:33","board":false,"reason":"Her 06:11 handover leaves her a 22-minute walk to the Lark at Stone. She misses the 06:30 cutoff by three minutes."},
+  "link": {"arrival":"06:31","board":false,"reason":"From the tower at 06:10 she reaches Reed via the arch at 06:30. The bridge gets her to the Lark at Stone one minute late."}
+}

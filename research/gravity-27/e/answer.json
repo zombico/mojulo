@@ -1,0 +1,32 @@
+{
+  "base": {
+    "arrival": "06:32",
+    "board": false,
+    "reason": "Iva\u2019s 22-minute walk to Lark starts at 06:10 and ends two minutes after boarding closes."
+  },
+  "swap": {
+    "arrival": "06:30",
+    "board": true,
+    "reason": "Lark moves to Tern\u2019s former pier, a 20-minute walk away. Iva arrives exactly at the cutoff."
+  },
+  "gate": {
+    "arrival": "06:32",
+    "board": true,
+    "reason": "The 22-minute walk brings Iva to Lark exactly at the revised cutoff."
+  },
+  "path": {
+    "arrival": null,
+    "board": null,
+    "reason": "The handoff neither locates Lark relative to Stone nor gives the time to reach the arch. The revised walk and boarding outcome are unresolved."
+  },
+  "watch": {
+    "arrival": "06:33",
+    "board": false,
+    "reason": "Leaving at 06:11 and walking 22 minutes puts Iva at Lark three minutes late."
+  },
+  "link": {
+    "arrival": null,
+    "board": null,
+    "reason": "The handoff does not identify either bridge endpoint with a ferry pier or give walking times to Reed or Stone. Whether the bridge saves two minutes is unknown."
+  }
+}

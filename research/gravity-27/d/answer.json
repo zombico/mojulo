@@ -1,0 +1,8 @@
+{
+  "base": {"arrival":"06:32","board":false,"reason":"Iva finishes at 06:10. The only walk to Lark takes 22 minutes, putting her two minutes past the 06:30 cutoff."},
+  "swap": {"arrival":null,"board":null,"reason":"Iva still needs Lark. The handoff gives no walking time to its new berth."},
+  "gate": {"arrival":"06:32","board":true,"reason":"The 22-minute walk from 06:10 ends exactly at the revised cutoff. Arrival then counts."},
+  "path": {"arrival":null,"board":null,"reason":"The handoff does not say whether the walk to Lark includes the arch-to-Stone segment or how much of the original 22 minutes it took."},
+  "watch": {"arrival":"06:33","board":false,"reason":"Leaving at 06:11 and walking 22 minutes puts Iva three minutes past the 06:30 cutoff."},
+  "link": {"arrival":null,"board":null,"reason":"The original walk still gets Iva there by 06:32. Lark’s berth and access times to the bridge are unknown, so a timely shortcut cannot be assessed."}
+}

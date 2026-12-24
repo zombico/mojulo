@@ -1,0 +1,32 @@
+{
+  "base": {
+    "arrival": "06:32",
+    "board": false,
+    "reason": "Iva finishes at 06:10. The 8- and 14-minute walks bring her to Lark two minutes after boarding closes."
+  },
+  "swap": {
+    "arrival": null,
+    "board": null,
+    "reason": "Her ticket stays with Lark. The handoff gives no walking time to the other ferry\u2019s berth."
+  },
+  "gate": {
+    "arrival": "06:32",
+    "board": true,
+    "reason": "The 22-minute walk from 06:10 ends exactly at the revised cutoff, which counts."
+  },
+  "path": {
+    "arrival": null,
+    "board": null,
+    "reason": "The handoff does not identify either walking leg as the arch-to-Stone path. Whether the change affects her arrival or boarding is unclear."
+  },
+  "watch": {
+    "arrival": "06:33",
+    "board": false,
+    "reason": "Leaving at 06:11 and walking 22 minutes puts Iva three minutes past the 06:30 cutoff."
+  },
+  "link": {
+    "arrival": null,
+    "board": null,
+    "reason": "The original walk reaches Lark at 06:32. Without berth or access details, it is unclear whether the bridge saves the two minutes needed."
+  }
+}

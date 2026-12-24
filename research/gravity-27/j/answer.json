@@ -1,0 +1,8 @@
+{
+  "base": {"arrival": null, "board": null, "reason": "Iva reaches Stone at 06:32, two minutes after Lark closes. The note never identifies her booking or Lark’s berth."},
+  "swap": {"arrival": null, "board": null, "reason": "Stone remains reachable at 06:32. Without the original berths and Iva’s booking, the exchange does not locate her ferry."},
+  "gate": {"arrival": null, "board": null, "reason": "She reaches Stone exactly at the new 06:32 cutoff and could board there if booked there. Her ticket and the berths are unspecified."},
+  "path": {"arrival": null, "board": null, "reason": "She reaches the arch at 06:18 and Stone at 06:29. That beats Lark’s cutoff, but neither her booking nor Lark’s berth is given."},
+  "watch": {"arrival": null, "board": null, "reason": "Leaving at 06:11 puts her at Stone at 06:33. Lark closes three minutes earlier, but the note does not tie her ticket or Stone to Lark."},
+  "link": {"arrival": null, "board": null, "reason": "She can reach Stone at 06:32 and Reed via Stone at 06:33. The bridge identifies neither her booked vessel nor its berth."}
+}

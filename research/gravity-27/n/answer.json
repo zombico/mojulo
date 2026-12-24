@@ -1,0 +1,8 @@
+{
+  "base": {"arrival": null, "board": null, "reason": "Iva reaches Stone at 06:32, after Tern’s 06:30 cutoff. Neither her booked vessel nor its berth is given."},
+  "swap": {"arrival": null, "board": null, "reason": "Stone remains reachable at 06:32. Without the original berths or Iva’s booking, the exchange leaves her destination unknown."},
+  "gate": {"arrival": null, "board": null, "reason": "She reaches Stone exactly at 06:32 and could board there. Her booking and the berths are missing, so she may need another pier."},
+  "path": {"arrival": null, "board": null, "reason": "The shorter walk puts her at Stone at 06:29. Nothing identifies her booked vessel or places it at Stone."},
+  "watch": {"arrival": null, "board": null, "reason": "Leaving at 06:11 puts her at Stone at 06:33. The handoff gives neither her booking nor the ferry berths."},
+  "link": {"arrival": null, "board": null, "reason": "She can reach Stone at 06:32 and Reed via Stone at 06:33. Her booking and the ferry berths remain unknown."}
+}

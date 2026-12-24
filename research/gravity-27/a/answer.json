@@ -1,0 +1,8 @@
+{
+  "base": {"arrival":"06:32","board":false,"reason":"Iva leaves at 06:10 and walks 22 minutes to Tern, two minutes past the cutoff."},
+  "swap": {"arrival":"06:30","board":true,"reason":"Tern takes Lark’s former berth. The 20-minute walk gets Iva there exactly at the cutoff."},
+  "gate": {"arrival":"06:32","board":true,"reason":"The 22-minute walk to Tern ends exactly at the revised boarding cutoff."},
+  "path": {"arrival":null,"board":null,"reason":"The handoff gives neither Tern’s pier nor the walk to the arch. The revised journey and its relation to the cutoff are unresolved."},
+  "watch": {"arrival":"06:33","board":false,"reason":"Leaving at 06:11 puts Iva at Tern 22 minutes later, three minutes too late."},
+  "link": {"arrival":null,"board":null,"reason":"The handoff does not identify the berths or routes relative to Reed and Stone. Whether the bridge shortens the walk enough is unknown."}
+}

@@ -1,0 +1,8 @@
+{
+  "base": {"arrival":"06:32","board":false,"reason":"Iva reaches the arch at 06:18. The 14-minute walk to Lark at Stone puts her two minutes past the cutoff."},
+  "swap": {"arrival":"06:30","board":true,"reason":"Lark moves to Reed. Iva reaches the arch at 06:18 and walks 12 minutes to Reed, arriving exactly at the cutoff."},
+  "gate": {"arrival":"06:32","board":true,"reason":"The 22-minute walk from the tower via the arch to Stone brings Iva to Lark exactly at the revised cutoff."},
+  "path": {"arrival":"06:29","board":true,"reason":"Iva reaches the arch at 06:18 and walks 11 minutes to Lark at Stone, arriving one minute before boarding closes."},
+  "watch": {"arrival":"06:33","board":false,"reason":"Leaving at 06:11, Iva walks eight minutes to the arch and 14 to Stone. She misses boarding by three minutes."},
+  "link": {"arrival":"06:31","board":false,"reason":"Iva reaches Reed via the arch at 06:30. The bridge gets her to Lark at Stone one minute faster than the direct walk, still one minute late."}
+}

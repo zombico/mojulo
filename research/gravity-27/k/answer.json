@@ -1,0 +1,8 @@
+{
+  "base": {"arrival":"06:32","board":false,"reason":"Iva finishes at 06:10. The 22-minute walk to Stone puts her two minutes past Tern’s cutoff."},
+  "swap": {"arrival":null,"board":null,"reason":"Iva’s ticket follows Tern. The other ferry’s original pier and the walking time there are unknown."},
+  "gate": {"arrival":"06:32","board":true,"reason":"The 22-minute walk from 06:10 ends exactly at the revised cutoff, which counts."},
+  "path": {"arrival":"06:32","board":false,"reason":"Nothing connects the arch to Iva’s tower or places it on her 22-minute walk to Stone. The documented walk ends after boarding closes."},
+  "watch": {"arrival":"06:33","board":false,"reason":"Leaving at 06:11 for the 22-minute walk to Stone, Iva misses Tern’s 06:30 cutoff by three minutes."},
+  "link": {"arrival":"06:32","board":false,"reason":"No route from the tower to Reed is given. The only established walk to Stone takes 22 minutes, missing Tern’s cutoff."}
+}

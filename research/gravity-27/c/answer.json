@@ -1,0 +1,8 @@
+{
+  "base": {"arrival": null, "board": null, "reason": "Iva reaches Reed at 06:30, exactly Tern’s cutoff. Neither her booking nor Tern’s berth is given."},
+  "swap": {"arrival": null, "board": null, "reason": "Reed remains reachable at 06:30. Without the original berths or Iva’s booking, the exchange cannot identify her destination."},
+  "gate": {"arrival": null, "board": null, "reason": "Reed is reachable at 06:30, before both cutoffs. Her booked pier is unknown, and no route to another pier is given."},
+  "path": {"arrival": null, "board": null, "reason": "Iva can reach Stone at 06:29 and Reed at 06:30. Her booking and the berths are unknown. Only Tern’s cutoff is given."},
+  "watch": {"arrival": null, "board": null, "reason": "Iva reaches Reed at 06:31, past Tern’s cutoff. Nothing confirms she booked Tern or that it docks at Reed."},
+  "link": {"arrival": null, "board": null, "reason": "Iva reaches Reed at 06:30 and Stone via Reed at 06:31. Her booking and the berths are unknown, so Tern’s cutoff cannot settle boarding."}
+}

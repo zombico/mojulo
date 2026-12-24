@@ -1,0 +1,8 @@
+{
+  "base": {"arrival":"06:30","board":true,"reason":"Iva leaves at 06:10 and walks eight minutes to the arch, then twelve to the Tern at Reed. She reaches the inclusive cutoff."},
+  "swap": {"arrival":"06:32","board":false,"reason":"Her ticket follows the Tern to Stone. The walk takes eight plus fourteen minutes from 06:10, two minutes beyond the cutoff."},
+  "gate": {"arrival":"06:30","board":true,"reason":"The twenty-minute walk from the tower at 06:10 brings her to the Tern at Reed two minutes before boarding closes."},
+  "path": {"arrival":"06:30","board":true,"reason":"The shorter Stone path does not lead to the Tern. Reed still takes twenty minutes from 06:10, placing her there exactly at the cutoff."},
+  "watch": {"arrival":"06:31","board":false,"reason":"Leaving at 06:11, she needs twenty minutes to reach the Tern at Reed. Boarding closes one minute before she arrives."},
+  "link": {"arrival":"06:30","board":true,"reason":"From the arch, Reed takes twelve minutes directly or fifteen via Stone. Leaving the tower at 06:10, she reaches the Tern directly at the inclusive cutoff."}
+}

@@ -1,0 +1,32 @@
+{
+  "base": {
+    "arrival": "06:30",
+    "board": true,
+    "reason": "Iva leaves at 06:10 and walks 8 minutes to the arch and 12 to Reed, reaching Tern exactly at cutoff."
+  },
+  "swap": {
+    "arrival": null,
+    "board": null,
+    "reason": "Her ticket follows Tern away from Reed. The other ferry’s original pier and the route to it are unspecified."
+  },
+  "gate": {
+    "arrival": "06:30",
+    "board": true,
+    "reason": "The 20-minute walk to Reed still ends at 06:30, two minutes before boarding closes."
+  },
+  "path": {
+    "arrival": "06:30",
+    "board": true,
+    "reason": "Tern remains at Reed. The revised walk to Stone offers no stated connection to Reed, so she takes the original 20-minute route."
+  },
+  "watch": {
+    "arrival": "06:31",
+    "board": false,
+    "reason": "Leaving at 06:11 puts her at Reed one minute after the 06:30 cutoff."
+  },
+  "link": {
+    "arrival": "06:30",
+    "board": true,
+    "reason": "The bridge provides no shortcut because no approach to Stone independent of Reed is given. She reaches Tern at Reed exactly at cutoff."
+  }
+}

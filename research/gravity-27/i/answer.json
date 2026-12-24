@@ -1,0 +1,32 @@
+{
+  "base": {
+    "arrival": null,
+    "board": null,
+    "reason": "Iva reaches Reed at 06:30, when Tern closes boarding. The handoff identifies neither her booked vessel nor its pier."
+  },
+  "swap": {
+    "arrival": null,
+    "board": null,
+    "reason": "Iva reaches Reed at 06:30. Without the original berths or her booking, the exchange leaves her ferry’s location and boarding prospects unknown."
+  },
+  "gate": {
+    "arrival": null,
+    "board": null,
+    "reason": "Reed is reachable at 06:30, before both cutoffs. Nothing places her booked ferry there or gives a route to its actual berth."
+  },
+  "path": {
+    "arrival": null,
+    "board": null,
+    "reason": "Walking via the arch gets Iva to Stone at 06:29 or Reed at 06:30. Her booking and the berths are missing. Only Tern’s cutoff is known."
+  },
+  "watch": {
+    "arrival": null,
+    "board": null,
+    "reason": "Iva reaches Reed at 06:31, after Tern’s cutoff. Neither her ticket nor Tern’s berth is identified, so this does not establish a missed boarding."
+  },
+  "link": {
+    "arrival": null,
+    "board": null,
+    "reason": "Iva can reach Reed at 06:30 and cross to Stone by 06:31. The handoff leaves her booking and both berths unspecified."
+  }
+}

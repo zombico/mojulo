@@ -1,0 +1,8 @@
+{
+  "base": {"arrival":"06:32","board":false,"reason":"Iva finishes at 06:10. The 22-minute route to Tern puts her two minutes past the 06:30 cutoff."},
+  "swap": {"arrival":null,"board":null,"reason":"Her ticket follows Tern. The handoff gives no travel time to the other ferry’s pier."},
+  "gate": {"arrival":"06:32","board":true,"reason":"The 22-minute trip from 06:10 ends exactly at the revised cutoff. Arrival at the cutoff counts."},
+  "path": {"arrival":null,"board":null,"reason":"The handoff does not say whether the arch-to-Stone walk forms part of the 22-minute route or how long that segment previously took."},
+  "watch": {"arrival":"06:33","board":false,"reason":"Leaving at 06:11 and walking 22 minutes gets Iva to Tern three minutes after boarding closes."},
+  "link": {"arrival":null,"board":null,"reason":"The original route still gets Iva there at 06:32. Tern’s berth and access times to the bridge are unknown, so an earlier arrival cannot be determined."}
+}

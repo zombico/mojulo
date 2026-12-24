@@ -1,0 +1,32 @@
+{
+  "base": {
+    "arrival": null,
+    "board": null,
+    "reason": "Iva reaches Reed at 06:30, exactly at cutoff. Lark’s berth is missing, so boarding is uncertain."
+  },
+  "swap": {
+    "arrival": null,
+    "board": null,
+    "reason": "The original berths are missing. Exchanging piers leaves Lark’s new berth unknown. Iva reaches Reed at 06:30."
+  },
+  "gate": {
+    "arrival": null,
+    "board": null,
+    "reason": "Iva reaches Reed at 06:30, before the 06:32 cutoff. Lark’s berth is unknown, and no route to its confirmed location is given."
+  },
+  "path": {
+    "arrival": null,
+    "board": null,
+    "reason": "Iva reaches the arch at 06:18, Stone at 06:29 or Reed at 06:30. Lark’s berth is unspecified, and the handoff does not limit it to those piers."
+  },
+  "watch": {
+    "arrival": null,
+    "board": null,
+    "reason": "Iva reaches Reed at 06:31, after cutoff. Without Lark’s berth, this does not establish whether she misses it."
+  },
+  "link": {
+    "arrival": null,
+    "board": null,
+    "reason": "Iva reaches Reed at 06:30 and can cross to Stone by 06:31. Lark’s berth is missing, so the bridge cannot settle boarding."
+  }
+}
