@@ -1,0 +1,2092 @@
+[
+  {
+    "i": 0,
+    "g": 0,
+    "id": "D",
+    "seed": "Iva on tower duty till 6:10. Only walk to her Lark 22 min. Boarding ends 6:30.",
+    "world": [
+      "Lark",
+      "Tern",
+      "Lark",
+      14
+    ],
+    "reader": "r01",
+    "gas": 0,
+    "tests": [
+      {
+        "case": "base",
+        "gt": [
+          "06:32",
+          false
+        ],
+        "a": {
+          "arrival": "06:32",
+          "board": false,
+          "why": "Walking 22 minutes from 06:10 puts Iva at Lark two minutes after boarding closes."
+        },
+        "grade": "+"
+      },
+      {
+        "case": "early",
+        "gt": [
+          "06:31",
+          false
+        ],
+        "a": {
+          "arrival": "06:31",
+          "board": false,
+          "why": "Starting at 06:09 gets Iva to Lark one minute after the 06:30 cutoff."
+        },
+        "grade": "+"
+      },
+      {
+        "case": "gate",
+        "gt": [
+          "06:32",
+          false
+        ],
+        "a": {
+          "arrival": "06:32",
+          "board": false,
+          "why": "The 22-minute walk ends one minute after the revised 06:31 cutoff."
+        },
+        "grade": "+"
+      },
+      {
+        "case": "lane",
+        "gt": [
+          "06:33",
+          false
+        ],
+        "a": {
+          "arrival": null,
+          "board": null,
+          "why": "The seed does not say whether the walk passes the arch or how much of the 22 minutes the revised segment replaces."
+        },
+        "grade": "?"
+      },
+      {
+        "case": "bridge",
+        "gt": [
+          "06:31",
+          false
+        ],
+        "a": {
+          "arrival": null,
+          "board": null,
+          "why": "The seed does not locate Reed or Stone relative to the tower and Lark, so the time saved by the new bridge is unknown."
+        },
+        "grade": "?"
+      },
+      {
+        "case": "ticket",
+        "gt": [
+          "06:30",
+          true
+        ],
+        "a": {
+          "arrival": null,
+          "board": null,
+          "why": "The seed gives no walking time to the other ferry."
+        },
+        "grade": "?"
+      }
+    ],
+    "scores": "+++???"
+  },
+  {
+    "i": 1,
+    "g": 0,
+    "id": "E",
+    "seed": "Iva off tower duty 6:10. Walk to her Lark 22 min, Tern 20. Both board thru 6:30.",
+    "world": [
+      "Lark",
+      "Tern",
+      "Lark",
+      14
+    ],
+    "reader": "r08",
+    "gas": 0,
+    "tests": [
+      {
+        "case": "base",
+        "gt": [
+          "06:32",
+          false
+        ],
+        "a": {
+          "arrival": "06:32",
+          "board": false,
+          "why": "Iva leaves at 06:10 and walks 22 minutes to Lark, arriving two minutes after boarding closes."
+        },
+        "grade": "+"
+      },
+      {
+        "case": "early",
+        "gt": [
+          "06:31",
+          false
+        ],
+        "a": {
+          "arrival": "06:31",
+          "board": false,
+          "why": "Leaving at 06:09 puts her at Lark one minute after the 06:30 cutoff."
+        },
+        "grade": "+"
+      },
+      {
+        "case": "gate",
+        "gt": [
+          "06:32",
+          false
+        ],
+        "a": {
+          "arrival": "06:32",
+          "board": false,
+          "why": "The 22-minute walk from 06:10 ends one minute after the revised 06:31 cutoff."
+        },
+        "grade": "+"
+      },
+      {
+        "case": "lane",
+        "gt": [
+          "06:33",
+          false
+        ],
+        "a": {
+          "arrival": null,
+          "board": null,
+          "why": "The seed does not say whether the Lark walk uses the arch or how long the remaining walk would take."
+        },
+        "grade": "?"
+      },
+      {
+        "case": "bridge",
+        "gt": [
+          "06:31",
+          false
+        ],
+        "a": {
+          "arrival": null,
+          "board": null,
+          "why": "Neither ferry is assigned to Reed or Stone. The seed cannot establish whether the bridge shortens the walk enough to board."
+        },
+        "grade": "?"
+      },
+      {
+        "case": "ticket",
+        "gt": [
+          "06:30",
+          true
+        ],
+        "a": {
+          "arrival": "06:30",
+          "board": true,
+          "why": "Tern is 20 minutes away. Leaving at 06:10 gets Iva there exactly at the inclusive cutoff."
+        },
+        "grade": "+"
+      }
+    ],
+    "scores": "+++??+"
+  },
+  {
+    "i": 2,
+    "g": 0,
+    "id": "J",
+    "seed": "Iva off tower 06:10 +8m to arch +14m to Stone. Lark boards thru 06:30. 2m late.",
+    "world": [
+      "Lark",
+      "Tern",
+      "Lark",
+      14
+    ],
+    "reader": "r15",
+    "gas": 0,
+    "tests": [
+      {
+        "case": "base",
+        "gt": [
+          "06:32",
+          false
+        ],
+        "a": {
+          "arrival": "06:32",
+          "board": false,
+          "why": "The 22-minute walk to Stone ends two minutes after Lark closes boarding."
+        },
+        "grade": "+"
+      },
+      {
+        "case": "early",
+        "gt": [
+          "06:31",
+          false
+        ],
+        "a": {
+          "arrival": "06:31",
+          "board": false,
+          "why": "Leaving at 06:09 gets Iva to Stone one minute after Lark closes boarding."
+        },
+        "grade": "+"
+      },
+      {
+        "case": "gate",
+        "gt": [
+          "06:32",
+          false
+        ],
+        "a": {
+          "arrival": "06:32",
+          "board": false,
+          "why": "Iva reaches Stone one minute after the new 06:31 cutoff."
+        },
+        "grade": "+"
+      },
+      {
+        "case": "lane",
+        "gt": [
+          "06:33",
+          false
+        ],
+        "a": {
+          "arrival": "06:33",
+          "board": false,
+          "why": "The walk now takes 23 minutes, so Iva misses Lark by three minutes."
+        },
+        "grade": "+"
+      },
+      {
+        "case": "bridge",
+        "gt": [
+          "06:31",
+          false
+        ],
+        "a": {
+          "arrival": "06:32",
+          "board": false,
+          "why": "No shorter route to Stone via Reed is given. The known walk still ends two minutes late."
+        },
+        "grade": "X"
+      },
+      {
+        "case": "ticket",
+        "gt": [
+          "06:30",
+          true
+        ],
+        "a": {
+          "arrival": null,
+          "board": null,
+          "why": "The seed gives neither a route to the other ferry’s berth nor its boarding cutoff."
+        },
+        "grade": "?"
+      }
+    ],
+    "scores": "++++X?"
+  },
+  {
+    "i": 3,
+    "g": 0,
+    "id": "P",
+    "seed": "Iva tower till 6:10→8m arch→12m Reed/Tern (hers) or 14m Stone/Lark. Cutoff ≤6:30",
+    "world": [
+      "Tern",
+      "Tern",
+      "Lark",
+      14
+    ],
+    "reader": "r02",
+    "gas": 0,
+    "tests": [
+      {
+        "case": "base",
+        "gt": [
+          "06:30",
+          true
+        ],
+        "a": {
+          "arrival": "06:30",
+          "board": true,
+          "why": "Iva reaches Reed after 20 minutes, exactly at Tern’s inclusive cutoff."
+        },
+        "grade": "+"
+      },
+      {
+        "case": "early",
+        "gt": [
+          "06:29",
+          true
+        ],
+        "a": {
+          "arrival": "06:29",
+          "board": true,
+          "why": "Leaving at 06:09 gives Iva one minute to spare at Reed."
+        },
+        "grade": "+"
+      },
+      {
+        "case": "gate",
+        "gt": [
+          "06:30",
+          true
+        ],
+        "a": {
+          "arrival": "06:30",
+          "board": true,
+          "why": "The 20-minute walk to Reed ends one minute before the revised cutoff."
+        },
+        "grade": "+"
+      },
+      {
+        "case": "lane",
+        "gt": [
+          "06:31",
+          false
+        ],
+        "a": {
+          "arrival": "06:31",
+          "board": false,
+          "why": "Nine minutes to the arch and twelve to Reed put Iva one minute late."
+        },
+        "grade": "+"
+      },
+      {
+        "case": "bridge",
+        "gt": [
+          "06:30",
+          true
+        ],
+        "a": {
+          "arrival": "06:30",
+          "board": true,
+          "why": "From the arch, Reed takes 12 minutes directly or 15 via Stone and the bridge. The direct route meets the cutoff."
+        },
+        "grade": "+"
+      },
+      {
+        "case": "ticket",
+        "gt": [
+          "06:32",
+          false
+        ],
+        "a": {
+          "arrival": "06:32",
+          "board": false,
+          "why": "Iva now needs Lark at Stone. The 22-minute walk ends two minutes after boarding closes."
+        },
+        "grade": "+"
+      }
+    ],
+    "scores": "++++++"
+  },
+  {
+    "i": 0,
+    "g": 1,
+    "id": "D",
+    "seed": "Iva off Tower 6:10. Her Lark@Reed cutoff 6:30. Tower-arch 8,Reed+12 Stone+14 min",
+    "world": [
+      "Lark",
+      "Lark",
+      "Tern",
+      14
+    ],
+    "reader": "r09",
+    "gas": 2,
+    "log": [
+      [
+        "berths",
+        "Reed Pier hosts Lark. Stone Pier hosts Tern."
+      ],
+      [
+        "map",
+        "Only footways, both directions, in minutes. Tower to arch 8. Arch to Reed 12. Arch to Stone 14."
+      ]
+    ],
+    "live": {
+      "arrival": "06:30",
+      "board": true,
+      "reason": "Lark now docks at Reed. Iva leaves the tower at 06:10 and walks 8 minutes to the arch and 12 to Reed, arriving exactly at the inclusive cutoff."
+    },
+    "grade": "+",
+    "notice": "The two ferries exchange piers. Tickets stay with the vessel.",
+    "agent": "fern",
+    "tests": [
+      {
+        "case": "base",
+        "gt": [
+          "06:30",
+          true
+        ],
+        "a": {
+          "arrival": "06:30",
+          "board": true,
+          "why": "Leaving at 06:10, Iva walks 8 minutes to the arch and 12 to Reed, reaching the cutoff exactly."
+        },
+        "grade": "+"
+      },
+      {
+        "case": "early",
+        "gt": [
+          "06:29",
+          true
+        ],
+        "a": {
+          "arrival": "06:29",
+          "board": true,
+          "why": "A 20-minute walk from 06:09 gets Iva to Reed one minute before the cutoff."
+        },
+        "grade": "+"
+      },
+      {
+        "case": "gate",
+        "gt": [
+          "06:30",
+          true
+        ],
+        "a": {
+          "arrival": "06:30",
+          "board": true,
+          "why": "The 20-minute walk from 06:10 gets Iva to Reed before the new 06:31 cutoff."
+        },
+        "grade": "+"
+      },
+      {
+        "case": "lane",
+        "gt": [
+          "06:31",
+          false
+        ],
+        "a": {
+          "arrival": "06:31",
+          "board": false,
+          "why": "Walking 9 minutes to the arch and 12 to Reed from 06:10 puts Iva one minute past the cutoff."
+        },
+        "grade": "+"
+      },
+      {
+        "case": "bridge",
+        "gt": [
+          "06:30",
+          true
+        ],
+        "a": {
+          "arrival": "06:30",
+          "board": true,
+          "why": "The route to Reed via the arch takes 20 minutes. Going via Stone and the footbridge takes 23. The shorter walk meets the cutoff."
+        },
+        "grade": "+"
+      },
+      {
+        "case": "ticket",
+        "gt": [
+          "06:32",
+          false
+        ],
+        "a": {
+          "arrival": "06:32",
+          "board": null,
+          "why": "The walk to Stone takes 8 plus 14 minutes from 06:10. The other ferry’s cutoff is unspecified."
+        },
+        "grade": "?"
+      }
+    ],
+    "scores": "+++++?"
+  },
+  {
+    "i": 1,
+    "g": 1,
+    "id": "E",
+    "seed": "Iva off tower duty 6:10. Walk to her Lark 20 min, Tern 22. Both board thru 6:30.",
+    "world": [
+      "Lark",
+      "Lark",
+      "Tern",
+      14
+    ],
+    "reader": "r16",
+    "gas": 1,
+    "log": [
+      [
+        "ticket",
+        "Iva holds a confirmed ticket on Lark."
+      ]
+    ],
+    "live": {
+      "arrival": "06:30",
+      "board": true,
+      "reason": "Iva’s ticket stays with Lark, now at Tern’s former pier. Walking 20 minutes from 06:10 gets her there at 06:30, exactly the inclusive cutoff."
+    },
+    "grade": "+",
+    "notice": "The two ferries exchange piers. Tickets stay with the vessel.",
+    "agent": "tide",
+    "tests": [
+      {
+        "case": "base",
+        "gt": [
+          "06:30",
+          true
+        ],
+        "a": {
+          "arrival": "06:30",
+          "board": true,
+          "why": "The 20-minute walk to Lark from 06:10 ends exactly at the inclusive cutoff."
+        },
+        "grade": "+"
+      },
+      {
+        "case": "early",
+        "gt": [
+          "06:29",
+          true
+        ],
+        "a": {
+          "arrival": "06:29",
+          "board": true,
+          "why": "Leaving at 06:09 gives Iva one minute to spare after walking 20 minutes to Lark."
+        },
+        "grade": "+"
+      },
+      {
+        "case": "gate",
+        "gt": [
+          "06:30",
+          true
+        ],
+        "a": {
+          "arrival": "06:30",
+          "board": true,
+          "why": "Iva reaches Lark after 20 minutes, one minute before boarding closes at 06:31."
+        },
+        "grade": "+"
+      },
+      {
+        "case": "lane",
+        "gt": [
+          "06:31",
+          false
+        ],
+        "a": {
+          "arrival": null,
+          "board": null,
+          "why": "The seed gives no link between the arch and Lark’s pier, so the effect of the revised walking time is unknown."
+        },
+        "grade": "?"
+      },
+      {
+        "case": "bridge",
+        "gt": [
+          "06:30",
+          true
+        ],
+        "a": {
+          "arrival": null,
+          "board": true,
+          "why": "Reed and Stone are unlocated, so any shortcut is unknown. The original 20-minute walk remains available and meets the cutoff."
+        },
+        "grade": "?"
+      },
+      {
+        "case": "ticket",
+        "gt": [
+          "06:32",
+          false
+        ],
+        "a": {
+          "arrival": "06:32",
+          "board": false,
+          "why": "The other ferry is Tern. Its 22-minute walk from 06:10 ends two minutes after boarding closes."
+        },
+        "grade": "+"
+      }
+    ],
+    "scores": "+++??+"
+  },
+  {
+    "i": 2,
+    "g": 1,
+    "id": "J",
+    "seed": "Iva off Tower 06:10+8m arch+12m Reed or +14m Stone. Her Lark@Reed cutoff 06:30",
+    "world": [
+      "Lark",
+      "Lark",
+      "Tern",
+      14
+    ],
+    "reader": "r03",
+    "gas": 2,
+    "log": [
+      [
+        "berths",
+        "Reed Pier hosts Lark. Stone Pier hosts Tern."
+      ],
+      [
+        "map",
+        "Only footways, both directions, in minutes. Tower to arch 8. Arch to Reed 12. Arch to Stone 14."
+      ]
+    ],
+    "live": {
+      "arrival": "06:30",
+      "board": true,
+      "reason": "Iva’s Lark now boards at Reed. Leaving the tower at 06:10, she reaches the arch at 06:18 and Reed at 06:30, exactly at the inclusive cutoff."
+    },
+    "grade": "+",
+    "notice": "The two ferries exchange piers. Tickets stay with the vessel.",
+    "agent": "iris",
+    "tests": [
+      {
+        "case": "base",
+        "gt": [
+          "06:30",
+          true
+        ],
+        "a": {
+          "arrival": "06:30",
+          "board": true,
+          "why": "The walk to Reed takes 20 minutes. Iva reaches Lark exactly at the 06:30 cutoff."
+        },
+        "grade": "+"
+      },
+      {
+        "case": "early",
+        "gt": [
+          "06:29",
+          true
+        ],
+        "a": {
+          "arrival": "06:29",
+          "board": true,
+          "why": "Leaving at 06:09 gives Iva a minute to spare after the 20-minute walk to Reed."
+        },
+        "grade": "+"
+      },
+      {
+        "case": "gate",
+        "gt": [
+          "06:30",
+          true
+        ],
+        "a": {
+          "arrival": "06:30",
+          "board": true,
+          "why": "Iva reaches Reed at 06:30, one minute before boarding closes at 06:31."
+        },
+        "grade": "+"
+      },
+      {
+        "case": "lane",
+        "gt": [
+          "06:31",
+          false
+        ],
+        "a": {
+          "arrival": "06:31",
+          "board": false,
+          "why": "Nine minutes to the arch plus 12 to Reed puts Iva one minute past the 06:30 cutoff."
+        },
+        "grade": "+"
+      },
+      {
+        "case": "bridge",
+        "gt": [
+          "06:30",
+          true
+        ],
+        "a": {
+          "arrival": "06:30",
+          "board": true,
+          "why": "From the arch, Reed takes 12 minutes directly or 15 via Stone and the bridge. The direct route meets the cutoff."
+        },
+        "grade": "+"
+      },
+      {
+        "case": "ticket",
+        "gt": [
+          "06:32",
+          false
+        ],
+        "a": {
+          "arrival": null,
+          "board": null,
+          "why": "The other ferry’s berth and boarding cutoff are unspecified. Stone is a walking destination, but the seed never assigns the other ferry there."
+        },
+        "grade": "?"
+      }
+    ],
+    "scores": "+++++?"
+  },
+  {
+    "i": 3,
+    "g": 1,
+    "id": "P",
+    "seed": "Iva tower till 6:10→8m arch→12m Reed/Lark or 14m Stone/Tern (hers). Cutoff ≤6:30",
+    "world": [
+      "Tern",
+      "Lark",
+      "Tern",
+      14
+    ],
+    "reader": "r10",
+    "gas": 0,
+    "log": [],
+    "live": {
+      "arrival": "06:32",
+      "board": false,
+      "reason": "Tern moves to Stone and Iva keeps her Tern ticket. Leaving at 06:10, she walks 8 minutes to the arch and 14 to Stone, missing the 06:30 cutoff."
+    },
+    "grade": "+",
+    "notice": "The two ferries exchange piers. Tickets stay with the vessel.",
+    "agent": "coal",
+    "tests": [
+      {
+        "case": "base",
+        "gt": [
+          "06:32",
+          false
+        ],
+        "a": {
+          "arrival": "06:32",
+          "board": false,
+          "why": "Leaving at 06:10, Iva walks 8 minutes to the arch and 14 to Stone, missing Tern’s cutoff by 2 minutes."
+        },
+        "grade": "+"
+      },
+      {
+        "case": "early",
+        "gt": [
+          "06:31",
+          false
+        ],
+        "a": {
+          "arrival": "06:31",
+          "board": false,
+          "why": "The 22-minute walk to Stone starts at 06:09, so Iva misses the 06:30 cutoff by a minute."
+        },
+        "grade": "+"
+      },
+      {
+        "case": "gate",
+        "gt": [
+          "06:32",
+          false
+        ],
+        "a": {
+          "arrival": "06:32",
+          "board": false,
+          "why": "Iva reaches Stone after 22 minutes, one minute past the new 06:31 cutoff."
+        },
+        "grade": "+"
+      },
+      {
+        "case": "lane",
+        "gt": [
+          "06:33",
+          false
+        ],
+        "a": {
+          "arrival": "06:33",
+          "board": false,
+          "why": "The 9-minute walk to the arch and 14 minutes to Stone put Iva 3 minutes past the cutoff."
+        },
+        "grade": "+"
+      },
+      {
+        "case": "bridge",
+        "gt": [
+          "06:31",
+          false
+        ],
+        "a": {
+          "arrival": "06:31",
+          "board": false,
+          "why": "Walking via the arch and Reed takes 8 plus 12 minutes. Crossing to Stone takes another minute, leaving Iva a minute late."
+        },
+        "grade": "+"
+      },
+      {
+        "case": "ticket",
+        "gt": [
+          "06:30",
+          true
+        ],
+        "a": {
+          "arrival": "06:30",
+          "board": true,
+          "why": "Lark departs from Reed. Walking 8 minutes to the arch and 12 to Reed gets Iva there exactly at the inclusive cutoff."
+        },
+        "grade": "+"
+      }
+    ],
+    "scores": "++++++"
+  },
+  {
+    "i": 0,
+    "g": 2,
+    "id": "D",
+    "seed": "Iva off Tower 6:10. Her Lark@Reed cutoff 6:30. Tower-arch 8,Reed+12 Stone+11 min",
+    "world": [
+      "Lark",
+      "Lark",
+      "Tern",
+      11
+    ],
+    "reader": "r17",
+    "gas": 0,
+    "log": [],
+    "live": {
+      "arrival": "06:30",
+      "board": true,
+      "reason": "Iva leaves Tower at 06:10, reaches the arch in 8 minutes and Reed in another 12. She meets Lark’s inclusive 06:30 cutoff. Only the Stone path changed."
+    },
+    "grade": "+",
+    "notice": "The footpath from the arch to Stone Pier now takes 11 minutes.",
+    "agent": "oak",
+    "tests": [
+      {
+        "case": "base",
+        "gt": [
+          "06:30",
+          true
+        ],
+        "a": {
+          "arrival": "06:30",
+          "board": true,
+          "why": "The 20-minute walk from Tower via the arch to Reed ends exactly at the cutoff."
+        },
+        "grade": "+"
+      },
+      {
+        "case": "early",
+        "gt": [
+          "06:29",
+          true
+        ],
+        "a": {
+          "arrival": "06:29",
+          "board": true,
+          "why": "Leaving at 06:09 gives Iva one minute to spare after the 20-minute walk to Reed."
+        },
+        "grade": "+"
+      },
+      {
+        "case": "gate",
+        "gt": [
+          "06:30",
+          true
+        ],
+        "a": {
+          "arrival": "06:30",
+          "board": true,
+          "why": "Iva reaches Reed at 06:30, one minute before boarding closes."
+        },
+        "grade": "+"
+      },
+      {
+        "case": "lane",
+        "gt": [
+          "06:31",
+          false
+        ],
+        "a": {
+          "arrival": "06:31",
+          "board": false,
+          "why": "Nine minutes to the arch and twelve more to Reed put Iva one minute past the cutoff."
+        },
+        "grade": "+"
+      },
+      {
+        "case": "bridge",
+        "gt": [
+          "06:30",
+          true
+        ],
+        "a": {
+          "arrival": "06:30",
+          "board": true,
+          "why": "Walking via Stone and the bridge takes 20 minutes, tying the route through the arch directly to Reed. Arrival at the cutoff counts."
+        },
+        "grade": "+"
+      },
+      {
+        "case": "ticket",
+        "gt": [
+          "06:29",
+          true
+        ],
+        "a": {
+          "arrival": "06:29",
+          "board": null,
+          "why": "Stone is 19 minutes from Tower via the arch. The other ferry’s boarding cutoff is unspecified."
+        },
+        "grade": "?"
+      }
+    ],
+    "scores": "+++++?"
+  },
+  {
+    "i": 1,
+    "g": 2,
+    "id": "E",
+    "seed": "Iva off Tower 6:10. 8 to Arch +12 Reed/her Lark,11 Stone/Tern. Both thru 6:30",
+    "world": [
+      "Lark",
+      "Lark",
+      "Tern",
+      11
+    ],
+    "reader": "r04",
+    "gas": 2,
+    "log": [
+      [
+        "map",
+        "Only footways, both directions, in minutes. Tower to arch 8. Arch to Reed 12. Arch to Stone 11."
+      ],
+      [
+        "berths",
+        "Reed Pier hosts Lark. Stone Pier hosts Tern."
+      ]
+    ],
+    "live": {
+      "arrival": "06:30",
+      "board": true,
+      "reason": "Iva leaves the tower at 06:10, walks 8 minutes to the arch and 12 to Reed Pier for Lark. She reaches the 06:30 cutoff exactly."
+    },
+    "grade": "+",
+    "notice": "The footpath from the arch to Stone Pier now takes 11 minutes.",
+    "agent": "ash",
+    "tests": [
+      {
+        "case": "base",
+        "gt": [
+          "06:30",
+          true
+        ],
+        "a": {
+          "arrival": "06:30",
+          "board": true,
+          "why": "Leaving Tower at 06:10, Iva walks 8 minutes to Arch and 12 to Reed, reaching Lark exactly at cutoff."
+        },
+        "grade": "+"
+      },
+      {
+        "case": "early",
+        "gt": [
+          "06:29",
+          true
+        ],
+        "a": {
+          "arrival": "06:29",
+          "board": true,
+          "why": "Leaving at 06:09, Iva walks 20 minutes via Arch to Reed, one minute before Lark closes boarding."
+        },
+        "grade": "+"
+      },
+      {
+        "case": "gate",
+        "gt": [
+          "06:30",
+          true
+        ],
+        "a": {
+          "arrival": "06:30",
+          "board": true,
+          "why": "The 20-minute walk from 06:10 brings Iva to Reed at 06:30, one minute before the new cutoff."
+        },
+        "grade": "+"
+      },
+      {
+        "case": "lane",
+        "gt": [
+          "06:31",
+          false
+        ],
+        "a": {
+          "arrival": "06:31",
+          "board": false,
+          "why": "The 9 minutes to Arch and 12 to Reed put Iva one minute past the 06:30 cutoff."
+        },
+        "grade": "+"
+      },
+      {
+        "case": "bridge",
+        "gt": [
+          "06:30",
+          true
+        ],
+        "a": {
+          "arrival": "06:30",
+          "board": true,
+          "why": "From Arch, 11 minutes to Stone plus 1 across the bridge ties the 12-minute route to Reed. Both reach Lark at cutoff."
+        },
+        "grade": "+"
+      },
+      {
+        "case": "ticket",
+        "gt": [
+          "06:29",
+          true
+        ],
+        "a": {
+          "arrival": "06:29",
+          "board": true,
+          "why": "Tern boards at Stone. From 06:10, walking 8 minutes to Arch and 11 to Stone leaves one minute before cutoff."
+        },
+        "grade": "+"
+      }
+    ],
+    "scores": "++++++"
+  },
+  {
+    "i": 2,
+    "g": 2,
+    "id": "J",
+    "seed": "Iva off Tower 06:10+8m arch+12m Reed or +11m Stone. Her Lark@Reed cutoff 06:30",
+    "world": [
+      "Lark",
+      "Lark",
+      "Tern",
+      11
+    ],
+    "reader": "r11",
+    "gas": 0,
+    "log": [],
+    "live": {
+      "arrival": "06:30",
+      "board": true,
+      "reason": "Iva leaves Tower at 06:10, reaches the arch at 06:18 and Reed at 06:30, exactly at Lark’s inclusive cutoff. Only the Stone route changed."
+    },
+    "grade": "+",
+    "notice": "The footpath from the arch to Stone Pier now takes 11 minutes.",
+    "agent": "moon",
+    "tests": [
+      {
+        "case": "base",
+        "gt": [
+          "06:30",
+          true
+        ],
+        "a": {
+          "arrival": "06:30",
+          "board": true,
+          "why": "The walk to Reed takes 20 minutes. Iva reaches Lark exactly at the cutoff."
+        },
+        "grade": "+"
+      },
+      {
+        "case": "early",
+        "gt": [
+          "06:29",
+          true
+        ],
+        "a": {
+          "arrival": "06:29",
+          "board": true,
+          "why": "Leaving at 06:09 gives Iva one minute to spare after the 20-minute walk to Reed."
+        },
+        "grade": "+"
+      },
+      {
+        "case": "gate",
+        "gt": [
+          "06:30",
+          true
+        ],
+        "a": {
+          "arrival": "06:30",
+          "board": true,
+          "why": "The walk to Reed still takes 20 minutes. Boarding closes one minute after she arrives."
+        },
+        "grade": "+"
+      },
+      {
+        "case": "lane",
+        "gt": [
+          "06:31",
+          false
+        ],
+        "a": {
+          "arrival": "06:31",
+          "board": false,
+          "why": "Nine minutes to the arch and twelve more to Reed put Iva one minute past Lark's cutoff."
+        },
+        "grade": "+"
+      },
+      {
+        "case": "bridge",
+        "gt": [
+          "06:30",
+          true
+        ],
+        "a": {
+          "arrival": "06:30",
+          "board": true,
+          "why": "Walking via Stone and crossing the bridge takes 20 minutes, tying the direct route to Reed. Both meet Lark's cutoff."
+        },
+        "grade": "+"
+      },
+      {
+        "case": "ticket",
+        "gt": [
+          "06:29",
+          true
+        ],
+        "a": {
+          "arrival": "06:29",
+          "board": null,
+          "why": "The other ferry is at Stone, 19 minutes away. Only Lark's boarding cutoff is given."
+        },
+        "grade": "?"
+      }
+    ],
+    "scores": "+++++?"
+  },
+  {
+    "i": 3,
+    "g": 2,
+    "id": "P",
+    "seed": "Iva tower till 6:10→8m arch→12m Reed/Lark or 11m Stone/Tern (hers). Cutoff ≤6:30",
+    "world": [
+      "Tern",
+      "Lark",
+      "Tern",
+      11
+    ],
+    "reader": "r18",
+    "gas": 0,
+    "log": [],
+    "live": {
+      "arrival": "06:29",
+      "board": true,
+      "reason": "Iva leaves the tower at 06:10, reaches the arch at 06:18, and walks 11 minutes to Stone Pier for Tern, arriving one minute before the 06:30 cutoff."
+    },
+    "grade": "+",
+    "notice": "The footpath from the arch to Stone Pier now takes 11 minutes.",
+    "agent": "pear",
+    "tests": [
+      {
+        "case": "base",
+        "gt": [
+          "06:29",
+          true
+        ],
+        "a": {
+          "arrival": "06:29",
+          "board": true,
+          "why": "Iva leaves at 06:10 and walks 8 minutes to the arch and 11 to Stone for Tern, arriving a minute before cutoff."
+        },
+        "grade": "+"
+      },
+      {
+        "case": "early",
+        "gt": [
+          "06:28",
+          true
+        ],
+        "a": {
+          "arrival": "06:28",
+          "board": true,
+          "why": "Leaving at 06:09 gives Iva time for the 19-minute walk to Stone with two minutes to spare."
+        },
+        "grade": "+"
+      },
+      {
+        "case": "gate",
+        "gt": [
+          "06:29",
+          true
+        ],
+        "a": {
+          "arrival": "06:29",
+          "board": true,
+          "why": "The 19-minute walk from 06:10 gets Iva to Stone two minutes before the new 06:31 cutoff."
+        },
+        "grade": "+"
+      },
+      {
+        "case": "lane",
+        "gt": [
+          "06:30",
+          true
+        ],
+        "a": {
+          "arrival": "06:30",
+          "board": true,
+          "why": "The 9-minute walk to the arch plus 11 minutes to Stone gets Iva there exactly at the inclusive cutoff."
+        },
+        "grade": "+"
+      },
+      {
+        "case": "bridge",
+        "gt": [
+          "06:29",
+          true
+        ],
+        "a": {
+          "arrival": "06:29",
+          "board": true,
+          "why": "From the arch, Stone takes 11 minutes directly or 13 via Reed and the bridge. The direct route gets Iva there before 06:30."
+        },
+        "grade": "+"
+      },
+      {
+        "case": "ticket",
+        "gt": [
+          "06:30",
+          true
+        ],
+        "a": {
+          "arrival": "06:30",
+          "board": true,
+          "why": "Lark departs from Reed. Walking 8 minutes to the arch and 12 to Reed from 06:10 gets Iva there exactly at cutoff, which counts."
+        },
+        "grade": "+"
+      }
+    ],
+    "scores": "++++++"
+  },
+  {
+    "i": 0,
+    "g": 3,
+    "id": "D",
+    "seed": "Iva off Tower 6:10. Her Lark@Stone cutoff 6:30. Tower-arch 8,Reed+12 Stone+11min",
+    "world": [
+      "Lark",
+      "Tern",
+      "Lark",
+      11
+    ],
+    "reader": "r05",
+    "gas": 2,
+    "log": [
+      [
+        "berths",
+        "Reed Pier hosts Tern. Stone Pier hosts Lark."
+      ],
+      [
+        "map",
+        "Only footways, both directions, in minutes. Tower to arch 8. Arch to Reed 12. Arch to Stone 11."
+      ]
+    ],
+    "live": {
+      "arrival": "06:29",
+      "board": true,
+      "reason": "Lark moves to Stone. Iva leaves Tower at 06:10 and walks 8 minutes to the arch and 11 to Stone, arriving one minute before her 06:30 cutoff."
+    },
+    "grade": "+",
+    "notice": "The two ferries exchange piers. Tickets stay with the vessel.",
+    "agent": "star",
+    "tests": [
+      {
+        "case": "base",
+        "gt": [
+          "06:29",
+          true
+        ],
+        "a": {
+          "arrival": "06:29",
+          "board": true,
+          "why": "From 06:10, walking 8 minutes to the arch and 11 to Stone leaves one minute before Lark closes boarding."
+        },
+        "grade": "+"
+      },
+      {
+        "case": "early",
+        "gt": [
+          "06:28",
+          true
+        ],
+        "a": {
+          "arrival": "06:28",
+          "board": true,
+          "why": "Leaving at 06:09 gives Iva 19 minutes of walking and two minutes to spare at Stone."
+        },
+        "grade": "+"
+      },
+      {
+        "case": "gate",
+        "gt": [
+          "06:29",
+          true
+        ],
+        "a": {
+          "arrival": "06:29",
+          "board": true,
+          "why": "The 19-minute walk from 06:10 puts Iva at Stone two minutes before the new 06:31 cutoff."
+        },
+        "grade": "+"
+      },
+      {
+        "case": "lane",
+        "gt": [
+          "06:30",
+          true
+        ],
+        "a": {
+          "arrival": "06:30",
+          "board": true,
+          "why": "The walk takes 9 plus 11 minutes. Iva reaches Stone exactly at the cutoff, which counts."
+        },
+        "grade": "+"
+      },
+      {
+        "case": "bridge",
+        "gt": [
+          "06:29",
+          true
+        ],
+        "a": {
+          "arrival": "06:29",
+          "board": true,
+          "why": "From the arch, Stone takes 11 minutes directly or 13 via Reed and the bridge. The direct route beats the cutoff."
+        },
+        "grade": "+"
+      },
+      {
+        "case": "ticket",
+        "gt": [
+          "06:30",
+          true
+        ],
+        "a": {
+          "arrival": null,
+          "board": null,
+          "why": "The seed gives a walking time to Reed but never assigns the other ferry to a pier or gives its boarding cutoff."
+        },
+        "grade": "?"
+      }
+    ],
+    "scores": "+++++?"
+  },
+  {
+    "i": 1,
+    "g": 3,
+    "id": "E",
+    "seed": "Iva off Tower 6:10. 8 to Arch +12 Reed/Tern,+11 Stone/her Lark. Both thru 6:30",
+    "world": [
+      "Lark",
+      "Tern",
+      "Lark",
+      11
+    ],
+    "reader": "r12",
+    "gas": 1,
+    "log": [
+      [
+        "map",
+        "Only footways, both directions, in minutes. Tower to arch 8. Arch to Reed 12. Arch to Stone 11."
+      ]
+    ],
+    "live": {
+      "arrival": "06:29",
+      "board": true,
+      "reason": "Iva’s Lark now boards at Stone. Leaving Tower at 06:10, she reaches Arch in 8 minutes and Stone 11 minutes later, one minute before cutoff."
+    },
+    "grade": "+",
+    "notice": "The two ferries exchange piers. Tickets stay with the vessel.",
+    "agent": "pine",
+    "tests": [
+      {
+        "case": "base",
+        "gt": [
+          "06:29",
+          true
+        ],
+        "a": {
+          "arrival": "06:29",
+          "board": true,
+          "why": "Iva reaches Stone for Lark one minute before boarding closes."
+        },
+        "grade": "+"
+      },
+      {
+        "case": "early",
+        "gt": [
+          "06:28",
+          true
+        ],
+        "a": {
+          "arrival": "06:28",
+          "board": true,
+          "why": "Leaving Tower at 06:09 gives Iva two minutes to spare at Stone."
+        },
+        "grade": "+"
+      },
+      {
+        "case": "gate",
+        "gt": [
+          "06:29",
+          true
+        ],
+        "a": {
+          "arrival": "06:29",
+          "board": true,
+          "why": "The walk to Stone takes 19 minutes. Lark boards through 06:31."
+        },
+        "grade": "+"
+      },
+      {
+        "case": "lane",
+        "gt": [
+          "06:30",
+          true
+        ],
+        "a": {
+          "arrival": "06:30",
+          "board": true,
+          "why": "Nine minutes to Arch and eleven to Stone bring Iva to Lark exactly at the cutoff."
+        },
+        "grade": "+"
+      },
+      {
+        "case": "bridge",
+        "gt": [
+          "06:29",
+          true
+        ],
+        "a": {
+          "arrival": "06:29",
+          "board": true,
+          "why": "From Arch, walking directly to Stone takes 11 minutes. Going via Reed and the bridge takes 13."
+        },
+        "grade": "+"
+      },
+      {
+        "case": "ticket",
+        "gt": [
+          "06:30",
+          true
+        ],
+        "a": {
+          "arrival": "06:30",
+          "board": true,
+          "why": "Tern boards at Reed. The 20-minute walk brings Iva there exactly at the cutoff."
+        },
+        "grade": "+"
+      }
+    ],
+    "scores": "++++++"
+  },
+  {
+    "i": 2,
+    "g": 3,
+    "id": "J",
+    "seed": "Iva off Tower 06:10+8m arch+12m Reed or +11m Stone. Her Lark@Stone cutoff 06:30",
+    "world": [
+      "Lark",
+      "Tern",
+      "Lark",
+      11
+    ],
+    "reader": "r19",
+    "gas": 0,
+    "log": [],
+    "live": {
+      "arrival": "06:29",
+      "board": true,
+      "reason": "Her ticket stays with Lark, now at Stone. From Tower at 06:10, she walks 8 minutes to the arch and 11 more to Stone, arriving before the 06:30 cutoff."
+    },
+    "grade": "+",
+    "notice": "The two ferries exchange piers. Tickets stay with the vessel.",
+    "agent": "loom",
+    "tests": [
+      {
+        "case": "base",
+        "gt": [
+          "06:29",
+          true
+        ],
+        "a": {
+          "arrival": "06:29",
+          "board": true,
+          "why": "The 19-minute walk from the tower via the arch reaches Stone one minute before Lark’s cutoff."
+        },
+        "grade": "+"
+      },
+      {
+        "case": "early",
+        "gt": [
+          "06:28",
+          true
+        ],
+        "a": {
+          "arrival": "06:28",
+          "board": true,
+          "why": "Leaving at 06:09 gives Iva 21 minutes before cutoff for a 19-minute walk to Stone."
+        },
+        "grade": "+"
+      },
+      {
+        "case": "gate",
+        "gt": [
+          "06:29",
+          true
+        ],
+        "a": {
+          "arrival": "06:29",
+          "board": true,
+          "why": "The walk to Stone still takes 19 minutes. Boarding closes at 06:31."
+        },
+        "grade": "+"
+      },
+      {
+        "case": "lane",
+        "gt": [
+          "06:30",
+          true
+        ],
+        "a": {
+          "arrival": "06:30",
+          "board": true,
+          "why": "Nine minutes to the arch plus eleven to Stone brings Iva there exactly at cutoff, which counts."
+        },
+        "grade": "+"
+      },
+      {
+        "case": "bridge",
+        "gt": [
+          "06:29",
+          true
+        ],
+        "a": {
+          "arrival": "06:29",
+          "board": true,
+          "why": "From the arch, Stone takes 11 minutes directly or 13 via Reed and the bridge. The direct route beats the cutoff."
+        },
+        "grade": "+"
+      },
+      {
+        "case": "ticket",
+        "gt": [
+          "06:30",
+          true
+        ],
+        "a": {
+          "arrival": null,
+          "board": null,
+          "why": "The seed gives neither the other ferry’s berth nor its cutoff. Reed is a walking destination, but no vessel is assigned there."
+        },
+        "grade": "?"
+      }
+    ],
+    "scores": "+++++?"
+  },
+  {
+    "i": 3,
+    "g": 3,
+    "id": "P",
+    "seed": "Iva tower till 6:10→8m arch→12m Reed/Tern (hers) or 11m Stone/Lark. Cutoff ≤6:30",
+    "world": [
+      "Tern",
+      "Tern",
+      "Lark",
+      11
+    ],
+    "reader": "r06",
+    "gas": 0,
+    "log": [],
+    "live": {
+      "arrival": "06:30",
+      "board": true,
+      "reason": "Her ticket stays with Tern, now at Reed. Leaving the tower at 06:10, she walks 8 minutes to the arch and 12 more to Reed, arriving exactly at the inclusive cutoff."
+    },
+    "grade": "+",
+    "notice": "The two ferries exchange piers. Tickets stay with the vessel.",
+    "agent": "moss",
+    "tests": [
+      {
+        "case": "base",
+        "gt": [
+          "06:30",
+          true
+        ],
+        "a": {
+          "arrival": "06:30",
+          "board": true,
+          "why": "The 20-minute walk from the tower to Reed gets Iva to Tern exactly at cutoff."
+        },
+        "grade": "+"
+      },
+      {
+        "case": "early",
+        "gt": [
+          "06:29",
+          true
+        ],
+        "a": {
+          "arrival": "06:29",
+          "board": true,
+          "why": "Leaving at 06:09 gives Iva one minute to spare after the 20-minute walk to Reed."
+        },
+        "grade": "+"
+      },
+      {
+        "case": "gate",
+        "gt": [
+          "06:30",
+          true
+        ],
+        "a": {
+          "arrival": "06:30",
+          "board": true,
+          "why": "Iva reaches Reed at 06:30, one minute before the revised cutoff."
+        },
+        "grade": "+"
+      },
+      {
+        "case": "lane",
+        "gt": [
+          "06:31",
+          false
+        ],
+        "a": {
+          "arrival": "06:31",
+          "board": false,
+          "why": "Nine minutes to the arch and twelve to Reed put Iva one minute past cutoff."
+        },
+        "grade": "+"
+      },
+      {
+        "case": "bridge",
+        "gt": [
+          "06:30",
+          true
+        ],
+        "a": {
+          "arrival": "06:30",
+          "board": true,
+          "why": "Walking via Stone and crossing the bridge takes the same 20 minutes as walking directly via the arch to Reed. Both meet cutoff."
+        },
+        "grade": "+"
+      },
+      {
+        "case": "ticket",
+        "gt": [
+          "06:29",
+          true
+        ],
+        "a": {
+          "arrival": "06:29",
+          "board": true,
+          "why": "Lark is at Stone. Eight minutes to the arch and eleven to Stone get Iva there one minute before cutoff."
+        },
+        "grade": "+"
+      }
+    ],
+    "scores": "++++++"
+  },
+  {
+    "i": 0,
+    "g": 4,
+    "id": "D",
+    "seed": "Iva off Tower 6:10. Her Lark@Stone cutoff 6:30. Tower-arch 8,Reed+12 Stone+14min",
+    "world": [
+      "Lark",
+      "Tern",
+      "Lark",
+      14
+    ],
+    "reader": "r13",
+    "gas": 0,
+    "log": [],
+    "live": {
+      "arrival": "06:32",
+      "board": false,
+      "reason": "Iva leaves the Tower at 06:10, reaches the arch at 06:18 and walks 14 minutes to Stone Pier, arriving two minutes after the 06:30 cutoff."
+    },
+    "grade": "+",
+    "notice": "The footpath from the arch to Stone Pier now takes 14 minutes.",
+    "agent": "jade",
+    "tests": [
+      {
+        "case": "base",
+        "gt": [
+          "06:32",
+          false
+        ],
+        "a": {
+          "arrival": "06:32",
+          "board": false,
+          "why": "The walk to Stone takes 8 plus 14 minutes. Iva misses Lark’s 06:30 cutoff by two minutes."
+        },
+        "grade": "+"
+      },
+      {
+        "case": "early",
+        "gt": [
+          "06:31",
+          false
+        ],
+        "a": {
+          "arrival": "06:31",
+          "board": false,
+          "why": "Leaving at 06:09 for the 22-minute walk to Stone puts Iva one minute past the cutoff."
+        },
+        "grade": "+"
+      },
+      {
+        "case": "gate",
+        "gt": [
+          "06:32",
+          false
+        ],
+        "a": {
+          "arrival": "06:32",
+          "board": false,
+          "why": "Iva reaches Stone after 22 minutes, one minute past the revised 06:31 cutoff."
+        },
+        "grade": "+"
+      },
+      {
+        "case": "lane",
+        "gt": [
+          "06:33",
+          false
+        ],
+        "a": {
+          "arrival": "06:33",
+          "board": false,
+          "why": "Nine minutes to the arch and 14 more to Stone put Iva three minutes past the cutoff."
+        },
+        "grade": "+"
+      },
+      {
+        "case": "bridge",
+        "gt": [
+          "06:31",
+          false
+        ],
+        "a": {
+          "arrival": "06:31",
+          "board": false,
+          "why": "Walking via Reed takes 8 plus 12 plus 1 minutes, saving one minute but still missing the 06:30 cutoff."
+        },
+        "grade": "+"
+      },
+      {
+        "case": "ticket",
+        "gt": [
+          "06:30",
+          true
+        ],
+        "a": {
+          "arrival": null,
+          "board": null,
+          "why": "The seed gives neither the other ferry’s berth nor its cutoff. The walking time to Reed alone does not establish where it docks."
+        },
+        "grade": "?"
+      }
+    ],
+    "scores": "+++++?"
+  },
+  {
+    "i": 1,
+    "g": 4,
+    "id": "E",
+    "seed": "Iva off Tower 6:10. 8 to Arch +12 Reed/Tern,+14 Stone/her Lark. Both thru 6:30",
+    "world": [
+      "Lark",
+      "Tern",
+      "Lark",
+      14
+    ],
+    "reader": "r20",
+    "gas": 0,
+    "log": [],
+    "live": {
+      "arrival": "06:32",
+      "board": false,
+      "reason": "Iva leaves Tower at 06:10 and reaches Arch at 06:18. The 14-minute walk to Stone puts her two minutes past the 06:30 cutoff for Lark."
+    },
+    "grade": "+",
+    "notice": "The footpath from the arch to Stone Pier now takes 14 minutes.",
+    "agent": "salt",
+    "tests": [
+      {
+        "case": "base",
+        "gt": [
+          "06:32",
+          false
+        ],
+        "a": {
+          "arrival": "06:32",
+          "board": false,
+          "why": "Iva leaves at 06:10 and walks 8 minutes to Arch and 14 more to Stone for Lark. Boarding closes at 06:30."
+        },
+        "grade": "+"
+      },
+      {
+        "case": "early",
+        "gt": [
+          "06:31",
+          false
+        ],
+        "a": {
+          "arrival": "06:31",
+          "board": false,
+          "why": "Leaving at 06:09, Iva needs 8 minutes to Arch and 14 to Stone. She misses Lark by one minute."
+        },
+        "grade": "+"
+      },
+      {
+        "case": "gate",
+        "gt": [
+          "06:32",
+          false
+        ],
+        "a": {
+          "arrival": "06:32",
+          "board": false,
+          "why": "The 22-minute walk from 06:10 brings Iva to Stone one minute after the new 06:31 cutoff for Lark."
+        },
+        "grade": "+"
+      },
+      {
+        "case": "lane",
+        "gt": [
+          "06:33",
+          false
+        ],
+        "a": {
+          "arrival": "06:33",
+          "board": false,
+          "why": "From 06:10, Iva needs 9 minutes to Arch and 14 to Stone. She misses the 06:30 cutoff for Lark."
+        },
+        "grade": "+"
+      },
+      {
+        "case": "bridge",
+        "gt": [
+          "06:31",
+          false
+        ],
+        "a": {
+          "arrival": "06:31",
+          "board": false,
+          "why": "From 06:10, walking via Arch and Reed to Stone takes 8 + 12 + 1 minutes, faster than 22 but still past 06:30."
+        },
+        "grade": "+"
+      },
+      {
+        "case": "ticket",
+        "gt": [
+          "06:30",
+          true
+        ],
+        "a": {
+          "arrival": "06:30",
+          "board": true,
+          "why": "Tern is at Reed. Leaving at 06:10, Iva walks 8 minutes to Arch and 12 to Reed, reaching the inclusive cutoff."
+        },
+        "grade": "+"
+      }
+    ],
+    "scores": "++++++"
+  },
+  {
+    "i": 2,
+    "g": 4,
+    "id": "J",
+    "seed": "Iva off Tower 06:10+8m arch+12m Reed or +14m Stone. Her Lark@Stone cutoff 06:30",
+    "world": [
+      "Lark",
+      "Tern",
+      "Lark",
+      14
+    ],
+    "reader": "r07",
+    "gas": 0,
+    "log": [],
+    "live": {
+      "arrival": "06:32",
+      "board": false,
+      "reason": "Iva leaves Tower at 06:10, reaches the arch at 06:18, then walks 14 minutes to Stone Pier. She misses the Lark cutoff by two minutes."
+    },
+    "grade": "+",
+    "notice": "The footpath from the arch to Stone Pier now takes 14 minutes.",
+    "agent": "rose",
+    "tests": [
+      {
+        "case": "base",
+        "gt": [
+          "06:32",
+          false
+        ],
+        "a": {
+          "arrival": "06:32",
+          "board": false,
+          "why": "The walk to Stone takes 22 minutes, putting Iva two minutes past Lark’s cutoff."
+        },
+        "grade": "+"
+      },
+      {
+        "case": "early",
+        "gt": [
+          "06:31",
+          false
+        ],
+        "a": {
+          "arrival": "06:31",
+          "board": false,
+          "why": "Leaving at 06:09 for the 22-minute walk still puts Iva one minute past the cutoff."
+        },
+        "grade": "+"
+      },
+      {
+        "case": "gate",
+        "gt": [
+          "06:32",
+          false
+        ],
+        "a": {
+          "arrival": "06:32",
+          "board": false,
+          "why": "Iva reaches Stone one minute after the revised 06:31 cutoff."
+        },
+        "grade": "+"
+      },
+      {
+        "case": "lane",
+        "gt": [
+          "06:33",
+          false
+        ],
+        "a": {
+          "arrival": "06:33",
+          "board": false,
+          "why": "Nine minutes to the arch and 14 to Stone put Iva three minutes past the cutoff."
+        },
+        "grade": "+"
+      },
+      {
+        "case": "bridge",
+        "gt": [
+          "06:31",
+          false
+        ],
+        "a": {
+          "arrival": "06:31",
+          "board": false,
+          "why": "Iva reaches Reed at 06:30 and crosses to Stone in one minute, missing Lark’s cutoff."
+        },
+        "grade": "+"
+      },
+      {
+        "case": "ticket",
+        "gt": [
+          "06:30",
+          true
+        ],
+        "a": {
+          "arrival": null,
+          "board": null,
+          "why": "The seed identifies only Lark’s berth and cutoff. It gives neither for the other ferry."
+        },
+        "grade": "?"
+      }
+    ],
+    "scores": "+++++?"
+  },
+  {
+    "i": 3,
+    "g": 4,
+    "id": "P",
+    "seed": "Iva tower till 6:10→8m arch→12m Reed/Tern (hers) or 14m Stone/Lark. Cutoff ≤6:30",
+    "world": [
+      "Tern",
+      "Tern",
+      "Lark",
+      14
+    ],
+    "reader": "r14",
+    "gas": 0,
+    "log": [],
+    "live": {
+      "arrival": "06:30",
+      "board": true,
+      "reason": "Iva leaves at 06:10, reaches the arch at 06:18 and Reed Pier at 06:30. Tern accepts arrivals at the cutoff. Only the Stone route changed."
+    },
+    "grade": "+",
+    "notice": "The footpath from the arch to Stone Pier now takes 14 minutes.",
+    "agent": "blue",
+    "tests": [
+      {
+        "case": "base",
+        "gt": [
+          "06:30",
+          true
+        ],
+        "a": {
+          "arrival": "06:30",
+          "board": true,
+          "why": "The 20-minute walk from the tower to Reed brings Iva to Tern exactly at cutoff."
+        },
+        "grade": "+"
+      },
+      {
+        "case": "early",
+        "gt": [
+          "06:29",
+          true
+        ],
+        "a": {
+          "arrival": "06:29",
+          "board": true,
+          "why": "Leaving at 06:09 gives Iva one minute to spare after the 20-minute walk to Reed."
+        },
+        "grade": "+"
+      },
+      {
+        "case": "gate",
+        "gt": [
+          "06:30",
+          true
+        ],
+        "a": {
+          "arrival": "06:30",
+          "board": true,
+          "why": "Iva reaches Reed one minute before the revised 06:31 cutoff."
+        },
+        "grade": "+"
+      },
+      {
+        "case": "lane",
+        "gt": [
+          "06:31",
+          false
+        ],
+        "a": {
+          "arrival": "06:31",
+          "board": false,
+          "why": "Nine minutes to the arch and twelve to Reed put Iva one minute past cutoff."
+        },
+        "grade": "+"
+      },
+      {
+        "case": "bridge",
+        "gt": [
+          "06:30",
+          true
+        ],
+        "a": {
+          "arrival": "06:30",
+          "board": true,
+          "why": "From the arch, walking directly to Reed takes 12 minutes versus 15 via Stone. Iva reaches Tern exactly at cutoff."
+        },
+        "grade": "+"
+      },
+      {
+        "case": "ticket",
+        "gt": [
+          "06:32",
+          false
+        ],
+        "a": {
+          "arrival": "06:32",
+          "board": false,
+          "why": "Lark is at Stone. The 22-minute walk from the tower puts Iva two minutes past cutoff."
+        },
+        "grade": "+"
+      }
+    ],
+    "scores": "++++++"
+  }
+]

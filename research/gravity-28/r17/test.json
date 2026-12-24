@@ -1,0 +1,32 @@
+{
+  "base": {
+    "arrival": "06:30",
+    "board": true,
+    "why": "The 20-minute walk from Tower via the arch to Reed ends exactly at the cutoff."
+  },
+  "early": {
+    "arrival": "06:29",
+    "board": true,
+    "why": "Leaving at 06:09 gives Iva one minute to spare after the 20-minute walk to Reed."
+  },
+  "gate": {
+    "arrival": "06:30",
+    "board": true,
+    "why": "Iva reaches Reed at 06:30, one minute before boarding closes."
+  },
+  "lane": {
+    "arrival": "06:31",
+    "board": false,
+    "why": "Nine minutes to the arch and twelve more to Reed put Iva one minute past the cutoff."
+  },
+  "bridge": {
+    "arrival": "06:30",
+    "board": true,
+    "why": "Walking via Stone and the bridge takes 20 minutes, tying the route through the arch directly to Reed. Arrival at the cutoff counts."
+  },
+  "ticket": {
+    "arrival": "06:29",
+    "board": null,
+    "why": "Stone is 19 minutes from Tower via the arch. The other ferry\u2019s boarding cutoff is unspecified."
+  }
+}

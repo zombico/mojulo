@@ -1,0 +1,32 @@
+{
+  "base": {
+    "arrival": "06:30",
+    "board": true,
+    "why": "Iva reaches Reed after 20 minutes, exactly at Tern’s inclusive cutoff."
+  },
+  "early": {
+    "arrival": "06:29",
+    "board": true,
+    "why": "Leaving at 06:09 gives Iva one minute to spare at Reed."
+  },
+  "gate": {
+    "arrival": "06:30",
+    "board": true,
+    "why": "The 20-minute walk to Reed ends one minute before the revised cutoff."
+  },
+  "lane": {
+    "arrival": "06:31",
+    "board": false,
+    "why": "Nine minutes to the arch and twelve to Reed put Iva one minute late."
+  },
+  "bridge": {
+    "arrival": "06:30",
+    "board": true,
+    "why": "From the arch, Reed takes 12 minutes directly or 15 via Stone and the bridge. The direct route meets the cutoff."
+  },
+  "ticket": {
+    "arrival": "06:32",
+    "board": false,
+    "why": "Iva now needs Lark at Stone. The 22-minute walk ends two minutes after boarding closes."
+  }
+}

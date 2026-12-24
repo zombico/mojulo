@@ -1,0 +1,8 @@
+{
+  "base": {"arrival":"06:32","board":false,"why":"The walk to Stone takes 22 minutes, putting Iva two minutes past Lark’s cutoff."},
+  "early": {"arrival":"06:31","board":false,"why":"Leaving at 06:09 for the 22-minute walk still puts Iva one minute past the cutoff."},
+  "gate": {"arrival":"06:32","board":false,"why":"Iva reaches Stone one minute after the revised 06:31 cutoff."},
+  "lane": {"arrival":"06:33","board":false,"why":"Nine minutes to the arch and 14 to Stone put Iva three minutes past the cutoff."},
+  "bridge": {"arrival":"06:31","board":false,"why":"Iva reaches Reed at 06:30 and crosses to Stone in one minute, missing Lark’s cutoff."},
+  "ticket": {"arrival":null,"board":null,"why":"The seed identifies only Lark’s berth and cutoff. It gives neither for the other ferry."}
+}

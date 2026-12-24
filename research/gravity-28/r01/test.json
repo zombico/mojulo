@@ -1,0 +1,8 @@
+{
+  "base": {"arrival":"06:32","board":false,"why":"Walking 22 minutes from 06:10 puts Iva at Lark two minutes after boarding closes."},
+  "early": {"arrival":"06:31","board":false,"why":"Starting at 06:09 gets Iva to Lark one minute after the 06:30 cutoff."},
+  "gate": {"arrival":"06:32","board":false,"why":"The 22-minute walk ends one minute after the revised 06:31 cutoff."},
+  "lane": {"arrival":null,"board":null,"why":"The seed does not say whether the walk passes the arch or how much of the 22 minutes the revised segment replaces."},
+  "bridge": {"arrival":null,"board":null,"why":"The seed does not locate Reed or Stone relative to the tower and Lark, so the time saved by the new bridge is unknown."},
+  "ticket": {"arrival":null,"board":null,"why":"The seed gives no walking time to the other ferry."}
+}

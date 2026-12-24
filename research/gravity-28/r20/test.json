@@ -1,0 +1,32 @@
+{
+  "base": {
+    "arrival": "06:32",
+    "board": false,
+    "why": "Iva leaves at 06:10 and walks 8 minutes to Arch and 14 more to Stone for Lark. Boarding closes at 06:30."
+  },
+  "early": {
+    "arrival": "06:31",
+    "board": false,
+    "why": "Leaving at 06:09, Iva needs 8 minutes to Arch and 14 to Stone. She misses Lark by one minute."
+  },
+  "gate": {
+    "arrival": "06:32",
+    "board": false,
+    "why": "The 22-minute walk from 06:10 brings Iva to Stone one minute after the new 06:31 cutoff for Lark."
+  },
+  "lane": {
+    "arrival": "06:33",
+    "board": false,
+    "why": "From 06:10, Iva needs 9 minutes to Arch and 14 to Stone. She misses the 06:30 cutoff for Lark."
+  },
+  "bridge": {
+    "arrival": "06:31",
+    "board": false,
+    "why": "From 06:10, walking via Arch and Reed to Stone takes 8 + 12 + 1 minutes, faster than 22 but still past 06:30."
+  },
+  "ticket": {
+    "arrival": "06:30",
+    "board": true,
+    "why": "Tern is at Reed. Leaving at 06:10, Iva walks 8 minutes to Arch and 12 to Reed, reaching the inclusive cutoff."
+  }
+}

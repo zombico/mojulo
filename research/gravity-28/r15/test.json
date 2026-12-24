@@ -1,0 +1,8 @@
+{
+  "base": {"arrival":"06:32","board":false,"why":"The 22-minute walk to Stone ends two minutes after Lark closes boarding."},
+  "early": {"arrival":"06:31","board":false,"why":"Leaving at 06:09 gets Iva to Stone one minute after Lark closes boarding."},
+  "gate": {"arrival":"06:32","board":false,"why":"Iva reaches Stone one minute after the new 06:31 cutoff."},
+  "lane": {"arrival":"06:33","board":false,"why":"The walk now takes 23 minutes, so Iva misses Lark by three minutes."},
+  "bridge": {"arrival":"06:32","board":false,"why":"No shorter route to Stone via Reed is given. The known walk still ends two minutes late."},
+  "ticket": {"arrival":null,"board":null,"why":"The seed gives neither a route to the other ferry’s berth nor its boarding cutoff."}
+}

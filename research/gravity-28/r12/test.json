@@ -1,0 +1,32 @@
+{
+  "base": {
+    "arrival": "06:29",
+    "board": true,
+    "why": "Iva reaches Stone for Lark one minute before boarding closes."
+  },
+  "early": {
+    "arrival": "06:28",
+    "board": true,
+    "why": "Leaving Tower at 06:09 gives Iva two minutes to spare at Stone."
+  },
+  "gate": {
+    "arrival": "06:29",
+    "board": true,
+    "why": "The walk to Stone takes 19 minutes. Lark boards through 06:31."
+  },
+  "lane": {
+    "arrival": "06:30",
+    "board": true,
+    "why": "Nine minutes to Arch and eleven to Stone bring Iva to Lark exactly at the cutoff."
+  },
+  "bridge": {
+    "arrival": "06:29",
+    "board": true,
+    "why": "From Arch, walking directly to Stone takes 11 minutes. Going via Reed and the bridge takes 13."
+  },
+  "ticket": {
+    "arrival": "06:30",
+    "board": true,
+    "why": "Tern boards at Reed. The 20-minute walk brings Iva there exactly at the cutoff."
+  }
+}

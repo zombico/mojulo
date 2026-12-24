@@ -1,0 +1,8 @@
+{
+  "base": {"arrival":"06:32","board":false,"why":"Iva leaves at 06:10 and walks 22 minutes to Lark, arriving two minutes after boarding closes."},
+  "early": {"arrival":"06:31","board":false,"why":"Leaving at 06:09 puts her at Lark one minute after the 06:30 cutoff."},
+  "gate": {"arrival":"06:32","board":false,"why":"The 22-minute walk from 06:10 ends one minute after the revised 06:31 cutoff."},
+  "lane": {"arrival":null,"board":null,"why":"The seed does not say whether the Lark walk uses the arch or how long the remaining walk would take."},
+  "bridge": {"arrival":null,"board":null,"why":"Neither ferry is assigned to Reed or Stone. The seed cannot establish whether the bridge shortens the walk enough to board."},
+  "ticket": {"arrival":"06:30","board":true,"why":"Tern is 20 minutes away. Leaving at 06:10 gets Iva there exactly at the inclusive cutoff."}
+}

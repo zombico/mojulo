@@ -1,0 +1,32 @@
+{
+  "base": {
+    "arrival": "06:30",
+    "board": true,
+    "why": "The walk to Reed takes 20 minutes. Iva reaches Lark exactly at the 06:30 cutoff."
+  },
+  "early": {
+    "arrival": "06:29",
+    "board": true,
+    "why": "Leaving at 06:09 gives Iva a minute to spare after the 20-minute walk to Reed."
+  },
+  "gate": {
+    "arrival": "06:30",
+    "board": true,
+    "why": "Iva reaches Reed at 06:30, one minute before boarding closes at 06:31."
+  },
+  "lane": {
+    "arrival": "06:31",
+    "board": false,
+    "why": "Nine minutes to the arch plus 12 to Reed puts Iva one minute past the 06:30 cutoff."
+  },
+  "bridge": {
+    "arrival": "06:30",
+    "board": true,
+    "why": "From the arch, Reed takes 12 minutes directly or 15 via Stone and the bridge. The direct route meets the cutoff."
+  },
+  "ticket": {
+    "arrival": null,
+    "board": null,
+    "why": "The other ferry’s berth and boarding cutoff are unspecified. Stone is a walking destination, but the seed never assigns the other ferry there."
+  }
+}

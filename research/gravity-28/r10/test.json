@@ -1,0 +1,8 @@
+{
+  "base": {"arrival":"06:32","board":false,"why":"Leaving at 06:10, Iva walks 8 minutes to the arch and 14 to Stone, missing Tern’s cutoff by 2 minutes."},
+  "early": {"arrival":"06:31","board":false,"why":"The 22-minute walk to Stone starts at 06:09, so Iva misses the 06:30 cutoff by a minute."},
+  "gate": {"arrival":"06:32","board":false,"why":"Iva reaches Stone after 22 minutes, one minute past the new 06:31 cutoff."},
+  "lane": {"arrival":"06:33","board":false,"why":"The 9-minute walk to the arch and 14 minutes to Stone put Iva 3 minutes past the cutoff."},
+  "bridge": {"arrival":"06:31","board":false,"why":"Walking via the arch and Reed takes 8 plus 12 minutes. Crossing to Stone takes another minute, leaving Iva a minute late."},
+  "ticket": {"arrival":"06:30","board":true,"why":"Lark departs from Reed. Walking 8 minutes to the arch and 12 to Reed gets Iva there exactly at the inclusive cutoff."}
+}

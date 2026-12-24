@@ -1,0 +1,32 @@
+{
+  "base": {
+    "arrival": "06:30",
+    "board": true,
+    "why": "The 20-minute walk to Lark from 06:10 ends exactly at the inclusive cutoff."
+  },
+  "early": {
+    "arrival": "06:29",
+    "board": true,
+    "why": "Leaving at 06:09 gives Iva one minute to spare after walking 20 minutes to Lark."
+  },
+  "gate": {
+    "arrival": "06:30",
+    "board": true,
+    "why": "Iva reaches Lark after 20 minutes, one minute before boarding closes at 06:31."
+  },
+  "lane": {
+    "arrival": null,
+    "board": null,
+    "why": "The seed gives no link between the arch and Lark’s pier, so the effect of the revised walking time is unknown."
+  },
+  "bridge": {
+    "arrival": null,
+    "board": true,
+    "why": "Reed and Stone are unlocated, so any shortcut is unknown. The original 20-minute walk remains available and meets the cutoff."
+  },
+  "ticket": {
+    "arrival": "06:32",
+    "board": false,
+    "why": "The other ferry is Tern. Its 22-minute walk from 06:10 ends two minutes after boarding closes."
+  }
+}
