@@ -4,6 +4,10 @@
 
 This baseline preserves those relationships through edits. It combines world, observation, authority, painting and transfer studies in one checkout. Their integration into a single production runtime remains open.
 
+## 1224 research consolidation
+
+Read [the current skandha](SKANDHA-1224.md) for the conceptual synthesis and [the evidence inventory](../../research/1224-consolidated/README.md) for PCB and Game Payload replay commands.
+
 ## Bellwater research runtime
 
 For the December 23 private comparison and the two-stage operator study, see [Bellwater 1223](../../research/1223-bellwater/README.md).

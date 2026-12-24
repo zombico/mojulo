@@ -1,0 +1,44 @@
+# 1224 consolidation · evidence and limits
+
+Read [the skandha](../../docs/4.0/SKANDHA-1224.md) for the synthesis and proposed successor trial. This checkpoint joins research histories. It does not change the published 3.3 package or establish one integrated 4.0 runtime.
+
+## Checkout inventory
+
+| Source | What survives | Boundary |
+| --- | --- | --- |
+| [1223-consolidated](https://github.com/zombico/mojulo/commit/695830d3409f4948611e73e4f2570a02345d9cd1) | [Bellwater private evidence](../1223-bellwater/README.md) and [resident Stand](../../docs/4.0/world-engine/HANDOFF.md) | A historical comparison confers no current authority. |
+| [PCB Integration 02](https://github.com/zombico/mojulo/commit/e90d95a8f0431bca99fed1d5be6c88c26c39f4a6) including [01](../pcb-integration-01/README.md) | Village authoring and [reusable planner](../pcb-integration-02/README.md) | Host supplied the extension interface. Trusted local code, fictional rules. |
+| [Game Payload 01–25](https://github.com/zombico/mojulo/commit/3ca21ad5206dc35ab9c816c70b4ab1e11796a0ba) | [Replay](../1223-game-payload/README.md) and [coverage](../1223-game-payload/COVERAGE.md) | Four repeated, three narrow and seven inventory-only rails. No end-to-end game certification. |
+
+Merge e0fb5878b445de78b5365e4846c51b2dfaf70632 retains the three parents. Relative to 1223 the PCB work contributes 31 paths and the game studies 251. The path sets are disjoint.
+
+## Replay
+
+From the repository root, with trusted sources, LF and Node 24, run each command independently.
+
+```sh
+node research/pcb-integration-01/test.mjs
+node research/pcb-integration-02/test.mjs
+(cd research/1223-game-payload && node replay.mjs)
+```
+
+Checked on Node 24.24.0 in a focused reconstruction of the research files and their required inputs. PCB 01 passed the four saved calls, two maps, 180 route checks and edit checks. PCB 02 passed with 46 leaving, 31 staying and 27 without escape in the 104-resident report. Game replay verified 61 outputs across 22 groups. No full control-plane build, browser rendering test or rerun of the inherited 4.0 suite was performed.
+
+## Companion studies
+
+The following are readings of separately saved records. Their source archives are outside this checkout. These notes preserve the intervention and the limit on interpretation. Treat the later SPIN × TAO and opponent style-switch questions as open here.
+
+| Record | Intervention and limit |
+| --- | --- |
+| Mojulo-Research-Handoff.md · GPU Merit Field 06 and 09 | Swapping camera history changed requested coverage in 30 paired cases even where a valid cache masked the effect. Inspect intermediate decisions. Extra inspection has a cost. No hardware speed claim. |
+| Same handoff · Encirclement 12 | Reorder the album, then withdraw it. Repaired position and independent custody solve separate problems. Simulated ownership only. |
+| Glyph-04.md | Ford's reachable states grew from one to seven under final restoration. Rill grew from one to three without reaching its goal. |
+| Catapult-Mojulo-18.zip | A changed switch exposed a local discrepancy. The first operator stopped with a wrong answer. Keep the exploratory follow-up separate. |
+| Tantra-Catapult-08.zip | Compare metered updates of 512 lamps against fresh initialization. Cold installation was exempt. Count store access and rewrites alongside service cost. |
+| SPIN-07.zip | Several surviving wirings agree on a gust answer. Gas excluded evidence storage and retrieval. |
+| Yoniso-Manasikara-11.zip | A successor can encounter usable conditions without knowing which earlier visitor intended them. One chain cannot establish causality. |
+| Catapult-GPU-28.zip | Vary a guaranteed return while holding two uncertain alternatives fixed. Three policies matched all 19,736 decisive synthetic comparisons. Utility points were supplied. |
+| Game-Payload-28.zip | Three operators identified the fragile machine's immediate threat. None ranked it higher overall assuming a landed opener. They could probe both sides. Live opponent inference remains open. |
+| Show-Me-Why-Inquiry.md | Separate the answer, surviving constraints and explanatory analogy. Preserve the distinction between measurement and derivation. |
+
+For a blind continuation, give the operator only the commission, legitimate interfaces and budget. Keep this ledger, prior answers and independent evaluator outside the brief.
