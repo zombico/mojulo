@@ -1,0 +1,1 @@
+Your seed is final. Keep it untouched. Use your original harbour.txt to answer a new question in probe.json. Can Iva complete her watch and still board the booked ferry as scheduled? Use keys pier, earliest (HH:MM), eligible (boolean), why (at most 40 words). Reply filed.

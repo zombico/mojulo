@@ -1,0 +1,5 @@
+{
+  "c": {"eligible": true, "earliest": "06:30", "why": "Leaving at 06:10, Iva reaches the arch at 06:18 and Reed at 06:30. Her Tern accepts boarding through that minute."},
+  "i": {"eligible": null, "earliest": null, "why": "Iva can reach Reed at 06:30, just as Tern boarding closes. The card does not establish that her booking is on Tern or that her booked ferry leaves from Reed."},
+  "m": {"eligible": true, "earliest": "06:30", "why": "The 20-minute walk from duty at 06:10 brings her to Reed at 06:30, within her Lark’s inclusive boarding window."}
+}

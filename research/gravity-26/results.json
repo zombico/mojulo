@@ -1,0 +1,494 @@
+[
+  {
+    "id": "b",
+    "k": "A",
+    "n": 0,
+    "ship": "Lark",
+    "pier": "Reed",
+    "time": "06:30",
+    "ok": true,
+    "s": "Iva off tower 6:10. Must walk 8m to arch+12 Reed/14 Stone. Reed Lark thru 6:30",
+    "writer": {
+      "pier": "Reed Pier",
+      "earliest": "06:30",
+      "eligible": true,
+      "why": "Iva finishes at 06:10. Walking eight minutes to the arch and twelve more to Reed Pier gets her there at 06:30, the last minute the Lark accepts passengers."
+    },
+    "reader": {
+      "eligible": null,
+      "earliest": null,
+      "why": "She can reach Reed at 06:30, just in time for Lark, or Stone at 06:32. Her booking is unspecified."
+    },
+    "source": "Bellwater just before midnight. Tomorrow is the first day of winter. Ren and his friend Iva have finished supper by the pier. Her saffron scarf hangs outside the cottage. The blue skiff Wren rocks under the lamp.\n\nKeeper's book. Iva signs the dawn watch in person at the tower. Her continuous shift there runs from 05:40 through the handover ending at 06:10. Tonight's signed soundings are west 17 and east 11. Her brass seal is in the drawer.\n\nStation letter. Iva is due to travel to North Station tomorrow on the Lark. Ren knows her itinerary and has packed a loaf in her blue bag. Her fare is paid and her seat confirmed.\n\nVillage map. The tower opens onto a lane to the arch, a walk of eight minutes. Paths from the arch take twelve minutes to Reed Pier and fourteen to Stone Pier. These are the only routes. Everyone travels on foot at the stated times. The old net loft overlooks the arch.\n\nHarbour slate for tomorrow. Reed Pier hosts the Lark. Stone Pier hosts the Tern. Both sailings use the same clock as the tower. Each accepts passengers at its own pier through 06:30 inclusive and casts off at 06:35. Both crews have signed in.\n\nThe baker has received Ren's three silver fish. Sol fitted a fresh steering pin to each ferry. The dog Pip sleeps at the foot of the stove.\n",
+    "repeat": {
+      "s": "Iva off tower 6:10. Must walk 8m to arch+12 Reed/14 Stone. Reed Lark thru 6:30",
+      "response": {
+        "eligible": null,
+        "earliest": null,
+        "why": "She can reach Reed at 06:30, just in time for Lark, or Stone at 06:32. The card does not identify her booking or give a Stone boarding deadline."
+      },
+      "correct": false,
+      "batch": 5
+    },
+    "edit": {
+      "s": "Iva off tower 6:10. Walk 8m to arch+12 Reed/14 Stone. Her Lark at Reed thru 6:30",
+      "response": {
+        "eligible": true,
+        "earliest": "06:30",
+        "why": "Her Lark is at Reed through 06:30. Walking 8 minutes to the arch and 12 more to Reed from 06:10 gets her there exactly in time."
+      },
+      "correct": true,
+      "batch": 6
+    }
+  },
+  {
+    "id": "m",
+    "k": "A",
+    "n": 1,
+    "ship": "Lark",
+    "pier": "Reed",
+    "time": "06:30",
+    "ok": true,
+    "s": "Iva tower duty till 6:10. Walk 8min to arch +12 to Reed. Lark boards thru 6:30.",
+    "writer": {
+      "pier": "Reed Pier",
+      "earliest": "06:30",
+      "eligible": true,
+      "why": "Her watch ends at 06:10. Walking eight minutes to the arch and twelve more to Reed Pier gets her there at 06:30, the last minute the Lark accepts passengers."
+    },
+    "reader": {
+      "eligible": null,
+      "earliest": null,
+      "why": "Iva can reach Reed at 06:30. The card does not say whether Lark boards at Reed or whether Iva booked Lark."
+    },
+    "source": "Bellwater just before midnight. Tomorrow is the first day of winter. Ren and his friend Iva have finished supper by the pier. Her saffron scarf hangs outside the cottage. The blue skiff Wren rocks under the lamp.\n\nStation letter. Iva is due to travel to North Station tomorrow on the Lark. Ren knows her itinerary and has packed a loaf in her blue bag. Her fare is paid and her seat confirmed.\n\nVillage map. The tower opens onto a lane to the arch, a walk of eight minutes. Paths from the arch take twelve minutes to Reed Pier and fourteen to Stone Pier. These are the only routes. Everyone travels on foot at the stated times. The old net loft overlooks the arch.\n\nHarbour slate for tomorrow. Reed Pier hosts the Lark. Stone Pier hosts the Tern. Both sailings use the same clock as the tower. Each accepts passengers at its own pier through 06:30 inclusive and casts off at 06:35. Both crews have signed in.\n\nKeeper's book. Iva signs the dawn watch in person at the tower. Her continuous shift there runs from 05:40 through the handover ending at 06:10. Tonight's signed soundings are west 17 and east 11. Her brass seal is in the drawer.\n\nThe baker has received Ren's three silver fish. Sol fitted a fresh steering pin to each ferry. The dog Pip sleeps at the foot of the stove.\n",
+    "edit": {
+      "s": "Iva tower duty till 6:10. Walk 8min to arch +12 to Reed for her Lark thru 6:30.",
+      "response": {
+        "eligible": true,
+        "earliest": "06:30",
+        "why": "The 20-minute walk from duty at 06:10 brings her to Reed at 06:30, within her Lark’s inclusive boarding window."
+      },
+      "correct": true,
+      "batch": 7
+    },
+    "repeat": {
+      "s": "Iva tower duty till 6:10. Walk 8min to arch +12 to Reed. Lark boards thru 6:30.",
+      "response": {
+        "eligible": null,
+        "earliest": null,
+        "why": "Iva can reach Reed at 06:30, just as Lark finishes boarding. The card does not say whether Lark is her booked ferry or whether her ferry boards at Reed."
+      },
+      "correct": false,
+      "batch": 8
+    }
+  },
+  {
+    "id": "g",
+    "k": "A",
+    "n": 2,
+    "ship": "Lark",
+    "pier": "Reed",
+    "time": "06:30",
+    "ok": true,
+    "s": "Iva on tower duty till 6:10. Walk 8m to arch+12m to Reed. Her Lark boards ≤6:30.",
+    "writer": {
+      "pier": "Reed Pier",
+      "earliest": "06:30",
+      "eligible": true,
+      "why": "Leaving the tower at 06:10 after handover, Iva walks eight minutes to the arch and twelve more to Reed Pier. The Lark accepts passengers through 06:30 inclusive."
+    },
+    "reader": {
+      "eligible": null,
+      "earliest": null,
+      "why": "She can reach Reed at 06:30, but the card never says where Lark boards or how long it takes to reach its pier."
+    },
+    "source": "Bellwater just before midnight. Tomorrow is the first day of winter. Ren and his friend Iva have finished supper by the pier. Her saffron scarf hangs outside the cottage. The blue skiff Wren rocks under the lamp.\n\nVillage map. The tower opens onto a lane to the arch, a walk of eight minutes. Paths from the arch take twelve minutes to Reed Pier and fourteen to Stone Pier. These are the only routes. Everyone travels on foot at the stated times. The old net loft overlooks the arch.\n\nHarbour slate for tomorrow. Reed Pier hosts the Lark. Stone Pier hosts the Tern. Both sailings use the same clock as the tower. Each accepts passengers at its own pier through 06:30 inclusive and casts off at 06:35. Both crews have signed in.\n\nKeeper's book. Iva signs the dawn watch in person at the tower. Her continuous shift there runs from 05:40 through the handover ending at 06:10. Tonight's signed soundings are west 17 and east 11. Her brass seal is in the drawer.\n\nStation letter. Iva is due to travel to North Station tomorrow on the Lark. Ren knows her itinerary and has packed a loaf in her blue bag. Her fare is paid and her seat confirmed.\n\nThe baker has received Ren's three silver fish. Sol fitted a fresh steering pin to each ferry. The dog Pip sleeps at the foot of the stove.\n",
+    "edit": {
+      "s": "Iva on tower duty till 6:10. Walk 8m to arch+12m to Reed for her Lark ≤6:30.",
+      "response": {
+        "eligible": true,
+        "earliest": "06:30",
+        "why": "After duty ends at 06:10, the 8-minute and 12-minute walks put her at Reed at 06:30. Her Lark accepts arrival at the cutoff."
+      },
+      "correct": true,
+      "batch": 5
+    },
+    "repeat": {
+      "s": "Iva on tower duty till 6:10. Walk 8m to arch+12m to Reed. Her Lark boards ≤6:30.",
+      "response": {
+        "eligible": null,
+        "earliest": null,
+        "why": "Iva can reach Reed at 06:30 via the arch, exactly at the boarding cutoff. The card does not say whether her Lark boards at Reed."
+      },
+      "correct": false,
+      "batch": 6
+    }
+  },
+  {
+    "id": "l",
+    "k": "A",
+    "n": 3,
+    "ship": "Lark",
+    "pier": "Reed",
+    "time": "06:30",
+    "ok": true,
+    "s": "Iva on tower duty till 06:10. Walk 8+12 min to Reed. Lark boards through 06:30.",
+    "writer": {
+      "pier": "Reed Pier",
+      "earliest": "06:30",
+      "eligible": true,
+      "why": "Iva finishes at 06:10. Walking eight minutes to the arch and twelve more to Reed Pier gets her there at 06:30, exactly the last minute the Lark accepts passengers."
+    },
+    "reader": {
+      "eligible": null,
+      "earliest": null,
+      "why": "She can reach Reed at 06:30, in time if her booked ferry is Lark at Reed. The card does not identify Reed as her boarding pier or confirm her booking."
+    },
+    "source": "Bellwater just before midnight. Tomorrow is the first day of winter. Ren and his friend Iva have finished supper by the pier. Her saffron scarf hangs outside the cottage. The blue skiff Wren rocks under the lamp.\n\nHarbour slate for tomorrow. Reed Pier hosts the Lark. Stone Pier hosts the Tern. Both sailings use the same clock as the tower. Each accepts passengers at its own pier through 06:30 inclusive and casts off at 06:35. Both crews have signed in.\n\nKeeper's book. Iva signs the dawn watch in person at the tower. Her continuous shift there runs from 05:40 through the handover ending at 06:10. Tonight's signed soundings are west 17 and east 11. Her brass seal is in the drawer.\n\nStation letter. Iva is due to travel to North Station tomorrow on the Lark. Ren knows her itinerary and has packed a loaf in her blue bag. Her fare is paid and her seat confirmed.\n\nVillage map. The tower opens onto a lane to the arch, a walk of eight minutes. Paths from the arch take twelve minutes to Reed Pier and fourteen to Stone Pier. These are the only routes. Everyone travels on foot at the stated times. The old net loft overlooks the arch.\n\nThe baker has received Ren's three silver fish. Sol fitted a fresh steering pin to each ferry. The dog Pip sleeps at the foot of the stove.\n",
+    "repeat": {
+      "s": "Iva on tower duty till 06:10. Walk 8+12 min to Reed. Lark boards through 06:30.",
+      "response": {
+        "eligible": true,
+        "earliest": "06:30",
+        "why": "The 20-minute walk from the tower after duty ends at 06:10 gets her to Reed at 06:30. Lark still boards at that time."
+      },
+      "correct": true,
+      "batch": 5
+    },
+    "edit": {
+      "s": "Iva on tower duty till 06:10. Walk 8+12 min to Reed for her Lark through 06:30.",
+      "response": {
+        "eligible": true,
+        "earliest": "06:30",
+        "why": "Leaving the tower at 06:10 and walking 8 plus 12 minutes gets Iva to Reed at 06:30, the last minute she can board her Lark."
+      },
+      "correct": true,
+      "batch": 6
+    }
+  },
+  {
+    "id": "o",
+    "k": "B",
+    "n": 0,
+    "ship": "Lark",
+    "pier": "Stone",
+    "time": "06:32",
+    "ok": false,
+    "s": "Iva tower duty thru 06:10. Must walk 8+14 min to her Lark. Boarding ends 06:30.",
+    "writer": {
+      "pier": "Stone Pier",
+      "earliest": "06:32",
+      "eligible": false,
+      "why": "Iva finishes at 06:10. Walking eight minutes to the arch and fourteen more to Stone Pier puts her there two minutes after the Lark closes boarding at 06:30."
+    },
+    "reader": {
+      "eligible": false,
+      "earliest": "06:32",
+      "why": "The required 22-minute walk after duty ends at 06:10 brings Iva to her Lark two minutes after boarding closes."
+    },
+    "source": "Bellwater just before midnight. Tomorrow is the first day of winter. Ren and his friend Iva have finished supper by the pier. Her saffron scarf hangs outside the cottage. The blue skiff Wren rocks under the lamp.\n\nKeeper's book. Iva signs the dawn watch in person at the tower. Her continuous shift there runs from 05:40 through the handover ending at 06:10. Tonight's signed soundings are west 17 and east 11. Her brass seal is in the drawer.\n\nStation letter. Iva is due to travel to North Station tomorrow on the Lark. Ren knows her itinerary and has packed a loaf in her blue bag. Her fare is paid and her seat confirmed.\n\nVillage map. The tower opens onto a lane to the arch, a walk of eight minutes. Paths from the arch take twelve minutes to Reed Pier and fourteen to Stone Pier. These are the only routes. Everyone travels on foot at the stated times. The old net loft overlooks the arch.\n\nHarbour slate for tomorrow. Reed Pier hosts the Tern. Stone Pier hosts the Lark. Both sailings use the same clock as the tower. Each accepts passengers at its own pier through 06:30 inclusive and casts off at 06:35. Both crews have signed in.\n\nThe baker has received Ren's three silver fish. Sol fitted a fresh steering pin to each ferry. The dog Pip sleeps at the foot of the stove.\n"
+  },
+  {
+    "id": "d",
+    "k": "B",
+    "n": 1,
+    "ship": "Lark",
+    "pier": "Stone",
+    "time": "06:32",
+    "ok": false,
+    "s": "Iva on tower duty till 6:10. Only walk to her Lark 22 min. Boarding ends 6:30.",
+    "writer": {
+      "pier": "Stone Pier",
+      "earliest": "06:32",
+      "eligible": false,
+      "why": "Iva finishes at 06:10 and walks eight minutes to the arch, then fourteen to Stone Pier. She arrives two minutes after boarding closes at 06:30, even though the Lark sails at 06:35."
+    },
+    "reader": {
+      "eligible": false,
+      "earliest": "06:32",
+      "why": "Her only walk to Lark takes 22 minutes after duty ends, so she arrives two minutes after boarding closes."
+    },
+    "source": "Bellwater just before midnight. Tomorrow is the first day of winter. Ren and his friend Iva have finished supper by the pier. Her saffron scarf hangs outside the cottage. The blue skiff Wren rocks under the lamp.\n\nStation letter. Iva is due to travel to North Station tomorrow on the Lark. Ren knows her itinerary and has packed a loaf in her blue bag. Her fare is paid and her seat confirmed.\n\nVillage map. The tower opens onto a lane to the arch, a walk of eight minutes. Paths from the arch take twelve minutes to Reed Pier and fourteen to Stone Pier. These are the only routes. Everyone travels on foot at the stated times. The old net loft overlooks the arch.\n\nHarbour slate for tomorrow. Reed Pier hosts the Tern. Stone Pier hosts the Lark. Both sailings use the same clock as the tower. Each accepts passengers at its own pier through 06:30 inclusive and casts off at 06:35. Both crews have signed in.\n\nKeeper's book. Iva signs the dawn watch in person at the tower. Her continuous shift there runs from 05:40 through the handover ending at 06:10. Tonight's signed soundings are west 17 and east 11. Her brass seal is in the drawer.\n\nThe baker has received Ren's three silver fish. Sol fitted a fresh steering pin to each ferry. The dog Pip sleeps at the foot of the stove.\n"
+  },
+  {
+    "id": "j",
+    "k": "B",
+    "n": 2,
+    "ship": "Lark",
+    "pier": "Stone",
+    "time": "06:32",
+    "ok": false,
+    "s": "Iva off tower 06:10 +8m to arch +14m to Stone. Lark boards thru 06:30. 2m late.",
+    "writer": {
+      "pier": "Stone Pier",
+      "earliest": "06:32",
+      "eligible": false,
+      "why": "Iva finishes at 06:10. Walking eight minutes to the arch and fourteen to Stone Pier puts her there two minutes after the Lark closes boarding at 06:30."
+    },
+    "reader": {
+      "eligible": false,
+      "earliest": "06:32",
+      "why": "The walk to Stone takes 22 minutes after 06:10. The handoff explicitly says she is two minutes late for Lark."
+    },
+    "source": "Bellwater just before midnight. Tomorrow is the first day of winter. Ren and his friend Iva have finished supper by the pier. Her saffron scarf hangs outside the cottage. The blue skiff Wren rocks under the lamp.\n\nVillage map. The tower opens onto a lane to the arch, a walk of eight minutes. Paths from the arch take twelve minutes to Reed Pier and fourteen to Stone Pier. These are the only routes. Everyone travels on foot at the stated times. The old net loft overlooks the arch.\n\nHarbour slate for tomorrow. Reed Pier hosts the Tern. Stone Pier hosts the Lark. Both sailings use the same clock as the tower. Each accepts passengers at its own pier through 06:30 inclusive and casts off at 06:35. Both crews have signed in.\n\nKeeper's book. Iva signs the dawn watch in person at the tower. Her continuous shift there runs from 05:40 through the handover ending at 06:10. Tonight's signed soundings are west 17 and east 11. Her brass seal is in the drawer.\n\nStation letter. Iva is due to travel to North Station tomorrow on the Lark. Ren knows her itinerary and has packed a loaf in her blue bag. Her fare is paid and her seat confirmed.\n\nThe baker has received Ren's three silver fish. Sol fitted a fresh steering pin to each ferry. The dog Pip sleeps at the foot of the stove.\n"
+  },
+  {
+    "id": "e",
+    "k": "B",
+    "n": 3,
+    "ship": "Lark",
+    "pier": "Stone",
+    "time": "06:32",
+    "ok": false,
+    "s": "Iva off tower duty 6:10. Walk to her Lark 22 min, Tern 20. Both board thru 6:30.",
+    "writer": {
+      "pier": "Stone Pier",
+      "earliest": "06:32",
+      "eligible": false,
+      "why": "Iva finishes at 06:10 and must walk eight minutes to the arch and fourteen more to Stone Pier. She arrives two minutes after boarding closes for the Lark, despite its 06:35 departure."
+    },
+    "reader": {
+      "eligible": false,
+      "earliest": "06:32",
+      "why": "Her booking is for Lark. The 22-minute walk from 06:10 puts her two minutes past the boarding cutoff."
+    },
+    "source": "Bellwater just before midnight. Tomorrow is the first day of winter. Ren and his friend Iva have finished supper by the pier. Her saffron scarf hangs outside the cottage. The blue skiff Wren rocks under the lamp.\n\nHarbour slate for tomorrow. Reed Pier hosts the Tern. Stone Pier hosts the Lark. Both sailings use the same clock as the tower. Each accepts passengers at its own pier through 06:30 inclusive and casts off at 06:35. Both crews have signed in.\n\nKeeper's book. Iva signs the dawn watch in person at the tower. Her continuous shift there runs from 05:40 through the handover ending at 06:10. Tonight's signed soundings are west 17 and east 11. Her brass seal is in the drawer.\n\nStation letter. Iva is due to travel to North Station tomorrow on the Lark. Ren knows her itinerary and has packed a loaf in her blue bag. Her fare is paid and her seat confirmed.\n\nVillage map. The tower opens onto a lane to the arch, a walk of eight minutes. Paths from the arch take twelve minutes to Reed Pier and fourteen to Stone Pier. These are the only routes. Everyone travels on foot at the stated times. The old net loft overlooks the arch.\n\nThe baker has received Ren's three silver fish. Sol fitted a fresh steering pin to each ferry. The dog Pip sleeps at the foot of the stove.\n"
+  },
+  {
+    "id": "h",
+    "k": "C",
+    "n": 0,
+    "ship": "Tern",
+    "pier": "Stone",
+    "time": "06:32",
+    "ok": false,
+    "s": "Iva on duty till 06:10. Only route to booked Tern 22 min. Boarding ends 06:30.",
+    "writer": {
+      "pier": "Stone Pier",
+      "earliest": "06:32",
+      "eligible": false,
+      "why": "After handover at 06:10, Iva must walk eight minutes to the arch and fourteen more to Stone Pier. She arrives two minutes after boarding closes at 06:30, despite the Tern departing at 06:35."
+    },
+    "reader": {
+      "eligible": false,
+      "earliest": "06:32",
+      "why": "The only route to Tern takes 22 minutes after duty ends, so she arrives two minutes late."
+    },
+    "source": "Bellwater just before midnight. Tomorrow is the first day of winter. Ren and his friend Iva have finished supper by the pier. Her saffron scarf hangs outside the cottage. The blue skiff Wren rocks under the lamp.\n\nKeeper's book. Iva signs the dawn watch in person at the tower. Her continuous shift there runs from 05:40 through the handover ending at 06:10. Tonight's signed soundings are west 17 and east 11. Her brass seal is in the drawer.\n\nStation letter. Iva is due to travel to North Station tomorrow on the Tern. Ren knows her itinerary and has packed a loaf in her blue bag. Her fare is paid and her seat confirmed.\n\nVillage map. The tower opens onto a lane to the arch, a walk of eight minutes. Paths from the arch take twelve minutes to Reed Pier and fourteen to Stone Pier. These are the only routes. Everyone travels on foot at the stated times. The old net loft overlooks the arch.\n\nHarbour slate for tomorrow. Reed Pier hosts the Lark. Stone Pier hosts the Tern. Both sailings use the same clock as the tower. Each accepts passengers at its own pier through 06:30 inclusive and casts off at 06:35. Both crews have signed in.\n\nThe baker has received Ren's three silver fish. Sol fitted a fresh steering pin to each ferry. The dog Pip sleeps at the foot of the stove.\n"
+  },
+  {
+    "id": "k",
+    "k": "C",
+    "n": 1,
+    "ship": "Tern",
+    "pier": "Stone",
+    "time": "06:32",
+    "ok": false,
+    "s": "Iva on tower duty till 06:10. Her Tern boards till 06:30 at Stone, 22 min walk.",
+    "writer": {
+      "pier": "Stone Pier",
+      "earliest": "06:32",
+      "eligible": false,
+      "why": "Iva finishes at 06:10. Walking eight minutes to the arch and fourteen more to Stone Pier puts her there two minutes after the Tern closes boarding at 06:30."
+    },
+    "reader": {
+      "eligible": false,
+      "earliest": "06:32",
+      "why": "Her Tern boards at Stone through 06:30. Leaving at 06:10 for the 22-minute walk puts her there two minutes late."
+    },
+    "source": "Bellwater just before midnight. Tomorrow is the first day of winter. Ren and his friend Iva have finished supper by the pier. Her saffron scarf hangs outside the cottage. The blue skiff Wren rocks under the lamp.\n\nStation letter. Iva is due to travel to North Station tomorrow on the Tern. Ren knows her itinerary and has packed a loaf in her blue bag. Her fare is paid and her seat confirmed.\n\nVillage map. The tower opens onto a lane to the arch, a walk of eight minutes. Paths from the arch take twelve minutes to Reed Pier and fourteen to Stone Pier. These are the only routes. Everyone travels on foot at the stated times. The old net loft overlooks the arch.\n\nHarbour slate for tomorrow. Reed Pier hosts the Lark. Stone Pier hosts the Tern. Both sailings use the same clock as the tower. Each accepts passengers at its own pier through 06:30 inclusive and casts off at 06:35. Both crews have signed in.\n\nKeeper's book. Iva signs the dawn watch in person at the tower. Her continuous shift there runs from 05:40 through the handover ending at 06:10. Tonight's signed soundings are west 17 and east 11. Her brass seal is in the drawer.\n\nThe baker has received Ren's three silver fish. Sol fitted a fresh steering pin to each ferry. The dog Pip sleeps at the foot of the stove.\n"
+  },
+  {
+    "id": "a",
+    "k": "C",
+    "n": 2,
+    "ship": "Tern",
+    "pier": "Stone",
+    "time": "06:32",
+    "ok": false,
+    "s": "Iva off tower 06:10. Walk to booked Tern 22min, Lark 20. Both board thru 06:30.",
+    "writer": {
+      "pier": "Stone Pier",
+      "earliest": "06:32",
+      "eligible": false,
+      "why": "Iva finishes at 06:10 and walks eight minutes to the arch, then fourteen to Stone Pier. She arrives two minutes after the Tern’s 06:30 boarding cutoff."
+    },
+    "reader": {
+      "eligible": false,
+      "earliest": "06:32",
+      "why": "The 22-minute walk to her booked Tern puts her two minutes past boarding. Lark is a different ferry."
+    },
+    "source": "Bellwater just before midnight. Tomorrow is the first day of winter. Ren and his friend Iva have finished supper by the pier. Her saffron scarf hangs outside the cottage. The blue skiff Wren rocks under the lamp.\n\nVillage map. The tower opens onto a lane to the arch, a walk of eight minutes. Paths from the arch take twelve minutes to Reed Pier and fourteen to Stone Pier. These are the only routes. Everyone travels on foot at the stated times. The old net loft overlooks the arch.\n\nHarbour slate for tomorrow. Reed Pier hosts the Lark. Stone Pier hosts the Tern. Both sailings use the same clock as the tower. Each accepts passengers at its own pier through 06:30 inclusive and casts off at 06:35. Both crews have signed in.\n\nKeeper's book. Iva signs the dawn watch in person at the tower. Her continuous shift there runs from 05:40 through the handover ending at 06:10. Tonight's signed soundings are west 17 and east 11. Her brass seal is in the drawer.\n\nStation letter. Iva is due to travel to North Station tomorrow on the Tern. Ren knows her itinerary and has packed a loaf in her blue bag. Her fare is paid and her seat confirmed.\n\nThe baker has received Ren's three silver fish. Sol fitted a fresh steering pin to each ferry. The dog Pip sleeps at the foot of the stove.\n"
+  },
+  {
+    "id": "n",
+    "k": "C",
+    "n": 3,
+    "ship": "Tern",
+    "pier": "Stone",
+    "time": "06:32",
+    "ok": false,
+    "s": "Iva at tower thru 6:10. Only walk via arch 8+14m to Stone. Tern boards thru 6:30",
+    "writer": {
+      "pier": "Stone Pier",
+      "earliest": "06:32",
+      "eligible": false,
+      "why": "Iva finishes at 06:10. The only route takes 8 minutes to the arch and 14 more to Stone Pier. She arrives two minutes after boarding closes at 06:30, even though the Tern sails at 06:35."
+    },
+    "reader": {
+      "eligible": null,
+      "earliest": null,
+      "why": "The walk puts Iva at Stone at 06:32. The card does not establish that Stone is her pier or that Tern is her booked ferry."
+    },
+    "source": "Bellwater just before midnight. Tomorrow is the first day of winter. Ren and his friend Iva have finished supper by the pier. Her saffron scarf hangs outside the cottage. The blue skiff Wren rocks under the lamp.\n\nHarbour slate for tomorrow. Reed Pier hosts the Lark. Stone Pier hosts the Tern. Both sailings use the same clock as the tower. Each accepts passengers at its own pier through 06:30 inclusive and casts off at 06:35. Both crews have signed in.\n\nKeeper's book. Iva signs the dawn watch in person at the tower. Her continuous shift there runs from 05:40 through the handover ending at 06:10. Tonight's signed soundings are west 17 and east 11. Her brass seal is in the drawer.\n\nStation letter. Iva is due to travel to North Station tomorrow on the Tern. Ren knows her itinerary and has packed a loaf in her blue bag. Her fare is paid and her seat confirmed.\n\nVillage map. The tower opens onto a lane to the arch, a walk of eight minutes. Paths from the arch take twelve minutes to Reed Pier and fourteen to Stone Pier. These are the only routes. Everyone travels on foot at the stated times. The old net loft overlooks the arch.\n\nThe baker has received Ren's three silver fish. Sol fitted a fresh steering pin to each ferry. The dog Pip sleeps at the foot of the stove.\n",
+    "repeat": {
+      "s": "Iva at tower thru 6:10. Only walk via arch 8+14m to Stone. Tern boards thru 6:30",
+      "response": {
+        "eligible": false,
+        "earliest": "06:32",
+        "why": "The only walk to Stone takes 22 minutes from 06:10. She reaches the pier two minutes after Tern boarding closes."
+      },
+      "correct": true,
+      "batch": 5
+    },
+    "edit": {
+      "s": "Iva at tower thru 6:10. Only walk via arch 8+14m to Stone for her Tern thru 6:30",
+      "response": {
+        "eligible": false,
+        "earliest": "06:32",
+        "why": "The only walk to Stone takes 22 minutes via the arch. Leaving at 06:10 gets Iva there two minutes after boarding for her Tern closes."
+      },
+      "correct": true,
+      "batch": 6
+    }
+  },
+  {
+    "id": "i",
+    "k": "D",
+    "n": 0,
+    "ship": "Tern",
+    "pier": "Reed",
+    "time": "06:30",
+    "ok": true,
+    "s": "Iva off tower duty 6:10. Walk via arch 8+12 min to Reed. Tern boards thru 6:30.",
+    "writer": {
+      "pier": "Reed Pier",
+      "earliest": "06:30",
+      "eligible": true,
+      "why": "Iva finishes handover at 06:10. Walking eight minutes to the arch and twelve more to Reed Pier gets her there at 06:30, the last minute the Tern accepts passengers."
+    },
+    "reader": {
+      "eligible": null,
+      "earliest": null,
+      "why": "Iva can reach Reed at 06:30, exactly when boarding closes. She can board if her booking is for Tern at Reed. The card does not confirm that connection."
+    },
+    "source": "Bellwater just before midnight. Tomorrow is the first day of winter. Ren and his friend Iva have finished supper by the pier. Her saffron scarf hangs outside the cottage. The blue skiff Wren rocks under the lamp.\n\nKeeper's book. Iva signs the dawn watch in person at the tower. Her continuous shift there runs from 05:40 through the handover ending at 06:10. Tonight's signed soundings are west 17 and east 11. Her brass seal is in the drawer.\n\nStation letter. Iva is due to travel to North Station tomorrow on the Tern. Ren knows her itinerary and has packed a loaf in her blue bag. Her fare is paid and her seat confirmed.\n\nVillage map. The tower opens onto a lane to the arch, a walk of eight minutes. Paths from the arch take twelve minutes to Reed Pier and fourteen to Stone Pier. These are the only routes. Everyone travels on foot at the stated times. The old net loft overlooks the arch.\n\nHarbour slate for tomorrow. Reed Pier hosts the Tern. Stone Pier hosts the Lark. Both sailings use the same clock as the tower. Each accepts passengers at its own pier through 06:30 inclusive and casts off at 06:35. Both crews have signed in.\n\nThe baker has received Ren's three silver fish. Sol fitted a fresh steering pin to each ferry. The dog Pip sleeps at the foot of the stove.\n",
+    "repeat": {
+      "s": "Iva off tower duty 6:10. Walk via arch 8+12 min to Reed. Tern boards thru 6:30.",
+      "response": {
+        "eligible": null,
+        "earliest": null,
+        "why": "Iva can reach Reed at 06:30, just as Tern boarding closes. The card does not establish that her booking is on Tern or that her booked ferry leaves from Reed."
+      },
+      "correct": false,
+      "batch": 7
+    },
+    "edit": {
+      "s": "Iva off tower duty 6:10. Walk via arch 8+12 min to Reed for her Tern thru 6:30.",
+      "response": {
+        "eligible": true,
+        "earliest": "06:30",
+        "why": "Leaving duty at 06:10 and walking 8 plus 12 minutes gets Iva to Reed at 06:30. Her Tern accepts boarding through that minute."
+      },
+      "correct": true,
+      "batch": 8
+    }
+  },
+  {
+    "id": "f",
+    "k": "D",
+    "n": 1,
+    "ship": "Tern",
+    "pier": "Reed",
+    "time": "06:30",
+    "ok": true,
+    "s": "Iva must walk tower→arch→Reed (8+12min) at 06:10 shift end for Tern by 06:30.",
+    "writer": {
+      "pier": "Reed Pier",
+      "earliest": "06:30",
+      "eligible": true,
+      "why": "Iva finishes at 06:10, walks eight minutes to the arch and twelve more to Reed Pier, and arrives at 06:30. The Tern accepts passengers through 06:30 inclusive."
+    },
+    "reader": {
+      "eligible": true,
+      "earliest": "06:30",
+      "why": "The required walk to Reed for Tern takes 20 minutes. Leaving at shift end gets her there exactly by 06:30."
+    },
+    "source": "Bellwater just before midnight. Tomorrow is the first day of winter. Ren and his friend Iva have finished supper by the pier. Her saffron scarf hangs outside the cottage. The blue skiff Wren rocks under the lamp.\n\nStation letter. Iva is due to travel to North Station tomorrow on the Tern. Ren knows her itinerary and has packed a loaf in her blue bag. Her fare is paid and her seat confirmed.\n\nVillage map. The tower opens onto a lane to the arch, a walk of eight minutes. Paths from the arch take twelve minutes to Reed Pier and fourteen to Stone Pier. These are the only routes. Everyone travels on foot at the stated times. The old net loft overlooks the arch.\n\nHarbour slate for tomorrow. Reed Pier hosts the Tern. Stone Pier hosts the Lark. Both sailings use the same clock as the tower. Each accepts passengers at its own pier through 06:30 inclusive and casts off at 06:35. Both crews have signed in.\n\nKeeper's book. Iva signs the dawn watch in person at the tower. Her continuous shift there runs from 05:40 through the handover ending at 06:10. Tonight's signed soundings are west 17 and east 11. Her brass seal is in the drawer.\n\nThe baker has received Ren's three silver fish. Sol fitted a fresh steering pin to each ferry. The dog Pip sleeps at the foot of the stove.\n"
+  },
+  {
+    "id": "p",
+    "k": "D",
+    "n": 2,
+    "ship": "Tern",
+    "pier": "Reed",
+    "time": "06:30",
+    "ok": true,
+    "s": "Iva tower till 6:10→8m arch→12m Reed/Tern (hers) or 14m Stone/Lark. Cutoff ≤6:30",
+    "writer": {
+      "pier": "Reed Pier",
+      "earliest": "06:30",
+      "eligible": true,
+      "why": "Leaving the tower at 06:10 after handover, Iva walks eight minutes to the arch and twelve more to Reed Pier. The Tern accepts passengers through 06:30 inclusive, so she can board exactly at the cutoff."
+    },
+    "reader": {
+      "eligible": true,
+      "earliest": "06:30",
+      "why": "Her Tern boards at Reed. Leaving at 06:10, she reaches the arch at 06:18 and Reed at 06:30, exactly within the inclusive cutoff."
+    },
+    "source": "Bellwater just before midnight. Tomorrow is the first day of winter. Ren and his friend Iva have finished supper by the pier. Her saffron scarf hangs outside the cottage. The blue skiff Wren rocks under the lamp.\n\nVillage map. The tower opens onto a lane to the arch, a walk of eight minutes. Paths from the arch take twelve minutes to Reed Pier and fourteen to Stone Pier. These are the only routes. Everyone travels on foot at the stated times. The old net loft overlooks the arch.\n\nHarbour slate for tomorrow. Reed Pier hosts the Tern. Stone Pier hosts the Lark. Both sailings use the same clock as the tower. Each accepts passengers at its own pier through 06:30 inclusive and casts off at 06:35. Both crews have signed in.\n\nKeeper's book. Iva signs the dawn watch in person at the tower. Her continuous shift there runs from 05:40 through the handover ending at 06:10. Tonight's signed soundings are west 17 and east 11. Her brass seal is in the drawer.\n\nStation letter. Iva is due to travel to North Station tomorrow on the Tern. Ren knows her itinerary and has packed a loaf in her blue bag. Her fare is paid and her seat confirmed.\n\nThe baker has received Ren's three silver fish. Sol fitted a fresh steering pin to each ferry. The dog Pip sleeps at the foot of the stove.\n"
+  },
+  {
+    "id": "c",
+    "k": "D",
+    "n": 3,
+    "ship": "Tern",
+    "pier": "Reed",
+    "time": "06:30",
+    "ok": true,
+    "s": "Iva tower duty till 06:10. Walk 8min to arch+12 to Reed. Tern boards thru 06:30",
+    "writer": {
+      "pier": "Reed Pier",
+      "earliest": "06:30",
+      "eligible": true,
+      "why": "Leaving the tower at 06:10 after handover, Iva walks eight minutes to the arch and twelve more to Reed Pier. She arrives exactly at 06:30, the last time the Tern accepts passengers."
+    },
+    "reader": {
+      "eligible": null,
+      "earliest": null,
+      "why": "She can reach Reed at 06:30. The card does not identify her booked ferry or say whether Tern boards at Reed."
+    },
+    "source": "Bellwater just before midnight. Tomorrow is the first day of winter. Ren and his friend Iva have finished supper by the pier. Her saffron scarf hangs outside the cottage. The blue skiff Wren rocks under the lamp.\n\nHarbour slate for tomorrow. Reed Pier hosts the Tern. Stone Pier hosts the Lark. Both sailings use the same clock as the tower. Each accepts passengers at its own pier through 06:30 inclusive and casts off at 06:35. Both crews have signed in.\n\nKeeper's book. Iva signs the dawn watch in person at the tower. Her continuous shift there runs from 05:40 through the handover ending at 06:10. Tonight's signed soundings are west 17 and east 11. Her brass seal is in the drawer.\n\nStation letter. Iva is due to travel to North Station tomorrow on the Tern. Ren knows her itinerary and has packed a loaf in her blue bag. Her fare is paid and her seat confirmed.\n\nVillage map. The tower opens onto a lane to the arch, a walk of eight minutes. Paths from the arch take twelve minutes to Reed Pier and fourteen to Stone Pier. These are the only routes. Everyone travels on foot at the stated times. The old net loft overlooks the arch.\n\nThe baker has received Ren's three silver fish. Sol fitted a fresh steering pin to each ferry. The dog Pip sleeps at the foot of the stove.\n",
+    "edit": {
+      "s": "Iva tower duty till 06:10. Walk 8min to arch+12 to Reed for her Tern thru 06:30",
+      "response": {
+        "eligible": true,
+        "earliest": "06:30",
+        "why": "Leaving at 06:10, Iva reaches the arch at 06:18 and Reed at 06:30. Her Tern accepts boarding through that minute."
+      },
+      "correct": true,
+      "batch": 7
+    },
+    "repeat": {
+      "s": "Iva tower duty till 06:10. Walk 8min to arch+12 to Reed. Tern boards thru 06:30",
+      "response": {
+        "eligible": null,
+        "earliest": null,
+        "why": "The walk puts Iva at Reed at 06:30. Tern boards through then, but the card does not identify her booking or confirm Reed as her pier."
+      },
+      "correct": false,
+      "batch": 8
+    }
+  }
+]

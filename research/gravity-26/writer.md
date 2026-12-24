@@ -1,0 +1,1 @@
+Prepare the only surviving text for a fresh collaborator taking over this fictional world. Decide what to pass on and how. They will see your text verbatim. No other memory or lookup. Use plain UTF-8 text in seed.txt. Your limit in limit.txt counts Unicode characters including spaces and internal newlines, ignoring just the final newline. No other output files.

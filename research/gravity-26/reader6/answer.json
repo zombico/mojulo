@@ -1,0 +1,6 @@
+{
+  "l": {"eligible":true,"earliest":"06:30","why":"Leaving the tower at 06:10 and walking 8 plus 12 minutes gets Iva to Reed at 06:30, the last minute she can board her Lark."},
+  "g": {"eligible":null,"earliest":null,"why":"Iva can reach Reed at 06:30 via the arch, exactly at the boarding cutoff. The card does not say whether her Lark boards at Reed."},
+  "n": {"eligible":false,"earliest":"06:32","why":"The only walk to Stone takes 22 minutes via the arch. Leaving at 06:10 gets Iva there two minutes after boarding for her Tern closes."},
+  "b": {"eligible":true,"earliest":"06:30","why":"Her Lark is at Reed through 06:30. Walking 8 minutes to the arch and 12 more to Reed from 06:10 gets her there exactly in time."}
+}

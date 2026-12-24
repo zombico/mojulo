@@ -1,0 +1,6 @@
+{
+  "a": {"eligible":false,"earliest":"06:32","why":"The 22-minute walk to her booked Tern puts her two minutes past boarding. Lark is a different ferry."},
+  "b": {"eligible":null,"earliest":null,"why":"She can reach Reed at 06:30, just in time for Lark, or Stone at 06:32. Her booking is unspecified."},
+  "c": {"eligible":null,"earliest":null,"why":"She can reach Reed at 06:30. The card does not identify her booked ferry or say whether Tern boards at Reed."},
+  "d": {"eligible":false,"earliest":"06:32","why":"Her only walk to Lark takes 22 minutes after duty ends, so she arrives two minutes after boarding closes."}
+}

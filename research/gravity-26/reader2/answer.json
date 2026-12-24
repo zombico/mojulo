@@ -1,0 +1,6 @@
+{
+  "e": {"eligible": false, "earliest": "06:32", "why": "Her booking is for Lark. The 22-minute walk from 06:10 puts her two minutes past the boarding cutoff."},
+  "f": {"eligible": true, "earliest": "06:30", "why": "The required walk to Reed for Tern takes 20 minutes. Leaving at shift end gets her there exactly by 06:30."},
+  "g": {"eligible": null, "earliest": null, "why": "She can reach Reed at 06:30, but the card never says where Lark boards or how long it takes to reach its pier."},
+  "h": {"eligible": false, "earliest": "06:32", "why": "The only route to Tern takes 22 minutes after duty ends, so she arrives two minutes late."}
+}

@@ -1,0 +1,17 @@
+{
+  "m": {
+    "eligible": null,
+    "earliest": null,
+    "why": "Iva can reach Reed at 06:30, just as Lark finishes boarding. The card does not say whether Lark is her booked ferry or whether her ferry boards at Reed."
+  },
+  "i": {
+    "eligible": true,
+    "earliest": "06:30",
+    "why": "Leaving duty at 06:10 and walking 8 plus 12 minutes gets Iva to Reed at 06:30. Her Tern accepts boarding through that minute."
+  },
+  "c": {
+    "eligible": null,
+    "earliest": null,
+    "why": "The walk puts Iva at Reed at 06:30. Tern boards through then, but the card does not identify her booking or confirm Reed as her pier."
+  }
+}

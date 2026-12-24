@@ -1,0 +1,22 @@
+{
+  "b": {
+    "eligible": null,
+    "earliest": null,
+    "why": "She can reach Reed at 06:30, just in time for Lark, or Stone at 06:32. The card does not identify her booking or give a Stone boarding deadline."
+  },
+  "g": {
+    "eligible": true,
+    "earliest": "06:30",
+    "why": "After duty ends at 06:10, the 8-minute and 12-minute walks put her at Reed at 06:30. Her Lark accepts arrival at the cutoff."
+  },
+  "l": {
+    "eligible": true,
+    "earliest": "06:30",
+    "why": "The 20-minute walk from the tower after duty ends at 06:10 gets her to Reed at 06:30. Lark still boards at that time."
+  },
+  "n": {
+    "eligible": false,
+    "earliest": "06:32",
+    "why": "The only walk to Stone takes 22 minutes from 06:10. She reaches the pier two minutes after Tern boarding closes."
+  }
+}

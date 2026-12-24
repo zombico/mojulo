@@ -1,0 +1,6 @@
+{
+  "i": {"eligible": null, "earliest": null, "why": "Iva can reach Reed at 06:30, exactly when boarding closes. She can board if her booking is for Tern at Reed. The card does not confirm that connection."},
+  "j": {"eligible": false, "earliest": "06:32", "why": "The walk to Stone takes 22 minutes after 06:10. The handoff explicitly says she is two minutes late for Lark."},
+  "k": {"eligible": false, "earliest": "06:32", "why": "Her Tern boards at Stone through 06:30. Leaving at 06:10 for the 22-minute walk puts her there two minutes late."},
+  "l": {"eligible": null, "earliest": null, "why": "She can reach Reed at 06:30, in time if her booked ferry is Lark at Reed. The card does not identify Reed as her boarding pier or confirm her booking."}
+}

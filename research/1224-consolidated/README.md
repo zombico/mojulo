@@ -70,3 +70,5 @@ For a blind continuation, give the operator only the commission, legitimate inte
 [Gravity 24 × INDRA × World Seed DNA](../gravity-24/README.md) lets writers choose inheritance under four budgets without knowing the next commission. All twelve kept who did not know about tomorrow.
 
 [Gravity 25 × INDRA × World Seed DNA](../gravity-25/README.md) moves the unresolved relationship through six harbours at 80 characters. Writers preserved the signed discrepancy even when it displaced every reference to travel.
+
+[Gravity 26 × INDRA × World Seed DNA](../gravity-26/README.md) crosses tickets with berths. All sixteen seeds kept the clock evidence. Seven left a new reader unsure how the walk connected to Iva’s booking.

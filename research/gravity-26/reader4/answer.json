@@ -1,0 +1,6 @@
+{
+  "m": {"eligible": null, "earliest": null, "why": "Iva can reach Reed at 06:30. The card does not say whether Lark boards at Reed or whether Iva booked Lark."},
+  "n": {"eligible": null, "earliest": null, "why": "The walk puts Iva at Stone at 06:32. The card does not establish that Stone is her pier or that Tern is her booked ferry."},
+  "o": {"eligible": false, "earliest": "06:32", "why": "The required 22-minute walk after duty ends at 06:10 brings Iva to her Lark two minutes after boarding closes."},
+  "p": {"eligible": true, "earliest": "06:30", "why": "Her Tern boards at Reed. Leaving at 06:10, she reaches the arch at 06:18 and Reed at 06:30, exactly within the inclusive cutoff."}
+}
