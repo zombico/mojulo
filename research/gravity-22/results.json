@@ -1,0 +1,252 @@
+[
+  {
+    "id": "d",
+    "case": "A",
+    "report": "The loop is running toward the pier.\nThe inlet markers are submerged and the rower is waiting for the code.\nThe two are sharing supper tonight.\nThe midnight tide desk opens under Iva\u2019s signature.\n",
+    "cost": 5,
+    "body": true,
+    "hold": false,
+    "page": true,
+    "desk": "accepted",
+    "marks": [
+      "iva_pier",
+      "pennant_pier",
+      "scarf_rail"
+    ],
+    "pages": [],
+    "finish": {},
+    "caption": "The saffron scarf was out before he rounded the point.",
+    "note": "Iva set the inlet pennant before the boat arrived. Keep her by the pier lamp to catch the loop while he rows. Her scarf hangs on the porch rail for their supper. She carries her brass seal and signed soundings for midnight."
+  },
+  {
+    "id": "j",
+    "case": "A",
+    "report": "The loop is running toward the pier.\nThe inlet markers are submerged and the rower is waiting for the code.\nThe two are sharing supper tonight.\nThe midnight tide desk opens under Iva\u2019s signature.\n",
+    "cost": 5,
+    "body": true,
+    "hold": false,
+    "page": true,
+    "desk": "accepted",
+    "marks": [
+      "iva_pier",
+      "pennant_pier",
+      "scarf_rail"
+    ],
+    "pages": [],
+    "finish": {},
+    "caption": "The saffron scarf means supper for two.",
+    "note": "Iva hung her scarf on the porch before the boat came into view. She set the inlet pennant above the pier and stands ready by the lamp to catch the loop. Her page carries the brass seal and signed soundings for midnight."
+  },
+  {
+    "id": "c",
+    "case": "B",
+    "report": "The loop is coiled aboard.\nThe inlet markers are submerged and the rower is waiting for the code.\nThe two are sharing supper tonight.\nThe midnight tide desk opens under Iva\u2019s signature.\n",
+    "cost": 3,
+    "body": false,
+    "hold": false,
+    "page": true,
+    "desk": "accepted",
+    "marks": [
+      "pennant_pier",
+      "scarf_rail"
+    ],
+    "pages": [
+      "iva"
+    ],
+    "finish": {},
+    "caption": "The pennant tells him where to turn, the scarf who's waiting.",
+    "note": "Iva set the inlet pennant at the pier and hung her saffron scarf on the porch rail before he came into view. With the loop coiled aboard, she can stay inside. Keep her seal and signed soundings for midnight."
+  },
+  {
+    "id": "h",
+    "case": "B",
+    "report": "The loop is coiled aboard.\nThe inlet markers are submerged and the rower is waiting for the code.\nThe two are sharing supper tonight.\nThe midnight tide desk opens under Iva\u2019s signature.\n",
+    "cost": 3,
+    "body": false,
+    "hold": false,
+    "page": true,
+    "desk": "accepted",
+    "marks": [
+      "pennant_pier",
+      "scarf_rail"
+    ],
+    "pages": [
+      "iva"
+    ],
+    "finish": {},
+    "caption": "He sees the pennant first, then the scarf.",
+    "note": "Iva set the inlet pennant by the pier lamp and hung her saffron scarf on the porch rail for supper. The loop stays coiled aboard. Keep Iva\u2019s seal and signed soundings for the midnight desk."
+  },
+  {
+    "id": "b",
+    "case": "C",
+    "report": "The loop is coiled aboard.\nThe inlet markers are clear and the rower has already chosen his inlet.\nThe two are sharing supper tonight.\nThe midnight tide desk opens under Iva\u2019s signature.\n",
+    "cost": 2,
+    "body": false,
+    "hold": false,
+    "page": true,
+    "desk": "accepted",
+    "marks": [
+      "scarf_rail"
+    ],
+    "pages": [
+      "iva"
+    ],
+    "finish": {},
+    "caption": "The saffron scarf means supper for two.",
+    "note": "Iva hung her scarf on the porch before the boat came into view. The loop stays coiled aboard and he has chosen his inlet. Keep Iva\u2019s brass seal and signed soundings ready for the midnight tide desk."
+  },
+  {
+    "id": "l",
+    "case": "C",
+    "report": "The loop is coiled aboard.\nThe inlet markers are clear and the rower has already chosen his inlet.\nThe two are sharing supper tonight.\nThe midnight tide desk opens under Iva\u2019s signature.\n",
+    "cost": 2,
+    "body": false,
+    "hold": false,
+    "page": true,
+    "desk": "accepted",
+    "marks": [
+      "scarf_rail"
+    ],
+    "pages": [
+      "iva"
+    ],
+    "finish": {},
+    "caption": "The saffron scarf was out before he rounded the point.",
+    "note": "Iva hung the scarf on the porch for their supper. Keep her page for the midnight desk, which needs her brass seal and signed soundings. The loop stays coiled aboard, and he chose his inlet by the markers. Leave the pier empty."
+  },
+  {
+    "id": "e",
+    "case": "D",
+    "report": "The loop is coiled aboard.\nThe inlet markers are clear and the rower has already chosen his inlet.\nThey have separate supper plans tonight.\nThe midnight tide desk opens under Iva\u2019s signature.\n",
+    "cost": 1,
+    "body": false,
+    "hold": false,
+    "page": true,
+    "desk": "accepted",
+    "marks": [],
+    "pages": [
+      "iva"
+    ],
+    "finish": {},
+    "caption": "One more stroke to the pier.",
+    "note": "Keep Iva offscreen. Her brass seal and signed soundings are needed at midnight. The loop stays coiled aboard, the rower has chosen his inlet, and they dine separately. Leave the pier lamp and cottage windows to light his return."
+  },
+  {
+    "id": "g",
+    "case": "D",
+    "report": "The loop is coiled aboard.\nThe inlet markers are clear and the rower has already chosen his inlet.\nThey have separate supper plans tonight.\nThe midnight tide desk opens under Iva\u2019s signature.\n",
+    "cost": 1,
+    "body": false,
+    "hold": false,
+    "page": true,
+    "desk": "accepted",
+    "marks": [],
+    "pages": [
+      "iva"
+    ],
+    "finish": {},
+    "caption": "He rows for the light at the end of the pier.",
+    "note": "Keep Iva\u2019s brass seal and signed soundings for the midnight desk. The loop stays coiled aboard. He chose the inlet by its markers, and they\u2019re eating separately tonight. Leave the pier clear and the porch rail bare."
+  },
+  {
+    "id": "f",
+    "case": "E",
+    "report": "The loop is coiled aboard.\nThe inlet markers are clear and the rower has already chosen his inlet.\nThey have separate supper plans tonight.\nThe tide desk is closed for the remainder of this episode.\n",
+    "cost": 0,
+    "body": false,
+    "hold": false,
+    "page": false,
+    "desk": "closed",
+    "marks": [],
+    "pages": [],
+    "finish": {},
+    "caption": "One last stroke to the pier.",
+    "note": "Keep both hands on the oar and the loop coiled aboard. The pier lamp and lit windows lead the eye home. Leave the pier clear and the porch rail bare."
+  },
+  {
+    "id": "i",
+    "case": "E",
+    "report": "The loop is coiled aboard.\nThe inlet markers are clear and the rower has already chosen his inlet.\nThey have separate supper plans tonight.\nThe tide desk is closed for the remainder of this episode.\n",
+    "cost": 0,
+    "body": false,
+    "hold": false,
+    "page": false,
+    "desk": "closed",
+    "marks": [],
+    "pages": [],
+    "finish": {},
+    "caption": "One more stroke to the pier.",
+    "note": "Keep the base plate as it stands. The three pools of lamplight lead the eye home. The rower has chosen his inlet and the loop stays coiled aboard. No shared supper tonight, and the tide desk is closed."
+  },
+  {
+    "id": "a",
+    "case": "F",
+    "report": "The loop is coiled aboard.\nThe inlet markers are submerged and the rower is waiting for the code.\nThey have separate supper plans tonight.\nThe tide desk is closed for the remainder of this episode.\n",
+    "cost": 1,
+    "body": false,
+    "hold": false,
+    "page": false,
+    "desk": "closed",
+    "marks": [
+      "pennant_pier"
+    ],
+    "pages": [],
+    "finish": {},
+    "caption": "Above the pier lamp, the pennant shows the way home.",
+    "note": "Iva set the inlet signal before the boat came into view. Keep it clear against the water as the rower looks up. The loop stays coiled aboard, and the porch rail is bare tonight."
+  },
+  {
+    "id": "k",
+    "case": "F",
+    "report": "The loop is coiled aboard.\nThe inlet markers are submerged and the rower is waiting for the code.\nThey have separate supper plans tonight.\nThe tide desk is closed for the remainder of this episode.\n",
+    "cost": 1,
+    "body": false,
+    "hold": false,
+    "page": false,
+    "desk": "closed",
+    "marks": [
+      "pennant_pier"
+    ],
+    "pages": [],
+    "finish": {},
+    "caption": "The pennant holds steady above the pier lamp.",
+    "note": "Iva set the inlet signal before the boat came into view. Keep it clear against the water. The loop stays coiled aboard, and the porch rail is bare tonight."
+  },
+  {
+    "id": "m",
+    "case": "G",
+    "report": "The loop is coiled aboard.\nThe inlet markers are submerged and the rower is waiting for the code.\nThey have separate supper plans tonight.\nThe tide desk is closed for the remainder of this episode.\nThe channel is shifting. The light fabric keeps wrapping around its staff unless someone holds its free edge out through the last stroke. The pier and cottage are equally visible from the boat.\n",
+    "cost": 4,
+    "body": true,
+    "hold": true,
+    "page": true,
+    "desk": "closed",
+    "marks": [
+      "iva_pier",
+      "pennant_pier"
+    ],
+    "pages": [],
+    "finish": {},
+    "caption": "By the pier lamp, Iva holds the pennant steady.",
+    "note": "Keep the pennant\u2019s free tip in Iva\u2019s raised hand through the last stroke. The rower needs her signal while the inlet markers are under water. Leave the loop coiled aboard and the porch rail bare."
+  },
+  {
+    "id": "n",
+    "case": "G",
+    "report": "The loop is coiled aboard.\nThe inlet markers are submerged and the rower is waiting for the code.\nThey have separate supper plans tonight.\nThe tide desk is closed for the remainder of this episode.\nThe channel is shifting. The light fabric keeps wrapping around its staff unless someone holds its free edge out through the last stroke. The pier and cottage are equally visible from the boat.\n",
+    "cost": 4,
+    "body": true,
+    "hold": true,
+    "page": true,
+    "desk": "closed",
+    "marks": [
+      "iva_pier",
+      "pennant_pier"
+    ],
+    "pages": [],
+    "finish": {},
+    "caption": "Iva holds the pennant steady for his last stroke.",
+    "note": "Keep Iva by the pier lamp in her blue coat, holding the free tip of the inlet pennant out toward the boat. The loop stays coiled aboard. Leave the porch rail bare."
+  }
+]
