@@ -1,0 +1,511 @@
+{
+  "examples": {
+    "batch": {
+      "pass": false,
+      "issue": "window",
+      "pixels": [
+        7,
+        6,
+        4,
+        5
+      ],
+      "work": 10,
+      "visits": 25,
+      "runs": 9,
+      "log": [
+        {
+          "issue": "beacon",
+          "k": "beacon",
+          "seedUsed": false,
+          "before": 0,
+          "after": 2
+        },
+        {
+          "issue": "window",
+          "k": "beacon",
+          "seedUsed": false,
+          "before": 2,
+          "after": 2
+        },
+        {
+          "issue": "window",
+          "k": "beacon",
+          "seedUsed": false,
+          "before": 2,
+          "after": 2
+        },
+        {
+          "issue": "window",
+          "k": "window",
+          "seedUsed": false,
+          "before": 0,
+          "after": -2
+        }
+      ]
+    },
+    "round": {
+      "pass": false,
+      "issue": "window",
+      "pixels": [
+        7,
+        6,
+        2,
+        3
+      ],
+      "work": 10,
+      "visits": 25,
+      "runs": 13,
+      "log": [
+        {
+          "issue": "beacon",
+          "k": "beacon",
+          "seedUsed": false,
+          "before": 0,
+          "after": 2
+        },
+        {
+          "issue": "window",
+          "k": "window",
+          "seedUsed": false,
+          "before": 0,
+          "after": -2
+        },
+        {
+          "issue": "window",
+          "k": "boat",
+          "seedUsed": false,
+          "before": 0,
+          "after": -2
+        },
+        {
+          "issue": "window",
+          "k": "reflection",
+          "seedUsed": false,
+          "before": 0,
+          "after": -2
+        }
+      ]
+    },
+    "pull": {
+      "pass": true,
+      "issue": "",
+      "pixels": [
+        7,
+        4,
+        4,
+        5
+      ],
+      "work": 11,
+      "visits": 20,
+      "runs": 11,
+      "log": [
+        {
+          "issue": "beacon",
+          "k": "beacon",
+          "seedUsed": false,
+          "before": 0,
+          "after": 2
+        },
+        {
+          "issue": "window",
+          "k": "window",
+          "seedUsed": false,
+          "before": 0,
+          "after": -2
+        },
+        {
+          "issue": "window",
+          "k": "window",
+          "seedUsed": false,
+          "before": -2,
+          "after": -4
+        }
+      ]
+    }
+  },
+  "idea": {
+    "whenFocus": "window",
+    "lift": 3
+  },
+  "first": {
+    "pass": true,
+    "issue": "",
+    "pixels": [
+      7,
+      3,
+      4,
+      5
+    ],
+    "work": 2,
+    "visits": 5,
+    "runs": 5,
+    "log": []
+  },
+  "second": {
+    "pass": true,
+    "issue": "",
+    "pixels": [
+      3,
+      6,
+      4,
+      3
+    ],
+    "work": 14,
+    "visits": 25,
+    "runs": 13,
+    "log": [
+      {
+        "issue": "window",
+        "k": "window",
+        "seedUsed": true,
+        "before": 0,
+        "after": 3
+      },
+      {
+        "issue": "beacon",
+        "k": "beacon",
+        "seedUsed": false,
+        "before": 0,
+        "after": -2
+      },
+      {
+        "issue": "beacon",
+        "k": "beacon",
+        "seedUsed": false,
+        "before": -2,
+        "after": -4
+      },
+      {
+        "issue": "reflection",
+        "k": "reflection",
+        "seedUsed": false,
+        "before": 0,
+        "after": -2
+      }
+    ]
+  },
+  "changed": {
+    "pass": true,
+    "issue": "",
+    "pixels": [
+      5,
+      8,
+      4,
+      5
+    ],
+    "work": 5,
+    "visits": 10,
+    "runs": 7,
+    "log": [
+      {
+        "issue": "beacon",
+        "k": "beacon",
+        "seedUsed": false,
+        "before": 0,
+        "after": -2
+      }
+    ]
+  },
+  "rows": [
+    {
+      "cap": 4,
+      "policy": "batch",
+      "fee": 0,
+      "trials": 1536,
+      "passed": 120,
+      "work": 5952,
+      "attempts": 1440,
+      "noChange": 0,
+      "visits": 14880,
+      "runs": 9984
+    },
+    {
+      "cap": 4,
+      "policy": "round",
+      "fee": 0,
+      "trials": 1536,
+      "passed": 120,
+      "work": 5952,
+      "attempts": 1440,
+      "noChange": 0,
+      "visits": 14880,
+      "runs": 9984
+    },
+    {
+      "cap": 4,
+      "policy": "pull",
+      "fee": 0,
+      "trials": 1536,
+      "passed": 192,
+      "work": 5952,
+      "attempts": 1440,
+      "noChange": 0,
+      "visits": 14880,
+      "runs": 10560
+    },
+    {
+      "cap": 4,
+      "policy": "pull",
+      "fee": 1,
+      "trials": 1536,
+      "passed": 96,
+      "work": 3072,
+      "attempts": 0,
+      "noChange": 0,
+      "visits": 7680,
+      "runs": 7680
+    },
+    {
+      "cap": 4,
+      "policy": "pull",
+      "fee": 2,
+      "trials": 1536,
+      "passed": 96,
+      "work": 3072,
+      "attempts": 0,
+      "noChange": 0,
+      "visits": 7680,
+      "runs": 7680
+    },
+    {
+      "cap": 8,
+      "policy": "batch",
+      "fee": 0,
+      "trials": 1536,
+      "passed": 192,
+      "work": 11472,
+      "attempts": 4200,
+      "noChange": 1680,
+      "visits": 28680,
+      "runs": 11568
+    },
+    {
+      "cap": 8,
+      "policy": "round",
+      "fee": 0,
+      "trials": 1536,
+      "passed": 384,
+      "work": 11472,
+      "attempts": 4200,
+      "noChange": 0,
+      "visits": 28680,
+      "runs": 14928
+    },
+    {
+      "cap": 8,
+      "policy": "pull",
+      "fee": 0,
+      "trials": 1536,
+      "passed": 768,
+      "work": 10752,
+      "attempts": 3840,
+      "noChange": 0,
+      "visits": 26880,
+      "runs": 15360
+    },
+    {
+      "cap": 8,
+      "policy": "pull",
+      "fee": 1,
+      "trials": 1536,
+      "passed": 480,
+      "work": 11424,
+      "attempts": 2784,
+      "noChange": 0,
+      "visits": 21600,
+      "runs": 13248
+    },
+    {
+      "cap": 8,
+      "policy": "pull",
+      "fee": 2,
+      "trials": 1536,
+      "passed": 192,
+      "work": 8832,
+      "attempts": 1440,
+      "noChange": 0,
+      "visits": 14880,
+      "runs": 10560
+    },
+    {
+      "cap": 11,
+      "policy": "batch",
+      "fee": 0,
+      "trials": 1536,
+      "passed": 264,
+      "work": 14160,
+      "attempts": 5544,
+      "noChange": 1680,
+      "visits": 35400,
+      "runs": 13872
+    },
+    {
+      "cap": 11,
+      "policy": "round",
+      "fee": 0,
+      "trials": 1536,
+      "passed": 864,
+      "work": 13776,
+      "attempts": 5352,
+      "noChange": 0,
+      "visits": 34440,
+      "runs": 17232
+    },
+    {
+      "cap": 11,
+      "policy": "pull",
+      "fee": 0,
+      "trials": 1536,
+      "passed": 1056,
+      "work": 12288,
+      "attempts": 4608,
+      "noChange": 0,
+      "visits": 30720,
+      "runs": 16896
+    },
+    {
+      "cap": 11,
+      "policy": "pull",
+      "fee": 1,
+      "trials": 1536,
+      "passed": 768,
+      "work": 14592,
+      "attempts": 3840,
+      "noChange": 0,
+      "visits": 26880,
+      "runs": 15360
+    },
+    {
+      "cap": 11,
+      "policy": "pull",
+      "fee": 2,
+      "trials": 1536,
+      "passed": 480,
+      "work": 14208,
+      "attempts": 2784,
+      "noChange": 0,
+      "visits": 21600,
+      "runs": 13248
+    },
+    {
+      "cap": 14,
+      "policy": "batch",
+      "fee": 0,
+      "trials": 1536,
+      "passed": 384,
+      "work": 19008,
+      "attempts": 7968,
+      "noChange": 3120,
+      "visits": 47520,
+      "runs": 15456
+    },
+    {
+      "cap": 14,
+      "policy": "round",
+      "fee": 0,
+      "trials": 1536,
+      "passed": 1056,
+      "work": 16320,
+      "attempts": 6624,
+      "noChange": 312,
+      "visits": 40800,
+      "runs": 19152
+    },
+    {
+      "cap": 14,
+      "policy": "pull",
+      "fee": 0,
+      "trials": 1536,
+      "passed": 1440,
+      "work": 13632,
+      "attempts": 5280,
+      "noChange": 0,
+      "visits": 34080,
+      "runs": 18240
+    },
+    {
+      "cap": 14,
+      "policy": "pull",
+      "fee": 1,
+      "trials": 1536,
+      "passed": 1056,
+      "work": 16896,
+      "attempts": 4608,
+      "noChange": 0,
+      "visits": 30720,
+      "runs": 16896
+    },
+    {
+      "cap": 14,
+      "policy": "pull",
+      "fee": 2,
+      "trials": 1536,
+      "passed": 768,
+      "work": 18432,
+      "attempts": 3840,
+      "noChange": 0,
+      "visits": 26880,
+      "runs": 15360
+    },
+    {
+      "cap": 26,
+      "policy": "batch",
+      "fee": 0,
+      "trials": 1536,
+      "passed": 1536,
+      "work": 26880,
+      "attempts": 11904,
+      "noChange": 4080,
+      "visits": 67200,
+      "runs": 21024
+    },
+    {
+      "cap": 26,
+      "policy": "round",
+      "fee": 0,
+      "trials": 1536,
+      "passed": 1536,
+      "work": 17856,
+      "attempts": 7392,
+      "noChange": 408,
+      "visits": 44640,
+      "runs": 20496
+    },
+    {
+      "cap": 26,
+      "policy": "pull",
+      "fee": 0,
+      "trials": 1536,
+      "passed": 1536,
+      "work": 13824,
+      "attempts": 5376,
+      "noChange": 0,
+      "visits": 34560,
+      "runs": 18432
+    },
+    {
+      "cap": 26,
+      "policy": "pull",
+      "fee": 1,
+      "trials": 1536,
+      "passed": 1536,
+      "work": 19200,
+      "attempts": 5376,
+      "noChange": 0,
+      "visits": 34560,
+      "runs": 18432
+    },
+    {
+      "cap": 26,
+      "policy": "pull",
+      "fee": 2,
+      "trials": 1536,
+      "passed": 1440,
+      "work": 24192,
+      "attempts": 5280,
+      "noChange": 0,
+      "visits": 34080,
+      "runs": 18240
+    }
+  ]
+}

@@ -42,3 +42,7 @@ The following are readings of separately saved records. Their source archives ar
 | Show-Me-Why-Inquiry.md | Separate the answer, surviving constraints and explanatory analogy. Preserve the distinction between measurement and derivation. |
 
 For a blind continuation, give the operator only the commission, legitimate interfaces and budget. Keep this ledger, prior answers and independent evaluator outside the brief.
+
+## Follow-up · Gravity
+
+[Gravity 13](../gravity-13/README.md) adds the principle to the skandha and tests private ordering against fixed schedules. Its replay is separate from the original consolidation counts.

@@ -30,6 +30,18 @@ These are five ways to inspect the same occurrence. They need no fixed execution
 
 This last question concerns access to evidence. It makes no claim of machine sentience. An observer's own policy can become an object of inquiry when it affects the work. That does not require a permanent observer above it.
 
+## Gravity · enshrined design principle
+
+**Gravity is the degree to which other possible manifestations depend on a relationship under present conditions.** It belongs to the interdependence of the five aspects. It can move while an element stays unchanged. A new commission, a shift of observer or an altered distribution of requests can change what depends on that element.
+
+To exhibit gravity, name a consequence, vary or remove a relationship while holding relevant conditions fixed, and show what changes. Distinguish reach, urgency and uncertainty. A settled relationship can have great reach and need no attention now. A cheap question at the margin may be the only thing that changes the next act. A negative finding can put one question to rest without silencing the whole object.
+
+Protect the ability to recover consequential distinctions across a change of author. Preserve the scope of the evidence, the condition for waking and a way to discriminate between the live alternatives. Where the world already supplies that distinction, use it. Imposing a second deliberation on every act incurs a cost. No universal priority score, mandatory prompt or physical force follows from this principle.
+
+Gravity conditions where an act matters. The glyph describes permissible transformations. Gas limits the work. Spin describes how successive acts renew conditions for activity. TAO concerns the flow those conditions afford. Wu wei names the fit of action to that flow. Cessation releases attention when the entrusted consequence has been secured or no authorized act can improve it.
+
+See [Gravity 13](../../research/gravity-13/README.md) for the evidence trail and an experimental scheduling consequence. The principle is adopted here. The scheduling policy remains open.
+
 ## The recurring abstractions
 
 ### 1. A capability is a relation under change
