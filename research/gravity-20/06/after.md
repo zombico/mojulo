@@ -1,0 +1,1 @@
+Only K reaches the platform, at tick 8. At tick 4 it samples both settings clear and passes straight through. The float sets the shunt at tick 5, too late for diversion. Without diversion the fitted belt never drives M, so the loop stays at x=12.

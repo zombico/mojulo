@@ -1,0 +1,1 @@
+Only M reaches the platform, at tick 8. At tick 3 the float pin sets the shunt. The absent boat pin leaves the stop at zero. K enters x=4 at tick 4 and diverts into the bay, engaging the fitted belt. M moves from 12 to 8 over ticks 5 through 8.

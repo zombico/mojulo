@@ -1,0 +1,1 @@
+Only M reaches the platform, at tick 8. Both pins are missing, so the tick 3 contacts leave stop at 0 and shunt at 1. K enters the side bay at x=4 on tick 4, engaging the fitted belt. M moves from x=12 to x=8 over ticks 5 through 8.

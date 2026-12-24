@@ -1,0 +1,1 @@
+Only K reaches the platform, at tick 8. At tick 3 the bow clears the stop, while the missing float pin leaves the shunt clear. K passes x=4 at tick 4 and continues straight to x=8. Without diversion the drive never engages, so M stays at x=12.

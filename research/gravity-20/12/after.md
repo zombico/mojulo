@@ -1,0 +1,1 @@
+Neither reaches the platform. At tick 4 both pads engage, but both pins are absent. Stop remains 0 and shunt remains 1, so K diverts at x=4 before reaching x=8. The belt is absent, so the diversion cannot drive M. It stays at x=12.

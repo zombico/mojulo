@@ -1,0 +1,1 @@
+Neither reaches the platform. At tick 4, K enters x=4 with stop clear and shunt set, so it diverts into the side bay. The absent belt leaves M stationary at x=12. The pads are reached at tick 5, after K’s one-time sample, and neither pin is fitted.

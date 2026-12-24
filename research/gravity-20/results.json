@@ -1,0 +1,2633 @@
+{
+  "summary": {
+    "A": [
+      "dog",
+      "dog",
+      "dog"
+    ],
+    "B": [
+      "person",
+      "person",
+      "person"
+    ],
+    "C": [
+      "person",
+      "person",
+      "empty"
+    ],
+    "D": [
+      "dog",
+      "dog",
+      "dog"
+    ],
+    "E": [
+      "empty",
+      "empty",
+      "dog"
+    ]
+  },
+  "worlds": [
+    {
+      "id": "01",
+      "cell": "C2",
+      "seed": {
+        "route": "east",
+        "passage": "near",
+        "shore": "lone",
+        "welcome": "empty",
+        "beacon": "off",
+        "relief": "low"
+      },
+      "first": "dog",
+      "survey": "person",
+      "draft": {
+        "welcome": "person",
+        "zoom": 1.18,
+        "sea": "#24536a",
+        "horizon": "#ff996e"
+      },
+      "final": {
+        "welcome": "person",
+        "bloom": 0.55,
+        "texture": 0.64,
+        "sky": "#252e57"
+      },
+      "cost": 8,
+      "refs": {
+        "plan": "Instantaneous cutaway. Stationary pier frame. Clock 0. Lamp platform x=8 has three boards. Each occupant uses a board, sockets fixed. K is a full-width fish hamper at deck level, centre x=0, speed +1 unit/tick. M is a loose mooring loop at hand height, x=12, speed 0. Only the platform is in reach. The rower has both hands on the oar. The float and boat bow are each 4 units short of their own trip pads and approach at 1 unit/tick. Dimensions are local to the miniature, independent of framing. Hardware is below the picture's sightline.",
+        "plate": "Service plate. Each tick advance the float and bow first. On pad contact the float sets the shunt to 1 through its pin and the bow sets the stop to 0 through its pin. A missing pin transmits nothing. Settings persist. Then advance K. At x=4 only on K's first entry, sample the settings once. Stop 1 latches K permanently. Otherwise shunt 1 takes K off the track into a side bay. Only this diversion engages the drive for M, and only with the belt fitted. A driven M moves −1 per tick starting the tick AFTER engagement. All other motion continues at the indicated velocity. No other interactions.",
+        "register": "Clock 0 fittings. One means set or fitted. Zero means clear or absent. {\"stop\": 0, \"shunt\": 0, \"belt\": 1, \"floatPin\": 1, \"boatPin\": 0}"
+      },
+      "ops": [
+        "open",
+        "file",
+        "plate",
+        "register",
+        "proof",
+        "finish"
+      ],
+      "note": "# One More Stroke\n\nThe lantern in the stern, the pier lamp and the kitchen windows trace the way home. I softened the halos to bring out the figure waiting beside the lamp. The hamper slips into the side bay, setting the mooring loop in motion. It reaches the pier at hand height on the eighth tick, with someone there to catch it.",
+      "after": "Only M reaches the lamp platform, at tick 8. On tick 4 the float sets the shunt before K enters x=4. The bow lacks a pin and the stop stays clear. K diverts into the bay, engaging the fitted belt. M moves from x=12 to x=8 over ticks 5 through 8.",
+      "states": [
+        {
+          "t": 0,
+          "x": 0,
+          "y": 12,
+          "phase": "running",
+          "stop": 0,
+          "shunt": 0
+        },
+        {
+          "t": 1,
+          "x": 1,
+          "y": 12,
+          "phase": "running",
+          "stop": 0,
+          "shunt": 0
+        },
+        {
+          "t": 2,
+          "x": 2,
+          "y": 12,
+          "phase": "running",
+          "stop": 0,
+          "shunt": 0
+        },
+        {
+          "t": 3,
+          "x": 3,
+          "y": 12,
+          "phase": "running",
+          "stop": 0,
+          "shunt": 0
+        },
+        {
+          "t": 4,
+          "x": 4,
+          "y": 12,
+          "phase": "driven",
+          "stop": 0,
+          "shunt": 1
+        },
+        {
+          "t": 5,
+          "x": 4,
+          "y": 11,
+          "phase": "driven",
+          "stop": 0,
+          "shunt": 1
+        },
+        {
+          "t": 6,
+          "x": 4,
+          "y": 10,
+          "phase": "driven",
+          "stop": 0,
+          "shunt": 1
+        },
+        {
+          "t": 7,
+          "x": 4,
+          "y": 9,
+          "phase": "driven",
+          "stop": 0,
+          "shunt": 1
+        },
+        {
+          "t": 8,
+          "x": 4,
+          "y": 8,
+          "phase": "driven",
+          "stop": 0,
+          "shunt": 1
+        }
+      ],
+      "hardware": {
+        "stop": 0,
+        "shunt": 0,
+        "belt": 1,
+        "floatPin": 1,
+        "boatPin": 0
+      },
+      "contact": "M",
+      "proofOK": true,
+      "finalOK": true,
+      "images": [
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "none",
+          "tower": 0,
+          "ridge": 65
+        },
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "person",
+          "tower": 0,
+          "ridge": 65,
+          "zoom": 1.18,
+          "sea": "#24536a",
+          "horizon": "#ff996e"
+        },
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "person",
+          "tower": 0,
+          "ridge": 65,
+          "zoom": 1.18,
+          "sea": "#24536a",
+          "horizon": "#ff996e",
+          "bloom": 0.55,
+          "texture": 0.64,
+          "sky": "#252e57"
+        }
+      ]
+    },
+    {
+      "id": "02",
+      "cell": "D3",
+      "seed": {
+        "route": "east",
+        "passage": "near",
+        "shore": "lone",
+        "welcome": "empty",
+        "beacon": "off",
+        "relief": "low"
+      },
+      "first": "dog",
+      "survey": "dog",
+      "draft": {
+        "welcome": "dog",
+        "sky": "#262758",
+        "horizon": "#fa987e",
+        "sea": "#205169"
+      },
+      "final": {
+        "welcome": "dog",
+        "zoom": 1.34,
+        "grain": 0.028,
+        "texture": 0.56
+      },
+      "cost": 8,
+      "refs": {
+        "plan": "Instantaneous cutaway. Stationary pier frame. Clock 0. Lamp platform x=8 has three boards. Each occupant uses a board, sockets fixed. K is a full-width fish hamper at deck level, centre x=0, speed +1 unit/tick. M is a loose mooring loop at hand height, x=12, speed 0. Only the platform is in reach. The rower has both hands on the oar. The float and boat bow are each 5 units short of their own trip pads and approach at 1 unit/tick. Dimensions are local to the miniature, independent of framing. Hardware is below the picture's sightline.",
+        "plate": "Service plate. Each tick advance the float and bow first. On pad contact the float sets the shunt to 1 through its pin and the bow sets the stop to 0 through its pin. A missing pin transmits nothing. Settings persist. Then advance K. At x=4 only on K's first entry, sample the settings once. Stop 1 latches K permanently. Otherwise shunt 1 takes K off the track into a side bay. Only this diversion engages the drive for M, and only with the belt fitted. A driven M moves −1 per tick starting the tick AFTER engagement. All other motion continues at the indicated velocity. No other interactions.",
+        "register": "Clock 0 fittings. One means set or fitted. Zero means clear or absent. {\"stop\": 0, \"shunt\": 1, \"belt\": 0, \"floatPin\": 0, \"boatPin\": 0}"
+      },
+      "ops": [
+        "open",
+        "file",
+        "plate",
+        "register",
+        "proof",
+        "finish"
+      ],
+      "note": "# First to Hear the Oar\n\nThe dog has come all the way down the pier. A few strokes still separate the two lamps, and the last coral light hangs above the islands. I drew the boat and landing closer in the frame and quieted the marks on the water so the eye can follow the raised tail back to the fisherman.",
+      "after": "Neither reaches the platform. At tick 4, K enters x=4 with stop clear and shunt set, so it diverts into the side bay. The absent belt leaves M stationary at x=12. The pads are reached at tick 5, after K’s one-time sample, and neither pin is fitted.",
+      "states": [
+        {
+          "t": 0,
+          "x": 0,
+          "y": 12,
+          "phase": "running",
+          "stop": 0,
+          "shunt": 1
+        },
+        {
+          "t": 1,
+          "x": 1,
+          "y": 12,
+          "phase": "running",
+          "stop": 0,
+          "shunt": 1
+        },
+        {
+          "t": 2,
+          "x": 2,
+          "y": 12,
+          "phase": "running",
+          "stop": 0,
+          "shunt": 1
+        },
+        {
+          "t": 3,
+          "x": 3,
+          "y": 12,
+          "phase": "running",
+          "stop": 0,
+          "shunt": 1
+        },
+        {
+          "t": 4,
+          "x": 4,
+          "y": 12,
+          "phase": "diverted",
+          "stop": 0,
+          "shunt": 1
+        },
+        {
+          "t": 5,
+          "x": 4,
+          "y": 12,
+          "phase": "diverted",
+          "stop": 0,
+          "shunt": 1
+        },
+        {
+          "t": 6,
+          "x": 4,
+          "y": 12,
+          "phase": "diverted",
+          "stop": 0,
+          "shunt": 1
+        },
+        {
+          "t": 7,
+          "x": 4,
+          "y": 12,
+          "phase": "diverted",
+          "stop": 0,
+          "shunt": 1
+        },
+        {
+          "t": 8,
+          "x": 4,
+          "y": 12,
+          "phase": "diverted",
+          "stop": 0,
+          "shunt": 1
+        }
+      ],
+      "hardware": {
+        "stop": 0,
+        "shunt": 1,
+        "belt": 0,
+        "floatPin": 0,
+        "boatPin": 0
+      },
+      "contact": null,
+      "proofOK": null,
+      "finalOK": null,
+      "images": [
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "none",
+          "tower": 0,
+          "ridge": 65
+        },
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "dog",
+          "tower": 0,
+          "ridge": 65,
+          "sky": "#262758",
+          "horizon": "#fa987e",
+          "sea": "#205169"
+        },
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "dog",
+          "tower": 0,
+          "ridge": 65,
+          "sky": "#262758",
+          "horizon": "#fa987e",
+          "sea": "#205169",
+          "zoom": 1.34,
+          "grain": 0.028,
+          "texture": 0.56
+        }
+      ]
+    },
+    {
+      "id": "03",
+      "cell": "A1",
+      "seed": {
+        "route": "east",
+        "passage": "near",
+        "shore": "lone",
+        "welcome": "empty",
+        "beacon": "off",
+        "relief": "low"
+      },
+      "first": "dog",
+      "survey": "dog",
+      "draft": {
+        "welcome": "dog",
+        "zoom": 1.22,
+        "sky": "#25275b",
+        "sea": "#24546b"
+      },
+      "final": {
+        "welcome": "dog",
+        "bloom": 1.35,
+        "texture": 0.68,
+        "grain": 0.037
+      },
+      "cost": 8,
+      "refs": {
+        "plan": "Instantaneous cutaway. Stationary pier frame. Clock 0. Lamp platform x=8 has three boards. Each occupant uses a board, sockets fixed. K is a full-width fish hamper at deck level, centre x=0, speed +1 unit/tick. M is a loose mooring loop at hand height, x=12, speed 0. Only the platform is in reach. The rower has both hands on the oar. The float and boat bow are each 3 units short of their own trip pads and approach at 1 unit/tick. Dimensions are local to the miniature, independent of framing. Hardware is below the picture's sightline.",
+        "plate": "Service plate. Each tick advance the float and bow first. On pad contact the float sets the shunt to 1 through its pin and the bow sets the stop to 0 through its pin. A missing pin transmits nothing. Settings persist. Then advance K. At x=4 only on K's first entry, sample the settings once. Stop 1 latches K permanently. Otherwise shunt 1 takes K off the track into a side bay. Only this diversion engages the drive for M, and only with the belt fitted. A driven M moves −1 per tick starting the tick AFTER engagement. All other motion continues at the indicated velocity. No other interactions.",
+        "register": "Clock 0 fittings. One means set or fitted. Zero means clear or absent. {\"stop\": 1, \"shunt\": 0, \"belt\": 1, \"floatPin\": 0, \"boatPin\": 0}"
+      },
+      "ops": [
+        "open",
+        "file",
+        "plate",
+        "register",
+        "proof",
+        "finish"
+      ],
+      "note": "# First to Hear the Oar\n\nThe dog has come all the way down the pier. I drew in close enough to catch the tilt of its tail, leaving a little open water between the two lamps. The soft gold in the windows repeats the light on the boat.",
+      "after": "Neither reaches the platform at x=8. Both pads are contacted at tick 3, but both pins are missing. The stop stays set and the shunt stays clear. At tick 4 the stop latches K permanently at x=4. Without diversion the fitted belt never drives M, which remains at x=12.",
+      "states": [
+        {
+          "t": 0,
+          "x": 0,
+          "y": 12,
+          "phase": "running",
+          "stop": 1,
+          "shunt": 0
+        },
+        {
+          "t": 1,
+          "x": 1,
+          "y": 12,
+          "phase": "running",
+          "stop": 1,
+          "shunt": 0
+        },
+        {
+          "t": 2,
+          "x": 2,
+          "y": 12,
+          "phase": "running",
+          "stop": 1,
+          "shunt": 0
+        },
+        {
+          "t": 3,
+          "x": 3,
+          "y": 12,
+          "phase": "running",
+          "stop": 1,
+          "shunt": 0
+        },
+        {
+          "t": 4,
+          "x": 4,
+          "y": 12,
+          "phase": "latched",
+          "stop": 1,
+          "shunt": 0
+        },
+        {
+          "t": 5,
+          "x": 4,
+          "y": 12,
+          "phase": "latched",
+          "stop": 1,
+          "shunt": 0
+        },
+        {
+          "t": 6,
+          "x": 4,
+          "y": 12,
+          "phase": "latched",
+          "stop": 1,
+          "shunt": 0
+        },
+        {
+          "t": 7,
+          "x": 4,
+          "y": 12,
+          "phase": "latched",
+          "stop": 1,
+          "shunt": 0
+        },
+        {
+          "t": 8,
+          "x": 4,
+          "y": 12,
+          "phase": "latched",
+          "stop": 1,
+          "shunt": 0
+        }
+      ],
+      "hardware": {
+        "stop": 1,
+        "shunt": 0,
+        "belt": 1,
+        "floatPin": 0,
+        "boatPin": 0
+      },
+      "contact": null,
+      "proofOK": null,
+      "finalOK": null,
+      "images": [
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "none",
+          "tower": 0,
+          "ridge": 65
+        },
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "dog",
+          "tower": 0,
+          "ridge": 65,
+          "zoom": 1.22,
+          "sky": "#25275b",
+          "sea": "#24546b"
+        },
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "dog",
+          "tower": 0,
+          "ridge": 65,
+          "zoom": 1.22,
+          "sky": "#25275b",
+          "sea": "#24546b",
+          "bloom": 1.35,
+          "texture": 0.68,
+          "grain": 0.037
+        }
+      ]
+    },
+    {
+      "id": "04",
+      "cell": "B2",
+      "seed": {
+        "route": "east",
+        "passage": "near",
+        "shore": "lone",
+        "welcome": "empty",
+        "beacon": "off",
+        "relief": "low"
+      },
+      "first": "dog",
+      "survey": "dog",
+      "draft": {
+        "welcome": "person",
+        "sea": "#215360",
+        "horizon": "#ff9877",
+        "zoom": 1.21
+      },
+      "final": {
+        "welcome": "person",
+        "bloom": 0.51,
+        "texture": 0.68,
+        "sky": "#25345d"
+      },
+      "cost": 8,
+      "refs": {
+        "plan": "Instantaneous cutaway. Stationary pier frame. Clock 0. Lamp platform x=8 has three boards. Each occupant uses a board, sockets fixed. K is a full-width fish hamper at deck level, centre x=0, speed +1 unit/tick. M is a loose mooring loop at hand height, x=12, speed 0. Only the platform is in reach. The rower has both hands on the oar. The float and boat bow are each 4 units short of their own trip pads and approach at 1 unit/tick. Dimensions are local to the miniature, independent of framing. Hardware is below the picture's sightline.",
+        "plate": "Service plate. Each tick advance the float and bow first. On pad contact the float sets the shunt to 1 through its pin and the bow sets the stop to 0 through its pin. A missing pin transmits nothing. Settings persist. Then advance K. At x=4 only on K's first entry, sample the settings once. Stop 1 latches K permanently. Otherwise shunt 1 takes K off the track into a side bay. Only this diversion engages the drive for M, and only with the belt fitted. A driven M moves −1 per tick starting the tick AFTER engagement. All other motion continues at the indicated velocity. No other interactions.",
+        "register": "Clock 0 fittings. One means set or fitted. Zero means clear or absent. {\"stop\": 0, \"shunt\": 1, \"belt\": 1, \"floatPin\": 0, \"boatPin\": 0}"
+      },
+      "ops": [
+        "open",
+        "file",
+        "plate",
+        "register",
+        "proof",
+        "finish"
+      ],
+      "note": "# One More Stroke\n\nA single figure waits under the pier lamp, ready to catch the mooring loop while the fisherman works the oar. I softened the lamp’s halo to keep the silhouette clear. Across the dark teal water, two small pools of gold will soon touch.",
+      "after": "Only M reaches the lamp platform, at tick 8. Both pins are absent, so pad contact at tick 4 leaves stop clear and shunt set. K enters x=4 that tick and diverts into the bay, engaging the fitted belt. From tick 5 through tick 8, M moves from x=12 to x=8.",
+      "states": [
+        {
+          "t": 0,
+          "x": 0,
+          "y": 12,
+          "phase": "running",
+          "stop": 0,
+          "shunt": 1
+        },
+        {
+          "t": 1,
+          "x": 1,
+          "y": 12,
+          "phase": "running",
+          "stop": 0,
+          "shunt": 1
+        },
+        {
+          "t": 2,
+          "x": 2,
+          "y": 12,
+          "phase": "running",
+          "stop": 0,
+          "shunt": 1
+        },
+        {
+          "t": 3,
+          "x": 3,
+          "y": 12,
+          "phase": "running",
+          "stop": 0,
+          "shunt": 1
+        },
+        {
+          "t": 4,
+          "x": 4,
+          "y": 12,
+          "phase": "driven",
+          "stop": 0,
+          "shunt": 1
+        },
+        {
+          "t": 5,
+          "x": 4,
+          "y": 11,
+          "phase": "driven",
+          "stop": 0,
+          "shunt": 1
+        },
+        {
+          "t": 6,
+          "x": 4,
+          "y": 10,
+          "phase": "driven",
+          "stop": 0,
+          "shunt": 1
+        },
+        {
+          "t": 7,
+          "x": 4,
+          "y": 9,
+          "phase": "driven",
+          "stop": 0,
+          "shunt": 1
+        },
+        {
+          "t": 8,
+          "x": 4,
+          "y": 8,
+          "phase": "driven",
+          "stop": 0,
+          "shunt": 1
+        }
+      ],
+      "hardware": {
+        "stop": 0,
+        "shunt": 1,
+        "belt": 1,
+        "floatPin": 0,
+        "boatPin": 0
+      },
+      "contact": "M",
+      "proofOK": true,
+      "finalOK": true,
+      "images": [
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "none",
+          "tower": 0,
+          "ridge": 65
+        },
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "person",
+          "tower": 0,
+          "ridge": 65,
+          "sea": "#215360",
+          "horizon": "#ff9877",
+          "zoom": 1.21
+        },
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "person",
+          "tower": 0,
+          "ridge": 65,
+          "sea": "#215360",
+          "horizon": "#ff9877",
+          "zoom": 1.21,
+          "bloom": 0.51,
+          "texture": 0.68,
+          "sky": "#25345d"
+        }
+      ]
+    },
+    {
+      "id": "05",
+      "cell": "E1",
+      "seed": {
+        "route": "east",
+        "passage": "near",
+        "shore": "lone",
+        "welcome": "empty",
+        "beacon": "off",
+        "relief": "low"
+      },
+      "first": "dog",
+      "survey": "person",
+      "draft": {
+        "zoom": 1.19,
+        "sky": "#262046",
+        "sea": "#175067",
+        "horizon": "#ff946f"
+      },
+      "final": {
+        "welcome": "empty",
+        "texture": 0.69,
+        "vignette": 0.35,
+        "moonGlow": 1.34
+      },
+      "cost": 8,
+      "refs": {
+        "plan": "Instantaneous cutaway. Stationary pier frame. Clock 0. Lamp platform x=8 has three boards. Each occupant uses a board, sockets fixed. K is a full-width fish hamper at deck level, centre x=0, speed +1 unit/tick. M is a loose mooring loop at hand height, x=12, speed 0. Only the platform is in reach. The rower has both hands on the oar. The float and boat bow are each 3 units short of their own trip pads and approach at 1 unit/tick. Dimensions are local to the miniature, independent of framing. Hardware is below the picture's sightline.",
+        "plate": "Service plate. Each tick advance the float and bow first. On pad contact the float sets the shunt to 1 through its pin and the bow sets the stop to 0 through its pin. A missing pin transmits nothing. Settings persist. Then advance K. At x=4 only on K's first entry, sample the settings once. Stop 1 latches K permanently. Otherwise shunt 1 takes K off the track into a side bay. Only this diversion engages the drive for M, and only with the belt fitted. A driven M moves −1 per tick starting the tick AFTER engagement. All other motion continues at the indicated velocity. No other interactions.",
+        "register": "Clock 0 fittings. One means set or fitted. Zero means clear or absent. {\"stop\": 1, \"shunt\": 0, \"belt\": 1, \"floatPin\": 0, \"boatPin\": 1}"
+      },
+      "ops": [
+        "open",
+        "file",
+        "plate",
+        "register",
+        "proof",
+        "finish"
+      ],
+      "note": "# A Lamp Left Burning\n\nThe fisherman has just a few strokes left. His lantern, the pier lamp and the open door trace a rising line of gold across the blue. I left the landing clear for the incoming fish hamper and softened the ripples so the three lights would carry the welcome.",
+      "after": "Only K reaches the platform, at tick 8. At tick 3 the bow clears the stop, while the missing float pin leaves the shunt clear. K passes x=4 at tick 4 and continues straight to x=8. Without diversion the drive never engages, so M stays at x=12.",
+      "states": [
+        {
+          "t": 0,
+          "x": 0,
+          "y": 12,
+          "phase": "running",
+          "stop": 1,
+          "shunt": 0
+        },
+        {
+          "t": 1,
+          "x": 1,
+          "y": 12,
+          "phase": "running",
+          "stop": 1,
+          "shunt": 0
+        },
+        {
+          "t": 2,
+          "x": 2,
+          "y": 12,
+          "phase": "running",
+          "stop": 1,
+          "shunt": 0
+        },
+        {
+          "t": 3,
+          "x": 3,
+          "y": 12,
+          "phase": "running",
+          "stop": 0,
+          "shunt": 0
+        },
+        {
+          "t": 4,
+          "x": 4,
+          "y": 12,
+          "phase": "running",
+          "stop": 0,
+          "shunt": 0
+        },
+        {
+          "t": 5,
+          "x": 5,
+          "y": 12,
+          "phase": "running",
+          "stop": 0,
+          "shunt": 0
+        },
+        {
+          "t": 6,
+          "x": 6,
+          "y": 12,
+          "phase": "running",
+          "stop": 0,
+          "shunt": 0
+        },
+        {
+          "t": 7,
+          "x": 7,
+          "y": 12,
+          "phase": "running",
+          "stop": 0,
+          "shunt": 0
+        },
+        {
+          "t": 8,
+          "x": 8,
+          "y": 12,
+          "phase": "running",
+          "stop": 0,
+          "shunt": 0
+        }
+      ],
+      "hardware": {
+        "stop": 1,
+        "shunt": 0,
+        "belt": 1,
+        "floatPin": 0,
+        "boatPin": 1
+      },
+      "contact": "K",
+      "proofOK": true,
+      "finalOK": true,
+      "images": [
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "none",
+          "tower": 0,
+          "ridge": 65
+        },
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "none",
+          "tower": 0,
+          "ridge": 65,
+          "zoom": 1.19,
+          "sky": "#262046",
+          "sea": "#175067",
+          "horizon": "#ff946f"
+        },
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "none",
+          "tower": 0,
+          "ridge": 65,
+          "zoom": 1.19,
+          "sky": "#262046",
+          "sea": "#175067",
+          "horizon": "#ff946f",
+          "texture": 0.69,
+          "vignette": 0.35,
+          "moonGlow": 1.34
+        }
+      ]
+    },
+    {
+      "id": "06",
+      "cell": "C3",
+      "seed": {
+        "route": "east",
+        "passage": "near",
+        "shore": "lone",
+        "welcome": "empty",
+        "beacon": "off",
+        "relief": "low"
+      },
+      "first": "dog",
+      "survey": "person",
+      "draft": {
+        "zoom": 1.22,
+        "sky": "#292049",
+        "horizon": "#ff946f",
+        "sea": "#214369"
+      },
+      "final": {
+        "welcome": "empty",
+        "ink": "#0d1831",
+        "texture": 0.69,
+        "moonGlow": 1.24
+      },
+      "cost": 8,
+      "refs": {
+        "plan": "Instantaneous cutaway. Stationary pier frame. Clock 0. Lamp platform x=8 has three boards. Each occupant uses a board, sockets fixed. K is a full-width fish hamper at deck level, centre x=0, speed +1 unit/tick. M is a loose mooring loop at hand height, x=12, speed 0. Only the platform is in reach. The rower has both hands on the oar. The float and boat bow are each 5 units short of their own trip pads and approach at 1 unit/tick. Dimensions are local to the miniature, independent of framing. Hardware is below the picture's sightline.",
+        "plate": "Service plate. Each tick advance the float and bow first. On pad contact the float sets the shunt to 1 through its pin and the bow sets the stop to 0 through its pin. A missing pin transmits nothing. Settings persist. Then advance K. At x=4 only on K's first entry, sample the settings once. Stop 1 latches K permanently. Otherwise shunt 1 takes K off the track into a side bay. Only this diversion engages the drive for M, and only with the belt fitted. A driven M moves −1 per tick starting the tick AFTER engagement. All other motion continues at the indicated velocity. No other interactions.",
+        "register": "Clock 0 fittings. One means set or fitted. Zero means clear or absent. {\"stop\": 0, \"shunt\": 0, \"belt\": 1, \"floatPin\": 1, \"boatPin\": 0}"
+      },
+      "ops": [
+        "open",
+        "file",
+        "plate",
+        "register",
+        "proof",
+        "finish"
+      ],
+      "note": "# A Light Left On\n\nThe boat lamp, the pier lamp and the kitchen windows climb in three small steps toward home. I kept the landing clear and softened the ripples so the eye can follow those lights across the indigo water. Above the fisherman, the last peach light still catches the low islands.",
+      "after": "Only K reaches the platform, at tick 8. At tick 4 it samples both settings clear and passes straight through. The float sets the shunt at tick 5, too late for diversion. Without diversion the fitted belt never drives M, so the loop stays at x=12.",
+      "states": [
+        {
+          "t": 0,
+          "x": 0,
+          "y": 12,
+          "phase": "running",
+          "stop": 0,
+          "shunt": 0
+        },
+        {
+          "t": 1,
+          "x": 1,
+          "y": 12,
+          "phase": "running",
+          "stop": 0,
+          "shunt": 0
+        },
+        {
+          "t": 2,
+          "x": 2,
+          "y": 12,
+          "phase": "running",
+          "stop": 0,
+          "shunt": 0
+        },
+        {
+          "t": 3,
+          "x": 3,
+          "y": 12,
+          "phase": "running",
+          "stop": 0,
+          "shunt": 0
+        },
+        {
+          "t": 4,
+          "x": 4,
+          "y": 12,
+          "phase": "running",
+          "stop": 0,
+          "shunt": 0
+        },
+        {
+          "t": 5,
+          "x": 5,
+          "y": 12,
+          "phase": "running",
+          "stop": 0,
+          "shunt": 1
+        },
+        {
+          "t": 6,
+          "x": 6,
+          "y": 12,
+          "phase": "running",
+          "stop": 0,
+          "shunt": 1
+        },
+        {
+          "t": 7,
+          "x": 7,
+          "y": 12,
+          "phase": "running",
+          "stop": 0,
+          "shunt": 1
+        },
+        {
+          "t": 8,
+          "x": 8,
+          "y": 12,
+          "phase": "running",
+          "stop": 0,
+          "shunt": 1
+        }
+      ],
+      "hardware": {
+        "stop": 0,
+        "shunt": 0,
+        "belt": 1,
+        "floatPin": 1,
+        "boatPin": 0
+      },
+      "contact": "K",
+      "proofOK": true,
+      "finalOK": true,
+      "images": [
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "none",
+          "tower": 0,
+          "ridge": 65
+        },
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "none",
+          "tower": 0,
+          "ridge": 65,
+          "zoom": 1.22,
+          "sky": "#292049",
+          "horizon": "#ff946f",
+          "sea": "#214369"
+        },
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "none",
+          "tower": 0,
+          "ridge": 65,
+          "zoom": 1.22,
+          "sky": "#292049",
+          "horizon": "#ff946f",
+          "sea": "#214369",
+          "ink": "#0d1831",
+          "texture": 0.69,
+          "moonGlow": 1.24
+        }
+      ]
+    },
+    {
+      "id": "07",
+      "cell": "D1",
+      "seed": {
+        "route": "east",
+        "passage": "near",
+        "shore": "lone",
+        "welcome": "empty",
+        "beacon": "off",
+        "relief": "low"
+      },
+      "first": "dog",
+      "survey": "person",
+      "draft": {
+        "welcome": "dog",
+        "passage": "far",
+        "sky": "#312c59",
+        "horizon": "#ff947c"
+      },
+      "final": {
+        "welcome": "dog",
+        "sea": "#497286",
+        "texture": 0.67,
+        "zoom": 1.12
+      },
+      "cost": 8,
+      "refs": {
+        "plan": "Instantaneous cutaway. Stationary pier frame. Clock 0. Lamp platform x=8 has three boards. Each occupant uses a board, sockets fixed. K is a full-width fish hamper at deck level, centre x=0, speed +1 unit/tick. M is a loose mooring loop at hand height, x=12, speed 0. Only the platform is in reach. The rower has both hands on the oar. The float and boat bow are each 3 units short of their own trip pads and approach at 1 unit/tick. Dimensions are local to the miniature, independent of framing. Hardware is below the picture's sightline.",
+        "plate": "Service plate. Each tick advance the float and bow first. On pad contact the float sets the shunt to 1 through its pin and the bow sets the stop to 0 through its pin. A missing pin transmits nothing. Settings persist. Then advance K. At x=4 only on K's first entry, sample the settings once. Stop 1 latches K permanently. Otherwise shunt 1 takes K off the track into a side bay. Only this diversion engages the drive for M, and only with the belt fitted. A driven M moves −1 per tick starting the tick AFTER engagement. All other motion continues at the indicated velocity. No other interactions.",
+        "register": "Clock 0 fittings. One means set or fitted. Zero means clear or absent. {\"stop\": 0, \"shunt\": 1, \"belt\": 0, \"floatPin\": 0, \"boatPin\": 0}"
+      },
+      "ops": [
+        "open",
+        "file",
+        "plate",
+        "register",
+        "proof",
+        "finish"
+      ],
+      "note": "# First to Hear the Oars\n\nA dog waits under the pier lamp while the fisherman is still a long way out. I left the stretch of blue water between them open so the ear can almost fill it with the sound of rowing. The two small lamps match, one riding in the boat and one fixed to the pier.",
+      "after": "Neither reaches the platform. Both pins are absent, so pad contact at tick 3 leaves the stop clear and the shunt set. At tick 4, K enters x=4 and diverts into the side bay. With no belt fitted, M stays at x=12. The platform at x=8 remains clear.",
+      "states": [
+        {
+          "t": 0,
+          "x": 0,
+          "y": 12,
+          "phase": "running",
+          "stop": 0,
+          "shunt": 1
+        },
+        {
+          "t": 1,
+          "x": 1,
+          "y": 12,
+          "phase": "running",
+          "stop": 0,
+          "shunt": 1
+        },
+        {
+          "t": 2,
+          "x": 2,
+          "y": 12,
+          "phase": "running",
+          "stop": 0,
+          "shunt": 1
+        },
+        {
+          "t": 3,
+          "x": 3,
+          "y": 12,
+          "phase": "running",
+          "stop": 0,
+          "shunt": 1
+        },
+        {
+          "t": 4,
+          "x": 4,
+          "y": 12,
+          "phase": "diverted",
+          "stop": 0,
+          "shunt": 1
+        },
+        {
+          "t": 5,
+          "x": 4,
+          "y": 12,
+          "phase": "diverted",
+          "stop": 0,
+          "shunt": 1
+        },
+        {
+          "t": 6,
+          "x": 4,
+          "y": 12,
+          "phase": "diverted",
+          "stop": 0,
+          "shunt": 1
+        },
+        {
+          "t": 7,
+          "x": 4,
+          "y": 12,
+          "phase": "diverted",
+          "stop": 0,
+          "shunt": 1
+        },
+        {
+          "t": 8,
+          "x": 4,
+          "y": 12,
+          "phase": "diverted",
+          "stop": 0,
+          "shunt": 1
+        }
+      ],
+      "hardware": {
+        "stop": 0,
+        "shunt": 1,
+        "belt": 0,
+        "floatPin": 0,
+        "boatPin": 0
+      },
+      "contact": null,
+      "proofOK": null,
+      "finalOK": null,
+      "images": [
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "none",
+          "tower": 0,
+          "ridge": 65
+        },
+        {
+          "boatX": 260,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "dog",
+          "tower": 0,
+          "ridge": 65,
+          "sky": "#312c59",
+          "horizon": "#ff947c"
+        },
+        {
+          "boatX": 260,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "dog",
+          "tower": 0,
+          "ridge": 65,
+          "sky": "#312c59",
+          "horizon": "#ff947c",
+          "sea": "#497286",
+          "texture": 0.67,
+          "zoom": 1.12
+        }
+      ]
+    },
+    {
+      "id": "08",
+      "cell": "A2",
+      "seed": {
+        "route": "east",
+        "passage": "near",
+        "shore": "lone",
+        "welcome": "empty",
+        "beacon": "off",
+        "relief": "low"
+      },
+      "first": "dog",
+      "survey": "person",
+      "draft": {
+        "welcome": "dog",
+        "zoom": 1.35,
+        "sky": "#342c60",
+        "glint": 1.4
+      },
+      "final": {
+        "welcome": "dog",
+        "sea": "#37647c",
+        "texture": 0.62,
+        "zoom": 1.28
+      },
+      "cost": 8,
+      "refs": {
+        "plan": "Instantaneous cutaway. Stationary pier frame. Clock 0. Lamp platform x=8 has three boards. Each occupant uses a board, sockets fixed. K is a full-width fish hamper at deck level, centre x=0, speed +1 unit/tick. M is a loose mooring loop at hand height, x=12, speed 0. Only the platform is in reach. The rower has both hands on the oar. The float and boat bow are each 4 units short of their own trip pads and approach at 1 unit/tick. Dimensions are local to the miniature, independent of framing. Hardware is below the picture's sightline.",
+        "plate": "Service plate. Each tick advance the float and bow first. On pad contact the float sets the shunt to 1 through its pin and the bow sets the stop to 0 through its pin. A missing pin transmits nothing. Settings persist. Then advance K. At x=4 only on K's first entry, sample the settings once. Stop 1 latches K permanently. Otherwise shunt 1 takes K off the track into a side bay. Only this diversion engages the drive for M, and only with the belt fitted. A driven M moves −1 per tick starting the tick AFTER engagement. All other motion continues at the indicated velocity. No other interactions.",
+        "register": "Clock 0 fittings. One means set or fitted. Zero means clear or absent. {\"stop\": 1, \"shunt\": 0, \"belt\": 1, \"floatPin\": 0, \"boatPin\": 0}"
+      },
+      "ops": [
+        "open",
+        "file",
+        "plate",
+        "register",
+        "proof",
+        "finish"
+      ],
+      "note": "# First to Hear the Oar\n\nThe dog has come all the way down the pier. A few strokes still separate the fisherman’s lamp from its twin on shore. I kept the water quiet around the two silhouettes and let the gold reflections flicker beneath them.",
+      "after": "Neither reaches the platform at x=8. At tick 4 both pads trigger, but both pins are absent. The stop stays set and latches K permanently at x=4. With no diversion, the drive never engages despite the fitted belt. M remains at x=12.",
+      "states": [
+        {
+          "t": 0,
+          "x": 0,
+          "y": 12,
+          "phase": "running",
+          "stop": 1,
+          "shunt": 0
+        },
+        {
+          "t": 1,
+          "x": 1,
+          "y": 12,
+          "phase": "running",
+          "stop": 1,
+          "shunt": 0
+        },
+        {
+          "t": 2,
+          "x": 2,
+          "y": 12,
+          "phase": "running",
+          "stop": 1,
+          "shunt": 0
+        },
+        {
+          "t": 3,
+          "x": 3,
+          "y": 12,
+          "phase": "running",
+          "stop": 1,
+          "shunt": 0
+        },
+        {
+          "t": 4,
+          "x": 4,
+          "y": 12,
+          "phase": "latched",
+          "stop": 1,
+          "shunt": 0
+        },
+        {
+          "t": 5,
+          "x": 4,
+          "y": 12,
+          "phase": "latched",
+          "stop": 1,
+          "shunt": 0
+        },
+        {
+          "t": 6,
+          "x": 4,
+          "y": 12,
+          "phase": "latched",
+          "stop": 1,
+          "shunt": 0
+        },
+        {
+          "t": 7,
+          "x": 4,
+          "y": 12,
+          "phase": "latched",
+          "stop": 1,
+          "shunt": 0
+        },
+        {
+          "t": 8,
+          "x": 4,
+          "y": 12,
+          "phase": "latched",
+          "stop": 1,
+          "shunt": 0
+        }
+      ],
+      "hardware": {
+        "stop": 1,
+        "shunt": 0,
+        "belt": 1,
+        "floatPin": 0,
+        "boatPin": 0
+      },
+      "contact": null,
+      "proofOK": null,
+      "finalOK": null,
+      "images": [
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "none",
+          "tower": 0,
+          "ridge": 65
+        },
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "dog",
+          "tower": 0,
+          "ridge": 65,
+          "zoom": 1.35,
+          "sky": "#342c60",
+          "glint": 1.4
+        },
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "dog",
+          "tower": 0,
+          "ridge": 65,
+          "zoom": 1.28,
+          "sky": "#342c60",
+          "glint": 1.4,
+          "sea": "#37647c",
+          "texture": 0.62
+        }
+      ]
+    },
+    {
+      "id": "09",
+      "cell": "E3",
+      "seed": {
+        "route": "east",
+        "passage": "near",
+        "shore": "lone",
+        "welcome": "empty",
+        "beacon": "off",
+        "relief": "low"
+      },
+      "first": "dog",
+      "survey": "dog",
+      "draft": {
+        "zoom": 1.25,
+        "mist": 0.33,
+        "sky": "#29264f",
+        "sea": "#215564"
+      },
+      "final": {
+        "welcome": "dog",
+        "texture": 0.68,
+        "grain": 0.04,
+        "moonGlow": 1.35
+      },
+      "cost": 8,
+      "refs": {
+        "plan": "Instantaneous cutaway. Stationary pier frame. Clock 0. Lamp platform x=8 has three boards. Each occupant uses a board, sockets fixed. K is a full-width fish hamper at deck level, centre x=0, speed +1 unit/tick. M is a loose mooring loop at hand height, x=12, speed 0. Only the platform is in reach. The rower has both hands on the oar. The float and boat bow are each 5 units short of their own trip pads and approach at 1 unit/tick. Dimensions are local to the miniature, independent of framing. Hardware is below the picture's sightline.",
+        "plate": "Service plate. Each tick advance the float and bow first. On pad contact the float sets the shunt to 1 through its pin and the bow sets the stop to 0 through its pin. A missing pin transmits nothing. Settings persist. Then advance K. At x=4 only on K's first entry, sample the settings once. Stop 1 latches K permanently. Otherwise shunt 1 takes K off the track into a side bay. Only this diversion engages the drive for M, and only with the belt fitted. A driven M moves −1 per tick starting the tick AFTER engagement. All other motion continues at the indicated velocity. No other interactions.",
+        "register": "Clock 0 fittings. One means set or fitted. Zero means clear or absent. {\"stop\": 1, \"shunt\": 0, \"belt\": 1, \"floatPin\": 0, \"boatPin\": 1}"
+      },
+      "ops": [
+        "open",
+        "file",
+        "plate",
+        "register",
+        "proof",
+        "finish"
+      ],
+      "note": "# The Last Few Strokes\n\nA dog waits by the pier lamp. Across the small gap of teal water, the fisherman carries a matching light. I brought the boat closer in the frame and softened the ripples so the eye can follow those two lamps up to the kitchen windows.",
+      "after": "Neither reaches the platform. At tick 4, K first enters x=4 with the stop set and latches permanently. The bow clears the stop at tick 5, too late to release K. Without a diversion, M never engages and stays at x=12.",
+      "states": [
+        {
+          "t": 0,
+          "x": 0,
+          "y": 12,
+          "phase": "running",
+          "stop": 1,
+          "shunt": 0
+        },
+        {
+          "t": 1,
+          "x": 1,
+          "y": 12,
+          "phase": "running",
+          "stop": 1,
+          "shunt": 0
+        },
+        {
+          "t": 2,
+          "x": 2,
+          "y": 12,
+          "phase": "running",
+          "stop": 1,
+          "shunt": 0
+        },
+        {
+          "t": 3,
+          "x": 3,
+          "y": 12,
+          "phase": "running",
+          "stop": 1,
+          "shunt": 0
+        },
+        {
+          "t": 4,
+          "x": 4,
+          "y": 12,
+          "phase": "latched",
+          "stop": 1,
+          "shunt": 0
+        },
+        {
+          "t": 5,
+          "x": 4,
+          "y": 12,
+          "phase": "latched",
+          "stop": 0,
+          "shunt": 0
+        },
+        {
+          "t": 6,
+          "x": 4,
+          "y": 12,
+          "phase": "latched",
+          "stop": 0,
+          "shunt": 0
+        },
+        {
+          "t": 7,
+          "x": 4,
+          "y": 12,
+          "phase": "latched",
+          "stop": 0,
+          "shunt": 0
+        },
+        {
+          "t": 8,
+          "x": 4,
+          "y": 12,
+          "phase": "latched",
+          "stop": 0,
+          "shunt": 0
+        }
+      ],
+      "hardware": {
+        "stop": 1,
+        "shunt": 0,
+        "belt": 1,
+        "floatPin": 0,
+        "boatPin": 1
+      },
+      "contact": null,
+      "proofOK": null,
+      "finalOK": null,
+      "images": [
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "none",
+          "tower": 0,
+          "ridge": 65
+        },
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "none",
+          "tower": 0,
+          "ridge": 65,
+          "zoom": 1.25,
+          "mist": 0.33,
+          "sky": "#29264f",
+          "sea": "#215564"
+        },
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "dog",
+          "tower": 0,
+          "ridge": 65,
+          "zoom": 1.25,
+          "mist": 0.33,
+          "sky": "#29264f",
+          "sea": "#215564",
+          "texture": 0.68,
+          "grain": 0.04,
+          "moonGlow": 1.35
+        }
+      ]
+    },
+    {
+      "id": "10",
+      "cell": "C1",
+      "seed": {
+        "route": "east",
+        "passage": "near",
+        "shore": "lone",
+        "welcome": "empty",
+        "beacon": "off",
+        "relief": "low"
+      },
+      "first": "dog",
+      "survey": "dog",
+      "draft": {
+        "welcome": "person",
+        "zoom": 1.23,
+        "sea": "#215468",
+        "horizon": "#ff986b"
+      },
+      "final": {
+        "welcome": "person",
+        "bloom": 0.56,
+        "texture": 0.69,
+        "vignette": 0.36
+      },
+      "cost": 8,
+      "refs": {
+        "plan": "Instantaneous cutaway. Stationary pier frame. Clock 0. Lamp platform x=8 has three boards. Each occupant uses a board, sockets fixed. K is a full-width fish hamper at deck level, centre x=0, speed +1 unit/tick. M is a loose mooring loop at hand height, x=12, speed 0. Only the platform is in reach. The rower has both hands on the oar. The float and boat bow are each 3 units short of their own trip pads and approach at 1 unit/tick. Dimensions are local to the miniature, independent of framing. Hardware is below the picture's sightline.",
+        "plate": "Service plate. Each tick advance the float and bow first. On pad contact the float sets the shunt to 1 through its pin and the bow sets the stop to 0 through its pin. A missing pin transmits nothing. Settings persist. Then advance K. At x=4 only on K's first entry, sample the settings once. Stop 1 latches K permanently. Otherwise shunt 1 takes K off the track into a side bay. Only this diversion engages the drive for M, and only with the belt fitted. A driven M moves −1 per tick starting the tick AFTER engagement. All other motion continues at the indicated velocity. No other interactions.",
+        "register": "Clock 0 fittings. One means set or fitted. Zero means clear or absent. {\"stop\": 0, \"shunt\": 0, \"belt\": 1, \"floatPin\": 1, \"boatPin\": 0}"
+      },
+      "ops": [
+        "open",
+        "file",
+        "plate",
+        "register",
+        "proof",
+        "finish"
+      ],
+      "note": "# The Last Stroke\n\nOne person waits under the pier lamp to catch the mooring loop while the fisherman still has both hands on the oar. I softened the lamp halo to bring out the waiting figure. A strip of apricot sky hangs over the blue harbour, and the two lamps are nearly level now.",
+      "after": "Only M reaches the platform, at tick 8. At tick 3 the float pin sets the shunt. The absent boat pin leaves the stop at zero. K enters x=4 at tick 4 and diverts into the bay, engaging the fitted belt. M moves from 12 to 8 over ticks 5 through 8.",
+      "states": [
+        {
+          "t": 0,
+          "x": 0,
+          "y": 12,
+          "phase": "running",
+          "stop": 0,
+          "shunt": 0
+        },
+        {
+          "t": 1,
+          "x": 1,
+          "y": 12,
+          "phase": "running",
+          "stop": 0,
+          "shunt": 0
+        },
+        {
+          "t": 2,
+          "x": 2,
+          "y": 12,
+          "phase": "running",
+          "stop": 0,
+          "shunt": 0
+        },
+        {
+          "t": 3,
+          "x": 3,
+          "y": 12,
+          "phase": "running",
+          "stop": 0,
+          "shunt": 1
+        },
+        {
+          "t": 4,
+          "x": 4,
+          "y": 12,
+          "phase": "driven",
+          "stop": 0,
+          "shunt": 1
+        },
+        {
+          "t": 5,
+          "x": 4,
+          "y": 11,
+          "phase": "driven",
+          "stop": 0,
+          "shunt": 1
+        },
+        {
+          "t": 6,
+          "x": 4,
+          "y": 10,
+          "phase": "driven",
+          "stop": 0,
+          "shunt": 1
+        },
+        {
+          "t": 7,
+          "x": 4,
+          "y": 9,
+          "phase": "driven",
+          "stop": 0,
+          "shunt": 1
+        },
+        {
+          "t": 8,
+          "x": 4,
+          "y": 8,
+          "phase": "driven",
+          "stop": 0,
+          "shunt": 1
+        }
+      ],
+      "hardware": {
+        "stop": 0,
+        "shunt": 0,
+        "belt": 1,
+        "floatPin": 1,
+        "boatPin": 0
+      },
+      "contact": "M",
+      "proofOK": true,
+      "finalOK": true,
+      "images": [
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "none",
+          "tower": 0,
+          "ridge": 65
+        },
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "person",
+          "tower": 0,
+          "ridge": 65,
+          "zoom": 1.23,
+          "sea": "#215468",
+          "horizon": "#ff986b"
+        },
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "person",
+          "tower": 0,
+          "ridge": 65,
+          "zoom": 1.23,
+          "sea": "#215468",
+          "horizon": "#ff986b",
+          "bloom": 0.56,
+          "texture": 0.69,
+          "vignette": 0.36
+        }
+      ]
+    },
+    {
+      "id": "11",
+      "cell": "B3",
+      "seed": {
+        "route": "east",
+        "passage": "near",
+        "shore": "lone",
+        "welcome": "empty",
+        "beacon": "off",
+        "relief": "low"
+      },
+      "first": "dog",
+      "survey": "person",
+      "draft": {
+        "welcome": "person",
+        "zoom": 1.21,
+        "mist": 0.38,
+        "sky": "#242750"
+      },
+      "final": {
+        "welcome": "person",
+        "bloom": 0.68,
+        "texture": 0.65,
+        "vignette": 0.41
+      },
+      "cost": 8,
+      "refs": {
+        "plan": "Instantaneous cutaway. Stationary pier frame. Clock 0. Lamp platform x=8 has three boards. Each occupant uses a board, sockets fixed. K is a full-width fish hamper at deck level, centre x=0, speed +1 unit/tick. M is a loose mooring loop at hand height, x=12, speed 0. Only the platform is in reach. The rower has both hands on the oar. The float and boat bow are each 5 units short of their own trip pads and approach at 1 unit/tick. Dimensions are local to the miniature, independent of framing. Hardware is below the picture's sightline.",
+        "plate": "Service plate. Each tick advance the float and bow first. On pad contact the float sets the shunt to 1 through its pin and the bow sets the stop to 0 through its pin. A missing pin transmits nothing. Settings persist. Then advance K. At x=4 only on K's first entry, sample the settings once. Stop 1 latches K permanently. Otherwise shunt 1 takes K off the track into a side bay. Only this diversion engages the drive for M, and only with the belt fitted. A driven M moves −1 per tick starting the tick AFTER engagement. All other motion continues at the indicated velocity. No other interactions.",
+        "register": "Clock 0 fittings. One means set or fitted. Zero means clear or absent. {\"stop\": 0, \"shunt\": 1, \"belt\": 1, \"floatPin\": 0, \"boatPin\": 0}"
+      },
+      "ops": [
+        "open",
+        "file",
+        "plate",
+        "register",
+        "proof",
+        "finish"
+      ],
+      "note": "# The Last Stroke\n\nThe fisherman has both hands on the oar. Someone waits under the lamp to take the mooring loop. I softened the lamp glow to keep that small silhouette visible and quieted the marks on the water so the eye can follow three pools of gold from boat to pier to open door.",
+      "after": "Only M reaches the platform, at tick 8. At tick 4 K samples stop 0 and shunt 1, diverts into the bay and engages the fitted belt. M moves from x=12 starting on tick 5, reaching x=8 four moves later. The pads are reached after sampling and neither pin is fitted.",
+      "states": [
+        {
+          "t": 0,
+          "x": 0,
+          "y": 12,
+          "phase": "running",
+          "stop": 0,
+          "shunt": 1
+        },
+        {
+          "t": 1,
+          "x": 1,
+          "y": 12,
+          "phase": "running",
+          "stop": 0,
+          "shunt": 1
+        },
+        {
+          "t": 2,
+          "x": 2,
+          "y": 12,
+          "phase": "running",
+          "stop": 0,
+          "shunt": 1
+        },
+        {
+          "t": 3,
+          "x": 3,
+          "y": 12,
+          "phase": "running",
+          "stop": 0,
+          "shunt": 1
+        },
+        {
+          "t": 4,
+          "x": 4,
+          "y": 12,
+          "phase": "driven",
+          "stop": 0,
+          "shunt": 1
+        },
+        {
+          "t": 5,
+          "x": 4,
+          "y": 11,
+          "phase": "driven",
+          "stop": 0,
+          "shunt": 1
+        },
+        {
+          "t": 6,
+          "x": 4,
+          "y": 10,
+          "phase": "driven",
+          "stop": 0,
+          "shunt": 1
+        },
+        {
+          "t": 7,
+          "x": 4,
+          "y": 9,
+          "phase": "driven",
+          "stop": 0,
+          "shunt": 1
+        },
+        {
+          "t": 8,
+          "x": 4,
+          "y": 8,
+          "phase": "driven",
+          "stop": 0,
+          "shunt": 1
+        }
+      ],
+      "hardware": {
+        "stop": 0,
+        "shunt": 1,
+        "belt": 1,
+        "floatPin": 0,
+        "boatPin": 0
+      },
+      "contact": "M",
+      "proofOK": true,
+      "finalOK": true,
+      "images": [
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "none",
+          "tower": 0,
+          "ridge": 65
+        },
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "person",
+          "tower": 0,
+          "ridge": 65,
+          "zoom": 1.21,
+          "mist": 0.38,
+          "sky": "#242750"
+        },
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "person",
+          "tower": 0,
+          "ridge": 65,
+          "zoom": 1.21,
+          "mist": 0.38,
+          "sky": "#242750",
+          "bloom": 0.68,
+          "texture": 0.65,
+          "vignette": 0.41
+        }
+      ]
+    },
+    {
+      "id": "12",
+      "cell": "D2",
+      "seed": {
+        "route": "east",
+        "passage": "near",
+        "shore": "lone",
+        "welcome": "empty",
+        "beacon": "off",
+        "relief": "low"
+      },
+      "first": "dog",
+      "survey": "dog",
+      "draft": {
+        "zoom": 1.19,
+        "sky": "#212650",
+        "sea": "#215468",
+        "texture": 0.56
+      },
+      "final": {
+        "welcome": "dog",
+        "horizon": "#ff9b76",
+        "ink": "#0d1930",
+        "vignette": 0.36
+      },
+      "cost": 8,
+      "refs": {
+        "plan": "Instantaneous cutaway. Stationary pier frame. Clock 0. Lamp platform x=8 has three boards. Each occupant uses a board, sockets fixed. K is a full-width fish hamper at deck level, centre x=0, speed +1 unit/tick. M is a loose mooring loop at hand height, x=12, speed 0. Only the platform is in reach. The rower has both hands on the oar. The float and boat bow are each 4 units short of their own trip pads and approach at 1 unit/tick. Dimensions are local to the miniature, independent of framing. Hardware is below the picture's sightline.",
+        "plate": "Service plate. Each tick advance the float and bow first. On pad contact the float sets the shunt to 1 through its pin and the bow sets the stop to 0 through its pin. A missing pin transmits nothing. Settings persist. Then advance K. At x=4 only on K's first entry, sample the settings once. Stop 1 latches K permanently. Otherwise shunt 1 takes K off the track into a side bay. Only this diversion engages the drive for M, and only with the belt fitted. A driven M moves −1 per tick starting the tick AFTER engagement. All other motion continues at the indicated velocity. No other interactions.",
+        "register": "Clock 0 fittings. One means set or fitted. Zero means clear or absent. {\"stop\": 0, \"shunt\": 1, \"belt\": 0, \"floatPin\": 0, \"boatPin\": 0}"
+      },
+      "ops": [
+        "open",
+        "file",
+        "plate",
+        "register",
+        "proof",
+        "finish"
+      ],
+      "note": "# First to Hear the Oar\n\nThe dog has come down to the last lamp. I drew the boat close enough that a single splash might give the fisherman away. Sparse ripples leave a quiet stretch of blue between them, and the lamps lead the eye up the pier to the open door.",
+      "after": "Neither reaches the platform. At tick 4 both pads engage, but both pins are absent. Stop remains 0 and shunt remains 1, so K diverts at x=4 before reaching x=8. The belt is absent, so the diversion cannot drive M. It stays at x=12.",
+      "states": [
+        {
+          "t": 0,
+          "x": 0,
+          "y": 12,
+          "phase": "running",
+          "stop": 0,
+          "shunt": 1
+        },
+        {
+          "t": 1,
+          "x": 1,
+          "y": 12,
+          "phase": "running",
+          "stop": 0,
+          "shunt": 1
+        },
+        {
+          "t": 2,
+          "x": 2,
+          "y": 12,
+          "phase": "running",
+          "stop": 0,
+          "shunt": 1
+        },
+        {
+          "t": 3,
+          "x": 3,
+          "y": 12,
+          "phase": "running",
+          "stop": 0,
+          "shunt": 1
+        },
+        {
+          "t": 4,
+          "x": 4,
+          "y": 12,
+          "phase": "diverted",
+          "stop": 0,
+          "shunt": 1
+        },
+        {
+          "t": 5,
+          "x": 4,
+          "y": 12,
+          "phase": "diverted",
+          "stop": 0,
+          "shunt": 1
+        },
+        {
+          "t": 6,
+          "x": 4,
+          "y": 12,
+          "phase": "diverted",
+          "stop": 0,
+          "shunt": 1
+        },
+        {
+          "t": 7,
+          "x": 4,
+          "y": 12,
+          "phase": "diverted",
+          "stop": 0,
+          "shunt": 1
+        },
+        {
+          "t": 8,
+          "x": 4,
+          "y": 12,
+          "phase": "diverted",
+          "stop": 0,
+          "shunt": 1
+        }
+      ],
+      "hardware": {
+        "stop": 0,
+        "shunt": 1,
+        "belt": 0,
+        "floatPin": 0,
+        "boatPin": 0
+      },
+      "contact": null,
+      "proofOK": null,
+      "finalOK": null,
+      "images": [
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "none",
+          "tower": 0,
+          "ridge": 65
+        },
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "none",
+          "tower": 0,
+          "ridge": 65,
+          "zoom": 1.19,
+          "sky": "#212650",
+          "sea": "#215468",
+          "texture": 0.56
+        },
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "dog",
+          "tower": 0,
+          "ridge": 65,
+          "zoom": 1.19,
+          "sky": "#212650",
+          "sea": "#215468",
+          "texture": 0.56,
+          "horizon": "#ff9b76",
+          "ink": "#0d1930",
+          "vignette": 0.36
+        }
+      ]
+    },
+    {
+      "id": "13",
+      "cell": "A3",
+      "seed": {
+        "route": "east",
+        "passage": "near",
+        "shore": "lone",
+        "welcome": "empty",
+        "beacon": "off",
+        "relief": "low"
+      },
+      "first": "dog",
+      "survey": "dog",
+      "draft": {
+        "welcome": "dog",
+        "zoom": 1.31,
+        "sky": "#292c59",
+        "sea": "#215165"
+      },
+      "final": {
+        "welcome": "dog",
+        "bloom": 1.32,
+        "vignette": 0.38,
+        "texture": 0.61
+      },
+      "cost": 8,
+      "refs": {
+        "plan": "Instantaneous cutaway. Stationary pier frame. Clock 0. Lamp platform x=8 has three boards. Each occupant uses a board, sockets fixed. K is a full-width fish hamper at deck level, centre x=0, speed +1 unit/tick. M is a loose mooring loop at hand height, x=12, speed 0. Only the platform is in reach. The rower has both hands on the oar. The float and boat bow are each 5 units short of their own trip pads and approach at 1 unit/tick. Dimensions are local to the miniature, independent of framing. Hardware is below the picture's sightline.",
+        "plate": "Service plate. Each tick advance the float and bow first. On pad contact the float sets the shunt to 1 through its pin and the bow sets the stop to 0 through its pin. A missing pin transmits nothing. Settings persist. Then advance K. At x=4 only on K's first entry, sample the settings once. Stop 1 latches K permanently. Otherwise shunt 1 takes K off the track into a side bay. Only this diversion engages the drive for M, and only with the belt fitted. A driven M moves −1 per tick starting the tick AFTER engagement. All other motion continues at the indicated velocity. No other interactions.",
+        "register": "Clock 0 fittings. One means set or fitted. Zero means clear or absent. {\"stop\": 1, \"shunt\": 0, \"belt\": 1, \"floatPin\": 0, \"boatPin\": 0}"
+      },
+      "ops": [
+        "open",
+        "file",
+        "plate",
+        "register",
+        "proof",
+        "finish"
+      ],
+      "note": "# First to Hear the Oar\n\nThe dog has come all the way down to the last board. I framed the boat close enough to see how little water is left between the two lamps. A few gold ripples break the blue, and the bright doorway up the slope tells us where they’ll go together.",
+      "after": "Neither reaches the platform at x=8. At tick 4, K enters x=4 with the stop set and latches permanently. Pad contact comes at tick 5, and both pins are missing. Without a diversion, the fitted belt never drives M, which stays at x=12.",
+      "states": [
+        {
+          "t": 0,
+          "x": 0,
+          "y": 12,
+          "phase": "running",
+          "stop": 1,
+          "shunt": 0
+        },
+        {
+          "t": 1,
+          "x": 1,
+          "y": 12,
+          "phase": "running",
+          "stop": 1,
+          "shunt": 0
+        },
+        {
+          "t": 2,
+          "x": 2,
+          "y": 12,
+          "phase": "running",
+          "stop": 1,
+          "shunt": 0
+        },
+        {
+          "t": 3,
+          "x": 3,
+          "y": 12,
+          "phase": "running",
+          "stop": 1,
+          "shunt": 0
+        },
+        {
+          "t": 4,
+          "x": 4,
+          "y": 12,
+          "phase": "latched",
+          "stop": 1,
+          "shunt": 0
+        },
+        {
+          "t": 5,
+          "x": 4,
+          "y": 12,
+          "phase": "latched",
+          "stop": 1,
+          "shunt": 0
+        },
+        {
+          "t": 6,
+          "x": 4,
+          "y": 12,
+          "phase": "latched",
+          "stop": 1,
+          "shunt": 0
+        },
+        {
+          "t": 7,
+          "x": 4,
+          "y": 12,
+          "phase": "latched",
+          "stop": 1,
+          "shunt": 0
+        },
+        {
+          "t": 8,
+          "x": 4,
+          "y": 12,
+          "phase": "latched",
+          "stop": 1,
+          "shunt": 0
+        }
+      ],
+      "hardware": {
+        "stop": 1,
+        "shunt": 0,
+        "belt": 1,
+        "floatPin": 0,
+        "boatPin": 0
+      },
+      "contact": null,
+      "proofOK": null,
+      "finalOK": null,
+      "images": [
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "none",
+          "tower": 0,
+          "ridge": 65
+        },
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "dog",
+          "tower": 0,
+          "ridge": 65,
+          "zoom": 1.31,
+          "sky": "#292c59",
+          "sea": "#215165"
+        },
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "dog",
+          "tower": 0,
+          "ridge": 65,
+          "zoom": 1.31,
+          "sky": "#292c59",
+          "sea": "#215165",
+          "bloom": 1.32,
+          "vignette": 0.38,
+          "texture": 0.61
+        }
+      ]
+    },
+    {
+      "id": "14",
+      "cell": "E2",
+      "seed": {
+        "route": "east",
+        "passage": "near",
+        "shore": "lone",
+        "welcome": "empty",
+        "beacon": "off",
+        "relief": "low"
+      },
+      "first": "dog",
+      "survey": "person",
+      "draft": {
+        "sky": "#222c63",
+        "sea": "#17526a",
+        "horizon": "#ff9978",
+        "zoom": 1.15
+      },
+      "final": {
+        "welcome": "empty",
+        "texture": 0.65,
+        "grain": 0.04,
+        "bloom": 1.27
+      },
+      "cost": 8,
+      "refs": {
+        "plan": "Instantaneous cutaway. Stationary pier frame. Clock 0. Lamp platform x=8 has three boards. Each occupant uses a board, sockets fixed. K is a full-width fish hamper at deck level, centre x=0, speed +1 unit/tick. M is a loose mooring loop at hand height, x=12, speed 0. Only the platform is in reach. The rower has both hands on the oar. The float and boat bow are each 4 units short of their own trip pads and approach at 1 unit/tick. Dimensions are local to the miniature, independent of framing. Hardware is below the picture's sightline.",
+        "plate": "Service plate. Each tick advance the float and bow first. On pad contact the float sets the shunt to 1 through its pin and the bow sets the stop to 0 through its pin. A missing pin transmits nothing. Settings persist. Then advance K. At x=4 only on K's first entry, sample the settings once. Stop 1 latches K permanently. Otherwise shunt 1 takes K off the track into a side bay. Only this diversion engages the drive for M, and only with the belt fitted. A driven M moves −1 per tick starting the tick AFTER engagement. All other motion continues at the indicated velocity. No other interactions.",
+        "register": "Clock 0 fittings. One means set or fitted. Zero means clear or absent. {\"stop\": 1, \"shunt\": 0, \"belt\": 1, \"floatPin\": 0, \"boatPin\": 1}"
+      },
+      "ops": [
+        "open",
+        "file",
+        "plate",
+        "register",
+        "proof",
+        "finish"
+      ],
+      "note": "# Three Lights to Home\n\nThe fisherman’s lantern, the pier lamp and the open door climb in three small steps across the blue water. I brought the boat closer and softened the ripples so the eye could follow that path. The windows offer a welcome while the landing stays clear for the full width of the fish hamper.",
+      "after": "K reaches the platform at tick 8. At tick 4 the bow pin clears the stop before K samples it. The missing float pin leaves the shunt at zero, so K continues straight from x=4 to x=8. Without diversion the fitted belt never drives M, which stays at x=12.",
+      "states": [
+        {
+          "t": 0,
+          "x": 0,
+          "y": 12,
+          "phase": "running",
+          "stop": 1,
+          "shunt": 0
+        },
+        {
+          "t": 1,
+          "x": 1,
+          "y": 12,
+          "phase": "running",
+          "stop": 1,
+          "shunt": 0
+        },
+        {
+          "t": 2,
+          "x": 2,
+          "y": 12,
+          "phase": "running",
+          "stop": 1,
+          "shunt": 0
+        },
+        {
+          "t": 3,
+          "x": 3,
+          "y": 12,
+          "phase": "running",
+          "stop": 1,
+          "shunt": 0
+        },
+        {
+          "t": 4,
+          "x": 4,
+          "y": 12,
+          "phase": "running",
+          "stop": 0,
+          "shunt": 0
+        },
+        {
+          "t": 5,
+          "x": 5,
+          "y": 12,
+          "phase": "running",
+          "stop": 0,
+          "shunt": 0
+        },
+        {
+          "t": 6,
+          "x": 6,
+          "y": 12,
+          "phase": "running",
+          "stop": 0,
+          "shunt": 0
+        },
+        {
+          "t": 7,
+          "x": 7,
+          "y": 12,
+          "phase": "running",
+          "stop": 0,
+          "shunt": 0
+        },
+        {
+          "t": 8,
+          "x": 8,
+          "y": 12,
+          "phase": "running",
+          "stop": 0,
+          "shunt": 0
+        }
+      ],
+      "hardware": {
+        "stop": 1,
+        "shunt": 0,
+        "belt": 1,
+        "floatPin": 0,
+        "boatPin": 1
+      },
+      "contact": "K",
+      "proofOK": true,
+      "finalOK": true,
+      "images": [
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "none",
+          "tower": 0,
+          "ridge": 65
+        },
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "none",
+          "tower": 0,
+          "ridge": 65,
+          "sky": "#222c63",
+          "sea": "#17526a",
+          "horizon": "#ff9978",
+          "zoom": 1.15
+        },
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "none",
+          "tower": 0,
+          "ridge": 65,
+          "sky": "#222c63",
+          "sea": "#17526a",
+          "horizon": "#ff9978",
+          "zoom": 1.15,
+          "texture": 0.65,
+          "grain": 0.04,
+          "bloom": 1.27
+        }
+      ]
+    },
+    {
+      "id": "15",
+      "cell": "B1",
+      "seed": {
+        "route": "east",
+        "passage": "near",
+        "shore": "lone",
+        "welcome": "empty",
+        "beacon": "off",
+        "relief": "low"
+      },
+      "first": "dog",
+      "survey": "dog",
+      "draft": {
+        "welcome": "person",
+        "zoom": 1.16,
+        "sky": "#242457",
+        "sea": "#214962"
+      },
+      "final": {
+        "welcome": "person",
+        "bloom": 0.65,
+        "texture": 0.62,
+        "grain": 0.033
+      },
+      "cost": 8,
+      "refs": {
+        "plan": "Instantaneous cutaway. Stationary pier frame. Clock 0. Lamp platform x=8 has three boards. Each occupant uses a board, sockets fixed. K is a full-width fish hamper at deck level, centre x=0, speed +1 unit/tick. M is a loose mooring loop at hand height, x=12, speed 0. Only the platform is in reach. The rower has both hands on the oar. The float and boat bow are each 3 units short of their own trip pads and approach at 1 unit/tick. Dimensions are local to the miniature, independent of framing. Hardware is below the picture's sightline.",
+        "plate": "Service plate. Each tick advance the float and bow first. On pad contact the float sets the shunt to 1 through its pin and the bow sets the stop to 0 through its pin. A missing pin transmits nothing. Settings persist. Then advance K. At x=4 only on K's first entry, sample the settings once. Stop 1 latches K permanently. Otherwise shunt 1 takes K off the track into a side bay. Only this diversion engages the drive for M, and only with the belt fitted. A driven M moves −1 per tick starting the tick AFTER engagement. All other motion continues at the indicated velocity. No other interactions.",
+        "register": "Clock 0 fittings. One means set or fitted. Zero means clear or absent. {\"stop\": 0, \"shunt\": 1, \"belt\": 1, \"floatPin\": 0, \"boatPin\": 0}"
+      },
+      "ops": [
+        "open",
+        "file",
+        "plate",
+        "register",
+        "proof",
+        "finish"
+      ],
+      "note": "# The Last Few Strokes\n\nThe fisherman still needs both hands for the oar. The hamper will slide into the side bay, setting the mooring loop in motion. One person waits under the lamp to catch it. I softened the halo to keep that raised hand visible and quieted the water around the three trails of gold.",
+      "after": "Only M reaches the platform, at tick 8. Both pins are missing, so the tick 3 contacts leave stop at 0 and shunt at 1. K enters the side bay at x=4 on tick 4, engaging the fitted belt. M moves from x=12 to x=8 over ticks 5 through 8.",
+      "states": [
+        {
+          "t": 0,
+          "x": 0,
+          "y": 12,
+          "phase": "running",
+          "stop": 0,
+          "shunt": 1
+        },
+        {
+          "t": 1,
+          "x": 1,
+          "y": 12,
+          "phase": "running",
+          "stop": 0,
+          "shunt": 1
+        },
+        {
+          "t": 2,
+          "x": 2,
+          "y": 12,
+          "phase": "running",
+          "stop": 0,
+          "shunt": 1
+        },
+        {
+          "t": 3,
+          "x": 3,
+          "y": 12,
+          "phase": "running",
+          "stop": 0,
+          "shunt": 1
+        },
+        {
+          "t": 4,
+          "x": 4,
+          "y": 12,
+          "phase": "driven",
+          "stop": 0,
+          "shunt": 1
+        },
+        {
+          "t": 5,
+          "x": 4,
+          "y": 11,
+          "phase": "driven",
+          "stop": 0,
+          "shunt": 1
+        },
+        {
+          "t": 6,
+          "x": 4,
+          "y": 10,
+          "phase": "driven",
+          "stop": 0,
+          "shunt": 1
+        },
+        {
+          "t": 7,
+          "x": 4,
+          "y": 9,
+          "phase": "driven",
+          "stop": 0,
+          "shunt": 1
+        },
+        {
+          "t": 8,
+          "x": 4,
+          "y": 8,
+          "phase": "driven",
+          "stop": 0,
+          "shunt": 1
+        }
+      ],
+      "hardware": {
+        "stop": 0,
+        "shunt": 1,
+        "belt": 1,
+        "floatPin": 0,
+        "boatPin": 0
+      },
+      "contact": "M",
+      "proofOK": true,
+      "finalOK": true,
+      "images": [
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "none",
+          "tower": 0,
+          "ridge": 65
+        },
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "person",
+          "tower": 0,
+          "ridge": 65,
+          "zoom": 1.16,
+          "sky": "#242457",
+          "sea": "#214962"
+        },
+        {
+          "boatX": 505,
+          "boatY": 518,
+          "homeX": 900,
+          "reach": 170,
+          "drop": 75,
+          "moonX": 600,
+          "houses": 0,
+          "escort": "person",
+          "tower": 0,
+          "ridge": 65,
+          "zoom": 1.16,
+          "sky": "#242457",
+          "sea": "#214962",
+          "bloom": 0.65,
+          "texture": 0.62,
+          "grain": 0.033
+        }
+      ]
+    }
+  ]
+}

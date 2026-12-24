@@ -1,0 +1,1 @@
+Neither reaches the platform at x=8. At tick 4 both pads trigger, but both pins are absent. The stop stays set and latches K permanently at x=4. With no diversion, the drive never engages despite the fitted belt. M remains at x=12.

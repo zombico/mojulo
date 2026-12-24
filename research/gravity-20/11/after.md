@@ -1,0 +1,1 @@
+Only M reaches the platform, at tick 8. At tick 4 K samples stop 0 and shunt 1, diverts into the bay and engages the fitted belt. M moves from x=12 starting on tick 5, reaching x=8 four moves later. The pads are reached after sampling and neither pin is fitted.

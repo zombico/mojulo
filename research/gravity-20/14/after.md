@@ -1,0 +1,1 @@
+K reaches the platform at tick 8. At tick 4 the bow pin clears the stop before K samples it. The missing float pin leaves the shunt at zero, so K continues straight from x=4 to x=8. Without diversion the fitted belt never drives M, which stays at x=12.

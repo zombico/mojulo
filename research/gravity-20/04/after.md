@@ -1,0 +1,1 @@
+Only M reaches the lamp platform, at tick 8. Both pins are absent, so pad contact at tick 4 leaves stop clear and shunt set. K enters x=4 that tick and diverts into the bay, engaging the fitted belt. From tick 5 through tick 8, M moves from x=12 to x=8.

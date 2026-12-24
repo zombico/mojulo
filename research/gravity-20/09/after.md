@@ -1,0 +1,1 @@
+Neither reaches the platform. At tick 4, K first enters x=4 with the stop set and latches permanently. The bow clears the stop at tick 5, too late to release K. Without a diversion, M never engages and stays at x=12.

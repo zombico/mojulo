@@ -58,3 +58,5 @@ For a blind continuation, give the operator only the commission, legitimate inte
 [Gravity 18](../gravity-18/README.md) gives 16 builders the same empty pier. All proposed a dog. All 12 with a diary or next event revised before proof. Only the causal records distinguish identical outcomes reached for different reasons.
 
 [Gravity 19 × INDRA](../gravity-19/README.md) replaces the forecast with instantaneous readings. All twelve approaching-object drafts supported the inferred event. Three receding controls retained the dog at proof.
+
+[Gravity 20 × INDRA](../gravity-20/README.md) holds apparent approach fixed and varies the switch. Three hamper arrivals, five loop arrivals and seven non-arrivals led to three distinct final landing choices.

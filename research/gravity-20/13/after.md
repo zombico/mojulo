@@ -1,0 +1,1 @@
+Neither reaches the platform at x=8. At tick 4, K enters x=4 with the stop set and latches permanently. Pad contact comes at tick 5, and both pins are missing. Without a diversion, the fitted belt never drives M, which stays at x=12.

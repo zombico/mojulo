@@ -1,0 +1,1 @@
+Neither reaches the platform at x=8. Both pads are contacted at tick 3, but both pins are missing. The stop stays set and the shunt stays clear. At tick 4 the stop latches K permanently at x=4. Without diversion the fitted belt never drives M, which remains at x=12.

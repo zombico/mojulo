@@ -1,0 +1,1 @@
+Neither reaches the platform. Both pins are absent, so pad contact at tick 3 leaves the stop clear and the shunt set. At tick 4, K enters x=4 and diverts into the side bay. With no belt fitted, M stays at x=12. The platform at x=8 remains clear.

@@ -1,0 +1,1 @@
+Only M reaches the lamp platform, at tick 8. On tick 4 the float sets the shunt before K enters x=4. The bow lacks a pin and the stop stays clear. K diverts into the bay, engaging the fitted belt. M moves from x=12 to x=8 over ticks 5 through 8.
