@@ -1,0 +1,1 @@
+Original action lab source in cards.js and kernel.js. The four inherited rails are ebon-spirits, fallen-angel, fable-of-artesia and mech-battle-kai. Use poleCard(id). Other templates in the same files are outside the study.

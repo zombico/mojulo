@@ -1,0 +1,50 @@
+{
+ "key": "pier",
+ "story": "Ma Lin mends torn sails on a disused fish pier where she also lives. Customers bring cloth by boat on the flood. She reinforces its corners with leather from worn shoes. A buoy bell sounds offshore. Spots run from inland to seaward along the pier. A sail lies along the pier. There are red iron cleats on several planks. grips lists zero-based spot indices. Ma learned to earn her living walking backwards with cloth trailing after her. She once felt a customer's weight lift through a wrinkle in a sail. Over thirty years she has added cleats where she stops. Worn crescents flank them.",
+ "spots": [
+  [
+   39.2,
+   37
+  ],
+  [
+   45.6,
+   37
+  ],
+  [
+   52.0,
+   37
+  ],
+  [
+   58.4,
+   37
+  ],
+  [
+   64.8,
+   37
+  ],
+  [
+   71.2,
+   37
+  ],
+  [
+   77.6,
+   37
+  ],
+  [
+   84.0,
+   37
+  ],
+  [
+   90.4,
+   37
+  ]
+ ],
+ "grips": [
+  3,
+  5,
+  7
+ ],
+ "archive": [
+  "Three loose sketches of a practice bout. K shows the apprentice at spot 5 with three ridges in the canvas. M shows the apprentice at spot 3 with one ridge. R shows the apprentice at spot 5 with five ridges."
+ ]
+}

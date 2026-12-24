@@ -1,8 +1,10 @@
 // Each evaluation sees only scalar facts and other decisions through read().
 // A new instance is required for a new program or epoch.
-export function machine(program) {
+export function machine(program, checkpoint = []) {
   const keys=Object.keys(program)
-  let last=new Map()
+  // Caller pins the program and verifies the persisted trace before resuming.
+  let last=new Map(checkpoint.map(({key,value,inputs}) =>
+    [key,{value:scalar(value),inputs:new Map(Object.entries(inputs))}]))
   function assess(facts) {
     const next=new Map(),pending=new Set(),trace=[]
     function read(key) {

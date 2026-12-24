@@ -1,0 +1,5 @@
+.capabilities/
+settlement.json
+map-*.svg
+forecast-*.svg
+.settlement.lock*

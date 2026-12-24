@@ -1,0 +1,297 @@
+{
+  "author02": {
+    "name": "escape",
+    "digest": "ae6d65ad0e7ad81e500a7a87d1d476e0f98230be245239dbde39f5e2e8b8e7b0",
+    "revision": 1,
+    "result": {
+      "revision": 1,
+      "forecast": [
+        0,
+        2,
+        4,
+        7,
+        10
+      ],
+      "refuges": [
+        "well",
+        "smokehouse"
+      ],
+      "results": [
+        {
+          "name": "Mara",
+          "start": "quay",
+          "firstWet": 1,
+          "status": "leave",
+          "departure": 0,
+          "arrival": 3,
+          "refuge": "smokehouse",
+          "itinerary": [
+            "quay",
+            "steps",
+            "gate",
+            "smokehouse",
+            "smokehouse"
+          ],
+          "paths": [
+            0,
+            1,
+            2,
+            null
+          ]
+        },
+        {
+          "name": "Oren",
+          "start": "loft",
+          "firstWet": 4,
+          "status": "leave",
+          "departure": 3,
+          "arrival": 4,
+          "refuge": "well",
+          "itinerary": [
+            "loft",
+            "loft",
+            "loft",
+            "loft",
+            "well"
+          ],
+          "paths": [
+            null,
+            null,
+            null,
+            4
+          ]
+        },
+        {
+          "name": "Tess",
+          "start": "yard",
+          "firstWet": 2,
+          "status": "leave",
+          "departure": 1,
+          "arrival": 2,
+          "refuge": "smokehouse",
+          "itinerary": [
+            "yard",
+            "yard",
+            "smokehouse",
+            "smokehouse",
+            "smokehouse"
+          ],
+          "paths": [
+            null,
+            9,
+            null,
+            null
+          ]
+        },
+        {
+          "name": "Lua",
+          "start": "smokehouse",
+          "firstWet": null,
+          "status": "stay",
+          "departure": null,
+          "itinerary": [
+            "smokehouse",
+            "smokehouse",
+            "smokehouse",
+            "smokehouse",
+            "smokehouse"
+          ],
+          "paths": [
+            null,
+            null,
+            null,
+            null
+          ]
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "tide": 0,
+        "ran": 0,
+        "reused": 31
+      },
+      {
+        "tide": 2,
+        "ran": 19,
+        "reused": 12
+      },
+      {
+        "tide": 4,
+        "ran": 19,
+        "reused": 12
+      },
+      {
+        "tide": 7,
+        "ran": 19,
+        "reused": 12
+      },
+      {
+        "tide": 10,
+        "ran": 19,
+        "reused": 12
+      }
+    ]
+  },
+  "heir02": {
+    "name": "escape",
+    "digest": "ae6d65ad0e7ad81e500a7a87d1d476e0f98230be245239dbde39f5e2e8b8e7b0",
+    "revision": 1,
+    "result": {
+      "revision": 1,
+      "forecast": [
+        0,
+        1,
+        3,
+        5,
+        8,
+        12
+      ],
+      "refuges": [
+        "well"
+      ],
+      "results": [
+        {
+          "name": "Pip",
+          "start": "steps",
+          "firstWet": 3,
+          "status": "leave",
+          "departure": 2,
+          "arrival": 4,
+          "refuge": "well",
+          "itinerary": [
+            "steps",
+            "steps",
+            "steps",
+            "gate",
+            "well",
+            "well"
+          ],
+          "paths": [
+            null,
+            null,
+            1,
+            6,
+            null
+          ]
+        },
+        {
+          "name": "Mo",
+          "start": "gate",
+          "firstWet": 4,
+          "status": "leave",
+          "departure": 3,
+          "arrival": 4,
+          "refuge": "well",
+          "itinerary": [
+            "gate",
+            "gate",
+            "gate",
+            "gate",
+            "well",
+            "well"
+          ],
+          "paths": [
+            null,
+            null,
+            null,
+            6,
+            null
+          ]
+        },
+        {
+          "name": "Ren",
+          "start": "quay",
+          "firstWet": 1,
+          "status": "leave",
+          "departure": 0,
+          "arrival": 3,
+          "refuge": "well",
+          "itinerary": [
+            "quay",
+            "steps",
+            "gate",
+            "well",
+            "well",
+            "well"
+          ],
+          "paths": [
+            0,
+            1,
+            6,
+            null,
+            null
+          ]
+        },
+        {
+          "name": "Syd",
+          "start": "cut",
+          "firstWet": 0,
+          "status": "no escape",
+          "departure": null
+        },
+        {
+          "name": "Uma",
+          "start": "smokehouse",
+          "firstWet": null,
+          "status": "stay",
+          "departure": null,
+          "itinerary": [
+            "smokehouse",
+            "smokehouse",
+            "smokehouse",
+            "smokehouse",
+            "smokehouse",
+            "smokehouse"
+          ],
+          "paths": [
+            null,
+            null,
+            null,
+            null,
+            null
+          ]
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "tide": 0,
+        "ran": 0,
+        "reused": 31
+      },
+      {
+        "tide": 1,
+        "ran": 19,
+        "reused": 12
+      },
+      {
+        "tide": 3,
+        "ran": 19,
+        "reused": 12
+      },
+      {
+        "tide": 5,
+        "ran": 19,
+        "reused": 12
+      },
+      {
+        "tide": 8,
+        "ran": 19,
+        "reused": 12
+      },
+      {
+        "tide": 12,
+        "ran": 19,
+        "reused": 12
+      }
+    ]
+  },
+  "cases": 13,
+  "checks": 104,
+  "counts": {
+    "leave": 46,
+    "stay": 31,
+    "no escape": 27
+  }
+}
