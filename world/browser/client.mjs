@@ -1,3 +1,5 @@
+import wharf from '../wharf.json' with {type:'json'}
+import {bodySummary,physicalBlock} from '../stand.mjs'
 import {notebook} from '../sati.mjs'
 import school from '../school.json' with {type:'json'}
 import living from '../settlement.json' with {type:'json'}
@@ -22,10 +24,11 @@ function saves(){
   while(refs.includes('world-'+i))i++
   el('name').value='world-'+i
 }
-function actions({time,resident,kind,teachers,exits,local,gas,terrain,actions:rules}){
+function actions({embodiment,time,resident,kind,teachers,exits,local,gas,terrain,actions:rules}){
   el('actions').replaceChildren()
   function add(label,action,blocked){
     const b=document.createElement('button')
+    blocked=blocked||physicalBlock(embodiment,action)
     const missing=rules.find(r=>r.op===action.op)?.missing
     const reason=!gas?'Out of gas':action.op!=='wait'&&time?.dormant.includes(resident)?'Dormant':blocked||(missing&&'Requires '+missing)
     b.textContent=label+(reason?' · '+reason:'')
@@ -33,6 +36,8 @@ function actions({time,resident,kind,teachers,exits,local,gas,terrain,actions:ru
     b.onclick=()=>run(async()=>{await w.act(action);await draw(label)})
     el('actions').append(b)
   }
+  el('bodyPanel').hidden=!embodiment
+  if(embodiment)show('bodyText',bodySummary(embodiment))
   const book=notebook(w.current,w.constitution)
   el('evidence').hidden=!book
   if(book){
@@ -79,6 +84,7 @@ function actions({time,resident,kind,teachers,exits,local,gas,terrain,actions:ru
     for(const who of ['Bea','Ren'])for(const value of [true,false])
       send(who+' reports '+(value?'yes':'no'),{op:'report',who,value})
   }
+  for(const x of embodiment?.choices??[])add(x.label,x.action,x.blocked)
   for(const {to,blocked} of exits)add('Walk to '+to,{op:'walk',to},blocked)
 }
 async function draw(message,focus){
@@ -116,7 +122,7 @@ async function enter(name,open){
   await draw('Saved locally')
 }
 el('load').onclick=()=>run(()=>enter(el('saves').value,openWorld))
-el('create').onclick=()=>run(()=>enter(el('name').value,id=>createWorld(id,[harbour,primeWorld(),living,school][el('template').selectedIndex??0])))
+el('create').onclick=()=>run(()=>enter(el('name').value,id=>createWorld(id,[harbour,primeWorld(),living,school,wharf][el('template').selectedIndex??0])))
 el('import').onclick=()=>el('file').click()
 el('file').onchange=()=>run(async()=>{
   const file=el('file').files[0]

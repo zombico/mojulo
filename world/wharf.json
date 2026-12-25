@@ -1,0 +1,19 @@
+{
+  "regions":{"B":"bellwater","V":"violet","R":"river"},
+  "links":[["B","V"],["V","R"]],
+  "resident":"Iva",
+  "inhabitants":{"Iva":{"at":"B","has":[]},"Ren":{"at":"B","has":["signals"]},"Bea":{"at":"B","has":[]}},
+  "capabilities":["signals"],
+  "teachers":[{"from":"Ren","to":"Iva","skill":"signals"},{"from":"Ren","to":"Bea","skill":"signals"}],
+  "laws":[{"at":"R","on":"enter","requires":"rang:Iva"}],
+  "embodiment":{
+    "bodies":{"Full":{"scale":1,"hands":2},"Short":{"scale":0.93,"hands":2},"OneHand":{"scale":1,"hands":1}},
+    "initial":{"Iva":"Full","Ren":"Full","Bea":"Short"},
+    "controls":[
+      {"at":"B","op":"ring","distance":0.60,"hands":1,"skill":"signals"},
+      {"at":"V","op":"ring","distance":0.60,"hands":1,"skill":null},
+      {"at":"V","op":"pilot","distance":0.62,"hands":2,"skill":"pilot"}
+    ]
+  },
+  "edition":"long"
+}

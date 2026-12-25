@@ -130,6 +130,16 @@ try {
   assert.match(q.facts.textContent,/signals, dispatch/)
   assert.match(q.status.textContent,/Revision 3.*Turn 4/)
   assert.deepEqual(JSON.parse(q.draft.value),changed)
+  const wharf=await page(route)
+  wharf.name.value='wharf'
+  wharf.template.value='wharf'
+  await wharf.create.onsubmit({preventDefault(){}})
+  const pick=label=>wharf.actions.children.find(b=>b.textContent.startsWith(label))
+  for(const label of ['Review screen','Walk to V','Fit Iva · Short'])await pick(label).onclick()
+  assert.match(wharf.bodyText.textContent,/0.355 mm/)
+  assert.ok(pick('Pilot').disabled)
+  await pick('Fit Iva · Full').onclick()
+  assert.equal(pick('Pilot').disabled,false)
   const school=await page(route)
   school.name.value='school'
   school.template.value='school'

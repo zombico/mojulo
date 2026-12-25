@@ -4,7 +4,7 @@ An ESM library for trusted local Node.js applications. Requires Node 24 or later
 
 Install the local archive from your project directory.
 
-    npm install --offline ./mojulo-world-runtime-4.0.0-alpha.7.tgz
+    npm install --offline ./mojulo-world-runtime-4.0.0-alpha.8.tgz
 
 Save this example as start.mjs and run node start.mjs once in a new directory.
 
@@ -140,7 +140,7 @@ speculation. Forecasts support wait and start within the remaining 24-turn
 budget. They do not run arbitrary regional actions. There is no background
 timer. Edits keep elapsed counts by clock name and reinterpret them under the
 new rules. Removing a clock discards its count. Existing untimed saves retain
-their original behavior. Use alpha.7 or later to reopen timed native saves.
+their original behavior. Use alpha.8 or later to reopen timed native saves.
 
 ## Phase 08 · SATI, Skandha and World as Guru
 
@@ -188,7 +188,64 @@ A law can require `believes:Bea:Flow:W`. It tests Bea's applicable belief.
 Keep physical constraints separate. A change in the world can leave a belief
 outdated. Only a new observation or newer teaching updates it. The portable
 checkpoint carries the event sequence. Import checks the chain and schema
-but cannot authenticate history supplied by an external file. Use alpha.7
+but cannot authenticate history supplied by an external file. Use alpha.8
 or later with evidence-bearing saves. The 24-turn budget still applies.
 
 Run `node world/sati.test.mjs` in the source checkout for the evidence cases.
+
+## Phase 09 · Within reach
+
+    mojulo-world quay create wharf
+    mojulo-world quay learn Ren signals
+    mojulo-world quay review
+    mojulo-world quay walk V
+    mojulo-world quay fit Iva Short
+    mojulo-world quay pilot
+    mojulo-world quay fit Iva OneHand
+    mojulo-world quay ring Iva
+    mojulo-world quay fit Iva Full
+    mojulo-world quay pilot
+
+The first pilot request is expected to fail by 0.355 mm without advancing
+the save. OneHand reaches the levers but cannot use two hands. A bell strike
+at Slip reveals two stations with OneHand and four with Full. The echo follows
+PCB-open paths, halves each hop and stops below 0.5 J. It lasts until the next
+paid turn. The last strike persists and the example R gate requires Iva to
+be the most recent ringer. Violet movement and winning-route rules still apply.
+
+Use wharfWorld() with createWorld or the wharf template in studio and MCP.
+Use fit with who and body, ring with who, and train with who, from and skill
+for a non-resident pupil. For example at B, train Bea Ren signals, fit Bea
+OneHand, then ring Bea. Learn still teaches the resident. Co-present awake
+inhabitants have independent fits and training. The operator selects actions.
+Changing body is a turn. It preserves identity, training, evidence and clock
+continuity. Body names select reusable profiles, not exclusive inventory.
+
+### Constitution and measurements
+
+See world/wharf.json. An optional embodiment provides bodies, an initial fit
+per inhabitant, and controls. A body specifies scale (0.85 to 1.15) and hands
+(0, 1 or 2 available). A control binds a region and operation to a distance
+in metres (0.42 to 0.75), a hand count and a skill or null. Enter applies at
+the destination. Other controls apply where the action happens. Pilot requires
+pilot training. Ring requires a bell control. Other operations keep existing
+behavior unless bound. Use the law prerequisite rang:NAME to depend on a
+particular last ringer. Edits must retain fitted profiles and trained inhabitants.
+Use alpha.8 or later for these saves.
+
+Inspect state.context.embodiment for local actors, skills, measured reach,
+control shortfalls, choices, last impact and any current echo. A physical
+check is necessary but route, training, law and time checks still apply.
+The Stand's pilot program remains owned by the Bellwater resident.
+
+The runtime projects the symmetric extension math from RECONSTITUTION 12,
+Humanji H18 clay.pose, fictional Iva episode 9 (fiction/1), and the Wharf
+striker's normal energy loss from Rupa contactResponse. The one-second stroke
+uses a 5 ms backward difference, 0.45 kg per available hand and a steel
+restitution of 0.5. These are simulation assumptions. This release covers
+fitted reach and available hands on one rig. It uses illustrative geometry
+and does not simulate arbitrary anatomy, deformable meshes or general dynamics.
+All human inhabitants in Mojulo procedural simulations are fictional.
+Their identities, circumstances, relationships and appearances are procedurally
+generated. Any resemblance to an actual person, living or dead, is coincidental
+and unintended.

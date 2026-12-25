@@ -9,7 +9,7 @@ import {fileURLToPath} from 'node:url'
 import {join} from 'node:path'
 import vm from 'node:vm'
 import {resolveObjectURL} from 'node:buffer'
-import {createWorld,schoolWorld,livingWorld} from '../index.mjs'
+import {createWorld,wharfWorld,schoolWorld,livingWorld} from '../index.mjs'
 import {exportHTML} from '../standalone.mjs'
 
 // Execute only the exported script and its embedded blob graph. No fetch,
@@ -114,6 +114,22 @@ if(process.argv[3]==='studio'){
   resumed.act({op:'walk',to:'Garden'})
   assert.throws(()=>importWorld(dest,played),/Already/)
   assert.equal(checkpoint(path).tick,0)
+  const wharf=join(root,'wharf')
+  const fitted=createWorld(wharf,wharfWorld())
+  fitted.act({op:'review'})
+  fitted.act({op:'walk',to:'V'})
+  const actor=await play(exportHTML(wharf))
+  await actor.click('Fit Iva · Short')
+  assert.match(actor.nodes.bodyText.textContent,/0.355 mm beyond reach/)
+  assert.ok(actor.nodes.actions.children.find(b=>b.textContent.startsWith('Pilot')).disabled)
+  await actor.click('Fit Iva · OneHand')
+  await actor.click('Ring as Iva')
+  const restored=importWorld(join(root,'fitted'),await actor.save())
+  assert.deepEqual(restored.current,JSON.parse(actor.nodes.state.textContent).state)
+  assert.throws(()=>restored.act({op:'pilot'}),/Needs 2 hands/)
+  restored.act({op:'fit',who:'Iva',body:'Full'})
+  assert.equal(restored.act({op:'pilot'}).local.guidedSteps,1)
+  console.log('PASS portable fit, contact and retained Stand')
   const school=join(root,'school')
   createWorld(school,schoolWorld())
   const lesson=await play(exportHTML(school))

@@ -13,6 +13,7 @@ export function indra(d) {
     if (id!==d.resident) places.get(person.at).nearby.push(id)
   }
   for (const lesson of d.teachers) {
+    if(lesson.to!==d.resident)continue
     places.get(d.inhabitants[lesson.from].at).lessons.push(lesson)
   }
   for (const {at,on,requires} of d.laws) {

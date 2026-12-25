@@ -5,7 +5,7 @@ import {checkpoint} from './host.mjs'
 import {snapshot} from './snapshot.mjs'
 
 import {existsSync,readFileSync,writeFileSync} from 'node:fs'
-import {createWorld,openWorld,schoolWorld,livingWorld} from './index.mjs'
+import {createWorld,openWorld,wharfWorld,schoolWorld,livingWorld} from './index.mjs'
 import {createInterface} from 'node:readline/promises'
 const [save,...args]=process.argv.slice(2)
 const metadata=new URL('../package.json',import.meta.url)
@@ -13,7 +13,7 @@ const read=file=>JSON.parse(readFileSync(file==='-'?0:file,'utf8'))
 const version=read(existsSync(metadata)?metadata:new URL('../packages/world-runtime/package.template.json',import.meta.url)).version
 const help=`mojulo-world SAVE COMMAND
   import FILE.html|FILE.json        Resume a checkpoint in a new save
-  create [harbour|prime|living|school|FILE.json]   Create a save once (alias: init)
+  create [harbour|prime|living|school|wharf|FILE.json]   Create a save once (alias: init)
   inspect | look | play             Full inspection, resident view or interactive shell
   edit FILE.json [REVISION]         Replace definition or apply an edited inspection
   execute FILE.json                 Run one action, or {tick,revision,action}
@@ -23,16 +23,20 @@ const help=`mojulo-world SAVE COMMAND
   export --browser NEW.json         Resumable local browser checkpoint
   export --private NEW_DIRECTORY    Resumable copy including private host files
   wait | start CLOCK | preview [CLOCK]  Advance, activate or forecast a timed world
+  fit WHO BODY | ring WHO | train WHO FROM SKILL
   observe WHO QUESTION | teach FROM TO QUESTION
   walk REGION | learn FROM SKILL | review | step DESTINATION | pilot
   offer W|E | accept W|E | turn W|E | report NAME 0|1
 Use - for JSON input on stdin. Type help or quit in play.`
 function command([op,x,y,z],s){
+ if(op==='train'&&z)return {op,who:x,from:y,skill:z,tick:s.tick}
  if(op==='teach'&&z)return {op,from:x,to:y,question:z,tick:s.tick}
  if(z!==undefined)throw Error(help)
- const n={observe:2,wait:0,start:1,learn:2,walk:1,step:1,review:0,pilot:0,offer:1,accept:1,turn:1,report:2}
+ const n={fit:2,ring:1,observe:2,wait:0,start:1,learn:2,walk:1,step:1,review:0,pilot:0,offer:1,accept:1,turn:1,report:2}
  if(!Object.hasOwn(n,op)||n[op]!==Number(x!==undefined)+Number(y!==undefined)) throw Error(help)
  const tick=s.tick
+ if(op==='fit')return {op,who:x,body:y,tick}
+ if(op==='ring')return {op,who:x,tick}
  if(op==='observe')return {op,who:x,question:y,tick}
  if(op==='start')return {op,clock:x,tick}
  if(op==='learn')return {op,tick,from:x,skill:y}
@@ -58,7 +62,7 @@ async function main(){
  if(op==='import'&&args.length===2)return print(importWorld(save,readFileSync(file,'utf8')).current)
  if(op==='init'||op==='create'){
    if(args.length>2)throw Error(help)
-   const definition=file==='school'?schoolWorld():file==='living'?livingWorld():file==='harbour'?read(new URL('./harbour.json',import.meta.url)):
+   const definition=file==='wharf'?wharfWorld():file==='school'?schoolWorld():file==='living'?livingWorld():file==='harbour'?read(new URL('./harbour.json',import.meta.url)):
      file===undefined||file==='prime'?undefined:read(file)
    return print(createWorld(save,definition).current)
  }

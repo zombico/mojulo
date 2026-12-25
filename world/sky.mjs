@@ -8,7 +8,11 @@ export function sky(world,{focus=world.exits[0]?.to,angle=32}={}) {
     : kind==='river' ? 'Water '+local.water+'  /  Keeper '+local.keeper+'  /  Revision '+local.rev
     : kind==='bellwater' ? 'Private reviews  '+local.reviews
     : world.nearby.length ? 'Nearby  '+world.nearby.join(', ') : 'No one nearby'
+  const fit=world.embodiment?.actors[world.resident]
   const captions=[
+    ...(world.embodiment?.echo?['Echo / '+(world.embodiment.echo.join(', ')||'none')]:[]),
+    ...(fit?[fit.body+' / '+(fit.reach*1000).toFixed(3)+' mm reach / hands '+fit.hands,
+      ...fit.controls.map(r=>r.op+' / '+(r.blocked??'within reach'))]:[]),
     ...(world.time?[...Object.entries(world.time.clocks).map(([id,c])=>id+' / '+(c.active?c.phase:'dormant')),
       ...Object.entries(world.time.duties).map(([role,id])=>role+' / '+(id??'vacant'))]:[]),
     ...world.exits.filter(e=>e!==exit).map(e=>e.to+'   /   '+(e.blocked??'Passable')),

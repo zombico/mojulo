@@ -29,7 +29,7 @@ async function run(root, {op, ref, template, definition, tick, revision, action,
   const dir = join(root, ref)
   if (existsSync(dir) && !lstatSync(dir).isDirectory()) throw Error('Invalid world directory')
   const world = op === 'create'
-    ? api.createWorld(dir, definition ?? (template === 'school' ? api.schoolWorld() : template === 'living' ? api.livingWorld() : template === 'prime' ? api.primeWorld() : api.harbourWorld()))
+    ? api.createWorld(dir, definition ?? (template === 'wharf' ? api.wharfWorld() : template === 'school' ? api.schoolWorld() : template === 'living' ? api.livingWorld() : template === 'prime' ? api.primeWorld() : api.harbourWorld()))
     : api.openWorld(dir)
   if (op === 'edit' || op === 'act') {
     if (tick !== world.current.tick || revision !== world.revision)

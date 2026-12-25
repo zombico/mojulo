@@ -1,3 +1,4 @@
+import {bodySummary,physicalBlock} from '../../../world/stand.mjs'
 import {readCheckpoint} from '../../../world/checkpoint.mjs'
 export const documentHTML=String.raw`<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -22,7 +23,7 @@ textarea{height:380px;margin:12px 0}#view{margin:12px 0}#status{color:#436669}ma
 <nav><a href="/">← Mojulo studio</a><small>World workshop</small></nav>
 <main><h1>Prime World</h1>
 <div class="row"><form id="create" class="row"><input id="name" aria-label="New world name" pattern="[a-z][a-z0-9\-]{0,39}" maxlength="40" required value="harbour">
-<select id="template" aria-label="World template"><option value="harbour">Harbour</option><option value="living">Living settlement</option><option value="school">River school</option></select>
+<select id="template" aria-label="World template"><option value="harbour">Harbour</option><option value="living">Living settlement</option><option value="school">River school</option><option value="wharf">Wharf · Within reach</option></select>
 <button class="primary">Enter as Iva</button></form>
 <button id="bring">Import world</button><input id="returnFile" type="file" accept=".html,.json" hidden>
 <select aria-label="Saved worlds" id="saves"><option value="">Saved worlds</option></select>
@@ -34,7 +35,7 @@ textarea{height:380px;margin:12px 0}#view{margin:12px 0}#status{color:#436669}ma
 <div class="row" id="view"><label>Look toward <select id="focus"></select></label>
 <button id="rotate">Rotate view</button><a id="download" download="prime-world.svg">Save frame</a><button id="portable">Browser checkpoint</button><button id="html">Save playable HTML</button></div>
 <small id="status"></small></div>
-<aside><h2 id="where"></h2><div id="facts"></div><details id="forecast" hidden><summary>Zawarudo · preview next turn</summary><pre id="future"></pre></details><section id="evidence" hidden><h3>Evidence</h3><select id="group" aria-label="Group evidence"><option value="beliefs">Current beliefs</option><option value="question">By question</option><option value="witness">By original witness</option></select>
+<aside><h2 id="where"></h2><div id="facts"></div><details id="forecast" hidden><summary>Zawarudo · preview next turn</summary><pre id="future"></pre></details><section id="bodyPanel" hidden><h3>Body and training</h3><pre id="bodyText" style="font:14px/1.6 system-ui;white-space:pre-wrap"></pre></section><section id="evidence" hidden><h3>Evidence</h3><select id="group" aria-label="Group evidence"><option value="beliefs">Current beliefs</option><option value="question">By question</option><option value="witness">By original witness</option></select>
 <pre id="notes" style="white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.6 system-ui"></pre></section><h3>Actions</h3><div id="actions"></div>
 <h3>Last consequence</h3><div id="effects"></div></aside></div>
 <details id="editor"><summary>Inspect and edit constitution</summary>
@@ -71,6 +72,8 @@ function ruleLabel(){
   } catch { $('toggle').hidden=true }
 }
 function towerRule(x){return x.at==='Tower'&&x.on==='enter'&&x.requires==='signals'}
+const bodySummary=${bodySummary.toString()}
+const physicalBlock=${physicalBlock.toString()}
 function draw(data){
   const {state:s,ref,revision,trace,exits,definition}=data
   const {context:c,local}=s
@@ -89,12 +92,15 @@ function draw(data){
   $('facts').textContent='Nearby · '+(c.nearby.join(', ')||'No one')+'\nSkills · '+(c.skills.join(', ')||'None yet')
   $('actions').replaceChildren()
   function button(label,action,reason){
+    reason=reason||physicalBlock(c.embodiment,action)
     const b=document.createElement('button')
     b.textContent=label+(reason?' · '+reason:'')
     b.disabled=!!reason||!s.gas||(action.op!=='wait'&&!!c.time?.dormant.includes(c.resident))
     b.onclick=()=>request({op:'act',action},label)
     $('actions').append(b)
   }
+  $('bodyPanel').hidden=!c.embodiment
+  if(c.embodiment)$('bodyText').textContent=bodySummary(c.embodiment)
   $('evidence').hidden=!data.notebook
   if(data.notebook){
     $('group').onchange=()=>$('notes').textContent=data.notebook.views[$('group').value||'beliefs']||'No observations yet.'
@@ -121,6 +127,7 @@ function draw(data){
       button('Step to '+to,{op:'step',to},c.requirements[s.at+':step'])
     }
   }
+  for(const x of c.embodiment?.choices??[])button(x.label,x.action,x.blocked)
   for(const e of exits)button('Walk to '+e.to,{op:'walk',to:e.to},e.blocked)
   if(c.kind==='river'){
     for(const who of ['Bea','Ren'])for(const value of [true,false])

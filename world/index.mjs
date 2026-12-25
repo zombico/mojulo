@@ -1,3 +1,5 @@
+import wharf from './wharf.json' with {type:'json'}
+export const wharfWorld=()=>structuredClone(wharf)
 import school from './school.json' with {type:'json'}
 export const schoolWorld=()=>structuredClone(school)
 import settlement from './settlement.json' with {type:'json'}
@@ -30,7 +32,7 @@ function session(directory, op, definition) {
       return structuredClone(result.state)
     },
     act(action) {
-      if (!['walk','review','step','pilot','river','learn','wait','start','observe','teach'].includes(action?.op)) throw Error('Invalid action')
+      if (!['walk','review','step','pilot','river','learn','wait','start','observe','teach','fit','ring','train'].includes(action?.op)) throw Error('Invalid action')
       result = execute({tick:result.state.tick, ...action, expectedRevision:result.revision})
       return structuredClone(result.state)
     },

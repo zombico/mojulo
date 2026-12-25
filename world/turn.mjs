@@ -1,3 +1,4 @@
+import {requirePhysical,reconcile,applyBody} from './stand.mjs'
 import {record} from './sati.mjs'
 import {counters,advance} from './time.mjs'
 import {authorize,travelBlock} from './constitution.mjs'
@@ -11,7 +12,7 @@ function check(test,message='Invalid command'){
   if(!test) throw Error(message)
 }
 export function validateCommand(c){
-  const fields={observe:['tick','who','question'],teach:['tick','from','to','question'],wait:['tick'],start:['tick','clock'],edit:['tick','definition'],learn:['tick','from','skill'],look:[],init:[],walk:['tick','to'],step:['tick','to'],review:['tick'],
+  const fields={fit:['tick','who','body'],ring:['tick','who'],train:['tick','who','from','skill'],observe:['tick','who','question'],teach:['tick','from','to','question'],wait:['tick'],start:['tick','clock'],edit:['tick','definition'],learn:['tick','from','skill'],look:[],init:[],walk:['tick','to'],step:['tick','to'],review:['tick'],
                 river:['tick','cmd'],pilot:['tick']}
   check(typeof c?.op==='string' && Object.hasOwn(fields,c.op))
   const keys=['look','init'].includes(c.op)?fields[c.op]:[...fields[c.op],'expectedRevision']
@@ -56,6 +57,22 @@ function pilot(dir,s,bridge){
   s.program=result.program
   s.walk.push(result.to)
 }
+// R12 Wharf: a one-moment reading of current PCB connectivity. The
+// last impact remains in storage, but its echo ends at the next paid turn.
+function echo(start,energy,tide){
+  const {open}=observe(tide)
+  const heard=new Set([start])
+  let front=[start]
+  for(let pulse=energy;pulse>=.5&&front.length;pulse/=2){
+    const next=[]
+    for(const here of front)site.paths.forEach(([a,b],i)=>{
+      const id=a===here?b:b===here?a:null
+      if(open[i]&&id&&!heard.has(id)){heard.add(id);next.push(id)}
+    })
+    front=next
+  }
+  return [...heard].slice(1)
+}
 function view(s,bridge,river,local){
   const {at,tick,who,walk} = s
   const context=s.project(s)
@@ -63,6 +80,9 @@ function view(s,bridge,river,local){
   if(context.kind==='bellwater') local ??= bridge(s.b,{op:'status'}).local
   if(context.kind==='violet'){
     const rules=channel(walk,s.definition.edition)
+    const strike=context.embodiment?.last
+    if(strike?.turn===tick&&strike.at===at)
+      context.embodiment.echo=echo(walk.at(-1),strike.energy,rules.tide)
     local={walk,won:rules.won(walk),limit:rules.limit,pilot:!!s.program,
            guidedSteps:s.program?.runs??0}
   }
@@ -80,8 +100,11 @@ function change(edit,s,c,bridge,river){
   const kind=s.definition.regions[s.at]
   const here=s.project(s)
   if(here.time?.dormant.includes(s.definition.resident)&&c.op!=='wait')throw Error('Resident dormant')
+  requirePhysical(here,c)
   if(c.op!=='walk') authorize(s,c,here)
-  if(c.op==='observe'||c.op==='teach'){
+  if(['fit','ring','train'].includes(c.op)){
+    applyBody(s,c,here)
+  }else if(c.op==='observe'||c.op==='teach'){
     record(s,c,view(s,bridge,river),travelBlock)
   }else if(c.op==='wait'||c.op==='start'){
     check(here.time,'No temporal constitution')
@@ -107,6 +130,7 @@ function change(edit,s,c,bridge,river){
 }
 export function executeTurn(s,c,edit,project,bridge,river){
     s.project=project
+    if(s.definition.embodiment)s.physical=reconcile(s.definition,s.physical,s.tick)
     if(s.definition.inquiries)s.memory??=[]
     else delete s.memory
     if(s.definition.time)s.clocks=counters(s.definition,s.clocks)

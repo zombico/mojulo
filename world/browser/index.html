@@ -21,7 +21,7 @@ canvas{width:100%;border-radius:12px;display:block;margin:15px 0}textarea,pre{wi
 <header><div><small>MOJULO &nbsp; / &nbsp; LOCAL RUNTIME</small><h1>Prime World</h1></div>
 <div class="row" id="library"><label for="saves">ON THIS DEVICE</label><select id="saves"></select><button id="load">Open</button></div></header>
 <nav id="setup"><input type="text" aria-label="New save name" id="name" placeholder="save-name">
-<select id="template" aria-label="Starting constitution"><option>Harbour · Iva</option><option>Prime · Bellwater</option><option>Living settlement</option><option>River school</option></select>
+<select id="template" aria-label="Starting constitution"><option>Harbour · Iva</option><option>Prime · Bellwater</option><option>Living settlement</option><option>River school</option><option>Wharf · Within reach</option></select>
 <button class="primary" id="create">Create world</button><button id="import">Import JSON</button><input hidden id="file" type="file" accept=".json"></nav>
 <p hidden id="storage"></p><p id="status" role="status">Name a new save or import a checkpoint. Each successful action saves locally.</p>
 <div id="play" hidden><main><section>
@@ -29,7 +29,7 @@ canvas{width:100%;border-radius:12px;display:block;margin:15px 0}textarea,pre{wi
 <div id="clocks" hidden></div>
 <canvas id="frame" width="1200" height="620" aria-label="Resident view"></canvas>
 <div class="row"><button id="rotate">Rotate 45°</button><select id="focus" aria-label="Look toward"></select><span id="detail"></span></div>
-<p id="captions"></p><section id="evidence" hidden><h3>Evidence</h3><select id="group" aria-label="Group evidence"><option value="beliefs">Current beliefs</option><option value="question">By question</option><option value="witness">By original witness</option></select>
+<p id="captions"></p><section id="bodyPanel" hidden><h3>Body and training</h3><pre id="bodyText" style="font:14px/1.6 system-ui;white-space:pre-wrap"></pre></section><section id="evidence" hidden><h3>Evidence</h3><select id="group" aria-label="Group evidence"><option value="beliefs">Current beliefs</option><option value="question">By question</option><option value="witness">By original witness</option></select>
 <pre id="notes" style="white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.6 system-ui"></pre></section></section>
 <aside><small id="resident"></small><h2>Actions</h2><div id="rhythm" hidden><p id="watch"></p><details style="padding:0;margin:0 0 16px"><summary>ZAWARUDO · PREVIEW</summary><p id="future"></p></details></div><div id="actions"></div><p id="skills"></p><button class="primary" id="html">Save playable HTML</button> <button id="export">Download checkpoint</button></aside>
 </main>

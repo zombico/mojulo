@@ -76,6 +76,9 @@ export async function exercise(server) {
   read(await packed({op:'act',ref:'school',tick:0,revision:0,action:{op:'observe',who:'Ren',question:'Flow'}}))
   const taught=read(await direct({op:'act',ref:'school',tick:1,revision:0,action:{op:'teach',from:'Ren',to:'Iva',question:'Flow'}}))
   assert.equal(taught.state.context.knowledge.beliefs[1].witness,'Ren')
+  read(await direct({op:'create',ref:'wharf',template:'wharf'}))
+  const fitted=read(await packed({op:'act',ref:'wharf',tick:0,revision:0,action:{op:'fit',who:'Iva',body:'Short'}}))
+  assert.equal(fitted.state.context.embodiment.actors.Iva.body,'Short')
   const town='settlement'
   const timed=read(await direct({op:'create',ref:town,template:'living'}))
   const ignite={op:'start',clock:'Kiln'}

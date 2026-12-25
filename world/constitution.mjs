@@ -1,3 +1,4 @@
+import {validateBodies,reconcile} from './stand.mjs'
 import {knowledgeLaw,validateInquiries,validateMemory} from './sati.mjs'
 import {validateTime,temporalLaw} from './time.mjs'
 // Definitions are plain data. Only installed regional code can execute.
@@ -25,7 +26,7 @@ function shape(obj, keys) {
 export function constitute(input) {
   const d = JSON.parse(JSON.stringify(input))
   const timed=Object.hasOwn(d,'time')
-  shape(d,[...Object.keys(primeWorld()),...(timed?['time']:[]),...(Object.hasOwn(d,'inquiries')?['inquiries']:[])])
+  shape(d,[...Object.keys(primeWorld()),...(Object.hasOwn(d,"embodiment")?["embodiment"]:[]),...(timed?['time']:[]),...(Object.hasOwn(d,'inquiries')?['inquiries']:[])])
   const {regions,links,resident,inhabitants,capabilities,teachers,laws,edition}=d
   requireValid(['long','short'].includes(edition),'edition')
   for (const map of [regions,inhabitants])
@@ -54,16 +55,17 @@ export function constitute(input) {
   }
   for (const rule of teachers) {
     shape(rule,['from','to','skill'])
-    requireValid(rule.to===resident && rule.from!==resident && id(rule.from) &&
+    requireValid((rule.to===resident||d.embodiment&&id(rule.to)&&Object.hasOwn(inhabitants,rule.to)) && rule.from!==rule.to && id(rule.from) &&
       Object.hasOwn(inhabitants,rule.from) && inhabitants[rule.from].has.includes(rule.skill),'teacher')
   }
+  if(d.embodiment!==undefined)validateBodies(d)
   if(timed)validateTime(d)
   if(d.inquiries!==undefined)validateInquiries(d)
   for (const law of laws) {
     shape(law,['at','on','requires'])
     const actions = {place:[],bellwater:['review'],violet:['step','pilot'],river:['river']}
     requireValid(exists(law.at) && ['enter','learn',...actions[regions[law.at]]].includes(law.on) &&
-      ((law.requires==='pilot' && kinds.includes('bellwater'))||capabilities.includes(law.requires)||temporalLaw(d,law.requires)||knowledgeLaw(d,law.requires)), 'law')
+      ((law.requires==='pilot' && kinds.includes('bellwater'))||capabilities.includes(law.requires)||temporalLaw(d,law.requires)||knowledgeLaw(d,law.requires)||(d.embodiment&&Object.keys(inhabitants).some(w=>law.requires==='rang:'+w))), 'law')
   }
   return d
 }
@@ -75,6 +77,8 @@ export function travelBlock(state,to) {
   if (!state.context.exits.includes(to)) return 'No link'
   const missing=state.context.requirements[to+':enter']
   if (missing) return 'Requires '+missing
+  const physical=state.context.embodiment?.entries.find(e=>e.at===to)?.blocked
+  if(physical)return physical
   if (state.context.kind==='violet' && !state.local.won && state.local.walk.at(-1)!=='slip')
     return 'Return to slip or win'
   return null
@@ -93,6 +97,7 @@ export function authorize(s,c,here) {
 
 export function validateEdit(s,d){
   const old=s.definition
+  reconcile(d,s.physical,s.tick)
   if(s.memory?.length){
     validateMemory(d,s.memory,s.tick,s.authorRevision)
     for(const {question:k} of s.memory){

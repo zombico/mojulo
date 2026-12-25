@@ -202,3 +202,10 @@ See [the runtime guide](../packages/world-runtime/README.md) for the inquiry
 schema, teaching rules and a complete River school session. Run
 `node world/sati.test.mjs` and `node world/browser/standalone.test.mjs`
 to check evidence revision, contextual recollection and portable succession.
+
+## Phase 09 · Humanji, Rupa and Stand
+
+Create a wharf save and run `node world/stand.test.mjs` to check the H18
+measurements, body changes, training, contact and echo. See the
+[consumer guide](../packages/world-runtime/README.md) for the constitution
+and the [Wharf definition](wharf.json) for an example.

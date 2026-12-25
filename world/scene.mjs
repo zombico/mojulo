@@ -18,7 +18,16 @@ export async function scene(world,view,bellMesh) {
     }
   }
   const cream=0xf4dfb1,slate=0x354755,wood=0xb77c54,gold=0xffb14e
-  function person(x,y,z,col) {
+  function person(x,y,z,col,who=world.resident) {
+    const fit=world.embodiment?.actors[who]
+    if(fit)for(const side of [-1,1]){
+      const use=side===1?fit.hands>0:fit.hands===2
+      const length=fit.reach*.66
+      if(use){
+        box(x+side*.245,y+.67,z+length/2,.095,.11,length,col)
+        box(x+side*.245,y+.675,z+length,.11,.105,.11,cream)
+      }else box(x+side*.245,y+.78-length,z,.095,length,.105,slate)
+    }
     box(x,y,z,.26,.43,.21,slate)
     box(x,y+.38,z,.41,.48,.31,col)
     box(x,y+.86,z,.28,.27,.28,cream)
@@ -34,6 +43,7 @@ export async function scene(world,view,bellMesh) {
     for(const p of points) {
       box(p.x,-.25,p.y,1.23,.52,1.23,slate)
       box(p.x,.27,p.y,1.31,.12,1.31,world.local.walk.includes(p.id)?gold:cream)
+      if(world.embodiment?.echo?.includes(p.id))box(p.x,.41,p.y,1.32,.06,1.32,0x151fbd2)
       if(p.id===world.local.walk.at(-1))person(p.x,.39,p.y,0x1fd9358)
       else if(['rose','cobalt','light'].includes(p.id))box(p.x,.39,p.y,.5,p.z/6,.5,0x75c8c1)
     }
@@ -51,7 +61,7 @@ export async function scene(world,view,bellMesh) {
   }
   dock(0,2.5,6,3)
   person(.25,.06,2.2,gold)
-  world.nearby.slice(0,6).forEach((_,i)=>person(-2+i*.76,.06,3.2,0x82cfcc))
+  world.nearby.slice(0,6).forEach((who,i)=>person(-2+i*.76,.06,3.2,0x82cfcc,who))
   for(let i=0;i<3;i++)box(2.1,.06+i*.39,3,.64,.38,.64,wood)
   if(view.exit) {
     dock(0,-2.7,4,3)

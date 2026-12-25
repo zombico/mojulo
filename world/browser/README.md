@@ -126,3 +126,11 @@ Have Iva teach Bea the correction. The West gate now opens because its law
 requires Bea to believe the water is west. Compare By question and By original
 witness. The old lesson is still there. Export playable HTML to continue the
 same history elsewhere. The inspector shows the operator all records.
+
+## Phase 09 · Wharf
+
+Choose Wharf, learn signals from Ren and review the screen at B. Walk to V.
+Try Short, OneHand and Full. Compare the measured reach and the pilot button.
+Ring as Iva with each fit at Slip and inspect the echo before spending another
+turn. Pilot with Full. Save playable HTML with any fit to bring the training
+and current body back into the studio. All inhabitants are fictional.

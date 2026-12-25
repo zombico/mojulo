@@ -1,3 +1,7 @@
+export function saveBody(db,physical){
+  db.exec('CREATE TABLE IF NOT EXISTS embodiment(id INTEGER PRIMARY KEY CHECK(id=1), data TEXT NOT NULL) STRICT')
+  db.prepare('INSERT OR REPLACE INTO embodiment VALUES (1,?)').run(JSON.stringify(physical))
+}
 export function saveEvidence(db,events){
   db.exec('CREATE TABLE IF NOT EXISTS evidence(id INTEGER PRIMARY KEY, data TEXT NOT NULL) STRICT')
   const insert=db.prepare('INSERT INTO evidence VALUES(?,?)')
@@ -61,6 +65,8 @@ export function runWorld(root, c, execute, definition, decode) {
     const saved = !init && version===2 && db.prepare('SELECT * FROM constitution WHERE id=1').get()
     s.definition = init ? definition : version===2 ? decode(saved.definition) : primeWorld()
     s.revision = saved ? saved.definition : JSON.stringify(s.definition)
+    if(db.prepare("SELECT 1 FROM sqlite_master WHERE name='embodiment'").get())
+      s.physical=JSON.parse(db.prepare('SELECT data FROM embodiment WHERE id=1').get().data)
     const evidence=db.prepare("SELECT 1 FROM sqlite_master WHERE name='evidence'").get()
     if(evidence)s.memory=db.prepare('SELECT data FROM evidence ORDER BY id').all().map(row=>JSON.parse(row.data))
     const timed=db.prepare("SELECT 1 FROM sqlite_master WHERE name='local_clocks'").get()
@@ -133,6 +139,7 @@ export function runWorld(root, c, execute, definition, decode) {
       }
     }
     if(c.op!=='look'){
+      if(s.physical)saveBody(db,s.physical)
       if(s.memory)saveEvidence(db,['observe','teach'].includes(c.op)?[s.memory.at(-1)]:[])
       else if(evidence)db.exec('DROP TABLE evidence')
       if(s.clocks)saveClocks(db,s.clocks)
