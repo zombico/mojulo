@@ -61,3 +61,4 @@ try {
 } finally { rmSync(root,{recursive:true,force:true}) }
 await import('./constitution.test.mjs')
 await import('./propagation.test.mjs')
+await import('./manifestation.test.mjs')

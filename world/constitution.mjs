@@ -63,10 +63,19 @@ export function constitute(input) {
   return d
 }
 
+// Callers supply the same resident-local view used for dispatch.
+export function travelBlock(state,to) {
+  if (state.gas<=0) return 'Out of gas'
+  if (!state.context.exits.includes(to)) return 'No link'
+  const missing=state.context.requirements[to+':enter']
+  if (missing) return 'Requires '+missing
+  if (state.context.kind==='violet' && !state.local.won && state.local.walk.at(-1)!=='slip')
+    return 'Return to slip or win'
+  return null
+}
+
 export function authorize(s,c,here) {
-  const entering=c.op==='walk'
-  if (entering && !here.exits.includes(c.to)) throw Error('No link')
-  const key=entering ? c.to+':enter' : s.at+':'+c.op
+  const key=s.at+':'+c.op
   const missing=here.requirements[key]
   if (missing) throw Error('Requires '+missing)
   if (c.op==='learn') {

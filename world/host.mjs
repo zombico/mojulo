@@ -1,4 +1,4 @@
-import {authorize} from './constitution.mjs'
+import {authorize,travelBlock} from './constitution.mjs'
 import {readFileSync} from 'node:fs'
 import {runWorld} from './store.mjs'
 import {fileURLToPath} from 'node:url'
@@ -28,6 +28,10 @@ function observe(tide,checkpoint=trace){
   const program = evaluateSite({...site,tide})
   const {answers:res,trace:decisions} = machine(program.rules,checkpoint)(program.facts)
   return {decisions,open:site.paths.map((_,i)=>res['open:'+i])}
+}
+export function violetTerrain(){
+  const {open}=observe(3)
+  return structuredClone({points:site.points,paths:site.paths.filter((_,i)=>open[i])})
 }
 function channel(walk,edition){
   return violetTurn(site,{edition,tide:3,walk},observe)
@@ -81,9 +85,10 @@ function change(edit,s,c){
   }
   let local
   const kind=s.definition.regions[s.at]
-  authorize(s,c,s.project(s))
+  if(c.op!=='walk') authorize(s,c,s.project(s))
   if(c.op==='walk'){
-    if(kind==='violet') check(s.walk.at(-1)==='slip'||channel(s.walk,s.definition.edition).won(s.walk),'Return to slip or win')
+    const reason=travelBlock({gas:24-s.tick,context:s.project(s),local:kind==='violet'?{walk:s.walk,won:channel(s.walk,s.definition.edition).won(s.walk)}:{}},c.to)
+    if(reason) throw Error(reason)
     s.at=c.to
   }else if(kind==='bellwater' && c.op==='review'){
     const result=bridge(edit('b'),c)

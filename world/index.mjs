@@ -1,3 +1,4 @@
+import { manifest } from './manifest.mjs'
 import { bifrost } from './bifrost.mjs'
 import { constitute, primeWorld } from './constitution.mjs'
 export { constitute, primeWorld }
@@ -28,6 +29,7 @@ function session(directory, op, definition) {
       result = execute({tick:result.state.tick, ...action})
       return structuredClone(result.state)
     },
+    render(options) { return manifest(structuredClone(result.state),options) },
     get propagation() { return structuredClone(result.trace) },
     get current() { return structuredClone(result.state) }
   }

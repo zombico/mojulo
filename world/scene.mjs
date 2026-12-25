@@ -1,0 +1,81 @@
+// Explicitly illustrative geometry for regions without an authored mesh.
+export async function scene(world,view) {
+  if(world.kind==='bellwater') {
+    const {make}=await import('../docs/4.0/world-engine/geometry/fixtures/engine.mjs')
+    const {t,c}=make([])
+    const tones=[0x556575,0xdec4a0,0x8ba7a2,0xe7ab6d,0x508d86,0xb46a46,0xd9e0cb]
+    return {t,c:c.map(n=>tones[n%tones.length]??tones[0]),center:[0,12,0],scale:6.6}
+  }
+  const t=[],c=[]
+  function box(x,y,z,w,h,l,color,angle=0) {
+    const corners=[]
+    for(let n=0;n<8;n++) {
+      const a=(n&1?w:-w)/2,b=(n&4?l:-l)/2
+      corners.push([x+a*Math.cos(angle)-b*Math.sin(angle),y+(n&2?h:0),z+a*Math.sin(angle)+b*Math.cos(angle)])
+    }
+    for(const [i,j,k,m] of [[0,1,3,2],[4,5,7,6],[0,4,6,2],[1,5,7,3],[2,3,7,6],[0,1,5,4]]) {
+      t.push(...corners[i],...corners[j],...corners[k],...corners[i],...corners[k],...corners[m])
+      c.push(color,color)
+    }
+  }
+  const cream=0xf4dfb1,slate=0x354755,wood=0xb77c54,gold=0xffb14e
+  function person(x,y,z,col) {
+    box(x,y,z,.26,.43,.21,slate)
+    box(x,y+.38,z,.41,.48,.31,col)
+    box(x,y+.86,z,.28,.27,.28,cream)
+    box(x,y+1.12,z,.39,.09,.38,slate)
+  }
+  if(world.terrain) {
+    const {points,paths}=world.terrain
+    const pos=id=>points.find(p=>p.id===id)
+    for(const [from,to] of paths) {
+      const a=pos(from),b=pos(to)
+      box((a.x+b.x)/2,0,(a.y+b.y)/2,Math.hypot(b.x-a.x,b.y-a.y),.13,.23,wood,Math.atan2(b.y-a.y,b.x-a.x))
+    }
+    for(const p of points) {
+      box(p.x,-.25,p.y,1.23,.52,1.23,slate)
+      box(p.x,.27,p.y,1.31,.12,1.31,world.local.walk.includes(p.id)?gold:cream)
+      if(p.id===world.local.walk.at(-1))person(p.x,.39,p.y,0x1fd9358)
+      else if(['rose','cobalt','light'].includes(p.id))box(p.x,.39,p.y,.5,p.z/6,.5,0x75c8c1)
+    }
+    return {t,c,center:[6,.5,4],scale:62}
+  }
+  const signal=view.exit?.blocked?0x1ff6849:0x172ffd2
+  const dock=(x,z,w,l)=>{
+    box(x,-.82,z,w,.74,l,slate)
+    for(let i=0;i<w*4;i++)box(x-w/2+.125+i/4,-.08,z,.235,.14,l,i%3?wood:0xd39866)
+    for(const dx of [-1,1])for(const dz of [-1,1]){
+      const a=x+dx*(w/2-.16),b=z+dz*(l/2-.16)
+      box(a,-1,b,.26,1.55,.26,slate)
+      box(a,.55,b,.28,.09,.28,cream)
+    }
+  }
+  dock(0,2.5,6,3)
+  person(.25,.06,2.2,gold)
+  world.nearby.slice(0,6).forEach((_,i)=>person(-2+i*.76,.06,3.2,0x82cfcc))
+  for(let i=0;i<3;i++)box(2.1,.06+i*.39,3,.64,.38,.64,wood)
+  if(view.exit) {
+    dock(0,-2.7,4,3)
+    dock(0,-.1,1.5,2.24)
+    for(const x of [-.82,.82]) {
+      box(x,0,.57,.16,1.6,.16,slate)
+      box(x,1.6,.57,.25,.32,.25,signal)
+    }
+    // A semaphore signals the traveller's permission. No terrain edit occurs.
+    box(0,1.27,.57,1.85,.2,.18,signal)
+    box(0,0,-3,1.5,2.7,1.5,cream)
+    box(0,2.7,-3,1.95,.2,1.95,slate)
+    box(0,2.9,-3,1.18,.72,1.18,signal)
+    for(let i=0;i<7;i++)box(0,3.62+i*.1,-3,1.92-i*.25,.11,1.92-i*.25,0xb24e38)
+    for(let i=0;i<3;i++)box(.18,.47+i*.68,-2.24,.24,.43,.04,slate)
+    box(0,4.32,-3,.05,.73,.05,cream)
+    box(.46,4.82,-3,.91,.23,.04,signal)
+  }
+  if(world.kind==='river') {
+    const x=world.local.water==='E'?3.9:-3.9
+    box(x,-.31,2,.87,.4,2.6,slate)
+    box(x,.09,2,.76,.18,2.39,cream)
+    box(x,.27,2,.52,.53,1.1,0xd76247)
+  }
+  return {t,c,center:[0,1.25,0],scale:58}
+}

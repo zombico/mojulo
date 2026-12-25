@@ -1,4 +1,4 @@
-# Prime World runtime · Phase 03
+# Prime World runtime · Phase 04
 
 From the repository root with Node 24 and Python 3.12 (python3 or PYTHON), run
 
@@ -94,3 +94,24 @@ session.propagation is a detached diagnostic for the last successful operation. 
 Use a live session or CLI play for reuse. Reopening, changing the saved definition or recovering from a failed dispatch triggers a full rebuild. Each one-shot CLI invocation opens a session. Nothing is added to the save format. SQLite reads, definition byte comparisons, capability comparison, local view copying and native evaluations still cost work. Gate counts measure selective evaluation only. There is no background delivery between sessions. Use look() to refresh after another writer commits.
 
 Run node world/propagation.test.mjs for the independent law scan comparison and node world/test.mjs for the complete runtime checks.
+
+## Phase 04 · Render a saved moment
+
+    node world/cli.mjs /tmp/quay init world/harbour.json
+    node world/cli.mjs /tmp/quay render before.svg Tower
+    node world/cli.mjs /tmp/quay learn Ren signals
+    node world/cli.mjs /tmp/quay render after.svg Tower
+
+Open the standalone SVGs in a viewer. Output files must be new. The same render command works inside play. Store exports outside your save.
+
+```js
+const {world,view,svg} = await session.render({focus:'Tower',angle:32})
+```
+
+Both options are optional. Focus selects a linked exit, defaulting to the first. Angle is an orthographic camera azimuth in degrees. Rendering captures session.current at invocation. Call look() first to refresh another writer's changes. No turn, save mutation or propagation event occurs. A frame describes that snapshot only.
+
+Earth reads local presence, lessons, skills and exit restrictions. Travel and display share travelBlock, including Violet departure and global gas checks. Sky selects a focus and captions. The Virtual GPU runs a CPU triangle rasterizer with a depth buffer and diffuse shading. It embeds PNG pixels in SVG with readable labels. Each request redraws the frame.
+
+Bellwater uses the repository's trusted geometry fixture. Violet uses settlement positions and PCB-open paths at the runtime tide, with an illustrative flat layout. Generic places and RIVER use an illustrative quay with up to six nearby figures. The semaphore depicts the focused exit's permission for this resident. It does not change shared terrain. RIVER also positions a boat by water side. This is a local overview, without simulated first-person perception, WebGPU acceleration or continuous playback. Skill indicators describe constitutional requirements only. Native actions still have their own checks.
+
+Run node world/manifestation.test.mjs for pixel, authority and recovery checks.
