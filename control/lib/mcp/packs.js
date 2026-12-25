@@ -130,9 +130,10 @@ export const PACKS = [
     form: 'game',
     title: 'Game',
     description:
-      "GAMES — rehearse actors and cameras with design_game.rehearse. design_game builds heroes, powers, gear and systems. Also: create_game (levels are worlds with a game contract), pixelizer 2D games, sprite sheets, the game and play drawers, export_game. Open for 'a game where my hero gains powers', 'a playable dungeon crawler I can walk around in', 'a roguelike where my gear persists', 'a pixel-art game with sprites', 'export my game so a friend can play it'.",
+      "GAMES — prime_world opens persistent Prime World saves for the operator. Rehearse actors and cameras with design_game.rehearse. design_game builds heroes, powers, gear and systems. Also: create_game (levels are worlds with a game contract), pixelizer 2D games, sprite sheets, the game and play drawers, export_game. Open for 'a playable dungeon crawler', 'a roguelike where my gear persists', 'a pixel-art game with sprites', 'export my game so a friend can play it'.",
     members: [
       'design_game',
+      'prime_world',
       'tune_ground',
       'pick_palette',
       'create_game',

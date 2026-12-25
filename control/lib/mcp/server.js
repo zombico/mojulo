@@ -842,6 +842,8 @@ async function registerAllTools() {
   // The game rail (design_game) leads the game cluster: a game designed top down (a hero, its gear, the systems) and
   // made through the doors below, which it calls.
   registerDesignGameTools();
+  const { registerPrimeWorldTools } = await import('@/lib/mcp/tools/prime-world');
+  registerPrimeWorldTools(registerTool);
   // tune_ground: a gameworld level's ground in its own space (dials and edits on a grid), beside the rail that made it
   registerTuneGroundTools();
   // pick_palette: the color theorist's door, colours solved for what a world is (a gameworld's style, a game, a cover)

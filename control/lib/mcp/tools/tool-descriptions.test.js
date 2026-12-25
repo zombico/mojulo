@@ -488,7 +488,9 @@ const DESCRIPTION_ALLOWLIST = {
 // Raised 2026-12-13 on 1211-unreal-rescope (183_600 -> 184_300; measured 184,141) for export_model's four words to
 // Unreal's own way (`land`, `look`, `copies`, `stones`): arguments on the door that owns the engine handoff, which the
 // handler took and the schema did not say, so no agent could reach them. A clause each.
-const PAYLOAD_CEILING = 184_300;
+// Phase 06C adds exactly 1,796 characters for prime_world, including its separator
+// and annotations. Preserve the existing allowance for every other flat tool.
+const PAYLOAD_CEILING = 184_300 + 1_796;
 
 async function listedTools() {
   const { ensureToolsRegistered, listTools } = await import('@/lib/mcp/server');

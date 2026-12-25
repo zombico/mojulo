@@ -1,0 +1,113 @@
+// Run from a full checkout with control dependencies installed and Node 24.
+import assert from 'node:assert/strict'
+import { mkdtempSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+export async function exercise(server) {
+  const { POST } = await import('../control/app/prime-world/route.js')
+  const ctx = {userId:'local',mcpSessionId:'world-test'}
+  const rpc = (method,params,context=ctx) => server.dispatchMcpRequest({jsonrpc:'2.0',id:1,method,params},context)
+  const call = (name,args,context) => rpc('tools/call',{name,arguments:args},context)
+  const direct = args => call('prime_world',args)
+  const packed = args => call('pack_game',{tool:'prime_world',args})
+  const read = reply => {
+    assert.ok(!reply.error && !reply.result.isError,JSON.stringify(reply).slice(0,400))
+    return JSON.parse(reply.result.content[0].text)
+  }
+  const studio = async body => POST(new Request('http://localhost/prime-world',{
+    method:'POST',headers:{'content-type':'application/json','x-prime-world':'studio'},
+    body:JSON.stringify(body)
+  }))
+  const ref='agent-harbour'
+  process.env.MOJULO_TOOL_PACKS='off'
+  const entry=(await rpc('tools/list',{})).result.tools.find(t=>t.name==='prime_world')
+  assert.equal(entry.annotations.destructiveHint,true)
+  process.env.MOJULO_TOOL_PACKS='on'
+  assert.ok((await rpc('tools/list',{})).result.tools.some(t=>t.name==='pack_game'))
+  assert.match((await call('pack_game',{manual:'prime_world'})).result.content[0].text,/prime_world/)
+  const start=read(await packed({op:'create',ref}))
+  assert.equal(start.state.context.resident,'Iva')
+  assert.equal(start.state.context.requirements['Tower:enter'],'signals')
+  assert.deepEqual(read(await direct({op:'list'})).refs,[ref])
+  assert.equal((await direct({op:'create',ref})).result.isError,true)
+  const {POST:http}=await import('../control/app/api/mcp/route.js')
+  const request=token=>new Request('http://localhost/api/mcp',{method:'POST',
+    headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},
+    body:JSON.stringify({jsonrpc:'2.0',id:2,method:'tools/call',params:{
+      name:'prime_world',arguments:{op:'inspect',ref}
+    }})})
+  process.env.CONTROL_PLANE_MCP_KEY='isolated-test-operator'
+  assert.equal((await http(request('invalid'))).status,401)
+  assert.deepEqual(read(await (await http(request('isolated-test-operator'))).json()).state,start.state)
+  const draft=start.definition
+  draft.regions.Garden='place'
+  draft.links.push(['Tower','Garden'])
+  const edited=read(await direct({op:'edit',ref,tick:0,revision:0,definition:draft}))
+  assert.equal(edited.revision,1)
+  assert.equal(edited.tick,0)
+  assert.equal((await studio({op:'act',ref,action:{op:'walk',to:'Tower'},tick:0,revision:0})).status,409)
+  const opened=await (await studio({op:'open',ref})).json()
+  assert.ok(opened.svg.includes('Requires signals'))
+  assert.equal(opened.definition.regions.Garden,'place')
+  const learned=read(await packed({op:'act',ref,tick:0,revision:1,action:{op:'learn',from:'Ren',skill:'signals'}}))
+  assert.deepEqual(learned.propagation.changed,['Tower:enter'])
+  assert.equal(learned.svg,undefined)
+  const moved=await (await studio({op:'act',ref,tick:1,revision:1,action:{op:'walk',to:'Tower'}})).json()
+  assert.equal(moved.state.at,'Tower')
+  const revised=structuredClone(draft)
+  revised.laws.push({at:'Garden',on:'enter',requires:'dispatch'})
+  assert.equal((await studio({op:'edit',ref,tick:2,revision:1,definition:revised})).status,200)
+  assert.equal((await packed({op:'edit',ref,tick:2,revision:1,definition:draft})).result.isError,true)
+  const fresh=await server.invokeRegisteredTool('prime_world',{op:'inspect',ref},ctx)
+  assert.equal(fresh.state.context.requirements['Garden:enter'],'dispatch')
+  const action={op:'act',ref,revision:2,tick:2,action:{op:'learn',from:'Bea',skill:'dispatch'}}
+  const replies=await Promise.all([direct(action),packed(action)])
+  assert.equal(replies.filter(x=>x.result.isError).length,1)
+  assert.equal(read(await direct({op:'inspect',ref})).tick,3)
+  for (const request of [
+    {op:'inspect',ref:'../escape'}, {op:'inspect',ref,path:'/tmp'},
+    {op:'act',ref,action:{op:'walk',to:'Quay'}},
+    {op:'act',ref,tick:3,revision:2,action:{op:'walk',to:'Quay',tick:3}},
+    {op:'edit',ref,tick:3,revision:2,definition:{...draft,resident:'missing'}}
+  ]) assert.equal((await direct(request)).result.isError,true)
+  process.env.MOJULO_ROLES='enabled'
+  process.env.MOJULO_TOOL_PACKS='off'
+  const guest={userId:'guest',userRole:'privileged',userSpaceId:'other',userGrants:['pack_game']}
+  assert.ok(!(await rpc('tools/list',{},guest)).result.tools.some(t=>t.name==='prime_world'))
+  assert.ok((await call('prime_world',{op:'inspect',ref},guest)).error)
+  assert.equal((await call('pack_game',{tool:'prime_world',args:{op:'inspect',ref}},guest)).result.isError,true)
+  await assert.rejects(server.invokeRegisteredTool('prime_world',{op:'inspect',ref},guest),/admin-only/)
+  assert.equal(read(await direct({op:'inspect',ref})).revision,2)
+  console.log('PASS MCP discovery, pack, plan, studio handoff, conflict handling and role boundaries')
+}
+
+export async function run(loadServer) {
+  const root=mkdtempSync(join(tmpdir(),'prime-agents-'))
+  const before=process.cwd()
+  const env={...process.env}
+  try {
+    process.chdir(fileURLToPath(new URL('../control/',import.meta.url)))
+    process.env.MOJULO_CONTROL_DIR=process.cwd()
+    process.env.SQLITE_PATH=join(root,'agent.db')
+    process.env.MOJULO_MCP_TELEMETRY='off'
+    delete process.env.MOJULO_ROLES
+    delete process.env.CONTROL_PLANE_USER
+    await exercise(await loadServer())
+  } finally {
+    process.chdir(before)
+    for(const key of Object.keys(process.env)) if(!(key in env)) delete process.env[key]
+    Object.assign(process.env,env)
+    rmSync(root,{recursive:true,force:true})
+  }
+}
+if(process.argv[1] && resolve(process.argv[1])===fileURLToPath(import.meta.url)) {
+  await run(async()=>{
+    const {registerMojuloLoader}=await import('../control/scripts/register-loader.mjs')
+    await registerMojuloLoader()
+    const server=await import('../control/lib/mcp/server.js')
+    await server.ensureToolsRegistered()
+    return server
+  })
+}

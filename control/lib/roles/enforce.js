@@ -31,6 +31,8 @@ export const ROLES_ADMIN_TOOLS = ['mint_role_key', 'list_role_keys', 'revoke_rol
 // misconfigured grant table cannot expose it: secrets/env surfaces, daemon
 // control, roles administration. Admin (the operator) only.
 export const DENY_LIST = [
+  // Prime World saves are local to the operator and outside sketch space filtering.
+  'prime_world',
   // secrets / env
   'set_env',
   'delete_env',

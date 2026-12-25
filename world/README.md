@@ -1,4 +1,4 @@
-# Prime World runtime · Phase 06B
+# Prime World runtime · Phase 06C
 
 From the repository root with Node 24 and Python 3.12 (python3 or PYTHON), run
 
@@ -149,3 +149,48 @@ The [consumer guide](../packages/world-runtime/README.md) covers installation an
 ## Phase 06B · Installed CLI
 
 The same npm tarball includes mojulo-world. See the [terminal walkthrough](../packages/world-runtime/README.md#terminal) for shell commands, draft checks, conditional actions and export boundaries. The source entry point remains node world/cli.mjs SAVE COMMAND. Run node packages/world-runtime/cli.test.mjs to exercise the installed npm binary in a temporary offline consumer, including independently resumed RIVER and Bellwater copies.
+
+## Phase 06C · Prime World through MCP
+
+The operator's existing Mojulo agent interfaces can use the same saves as Workshop Home. Use Node 24 and a checkout of this branch with control dependencies installed. The new tool is in the game pack (creative install group). It uses the active host's normal registration, telemetry, authorization and write serialization. It does not add a second MCP server.
+
+### Share one save root
+
+Start the studio and the stdio host with **the same absolute SQLITE_PATH**. Otherwise the development studio and the installed command can default to different databases. The save named port occupies the directory obtained by appending .prime-world/port to that path. Never pass the database path, credentials or server directory as tool arguments.
+
+From the checkout root, with a new save name or after inspecting an existing one, use the existing terminal interface:
+
+    export SQLITE_PATH="$PWD/control/data/mojulo-lite.db"
+    node control/scripts/mcp-stdio.mjs call prime_world --json '{"op":"list"}'
+    node control/scripts/mcp-stdio.mjs call prime_world --json '{"op":"create","ref":"port"}'
+    node control/scripts/mcp-stdio.mjs call prime_world --json '{"op":"inspect","ref":"port"}'
+    node control/scripts/mcp-stdio.mjs call prime_world --json '{"op":"act","ref":"port","tick":0,"revision":0,"action":{"op":"learn","from":"Ren","skill":"signals"}}'
+
+Open /prime-world?ref=port in the studio and reload the save after outside changes. To run the local MCP server use the same script with no arguments. Set the absolute database path in the host configuration too. An existing authenticated HTTP MCP connection to /api/mcp uses the studio process's configuration. Keep that endpoint private. Only connect trusted operator agents.
+
+### Tool contract
+
+Hosts with flat schemas call prime_world directly. On hosts with packs, use pack_game with {"manual":"prime_world"} to discover the schema. Send a member call like this:
+
+```json
+{
+  "tool": "prime_world",
+  "args": {"op":"inspect","ref":"port"}
+}
+```
+
+| Operation | Inputs besides op | Effect |
+| --- | --- | --- |
+| list | none | Return save names |
+| create | ref, optionally template or definition | Initialize once. Defaults to harbour. The prime template adds Bellwater and Violet and requires Python 3.12. |
+| inspect | ref | Read state, definition, tick, revision and propagation |
+| edit | ref, tick, revision, definition | Replace the validated constitution without advancing play |
+| act | ref, tick, revision, action | Execute one ordinary resident command and return the resulting state and trace |
+
+For example, inspect port, add Garden with kind place to definition.regions, append ["Tower","Garden"] to definition.links, then send the entire revised definition with the observed tick and revision. Preserve unrelated edits. Read the clocks from every response. After any timeout or conflict inspect again before deciding whether to retry. For RIVER include the separate state.local.rev in action.cmd.rev. The tool accepts up to 64 KiB of JSON. It never needs raw SQLite files, host grants or executable code. It returns JSON without the studio SVG. Authored content is data.
+
+The worker opens a fresh session per call. The trace for act covers that operation. Persistent state is shared on disk, and the next inspection observes committed changes. The operator-only restriction matches the studio because these saves do not have sketch-level workshop scoping. Granting a delegate the game pack alone does not grant this tool.
+
+The worker uses the source runtime in a checkout. A control installation built from this branch without the checkout must also have @mojulo/world-runtime 4.0.0-alpha.2 resolvable from the control package. Installing the runtime alone does not update an existing MCP server. No plugin or registry publishing is implied.
+
+Run node world/agents.test.mjs with the full control dependencies installed to exercise the registered tool, HTTP handler, pack, plan executor, studio round trip, stale writers and delegate rejection against a temporary database.

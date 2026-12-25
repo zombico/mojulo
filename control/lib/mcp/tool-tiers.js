@@ -71,6 +71,7 @@ export const TOOL_TIERS = Object.freeze({
   pick_palette: 'fill',
   create_game: 'design',
   design_game: 'design',
+  prime_world: 'design',
 
   // ── pictures, diagrams, study views (Read) ──
   get_sketch_vocab: 'ride',

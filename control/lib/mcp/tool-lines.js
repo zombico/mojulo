@@ -73,6 +73,7 @@ export const TOOL_LINES = {
   translate_modeler_lingo: L('orient', 'Modeler words (blockout, kitbash, retopo, bake, rig, LOD) → what mojulo does and the `export_model` handoff for the rest.'),
 
   // ── games ─────────────────────────────────────────────────────────────────
+  prime_world: L('compose', 'Create, inspect, edit or act in a persistent Prime World by studio save name (operator only). Inspect before changing a save.'),
   design_game: L('compose', 'Rehearse controls and cutscenes. Design a game with `world: { name }`, draft one from a sentence with `compose`, or make one level with `quick`. Build ready steps with `run: true`.'),
   pick_palette: L('orient', "Colours solved for what a world is by colour theory (key, chroma, scheme, ramps, checks); pass the spec to design_game, create_game, create_cover."),
   tune_ground: L('update', "A gameworld level's ground on a top-down grid: amplitude and depth dials, cliffs, gorges, raises by cell; a map and hotspots back."),
