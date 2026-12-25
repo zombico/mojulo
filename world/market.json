@@ -1,0 +1,24 @@
+{
+  "regions":{"Square":"place","Lane":"place"},
+  "links":[["Square","Lane"]],
+  "resident":"Iva",
+  "inhabitants":{
+    "Iva":{"at":"Square","has":["Water","Bread"]},
+    "Ren":{"at":"Square","has":["Water"]},
+    "Bea":{"at":"Square","has":["Bread","Water"]}
+  },
+  "capabilities":["Water","Bread"],"teachers":[],"laws":[],
+  "cosmos":{
+    "at":"Square",
+    "households":{
+      "Iva":{"capacity":6,"start":6},
+      "Ren":{"capacity":6,"start":0},
+      "Bea":{"capacity":6,"start":3}
+    },
+    "materials":{
+      "Water":{"relieves":"Thirst","cost":"Fatigue"},
+      "Bread":{"relieves":"Fatigue","cost":"Thirst"}
+    }
+  },
+  "edition":"long"
+}

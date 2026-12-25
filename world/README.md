@@ -1,4 +1,4 @@
-# Prime World runtime · Phase 11
+# Prime World runtime · Phase 12
 
 From the repository root with Node 24 and Python 3.12 (python3 or PYTHON), run
 
@@ -333,3 +333,47 @@ remain. Ren has five water, Iva four bread and Bea four flour. No practiced
 batch fits. Increase Iva's capacity to seven to reopen a contribution.
 The tests also cover a worker switching recipients, a broken chain, no
 input stock, price and body constraints, sleep, cold restart and exhaustion.
+
+## Phase 12 · Open market
+
+    node world/cli.mjs /tmp/square create market
+    node world/cli.mjs /tmp/square spin 1
+    node world/cli.mjs /tmp/square spin 2
+    node world/cli.mjs /tmp/square spin 24
+    node world/market.test.mjs
+
+[Open market](market.json) uses the same spin, perspective, work history,
+physical controls, clocks and save format as Mill commons. Choose one
+economy per commons. The original trades model remains available.
+
+In discovery mode, households specify only starting reserves and capacity.
+Each missing initial unit represents fatigue. Each material names a capability
+of the same name, the strain it relieves and the strain its production causes.
+These are world laws. Leave recipients, product requests and trading pairs
+unspecified. The operator can inspect the laws. Residents decide from public
+shortages, skills and witnessed responses. They address the oldest strain
+first. The operator can see the full queue in state.context.cosmos.strain.
+
+1. Someone with spare stock and a relevant production capability can try
+   their product. A trial costs one gas and one unit of the producer's stock.
+   Even unsuccessful work creates new strain for the producer.
+2. On commitment the world checks the response. A failed trial yields zero.
+   Everyone can avoid repeating that product for that recipient and symptom.
+   Success removes strain, restores stock and adds two priority points for
+   that known remedy. These discoveries are public within the commons.
+3. A successful delivery creates a directed supplier, recipient and product
+   relationship. Repeat deliveries on that link supply two units and require
+   two matching deficits. Another supplier starts at one. Past relationships
+   survive absences. Only currently feasible offers compete for the next turn.
+
+The projection includes discoveries, relationships, surface, stock and history.
+Replay recomputes effects and rejects contradictory outcomes. The record
+does not authenticate externally supplied history. Keep used material laws
+stable across edits. New capabilities and materials can reopen a resting
+market. The test introduces Fruit after two ineffective products exhaust
+the available experiments and checks that another relationship forms.
+
+The default run takes 23 turns, with five failed trials and 18 successful
+deliveries across six directed product relationships. It comes to rest with
+one gas. This model discovers useful exchanges within a local material
+system. Production abilities and material physics are still authored.

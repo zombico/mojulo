@@ -1,3 +1,4 @@
+import market from '../market.json' with {type:'json'}
 import commons from '../commons.json' with {type:'json'}
 import {commonsSummary} from '../cosmos.mjs'
 import ferry from '../ferry.json' with {type:'json'}
@@ -140,7 +141,7 @@ async function enter(name,open){
   await draw('Saved locally')
 }
 el('load').onclick=()=>run(()=>enter(el('saves').value,openWorld))
-el('create').onclick=()=>run(()=>enter(el('name').value,id=>createWorld(id,[harbour,primeWorld(),living,school,wharf,ferry,commons][el('template').selectedIndex??0])))
+el('create').onclick=()=>run(()=>enter(el('name').value,id=>createWorld(id,[harbour,primeWorld(),living,school,wharf,ferry,commons,market][el('template').selectedIndex??0])))
 el('import').onclick=()=>el('file').click()
 el('file').onchange=()=>run(async()=>{
   const file=el('file').files[0]

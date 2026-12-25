@@ -9,7 +9,7 @@ import {fileURLToPath} from 'node:url'
 import {join} from 'node:path'
 import vm from 'node:vm'
 import {resolveObjectURL} from 'node:buffer'
-import {createWorld,commonsWorld,ferryWorld,wharfWorld,schoolWorld,livingWorld} from '../index.mjs'
+import {createWorld,marketWorld,commonsWorld,ferryWorld,wharfWorld,schoolWorld,livingWorld} from '../index.mjs'
 import {exportHTML} from '../standalone.mjs'
 
 // Execute only the exported script and its embedded blob graph. No fetch,
@@ -114,6 +114,16 @@ if(process.argv[3]==='studio'){
   resumed.act({op:'walk',to:'Garden'})
   assert.throws(()=>importWorld(dest,played),/Already/)
   assert.equal(checkpoint(path).tick,0)
+  const market=join(root,'market')
+  const baseline=createWorld(market,marketWorld())
+  const square=await play(exportHTML(market))
+  await square.click('Run up to 6 turns')
+  assert.match(square.nodes.commons.textContent,/Water failed for Fatigue/)
+  const continued=importWorld(join(root,'returned-market'),await square.save())
+  assert.deepEqual(continued.current,baseline.act({op:'spin',limit:6}))
+  await square.click('Run until rest')
+  const endMarket=importWorld(join(root,'end-market'),await square.save())
+  assert.deepEqual(endMarket.current,continued.act({op:'spin',limit:24}))
   const mill=join(root,'mill')
   const nativeMill=createWorld(mill,commonsWorld())
   const village=await play(exportHTML(mill))

@@ -152,3 +152,10 @@ other offers and the five latest contributions. The full history is in
 the inspection view. Save after six turns and import to continue from
 the same balances and practice. An idle world uses no gas. A batch needs
 a new request to resume after rest, a limit or a change in conditions.
+
+## Open market
+
+Step once to see Iva try water for Ren's fatigue. Step again to see the
+first supplier relationship form. Run until rest to see which needs arise
+from work and which products address them. Export midway to preserve
+successful and failed trials, learned remedies and supplier relationships.

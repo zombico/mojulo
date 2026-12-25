@@ -4,7 +4,7 @@ An ESM library for trusted local Node.js applications. Requires Node 24 or later
 
 Install the local archive from your project directory.
 
-    npm install --offline ./mojulo-world-runtime-4.0.0-alpha.10.tgz
+    npm install --offline ./mojulo-world-runtime-4.0.0-alpha.11.tgz
 
 Save this example as start.mjs and run node start.mjs once in a new directory.
 
@@ -288,3 +288,18 @@ The first batch supplies one unit and later batches supply two. The group
 stops if no proposal is viable. Inspect `commonsWorld().cosmos` to change
 households and trades. Practice and stock survive restart and HTML return.
 Use alpha.10 or later for these saves. Existing worlds remain opt-in.
+
+## Phase 12 · Open market (alpha.11)
+
+    mojulo-world square create market
+    mojulo-world square spin 6
+    mojulo-world square export Open-Market.html
+
+Or use `createWorld('./square', marketWorld())` and call
+`world.act({op:'spin',limit:6})`. Inspect `world.current.context.cosmos`
+for strain, discoveries, relationships, stock and history. In this mode
+households supply only capacity and start. Materials name capabilities
+and specify cost and relief as types of strain. Initial shortages represent
+fatigue. Work creates further strain. Trials consume a turn and one supply,
+even if ineffective. A successful supplier relationship enables double
+batches. Use alpha.11 or later to recover these saves.

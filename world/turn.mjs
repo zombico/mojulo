@@ -1,4 +1,4 @@
-import {commons,choose} from './cosmos.mjs'
+import {commons,choose,contribute} from './cosmos.mjs'
 import {attention,perspective,receipt} from './attention.mjs'
 import {requirePhysical,reconcile,applyBody} from './stand.mjs'
 import {record} from './sati.mjs'
@@ -128,8 +128,7 @@ function change(edit,s,c,bridge,river){
   if(c.op!=='walk') authorize(s,c,here)
   if(c.op==='work'){
     // Only the internal proposal selected from this moment can enter here.
-    const {who,trade,to,units}=c
-    s.work.push({turn:s.tick+1,who,trade,to,units})
+    contribute(s,c)
   }else if(['fit','ring','train'].includes(c.op)){
     applyBody(s,c,here)
   }else if(c.op==='observe'||c.op==='teach'){

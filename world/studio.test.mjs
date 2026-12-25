@@ -130,6 +130,11 @@ try {
   assert.match(q.facts.textContent,/signals, dispatch/)
   assert.match(q.status.textContent,/Revision 3.*Turn 4/)
   assert.deepEqual(JSON.parse(q.draft.value),changed)
+  const market=await page(route)
+  market.name.value=market.template.value='market'
+  await market.create.onsubmit({preventDefault(){}})
+  await market.actions.children.find(b=>b.textContent==='Run up to 6 turns').onclick()
+  assert.match(market.commons.textContent,/Bea → Ren/)
   const mill=await page(route)
   mill.name.value=mill.template.value='commons'
   await mill.create.onsubmit({preventDefault(){}})
