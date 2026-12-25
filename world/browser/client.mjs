@@ -126,7 +126,7 @@ el('html').onclick=()=>run(async()=>{
   link.download=ref+'-turn-'+data.tick+'.html'
   link.click()
   setTimeout(()=>URL.revokeObjectURL(link.href),30000)
-  show('status','Playable copy created at turn '+data.tick)
+  show('status','Import this new file in Prime World to resume turn '+data.tick)
 })
 if(filePlayer){
   el('setup').hidden=el('library').hidden=true

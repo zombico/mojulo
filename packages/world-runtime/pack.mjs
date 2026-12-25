@@ -16,7 +16,7 @@ const fixtures = geometry+'fixtures/'
 const files = [
   'LICENSE', 'NOTICE', 'river.mjs', 'world/harbour.json', 'world/resident.py',
   ...['build.mjs','portable.mjs','runtime.mjs','bell.mjs','client.mjs','index.html','README.md'].map(n=>'world/browser/'+n),
-  ...'index cli standalone snapshot pixels turn river-rules bifrost constitution earth host indra manifest scene sky store virtual-gpu'.split(' ').map(n=>'world/'+n+'.mjs'),
+  ...'index cli checkpoint restore standalone snapshot pixels turn river-rules bifrost constitution earth host indra manifest scene sky store virtual-gpu'.split(' ').map(n=>'world/'+n+'.mjs'),
   'control/lib/world/contracts.js', 'control/lib/world/session-memory.js',
   'docs/pcb-04/engine.mjs', 'research/pcb-integration-01/site.mjs',
   'research/cascade/violet.mjs', 'research/cascade/start/settlement.json',

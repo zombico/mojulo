@@ -1,0 +1,35 @@
+import {constitute} from './constitution.mjs'
+import {channel} from './turn.mjs'
+export const format='mojulo-local-1'
+export const has=(d,kind)=>Object.values(d.regions).includes(kind)
+export function validate(data){
+  const {definition:d,tick,at,who,learned,walk,authorRevision,guidedSteps,bell,desk}=data
+  constitute(d)
+  const count=(x,max)=>Number.isSafeInteger(x)&&x>=0&&x<=max
+  if(data.format!==format||!count(tick,24)||!count(authorRevision,Number.MAX_SAFE_INTEGER-1)||
+    !Object.hasOwn(d.regions,at)||typeof who!=='string'||!who||
+    !Array.isArray(learned)||new Set(learned).size!==learned.length||
+    !learned.every(k=>d.capabilities.includes(k)&&!d.inhabitants[d.resident].has.includes(k))||
+    !Array.isArray(walk)||walk[0]!=='slip'||!count(guidedSteps,walk.length-1)||
+    (has(d,'violet')?false:walk.length!==1)||
+    (has(d,'bellwater')?(!bell||!count(bell.reviews,1)||!/^[a-f0-9]{16}$/.test(who)||typeof bell.screen!=='string'):bell!==null||who!==d.resident)||
+    (guidedSteps&&!bell?.reviews)||
+    (has(d,'river')?(!desk||!count(desk.rev,6)||![desk.keeper,desk.water].every(k=>['E','W'].includes(k))||
+    ![null,'E','W'].includes(desk.pending)||desk.pending===desk.keeper||
+    !['Bea','Ren'].every(k=>[true,false,null].includes(desk.accounts?.[k]))):desk!==null)||
+    learned.length+walk.length-1+(desk?.rev??0)+(bell?.reviews??0)>tick)throw Error('Invalid local checkpoint')
+  if(has(d,'violet'))channel(walk,d.edition)
+}
+
+// Shared by the studio file picker and CLI. Never evaluate or mount imported HTML.
+export function readCheckpoint(text){
+  if(typeof text!=='string'||text.length>16*1024*1024)throw Error('Expected a world file up to 16 MiB')
+  const marker='<script type="application/json" id="payload">'
+  const start=text.indexOf(marker)
+  try{
+    if(start<0)return JSON.parse(text)
+    const end=text.indexOf('</scr'+'ipt>',start)
+    if(end>=0)return JSON.parse(text.slice(start+marker.length,end)).checkpoint
+  }catch{}
+  throw Error('Choose a saved Mojulo HTML or checkpoint JSON file')
+}

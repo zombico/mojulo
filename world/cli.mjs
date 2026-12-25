@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import {importWorld} from './restore.mjs'
 import {exportHTML} from './standalone.mjs'
 import {checkpoint} from './host.mjs'
 import {snapshot} from './snapshot.mjs'
@@ -11,6 +12,7 @@ const metadata=new URL('../package.json',import.meta.url)
 const read=file=>JSON.parse(readFileSync(file==='-'?0:file,'utf8'))
 const version=read(existsSync(metadata)?metadata:new URL('../packages/world-runtime/package.template.json',import.meta.url)).version
 const help=`mojulo-world SAVE COMMAND
+  import FILE.html|FILE.json        Resume a checkpoint in a new save
   create [harbour|prime|FILE.json]   Create a save once (alias: init)
   inspect | look | play             Full inspection, resident view or interactive shell
   edit FILE.json [REVISION]         Replace definition or apply an edited inspection
@@ -47,6 +49,7 @@ async function main(){
  if(!save||save==='--help')return console.log(help)
  const [op,file,extra]=args
  if(!op)throw Error(help)
+ if(op==='import'&&args.length===2)return print(importWorld(save,readFileSync(file,'utf8')).current)
  if(op==='init'||op==='create'){
    if(args.length>2)throw Error(help)
    const definition=file==='harbour'?read(new URL('./harbour.json',import.meta.url)):

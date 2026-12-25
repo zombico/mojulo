@@ -1,3 +1,4 @@
+import {importWorld} from './restore.mjs'
 import {exportHTML} from './standalone.mjs'
 import {checkpoint} from './host.mjs'
 // Trusted local child process. Only the studio supplies the save root.
@@ -6,7 +7,7 @@ import { join } from 'node:path'
 import { createWorld, openWorld } from './index.mjs'
 
 const valid = ref => typeof ref==='string' && /^[a-z][a-z0-9-]{0,39}$/.test(ref)
-async function studio(root,{op,ref,revision,tick,action,definition,focus,angle}) {
+async function studio(root,{op,ref,revision,tick,action,definition,focus,angle,progress}) {
   const refs=()=>existsSync(root)?readdirSync(root,{withFileTypes:true})
     .filter(f=>f.isDirectory()&&valid(f.name)&&existsSync(join(root,f.name,'delta.sqlite')))
     .map(f=>f.name).sort():[]
@@ -15,8 +16,8 @@ async function studio(root,{op,ref,revision,tick,action,definition,focus,angle})
   const dir=join(root,ref)
   if(op==='checkpoint')return checkpoint(dir)
   if(op==='html')return {html:exportHTML(dir)}
-  if(!['create','open','act','edit'].includes(op)) throw Error('Unknown operation')
-  const w=op==='create'?createWorld(dir,JSON.parse(readFileSync(new URL('./harbour.json',import.meta.url)))):openWorld(dir)
+  if(!['create','open','act','edit','import'].includes(op)) throw Error('Unknown operation')
+  const w=op==='import'?importWorld(dir,progress):op==='create'?createWorld(dir,JSON.parse(readFileSync(new URL('./harbour.json',import.meta.url)))):openWorld(dir)
   if(op==='act'||op==='edit') {
     if(w.revision!==revision || w.current.tick!==tick) throw Error('Stale view. Reload the world before continuing.')
     if(op==='act') w.act({...action,tick})
@@ -24,7 +25,7 @@ async function studio(root,{op,ref,revision,tick,action,definition,focus,angle})
   }
   const frame=await w.render(op==='open'?{focus,angle}:{})
   return {refs:refs(),ref,state:w.current,definition:w.constitution,revision:w.revision,
-    trace:w.propagation,svg:frame.svg,exits:frame.world.exits,focus:frame.view.exit?.to}
+    trace:w.propagation,svg:frame.svg,exits:frame.world.exits,paths:frame.world.terrain?.paths,focus:frame.view.exit?.to}
 }
 try {
   const request=JSON.parse(readFileSync(0,'utf8'))

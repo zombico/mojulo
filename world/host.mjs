@@ -11,7 +11,7 @@ function invoke(cwd,exe,args,cmd){
   check(r.status===0,'Regional service unavailable')
   return JSON.parse(r.stdout)
 }
-const bridge = (dir,cmd) => invoke(dir,process.env.PYTHON || 'python3',['-B',path('resident.py')],cmd)
+export const bridge = (dir,cmd) => invoke(dir,process.env.PYTHON || 'python3',['-B',path('resident.py')],cmd)
 function river(dir,cmd){
   const {ok,rev,keeper,water,pending,accounts} = invoke(dir,process.execPath,[path('../river.mjs')],cmd)
   check(ok,'RIVER rejected command')

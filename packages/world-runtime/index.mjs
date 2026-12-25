@@ -6,3 +6,4 @@ export const version = read('./package.json').version
 const harbour = read('./world/harbour.json')
 export const harbourWorld = () => structuredClone(harbour)
 export {exportHTML} from './world/standalone.mjs'
+export {importWorld} from './world/restore.mjs'

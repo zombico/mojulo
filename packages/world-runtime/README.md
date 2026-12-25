@@ -4,7 +4,7 @@ An ESM library for trusted local Node.js applications. Requires Node 24 or later
 
 Install the local archive from your project directory.
 
-    npm install --offline ./mojulo-world-runtime-4.0.0-alpha.4.tgz
+    npm install --offline ./mojulo-world-runtime-4.0.0-alpha.5.tgz
 
 Save this example as start.mjs and run node start.mjs once in a new directory.
 
@@ -78,3 +78,15 @@ The destination must be new. The library equivalent is
 committed checkpoint and embeds the local player. Share the HTML alone.
 The recipient can open it in a modern browser without installing Mojulo.
 See world/browser/README.md for local persistence and portability.
+
+## Return a playable world · Phase 06F
+
+    mojulo-world harbour-return import Iva-turn-6.html
+    mojulo-world harbour-return inspect
+    mojulo-world harbour-return export Updated.html
+
+Use a new destination. The import accepts saved standalone HTML or a public
+checkpoint JSON file. From JavaScript use `importWorld(newDirectory, text)`
+from `@mojulo/world-runtime` with file contents or a checkpoint object.
+It returns an open native session. Original saves are never replaced.
+See world/browser/README.md for the studio workflow and persistence limits.

@@ -58,3 +58,7 @@ export function validateRiver(cmd) {
   const keys = fields[cmd.op]
   requireValid(Object.keys(cmd).length === keys.length+1 && keys.every(k => Object.hasOwn(cmd,k)))
 }
+
+export const riverKey = (concept, revision) => ({
+  project:'river', concept, scope:'desk', revision:String(revision), code:'river-2'
+})

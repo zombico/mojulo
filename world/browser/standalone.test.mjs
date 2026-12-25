@@ -1,6 +1,9 @@
+import {importWorld} from '../restore.mjs'
+import {checkpoint} from '../host.mjs'
+import {readCheckpoint} from '../checkpoint.mjs'
 import assert from 'node:assert/strict'
 import {execFileSync} from 'node:child_process'
-import {mkdtempSync,readFileSync,rmSync} from 'node:fs'
+import {writeFileSync,mkdtempSync,readFileSync,rmSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {fileURLToPath} from 'node:url'
 import {join} from 'node:path'
@@ -50,7 +53,20 @@ async function play(html,storage=localStorage){
   },save:async()=>{await nodes.html.onclick();return saved.text()}}
 }
 const root=process.argv[2]
-if(!root){
+if(process.argv[3]==='studio'){
+  const html=readFileSync(join(root,'offline.html'),'utf8')
+  const a=await play(html)
+  for(const label of ['Learn signals','Walk to Tower','Learn dispatch'])await a.click(label)
+  const d=JSON.parse(a.nodes.draft.value)
+  d.regions.Garden='place'
+  d.links.push(['Tower','Garden'])
+  a.nodes.draft.value=JSON.stringify(d)
+  await a.nodes.apply.onclick()
+  for(const label of ['Walk to Desk','Offer to W','Ren reports yes'])await a.click(label)
+  const saved=await a.save()
+  assert.equal(readCheckpoint(saved).tick,6)
+  writeFileSync(join(root,'returned.html'),saved)
+}else if(!root){
   const dir=mkdtempSync(join(tmpdir(),'html-world-'))
   try{
     execFileSync(process.execPath,['--experimental-vm-modules','--experimental-webstorage',
@@ -76,6 +92,28 @@ if(!root){
   assert.match(blocked.nodes.storage.textContent,/Temporary/)
   await blocked.click('Learn dispatch')
   assert.match((await play(await blocked.save())).nodes.time.textContent,/TURN 3 /)
+  const edited=JSON.parse(blocked.nodes.draft.value)
+  edited.regions.Garden='place'
+  edited.links.push(['Tower','Garden'])
+  blocked.nodes.draft.value=JSON.stringify(edited)
+  await blocked.nodes.apply.onclick()
+  await blocked.click('Walk to Desk')
+  await blocked.click('Offer to W')
+  await blocked.click('Ren reports yes')
+  const played=await blocked.save()
+  const dest=join(root,'returned')
+  const resumed=importWorld(dest,played)
+  assert.deepEqual(checkpoint(dest),readCheckpoint(played))
+  assert.equal(resumed.revision,1)
+  assert.deepEqual(resumed.constitution,edited)
+  assert.equal(resumed.current.local.accounts.Ren,true)
+  resumed.act({op:'river',cmd:{op:'accept',by:'W',rev:2}})
+  resumed.act({op:'river',cmd:{op:'turn',to:'W',rev:3}})
+  assert.equal(resumed.current.local.accounts.Ren,null)
+  resumed.act({op:'walk',to:'Tower'})
+  resumed.act({op:'walk',to:'Garden'})
+  assert.throws(()=>importWorld(dest,played),/Already/)
+  assert.equal(checkpoint(path).tick,0)
   const prime=join(root,'prime')
   const w=createWorld(prime)
   w.act({op:'review'})
@@ -83,5 +121,16 @@ if(!root){
   await p.click('Walk to V')
   await p.click('Pilot')
   assert.match(p.nodes.time.textContent,/TURN 3 /)
+  const back=join(root,'pilot')
+  const saved=await p.save()
+  const bad=readCheckpoint(saved)
+  bad.bell.pending.ticket='untrusted'
+  assert.throws(()=>importWorld(back,bad),/Inconsistent/)
+  const pilot=importWorld(back,saved)
+  assert.deepEqual(checkpoint(back),readCheckpoint(saved))
+  pilot.act({op:'pilot'})
+  assert.equal(pilot.current.local.guidedSteps,2)
+  assert.deepEqual((await play(exportHTML(back))).nodes.time.textContent,'TURN 4 / 20 GAS')
+  console.log('PASS edited round trip, RIVER window, guidance, collision and rollback')
   console.log('PASS isolated HTML boot, autosave, fork, blocked storage, Bellwater and pilot')
 }

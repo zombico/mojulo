@@ -1,15 +1,11 @@
 import {existsSync, readFileSync} from 'node:fs'
 import {DatabaseSync} from 'node:sqlite'
-import {names, change, rules, requireValid, validateRiver} from './world/river-rules.mjs'
+import {riverKey as key,names, change, rules, requireValid, validateRiver} from './world/river-rules.mjs'
 import {openSessionMemory} from './control/lib/world/session-memory.js'
 import {machine} from './docs/pcb-04/engine.mjs'
 
 const file = 'river.sqlite'
-const version = 'river-2'
 const side = x => x === 'E' || x === 'W'
-const key = (concept, revision) => ({
-  project:'river', concept, scope:'desk', revision:String(revision), code:version
-})
 const journal = key('publication', 0)
 function run(cmd) {
   validateRiver(cmd)

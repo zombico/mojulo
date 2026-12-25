@@ -1,6 +1,7 @@
+import {execFileSync} from 'node:child_process'
 // Run with Node 24 from either repository root or control/. Uses a temporary studio database path.
 import assert from 'node:assert/strict'
-import { mkdtempSync, rmSync } from 'node:fs'
+import { writeFileSync,readFileSync,mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { fileURLToPath } from 'node:url'
 import { createServer } from 'node:http'
@@ -63,6 +64,28 @@ try {
   const offline=await (await post({op:'html',ref:'harbour'})).json()
   assert.match(offline.html,/^<!doctype html>/i)
   assert.ok(offline.html.includes('id="payload"'))
+  writeFileSync(root+'/offline.html',offline.html)
+  execFileSync(process.execPath,['--experimental-vm-modules','--experimental-webstorage','--localstorage-file='+root+'/play.sqlite','../world/browser/standalone.test.mjs',root,'studio'],{stdio:'inherit'})
+  const rt=await page(route)
+  rt.name.value='harbour-return'
+  rt.returnFile.files=[{text:async()=>readFileSync(root+'/returned.html','utf8')}]
+  await rt.returnFile.onchange()
+  assert.match(rt.status.textContent,/Revision 1.*Turn 6/)
+  assert.equal(rt.where.textContent,'Iva at Desk')
+  for(const label of ['accept W','Walk to Tower','Walk to Garden'])
+    await rt.actions.children.find(b=>b.textContent.startsWith(label)).onclick()
+  const reopened=await page(route+'?ref=harbour-return')
+  assert.equal(reopened.where.textContent,'Iva at Garden')
+  console.log('PASS studio to standalone to studio at Garden')
+  const returned=await page(route)
+  returned.name.value='returned'
+  returned.returnFile.files=[{text:async()=>offline.html}]
+  await returned.returnFile.onchange()
+  assert.match(returned.status.textContent,/returned.*Turn 0/)
+  await returned.actions.children.find(b=>b.textContent.startsWith('Learn signals')).onclick()
+  assert.equal((await post({op:'import',ref:'returned',progress:portable})).status,409)
+  assert.equal((await post({op:'import',ref:'bad',progress:{...portable,tick:25}})).status,400)
+  assert.equal((await post({op:'open',ref:'bad'})).status,400)
   const button=label=>p.actions.children.find(b=>b.textContent.startsWith(label))
   assert.ok(button('Walk to Tower').disabled)
   const stale={ref:'harbour',tick:0,revision:0}

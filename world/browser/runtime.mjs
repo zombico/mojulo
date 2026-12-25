@@ -1,6 +1,6 @@
 import {bifrost} from '../bifrost.mjs'
 import {primeWorld,constitute,validateEdit} from '../constitution.mjs'
-import {executeTurn,validateCommand,channel} from '../turn.mjs'
+import {executeTurn,validateCommand} from '../turn.mjs'
 import {validateRiver,change,rules} from '../river-rules.mjs'
 import {machine} from '../../docs/pcb-04/engine.mjs'
 import {initialBell,bellService,bellMesh} from './bell.mjs'
@@ -11,8 +11,8 @@ import {pixels} from '../pixels.mjs'
 import harbour from '../harbour.json' with {type:'json'}
 export {harbour,primeWorld,constitute}
 
-const format='mojulo-local-1', prefix=format+':'
-const has=(d,kind)=>Object.values(d.regions).includes(kind)
+import {format,has,validate} from '../checkpoint.mjs'
+const prefix=format+':'
 const accounts=()=>({Bea:null,Ren:null})
 function river(s,cmd){
   if(cmd.op==='read')return s.desk
@@ -26,24 +26,6 @@ function river(s,cmd){
     if(machine(rules)({...next,...reports}).answers.note.length>48)throw Error()
     return s.desk={rev,keeper,water,pending,accounts:reports}
   }catch{throw Error('RIVER rejected command')}
-}
-function validate(data){
-  const {definition:d,tick,at,who,learned,walk,authorRevision,guidedSteps,bell,desk}=data
-  constitute(d)
-  const count=(x,max)=>Number.isSafeInteger(x)&&x>=0&&x<=max
-  if(data.format!==format||!count(tick,24)||!count(authorRevision,Number.MAX_SAFE_INTEGER)||
-    !Object.hasOwn(d.regions,at)||typeof who!=='string'||!who||
-    !Array.isArray(learned)||new Set(learned).size!==learned.length||
-    !learned.every(k=>d.capabilities.includes(k)&&!d.inhabitants[d.resident].has.includes(k))||
-    !Array.isArray(walk)||walk[0]!=='slip'||!count(guidedSteps,walk.length-1)||
-    (has(d,'violet')?false:walk.length!==1)||
-    (has(d,'bellwater')?(!bell||!count(bell.reviews,1)||bell.screen!==initialBell().screen):bell!==null||who!==d.resident)||
-    (guidedSteps&&!bell?.reviews)||
-    (has(d,'river')?(!desk||!count(desk.rev,6)||![desk.keeper,desk.water].every(k=>['E','W'].includes(k))||
-    ![null,'E','W'].includes(desk.pending)||desk.pending===desk.keeper||
-    !['Bea','Ren'].every(k=>[true,false,null].includes(desk.accounts?.[k]))):desk!==null)||
-    learned.length+walk.length-1+(desk?.rev??0)+(bell?.reviews??0)>tick)throw Error('Invalid local checkpoint')
-  if(has(d,'violet'))channel(walk,d.edition)
 }
 export function listWorlds(){
   return Array.from({length:localStorage.length},(_,i)=>localStorage.key(i))
@@ -63,6 +45,7 @@ async function session(ref,initial,store=localStorage,locks=navigator.locks){
       if(c.op!=='look'&&raw!==seen)throw Error('Stale view. Reload before continuing.')
       const data=seed??JSON.parse(raw)
       validate(data)
+      if(data.bell&&data.bell.screen!==initialBell().screen)throw Error('Invalid Bellwater screen')
       const s={...data,revision:JSON.stringify(data.definition),b:!!data.bell,r:!!data.desk,
         program:data.bell?.reviews?{runs:data.guidedSteps}:null}
       if(c.op==='edit'){

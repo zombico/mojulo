@@ -28,8 +28,8 @@ Download checkpoint before clearing browser data or changing origins.
 Storage belongs to this browser profile and exact scheme, hostname and port.
 Private windows can lose saves on close. A checkpoint is a separate continuation.
 It contains public game progress and no SQLite files or host credentials.
-It can be edited, carries no authority and can only be resumed by this browser runtime.
-There is no live synchronization or write-back to the studio, CLI or MCP.
+It can be edited and carries no authority. Phase 06F can resume it as a new native save.
+Copies evolve independently. There is no live synchronization or automatic merge.
 
 ## Embedding from the built static directory
 
@@ -84,3 +84,26 @@ The JSON checkpoint download remains available for import into the hosted player
 
 Run `node world/browser/standalone.test.mjs` from source to execute the HTML's
 inline loader and blob modules under Node 24 with a DOM adapter and no network.
+
+## Returning to the studio · Phase 06F
+
+1. In standalone play, apply any draft edits. Choose **Save playable HTML**
+   or **Download checkpoint**. The original HTML retains its original turn.
+2. In Prime World enter a fresh lowercase save name such as harbour-return.
+   Choose **Import world** and select the latest HTML or checkpoint JSON.
+3. Check the displayed turn, revision and skills. Continue playing, edit the
+   constitution or export another playable copy. Existing saves stay separate.
+
+The studio picker reads files up to 16 MiB as text and sends only the extracted
+checkpoint through the existing operator route (64 KiB request limit). It never
+executes the imported scripts. For larger checkpoints use the library or CLI.
+A standalone file from Phase 06E works too. Use a trusted player to open HTML.
+
+An import creates a fresh native save with new host credentials. The public
+snapshot must survive validation, regional reconstruction and read-back before
+the new directory appears. It preserves the resident, turn, constitution,
+author revision, learned skills, Bellwater review, Violet route and guided
+step count, and the latest RIVER desk and reports. Installed rules govern the
+next action. An import cannot authenticate past play. Private history, individual
+guided-step labels, camera position and transient projection traces are absent
+from the portable format. There is no automatic reconciliation with a source save.

@@ -69,7 +69,9 @@ export function runWorld(root, c, execute, definition, decode) {
       s.who = instance
       if (program.runs) s.program = {
         version:program.version, abilities:{pilot:program.abilities.review},
-        runs:steps.filter(row => row.guided).length
+        runs:steps.filter(row => row.guided).length+
+          (db.prepare("SELECT 1 FROM sqlite_master WHERE name='imported_guidance'").get()
+            ? db.prepare('SELECT runs FROM imported_guidance').get().runs : 0)
       }
     }
     // Each regional writer commits privately. Only the outer commit makes it visible.

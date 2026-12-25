@@ -1,3 +1,4 @@
+import {readCheckpoint} from '../../../world/checkpoint.mjs'
 export const documentHTML=String.raw`<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Prime World · Mojulo</title>
@@ -22,8 +23,10 @@ textarea{height:380px;margin:12px 0}#view{margin:12px 0}#status{color:#436669}ma
 <main><h1>Prime World</h1>
 <div class="row"><form id="create" class="row"><input id="name" aria-label="New world name" pattern="[a-z][a-z0-9\-]{0,39}" maxlength="40" required value="harbour">
 <button class="primary">Enter as Iva</button></form>
+<button id="bring">Import world</button><input id="returnFile" type="file" accept=".html,.json" hidden>
 <select aria-label="Saved worlds" id="saves"><option value="">Saved worlds</option></select>
 <button id="reload" hidden>Reload save</button></div>
+<small>For a return trip, choose a new world name and import the latest playable HTML or checkpoint JSON. Your original stays intact.</small>
 <p id="notice" role="status">Loading saved worlds…</p>
 <section id="work" hidden>
 <div class="grid"><div><img id="frame" alt="Current harbour view">
@@ -33,7 +36,7 @@ textarea{height:380px;margin:12px 0}#view{margin:12px 0}#status{color:#436669}ma
 <aside><h2 id="where"></h2><div id="facts"></div><h3>Actions</h3><div id="actions"></div>
 <h3>Last consequence</h3><div id="effects"></div></aside></div>
 <details id="editor"><summary>Inspect and edit constitution</summary>
-<p>Edit the saved rules, links and inhabitants. The current turn and acquired skills stay in place. Keep Iva, her starting region and the RIVER service.</p>
+<p>Edit the saved rules, links and inhabitants. The current turn and acquired skills stay in place. Keep the resident, starting region and existing regional services.</p>
 <div class="row"><button id="toggle">Change tower rule</button><button id="undo">Discard draft</button></div>
 <textarea id="draft" spellcheck="false" aria-label="Constitution JSON"></textarea>
 <button class="primary" id="apply">Apply edit</button><p id="feedback" role="status"></p></details>
@@ -92,8 +95,19 @@ function draw(data){
   }
   for(const t of c.lessons) if(!c.skills.includes(t.skill))
     button('Learn '+t.skill+' from '+t.from,{op:'learn',from:t.from,skill:t.skill},c.requirements[s.at+':learn'])
+  if(c.kind==='bellwater')button('Review screen',{op:'review'},c.requirements[s.at+':review'])
+  if(c.kind==='violet'&&!local.won&&local.walk.length<=local.limit){
+    const here=local.walk.at(-1)
+    if(local.pilot)button('Pilot one step',{op:'pilot'},c.requirements[s.at+':pilot'])
+    for(const [a,b] of data.paths)if(a===here||b===here){
+      const to=a===here?b:a
+      button('Step to '+to,{op:'step',to},c.requirements[s.at+':step'])
+    }
+  }
   for(const e of exits)button('Walk to '+e.to,{op:'walk',to:e.to},e.blocked)
   if(c.kind==='river'){
+    for(const who of ['Bea','Ren'])for(const value of [true,false])
+      button(who+' reports '+(value?'yes':'no'),{op:'river',cmd:{op:'report',rev:local.rev,who,value}},c.requirements[s.at+':river'])
     for(const side of ['W','E']) for(const op of ['offer','accept','turn']){
       const cmd={op,rev:local.rev,[op==='accept'?'by':'to']:side}
       button(op+' '+side,{op:'river',cmd},c.requirements[s.at+':river'])
@@ -143,6 +157,22 @@ async function request(cmd,label){
     if(current)$('focus').value=current.focus||''
     tell(e.message,true)
   } finally {busy=false;document.body.classList.remove('busy');$('draft').readOnly=false}
+}
+const parseReturn=${readCheckpoint.toString().replaceAll('</script','<\\/script')}
+$('bring').onclick=()=>{
+  if($('name').reportValidity())$('returnFile').click()
+}
+$('returnFile').onchange=async()=>{
+  const file=$('returnFile').files[0]
+  if(!file)return
+  $('returnFile').value=''
+  const ref=$('name').value
+  try{
+    if(file.size>16*1024*1024)throw Error('Choose a world file up to 16 MiB')
+    const progress=parseReturn(await file.text())
+    if(progress?.format!=='mojulo-local-1')throw Error('Expected a saved playable HTML or checkpoint JSON')
+    await request({op:'import',ref,progress},'Resumed')
+  }catch(e){tell(e.message,true)}
 }
 $('create').onsubmit=e=>{e.preventDefault();return request({op:'create',ref:$('name').value},'Entered as Iva')}
 $('saves').onchange=e=>{if(e.target.value)request({op:'open',ref:e.target.value},'Returned')}
