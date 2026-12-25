@@ -15,7 +15,7 @@ const fixtures = geometry+'fixtures/'
 // Never walk the working tree for publication. Geometry identity includes fixture code.
 const files = [
   'LICENSE', 'NOTICE', 'river.mjs', 'world/harbour.json', 'world/resident.py',
-  ...'index bifrost constitution earth host indra manifest scene sky store virtual-gpu'.split(' ').map(n=>'world/'+n+'.mjs'),
+  ...'index cli snapshot bifrost constitution earth host indra manifest scene sky store virtual-gpu'.split(' ').map(n=>'world/'+n+'.mjs'),
   'control/lib/world/contracts.js', 'control/lib/world/session-memory.js',
   'docs/pcb-04/engine.mjs', 'research/pcb-integration-01/site.mjs',
   'research/cascade/violet.mjs', 'research/cascade/start/settlement.json',

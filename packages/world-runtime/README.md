@@ -4,7 +4,7 @@ An ESM library for trusted local Node.js applications. Requires Node 24 or later
 
 Install the local archive from your project directory.
 
-    npm install --offline ./mojulo-world-runtime-4.0.0-alpha.1.tgz
+    npm install --offline ./mojulo-world-runtime-4.0.0-alpha.2.tgz
 
 Save this example as start.mjs and run node start.mjs once in a new directory.
 
@@ -36,4 +36,28 @@ console.log(resumed.current.at)
 
 The library uses the Phase 05 save format. New saves use SQLite user_version 2. Older Delta versions 0 and 1 support play but lack editable constitutions. Package version, save format, author revision and turn are independent. Bellwater checks its model identity. Keep the matching runtime version with archived saves. Back up the entire idle save directory including hidden regional folders and private host files. Use a single writer per trusted local save. Never open an untrusted directory as a save.
 
-This package includes the regional providers and their runtime data. The Next.js workshop, CLI, MCP adapters and browser execution are separate distribution concerns. The bundled Three.js core license is under docs/4.0/world-engine/geometry/fixtures/base/LICENSE.
+This package includes the regional providers and their runtime data. The Next.js workshop, MCP adapters and browser execution are separate distribution concerns. The bundled Three.js core license is under docs/4.0/world-engine/geometry/fixtures/base/LICENSE.
+
+## Terminal
+
+The same install provides the mojulo-world executable. From the project where you installed it, use npx --no-install mojulo-world, or use the executable directly in an npm script. Run with --help or --version for discovery.
+
+    npx --no-install mojulo-world port create harbour
+    npx --no-install mojulo-world port inspect > draft.json
+    npx --no-install mojulo-world port edit draft.json
+    npx --no-install mojulo-world port learn Ren signals
+    npx --no-install mojulo-world port render quay.svg Tower
+    npx --no-install mojulo-world port walk Tower
+    npx --no-install mojulo-world port export harbour.json
+    npx --no-install mojulo-world port export --private my-backup
+    npx --no-install mojulo-world my-backup look
+
+Change draft.json's definition before edit. For example, add Garden with kind place under regions and append ["Tower","Garden"] to links. Keep the top-level tick and revision intact so stale drafts fail. The state and propagation fields are observational. Applying an unchanged definition has no effect. A bare definition is also accepted with an optional expected author revision. With no version specified a bare definition replaces the latest one.
+
+Use create prime for Bellwater, Violet and RIVER. Use create FILE.json to start from an exported layout. Use play for an interactive session. Look returns local state. Inspect includes the full author definition. The terminal form is SAVE COMMAND. File inputs accept - for stdin. For example, after entering Tower, run
+
+    echo '{"op":"learn","from":"Bea","skill":"dispatch"}' | npx --no-install mojulo-world port execute -
+
+Execute accepts one action. For a conditional action, pass {"tick":2,"revision":0,"action":{"op":"walk","to":"Quay"}} using the actual observed tick and revision. Execute returns the updated inspection including the transition trace. Each one-shot invocation opens a fresh session. Errors return nonzero status and JSON on stderr.
+
+Render writes a new standalone SVG. Optional arguments after the filename are a linked exit and camera angle in degrees. Export writes a new JSON definition with no progress or host credentials. Review authored content before sharing. Export --private creates a new resumable directory including the active regional databases and Bellwater supervisor credential when present. Keep it private. Never upload it as a public project. Use a separate destination outside the save with a trusted parent. Neither export is an executable browser build.

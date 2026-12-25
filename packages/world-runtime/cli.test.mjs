@@ -1,0 +1,63 @@
+import assert from 'node:assert/strict'
+import { execFileSync,spawnSync } from 'node:child_process'
+import { mkdtempSync, readFileSync, writeFileSync, rmSync, existsSync } from 'node:fs'
+import { join } from 'node:path'
+import { tmpdir } from 'node:os'
+import { fileURLToPath } from 'node:url'
+
+const cwd=mkdtempSync(join(tmpdir(),'CLI outside checkout '))
+try {
+  const pack=JSON.parse(execFileSync(process.execPath,[fileURLToPath(new URL('./pack.mjs',import.meta.url)),cwd],{cwd}))
+  writeFileSync(join(cwd,'package.json'),'{"private":true}')
+  execFileSync('npm',['install','--offline','--ignore-scripts','--no-audit','--no-fund',pack.archive],{cwd})
+  const bin=join(cwd,'node_modules','.bin','mojulo-world')
+  function run(args,input,fail=false){
+    const p=spawnSync(bin,args,{cwd,encoding:'utf8',input:JSON.stringify(input),env:{...process.env,NODE_PATH:''}})
+    assert.equal(p.status,fail?1:0,p.stderr||p.error?.message)
+    return fail?JSON.parse(p.stderr).error:JSON.parse(p.stdout)
+  }
+  assert.equal(execFileSync(bin,['--version'],{cwd,encoding:'utf8'}).trim(),pack.version)
+  const ref='My harbour'
+  const cli=(...args)=>run([ref,...args])
+  cli('create','harbour')
+  const draft=cli('inspect')
+  draft.definition.regions.Garden='place'
+  draft.definition.links.push(['Tower','Garden'])
+  writeFileSync(join(cwd,'draft.json'),JSON.stringify(draft))
+  const edited=cli('edit','draft.json')
+  assert.equal(edited.tick,0)
+  assert.equal(edited.revision,1)
+  assert.match(run([ref,'edit','draft.json'],null,true),/Stale revision/)
+  assert.match(run([ref,'walk','Tower'],null,true),/Requires signals/)
+  cli('render','before.svg','Tower')
+  const action={tick:0,revision:1,action:{op:'learn',from:'Ren',skill:'signals'}}
+  const learned=run([ref,'execute','-'],action)
+  assert.deepEqual(learned.propagation.changed,['Tower:enter'])
+  assert.match(run([ref,'execute','-'],action,true),/Stale tick/)
+  cli('render','after.svg','Tower','32')
+  const read=file=>readFileSync(join(cwd,file),'utf8')
+  assert.notEqual(read('before.svg'),read('after.svg'))
+  assert.match(run([ref,'render','after.svg'],null,true),/EEXIST/)
+  cli('walk','Tower')
+  cli('learn','Bea','dispatch')
+  cli('walk','Desk')
+  cli('offer','W')
+  cli('export','layout.json')
+  const fresh=run(['fresh','create','layout.json'])
+  assert.equal(fresh.tick,0)
+  assert.deepEqual(fresh.context.skills,[])
+  assert.deepEqual(JSON.parse(read('layout.json')),draft.definition)
+  writeFileSync(join(cwd,ref,'unrelated.txt'),'exclude me')
+  cli('export','--private','continued')
+  assert.equal(existsSync(join(cwd,'continued','unrelated.txt')),false)
+  assert.deepEqual(run(['continued','inspect']),cli('inspect'))
+  assert.match(run([ref,'export','--private','continued'],null,true),/EEXIST/)
+  run(['continued','accept','W'])
+  assert.equal(cli('look').local.rev,1)
+  run(['prime','create'])
+  run(['prime','export','--private','bell'])
+  run(['bell','review'])
+  assert.ok(run(['bell','walk','V']).local.pilot)
+  assert.equal(run(['prime','look']).local.reviews,0)
+  console.log('PASS installed binary, edits, stale guards, renders, both exports and independent resume',pack.integrity)
+} finally { rmSync(cwd,{recursive:true,force:true}) }

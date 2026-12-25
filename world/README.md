@@ -1,4 +1,4 @@
-# Prime World runtime · Phase 06A
+# Prime World runtime · Phase 06B
 
 From the repository root with Node 24 and Python 3.12 (python3 or PYTHON), run
 
@@ -145,3 +145,7 @@ From the repository root, build and test the package with Node 24 and npm.
 The first command stages a fixed set of runtime sources in a fresh temporary directory and reports the tarball path, file count, version and integrity. The second builds its own archive, installs it offline into a temporary consumer and checks the public interface, all three native services, rendering and save exchange with this checkout. It needs Python 3.12 for Bellwater.
 
 The [consumer guide](../packages/world-runtime/README.md) covers installation and usage. Version and exports live in [package.template.json](../packages/world-runtime/package.template.json). The package entry point resolves its files inside the staged distribution. Install the generated tarball, not the source template directory. Use a new prerelease version and update the example filename when changing the distribution. No registry publish or change to the control package is part of this build.
+
+## Phase 06B · Installed CLI
+
+The same npm tarball includes mojulo-world. See the [terminal walkthrough](../packages/world-runtime/README.md#terminal) for shell commands, draft checks, conditional actions and export boundaries. The source entry point remains node world/cli.mjs SAVE COMMAND. Run node packages/world-runtime/cli.test.mjs to exercise the installed npm binary in a temporary offline consumer, including independently resumed RIVER and Bellwater copies.

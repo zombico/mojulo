@@ -1,11 +1,24 @@
-import {readFileSync,writeFileSync} from 'node:fs'
+#!/usr/bin/env node
+import {snapshot} from './snapshot.mjs'
+
+import {existsSync,readFileSync,writeFileSync} from 'node:fs'
 import {createWorld,openWorld} from './index.mjs'
 import {createInterface} from 'node:readline/promises'
 const [save,...args]=process.argv.slice(2)
-const help=`node world/cli.mjs SAVE COMMAND
-render NEW.svg [EXIT] | init [FILE.json] | look | play | walk REGION | learn FROM SKILL | review | step DESTINATION | pilot
-offer W|E | accept W|E | turn W|E | report NAME 0|1
-In play, type help or quit. B Bellwater / V Violet Channel / R RIVER`
+const metadata=new URL('../package.json',import.meta.url)
+const read=file=>JSON.parse(readFileSync(file==='-'?0:file,'utf8'))
+const version=read(existsSync(metadata)?metadata:new URL('../packages/world-runtime/package.template.json',import.meta.url)).version
+const help=`mojulo-world SAVE COMMAND
+  create [harbour|prime|FILE.json]   Create a save once (alias: init)
+  inspect | look | play             Full inspection, resident view or interactive shell
+  edit FILE.json [REVISION]         Replace definition or apply an edited inspection
+  execute FILE.json                 Run one action, or {tick,revision,action}
+  render NEW.svg [EXIT] [ANGLE]     Capture a view without spending a turn
+  export NEW.json                   Reusable definition without progress
+  export --private NEW_DIRECTORY    Resumable copy including private host files
+  walk REGION | learn FROM SKILL | review | step DESTINATION | pilot
+  offer W|E | accept W|E | turn W|E | report NAME 0|1
+Use - for JSON input on stdin. Type help or quit in play.`
 function command([op,x,y],s){
  const n={learn:2,walk:1,step:1,review:0,pilot:0,offer:1,accept:1,turn:1,report:2}
  if(!Object.hasOwn(n,op)||n[op]!==Number(x!==undefined)+Number(y!==undefined)) throw Error(help)
@@ -19,18 +32,54 @@ function command([op,x,y],s){
  }
  return x?{op,tick,to:x}:{op,tick}
 }
+function checkVersion(world,input) {
+  if(input.tick!==world.current.tick)throw Error('Stale tick')
+  if(input.revision!==world.revision)throw Error('Stale revision')
+}
+const print=value=>console.log(JSON.stringify(value))
+const write=(file,data)=>writeFileSync(file,data,{flag:'wx',mode:0o600})
 async function main(){
- if(!save||save==='--help'||!args.length)return console.log(help)
- const init=args[0]==='init'
- if(init && args.length>2) throw Error(help)
- const world=init?createWorld(save,args[1]?JSON.parse(readFileSync(args[1],'utf8')):undefined):openWorld(save)
- async function render([,file,focus,...extra]){
-  if(!file?.endsWith('.svg')||extra.length)throw Error(help)
-  const {svg}=await world.render({focus})
-  writeFileSync(file,svg,{flag:'wx'})
-  console.log(JSON.stringify({file,tick:world.current.tick}))
+ if(save==='--version')return console.log(version)
+ if(!save||save==='--help')return console.log(help)
+ const [op,file,extra]=args
+ if(!op)throw Error(help)
+ if(op==='init'||op==='create'){
+   if(args.length>2)throw Error(help)
+   const definition=file==='harbour'?read(new URL('./harbour.json',import.meta.url)):
+     file===undefined||file==='prime'?undefined:read(file)
+   return print(createWorld(save,definition).current)
  }
- if(args[0]==='render') return render(args)
+ const world=openWorld(save)
+ const inspect=()=>({tick:world.current.tick,revision:world.revision,
+   definition:world.constitution,state:world.current,propagation:world.propagation})
+ if(op==='inspect'&&args.length===1)return print(inspect())
+ if(op==='edit'&&file&&args.length<=3){
+   const input=read(file)
+   if(input?.definition)checkVersion(world,input)
+   if(extra!==undefined&&extra!==String(world.revision))throw Error('Stale revision')
+   world.edit(input?.definition??input)
+   return print(inspect())
+ }
+ if(op==='execute'&&args.length===2){
+   const input=read(file)
+   if(input?.action)checkVersion(world,input)
+   world.act(input?.action??input)
+   return print(inspect())
+ }
+ if(op==='export'){
+   if(file==='--private'&&args.length===3)return print(await snapshot(save,extra))
+   if(args.length!==2||!file.endsWith('.json'))throw Error(help)
+   write(file,JSON.stringify(world.constitution,null,2)+'\n')
+   return print({file,revision:world.revision})
+ }
+ async function render([,file,focus,degrees,...more]){
+   if(!file?.endsWith('.svg')||more.length)throw Error(help)
+   const angle=degrees===undefined?undefined:Number(degrees)
+   const {svg}=await world.render({focus,angle})
+   write(file,svg)
+   print({file,tick:world.current.tick})
+ }
+ if(op==='render')return render(args)
  let s=world.current
  function act(words){
   if(words.length>3)throw Error(help)
@@ -38,9 +87,10 @@ async function main(){
   else s=world.act(command(words,s))
  }
  if(args[0]!=='play'){
-  if(!init && (args.length!==1||args[0]!=='look'))act(args)
+  if(args.length!==1||op!=='look')act(args)
   return console.log(JSON.stringify(s))
  }
+ if(args.length!==1)throw Error(help)
  const rl=createInterface({input:process.stdin,output:process.stdout})
  console.log(help)
  try{
@@ -50,6 +100,7 @@ async function main(){
    console.dir(s.local,{depth:null})
    const line=(await rl.question('world > ')).trim()
    if(line==='quit')break
+   if(line==='inspect'){print(inspect());continue}
    if(line==='help'){console.log(help);continue}
    try{const words=line.split(/\s+/); if(words[0]==='render')await render(words);else act(words)}catch(e){console.error(e.message)}
   }
