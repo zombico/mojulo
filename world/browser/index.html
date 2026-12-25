@@ -13,17 +13,17 @@ canvas{width:100%;border-radius:12px;display:block;margin:15px 0}textarea,pre{wi
 [hidden]{display:none}body.busy{pointer-events:none;opacity:.8}@media(max-width:800px){main{grid-template-columns:1fr}body{padding:16px}}
 </style>
 <header><div><small>MOJULO &nbsp; / &nbsp; LOCAL RUNTIME</small><h1>Prime World</h1></div>
-<div class="row"><label for="saves">ON THIS DEVICE</label><select id="saves"></select><button id="load">Open</button></div></header>
-<nav><input type="text" aria-label="New save name" id="name" placeholder="save-name">
+<div class="row" id="library"><label for="saves">ON THIS DEVICE</label><select id="saves"></select><button id="load">Open</button></div></header>
+<nav id="setup"><input type="text" aria-label="New save name" id="name" placeholder="save-name">
 <select id="template" aria-label="Starting constitution"><option>Harbour · Iva</option><option>Prime · Bellwater</option></select>
 <button class="primary" id="create">Create world</button><button id="import">Import JSON</button><input hidden id="file" type="file" accept=".json"></nav>
-<p id="status" role="status">Name a new save or import a checkpoint. Each successful action saves locally.</p>
+<p hidden id="storage"></p><p id="status" role="status">Name a new save or import a checkpoint. Each successful action saves locally.</p>
 <div id="play" hidden><main><section>
 <div class="row"><h2 id="place"></h2><small id="time"></small></div>
 <canvas id="frame" width="1200" height="620" aria-label="Resident view"></canvas>
 <div class="row"><button id="rotate">Rotate 45°</button><select id="focus" aria-label="Look toward"></select><span id="detail"></span></div>
 <p id="captions"></p></section>
-<aside><small id="resident"></small><h2>Actions</h2><div id="actions"></div><p id="skills"></p><button id="export">Download checkpoint</button></aside>
+<aside><small id="resident"></small><h2>Actions</h2><div id="actions"></div><p id="skills"></p><button class="primary" id="html">Save playable HTML</button> <button id="export">Download checkpoint</button></aside>
 </main>
 <details><summary>CONSTITUTION</summary><textarea id="draft" aria-label="Constitution JSON" spellcheck="false"></textarea>
 <button id="apply" class="primary">Apply edit</button> <button id="reset">Discard edit</button></details>

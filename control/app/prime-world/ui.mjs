@@ -28,7 +28,7 @@ textarea{height:380px;margin:12px 0}#view{margin:12px 0}#status{color:#436669}ma
 <section id="work" hidden>
 <div class="grid"><div><img id="frame" alt="Current harbour view">
 <div class="row" id="view"><label>Look toward <select id="focus"></select></label>
-<button id="rotate">Rotate view</button><a id="download" download="prime-world.svg">Save frame</a><button id="portable">Browser checkpoint</button></div>
+<button id="rotate">Rotate view</button><a id="download" download="prime-world.svg">Save frame</a><button id="portable">Browser checkpoint</button><button id="html">Save playable HTML</button></div>
 <small id="status"></small></div>
 <aside><h2 id="where"></h2><div id="facts"></div><h3>Actions</h3><div id="actions"></div>
 <h3>Last consequence</h3><div id="effects"></div></aside></div>
@@ -119,13 +119,14 @@ async function request(cmd,label){
       body:JSON.stringify({ref:current?.ref,tick:current?.state.tick,revision:current?.revision,...cmd})})
     const data=await response.json()
     if(!response.ok)throw Error(data.error||'Could not load the world')
-    if(cmd.op==='checkpoint'){
+    if(cmd.op==='checkpoint'||cmd.op==='html'){
+      const html=cmd.op==='html'
       const link=document.createElement('a')
-      link.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}))
-      link.download=current.ref+'.json'
+      link.href=URL.createObjectURL(new Blob([html?data.html:JSON.stringify(data)],{type:html?'text/html':'application/json'}))
+      link.download=current.ref+(html?'.html':'.json')
       link.click()
       setTimeout(()=>URL.revokeObjectURL(link.href),1000)
-      tell('Import this checkpoint into a new local browser save.')
+      tell(html?'Open the downloaded HTML to play offline.':'Import this checkpoint into a new local browser save.')
       return
     }
     if(cmd.op==='list'){
@@ -145,6 +146,7 @@ async function request(cmd,label){
 }
 $('create').onsubmit=e=>{e.preventDefault();return request({op:'create',ref:$('name').value},'Entered as Iva')}
 $('saves').onchange=e=>{if(e.target.value)request({op:'open',ref:e.target.value},'Returned')}
+$('html').onclick=()=>current&&request({op:'html'})
 $('portable').onclick=()=>current&&request({op:'checkpoint'})
 $('reload').onclick=()=>request({op:'open'},'Reloaded')
 $('focus').onchange=()=>request({op:'open',focus:$('focus').value,angle},'View updated')

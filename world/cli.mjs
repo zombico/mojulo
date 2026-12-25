@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import {exportHTML} from './standalone.mjs'
 import {checkpoint} from './host.mjs'
 import {snapshot} from './snapshot.mjs'
 
@@ -16,6 +17,7 @@ const help=`mojulo-world SAVE COMMAND
   execute FILE.json                 Run one action, or {tick,revision,action}
   render NEW.svg [EXIT] [ANGLE]     Capture a view without spending a turn
   export NEW.json                   Reusable definition without progress
+  export NEW.html                   Playable offline file with current progress
   export --browser NEW.json         Resumable local browser checkpoint
   export --private NEW_DIRECTORY    Resumable copy including private host files
   walk REGION | learn FROM SKILL | review | step DESTINATION | pilot
@@ -69,6 +71,10 @@ async function main(){
    return print(inspect())
  }
  if(op==='export'){
+   if(args.length===2&&file.endsWith('.html')){
+     write(file,exportHTML(save))
+     return print({file,format:'html'})
+   }
    if(file==='--browser'&&args.length===3&&extra.endsWith('.json')){
      const data=checkpoint(save)
      write(extra,JSON.stringify(data))

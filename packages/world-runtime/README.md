@@ -4,7 +4,7 @@ An ESM library for trusted local Node.js applications. Requires Node 24 or later
 
 Install the local archive from your project directory.
 
-    npm install --offline ./mojulo-world-runtime-4.0.0-alpha.3.tgz
+    npm install --offline ./mojulo-world-runtime-4.0.0-alpha.4.tgz
 
 Save this example as start.mjs and run node start.mjs once in a new directory.
 
@@ -67,3 +67,14 @@ Render writes a new standalone SVG. Optional arguments after the filename are a 
 Run `mojulo-world-browser ./prime-browser` to build the static viewer and runtime in a new directory.
 Serve that directory on localhost or HTTPS. Use `mojulo-world SAVE export --browser NEW.json` to
 resume a copy of a saved world there. See world/browser/README.md for the browser API and limits.
+
+## Single-file export · Phase 06E
+
+    mojulo-world SAVE export World.html
+
+The destination must be new. The library equivalent is
+`import {exportHTML} from '@mojulo/world-runtime'` followed by
+`const html = exportHTML(saveDirectory)`. This synchronous operation reads one
+committed checkpoint and embeds the local player. Share the HTML alone.
+The recipient can open it in a modern browser without installing Mojulo.
+See world/browser/README.md for local persistence and portability.

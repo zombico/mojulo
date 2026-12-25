@@ -49,15 +49,15 @@ export function listWorlds(){
   return Array.from({length:localStorage.length},(_,i)=>localStorage.key(i))
     .filter(k=>k?.startsWith(prefix)).map(k=>k.slice(prefix.length)).sort()
 }
-async function session(ref,initial){
+async function session(ref,initial,store=localStorage,locks=navigator.locks){
   if(!/^[a-z][a-z0-9-]{0,39}$/.test(ref))throw Error('Choose a lowercase save name starting with a letter')
-  if(!navigator.locks)throw Error('Use localhost or HTTPS with Web Locks')
+  if(!locks)throw Error('Use localhost or HTTPS with Web Locks')
   const key=prefix+ref, projection=bifrost()
   let seen,result
   function run(c,seed){
     validateCommand(c)
-    return navigator.locks.request(key,async()=>{
-      const raw=localStorage.getItem(key)
+    return locks.request(key,async()=>{
+      const raw=store.getItem(key)
       if(seed&&raw!==null)throw Error('Save already exists')
       if(!seed&&raw===null)throw Error('Missing save')
       if(c.op!=='look'&&raw!==seen)throw Error('Stale view. Reload before continuing.')
@@ -78,7 +78,7 @@ async function session(ref,initial){
         const out=executeTurn(s,c,k=>k,project,(_,cmd)=>bellService(s,cmd),(_,cmd)=>river(s,cmd))
         const {definition,authorRevision,tick,at,who,learned,walk,guidedSteps,bell,desk}=s
         const next=JSON.stringify({format,definition,authorRevision,tick,at,who,learned,walk,guidedSteps,bell,desk})
-        if(seed||c.op!=='look')localStorage.setItem(key,next)
+        if(seed||c.op!=='look')store.setItem(key,next)
         seen=seed||c.op!=='look'?next:raw
         return out
       })
@@ -114,4 +114,26 @@ export async function createWorld(ref,input=primeWorld()){
     who:has(d,'bellwater')?crypto.randomUUID().replaceAll('-','').slice(0,16):d.resident,
     learned:[],walk:['slip'],guidedSteps:0,bell:has(d,'bellwater')?initialBell():null,
     desk:has(d,'river')?{rev:0,keeper:'E',water:'E',pending:null,accounts:accounts()}:null})
+}
+
+// File URLs have browser-specific storage policies. Keep play available even
+// when writes are denied and make the portable save path explicit in the UI.
+export async function openFile({id,checkpoint}){
+  let store,locks
+  try{
+    locks=navigator.locks
+    if(!locks)throw Error()
+    store=localStorage
+    const probe=prefix+id+':probe'
+    store.setItem(probe,'1')
+    store.removeItem(probe)
+  }catch{
+    let value=null
+    const memory={getItem:()=>value,setItem:(_,next)=>{value=next}}
+    const single={request:(_,fn)=>fn()}
+    return {world:await session(id,checkpoint,memory,single),persistent:false}
+  }
+  const world=await locks.request('open:'+id,()=>session(id,
+    store.getItem(prefix+id)===null?checkpoint:undefined,store,locks))
+  return {world,persistent:true}
 }

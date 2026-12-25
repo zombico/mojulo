@@ -55,3 +55,32 @@ With Node 24 from the repository root run
 `mojulo-world-browser ./prime-browser`. Choose a new output directory.
 Run `node world/browser/test.mjs` from source for Node/browser parity tests
 with the native runtime prerequisites installed.
+
+## Standalone HTML · Phase 06E
+
+The studio and the local browser player both offer **Save playable HTML**.
+The CLI equivalent is `mojulo-world SAVE export World.html`. Apply any
+constitution edits first. The studio and CLI export the committed save.
+The local browser player exports the last turn in the open view.
+
+Open the downloaded file directly in a current browser. No other files,
+server or network connection are needed. The player includes the constitution,
+resident progress, laws, regional services and renderer. Bellwater geometry
+is included only when the constitution contains Bellwater. The file contains
+public progress, so share it only with people who should see those details.
+As with any executable file, only open HTML from a trusted source.
+
+A file never silently rewrites itself. When local storage and Web Locks are
+available the browser autosaves under an identifier unique to that export.
+Open the same file in the same browser profile to resume. File storage policies
+vary. Duplicate files can share a save if the browser gives them the same
+storage area. Reload after a stale view warning. When storage is blocked or
+Web Locks are absent the player displays a temporary-session warning.
+
+Use **Save playable HTML** again to embed the current turn in a new independent
+file before moving devices, clearing storage, closing a temporary session or
+sharing new progress. Sending the original file sends its original snapshot.
+The JSON checkpoint download remains available for import into the hosted player.
+
+Run `node world/browser/standalone.test.mjs` from source to execute the HTML's
+inline loader and blob modules under Node 24 with a DOM adapter and no network.

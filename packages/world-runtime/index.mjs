@@ -5,3 +5,4 @@ const read = file => JSON.parse(readFileSync(new URL(file, import.meta.url), 'ut
 export const version = read('./package.json').version
 const harbour = read('./world/harbour.json')
 export const harbourWorld = () => structuredClone(harbour)
+export {exportHTML} from './world/standalone.mjs'

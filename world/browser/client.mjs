@@ -1,4 +1,4 @@
-import {createWorld,openWorld,restoreWorld,listWorlds,harbour,primeWorld} from './runtime.mjs'
+import {openFile,createWorld,openWorld,restoreWorld,listWorlds,harbour,primeWorld} from './runtime.mjs'
 const el=id=>document.getElementById(id)
 const show=(id,value)=>el(id).textContent=value
 const pretty=x=>JSON.stringify(x,null,2)
@@ -110,4 +110,35 @@ el('apply').onclick=()=>run(async()=>{
   el('reset').onclick()
   await draw('Constitution saved')
 })
-run(saves)
+const filePlayer=globalThis.mojuloFile
+el('html').onclick=()=>run(async()=>{
+  const data=w.checkpoint()
+  let html
+  if(filePlayer)html=filePlayer.save(data)
+  else{
+    const {standalone}=await import('./portable.mjs')
+    const response=await fetch('./player.json')
+    if(!response.ok)throw Error('Player bundle unavailable')
+    html=standalone(await response.json(),data)
+  }
+  const link=document.createElement('a')
+  link.href=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'}))
+  link.download=ref+'-turn-'+data.tick+'.html'
+  link.click()
+  setTimeout(()=>URL.revokeObjectURL(link.href),30000)
+  show('status','Playable copy created at turn '+data.tick)
+})
+if(filePlayer){
+  el('setup').hidden=el('library').hidden=true
+  show('status','Opening saved world…')
+  await run(async()=>{
+    const {world,persistent}=await openFile(filePlayer)
+    w=world
+    ref=w.constitution.resident
+    el('draft').value=pretty(w.constitution)
+    el('storage').hidden=false
+    show('storage',persistent?'Progress saves in this browser. Save playable HTML to carry it with you.':
+      'Temporary session. Choose Save playable HTML before closing to keep your progress.')
+    await draw('Offline')
+  })
+}else run(saves)

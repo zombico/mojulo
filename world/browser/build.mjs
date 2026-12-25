@@ -24,7 +24,7 @@ const masks=JSON.parse(execFileSync(process.execPath,[join(root,base,'geometry/l
 const files=['LICENSE','NOTICE','docs/pcb-04/engine.mjs','control/lib/world/contracts.js',
   'research/cascade/start/settlement.json','research/cascade/violet.mjs','research/pcb-integration-01/site.mjs',
   'world/harbour.json',...['bifrost','constitution','earth','indra','pixels','river-rules','scene','sky','turn',
-  'browser/runtime','browser/client','browser/bell'].map(file=>'world/'+file+'.mjs')]
+  'browser/portable','browser/runtime','browser/client','browser/bell'].map(file=>'world/'+file+'.mjs')]
 mkdirSync(dest)
 for(const name of files){
   mkdirSync(dirname(join(dest,name)),{recursive:true})
@@ -40,3 +40,30 @@ const {t,c}=make([])
 const bytes=Buffer.concat([Buffer.from(new Float64Array(t).buffer),Buffer.from(new Float64Array(c).buffer)])
 writeFileSync(join(dest,'world/browser/mesh.mjs'),'export const count='+t.length+';export const data="'+gzipSync(bytes).toString('base64')+'"')
 console.log(dest)
+
+// Resolve the closed module graph once. The file loader only substitutes local
+// blob URLs and leaves ESM parsing and module identity to the browser.
+function bundle(){
+  const read=file=>readFileSync(join(dest,file),'utf8')
+  const modules={}
+  function visit(name){
+    if(Object.hasOwn(modules,name))return
+    const raw=read(name)
+    modules[name]=null
+    if(name.endsWith('.json')){
+      modules[name]='export default JSON.parse('+JSON.stringify(raw)+')'
+      return
+    }
+    modules[name]=raw.replace(/(\bfrom\s*|\bimport\s*\(\s*)['"](\.[^'"]+)['"](?: with \{type:'json'\})?/g,(_,prefix,path)=>{
+      const dep=new URL(path,'https://local/'+name).pathname.slice(1)
+      visit(dep)
+      return prefix+"'@embedded/"+dep+"'"
+    })
+  }
+  visit('world/browser/client.mjs')
+  const shell=read('index.html').replace('<script type="module" src="./world/browser/client.mjs"></script>','<!--entry-->')
+  if(!shell.includes('<!--entry-->'))throw Error('Missing player entry')
+  const notices=['LICENSE','NOTICE','THREE-LICENSE'].map(read)
+  return {shell,modules,notices}
+}
+writeFileSync(join(dest,'player.json'),JSON.stringify(bundle()))
