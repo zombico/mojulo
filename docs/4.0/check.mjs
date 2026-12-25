@@ -89,7 +89,7 @@ if (process.argv.includes('--consolidated')) {
   run('research/1223-bellwater/', python, '-B', 'test.py')
   run('research/1224-consolidated/', python, '-B', 'check-gravity.py')
   run('research/cascade/', 'bash', 'check.sh')
-  run('world/', node, 'test.mjs')
+  run('world/', node, 'verify.mjs', '--control', '--pcb')
   run('research/1223-game-payload/', node, 'replay.mjs')
   console.log('Consolidated 4.0 research checks passed.')
 }

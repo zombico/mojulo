@@ -4,7 +4,7 @@ An ESM library for trusted local Node.js applications. Requires Node 24 or later
 
 Install the local archive from your project directory.
 
-    npm install --offline ./mojulo-world-runtime-4.0.0-alpha.13.tgz
+    npm install --offline ./mojulo-world-runtime-4.0.0-alpha.14.tgz
 
 Save this example as start.mjs and run node start.mjs once in a new directory.
 
@@ -343,3 +343,15 @@ Same-cost materials addressing the same symptom can combine. Products
 inherit mass and strength and become shared inputs. Serving consumes
 a lot. Splitting restores the original two inputs. Production history,
 techniques and ancestry survive export and return. Use alpha.13 or later.
+
+## Phase 15 · Core catalogue (alpha.14)
+
+List the same templates and action names used by the operator tool, Studio and browser.
+
+    import { templateNames, templateWorld, actionNames } from '@mojulo/world-runtime'
+    console.log(templateNames, actionNames)
+    const definition = templateWorld('inheritance')
+
+Each call returns an independent definition. Existing named factories still work.
+The CLI accepts the same template names. Installing this package does not install
+the Studio application or convert 3.3 sketch references into world saves.

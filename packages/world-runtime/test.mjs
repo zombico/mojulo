@@ -26,6 +26,12 @@ try {
     `])
   }
   consumer(`
+    import * as api from '@mojulo/world-runtime'
+    for(const name of api.templateNames){
+      const definition=api.templateWorld(name)
+      assert.deepEqual(definition,api[name+'World']())
+      assert.deepEqual(constitute(definition),definition)
+    }
     const d=harbourWorld()
     d.links.pop()
     assert.equal(harbourWorld().links.length,2)

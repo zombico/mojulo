@@ -1,3 +1,4 @@
+import {actionNames} from '../../control/lib/world/catalogue.mjs'
 import {perspective} from '../attention.mjs'
 import {initialBody} from '../stand.mjs'
 import {zawarudo,counters} from '../time.mjs'
@@ -83,7 +84,7 @@ async function session(ref,initial,store=localStorage,locks=navigator.locks){
     checkpoint(){return JSON.parse(seen)},
     look:()=>run({op:'look'}),
     async act(action){
-      if(!['walk','review','step','pilot','river','learn','wait','start','spin','split','attend','observe','teach','fit','ring','train'].includes(action?.op))throw Error('Invalid action')
+      if(!actionNames.includes(action?.op))throw Error('Invalid action')
       return run({tick:result.state.tick,...structuredClone(action),expectedRevision:result.revision})
     },
     async edit(input){

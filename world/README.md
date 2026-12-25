@@ -1,4 +1,8 @@
-# Prime World runtime · Phase 14
+# Prime World runtime · Phase 15
+
+Start with the [core integration audit](../docs/4.0/CORE-AUDIT.md) for the 1224 and 3.3 comparison. Run `node world/audit.mjs` for live template and host parity or `node world/verify.mjs --pcb` for the focused suite. Add `--control` after installing control dependencies.
+
+Use `templateNames`, `templateWorld(name)` and `actionNames` from world/index.mjs to enumerate entry points. Existing named factories are preserved.
 
 From the repository root with Node 24 and Python 3.12 (python3 or PYTHON), run
 
@@ -120,7 +124,7 @@ Run node world/manifestation.test.mjs for pixel, authority and recovery checks.
 
 Use Node 24, Python 3.12 and the existing control dependencies in a full source checkout. Start the studio from control with npm run dev. On Workshop Home open Prime World, or visit /prime-world on the same studio origin. Use the local operator account when authentication is enabled.
 
-1. Give the save a short lowercase name and select Enter as Iva. New saves use harbour.json.
+1. Give the save a short lowercase name and choose Harbour and select Create world.
 2. Expand Inspect and edit constitution. Remove the signals requirement, apply the edit and check that the Tower signal changes. Restore the requirement before continuing. Neither edit spends a turn.
 3. Learn signals from Ren. Walk to Tower. Learn dispatch from Bea. Walk to Desk and offer W. The action panel shows shared skill checks. RIVER itself validates the keeper, side and request.
 4. Add a place in regions and link it to Tower in links. Apply edit. Leave the workshop and reopen the same entry under Saved worlds or bookmark /prime-world?ref=harbour for the default name.
@@ -191,7 +195,7 @@ For example, inspect port, add Garden with kind place to definition.regions, app
 
 The worker opens a fresh session per call. The trace for act covers that operation. Persistent state is shared on disk, and the next inspection observes committed changes. The operator-only restriction matches the studio because these saves do not have sketch-level workshop scoping. Granting a delegate the game pack alone does not grant this tool.
 
-The worker uses the source runtime in a checkout. A control installation built from this branch without the checkout must also have @mojulo/world-runtime 4.0.0-alpha.2 resolvable from the control package. Installing the runtime alone does not update an existing MCP server. No plugin or registry publishing is implied.
+The worker uses the source runtime in a checkout. A control installation built from this branch without the checkout must also have @mojulo/world-runtime 4.0.0-alpha.14 resolvable from the control package. Installing the runtime alone does not update an existing MCP server. No plugin or registry publishing is implied.
 
 Run node world/agents.test.mjs with the full control dependencies installed to exercise the registered tool, HTTP handler, pack, plan executor, studio round trip, stale writers and delegate rejection against a temporary database.
 

@@ -1,16 +1,9 @@
-import inheritance from '../inheritance.json' with {type:'json'}
-import workshop from '../workshop.json' with {type:'json'}
-import market from '../market.json' with {type:'json'}
-import commons from '../commons.json' with {type:'json'}
+import {templateWorld} from '../templates.mjs'
 import {commonsSummary} from '../cosmos.mjs'
-import ferry from '../ferry.json' with {type:'json'}
 import {attentionSummary} from '../attention.mjs'
-import wharf from '../wharf.json' with {type:'json'}
 import {bodySummary,physicalBlock} from '../stand.mjs'
 import {notebook} from '../sati.mjs'
-import school from '../school.json' with {type:'json'}
-import living from '../settlement.json' with {type:'json'}
-import {openFile,createWorld,openWorld,restoreWorld,listWorlds,harbour,primeWorld} from './runtime.mjs'
+import {openFile,createWorld,openWorld,restoreWorld,listWorlds} from './runtime.mjs'
 const el=id=>document.getElementById(id)
 const show=(id,value)=>el(id).textContent=value
 const pretty=x=>JSON.stringify(x,null,2)
@@ -144,7 +137,7 @@ async function enter(name,open){
   await draw('Saved locally')
 }
 el('load').onclick=()=>run(()=>enter(el('saves').value,openWorld))
-el('create').onclick=()=>run(()=>enter(el('name').value,id=>createWorld(id,[harbour,primeWorld(),living,school,wharf,ferry,commons,market,workshop,inheritance][el('template').selectedIndex??0])))
+el('create').onclick=()=>run(()=>enter(el('name').value,id=>createWorld(id,templateWorld(el('template').value||'harbour'))))
 el('import').onclick=()=>el('file').click()
 el('file').onchange=()=>run(async()=>{
   const file=el('file').files[0]

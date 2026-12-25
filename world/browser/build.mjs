@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import {templateOptions} from '../../control/lib/world/catalogue.mjs'
 // Static, allowlisted client distribution. No save files or supervisor credentials.
 import {copyFileSync, mkdirSync, readFileSync, writeFileSync} from 'node:fs'
 import {dirname, join, resolve} from 'node:path'
@@ -23,14 +24,15 @@ const masks=JSON.parse(execFileSync(process.execPath,[join(root,base,'geometry/l
 }))
 const files=['LICENSE','NOTICE','docs/pcb-04/engine.mjs','control/lib/world/contracts.js',
   'research/cascade/start/settlement.json','research/cascade/violet.mjs','research/pcb-integration-01/site.mjs',
-  'world/harbour.json','world/inheritance.json','world/workshop.json','world/market.json','world/commons.json','world/ferry.json','world/wharf.json','world/school.json','world/settlement.json',...['production','cosmos','attention','stand','humanji','sati','time','bifrost','checkpoint','constitution','earth','indra','pixels','river-rules','scene','sky','turn',
+  'world/harbour.json','world/inheritance.json','world/workshop.json','world/market.json','world/commons.json','world/ferry.json','world/wharf.json','world/school.json','world/settlement.json','control/lib/world/catalogue.mjs',...['templates','production','cosmos','attention','stand','humanji','sati','time','bifrost','checkpoint','constitution','earth','indra','pixels','river-rules','scene','sky','turn',
   'browser/portable','browser/runtime','browser/client','browser/bell'].map(file=>'world/'+file+'.mjs')]
 mkdirSync(dest)
 for(const name of files){
   mkdirSync(dirname(join(dest,name)),{recursive:true})
   copyFileSync(join(root,name),join(dest,name))
 }
-copyFileSync(join(root,'world/browser/index.html'),join(dest,'index.html'))
+writeFileSync(join(dest,'index.html'),readFileSync(join(root,'world/browser/index.html'),'utf8')
+  .replace('<!--world-templates-->',templateOptions))
 copyFileSync(join(root,'world/browser/README.md'),join(dest,'README.md'))
 copyFileSync(join(root,base,'geometry/fixtures/base/LICENSE'),join(dest,'THREE-LICENSE'))
 writeFileSync(join(dest,'package.json'),'{"type":"module","private":true}')

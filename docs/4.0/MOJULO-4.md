@@ -6,6 +6,8 @@ This baseline preserves those relationships through edits. It combines world, ob
 
 ## Prime World runtime
 
+[Phase 15 integration audit](CORE-AUDIT.md) compares the 3.3 application, 1224 research and Phase 14. Run `node world/audit.mjs` to check the installed and source interfaces together.
+
 [Create, reopen and operate a persistent world](../../world/README.md) with Node 24 and Python. Run `node world/test.mjs` for the focused lifecycle checks.
 
 ## 1224 research consolidation

@@ -1,20 +1,7 @@
-import inheritance from './inheritance.json' with {type:'json'}
-export const inheritanceWorld=()=>structuredClone(inheritance)
-import workshop from './workshop.json' with {type:'json'}
-export const workshopWorld=()=>structuredClone(workshop)
-import market from './market.json' with {type:'json'}
-export const marketWorld=()=>structuredClone(market)
-import commons from './commons.json' with {type:'json'}
-export const commonsWorld=()=>structuredClone(commons)
-import ferry from './ferry.json' with {type:'json'}
-export const ferryWorld=()=>structuredClone(ferry)
+import {actionNames} from '../control/lib/world/catalogue.mjs'
+export * from './templates.mjs'
+export {templateNames,actionNames} from '../control/lib/world/catalogue.mjs'
 import {perspective} from './attention.mjs'
-import wharf from './wharf.json' with {type:'json'}
-export const wharfWorld=()=>structuredClone(wharf)
-import school from './school.json' with {type:'json'}
-export const schoolWorld=()=>structuredClone(school)
-import settlement from './settlement.json' with {type:'json'}
-export const livingWorld=()=>structuredClone(settlement)
 import {zawarudo} from './time.mjs'
 import { manifest } from './manifest.mjs'
 import { bifrost } from './bifrost.mjs'
@@ -43,7 +30,7 @@ function session(directory, op, definition) {
       return structuredClone(result.state)
     },
     act(action) {
-      if (!['walk','review','step','pilot','river','learn','wait','start','spin','split','attend','observe','teach','fit','ring','train'].includes(action?.op)) throw Error('Invalid action')
+      if (!actionNames.includes(action?.op)) throw Error('Invalid action')
       result = execute({tick:result.state.tick, ...action, expectedRevision:result.revision})
       return structuredClone(result.state)
     },

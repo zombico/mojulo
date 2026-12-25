@@ -1,11 +1,12 @@
 #!/usr/bin/env node
+import {actionFields} from '../control/lib/world/catalogue.mjs'
 import {importWorld} from './restore.mjs'
 import {exportHTML} from './standalone.mjs'
 import {checkpoint} from './host.mjs'
 import {snapshot} from './snapshot.mjs'
 
 import {existsSync,readFileSync,writeFileSync} from 'node:fs'
-import {createWorld,openWorld,inheritanceWorld,workshopWorld,marketWorld,commonsWorld,ferryWorld,wharfWorld,schoolWorld,livingWorld} from './index.mjs'
+import {createWorld,openWorld,templateNames,templateWorld} from './index.mjs'
 import {createInterface} from 'node:readline/promises'
 const [save,...args]=process.argv.slice(2)
 const metadata=new URL('../package.json',import.meta.url)
@@ -13,7 +14,7 @@ const read=file=>JSON.parse(readFileSync(file==='-'?0:file,'utf8'))
 const version=read(existsSync(metadata)?metadata:new URL('../packages/world-runtime/package.template.json',import.meta.url)).version
 const help=`mojulo-world SAVE COMMAND
   import FILE.html|FILE.json        Resume a checkpoint in a new save
-  create [harbour|prime|living|school|wharf|ferry|commons|market|workshop|inheritance|FILE.json]   Create a save once (alias: init)
+  create [${templateNames.join('|')}|FILE.json]   Create a save once (alias: init)
   inspect | look | play             Full inspection, resident view or interactive shell
   edit FILE.json [REVISION]         Replace definition or apply an edited inspection
   execute FILE.json                 Run one action, or {tick,revision,action}
@@ -31,28 +32,20 @@ const help=`mojulo-world SAVE COMMAND
   walk REGION | learn FROM SKILL | review | step DESTINATION | pilot
   offer W|E | accept W|E | turn W|E | report NAME 0|1
 Use - for JSON input on stdin. Type help or quit in play.`
-function command([op,x,y,z],s){
- if(op==='train'&&z)return {op,who:x,from:y,skill:z,tick:s.tick}
- if(op==='teach'&&z)return {op,from:x,to:y,question:z,tick:s.tick}
- if(z!==undefined)throw Error(help)
- const n={split:1,spin:1,attend:1,fit:2,ring:1,observe:2,wait:0,start:1,learn:2,walk:1,step:1,review:0,pilot:0,offer:1,accept:1,turn:1,report:2}
- if(!Object.hasOwn(n,op)||n[op]!==Number(x!==undefined)+Number(y!==undefined)) throw Error(help)
- const tick=s.tick
- if(op==='fit')return {op,who:x,body:y,tick}
- if(op==='ring')return {op,who:x,tick}
- if(op==='split')return {op,lot:x,tick}
- if(op==='spin')return {op,limit:Number(x),tick}
- if(op==='attend')return {op,who:x,tick}
- if(op==='observe')return {op,who:x,question:y,tick}
- if(op==='start')return {op,clock:x,tick}
- if(op==='learn')return {op,tick,from:x,skill:y}
- if(['offer','accept','turn','report'].includes(op)){
+function command([op,...values],s){
+ const {tick}=s
+ const [x,y]=values
+ const riverArgs={offer:1,accept:1,turn:1,report:2}
+ if(Object.hasOwn(riverArgs,op)){
+  if(values.length!==riverArgs[op])throw Error(help)
   if(s.context.kind!=='river') throw Error('Travel to RIVER first')
   if(op==='report'&&!['0','1'].includes(y)) throw Error(help)
   const fields=op==='report'?{who:x,value:y==='1'}:op==='accept'?{by:x}:{to:x}
   return {op:'river',tick,cmd:{op,rev:s.local.rev,...fields}}
  }
- return x?{op,tick,to:x}:{op,tick}
+ if(op==='river'||!Object.hasOwn(actionFields,op)||values.length!==actionFields[op].length)throw Error(help)
+ const fields=actionFields[op].map((key,i)=>[key,key==='limit'?Number(values[i]):values[i]])
+ return {op,tick,...Object.fromEntries(fields)}
 }
 function checkVersion(world,input) {
   if(input.tick!==world.current.tick)throw Error('Stale tick')
@@ -68,8 +61,7 @@ async function main(){
  if(op==='import'&&args.length===2)return print(importWorld(save,readFileSync(file,'utf8')).current)
  if(op==='init'||op==='create'){
    if(args.length>2)throw Error(help)
-   const definition=file==='inheritance'?inheritanceWorld():file==='workshop'?workshopWorld():file==='market'?marketWorld():file==='commons'?commonsWorld():file==='ferry'?ferryWorld():file==='wharf'?wharfWorld():file==='school'?schoolWorld():file==='living'?livingWorld():file==='harbour'?read(new URL('./harbour.json',import.meta.url)):
-     file===undefined||file==='prime'?undefined:read(file)
+   const definition=file===undefined?undefined:templateNames.includes(file)?templateWorld(file):read(file)
    return print(createWorld(save,definition).current)
  }
  const world=openWorld(save)

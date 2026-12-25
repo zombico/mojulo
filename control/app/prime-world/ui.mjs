@@ -1,3 +1,4 @@
+import {templateOptions} from '../../lib/world/catalogue.mjs'
 import {commonsSummary} from '../../../world/cosmos.mjs'
 import {attentionSummary} from '../../../world/attention.mjs'
 import {bodySummary,physicalBlock} from '../../../world/stand.mjs'
@@ -25,8 +26,8 @@ textarea{height:380px;margin:12px 0}#view{margin:12px 0}#status{color:#436669}ma
 <nav><a href="/">← Mojulo studio</a><small>World workshop</small></nav>
 <main><h1>Prime World</h1>
 <div class="row"><form id="create" class="row"><input id="name" aria-label="New world name" pattern="[a-z][a-z0-9\-]{0,39}" maxlength="40" required value="harbour">
-<select id="template" aria-label="World template"><option value="harbour">Harbour</option><option value="living">Living settlement</option><option value="school">River school</option><option value="wharf">Wharf · Within reach</option><option value="ferry">Ferry watch</option><option value="commons">Mill commons</option><option value="market">Open market</option><option value="workshop">Workshop</option><option value="inheritance">Material inheritance</option></select>
-<button class="primary">Enter as Iva</button></form>
+<select id="template" aria-label="World template">${templateOptions}</select>
+<button class="primary">Create world</button></form>
 <button id="bring">Import world</button><input id="returnFile" type="file" accept=".html,.json" hidden>
 <select aria-label="Saved worlds" id="saves"><option value="">Saved worlds</option></select>
 <button id="reload" hidden>Reload save</button></div>
@@ -218,7 +219,7 @@ $('returnFile').onchange=async()=>{
     await request({op:'import',ref,progress},'Resumed')
   }catch(e){tell(e.message,true)}
 }
-$('create').onsubmit=e=>{e.preventDefault();return request({op:'create',ref:$('name').value,template:$('template').value},'Entered as Iva')}
+$('create').onsubmit=e=>{e.preventDefault();return request({op:'create',ref:$('name').value,template:$('template').value||'harbour'},'World created')}
 $('saves').onchange=e=>{if(e.target.value)request({op:'open',ref:e.target.value},'Returned')}
 $('html').onclick=()=>current&&request({op:'html'})
 $('portable').onclick=()=>current&&request({op:'checkpoint'})

@@ -1,3 +1,7 @@
+import {actionFields} from '../control/lib/world/catalogue.mjs'
+const fields={init:[],look:[],edit:['tick','definition'],...Object.fromEntries(
+  Object.entries(actionFields).map(([op,args])=>[op,['tick',...args]])
+)}
 import {commons,choose,contribute} from './cosmos.mjs'
 import {attention,perspective,receipt} from './attention.mjs'
 import {requirePhysical,reconcile,applyBody} from './stand.mjs'
@@ -14,8 +18,6 @@ function check(test,message='Invalid command'){
   if(!test) throw Error(message)
 }
 export function validateCommand(c){
-  const fields={split:['tick','lot'],spin:['tick','limit'],attend:['tick','who'],fit:['tick','who','body'],ring:['tick','who'],train:['tick','who','from','skill'],observe:['tick','who','question'],teach:['tick','from','to','question'],wait:['tick'],start:['tick','clock'],edit:['tick','definition'],learn:['tick','from','skill'],look:[],init:[],walk:['tick','to'],step:['tick','to'],review:['tick'],
-                river:['tick','cmd'],pilot:['tick']}
   check(typeof c?.op==='string' && Object.hasOwn(fields,c.op))
   const keys=['look','init'].includes(c.op)?fields[c.op]:[...fields[c.op],'expectedRevision']
   check(Object.keys(c).length===1+keys.length && keys.every(k=>Object.hasOwn(c,k)))

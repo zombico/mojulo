@@ -1,3 +1,12 @@
+import {templateNames} from '../world/catalogue.mjs'
+function fromTemplate(api,name){
+  if(!templateNames.includes(name))throw Error('Unknown world template')
+  if(api.templateWorld)return api.templateWorld(name)
+  // Installed pre-catalogue runtimes expose individual factories.
+  const factory=api[name+'World']
+  if(typeof factory!=='function')throw Error('Upgrade @mojulo/world-runtime for this template.')
+  return factory()
+}
 // Fixed child entry point. The parent supplies the studio save root, never the caller.
 import { existsSync, lstatSync, readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
@@ -7,13 +16,12 @@ const valid = ref => typeof ref === 'string' && /^[a-z][a-z0-9-]{0,39}$/.test(re
 async function runtime() {
   const source = new URL('../../../world/index.mjs', import.meta.url)
   if (!fileURLToPath(import.meta.url).split(/[\\/]/).includes('node_modules') && existsSync(source)) {
-    const api = await import(source.href)
-    return { ...api, harbourWorld: () => JSON.parse(readFileSync(new URL('./harbour.json', source))) }
+    return import(source.href)
   }
   try {
     return await import('@mojulo/world-runtime')
   } catch {
-    throw Error('Prime World needs the source checkout or @mojulo/world-runtime 4.0.0-alpha.2 installed alongside mojulo.')
+    throw Error('Prime World needs the source checkout or @mojulo/world-runtime 4.0.0-alpha.14 installed alongside mojulo.')
   }
 }
 
@@ -29,7 +37,7 @@ async function run(root, {op, ref, template, definition, tick, revision, action,
   const dir = join(root, ref)
   if (existsSync(dir) && !lstatSync(dir).isDirectory()) throw Error('Invalid world directory')
   const world = op === 'create'
-    ? api.createWorld(dir, definition ?? (template === 'inheritance' ? api.inheritanceWorld() : template === 'workshop' ? api.workshopWorld() : template === 'market' ? api.marketWorld() : template === 'commons' ? api.commonsWorld() : template === 'ferry' ? api.ferryWorld() : template === 'wharf' ? api.wharfWorld() : template === 'school' ? api.schoolWorld() : template === 'living' ? api.livingWorld() : template === 'prime' ? api.primeWorld() : api.harbourWorld()))
+    ? api.createWorld(dir, definition ?? fromTemplate(api,template??'harbour'))
     : api.openWorld(dir)
   if (op === 'edit' || op === 'act') {
     if (tick !== world.current.tick || revision !== world.revision)

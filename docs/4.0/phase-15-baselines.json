@@ -1,0 +1,355 @@
+{
+  "repository": "zombico/mojulo",
+  "refs": {
+    "application": "33bfcca60649096c29784ab57d3e294a92470556",
+    "research": "3b5bb47c0289d0801961b697beaaa907b059bd83",
+    "phase14": "bf7d8fa5cf0abeb99cd6e6dccd87b8f6213b6cfa"
+  },
+  "commits": 19,
+  "changes": {
+    "control/app/page.jsx": "modified",
+    "control/app/prime-world/bridge.mjs": "added",
+    "control/app/prime-world/route.js": "added",
+    "control/app/prime-world/ui.mjs": "added",
+    "control/components/WorkshopHome.jsx": "modified",
+    "control/lib/mcp/packs.js": "modified",
+    "control/lib/mcp/server.js": "modified",
+    "control/lib/mcp/tool-annotations.js": "modified",
+    "control/lib/mcp/tool-lines.js": "modified",
+    "control/lib/mcp/tool-tiers.js": "modified",
+    "control/lib/mcp/tools/context.js": "modified",
+    "control/lib/mcp/tools/prime-world.js": "added",
+    "control/lib/mcp/tools/tool-descriptions.test.js": "modified",
+    "control/lib/prime-world/agent.mjs": "added",
+    "control/lib/prime-world/bridge.mjs": "added",
+    "control/lib/roles/enforce.js": "modified",
+    "docs/4.0/MOJULO-4.md": "modified",
+    "docs/4.0/check.mjs": "modified",
+    "packages/world-runtime/README.md": "added",
+    "packages/world-runtime/cli.test.mjs": "added",
+    "packages/world-runtime/index.mjs": "added",
+    "packages/world-runtime/pack.mjs": "added",
+    "packages/world-runtime/package.template.json": "added",
+    "packages/world-runtime/test.mjs": "added",
+    "river.mjs": "modified",
+    "world/README.md": "added",
+    "world/agents.test.mjs": "added",
+    "world/attention.mjs": "added",
+    "world/attention.test.mjs": "added",
+    "world/bifrost.mjs": "added",
+    "world/browser/README.md": "added",
+    "world/browser/bell.mjs": "added",
+    "world/browser/build.mjs": "added",
+    "world/browser/client.mjs": "added",
+    "world/browser/index.html": "added",
+    "world/browser/portable.mjs": "added",
+    "world/browser/runtime.mjs": "added",
+    "world/browser/standalone.test.mjs": "added",
+    "world/browser/test.mjs": "added",
+    "world/checkpoint.mjs": "added",
+    "world/cli.mjs": "added",
+    "world/commons.json": "added",
+    "world/constitution.mjs": "added",
+    "world/constitution.test.mjs": "added",
+    "world/cosmos.mjs": "added",
+    "world/cosmos.test.mjs": "added",
+    "world/earth.mjs": "added",
+    "world/ferry.json": "added",
+    "world/harbour.json": "added",
+    "world/host.mjs": "added",
+    "world/humanji.mjs": "added",
+    "world/index.mjs": "added",
+    "world/indra.mjs": "added",
+    "world/inheritance.json": "added",
+    "world/manifest.mjs": "added",
+    "world/manifestation.test.mjs": "added",
+    "world/market.json": "added",
+    "world/market.test.mjs": "added",
+    "world/pixels.mjs": "added",
+    "world/production.mjs": "added",
+    "world/production.test.mjs": "added",
+    "world/propagation.test.mjs": "added",
+    "world/resident.py": "added",
+    "world/restore.mjs": "added",
+    "world/river-rules.mjs": "added",
+    "world/sati.mjs": "added",
+    "world/sati.test.mjs": "added",
+    "world/scene.mjs": "added",
+    "world/school.json": "added",
+    "world/settlement.json": "added",
+    "world/sky.mjs": "added",
+    "world/snapshot.mjs": "added",
+    "world/stand.mjs": "added",
+    "world/stand.test.mjs": "added",
+    "world/standalone.mjs": "added",
+    "world/store.mjs": "added",
+    "world/studio.mjs": "added",
+    "world/studio.test.mjs": "added",
+    "world/test.mjs": "added",
+    "world/time.mjs": "added",
+    "world/time.test.mjs": "added",
+    "world/turn.mjs": "added",
+    "world/virtual-gpu.mjs": "added",
+    "world/wharf.json": "added",
+    "world/workshop.json": "added",
+    "world/workshop.test.mjs": "added"
+  },
+  "samples": [
+    {
+      "path": "control/package.json",
+      "blobs": [
+        "bed4a92be2ebe2bc8f793f4abfcc2ca1bd252c38",
+        "22b1ad8a6d98e56a84f4c35389d47982241a1bcb",
+        "22b1ad8a6d98e56a84f4c35389d47982241a1bcb"
+      ]
+    },
+    {
+      "path": "control/lib/graph/sketch/sketch-manifest.js",
+      "blobs": [
+        "badda203767b836272c2d763d1d5ab6f935d99da",
+        "badda203767b836272c2d763d1d5ab6f935d99da",
+        "badda203767b836272c2d763d1d5ab6f935d99da"
+      ]
+    },
+    {
+      "path": "control/lib/graph/worlds/world-scene.js",
+      "blobs": [
+        "c31a80500fe5bf1f082fc89db903c3e5d3f673df",
+        "599696fb9dc432f34a681f06b65dc99bec2baad6",
+        "599696fb9dc432f34a681f06b65dc99bec2baad6"
+      ]
+    },
+    {
+      "path": "control/lib/graph/scene/scene-gltf.js",
+      "blobs": [
+        "726ded33ce8348f3ac03744a0d7b71357c3ccfcb",
+        "0f2f2f8d9fcc0b4a3a15a7fc74263e081d603eef",
+        "0f2f2f8d9fcc0b4a3a15a7fc74263e081d603eef"
+      ]
+    },
+    {
+      "path": "control/lib/graph/scene/scene-three.js",
+      "blobs": [
+        "c1ada67f586166a2397efd8d4df1b9c3701ab21a",
+        "f78ed05ad1afa0e9382fe676b928bda9175f202a",
+        "f78ed05ad1afa0e9382fe676b928bda9175f202a"
+      ]
+    },
+    {
+      "path": "control/lib/mcp/tools/compose-world.js",
+      "blobs": [
+        "e5a87e16e904897dcd3be3b08a32cfd3fb31b156",
+        "5914a1f87ea8d79cb085759cdfe2037894a907a7",
+        "5914a1f87ea8d79cb085759cdfe2037894a907a7"
+      ]
+    },
+    {
+      "path": "control/lib/mcp/tools/create-game.js",
+      "blobs": [
+        "315573bb0f1e5108300bb38fe8b4a585f658fcb6",
+        "9adb6db3a053ec6ba91947e5e97e4a42f54d16e8",
+        "9adb6db3a053ec6ba91947e5e97e4a42f54d16e8"
+      ]
+    },
+    {
+      "path": "control/lib/mcp/tools/game-projects.js",
+      "blobs": [
+        "d02530b70a4cf4ffff99ecd20e087671c74686ba",
+        "d02530b70a4cf4ffff99ecd20e087671c74686ba",
+        "d02530b70a4cf4ffff99ecd20e087671c74686ba"
+      ]
+    },
+    {
+      "path": "control/lib/mcp/tools/export-game.js",
+      "blobs": [
+        "7e27d82e267d89ad5aa1731405f155af7f7e20e2",
+        "1b22dff49c41f94a63b65be16ba092eb4050ecd1",
+        "1b22dff49c41f94a63b65be16ba092eb4050ecd1"
+      ]
+    },
+    {
+      "path": "control/lib/mcp/tools/motion.js",
+      "blobs": [
+        "fade58820df78222e8e1767494568a3cf3708228",
+        "4092daa4ad95ea2637cfc6a665dfedd1209cae0e",
+        "4092daa4ad95ea2637cfc6a665dfedd1209cae0e"
+      ]
+    },
+    {
+      "path": "control/lib/mcp/tools/voice.js",
+      "blobs": [
+        "a5ecad14561c797ca0be96b68bf23f32563ffa24",
+        "c4619dee83d02533c0c9dc4fe29da944497fbcec",
+        "c4619dee83d02533c0c9dc4fe29da944497fbcec"
+      ]
+    },
+    {
+      "path": "control/lib/mcp/tools/sketches.js",
+      "blobs": [
+        "76a7f59b9c71a1399d99839bb9c6e16bc11313a5",
+        "bb6538e862dcf653cf3e909ad4818c59340ca49e",
+        "bb6538e862dcf653cf3e909ad4818c59340ca49e"
+      ]
+    },
+    {
+      "path": "control/lib/mcp/tools/preview-world.js",
+      "blobs": [
+        "fa334ae6aefc39015e4479416eff284707bdcb30",
+        "fa334ae6aefc39015e4479416eff284707bdcb30",
+        "fa334ae6aefc39015e4479416eff284707bdcb30"
+      ]
+    },
+    {
+      "path": "control/lib/world/contracts.js",
+      "blobs": [
+        null,
+        "afd22dcddce3f7bf3a68978703341129f35dbf8c",
+        "afd22dcddce3f7bf3a68978703341129f35dbf8c"
+      ]
+    },
+    {
+      "path": "control/lib/world/session-memory.js",
+      "blobs": [
+        null,
+        "2c52245a7aaf39fa23d2d80ce31dd96caeda1fe3",
+        "2c52245a7aaf39fa23d2d80ce31dd96caeda1fe3"
+      ]
+    },
+    {
+      "path": "control/lib/mcp/server.js",
+      "blobs": [
+        "92abf79ccf8dac0cb4c2e9f9d965ae85c34ee30f",
+        "07a195ac35a0811b8c884d9a052fff1a07b0dcda",
+        "3dfc51a9baf35e73429c607f91fa8c64db70816f"
+      ]
+    },
+    {
+      "path": "control/components/WorkshopHome.jsx",
+      "blobs": [
+        "be94a2b573b7d9911af4097cdba70c09c4e97337",
+        "be94a2b573b7d9911af4097cdba70c09c4e97337",
+        "4179482e165abdaa3765206dcda72a3a656c5dae"
+      ]
+    },
+    {
+      "path": "control/app/page.jsx",
+      "blobs": [
+        "b107afe3669b926b9437e6019adfc5d67a0b8816",
+        "b107afe3669b926b9437e6019adfc5d67a0b8816",
+        "d9285deef95b250b5fc200d355c9dd462a91caef"
+      ]
+    },
+    {
+      "path": "research/1224-consolidated/README.md",
+      "blobs": [
+        null,
+        "7dfbfa943380c91feb47f7ff23da0fd4d7ce4c65",
+        "7dfbfa943380c91feb47f7ff23da0fd4d7ce4c65"
+      ]
+    },
+    {
+      "path": "docs/4.0/check.mjs",
+      "blobs": [
+        null,
+        "451020ec6ffcb5df546b5b8222a8d10b0a80245b",
+        "9724b2f9ffc3241b783cc5827f0d2f99e0c17e34"
+      ]
+    },
+    {
+      "path": "world/index.mjs",
+      "blobs": [
+        null,
+        null,
+        "3873cb93e0ca5b71c7815ffb392883139ad765cb"
+      ]
+    },
+    {
+      "path": "control/lib/graph/worlds/controllable/compose.js",
+      "blobs": [
+        "14ccf9ed6a7a73be372f312deafca08aa3b7ba82",
+        "14ccf9ed6a7a73be372f312deafca08aa3b7ba82",
+        "14ccf9ed6a7a73be372f312deafca08aa3b7ba82"
+      ]
+    },
+    {
+      "path": "control/lib/graph/gameworld/game-flow.js",
+      "blobs": [
+        "c3502ca850b1c90a0e805090e4ffc080eedcfbb5",
+        "c3502ca850b1c90a0e805090e4ffc080eedcfbb5",
+        "c3502ca850b1c90a0e805090e4ffc080eedcfbb5"
+      ]
+    },
+    {
+      "path": "control/lib/graph/worlds/world-kinds.js",
+      "blobs": [
+        "811a04d43037c3bb44d08df8ff0f772603138a5f",
+        "e75f57b47911514ccfb222721cc087df506cd009",
+        "e75f57b47911514ccfb222721cc087df506cd009"
+      ]
+    },
+    {
+      "path": "control/lib/db/repositories/sketches.js",
+      "blobs": [
+        "c7856379888346b8ee4ebe8794351abddd3aad62",
+        "c7856379888346b8ee4ebe8794351abddd3aad62",
+        "c7856379888346b8ee4ebe8794351abddd3aad62"
+      ]
+    },
+    {
+      "path": "control/lib/graph/polygonizer/body-relational-tailor.js",
+      "blobs": [
+        "2449200b2e18a5c1ec5e1fadebc0a93366f405e5",
+        "2449200b2e18a5c1ec5e1fadebc0a93366f405e5",
+        "2449200b2e18a5c1ec5e1fadebc0a93366f405e5"
+      ]
+    },
+    {
+      "path": "control/lib/world/clocks.js",
+      "blobs": [
+        null,
+        "2d46d858f7bad571b33b0a4ab2b7f8573bf7e78e",
+        "2d46d858f7bad571b33b0a4ab2b7f8573bf7e78e"
+      ]
+    },
+    {
+      "path": "control/lib/world/concurrent.js",
+      "blobs": [
+        null,
+        "ab0f8fe47e450fd60bdc67db93631cba656ce3c2",
+        "ab0f8fe47e450fd60bdc67db93631cba656ce3c2"
+      ]
+    },
+    {
+      "path": "control/lib/world/contact.js",
+      "blobs": [
+        null,
+        "c06acdb938828084a0c09ab6bd3867a543b3288d",
+        "c06acdb938828084a0c09ab6bd3867a543b3288d"
+      ]
+    },
+    {
+      "path": "control/lib/world/compute.js",
+      "blobs": [
+        null,
+        "f4bcb2e40af3033af8925356ac19d74c9d50ef9c",
+        "f4bcb2e40af3033af8925356ac19d74c9d50ef9c"
+      ]
+    },
+    {
+      "path": "control/lib/world/partitions.js",
+      "blobs": [
+        null,
+        "ad6dc178924804882a26ac0000f02e9704d14cd1",
+        "ad6dc178924804882a26ac0000f02e9704d14cd1"
+      ]
+    },
+    {
+      "path": "control/lib/world/workgroups.js",
+      "blobs": [
+        null,
+        "62605d0969dbd4db26ef7a02dff6cbcd8b95f5f3",
+        "62605d0969dbd4db26ef7a02dff6cbcd8b95f5f3"
+      ]
+    }
+  ]
+}
