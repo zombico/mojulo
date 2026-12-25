@@ -1,3 +1,4 @@
+import {record} from './sati.mjs'
 import {counters,advance} from './time.mjs'
 import {authorize,travelBlock} from './constitution.mjs'
 import {violetTurn} from '../research/cascade/violet.mjs'
@@ -10,7 +11,7 @@ function check(test,message='Invalid command'){
   if(!test) throw Error(message)
 }
 export function validateCommand(c){
-  const fields={wait:['tick'],start:['tick','clock'],edit:['tick','definition'],learn:['tick','from','skill'],look:[],init:[],walk:['tick','to'],step:['tick','to'],review:['tick'],
+  const fields={observe:['tick','who','question'],teach:['tick','from','to','question'],wait:['tick'],start:['tick','clock'],edit:['tick','definition'],learn:['tick','from','skill'],look:[],init:[],walk:['tick','to'],step:['tick','to'],review:['tick'],
                 river:['tick','cmd'],pilot:['tick']}
   check(typeof c?.op==='string' && Object.hasOwn(fields,c.op))
   const keys=['look','init'].includes(c.op)?fields[c.op]:[...fields[c.op],'expectedRevision']
@@ -80,7 +81,9 @@ function change(edit,s,c,bridge,river){
   const here=s.project(s)
   if(here.time?.dormant.includes(s.definition.resident)&&c.op!=='wait')throw Error('Resident dormant')
   if(c.op!=='walk') authorize(s,c,here)
-  if(c.op==='wait'||c.op==='start'){
+  if(c.op==='observe'||c.op==='teach'){
+    record(s,c,view(s,bridge,river),travelBlock)
+  }else if(c.op==='wait'||c.op==='start'){
     check(here.time,'No temporal constitution')
   }else if(c.op==='walk'){
     const reason=travelBlock({gas:24-s.tick,context:here,local:kind==='violet'?{walk:s.walk,won:channel(s.walk,s.definition.edition).won(s.walk)}:{}},c.to)
@@ -104,6 +107,8 @@ function change(edit,s,c,bridge,river){
 }
 export function executeTurn(s,c,edit,project,bridge,river){
     s.project=project
+    if(s.definition.inquiries)s.memory??=[]
+    else delete s.memory
     if(s.definition.time)s.clocks=counters(s.definition,s.clocks)
     else delete s.clocks
     const snapshot = state => ({state,definition:s.definition,revision:s.authorRevision})

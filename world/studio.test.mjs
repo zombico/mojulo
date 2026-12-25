@@ -130,6 +130,14 @@ try {
   assert.match(q.facts.textContent,/signals, dispatch/)
   assert.match(q.status.textContent,/Revision 3.*Turn 4/)
   assert.deepEqual(JSON.parse(q.draft.value),changed)
+  const school=await page(route)
+  school.name.value='school'
+  school.template.value='school'
+  await school.create.onsubmit({preventDefault(){}})
+  for(const label of ['Ren observes','Ren teaches Iva','turn W','Iva observes','Iva teaches Bea','Walk to West'])
+    await school.actions.children.find(b=>b.textContent.startsWith(label)).onclick()
+  assert.match(school.notes.textContent,/revised/)
+  assert.equal(school.where.textContent,'Iva at West')
   const village=await page(route)
   village.name.value='town'
   village.template.value='living'

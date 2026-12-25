@@ -1,3 +1,5 @@
+import {notebook} from '../sati.mjs'
+import school from '../school.json' with {type:'json'}
 import living from '../settlement.json' with {type:'json'}
 import {openFile,createWorld,openWorld,restoreWorld,listWorlds,harbour,primeWorld} from './runtime.mjs'
 const el=id=>document.getElementById(id)
@@ -30,6 +32,13 @@ function actions({time,resident,kind,teachers,exits,local,gas,terrain,actions:ru
     b.disabled=!!reason
     b.onclick=()=>run(async()=>{await w.act(action);await draw(label)})
     el('actions').append(b)
+  }
+  const book=notebook(w.current,w.constitution)
+  el('evidence').hidden=!book
+  if(book){
+    el('group').onchange=()=>show('notes',book.views[el('group').value||'beliefs']||'No observations yet.')
+    el('group').onchange()
+    for(const choice of book.choices)add(choice.label,choice.action)
   }
   el('clocks').hidden=el('rhythm').hidden=!time
   el('clocks').replaceChildren()
@@ -107,7 +116,7 @@ async function enter(name,open){
   await draw('Saved locally')
 }
 el('load').onclick=()=>run(()=>enter(el('saves').value,openWorld))
-el('create').onclick=()=>run(()=>enter(el('name').value,id=>createWorld(id,el('template').selectedIndex===2?living:el('template').selectedIndex?primeWorld():harbour)))
+el('create').onclick=()=>run(()=>enter(el('name').value,id=>createWorld(id,[harbour,primeWorld(),living,school][el('template').selectedIndex??0])))
 el('import').onclick=()=>el('file').click()
 el('file').onchange=()=>run(async()=>{
   const file=el('file').files[0]

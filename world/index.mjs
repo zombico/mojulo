@@ -1,3 +1,5 @@
+import school from './school.json' with {type:'json'}
+export const schoolWorld=()=>structuredClone(school)
 import settlement from './settlement.json' with {type:'json'}
 export const livingWorld=()=>structuredClone(settlement)
 import {zawarudo} from './time.mjs'
@@ -28,7 +30,7 @@ function session(directory, op, definition) {
       return structuredClone(result.state)
     },
     act(action) {
-      if (!['walk','review','step','pilot','river','learn','wait','start'].includes(action?.op)) throw Error('Invalid action')
+      if (!['walk','review','step','pilot','river','learn','wait','start','observe','teach'].includes(action?.op)) throw Error('Invalid action')
       result = execute({tick:result.state.tick, ...action, expectedRevision:result.revision})
       return structuredClone(result.state)
     },

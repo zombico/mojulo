@@ -1,0 +1,10 @@
+{
+  "regions":{"Desk":"river","West":"place"},
+  "links":[["Desk","West"]],
+  "resident":"Iva",
+  "inhabitants":{"Iva":{"at":"Desk","has":[]},"Ren":{"at":"Desk","has":[]},"Bea":{"at":"Desk","has":[]}},
+  "capabilities":[],"teachers":[],
+  "inquiries":{"Flow":{"at":"Desk","read":"water"}},
+  "laws":[{"at":"West","on":"enter","requires":"believes:Bea:Flow:W"}],
+  "edition":"long"
+}

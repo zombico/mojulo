@@ -9,7 +9,7 @@ import {fileURLToPath} from 'node:url'
 import {join} from 'node:path'
 import vm from 'node:vm'
 import {resolveObjectURL} from 'node:buffer'
-import {createWorld,livingWorld} from '../index.mjs'
+import {createWorld,schoolWorld,livingWorld} from '../index.mjs'
 import {exportHTML} from '../standalone.mjs'
 
 // Execute only the exported script and its embedded blob graph. No fetch,
@@ -114,6 +114,19 @@ if(process.argv[3]==='studio'){
   resumed.act({op:'walk',to:'Garden'})
   assert.throws(()=>importWorld(dest,played),/Already/)
   assert.equal(checkpoint(path).tick,0)
+  const school=join(root,'school')
+  createWorld(school,schoolWorld())
+  const lesson=await play(exportHTML(school))
+  for(const label of ['Ren observes Flow','Ren teaches Iva','Turn water to W','Iva observes Flow','Iva teaches Bea'])
+    await lesson.click(label)
+  assert.match(lesson.nodes.notes.textContent,/revised/)
+  lesson.nodes.group.value='witness'
+  lesson.nodes.group.onchange()
+  assert.match(lesson.nodes.notes.textContent,/witness Iva, T4/)
+  const successor=importWorld(join(root,'school-copy'),await lesson.save())
+  assert.deepEqual(successor.current,JSON.parse(lesson.nodes.state.textContent).state)
+  successor.act({op:'walk',to:'West'})
+  console.log('PASS offline evidence revision and succession')
   const timed=join(root,'timed')
   const native=createWorld(timed,livingWorld())
   const clock=await play(exportHTML(timed))

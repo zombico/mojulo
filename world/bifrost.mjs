@@ -1,3 +1,4 @@
+import {knowledge,facts} from './sati.mjs'
 import {moment,signals,transitions} from './time.mjs'
 import { indra } from './indra.mjs'
 
@@ -12,6 +13,8 @@ export function bifrost() {
     const skills = [...d.inhabitants[d.resident].has,...s.learned,...(s.program?['pilot']:[])]
     const time=d.time?moment(s):null
     const next = new Set(time?[...skills,...signals(time)]:skills)
+    const memory=d.inquiries?knowledge(s,time):null
+    if(memory)for(const fact of facts(memory))next.add(fact)
     const cold = !index || revision !== s.revision
     if (cold) {
       index = indra(d)
@@ -50,6 +53,7 @@ export function bifrost() {
       trace.localRefreshes++
     }
     trace.total = index.gates.size
+    if(memory)place.knowledge=memory
     if(!time){lastTime=null;return {...place,skills,requirements:local}}
     if(!cold&&lastTime)trace.events=transitions(lastTime,time)
     lastTime=time

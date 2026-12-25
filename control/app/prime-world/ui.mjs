@@ -22,7 +22,7 @@ textarea{height:380px;margin:12px 0}#view{margin:12px 0}#status{color:#436669}ma
 <nav><a href="/">← Mojulo studio</a><small>World workshop</small></nav>
 <main><h1>Prime World</h1>
 <div class="row"><form id="create" class="row"><input id="name" aria-label="New world name" pattern="[a-z][a-z0-9\-]{0,39}" maxlength="40" required value="harbour">
-<select id="template" aria-label="World template"><option value="harbour">Harbour</option><option value="living">Living settlement</option></select>
+<select id="template" aria-label="World template"><option value="harbour">Harbour</option><option value="living">Living settlement</option><option value="school">River school</option></select>
 <button class="primary">Enter as Iva</button></form>
 <button id="bring">Import world</button><input id="returnFile" type="file" accept=".html,.json" hidden>
 <select aria-label="Saved worlds" id="saves"><option value="">Saved worlds</option></select>
@@ -34,7 +34,8 @@ textarea{height:380px;margin:12px 0}#view{margin:12px 0}#status{color:#436669}ma
 <div class="row" id="view"><label>Look toward <select id="focus"></select></label>
 <button id="rotate">Rotate view</button><a id="download" download="prime-world.svg">Save frame</a><button id="portable">Browser checkpoint</button><button id="html">Save playable HTML</button></div>
 <small id="status"></small></div>
-<aside><h2 id="where"></h2><div id="facts"></div><details id="forecast" hidden><summary>Zawarudo · preview next turn</summary><pre id="future"></pre></details><h3>Actions</h3><div id="actions"></div>
+<aside><h2 id="where"></h2><div id="facts"></div><details id="forecast" hidden><summary>Zawarudo · preview next turn</summary><pre id="future"></pre></details><section id="evidence" hidden><h3>Evidence</h3><select id="group" aria-label="Group evidence"><option value="beliefs">Current beliefs</option><option value="question">By question</option><option value="witness">By original witness</option></select>
+<pre id="notes" style="white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.6 system-ui"></pre></section><h3>Actions</h3><div id="actions"></div>
 <h3>Last consequence</h3><div id="effects"></div></aside></div>
 <details id="editor"><summary>Inspect and edit constitution</summary>
 <p>Edit the saved rules, links and inhabitants. The current turn and acquired skills stay in place. Keep the resident, starting region and existing regional services.</p>
@@ -93,6 +94,12 @@ function draw(data){
     b.disabled=!!reason||!s.gas||(action.op!=='wait'&&!!c.time?.dormant.includes(c.resident))
     b.onclick=()=>request({op:'act',action},label)
     $('actions').append(b)
+  }
+  $('evidence').hidden=!data.notebook
+  if(data.notebook){
+    $('group').onchange=()=>$('notes').textContent=data.notebook.views[$('group').value||'beliefs']||'No observations yet.'
+    $('group').onchange()
+    for(const choice of data.notebook.choices)button(choice.label,choice.action)
   }
   $('forecast').hidden=!data.forecasts?.length
   if(c.time){

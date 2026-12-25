@@ -23,7 +23,7 @@ const masks=JSON.parse(execFileSync(process.execPath,[join(root,base,'geometry/l
 }))
 const files=['LICENSE','NOTICE','docs/pcb-04/engine.mjs','control/lib/world/contracts.js',
   'research/cascade/start/settlement.json','research/cascade/violet.mjs','research/pcb-integration-01/site.mjs',
-  'world/harbour.json','world/settlement.json',...['time','bifrost','checkpoint','constitution','earth','indra','pixels','river-rules','scene','sky','turn',
+  'world/harbour.json','world/school.json','world/settlement.json',...['sati','time','bifrost','checkpoint','constitution','earth','indra','pixels','river-rules','scene','sky','turn',
   'browser/portable','browser/runtime','browser/client','browser/bell'].map(file=>'world/'+file+'.mjs')]
 mkdirSync(dest)
 for(const name of files){

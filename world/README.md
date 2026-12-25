@@ -194,3 +194,11 @@ The worker opens a fresh session per call. The trace for act covers that operati
 The worker uses the source runtime in a checkout. A control installation built from this branch without the checkout must also have @mojulo/world-runtime 4.0.0-alpha.2 resolvable from the control package. Installing the runtime alone does not update an existing MCP server. No plugin or registry publishing is implied.
 
 Run node world/agents.test.mjs with the full control dependencies installed to exercise the registered tool, HTTP handler, pack, plan executor, studio round trip, stale writers and delegate rejection against a temporary database.
+
+## Phase 08 · Evidence and teaching
+
+Use `node world/cli.mjs /tmp/river-school create school` on a new path.
+See [the runtime guide](../packages/world-runtime/README.md) for the inquiry
+schema, teaching rules and a complete River school session. Run
+`node world/sati.test.mjs` and `node world/browser/standalone.test.mjs`
+to check evidence revision, contextual recollection and portable succession.

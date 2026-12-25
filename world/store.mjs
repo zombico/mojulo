@@ -1,3 +1,8 @@
+export function saveEvidence(db,events){
+  db.exec('CREATE TABLE IF NOT EXISTS evidence(id INTEGER PRIMARY KEY, data TEXT NOT NULL) STRICT')
+  const insert=db.prepare('INSERT INTO evidence VALUES(?,?)')
+  for(const e of events)insert.run(e.id,JSON.stringify(e))
+}
 export function saveClocks(db,values){
   db.exec('CREATE TABLE IF NOT EXISTS local_clocks(id INTEGER PRIMARY KEY CHECK(id=1), data TEXT NOT NULL) STRICT')
   db.prepare('INSERT OR REPLACE INTO local_clocks VALUES(1,?)').run(JSON.stringify(values))
@@ -56,6 +61,8 @@ export function runWorld(root, c, execute, definition, decode) {
     const saved = !init && version===2 && db.prepare('SELECT * FROM constitution WHERE id=1').get()
     s.definition = init ? definition : version===2 ? decode(saved.definition) : primeWorld()
     s.revision = saved ? saved.definition : JSON.stringify(s.definition)
+    const evidence=db.prepare("SELECT 1 FROM sqlite_master WHERE name='evidence'").get()
+    if(evidence)s.memory=db.prepare('SELECT data FROM evidence ORDER BY id').all().map(row=>JSON.parse(row.data))
     const timed=db.prepare("SELECT 1 FROM sqlite_master WHERE name='local_clocks'").get()
     if(timed)s.clocks=JSON.parse(db.prepare('SELECT data FROM local_clocks WHERE id=1').get().data)
     const hasEdits = db.prepare("SELECT 1 FROM sqlite_master WHERE name='author_revision'").get()
@@ -126,6 +133,8 @@ export function runWorld(root, c, execute, definition, decode) {
       }
     }
     if(c.op!=='look'){
+      if(s.memory)saveEvidence(db,['observe','teach'].includes(c.op)?[s.memory.at(-1)]:[])
+      else if(evidence)db.exec('DROP TABLE evidence')
       if(s.clocks)saveClocks(db,s.clocks)
       else if(timed)db.exec('DROP TABLE local_clocks')
     }

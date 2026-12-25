@@ -117,3 +117,12 @@ and wait until dawn to see Ren return. The kiln counts Sun pulses and the
 bench counts active kiln pulses. An inactive clock holds its count.
 Opening previews, rotating and inspecting the constitution spend no turns.
 Save playable HTML to carry the local clocks and current turn into the studio.
+
+## Phase 08 · River school
+
+Create River school. Have Ren observe Flow, teach Iva and let Iva teach Bea.
+Turn the water west. Check Current beliefs before asking Iva to observe again.
+Have Iva teach Bea the correction. The West gate now opens because its law
+requires Bea to believe the water is west. Compare By question and By original
+witness. The old lesson is still there. Export playable HTML to continue the
+same history elsewhere. The inspector shows the operator all records.

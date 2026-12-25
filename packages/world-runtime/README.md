@@ -4,7 +4,7 @@ An ESM library for trusted local Node.js applications. Requires Node 24 or later
 
 Install the local archive from your project directory.
 
-    npm install --offline ./mojulo-world-runtime-4.0.0-alpha.6.tgz
+    npm install --offline ./mojulo-world-runtime-4.0.0-alpha.7.tgz
 
 Save this example as start.mjs and run node start.mjs once in a new directory.
 
@@ -140,4 +140,55 @@ speculation. Forecasts support wait and start within the remaining 24-turn
 budget. They do not run arbitrary regional actions. There is no background
 timer. Edits keep elapsed counts by clock name and reinterpret them under the
 new rules. Removing a clock discards its count. Existing untimed saves retain
-their original behavior. Use alpha.6 or later to reopen timed native saves.
+their original behavior. Use alpha.7 or later to reopen timed native saves.
+
+## Phase 08 · SATI, Skandha and World as Guru
+
+    mojulo-world school create school
+    mojulo-world school observe Ren Flow
+    mojulo-world school teach Ren Iva Flow
+    mojulo-world school teach Iva Bea Flow
+    mojulo-world school turn W
+    mojulo-world school observe Iva Flow
+    mojulo-world school teach Iva Bea Flow
+    mojulo-world school inspect
+    mojulo-world school walk West
+
+In JavaScript start with `createWorld(directory,schoolWorld())`. In MCP use
+the school template. Both take actions such as `{op:'observe',who:'Ren',question:'Flow'}`
+and `{op:'teach',from:'Ren',to:'Iva',question:'Flow'}`. Each successful action
+costs one turn and uses conditions immediately before time advances. The
+operator chooses the participants. They must be awake and in the resident's
+current region. Observations read installed world facts, never supplied answers.
+
+Add an optional inquiries map to a constitution. Each key names a question.
+For example `"Flow":{"at":"Desk","read":"water"}` reads the RIVER water side.
+Other readers are keeper at RIVER, phase:Clock, duty:Role and exit:Destination.
+The exit reader measures the resident's current travel permission. A dormant
+clock or vacant role gives no observation. Add `"scope":"Sun"` or a Moon name
+to distinguish phases. A scoped lesson can be observed, used or passed on
+only in its active phase. Without a scope it remains active until superseded.
+
+SATI keeps an append-only sequence for each native world. The applicable
+belief for a holder, question and scope is the latest original observation
+they received. The same or older evidence cannot replace it. Retelling keeps
+the original witness and age. Correcting a lesson leaves the original intact.
+An observation counts as evidence about its turn, not a timeless truth.
+There is no automatic inference, independent investigation or truth guarantee.
+
+Skandha exposes `state.context.knowledge` with events, beliefs, byQuestion and
+byWitness. IDs index the same event sequence. The origin field refers to the
+direct observation, via points to the immediate teaching source, and previous
+points to the holder's prior record for that scope. Those indexes and
+operator views do not grant inhabitants access to each other's beliefs.
+Existing witnessed questions must retain their meaning. Add a new question
+when changing the subject, source location or phase scope.
+
+A law can require `believes:Bea:Flow:W`. It tests Bea's applicable belief.
+Keep physical constraints separate. A change in the world can leave a belief
+outdated. Only a new observation or newer teaching updates it. The portable
+checkpoint carries the event sequence. Import checks the chain and schema
+but cannot authenticate history supplied by an external file. Use alpha.7
+or later with evidence-bearing saves. The 24-turn budget still applies.
+
+Run `node world/sati.test.mjs` in the source checkout for the evidence cases.

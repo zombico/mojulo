@@ -1,3 +1,4 @@
+import {knowledgeLaw,validateInquiries,validateMemory} from './sati.mjs'
 import {validateTime,temporalLaw} from './time.mjs'
 // Definitions are plain data. Only installed regional code can execute.
 export function primeWorld() {
@@ -24,7 +25,7 @@ function shape(obj, keys) {
 export function constitute(input) {
   const d = JSON.parse(JSON.stringify(input))
   const timed=Object.hasOwn(d,'time')
-  shape(d,[...Object.keys(primeWorld()),...(timed?['time']:[])])
+  shape(d,[...Object.keys(primeWorld()),...(timed?['time']:[]),...(Object.hasOwn(d,'inquiries')?['inquiries']:[])])
   const {regions,links,resident,inhabitants,capabilities,teachers,laws,edition}=d
   requireValid(['long','short'].includes(edition),'edition')
   for (const map of [regions,inhabitants])
@@ -57,11 +58,12 @@ export function constitute(input) {
       Object.hasOwn(inhabitants,rule.from) && inhabitants[rule.from].has.includes(rule.skill),'teacher')
   }
   if(timed)validateTime(d)
+  if(d.inquiries!==undefined)validateInquiries(d)
   for (const law of laws) {
     shape(law,['at','on','requires'])
     const actions = {place:[],bellwater:['review'],violet:['step','pilot'],river:['river']}
     requireValid(exists(law.at) && ['enter','learn',...actions[regions[law.at]]].includes(law.on) &&
-      ((law.requires==='pilot' && kinds.includes('bellwater'))||capabilities.includes(law.requires)||temporalLaw(d,law.requires)), 'law')
+      ((law.requires==='pilot' && kinds.includes('bellwater'))||capabilities.includes(law.requires)||temporalLaw(d,law.requires)||knowledgeLaw(d,law.requires)), 'law')
   }
   return d
 }
@@ -91,6 +93,13 @@ export function authorize(s,c,here) {
 
 export function validateEdit(s,d){
   const old=s.definition
+  if(s.memory?.length){
+    validateMemory(d,s.memory,s.tick,s.authorRevision)
+    for(const {question:k} of s.memory){
+      const a=old.inquiries[k],b=d.inquiries[k]
+      if(a.at!==b.at||a.read!==b.read||a.scope!==b.scope)throw Error('Keep witnessed questions stable')
+    }
+  }
   if (d.resident!==old.resident || d.inhabitants[d.resident].at!==old.inhabitants[old.resident].at)
     throw Error('Keep the resident and starting region')
   if (!Object.hasOwn(d.regions,s.at)) throw Error('Keep the occupied region')
