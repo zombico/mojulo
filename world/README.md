@@ -1,4 +1,4 @@
-# Prime World runtime · Phase 05
+# Prime World runtime · Phase 06A
 
 From the repository root with Node 24 and Python 3.12 (python3 or PYTHON), run
 
@@ -134,3 +134,14 @@ Saves live under the resolved studio SQLite filename plus .prime-world, in a dir
 Read session.constitution and session.revision, modify the detached definition and call session.edit(definition). Version 2 saves support edits. The resident ID, starting location, occupied region and native service assignments must survive. Acquired skills must remain declared separately from initial skills. Rejecting an edit leaves the last committed snapshot intact. Reapplying the same serialized definition leaves the revision alone. Actions and edits check both tick and author revision inside the SQLite transaction. Refresh with look() after a conflict and reconsider the draft. The author revision is separate from RIVER revisions.
 
 Run node world/test.mjs and node world/studio.test.mjs from the checkout root. The latter uses a temporary local HTTP server, real route handlers and separate worker processes. Its small DOM adapter exercises the inline module. Also check layout, navigation and login in the running Next.js studio.
+
+## Phase 06A · Standalone Node library
+
+From the repository root, build and test the package with Node 24 and npm.
+
+    node packages/world-runtime/pack.mjs /tmp/mojulo-dist
+    node packages/world-runtime/test.mjs
+
+The first command stages a fixed set of runtime sources in a fresh temporary directory and reports the tarball path, file count, version and integrity. The second builds its own archive, installs it offline into a temporary consumer and checks the public interface, all three native services, rendering and save exchange with this checkout. It needs Python 3.12 for Bellwater.
+
+The [consumer guide](../packages/world-runtime/README.md) covers installation and usage. Version and exports live in [package.template.json](../packages/world-runtime/package.template.json). The package entry point resolves its files inside the staged distribution. Install the generated tarball, not the source template directory. Use a new prerelease version and update the example filename when changing the distribution. No registry publish or change to the control package is part of this build.

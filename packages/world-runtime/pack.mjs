@@ -1,0 +1,47 @@
+import { execFileSync } from 'node:child_process'
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { dirname, join, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const here = dirname(fileURLToPath(import.meta.url))
+const root = resolve(here, '../..')
+const dest = resolve(process.argv[2] || '.')
+const stage = mkdtempSync(join(tmpdir(), 'mojulo-pack-'))
+const engine = 'docs/4.0/world-engine/'
+const geometry = engine+'geometry/'
+const fixtures = geometry+'fixtures/'
+
+// Never walk the working tree for publication. Geometry identity includes fixture code.
+const files = [
+  'LICENSE', 'NOTICE', 'river.mjs', 'world/harbour.json', 'world/resident.py',
+  ...'index bifrost constitution earth host indra manifest scene sky store virtual-gpu'.split(' ').map(n=>'world/'+n+'.mjs'),
+  'control/lib/world/contracts.js', 'control/lib/world/session-memory.js',
+  'docs/pcb-04/engine.mjs', 'research/pcb-integration-01/site.mjs',
+  'research/cascade/violet.mjs', 'research/cascade/start/settlement.json',
+  ...['runtime.py','stand.py','bellwater.py','archive.json','seed.json'].map(n=>engine+n),
+  ...['live','open','shelter','sound'].map(n=>geometry+n+'.mjs'),
+  ...['engine.mjs','loom.mjs','rays.json','base/LICENSE','base/world.mjs','base/three.core.min.js',
+    ...['open','shelter','sound'].flatMap(n=>[n+'/test.mjs',n+'/ideal.mjs'])].map(n=>fixtures+n)
+]
+try {
+  mkdirSync(dest,{recursive:true})
+  for (const name of files) {
+    mkdirSync(dirname(join(stage,name)),{recursive:true})
+    copyFileSync(join(root,name),join(stage,name))
+  }
+  for (const name of ['index.mjs','README.md','package.json']) {
+    copyFileSync(join(here,name==='package.json'?'package.template.json':name),join(stage,name))
+  }
+  const meta=JSON.parse(readFileSync(join(stage,'package.json'),'utf8'))
+  const [info]=JSON.parse(execFileSync('npm',['pack','--offline','--ignore-scripts','--json','--pack-destination',dest],
+    {cwd:stage,encoding:'utf8'}))
+  const expected=[...files,'index.mjs','README.md','package.json'].sort()
+  if (info.name!==meta.name || info.version!==meta.version ||
+      JSON.stringify(info.files.map(f=>f.path).sort())!==JSON.stringify(expected))
+    throw Error('Unexpected package contents')
+  console.log(JSON.stringify({archive:join(dest,info.filename),version:info.version,
+    bytes:info.size,files:info.entryCount,integrity:info.integrity}))
+} finally {
+  rmSync(stage,{recursive:true,force:true})
+}

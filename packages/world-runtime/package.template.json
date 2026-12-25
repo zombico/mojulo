@@ -1,0 +1,17 @@
+{
+  "name": "@mojulo/world-runtime",
+  "version": "4.0.0-alpha.1",
+  "description": "Persistent Mojulo worlds with resident actions, editable constitutions and CPU rendering",
+  "license": "Apache-2.0",
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "exports": {
+    ".": "./index.mjs",
+    "./package.json": "./package.json"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zombico/mojulo.git",
+    "directory": "packages/world-runtime"
+  }
+}
