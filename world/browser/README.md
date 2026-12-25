@@ -166,3 +166,11 @@ Choose **Run up to 6 turns**. Look for Iva's discovery and Bea's lesson.
 Save the HTML, reopen it and choose **Step one turn**. Bea's count advances
 from zero to one when she applies the method. The inspection view preserves
 the whole experiment and lesson history.
+
+## Material inheritance
+
+Step once in Material inheritance to see Iva create P1. Move Iva from
+Mill to Harbour in the definition and apply. Save the file and return
+to it. Step again to let Bea make P2. Split P2 to recover its inputs
+or step again to serve Ren. The inspection view shows all objects and
+the separate list of live lots.

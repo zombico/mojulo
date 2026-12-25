@@ -9,7 +9,7 @@ import {fileURLToPath} from 'node:url'
 import {join} from 'node:path'
 import vm from 'node:vm'
 import {resolveObjectURL} from 'node:buffer'
-import {createWorld,workshopWorld,marketWorld,commonsWorld,ferryWorld,wharfWorld,schoolWorld,livingWorld} from '../index.mjs'
+import {createWorld,inheritanceWorld,workshopWorld,marketWorld,commonsWorld,ferryWorld,wharfWorld,schoolWorld,livingWorld} from '../index.mjs'
 import {exportHTML} from '../standalone.mjs'
 
 // Execute only the exported script and its embedded blob graph. No fetch,
@@ -114,6 +114,19 @@ if(process.argv[3]==='studio'){
   resumed.act({op:'walk',to:'Garden'})
   assert.throws(()=>importWorld(dest,played),/Already/)
   assert.equal(checkpoint(path).tick,0)
+  const mill14=join(root,'inheritance')
+  const maker=createWorld(mill14,inheritanceWorld())
+  maker.act({op:'spin',limit:1})
+  const departed=maker.constitution
+  departed.inhabitants.Iva.at='Harbour'
+  maker.edit(departed)
+  const heir=await play(exportHTML(mill14))
+  await heir.click('Step one turn')
+  assert.match(heir.nodes.commons.textContent,/G2 · Bea made P2/)
+  const reopened=importWorld(join(root,'heir'),await heir.save())
+  assert.deepEqual(reopened.current,maker.act({op:'spin',limit:1}))
+  await heir.click('Split P2')
+  assert.deepEqual(importWorld(join(root,'split'),await heir.save()).current,reopened.act({op:'split',lot:'P2'}))
   const lab=join(root,'workshop')
   const inventor=createWorld(lab,workshopWorld())
   const bench=await play(exportHTML(lab))

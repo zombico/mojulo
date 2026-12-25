@@ -64,7 +64,7 @@ async function session(ref,initial,store=localStorage,locks=navigator.locks){
         const out=executeTurn(s,c,k=>k,project,(_,cmd)=>bellService(s,cmd),(_,cmd)=>river(s,cmd))
         const {definition,authorRevision,tick,at,who,learned,walk,guidedSteps,bell,desk}=s
         const next=JSON.stringify({format,...(s.physical?{physical:s.physical}:{}),...(s.work?{work:s.work}:{}),...(s.memory?{memory:s.memory}:{}),...(s.clocks?{clocks:s.clocks}:{}),definition,authorRevision,tick,at,who,learned,walk,guidedSteps,bell,desk})
-        const write=seed||c.op!=='look'&&!(['spin','attend'].includes(c.op)&&tick===c.tick)
+        const write=seed||c.op!=='look'&&!(['spin','split','attend'].includes(c.op)&&tick===c.tick)
         if(write)store.setItem(key,next)
         seen=write?next:raw
         return out
@@ -83,7 +83,7 @@ async function session(ref,initial,store=localStorage,locks=navigator.locks){
     checkpoint(){return JSON.parse(seen)},
     look:()=>run({op:'look'}),
     async act(action){
-      if(!['walk','review','step','pilot','river','learn','wait','start','spin','attend','observe','teach','fit','ring','train'].includes(action?.op))throw Error('Invalid action')
+      if(!['walk','review','step','pilot','river','learn','wait','start','spin','split','attend','observe','teach','fit','ring','train'].includes(action?.op))throw Error('Invalid action')
       return run({tick:result.state.tick,...structuredClone(action),expectedRevision:result.revision})
     },
     async edit(input){

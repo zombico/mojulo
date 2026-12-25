@@ -1,4 +1,4 @@
-# Prime World runtime · Phase 13
+# Prime World runtime · Phase 14
 
 From the repository root with Node 24 and Python 3.12 (python3 or PYTHON), run
 
@@ -427,3 +427,67 @@ blocks a lesson with a physical constraint, removes the inventor's base
 skills after a return, and checks that a practiced learner can teach Sol
 when the original teacher cannot. Pair composition is bounded. The model
 does not invent raw material properties or recursively combine products.
+
+## Phase 14 · Material inheritance
+
+Run `node world/production.test.mjs` or try the handoff with Node 24.
+
+```js
+import {createWorld, inheritanceWorld} from './world/index.mjs'
+const w = createWorld('./mill', inheritanceWorld())
+w.act({op:'spin', limit:1})
+const d = w.constitution
+d.inhabitants.Iva.at = 'Harbour'
+w.edit(d)
+const result = w.act({op:'spin', limit:1})
+console.log(result.context.cosmos.objects)
+```
+
+Iva combines Grain and Beans at the mill. The operator moves Iva to
+Harbour using the existing constitution editor. Bea has Honey and access
+to the batch. She can refine it while lacking both original material
+skills. Another turn serves Ren two units. Before serving, try
+`w.act({op:'split',lot:'P2'})` to recover P1 and the original honey.
+In Studio or standalone, choose Material inheritance, step once, move
+Iva to Harbour in the definition and apply. The ordinary fresh template
+does not move anyone automatically.
+
+### Finite material rules
+
+Add `inventory` to a materials commons as shown in [inheritance.json](inheritance.json).
+Each entry names a raw material and declares positive integer quantity
+and an owner (household ID or null for shared). A maximum of 32 initial
+units bounds pair search. Each unit is a distinct lot in the commons region.
+Working with raw stock requires access and the corresponding skill.
+Manufactured products are shared, independently usable objects. The
+creator retains the technique. A learner can receive a demonstration
+for a previously proven combination when the inputs are available.
+
+This mode uses measurable strengths. Spin considers compatible pairs
+matching the same symptom and production cost. It compares strength in
+tenths, capped by need, with the units separately available. Serving a
+ready lot has a one-point preference at equal yield. A newly taught
+method gets a two-point practice bonus. This is a local heuristic, with
+no guarantee that an intermediate will ultimately be used. The original
+workshop without inventory retains its hidden-strength trials.
+
+Combining consumes two live lots and creates one new lot whose mass and
+strength are their sums. Its generation is one plus the maximum parent
+generation. Products can recursively enter later combinations. Each
+production or serving spends a worker reserve and one turn. Serving
+consumes a whole lot, yields one unit per ten strength up to the matching
+shortage, and discards any excess. Splitting a live product costs one
+turn and restores both original inputs with their original ownership.
+The reserve and time spent making it remain spent.
+
+Inspect `context.cosmos.inventory` for live lots and `objects` for
+the entire lineage. IDs, makers, parent references and properties are
+derived from the initial inventory and ordered events. Keep initial
+inventory and material definitions stable after work starts. Imported
+history is checked for consistency, not authenticated. Current locations
+and skills can change through edits. Past presence cannot be proven
+from an externally supplied checkpoint.
+
+Tests cover an absent inventor, a no-product control, a third generation,
+replay, nested splits, stock exhaustion, body restrictions, teaching and
+offline return. The existing 24-turn horizon applies.

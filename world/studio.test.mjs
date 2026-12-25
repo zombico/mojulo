@@ -130,6 +130,11 @@ try {
   assert.match(q.facts.textContent,/signals, dispatch/)
   assert.match(q.status.textContent,/Revision 3.*Turn 4/)
   assert.deepEqual(JSON.parse(q.draft.value),changed)
+  const batches=await page(route)
+  batches.name.value=batches.template.value='inheritance'
+  await batches.create.onsubmit({preventDefault(){}})
+  await batches.actions.children.find(b=>b.textContent==='Step one turn').onclick()
+  assert.match(batches.commons.textContent,/G1 · Iva made P1/)
   const workshop=await page(route)
   workshop.name.value=workshop.template.value='workshop'
   await workshop.create.onsubmit({preventDefault(){}})

@@ -1,0 +1,30 @@
+{
+  "regions":{"Mill":"place","Harbour":"place"},
+  "links":[["Mill","Harbour"]],
+  "resident":"Bea",
+  "inhabitants":{
+    "Iva":{"at":"Mill","has":["Grain","Beans"]},
+    "Bea":{"at":"Mill","has":["Honey"]},
+    "Ren":{"at":"Mill","has":[]}
+  },
+  "capabilities":["Grain","Beans","Honey"],"teachers":[],"laws":[],
+  "cosmos":{
+    "at":"Mill",
+    "households":{
+      "Iva":{"capacity":5,"start":5},
+      "Bea":{"capacity":5,"start":5},
+      "Ren":{"capacity":2,"start":0}
+    },
+    "materials":{
+      "Grain":{"relieves":"Fatigue","cost":"Thirst","strength":6},
+      "Beans":{"relieves":"Fatigue","cost":"Thirst","strength":5},
+      "Honey":{"relieves":"Fatigue","cost":"Thirst","strength":9}
+    },
+    "inventory":{
+      "Grain":{"quantity":1,"owner":"Iva"},
+      "Beans":{"quantity":1,"owner":"Iva"},
+      "Honey":{"quantity":1,"owner":"Bea"}
+    }
+  },
+  "edition":"long"
+}

@@ -4,7 +4,7 @@ An ESM library for trusted local Node.js applications. Requires Node 24 or later
 
 Install the local archive from your project directory.
 
-    npm install --offline ./mojulo-world-runtime-4.0.0-alpha.12.tgz
+    npm install --offline ./mojulo-world-runtime-4.0.0-alpha.13.tgz
 
 Save this example as start.mjs and run node start.mjs once in a new directory.
 
@@ -320,3 +320,26 @@ a market, give materials integer strengths from 1 to 10. Two materials with
 the same production cost can be tried together after individual failures.
 Matching strengths add toward a relief threshold of ten. Both base skills
 are required. Use alpha.12 or later for these saves.
+
+## Phase 14 · Material inheritance (alpha.13)
+
+    mojulo-world mill create inheritance
+    mojulo-world mill spin 2
+    mojulo-world mill split P2
+
+To try the departure experiment in a fresh directory, import
+`createWorld` and `inheritanceWorld` and run the following.
+
+    const w = createWorld('./handoff', inheritanceWorld())
+    w.act({op:'spin',limit:1})
+    const d = w.constitution
+    d.inhabitants.Iva.at = 'Harbour'
+    w.edit(d)
+    const state = w.act({op:'spin',limit:1})
+    console.log(state.context.cosmos.inventory, state.context.cosmos.objects)
+
+Finite mode uses up to 32 individual raw lots with public strengths.
+Same-cost materials addressing the same symptom can combine. Products
+inherit mass and strength and become shared inputs. Serving consumes
+a lot. Splitting restores the original two inputs. Production history,
+techniques and ancestry survive export and return. Use alpha.13 or later.

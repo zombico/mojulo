@@ -1,3 +1,4 @@
+import inheritance from '../inheritance.json' with {type:'json'}
 import workshop from '../workshop.json' with {type:'json'}
 import market from '../market.json' with {type:'json'}
 import commons from '../commons.json' with {type:'json'}
@@ -46,6 +47,7 @@ function actions({embodiment,time,resident,kind,teachers,exits,local,gas,terrain
   el('commons').hidden=!community
   if(community){
     el('commons').textContent=commonsSummary(community)
+    for(const lot of community.splits??[])add('Split '+lot,{op:'split',lot})
     if(community.next){
       add('Step one turn',{op:'spin',limit:1})
       add('Run up to 6 turns',{op:'spin',limit:6})
@@ -142,7 +144,7 @@ async function enter(name,open){
   await draw('Saved locally')
 }
 el('load').onclick=()=>run(()=>enter(el('saves').value,openWorld))
-el('create').onclick=()=>run(()=>enter(el('name').value,id=>createWorld(id,[harbour,primeWorld(),living,school,wharf,ferry,commons,market,workshop][el('template').selectedIndex??0])))
+el('create').onclick=()=>run(()=>enter(el('name').value,id=>createWorld(id,[harbour,primeWorld(),living,school,wharf,ferry,commons,market,workshop,inheritance][el('template').selectedIndex??0])))
 el('import').onclick=()=>el('file').click()
 el('file').onchange=()=>run(async()=>{
   const file=el('file').files[0]

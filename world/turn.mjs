@@ -14,7 +14,7 @@ function check(test,message='Invalid command'){
   if(!test) throw Error(message)
 }
 export function validateCommand(c){
-  const fields={spin:['tick','limit'],attend:['tick','who'],fit:['tick','who','body'],ring:['tick','who'],train:['tick','who','from','skill'],observe:['tick','who','question'],teach:['tick','from','to','question'],wait:['tick'],start:['tick','clock'],edit:['tick','definition'],learn:['tick','from','skill'],look:[],init:[],walk:['tick','to'],step:['tick','to'],review:['tick'],
+  const fields={split:['tick','lot'],spin:['tick','limit'],attend:['tick','who'],fit:['tick','who','body'],ring:['tick','who'],train:['tick','who','from','skill'],observe:['tick','who','question'],teach:['tick','from','to','question'],wait:['tick'],start:['tick','clock'],edit:['tick','definition'],learn:['tick','from','skill'],look:[],init:[],walk:['tick','to'],step:['tick','to'],review:['tick'],
                 river:['tick','cmd'],pilot:['tick']}
   check(typeof c?.op==='string' && Object.hasOwn(fields,c.op))
   const keys=['look','init'].includes(c.op)?fields[c.op]:[...fields[c.op],'expectedRevision']
@@ -96,6 +96,12 @@ function view(s,bridge,river,local){
   return state
 }
 function change(edit,s,c,bridge,river){
+  if(c.op==='split'){
+    const community=view(s,bridge,river).context.cosmos
+    check(community?.splits?.includes(c.lot),'Unavailable product')
+    const who=s.definition.resident
+    c={op:'work',who,to:who,trade:'split '+c.lot,units:0}
+  }
   if(c.op==='spin'){
     check(s.definition.cosmos&&Number.isInteger(c.limit)&&c.limit>0&&c.limit<=24,'Expected a commons and 1–24 turns')
     let state=view(s,bridge,river)

@@ -1,3 +1,4 @@
+import {production,replay,validateInventory} from './production.mjs'
 import {knowledgeLaw} from './sati.mjs'
 
 const entries=Object.entries
@@ -10,9 +11,10 @@ function check(ok){if(!ok)throw Error('Invalid commons or work history')}
 export function validateCosmos(d){
   const c=d.cosmos
   const discover=map(c)&&own(c,'materials')
-  check(exact(c,['at','households',discover?'materials':'trades'])&&id(c.at)&&own(d.regions,c.at))
+  check(exact(c,['at','households',discover?'materials':'trades',...(map(c)&&own(c,'inventory')?['inventory']:[])])&&id(c.at)&&own(d.regions,c.at))
   const {households}=c,trades=discover?c.materials:c.trades
   check(map(households)&&map(trades)&&entries(households).length<=16&&entries(trades).length<=16)
+  if(own(c,'inventory'))validateInventory(c)
   for(const [who,h] of entries(households)){
     check(own(d.inhabitants,who)&&exact(h,discover?['capacity','start']:['need','capacity','start'])&&(discover||id(h.need))&&
       Number.isInteger(h.capacity)&&h.capacity>=1&&h.capacity<=24&&Number.isInteger(h.start)&&h.start>=0&&h.start<=h.capacity)
@@ -122,6 +124,10 @@ function exchange(c,history){
 export function contribute(s,c){
   const {who,trade,to,units}=c
   const def=s.definition.cosmos
+  if(def.inventory){
+    s.work.push({turn:s.tick+1,who,trade,to,units})
+    return
+  }
   if(c.op==='instruct'){
     s.work.push({turn:s.tick+1,who,trade,to,units:0,lesson:true,symptom:c.symptom})
     return
@@ -152,6 +158,7 @@ function settle(c,history){
 export function validateWork(d,history,tick,memory=[]){
   if(!d.cosmos){check(history===undefined);return}
   check(Array.isArray(history)&&history.length<=tick)
+  if(d.cosmos.inventory)return replay(d.cosmos,history,tick,memory)
   let prev=0
   for(const e of history){
     check(exact(e,['turn','who','trade','to','units',...(d.cosmos.materials?['symptom']:[]),...(d.cosmos.materials&&own(e,'lesson')?['lesson']:[])])&&Number.isInteger(e.turn)&&e.turn>prev&&e.turn<=tick&&
@@ -169,6 +176,11 @@ export function keepWork(s,d){
     const h=d.cosmos.households[k]
     check(h&&h.start===v.start&&h.need===v.need)
   }
+  if(old.inventory||d.cosmos.inventory){
+    check(JSON.stringify(old.inventory)===JSON.stringify(d.cosmos.inventory)&&
+      JSON.stringify(old.materials)===JSON.stringify(d.cosmos.materials))
+    return
+  }
   for(const {trade} of s.work){
     if(old.materials){
       for(const k of trade.split('+')){
@@ -185,6 +197,7 @@ export function keepWork(s,d){
 // TAO is a local surface of opportunities. No assignment, job queue or
 // requested output count enters the planner. Each worker sees public gaps.
 export function commons(s,h){
+  if(s.definition.cosmos.inventory)return production(s,h)
   const c=s.definition.cosmos,{stock,practice,served,strain,lessons,links,craft}=settle(c,s.work)
   const surface=[],present=new Set([h.resident,...h.nearby])
   const here=s.at===c.at
@@ -252,6 +265,14 @@ export function choose(state){
 }
 export function commonsSummary(c){
   const n=c.next
+  if(c.inventory)return [
+    'Shared workshop · '+c.inventory.length+' available lots',
+    ...c.inventory.map(a=>a.id+' · '+a.name+' · strength '+a.strength+' · '+(a.owner??'shared')),
+    ...c.objects.filter(a=>a.generation).map(a=>'G'+a.generation+' · '+a.maker+' made '+a.id+' from '+a.parents.join(' and ')),
+    ...c.techniques.filter(m=>m.from).map(m=>m.from+' taught '+m.who+' '+m.trade),
+    ...c.history.filter(e=>e.trade.startsWith('serve ')).map(e=>e.who+' supplied '+e.to+' × '+e.units),
+    n?'Next · '+n.who+' · '+n.trade+' for '+n.to:c.reason
+  ].join('\n')
   return [
     c.techniques?'Workshop · '+c.techniques.length+' skill records':c.strain?'Market · '+c.history.length+' attempts':'Commons · '+c.history.length+' contributions',
     ...c.reserves.map(r=>r.who+' · '+r.resource+' '+r.stock+'/'+r.capacity),

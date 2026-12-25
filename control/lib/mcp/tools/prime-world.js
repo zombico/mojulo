@@ -13,14 +13,14 @@ const inputSchema = {
     op:{type:'string',enum:Object.keys(fields)},
     who:{type:'string',description:'Inhabitant for perspective.'},
     ref:{type:'string',pattern:'^[a-z][a-z0-9-]{0,39}$',description:'Studio save name, never a filesystem path.'},
-    template:{type:'string',enum:['harbour','prime','living','school','wharf','ferry','commons','market','workshop'],description:'Create only. Harbour starts Iva at Quay. Prime starts in Bellwater. Living starts a timed settlement. School starts a river evidence lesson. Wharf measures body reach and retained training. Ferry weighs inquiry costs against possible crossings. Commons supports self-directed work. Market discovers needs and trading partners through trials. Workshop enables invention and teaching.'},
+    template:{type:'string',enum:['harbour','prime','living','school','wharf','ferry','commons','market','workshop','inheritance'],description:'Create only. Harbour starts Iva at Quay. Prime starts in Bellwater. Living starts a timed settlement. School starts a river evidence lesson. Wharf measures body reach and retained training. Ferry weighs inquiry costs against possible crossings. Commons supports self-directed work. Market discovers needs and trading partners through trials. Workshop enables invention and teaching. Inheritance reuses finite products. Split with lot to recover inputs.'},
     definition:{type:'object',description:'Complete constitution from inspect. Optional instead of template on create, required on edit.'},
     tick:{...counter,description:'Last observed resident turn. Required for act and edit.'},
     revision:{...counter,description:'Last observed author revision. Required for act and edit.'},
     actions:{type:'array',items:{type:'object'},description:'Preview only. Sequence of wait or start actions.'},
     action:{type:'object',required:['op'],properties:{
-      op:{type:'string',enum:['learn','walk','review','step','pilot','river','wait','start','spin','attend','observe','teach','fit','ring','train']},
-      limit:{type:'integer',minimum:1,maximum:24},body:{type:'string'},clock:{type:'string'},who:{type:'string'},question:{type:'string'},from:{type:'string'},skill:{type:'string'},to:{type:'string'},
+      op:{type:'string',enum:['learn','walk','review','step','pilot','river','wait','start','spin','split','attend','observe','teach','fit','ring','train']},
+      lot:{type:'string'},limit:{type:'integer',minimum:1,maximum:24},body:{type:'string'},clock:{type:'string'},who:{type:'string'},question:{type:'string'},from:{type:'string'},skill:{type:'string'},to:{type:'string'},
       cmd:{type:'object',description:'RIVER command using state.local.rev, e.g. {op:"offer",to:"W",rev:0}.'},
     },additionalProperties:false},
   },
@@ -36,7 +36,7 @@ export async function primeWorldHandler(input, context={}) {
   if (Object.keys(input).some(key=>key!=='op' && !fields[op].includes(key))) throw Error('Unexpected field for '+op)
   if (op!=='list' && (typeof ref!=='string' || !/^[a-z][a-z0-9-]{0,39}$/.test(ref)))
     throw Error('Use a lowercase save name starting with a letter, up to 40 letters, digits or hyphens.')
-  if (template!==undefined && (!['prime','harbour','living','school','wharf','ferry','commons','market','workshop'].includes(template)||definition!==undefined))
+  if (template!==undefined && (!['prime','harbour','living','school','wharf','ferry','commons','market','workshop','inheritance'].includes(template)||definition!==undefined))
     throw Error('Choose one template or a definition.')
   if ((op==='edit'||definition!==undefined) && !record(definition)) throw Error('Supply a full definition.')
   if (op==='act' && (!record(action)||Object.hasOwn(action,'tick')||Object.hasOwn(action,'expectedRevision')))
