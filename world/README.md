@@ -1,4 +1,4 @@
-# Prime World runtime · Phase 02
+# Prime World runtime · Phase 03
 
 From the repository root with Node 24 and Python 3.12 (python3 or PYTHON), run
 
@@ -71,3 +71,26 @@ session.act({op:'walk', to:'Pier'})
 - laws require a skill on entry to the named destination or on a local action (learn, review, step, pilot or river). All matching requirements apply alongside regional rules. Entry checks apply to travel, not initial placement. Validation checks references and shapes. Creators remain responsible for reachability and avoiding circular requirements.
 - context exposes the region kind, resident ID, nearby inhabitants, linked exits, skills and local teaching relationships. A linked exit can still be locked.
 - Creation stores a snapshot of the definition. Editing its source JSON affects future saves. Learned skills and movement commit with the turn. The format supports these built-in behaviors without executing user code. Adding a new regional engine or law operator requires implementation.
+
+## INDRA and Bifrost
+
+INDRA indexes prerequisites in both directions and groups laws by region and operation. Bifrost compares current capabilities with those seen by the session, then reevaluates the affected groups. Each group returns its first missing skill in declaration order, or null. Closed destinations and later prerequisites remain indexed. A local requirements view refreshes on relocation or when a visible result changes. Both authorization and inspection use this view.
+
+```js
+import { readFileSync } from 'node:fs'
+import { createWorld } from './world/index.mjs'
+const def = JSON.parse(readFileSync('world/harbour.json','utf8'))
+const session = createWorld('./port', def)
+console.log(session.current.context.requirements) // { 'Tower:enter': 'signals' }
+session.act({op:'learn', from:'Ren', skill:'signals'})
+console.log(session.current.context.requirements) // { 'Tower:enter': null }
+console.log(session.propagation.evaluated) // ['Tower:enter']
+```
+
+context.requirements covers linked entry laws and current local action laws. An absent key means no matching capability law. A null result satisfies only those laws. The host separately checks adjacency, teaching relationships, turn budgets and native regional rules. A pilot may be trained and still lack a winning route.
+
+session.propagation is a detached diagnostic for the last successful operation. total counts groups. rebuilt signals index construction. dependencies counts distinct skill-to-group edges built on that call. inputs names changed skills on warm updates. deliveries counts reverse edges visited before deduplication. evaluated lists groups run, changed lists warm results that differed, and localRefreshes counts local view rebuilds. A call may reconcile another writer's committed changes before applying its own action.
+
+Use a live session or CLI play for reuse. Reopening, changing the saved definition or recovering from a failed dispatch triggers a full rebuild. Each one-shot CLI invocation opens a session. Nothing is added to the save format. SQLite reads, definition byte comparisons, capability comparison, local view copying and native evaluations still cost work. Gate counts measure selective evaluation only. There is no background delivery between sessions. Use look() to refresh after another writer commits.
+
+Run node world/propagation.test.mjs for the independent law scan comparison and node world/test.mjs for the complete runtime checks.

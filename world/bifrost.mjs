@@ -1,0 +1,68 @@
+import { indra } from './indra.mjs'
+
+// One disposable projection per open session. SQLite always supplies the facts.
+export function bifrost() {
+  let index, revision, held, previousAt, local
+  const missing = new Map()
+  let trace
+
+  function update(s) {
+    const d = s.definition
+    const skills = [...d.inhabitants[d.resident].has,...s.learned,...(s.program?['pilot']:[])]
+    const next = new Set(skills)
+    const cold = !index || revision !== s.revision
+    if (cold) {
+      index = indra(d)
+      revision = s.revision
+      held = new Set()
+      missing.clear()
+      trace.rebuilt = true
+      trace.dependencies = [...index.readers.values()].reduce((n,set)=>n+set.size,0)
+    }
+    const dirty = new Set(cold ? index.gates.keys() : [])
+    if (!cold) {
+      for (const skill of new Set([...held,...next])) {
+        if (held.has(skill)===next.has(skill)) continue
+        trace.inputs.push(skill)
+        for (const key of index.readers.get(skill) ?? []) {
+          trace.deliveries++
+          dirty.add(key)
+        }
+      }
+    }
+    held = next
+    const changed = new Set()
+    for (const key of dirty) {
+      const blocked = index.gates.get(key).find(skill=>!held.has(skill)) ?? null
+      trace.evaluated.push(key)
+      if (missing.get(key)!==blocked) {
+        missing.set(key,blocked)
+        changed.add(key)
+        if (!cold) trace.changed.push(key)
+      }
+    }
+    const {checks,...place} = index.places.get(s.at)
+    if (cold || previousAt!==s.at || checks.some(key=>changed.has(key))) {
+      local = Object.fromEntries(checks.map(key=>[key,missing.get(key)]))
+      previousAt = s.at
+      trace.localRefreshes++
+    }
+    trace.total = index.gates.size
+    return {...place,skills,requirements:local}
+  }
+
+  return {
+    update,
+    // A failed command may have touched a staged projection. Never reuse it.
+    run(execute) {
+      trace = {rebuilt:false,dependencies:0,inputs:[],deliveries:0,evaluated:[],changed:[],localRefreshes:0}
+      try {
+        const state = execute(update)
+        return {state,trace}
+      } catch (error) {
+        index = undefined
+        throw error
+      }
+    }
+  }
+}

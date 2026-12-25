@@ -1,4 +1,4 @@
-import { primeWorld, constitute } from './constitution.mjs'
+import { primeWorld } from './constitution.mjs'
 import { DatabaseSync } from 'node:sqlite'
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, rmSync } from 'node:fs'
 import { basename, join } from 'node:path'
@@ -16,7 +16,7 @@ function programAt(dir) {
   } finally { db.close() }
 }
 
-export function runWorld(root, c, execute, definition) {
+export function runWorld(root, c, execute, definition, decode) {
   const file = join(root, 'delta.sqlite')
   const init = c.op === 'init'
   if (init) mkdirSync(root, {recursive:true})
@@ -50,7 +50,8 @@ export function runWorld(root, c, execute, definition) {
     `)
     const s = init ? {tick:0, at:definition.inhabitants[definition.resident].at} : db.prepare('SELECT * FROM resident').get()
     const saved = !init && version===2 && db.prepare('SELECT * FROM constitution WHERE id=1').get()
-    s.definition = init ? definition : version===2 ? constitute(JSON.parse(saved.definition)) : primeWorld()
+    s.definition = init ? definition : version===2 ? decode(saved.definition) : primeWorld()
+    s.revision = saved ? saved.definition : JSON.stringify(s.definition)
     s.learned = saved ? JSON.parse(saved.learned) : []
     if (!Object.hasOwn(s.definition.regions,s.at)) throw Error('Unknown saved region')
     const steps = db.prepare('SELECT * FROM crossing ORDER BY seq').all()

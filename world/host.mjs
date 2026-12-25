@@ -1,4 +1,4 @@
-import {authorize,surroundings} from './constitution.mjs'
+import {authorize} from './constitution.mjs'
 import {readFileSync} from 'node:fs'
 import {runWorld} from './store.mjs'
 import {fileURLToPath} from 'node:url'
@@ -61,7 +61,7 @@ function pilot(dir,s){
 }
 function view(s,local){
   const {at,tick,who,walk} = s
-  const context=surroundings(s)
+  const context=s.project(s)
   if(context.kind==='place') local={}
   if(context.kind==='bellwater') local ??= bridge(s.b,{op:'status'}).local
   if(context.kind==='violet'){
@@ -81,7 +81,7 @@ function change(edit,s,c){
   }
   let local
   const kind=s.definition.regions[s.at]
-  authorize(s,c)
+  authorize(s,c,s.project(s))
   if(c.op==='walk'){
     if(kind==='violet') check(s.walk.at(-1)==='slip'||channel(s.walk,s.definition.edition).won(s.walk),'Return to slip or win')
     s.at=c.to
@@ -100,19 +100,20 @@ function change(edit,s,c){
   s.tick++
   return view(s,local)
 }
-export function dispatch(directory,c,definition){
+export function dispatch(directory,c,definition,project,decode){
   const fields={learn:['tick','from','skill'],look:[],init:[],walk:['tick','to'],step:['tick','to'],review:['tick'],
                 river:['tick','cmd'],pilot:['tick']}
   check(typeof c?.op==='string' && Object.hasOwn(fields,c.op))
   const keys=fields[c.op]
   check(Object.keys(c).length===1+keys.length && keys.every(k=>Object.hasOwn(c,k)))
   return runWorld(directory,c,(s,edit)=>{
+    s.project=project
     if(c.op==='look') return view(s)
     if(c.op!=='init'){
       check(c.tick===s.tick,'Stale tick')
       check(s.tick<24,'Out of gas')
     }
     return change(edit,s,c)
-  },definition)
+  },definition,decode)
 }
 

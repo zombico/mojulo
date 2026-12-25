@@ -60,3 +60,4 @@ try {
   console.log('PASS isolation, stale writes, rollback and relocation')
 } finally { rmSync(root,{recursive:true,force:true}) }
 await import('./constitution.test.mjs')
+await import('./propagation.test.mjs')

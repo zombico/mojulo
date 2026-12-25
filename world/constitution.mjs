@@ -63,25 +63,12 @@ export function constitute(input) {
   return d
 }
 
-export function surroundings(s) {
-  const {regions,links,inhabitants,resident,teachers}=s.definition
-  const nearby=Object.keys(inhabitants).filter(x=>x!==resident && inhabitants[x].at===s.at)
-  return {
-    kind:regions[s.at], resident, nearby,
-    exits:links.filter(pair=>pair.includes(s.at)).map(pair=>pair.find(x=>x!==s.at)),
-    skills:[...inhabitants[resident].has,...s.learned,...(s.program?['pilot']:[])],
-    lessons:teachers.filter(t=>nearby.includes(t.from))
-  }
-}
-
-export function authorize(s,c) {
-  const here=surroundings(s)
+export function authorize(s,c,here) {
   const entering=c.op==='walk'
   if (entering && !here.exits.includes(c.to)) throw Error('No link')
-  for (const law of s.definition.laws) {
-    if (law.at===(entering?c.to:s.at) && law.on===(entering?'enter':c.op) &&
-        !here.skills.includes(law.requires)) throw Error('Requires '+law.requires)
-  }
+  const key=entering ? c.to+':enter' : s.at+':'+c.op
+  const missing=here.requirements[key]
+  if (missing) throw Error('Requires '+missing)
   if (c.op==='learn') {
     if (!here.lessons.some(t=>t.from===c.from && t.skill===c.skill) || here.skills.includes(c.skill))
       throw Error('Lesson unavailable')

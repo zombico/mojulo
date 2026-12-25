@@ -1,3 +1,4 @@
+import { bifrost } from './bifrost.mjs'
 import { constitute, primeWorld } from './constitution.mjs'
 export { constitute, primeWorld }
 import { resolve } from 'node:path'
@@ -5,18 +6,30 @@ import { dispatch } from './host.mjs'
 
 function session(directory, op, definition) {
   const root = resolve(directory)
-  let state = dispatch(root, {op}, definition)
+  const projection = bifrost()
+  // Compare exact saved bytes before reusing a validated definition.
+  let previous, validated
+  function decode(raw) {
+    if (raw !== previous) {
+      validated = constitute(JSON.parse(raw))
+      previous = raw
+    }
+    return validated
+  }
+  const execute = command => projection.run(project => dispatch(root, command, definition, project, decode))
+  let result = execute({op})
   return {
     look() {
-      state = dispatch(root, {op:'look'})
-      return structuredClone(state)
+      result = execute({op:'look'})
+      return structuredClone(result.state)
     },
     act(action) {
       if (!['walk','review','step','pilot','river','learn'].includes(action?.op)) throw Error('Invalid action')
-      state = dispatch(root, {tick:state.tick, ...action})
-      return structuredClone(state)
+      result = execute({tick:result.state.tick, ...action})
+      return structuredClone(result.state)
     },
-    get current() { return structuredClone(state) }
+    get propagation() { return structuredClone(result.trace) },
+    get current() { return structuredClone(result.state) }
   }
 }
 
