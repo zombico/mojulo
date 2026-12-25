@@ -21,7 +21,12 @@ else{
     }
     return structuredClone(cache.get(tide))
   }
-  const result=await mod.run({site:structuredClone(site),revision,input,observe})
+  const context={site:structuredClone(site),revision,input,observe}
+  if (mod.game === 'violet-channel/1') {
+    const {violetTurn}=await import('../cascade/violet.mjs')
+    context.rules=violetTurn(site,input,observe)
+  }
+  const result=await mod.run(context)
   if(result===undefined)throw Error('Return JSON data')
   console.log(JSON.stringify({result,evidence}))
 }

@@ -1,0 +1,6 @@
+/batch-*.jsonl
+/new.json
+/old.json
+__pycache__/
+/play/*.png
+/play/Violet-Channel-4.0.html

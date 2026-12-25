@@ -1,0 +1,197 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Violet Channel · Mojulo</title>
+<style>
+@font-face{font-family:Fraunces;src:url(data:font/woff;base64,__FONT__)}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 18% 0,#20253f,transparent 70%),#0e1626;color:#f9efdc;font:16px/1.45 system-ui,sans-serif}main{max-width:1390px;margin:auto;padding:26px 4%}header,footer,.row,.controls{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{margin-bottom:20px}h1,h2{font:normal clamp(32px,4.2vw,62px)/1.08 Fraunces,Georgia,serif;letter-spacing:-.035em;margin:6px 0}h2{font-size:30px}small{font:bold 11px/1.4 system-ui;letter-spacing:2px;color:#e7be7b;text-transform:uppercase}button,select{cursor:pointer;border:1px solid #46546b;border-radius:9px;background:#18243a;color:#f8f0df;font:600 14px system-ui;padding:11px 14px;touch-action:manipulation}button:hover,select:hover{border-color:#ffc983}button:disabled{opacity:.42;cursor:default}button[aria-pressed=true],.primary{background:#fcd396;color:#30273c;border-color:transparent}.controls{background:#101b30;padding:4px;gap:2px;border-radius:12px}.controls button{border:none;background-color:transparent;color:#c0cde2}.controls button[aria-pressed=true]{background:#ffd79e;color:#241e35}.grid{display:grid;grid-template-columns:minmax(0,1fr) 292px;gap:18px}.scene,aside{border:1px solid #3e5168;border-radius:19px;overflow:hidden}.scene{position:relative;background:#123451;display:flex;align-items:center}svg{width:100%;display:block}.isle{cursor:pointer;outline:none}.isle:focus .rim,.isle:hover .rim{stroke:white;stroke-width:3}.label{font:bold 16px system-ui;fill:white;stroke:#0c1b36;stroke-width:6;paint-order:stroke;text-anchor:middle;stroke-linejoin:round}.lit{filter:drop-shadow(0 0 7px #ffda80)}aside{padding:22px;background:linear-gradient(170deg,#222c47,#172336);display:flex;flex-direction:column;gap:16px}p{margin:0;color:#c5d3e3;font-size:15px}#moves{font:38px Fraunces;color:#ffda92}#meter{display:flex;gap:5px;margin-top:7px}#meter i{border-radius:3px;flex:1;height:6px;background:#394a62}#meter .full{background:#f5cc8e}.goal{display:flex;align-items:center;gap:12px;padding:8px 0}.gem{width:15px;height:15px;transform:rotate(45deg);border:2px solid var(--col);margin-left:3px}.done .gem{background:var(--col);box-shadow:0 0 14px var(--col)}.goal span:last-child{margin-left:auto;color:#d5ddf9}#message{min-height:48px;color:#ffe4af}#links{display:flex;flex-wrap:wrap;gap:5px}#links button{font-size:13px;padding:9px}#actions{margin-top:auto;display:flex;gap:8px}#actions button{flex:1}footer{margin:16px 0;color:#b6c7dd;font-size:13px}#veil{position:absolute;inset:0;background:#090d20ae;display:grid;place-content:center;text-align:center;padding:20px}#veil[hidden]{display:none}#veil div{background:#15223aef;max-width:370px;padding:24px;border:1px solid #af98cc;border-radius:18px}#veil p{margin:14px 0}details{border-top:1px solid #34445f;padding:14px 0;color:#bacce0;font-size:14px}summary{cursor:pointer}#beam{transform-origin:0 0;animation:sweep 9s ease-in-out infinite alternate}.bob{animation:bob 2.6s ease-in-out infinite alternate}@keyframes sweep{from{transform:rotate(-13deg)}to{transform:rotate(13deg)}}@keyframes bob{to{transform:translateY(-4px)}}@media(prefers-reduced-motion:reduce){*{animation:none!important}}@media(max-width:940px){.grid{grid-template-columns:1fr}main{padding:16px 3%}aside{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:14px}#message,#links,#actions,#story{grid-column:1/-1}#story{order:5}#message{min-height:0}.goal{font-size:14px}.grid{gap:10px}.label{font-size:21px}header{margin-bottom:10px}#veil div{padding:14px}#veil p{font-size:13px;margin:7px}#veil h2{font-size:24px}}
+
+#bonus{grid-column:1/-1;display:flex;gap:8px;padding:10px 12px;margin-bottom:14px;flex-wrap:wrap;align-items:center;border:1px solid #435371;background:#202e47;border-radius:14px;justify-content:space-between}
+#bonus[hidden]{display:none}
+.badge{display:flex;flex-wrap:wrap;gap:5px 12px;align-items:center;justify-content:center;padding:5px 12px;flex:1;border-left:1px solid #45566e;font-size:15px}
+.badge strong{color:#ffd99b}.badge em{font-style:normal;font-size:13px;color:#bdd0e7}.badge.earned{background:#2c4949;border-radius:7px}.badge.earned strong{color:#a0f6cd}
+.tourdot{fill:#ffe1a0;stroke:#123143;stroke-width:2}
+#intro{padding:2px 12px;font:21px Fraunces}
+@media(max-width:750px){#bonus{padding:6px;gap:0}#intro{font:16px Fraunces;width:100%;margin:2px 0 6px;text-align:center}.badge{font-size:13px;gap:3px;padding:4px}.badge em{font-size:12px;width:100%;text-align:center}.badge:nth-child(2){border:none}select{max-width:75vw}.controls button{padding:9px 12px}}
+#guides{margin:14px 0;background:#1c2c43;padding:12px 16px;border:1px solid #445777;border-radius:14px}
+#guides nav{display:flex;flex-wrap:wrap;align-items:center;gap:8px}#guides small{margin-right:auto}
+#guides button{font-size:14px;padding:7px 11px}#guides button[aria-pressed=true]{background:#ffda93;color:#142039}
+#reply{white-space:pre-line;margin-top:10px;color:#cce4f7}#reply:empty{display:none}#reply strong{color:#ffda93}
+#options{display:flex;gap:6px;flex-wrap:wrap}#reply{overflow-wrap:anywhere}#meter{grid-template-columns:repeat(var(--moves,8),1fr)}
+</style>
+<main><header><div><small>Mojulo　/　Lantern courier　·　4.0</small><h1>The Violet Channel</h1></div>
+<div class="controls" aria-label="Tide"><button data-t="0">Low tide</button><button data-t="2">High tide</button><button data-t="3">Storm</button></div></header>
+<div id="bonus"><div id="intro">Optional challenges</div><div class="badge" id="fast"><strong id="par"></strong><em id="speed"></em></div><div class="badge" id="wide"><strong id="tour"></strong><em id="total"></em></div></div>
+<div class="grid"><div class="scene"><svg id="sea" viewBox="0 0 1000 682" aria-label="Island paths. Select a neighbouring island."></svg>
+<div id="veil" hidden><div><small id="outcome"></small><h2 id="headline"></h2><p id="result"></p><button onclick="undo()">Undo move</button> <button class="primary" onclick="restart()">Play again</button></div></div></div>
+<aside><div><small>Moves left</small><div id="moves"></div><div id="meter"></div></div>
+<div><div id="rose" class="goal"><i class="gem" style="--col:#ff829d"></i>Rose Kiln<span></span></div><div id="cobalt" class="goal"><i class="gem" style="--col:#62cdff"></i>Cobalt Quay<span></span></div></div>
+<p id="story"></p>
+<p id="message" aria-live="polite"></p><div id="links"></div>
+<div id="actions"><button id="undo" onclick="undo()">↶ Undo</button><button onclick="restart()">Restart</button></div></aside></div>
+<section id="guides"><nav><small>Route help · select again to hide</small><span id="options"></span></nav><div id="reply" aria-live="polite"></div></section>
+<footer><label>World　<select id="edition"><option value="9" selected>4.0 · Short Storm</option><option value="10">4.0 · Long Storm</option><optgroup label="Inherited worlds"><option value="0">01 · Original</option><option value="1">02 · Raised crossing</option><option value="2">03 · Storm passage</option></optgroup><optgroup label="Independent edits"><option value="3">A · Eight bells</option><option value="4">B · Race the tide</option><option value="5">C · Fog and oars</option></optgroup><optgroup label="Successors"><option value="6">A2 · Keeper’s log</option><option value="7">B2 · High tour</option><option value="8">C2 · Rescue crews</option></optgroup></select></label><span>Gold rings mark your next move. Dashed paths are flooded.</span></footer>
+<details><summary>Play guide &amp; experiment</summary><p>Start at Shard Slip. Collect both lenses in any order and reach Twin Light within eight moves. In Short Storm, Storm tide allows seven. Choose Long Storm below the map to compare the same journey with an extra move. Click an island or choose a destination button. Use keys 1–5 for the listed exits, Z to undo and R to restart. Each tide and edition keeps its own route in this tab. In both Storm editions, race and tour are separate achievements. Win once by matching the tide’s fastest time and again by visiting the target number of distinct islands, including both ends. Gold dots mark visited islands. Your best results last until reload. Select Bearings for finish times and island counts, Compass for medal advice or Beacon for route counts. The other buttons reveal complete routes. Atlas starts each line at the location after any undo. Each guide follows your moves. The two Storm editions have separate medals. Choose A–C or A2–C2 to read each operator’s own version without it.</p><p id="history"></p><p>Based on Mojulo by Franz Ombico, Apache License 2.0. Offline study with a custom browser host. Fraunces is licensed under the SIL Open Font License.</p></details></main>
+<script>
+'use strict';
+__RUNTIME__
+const projects=__PROJECTS__, $=id=>document.getElementById(id)
+let edition=9,tide=2,site,points,coords,world,clock,edges,answers,cache={},historyLog=[],game;
+const best={}
+let session,targets
+const slot=()=>edition+'-'+tide
+const pos=p=>[91+68*p.x,91+62*p.y]
+const limit=()=>session.limit
+function restore(){
+ session=violetRules(projects[edition].site,edition===9?'short':'long',tide)
+ $('intro').textContent=(edition===9?'Short Storm':'Long Storm')+' · '+limit()+' moves'
+
+ selected=-1
+ const names=['bearings','compass','beacon','passages','navigator','courses','routes','atlas']
+ $('options').replaceChildren(...names.map((name,i)=>{const b=document.createElement('button');b.textContent=name[0].toUpperCase()+name.slice(1);b.onclick=()=>ask(i);b.dataset.name=name;return b}))
+ const project=projects[edition];site={...project.site,tide};points=Object.fromEntries(site.points.map(p=>[p.id,p]));coords=Object.fromEntries(site.points.map(p=>[p.id,pos(p)]))
+ const {rules,facts}=evaluateSite(site),calc=machine(rules,project.trace)(facts);answers=calc.answers
+ if(JSON.stringify(answers)!==JSON.stringify(full(rules,facts)))throw Error('Stale route')
+ edges=site.paths.map(([a,b],i)=>({a,b,open:answers['open:'+i]}))
+ targets=edition>=9?violetTargets(session,exits):[]
+ $('history').textContent=['The original crossing floods on the way to Rose Kiln.','Revision 2 raised the crossing between Shard Slip and Rose Kiln.','Revision 3 raised the link to Sand Spit, restoring a storm route to Cobalt Quay first.','A turned the move limit into eight bells.','B introduced three race times.','C added fog and a par table.','A2 added the keeper’s personal record.','B2 added the nine-island high tour.','C2 proposed crew rescues at all three tides.','Storm gives seven moves. The raised Cobalt deck opens at High tide.','Storm gives eight moves with the same raised Cobalt deck.'][edition]+' · '+calc.trace.filter(r=>!r.ran).length+' of '+calc.trace.length+' rules reused from this edition’s saved trace.'
+ $('story').textContent=site.story
+ historyLog=cache[slot()]||[];rebuild()
+}
+function exits(here){return edges.filter(e=>e.open&&(e.a===here||e.b===here)).map(e=>e.a===here?e.b:e.a)}
+function won(g){return session.complete(g.here,id=>g[id])}
+function rebuild(){
+ world=createWorld({world:site.name,epoch:slot(),resources:{player:{here:site.trip[0],rose:false,cobalt:false}},validate:r=>({ok:exits(world.snapshot().resources.player.here).includes(r.player.here)})})
+ clock=createClocks({owner:world,initial:{},spacing:0,step:s=>s})
+ game=world.snapshot().resources.player
+ for(const id of historyLog)applyMove(id)
+ draw()
+}
+function applyMove(id){
+ if(won(game)||clock.status().world>=limit()||!exits(game.here).includes(id))throw Error('Illegal move')
+ const changes=[{resource:'player',field:'here',value:id}]
+ if((session.lenses.includes(id))&&!game[id])changes.push({resource:'player',field:id,value:true})
+ clock.open();const h=clock.branch(world.fork(changes));clock.think(1)
+ if(!clock.commit(h).receipt.ok)throw Error('Rejected move')
+ clock.advance(1);game=world.snapshot().resources.player
+}
+function go(id){
+ if(won(game)||historyLog.length>=limit())return
+ if(!exits(game.here).includes(id)){$('message').textContent='Choose a gold-ringed neighbour connected by a solid path.';return}
+ applyMove(id);historyLog.push(id);cache[slot()]=historyLog;draw()
+}
+function undo(){historyLog.pop();rebuild()}
+function restart(){historyLog=cache[slot()]=[];rebuild()}
+function changeTide(t){tide=t;restore()}
+function changeEdition(i){edition=i;$('edition').value=i;restore()}
+$('edition').onchange=e=>changeEdition(+e.target.value)
+document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>changeTide(+b.dataset.t))
+document.onkeydown=e=>{if(e.target.tagName==='SELECT')return
+ if(e.key==='z')undo();if(e.key==='r')restart()
+ if(/^[1-5]$/.test(e.key)){const x=exits(game.here)[+e.key-1];if(x)go(x)}}
+const layer=(x,y,s,k=1)=>`<g transform="translate(${x} ${y}) scale(${k})">${s}</g>`
+function background(){
+ let seed=9104,rand=()=>((seed=seed*16807%2147483647)/2147483647)
+ let s=`<defs><linearGradient id="water" x2="0.75" y2="1"><stop stop-color="#182f50"/><stop offset=".55" stop-color="${tide===3?'#313661':'#17546a'}"/><stop offset="1" stop-color="#1b2445"/></linearGradient>
+ <linearGradient id="ray"><stop stop-color="#bda3ff" stop-opacity="0"/><stop offset="1" stop-color="#ffdfbd" stop-opacity=".6"/></linearGradient>
+ <radialGradient id="flare"><stop stop-color="#ffedb7"/><stop offset="1" stop-color="#ffb349" stop-opacity="0"/></radialGradient>
+ <radialGradient id="reef"><stop stop-color="#45b9b2" stop-opacity=".65"/><stop offset="1" stop-color="#289aa0" stop-opacity="0"/></radialGradient>
+ <pattern id="grid" width="68" height="62" x="23" y="29" patternUnits="userSpaceOnUse"><path d="M0 62V0H68" fill="none" stroke="#a4cdd8" opacity=".1"/></pattern>
+ </defs><rect width="1000" height="682" fill="url(#water)"/><rect width="1000" height="682" fill="url(#grid)"/>`
+ for(let i=0;i<460;i++){
+ const x=rand()*1000,y=rand()*682
+ s+=`<path d="M${x|0} ${y|0}q5 -3 10 0t10 0" stroke="#83d3db" opacity="${(.05+.21*rand()).toFixed(2)}" stroke-width="${i%4===0?2:1}" fill="none"/>`
+ }
+ for(let i=0;i<16;i++){
+ const x=rand()*1000,y=rand()*682
+ s+=layer(x,y,'<path d="M-10 0Q-4 -2 0 4 Q6 -3 12 0" stroke="#dcebf0" stroke-width="2" opacity=".62" fill="none"/>',.5+rand()*.5)
+ }
+ s+=layer(893,100,'<g fill="none" stroke="#c4dce6" opacity=".57"><circle r="40"/><circle r="32"/><path d="M-48 0H48M0 -48V48M-27 -27L27 27M27 -27L-27 27"/><path d="M0 -45L8 0L0 45L-8 0Z" fill="#203554"/><path d="M0 -45L8 0H0Z" fill="#ffe1a1"/></g><text x="-6" y="-55" fill="#fbe2ac" font-size="16">N</text>')
+ for(const [x,y] of Object.values(coords))s+=`<ellipse cx="${x}" cy="${y}" rx="112" ry="75" fill="url(#reef)"/>`
+ s+=layer(...coords.light,'<g transform="translate(0 -68)"><path id="beam" d="M0 0L-670 -125V100Z" fill="url(#ray)" opacity=".5"/></g>')
+ return s
+}
+const tree='<path d="M-2 0v-15h4V0" fill="#663f3b"/><path d="M0 -42L-10 -19H-6L-14 -8H13L7 -19H10Z" fill="#1b534e"/><path d="M0 -42L-10 -19H-6L-14 -8H-1Z" fill="#57a585"/>'
+const rock='<path d="M-8 0L-4 -8L3 -10L10 0L0 3Z" fill="#6e8793"/><path d="M-8 0L-4 -8L3 -10L1 -1Z" fill="#b6c4b7"/>'
+function island(p,i){
+ const id=p.id,[x,y]=coords[id],here=game.here===id,near=exits(game.here).includes(id)
+ const col=id==='rose'?'#ff6681':id==='cobalt'?'#58caff':'#ffd99b'
+ let art=`<ellipse rx="56" ry="30" cy="5" opacity=".48" fill="#102e46"/><ellipse rx="54" ry="29" class="rim" fill="none" stroke="${near?'#ffdb82':here?'#fdf6df':'#73aab0'}" stroke-width="${near||here?3:1}" stroke-dasharray="${near?'0':'6 4'}"/>
+ <path d="M-45 -5L-33 -13L-10 -18L33 -14L44 -4V6L27 17L-2 22L-33 17L-45 8Z" fill="#795758"/>
+ <path d="M-45 -4L-29 -18L-5 -21L26 -17L44 -5L39 8L19 14L-10 16L-35 10Z" fill="#e8c293"/>
+ <path d="M-40 -6L-28 -16L-1 -21L26 -15L40 -7L27 5L-4 11L-32 6Z" fill="${i%3===0?'#7aaa80':'#90b885'}"/>`
+ art+=layer(-34,9,rock,.72)+layer(30,11,rock,.54)
+ if(id==='light'){
+ art+=layer(-24,0,tree,.8)+'<path d="M-17 4L-10 -58H10L17 4Z" fill="#ffe4b2"/><path d="M0 -58H10L17 4H0Z" fill="#d79d7e"/><path d="M-14 -17L13 -31L11 -45L-12 -33Z" fill="#bf4d51"/><path d="M-16 -60H16V-55H-16Z" fill="#3c3650"/><rect x="-9" y="-76" width="18" height="16" fill="#fff8c7"/><path d="M-15 -76L0 -88L15 -76Z" fill="#f5755e"/><circle cy="-68" r="28" fill="url(#flare)"/>'
+ }else if(session.lenses.includes(id)){
+ art+=layer(-24,-5,tree,.94)+`<path d="M-12 0V-24L4 -37L24 -25V1Z" fill="#f4d4a0"/><path d="M6 -27H24V1H6Z" fill="#b58b76"/><path d="M-17 -22L0 -40L17 -40L30 -22Z" fill="${col}"/><path d="M-8 -14H0V0H-8Z" fill="#4b3446"/><rect x="11" y="-15" width="8" height="8" fill="#fff6a4"/>
+ <path class="lit" d="M4 -74L17 -58L4 -42L-9 -58Z" fill="${game[id]?'#ffe6aa':col}" stroke="#fff1d4" stroke-width="2"/>`
+ if(game[id])art+='<path d="M-2 -58l5 5 8 -11" stroke="#402843" stroke-width="3" fill="none"/>'
+ }else if(id==='slip'){
+ art+=layer(-22,0,tree,.75)+'<path d="M-8 4V-51" stroke="#5a3942" stroke-width="4"/><path d="M-7 -51L23 -41L-7 -30Z" fill="#ffe091"/><path d="M-13 7H16L34 18H5Z" fill="#ab795b"/>'
+ }else{
+ art+=layer(-15,0,tree,.72+i%3*.22)+layer(3,-6,tree,.85)+layer(19,2,tree,.52)+layer(3,6,rock,.65)
+ }
+ if(here)art+=layer(3,18,'<g class="bob"><path d="M-26 -8H26L16 4H-16Z" stroke="#ffd797" stroke-width="2" fill="#733745"/><path d="M0 -46V-8" stroke="#361f31" stroke-width="3"/><path d="M2 -43Q25 -23 20 -12H2Z" fill="#fff3c5"/><path d="M-3 -36L-19 -12H-3Z" fill="#ffc35c"/><circle cx="-20" cy="-13" r="5" fill="#fff7ac" class="lit"/></g>')
+ if(edition>=9&&(id===site.trip[0]||historyLog.includes(id)))art+='<circle class="tourdot" cx="-36" cy="-19" r="6"/>'
+ art+=`<text class="label"  y="49">${p.label}</text><ellipse rx="61" ry="49" fill="transparent"/>`
+ return `<g transform="translate(${x} ${y})" class="isle" role="button" tabindex="0" aria-label="${p.label}" data-id="${id}">${art}</g>`
+}
+const modules=__MODULES__
+let selected=-1,requestId=0
+function ask(i){selected=selected===i?-1:i;showGuide()}
+async function showGuide(){
+ const ticket=++requestId
+ if(edition<9)selected=-1
+ $('guides').hidden=edition<9
+ document.querySelectorAll('#guides button').forEach((el,i)=>el.setAttribute('aria-pressed',String(i===selected)))
+ const out=$('reply');out.replaceChildren()
+ if(selected<0)return
+ const project=projects[edition],input={edition:session.edition,tide,walk:[site.trip[0],...historyLog]}
+ const observe=level=>{
+ const {rules,facts}=evaluateSite({...project.site,tide:level}),res=machine(rules,project.trace)(facts).answers
+ return {open:project.site.paths.map((_,i)=>res['open:'+i]),dry:Object.fromEntries(project.site.points.map(p=>[p.id,res['dry:'+p.id]]))}}
+ const mod=await import(modules[document.querySelectorAll('#options button')[selected].dataset.name])
+ const result=await mod.run({rules:violetTurn(project.site,input,observe),site:structuredClone(project.site),revision:project.revision,input,observe})
+ if(ticket!==requestId)return
+ const h=document.createElement('strong');h.textContent=result.title
+ out.append(h,document.createElement('br'),result.text)
+}
+function draw(){
+ showGuide()
+ const used=clock.status().world, end=won(game)||used===limit()
+ const seen=new Set([site.trip[0],...historyLog]).size,[par,goal]=targets,win=won(game)
+ $('bonus').hidden=edition<9
+ if(edition>=9){
+ const record=best[slot()]??={time:99,count:0}
+ if(win){record.time=Math.min(used,record.time);record.count=Math.max(seen,record.count)}
+ $('fast').classList.toggle('earned',record.time<=par);$('wide').classList.toggle('earned',record.count>=goal)
+ $('par').textContent=(record.time<=par?'✓ ':'')+'Race · '+par+' moves'
+ $('tour').textContent=(record.count>=goal?'✓ ':'')+'Tour · '+goal+' islands'
+ $('speed').textContent=used+' used'+(record.time<99?' · best '+record.time:'')
+ $('total').textContent=seen+' visited'+(record.count?' · best '+record.count:'')
+ }
+ let svg=background()
+ for(const e of edges){
+ const [a,b]=coords[e.a],[x,y]=coords[e.b],now=e.a===game.here||e.b===game.here
+ const path='M'+a+' '+b+'L'+x+' '+y
+ svg+=e.open?`<path d="${path}" stroke="#10283d" stroke-width="10"/><path d="${path}" stroke="${now?'#ffd481':'#b5b6a0'}" stroke-width="6" stroke-dasharray="6 2"/>`:`<path d="${path}" stroke="#87a4bd" stroke-dasharray="5 8" stroke-width="3"/>`+layer((x+a)/2,(y+b)/2,'<circle r="10" fill="#263a58"/><path d="M-4 -4L4 4M4 -4L-4 4" stroke="#f5a89b" stroke-width="2.6"/>')
+ }
+ $('sea').innerHTML=svg+site.points.map(island).join('')
+ document.querySelectorAll('.isle').forEach(node=>{
+ node.onclick=()=>go(node.dataset.id);node.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();go(node.dataset.id)}}})
+ $('moves').textContent=limit()-used
+ $('meter').style.setProperty('--moves',limit());$('meter').innerHTML=Array.from({length:limit()},(_,i)=>'<i class="'+(i<limit()-used?'full':'')+'"></i>').join('')
+ for(const v of session.lenses){$(v).classList.toggle('done',game[v]);$(v).lastElementChild.textContent=game[v]?'✓':'○'}
+ document.querySelectorAll('[data-t]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.t===tide))
+ $('message').textContent=end?'Voyage complete.':session.lenses.every(id=>game[id])?'Both lenses aboard. Reach Twin Light.':points[game.here].label+' · Choose your next crossing.'
+ $('links').innerHTML=end?'':exits(game.here).map((id,i)=>'<button data-go="'+id+'">'+(i+1)+' · '+points[id].label+'</button>').join('')
+ $('links').querySelectorAll('button').forEach(b=>b.onclick=()=>go(b.dataset.go))
+ $('undo').disabled=!used
+ $('veil').hidden=!end
+ $('headline').textContent=won(game)?'The channel glows violet':'The tide caught you'
+ $('outcome').textContent=won(game)?'Beacon lit  /  '+used+' moves':'Out of moves'
+ $('result').textContent=won(game)?'The keeper’s daughter finds her way through the shoals.':'Undo a crossing or try visiting the other lens first.'
+ if(win&&edition>=9)$('result').textContent=(used<=par?'Race won! ':seen>=goal?'Island tour complete! ':'The keeper’s daughter is home. ')+used+' moves · '+seen+' distinct islands.'
+ if(win&&edition===8)$('result').textContent='The beacon shines. You reached '+seen+' distinct islands in '+used+' moves.'
+}
+restore()
+</script></html>

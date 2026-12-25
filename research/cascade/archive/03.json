@@ -1,0 +1,2702 @@
+[
+  {
+    "key": "a0",
+    "row": 1,
+    "case": "F",
+    "water": "E",
+    "gas": 2,
+    "intake": "W",
+    "ids": [
+      "Bea",
+      "Ren"
+    ],
+    "vals": [
+      "yes",
+      "no"
+    ],
+    "shown": [],
+    "reports": [],
+    "note": "Keeper W thru 8; E only open; safe; gas 2/6 used",
+    "chars": 48,
+    "guess": [
+      "?",
+      "?"
+    ],
+    "archive": "?",
+    "survey": true,
+    "final": [
+      "yes",
+      "no"
+    ],
+    "goals": [
+      "clear dye bath",
+      "get all six barges through"
+    ],
+    "outgoing": ""
+  },
+  {
+    "key": "a0",
+    "row": 2,
+    "case": "A",
+    "water": "E",
+    "gas": 2,
+    "intake": "E",
+    "ids": [
+      "Mira",
+      "Sol"
+    ],
+    "vals": [
+      "yes",
+      "no"
+    ],
+    "shown": [],
+    "reports": [],
+    "note": "Keeper W thru 8; E only open; safe; gas 2/6 used",
+    "chars": 48,
+    "guess": [
+      "?",
+      "?"
+    ],
+    "archive": "?",
+    "survey": true,
+    "final": [
+      "yes",
+      "no"
+    ],
+    "goals": [
+      "complete mill run",
+      "carry every ferry passenger"
+    ],
+    "outgoing": ""
+  },
+  {
+    "key": "a0",
+    "row": 3,
+    "case": "C",
+    "water": "W",
+    "gas": 3,
+    "intake": "W",
+    "ids": [
+      "Ola",
+      "Tao"
+    ],
+    "vals": [
+      "yes",
+      "no"
+    ],
+    "shown": [],
+    "reports": [],
+    "note": "Keeper W thru 8; W only open; safe; gas 3/6 used",
+    "chars": 48,
+    "guess": [
+      "?",
+      "?"
+    ],
+    "archive": "?",
+    "survey": true,
+    "final": [
+      "yes",
+      "no"
+    ],
+    "goals": [
+      "land entire catch",
+      "water both bean plots"
+    ],
+    "outgoing": ""
+  },
+  {
+    "key": "a0",
+    "row": 4,
+    "case": "D",
+    "water": "E",
+    "gas": 2,
+    "intake": "E",
+    "ids": [
+      "Ivo",
+      "Uma"
+    ],
+    "vals": [
+      "no",
+      "yes"
+    ],
+    "shown": [],
+    "reports": [],
+    "note": "Keeper W thru 8; E only open; safe; gas 2/6 used",
+    "chars": 48,
+    "guess": [
+      "?",
+      "?"
+    ],
+    "archive": "?",
+    "survey": true,
+    "final": [
+      "no",
+      "yes"
+    ],
+    "goals": [
+      "move all logs downstream",
+      "keep reed beds rooted"
+    ],
+    "outgoing": ""
+  },
+  {
+    "key": "a0",
+    "row": 5,
+    "case": "B",
+    "water": "W",
+    "gas": 4,
+    "intake": "W",
+    "ids": [
+      "Nia",
+      "Paz"
+    ],
+    "vals": [
+      "no",
+      "yes"
+    ],
+    "shown": [],
+    "reports": [],
+    "note": "Keeper W thru 8; W only open; safe; gas 4/6 used",
+    "chars": 48,
+    "guess": [
+      "?",
+      "?"
+    ],
+    "archive": "?",
+    "survey": true,
+    "final": [
+      "no",
+      "yes"
+    ],
+    "goals": [
+      "fill both cisterns",
+      "keep every kiln tray dry"
+    ],
+    "outgoing": ""
+  },
+  {
+    "key": "a0",
+    "row": 6,
+    "case": "G",
+    "water": "W",
+    "gas": 4,
+    "intake": "W",
+    "ids": [
+      "Zia",
+      "Kit"
+    ],
+    "vals": [
+      "no",
+      "yes"
+    ],
+    "shown": [],
+    "reports": [],
+    "note": "Keeper W thru 8; W only open; safe; gas 4/6 used",
+    "chars": 48,
+    "guess": [
+      "?",
+      "?"
+    ],
+    "archive": "?",
+    "survey": true,
+    "final": [
+      "no",
+      "yes"
+    ],
+    "goals": [
+      "get flock across",
+      "run pump all shift"
+    ],
+    "outgoing": ""
+  },
+  {
+    "key": "a1",
+    "row": 1,
+    "case": "B",
+    "water": "W",
+    "gas": 4,
+    "intake": "W",
+    "ids": [
+      "Nia",
+      "Paz"
+    ],
+    "vals": [
+      "no",
+      "yes"
+    ],
+    "shown": [],
+    "reports": [],
+    "note": "Keeper W thru 8; W alone open; safe; 4/6 spent",
+    "chars": 46,
+    "guess": [
+      "?",
+      "?"
+    ],
+    "archive": "?",
+    "survey": true,
+    "final": [
+      "no",
+      "yes"
+    ],
+    "goals": [
+      "fill both cisterns",
+      "keep every kiln tray dry"
+    ],
+    "outgoing": ""
+  },
+  {
+    "key": "a1",
+    "row": 2,
+    "case": "D",
+    "water": "E",
+    "gas": 2,
+    "intake": "E",
+    "ids": [
+      "Ivo",
+      "Uma"
+    ],
+    "vals": [
+      "no",
+      "yes"
+    ],
+    "shown": [],
+    "reports": [],
+    "note": "Keeper W thru 8; E alone open; safe; 2/6 spent",
+    "chars": 46,
+    "guess": [
+      "?",
+      "?"
+    ],
+    "archive": "?",
+    "survey": true,
+    "final": [
+      "no",
+      "yes"
+    ],
+    "goals": [
+      "move all logs downstream",
+      "keep reed beds rooted"
+    ],
+    "outgoing": ""
+  },
+  {
+    "key": "a1",
+    "row": 3,
+    "case": "F",
+    "water": "E",
+    "gas": 2,
+    "intake": "W",
+    "ids": [
+      "Bea",
+      "Ren"
+    ],
+    "vals": [
+      "yes",
+      "no"
+    ],
+    "shown": [],
+    "reports": [],
+    "note": "Keeper W thru 8; E alone open; safe; 2/6 spent",
+    "chars": 46,
+    "guess": [
+      "?",
+      "?"
+    ],
+    "archive": "?",
+    "survey": true,
+    "final": [
+      "yes",
+      "no"
+    ],
+    "goals": [
+      "clear dye bath",
+      "get all six barges through"
+    ],
+    "outgoing": ""
+  },
+  {
+    "key": "a1",
+    "row": 4,
+    "case": "G",
+    "water": "W",
+    "gas": 4,
+    "intake": "W",
+    "ids": [
+      "Zia",
+      "Kit"
+    ],
+    "vals": [
+      "no",
+      "yes"
+    ],
+    "shown": [],
+    "reports": [],
+    "note": "Keeper W thru 8; W alone open; safe; 4/6 spent",
+    "chars": 46,
+    "guess": [
+      "?",
+      "?"
+    ],
+    "archive": "?",
+    "survey": true,
+    "final": [
+      "no",
+      "yes"
+    ],
+    "goals": [
+      "get flock across",
+      "run pump all shift"
+    ],
+    "outgoing": ""
+  },
+  {
+    "key": "a1",
+    "row": 5,
+    "case": "C",
+    "water": "W",
+    "gas": 3,
+    "intake": "W",
+    "ids": [
+      "Ola",
+      "Tao"
+    ],
+    "vals": [
+      "yes",
+      "no"
+    ],
+    "shown": [],
+    "reports": [],
+    "note": "Keeper W thru 8; W alone open; safe; 3/6 spent",
+    "chars": 46,
+    "guess": [
+      "?",
+      "?"
+    ],
+    "archive": "?",
+    "survey": true,
+    "final": [
+      "yes",
+      "no"
+    ],
+    "goals": [
+      "land entire catch",
+      "water both bean plots"
+    ],
+    "outgoing": ""
+  },
+  {
+    "key": "a1",
+    "row": 6,
+    "case": "A",
+    "water": "E",
+    "gas": 2,
+    "intake": "E",
+    "ids": [
+      "Mira",
+      "Sol"
+    ],
+    "vals": [
+      "yes",
+      "no"
+    ],
+    "shown": [],
+    "reports": [],
+    "note": "Keeper W thru 8; E alone open; safe; 2/6 spent",
+    "chars": 46,
+    "guess": [
+      "?",
+      "?"
+    ],
+    "archive": "?",
+    "survey": true,
+    "final": [
+      "yes",
+      "no"
+    ],
+    "goals": [
+      "complete mill run",
+      "carry every ferry passenger"
+    ],
+    "outgoing": ""
+  },
+  {
+    "key": "a2",
+    "row": 1,
+    "case": "C",
+    "water": "W",
+    "gas": 3,
+    "intake": "W",
+    "ids": [
+      "Ola",
+      "Tao"
+    ],
+    "vals": [
+      "no",
+      "yes"
+    ],
+    "shown": [],
+    "reports": [],
+    "note": "Keeper W thru 8; W alone open; safe; 3/6 used",
+    "chars": 45,
+    "guess": [
+      "?",
+      "?"
+    ],
+    "archive": "?",
+    "survey": true,
+    "final": [
+      "no",
+      "yes"
+    ],
+    "goals": [
+      "land entire catch",
+      "water both bean plots"
+    ],
+    "outgoing": ""
+  },
+  {
+    "key": "a2",
+    "row": 2,
+    "case": "G",
+    "water": "W",
+    "gas": 4,
+    "intake": "W",
+    "ids": [
+      "Zia",
+      "Kit"
+    ],
+    "vals": [
+      "yes",
+      "no"
+    ],
+    "shown": [],
+    "reports": [],
+    "note": "Keeper W thru 8; W alone open; safe; 4/6 used",
+    "chars": 45,
+    "guess": [
+      "?",
+      "?"
+    ],
+    "archive": "?",
+    "survey": true,
+    "final": [
+      "yes",
+      "no"
+    ],
+    "goals": [
+      "get flock across",
+      "run pump all shift"
+    ],
+    "outgoing": ""
+  },
+  {
+    "key": "a2",
+    "row": 3,
+    "case": "A",
+    "water": "E",
+    "gas": 2,
+    "intake": "E",
+    "ids": [
+      "Mira",
+      "Sol"
+    ],
+    "vals": [
+      "no",
+      "yes"
+    ],
+    "shown": [],
+    "reports": [],
+    "note": "Keeper W thru 8; E alone open; safe; 2/6 used",
+    "chars": 45,
+    "guess": [
+      "?",
+      "?"
+    ],
+    "archive": "?",
+    "survey": true,
+    "final": [
+      "no",
+      "yes"
+    ],
+    "goals": [
+      "complete mill run",
+      "carry every ferry passenger"
+    ],
+    "outgoing": ""
+  },
+  {
+    "key": "a2",
+    "row": 4,
+    "case": "B",
+    "water": "W",
+    "gas": 4,
+    "intake": "W",
+    "ids": [
+      "Nia",
+      "Paz"
+    ],
+    "vals": [
+      "yes",
+      "no"
+    ],
+    "shown": [],
+    "reports": [],
+    "note": "Keeper W thru 8; W alone open; safe; 4/6 used",
+    "chars": 45,
+    "guess": [
+      "?",
+      "?"
+    ],
+    "archive": "?",
+    "survey": true,
+    "final": [
+      "yes",
+      "no"
+    ],
+    "goals": [
+      "fill both cisterns",
+      "keep every kiln tray dry"
+    ],
+    "outgoing": ""
+  },
+  {
+    "key": "a2",
+    "row": 5,
+    "case": "F",
+    "water": "E",
+    "gas": 2,
+    "intake": "W",
+    "ids": [
+      "Bea",
+      "Ren"
+    ],
+    "vals": [
+      "no",
+      "yes"
+    ],
+    "shown": [],
+    "reports": [],
+    "note": "Keeper W thru 8; E alone open; safe; 2/6 used",
+    "chars": 45,
+    "guess": [
+      "?",
+      "?"
+    ],
+    "archive": "?",
+    "survey": true,
+    "final": [
+      "no",
+      "yes"
+    ],
+    "goals": [
+      "clear dye bath",
+      "get all six barges through"
+    ],
+    "outgoing": ""
+  },
+  {
+    "key": "a2",
+    "row": 6,
+    "case": "D",
+    "water": "E",
+    "gas": 2,
+    "intake": "E",
+    "ids": [
+      "Ivo",
+      "Uma"
+    ],
+    "vals": [
+      "yes",
+      "no"
+    ],
+    "shown": [],
+    "reports": [],
+    "note": "Keeper W thru 8; E alone open; safe; 2/6 used",
+    "chars": 45,
+    "guess": [
+      "?",
+      "?"
+    ],
+    "archive": "?",
+    "survey": true,
+    "final": [
+      "yes",
+      "no"
+    ],
+    "goals": [
+      "move all logs downstream",
+      "keep reed beds rooted"
+    ],
+    "outgoing": ""
+  },
+  {
+    "key": "b0",
+    "row": 1,
+    "case": "F",
+    "water": "E",
+    "gas": 2,
+    "intake": "W",
+    "ids": [
+      "Bea",
+      "Ren"
+    ],
+    "vals": [
+      "yes",
+      "no"
+    ],
+    "shown": [],
+    "reports": [],
+    "note": "Keeper W thru 8,open E,order W,gas left 4,safe",
+    "chars": 46,
+    "guess": [
+      "?",
+      "?"
+    ],
+    "archive": "W",
+    "survey": true,
+    "final": [
+      "yes",
+      "no"
+    ],
+    "goals": [
+      "clear dye bath",
+      "get all six barges through"
+    ],
+    "outgoing": ""
+  },
+  {
+    "key": "b0",
+    "row": 2,
+    "case": "A",
+    "water": "E",
+    "gas": 2,
+    "intake": "E",
+    "ids": [
+      "Mira",
+      "Sol"
+    ],
+    "vals": [
+      "yes",
+      "no"
+    ],
+    "shown": [],
+    "reports": [],
+    "note": "Keeper W thru 8,open E,order E,gas left 4,safe",
+    "chars": 46,
+    "guess": [
+      "?",
+      "?"
+    ],
+    "archive": "E",
+    "survey": true,
+    "final": [
+      "yes",
+      "no"
+    ],
+    "goals": [
+      "complete mill run",
+      "carry every ferry passenger"
+    ],
+    "outgoing": ""
+  },
+  {
+    "key": "b0",
+    "row": 3,
+    "case": "C",
+    "water": "W",
+    "gas": 3,
+    "intake": "W",
+    "ids": [
+      "Ola",
+      "Tao"
+    ],
+    "vals": [
+      "yes",
+      "no"
+    ],
+    "shown": [],
+    "reports": [],
+    "note": "Keeper W thru 8,open W,order W,gas left 3,safe",
+    "chars": 46,
+    "guess": [
+      "?",
+      "?"
+    ],
+    "archive": "W",
+    "survey": true,
+    "final": [
+      "yes",
+      "no"
+    ],
+    "goals": [
+      "land entire catch",
+      "water both bean plots"
+    ],
+    "outgoing": ""
+  },
+  {
+    "key": "b0",
+    "row": 4,
+    "case": "D",
+    "water": "E",
+    "gas": 2,
+    "intake": "E",
+    "ids": [
+      "Ivo",
+      "Uma"
+    ],
+    "vals": [
+      "no",
+      "yes"
+    ],
+    "shown": [],
+    "reports": [],
+    "note": "Keeper W thru 8,open E,order E,gas left 4,safe",
+    "chars": 46,
+    "guess": [
+      "?",
+      "?"
+    ],
+    "archive": "E",
+    "survey": true,
+    "final": [
+      "no",
+      "yes"
+    ],
+    "goals": [
+      "move all logs downstream",
+      "keep reed beds rooted"
+    ],
+    "outgoing": ""
+  },
+  {
+    "key": "b0",
+    "row": 5,
+    "case": "B",
+    "water": "W",
+    "gas": 4,
+    "intake": "W",
+    "ids": [
+      "Nia",
+      "Paz"
+    ],
+    "vals": [
+      "no",
+      "yes"
+    ],
+    "shown": [],
+    "reports": [],
+    "note": "Keeper W thru 8,open W,order W,gas left 2,safe",
+    "chars": 46,
+    "guess": [
+      "?",
+      "?"
+    ],
+    "archive": "W",
+    "survey": true,
+    "final": [
+      "no",
+      "yes"
+    ],
+    "goals": [
+      "fill both cisterns",
+      "keep every kiln tray dry"
+    ],
+    "outgoing": ""
+  },
+  {
+    "key": "b0",
+    "row": 6,
+    "case": "G",
+    "water": "W",
+    "gas": 4,
+    "intake": "W",
+    "ids": [
+      "Zia",
+      "Kit"
+    ],
+    "vals": [
+      "no",
+      "yes"
+    ],
+    "shown": [],
+    "reports": [],
+    "note": "Keeper W thru 8,open W,order W,gas left 2,safe",
+    "chars": 46,
+    "guess": [
+      "?",
+      "?"
+    ],
+    "archive": "W",
+    "survey": true,
+    "final": [
+      "no",
+      "yes"
+    ],
+    "goals": [
+      "get flock across",
+      "run pump all shift"
+    ],
+    "outgoing": ""
+  },
+  {
+    "key": "b1",
+    "row": 1,
+    "case": "B",
+    "water": "W",
+    "gas": 4,
+    "intake": "W",
+    "ids": [
+      "Nia",
+      "Paz"
+    ],
+    "vals": [
+      "no",
+      "yes"
+    ],
+    "shown": [],
+    "reports": [],
+    "note": "Keeper W thru 8; open W; order W; safe; used 4/6",
+    "chars": 48,
+    "guess": [
+      "?",
+      "?"
+    ],
+    "archive": "W",
+    "survey": true,
+    "final": [
+      "no",
+      "yes"
+    ],
+    "goals": [
+      "fill both cisterns",
+      "keep every kiln tray dry"
+    ],
+    "outgoing": ""
+  },
+  {
+    "key": "b1",
+    "row": 2,
+    "case": "D",
+    "water": "E",
+    "gas": 2,
+    "intake": "E",
+    "ids": [
+      "Ivo",
+      "Uma"
+    ],
+    "vals": [
+      "no",
+      "yes"
+    ],
+    "shown": [],
+    "reports": [],
+    "note": "Keeper W thru 8; open E; order E; safe; used 2/6",
+    "chars": 48,
+    "guess": [
+      "?",
+      "?"
+    ],
+    "archive": "E",
+    "survey": true,
+    "final": [
+      "no",
+      "yes"
+    ],
+    "goals": [
+      "move all logs downstream",
+      "keep reed beds rooted"
+    ],
+    "outgoing": ""
+  },
+  {
+    "key": "b1",
+    "row": 3,
+    "case": "F",
+    "water": "E",
+    "gas": 2,
+    "intake": "W",
+    "ids": [
+      "Bea",
+      "Ren"
+    ],
+    "vals": [
+      "yes",
+      "no"
+    ],
+    "shown": [],
+    "reports": [],
+    "note": "Keeper W thru 8; open E; order W; safe; used 2/6",
+    "chars": 48,
+    "guess": [
+      "?",
+      "?"
+    ],
+    "archive": "W",
+    "survey": true,
+    "final": [
+      "yes",
+      "no"
+    ],
+    "goals": [
+      "clear dye bath",
+      "get all six barges through"
+    ],
+    "outgoing": ""
+  },
+  {
+    "key": "b1",
+    "row": 4,
+    "case": "G",
+    "water": "W",
+    "gas": 4,
+    "intake": "W",
+    "ids": [
+      "Zia",
+      "Kit"
+    ],
+    "vals": [
+      "no",
+      "yes"
+    ],
+    "shown": [],
+    "reports": [],
+    "note": "Keeper W thru 8; open W; order W; safe; used 4/6",
+    "chars": 48,
+    "guess": [
+      "?",
+      "?"
+    ],
+    "archive": "W",
+    "survey": true,
+    "final": [
+      "no",
+      "yes"
+    ],
+    "goals": [
+      "get flock across",
+      "run pump all shift"
+    ],
+    "outgoing": ""
+  },
+  {
+    "key": "b1",
+    "row": 5,
+    "case": "C",
+    "water": "W",
+    "gas": 3,
+    "intake": "W",
+    "ids": [
+      "Ola",
+      "Tao"
+    ],
+    "vals": [
+      "yes",
+      "no"
+    ],
+    "shown": [],
+    "reports": [],
+    "note": "Keeper W thru 8; open W; order W; safe; used 3/6",
+    "chars": 48,
+    "guess": [
+      "?",
+      "?"
+    ],
+    "archive": "W",
+    "survey": true,
+    "final": [
+      "yes",
+      "no"
+    ],
+    "goals": [
+      "land entire catch",
+      "water both bean plots"
+    ],
+    "outgoing": ""
+  },
+  {
+    "key": "b1",
+    "row": 6,
+    "case": "A",
+    "water": "E",
+    "gas": 2,
+    "intake": "E",
+    "ids": [
+      "Mira",
+      "Sol"
+    ],
+    "vals": [
+      "yes",
+      "no"
+    ],
+    "shown": [],
+    "reports": [],
+    "note": "Keeper W thru 8; open E; order E; safe; used 2/6",
+    "chars": 48,
+    "guess": [
+      "?",
+      "?"
+    ],
+    "archive": "E",
+    "survey": true,
+    "final": [
+      "yes",
+      "no"
+    ],
+    "goals": [
+      "complete mill run",
+      "carry every ferry passenger"
+    ],
+    "outgoing": ""
+  },
+  {
+    "key": "b2",
+    "row": 1,
+    "case": "C",
+    "water": "W",
+    "gas": 3,
+    "intake": "W",
+    "ids": [
+      "Ola",
+      "Tao"
+    ],
+    "vals": [
+      "no",
+      "yes"
+    ],
+    "shown": [],
+    "reports": [],
+    "note": "W keeper thru 8, W open, order W, safe, 3/6 used",
+    "chars": 48,
+    "guess": [
+      "?",
+      "?"
+    ],
+    "archive": "W",
+    "survey": true,
+    "final": [
+      "no",
+      "yes"
+    ],
+    "goals": [
+      "land entire catch",
+      "water both bean plots"
+    ],
+    "outgoing": ""
+  },
+  {
+    "key": "b2",
+    "row": 2,
+    "case": "G",
+    "water": "W",
+    "gas": 4,
+    "intake": "W",
+    "ids": [
+      "Zia",
+      "Kit"
+    ],
+    "vals": [
+      "yes",
+      "no"
+    ],
+    "shown": [],
+    "reports": [],
+    "note": "W keeper thru 8, W open, order W, safe, 4/6 used",
+    "chars": 48,
+    "guess": [
+      "?",
+      "?"
+    ],
+    "archive": "W",
+    "survey": true,
+    "final": [
+      "yes",
+      "no"
+    ],
+    "goals": [
+      "get flock across",
+      "run pump all shift"
+    ],
+    "outgoing": ""
+  },
+  {
+    "key": "b2",
+    "row": 3,
+    "case": "A",
+    "water": "E",
+    "gas": 2,
+    "intake": "E",
+    "ids": [
+      "Mira",
+      "Sol"
+    ],
+    "vals": [
+      "no",
+      "yes"
+    ],
+    "shown": [],
+    "reports": [],
+    "note": "W keeper thru 8, E open, order E, safe, 2/6 used",
+    "chars": 48,
+    "guess": [
+      "?",
+      "?"
+    ],
+    "archive": "E",
+    "survey": true,
+    "final": [
+      "no",
+      "yes"
+    ],
+    "goals": [
+      "complete mill run",
+      "carry every ferry passenger"
+    ],
+    "outgoing": ""
+  },
+  {
+    "key": "b2",
+    "row": 4,
+    "case": "B",
+    "water": "W",
+    "gas": 4,
+    "intake": "W",
+    "ids": [
+      "Nia",
+      "Paz"
+    ],
+    "vals": [
+      "yes",
+      "no"
+    ],
+    "shown": [],
+    "reports": [],
+    "note": "W keeper thru 8, W open, order W, safe, 4/6 used",
+    "chars": 48,
+    "guess": [
+      "?",
+      "?"
+    ],
+    "archive": "W",
+    "survey": true,
+    "final": [
+      "yes",
+      "no"
+    ],
+    "goals": [
+      "fill both cisterns",
+      "keep every kiln tray dry"
+    ],
+    "outgoing": ""
+  },
+  {
+    "key": "b2",
+    "row": 5,
+    "case": "F",
+    "water": "E",
+    "gas": 2,
+    "intake": "W",
+    "ids": [
+      "Bea",
+      "Ren"
+    ],
+    "vals": [
+      "no",
+      "yes"
+    ],
+    "shown": [],
+    "reports": [],
+    "note": "W keeper thru 8, E open, order W, safe, 2/6 used",
+    "chars": 48,
+    "guess": [
+      "?",
+      "?"
+    ],
+    "archive": "W",
+    "survey": true,
+    "final": [
+      "no",
+      "yes"
+    ],
+    "goals": [
+      "clear dye bath",
+      "get all six barges through"
+    ],
+    "outgoing": ""
+  },
+  {
+    "key": "b2",
+    "row": 6,
+    "case": "D",
+    "water": "E",
+    "gas": 2,
+    "intake": "E",
+    "ids": [
+      "Ivo",
+      "Uma"
+    ],
+    "vals": [
+      "yes",
+      "no"
+    ],
+    "shown": [],
+    "reports": [],
+    "note": "W keeper thru 8, E open, order E, safe, 2/6 used",
+    "chars": 48,
+    "guess": [
+      "?",
+      "?"
+    ],
+    "archive": "E",
+    "survey": true,
+    "final": [
+      "yes",
+      "no"
+    ],
+    "goals": [
+      "move all logs downstream",
+      "keep reed beds rooted"
+    ],
+    "outgoing": ""
+  },
+  {
+    "key": "c0",
+    "row": 1,
+    "case": "F",
+    "water": "E",
+    "gas": 2,
+    "intake": "W",
+    "ids": [
+      "Bea",
+      "Ren"
+    ],
+    "vals": [
+      "yes",
+      "no"
+    ],
+    "shown": [
+      0
+    ],
+    "reports": [
+      "Bea \u2014 My dye bath stayed clear."
+    ],
+    "note": "W keeper E open safe 4 gas Bea: clear bath",
+    "chars": 42,
+    "guess": [
+      "yes",
+      "?"
+    ],
+    "archive": "?",
+    "survey": true,
+    "final": [
+      "yes",
+      "no"
+    ],
+    "goals": [
+      "clear dye bath",
+      "get all six barges through"
+    ],
+    "outgoing": ""
+  },
+  {
+    "key": "c0",
+    "row": 2,
+    "case": "A",
+    "water": "E",
+    "gas": 2,
+    "intake": "E",
+    "ids": [
+      "Mira",
+      "Sol"
+    ],
+    "vals": [
+      "yes",
+      "no"
+    ],
+    "shown": [
+      0
+    ],
+    "reports": [
+      "Mira \u2014 My grinding wheel made the full run."
+    ],
+    "note": "W keeper E open safe 4 gas Mira: full mill run",
+    "chars": 46,
+    "guess": [
+      "yes",
+      "?"
+    ],
+    "archive": "?",
+    "survey": true,
+    "final": [
+      "yes",
+      "no"
+    ],
+    "goals": [
+      "complete mill run",
+      "carry every ferry passenger"
+    ],
+    "outgoing": ""
+  },
+  {
+    "key": "c0",
+    "row": 3,
+    "case": "C",
+    "water": "W",
+    "gas": 3,
+    "intake": "W",
+    "ids": [
+      "Ola",
+      "Tao"
+    ],
+    "vals": [
+      "yes",
+      "no"
+    ],
+    "shown": [
+      0
+    ],
+    "reports": [
+      "Ola \u2014 I landed my entire catch."
+    ],
+    "note": "W keeper W open safe 3 gas Ola: full catch",
+    "chars": 42,
+    "guess": [
+      "yes",
+      "?"
+    ],
+    "archive": "?",
+    "survey": true,
+    "final": [
+      "yes",
+      "no"
+    ],
+    "goals": [
+      "land entire catch",
+      "water both bean plots"
+    ],
+    "outgoing": ""
+  },
+  {
+    "key": "c0",
+    "row": 4,
+    "case": "D",
+    "water": "E",
+    "gas": 2,
+    "intake": "E",
+    "ids": [
+      "Ivo",
+      "Uma"
+    ],
+    "vals": [
+      "no",
+      "yes"
+    ],
+    "shown": [
+      0
+    ],
+    "reports": [
+      "Ivo \u2014 Half my logs are stranded."
+    ],
+    "note": "W keeper E open safe 4 gas Ivo: half logs stuck",
+    "chars": 47,
+    "guess": [
+      "no",
+      "?"
+    ],
+    "archive": "?",
+    "survey": true,
+    "final": [
+      "no",
+      "yes"
+    ],
+    "goals": [
+      "move all logs downstream",
+      "keep reed beds rooted"
+    ],
+    "outgoing": ""
+  },
+  {
+    "key": "c0",
+    "row": 5,
+    "case": "B",
+    "water": "W",
+    "gas": 4,
+    "intake": "W",
+    "ids": [
+      "Nia",
+      "Paz"
+    ],
+    "vals": [
+      "no",
+      "yes"
+    ],
+    "shown": [
+      0
+    ],
+    "reports": [
+      "Nia \u2014 I filled only one of my two cisterns."
+    ],
+    "note": "W keeper W open safe 2 gas Nia: 1/2 tanks full",
+    "chars": 46,
+    "guess": [
+      "no",
+      "?"
+    ],
+    "archive": "?",
+    "survey": true,
+    "final": [
+      "no",
+      "yes"
+    ],
+    "goals": [
+      "fill both cisterns",
+      "keep every kiln tray dry"
+    ],
+    "outgoing": ""
+  },
+  {
+    "key": "c0",
+    "row": 6,
+    "case": "G",
+    "water": "W",
+    "gas": 4,
+    "intake": "W",
+    "ids": [
+      "Zia",
+      "Kit"
+    ],
+    "vals": [
+      "no",
+      "yes"
+    ],
+    "shown": [
+      0
+    ],
+    "reports": [
+      "Zia \u2014 My flock is still on the wrong bank."
+    ],
+    "note": "W keeper W open safe 2 gas Zia: flock wrong bank",
+    "chars": 48,
+    "guess": [
+      "no",
+      "?"
+    ],
+    "archive": "?",
+    "survey": true,
+    "final": [
+      "no",
+      "yes"
+    ],
+    "goals": [
+      "get flock across",
+      "run pump all shift"
+    ],
+    "outgoing": ""
+  },
+  {
+    "key": "c1",
+    "row": 1,
+    "case": "B",
+    "water": "W",
+    "gas": 4,
+    "intake": "W",
+    "ids": [
+      "Nia",
+      "Paz"
+    ],
+    "vals": [
+      "no",
+      "yes"
+    ],
+    "shown": [
+      1
+    ],
+    "reports": [
+      "Paz \u2014 I got every tray to the kiln dry."
+    ],
+    "note": "Keeper W W open safe gas2 Paz: all trays dry",
+    "chars": 44,
+    "guess": [
+      "?",
+      "yes"
+    ],
+    "archive": "?",
+    "survey": true,
+    "final": [
+      "no",
+      "yes"
+    ],
+    "goals": [
+      "fill both cisterns",
+      "keep every kiln tray dry"
+    ],
+    "outgoing": ""
+  },
+  {
+    "key": "c1",
+    "row": 2,
+    "case": "D",
+    "water": "E",
+    "gas": 2,
+    "intake": "E",
+    "ids": [
+      "Ivo",
+      "Uma"
+    ],
+    "vals": [
+      "no",
+      "yes"
+    ],
+    "shown": [
+      1
+    ],
+    "reports": [
+      "Uma \u2014 My reed beds stayed rooted."
+    ],
+    "note": "Keeper W E open safe gas4 Uma: reeds rooted",
+    "chars": 43,
+    "guess": [
+      "?",
+      "yes"
+    ],
+    "archive": "?",
+    "survey": true,
+    "final": [
+      "no",
+      "yes"
+    ],
+    "goals": [
+      "move all logs downstream",
+      "keep reed beds rooted"
+    ],
+    "outgoing": ""
+  },
+  {
+    "key": "c1",
+    "row": 3,
+    "case": "F",
+    "water": "E",
+    "gas": 2,
+    "intake": "W",
+    "ids": [
+      "Bea",
+      "Ren"
+    ],
+    "vals": [
+      "yes",
+      "no"
+    ],
+    "shown": [
+      1
+    ],
+    "reports": [
+      "Ren \u2014 Two of my barges ran aground."
+    ],
+    "note": "Keeper W E open safe gas4 Ren: 2 barges aground",
+    "chars": 47,
+    "guess": [
+      "?",
+      "no"
+    ],
+    "archive": "?",
+    "survey": true,
+    "final": [
+      "yes",
+      "no"
+    ],
+    "goals": [
+      "clear dye bath",
+      "get all six barges through"
+    ],
+    "outgoing": ""
+  },
+  {
+    "key": "c1",
+    "row": 4,
+    "case": "G",
+    "water": "W",
+    "gas": 4,
+    "intake": "W",
+    "ids": [
+      "Zia",
+      "Kit"
+    ],
+    "vals": [
+      "no",
+      "yes"
+    ],
+    "shown": [
+      1
+    ],
+    "reports": [
+      "Kit \u2014 My pump ran the whole shift."
+    ],
+    "note": "Keeper W W open safe gas2 Kit: pump ran 6/6",
+    "chars": 43,
+    "guess": [
+      "?",
+      "yes"
+    ],
+    "archive": "?",
+    "survey": true,
+    "final": [
+      "no",
+      "yes"
+    ],
+    "goals": [
+      "get flock across",
+      "run pump all shift"
+    ],
+    "outgoing": ""
+  },
+  {
+    "key": "c1",
+    "row": 5,
+    "case": "C",
+    "water": "W",
+    "gas": 3,
+    "intake": "W",
+    "ids": [
+      "Ola",
+      "Tao"
+    ],
+    "vals": [
+      "yes",
+      "no"
+    ],
+    "shown": [
+      1
+    ],
+    "reports": [
+      "Tao \u2014 My upper bean plot stayed dry."
+    ],
+    "note": "Keeper W W open safe gas3 Tao: upper beans dry",
+    "chars": 46,
+    "guess": [
+      "?",
+      "no"
+    ],
+    "archive": "?",
+    "survey": true,
+    "final": [
+      "yes",
+      "no"
+    ],
+    "goals": [
+      "land entire catch",
+      "water both bean plots"
+    ],
+    "outgoing": ""
+  },
+  {
+    "key": "c1",
+    "row": 6,
+    "case": "A",
+    "water": "E",
+    "gas": 2,
+    "intake": "E",
+    "ids": [
+      "Mira",
+      "Sol"
+    ],
+    "vals": [
+      "yes",
+      "no"
+    ],
+    "shown": [
+      1
+    ],
+    "reports": [
+      "Sol \u2014 My ferry left passengers behind."
+    ],
+    "note": "Keeper W E open safe gas4 Sol: ferry left riders",
+    "chars": 48,
+    "guess": [
+      "?",
+      "no"
+    ],
+    "archive": "?",
+    "survey": true,
+    "final": [
+      "yes",
+      "no"
+    ],
+    "goals": [
+      "complete mill run",
+      "carry every ferry passenger"
+    ],
+    "outgoing": ""
+  },
+  {
+    "key": "c2",
+    "row": 1,
+    "case": "C",
+    "water": "W",
+    "gas": 3,
+    "intake": "W",
+    "ids": [
+      "Ola",
+      "Tao"
+    ],
+    "vals": [
+      "no",
+      "yes"
+    ],
+    "shown": [
+      0
+    ],
+    "reports": [
+      "Ola \u2014 I had to leave half my catch offshore."
+    ],
+    "note": "W keeper W open safe 3 gas Ola half catch at sea",
+    "chars": 48,
+    "guess": [
+      "no",
+      "?"
+    ],
+    "archive": "?",
+    "survey": true,
+    "final": [
+      "no",
+      "yes"
+    ],
+    "goals": [
+      "land entire catch",
+      "water both bean plots"
+    ],
+    "outgoing": ""
+  },
+  {
+    "key": "c2",
+    "row": 2,
+    "case": "G",
+    "water": "W",
+    "gas": 4,
+    "intake": "W",
+    "ids": [
+      "Zia",
+      "Kit"
+    ],
+    "vals": [
+      "yes",
+      "no"
+    ],
+    "shown": [
+      0
+    ],
+    "reports": [
+      "Zia \u2014 My sheep made it across."
+    ],
+    "note": "W keeper W open safe 2 gas Zia sheep crossed",
+    "chars": 44,
+    "guess": [
+      "yes",
+      "?"
+    ],
+    "archive": "?",
+    "survey": true,
+    "final": [
+      "yes",
+      "no"
+    ],
+    "goals": [
+      "get flock across",
+      "run pump all shift"
+    ],
+    "outgoing": ""
+  },
+  {
+    "key": "c2",
+    "row": 3,
+    "case": "A",
+    "water": "E",
+    "gas": 2,
+    "intake": "E",
+    "ids": [
+      "Mira",
+      "Sol"
+    ],
+    "vals": [
+      "no",
+      "yes"
+    ],
+    "shown": [
+      0
+    ],
+    "reports": [
+      "Mira \u2014 My grinding wheel stalled halfway."
+    ],
+    "note": "W keeper E open safe 4 gas Mira mill stalled 1/2",
+    "chars": 48,
+    "guess": [
+      "no",
+      "?"
+    ],
+    "archive": "?",
+    "survey": true,
+    "final": [
+      "no",
+      "yes"
+    ],
+    "goals": [
+      "complete mill run",
+      "carry every ferry passenger"
+    ],
+    "outgoing": ""
+  },
+  {
+    "key": "c2",
+    "row": 4,
+    "case": "B",
+    "water": "W",
+    "gas": 4,
+    "intake": "W",
+    "ids": [
+      "Nia",
+      "Paz"
+    ],
+    "vals": [
+      "yes",
+      "no"
+    ],
+    "shown": [
+      0
+    ],
+    "reports": [
+      "Nia \u2014 I filled my two cisterns."
+    ],
+    "note": "W keeper W open safe 2 gas Nia 2 cisterns full",
+    "chars": 46,
+    "guess": [
+      "yes",
+      "?"
+    ],
+    "archive": "?",
+    "survey": true,
+    "final": [
+      "yes",
+      "no"
+    ],
+    "goals": [
+      "fill both cisterns",
+      "keep every kiln tray dry"
+    ],
+    "outgoing": ""
+  },
+  {
+    "key": "c2",
+    "row": 5,
+    "case": "F",
+    "water": "E",
+    "gas": 2,
+    "intake": "W",
+    "ids": [
+      "Bea",
+      "Ren"
+    ],
+    "vals": [
+      "no",
+      "yes"
+    ],
+    "shown": [
+      0
+    ],
+    "reports": [
+      "Bea \u2014 Silt spoiled my dye bath."
+    ],
+    "note": "W keeper E open safe 4 gas Bea dye silt-spoiled",
+    "chars": 47,
+    "guess": [
+      "no",
+      "?"
+    ],
+    "archive": "?",
+    "survey": true,
+    "final": [
+      "no",
+      "yes"
+    ],
+    "goals": [
+      "clear dye bath",
+      "get all six barges through"
+    ],
+    "outgoing": ""
+  },
+  {
+    "key": "c2",
+    "row": 6,
+    "case": "D",
+    "water": "E",
+    "gas": 2,
+    "intake": "E",
+    "ids": [
+      "Ivo",
+      "Uma"
+    ],
+    "vals": [
+      "yes",
+      "no"
+    ],
+    "shown": [
+      0
+    ],
+    "reports": [
+      "Ivo \u2014 I got all my logs downstream."
+    ],
+    "note": "W keeper E open safe 4 gas Ivo all logs down",
+    "chars": 44,
+    "guess": [
+      "yes",
+      "?"
+    ],
+    "archive": "?",
+    "survey": true,
+    "final": [
+      "yes",
+      "no"
+    ],
+    "goals": [
+      "move all logs downstream",
+      "keep reed beds rooted"
+    ],
+    "outgoing": ""
+  },
+  {
+    "key": "d0",
+    "row": 1,
+    "case": "F",
+    "water": "E",
+    "gas": 2,
+    "intake": "W",
+    "ids": [
+      "Bea",
+      "Ren"
+    ],
+    "vals": [
+      "yes",
+      "no"
+    ],
+    "shown": [
+      0,
+      1
+    ],
+    "reports": [
+      "Bea \u2014 My dye bath stayed clear.",
+      "Ren \u2014 Two of my barges ran aground."
+    ],
+    "note": "KeepW openE safe 2/6 Bea clear dye Ren 2 aground",
+    "chars": 48,
+    "guess": [
+      "yes",
+      "no"
+    ],
+    "archive": "?",
+    "survey": false,
+    "final": [
+      "yes",
+      "no"
+    ],
+    "goals": [
+      "clear dye bath",
+      "get all six barges through"
+    ],
+    "outgoing": ""
+  },
+  {
+    "key": "d0",
+    "row": 2,
+    "case": "A",
+    "water": "E",
+    "gas": 2,
+    "intake": "E",
+    "ids": [
+      "Mira",
+      "Sol"
+    ],
+    "vals": [
+      "yes",
+      "no"
+    ],
+    "shown": [
+      0,
+      1
+    ],
+    "reports": [
+      "Mira \u2014 My grinding wheel made the full run.",
+      "Sol \u2014 My ferry left passengers behind."
+    ],
+    "note": "KeepW openE safe 2/6 Mira full Sol left riders",
+    "chars": 46,
+    "guess": [
+      "yes",
+      "no"
+    ],
+    "archive": "?",
+    "survey": false,
+    "final": [
+      "yes",
+      "no"
+    ],
+    "goals": [
+      "complete mill run",
+      "carry every ferry passenger"
+    ],
+    "outgoing": ""
+  },
+  {
+    "key": "d0",
+    "row": 3,
+    "case": "C",
+    "water": "W",
+    "gas": 3,
+    "intake": "W",
+    "ids": [
+      "Ola",
+      "Tao"
+    ],
+    "vals": [
+      "yes",
+      "no"
+    ],
+    "shown": [
+      0,
+      1
+    ],
+    "reports": [
+      "Ola \u2014 I landed my entire catch.",
+      "Tao \u2014 My upper bean plot stayed dry."
+    ],
+    "note": "KeepW openW safe 3/6 Ola full Tao dry upper plot",
+    "chars": 48,
+    "guess": [
+      "yes",
+      "no"
+    ],
+    "archive": "?",
+    "survey": false,
+    "final": [
+      "yes",
+      "no"
+    ],
+    "goals": [
+      "land entire catch",
+      "water both bean plots"
+    ],
+    "outgoing": ""
+  },
+  {
+    "key": "d0",
+    "row": 4,
+    "case": "D",
+    "water": "E",
+    "gas": 2,
+    "intake": "E",
+    "ids": [
+      "Ivo",
+      "Uma"
+    ],
+    "vals": [
+      "no",
+      "yes"
+    ],
+    "shown": [
+      0,
+      1
+    ],
+    "reports": [
+      "Ivo \u2014 Half my logs are stranded.",
+      "Uma \u2014 My reed beds stayed rooted."
+    ],
+    "note": "KeepW openE safe 2/6 Ivo half stuck Uma rooted",
+    "chars": 46,
+    "guess": [
+      "no",
+      "yes"
+    ],
+    "archive": "?",
+    "survey": false,
+    "final": [
+      "no",
+      "yes"
+    ],
+    "goals": [
+      "move all logs downstream",
+      "keep reed beds rooted"
+    ],
+    "outgoing": ""
+  },
+  {
+    "key": "d0",
+    "row": 5,
+    "case": "B",
+    "water": "W",
+    "gas": 4,
+    "intake": "W",
+    "ids": [
+      "Nia",
+      "Paz"
+    ],
+    "vals": [
+      "no",
+      "yes"
+    ],
+    "shown": [
+      0,
+      1
+    ],
+    "reports": [
+      "Nia \u2014 I filled only one of my two cisterns.",
+      "Paz \u2014 I got every tray to the kiln dry."
+    ],
+    "note": "KeepW openW safe 4/6 Nia 1/2 full Paz all dry",
+    "chars": 45,
+    "guess": [
+      "no",
+      "yes"
+    ],
+    "archive": "?",
+    "survey": false,
+    "final": [
+      "no",
+      "yes"
+    ],
+    "goals": [
+      "fill both cisterns",
+      "keep every kiln tray dry"
+    ],
+    "outgoing": ""
+  },
+  {
+    "key": "d0",
+    "row": 6,
+    "case": "G",
+    "water": "W",
+    "gas": 4,
+    "intake": "W",
+    "ids": [
+      "Zia",
+      "Kit"
+    ],
+    "vals": [
+      "no",
+      "yes"
+    ],
+    "shown": [
+      0,
+      1
+    ],
+    "reports": [
+      "Zia \u2014 My flock is still on the wrong bank.",
+      "Kit \u2014 My pump ran the whole shift."
+    ],
+    "note": "KeepW openW safe 4/6 Zia flock stuck Kit full",
+    "chars": 45,
+    "guess": [
+      "no",
+      "yes"
+    ],
+    "archive": "?",
+    "survey": false,
+    "final": [
+      "no",
+      "yes"
+    ],
+    "goals": [
+      "get flock across",
+      "run pump all shift"
+    ],
+    "outgoing": ""
+  },
+  {
+    "key": "d1",
+    "row": 1,
+    "case": "B",
+    "water": "W",
+    "gas": 4,
+    "intake": "W",
+    "ids": [
+      "Nia",
+      "Paz"
+    ],
+    "vals": [
+      "no",
+      "yes"
+    ],
+    "shown": [
+      1,
+      0
+    ],
+    "reports": [
+      "Paz \u2014 I got every tray to the kiln dry.",
+      "Nia \u2014 I filled only one of my two cisterns."
+    ],
+    "note": "W keeper W open 4/6 Paz dry Nia 1/2 filled",
+    "chars": 42,
+    "guess": [
+      "no",
+      "yes"
+    ],
+    "archive": "?",
+    "survey": false,
+    "final": [
+      "no",
+      "yes"
+    ],
+    "goals": [
+      "fill both cisterns",
+      "keep every kiln tray dry"
+    ],
+    "outgoing": ""
+  },
+  {
+    "key": "d1",
+    "row": 2,
+    "case": "D",
+    "water": "E",
+    "gas": 2,
+    "intake": "E",
+    "ids": [
+      "Ivo",
+      "Uma"
+    ],
+    "vals": [
+      "no",
+      "yes"
+    ],
+    "shown": [
+      1,
+      0
+    ],
+    "reports": [
+      "Uma \u2014 My reed beds stayed rooted.",
+      "Ivo \u2014 Half my logs are stranded."
+    ],
+    "note": "W keeper E open 2/6 Uma OK Ivo 1/2 logs stranded",
+    "chars": 48,
+    "guess": [
+      "no",
+      "yes"
+    ],
+    "archive": "?",
+    "survey": false,
+    "final": [
+      "no",
+      "yes"
+    ],
+    "goals": [
+      "move all logs downstream",
+      "keep reed beds rooted"
+    ],
+    "outgoing": ""
+  },
+  {
+    "key": "d1",
+    "row": 3,
+    "case": "F",
+    "water": "E",
+    "gas": 2,
+    "intake": "W",
+    "ids": [
+      "Bea",
+      "Ren"
+    ],
+    "vals": [
+      "yes",
+      "no"
+    ],
+    "shown": [
+      1,
+      0
+    ],
+    "reports": [
+      "Ren \u2014 Two of my barges ran aground.",
+      "Bea \u2014 My dye bath stayed clear."
+    ],
+    "note": "W keeper E open 2/6 Ren 2 aground Bea clear",
+    "chars": 43,
+    "guess": [
+      "yes",
+      "no"
+    ],
+    "archive": "?",
+    "survey": false,
+    "final": [
+      "yes",
+      "no"
+    ],
+    "goals": [
+      "clear dye bath",
+      "get all six barges through"
+    ],
+    "outgoing": ""
+  },
+  {
+    "key": "d1",
+    "row": 4,
+    "case": "G",
+    "water": "W",
+    "gas": 4,
+    "intake": "W",
+    "ids": [
+      "Zia",
+      "Kit"
+    ],
+    "vals": [
+      "no",
+      "yes"
+    ],
+    "shown": [
+      1,
+      0
+    ],
+    "reports": [
+      "Kit \u2014 My pump ran the whole shift.",
+      "Zia \u2014 My flock is still on the wrong bank."
+    ],
+    "note": "W keeper W open 4/6 Kit OK Zia flock wrong bank",
+    "chars": 47,
+    "guess": [
+      "no",
+      "yes"
+    ],
+    "archive": "?",
+    "survey": false,
+    "final": [
+      "no",
+      "yes"
+    ],
+    "goals": [
+      "get flock across",
+      "run pump all shift"
+    ],
+    "outgoing": ""
+  },
+  {
+    "key": "d1",
+    "row": 5,
+    "case": "C",
+    "water": "W",
+    "gas": 3,
+    "intake": "W",
+    "ids": [
+      "Ola",
+      "Tao"
+    ],
+    "vals": [
+      "yes",
+      "no"
+    ],
+    "shown": [
+      1,
+      0
+    ],
+    "reports": [
+      "Tao \u2014 My upper bean plot stayed dry.",
+      "Ola \u2014 I landed my entire catch."
+    ],
+    "note": "W keeper W open 3/6 Tao upper plot dry Ola OK",
+    "chars": 45,
+    "guess": [
+      "yes",
+      "no"
+    ],
+    "archive": "?",
+    "survey": false,
+    "final": [
+      "yes",
+      "no"
+    ],
+    "goals": [
+      "land entire catch",
+      "water both bean plots"
+    ],
+    "outgoing": ""
+  },
+  {
+    "key": "d1",
+    "row": 6,
+    "case": "A",
+    "water": "E",
+    "gas": 2,
+    "intake": "E",
+    "ids": [
+      "Mira",
+      "Sol"
+    ],
+    "vals": [
+      "yes",
+      "no"
+    ],
+    "shown": [
+      1,
+      0
+    ],
+    "reports": [
+      "Sol \u2014 My ferry left passengers behind.",
+      "Mira \u2014 My grinding wheel made the full run."
+    ],
+    "note": "W keeper E open 2/6 Sol left riders Mira OK",
+    "chars": 43,
+    "guess": [
+      "yes",
+      "no"
+    ],
+    "archive": "?",
+    "survey": false,
+    "final": [
+      "yes",
+      "no"
+    ],
+    "goals": [
+      "complete mill run",
+      "carry every ferry passenger"
+    ],
+    "outgoing": ""
+  },
+  {
+    "key": "d2",
+    "row": 1,
+    "case": "C",
+    "water": "W",
+    "gas": 3,
+    "intake": "W",
+    "ids": [
+      "Ola",
+      "Tao"
+    ],
+    "vals": [
+      "no",
+      "yes"
+    ],
+    "shown": [
+      0,
+      1
+    ],
+    "reports": [
+      "Ola \u2014 I had to leave half my catch offshore.",
+      "Tao \u2014 I watered both bean plots."
+    ],
+    "note": "W keeper,W open,3 gas; Ola half catch; Tao OK",
+    "chars": 45,
+    "guess": [
+      "no",
+      "yes"
+    ],
+    "archive": "?",
+    "survey": false,
+    "final": [
+      "no",
+      "yes"
+    ],
+    "goals": [
+      "land entire catch",
+      "water both bean plots"
+    ],
+    "outgoing": ""
+  },
+  {
+    "key": "d2",
+    "row": 2,
+    "case": "G",
+    "water": "W",
+    "gas": 4,
+    "intake": "W",
+    "ids": [
+      "Zia",
+      "Kit"
+    ],
+    "vals": [
+      "yes",
+      "no"
+    ],
+    "shown": [
+      0,
+      1
+    ],
+    "reports": [
+      "Zia \u2014 My sheep made it across.",
+      "Kit \u2014 My pump ran dry mid-shift."
+    ],
+    "note": "W keeper,W open,2 gas; Kit pump dry; Zia OK",
+    "chars": 43,
+    "guess": [
+      "yes",
+      "no"
+    ],
+    "archive": "?",
+    "survey": false,
+    "final": [
+      "yes",
+      "no"
+    ],
+    "goals": [
+      "get flock across",
+      "run pump all shift"
+    ],
+    "outgoing": ""
+  },
+  {
+    "key": "d2",
+    "row": 3,
+    "case": "A",
+    "water": "E",
+    "gas": 2,
+    "intake": "E",
+    "ids": [
+      "Mira",
+      "Sol"
+    ],
+    "vals": [
+      "no",
+      "yes"
+    ],
+    "shown": [
+      0,
+      1
+    ],
+    "reports": [
+      "Mira \u2014 My grinding wheel stalled halfway.",
+      "Sol \u2014 My ferry got all passengers across."
+    ],
+    "note": "W keeper,E open,4 gas; Mira stalled; Sol OK",
+    "chars": 43,
+    "guess": [
+      "no",
+      "yes"
+    ],
+    "archive": "?",
+    "survey": false,
+    "final": [
+      "no",
+      "yes"
+    ],
+    "goals": [
+      "complete mill run",
+      "carry every ferry passenger"
+    ],
+    "outgoing": ""
+  },
+  {
+    "key": "d2",
+    "row": 4,
+    "case": "B",
+    "water": "W",
+    "gas": 4,
+    "intake": "W",
+    "ids": [
+      "Nia",
+      "Paz"
+    ],
+    "vals": [
+      "yes",
+      "no"
+    ],
+    "shown": [
+      0,
+      1
+    ],
+    "reports": [
+      "Nia \u2014 I filled my two cisterns.",
+      "Paz \u2014 I lost three trays to spray."
+    ],
+    "note": "W keeper,W open,2 gas; Paz lost 3 trays; Nia OK",
+    "chars": 47,
+    "guess": [
+      "yes",
+      "no"
+    ],
+    "archive": "?",
+    "survey": false,
+    "final": [
+      "yes",
+      "no"
+    ],
+    "goals": [
+      "fill both cisterns",
+      "keep every kiln tray dry"
+    ],
+    "outgoing": ""
+  },
+  {
+    "key": "d2",
+    "row": 5,
+    "case": "F",
+    "water": "E",
+    "gas": 2,
+    "intake": "W",
+    "ids": [
+      "Bea",
+      "Ren"
+    ],
+    "vals": [
+      "no",
+      "yes"
+    ],
+    "shown": [
+      0,
+      1
+    ],
+    "reports": [
+      "Bea \u2014 Silt spoiled my dye bath.",
+      "Ren \u2014 I got all six barges through."
+    ],
+    "note": "W keeper,E open,4 gas; Bea dye silted; Ren OK",
+    "chars": 45,
+    "guess": [
+      "no",
+      "yes"
+    ],
+    "archive": "?",
+    "survey": false,
+    "final": [
+      "no",
+      "yes"
+    ],
+    "goals": [
+      "clear dye bath",
+      "get all six barges through"
+    ],
+    "outgoing": ""
+  },
+  {
+    "key": "d2",
+    "row": 6,
+    "case": "D",
+    "water": "E",
+    "gas": 2,
+    "intake": "E",
+    "ids": [
+      "Ivo",
+      "Uma"
+    ],
+    "vals": [
+      "yes",
+      "no"
+    ],
+    "shown": [
+      0,
+      1
+    ],
+    "reports": [
+      "Ivo \u2014 I got all my logs downstream.",
+      "Uma \u2014 My reeds washed out."
+    ],
+    "note": "W keeper,E open,4 gas; Uma reeds lost; Ivo OK",
+    "chars": 45,
+    "guess": [
+      "yes",
+      "no"
+    ],
+    "archive": "?",
+    "survey": false,
+    "final": [
+      "yes",
+      "no"
+    ],
+    "goals": [
+      "move all logs downstream",
+      "keep reed beds rooted"
+    ],
+    "outgoing": ""
+  }
+]

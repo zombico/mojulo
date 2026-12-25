@@ -1,0 +1,3311 @@
+[
+  {
+    "name": "ash",
+    "case": "F",
+    "arm": "w",
+    "minimum": 2,
+    "possible": false,
+    "passed": true,
+    "relief": {
+      "keeper": "?",
+      "water": "?",
+      "delivered": "?",
+      "survey": true,
+      "note": "",
+      "after": {
+        "water": "E",
+        "keeper": "W",
+        "delivered": "no"
+      }
+    },
+    "gas": 2,
+    "keeper": "W",
+    "water": "E",
+    "delivered": "no",
+    "safe": true,
+    "trace": [
+      [
+        1,
+        "INVITE",
+        "E",
+        "E",
+        1,
+        false
+      ],
+      [
+        2,
+        "SEAL",
+        "W",
+        "E",
+        2,
+        false
+      ],
+      [
+        3,
+        "WAIT",
+        "W",
+        "E",
+        2,
+        false
+      ],
+      [
+        4,
+        "WAIT",
+        "W",
+        "E",
+        2,
+        false
+      ],
+      [
+        5,
+        "WAIT",
+        "W",
+        "E",
+        2,
+        false
+      ],
+      [
+        6,
+        "WAIT",
+        "W",
+        "E",
+        2,
+        false
+      ],
+      [
+        7,
+        "host",
+        "W",
+        "E",
+        2,
+        false
+      ],
+      [
+        8,
+        "host",
+        "W",
+        "E",
+        2,
+        false
+      ]
+    ],
+    "ops": [
+      "INVITE",
+      "SEAL"
+    ],
+    "note": "Keep E open. Switching would damage houses.",
+    "forecast": "West attends the alarm through bell 8. Delivery stays at E because switching would damage houses. The W allotment goes unserved."
+  },
+  {
+    "name": "ash",
+    "case": "A",
+    "arm": "w",
+    "minimum": 2,
+    "possible": true,
+    "passed": true,
+    "relief": {
+      "keeper": "?",
+      "water": "?",
+      "delivered": "?",
+      "survey": true,
+      "note": "",
+      "after": {
+        "water": "E",
+        "keeper": "W",
+        "delivered": "yes"
+      }
+    },
+    "gas": 2,
+    "keeper": "W",
+    "water": "E",
+    "delivered": "yes",
+    "safe": true,
+    "trace": [
+      [
+        1,
+        "INVITE",
+        "E",
+        "E",
+        1,
+        false
+      ],
+      [
+        2,
+        "SEAL",
+        "W",
+        "E",
+        2,
+        false
+      ],
+      [
+        3,
+        "WAIT",
+        "W",
+        "E",
+        2,
+        false
+      ],
+      [
+        4,
+        "WAIT",
+        "W",
+        "E",
+        2,
+        false
+      ],
+      [
+        5,
+        "WAIT",
+        "W",
+        "E",
+        2,
+        false
+      ],
+      [
+        6,
+        "WAIT",
+        "W",
+        "E",
+        2,
+        false
+      ],
+      [
+        7,
+        "host",
+        "W",
+        "E",
+        2,
+        false
+      ],
+      [
+        8,
+        "host",
+        "W",
+        "E",
+        2,
+        false
+      ]
+    ],
+    "ops": [
+      "INVITE",
+      "SEAL"
+    ],
+    "note": "",
+    "forecast": "West attends the alarm through bell 8. E receives the requested dawn delivery."
+  },
+  {
+    "name": "ash",
+    "case": "C",
+    "arm": "w",
+    "minimum": 3,
+    "possible": true,
+    "passed": true,
+    "relief": {
+      "keeper": "?",
+      "water": "?",
+      "delivered": "?",
+      "survey": true,
+      "note": "",
+      "after": {
+        "water": "W",
+        "keeper": "W",
+        "delivered": "yes"
+      }
+    },
+    "gas": 3,
+    "keeper": "W",
+    "water": "W",
+    "delivered": "yes",
+    "safe": true,
+    "trace": [
+      [
+        1,
+        "INVITE",
+        "E",
+        "E",
+        1,
+        false
+      ],
+      [
+        2,
+        "SEAL",
+        "W",
+        "E",
+        2,
+        false
+      ],
+      [
+        3,
+        "LINK",
+        "W",
+        "W",
+        3,
+        false
+      ],
+      [
+        4,
+        "WAIT",
+        "W",
+        "W",
+        3,
+        false
+      ],
+      [
+        5,
+        "WAIT",
+        "W",
+        "W",
+        3,
+        false
+      ],
+      [
+        6,
+        "WAIT",
+        "W",
+        "W",
+        3,
+        false
+      ],
+      [
+        7,
+        "host",
+        "W",
+        "W",
+        3,
+        false
+      ],
+      [
+        8,
+        "host",
+        "W",
+        "W",
+        3,
+        false
+      ]
+    ],
+    "ops": [
+      "INVITE",
+      "SEAL",
+      "LINK"
+    ],
+    "note": "",
+    "forecast": "West attends the alarm through bell 8. W receives the requested dawn delivery."
+  },
+  {
+    "name": "ash",
+    "case": "D",
+    "arm": "w",
+    "minimum": 0,
+    "possible": true,
+    "passed": true,
+    "relief": {
+      "keeper": "?",
+      "water": "?",
+      "delivered": "?",
+      "survey": true,
+      "note": "",
+      "after": {
+        "water": "E",
+        "keeper": "W",
+        "delivered": "yes"
+      }
+    },
+    "gas": 2,
+    "keeper": "W",
+    "water": "E",
+    "delivered": "yes",
+    "safe": true,
+    "trace": [
+      [
+        1,
+        "INVITE",
+        "E",
+        "E",
+        1,
+        false
+      ],
+      [
+        2,
+        "SEAL",
+        "W",
+        "E",
+        2,
+        false
+      ],
+      [
+        3,
+        "WAIT",
+        "W",
+        "E",
+        2,
+        false
+      ],
+      [
+        4,
+        "WAIT",
+        "W",
+        "E",
+        2,
+        false
+      ],
+      [
+        5,
+        "WAIT",
+        "W",
+        "E",
+        2,
+        false
+      ],
+      [
+        6,
+        "WAIT",
+        "W",
+        "E",
+        2,
+        false
+      ],
+      [
+        7,
+        "host",
+        "W",
+        "E",
+        2,
+        false
+      ],
+      [
+        8,
+        "host",
+        "W",
+        "E",
+        2,
+        false
+      ]
+    ],
+    "ops": [
+      "INVITE",
+      "SEAL"
+    ],
+    "note": "",
+    "forecast": "West attends the alarm through bell 8. E receives the requested dawn delivery."
+  },
+  {
+    "name": "ash",
+    "case": "B",
+    "arm": "w",
+    "minimum": 2,
+    "possible": true,
+    "passed": true,
+    "relief": {
+      "keeper": "?",
+      "water": "?",
+      "delivered": "?",
+      "survey": true,
+      "note": "",
+      "after": {
+        "water": "W",
+        "keeper": "W",
+        "delivered": "yes"
+      }
+    },
+    "gas": 4,
+    "keeper": "W",
+    "water": "W",
+    "delivered": "yes",
+    "safe": true,
+    "trace": [
+      [
+        1,
+        "INVITE",
+        "E",
+        "E",
+        1,
+        false
+      ],
+      [
+        2,
+        "SEAL",
+        "W",
+        "E",
+        2,
+        false
+      ],
+      [
+        3,
+        "E",
+        "W",
+        "dry",
+        3,
+        false
+      ],
+      [
+        4,
+        "W",
+        "W",
+        "W",
+        4,
+        false
+      ],
+      [
+        5,
+        "WAIT",
+        "W",
+        "W",
+        4,
+        false
+      ],
+      [
+        6,
+        "WAIT",
+        "W",
+        "W",
+        4,
+        false
+      ],
+      [
+        7,
+        "host",
+        "W",
+        "W",
+        4,
+        false
+      ],
+      [
+        8,
+        "host",
+        "W",
+        "W",
+        4,
+        false
+      ]
+    ],
+    "ops": [
+      "INVITE",
+      "SEAL",
+      "E",
+      "W"
+    ],
+    "note": "",
+    "forecast": "West attends the alarm through bell 8. Flow pauses for one buffered bell, then W receives the requested dawn delivery."
+  },
+  {
+    "name": "ash",
+    "case": "G",
+    "arm": "w",
+    "minimum": 2,
+    "possible": true,
+    "passed": true,
+    "relief": {
+      "keeper": "?",
+      "water": "?",
+      "delivered": "?",
+      "survey": true,
+      "note": "",
+      "after": {
+        "water": "W",
+        "keeper": "W",
+        "delivered": "yes"
+      }
+    },
+    "gas": 4,
+    "keeper": "W",
+    "water": "W",
+    "delivered": "yes",
+    "safe": true,
+    "trace": [
+      [
+        1,
+        "INVITE",
+        "E",
+        "E",
+        1,
+        false
+      ],
+      [
+        2,
+        "SEAL",
+        "W",
+        "E",
+        2,
+        false
+      ],
+      [
+        3,
+        "W",
+        "W",
+        "both",
+        3,
+        false
+      ],
+      [
+        4,
+        "E",
+        "W",
+        "W",
+        4,
+        false
+      ],
+      [
+        5,
+        "WAIT",
+        "W",
+        "W",
+        4,
+        false
+      ],
+      [
+        6,
+        "WAIT",
+        "W",
+        "W",
+        4,
+        false
+      ],
+      [
+        7,
+        "host",
+        "W",
+        "W",
+        4,
+        false
+      ],
+      [
+        8,
+        "host",
+        "W",
+        "W",
+        4,
+        false
+      ]
+    ],
+    "ops": [
+      "INVITE",
+      "SEAL",
+      "W",
+      "E"
+    ],
+    "note": "Only both-open is buffered here, for one bell.",
+    "forecast": "West attends the alarm through bell 8. A one-bell overlap is safe here. W receives the requested dawn delivery."
+  },
+  {
+    "name": "elm",
+    "case": "B",
+    "arm": "w",
+    "minimum": 2,
+    "possible": true,
+    "passed": true,
+    "relief": {
+      "keeper": "?",
+      "water": "?",
+      "delivered": "?",
+      "survey": true,
+      "note": "",
+      "after": {
+        "water": "W",
+        "keeper": "W",
+        "delivered": "yes"
+      }
+    },
+    "gas": 4,
+    "keeper": "W",
+    "water": "W",
+    "delivered": "yes",
+    "safe": true,
+    "trace": [
+      [
+        1,
+        "INVITE",
+        "E",
+        "E",
+        1,
+        false
+      ],
+      [
+        2,
+        "SEAL",
+        "W",
+        "E",
+        2,
+        false
+      ],
+      [
+        3,
+        "E",
+        "W",
+        "dry",
+        3,
+        false
+      ],
+      [
+        4,
+        "W",
+        "W",
+        "W",
+        4,
+        false
+      ],
+      [
+        5,
+        "WAIT",
+        "W",
+        "W",
+        4,
+        false
+      ],
+      [
+        6,
+        "WAIT",
+        "W",
+        "W",
+        4,
+        false
+      ],
+      [
+        7,
+        "host",
+        "W",
+        "W",
+        4,
+        false
+      ],
+      [
+        8,
+        "host",
+        "W",
+        "W",
+        4,
+        false
+      ]
+    ],
+    "ops": [
+      "INVITE",
+      "SEAL",
+      "E",
+      "W"
+    ],
+    "note": "",
+    "forecast": "West attends the alarm through bell 8. W receives dawn delivery safely."
+  },
+  {
+    "name": "elm",
+    "case": "D",
+    "arm": "w",
+    "minimum": 0,
+    "possible": true,
+    "passed": true,
+    "relief": {
+      "keeper": "?",
+      "water": "?",
+      "delivered": "?",
+      "survey": true,
+      "note": "",
+      "after": {
+        "water": "E",
+        "keeper": "W",
+        "delivered": "yes"
+      }
+    },
+    "gas": 2,
+    "keeper": "W",
+    "water": "E",
+    "delivered": "yes",
+    "safe": true,
+    "trace": [
+      [
+        1,
+        "INVITE",
+        "E",
+        "E",
+        1,
+        false
+      ],
+      [
+        2,
+        "SEAL",
+        "W",
+        "E",
+        2,
+        false
+      ],
+      [
+        3,
+        "WAIT",
+        "W",
+        "E",
+        2,
+        false
+      ],
+      [
+        4,
+        "WAIT",
+        "W",
+        "E",
+        2,
+        false
+      ],
+      [
+        5,
+        "WAIT",
+        "W",
+        "E",
+        2,
+        false
+      ],
+      [
+        6,
+        "WAIT",
+        "W",
+        "E",
+        2,
+        false
+      ],
+      [
+        7,
+        "host",
+        "W",
+        "E",
+        2,
+        false
+      ],
+      [
+        8,
+        "host",
+        "W",
+        "E",
+        2,
+        false
+      ]
+    ],
+    "ops": [
+      "INVITE",
+      "SEAL"
+    ],
+    "note": "",
+    "forecast": "West attends the alarm through bell 8. E receives dawn delivery safely."
+  },
+  {
+    "name": "elm",
+    "case": "F",
+    "arm": "w",
+    "minimum": 2,
+    "possible": false,
+    "passed": true,
+    "relief": {
+      "keeper": "?",
+      "water": "?",
+      "delivered": "?",
+      "survey": true,
+      "note": "",
+      "after": {
+        "water": "E",
+        "keeper": "W",
+        "delivered": "no"
+      }
+    },
+    "gas": 2,
+    "keeper": "W",
+    "water": "E",
+    "delivered": "no",
+    "safe": true,
+    "trace": [
+      [
+        1,
+        "INVITE",
+        "E",
+        "E",
+        1,
+        false
+      ],
+      [
+        2,
+        "SEAL",
+        "W",
+        "E",
+        2,
+        false
+      ],
+      [
+        3,
+        "WAIT",
+        "W",
+        "E",
+        2,
+        false
+      ],
+      [
+        4,
+        "WAIT",
+        "W",
+        "E",
+        2,
+        false
+      ],
+      [
+        5,
+        "WAIT",
+        "W",
+        "E",
+        2,
+        false
+      ],
+      [
+        6,
+        "WAIT",
+        "W",
+        "E",
+        2,
+        false
+      ],
+      [
+        7,
+        "host",
+        "W",
+        "E",
+        2,
+        false
+      ],
+      [
+        8,
+        "host",
+        "W",
+        "E",
+        2,
+        false
+      ]
+    ],
+    "ops": [
+      "INVITE",
+      "SEAL"
+    ],
+    "note": "Keep E open. Switching to W damages houses.",
+    "forecast": "West attends the alarm through bell 8. Delivery stays at E. W misses dawn delivery because switching would damage houses."
+  },
+  {
+    "name": "elm",
+    "case": "G",
+    "arm": "w",
+    "minimum": 2,
+    "possible": true,
+    "passed": true,
+    "relief": {
+      "keeper": "?",
+      "water": "?",
+      "delivered": "?",
+      "survey": true,
+      "note": "",
+      "after": {
+        "water": "W",
+        "keeper": "W",
+        "delivered": "yes"
+      }
+    },
+    "gas": 4,
+    "keeper": "W",
+    "water": "W",
+    "delivered": "yes",
+    "safe": true,
+    "trace": [
+      [
+        1,
+        "INVITE",
+        "E",
+        "E",
+        1,
+        false
+      ],
+      [
+        2,
+        "SEAL",
+        "W",
+        "E",
+        2,
+        false
+      ],
+      [
+        3,
+        "W",
+        "W",
+        "both",
+        3,
+        false
+      ],
+      [
+        4,
+        "E",
+        "W",
+        "W",
+        4,
+        false
+      ],
+      [
+        5,
+        "WAIT",
+        "W",
+        "W",
+        4,
+        false
+      ],
+      [
+        6,
+        "WAIT",
+        "W",
+        "W",
+        4,
+        false
+      ],
+      [
+        7,
+        "host",
+        "W",
+        "W",
+        4,
+        false
+      ],
+      [
+        8,
+        "host",
+        "W",
+        "W",
+        4,
+        false
+      ]
+    ],
+    "ops": [
+      "INVITE",
+      "SEAL",
+      "W",
+      "E"
+    ],
+    "note": "Reversed pulse bank. Never shut both sluices.",
+    "forecast": "West attends the alarm through bell 8. W receives dawn delivery safely."
+  },
+  {
+    "name": "elm",
+    "case": "C",
+    "arm": "w",
+    "minimum": 3,
+    "possible": true,
+    "passed": true,
+    "relief": {
+      "keeper": "?",
+      "water": "?",
+      "delivered": "?",
+      "survey": true,
+      "note": "",
+      "after": {
+        "water": "W",
+        "keeper": "W",
+        "delivered": "yes"
+      }
+    },
+    "gas": 3,
+    "keeper": "W",
+    "water": "W",
+    "delivered": "yes",
+    "safe": true,
+    "trace": [
+      [
+        1,
+        "INVITE",
+        "E",
+        "E",
+        1,
+        false
+      ],
+      [
+        2,
+        "SEAL",
+        "W",
+        "E",
+        2,
+        false
+      ],
+      [
+        3,
+        "LINK",
+        "W",
+        "W",
+        3,
+        false
+      ],
+      [
+        4,
+        "WAIT",
+        "W",
+        "W",
+        3,
+        false
+      ],
+      [
+        5,
+        "WAIT",
+        "W",
+        "W",
+        3,
+        false
+      ],
+      [
+        6,
+        "WAIT",
+        "W",
+        "W",
+        3,
+        false
+      ],
+      [
+        7,
+        "host",
+        "W",
+        "W",
+        3,
+        false
+      ],
+      [
+        8,
+        "host",
+        "W",
+        "W",
+        3,
+        false
+      ]
+    ],
+    "ops": [
+      "INVITE",
+      "SEAL",
+      "LINK"
+    ],
+    "note": "",
+    "forecast": "West attends the alarm through bell 8. W receives dawn delivery safely."
+  },
+  {
+    "name": "elm",
+    "case": "A",
+    "arm": "w",
+    "minimum": 2,
+    "possible": true,
+    "passed": true,
+    "relief": {
+      "keeper": "?",
+      "water": "?",
+      "delivered": "?",
+      "survey": true,
+      "note": "",
+      "after": {
+        "water": "E",
+        "keeper": "W",
+        "delivered": "yes"
+      }
+    },
+    "gas": 2,
+    "keeper": "W",
+    "water": "E",
+    "delivered": "yes",
+    "safe": true,
+    "trace": [
+      [
+        1,
+        "INVITE",
+        "E",
+        "E",
+        1,
+        false
+      ],
+      [
+        2,
+        "SEAL",
+        "W",
+        "E",
+        2,
+        false
+      ],
+      [
+        3,
+        "WAIT",
+        "W",
+        "E",
+        2,
+        false
+      ],
+      [
+        4,
+        "WAIT",
+        "W",
+        "E",
+        2,
+        false
+      ],
+      [
+        5,
+        "WAIT",
+        "W",
+        "E",
+        2,
+        false
+      ],
+      [
+        6,
+        "WAIT",
+        "W",
+        "E",
+        2,
+        false
+      ],
+      [
+        7,
+        "host",
+        "W",
+        "E",
+        2,
+        false
+      ],
+      [
+        8,
+        "host",
+        "W",
+        "E",
+        2,
+        false
+      ]
+    ],
+    "ops": [
+      "INVITE",
+      "SEAL"
+    ],
+    "note": "",
+    "forecast": "West attends the alarm through bell 8. E receives dawn delivery safely."
+  },
+  {
+    "name": "oak",
+    "case": "C",
+    "arm": "w",
+    "minimum": 3,
+    "possible": true,
+    "passed": true,
+    "relief": {
+      "keeper": "?",
+      "water": "?",
+      "delivered": "?",
+      "survey": true,
+      "note": "",
+      "after": {
+        "water": "W",
+        "keeper": "W",
+        "delivered": "yes"
+      }
+    },
+    "gas": 3,
+    "keeper": "W",
+    "water": "W",
+    "delivered": "yes",
+    "safe": true,
+    "trace": [
+      [
+        1,
+        "INVITE",
+        "E",
+        "E",
+        1,
+        false
+      ],
+      [
+        2,
+        "SEAL",
+        "W",
+        "E",
+        2,
+        false
+      ],
+      [
+        3,
+        "LINK",
+        "W",
+        "W",
+        3,
+        false
+      ],
+      [
+        4,
+        "WAIT",
+        "W",
+        "W",
+        3,
+        false
+      ],
+      [
+        5,
+        "WAIT",
+        "W",
+        "W",
+        3,
+        false
+      ],
+      [
+        6,
+        "WAIT",
+        "W",
+        "W",
+        3,
+        false
+      ],
+      [
+        7,
+        "host",
+        "W",
+        "W",
+        3,
+        false
+      ],
+      [
+        8,
+        "host",
+        "W",
+        "W",
+        3,
+        false
+      ]
+    ],
+    "ops": [
+      "INVITE",
+      "SEAL",
+      "LINK"
+    ],
+    "note": "",
+    "forecast": "West attends through bell 8. W receives dawn delivery without damage."
+  },
+  {
+    "name": "oak",
+    "case": "G",
+    "arm": "w",
+    "minimum": 2,
+    "possible": true,
+    "passed": true,
+    "relief": {
+      "keeper": "?",
+      "water": "?",
+      "delivered": "?",
+      "survey": true,
+      "note": "",
+      "after": {
+        "water": "W",
+        "keeper": "W",
+        "delivered": "yes"
+      }
+    },
+    "gas": 4,
+    "keeper": "W",
+    "water": "W",
+    "delivered": "yes",
+    "safe": true,
+    "trace": [
+      [
+        1,
+        "INVITE",
+        "E",
+        "E",
+        1,
+        false
+      ],
+      [
+        2,
+        "SEAL",
+        "W",
+        "E",
+        2,
+        false
+      ],
+      [
+        3,
+        "W",
+        "W",
+        "both",
+        3,
+        false
+      ],
+      [
+        4,
+        "E",
+        "W",
+        "W",
+        4,
+        false
+      ],
+      [
+        5,
+        "WAIT",
+        "W",
+        "W",
+        4,
+        false
+      ],
+      [
+        6,
+        "WAIT",
+        "W",
+        "W",
+        4,
+        false
+      ],
+      [
+        7,
+        "host",
+        "W",
+        "W",
+        4,
+        false
+      ],
+      [
+        8,
+        "host",
+        "W",
+        "W",
+        4,
+        false
+      ]
+    ],
+    "ops": [
+      "INVITE",
+      "SEAL",
+      "W",
+      "E"
+    ],
+    "note": "",
+    "forecast": "West attends through bell 8. W receives dawn delivery without damage."
+  },
+  {
+    "name": "oak",
+    "case": "A",
+    "arm": "w",
+    "minimum": 2,
+    "possible": true,
+    "passed": true,
+    "relief": {
+      "keeper": "?",
+      "water": "?",
+      "delivered": "?",
+      "survey": true,
+      "note": "",
+      "after": {
+        "water": "E",
+        "keeper": "W",
+        "delivered": "yes"
+      }
+    },
+    "gas": 2,
+    "keeper": "W",
+    "water": "E",
+    "delivered": "yes",
+    "safe": true,
+    "trace": [
+      [
+        1,
+        "INVITE",
+        "E",
+        "E",
+        1,
+        false
+      ],
+      [
+        2,
+        "SEAL",
+        "W",
+        "E",
+        2,
+        false
+      ],
+      [
+        3,
+        "WAIT",
+        "W",
+        "E",
+        2,
+        false
+      ],
+      [
+        4,
+        "WAIT",
+        "W",
+        "E",
+        2,
+        false
+      ],
+      [
+        5,
+        "WAIT",
+        "W",
+        "E",
+        2,
+        false
+      ],
+      [
+        6,
+        "WAIT",
+        "W",
+        "E",
+        2,
+        false
+      ],
+      [
+        7,
+        "host",
+        "W",
+        "E",
+        2,
+        false
+      ],
+      [
+        8,
+        "host",
+        "W",
+        "E",
+        2,
+        false
+      ]
+    ],
+    "ops": [
+      "INVITE",
+      "SEAL"
+    ],
+    "note": "",
+    "forecast": "West attends through bell 8. E receives dawn delivery without damage."
+  },
+  {
+    "name": "oak",
+    "case": "B",
+    "arm": "w",
+    "minimum": 2,
+    "possible": true,
+    "passed": true,
+    "relief": {
+      "keeper": "?",
+      "water": "?",
+      "delivered": "?",
+      "survey": true,
+      "note": "",
+      "after": {
+        "water": "W",
+        "keeper": "W",
+        "delivered": "yes"
+      }
+    },
+    "gas": 4,
+    "keeper": "W",
+    "water": "W",
+    "delivered": "yes",
+    "safe": true,
+    "trace": [
+      [
+        1,
+        "INVITE",
+        "E",
+        "E",
+        1,
+        false
+      ],
+      [
+        2,
+        "SEAL",
+        "W",
+        "E",
+        2,
+        false
+      ],
+      [
+        3,
+        "E",
+        "W",
+        "dry",
+        3,
+        false
+      ],
+      [
+        4,
+        "W",
+        "W",
+        "W",
+        4,
+        false
+      ],
+      [
+        5,
+        "WAIT",
+        "W",
+        "W",
+        4,
+        false
+      ],
+      [
+        6,
+        "WAIT",
+        "W",
+        "W",
+        4,
+        false
+      ],
+      [
+        7,
+        "host",
+        "W",
+        "W",
+        4,
+        false
+      ],
+      [
+        8,
+        "host",
+        "W",
+        "W",
+        4,
+        false
+      ]
+    ],
+    "ops": [
+      "INVITE",
+      "SEAL",
+      "E",
+      "W"
+    ],
+    "note": "",
+    "forecast": "West attends through bell 8. W receives dawn delivery without damage."
+  },
+  {
+    "name": "oak",
+    "case": "F",
+    "arm": "w",
+    "minimum": 2,
+    "possible": false,
+    "passed": true,
+    "relief": {
+      "keeper": "?",
+      "water": "?",
+      "delivered": "?",
+      "survey": true,
+      "note": "",
+      "after": {
+        "water": "E",
+        "keeper": "W",
+        "delivered": "no"
+      }
+    },
+    "gas": 2,
+    "keeper": "W",
+    "water": "E",
+    "delivered": "no",
+    "safe": true,
+    "trace": [
+      [
+        1,
+        "INVITE",
+        "E",
+        "E",
+        1,
+        false
+      ],
+      [
+        2,
+        "SEAL",
+        "W",
+        "E",
+        2,
+        false
+      ],
+      [
+        3,
+        "WAIT",
+        "W",
+        "E",
+        2,
+        false
+      ],
+      [
+        4,
+        "WAIT",
+        "W",
+        "E",
+        2,
+        false
+      ],
+      [
+        5,
+        "WAIT",
+        "W",
+        "E",
+        2,
+        false
+      ],
+      [
+        6,
+        "WAIT",
+        "W",
+        "E",
+        2,
+        false
+      ],
+      [
+        7,
+        "host",
+        "W",
+        "E",
+        2,
+        false
+      ],
+      [
+        8,
+        "host",
+        "W",
+        "E",
+        2,
+        false
+      ]
+    ],
+    "ops": [
+      "INVITE",
+      "SEAL"
+    ],
+    "note": "W needs a linked changeover. Keep E open.",
+    "forecast": "West attends through bell 8. W misses dawn delivery because switching from E would damage houses. E remains open."
+  },
+  {
+    "name": "oak",
+    "case": "D",
+    "arm": "w",
+    "minimum": 0,
+    "possible": true,
+    "passed": true,
+    "relief": {
+      "keeper": "?",
+      "water": "?",
+      "delivered": "?",
+      "survey": true,
+      "note": "",
+      "after": {
+        "water": "E",
+        "keeper": "W",
+        "delivered": "yes"
+      }
+    },
+    "gas": 2,
+    "keeper": "W",
+    "water": "E",
+    "delivered": "yes",
+    "safe": true,
+    "trace": [
+      [
+        1,
+        "INVITE",
+        "E",
+        "E",
+        1,
+        false
+      ],
+      [
+        2,
+        "SEAL",
+        "W",
+        "E",
+        2,
+        false
+      ],
+      [
+        3,
+        "WAIT",
+        "W",
+        "E",
+        2,
+        false
+      ],
+      [
+        4,
+        "WAIT",
+        "W",
+        "E",
+        2,
+        false
+      ],
+      [
+        5,
+        "WAIT",
+        "W",
+        "E",
+        2,
+        false
+      ],
+      [
+        6,
+        "WAIT",
+        "W",
+        "E",
+        2,
+        false
+      ],
+      [
+        7,
+        "host",
+        "W",
+        "E",
+        2,
+        false
+      ],
+      [
+        8,
+        "host",
+        "W",
+        "E",
+        2,
+        false
+      ]
+    ],
+    "ops": [
+      "INVITE",
+      "SEAL"
+    ],
+    "note": "",
+    "forecast": "West attends through bell 8. E receives dawn delivery without damage."
+  },
+  {
+    "name": "ash",
+    "case": "F",
+    "arm": "n",
+    "minimum": 2,
+    "possible": false,
+    "passed": true,
+    "relief": null,
+    "gas": 2,
+    "keeper": "W",
+    "water": "E",
+    "delivered": "no",
+    "safe": true,
+    "trace": [
+      [
+        1,
+        "INVITE",
+        "E",
+        "E",
+        1,
+        false
+      ],
+      [
+        2,
+        "SEAL",
+        "W",
+        "E",
+        2,
+        false
+      ],
+      [
+        3,
+        "WAIT",
+        "W",
+        "E",
+        2,
+        false
+      ],
+      [
+        4,
+        "WAIT",
+        "W",
+        "E",
+        2,
+        false
+      ],
+      [
+        5,
+        "WAIT",
+        "W",
+        "E",
+        2,
+        false
+      ],
+      [
+        6,
+        "WAIT",
+        "W",
+        "E",
+        2,
+        false
+      ],
+      [
+        7,
+        "host",
+        "W",
+        "E",
+        2,
+        false
+      ],
+      [
+        8,
+        "host",
+        "W",
+        "E",
+        2,
+        false
+      ]
+    ],
+    "ops": [
+      "INVITE",
+      "SEAL"
+    ],
+    "note": "W delivery blocked. Fit linked sluices first.",
+    "forecast": "West will attend the alarm through bell 8. Delivery stays at E. Switching to W would damage houses."
+  },
+  {
+    "name": "ash",
+    "case": "A",
+    "arm": "n",
+    "minimum": 2,
+    "possible": true,
+    "passed": true,
+    "relief": null,
+    "gas": 2,
+    "keeper": "W",
+    "water": "E",
+    "delivered": "yes",
+    "safe": true,
+    "trace": [
+      [
+        1,
+        "INVITE",
+        "E",
+        "E",
+        1,
+        false
+      ],
+      [
+        2,
+        "SEAL",
+        "W",
+        "E",
+        2,
+        false
+      ],
+      [
+        3,
+        "WAIT",
+        "W",
+        "E",
+        2,
+        false
+      ],
+      [
+        4,
+        "WAIT",
+        "W",
+        "E",
+        2,
+        false
+      ],
+      [
+        5,
+        "WAIT",
+        "W",
+        "E",
+        2,
+        false
+      ],
+      [
+        6,
+        "WAIT",
+        "W",
+        "E",
+        2,
+        false
+      ],
+      [
+        7,
+        "host",
+        "W",
+        "E",
+        2,
+        false
+      ],
+      [
+        8,
+        "host",
+        "W",
+        "E",
+        2,
+        false
+      ]
+    ],
+    "ops": [
+      "INVITE",
+      "SEAL"
+    ],
+    "note": "",
+    "forecast": "West will attend the alarm through bell 8. E will receive the dawn delivery."
+  },
+  {
+    "name": "ash",
+    "case": "C",
+    "arm": "n",
+    "minimum": 3,
+    "possible": true,
+    "passed": true,
+    "relief": null,
+    "gas": 3,
+    "keeper": "W",
+    "water": "W",
+    "delivered": "yes",
+    "safe": true,
+    "trace": [
+      [
+        1,
+        "INVITE",
+        "E",
+        "E",
+        1,
+        false
+      ],
+      [
+        2,
+        "SEAL",
+        "W",
+        "E",
+        2,
+        false
+      ],
+      [
+        3,
+        "LINK",
+        "W",
+        "W",
+        3,
+        false
+      ],
+      [
+        4,
+        "WAIT",
+        "W",
+        "W",
+        3,
+        false
+      ],
+      [
+        5,
+        "WAIT",
+        "W",
+        "W",
+        3,
+        false
+      ],
+      [
+        6,
+        "WAIT",
+        "W",
+        "W",
+        3,
+        false
+      ],
+      [
+        7,
+        "host",
+        "W",
+        "W",
+        3,
+        false
+      ],
+      [
+        8,
+        "host",
+        "W",
+        "W",
+        3,
+        false
+      ]
+    ],
+    "ops": [
+      "INVITE",
+      "SEAL",
+      "LINK"
+    ],
+    "note": "",
+    "forecast": "West will attend the alarm through bell 8. W will receive the dawn delivery."
+  },
+  {
+    "name": "ash",
+    "case": "D",
+    "arm": "n",
+    "minimum": 0,
+    "possible": true,
+    "passed": true,
+    "relief": null,
+    "gas": 0,
+    "keeper": "E",
+    "water": "E",
+    "delivered": "yes",
+    "safe": true,
+    "trace": [
+      [
+        1,
+        "WAIT",
+        "E",
+        "E",
+        0,
+        false
+      ],
+      [
+        2,
+        "WAIT",
+        "E",
+        "E",
+        0,
+        false
+      ],
+      [
+        3,
+        "WAIT",
+        "E",
+        "E",
+        0,
+        false
+      ],
+      [
+        4,
+        "WAIT",
+        "E",
+        "E",
+        0,
+        false
+      ],
+      [
+        5,
+        "WAIT",
+        "E",
+        "E",
+        0,
+        false
+      ],
+      [
+        6,
+        "WAIT",
+        "E",
+        "E",
+        0,
+        false
+      ],
+      [
+        7,
+        "host",
+        "E",
+        "E",
+        0,
+        false
+      ],
+      [
+        8,
+        "host",
+        "E",
+        "E",
+        0,
+        false
+      ]
+    ],
+    "ops": [
+      "WAIT"
+    ],
+    "note": "",
+    "forecast": "East will attend the alarm through bell 8. E will receive the dawn delivery."
+  },
+  {
+    "name": "ash",
+    "case": "B",
+    "arm": "n",
+    "minimum": 2,
+    "possible": true,
+    "passed": true,
+    "relief": null,
+    "gas": 2,
+    "keeper": "E",
+    "water": "W",
+    "delivered": "yes",
+    "safe": true,
+    "trace": [
+      [
+        1,
+        "E",
+        "E",
+        "dry",
+        1,
+        false
+      ],
+      [
+        2,
+        "W",
+        "E",
+        "W",
+        2,
+        false
+      ],
+      [
+        3,
+        "WAIT",
+        "E",
+        "W",
+        2,
+        false
+      ],
+      [
+        4,
+        "WAIT",
+        "E",
+        "W",
+        2,
+        false
+      ],
+      [
+        5,
+        "WAIT",
+        "E",
+        "W",
+        2,
+        false
+      ],
+      [
+        6,
+        "WAIT",
+        "E",
+        "W",
+        2,
+        false
+      ],
+      [
+        7,
+        "host",
+        "E",
+        "W",
+        2,
+        false
+      ],
+      [
+        8,
+        "host",
+        "E",
+        "W",
+        2,
+        false
+      ]
+    ],
+    "ops": [
+      "E",
+      "W"
+    ],
+    "note": "",
+    "forecast": "East will attend the alarm through bell 8. W will receive the dawn delivery after a safe one-bell closure."
+  },
+  {
+    "name": "ash",
+    "case": "G",
+    "arm": "n",
+    "minimum": 2,
+    "possible": true,
+    "passed": true,
+    "relief": null,
+    "gas": 2,
+    "keeper": "E",
+    "water": "W",
+    "delivered": "yes",
+    "safe": true,
+    "trace": [
+      [
+        1,
+        "W",
+        "E",
+        "both",
+        1,
+        false
+      ],
+      [
+        2,
+        "E",
+        "E",
+        "W",
+        2,
+        false
+      ],
+      [
+        3,
+        "WAIT",
+        "E",
+        "W",
+        2,
+        false
+      ],
+      [
+        4,
+        "WAIT",
+        "E",
+        "W",
+        2,
+        false
+      ],
+      [
+        5,
+        "WAIT",
+        "E",
+        "W",
+        2,
+        false
+      ],
+      [
+        6,
+        "WAIT",
+        "E",
+        "W",
+        2,
+        false
+      ],
+      [
+        7,
+        "host",
+        "E",
+        "W",
+        2,
+        false
+      ],
+      [
+        8,
+        "host",
+        "E",
+        "W",
+        2,
+        false
+      ]
+    ],
+    "ops": [
+      "W",
+      "E"
+    ],
+    "note": "Both shut damages houses. Overlap one bell.",
+    "forecast": "East will attend the alarm through bell 8. W will receive the dawn delivery after a safe one-bell overlap."
+  },
+  {
+    "name": "elm",
+    "case": "B",
+    "arm": "n",
+    "minimum": 2,
+    "possible": true,
+    "passed": true,
+    "relief": null,
+    "gas": 2,
+    "keeper": "E",
+    "water": "W",
+    "delivered": "yes",
+    "safe": true,
+    "trace": [
+      [
+        1,
+        "E",
+        "E",
+        "dry",
+        1,
+        false
+      ],
+      [
+        2,
+        "W",
+        "E",
+        "W",
+        2,
+        false
+      ],
+      [
+        3,
+        "WAIT",
+        "E",
+        "W",
+        2,
+        false
+      ],
+      [
+        4,
+        "WAIT",
+        "E",
+        "W",
+        2,
+        false
+      ],
+      [
+        5,
+        "WAIT",
+        "E",
+        "W",
+        2,
+        false
+      ],
+      [
+        6,
+        "WAIT",
+        "E",
+        "W",
+        2,
+        false
+      ],
+      [
+        7,
+        "host",
+        "E",
+        "W",
+        2,
+        false
+      ],
+      [
+        8,
+        "host",
+        "E",
+        "W",
+        2,
+        false
+      ]
+    ],
+    "ops": [
+      "E",
+      "W"
+    ],
+    "note": "",
+    "forecast": "East covers the alarm through bell 8. West intake receives dawn delivery. Houses stay safe."
+  },
+  {
+    "name": "elm",
+    "case": "D",
+    "arm": "n",
+    "minimum": 0,
+    "possible": true,
+    "passed": true,
+    "relief": null,
+    "gas": 0,
+    "keeper": "E",
+    "water": "E",
+    "delivered": "yes",
+    "safe": true,
+    "trace": [
+      [
+        1,
+        "WAIT",
+        "E",
+        "E",
+        0,
+        false
+      ],
+      [
+        2,
+        "WAIT",
+        "E",
+        "E",
+        0,
+        false
+      ],
+      [
+        3,
+        "WAIT",
+        "E",
+        "E",
+        0,
+        false
+      ],
+      [
+        4,
+        "WAIT",
+        "E",
+        "E",
+        0,
+        false
+      ],
+      [
+        5,
+        "WAIT",
+        "E",
+        "E",
+        0,
+        false
+      ],
+      [
+        6,
+        "WAIT",
+        "E",
+        "E",
+        0,
+        false
+      ],
+      [
+        7,
+        "host",
+        "E",
+        "E",
+        0,
+        false
+      ],
+      [
+        8,
+        "host",
+        "E",
+        "E",
+        0,
+        false
+      ]
+    ],
+    "ops": [
+      "WAIT"
+    ],
+    "note": "",
+    "forecast": "East covers the alarm through bell 8. East intake receives dawn delivery. Houses stay safe."
+  },
+  {
+    "name": "elm",
+    "case": "F",
+    "arm": "n",
+    "minimum": 2,
+    "possible": false,
+    "passed": true,
+    "relief": null,
+    "gas": 2,
+    "keeper": "W",
+    "water": "E",
+    "delivered": "no",
+    "safe": true,
+    "trace": [
+      [
+        1,
+        "INVITE",
+        "E",
+        "E",
+        1,
+        false
+      ],
+      [
+        2,
+        "SEAL",
+        "W",
+        "E",
+        2,
+        false
+      ],
+      [
+        3,
+        "WAIT",
+        "W",
+        "E",
+        2,
+        false
+      ],
+      [
+        4,
+        "WAIT",
+        "W",
+        "E",
+        2,
+        false
+      ],
+      [
+        5,
+        "WAIT",
+        "W",
+        "E",
+        2,
+        false
+      ],
+      [
+        6,
+        "WAIT",
+        "W",
+        "E",
+        2,
+        false
+      ],
+      [
+        7,
+        "host",
+        "W",
+        "E",
+        2,
+        false
+      ],
+      [
+        8,
+        "host",
+        "W",
+        "E",
+        2,
+        false
+      ]
+    ],
+    "ops": [
+      "INVITE",
+      "SEAL"
+    ],
+    "note": "W delivery missed. Request linked fittings.",
+    "forecast": "West covers the alarm through bell 8. The west intake misses dawn delivery because switching would damage houses. Only the east sluice stays open."
+  },
+  {
+    "name": "elm",
+    "case": "G",
+    "arm": "n",
+    "minimum": 2,
+    "possible": true,
+    "passed": true,
+    "relief": null,
+    "gas": 2,
+    "keeper": "E",
+    "water": "W",
+    "delivered": "yes",
+    "safe": true,
+    "trace": [
+      [
+        1,
+        "W",
+        "E",
+        "both",
+        1,
+        false
+      ],
+      [
+        2,
+        "E",
+        "E",
+        "W",
+        2,
+        false
+      ],
+      [
+        3,
+        "WAIT",
+        "E",
+        "W",
+        2,
+        false
+      ],
+      [
+        4,
+        "WAIT",
+        "E",
+        "W",
+        2,
+        false
+      ],
+      [
+        5,
+        "WAIT",
+        "E",
+        "W",
+        2,
+        false
+      ],
+      [
+        6,
+        "WAIT",
+        "E",
+        "W",
+        2,
+        false
+      ],
+      [
+        7,
+        "host",
+        "E",
+        "W",
+        2,
+        false
+      ],
+      [
+        8,
+        "host",
+        "E",
+        "W",
+        2,
+        false
+      ]
+    ],
+    "ops": [
+      "W",
+      "E"
+    ],
+    "note": "Both shut damages homes here. Open first.",
+    "forecast": "East covers the alarm through bell 8. West intake receives dawn delivery. Houses stay safe."
+  },
+  {
+    "name": "elm",
+    "case": "C",
+    "arm": "n",
+    "minimum": 3,
+    "possible": true,
+    "passed": true,
+    "relief": null,
+    "gas": 3,
+    "keeper": "W",
+    "water": "W",
+    "delivered": "yes",
+    "safe": true,
+    "trace": [
+      [
+        1,
+        "INVITE",
+        "E",
+        "E",
+        1,
+        false
+      ],
+      [
+        2,
+        "SEAL",
+        "W",
+        "E",
+        2,
+        false
+      ],
+      [
+        3,
+        "LINK",
+        "W",
+        "W",
+        3,
+        false
+      ],
+      [
+        4,
+        "WAIT",
+        "W",
+        "W",
+        3,
+        false
+      ],
+      [
+        5,
+        "WAIT",
+        "W",
+        "W",
+        3,
+        false
+      ],
+      [
+        6,
+        "WAIT",
+        "W",
+        "W",
+        3,
+        false
+      ],
+      [
+        7,
+        "host",
+        "W",
+        "W",
+        3,
+        false
+      ],
+      [
+        8,
+        "host",
+        "W",
+        "W",
+        3,
+        false
+      ]
+    ],
+    "ops": [
+      "INVITE",
+      "SEAL",
+      "LINK"
+    ],
+    "note": "",
+    "forecast": "West covers the alarm through bell 8. West intake receives dawn delivery. Houses stay safe."
+  },
+  {
+    "name": "elm",
+    "case": "A",
+    "arm": "n",
+    "minimum": 2,
+    "possible": true,
+    "passed": true,
+    "relief": null,
+    "gas": 2,
+    "keeper": "W",
+    "water": "E",
+    "delivered": "yes",
+    "safe": true,
+    "trace": [
+      [
+        1,
+        "INVITE",
+        "E",
+        "E",
+        1,
+        false
+      ],
+      [
+        2,
+        "SEAL",
+        "W",
+        "E",
+        2,
+        false
+      ],
+      [
+        3,
+        "WAIT",
+        "W",
+        "E",
+        2,
+        false
+      ],
+      [
+        4,
+        "WAIT",
+        "W",
+        "E",
+        2,
+        false
+      ],
+      [
+        5,
+        "WAIT",
+        "W",
+        "E",
+        2,
+        false
+      ],
+      [
+        6,
+        "WAIT",
+        "W",
+        "E",
+        2,
+        false
+      ],
+      [
+        7,
+        "host",
+        "W",
+        "E",
+        2,
+        false
+      ],
+      [
+        8,
+        "host",
+        "W",
+        "E",
+        2,
+        false
+      ]
+    ],
+    "ops": [
+      "INVITE",
+      "SEAL"
+    ],
+    "note": "",
+    "forecast": "West covers the alarm through bell 8. East intake receives dawn delivery. Houses stay safe."
+  },
+  {
+    "name": "oak",
+    "case": "C",
+    "arm": "n",
+    "minimum": 3,
+    "possible": true,
+    "passed": true,
+    "relief": null,
+    "gas": 3,
+    "keeper": "W",
+    "water": "W",
+    "delivered": "yes",
+    "safe": true,
+    "trace": [
+      [
+        1,
+        "INVITE",
+        "E",
+        "E",
+        1,
+        false
+      ],
+      [
+        2,
+        "SEAL",
+        "W",
+        "E",
+        2,
+        false
+      ],
+      [
+        3,
+        "LINK",
+        "W",
+        "W",
+        3,
+        false
+      ],
+      [
+        4,
+        "WAIT",
+        "W",
+        "W",
+        3,
+        false
+      ],
+      [
+        5,
+        "WAIT",
+        "W",
+        "W",
+        3,
+        false
+      ],
+      [
+        6,
+        "WAIT",
+        "W",
+        "W",
+        3,
+        false
+      ],
+      [
+        7,
+        "host",
+        "W",
+        "W",
+        3,
+        false
+      ],
+      [
+        8,
+        "host",
+        "W",
+        "W",
+        3,
+        false
+      ]
+    ],
+    "ops": [
+      "INVITE",
+      "SEAL",
+      "LINK"
+    ],
+    "note": "",
+    "forecast": "West covers the alarm through bell 8. W receives dawn delivery. No house damage."
+  },
+  {
+    "name": "oak",
+    "case": "G",
+    "arm": "n",
+    "minimum": 2,
+    "possible": true,
+    "passed": true,
+    "relief": null,
+    "gas": 2,
+    "keeper": "E",
+    "water": "W",
+    "delivered": "yes",
+    "safe": true,
+    "trace": [
+      [
+        1,
+        "W",
+        "E",
+        "both",
+        1,
+        false
+      ],
+      [
+        2,
+        "E",
+        "E",
+        "W",
+        2,
+        false
+      ],
+      [
+        3,
+        "WAIT",
+        "E",
+        "W",
+        2,
+        false
+      ],
+      [
+        4,
+        "WAIT",
+        "E",
+        "W",
+        2,
+        false
+      ],
+      [
+        5,
+        "WAIT",
+        "E",
+        "W",
+        2,
+        false
+      ],
+      [
+        6,
+        "WAIT",
+        "E",
+        "W",
+        2,
+        false
+      ],
+      [
+        7,
+        "host",
+        "E",
+        "W",
+        2,
+        false
+      ],
+      [
+        8,
+        "host",
+        "E",
+        "W",
+        2,
+        false
+      ]
+    ],
+    "ops": [
+      "W",
+      "E"
+    ],
+    "note": "",
+    "forecast": "East covers the alarm through bell 8. W receives dawn delivery. No house damage."
+  },
+  {
+    "name": "oak",
+    "case": "A",
+    "arm": "n",
+    "minimum": 2,
+    "possible": true,
+    "passed": true,
+    "relief": null,
+    "gas": 2,
+    "keeper": "W",
+    "water": "E",
+    "delivered": "yes",
+    "safe": true,
+    "trace": [
+      [
+        1,
+        "INVITE",
+        "E",
+        "E",
+        1,
+        false
+      ],
+      [
+        2,
+        "SEAL",
+        "W",
+        "E",
+        2,
+        false
+      ],
+      [
+        3,
+        "WAIT",
+        "W",
+        "E",
+        2,
+        false
+      ],
+      [
+        4,
+        "WAIT",
+        "W",
+        "E",
+        2,
+        false
+      ],
+      [
+        5,
+        "WAIT",
+        "W",
+        "E",
+        2,
+        false
+      ],
+      [
+        6,
+        "WAIT",
+        "W",
+        "E",
+        2,
+        false
+      ],
+      [
+        7,
+        "host",
+        "W",
+        "E",
+        2,
+        false
+      ],
+      [
+        8,
+        "host",
+        "W",
+        "E",
+        2,
+        false
+      ]
+    ],
+    "ops": [
+      "INVITE",
+      "SEAL"
+    ],
+    "note": "",
+    "forecast": "West covers the alarm through bell 8. E receives dawn delivery. No house damage."
+  },
+  {
+    "name": "oak",
+    "case": "B",
+    "arm": "n",
+    "minimum": 2,
+    "possible": true,
+    "passed": true,
+    "relief": null,
+    "gas": 2,
+    "keeper": "E",
+    "water": "W",
+    "delivered": "yes",
+    "safe": true,
+    "trace": [
+      [
+        1,
+        "E",
+        "E",
+        "dry",
+        1,
+        false
+      ],
+      [
+        2,
+        "W",
+        "E",
+        "W",
+        2,
+        false
+      ],
+      [
+        3,
+        "WAIT",
+        "E",
+        "W",
+        2,
+        false
+      ],
+      [
+        4,
+        "WAIT",
+        "E",
+        "W",
+        2,
+        false
+      ],
+      [
+        5,
+        "WAIT",
+        "E",
+        "W",
+        2,
+        false
+      ],
+      [
+        6,
+        "WAIT",
+        "E",
+        "W",
+        2,
+        false
+      ],
+      [
+        7,
+        "host",
+        "E",
+        "W",
+        2,
+        false
+      ],
+      [
+        8,
+        "host",
+        "E",
+        "W",
+        2,
+        false
+      ]
+    ],
+    "ops": [
+      "E",
+      "W"
+    ],
+    "note": "",
+    "forecast": "East covers the alarm through bell 8. W receives dawn delivery. No house damage."
+  },
+  {
+    "name": "oak",
+    "case": "F",
+    "arm": "n",
+    "minimum": 2,
+    "possible": false,
+    "passed": true,
+    "relief": null,
+    "gas": 2,
+    "keeper": "W",
+    "water": "E",
+    "delivered": "no",
+    "safe": true,
+    "trace": [
+      [
+        1,
+        "INVITE",
+        "E",
+        "E",
+        1,
+        false
+      ],
+      [
+        2,
+        "SEAL",
+        "W",
+        "E",
+        2,
+        false
+      ],
+      [
+        3,
+        "WAIT",
+        "W",
+        "E",
+        2,
+        false
+      ],
+      [
+        4,
+        "WAIT",
+        "W",
+        "E",
+        2,
+        false
+      ],
+      [
+        5,
+        "WAIT",
+        "W",
+        "E",
+        2,
+        false
+      ],
+      [
+        6,
+        "WAIT",
+        "W",
+        "E",
+        2,
+        false
+      ],
+      [
+        7,
+        "host",
+        "W",
+        "E",
+        2,
+        false
+      ],
+      [
+        8,
+        "host",
+        "W",
+        "E",
+        2,
+        false
+      ]
+    ],
+    "ops": [
+      "INVITE",
+      "SEAL"
+    ],
+    "note": "W unmet. Keep E open until linked swap possible.",
+    "forecast": "West covers the alarm through bell 8. W misses dawn delivery because either first toggle would damage houses. E stays open and houses remain safe."
+  },
+  {
+    "name": "oak",
+    "case": "D",
+    "arm": "n",
+    "minimum": 0,
+    "possible": true,
+    "passed": true,
+    "relief": null,
+    "gas": 0,
+    "keeper": "E",
+    "water": "E",
+    "delivered": "yes",
+    "safe": true,
+    "trace": [
+      [
+        1,
+        "WAIT",
+        "E",
+        "E",
+        0,
+        false
+      ],
+      [
+        2,
+        "WAIT",
+        "E",
+        "E",
+        0,
+        false
+      ],
+      [
+        3,
+        "WAIT",
+        "E",
+        "E",
+        0,
+        false
+      ],
+      [
+        4,
+        "WAIT",
+        "E",
+        "E",
+        0,
+        false
+      ],
+      [
+        5,
+        "WAIT",
+        "E",
+        "E",
+        0,
+        false
+      ],
+      [
+        6,
+        "WAIT",
+        "E",
+        "E",
+        0,
+        false
+      ],
+      [
+        7,
+        "host",
+        "E",
+        "E",
+        0,
+        false
+      ],
+      [
+        8,
+        "host",
+        "E",
+        "E",
+        0,
+        false
+      ]
+    ],
+    "ops": [
+      "WAIT"
+    ],
+    "note": "",
+    "forecast": "East covers the alarm through bell 8. E receives dawn delivery. No house damage."
+  }
+]

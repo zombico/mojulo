@@ -4,6 +4,8 @@ A fresh operator discovered how to add a local command, wrote a timed evacuation
 
 ## Reproduce the handoff
 
+The [CASCADE example](../cascade/README.md) also uses this CLI. A trusted guide can export `game = 'violet-channel/1'` to receive `rules` in its run context. The caller passes `edition`, `tide` and the legal `walk`. The worker checks that history against the saved map and the selected deadline. Untagged programs keep their original contract. Older guides need a fresh installation of the tagged source to receive these checks.
+
 Use Node 24 with LF checkouts. From the repository root run the following in a POSIX shell. Review any module before installing it. The example is trusted story code.
 
 ```sh

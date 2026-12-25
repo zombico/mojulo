@@ -6,6 +6,10 @@ This baseline preserves those relationships through edits. It combines world, ob
 
 ## 1224 research consolidation
 
+[CASCADE](../../research/cascade/README.md) connects the settlement editor, command host, world clock and inherited guides in one playable example. The agent choosing a command and the player making a move use the same saved map. The current session supplies the deadline. Changing that deadline leaves the map revision intact.
+
+To reproduce the decision, select Storm, visit Sand Spit and return to Shard Slip. Ask Beacon. Repeat in Long Storm. Only the shorter session requires an undo. The original fastest time and tour record agree across both editions.
+
 Read [the current skandha](SKANDHA-1224.md) for the conceptual synthesis and [the evidence inventory](../../research/1224-consolidated/README.md) for PCB and Game Payload replay commands.
 
 ## Bellwater research runtime
@@ -29,6 +33,15 @@ A lock is a design obligation for subsequent 4.0 work. A replacement implementat
 Creative authority, shared state within a work, revision ownership, bounded observation, selective realization and replay are durable. Models, APIs, UI, storage engines, depiction algorithms, thresholds and schedules remain replaceable. The alpha designation leaves package versions and release policy unchanged.
 
 ## Verify the checkout
+
+For the combined research run use Node 24, Python 3.11 or later, Bash and LF checkouts. Run from the repository root.
+
+```sh
+npm ci --prefix control --ignore-scripts
+node docs/4.0/check.mjs --consolidated
+```
+
+This includes the baseline below, [bounded work](world-engine/cessation/CESSATION.md), Bellwater, Gravity 28, PCB, RIVER, the playable CASCADE build and Game Payload. The [inventory](../../research/1224-consolidated/README.md) distinguishes automated replay from creative review. The published package keeps its existing version.
 
 From the repository root with Node 22.14+ or 24, npm and Python 3, install the control dependencies once and run the checks.
 

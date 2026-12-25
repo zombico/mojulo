@@ -14,6 +14,8 @@ Merge e0fb5878b445de78b5365e4846c51b2dfaf70632 retains the three parents. Relati
 
 ## Replay
 
+For the combined check, install the control dependencies and run `node docs/4.0/check.mjs --consolidated` with Node 24, Bash and Python 3.11+. The [Gravity 28 replay](check-gravity.py) validates the saved transmissions and compares scores in a temporary directory. The [CASCADE replay](../cascade/README.md) also produces a standalone HTML game.
+
 From the repository root, with trusted sources, LF and Node 24, run each command independently.
 
 ```sh
@@ -76,3 +78,16 @@ For a blind continuation, give the operator only the commission, legitimate inte
 [Gravity 27 × INDRA × World Seed DNA](../gravity-27/README.md) tests inherited schedules under five edits. One original 80-character seed supported every revision by retaining both routes and the ticket.
 
 [Gravity 28 × INDRA × World Seed DNA](../gravity-28/README.md) returns four lineages to the same harbour after four changes. Unseen revision recovery rises from 13/20 to 18/20 under the same 80-character limit.
+
+## CASCADE and RIVER
+
+| Study | Executable evidence | Scope |
+| --- | --- | --- |
+| CASCADE 01–02 | [RIVER handoff](../cascade/verify.mjs) and [three archived runs](../cascade/archives.mjs) | Duty, physical state and the evidence of a change can travel separately. The PCB engine already reads saved checkpoints. |
+| CASCADE 03–04 | [Playable editions](../cascade/play/template.html) and [route checks](../cascade/play/playtest.py) | Earlier authors changed the world and story. The coordinator supplied the challenge scoring. |
+| CASCADE 05 | [Installed guides](../cascade/guides) and [command replay](../cascade/test.mjs) | Three makers independently supplied route advice within a provided installation interface. Successors could invoke it in new situations. |
+| CASCADE 06 | [Rules](../cascade/violet.mjs) and [independent traversal](../cascade/paths.py) | Three maintainers repaired a stale deadline. Three controls retained the working implementation. They had source access, six calls each and up to 48 printable characters for a personal note. |
+
+Short and Long Storm both have a six-move race and an eight-island tour. The number of first victories falls from twelve to two when the deadline falls from eight to seven. Of 394 legal histories in the shorter edition, 292 change their minimum undo count. These histories include revisits and terminal walks. They carry no estimate of how often people get stuck.
+
+The consolidation brings the strongest compatible guide variants together. All eight use the same host rule function. Installation, observation and lifecycle remain part of the existing PCB command host. No agent was rerun to produce this combined edition, and no personal note limit was applied to the software itself.

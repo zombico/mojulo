@@ -79,3 +79,16 @@ for (const forecast of [true,false]) {
   assert.equal(last.branch > 0, forecast)
 }
 console.log('Mandala, successor inputs and observation clock interrupts verified.')
+
+// Keep the original baseline usable independently of the Node 24 research suite.
+if (process.argv.includes('--consolidated')) {
+  const python = process.env.PYTHON || 'python3'
+  run('docs/4.0/world-engine/', node, '--test', 'cessation/cessation.test.mjs')
+  run('docs/4.0/world-engine/', python, '-B', 'verify.py')
+  run('docs/4.0/world-engine/', python, '-B', 'regression.py')
+  run('research/1223-bellwater/', python, '-B', 'test.py')
+  run('research/1224-consolidated/', python, '-B', 'check-gravity.py')
+  run('research/cascade/', 'bash', 'check.sh')
+  run('research/1223-game-payload/', node, 'replay.mjs')
+  console.log('Consolidated 4.0 research checks passed.')
+}

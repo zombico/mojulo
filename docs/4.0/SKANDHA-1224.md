@@ -91,6 +91,8 @@ Freestyle may answer these in the artifact and a short note. A resident Engine c
 
 ## The next discriminating trial
 
+[CASCADE 06](../../research/1224-consolidated/README.md#cascade-and-river) tested a related distinction on a playable channel. Three maintainers repaired the changed Storm deadline and three kept working guides. They could inspect source and read the new rules. That leaves the controlled inheritance comparison below open.
+
 Give independent successors the same fictional village, new forecast, permission and total effort allowance. Vary what survives the previous operator. One group receives the last answer, another the editable planner, a third the planner with its assumptions and invalidation conditions. Include a clean start. Match discovery access and charge for reading and checking inherited material.
 
 First change only the forecast. Then change the rule for equality at flood height. Finally restore the original rule. Keep the independent evaluator private. Record the first divergent decision, correct routes, invalid reuse, cost of repair, unchanged settlement and what the next operator can recover. Count a justified stop separately from a wrong answer.

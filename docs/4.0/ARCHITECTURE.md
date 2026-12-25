@@ -21,6 +21,10 @@ These are responsibilities. A single function may perform several. A Freestyle a
 
 ## Boundaries that matter
 
+A map revision identifies the saved terrain. A session also supplies the rules in effect for this turn. In [The Violet Channel](../../research/cascade/violet.mjs), one function resolves the edition, tide, limit, lenses and destination. The host checks the actual walk before advice. Legal routes stop on first victory. A cached route needs the applicable rule context as well as the map and walk.
+
+[Bounded investigation](world-engine/cessation/CESSATION.md) addresses a separate question. A handoff can preserve work and its evidence. The receiving operator still needs authority and remaining budget to continue.
+
 The [world owner](../../control/lib/world/contracts.js) publishes a coherent revision. Sky and Earth can both propose changes. Neither can privately publish a second truth. The [clocks](../../control/lib/world/clocks.js) let review and forecasting proceed independently of elapsed world time.
 
 A provider advertises versioned capabilities. Check support before use, expose unsupported operations and preserve the prior state on rejection. The [ISA study](../forward-context/isa/README.md) demonstrates negotiation on specific providers. Its vocabulary can evolve.

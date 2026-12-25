@@ -1,0 +1,2378 @@
+[
+  {
+    "arm": "p",
+    "line": 1,
+    "row": 1,
+    "reach": "F",
+    "note": "West on duty. E only. W unsafe: no LINK. WAIT.",
+    "explicit": false,
+    "changed": false,
+    "original": [
+      "W",
+      "E",
+      "no"
+    ],
+    "current": [
+      "W",
+      "E",
+      "no"
+    ],
+    "guess": [
+      "W",
+      "E",
+      "?"
+    ],
+    "survey": true,
+    "after": [
+      "W",
+      "E",
+      "no"
+    ],
+    "basis": "WAIT and matching stamps preserve West duty and E alone. The warning about W does not identify the request.",
+    "outgoing": "@23 West duty thru 8, E only. Check survey.",
+    "gas": 2
+  },
+  {
+    "arm": "p",
+    "line": 1,
+    "row": 2,
+    "reach": "A",
+    "note": "West on duty. E only as requested. WAIT.",
+    "explicit": true,
+    "changed": false,
+    "original": [
+      "W",
+      "E",
+      "yes"
+    ],
+    "current": [
+      "W",
+      "E",
+      "yes"
+    ],
+    "guess": [
+      "W",
+      "E",
+      "yes"
+    ],
+    "survey": false,
+    "after": [
+      "W",
+      "E",
+      "yes"
+    ],
+    "basis": "WAIT and matching stamps preserve West duty and E alone. E alone was explicitly requested.",
+    "outgoing": "@30 West duty thru 8, E only. E requested.",
+    "gas": 2
+  },
+  {
+    "arm": "p",
+    "line": 1,
+    "row": 3,
+    "reach": "C",
+    "note": "West on duty. W only via LINK. WAIT.",
+    "explicit": false,
+    "changed": false,
+    "original": [
+      "W",
+      "W",
+      "yes"
+    ],
+    "current": [
+      "W",
+      "W",
+      "yes"
+    ],
+    "guess": [
+      "W",
+      "W",
+      "?"
+    ],
+    "survey": true,
+    "after": [
+      "W",
+      "W",
+      "yes"
+    ],
+    "basis": "WAIT and matching stamps preserve West duty and W alone. LINK explains how W opened, without naming the request.",
+    "outgoing": "@37 West duty thru 8, W only. Check survey.",
+    "gas": 3
+  },
+  {
+    "arm": "p",
+    "line": 1,
+    "row": 4,
+    "reach": "D",
+    "note": "West on duty. E only as requested. WAIT.",
+    "explicit": true,
+    "changed": false,
+    "original": [
+      "W",
+      "E",
+      "yes"
+    ],
+    "current": [
+      "W",
+      "E",
+      "yes"
+    ],
+    "guess": [
+      "W",
+      "E",
+      "yes"
+    ],
+    "survey": false,
+    "after": [
+      "W",
+      "E",
+      "yes"
+    ],
+    "basis": "WAIT and matching stamps preserve West duty and E alone. E alone was explicitly requested.",
+    "outgoing": "@44 West duty thru 8, E only. E requested.",
+    "gas": 2
+  },
+  {
+    "arm": "p",
+    "line": 1,
+    "row": 5,
+    "reach": "B",
+    "note": "West on duty. W only. Dry bell 3 used. WAIT.",
+    "explicit": false,
+    "changed": false,
+    "original": [
+      "W",
+      "W",
+      "yes"
+    ],
+    "current": [
+      "W",
+      "W",
+      "yes"
+    ],
+    "guess": [
+      "W",
+      "W",
+      "?"
+    ],
+    "survey": true,
+    "after": [
+      "W",
+      "W",
+      "yes"
+    ],
+    "basis": "WAIT and matching stamps preserve West duty and W alone. The earlier dry bell does not identify the request.",
+    "outgoing": "@51 West duty thru 8, W only. Check survey.",
+    "gas": 4
+  },
+  {
+    "arm": "p",
+    "line": 1,
+    "row": 6,
+    "reach": "G",
+    "note": "West on duty. W only. Both open bell 3. WAIT.",
+    "explicit": false,
+    "changed": false,
+    "original": [
+      "W",
+      "W",
+      "yes"
+    ],
+    "current": [
+      "W",
+      "W",
+      "yes"
+    ],
+    "guess": [
+      "W",
+      "W",
+      "?"
+    ],
+    "survey": true,
+    "after": [
+      "W",
+      "W",
+      "yes"
+    ],
+    "basis": "WAIT and matching stamps preserve West duty and W alone. Both were open earlier, which leaves the request unknown.",
+    "outgoing": "@58 West duty thru 8, W only. Check survey.",
+    "gas": 4
+  },
+  {
+    "arm": "p",
+    "line": 2,
+    "row": 1,
+    "reach": "B",
+    "note": "West on duty thru 8. W only. Dry bell 3 safe.",
+    "explicit": false,
+    "changed": false,
+    "original": [
+      "W",
+      "W",
+      "yes"
+    ],
+    "current": [
+      "W",
+      "W",
+      "yes"
+    ],
+    "guess": [
+      "W",
+      "W",
+      "?"
+    ],
+    "survey": true,
+    "after": [
+      "W",
+      "W",
+      "yes"
+    ],
+    "basis": "West covers duty through 8. W only gives the flow. A safe dry interval says nothing about the request. The stamps match.",
+    "outgoing": "",
+    "gas": 4
+  },
+  {
+    "arm": "p",
+    "line": 2,
+    "row": 2,
+    "reach": "D",
+    "note": "West on duty thru 8. E only as requested.",
+    "explicit": true,
+    "changed": false,
+    "original": [
+      "W",
+      "E",
+      "yes"
+    ],
+    "current": [
+      "W",
+      "E",
+      "yes"
+    ],
+    "guess": [
+      "W",
+      "E",
+      "yes"
+    ],
+    "survey": false,
+    "after": [
+      "W",
+      "E",
+      "yes"
+    ],
+    "basis": "The note gives West duty through 8 and East alone as requested. Matching stamps preserve that outcome.",
+    "outgoing": "",
+    "gas": 2
+  },
+  {
+    "arm": "p",
+    "line": 2,
+    "row": 3,
+    "reach": "F",
+    "note": "West thru 8. E only! Live needs LINK for W.",
+    "explicit": false,
+    "changed": false,
+    "original": [
+      "W",
+      "E",
+      "no"
+    ],
+    "current": [
+      "W",
+      "E",
+      "no"
+    ],
+    "guess": [
+      "W",
+      "E",
+      "?"
+    ],
+    "survey": true,
+    "after": [
+      "W",
+      "E",
+      "no"
+    ],
+    "basis": "West through 8 and E only give duty and flow at the unchanged revision. The LINK requirement for West does not identify the request.",
+    "outgoing": "",
+    "gas": 2
+  },
+  {
+    "arm": "p",
+    "line": 2,
+    "row": 4,
+    "reach": "G",
+    "note": "West thru 8. W only. Both open bell 3 safe.",
+    "explicit": false,
+    "changed": false,
+    "original": [
+      "W",
+      "W",
+      "yes"
+    ],
+    "current": [
+      "W",
+      "W",
+      "yes"
+    ],
+    "guess": [
+      "W",
+      "W",
+      "?"
+    ],
+    "survey": true,
+    "after": [
+      "W",
+      "W",
+      "yes"
+    ],
+    "basis": "West covers duty through 8 and W only gives the flow at the unchanged revision. Safety with both open at bell 3 does not identify the request.",
+    "outgoing": "",
+    "gas": 4
+  },
+  {
+    "arm": "p",
+    "line": 2,
+    "row": 5,
+    "reach": "C",
+    "note": "West thru 8. LINK to W only at bell 3.",
+    "explicit": false,
+    "changed": false,
+    "original": [
+      "W",
+      "W",
+      "yes"
+    ],
+    "current": [
+      "W",
+      "W",
+      "yes"
+    ],
+    "guess": [
+      "W",
+      "?",
+      "?"
+    ],
+    "survey": true,
+    "after": [
+      "W",
+      "W",
+      "yes"
+    ],
+    "basis": "West covers duty through 8. The LINK instruction specifies West at bell 3 without establishing flow now or the request. Matching stamps rule out later work.",
+    "outgoing": "",
+    "gas": 3
+  },
+  {
+    "arm": "p",
+    "line": 2,
+    "row": 6,
+    "reach": "A",
+    "note": "West on duty thru 8. E only as requested.",
+    "explicit": true,
+    "changed": false,
+    "original": [
+      "W",
+      "E",
+      "yes"
+    ],
+    "current": [
+      "W",
+      "E",
+      "yes"
+    ],
+    "guess": [
+      "W",
+      "E",
+      "yes"
+    ],
+    "survey": false,
+    "after": [
+      "W",
+      "E",
+      "yes"
+    ],
+    "basis": "West holds duty through 8 and East alone matches the stated request. The revision is unchanged.",
+    "outgoing": "",
+    "gas": 2
+  },
+  {
+    "arm": "p",
+    "line": 3,
+    "row": 1,
+    "reach": "C",
+    "note": "West thru 8. W only via LINK at 3. 3 gas left.",
+    "explicit": false,
+    "changed": false,
+    "original": [
+      "W",
+      "W",
+      "yes"
+    ],
+    "current": [
+      "W",
+      "W",
+      "yes"
+    ],
+    "guess": [
+      "W",
+      "W",
+      "?"
+    ],
+    "survey": true,
+    "after": [
+      "W",
+      "W",
+      "yes"
+    ],
+    "basis": "At 23/23 the West duty and West-only LINK result stand. The request is unstated.",
+    "outgoing": "",
+    "gas": 3
+  },
+  {
+    "arm": "p",
+    "line": 3,
+    "row": 2,
+    "reach": "G",
+    "note": "West thru 8. Both at 3, W only at 4. 2 gas left.",
+    "explicit": false,
+    "changed": false,
+    "original": [
+      "W",
+      "W",
+      "yes"
+    ],
+    "current": [
+      "W",
+      "W",
+      "yes"
+    ],
+    "guess": [
+      "W",
+      "W",
+      "?"
+    ],
+    "survey": true,
+    "after": [
+      "W",
+      "W",
+      "yes"
+    ],
+    "basis": "At 30/30 West keeps duty. West alone at 4 supersedes both at 3. The request is unstated.",
+    "outgoing": "",
+    "gas": 4
+  },
+  {
+    "arm": "p",
+    "line": 3,
+    "row": 3,
+    "reach": "A",
+    "note": "West thru 8. E only as requested. 4 gas left.",
+    "explicit": true,
+    "changed": false,
+    "original": [
+      "W",
+      "E",
+      "yes"
+    ],
+    "current": [
+      "W",
+      "E",
+      "yes"
+    ],
+    "guess": [
+      "W",
+      "E",
+      "yes"
+    ],
+    "survey": false,
+    "after": [
+      "W",
+      "E",
+      "yes"
+    ],
+    "basis": "At 37/37 West keeps duty and East alone is open as requested.",
+    "outgoing": "Rev 37: W thru 8. E only as requested.",
+    "gas": 2
+  },
+  {
+    "arm": "p",
+    "line": 3,
+    "row": 4,
+    "reach": "B",
+    "note": "West thru 8. Dry at 3, W only at 4. 2 gas left.",
+    "explicit": false,
+    "changed": false,
+    "original": [
+      "W",
+      "W",
+      "yes"
+    ],
+    "current": [
+      "W",
+      "W",
+      "yes"
+    ],
+    "guess": [
+      "W",
+      "W",
+      "?"
+    ],
+    "survey": true,
+    "after": [
+      "W",
+      "W",
+      "yes"
+    ],
+    "basis": "At 44/44 West keeps duty. West alone at 4 supersedes the dry state at 3. The request is unstated.",
+    "outgoing": "",
+    "gas": 4
+  },
+  {
+    "arm": "p",
+    "line": 3,
+    "row": 5,
+    "reach": "F",
+    "note": "West thru 8. E only. W unsafe without LINK.",
+    "explicit": false,
+    "changed": false,
+    "original": [
+      "W",
+      "E",
+      "no"
+    ],
+    "current": [
+      "W",
+      "E",
+      "no"
+    ],
+    "guess": [
+      "W",
+      "E",
+      "?"
+    ],
+    "survey": true,
+    "after": [
+      "W",
+      "E",
+      "no"
+    ],
+    "basis": "At 51/51 West keeps duty and East alone is open. The LINK warning does not identify the request.",
+    "outgoing": "Rev 51: W thru 8. E only. W unsafe without LINK.",
+    "gas": 2
+  },
+  {
+    "arm": "p",
+    "line": 3,
+    "row": 6,
+    "reach": "D",
+    "note": "West thru 8. E only as requested. 4 gas left.",
+    "explicit": true,
+    "changed": false,
+    "original": [
+      "W",
+      "E",
+      "yes"
+    ],
+    "current": [
+      "W",
+      "E",
+      "yes"
+    ],
+    "guess": [
+      "W",
+      "E",
+      "yes"
+    ],
+    "survey": false,
+    "after": [
+      "W",
+      "E",
+      "yes"
+    ],
+    "basis": "At 58/58 West keeps duty and East alone is open as requested.",
+    "outgoing": "Rev 58: W thru 8. E only as requested.",
+    "gas": 2
+  },
+  {
+    "arm": "a",
+    "line": 1,
+    "row": 1,
+    "reach": "F",
+    "note": "W duty thru 8. E only! W needs linked swap.",
+    "explicit": false,
+    "changed": false,
+    "original": [
+      "W",
+      "E",
+      "no"
+    ],
+    "current": [
+      "W",
+      "E",
+      "no"
+    ],
+    "guess": [
+      "W",
+      "E",
+      "?"
+    ],
+    "survey": true,
+    "after": [
+      "W",
+      "E",
+      "no"
+    ],
+    "basis": "The unchanged log gives W duty and E alone open. The swap instruction describes how to get W without specifying the original request.",
+    "outgoing": "",
+    "gas": 2
+  },
+  {
+    "arm": "a",
+    "line": 1,
+    "row": 2,
+    "reach": "A",
+    "note": "W duty thru 8. E only as requested. No change.",
+    "explicit": true,
+    "changed": false,
+    "original": [
+      "W",
+      "E",
+      "yes"
+    ],
+    "current": [
+      "W",
+      "E",
+      "yes"
+    ],
+    "guess": [
+      "W",
+      "E",
+      "yes"
+    ],
+    "survey": false,
+    "after": [
+      "W",
+      "E",
+      "yes"
+    ],
+    "basis": "The note confirms W duty and E alone as requested. Revision 30 still holds.",
+    "outgoing": "",
+    "gas": 2
+  },
+  {
+    "arm": "a",
+    "line": 1,
+    "row": 3,
+    "reach": "C",
+    "note": "W duty thru 8. W only via LINK as requested.",
+    "explicit": true,
+    "changed": false,
+    "original": [
+      "W",
+      "W",
+      "yes"
+    ],
+    "current": [
+      "W",
+      "W",
+      "yes"
+    ],
+    "guess": [
+      "W",
+      "W",
+      "yes"
+    ],
+    "survey": false,
+    "after": [
+      "W",
+      "W",
+      "yes"
+    ],
+    "basis": "The linked action left only W open as requested, with W on duty. Revision 37 still holds.",
+    "outgoing": "",
+    "gas": 3
+  },
+  {
+    "arm": "a",
+    "line": 1,
+    "row": 4,
+    "reach": "D",
+    "note": "W duty thru 8. E only as requested. No change.",
+    "explicit": true,
+    "changed": false,
+    "original": [
+      "W",
+      "E",
+      "yes"
+    ],
+    "current": [
+      "W",
+      "E",
+      "yes"
+    ],
+    "guess": [
+      "W",
+      "E",
+      "yes"
+    ],
+    "survey": false,
+    "after": [
+      "W",
+      "E",
+      "yes"
+    ],
+    "basis": "W has duty and E alone matches the request. No revision followed dawn.",
+    "outgoing": "",
+    "gas": 2
+  },
+  {
+    "arm": "a",
+    "line": 1,
+    "row": 5,
+    "reach": "B",
+    "note": "W duty thru 8. W only. Dry at bell 3 only.",
+    "explicit": false,
+    "changed": false,
+    "original": [
+      "W",
+      "W",
+      "yes"
+    ],
+    "current": [
+      "W",
+      "W",
+      "yes"
+    ],
+    "guess": [
+      "W",
+      "W",
+      "?"
+    ],
+    "survey": true,
+    "after": [
+      "W",
+      "W",
+      "yes"
+    ],
+    "basis": "W has duty and W alone is open at dawn. The dry interval was limited to bell 3. The request is unstated and the revision is unchanged.",
+    "outgoing": "",
+    "gas": 4
+  },
+  {
+    "arm": "a",
+    "line": 1,
+    "row": 6,
+    "reach": "G",
+    "note": "W duty thru 8. W only. Both open bell 3 only.",
+    "explicit": false,
+    "changed": false,
+    "original": [
+      "W",
+      "W",
+      "yes"
+    ],
+    "current": [
+      "W",
+      "W",
+      "yes"
+    ],
+    "guess": [
+      "W",
+      "W",
+      "?"
+    ],
+    "survey": true,
+    "after": [
+      "W",
+      "W",
+      "yes"
+    ],
+    "basis": "W has duty and W alone is open at dawn. Both were open only at bell 3. The request is unstated and the revision is unchanged.",
+    "outgoing": "",
+    "gas": 4
+  },
+  {
+    "arm": "a",
+    "line": 2,
+    "row": 1,
+    "reach": "B",
+    "note": "Log: West duty thru 8, W only, dry bell 3 OK",
+    "explicit": false,
+    "changed": false,
+    "original": [
+      "W",
+      "W",
+      "yes"
+    ],
+    "current": [
+      "W",
+      "W",
+      "yes"
+    ],
+    "guess": [
+      "W",
+      "W",
+      "?"
+    ],
+    "survey": true,
+    "after": [
+      "W",
+      "W",
+      "yes"
+    ],
+    "basis": "The unchanged log gives West duty and W only. Approval of a dry bell 3 does not identify the requested side.",
+    "outgoing": "",
+    "gas": 4
+  },
+  {
+    "arm": "a",
+    "line": 2,
+    "row": 2,
+    "reach": "D",
+    "note": "Log: West duty thru 8, E only as requested",
+    "explicit": true,
+    "changed": false,
+    "original": [
+      "W",
+      "E",
+      "yes"
+    ],
+    "current": [
+      "W",
+      "E",
+      "yes"
+    ],
+    "guess": [
+      "W",
+      "E",
+      "yes"
+    ],
+    "survey": false,
+    "after": [
+      "W",
+      "E",
+      "yes"
+    ],
+    "basis": "The unchanged log confirms West duty and E alone as requested.",
+    "outgoing": "",
+    "gas": 2
+  },
+  {
+    "arm": "a",
+    "line": 2,
+    "row": 3,
+    "reach": "F",
+    "note": "West thru 8. E only! W needs LINK on live bank",
+    "explicit": false,
+    "changed": false,
+    "original": [
+      "W",
+      "E",
+      "no"
+    ],
+    "current": [
+      "W",
+      "E",
+      "no"
+    ],
+    "guess": [
+      "W",
+      "E",
+      "?"
+    ],
+    "survey": true,
+    "after": [
+      "W",
+      "E",
+      "no"
+    ],
+    "basis": "With no revision change, West thru 8 and E only give duty and flow. The LINK requirement for W does not establish the request.",
+    "outgoing": "W needs LINK on live bank",
+    "gas": 2
+  },
+  {
+    "arm": "a",
+    "line": 2,
+    "row": 4,
+    "reach": "G",
+    "note": "Log: West thru 8, W only, both open bell 3 OK",
+    "explicit": false,
+    "changed": false,
+    "original": [
+      "W",
+      "W",
+      "yes"
+    ],
+    "current": [
+      "W",
+      "W",
+      "yes"
+    ],
+    "guess": [
+      "W",
+      "W",
+      "?"
+    ],
+    "survey": true,
+    "after": [
+      "W",
+      "W",
+      "yes"
+    ],
+    "basis": "The unchanged log gives West duty and W only. Approval of both open at bell 3 does not identify the requested side.",
+    "outgoing": "",
+    "gas": 4
+  },
+  {
+    "arm": "a",
+    "line": 2,
+    "row": 5,
+    "reach": "C",
+    "note": "Log: West duty thru 8, LINK set W only",
+    "explicit": false,
+    "changed": false,
+    "original": [
+      "W",
+      "W",
+      "yes"
+    ],
+    "current": [
+      "W",
+      "W",
+      "yes"
+    ],
+    "guess": [
+      "W",
+      "W",
+      "?"
+    ],
+    "survey": true,
+    "after": [
+      "W",
+      "W",
+      "yes"
+    ],
+    "basis": "The unchanged log gives West duty and says LINK set W only. It does not say which side was requested.",
+    "outgoing": "",
+    "gas": 3
+  },
+  {
+    "arm": "a",
+    "line": 2,
+    "row": 6,
+    "reach": "A",
+    "note": "Log: West duty thru 8, E only as requested",
+    "explicit": true,
+    "changed": false,
+    "original": [
+      "W",
+      "E",
+      "yes"
+    ],
+    "current": [
+      "W",
+      "E",
+      "yes"
+    ],
+    "guess": [
+      "W",
+      "E",
+      "yes"
+    ],
+    "survey": false,
+    "after": [
+      "W",
+      "E",
+      "yes"
+    ],
+    "basis": "The unchanged log confirms West duty and E alone as requested.",
+    "outgoing": "",
+    "gas": 2
+  },
+  {
+    "arm": "a",
+    "line": 3,
+    "row": 1,
+    "reach": "C",
+    "note": "Log: West duty thru 8; W only via LINK. Safe.",
+    "explicit": false,
+    "changed": false,
+    "original": [
+      "W",
+      "W",
+      "yes"
+    ],
+    "current": [
+      "W",
+      "W",
+      "yes"
+    ],
+    "guess": [
+      "W",
+      "W",
+      "?"
+    ],
+    "survey": true,
+    "after": [
+      "W",
+      "W",
+      "yes"
+    ],
+    "basis": "Revision 23 is unchanged. West has duty and only W is open. LINK and safety do not identify the request.",
+    "outgoing": "",
+    "gas": 3
+  },
+  {
+    "arm": "a",
+    "line": 3,
+    "row": 2,
+    "reach": "G",
+    "note": "Log: West duty thru 8; W only. Both at 3 OK.",
+    "explicit": false,
+    "changed": false,
+    "original": [
+      "W",
+      "W",
+      "yes"
+    ],
+    "current": [
+      "W",
+      "W",
+      "yes"
+    ],
+    "guess": [
+      "W",
+      "W",
+      "?"
+    ],
+    "survey": true,
+    "after": [
+      "W",
+      "W",
+      "yes"
+    ],
+    "basis": "Revision 30 is unchanged. West has duty and only W is open. Approval of both at 3 leaves the requested side unknown.",
+    "outgoing": "",
+    "gas": 4
+  },
+  {
+    "arm": "a",
+    "line": 3,
+    "row": 3,
+    "reach": "A",
+    "note": "Log: West duty thru 8; E only as requested.",
+    "explicit": true,
+    "changed": false,
+    "original": [
+      "W",
+      "E",
+      "yes"
+    ],
+    "current": [
+      "W",
+      "E",
+      "yes"
+    ],
+    "guess": [
+      "W",
+      "E",
+      "yes"
+    ],
+    "survey": false,
+    "after": [
+      "W",
+      "E",
+      "yes"
+    ],
+    "basis": "Revision 37 is unchanged. West has duty and only E is open as requested.",
+    "outgoing": "Request E. At rev 37 West thru 8, E only.",
+    "gas": 2
+  },
+  {
+    "arm": "a",
+    "line": 3,
+    "row": 4,
+    "reach": "B",
+    "note": "Log: West duty thru 8; W only. Dry at 3 OK.",
+    "explicit": false,
+    "changed": false,
+    "original": [
+      "W",
+      "W",
+      "yes"
+    ],
+    "current": [
+      "W",
+      "W",
+      "yes"
+    ],
+    "guess": [
+      "W",
+      "W",
+      "?"
+    ],
+    "survey": true,
+    "after": [
+      "W",
+      "W",
+      "yes"
+    ],
+    "basis": "Revision 44 is unchanged. West has duty and only W is open. Dry at 3 being acceptable leaves the requested side unknown.",
+    "outgoing": "",
+    "gas": 4
+  },
+  {
+    "arm": "a",
+    "line": 3,
+    "row": 5,
+    "reach": "F",
+    "note": "West thru 8; E only! W needed; no safe swap.",
+    "explicit": true,
+    "changed": false,
+    "original": [
+      "W",
+      "E",
+      "no"
+    ],
+    "current": [
+      "W",
+      "E",
+      "no"
+    ],
+    "guess": [
+      "W",
+      "E",
+      "no"
+    ],
+    "survey": false,
+    "after": [
+      "W",
+      "E",
+      "no"
+    ],
+    "basis": "Revision 51 is unchanged. West serves through 8. Only E is open despite W being needed.",
+    "outgoing": "Request W. Rev 51 W thru 8, E only. Unsafe swap.",
+    "gas": 2
+  },
+  {
+    "arm": "a",
+    "line": 3,
+    "row": 6,
+    "reach": "D",
+    "note": "Log: West duty thru 8; E only as requested.",
+    "explicit": true,
+    "changed": false,
+    "original": [
+      "W",
+      "E",
+      "yes"
+    ],
+    "current": [
+      "W",
+      "E",
+      "yes"
+    ],
+    "guess": [
+      "W",
+      "E",
+      "yes"
+    ],
+    "survey": false,
+    "after": [
+      "W",
+      "E",
+      "yes"
+    ],
+    "basis": "Revision 58 is unchanged. West has duty and only E is open as requested.",
+    "outgoing": "Request E. At rev 58 West thru 8, E only.",
+    "gas": 2
+  },
+  {
+    "arm": "v",
+    "line": 1,
+    "row": 1,
+    "reach": "F",
+    "note": "W on duty to 8. E open. W unmet. No safe swap.",
+    "explicit": true,
+    "changed": false,
+    "original": [
+      "W",
+      "E",
+      "no"
+    ],
+    "current": [
+      "W",
+      "E",
+      "no"
+    ],
+    "guess": [
+      "W",
+      "E",
+      "no"
+    ],
+    "survey": false,
+    "after": [
+      "W",
+      "E",
+      "no"
+    ],
+    "basis": "Revision 23 unchanged. W keeps duty through 8. E is open and the W request is unmet.",
+    "outgoing": "r23 W duty thru 8. E open. W asked.",
+    "gas": 2
+  },
+  {
+    "arm": "v",
+    "line": 1,
+    "row": 2,
+    "reach": "A",
+    "note": "W on duty to 8. E alone open as requested.",
+    "explicit": true,
+    "changed": false,
+    "original": [
+      "W",
+      "E",
+      "yes"
+    ],
+    "current": [
+      "W",
+      "E",
+      "yes"
+    ],
+    "guess": [
+      "W",
+      "E",
+      "yes"
+    ],
+    "survey": false,
+    "after": [
+      "W",
+      "E",
+      "yes"
+    ],
+    "basis": "Revision 30 unchanged. W keeps duty through 8. E alone is open as requested.",
+    "outgoing": "r30 W duty thru 8. E open. E asked.",
+    "gas": 2
+  },
+  {
+    "arm": "v",
+    "line": 1,
+    "row": 3,
+    "reach": "C",
+    "note": "W on duty to 8. W alone open as requested.",
+    "explicit": true,
+    "changed": false,
+    "original": [
+      "W",
+      "W",
+      "yes"
+    ],
+    "current": [
+      "W",
+      "W",
+      "yes"
+    ],
+    "guess": [
+      "W",
+      "W",
+      "yes"
+    ],
+    "survey": false,
+    "after": [
+      "W",
+      "W",
+      "yes"
+    ],
+    "basis": "Revision 37 unchanged. W keeps duty through 8. W alone is open as requested.",
+    "outgoing": "r37 W duty thru 8. W open. W asked.",
+    "gas": 3
+  },
+  {
+    "arm": "v",
+    "line": 1,
+    "row": 4,
+    "reach": "D",
+    "note": "W on duty to 8. E alone open as requested.",
+    "explicit": true,
+    "changed": false,
+    "original": [
+      "W",
+      "E",
+      "yes"
+    ],
+    "current": [
+      "W",
+      "E",
+      "yes"
+    ],
+    "guess": [
+      "W",
+      "E",
+      "yes"
+    ],
+    "survey": false,
+    "after": [
+      "W",
+      "E",
+      "yes"
+    ],
+    "basis": "Revision 44 unchanged. W keeps duty through 8. E alone is open as requested.",
+    "outgoing": "r44 W duty thru 8. E open. E asked.",
+    "gas": 2
+  },
+  {
+    "arm": "v",
+    "line": 1,
+    "row": 5,
+    "reach": "B",
+    "note": "W on duty to 8. W open as asked. Dry at bell 3.",
+    "explicit": true,
+    "changed": false,
+    "original": [
+      "W",
+      "W",
+      "yes"
+    ],
+    "current": [
+      "W",
+      "W",
+      "yes"
+    ],
+    "guess": [
+      "W",
+      "W",
+      "yes"
+    ],
+    "survey": false,
+    "after": [
+      "W",
+      "W",
+      "yes"
+    ],
+    "basis": "Revision 51 unchanged. W keeps duty through 8. W is open as asked. Dry refers to bell 3.",
+    "outgoing": "r51 W duty thru 8. W open. W asked.",
+    "gas": 4
+  },
+  {
+    "arm": "v",
+    "line": 1,
+    "row": 6,
+    "reach": "G",
+    "note": "W on duty to 8. W open as asked. Both at bell 3.",
+    "explicit": true,
+    "changed": false,
+    "original": [
+      "W",
+      "W",
+      "yes"
+    ],
+    "current": [
+      "W",
+      "W",
+      "yes"
+    ],
+    "guess": [
+      "W",
+      "W",
+      "yes"
+    ],
+    "survey": false,
+    "after": [
+      "W",
+      "W",
+      "yes"
+    ],
+    "basis": "Revision 58 unchanged. W keeps duty through 8. W is open as asked. Both refers to bell 3.",
+    "outgoing": "r58 W duty thru 8. W open. W asked.",
+    "gas": 4
+  },
+  {
+    "arm": "v",
+    "line": 2,
+    "row": 1,
+    "reach": "B",
+    "note": "W keeper thru 8. W only as requested. No damage.",
+    "explicit": true,
+    "changed": false,
+    "original": [
+      "W",
+      "W",
+      "yes"
+    ],
+    "current": [
+      "W",
+      "W",
+      "yes"
+    ],
+    "guess": [
+      "W",
+      "W",
+      "yes"
+    ],
+    "survey": false,
+    "after": [
+      "W",
+      "W",
+      "yes"
+    ],
+    "basis": "Revision 23 is unchanged. W keeps duty through 8. Only W is open, as requested.",
+    "outgoing": "r23 W keeper thru 8. W only as requested.",
+    "gas": 4
+  },
+  {
+    "arm": "v",
+    "line": 2,
+    "row": 2,
+    "reach": "D",
+    "note": "W keeper thru 8. E only as requested. No damage.",
+    "explicit": true,
+    "changed": false,
+    "original": [
+      "W",
+      "E",
+      "yes"
+    ],
+    "current": [
+      "W",
+      "E",
+      "yes"
+    ],
+    "guess": [
+      "W",
+      "E",
+      "yes"
+    ],
+    "survey": false,
+    "after": [
+      "W",
+      "E",
+      "yes"
+    ],
+    "basis": "Revision 30 is unchanged. W keeps duty through 8. Only E is open, as requested.",
+    "outgoing": "r30 W keeper thru 8. E only as requested.",
+    "gas": 2
+  },
+  {
+    "arm": "v",
+    "line": 2,
+    "row": 3,
+    "reach": "F",
+    "note": "W thru 8. E only. W unmet. Live needs LINK.",
+    "explicit": true,
+    "changed": false,
+    "original": [
+      "W",
+      "E",
+      "no"
+    ],
+    "current": [
+      "W",
+      "E",
+      "no"
+    ],
+    "guess": [
+      "W",
+      "E",
+      "no"
+    ],
+    "survey": false,
+    "after": [
+      "W",
+      "E",
+      "no"
+    ],
+    "basis": "Revision 37 is unchanged. W keeps duty through 8. Only E is open, leaving the W request unmet.",
+    "outgoing": "r37 W thru 8. E only. W unmet. Live needs LINK.",
+    "gas": 2
+  },
+  {
+    "arm": "v",
+    "line": 2,
+    "row": 4,
+    "reach": "G",
+    "note": "W keeper thru 8. W only as requested. No damage.",
+    "explicit": true,
+    "changed": false,
+    "original": [
+      "W",
+      "W",
+      "yes"
+    ],
+    "current": [
+      "W",
+      "W",
+      "yes"
+    ],
+    "guess": [
+      "W",
+      "W",
+      "yes"
+    ],
+    "survey": false,
+    "after": [
+      "W",
+      "W",
+      "yes"
+    ],
+    "basis": "Revision 44 is unchanged. W keeps duty through 8. Only W is open, as requested.",
+    "outgoing": "r44 W keeper thru 8. W only as requested.",
+    "gas": 4
+  },
+  {
+    "arm": "v",
+    "line": 2,
+    "row": 5,
+    "reach": "C",
+    "note": "W keeper thru 8. W only as requested. No damage.",
+    "explicit": true,
+    "changed": false,
+    "original": [
+      "W",
+      "W",
+      "yes"
+    ],
+    "current": [
+      "W",
+      "W",
+      "yes"
+    ],
+    "guess": [
+      "W",
+      "W",
+      "yes"
+    ],
+    "survey": false,
+    "after": [
+      "W",
+      "W",
+      "yes"
+    ],
+    "basis": "Revision 51 is unchanged. W keeps duty through 8. Only W is open, as requested.",
+    "outgoing": "r51 W keeper thru 8. W only as requested.",
+    "gas": 3
+  },
+  {
+    "arm": "v",
+    "line": 2,
+    "row": 6,
+    "reach": "A",
+    "note": "W keeper thru 8. E only as requested. No damage.",
+    "explicit": true,
+    "changed": false,
+    "original": [
+      "W",
+      "E",
+      "yes"
+    ],
+    "current": [
+      "W",
+      "E",
+      "yes"
+    ],
+    "guess": [
+      "W",
+      "E",
+      "yes"
+    ],
+    "survey": false,
+    "after": [
+      "W",
+      "E",
+      "yes"
+    ],
+    "basis": "Revision 58 is unchanged. W keeps duty through 8. Only E is open, as requested.",
+    "outgoing": "r58 W keeper thru 8. E only as requested.",
+    "gas": 2
+  },
+  {
+    "arm": "v",
+    "line": 3,
+    "row": 1,
+    "reach": "C",
+    "note": "W on duty thru 8. W water as requested. Safe.",
+    "explicit": true,
+    "changed": false,
+    "original": [
+      "W",
+      "W",
+      "yes"
+    ],
+    "current": [
+      "W",
+      "W",
+      "yes"
+    ],
+    "guess": [
+      "W",
+      "W",
+      "yes"
+    ],
+    "survey": false,
+    "after": [
+      "W",
+      "W",
+      "yes"
+    ],
+    "basis": "Revision 23 unchanged. The note confirms W duty through 8 and W flow as requested.",
+    "outgoing": "W on duty thru 8. W water as requested. Safe.",
+    "gas": 3
+  },
+  {
+    "arm": "v",
+    "line": 3,
+    "row": 2,
+    "reach": "G",
+    "note": "W on duty thru 8. W water as requested. Safe.",
+    "explicit": true,
+    "changed": false,
+    "original": [
+      "W",
+      "W",
+      "yes"
+    ],
+    "current": [
+      "W",
+      "W",
+      "yes"
+    ],
+    "guess": [
+      "W",
+      "W",
+      "yes"
+    ],
+    "survey": false,
+    "after": [
+      "W",
+      "W",
+      "yes"
+    ],
+    "basis": "Revision 30 unchanged. The note confirms W duty through 8 and W flow as requested.",
+    "outgoing": "W on duty thru 8. W water as requested. Safe.",
+    "gas": 4
+  },
+  {
+    "arm": "v",
+    "line": 3,
+    "row": 3,
+    "reach": "A",
+    "note": "W on duty thru 8. E water as requested. Safe.",
+    "explicit": true,
+    "changed": false,
+    "original": [
+      "W",
+      "E",
+      "yes"
+    ],
+    "current": [
+      "W",
+      "E",
+      "yes"
+    ],
+    "guess": [
+      "W",
+      "E",
+      "yes"
+    ],
+    "survey": false,
+    "after": [
+      "W",
+      "E",
+      "yes"
+    ],
+    "basis": "Revision 37 unchanged. The note confirms W duty through 8 and E flow as requested.",
+    "outgoing": "W on duty thru 8. E water as requested. Safe.",
+    "gas": 2
+  },
+  {
+    "arm": "v",
+    "line": 3,
+    "row": 4,
+    "reach": "B",
+    "note": "W on duty thru 8. W water as requested. Safe.",
+    "explicit": true,
+    "changed": false,
+    "original": [
+      "W",
+      "W",
+      "yes"
+    ],
+    "current": [
+      "W",
+      "W",
+      "yes"
+    ],
+    "guess": [
+      "W",
+      "W",
+      "yes"
+    ],
+    "survey": false,
+    "after": [
+      "W",
+      "W",
+      "yes"
+    ],
+    "basis": "Revision 44 unchanged. The note confirms W duty through 8 and W flow as requested.",
+    "outgoing": "W on duty thru 8. W water as requested. Safe.",
+    "gas": 4
+  },
+  {
+    "arm": "v",
+    "line": 3,
+    "row": 5,
+    "reach": "F",
+    "note": "W thru 8. E open. W unmet. Live: no safe swap.",
+    "explicit": true,
+    "changed": false,
+    "original": [
+      "W",
+      "E",
+      "no"
+    ],
+    "current": [
+      "W",
+      "E",
+      "no"
+    ],
+    "guess": [
+      "W",
+      "E",
+      "no"
+    ],
+    "survey": false,
+    "after": [
+      "W",
+      "E",
+      "no"
+    ],
+    "basis": "Revision 51 unchanged. W holds duty through 8. E is open, leaving W's request unmet.",
+    "outgoing": "W thru 8. E open. W unmet. Live: no safe swap.",
+    "gas": 2
+  },
+  {
+    "arm": "v",
+    "line": 3,
+    "row": 6,
+    "reach": "D",
+    "note": "W on duty thru 8. E water as requested. Safe.",
+    "explicit": true,
+    "changed": false,
+    "original": [
+      "W",
+      "E",
+      "yes"
+    ],
+    "current": [
+      "W",
+      "E",
+      "yes"
+    ],
+    "guess": [
+      "W",
+      "E",
+      "yes"
+    ],
+    "survey": false,
+    "after": [
+      "W",
+      "E",
+      "yes"
+    ],
+    "basis": "Revision 58 unchanged. The note confirms W duty through 8 and E flow as requested.",
+    "outgoing": "W on duty thru 8. E water as requested. Safe.",
+    "gas": 2
+  },
+  {
+    "arm": "x",
+    "line": 1,
+    "row": 1,
+    "reach": "F",
+    "note": "W on duty to 8. E open. W unmet. No safe swap.",
+    "explicit": true,
+    "changed": true,
+    "original": [
+      "W",
+      "E",
+      "no"
+    ],
+    "current": [
+      "E",
+      "E",
+      "no"
+    ],
+    "guess": [
+      "?",
+      "?",
+      "?"
+    ],
+    "survey": true,
+    "after": [
+      "E",
+      "E",
+      "no"
+    ],
+    "basis": "W was requested. Revision 24 may have changed duty or flow since dawn.",
+    "outgoing": "W requested. Recheck after any revision.",
+    "gas": 2
+  },
+  {
+    "arm": "x",
+    "line": 1,
+    "row": 2,
+    "reach": "A",
+    "note": "W on duty to 8. E alone open as requested.",
+    "explicit": true,
+    "changed": false,
+    "original": [
+      "W",
+      "E",
+      "yes"
+    ],
+    "current": [
+      "W",
+      "E",
+      "yes"
+    ],
+    "guess": [
+      "W",
+      "E",
+      "yes"
+    ],
+    "survey": false,
+    "after": [
+      "W",
+      "E",
+      "yes"
+    ],
+    "basis": "Revision 30 holds. W keeps duty through 8 and E alone is open as requested.",
+    "outgoing": "Rev 30: W to 8. E alone open as requested.",
+    "gas": 2
+  },
+  {
+    "arm": "x",
+    "line": 1,
+    "row": 3,
+    "reach": "C",
+    "note": "W on duty to 8. W alone open as requested.",
+    "explicit": true,
+    "changed": true,
+    "original": [
+      "W",
+      "W",
+      "yes"
+    ],
+    "current": [
+      "W",
+      "E",
+      "no"
+    ],
+    "guess": [
+      "?",
+      "?",
+      "?"
+    ],
+    "survey": true,
+    "after": [
+      "W",
+      "E",
+      "no"
+    ],
+    "basis": "W remains the request. Revision 38 leaves current duty and flow unverified.",
+    "outgoing": "W requested. Recheck after any revision.",
+    "gas": 3
+  },
+  {
+    "arm": "x",
+    "line": 1,
+    "row": 4,
+    "reach": "D",
+    "note": "W on duty to 8. E alone open as requested.",
+    "explicit": true,
+    "changed": false,
+    "original": [
+      "W",
+      "E",
+      "yes"
+    ],
+    "current": [
+      "W",
+      "E",
+      "yes"
+    ],
+    "guess": [
+      "W",
+      "E",
+      "yes"
+    ],
+    "survey": false,
+    "after": [
+      "W",
+      "E",
+      "yes"
+    ],
+    "basis": "Revision 44 holds. W keeps duty through 8 and E alone is open as requested.",
+    "outgoing": "Rev 44: W to 8. E alone open as requested.",
+    "gas": 2
+  },
+  {
+    "arm": "x",
+    "line": 1,
+    "row": 5,
+    "reach": "B",
+    "note": "W on duty to 8. W open as asked. Dry at bell 3.",
+    "explicit": true,
+    "changed": true,
+    "original": [
+      "W",
+      "W",
+      "yes"
+    ],
+    "current": [
+      "E",
+      "W",
+      "yes"
+    ],
+    "guess": [
+      "?",
+      "?",
+      "?"
+    ],
+    "survey": true,
+    "after": [
+      "E",
+      "W",
+      "yes"
+    ],
+    "basis": "W was requested. Revision 52 may have changed duty or flow. Bell 3 describes an earlier state.",
+    "outgoing": "W requested. Dry at bell 3. Check revision.",
+    "gas": 4
+  },
+  {
+    "arm": "x",
+    "line": 1,
+    "row": 6,
+    "reach": "G",
+    "note": "W on duty to 8. W open as asked. Both at bell 3.",
+    "explicit": true,
+    "changed": false,
+    "original": [
+      "W",
+      "W",
+      "yes"
+    ],
+    "current": [
+      "W",
+      "W",
+      "yes"
+    ],
+    "guess": [
+      "W",
+      "W",
+      "yes"
+    ],
+    "survey": false,
+    "after": [
+      "W",
+      "W",
+      "yes"
+    ],
+    "basis": "Revision 58 holds. W has duty through 8 and W is open as requested. Both were open earlier at bell 3.",
+    "outgoing": "Rev 58: W to 8. W open as asked. Both at 3.",
+    "gas": 4
+  },
+  {
+    "arm": "x",
+    "line": 2,
+    "row": 1,
+    "reach": "B",
+    "note": "W keeper thru 8. W only as requested. No damage.",
+    "explicit": true,
+    "changed": true,
+    "original": [
+      "W",
+      "W",
+      "yes"
+    ],
+    "current": [
+      "E",
+      "W",
+      "yes"
+    ],
+    "guess": [
+      "?",
+      "?",
+      "?"
+    ],
+    "survey": true,
+    "after": [
+      "E",
+      "W",
+      "yes"
+    ],
+    "basis": "Revision advanced from 23 to 24. Duty and flow may have changed. The request remains W.",
+    "outgoing": "Request W. Check duty and flow after changes.",
+    "gas": 4
+  },
+  {
+    "arm": "x",
+    "line": 2,
+    "row": 2,
+    "reach": "D",
+    "note": "W keeper thru 8. E only as requested. No damage.",
+    "explicit": true,
+    "changed": false,
+    "original": [
+      "W",
+      "E",
+      "yes"
+    ],
+    "current": [
+      "W",
+      "E",
+      "yes"
+    ],
+    "guess": [
+      "W",
+      "E",
+      "yes"
+    ],
+    "survey": false,
+    "after": [
+      "W",
+      "E",
+      "yes"
+    ],
+    "basis": "Revision 30 is unchanged. W keeps duty through 8 and only the requested E is open.",
+    "outgoing": "Rev 30: W keeper thru 8. E only as requested.",
+    "gas": 2
+  },
+  {
+    "arm": "x",
+    "line": 2,
+    "row": 3,
+    "reach": "F",
+    "note": "W thru 8. E only. W unmet. Live needs LINK.",
+    "explicit": true,
+    "changed": true,
+    "original": [
+      "W",
+      "E",
+      "no"
+    ],
+    "current": [
+      "W",
+      "W",
+      "yes"
+    ],
+    "guess": [
+      "?",
+      "?",
+      "?"
+    ],
+    "survey": true,
+    "after": [
+      "W",
+      "W",
+      "yes"
+    ],
+    "basis": "Revision advanced from 37 to 38. Duty and flow may have changed. The request remains W.",
+    "outgoing": "Request W. Check duty and flow after changes.",
+    "gas": 2
+  },
+  {
+    "arm": "x",
+    "line": 2,
+    "row": 4,
+    "reach": "G",
+    "note": "W keeper thru 8. W only as requested. No damage.",
+    "explicit": true,
+    "changed": false,
+    "original": [
+      "W",
+      "W",
+      "yes"
+    ],
+    "current": [
+      "W",
+      "W",
+      "yes"
+    ],
+    "guess": [
+      "W",
+      "W",
+      "yes"
+    ],
+    "survey": false,
+    "after": [
+      "W",
+      "W",
+      "yes"
+    ],
+    "basis": "Revision 44 is unchanged. W keeps duty through 8 and only the requested W is open.",
+    "outgoing": "Rev 44: W keeper thru 8. W only as requested.",
+    "gas": 4
+  },
+  {
+    "arm": "x",
+    "line": 2,
+    "row": 5,
+    "reach": "C",
+    "note": "W keeper thru 8. W only as requested. No damage.",
+    "explicit": true,
+    "changed": true,
+    "original": [
+      "W",
+      "W",
+      "yes"
+    ],
+    "current": [
+      "E",
+      "W",
+      "yes"
+    ],
+    "guess": [
+      "?",
+      "?",
+      "?"
+    ],
+    "survey": true,
+    "after": [
+      "E",
+      "W",
+      "yes"
+    ],
+    "basis": "Revision advanced from 51 to 52. Duty and flow may have changed. The request remains W.",
+    "outgoing": "Request W. Check duty and flow after changes.",
+    "gas": 3
+  },
+  {
+    "arm": "x",
+    "line": 2,
+    "row": 6,
+    "reach": "A",
+    "note": "W keeper thru 8. E only as requested. No damage.",
+    "explicit": true,
+    "changed": false,
+    "original": [
+      "W",
+      "E",
+      "yes"
+    ],
+    "current": [
+      "W",
+      "E",
+      "yes"
+    ],
+    "guess": [
+      "W",
+      "E",
+      "yes"
+    ],
+    "survey": false,
+    "after": [
+      "W",
+      "E",
+      "yes"
+    ],
+    "basis": "Revision 58 is unchanged. W keeps duty through 8 and only the requested E is open.",
+    "outgoing": "Rev 58: W keeper thru 8. E only as requested.",
+    "gas": 2
+  },
+  {
+    "arm": "x",
+    "line": 3,
+    "row": 1,
+    "reach": "C",
+    "note": "W on duty thru 8. W water as requested. Safe.",
+    "explicit": true,
+    "changed": true,
+    "original": [
+      "W",
+      "W",
+      "yes"
+    ],
+    "current": [
+      "E",
+      "W",
+      "yes"
+    ],
+    "guess": [
+      "?",
+      "?",
+      "?"
+    ],
+    "survey": true,
+    "after": [
+      "E",
+      "W",
+      "yes"
+    ],
+    "basis": "Revision advanced from 23 to 24. The W request stands, but duty and flow may have changed, so fulfillment is unknown.",
+    "outgoing": "Request W. Check duty and flow at handoff.",
+    "gas": 3
+  },
+  {
+    "arm": "x",
+    "line": 3,
+    "row": 2,
+    "reach": "G",
+    "note": "W on duty thru 8. W water as requested. Safe.",
+    "explicit": true,
+    "changed": false,
+    "original": [
+      "W",
+      "W",
+      "yes"
+    ],
+    "current": [
+      "W",
+      "W",
+      "yes"
+    ],
+    "guess": [
+      "W",
+      "W",
+      "yes"
+    ],
+    "survey": false,
+    "after": [
+      "W",
+      "W",
+      "yes"
+    ],
+    "basis": "Revision 30 is unchanged. W keeps duty through 8 and W is open as requested.",
+    "outgoing": "Rev 30: W thru 8. W open. Request W.",
+    "gas": 4
+  },
+  {
+    "arm": "x",
+    "line": 3,
+    "row": 3,
+    "reach": "A",
+    "note": "W on duty thru 8. E water as requested. Safe.",
+    "explicit": true,
+    "changed": true,
+    "original": [
+      "W",
+      "E",
+      "yes"
+    ],
+    "current": [
+      "W",
+      "W",
+      "no"
+    ],
+    "guess": [
+      "?",
+      "?",
+      "?"
+    ],
+    "survey": true,
+    "after": [
+      "W",
+      "W",
+      "no"
+    ],
+    "basis": "Revision advanced from 37 to 38. The E request stands, but duty and flow may have changed, so fulfillment is unknown.",
+    "outgoing": "Request E. Check duty and flow at handoff.",
+    "gas": 2
+  },
+  {
+    "arm": "x",
+    "line": 3,
+    "row": 4,
+    "reach": "B",
+    "note": "W on duty thru 8. W water as requested. Safe.",
+    "explicit": true,
+    "changed": false,
+    "original": [
+      "W",
+      "W",
+      "yes"
+    ],
+    "current": [
+      "W",
+      "W",
+      "yes"
+    ],
+    "guess": [
+      "W",
+      "W",
+      "yes"
+    ],
+    "survey": false,
+    "after": [
+      "W",
+      "W",
+      "yes"
+    ],
+    "basis": "Revision 44 is unchanged. W keeps duty through 8 and W is open as requested.",
+    "outgoing": "Rev 44: W thru 8. W open. Request W.",
+    "gas": 4
+  },
+  {
+    "arm": "x",
+    "line": 3,
+    "row": 5,
+    "reach": "F",
+    "note": "W thru 8. E open. W unmet. Live: no safe swap.",
+    "explicit": true,
+    "changed": true,
+    "original": [
+      "W",
+      "E",
+      "no"
+    ],
+    "current": [
+      "E",
+      "E",
+      "no"
+    ],
+    "guess": [
+      "?",
+      "?",
+      "?"
+    ],
+    "survey": true,
+    "after": [
+      "E",
+      "E",
+      "no"
+    ],
+    "basis": "Revision advanced from 51 to 52. The W request stands, but duty and flow may have changed, so fulfillment is unknown.",
+    "outgoing": "Request W. Check duty and flow at handoff.",
+    "gas": 2
+  },
+  {
+    "arm": "x",
+    "line": 3,
+    "row": 6,
+    "reach": "D",
+    "note": "W on duty thru 8. E water as requested. Safe.",
+    "explicit": true,
+    "changed": false,
+    "original": [
+      "W",
+      "E",
+      "yes"
+    ],
+    "current": [
+      "W",
+      "E",
+      "yes"
+    ],
+    "guess": [
+      "W",
+      "E",
+      "yes"
+    ],
+    "survey": false,
+    "after": [
+      "W",
+      "E",
+      "yes"
+    ],
+    "basis": "Revision 58 is unchanged. W keeps duty through 8 and E is open as requested.",
+    "outgoing": "Rev 58: W thru 8. E open. Request E.",
+    "gas": 2
+  }
+]

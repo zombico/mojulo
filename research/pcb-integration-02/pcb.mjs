@@ -23,7 +23,7 @@ function get(n){
   return {...data,digest}
 }
 function invoke(payload){
-  const allow=[worker,path('../pcb-integration-01/site.mjs'),path('../../docs/pcb-04/engine.mjs')]
+  const allow=[worker,path('../cascade/violet.mjs'),path('../pcb-integration-01/site.mjs'),path('../../docs/pcb-04/engine.mjs')]
   const r=spawnSync(process.execPath,['--permission',...allow.map(p=>'--allow-fs-read='+p),'--max-old-space-size=96',worker],
     {input:JSON.stringify(payload),encoding:'utf8',timeout:5000,maxBuffer:1e6,killSignal:'SIGKILL',env:{}})
   check(r.status===0,r.error?.message||r.stderr?.split('\n').map(x=>x.slice(0,180)).join('\n').slice(0,1000)||'Worker failed')

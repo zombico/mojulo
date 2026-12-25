@@ -2,6 +2,12 @@
 
 [Baseline and check command](MOJULO-4.md)
 
+## 1224 consolidated replay
+
+The optional `--consolidated` run extends every baseline check with the resident world, Gravity 28, the PCB studies, RIVER, CASCADE and Game Payload. It replays saved choices and deterministic consequences. Reproducing those decisions provides no new sample of independent agent behavior. See the [inventory](../../research/1224-consolidated/README.md#cascade-and-river) for the interventions.
+
+The [focused checks](../../research/cascade/README.md) include optional full traversal and browser modes. The default combined run builds the HTML and checks commands in temporary projects. Visual acceptance, performance on arbitrary maps and production release readiness require separate evidence.
+
 ## Integrated revisions
 
 | Line | Commit | Coverage |
