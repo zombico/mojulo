@@ -1,3 +1,4 @@
+import {counters,advance} from './time.mjs'
 import {authorize,travelBlock} from './constitution.mjs'
 import {violetTurn} from '../research/cascade/violet.mjs'
 import {evaluateSite} from '../research/pcb-integration-01/site.mjs'
@@ -9,7 +10,7 @@ function check(test,message='Invalid command'){
   if(!test) throw Error(message)
 }
 export function validateCommand(c){
-  const fields={edit:['tick','definition'],learn:['tick','from','skill'],look:[],init:[],walk:['tick','to'],step:['tick','to'],review:['tick'],
+  const fields={wait:['tick'],start:['tick','clock'],edit:['tick','definition'],learn:['tick','from','skill'],look:[],init:[],walk:['tick','to'],step:['tick','to'],review:['tick'],
                 river:['tick','cmd'],pilot:['tick']}
   check(typeof c?.op==='string' && Object.hasOwn(fields,c.op))
   const keys=['look','init'].includes(c.op)?fields[c.op]:[...fields[c.op],'expectedRevision']
@@ -76,9 +77,13 @@ function change(edit,s,c,bridge,river){
   }
   let local
   const kind=s.definition.regions[s.at]
-  if(c.op!=='walk') authorize(s,c,s.project(s))
-  if(c.op==='walk'){
-    const reason=travelBlock({gas:24-s.tick,context:s.project(s),local:kind==='violet'?{walk:s.walk,won:channel(s.walk,s.definition.edition).won(s.walk)}:{}},c.to)
+  const here=s.project(s)
+  if(here.time?.dormant.includes(s.definition.resident)&&c.op!=='wait')throw Error('Resident dormant')
+  if(c.op!=='walk') authorize(s,c,here)
+  if(c.op==='wait'||c.op==='start'){
+    check(here.time,'No temporal constitution')
+  }else if(c.op==='walk'){
+    const reason=travelBlock({gas:24-s.tick,context:here,local:kind==='violet'?{walk:s.walk,won:channel(s.walk,s.definition.edition).won(s.walk)}:{}},c.to)
     if(reason) throw Error(reason)
     s.at=c.to
   }else if(kind==='bellwater' && c.op==='review'){
@@ -93,11 +98,14 @@ function change(edit,s,c,bridge,river){
     check(['offer','turn','accept','report'].includes(c.cmd?.op))
     local=river(edit('r'),c.cmd)
   }else if(c.op!=='learn') throw Error('Action unavailable here')
+  if(here.time)advance(s,here.time,c)
   s.tick++
   return view(s,bridge,river,local)
 }
 export function executeTurn(s,c,edit,project,bridge,river){
     s.project=project
+    if(s.definition.time)s.clocks=counters(s.definition,s.clocks)
+    else delete s.clocks
     const snapshot = state => ({state,definition:s.definition,revision:s.authorRevision})
     if(c.op==='look'||c.op==='edit') {
       if (c.op==='edit' && Object.values(s.definition.regions).includes('violet'))

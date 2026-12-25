@@ -10,6 +10,6 @@ export function earth(state) {
   const teachers=lessons.filter(t=>!skills.includes(t.skill))
   const actions=Object.entries(requirements).filter(([key])=>!key.endsWith(':enter'))
     .map(([key,missing])=>({op:key.split(':')[1],missing}))
-  return {at,who,tick,gas,kind,resident,nearby,skills,teachers,exits,actions,local,
+  return {...(context.time?{time:context.time}:{}),at,who,tick,gas,kind,resident,nearby,skills,teachers,exits,actions,local,
     terrain:kind==='violet'?violetTerrain():null}
 }

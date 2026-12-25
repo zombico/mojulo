@@ -1,3 +1,7 @@
+export function saveClocks(db,values){
+  db.exec('CREATE TABLE IF NOT EXISTS local_clocks(id INTEGER PRIMARY KEY CHECK(id=1), data TEXT NOT NULL) STRICT')
+  db.prepare('INSERT OR REPLACE INTO local_clocks VALUES(1,?)').run(JSON.stringify(values))
+}
 import { primeWorld, validateEdit } from './constitution.mjs'
 import { DatabaseSync } from 'node:sqlite'
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, rmSync } from 'node:fs'
@@ -52,6 +56,8 @@ export function runWorld(root, c, execute, definition, decode) {
     const saved = !init && version===2 && db.prepare('SELECT * FROM constitution WHERE id=1').get()
     s.definition = init ? definition : version===2 ? decode(saved.definition) : primeWorld()
     s.revision = saved ? saved.definition : JSON.stringify(s.definition)
+    const timed=db.prepare("SELECT 1 FROM sqlite_master WHERE name='local_clocks'").get()
+    if(timed)s.clocks=JSON.parse(db.prepare('SELECT data FROM local_clocks WHERE id=1').get().data)
     const hasEdits = db.prepare("SELECT 1 FROM sqlite_master WHERE name='author_revision'").get()
     s.authorRevision = hasEdits ? db.prepare('SELECT revision FROM author_revision').get().revision : 0
     if (c.op!=='look' && !init && c.expectedRevision!==s.authorRevision) throw Error('Stale revision')
@@ -118,6 +124,10 @@ export function runWorld(root, c, execute, definition, decode) {
         db.prepare('INSERT INTO crossing VALUES (?,?,?)')
           .run(s.walk.length-1,s.walk.at(-1),Number(c.op === 'pilot'))
       }
+    }
+    if(c.op!=='look'){
+      if(s.clocks)saveClocks(db,s.clocks)
+      else if(timed)db.exec('DROP TABLE local_clocks')
     }
     db.exec('COMMIT')
     committed = true

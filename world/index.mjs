@@ -1,3 +1,6 @@
+import settlement from './settlement.json' with {type:'json'}
+export const livingWorld=()=>structuredClone(settlement)
+import {zawarudo} from './time.mjs'
 import { manifest } from './manifest.mjs'
 import { bifrost } from './bifrost.mjs'
 import { constitute, primeWorld } from './constitution.mjs'
@@ -25,10 +28,11 @@ function session(directory, op, definition) {
       return structuredClone(result.state)
     },
     act(action) {
-      if (!['walk','review','step','pilot','river','learn'].includes(action?.op)) throw Error('Invalid action')
+      if (!['walk','review','step','pilot','river','learn','wait','start'].includes(action?.op)) throw Error('Invalid action')
       result = execute({tick:result.state.tick, ...action, expectedRevision:result.revision})
       return structuredClone(result.state)
     },
+    preview(actions){return zawarudo(result.definition,result.state,actions)},
     get constitution() { return structuredClone(result.definition) },
     get revision() { return result.revision },
     edit(input) {

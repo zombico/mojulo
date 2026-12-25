@@ -1,3 +1,4 @@
+import {validateTime,temporalLaw} from './time.mjs'
 // Definitions are plain data. Only installed regional code can execute.
 export function primeWorld() {
   return {
@@ -22,7 +23,8 @@ function shape(obj, keys) {
 
 export function constitute(input) {
   const d = JSON.parse(JSON.stringify(input))
-  shape(d,Object.keys(primeWorld()))
+  const timed=Object.hasOwn(d,'time')
+  shape(d,[...Object.keys(primeWorld()),...(timed?['time']:[])])
   const {regions,links,resident,inhabitants,capabilities,teachers,laws,edition}=d
   requireValid(['long','short'].includes(edition),'edition')
   for (const map of [regions,inhabitants])
@@ -54,11 +56,12 @@ export function constitute(input) {
     requireValid(rule.to===resident && rule.from!==resident && id(rule.from) &&
       Object.hasOwn(inhabitants,rule.from) && inhabitants[rule.from].has.includes(rule.skill),'teacher')
   }
+  if(timed)validateTime(d)
   for (const law of laws) {
     shape(law,['at','on','requires'])
     const actions = {place:[],bellwater:['review'],violet:['step','pilot'],river:['river']}
     requireValid(exists(law.at) && ['enter','learn',...actions[regions[law.at]]].includes(law.on) &&
-      ((law.requires==='pilot' && kinds.includes('bellwater'))||capabilities.includes(law.requires)), 'law')
+      ((law.requires==='pilot' && kinds.includes('bellwater'))||capabilities.includes(law.requires)||temporalLaw(d,law.requires)), 'law')
   }
   return d
 }
@@ -66,6 +69,7 @@ export function constitute(input) {
 // Callers supply the same resident-local view used for dispatch.
 export function travelBlock(state,to) {
   if (state.gas<=0) return 'Out of gas'
+  if (state.context.time?.dormant.includes(state.context.resident)) return 'Resident dormant'
   if (!state.context.exits.includes(to)) return 'No link'
   const missing=state.context.requirements[to+':enter']
   if (missing) return 'Requires '+missing

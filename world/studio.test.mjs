@@ -130,6 +130,16 @@ try {
   assert.match(q.facts.textContent,/signals, dispatch/)
   assert.match(q.status.textContent,/Revision 3.*Turn 4/)
   assert.deepEqual(JSON.parse(q.draft.value),changed)
+  const village=await page(route)
+  village.name.value='town'
+  village.template.value='living'
+  await village.create.onsubmit({preventDefault(){}})
+  assert.match(village.future.textContent,/Start Kiln/)
+  for(const label of ['Start Kiln','Walk to Kilnhouse','Learn glazing','Walk to Quay'])
+    await village.actions.children.find(b=>b.textContent.startsWith(label)).onclick()
+  assert.match(village.effects.textContent,/Ren → Bea/)
+  assert.match(village.facts.textContent,/Watch Bea/)
+  assert.match(village.status.textContent,/Turn 4/)
   console.log('PASS studio HTTP, page module with DOM adapter, edits, privileges and cross-process return')
 } finally {
   server.close()

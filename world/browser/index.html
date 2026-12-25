@@ -11,19 +11,26 @@ button,select,summary{cursor:pointer}button:hover,button.primary{background:#a2e
 canvas{width:100%;border-radius:12px;display:block;margin:15px 0}textarea,pre{width:100%;font:14px/1.5 monospace;overflow-wrap:anywhere;white-space:pre-wrap}textarea{height:380px;margin:14px 0}
 #actions{display:grid;gap:8px}#actions button{text-align:left}details{margin-top:15px}#status{color:#ffc891}input[type=text]{width:155px}
 [hidden]{display:none}body.busy{pointer-events:none;opacity:.8}@media(max-width:800px){main{grid-template-columns:1fr}body{padding:16px}}
+#clocks{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}
+#clocks div{flex:1;min-width:105px;border-top:2px solid #7bd4bf;background:#122c36;padding:9px 12px;white-space:pre-line;overflow-wrap:anywhere;font:15px/1.6 system-ui}
+#clocks div:first-child{border-color:#ffca83;color:#ffca83}
+#clocks div[data-paused]{border-color:#527381;color:#a2b3bd}
+#future,#watch{white-space:pre-line;font-size:15px}#watch{color:#bde7dc}
+#actions button:disabled{color:#ecb695}aside>button{margin-bottom:8px}
 </style>
 <header><div><small>MOJULO &nbsp; / &nbsp; LOCAL RUNTIME</small><h1>Prime World</h1></div>
 <div class="row" id="library"><label for="saves">ON THIS DEVICE</label><select id="saves"></select><button id="load">Open</button></div></header>
 <nav id="setup"><input type="text" aria-label="New save name" id="name" placeholder="save-name">
-<select id="template" aria-label="Starting constitution"><option>Harbour · Iva</option><option>Prime · Bellwater</option></select>
+<select id="template" aria-label="Starting constitution"><option>Harbour · Iva</option><option>Prime · Bellwater</option><option>Living settlement</option></select>
 <button class="primary" id="create">Create world</button><button id="import">Import JSON</button><input hidden id="file" type="file" accept=".json"></nav>
 <p hidden id="storage"></p><p id="status" role="status">Name a new save or import a checkpoint. Each successful action saves locally.</p>
 <div id="play" hidden><main><section>
 <div class="row"><h2 id="place"></h2><small id="time"></small></div>
+<div id="clocks" hidden></div>
 <canvas id="frame" width="1200" height="620" aria-label="Resident view"></canvas>
 <div class="row"><button id="rotate">Rotate 45°</button><select id="focus" aria-label="Look toward"></select><span id="detail"></span></div>
 <p id="captions"></p></section>
-<aside><small id="resident"></small><h2>Actions</h2><div id="actions"></div><p id="skills"></p><button class="primary" id="html">Save playable HTML</button> <button id="export">Download checkpoint</button></aside>
+<aside><small id="resident"></small><h2>Actions</h2><div id="rhythm" hidden><p id="watch"></p><details style="padding:0;margin:0 0 16px"><summary>ZAWARUDO · PREVIEW</summary><p id="future"></p></details></div><div id="actions"></div><p id="skills"></p><button class="primary" id="html">Save playable HTML</button> <button id="export">Download checkpoint</button></aside>
 </main>
 <details><summary>CONSTITUTION</summary><textarea id="draft" aria-label="Constitution JSON" spellcheck="false"></textarea>
 <button id="apply" class="primary">Apply edit</button> <button id="reset">Discard edit</button></details>

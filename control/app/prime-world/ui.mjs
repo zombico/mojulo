@@ -22,6 +22,7 @@ textarea{height:380px;margin:12px 0}#view{margin:12px 0}#status{color:#436669}ma
 <nav><a href="/">← Mojulo studio</a><small>World workshop</small></nav>
 <main><h1>Prime World</h1>
 <div class="row"><form id="create" class="row"><input id="name" aria-label="New world name" pattern="[a-z][a-z0-9\-]{0,39}" maxlength="40" required value="harbour">
+<select id="template" aria-label="World template"><option value="harbour">Harbour</option><option value="living">Living settlement</option></select>
 <button class="primary">Enter as Iva</button></form>
 <button id="bring">Import world</button><input id="returnFile" type="file" accept=".html,.json" hidden>
 <select aria-label="Saved worlds" id="saves"><option value="">Saved worlds</option></select>
@@ -33,7 +34,7 @@ textarea{height:380px;margin:12px 0}#view{margin:12px 0}#status{color:#436669}ma
 <div class="row" id="view"><label>Look toward <select id="focus"></select></label>
 <button id="rotate">Rotate view</button><a id="download" download="prime-world.svg">Save frame</a><button id="portable">Browser checkpoint</button><button id="html">Save playable HTML</button></div>
 <small id="status"></small></div>
-<aside><h2 id="where"></h2><div id="facts"></div><h3>Actions</h3><div id="actions"></div>
+<aside><h2 id="where"></h2><div id="facts"></div><details id="forecast" hidden><summary>Zawarudo · preview next turn</summary><pre id="future"></pre></details><h3>Actions</h3><div id="actions"></div>
 <h3>Last consequence</h3><div id="effects"></div></aside></div>
 <details id="editor"><summary>Inspect and edit constitution</summary>
 <p>Edit the saved rules, links and inhabitants. The current turn and acquired skills stay in place. Keep the resident, starting region and existing regional services.</p>
@@ -89,9 +90,18 @@ function draw(data){
   function button(label,action,reason){
     const b=document.createElement('button')
     b.textContent=label+(reason?' · '+reason:'')
-    b.disabled=!!reason||!s.gas
+    b.disabled=!!reason||!s.gas||(action.op!=='wait'&&!!c.time?.dormant.includes(c.resident))
     b.onclick=()=>request({op:'act',action},label)
     $('actions').append(b)
+  }
+  $('forecast').hidden=!data.forecasts?.length
+  if(c.time){
+    const {clocks,starts,duties,dormant}=c.time
+    const names=['Wait',...starts.map(k=>'Start '+k)]
+    $('facts').textContent+=' · Sun '+clocks.Sun.phase+' · Dormant '+(dormant.join(', ')||'none')+' · '+Object.entries(duties).map(([k,v])=>k+' '+(v||'vacant')).join(', ')
+    $('future').textContent=data.forecasts.map((f,i)=>names[i]+' → '+Object.entries(f.clocks).map(([k,v])=>k+' '+(v.active?v.phase:'paused')).join(', ')+' · awake '+f.awake.join(', ')+' · '+pretty(f.duties)).join('\n')
+    for(const clock of starts)button('Start '+clock,{op:'start',clock})
+    button('Wait one turn',{op:'wait'})
   }
   for(const t of c.lessons) if(!c.skills.includes(t.skill))
     button('Learn '+t.skill+' from '+t.from,{op:'learn',from:t.from,skill:t.skill},c.requirements[s.at+':learn'])
@@ -115,6 +125,7 @@ function draw(data){
   }
   $('effects').textContent=trace.changed.length?'Updated '+trace.changed.join(', '):
     (trace.rebuilt?'Loaded the saved rules.':'Turn '+s.tick+' · '+s.at)
+  if(trace.events?.length)$('effects').textContent+=' · '+trace.events.map(e=>e.op==='handoff'?e.role+' '+(e.from||'vacant')+' → '+(e.to||'vacant'):e.who+' '+e.op).join(', ')
   $('inspect').textContent=pretty({state:s,propagation:trace})
   $('draft').value=source=pretty(definition)
   ruleLabel()
@@ -174,7 +185,7 @@ $('returnFile').onchange=async()=>{
     await request({op:'import',ref,progress},'Resumed')
   }catch(e){tell(e.message,true)}
 }
-$('create').onsubmit=e=>{e.preventDefault();return request({op:'create',ref:$('name').value},'Entered as Iva')}
+$('create').onsubmit=e=>{e.preventDefault();return request({op:'create',ref:$('name').value,template:$('template').value},'Entered as Iva')}
 $('saves').onchange=e=>{if(e.target.value)request({op:'open',ref:e.target.value},'Returned')}
 $('html').onclick=()=>current&&request({op:'html'})
 $('portable').onclick=()=>current&&request({op:'checkpoint'})

@@ -1,15 +1,17 @@
+import {moment,signals,transitions} from './time.mjs'
 import { indra } from './indra.mjs'
 
 // One disposable projection per open session. The active store supplies the facts.
 export function bifrost() {
-  let index, revision, held, previousAt, local
+  let lastTime,index, revision, held, previousAt, local
   const missing = new Map()
   let trace
 
   function update(s) {
     const d = s.definition
     const skills = [...d.inhabitants[d.resident].has,...s.learned,...(s.program?['pilot']:[])]
-    const next = new Set(skills)
+    const time=d.time?moment(s):null
+    const next = new Set(time?[...skills,...signals(time)]:skills)
     const cold = !index || revision !== s.revision
     if (cold) {
       index = indra(d)
@@ -48,7 +50,13 @@ export function bifrost() {
       trace.localRefreshes++
     }
     trace.total = index.gates.size
-    return {...place,skills,requirements:local}
+    if(!time){lastTime=null;return {...place,skills,requirements:local}}
+    if(!cold&&lastTime)trace.events=transitions(lastTime,time)
+    lastTime=time
+    const active=new Set(time.awake)
+    return {...place,skills,requirements:local,time,
+      nearby:place.nearby.filter(w=>active.has(w)),
+      lessons:place.lessons.filter(t=>active.has(t.from))}
   }
 
   return {

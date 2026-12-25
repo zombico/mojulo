@@ -9,7 +9,7 @@ import {fileURLToPath} from 'node:url'
 import {join} from 'node:path'
 import vm from 'node:vm'
 import {resolveObjectURL} from 'node:buffer'
-import {createWorld} from '../index.mjs'
+import {createWorld,livingWorld} from '../index.mjs'
 import {exportHTML} from '../standalone.mjs'
 
 // Execute only the exported script and its embedded blob graph. No fetch,
@@ -23,7 +23,7 @@ async function play(html,storage=localStorage){
   nodes.payload={textContent:html.split('id="payload">')[1].split('</script>')[0]}
   let saved
   const document={body:{classList:{add(){},remove(){}}},getElementById:id=>nodes[id],
-    createElement:()=>({click(){saved=resolveObjectURL(this.href)}})}
+    createElement:()=>({setAttribute(){},click(){saved=resolveObjectURL(this.href)}})}
   nodes.frame.getContext=()=>({createImageData:(w,h)=>({data:new Uint8ClampedArray(w*h*4)}),
     putImageData:image=>assert.equal(image.data[3],255)})
   const context=vm.createContext({document,localStorage:storage,navigator,URL,Blob,crypto,structuredClone,
@@ -114,6 +114,21 @@ if(process.argv[3]==='studio'){
   resumed.act({op:'walk',to:'Garden'})
   assert.throws(()=>importWorld(dest,played),/Already/)
   assert.equal(checkpoint(path).tick,0)
+  const timed=join(root,'timed')
+  const native=createWorld(timed,livingWorld())
+  const clock=await play(exportHTML(timed))
+  assert.match(clock.nodes.future.textContent,/Start Kiln/)
+  for(const [label,cmd] of [['Start Kiln',{op:'start',clock:'Kiln'}],['Walk to Kilnhouse',{op:'walk',to:'Kilnhouse'}],
+    ['Learn glazing',{op:'learn',skill:'glazing',from:'Apprentice'}],['Walk to Quay',{op:'walk',to:'Quay'}]]){
+    await clock.click(label)
+    native.act(cmd)
+    assert.deepEqual(JSON.parse(clock.nodes.state.textContent).state,native.current)
+  }
+  assert.match(clock.nodes.watch.textContent,/Ren → Bea/)
+  const timedCopy=importWorld(join(root,'returned-time'),await clock.save())
+  assert.deepEqual(timedCopy.current,native.current)
+  assert.deepEqual(timedCopy.act({op:'wait'}),native.act({op:'wait'}))
+  console.log('PASS standalone time, forecast, lesson, watch handoff and return')
   const prime=join(root,'prime')
   const w=createWorld(prime)
   w.act({op:'review'})

@@ -107,3 +107,13 @@ step count, and the latest RIVER desk and reports. Installed rules govern the
 next action. An import cannot authenticate past play. Private history, individual
 guided-step labels, camera position and transient projection traces are absent
 from the portable format. There is no automatic reconciliation with a source save.
+
+## Phase 07 · Living settlement
+
+Create a Living settlement or open its standalone file. Compare Wait and
+Start Kiln under Zawarudo. Start the kiln, walk to Kilnhouse, learn glazing
+and walk back to Quay. At dusk Bea takes the watch. Check the Market signal
+and wait until dawn to see Ren return. The kiln counts Sun pulses and the
+bench counts active kiln pulses. An inactive clock holds its count.
+Opening previews, rotating and inspecting the constitution spend no turns.
+Save playable HTML to carry the local clocks and current turn into the studio.

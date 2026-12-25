@@ -1,3 +1,4 @@
+import {zawarudo,counters} from '../time.mjs'
 import {bifrost} from '../bifrost.mjs'
 import {primeWorld,constitute,validateEdit} from '../constitution.mjs'
 import {executeTurn,validateCommand} from '../turn.mjs'
@@ -60,7 +61,7 @@ async function session(ref,initial,store=localStorage,locks=navigator.locks){
       result=projection.run(project=>{
         const out=executeTurn(s,c,k=>k,project,(_,cmd)=>bellService(s,cmd),(_,cmd)=>river(s,cmd))
         const {definition,authorRevision,tick,at,who,learned,walk,guidedSteps,bell,desk}=s
-        const next=JSON.stringify({format,definition,authorRevision,tick,at,who,learned,walk,guidedSteps,bell,desk})
+        const next=JSON.stringify({format,...(s.clocks?{clocks:s.clocks}:{}),definition,authorRevision,tick,at,who,learned,walk,guidedSteps,bell,desk})
         if(seed||c.op!=='look')store.setItem(key,next)
         seen=seed||c.op!=='look'?next:raw
         return out
@@ -71,13 +72,14 @@ async function session(ref,initial,store=localStorage,locks=navigator.locks){
   await run({op:'look'},initial)
   return {
     get current(){return structuredClone(result.state)},
+    preview(actions){return zawarudo(result.definition,result.state,actions)},
     get constitution(){return structuredClone(result.definition)},
     get revision(){return result.revision},
     get propagation(){return structuredClone(result.trace)},
     checkpoint(){return JSON.parse(seen)},
     look:()=>run({op:'look'}),
     async act(action){
-      if(!['walk','review','step','pilot','river','learn'].includes(action?.op))throw Error('Invalid action')
+      if(!['walk','review','step','pilot','river','learn','wait','start'].includes(action?.op))throw Error('Invalid action')
       return run({tick:result.state.tick,...structuredClone(action),expectedRevision:result.revision})
     },
     async edit(input){
@@ -93,7 +95,7 @@ export const openWorld=ref=>session(ref)
 export const restoreWorld=(ref,input)=>session(ref,structuredClone(input))
 export async function createWorld(ref,input=primeWorld()){
   const d=constitute(input)
-  return session(ref,{format,definition:d,authorRevision:0,tick:0,at:d.inhabitants[d.resident].at,
+  return session(ref,{format,...(d.time?{clocks:counters(d)}:{}),definition:d,authorRevision:0,tick:0,at:d.inhabitants[d.resident].at,
     who:has(d,'bellwater')?crypto.randomUUID().replaceAll('-','').slice(0,16):d.resident,
     learned:[],walk:['slip'],guidedSteps:0,bell:has(d,'bellwater')?initialBell():null,
     desk:has(d,'river')?{rev:0,keeper:'E',water:'E',pending:null,accounts:accounts()}:null})

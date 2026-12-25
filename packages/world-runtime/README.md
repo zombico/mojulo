@@ -4,7 +4,7 @@ An ESM library for trusted local Node.js applications. Requires Node 24 or later
 
 Install the local archive from your project directory.
 
-    npm install --offline ./mojulo-world-runtime-4.0.0-alpha.5.tgz
+    npm install --offline ./mojulo-world-runtime-4.0.0-alpha.6.tgz
 
 Save this example as start.mjs and run node start.mjs once in a new directory.
 
@@ -90,3 +90,54 @@ checkpoint JSON file. From JavaScript use `importWorld(newDirectory, text)`
 from `@mojulo/world-runtime` with file contents or a checkpoint object.
 It returns an open native session. Original saves are never replaced.
 See world/browser/README.md for the studio workflow and persistence limits.
+
+## Phase 07 · Living settlement
+
+    mojulo-world town create living
+    mojulo-world town preview Kiln
+    mojulo-world town start Kiln
+    mojulo-world town walk Kilnhouse
+    mojulo-world town learn Apprentice glazing
+    mojulo-world town walk Quay
+    mojulo-world town export Living-Settlement.html
+
+The fourth turn changes the watch from Ren to Bea. Inspect state.context.time
+for clock readings, awake and dormant inhabitants, duties and available starts.
+Use `mojulo-world town wait` to advance one turn or `preview` to forecast one wait.
+
+In JavaScript create a world with `createWorld(directory, livingWorld())`.
+Use `world.preview([{op:'start',clock:'Kiln'},{op:'wait'}])` to examine a
+possible sequence without spending gas, then `world.act({op:'start',clock:'Kiln'})`
+to commit the first action. Preview uses the session's last observed state.
+Call look() to refresh a stale session. The browser supports the same preview.
+The prime_world MCP tool accepts the living template and preview with ref
+and optional actions. Commit through act with the observed tick and revision.
+
+### Constitution
+
+The optional time object is illustrated in world/settlement.json.
+
+- sun has an ordered phases array and a positive integer every (1–24).
+  Each successful turn advances the Sun's elapsed count. At each multiple
+  of every it emits one pulse and advances one phase, wrapping at the end.
+- moons maps local names to phases, every, parent, during and optional startAt.
+  A parent is Sun or another Moon. A Moon counts parent pulses when active
+  in the outgoing phase. Its own pulse can advance descendants on the same
+  turn. A closed parent window pauses the entire subtree without resetting it.
+  A startAt region requires an explicit start there during an open window.
+  The newly started Moon begins at zero in the next moment. Cycles are
+  rejected and each world supports up to 64 Moons.
+- wake maps inhabitants to clock and during. A sleeping teacher is unavailable.
+  A dormant resident can wait. Unscheduled inhabitants stay awake.
+- duties maps each role to a priority list. The first awake inhabitant holds it.
+  A role can be vacant. Watch changes, waking and sleeping appear in
+  propagation.events on a turn. Assignments are recomputed from the moment.
+- Laws may require phase:Kiln:Firing, awake:Ren or duty:Watch:Ren. These facts
+  drive the same dependency index as capabilities and never become learned skills.
+
+Zawarudo holds the current moment during inspection, rendering, editing and
+speculation. Forecasts support wait and start within the remaining 24-turn
+budget. They do not run arbitrary regional actions. There is no background
+timer. Edits keep elapsed counts by clock name and reinterpret them under the
+new rules. Removing a clock discards its count. Existing untimed saves retain
+their original behavior. Use alpha.6 or later to reopen timed native saves.

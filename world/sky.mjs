@@ -9,6 +9,8 @@ export function sky(world,{focus=world.exits[0]?.to,angle=32}={}) {
     : kind==='bellwater' ? 'Private reviews  '+local.reviews
     : world.nearby.length ? 'Nearby  '+world.nearby.join(', ') : 'No one nearby'
   const captions=[
+    ...(world.time?[...Object.entries(world.time.clocks).map(([id,c])=>id+' / '+(c.active?c.phase:'dormant')),
+      ...Object.entries(world.time.duties).map(([role,id])=>role+' / '+(id??'vacant'))]:[]),
     ...world.exits.filter(e=>e!==exit).map(e=>e.to+'   /   '+(e.blocked??'Passable')),
     ...world.actions.map(a=>a.op+'   /   '+(a.missing?'Requires '+a.missing:'Skill held')),
     ...world.skills.map(skill=>'Skill   /   '+skill),

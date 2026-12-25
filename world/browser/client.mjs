@@ -1,3 +1,4 @@
+import living from '../settlement.json' with {type:'json'}
 import {openFile,createWorld,openWorld,restoreWorld,listWorlds,harbour,primeWorld} from './runtime.mjs'
 const el=id=>document.getElementById(id)
 const show=(id,value)=>el(id).textContent=value
@@ -19,16 +20,36 @@ function saves(){
   while(refs.includes('world-'+i))i++
   el('name').value='world-'+i
 }
-function actions({kind,teachers,exits,local,gas,terrain,actions:rules}){
+function actions({time,resident,kind,teachers,exits,local,gas,terrain,actions:rules}){
   el('actions').replaceChildren()
   function add(label,action,blocked){
     const b=document.createElement('button')
     const missing=rules.find(r=>r.op===action.op)?.missing
-    const reason=!gas?'Out of gas':blocked||(missing&&'Requires '+missing)
+    const reason=!gas?'Out of gas':action.op!=='wait'&&time?.dormant.includes(resident)?'Dormant':blocked||(missing&&'Requires '+missing)
     b.textContent=label+(reason?' · '+reason:'')
     b.disabled=!!reason
     b.onclick=()=>run(async()=>{await w.act(action);await draw(label)})
     el('actions').append(b)
+  }
+  el('clocks').hidden=el('rhythm').hidden=!time
+  el('clocks').replaceChildren()
+  if(time){
+    for(const [name,c] of Object.entries(time.clocks)){
+      const card=document.createElement('div')
+      if(!c.active)card.setAttribute('data-paused','')
+      card.textContent=name+' · '+(c.elapsed??'—')+'\n'+(c.active?c.phase:c.phase?c.phase+' (paused)':'Unlit')
+      el('clocks').append(card)
+    }
+    const duties=m=>Object.entries(m.duties).map(([k,v])=>k+' · '+(v??'vacant')).join(' / ')
+    const events=(w.propagation.events??[]).map(e=>e.op==='handoff'?e.role+' '+(e.from??'vacant')+' → '+(e.to??'vacant'):e.who+' '+e.op)
+    show('watch',duties(time)+'\nSleeping · '+(time.dormant.join(', ')||'none')+'\n'+events.join(' · '))
+    const options=[{op:'wait'},...time.starts.map(clock=>({op:'start',clock}))]
+    show('future',gas?options.map(a=>{
+      const [f]=w.preview([a])
+      return (a.clock?'Start '+a.clock:'Wait')+' → '+Object.entries(f.clocks).map(([k,c])=>k+' '+(c.active?c.phase:'paused')).join(', ')+'. Awake · '+f.awake.join(', ')+'. '+duties(f)
+    }).join('\n\n'):'No turns left')
+    for(const clock of time.starts)add('Start '+clock,{op:'start',clock})
+    add('Wait one turn',{op:'wait'})
   }
   for(const {from,skill} of teachers)add('Learn '+skill+' from '+from,{op:'learn',from,skill})
   if(kind==='bellwater')add('Review screen',{op:'review'})
@@ -86,7 +107,7 @@ async function enter(name,open){
   await draw('Saved locally')
 }
 el('load').onclick=()=>run(()=>enter(el('saves').value,openWorld))
-el('create').onclick=()=>run(()=>enter(el('name').value,id=>createWorld(id,el('template').selectedIndex?primeWorld():harbour)))
+el('create').onclick=()=>run(()=>enter(el('name').value,id=>createWorld(id,el('template').selectedIndex===2?living:el('template').selectedIndex?primeWorld():harbour)))
 el('import').onclick=()=>el('file').click()
 el('file').onchange=()=>run(async()=>{
   const file=el('file').files[0]

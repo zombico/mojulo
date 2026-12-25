@@ -72,6 +72,14 @@ export async function exercise(server) {
     {op:'act',ref,tick:3,revision:2,action:{op:'walk',to:'Quay',tick:3}},
     {op:'edit',ref,tick:3,revision:2,definition:{...draft,resident:'missing'}}
   ]) assert.equal((await direct(request)).result.isError,true)
+  const town='settlement'
+  const timed=read(await direct({op:'create',ref:town,template:'living'}))
+  const ignite={op:'start',clock:'Kiln'}
+  const future=read(await direct({op:'preview',ref:town,actions:[ignite]}))
+  assert.equal(future.tick,0)
+  assert.equal(future.forecast[0].clocks.Kiln.active,true)
+  const active=read(await direct({op:'act',ref:town,action:ignite,tick:timed.tick,revision:0}))
+  assert.equal(active.state.context.time.clocks.Kiln.active,true)
   process.env.MOJULO_ROLES='enabled'
   process.env.MOJULO_TOOL_PACKS='off'
   const guest={userId:'guest',userRole:'privileged',userSpaceId:'other',userGrants:['pack_game']}

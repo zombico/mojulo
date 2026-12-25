@@ -1,0 +1,36 @@
+{
+  "regions":{"Quay":"place","Kilnhouse":"place","Market":"place","Desk":"river"},
+  "links":[["Quay","Kilnhouse"],["Quay","Market"],["Market","Desk"]],
+  "resident":"Iva",
+  "inhabitants":{
+    "Iva":{"at":"Quay","has":[]},
+    "Ren":{"at":"Quay","has":["signals"]},
+    "Bea":{"at":"Quay","has":["signals"]},
+    "Apprentice":{"at":"Kilnhouse","has":["glazing"]}
+  },
+  "capabilities":["signals","glazing"],
+  "teachers":[
+    {"from":"Ren","to":"Iva","skill":"signals"},
+    {"from":"Bea","to":"Iva","skill":"signals"},
+    {"from":"Apprentice","to":"Iva","skill":"glazing"}
+  ],
+  "laws":[
+    {"at":"Market","on":"enter","requires":"duty:Watch:Ren"},
+    {"at":"Kilnhouse","on":"enter","requires":"phase:Kiln:Firing"},
+    {"at":"Desk","on":"river","requires":"signals"}
+  ],
+  "time":{
+    "sun":{"phases":["Dawn","Day","Dusk","Night"],"every":2},
+    "moons":{
+      "Kiln":{"startAt":"Quay","parent":"Sun","during":["Dawn","Day","Dusk"],"phases":["Firing","Cooling"],"every":2},
+      "Bench":{"parent":"Kiln","during":["Firing"],"phases":["Glaze","Rest"],"every":1}
+    },
+    "wake":{
+      "Ren":{"clock":"Sun","during":["Dawn","Day"]},
+      "Bea":{"clock":"Sun","during":["Dusk","Night"]},
+      "Apprentice":{"clock":"Bench","during":["Glaze"]}
+    },
+    "duties":{"Watch":["Ren","Bea"]}
+  },
+  "edition":"long"
+}

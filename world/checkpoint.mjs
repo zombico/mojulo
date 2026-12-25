@@ -1,3 +1,4 @@
+import {validateCounters} from './time.mjs'
 import {constitute} from './constitution.mjs'
 import {channel} from './turn.mjs'
 export const format='mojulo-local-1'
@@ -5,6 +6,7 @@ export const has=(d,kind)=>Object.values(d.regions).includes(kind)
 export function validate(data){
   const {definition:d,tick,at,who,learned,walk,authorRevision,guidedSteps,bell,desk}=data
   constitute(d)
+  validateCounters(d,data.clocks,tick)
   const count=(x,max)=>Number.isSafeInteger(x)&&x>=0&&x<=max
   if(data.format!==format||!count(tick,24)||!count(authorRevision,Number.MAX_SAFE_INTEGER-1)||
     !Object.hasOwn(d.regions,at)||typeof who!=='string'||!who||
