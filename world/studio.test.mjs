@@ -130,6 +130,11 @@ try {
   assert.match(q.facts.textContent,/signals, dispatch/)
   assert.match(q.status.textContent,/Revision 3.*Turn 4/)
   assert.deepEqual(JSON.parse(q.draft.value),changed)
+  const ferry=await page(route)
+  ferry.name.value=ferry.template.value='ferry'
+  await ferry.create.onsubmit({preventDefault(){}})
+  await ferry.actions.children.find(b=>b.textContent==='Let Iva decide').onclick()
+  assert.match(ferry.attention.textContent,/Walk to East/)
   const wharf=await page(route)
   wharf.name.value='wharf'
   wharf.template.value='wharf'

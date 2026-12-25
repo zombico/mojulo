@@ -1,4 +1,4 @@
-# Prime World runtime · Phase 06C
+# Prime World runtime · Phase 10
 
 From the repository root with Node 24 and Python 3.12 (python3 or PYTHON), run
 
@@ -209,3 +209,61 @@ Create a wharf save and run `node world/stand.test.mjs` to check the H18
 measurements, body changes, training, contact and echo. See the
 [consumer guide](../packages/world-runtime/README.md) for the constitution
 and the [Wharf definition](wharf.json) for an example.
+
+## Phase 10 · What is worth a turn?
+
+Run `node world/attention.test.mjs` or create **Ferry watch** in Studio.
+At the Desk, Iva can walk the Footpath for 2. Flow decides whether she
+can justify East (6) or West (10). Her prior gives East probability 0.6
+and West 0.4. Asking costs one turn valued at 1. The expected improvement
+is 0.6 × 6 + 0.4 × 10 − 1 − 2 = 4.6. Ren cares about Keeper instead.
+
+    node world/cli.mjs /tmp/ferry create ferry
+    node world/cli.mjs /tmp/ferry perspective Iva
+    node world/cli.mjs /tmp/ferry attend Iva
+    node world/cli.mjs /tmp/ferry attend Iva
+    node world/cli.mjs /tmp/ferry turn W
+    node world/cli.mjs /tmp/ferry offer W
+    node world/cli.mjs /tmp/ferry attend Iva
+    node world/cli.mjs /tmp/ferry walk West
+
+The second attend declines for free. At T3 the old observation still permits
+East, but another reading is worth 0.6 in expectation. The new W observation
+replaces E and changes the entry laws' results. Walking remains a separate choice.
+
+### Authoring an attention policy
+
+See [ferry.json](ferry.json). Each optional attention entry names an inhabitant
+and supplies an observation budget, a price per turn in the same units as
+route values, a freshness interval in turns since the original witness,
+destination uses with inclusive arrival deadlines, and explicit normalized
+priors over every answer to each candidate SATI question. An omitted question
+can still be asked manually. Its observation counts against the same lifetime
+budget. Teaching spends a world turn and transfers evidence without charging
+the recipient for another observation. Edits retain previous spending.
+Limits per world are 16 policies, each with up to 32 destinations, 16 questions
+and 32 answers per question. Values and prices range from 0 to 1,000,000.
+World time and observation budgets range from 0 to 24 turns.
+
+- **Gravity** follows entry laws from valued adjacent destinations back to
+  evidence that this inhabitant could obtain for the resident's next crossing.
+- **Manufactured Ignorance** limits the planner to that inhabitant's evidence,
+  declared alternatives, public requirements, time and physical constraints.
+  Unknown prerequisites stay unsatisfied. The operator can inspect the whole
+  world. A perspective is a decision view, not an access control boundary.
+- **Yoniso Manasikara** compares the best available crossing, stopping, and
+  (in timed worlds) waiting one turn, against each possible observation followed
+  by the best feasible crossing. Zawarudo projects the next moment. A probe
+  must change a possible choice and have positive net value. Equal scores
+  follow declaration order. This is one-step planning with authored priors.
+- **KAR** records automatic and manual observations in SATI. Coverage counts
+  distinct sampled questions among current priors. Accuracy scores unique
+  most probable answers, excluding ties. Redundancy counts unchanged repeats
+  in the same scope over all direct observations. Empty rates are null.
+  Forecast and actual are net changes in available opportunity, measured
+  before travel. A receipt cannot prove that the inhabitant took the route.
+  Imported receipts are structurally checked, and depend on save provenance.
+
+For the local prime_world MCP tool use `{"op":"perspective","ref":"ferry","who":"Iva"}`
+and then `{"op":"act","ref":"ferry","tick":0,"revision":0,"action":{"op":"attend","who":"Iva"}}`
+with current clocks. Act returns the operator view. Older definitions need no migrations.

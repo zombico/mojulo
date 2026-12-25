@@ -4,7 +4,7 @@ An ESM library for trusted local Node.js applications. Requires Node 24 or later
 
 Install the local archive from your project directory.
 
-    npm install --offline ./mojulo-world-runtime-4.0.0-alpha.8.tgz
+    npm install --offline ./mojulo-world-runtime-4.0.0-alpha.9.tgz
 
 Save this example as start.mjs and run node start.mjs once in a new directory.
 
@@ -249,3 +249,21 @@ All human inhabitants in Mojulo procedural simulations are fictional.
 Their identities, circumstances, relationships and appearances are procedurally
 generated. Any resemblance to an actual person, living or dead, is coincidental
 and unintended.
+
+## Phase 10 · Ferry watch (alpha.9)
+
+    mojulo-world ferry create ferry
+    mojulo-world ferry perspective Iva
+    mojulo-world ferry attend Iva
+    mojulo-world ferry export Ferry-Watch.html
+
+Or use `createWorld(directory, ferryWorld())`, `world.perspective('Iva')`
+and `world.act({op:'attend',who:'Iva'})`. The browser session has the
+same methods with asynchronous actions. Inspect the ferry definition to
+author budgets, turn prices, evidence freshness, destination values, arrival
+deadlines and prior probabilities. The planner considers one investigation
+and one adjacent crossing. It commits only a worthwhile observation. If it
+declines, gas and evidence stay unchanged. Manual observations also count.
+KAR records predicted and observed changes in available route value, along
+with coverage, accuracy and unchanged repeats. Full inspection and action
+responses remain operator views. Use alpha.9 or later for attention saves.

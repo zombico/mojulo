@@ -1,0 +1,22 @@
+{
+  "regions":{"Desk":"river","East":"place","West":"place","Footpath":"place","Loft":"place"},
+  "links":[["Desk","East"],["Desk","West"],["Desk","Footpath"],["Desk","Loft"]],
+  "resident":"Iva",
+  "inhabitants":{"Iva":{"at":"Desk","has":[]},"Ren":{"at":"Desk","has":[]}},
+  "capabilities":[],"teachers":[],
+  "inquiries":{"Flow":{"at":"Desk","read":"water"},"Keeper":{"at":"Desk","read":"keeper"}},
+  "laws":[
+    {"at":"East","on":"enter","requires":"believes:Iva:Flow:E"},
+    {"at":"West","on":"enter","requires":"believes:Iva:Flow:W"},
+    {"at":"Loft","on":"enter","requires":"believes:Ren:Keeper:W"}
+  ],
+  "attention":{
+    "Iva":{"budget":2,"price":1,"fresh":2,
+      "uses":[{"to":"East","value":6,"deadline":8},{"to":"West","value":10,"deadline":8},{"to":"Footpath","value":2,"deadline":24}],
+      "priors":{"Flow":{"E":0.6,"W":0.4},"Keeper":{"E":0.5,"W":0.5}}},
+    "Ren":{"budget":1,"price":1,"fresh":2,
+      "uses":[{"to":"Loft","value":8,"deadline":8},{"to":"Footpath","value":2,"deadline":24}],
+      "priors":{"Flow":{"E":0.6,"W":0.4},"Keeper":{"E":0.5,"W":0.5}}}
+  },
+  "edition":"long"
+}

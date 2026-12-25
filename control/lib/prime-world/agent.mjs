@@ -17,7 +17,7 @@ async function runtime() {
   }
 }
 
-async function run(root, {op, ref, template, definition, tick, revision, action, actions}) {
+async function run(root, {op, ref, template, definition, tick, revision, action, actions, who}) {
   const api = await runtime()
   if (op === 'list') {
     const refs = existsSync(root) ? readdirSync(root, {withFileTypes:true})
@@ -29,7 +29,7 @@ async function run(root, {op, ref, template, definition, tick, revision, action,
   const dir = join(root, ref)
   if (existsSync(dir) && !lstatSync(dir).isDirectory()) throw Error('Invalid world directory')
   const world = op === 'create'
-    ? api.createWorld(dir, definition ?? (template === 'wharf' ? api.wharfWorld() : template === 'school' ? api.schoolWorld() : template === 'living' ? api.livingWorld() : template === 'prime' ? api.primeWorld() : api.harbourWorld()))
+    ? api.createWorld(dir, definition ?? (template === 'ferry' ? api.ferryWorld() : template === 'wharf' ? api.wharfWorld() : template === 'school' ? api.schoolWorld() : template === 'living' ? api.livingWorld() : template === 'prime' ? api.primeWorld() : api.harbourWorld()))
     : api.openWorld(dir)
   if (op === 'edit' || op === 'act') {
     if (tick !== world.current.tick || revision !== world.revision)
@@ -37,6 +37,7 @@ async function run(root, {op, ref, template, definition, tick, revision, action,
     if (op === 'edit') world.edit(definition)
     else world.act(action)
   }
+  if(op==='perspective')return {ref,tick:world.current.tick,revision:world.revision,perspective:world.perspective(who)}
   const state = world.current
   return {ref,...(op==='preview'?{forecast:world.preview(actions)}:{}), tick:state.tick, revision:world.revision, state,
     ...(op === 'act' ? {} : {definition:world.constitution}),

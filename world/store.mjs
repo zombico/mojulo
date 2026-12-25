@@ -126,10 +126,11 @@ export function runWorld(root, c, execute, definition, decode) {
       }
     }
     const result = execute(s, edit)
+    const unchanged=c.op==='attend'&&c.tick===s.tick
     if (init) {
       db.prepare("INSERT INTO constitution VALUES (1,?, '[]')").run(JSON.stringify(s.definition))
       db.prepare('INSERT INTO resident VALUES (1,0,?,?,?)').run(s.at,s.b ? basename(s.b) : null,s.r ? basename(s.r) : null)
-    } else if (c.op !== 'look' && c.op !== 'edit') {
+    } else if (!unchanged && c.op !== 'look' && c.op !== 'edit') {
       if (c.op==='learn') db.prepare('UPDATE constitution SET learned=?').run(JSON.stringify(s.learned))
       db.prepare('UPDATE resident SET tick=?,at=?,b=?,r=?')
         .run(s.tick,s.at,s.b ? basename(s.b) : null,s.r ? basename(s.r) : null)
@@ -138,9 +139,9 @@ export function runWorld(root, c, execute, definition, decode) {
           .run(s.walk.length-1,s.walk.at(-1),Number(c.op === 'pilot'))
       }
     }
-    if(c.op!=='look'){
+    if(!unchanged&&c.op!=='look'){
       if(s.physical)saveBody(db,s.physical)
-      if(s.memory)saveEvidence(db,['observe','teach'].includes(c.op)?[s.memory.at(-1)]:[])
+      if(s.memory)saveEvidence(db,['attend','observe','teach'].includes(c.op)?[s.memory.at(-1)]:[])
       else if(evidence)db.exec('DROP TABLE evidence')
       if(s.clocks)saveClocks(db,s.clocks)
       else if(timed)db.exec('DROP TABLE local_clocks')

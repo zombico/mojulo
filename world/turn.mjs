@@ -1,3 +1,4 @@
+import {attention,perspective,receipt} from './attention.mjs'
 import {requirePhysical,reconcile,applyBody} from './stand.mjs'
 import {record} from './sati.mjs'
 import {counters,advance} from './time.mjs'
@@ -12,7 +13,7 @@ function check(test,message='Invalid command'){
   if(!test) throw Error(message)
 }
 export function validateCommand(c){
-  const fields={fit:['tick','who','body'],ring:['tick','who'],train:['tick','who','from','skill'],observe:['tick','who','question'],teach:['tick','from','to','question'],wait:['tick'],start:['tick','clock'],edit:['tick','definition'],learn:['tick','from','skill'],look:[],init:[],walk:['tick','to'],step:['tick','to'],review:['tick'],
+  const fields={attend:['tick','who'],fit:['tick','who','body'],ring:['tick','who'],train:['tick','who','from','skill'],observe:['tick','who','question'],teach:['tick','from','to','question'],wait:['tick'],start:['tick','clock'],edit:['tick','definition'],learn:['tick','from','skill'],look:[],init:[],walk:['tick','to'],step:['tick','to'],review:['tick'],
                 river:['tick','cmd'],pilot:['tick']}
   check(typeof c?.op==='string' && Object.hasOwn(fields,c.op))
   const keys=['look','init'].includes(c.op)?fields[c.op]:[...fields[c.op],'expectedRevision']
@@ -87,7 +88,9 @@ function view(s,bridge,river,local){
            guidedSteps:s.program?.runs??0}
   }
   if(context.kind==='river') local ??= river(s.r,{op:'read'})
-  return {ok:true,tick,gas:24-tick,at,who,local,context}
+  const state={ok:true,tick,gas:24-tick,at,who,local,context}
+  if(s.definition.attention)context.attention=attention(s.definition,state)
+  return state
 }
 function change(edit,s,c,bridge,river){
   if(c.op==='init'){
@@ -95,6 +98,15 @@ function change(edit,s,c,bridge,river){
     if(s.r) river(s.r,{op:'init',request:'W',linked:true})
     if(Object.values(s.definition.regions).includes('violet')) channel(s.walk,s.definition.edition)
     return view(s,bridge,river)
+  }
+  const automatic=c.op==='attend'
+  let plan
+  if(automatic||c.op==='observe'&&Object.hasOwn(s.definition.attention??{},c.who)){
+    const state=view(s,bridge,river)
+    plan=perspective(state,c.who)
+    if(automatic&&!plan.question)return state
+    check(plan.kar.remaining>0,'Observation budget exhausted')
+    if(automatic)c={op:'observe',who:c.who,question:plan.question}
   }
   let local
   const kind=s.definition.regions[s.at]
@@ -106,6 +118,7 @@ function change(edit,s,c,bridge,river){
     applyBody(s,c,here)
   }else if(c.op==='observe'||c.op==='teach'){
     record(s,c,view(s,bridge,river),travelBlock)
+    if(plan)receipt(plan,s.memory.at(-1),automatic)
   }else if(c.op==='wait'||c.op==='start'){
     check(here.time,'No temporal constitution')
   }else if(c.op==='walk'){
@@ -143,7 +156,7 @@ export function executeTurn(s,c,edit,project,bridge,river){
     }
     if(c.op!=='init'){
       check(c.tick===s.tick,'Stale tick')
-      check(s.tick<24,'Out of gas')
+      check(c.op==='attend'||s.tick<24,'Out of gas')
     }
     return snapshot(change(edit,s,c,bridge,river))
 }

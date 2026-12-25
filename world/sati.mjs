@@ -3,7 +3,7 @@ const own=Object.hasOwn
 const id=x=>typeof x==='string'&&/^[A-Za-z][A-Za-z0-9_-]{0,63}$/.test(x)
 function check(ok){if(!ok)throw Error('Invalid evidence or inquiry')}
 const clock=(d,k)=>k==='Sun'?d.time?.sun:d.time&&own(d.time.moons,k)?d.time.moons[k]:null
-function answers(d,q){
+export function answers(d,q){
   const [kind,name]=q.read.split(':')
   if(kind==='phase')return clock(d,name).phases
   if(kind==='duty')return d.time.duties[name]
@@ -30,7 +30,7 @@ export function knowledgeLaw(d,key){
   return kind==='believes'&&!rest.length&&id(who)&&own(d.inhabitants,who)&&id(k)&&
     own(d.inquiries,k)&&answers(d,d.inquiries[k]).includes(value)
 }
-function scope(q,time){
+export function scope(q,time){
   if(!q.scope)return '*'
   const c=time.clocks[q.scope]
   return c.active?c.phase:null
@@ -59,11 +59,17 @@ export function validateMemory(d,events,tick,revision){
   const latest=new Map()
   let last=0,rev=0
   for(const [i,e] of events.entries()){
-    check(e&&Object.keys(e).length===12&&e.id===i&&Number.isInteger(e.turn)&&e.turn>last&&e.turn<=tick&&
+    check(e&&Object.keys(e).length===12+Number(own(e,"kar"))&&e.id===i&&Number.isInteger(e.turn)&&e.turn>last&&e.turn<=tick&&
       Number.isInteger(e.revision)&&e.revision>=rev&&e.revision<=revision)
     last=e.turn;rev=e.revision
     check(id(e.who)&&own(d.inhabitants,e.who)&&id(e.question)&&own(d.inquiries,e.question))
     const q=d.inquiries[e.question]
+    if(own(e,'kar')){
+      const r=e.kar
+      check(e.kind==='observe'&&r&&Object.keys(r).length===5&&r.cost===1&&typeof r.automatic==='boolean'&&
+        Number.isFinite(r.forecast)&&Number.isFinite(r.actual)&&Math.abs(r.forecast)<=2e6&&Math.abs(r.actual)<=2e6&&
+        (r.predicted===null||answers(d,q).includes(r.predicted)))
+    }
     check(answers(d,q).includes(e.value)&&id(e.at)&&own(d.regions,e.at))
     check(q.scope?clock(d,q.scope).phases.includes(e.scope):e.scope==='*')
     const key=slot(e.who,e.question,e.scope),prior=latest.get(key)
@@ -141,5 +147,9 @@ export function notebook(state,d){
       (b.revised?' · revised':'')+' · '+(b.from?'via '+b.from:'observed')+' · T'+b.observedTurn).join('\n'),
     question:grouped(k.byQuestion),witness:grouped(k.byWitness)
   }
-  return {views,choices:options(state,d)}
+  return {views,choices:options(state,d).map(choice=>{
+    const {op,who}=choice.action
+    return op==='observe'&&state.context.attention?.[who]?.kar?.remaining===0?
+      {...choice,blocked:'Observation budget exhausted'}:choice
+  })}
 }

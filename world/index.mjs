@@ -1,3 +1,6 @@
+import ferry from './ferry.json' with {type:'json'}
+export const ferryWorld=()=>structuredClone(ferry)
+import {perspective} from './attention.mjs'
 import wharf from './wharf.json' with {type:'json'}
 export const wharfWorld=()=>structuredClone(wharf)
 import school from './school.json' with {type:'json'}
@@ -32,10 +35,11 @@ function session(directory, op, definition) {
       return structuredClone(result.state)
     },
     act(action) {
-      if (!['walk','review','step','pilot','river','learn','wait','start','observe','teach','fit','ring','train'].includes(action?.op)) throw Error('Invalid action')
+      if (!['walk','review','step','pilot','river','learn','wait','start','attend','observe','teach','fit','ring','train'].includes(action?.op)) throw Error('Invalid action')
       result = execute({tick:result.state.tick, ...action, expectedRevision:result.revision})
       return structuredClone(result.state)
     },
+    perspective(who){return perspective(result.state,who)},
     preview(actions){return zawarudo(result.definition,result.state,actions)},
     get constitution() { return structuredClone(result.definition) },
     get revision() { return result.revision },

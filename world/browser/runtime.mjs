@@ -1,3 +1,4 @@
+import {perspective} from '../attention.mjs'
 import {initialBody} from '../stand.mjs'
 import {zawarudo,counters} from '../time.mjs'
 import {bifrost} from '../bifrost.mjs'
@@ -63,8 +64,9 @@ async function session(ref,initial,store=localStorage,locks=navigator.locks){
         const out=executeTurn(s,c,k=>k,project,(_,cmd)=>bellService(s,cmd),(_,cmd)=>river(s,cmd))
         const {definition,authorRevision,tick,at,who,learned,walk,guidedSteps,bell,desk}=s
         const next=JSON.stringify({format,...(s.physical?{physical:s.physical}:{}),...(s.memory?{memory:s.memory}:{}),...(s.clocks?{clocks:s.clocks}:{}),definition,authorRevision,tick,at,who,learned,walk,guidedSteps,bell,desk})
-        if(seed||c.op!=='look')store.setItem(key,next)
-        seen=seed||c.op!=='look'?next:raw
+        const write=seed||c.op!=='look'&&!(c.op==='attend'&&tick===c.tick)
+        if(write)store.setItem(key,next)
+        seen=write?next:raw
         return out
       })
       return structuredClone(result.state)
@@ -73,6 +75,7 @@ async function session(ref,initial,store=localStorage,locks=navigator.locks){
   await run({op:'look'},initial)
   return {
     get current(){return structuredClone(result.state)},
+    perspective(who){return perspective(result.state,who)},
     preview(actions){return zawarudo(result.definition,result.state,actions)},
     get constitution(){return structuredClone(result.definition)},
     get revision(){return result.revision},
@@ -80,7 +83,7 @@ async function session(ref,initial,store=localStorage,locks=navigator.locks){
     checkpoint(){return JSON.parse(seen)},
     look:()=>run({op:'look'}),
     async act(action){
-      if(!['walk','review','step','pilot','river','learn','wait','start','observe','teach','fit','ring','train'].includes(action?.op))throw Error('Invalid action')
+      if(!['walk','review','step','pilot','river','learn','wait','start','attend','observe','teach','fit','ring','train'].includes(action?.op))throw Error('Invalid action')
       return run({tick:result.state.tick,...structuredClone(action),expectedRevision:result.revision})
     },
     async edit(input){

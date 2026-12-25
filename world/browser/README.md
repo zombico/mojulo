@@ -134,3 +134,12 @@ Try Short, OneHand and Full. Compare the measured reach and the pilot button.
 Ring as Iva with each fit at Slip and inspect the echo before spending another
 turn. Pilot with Full. Save playable HTML with any fit to bring the training
 and current body back into the studio. All inhabitants are fictional.
+
+## Ferry watch
+
+Create Ferry watch and choose **Let Iva decide**. Her plan changes from
+investigating Flow to walking East. Turn the water west and offer to W,
+then let her decide again. Her second reading opens West. Ren independently
+values Keeper. Save the HTML and import it to resume with the remaining
+budget, evidence and KAR history. The Studio and standalone pages are
+operator views. Use `w.perspective('Iva')` for just Iva's plan.

@@ -1,3 +1,5 @@
+import ferry from '../ferry.json' with {type:'json'}
+import {attentionSummary} from '../attention.mjs'
 import wharf from '../wharf.json' with {type:'json'}
 import {bodySummary,physicalBlock} from '../stand.mjs'
 import {notebook} from '../sati.mjs'
@@ -36,6 +38,10 @@ function actions({embodiment,time,resident,kind,teachers,exits,local,gas,terrain
     b.onclick=()=>run(async()=>{await w.act(action);await draw(label)})
     el('actions').append(b)
   }
+  const plans=Object.values(w.current.context.attention??{})
+  el('attention').hidden=!plans.length
+  el('attention').textContent=plans.map(attentionSummary).join('\n\n')
+  for(const plan of plans)if(plan.question)add('Let '+plan.who+' decide',{op:'attend',who:plan.who})
   el('bodyPanel').hidden=!embodiment
   if(embodiment)show('bodyText',bodySummary(embodiment))
   const book=notebook(w.current,w.constitution)
@@ -43,7 +49,7 @@ function actions({embodiment,time,resident,kind,teachers,exits,local,gas,terrain
   if(book){
     el('group').onchange=()=>show('notes',book.views[el('group').value||'beliefs']||'No observations yet.')
     el('group').onchange()
-    for(const choice of book.choices)add(choice.label,choice.action)
+    for(const choice of book.choices)add(choice.label,choice.action,choice.blocked)
   }
   el('clocks').hidden=el('rhythm').hidden=!time
   el('clocks').replaceChildren()
@@ -122,7 +128,7 @@ async function enter(name,open){
   await draw('Saved locally')
 }
 el('load').onclick=()=>run(()=>enter(el('saves').value,openWorld))
-el('create').onclick=()=>run(()=>enter(el('name').value,id=>createWorld(id,[harbour,primeWorld(),living,school,wharf][el('template').selectedIndex??0])))
+el('create').onclick=()=>run(()=>enter(el('name').value,id=>createWorld(id,[harbour,primeWorld(),living,school,wharf,ferry][el('template').selectedIndex??0])))
 el('import').onclick=()=>el('file').click()
 el('file').onchange=()=>run(async()=>{
   const file=el('file').files[0]

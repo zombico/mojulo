@@ -9,7 +9,7 @@ import {fileURLToPath} from 'node:url'
 import {join} from 'node:path'
 import vm from 'node:vm'
 import {resolveObjectURL} from 'node:buffer'
-import {createWorld,wharfWorld,schoolWorld,livingWorld} from '../index.mjs'
+import {createWorld,ferryWorld,wharfWorld,schoolWorld,livingWorld} from '../index.mjs'
 import {exportHTML} from '../standalone.mjs'
 
 // Execute only the exported script and its embedded blob graph. No fetch,
@@ -114,6 +114,16 @@ if(process.argv[3]==='studio'){
   resumed.act({op:'walk',to:'Garden'})
   assert.throws(()=>importWorld(dest,played),/Already/)
   assert.equal(checkpoint(path).tick,0)
+  const ferry=join(root,'ferry')
+  const watch=createWorld(ferry,ferryWorld())
+  const sailor=await play(exportHTML(ferry))
+  await sailor.click('Let Iva decide')
+  assert.match(sailor.nodes.attention.textContent,/Observed gain 3/)
+  const resumedWatch=importWorld(join(root,'watch'),await sailor.save())
+  watch.act({op:'attend',who:'Iva'})
+  assert.deepEqual(resumedWatch.perspective('Iva'),watch.perspective('Iva'))
+  resumedWatch.act({op:'walk',to:'East'})
+
   const wharf=join(root,'wharf')
   const fitted=createWorld(wharf,wharfWorld())
   fitted.act({op:'review'})
