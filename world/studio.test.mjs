@@ -1,0 +1,109 @@
+// Run with Node 24 from either repository root or control/. Uses a temporary studio database path.
+import assert from 'node:assert/strict'
+import { mkdtempSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { fileURLToPath } from 'node:url'
+import { createServer } from 'node:http'
+import { once } from 'node:events'
+import { runInNewContext } from 'node:vm'
+import { GET, POST } from '../control/app/prime-world/route.js'
+import { runWithScope } from '../control/lib/roles/scope.js'
+import { createSessionToken } from '../control/lib/auth/session.js'
+import { openWorld } from './index.mjs'
+
+const cwd=process.cwd(),root=mkdtempSync(tmpdir()+'/studio-')
+process.chdir(fileURLToPath(new URL('../control/',import.meta.url)))
+process.env.SQLITE_PATH=root+'/test.db'
+delete process.env.CONTROL_PLANE_USER
+delete process.env.CONTROL_PLANE_PASSWORD
+const server=createServer(async(req,res)=>{
+  const input=[]
+  for await(const b of req)input.push(b)
+  const request=new Request(base+req.url,{method:req.method,headers:req.headers,
+    body:req.method==='POST'?Buffer.concat(input):undefined})
+  const result=await (req.method==='GET'?GET:POST)(request)
+  res.writeHead(result.status,Object.fromEntries(result.headers))
+  res.end(Buffer.from(await result.arrayBuffer()))
+})
+server.listen(0,'127.0.0.1')
+await once(server,'listening')
+const base='http://127.0.0.1:'+server.address().port
+const route=base+'/prime-world'
+const post=(data,origin=base)=>fetch(route,{method:'POST',headers:{origin,'x-prime-world':'studio','content-type':'application/json'},body:JSON.stringify(data)})
+
+try {
+  assert.equal((await post({op:'list'},'https://invalid.example')).status,403)
+  assert.equal((await post({op:'create',ref:'../escape'})).status,400)
+  assert.equal((await runWithScope({spaceId:'other'},()=>GET({}))).status,403)
+  process.env.CONTROL_PLANE_USER='operator'
+  process.env.CONTROL_PLANE_PASSWORD='test-only'
+  for(const role of ['admin','delegate']){
+    const token=await createSessionToken('test-only',{claims:{r:role}})
+    assert.equal((await GET({cookies:{get:()=>({value:token})}})).status,role==='admin'?200:403)
+  }
+  delete process.env.CONTROL_PLANE_USER
+  const html=await (await fetch(route)).text()
+  // Minimal DOM adapter to exercise the exact embedded module and controls.
+  const script=html.split('<script type="module">')[1].split('</script>')[0]
+  async function page(href){
+    const element=()=>({value:'',children:[],replaceChildren(...items){this.children=items},append(x){this.children.push(x)}})
+    const elements=Object.fromEntries([...html.matchAll(/ id="([^"]+)"/g)].map(m=>[m[1],element()]))
+    const document={body:{classList:{add(){},remove(){}}},getElementById:id=>elements[id],createElement:element}
+    const context={document,window:{},location:{href},history:{replaceState(){}},confirm:()=>true,
+      Option:class {},URL,Blob,fetch:(path,options)=>fetch(base+path,options)}
+    await runInNewContext('(async()=>{'+script+'})()',context)
+    return elements
+  }
+  const p=await page(route)
+  p.name.value='harbour'
+  await p.create.onsubmit({preventDefault(){}})
+  const button=label=>p.actions.children.find(b=>b.textContent.startsWith(label))
+  assert.ok(button('Walk to Tower').disabled)
+  const stale={ref:'harbour',tick:0,revision:0}
+  p.toggle.onclick()
+  await p.apply.onclick()
+  assert.equal(button('Walk to Tower').disabled,false)
+  assert.match(p.status.textContent,/Revision 1.*Turn 0/)
+  assert.equal((await post({...stale,op:'act',action:{op:'walk',to:'Tower'}})).status,409)
+  p.toggle.onclick()
+  await p.apply.onclick()
+  assert.ok(button('Walk to Tower').disabled)
+  await button('Learn signals').onclick()
+  assert.equal(button('Walk to Tower').disabled,false)
+  assert.match(p.effects.textContent,/Tower:enter/)
+  await button('Walk to Tower').onclick()
+  await button('Learn dispatch').onclick()
+  const sibling=await page(route)
+  sibling.name.value='second'
+  await sibling.create.onsubmit({preventDefault(){}})
+  await sibling.actions.children.find(b=>b.textContent.startsWith('Learn signals')).onclick()
+  for (const label of ['Walk to Tower','Learn dispatch','Walk to Desk','offer W']) {
+    await sibling.actions.children.find(b=>b.textContent.startsWith(label)).onclick()
+  }
+  assert.equal(JSON.parse(sibling.inspect.textContent).state.local.rev,1)
+  assert.equal(JSON.parse(p.inspect.textContent).state.at,'Tower')
+  const changed=JSON.parse(p.draft.value)
+  changed.regions.Garden='place'
+  changed.links.push(['Tower','Garden'])
+  p.draft.value=JSON.stringify(changed)
+  await p.apply.onclick()
+  assert.ok(button('Walk to Garden'))
+  await p.apply.onclick()
+  assert.match(p.status.textContent,/Revision 3.*Turn 3/)
+  const edit={ref:'harbour',op:'edit',definition:changed,tick:3,revision:3}
+  assert.equal((await post({...edit,definition:{...changed,resident:'ghost'}})).status,400)
+  const w=openWorld(root+'/test.db.prime-world/harbour')
+  await button('Walk to Garden').onclick()
+  assert.throws(()=>w.edit(changed),/Stale tick/)
+  assert.equal((await post(edit)).status,409)
+  const q=await page(route+'?ref=harbour')
+  assert.equal(q.where.textContent,'Iva at Garden')
+  assert.match(q.facts.textContent,/signals, dispatch/)
+  assert.match(q.status.textContent,/Revision 3.*Turn 4/)
+  assert.deepEqual(JSON.parse(q.draft.value),changed)
+  console.log('PASS studio HTTP, page module with DOM adapter, edits, privileges and cross-process return')
+} finally {
+  server.close()
+  process.chdir(cwd)
+  rmSync(root,{recursive:true,force:true})
+}

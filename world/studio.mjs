@@ -1,0 +1,31 @@
+// Trusted local child process. Only the studio supplies the save root.
+import { existsSync, readFileSync, readdirSync } from 'node:fs'
+import { join } from 'node:path'
+import { createWorld, openWorld } from './index.mjs'
+
+const valid = ref => typeof ref==='string' && /^[a-z][a-z0-9-]{0,39}$/.test(ref)
+async function studio(root,{op,ref,revision,tick,action,definition,focus,angle}) {
+  const refs=()=>existsSync(root)?readdirSync(root,{withFileTypes:true})
+    .filter(f=>f.isDirectory()&&valid(f.name)&&existsSync(join(root,f.name,'delta.sqlite')))
+    .map(f=>f.name).sort():[]
+  if(op==='list') return {refs:refs()}
+  if(!valid(ref)) throw Error('Use a lowercase name starting with a letter, up to 40 letters, digits or hyphens')
+  const dir=join(root,ref)
+  if(!['create','open','act','edit'].includes(op)) throw Error('Unknown operation')
+  const w=op==='create'?createWorld(dir,JSON.parse(readFileSync(new URL('./harbour.json',import.meta.url)))):openWorld(dir)
+  if(op==='act'||op==='edit') {
+    if(w.revision!==revision || w.current.tick!==tick) throw Error('Stale view. Reload the world before continuing.')
+    if(op==='act') w.act({...action,tick})
+    else w.edit(definition)
+  }
+  const frame=await w.render(op==='open'?{focus,angle}:{})
+  return {refs:refs(),ref,state:w.current,definition:w.constitution,revision:w.revision,
+    trace:w.propagation,svg:frame.svg,exits:frame.world.exits,focus:frame.view.exit?.to}
+}
+try {
+  const request=JSON.parse(readFileSync(0,'utf8'))
+  console.log(JSON.stringify(await studio(process.argv[2],request)))
+} catch(error) {
+  const message=error.code?'Local save unavailable':error.message
+  console.log(JSON.stringify({error:message}))
+}

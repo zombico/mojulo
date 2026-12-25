@@ -321,7 +321,7 @@ function useAgentNote() {
 
 /* ── the page ─────────────────────────────────────────────────────────────── */
 
-export default function WorkshopHome({ authEnabled = false, asNav = false }) {
+export default function WorkshopHome({ primeWorld = false, authEnabled = false, asNav = false }) {
   const t = useTranslations('home');
   // `shallow=1` skips the head artifact and its outcome scan — this page draws
   // counts, not a viewport, and has no reason to pay for either.
@@ -346,6 +346,12 @@ export default function WorkshopHome({ authEnabled = false, asNav = false }) {
         />
 
         <DashboardPlate library={data?.library} />
+        {primeWorld && (
+          <a href="/prime-world" className="flex items-center justify-between border-b border-[color:var(--bay-rail)] px-4 py-5 hover:underline sm:px-6">
+            <strong>Prime World</strong>
+            <span>Enter as Iva · Inspect and edit →</span>
+          </a>
+        )}
 
         {/* What is being built, newest first: each project and how far each of its outcomes has come. No heading:
             the cards are the statement. Absent until there is a project. */}

@@ -1,3 +1,4 @@
+import { available } from './prime-world/bridge.mjs';
 import WorkshopHome from '@/components/WorkshopHome';
 import { isAuthEnabled } from '@/lib/auth/session';
 
@@ -15,5 +16,5 @@ import { isAuthEnabled } from '@/lib/auth/session';
  * the wireframe register of the treatment sheet.
  */
 export default function HomePage() {
-  return <WorkshopHome authEnabled={isAuthEnabled()} />;
+  return <WorkshopHome primeWorld={available()} authEnabled={isAuthEnabled()} />;
 }

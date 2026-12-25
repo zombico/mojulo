@@ -57,8 +57,8 @@ export function bifrost() {
     run(execute) {
       trace = {rebuilt:false,dependencies:0,inputs:[],deliveries:0,evaluated:[],changed:[],localRefreshes:0}
       try {
-        const state = execute(update)
-        return {state,trace}
+        const snapshot = execute(update)
+        return {...snapshot,trace}
       } catch (error) {
         index = undefined
         throw error

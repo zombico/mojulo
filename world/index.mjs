@@ -26,7 +26,14 @@ function session(directory, op, definition) {
     },
     act(action) {
       if (!['walk','review','step','pilot','river','learn'].includes(action?.op)) throw Error('Invalid action')
-      result = execute({tick:result.state.tick, ...action})
+      result = execute({tick:result.state.tick, ...action, expectedRevision:result.revision})
+      return structuredClone(result.state)
+    },
+    get constitution() { return structuredClone(result.definition) },
+    get revision() { return result.revision },
+    edit(input) {
+      result=execute({op:'edit',definition:constitute(input),tick:result.state.tick,
+        expectedRevision:result.revision})
       return structuredClone(result.state)
     },
     render(options) { return manifest(structuredClone(result.state),options) },

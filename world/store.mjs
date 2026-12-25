@@ -52,6 +52,9 @@ export function runWorld(root, c, execute, definition, decode) {
     const saved = !init && version===2 && db.prepare('SELECT * FROM constitution WHERE id=1').get()
     s.definition = init ? definition : version===2 ? decode(saved.definition) : primeWorld()
     s.revision = saved ? saved.definition : JSON.stringify(s.definition)
+    const hasEdits = db.prepare("SELECT 1 FROM sqlite_master WHERE name='author_revision'").get()
+    s.authorRevision = hasEdits ? db.prepare('SELECT revision FROM author_revision').get().revision : 0
+    if (c.op!=='look' && !init && c.expectedRevision!==s.authorRevision) throw Error('Stale revision')
     s.learned = saved ? JSON.parse(saved.learned) : []
     if (!Object.hasOwn(s.definition.regions,s.at)) throw Error('Unknown saved region')
     const steps = db.prepare('SELECT * FROM crossing ORDER BY seq').all()
@@ -85,11 +88,35 @@ export function runWorld(root, c, execute, definition, decode) {
       if (kinds.includes('bellwater')) edit('b')
       if (kinds.includes('river')) edit('r')
     }
+    if (c.op==='edit') {
+      if (!saved) throw Error('Editing requires a version 2 save')
+      if (c.tick!==s.tick) throw Error('Stale tick')
+      const d=c.definition, old=s.definition
+      if (d.resident!==old.resident || d.inhabitants[d.resident].at!==old.inhabitants[old.resident].at)
+        throw Error('Keep the resident and starting region')
+      if (!Object.hasOwn(d.regions,s.at)) throw Error('Keep the occupied region')
+      for (const kind of ['river','violet','bellwater']) {
+        const find = map => Object.keys(map).find(k=>map[k]===kind)
+        if (find(d.regions)!==find(old.regions)) throw Error('Keep existing regional services')
+      }
+      if (s.learned.some(skill=>!d.capabilities.includes(skill)||d.inhabitants[d.resident].has.includes(skill)))
+        throw Error('Keep learned skills separate from initial skills')
+      const raw=JSON.stringify(d)
+      if (raw!==saved.definition) {
+        db.exec('CREATE TABLE IF NOT EXISTS author_revision (revision INTEGER NOT NULL) STRICT')
+        if (!hasEdits) db.exec('INSERT INTO author_revision VALUES (0)')
+        db.exec('UPDATE author_revision SET revision=revision+1')
+        db.prepare('UPDATE constitution SET definition=? WHERE id=1').run(raw)
+        s.definition=d
+        s.revision=raw
+        s.authorRevision++
+      }
+    }
     const result = execute(s, edit)
     if (init) {
       db.prepare("INSERT INTO constitution VALUES (1,?, '[]')").run(JSON.stringify(s.definition))
       db.prepare('INSERT INTO resident VALUES (1,0,?,?,?)').run(s.at,s.b ? basename(s.b) : null,s.r ? basename(s.r) : null)
-    } else if (c.op !== 'look') {
+    } else if (c.op !== 'look' && c.op !== 'edit') {
       if (c.op==='learn') db.prepare('UPDATE constitution SET learned=?').run(JSON.stringify(s.learned))
       db.prepare('UPDATE resident SET tick=?,at=?,b=?,r=?')
         .run(s.tick,s.at,s.b ? basename(s.b) : null,s.r ? basename(s.r) : null)

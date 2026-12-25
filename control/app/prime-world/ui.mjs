@@ -1,0 +1,159 @@
+export const documentHTML=String.raw`<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prime World · Mojulo</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f1e9;color:#142e36;font:16px/1.5 system-ui,sans-serif}
+main,nav{max-width:1320px;margin:auto;padding:0 4vw}nav,.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+nav{padding-block:20px;border-bottom:1px solid #c6cec7;justify-content:space-between}
+a{color:inherit}h1{font:clamp(38px,5vw,68px)/1.1 Georgia;margin:32px 0 16px;letter-spacing:-.04em}
+h2{font:30px Georgia;margin:0 0 14px}h3,small,summary{font:600 13px/1.5 monospace;text-transform:uppercase;letter-spacing:.08em}
+button,input,select,textarea{font:inherit;color:inherit;padding:10px 14px;border:1px solid #9baea8;border-radius:6px;background:#fffcf6;max-width:100%}
+button,summary,select{cursor:pointer}button:hover{background:#e0ede5}button.primary{background:#125a56;color:white;border-color:#125a56}
+button:disabled{opacity:.55;cursor:default}#notice{min-height:1.5em;color:#116760}#notice.bad{color:#962f1d}
+.grid{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(280px,1fr);gap:28px;align-items:start}
+img{width:100%;display:block;border-radius:10px;background:#102631}aside,details{padding:22px;background:#fffdf7;border:1px solid #d7dbd1;border-radius:10px}
+#actions button{display:block;width:100%;text-align:left;margin:8px 0}#facts{white-space:pre-line}
+details{margin:20px auto}textarea,pre{display:block;width:100%;font:14px/1.55 monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+textarea{height:380px;margin:12px 0}#view{margin:12px 0}#status{color:#436669}main{padding-bottom:44px}
+[hidden]{display:none!important}body.busy main{pointer-events:none;opacity:.75}
+@media(max-width:800px){.grid{grid-template-columns:1fr;gap:12px}nav{padding-block:12px}aside,details{padding:14px}}
+</style></head><body>
+<nav><a href="/">← Mojulo studio</a><small>World workshop</small></nav>
+<main><h1>Prime World</h1>
+<div class="row"><form id="create" class="row"><input id="name" aria-label="New world name" pattern="[a-z][a-z0-9\-]{0,39}" maxlength="40" required value="harbour">
+<button class="primary">Enter as Iva</button></form>
+<select aria-label="Saved worlds" id="saves"><option value="">Saved worlds</option></select>
+<button id="reload" hidden>Reload save</button></div>
+<p id="notice" role="status">Loading saved worlds…</p>
+<section id="work" hidden>
+<div class="grid"><div><img id="frame" alt="Current harbour view">
+<div class="row" id="view"><label>Look toward <select id="focus"></select></label>
+<button id="rotate">Rotate view</button><a id="download" download="prime-world.svg">Save frame</a></div>
+<small id="status"></small></div>
+<aside><h2 id="where"></h2><div id="facts"></div><h3>Actions</h3><div id="actions"></div>
+<h3>Last consequence</h3><div id="effects"></div></aside></div>
+<details id="editor"><summary>Inspect and edit constitution</summary>
+<p>Edit the saved rules, links and inhabitants. The current turn and acquired skills stay in place. Keep Iva, her starting region and the RIVER service.</p>
+<div class="row"><button id="toggle">Change tower rule</button><button id="undo">Discard draft</button></div>
+<textarea id="draft" spellcheck="false" aria-label="Constitution JSON"></textarea>
+<button class="primary" id="apply">Apply edit</button><p id="feedback" role="status"></p></details>
+<details><summary>Resident state and propagation</summary><pre id="inspect"></pre></details>
+</section></main>
+<script type="module">
+const $=id=>document.getElementById(id)
+let current,busy=false,angle=32,url,source=''
+const pretty=x=>JSON.stringify(x,null,2)
+const dirty=()=>$('draft').value!==source
+function tell(text,error=false){
+  $('notice').textContent=text
+  $('notice').className=error?'bad':''
+  $('feedback').textContent=text
+}
+function choices(id,values,selected){
+  $(id).replaceChildren(...values.map(v=>new Option(v||'Saved worlds',v)))
+  $(id).value=selected||''
+}
+function draft(){
+  const d=JSON.parse($('draft').value)
+  if(!d||!Array.isArray(d.laws))throw Error('Expected a constitution with a laws array')
+  return d
+}
+function ruleLabel(){
+  try {
+    const d=draft()
+    $('toggle').hidden=!d.regions.Tower||!d.capabilities.includes('signals')
+    $('toggle').textContent=d.laws.some(towerRule)?'Remove signals requirement':'Require signals at Tower'
+  } catch { $('toggle').hidden=true }
+}
+function towerRule(x){return x.at==='Tower'&&x.on==='enter'&&x.requires==='signals'}
+function draw(data){
+  const {state:s,ref,revision,trace,exits,definition}=data
+  const {context:c,local}=s
+  current=data
+  history.replaceState(null,'','?ref='+encodeURIComponent(ref))
+  $('work').hidden=$('reload').hidden=false
+  choices('saves',['',...data.refs],ref)
+  choices('focus',exits.map(e=>e.to),data.focus)
+  $('focus').disabled=!exits.length
+  if(url) URL.revokeObjectURL(url)
+  url=URL.createObjectURL(new Blob([data.svg],{type:'image/svg+xml'}))
+  $('frame').src=$('download').href=url
+  $('frame').alt=c.resident+' at '+s.at+' · '+exits.map(e=>e.to+' '+(e.blocked||'passable')).join(', ')
+  $('where').textContent=c.resident+' at '+s.at
+  $('status').textContent=ref+'  /  Revision '+revision+'  /  Turn '+s.tick+'  /  '+s.gas+' gas'
+  $('facts').textContent='Nearby · '+(c.nearby.join(', ')||'No one')+'\nSkills · '+(c.skills.join(', ')||'None yet')
+  $('actions').replaceChildren()
+  function button(label,action,reason){
+    const b=document.createElement('button')
+    b.textContent=label+(reason?' · '+reason:'')
+    b.disabled=!!reason||!s.gas
+    b.onclick=()=>request({op:'act',action},label)
+    $('actions').append(b)
+  }
+  for(const t of c.lessons) if(!c.skills.includes(t.skill))
+    button('Learn '+t.skill+' from '+t.from,{op:'learn',from:t.from,skill:t.skill},c.requirements[s.at+':learn'])
+  for(const e of exits)button('Walk to '+e.to,{op:'walk',to:e.to},e.blocked)
+  if(c.kind==='river'){
+    for(const side of ['W','E']) for(const op of ['offer','accept','turn']){
+      const cmd={op,rev:local.rev,[op==='accept'?'by':'to']:side}
+      button(op+' '+side,{op:'river',cmd},c.requirements[s.at+':river'])
+    }
+  }
+  $('effects').textContent=trace.changed.length?'Updated '+trace.changed.join(', '):
+    (trace.rebuilt?'Loaded the saved rules.':'Turn '+s.tick+' · '+s.at)
+  $('inspect').textContent=pretty({state:s,propagation:trace})
+  $('draft').value=source=pretty(definition)
+  ruleLabel()
+}
+async function request(cmd,label){
+  if(busy)return
+  if(cmd.op!=='edit'&&dirty()&&!confirm('Discard your unsaved constitution edit?')){
+    $('saves').value=current.ref
+    return
+  }
+  busy=true
+  document.body.classList.add('busy')
+  $('draft').readOnly=true
+  try{
+    const response=await fetch('/prime-world',{method:'POST',headers:{'Content-Type':'application/json','X-Prime-World':'studio'},
+      body:JSON.stringify({ref:current?.ref,tick:current?.state.tick,revision:current?.revision,...cmd})})
+    const data=await response.json()
+    if(!response.ok)throw Error(data.error||'Could not load the world')
+    if(cmd.op==='list'){
+      choices('saves',['',...data.refs],'')
+      tell('Name a new harbour or choose a saved world. Each action saves automatically.')
+      return
+    }
+    if(cmd.op==='edit'&&current.revision===data.revision)label='No changes'
+    angle=cmd.angle??32
+    draw(data)
+    tell(label+' · '+data.ref+' saved at turn '+data.state.tick)
+  }catch(e){
+    $('saves').value=current?.ref||''
+    if(current)$('focus').value=current.focus||''
+    tell(e.message,true)
+  } finally {busy=false;document.body.classList.remove('busy');$('draft').readOnly=false}
+}
+$('create').onsubmit=e=>{e.preventDefault();return request({op:'create',ref:$('name').value},'Entered as Iva')}
+$('saves').onchange=e=>{if(e.target.value)request({op:'open',ref:e.target.value},'Returned')}
+$('reload').onclick=()=>request({op:'open'},'Reloaded')
+$('focus').onchange=()=>request({op:'open',focus:$('focus').value,angle},'View updated')
+$('rotate').onclick=()=>request({op:'open',focus:$('focus').value||undefined,angle:angle+45},'View updated')
+$('draft').oninput=ruleLabel
+$('undo').onclick=()=>{$('draft').value=source;ruleLabel();tell('Draft discarded')}
+$('toggle').onclick=()=>{
+  try {
+    const d=draft()
+    if(d.laws.some(towerRule))d.laws=d.laws.filter(x=>!towerRule(x))
+    else d.laws.push({at:'Tower',on:'enter',requires:'signals'})
+    $('draft').value=pretty(d)
+    ruleLabel()
+    tell('Draft changed. Apply edit to save it.')
+  }catch(e){tell(e.message,true)}
+}
+$('apply').onclick=()=>{try{return request({op:'edit',definition:draft()},'Constitution updated')}catch(e){tell(e.message,true)}}
+window.onbeforeunload=e=>{if(dirty()){e.preventDefault();e.returnValue=''}}
+const ref=new URL(location.href).searchParams.get('ref')
+await request({op:'list'})
+if(ref)await request({op:'open',ref},'Returned')
+</script></body></html>`

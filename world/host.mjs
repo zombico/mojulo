@@ -106,19 +106,24 @@ function change(edit,s,c){
   return view(s,local)
 }
 export function dispatch(directory,c,definition,project,decode){
-  const fields={learn:['tick','from','skill'],look:[],init:[],walk:['tick','to'],step:['tick','to'],review:['tick'],
+  const fields={edit:['tick','definition'],learn:['tick','from','skill'],look:[],init:[],walk:['tick','to'],step:['tick','to'],review:['tick'],
                 river:['tick','cmd'],pilot:['tick']}
   check(typeof c?.op==='string' && Object.hasOwn(fields,c.op))
-  const keys=fields[c.op]
+  const keys=['look','init'].includes(c.op)?fields[c.op]:[...fields[c.op],'expectedRevision']
   check(Object.keys(c).length===1+keys.length && keys.every(k=>Object.hasOwn(c,k)))
   return runWorld(directory,c,(s,edit)=>{
     s.project=project
-    if(c.op==='look') return view(s)
+    const snapshot = state => ({state,definition:s.definition,revision:s.authorRevision})
+    if(c.op==='look'||c.op==='edit') {
+      if (c.op==='edit' && Object.values(s.definition.regions).includes('violet'))
+        channel(s.walk,s.definition.edition)
+      return snapshot(view(s))
+    }
     if(c.op!=='init'){
       check(c.tick===s.tick,'Stale tick')
       check(s.tick<24,'Out of gas')
     }
-    return change(edit,s,c)
+    return snapshot(change(edit,s,c))
   },definition,decode)
 }
 

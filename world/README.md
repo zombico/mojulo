@@ -1,4 +1,4 @@
-# Prime World runtime · Phase 04
+# Prime World runtime · Phase 05
 
 From the repository root with Node 24 and Python 3.12 (python3 or PYTHON), run
 
@@ -115,3 +115,22 @@ Earth reads local presence, lessons, skills and exit restrictions. Travel and di
 Bellwater uses the repository's trusted geometry fixture. Violet uses settlement positions and PCB-open paths at the runtime tide, with an illustrative flat layout. Generic places and RIVER use an illustrative quay with up to six nearby figures. The semaphore depicts the focused exit's permission for this resident. It does not change shared terrain. RIVER also positions a boat by water side. This is a local overview, without simulated first-person perception, WebGPU acceleration or continuous playback. Skill indicators describe constitutional requirements only. Native actions still have their own checks.
 
 Run node world/manifestation.test.mjs for pixel, authority and recovery checks.
+
+## Phase 05 · Workshop Home
+
+Use Node 24, Python 3.12 and the existing control dependencies in a full source checkout. Start the studio from control with npm run dev. On Workshop Home open Prime World, or visit /prime-world on the same studio origin. Use the local operator account when authentication is enabled.
+
+1. Give the save a short lowercase name and select Enter as Iva. New saves use harbour.json.
+2. Expand Inspect and edit constitution. Remove the signals requirement, apply the edit and check that the Tower signal changes. Restore the requirement before continuing. Neither edit spends a turn.
+3. Learn signals from Ren. Walk to Tower. Learn dispatch from Bea. Walk to Desk and offer W. The action panel shows shared skill checks. RIVER itself validates the keeper, side and request.
+4. Add a place in regions and link it to Tower in links. Apply edit. Leave the workshop and reopen the same entry under Saved worlds or bookmark /prime-world?ref=harbour for the default name.
+
+The route runs a fixed local worker from the repository for each request. It sends JSON over stdin and returns the saved snapshot, propagation diagnostics and a rendered SVG. The session rebuilds on open. The returned action trace describes the transition within that request. The editor sees the full constitution. The image uses resident observations. Camera changes and uncommitted drafts are temporary.
+
+Saves live under the resolved studio SQLite filename plus .prime-world, in a directory per name. Back up that directory with the database while idle. This operator workshop uses the source checkout and separate runtime saves. It does not publish a gallery sketch, mint a design_game project or bundle the external runtime into the npm package. Scoped callers and authenticated delegates cannot use this route.
+
+### Editing contract
+
+Read session.constitution and session.revision, modify the detached definition and call session.edit(definition). Version 2 saves support edits. The resident ID, starting location, occupied region and native service assignments must survive. Acquired skills must remain declared separately from initial skills. Rejecting an edit leaves the last committed snapshot intact. Reapplying the same serialized definition leaves the revision alone. Actions and edits check both tick and author revision inside the SQLite transaction. Refresh with look() after a conflict and reconsider the draft. The author revision is separate from RIVER revisions.
+
+Run node world/test.mjs and node world/studio.test.mjs from the checkout root. The latter uses a temporary local HTTP server, real route handlers and separate worker processes. Its small DOM adapter exercises the inline module. Also check layout, navigation and login in the running Next.js studio.
