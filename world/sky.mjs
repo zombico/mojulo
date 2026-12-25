@@ -1,6 +1,7 @@
+import {residentCamera} from './eyes.mjs'
 import {spatialSummary} from './spatial.mjs'
 // Select a line of sight and composition without touching world time.
-export function sky(world,{focus=world.exits[0]?.to,angle=32}={}) {
+export function sky(world,{focus=world.exits[0]?.to,mode="eyes",pitch=3,angle=mode==="eyes"&&world.space?.position?0:32}={}) {
   if (!Number.isFinite(angle)) throw Error('Expected a finite camera angle')
   const exit=world.exits.find(x=>x.to===focus)
   if (focus!==undefined && !exit) throw Error('Choose a linked exit')
@@ -24,5 +25,8 @@ export function sky(world,{focus=world.exits[0]?.to,angle=32}={}) {
     ...world.teachers.map(t=>t.from+' teaches '+t.skill)
   ]
   if(!captions.length) captions.push('Local view   /   '+kind)
-  return {exit,angle,detail,captions}
+  if(!['map','eyes'].includes(mode)||!Number.isFinite(pitch)||Math.abs(pitch)>80)throw Error('Invalid view or pitch')
+  const blocks=world.recipe?.blocks
+  const eyes=mode==='eyes'&&world.space?.position&&blocks?.every(b=>b.size.every(v=>v<=400))
+  return {exit,angle,detail,captions,...(eyes?{pitch,camera:residentCamera(world.space,focus,angle,pitch)}:{})}
 }

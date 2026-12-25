@@ -1,3 +1,4 @@
+import detailed from '../../../world/detailed-harbour.json' with {type:'json'}
 import harbour from '../../../world/harbour-recipe.json' with {type:'json'}
 
 export const workshop=String.raw`
@@ -6,7 +7,7 @@ export const workshop=String.raw`
 <section id="creator" hidden>
 <div class="row"><label>Region <select id="region"></select></label>
 <button id="browse" class="primary">Browse library</button>
-<button id="newHarbour">New harbour</button>
+<button id="detailedHarbour">Detailed harbour</button><button id="newHarbour">New harbour</button>
 <button id="recover" hidden>Copy saved recipe</button>
 <input id="recipeRef" placeholder="Sketch ref" aria-label="Sketch ref">
 <button id="checkRecipe">Load revision</button></div>
@@ -81,11 +82,11 @@ function blocks(){
   try{
     const m=JSON.parse($('manifest').value)
     if(m.kind!=='greybox'||!m.blocks?.length||!m.blocks.every(b=>Array.isArray(b.at)))return
-    const starter=m.blocks.length===harbourSeed.blocks.length&&m.blocks.every((b,i)=>
+    const starter=m.blocks.length>=harbourSeed.blocks.length&&m.blocks.slice(0,harbourSeed.blocks.length).every((b,i)=>
       JSON.stringify(b.size)===JSON.stringify(harbourSeed.blocks[i].size))
     const labels=['Quay','Pier','Landing','Tower','Gallery','Lantern','Roof','Crate','Bollard','Lamp']
-    $('block').replaceChildren(...m.blocks.map((b,i)=>new Option(starter?labels[i]:(i+1)+' · '+(b.tone||'floor'),String(i))))
-    $('block').value=String(starter?m.blocks.length-1:0)
+    $('block').replaceChildren(...m.blocks.map((b,i)=>new Option(starter&&labels[i]?labels[i]:(i+1)+' · '+(b.tone||'floor'),String(i))))
+    $('block').value=String(starter?9:0)
     if(starter)$('walkLine').textContent+=' · The pier crosses X 0, Y 0.'
     position()
     $('blockTools').hidden=false
@@ -152,6 +153,7 @@ $('design').onclick=()=>{
   if($('recipeRef').value)return loadRecipe($('recipeRef').value)
 }
 $('inhabit').onclick=()=>request({op:'open'},'Returned')
+$('detailedHarbour').onclick=()=>{if(canLeave())editRecipe(null,${JSON.stringify(detailed)})}
 $('newHarbour').onclick=()=>{if(canLeave())editRecipe(null)}
 $('recover').onclick=()=>{
   if(!canLeave())return

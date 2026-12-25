@@ -20,7 +20,7 @@ const help=`mojulo-world SAVE COMMAND
   bind ROW.json PREVIEW.json        Accept a checked recipe preview for this save
   edit FILE.json [REVISION]         Replace definition or apply an edited inspection
   execute FILE.json                 Run one action, or {tick,revision,action}
-  render NEW.svg [EXIT] [ANGLE]     Capture a view without spending a turn
+  render NEW.svg [EXIT] [ANGLE] [eyes|map] [PITCH]     Capture a view without spending a turn
   export NEW.json                   Reusable definition without progress
   export NEW.html                   Playable offline file with current progress
   export --browser NEW.json         Resumable local browser checkpoint
@@ -112,10 +112,10 @@ async function main(){
    write(file,JSON.stringify(world.constitution,null,2)+'\n')
    return print({file,revision:world.revision})
  }
- async function render([,file,focus,degrees,...more]){
+ async function render([,file,focus,degrees,mode,tilt,...more]){
    if(!file?.endsWith('.svg')||more.length)throw Error(help)
    const angle=degrees===undefined?undefined:Number(degrees)
-   const {svg}=await world.render({focus,angle})
+   const {svg}=await world.render({focus,angle,mode,pitch:tilt===undefined?undefined:Number(tilt)})
    write(file,svg)
    print({file,tick:world.current.tick})
  }

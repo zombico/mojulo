@@ -1,3 +1,4 @@
+import {residentScene} from '../../../world/eyes.mjs'
 import {preview,saveRecipe} from './creator.mjs'
 import {resolveRecipe} from '../../lib/prime-world/recipes.mjs'
 import { allowed, invoke } from './bridge.mjs'
@@ -10,6 +11,19 @@ const json=(body,status=200)=>Response.json(body,{status,headers})
 
 export async function GET(req) {
   if(!await allowed(req)) return new Response('Prime World requires the local studio operator and Node 24 source checkout.',{status:403})
+  const params=req.url&&new URL(req.url).searchParams
+  if(params?.has('eyes')){
+    const result=await invoke(JSON.stringify({op:'eyes',ref:params.get('eyes'),
+      revision:Number(params.get('revision')),tick:Number(params.get('tick')),
+      focus:params.get('focus')||undefined,angle:Number(params.get('angle')),pitch:Number(params.get('pitch'))}))
+    if(result.error)return json(result,/^Stale/.test(result.error)?409:400)
+    const scene=residentScene(result.blocks,result.camera,result.background)
+    const {emitThreeWorld}=await import('../../lib/graph/scene/scene-three.js')
+    const html=emitThreeWorld({...scene,title:'Resident',capture:true,captureSize:scene.viewBox,
+      glow:false,spin:false,hud:false,chrome:false,decollide:false})
+    return new Response(html,{headers:{...headers,'Content-Type':'text/html; charset=utf-8',
+      'Content-Security-Policy':"frame-ancestors 'self'; base-uri 'none'"}})
+  }
   return new Response(documentHTML,{headers:{...headers,'Content-Type':'text/html; charset=utf-8',
     'Content-Security-Policy':"default-src 'none'; img-src blob:; frame-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'"}})
 }

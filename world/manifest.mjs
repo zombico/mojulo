@@ -11,6 +11,7 @@ export async function manifest(snapshot,options) {
     return make([])
   })
   const image=raster(mesh,view.angle).toString('base64')
+  if(view.camera)return {world,view,svg:`<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="620" viewBox="0 0 1200 620"><title>${escape(world.resident)} at ${escape(world.at)}</title><image width="1200" height="620" href="data:image/png;base64,${image}"/></svg>`}
   const height=748+Math.max(1,view.captions.length)*35
   const label=(x,y,value,size=21,color='#f8edce')=>
     `<text x="${x}" y="${y}" font-size="${size}" fill="${color}">${escape(value)}</text>`

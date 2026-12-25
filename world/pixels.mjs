@@ -1,4 +1,7 @@
-export function pixels({t,c,center,scale},angle) {
+import {perspective} from './eyes.mjs'
+export function pixels(mesh,angle) {
+  if(mesh.cameras)return perspective(mesh)
+  const {t,c,center,scale}=mesh
   const w=1200,h=620,stride=1+w*3
   const rgb=new Uint8Array(h*stride),depth=new Float64Array(w*h).fill(-Infinity)
   const a=(angle%360)*Math.PI/180,cos=Math.cos(a),sin=Math.sin(a)

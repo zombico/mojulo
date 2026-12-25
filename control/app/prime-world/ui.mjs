@@ -18,6 +18,8 @@ button,input,select,textarea{font:inherit;color:inherit;padding:10px 14px;border
 button,summary,select{cursor:pointer}button:hover{background:#e0ede5}button.primary{background:#125a56;color:white;border-color:#125a56}
 button:disabled{opacity:.55;cursor:default}#notice{min-height:1.5em;color:#116760}#notice.bad{color:#962f1d}
 .grid{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(280px,1fr);gap:28px;align-items:start}
+.viewport{position:relative;overflow:hidden;border-radius:10px}.viewport.resident{aspect-ratio:1200/620}#eyes{position:absolute;inset:0;width:1200px;height:620px;transform-origin:top left;border:none;pointer-events:none;opacity:0;border-radius:10px}
+#eyes.live{opacity:1}
 img{width:100%;display:block;border-radius:10px;background:#102631}aside,details{padding:22px;background:#fffdf7;border:1px solid #d7dbd1;border-radius:10px}
 #actions button{display:block;width:100%;text-align:left;margin:8px 0}#facts{white-space:pre-line}
 details{margin:20px auto}textarea,pre{display:block;width:100%;font:14px/1.55 monospace;white-space:pre-wrap;overflow-wrap:anywhere}
@@ -45,9 +47,9 @@ textarea{height:380px;margin:12px 0}#view{margin:12px 0}#status{color:#436669}ma
 <section id="work" hidden>
 ${workshop}
 <div id="residentPanel">
-<div class="grid"><div><img id="frame" alt="Current harbour view">
+<div class="grid"><div><div class="viewport" id="viewport"><img id="frame" alt="Current harbour view"><iframe title="Resident camera" id="eyes" inert tabindex="-1"></iframe></div>
 <div class="row" id="view"><label>Look toward <select id="focus"></select></label>
-<button id="rotate">Rotate view</button><a id="download" download="prime-world.svg">Save frame</a><button id="portable">Browser checkpoint</button><button id="html">Save playable HTML</button></div>
+<button id="switchView" hidden>Map</button><span id="gaze" hidden><button id="left">Left</button><button id="up">Up</button><button id="down">Down</button><button id="resetLook">Centre</button></span><button id="rotate">Rotate view</button><a id="download" download="prime-world.svg">Save frame</a><button id="portable">Browser checkpoint</button><button id="html">Save playable HTML</button></div>
 <small id="status"></small></div>
 <aside><h2 id="where"></h2><div id="facts"></div><details id="forecast" hidden><summary>Zawarudo · preview next turn</summary><pre id="future"></pre></details><pre id="commons" hidden style="font:15px/1.55 system-ui;white-space:pre-wrap;background:#e3efe9;color:#173c35;padding:14px;border-radius:8px"></pre><pre id="attention" hidden style="font:14px/1.6 system-ui;white-space:pre-wrap"></pre><section id="bodyPanel" hidden><h3>Body and training</h3><pre id="bodyText" style="font:14px/1.6 system-ui;white-space:pre-wrap"></pre></section><section id="evidence" hidden><h3>Evidence</h3><select id="group" aria-label="Group evidence"><option value="beliefs">Current beliefs</option><option value="question">By question</option><option value="witness">By original witness</option></select>
 <pre id="notes" style="white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.6 system-ui"></pre></section><h3>Actions</h3><div id="actions"></div>
@@ -61,7 +63,7 @@ ${workshop}
 </section></main>
 <script type="module">
 const $=id=>document.getElementById(id)
-let current,busy=false,angle=32,url,source=''
+let current,busy=false,angle=32,pitch,lens='eyes',url,source=''
 const pretty=x=>JSON.stringify(x,null,2)
 const dirty=()=>$('draft').value!==source
 function tell(text,error=false){
@@ -92,6 +94,12 @@ const attentionSummary=${attentionSummary.toString()}
 const bodySummary=${bodySummary.toString()}
 const physicalBlock=${physicalBlock.toString()}
 ${creatorScript}
+// A capture has a fixed drawing buffer. Scale its element without resizing the camera.
+function fitEyes(){
+  const width=$('viewport').clientWidth
+  if(width)$('eyes').style.transform='scale('+width/1200+')'
+}
+if(typeof ResizeObserver!=='undefined')new ResizeObserver(fitEyes).observe($('viewport'))
 function draw(data){
   const {state:s,ref,revision,trace,exits,definition}=data
   const {context:c,local}=s
@@ -106,6 +114,26 @@ function draw(data){
   if(url) URL.revokeObjectURL(url)
   url=URL.createObjectURL(new Blob([data.svg],{type:'image/svg+xml'}))
   $('frame').src=$('download').href=url
+  const eyes=$('eyes')
+  $('viewport').className=data.camera?'viewport resident':'viewport'
+  eyes.className=''
+  $('gaze').hidden=!data.camera
+  $('switchView').hidden=!c.space?.position
+  $('switchView').textContent=data.camera?'Map':'Resident view'
+  $('rotate').textContent=data.camera?'Right':'Rotate view'
+  if(data.camera){
+    fitEyes()
+    const link=new URL('/prime-world',location.href)
+    for(const [key,value] of Object.entries({eyes:ref,tick:s.tick,revision,focus:data.focus||'',angle,pitch}))
+      link.searchParams.set(key,value)
+    eyes.onload=()=>{
+      if(eyes.contentWindow.location.href===link.href&&eyes.contentWindow.__mojCapture?.ready)eyes.className='live'
+    }
+    eyes.src=link.href
+  }else{
+    eyes.onload=null
+    eyes.src='about:blank'
+  }
   $('frame').alt=c.resident+' at '+s.at+' · '+exits.map(e=>e.to+' '+(e.blocked||'passable')).join(', ')
   $('where').textContent=c.resident+' at '+s.at
   $('status').textContent=ref+'  /  Revision '+revision+'  /  Turn '+s.tick+'  /  '+s.gas+' gas'
@@ -232,7 +260,9 @@ async function request(cmd,label){
       return
     }
     if(cmd.op==='edit'&&current.revision===data.revision)label='No changes'
-    angle=cmd.angle??32
+    angle=data.angle
+    lens=cmd.mode??'eyes'
+    pitch=data.pitch
     draw(data)
     tell(label+' · '+data.ref+' saved at turn '+data.state.tick)
   }catch(e){
@@ -262,8 +292,16 @@ $('saves').onchange=e=>{if(e.target.value)request({op:'open',ref:e.target.value}
 $('html').onclick=()=>current&&request({op:'html'})
 $('portable').onclick=()=>current&&request({op:'checkpoint'})
 $('reload').onclick=()=>request({op:'open'},'Reloaded')
-$('focus').onchange=()=>request({op:'open',focus:$('focus').value,angle},'View updated')
-$('rotate').onclick=()=>request({op:'open',focus:$('focus').value||undefined,angle:angle+45},'View updated')
+function look(turn=0,tilt=0,mode=lens,reset=false){
+  return request({op:'open',focus:$('focus').value||undefined,mode,
+    angle:reset?undefined:angle+turn,pitch:reset||!current.camera?undefined:Math.max(-80,Math.min(80,pitch+tilt))},'View updated')
+}
+$('focus').onchange=$('resetLook').onclick=()=>look(0,0,lens,true)
+$('switchView').onclick=()=>look(0,0,current.camera?'map':'eyes',true)
+$('rotate').onclick=()=>look(current.camera?30:45)
+$('left').onclick=()=>look(-30)
+$('up').onclick=()=>look(0,15)
+$('down').onclick=()=>look(0,-15)
 $('draft').oninput=ruleLabel
 $('undo').onclick=()=>{$('draft').value=source;ruleLabel();tell('Draft discarded')}
 $('toggle').onclick=()=>{

@@ -1,9 +1,10 @@
 import harbour from './harbour-recipe.json' with {type:'json'}
+export const eyePoint=(feet,body)=>[feet[0],feet[1],feet[2]+body.height*.91]
 // Labels only. No names, sketch refs or starter dimensions drive collision.
 const names=['Quay','Pier','Landing','Tower','Gallery','Lantern','Roof','Crate','Bollard','Lamp']
 function label(p,index){
   const b=p.blocks[index]
-  return p.starter?names[index]:((b.tone||'floor')+' block '+(index+1))
+  return p.starter&&names[index]?names[index]:((b.tone||'floor')+' block '+(index+1))
 }
 // 3.3 greybox coordinates are metres, Z up, with XY at the footprint centre.
 // This solver handles level decks. A step crosses one continuous segment.
@@ -30,7 +31,7 @@ function place(d,at){
   // A second floor serves as a pier. Explicit gates override this default.
   const gates=pin.layout?.gates??{}
   const gate=to=>Object.hasOwn(gates,to)?gates[to]:pier.world([0,Math.max(0,pier.d-.3),pier.h])
-  const starter=blocks.length===names.length&&blocks.every((b,i)=>same(b.size,harbour.blocks[i].size))
+  const starter=blocks.length>=names.length&&blocks.slice(0,names.length).every((b,i)=>same(b.size,harbour.blocks[i].size))
   return {blocks,boxes:blocks.map(frame),origin,gate,starter}
 }
 export function validateLayout(pin){
@@ -117,7 +118,7 @@ function route(s,to){
   return parts
 }
 function senses(p,feet,body,actor){
-  const eye=[feet[0],feet[1],feet[2]+body.height*.91]
+  const eye=eyePoint(feet,body)
   const hand=[feet[0],feet[1],feet[2]+body.height*.62]
   const clamp=(v,lo,hi)=>Math.min(hi,Math.max(lo,v))
   return p.boxes.flatMap((b,i)=>{

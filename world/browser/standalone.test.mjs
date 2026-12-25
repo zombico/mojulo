@@ -1,4 +1,4 @@
-import harbourRecipe from '../harbour-recipe.json' with {type:'json'}
+import harbourRecipe from '../detailed-harbour.json' with {type:'json'}
 import {bindRecipe,previewRecipe,harbourWorld} from '../index.mjs'
 import {importWorld} from '../restore.mjs'
 import {checkpoint} from '../host.mjs'
@@ -27,7 +27,7 @@ async function play(html,storage=localStorage){
   const document={body:{classList:{add(){},remove(){}}},getElementById:id=>nodes[id],
     createElement:()=>({setAttribute(){},click(){saved=resolveObjectURL(this.href)}})}
   nodes.frame.getContext=()=>({createImageData:(w,h)=>({data:new Uint8ClampedArray(w*h*4)}),
-    putImageData:image=>assert.equal(image.data[3],255)})
+    putImageData:image=>{assert.equal(image.data[3],255);nodes.frame.pixels=Buffer.from(image.data)}})
   const context=vm.createContext({document,localStorage:storage,navigator,URL,Blob,crypto,TextEncoder,structuredClone,
     DecompressionStream,Response,atob,setTimeout:()=>{},Option:function(){}})
   const cache=new Map()
@@ -82,6 +82,16 @@ if(process.argv[3]==='studio'){
   bindRecipe(pinned,'Quay',sketch,pin.digest)
   const offline=await play(exportHTML(pier))
   assert.ok(offline.nodes.captions.textContent.includes(pin.digest.slice(7,19)))
+  const first=offline.nodes.frame.pixels
+  assert.equal(offline.nodes.gaze.hidden,false)
+  await offline.nodes.down.onclick()
+  assert.ok(!Buffer.from(first).equals(offline.nodes.frame.pixels))
+  await offline.nodes.centre.onclick()
+  assert.ok(Buffer.from(first).equals(offline.nodes.frame.pixels))
+  await offline.nodes.switchView.onclick()
+  assert.equal(offline.nodes.gaze.hidden,true)
+  await offline.nodes.switchView.onclick()
+  assert.ok(Buffer.from(first).equals(offline.nodes.frame.pixels))
   await offline.click('Learn signals')
   const returnedPin=importWorld(join(root,'pin-return'),await offline.save())
   assert.deepEqual(returnedPin.constitution.recipes.Quay,pin)
@@ -92,6 +102,7 @@ if(process.argv[3]==='studio'){
   movedCrate.manifest.blocks[7].at=[0,0,0]
   bindRecipe(returnedPin,'Quay',movedCrate,previewRecipe(returnedPin.constitution,'Quay',movedCrate).pin.digest)
   const cratePlayer=await play(exportHTML(join(root,'pin-return')))
+  assert.ok(!Buffer.from(first).equals(cratePlayer.nodes.frame.pixels))
   const exit=cratePlayer.nodes.actions.children.find(b=>b.textContent.startsWith('Walk to Tower'))
   assert.ok(exit.disabled&&exit.textContent.includes('Crate'))
   assert.match(cratePlayer.nodes.captions.textContent,/Crossed on turn 2/)

@@ -86,7 +86,11 @@ function view(s,bridge,river,local){
   if(pin)context.recipe={ref:pin.ref,kind:pin.kind,digest:pin.digest}
   if(context.kind==='place'){
     local={}
-    if(pin?.kind==='greybox')context.recipe.blocks=pin.manifest.blocks
+    if(pin?.kind==='greybox'){
+      context.recipe.blocks=pin.manifest.blocks
+      const bg=pin.manifest.background
+      if(typeof bg==='string'&&/^#[a-f0-9]{6}$/i.test(bg))context.recipe.background=bg
+    }
   }
   if(context.kind==='bellwater') local ??= bridge(s.b,{op:'status'}).local
   if(context.kind==='violet'){

@@ -4,7 +4,7 @@ An ESM library for trusted local Node.js applications. Requires Node 24 or later
 
 Install the local archive from your project directory.
 
-    npm install --offline ./mojulo-world-runtime-4.0.0-alpha.17.tgz
+    npm install --offline ./mojulo-world-runtime-4.0.0-alpha.18.tgz
 
 Save this example as start.mjs and run node start.mjs once in a new directory.
 
@@ -388,3 +388,31 @@ A binding with layout set to false is illustrative. A recipe without a floor has
     mojulo-world harbour walk Tower
 
 In JavaScript use world.act({op:'move',x:0,y:-1}). Inspect world.current.context.space for position, directions, exits, prior crossings and object sight and reach estimates. A refusal leaves the save unchanged. The checkpoint stores motion.history with successful segment endpoints and source digests. The contact solver sweeps a round body of radius 0.30 m and height 1.70 m, scaled by the fitted body. Floor support uses the foot centre across the full segment. This is level walking without gravity, stairs, jumping or pathfinding. Eyes test the block centre and reach tests the closest surface. These are perceptual cues, not automatic interactions.
+
+## Phase 19 · Resident camera (alpha.18)
+
+Accept a 3.3 greybox on a spatial place. The default view looks from the saved
+feet toward the selected exit at 91% of current body height. The horizontal
+field spans 103 degrees. Positive yaw turns right from that bearing. Pitch
+defaults to 3 degrees above horizontal and ranges from −80 to 80 degrees.
+Looking does not advance time or change the saved body. The map remains
+available for planning.
+
+    await w.render({focus:'Tower',angle:30,pitch:-12})
+    await w.render({mode:'map'})
+    // CLI render arguments after the save directory
+    // render view.svg Tower 30 eyes -12
+
+In the studio, choose Detailed harbour, create it in the library and accept
+it at Quay. Learn signals, cross to Tower and return. Move Crate to (0,0,0),
+save and accept again. The crossing stays in history. Look down to see the
+obstacle, then step north, east and north twice to go around it.
+
+The studio requests the 3.3 Three.js capture for that revision and turn.
+The initial image, SVG downloads and offline player use a CPU depth buffer
+over the same 3.3 faces. Shading and antialiasing may differ. Optional
+block paint and scene background take six-digit hex colours. The example
+is included as world/detailed-harbour.json. Other kinds and nonspatial
+places retain their prior view. Blocks above the 3.3 size limit of 400 m
+use the map. The camera covers the pinned block geometry only. External
+figures, scripts, controllers and live library assets are excluded.

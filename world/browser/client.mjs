@@ -7,7 +7,7 @@ import {openFile,createWorld,openWorld,restoreWorld,listWorlds} from './runtime.
 const el=id=>document.getElementById(id)
 const show=(id,value)=>el(id).textContent=value
 const pretty=x=>JSON.stringify(x,null,2)
-let w,ref,angle=32,busy=false
+let w,ref,angle,pitch,mode='eyes',busy=false
 async function run(fn){
   if(busy)return
   busy=true
@@ -33,7 +33,9 @@ function actions({space,embodiment,time,resident,kind,teachers,exits,local,gas,t
     const reason=!gas?'Out of gas':action.op!=='wait'&&time?.dormant.includes(resident)?'Dormant':blocked||(missing&&'Requires '+missing)
     b.textContent=label+(reason?' · '+reason:'')
     b.disabled=!!reason
-    b.onclick=()=>run(async()=>{await w.act(action);await draw(label)})
+    b.onclick=()=>run(async()=>{await w.act(action)
+      if(action.op==='walk'){angle=undefined;pitch=undefined;mode='eyes'}
+      await draw(label)})
     el('actions').append(b)
   }
   const community=w.current.context.cosmos
@@ -104,7 +106,13 @@ function actions({space,embodiment,time,resident,kind,teachers,exits,local,gas,t
   for(const {to,blocked} of exits)add('Walk to '+to,{op:'walk',to},blocked)
 }
 async function draw(message,focus){
-  const {world,view,w:width,h,rgb}=await w.render({angle,focus})
+  const {world,view,w:width,h,rgb}=await w.render({angle,focus,pitch,mode})
+  angle=view.angle
+  pitch=view.pitch
+  el('switchView').hidden=!world.space?.position
+  el('gaze').hidden=!view.camera
+  show('switchView',view.camera?'Map':'Resident view')
+  show('rotate',view.camera?'Right':'Rotate 45°')
   const ctx=el('frame').getContext('2d'),image=ctx.createImageData(width,h)
   for(let y=0,p=0,i=0;y<h;y++){
     i++
@@ -132,7 +140,7 @@ async function enter(name,open){
   if(w&&el('draft').value!==pretty(w.constitution)&&!confirm('Discard unsaved edits?'))return
   w=await open(name)
   ref=name
-  angle=32
+  angle=undefined;mode='eyes';pitch=undefined
   el('draft').value=pretty(w.constitution)
   saves()
   await draw('Saved locally')
@@ -154,8 +162,20 @@ el('export').onclick=()=>{
   a.click()
   setTimeout(()=>URL.revokeObjectURL(a.href),1000)
 }
-el('rotate').onclick=()=>run(()=>{angle+=45;return draw('Camera rotated',el('focus').value||undefined)})
-el('focus').onchange=()=>run(()=>draw('Camera updated',el('focus').value))
+function look(turn,tilt=0,toggle=false){
+  return run(()=>{
+    if(toggle)mode=mode==='eyes'?'map':'eyes'
+    angle=turn===undefined?undefined:(angle??32)+turn
+    pitch=turn===undefined||pitch===undefined?undefined:Math.max(-80,Math.min(80,pitch+tilt))
+    return draw('Camera updated',el('focus').value||undefined)
+  })
+}
+el('rotate').onclick=()=>look(el('gaze').hidden?45:30)
+el('focus').onchange=el('centre').onclick=()=>look()
+el('left').onclick=()=>look(-30)
+el('up').onclick=()=>look(0,15)
+el('down').onclick=()=>look(0,-15)
+el('switchView').onclick=()=>look(undefined,0,true)
 el('reset').onclick=()=>el('draft').value=pretty(w.constitution)
 el('apply').onclick=()=>run(async()=>{
   await w.edit(JSON.parse(el('draft').value))

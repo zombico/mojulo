@@ -1,3 +1,5 @@
+import {earth} from './earth.mjs'
+import {sky} from './sky.mjs'
 import {notebook} from './sati.mjs'
 import {importWorld} from './restore.mjs'
 import {exportHTML} from './standalone.mjs'
@@ -8,7 +10,7 @@ import { join } from 'node:path'
 import {previewRecipe,bindRecipe,createWorld, openWorld, templateWorld} from './index.mjs'
 
 const valid = ref => typeof ref==='string' && /^[a-z][a-z0-9-]{0,39}$/.test(ref)
-async function studio(root,{op,ref,revision,tick,action,definition,focus,angle,progress,template,region,source,digest,checkSave}) {
+async function studio(root,{op,ref,revision,tick,action,definition,focus,angle,pitch,mode,progress,template,region,source,digest,checkSave}) {
   const refs=()=>existsSync(root)?readdirSync(root,{withFileTypes:true})
     .filter(f=>f.isDirectory()&&valid(f.name)&&existsSync(join(root,f.name,'delta.sqlite')))
     .map(f=>f.name).sort():[]
@@ -17,8 +19,15 @@ async function studio(root,{op,ref,revision,tick,action,definition,focus,angle,p
   const dir=join(root,ref)
   if(op==='checkpoint')return checkpoint(dir)
   if(op==='html')return {html:exportHTML(dir)}
-  if(!['create','open','act','edit','import','previewRecipe','bindRecipe'].includes(op)) throw Error('Unknown operation')
+  if(!['eyes','create','open','act','edit','import','previewRecipe','bindRecipe'].includes(op)) throw Error('Unknown operation')
   const w=op==='import'?importWorld(dir,progress):op==='create'?createWorld(dir,templateWorld(template??'harbour')):openWorld(dir)
+  if(op==='eyes'){
+    if(w.revision!==revision||w.current.tick!==tick)throw Error('Stale view')
+    const world=earth(w.current)
+    const {camera}=sky(world,{focus,angle,pitch})
+    if(!camera)throw Error('No local camera')
+    return {camera,blocks:world.recipe.blocks,background:world.recipe.background}
+  }
   if(op==='previewRecipe'&&checkSave&&(tick!==w.current.tick||revision!==w.revision))
     throw Error('Stale view. Reload the world before saving a sketch.')
   if(op==='previewRecipe')return previewRecipe(w.constitution,region,source)
@@ -28,11 +37,11 @@ async function studio(root,{op,ref,revision,tick,action,definition,focus,angle,p
     else if(op==='bindRecipe')bindRecipe(w,region,source,digest)
     else w.edit(definition)
   }
-  const frame=await w.render(op==='open'?{focus,angle}:{})
+  const frame=await w.render(op==='open'?{focus,angle,pitch,mode}:{})
   const state=w.current
   const forecasts=state.context.time&&state.gas?[{op:'wait'},...state.context.time.starts.map(clock=>({op:'start',clock}))].map(a=>w.preview([a])[0]):[]
   return {notebook:notebook(state,w.constitution),forecasts,refs:refs(),ref,state:w.current,definition:w.constitution,revision:w.revision,
-    trace:w.propagation,svg:frame.svg,exits:frame.world.exits,paths:frame.world.terrain?.paths,focus:frame.view.exit?.to}
+    pitch:frame.view.pitch,camera:frame.view.camera,angle:frame.view.angle,trace:w.propagation,svg:frame.svg,exits:frame.world.exits,paths:frame.world.terrain?.paths,focus:frame.view.exit?.to}
 }
 try {
   const request=JSON.parse(readFileSync(0,'utf8'))
