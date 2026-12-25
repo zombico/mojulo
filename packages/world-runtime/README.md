@@ -4,7 +4,7 @@ An ESM library for trusted local Node.js applications. Requires Node 24 or later
 
 Install the local archive from your project directory.
 
-    npm install --offline ./mojulo-world-runtime-4.0.0-alpha.11.tgz
+    npm install --offline ./mojulo-world-runtime-4.0.0-alpha.12.tgz
 
 Save this example as start.mjs and run node start.mjs once in a new directory.
 
@@ -303,3 +303,20 @@ and specify cost and relief as types of strain. Initial shortages represent
 fatigue. Work creates further strain. Trials consume a turn and one supply,
 even if ineffective. A successful supplier relationship enables double
 batches. Use alpha.11 or later to recover these saves.
+
+## Phase 13 · Workshop (alpha.12)
+
+    mojulo-world lab create workshop
+    mojulo-world lab spin 6
+    mojulo-world lab perspective Bea
+    mojulo-world lab spin 1
+    mojulo-world lab export Workshop.html
+
+Use `createWorld('./lab', workshopWorld())` and `world.act({op:'spin',limit:6})`.
+Inspect `world.current.context.cosmos.techniques` for the inventor,
+learner, acquisition turn and successful uses. A learner needs a successful
+use before teaching. Demonstrations cost one gas. To enable pair trials in
+a market, give materials integer strengths from 1 to 10. Two materials with
+the same production cost can be tried together after individual failures.
+Matching strengths add toward a relief threshold of ten. Both base skills
+are required. Use alpha.12 or later for these saves.

@@ -1,4 +1,4 @@
-# Prime World runtime · Phase 12
+# Prime World runtime · Phase 13
 
 From the repository root with Node 24 and Python 3.12 (python3 or PYTHON), run
 
@@ -377,3 +377,53 @@ The default run takes 23 turns, with five failed trials and 18 successful
 deliveries across six directed product relationships. It comes to rest with
 one gas. This model discovers useful exchanges within a local material
 system. Production abilities and material physics are still authored.
+
+## Phase 13 · Workshop
+
+    node world/cli.mjs /tmp/lab create workshop
+    node world/cli.mjs /tmp/lab spin 6
+    node world/cli.mjs /tmp/lab perspective Bea
+    node world/cli.mjs /tmp/lab spin 1
+    node world/workshop.test.mjs
+
+[Workshop](workshop.json) contains no recipes, named techniques or teacher
+assignments. Three individually insufficient materials and a water supply
+are available. Iva and Bea share an experimental record. The first three
+attempts with single ingredients fail. Beans + Bran also fails. On turn
+five Iva succeeds with Beans + Grain. She demonstrates the method on turn
+six. Bea supplies Ren herself on turn seven. Ren can later provide water
+to the people whose work has made them thirsty.
+
+### How to constitute a workshop
+
+Set an integer strength between 1 and 10 on at least one market material
+to enable experiments. Omitted strengths count as 10. Old markets with
+no strengths keep their original individual trial rules. The operator
+can see the strengths. Candidate ranking uses the outcomes of completed
+trials. A product works when the combined strength for the current symptom
+reaches 10. Pairs use two distinct materials with the same production cost.
+The worker must have both base skills. Each experiment spends one turn
+and one reserve, and creates that common cost as strain.
+
+A failed trial rules out that product for the symptom across the workshop.
+Two individual failures for the same symptom open the corresponding pair.
+Successful production establishes a technique held by the inventor. Other
+workers can see its success but need a demonstration to apply it. The
+workshop proposes lessons when another worker can use a proven method
+for a current need, with a turn left to practice. The teacher must have
+successfully practiced. Presence, wakefulness and any teach, learn and
+work controls apply. A lesson costs a turn and transfers no goods.
+
+Inspect state.context.cosmos.techniques for acquisition turns, teachers
+and independent successes. The inhabitant perspective includes only their
+own techniques. Work history retains demonstrations as lesson records.
+Production requires the original faculties and base skills even after
+learning. Retaining a technique does not grant a missing ingredient skill.
+Changing body preserves practice. Replaying a save checks trials and
+teaching lineage against earlier events. External history is unauthenticated.
+
+The regression suite changes the strengths to reverse the discovery,
+blocks a lesson with a physical constraint, removes the inventor's base
+skills after a return, and checks that a practiced learner can teach Sol
+when the original teacher cannot. Pair composition is bounded. The model
+does not invent raw material properties or recursively combine products.

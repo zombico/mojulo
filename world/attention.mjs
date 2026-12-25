@@ -125,7 +125,9 @@ export function attention(d,state){
 export function perspective(state,who){
   const plans=state.context.attention
   if(typeof who!=='string'||!plans||!own(plans,who))throw Error('No attention commission')
-  return structuredClone(plans[who])
+  const plan=structuredClone(plans[who])
+  if(state.context.cosmos?.techniques)plan.techniques=structuredClone(state.context.cosmos.techniques.filter(m=>m.who===who))
+  return plan
 }
 export function receipt(plan,e,automatic){
   const row=plan.candidates.find(c=>c.question===e.question)

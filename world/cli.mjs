@@ -5,7 +5,7 @@ import {checkpoint} from './host.mjs'
 import {snapshot} from './snapshot.mjs'
 
 import {existsSync,readFileSync,writeFileSync} from 'node:fs'
-import {createWorld,openWorld,marketWorld,commonsWorld,ferryWorld,wharfWorld,schoolWorld,livingWorld} from './index.mjs'
+import {createWorld,openWorld,workshopWorld,marketWorld,commonsWorld,ferryWorld,wharfWorld,schoolWorld,livingWorld} from './index.mjs'
 import {createInterface} from 'node:readline/promises'
 const [save,...args]=process.argv.slice(2)
 const metadata=new URL('../package.json',import.meta.url)
@@ -13,7 +13,7 @@ const read=file=>JSON.parse(readFileSync(file==='-'?0:file,'utf8'))
 const version=read(existsSync(metadata)?metadata:new URL('../packages/world-runtime/package.template.json',import.meta.url)).version
 const help=`mojulo-world SAVE COMMAND
   import FILE.html|FILE.json        Resume a checkpoint in a new save
-  create [harbour|prime|living|school|wharf|ferry|commons|market|FILE.json]   Create a save once (alias: init)
+  create [harbour|prime|living|school|wharf|ferry|commons|market|workshop|FILE.json]   Create a save once (alias: init)
   inspect | look | play             Full inspection, resident view or interactive shell
   edit FILE.json [REVISION]         Replace definition or apply an edited inspection
   execute FILE.json                 Run one action, or {tick,revision,action}
@@ -66,7 +66,7 @@ async function main(){
  if(op==='import'&&args.length===2)return print(importWorld(save,readFileSync(file,'utf8')).current)
  if(op==='init'||op==='create'){
    if(args.length>2)throw Error(help)
-   const definition=file==='market'?marketWorld():file==='commons'?commonsWorld():file==='ferry'?ferryWorld():file==='wharf'?wharfWorld():file==='school'?schoolWorld():file==='living'?livingWorld():file==='harbour'?read(new URL('./harbour.json',import.meta.url)):
+   const definition=file==='workshop'?workshopWorld():file==='market'?marketWorld():file==='commons'?commonsWorld():file==='ferry'?ferryWorld():file==='wharf'?wharfWorld():file==='school'?schoolWorld():file==='living'?livingWorld():file==='harbour'?read(new URL('./harbour.json',import.meta.url)):
      file===undefined||file==='prime'?undefined:read(file)
    return print(createWorld(save,definition).current)
  }

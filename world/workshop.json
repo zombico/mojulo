@@ -1,0 +1,26 @@
+{
+  "regions":{"Workshop":"place","Lane":"place"},
+  "links":[["Workshop","Lane"]],
+  "resident":"Iva",
+  "inhabitants":{
+    "Iva":{"at":"Workshop","has":["Grain","Beans","Bran"]},
+    "Ren":{"at":"Workshop","has":["Water"]},
+    "Bea":{"at":"Workshop","has":["Grain","Beans","Bran"]}
+  },
+  "capabilities":["Grain","Beans","Bran","Water"],"teachers":[],"laws":[],
+  "cosmos":{
+    "at":"Workshop",
+    "households":{
+      "Iva":{"capacity":8,"start":8},
+      "Ren":{"capacity":8,"start":0},
+      "Bea":{"capacity":8,"start":8}
+    },
+    "materials":{
+      "Bran":{"relieves":"Fatigue","cost":"Thirst","strength":1},
+      "Grain":{"relieves":"Fatigue","cost":"Thirst","strength":6},
+      "Beans":{"relieves":"Fatigue","cost":"Thirst","strength":5},
+      "Water":{"relieves":"Thirst","cost":"Fatigue","strength":10}
+    }
+  },
+  "edition":"long"
+}

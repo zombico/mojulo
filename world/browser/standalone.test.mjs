@@ -9,7 +9,7 @@ import {fileURLToPath} from 'node:url'
 import {join} from 'node:path'
 import vm from 'node:vm'
 import {resolveObjectURL} from 'node:buffer'
-import {createWorld,marketWorld,commonsWorld,ferryWorld,wharfWorld,schoolWorld,livingWorld} from '../index.mjs'
+import {createWorld,workshopWorld,marketWorld,commonsWorld,ferryWorld,wharfWorld,schoolWorld,livingWorld} from '../index.mjs'
 import {exportHTML} from '../standalone.mjs'
 
 // Execute only the exported script and its embedded blob graph. No fetch,
@@ -114,6 +114,16 @@ if(process.argv[3]==='studio'){
   resumed.act({op:'walk',to:'Garden'})
   assert.throws(()=>importWorld(dest,played),/Already/)
   assert.equal(checkpoint(path).tick,0)
+  const lab=join(root,'workshop')
+  const inventor=createWorld(lab,workshopWorld())
+  const bench=await play(exportHTML(lab))
+  await bench.click('Run up to 6 turns')
+  assert.match(bench.nodes.commons.textContent,/Beans[+]Grain from Iva/)
+  const pupil=importWorld(join(root,'pupil'),await bench.save())
+  assert.deepEqual(pupil.current,inventor.act({op:'spin',limit:6}))
+  await bench.click('Step one turn')
+  assert.match(bench.nodes.commons.textContent,/Beans[+]Grain from Iva · uses 1/)
+  assert.deepEqual(importWorld(join(root,'practice'),await bench.save()).current,pupil.act({op:'spin',limit:1}))
   const market=join(root,'market')
   const baseline=createWorld(market,marketWorld())
   const square=await play(exportHTML(market))

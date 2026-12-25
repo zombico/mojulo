@@ -1,3 +1,5 @@
+import workshop from './workshop.json' with {type:'json'}
+export const workshopWorld=()=>structuredClone(workshop)
 import market from './market.json' with {type:'json'}
 export const marketWorld=()=>structuredClone(market)
 import commons from './commons.json' with {type:'json'}

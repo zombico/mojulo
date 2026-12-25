@@ -126,7 +126,7 @@ function change(edit,s,c,bridge,river){
   if(here.time?.dormant.includes(s.definition.resident)&&c.op!=='wait')throw Error('Resident dormant')
   requirePhysical(here,c)
   if(c.op!=='walk') authorize(s,c,here)
-  if(c.op==='work'){
+  if(c.op==='work'||c.op==='instruct'){
     // Only the internal proposal selected from this moment can enter here.
     contribute(s,c)
   }else if(['fit','ring','train'].includes(c.op)){

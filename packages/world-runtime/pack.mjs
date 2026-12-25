@@ -14,7 +14,7 @@ const fixtures = geometry+'fixtures/'
 
 // Never walk the working tree for publication. Geometry identity includes fixture code.
 const files = [
-  'LICENSE', 'NOTICE', 'river.mjs', 'world/harbour.json','world/market.json','world/commons.json','world/ferry.json','world/wharf.json','world/school.json','world/settlement.json', 'world/resident.py',
+  'LICENSE', 'NOTICE', 'river.mjs', 'world/harbour.json','world/workshop.json','world/market.json','world/commons.json','world/ferry.json','world/wharf.json','world/school.json','world/settlement.json', 'world/resident.py',
   ...['build.mjs','portable.mjs','runtime.mjs','bell.mjs','client.mjs','index.html','README.md'].map(n=>'world/browser/'+n),
   ...'index cli cosmos attention stand humanji sati time checkpoint restore standalone snapshot pixels turn river-rules bifrost constitution earth host indra manifest scene sky store virtual-gpu'.split(' ').map(n=>'world/'+n+'.mjs'),
   'control/lib/world/contracts.js', 'control/lib/world/session-memory.js',

@@ -159,3 +159,10 @@ Step once to see Iva try water for Ren's fatigue. Step again to see the
 first supplier relationship form. Run until rest to see which needs arise
 from work and which products address them. Export midway to preserve
 successful and failed trials, learned remedies and supplier relationships.
+
+## Workshop
+
+Choose **Run up to 6 turns**. Look for Iva's discovery and Bea's lesson.
+Save the HTML, reopen it and choose **Step one turn**. Bea's count advances
+from zero to one when she applies the method. The inspection view preserves
+the whole experiment and lesson history.
