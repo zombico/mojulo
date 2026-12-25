@@ -1,4 +1,8 @@
 import {verified} from './recipe-node.mjs'
+export function saveMotion(db,motion){
+  db.exec('CREATE TABLE IF NOT EXISTS motion(id INTEGER PRIMARY KEY CHECK(id=1), data TEXT NOT NULL) STRICT')
+  db.prepare('INSERT OR REPLACE INTO motion VALUES(1,?)').run(JSON.stringify(motion))
+}
 export function saveWork(db,work){
   db.exec('CREATE TABLE IF NOT EXISTS commons(id INTEGER PRIMARY KEY CHECK(id=1), data TEXT NOT NULL) STRICT')
   db.prepare('INSERT OR REPLACE INTO commons VALUES (1,?)').run(JSON.stringify(work))
@@ -73,6 +77,8 @@ export function runWorld(root, c, execute, definition, decode) {
     s.revision = saved ? saved.definition : JSON.stringify(s.definition)
     if(db.prepare("SELECT 1 FROM sqlite_master WHERE name='embodiment'").get())
       s.physical=JSON.parse(db.prepare('SELECT data FROM embodiment WHERE id=1').get().data)
+    if(db.prepare("SELECT 1 FROM sqlite_master WHERE name='motion'").get())
+      s.motion=JSON.parse(db.prepare('SELECT data FROM motion WHERE id=1').get().data)
     const commons=db.prepare("SELECT 1 FROM sqlite_master WHERE name='commons'").get()
     if(commons)s.work=JSON.parse(db.prepare('SELECT data FROM commons WHERE id=1').get().data)
     const evidence=db.prepare("SELECT 1 FROM sqlite_master WHERE name='evidence'").get()
@@ -150,6 +156,7 @@ export function runWorld(root, c, execute, definition, decode) {
       }
     }
     if(!unchanged&&c.op!=='look'){
+      if(s.motion)saveMotion(db,s.motion)
       if(s.work)saveWork(db,s.work)
       else if(commons)db.exec('DROP TABLE commons')
       if(s.physical)saveBody(db,s.physical)

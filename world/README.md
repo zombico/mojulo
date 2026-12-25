@@ -517,3 +517,16 @@ Run the Studio with its control dependencies, Node 24 and the local operator acc
 Library selection sends only a ref from the same-origin picker. The editor uses the 3.3 world creation and revision handlers. The preview uses the live world endpoint and verifies the selected library revision, including the title. Referenced external assets can change independently. Only the explicit accept operation changes the Prime binding. Live preview movement has no authority over play. Resident rendering still uses the Phase 16 CPU geometry and regional travel rules. The shared 32 KiB binding limit remains.
 
 Run node world/creator.test.mjs with control installed for the Studio workflow and node world/verify.mjs --control for the wider checks.
+
+## Phase 18 · Obstruct a path Iva has walked
+
+In Studio create a Harbour save. Under **Create & edit places** select Quay, then **New harbour**, **Create in library** and **Accept revision and return**. Learn signals from Ren, walk to Tower and walk back to Quay.
+
+1. Open **Create & edit places**, select **Crate** and set X, Y and Z to 0. Save to the library. Only accepting the revision changes the resident world.
+2. Accept and return. The direct Tower walk is disabled. Its marker shows first contact. The earlier crossing is still listed at turn 2. Sending the same action over MCP or the CLI also fails without spending a turn.
+3. Take the east side of the pier. Move North, East, North, North, then walk to Tower. Or restore the crate to [−2.5, −2, 0] in the editor and accept again.
+4. For an imported playable save whose sketch is absent, use **Copy saved recipe** and **Create in library** first. The saved placement and history remain until you accept a new revision.
+
+The 3.3 world preview remains a free camera. Prime checks the accepted greybox geometry for a place, including rotated blocks, head clearance and gaps in level floor support. Local steps, region crossings and their receipts persist across native, browser and standalone saves. Unbound places and other render kinds retain their existing movement rules. See the [runtime guide](../packages/world-runtime/README.md) for gate overrides and limits.
+
+Run node world/spatial.test.mjs for geometry and persistence checks. With control installed, node world/creator.test.mjs exercises the editor and verifies refusal through the Studio route.

@@ -22,7 +22,7 @@ export const workshop=String.raw`
 <p>Accepting copies this revision into the world. Preview movement never spends a resident turn. External assets stay in the library.</p></div>
 <aside><h3>Library editor</h3>
 <label>Sketch title <input id="recipeTitle"></label>
-<div id="blockTools" hidden><label>Block <select id="block"></select></label>
+<div id="blockTools" hidden><p id="walkLine"></p><label>Block <select id="block"></select></label>
 <div class="row"><label>X <input type="number" step="any" id="bx"></label>
 <label>Y <input type="number" step="any" id="by"></label>
 <label>Z <input type="number" step="any" id="bz"></label></div></div>
@@ -74,6 +74,10 @@ function position(){
 }
 function blocks(){
   $('blockTools').hidden=true
+  const space=selectedRegion===current.state.at&&current.state.context.space
+  const coords=p=>p.map(v=>Number(v.toFixed(2))).join(', ')
+  $('walkLine').textContent=space?.position?['Saved position · '+coords(space.position)+' m',
+    ...space.paths.filter(p=>p.end).map(p=>p.to+' gate · '+coords(p.end)+' m')].join(' / '):'Block coordinates in metres · Z is up'
   try{
     const m=JSON.parse($('manifest').value)
     if(m.kind!=='greybox'||!m.blocks?.length||!m.blocks.every(b=>Array.isArray(b.at)))return
@@ -82,6 +86,7 @@ function blocks(){
     const labels=['Quay','Pier','Landing','Tower','Gallery','Lantern','Roof','Crate','Bollard','Lamp']
     $('block').replaceChildren(...m.blocks.map((b,i)=>new Option(starter?labels[i]:(i+1)+' · '+(b.tone||'floor'),String(i))))
     $('block').value=String(starter?m.blocks.length-1:0)
+    if(starter)$('walkLine').textContent+=' · The pier crosses X 0, Y 0.'
     position()
     $('blockTools').hidden=false
   }catch{}

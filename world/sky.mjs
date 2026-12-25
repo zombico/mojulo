@@ -1,3 +1,4 @@
+import {spatialSummary} from './spatial.mjs'
 // Select a line of sight and composition without touching world time.
 export function sky(world,{focus=world.exits[0]?.to,angle=32}={}) {
   if (!Number.isFinite(angle)) throw Error('Expected a finite camera angle')
@@ -10,6 +11,7 @@ export function sky(world,{focus=world.exits[0]?.to,angle=32}={}) {
     : world.nearby.length ? 'Nearby  '+world.nearby.join(', ') : 'No one nearby'
   const fit=world.embodiment?.actors[world.resident]
   const captions=[
+    ...spatialSummary(world.space),
     ...(world.recipe?['Recipe '+world.recipe.ref+' / '+world.recipe.digest.slice(7,19)]:[]),
     ...(world.embodiment?.echo?['Echo / '+(world.embodiment.echo.join(', ')||'none')]:[]),
     ...(fit?[fit.body+' / '+(fit.reach*1000).toFixed(3)+' mm reach / hands '+fit.hands,

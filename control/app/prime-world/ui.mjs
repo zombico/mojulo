@@ -1,3 +1,4 @@
+import {spatialSummary} from '../../../world/spatial.mjs'
 import {workshop,creatorScript} from './creator-ui.mjs'
 import {templateOptions} from '../../lib/world/catalogue.mjs'
 import {commonsSummary} from '../../../world/cosmos.mjs'
@@ -85,6 +86,7 @@ function ruleLabel(){
   } catch { $('toggle').hidden=true }
 }
 function towerRule(x){return x.at==='Tower'&&x.on==='enter'&&x.requires==='signals'}
+const spatialSummary=${spatialSummary.toString()}
 const commonsSummary=${commonsSummary.toString()}
 const attentionSummary=${attentionSummary.toString()}
 const bodySummary=${bodySummary.toString()}
@@ -108,6 +110,7 @@ function draw(data){
   $('where').textContent=c.resident+' at '+s.at
   $('status').textContent=ref+'  /  Revision '+revision+'  /  Turn '+s.tick+'  /  '+s.gas+' gas'
   $('facts').textContent='Nearby · '+(c.nearby.join(', ')||'No one')+'\nSkills · '+(c.skills.join(', ')||'None yet')
+  if(c.space)$('facts').textContent+='\n'+spatialSummary(c.space).join('\n')
   $('actions').replaceChildren()
   function button(label,action,reason){
     reason=reason||physicalBlock(c.embodiment,action)
@@ -161,6 +164,7 @@ function draw(data){
     }
   }
   for(const x of c.embodiment?.choices??[])button(x.label,x.action,x.blocked)
+  for(const m of c.space?.moves??[])button('Move '+m.label+' · 1 m',{op:'move',x:m.x,y:m.y},m.blocked||c.requirements[s.at+':move'])
   for(const e of exits)button('Walk to '+e.to,{op:'walk',to:e.to},e.blocked)
   if(c.kind==='river'){
     for(const who of ['Bea','Ren'])for(const value of [true,false])

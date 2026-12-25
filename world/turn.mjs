@@ -1,3 +1,4 @@
+import {spatialView,traverse,validateMotion,checkFooting} from './spatial.mjs'
 import {actionFields} from '../control/lib/world/catalogue.mjs'
 const fields={init:[],look:[],edit:['tick','definition'],...Object.fromEntries(
   Object.entries(actionFields).map(([op,args])=>[op,['tick',...args]])
@@ -80,6 +81,7 @@ function echo(start,energy,tide){
 function view(s,bridge,river,local){
   const {at,tick,who,walk} = s
   const context=s.project(s)
+  spatialView(s,context)
   const pin=s.definition.recipes?.[at]
   if(pin)context.recipe={ref:pin.ref,kind:pin.kind,digest:pin.digest}
   if(context.kind==='place'){
@@ -152,7 +154,10 @@ function change(edit,s,c,bridge,river){
   }else if(c.op==='walk'){
     const reason=travelBlock({gas:24-s.tick,context:here,local:kind==='violet'?{walk:s.walk,won:channel(s.walk,s.definition.edition).won(s.walk)}:{}},c.to)
     if(reason) throw Error(reason)
+    traverse(s,c)
     s.at=c.to
+  }else if(c.op==='move'){
+    traverse(s,c)
   }else if(kind==='bellwater' && c.op==='review'){
     const result=bridge(edit('b'),c)
     local=result.local
@@ -178,7 +183,11 @@ export function executeTurn(s,c,edit,project,bridge,river){
     else delete s.memory
     if(s.definition.time)s.clocks=counters(s.definition,s.clocks)
     else delete s.clocks
-    const snapshot = state => ({state,definition:s.definition,revision:s.authorRevision})
+    const snapshot = state => {
+      validateMotion(s)
+      if(!s.motion?.position&&(c.op==='edit'||c.op==='fit'))checkFooting(s)
+      return {state,definition:s.definition,revision:s.authorRevision}
+    }
     if(c.op==='look'||c.op==='edit') {
       if (c.op==='edit' && Object.values(s.definition.regions).includes('violet'))
         channel(s.walk,s.definition.edition)

@@ -24,7 +24,7 @@ function saves(){
   while(refs.includes('world-'+i))i++
   el('name').value='world-'+i
 }
-function actions({embodiment,time,resident,kind,teachers,exits,local,gas,terrain,actions:rules}){
+function actions({space,embodiment,time,resident,kind,teachers,exits,local,gas,terrain,actions:rules}){
   el('actions').replaceChildren()
   function add(label,action,blocked){
     const b=document.createElement('button')
@@ -100,6 +100,7 @@ function actions({embodiment,time,resident,kind,teachers,exits,local,gas,terrain
       send(who+' reports '+(value?'yes':'no'),{op:'report',who,value})
   }
   for(const x of embodiment?.choices??[])add(x.label,x.action,x.blocked)
+  for(const m of space?.moves??[])add('Move '+m.label+' · 1 m',{op:'move',x:m.x,y:m.y},m.blocked)
   for(const {to,blocked} of exits)add('Walk to '+to,{op:'walk',to},blocked)
 }
 async function draw(message,focus){

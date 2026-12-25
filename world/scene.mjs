@@ -35,15 +35,28 @@ export async function scene(world,view,bellMesh) {
   }
   if(world.recipe?.blocks){
     // 3.3 metres, footprint centre and base elevation. Convert Z-up to Y-up.
-    // The first floor anchors the resident marker. Travel still uses world links.
+    // Use the very segment checked by travel. A red cross marks first contact.
+    const route=world.space?.paths.find(p=>p.to===view.exit?.to)
     const blocks=world.recipe.blocks
     const floor=blocks.find(b=>!b.tone||b.tone==='floor')??blocks[0]
     const [fx,fy,fz]=floor.at
-    for(const {at:[x,y,z],size:[w,d,h],turn,tone} of blocks){
+    for(const [i,{at:[x,y,z],size:[w,d,h],turn,tone}] of blocks.entries()){
       const color=tone==='wall'?cream:tone==='prop'?gold:tone==='edge'?slate:wood
-      box(x,z,-y,w,h,d,color,-(turn??0)*Math.PI/180)
+      box(x,z,-y,w,h,d,route?.block===i+1?0xe05b34:color,-((turn??0)%360)*Math.PI/180)
     }
-    person(fx,fz+floor.size[2],-fy,0x82cfcc)
+    const [x,y,z]=world.space?.position??[fx,fy,fz+floor.size[2]]
+    if(route?.end){
+      const [u,v]=route.stop??route.end
+      const dx=u-x,dy=v-y,distance=Math.hypot(dx,dy)
+      const count=Math.min(60,Math.ceil(distance/.35))
+      const tone=route.blocked?0x1ff9865:0x172ffd2
+      for(let i=1;i<count;i++){
+        box(x+dx*i/count,z+.012,-y-dy*i/count,.15,.02,.055,tone,Math.atan2(-dy,dx))
+      }
+      if(route.stop)for(const a of [-1,1])box(u,z+.035,-v,.52,.025,.09,0x1ff5446,a*Math.PI/4)
+      else box(u,z+.012,-v,.26,.025,.26,tone)
+    }
+    person(x,z,-y,0x82cfcc)
     const bounds=[0,1,2].map(i=>{
       const values=t.filter((_,j)=>j%3===i)
       return [Math.min(...values),Math.max(...values)]

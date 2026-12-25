@@ -25,6 +25,10 @@ try {
   assert.match(run(bind,{...recipe,manifest:{...recipe.manifest,title:'changed'}},true),/Stale recipe/)
   assert.equal(run(bind,recipe).definition.recipes.Quay.digest,preview.pin.digest)
   assert.match(run(bind,recipe,true),/Stale revision/)
+  assert.deepEqual(run(['pier','move','0','-1']).context.space.position,[0,-1,0])
+  assert.match(run(['pier','move','10','-1'],null,true),/Blocked by Lamp/)
+  assert.match(run(['pier','move','0','-10'],null,true),/Gap in floor/)
+  assert.equal(run(['pier','look']).tick,1)
   const ref='My harbour'
   const cli=(...args)=>run([ref,...args])
   cli('create','harbour')

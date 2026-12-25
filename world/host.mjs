@@ -26,7 +26,7 @@ export function dispatch(directory,c,definition,project,decode){
 // Host credentials and SQLite paths never enter a browser checkpoint.
 export function checkpoint(directory){
   return runWorld(directory,{op:'look'},s=>({
-    format:'mojulo-local-1',...(s.physical?{physical:s.physical}:{}),...(s.work?{work:s.work}:{}),...(s.memory?{memory:s.memory}:{}),...(s.clocks?{clocks:s.clocks}:{}),definition:s.definition,authorRevision:s.authorRevision,
+    format:'mojulo-local-1',...(s.motion?{motion:s.motion}:{}),...(s.physical?{physical:s.physical}:{}),...(s.work?{work:s.work}:{}),...(s.memory?{memory:s.memory}:{}),...(s.clocks?{clocks:s.clocks}:{}),definition:s.definition,authorRevision:s.authorRevision,
     tick:s.tick,at:s.at,who:s.who,learned:s.learned,walk:s.walk,
     guidedSteps:s.program?.runs??0,
     bell:s.b?bridge(s.b,{op:'status'}).local:null,

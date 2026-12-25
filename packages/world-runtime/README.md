@@ -4,7 +4,7 @@ An ESM library for trusted local Node.js applications. Requires Node 24 or later
 
 Install the local archive from your project directory.
 
-    npm install --offline ./mojulo-world-runtime-4.0.0-alpha.16.tgz
+    npm install --offline ./mojulo-world-runtime-4.0.0-alpha.17.tgz
 
 Save this example as start.mjs and run node start.mjs once in a new directory.
 
@@ -375,3 +375,16 @@ Greybox blocks (1–256) in place regions use the shared CPU renderer. The first
 ## Phase 17 · Studio compatibility (alpha.16)
 
 The packaged harbour fixture uses the same block vocabulary as the 3.3 greybox reader. The lamp is the last block. Existing pinned saves remain readable. The interactive library, editor and live preview run in the Studio source checkout. This package contains the portable player and CLI.
+
+## Phase 18 · Spatial movement (alpha.17)
+
+Use alpha.17 or later with spatial saves. Greybox bindings on place regions use metres with Z up. The first floor centre at its top is the default standing point. The second floor (or the first if alone) supplies a gate 0.30 m inside its positive local Y edge, clamped at its centre. Override individual links with a layout on the binding, outside the hashed manifest.
+
+    "layout": {"origin":[0,-2,0],"gates":{"Tower":[0,1.4,0]}}
+
+A binding with layout set to false is illustrative. A recipe without a floor has no movement surface. The initial harbour has a shared level deck. Local moves are absolute XY segments, each costing one turn. Walking a link checks the departure path to the gate and, if spatial, the arrival path from its gate to its origin. The world still checks skills, time and body controls.
+
+    mojulo-world harbour move 0 -1
+    mojulo-world harbour walk Tower
+
+In JavaScript use world.act({op:'move',x:0,y:-1}). Inspect world.current.context.space for position, directions, exits, prior crossings and object sight and reach estimates. A refusal leaves the save unchanged. The checkpoint stores motion.history with successful segment endpoints and source digests. The contact solver sweeps a round body of radius 0.30 m and height 1.70 m, scaled by the fitted body. Floor support uses the foot centre across the full segment. This is level walking without gravity, stairs, jumping or pathfinding. Eyes test the block centre and reach tests the closest surface. These are perceptual cues, not automatic interactions.

@@ -21,7 +21,7 @@ async function runtime() {
   try {
     return await import('@mojulo/world-runtime')
   } catch {
-    throw Error('Prime World needs the source checkout or @mojulo/world-runtime 4.0.0-alpha.15 installed alongside mojulo.')
+    throw Error('Prime World needs the source checkout or @mojulo/world-runtime 4.0.0-alpha.17 installed alongside mojulo.')
   }
 }
 
@@ -36,9 +36,15 @@ async function run(root, {op, ref, template, definition, tick, revision, action,
   if (!valid(ref)) throw Error('Invalid world ref')
   const dir = join(root, ref)
   if (existsSync(dir) && !lstatSync(dir).isDirectory()) throw Error('Invalid world directory')
+  const supportsSpace=api.actionNames?.includes('move')
+  const needsSpace=d=>Object.values(d?.recipes??{}).some(pin=>pin?.kind==='greybox')
+  if(!supportsSpace&&(needsSpace(definition)||source?.manifest?.kind==='greybox'||action?.op==='move'))
+    throw Error('Upgrade @mojulo/world-runtime to alpha.17 for spatial movement.')
   const world = op === 'create'
     ? api.createWorld(dir, definition ?? fromTemplate(api,template??'harbour'))
     : api.openWorld(dir)
+  if(!supportsSpace&&needsSpace(world.constitution))
+    throw Error('Upgrade @mojulo/world-runtime to alpha.17 before using this spatial save.')
   if (['previewRecipe','bindRecipe'].includes(op) && !api.bindRecipe)
     throw Error('Upgrade @mojulo/world-runtime to alpha.15 for recipe bindings.')
   if (op==='previewRecipe') return {ref,tick:world.current.tick,revision:world.revision,...api.previewRecipe(world.constitution,region,source)}

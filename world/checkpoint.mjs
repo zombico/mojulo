@@ -1,3 +1,4 @@
+import {validateMotion} from './spatial.mjs'
 import {validateWork} from './cosmos.mjs'
 import {validateBodyState} from './stand.mjs'
 import {validateMemory} from './sati.mjs'
@@ -9,6 +10,7 @@ export const has=(d,kind)=>Object.values(d.regions).includes(kind)
 export function validate(data){
   const {definition:d,tick,at,who,learned,walk,authorRevision,guidedSteps,bell,desk}=data
   constitute(d)
+  validateMotion(data)
   validateWork(d,data.work,tick,data.memory)
   validateBodyState(d,data.physical,tick)
   validateMemory(d,data.memory,tick,authorRevision)
@@ -25,7 +27,7 @@ export function validate(data){
     (has(d,'river')?(!desk||!count(desk.rev,6)||![desk.keeper,desk.water].every(k=>['E','W'].includes(k))||
     ![null,'E','W'].includes(desk.pending)||desk.pending===desk.keeper||
     !['Bea','Ren'].every(k=>[true,false,null].includes(desk.accounts?.[k]))):desk!==null)||
-    Object.values(data.physical?.trained??{}).flat().length+Number(!!data.physical?.last)+(data.work?.length??0)+(data.memory?.length??0)+learned.length+walk.length-1+(desk?.rev??0)+(bell?.reviews??0)>tick)throw Error('Invalid local checkpoint')
+    Object.values(data.physical?.trained??{}).flat().length+Number(!!data.physical?.last)+(data.work?.length??0)+(data.motion?.history.length??0)+(data.memory?.length??0)+learned.length+walk.length-1+(desk?.rev??0)+(bell?.reviews??0)>tick)throw Error('Invalid local checkpoint')
   if(has(d,'violet'))channel(walk,d.edition)
 }
 

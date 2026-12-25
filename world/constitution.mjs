@@ -69,7 +69,7 @@ export function constitute(input) {
   if(Object.hasOwn(d,'attention'))validateAttention(d)
   for (const law of laws) {
     shape(law,['at','on','requires'])
-    const actions = {place:[],bellwater:['review'],violet:['step','pilot'],river:['river']}
+    const actions = {place:['move'],bellwater:['review'],violet:['step','pilot'],river:['river']}
     requireValid(exists(law.at) && ['enter','learn',...actions[regions[law.at]]].includes(law.on) &&
       ((law.requires==='pilot' && kinds.includes('bellwater'))||capabilities.includes(law.requires)||temporalLaw(d,law.requires)||knowledgeLaw(d,law.requires)||(d.embodiment&&Object.keys(inhabitants).some(w=>law.requires==='rang:'+w))), 'law')
   }
@@ -85,6 +85,8 @@ export function travelBlock(state,to) {
   if (missing) return 'Requires '+missing
   const physical=state.context.embodiment?.entries.find(e=>e.at===to)?.blocked
   if(physical)return physical
+  const obstacle=state.context.space?.paths.find(p=>p.to===to)?.blocked
+  if(obstacle)return obstacle
   if (state.context.kind==='violet' && !state.local.won && state.local.walk.at(-1)!=='slip')
     return 'Return to slip or win'
   return null

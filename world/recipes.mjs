@@ -1,3 +1,4 @@
+import {validateLayout} from './spatial.mjs'
 // Hash only JSON content, independent of key order and library metadata.
 // Array order (including layer order) matters. Never load referenced resources.
 const record=x=>x!==null&&typeof x==='object'&&!Array.isArray(x)
@@ -24,6 +25,7 @@ export function validateRecipes(d){
       typeof p.kind!=='string'||!/^[a-zA-Z0-9_.:-]{1,128}$/.test(p.kind)||p.kind!==kindOf(p.manifest)||
       typeof p.digest!=='string'||!/^sha256:[a-f0-9]{64}$/.test(p.digest))
       throw Error('Invalid recipe binding at '+at)
+    validateLayout(p)
     if(p.kind==='greybox'){
       const {blocks}=p.manifest
       if(!Array.isArray(blocks)||!blocks.length||blocks.length>256||!blocks.every(validBox))

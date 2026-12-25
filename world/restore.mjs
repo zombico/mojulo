@@ -1,4 +1,4 @@
-import {saveWork,saveBody,saveEvidence,saveClocks} from './store.mjs'
+import {saveMotion,saveWork,saveBody,saveEvidence,saveClocks} from './store.mjs'
 import {DatabaseSync} from 'node:sqlite'
 import {existsSync,mkdirSync,mkdtempSync,renameSync,rmSync} from 'node:fs'
 import {dirname,join,resolve} from 'node:path'
@@ -52,6 +52,7 @@ function hydrate(root,data){
   createWorld(root,data.definition)
   const {who,at,tick,authorRevision,learned,walk,guidedSteps,bell,desk}=data
   withDB(join(root,'delta.sqlite'),db=>{
+    if(data.motion)saveMotion(db,data.motion)
     if(data.work)saveWork(db,data.work)
     if(data.physical)saveBody(db,data.physical)
     if(data.memory)saveEvidence(db,data.memory)

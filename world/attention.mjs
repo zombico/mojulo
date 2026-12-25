@@ -55,7 +55,7 @@ function bounded(d,state,who,c){
     ({question,scope,value,observedTurn,witness})=>({question,scope,value,observedTurn,witness}))
   const uses=c.uses.filter(u=>h.exits.includes(u.to)).map(u=>({...u,
     needs:d.laws.filter(l=>l.on==='enter'&&l.at===u.to).map(l=>l.requires),
-    blocked:h.embodiment?.entries.find(a=>a.at===u.to)?.blocked||
+    blocked:h.embodiment?.entries.find(a=>a.at===u.to)?.blocked||h.space?.paths.find(a=>a.to===u.to)?.blocked||
       (h.kind==='violet'&&!state.local.won&&state.local.walk.at(-1)!=='slip'?'Return to slip':null)}))
   for(const j of h.cosmos?.surface??[])if(j.who===who)
     uses.push({to:label(j),value:j.value,deadline:24,needs:j.needs,blocked:j.blocked,
