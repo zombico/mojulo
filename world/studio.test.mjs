@@ -57,6 +57,9 @@ try {
   const p=await page(route)
   p.name.value='harbour'
   await p.create.onsubmit({preventDefault(){}})
+  const portable=await (await post({op:'checkpoint',ref:'harbour'})).json()
+  assert.equal(portable.format,'mojulo-local-1')
+  assert.equal(portable.who,'Iva')
   const button=label=>p.actions.children.find(b=>b.textContent.startsWith(label))
   assert.ok(button('Walk to Tower').disabled)
   const stale={ref:'harbour',tick:0,revision:0}

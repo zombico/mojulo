@@ -1,5 +1,5 @@
 import { travelBlock } from './constitution.mjs'
-import { violetTerrain } from './host.mjs'
+import { violetTerrain } from './turn.mjs'
 
 // Resolve only the resident's local horizon. An exit signal conveys permission,
 // never a claim that its destination's occupants can be seen.

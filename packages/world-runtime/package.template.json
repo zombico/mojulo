@@ -1,10 +1,10 @@
 {
   "name": "@mojulo/world-runtime",
-  "version": "4.0.0-alpha.2",
+  "version": "4.0.0-alpha.3",
   "description": "Persistent Mojulo worlds with resident actions, editable constitutions and CPU rendering",
   "license": "Apache-2.0",
   "type": "module",
-  "bin": { "mojulo-world": "./world/cli.mjs" },
+  "bin": { "mojulo-world": "./world/cli.mjs", "mojulo-world-browser": "./world/browser/build.mjs" },
   "engines": { "node": ">=24" },
   "exports": {
     ".": "./index.mjs",

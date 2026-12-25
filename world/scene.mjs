@@ -1,8 +1,7 @@
 // Explicitly illustrative geometry for regions without an authored mesh.
-export async function scene(world,view) {
+export async function scene(world,view,bellMesh) {
   if(world.kind==='bellwater') {
-    const {make}=await import('../docs/4.0/world-engine/geometry/fixtures/engine.mjs')
-    const {t,c}=make([])
+    const {t,c}=await bellMesh()
     const tones=[0x556575,0xdec4a0,0x8ba7a2,0xe7ab6d,0x508d86,0xb46a46,0xd9e0cb]
     return {t,c:c.map(n=>tones[n%tones.length]??tones[0]),center:[0,12,0],scale:6.6}
   }

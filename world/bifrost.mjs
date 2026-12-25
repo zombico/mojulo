@@ -1,6 +1,6 @@
 import { indra } from './indra.mjs'
 
-// One disposable projection per open session. SQLite always supplies the facts.
+// One disposable projection per open session. The active store supplies the facts.
 export function bifrost() {
   let index, revision, held, previousAt, local
   const missing = new Map()

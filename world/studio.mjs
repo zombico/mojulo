@@ -1,3 +1,4 @@
+import {checkpoint} from './host.mjs'
 // Trusted local child process. Only the studio supplies the save root.
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
@@ -11,6 +12,7 @@ async function studio(root,{op,ref,revision,tick,action,definition,focus,angle})
   if(op==='list') return {refs:refs()}
   if(!valid(ref)) throw Error('Use a lowercase name starting with a letter, up to 40 letters, digits or hyphens')
   const dir=join(root,ref)
+  if(op==='checkpoint')return checkpoint(dir)
   if(!['create','open','act','edit'].includes(op)) throw Error('Unknown operation')
   const w=op==='create'?createWorld(dir,JSON.parse(readFileSync(new URL('./harbour.json',import.meta.url)))):openWorld(dir)
   if(op==='act'||op==='edit') {

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prime World · Mojulo</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:3vw;max-width:1440px;background:#0b1c24;color:#e6eee8;font:16px/1.5 system-ui}
+header,nav,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{justify-content:space-between}
+small,summary,label{color:#92c9bd;font:600 13px/1.6 monospace;letter-spacing:.09em}h1,h2{font:normal clamp(28px,4vw,46px) Georgia;margin:10px 0 18px}
+h2{font-size:29px}nav,aside,details{padding:18px;background:#122c36;border-radius:12px}main{display:grid;grid-template-columns:minmax(0,2.4fr) minmax(260px,1fr);gap:20px}
+button,input,select,textarea{font:inherit;background:#0e242c;color:inherit;border:1px solid #426069;padding:9px 13px;border-radius:7px;max-width:100%}
+button,select,summary{cursor:pointer}button:hover,button.primary{background:#a2e7cf;color:#0c272d}button:disabled{background:none;color:#dcac93;cursor:default}
+canvas{width:100%;border-radius:12px;display:block;margin:15px 0}textarea,pre{width:100%;font:14px/1.5 monospace;overflow-wrap:anywhere;white-space:pre-wrap}textarea{height:380px;margin:14px 0}
+#actions{display:grid;gap:8px}#actions button{text-align:left}details{margin-top:15px}#status{color:#ffc891}input[type=text]{width:155px}
+[hidden]{display:none}body.busy{pointer-events:none;opacity:.8}@media(max-width:800px){main{grid-template-columns:1fr}body{padding:16px}}
+</style>
+<header><div><small>MOJULO &nbsp; / &nbsp; LOCAL RUNTIME</small><h1>Prime World</h1></div>
+<div class="row"><label for="saves">ON THIS DEVICE</label><select id="saves"></select><button id="load">Open</button></div></header>
+<nav><input type="text" aria-label="New save name" id="name" placeholder="save-name">
+<select id="template" aria-label="Starting constitution"><option>Harbour · Iva</option><option>Prime · Bellwater</option></select>
+<button class="primary" id="create">Create world</button><button id="import">Import JSON</button><input hidden id="file" type="file" accept=".json"></nav>
+<p id="status" role="status">Name a new save or import a checkpoint. Each successful action saves locally.</p>
+<div id="play" hidden><main><section>
+<div class="row"><h2 id="place"></h2><small id="time"></small></div>
+<canvas id="frame" width="1200" height="620" aria-label="Resident view"></canvas>
+<div class="row"><button id="rotate">Rotate 45°</button><select id="focus" aria-label="Look toward"></select><span id="detail"></span></div>
+<p id="captions"></p></section>
+<aside><small id="resident"></small><h2>Actions</h2><div id="actions"></div><p id="skills"></p><button id="export">Download checkpoint</button></aside>
+</main>
+<details><summary>CONSTITUTION</summary><textarea id="draft" aria-label="Constitution JSON" spellcheck="false"></textarea>
+<button id="apply" class="primary">Apply edit</button> <button id="reset">Discard edit</button></details>
+<details><summary>RESIDENT &amp; CONSEQUENCES</summary><pre id="state"></pre></details></div>
+<script type="module" src="./world/browser/client.mjs"></script></html>

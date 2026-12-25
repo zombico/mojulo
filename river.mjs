@@ -1,73 +1,18 @@
 import {existsSync, readFileSync} from 'node:fs'
 import {DatabaseSync} from 'node:sqlite'
-import {createWorld} from './control/lib/world/contracts.js'
+import {names, change, rules, requireValid, validateRiver} from './world/river-rules.mjs'
 import {openSessionMemory} from './control/lib/world/session-memory.js'
 import {machine} from './docs/pcb-04/engine.mjs'
 
 const file = 'river.sqlite'
 const version = 'river-2'
-const names = ['Bea','Ren']
 const side = x => x === 'E' || x === 'W'
 const key = (concept, revision) => ({
   project:'river', concept, scope:'desk', revision:String(revision), code:version
 })
 const journal = key('publication', 0)
-function requireValid(ok) {
-  if (!ok) throw Error('Invalid command')
-}
-const fields = {
-  init:['request','linked'], read:[], offer:['rev','to'], accept:['rev','by'],
-  turn:['rev','to'], report:['rev','who','value']
-}
-
-function change(desk, cmd) {
-  requireValid(cmd.rev === desk.rev && desk.rev < 6)
-  const rev = desk.rev + 1
-  const patch = {rev}
-  switch (cmd.op) {
-    case 'offer':
-      requireValid(!desk.pending && side(cmd.to) && cmd.to !== desk.keeper)
-      patch.pending = cmd.to
-      break
-    case 'accept':
-      requireValid(side(cmd.by) && cmd.by === desk.pending)
-      patch.keeper = cmd.by
-      patch.pending = null
-      break
-    case 'turn':
-      requireValid(side(cmd.to) && cmd.to !== desk.water)
-      patch.water = cmd.to
-      patch.flowSince = rev
-      break
-    case 'report':
-      requireValid(names.includes(cmd.who) && typeof cmd.value === 'boolean')
-      break
-    default: throw Error('Unknown mutation')
-  }
-  const owner = createWorld({
-    world:'river', epoch:String(desk.rev), resources:{desk},
-    validate:({desk:next}) => ({ok:side(next.keeper) && side(next.water) &&
-      (next.water === desk.water || desk.linked) && next.pending !== next.keeper})
-  })
-  const view = owner.fork(Object.entries(patch).map(([field,value]) =>
-    ({resource:'desk',field,value})))
-  requireValid(owner.publish(view).ok)
-  return owner.snapshot().resources.desk
-}
-
-const mark = x => x === null ? '?' : x ? 'Y' : 'N'
-const rules = {
-  met:read => read('water') === read('request'),
-  duty:read => 'Keep ' + read('keeper'),
-  gates:read => 'open ' + read('water') + ' want ' + read('request'),
-  reports:read => 'Bea ' + mark(read('Bea')) + ' Ren ' + mark(read('Ren')),
-  note:read => [read('duty'),read('gates'),read('reports'), 'Offer', read('pending') ?? '-', 'Gas', 6-read('rev')].join(' ')
-}
-
 function run(cmd) {
-  requireValid(typeof cmd.op === 'string' && Object.hasOwn(fields,cmd.op))
-  const keys = fields[cmd.op]
-  requireValid(Object.keys(cmd).length === keys.length+1 && keys.every(k => Object.hasOwn(cmd,k)))
+  validateRiver(cmd)
   const init = cmd.op === 'init'
   const readOnly = cmd.op === 'read'
   requireValid(init !== existsSync(file))

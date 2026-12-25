@@ -6,7 +6,10 @@ import { raster } from './virtual-gpu.mjs'
 const escape=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 export async function manifest(snapshot,options) {
   const world=earth(snapshot),view=sky(world,options)
-  const mesh=await scene(world,view)
+  const mesh=await scene(world,view,async()=>{
+    const {make}=await import('../docs/4.0/world-engine/geometry/fixtures/engine.mjs')
+    return make([])
+  })
   const image=raster(mesh,view.angle).toString('base64')
   const height=748+Math.max(1,view.captions.length)*35
   const label=(x,y,value,size=21,color='#f8edce')=>

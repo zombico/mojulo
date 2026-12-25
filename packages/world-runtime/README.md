@@ -4,7 +4,7 @@ An ESM library for trusted local Node.js applications. Requires Node 24 or later
 
 Install the local archive from your project directory.
 
-    npm install --offline ./mojulo-world-runtime-4.0.0-alpha.2.tgz
+    npm install --offline ./mojulo-world-runtime-4.0.0-alpha.3.tgz
 
 Save this example as start.mjs and run node start.mjs once in a new directory.
 
@@ -61,3 +61,9 @@ Use create prime for Bellwater, Violet and RIVER. Use create FILE.json to start 
 Execute accepts one action. For a conditional action, pass {"tick":2,"revision":0,"action":{"op":"walk","to":"Quay"}} using the actual observed tick and revision. Execute returns the updated inspection including the transition trace. Each one-shot invocation opens a fresh session. Errors return nonzero status and JSON on stderr.
 
 Render writes a new standalone SVG. Optional arguments after the filename are a linked exit and camera angle in degrees. Export writes a new JSON definition with no progress or host credentials. Review authored content before sharing. Export --private creates a new resumable directory including the active regional databases and Bellwater supervisor credential when present. Keep it private. Never upload it as a public project. Use a separate destination outside the save with a trusted parent. Neither export is an executable browser build.
+
+## Local browser runtime
+
+Run `mojulo-world-browser ./prime-browser` to build the static viewer and runtime in a new directory.
+Serve that directory on localhost or HTTPS. Use `mojulo-world SAVE export --browser NEW.json` to
+resume a copy of a saved world there. See world/browser/README.md for the browser API and limits.

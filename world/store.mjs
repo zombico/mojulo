@@ -1,4 +1,4 @@
-import { primeWorld } from './constitution.mjs'
+import { primeWorld, validateEdit } from './constitution.mjs'
 import { DatabaseSync } from 'node:sqlite'
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, rmSync } from 'node:fs'
 import { basename, join } from 'node:path'
@@ -91,16 +91,8 @@ export function runWorld(root, c, execute, definition, decode) {
     if (c.op==='edit') {
       if (!saved) throw Error('Editing requires a version 2 save')
       if (c.tick!==s.tick) throw Error('Stale tick')
-      const d=c.definition, old=s.definition
-      if (d.resident!==old.resident || d.inhabitants[d.resident].at!==old.inhabitants[old.resident].at)
-        throw Error('Keep the resident and starting region')
-      if (!Object.hasOwn(d.regions,s.at)) throw Error('Keep the occupied region')
-      for (const kind of ['river','violet','bellwater']) {
-        const find = map => Object.keys(map).find(k=>map[k]===kind)
-        if (find(d.regions)!==find(old.regions)) throw Error('Keep existing regional services')
-      }
-      if (s.learned.some(skill=>!d.capabilities.includes(skill)||d.inhabitants[d.resident].has.includes(skill)))
-        throw Error('Keep learned skills separate from initial skills')
+      const d=c.definition
+      validateEdit(s,d)
       const raw=JSON.stringify(d)
       if (raw!==saved.definition) {
         db.exec('CREATE TABLE IF NOT EXISTS author_revision (revision INTEGER NOT NULL) STRICT')

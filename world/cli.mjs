@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import {checkpoint} from './host.mjs'
 import {snapshot} from './snapshot.mjs'
 
 import {existsSync,readFileSync,writeFileSync} from 'node:fs'
@@ -15,6 +16,7 @@ const help=`mojulo-world SAVE COMMAND
   execute FILE.json                 Run one action, or {tick,revision,action}
   render NEW.svg [EXIT] [ANGLE]     Capture a view without spending a turn
   export NEW.json                   Reusable definition without progress
+  export --browser NEW.json         Resumable local browser checkpoint
   export --private NEW_DIRECTORY    Resumable copy including private host files
   walk REGION | learn FROM SKILL | review | step DESTINATION | pilot
   offer W|E | accept W|E | turn W|E | report NAME 0|1
@@ -67,6 +69,11 @@ async function main(){
    return print(inspect())
  }
  if(op==='export'){
+   if(file==='--browser'&&args.length===3&&extra.endsWith('.json')){
+     const data=checkpoint(save)
+     write(extra,JSON.stringify(data))
+     return print({file:extra,tick:data.tick,revision:data.authorRevision})
+   }
    if(file==='--private'&&args.length===3)return print(await snapshot(save,extra))
    if(args.length!==2||!file.endsWith('.json'))throw Error(help)
    write(file,JSON.stringify(world.constitution,null,2)+'\n')

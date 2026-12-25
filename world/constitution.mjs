@@ -84,3 +84,16 @@ export function authorize(s,c,here) {
     s.learned.push(c.skill)
   }
 }
+
+export function validateEdit(s,d){
+  const old=s.definition
+  if (d.resident!==old.resident || d.inhabitants[d.resident].at!==old.inhabitants[old.resident].at)
+    throw Error('Keep the resident and starting region')
+  if (!Object.hasOwn(d.regions,s.at)) throw Error('Keep the occupied region')
+  for (const kind of ['river','violet','bellwater']) {
+    const find = map => Object.keys(map).find(k=>map[k]===kind)
+    if (find(d.regions)!==find(old.regions)) throw Error('Keep existing regional services')
+  }
+  if (s.learned.some(skill=>!d.capabilities.includes(skill)||d.inhabitants[d.resident].has.includes(skill)))
+    throw Error('Keep learned skills separate from initial skills')
+}
