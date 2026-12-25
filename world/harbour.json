@@ -1,0 +1,20 @@
+{
+  "regions": {"Quay":"place","Tower":"place","Desk":"river"},
+  "links": [["Quay","Tower"],["Tower","Desk"]],
+  "resident":"Iva",
+  "inhabitants": {
+    "Iva":{"at":"Quay","has":[]},
+    "Ren":{"at":"Quay","has":["signals"]},
+    "Bea":{"at":"Tower","has":["dispatch"]}
+  },
+  "capabilities":["signals","dispatch"],
+  "teachers":[
+    {"from":"Ren","to":"Iva","skill":"signals"},
+    {"from":"Bea","to":"Iva","skill":"dispatch"}
+  ],
+  "laws":[
+    {"at":"Tower","on":"enter","requires":"signals"},
+    {"at":"Desk","on":"river","requires":"dispatch"}
+  ],
+  "edition":"long"
+}

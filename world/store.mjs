@@ -1,3 +1,4 @@
+import { primeWorld, constitute } from './constitution.mjs'
 import { DatabaseSync } from 'node:sqlite'
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, rmSync } from 'node:fs'
 import { basename, join } from 'node:path'
@@ -15,7 +16,7 @@ function programAt(dir) {
   } finally { db.close() }
 }
 
-export function runWorld(root, c, execute) {
+export function runWorld(root, c, execute, definition) {
   const file = join(root, 'delta.sqlite')
   const init = c.op === 'init'
   if (init) mkdirSync(root, {recursive:true})
@@ -29,14 +30,17 @@ export function runWorld(root, c, execute) {
     if (init && ready) throw Error('Already initialized')
     if (!init && !ready) throw Error('Initialize first')
     const version = db.prepare('PRAGMA user_version').get().user_version
-    if (version > 1 || version < 0) throw Error('Unsupported save version')
+    if (version > 2 || version < 0) throw Error('Unsupported save version')
     if (init) db.exec(`
-      PRAGMA user_version=1;
+      PRAGMA user_version=2;
+      CREATE TABLE constitution (
+        id INTEGER PRIMARY KEY CHECK(id=1), definition TEXT NOT NULL, learned TEXT NOT NULL
+      ) STRICT;
       CREATE TABLE resident (
         id INTEGER PRIMARY KEY CHECK(id=1),
         tick INTEGER NOT NULL CHECK(tick BETWEEN 0 AND 24),
-        at TEXT NOT NULL CHECK(at IN ('B','V','R')),
-        b TEXT NOT NULL, r TEXT NOT NULL
+        at TEXT NOT NULL,
+        b TEXT, r TEXT
       ) STRICT;
       CREATE TABLE crossing (
         seq INTEGER PRIMARY KEY CHECK(seq BETWEEN 1 AND 8),
@@ -44,12 +48,19 @@ export function runWorld(root, c, execute) {
         guided INTEGER NOT NULL CHECK(guided IN (0,1))
       ) STRICT;
     `)
-    const s = init ? {tick:0, at:'B'} : db.prepare('SELECT * FROM resident').get()
+    const s = init ? {tick:0, at:definition.inhabitants[definition.resident].at} : db.prepare('SELECT * FROM resident').get()
+    const saved = !init && version===2 && db.prepare('SELECT * FROM constitution WHERE id=1').get()
+    s.definition = init ? definition : version===2 ? constitute(JSON.parse(saved.definition)) : primeWorld()
+    s.learned = saved ? JSON.parse(saved.learned) : []
+    if (!Object.hasOwn(s.definition.regions,s.at)) throw Error('Unknown saved region')
     const steps = db.prepare('SELECT * FROM crossing ORDER BY seq').all()
     s.walk = ['slip', ...steps.map(row => row.destination)]
-    if (!init) {
+    const kinds = Object.values(s.definition.regions)
+    s.who = s.definition.resident
+    if (!init && kinds.includes('river')) s.r = region(root, s.r)
+    if (!init && kinds.includes('bellwater')) {
       s.b = region(root, s.b)
-      s.r = region(root, s.r)
+
       const {instance, program} = programAt(s.b)
       s.who = instance
       if (program.runs) s.program = {
@@ -69,13 +80,18 @@ export function runWorld(root, c, execute) {
       s[key] = dir
       return dir
     }
-    if (init) { edit('b'); edit('r') }
+    if (init) {
+      if (kinds.includes('bellwater')) edit('b')
+      if (kinds.includes('river')) edit('r')
+    }
     const result = execute(s, edit)
     if (init) {
-      db.prepare('INSERT INTO resident VALUES (1,0,?,?,?)').run(s.at,basename(s.b),basename(s.r))
+      db.prepare("INSERT INTO constitution VALUES (1,?, '[]')").run(JSON.stringify(s.definition))
+      db.prepare('INSERT INTO resident VALUES (1,0,?,?,?)').run(s.at,s.b ? basename(s.b) : null,s.r ? basename(s.r) : null)
     } else if (c.op !== 'look') {
+      if (c.op==='learn') db.prepare('UPDATE constitution SET learned=?').run(JSON.stringify(s.learned))
       db.prepare('UPDATE resident SET tick=?,at=?,b=?,r=?')
-        .run(s.tick,s.at,basename(s.b),basename(s.r))
+        .run(s.tick,s.at,s.b ? basename(s.b) : null,s.r ? basename(s.r) : null)
       if (c.op === 'step' || c.op === 'pilot') {
         db.prepare('INSERT INTO crossing VALUES (?,?,?)')
           .run(s.walk.length-1,s.walk.at(-1),Number(c.op === 'pilot'))

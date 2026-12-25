@@ -59,3 +59,4 @@ try {
   assert.deepEqual(openWorld(root+'/moved').current,river)
   console.log('PASS isolation, stale writes, rollback and relocation')
 } finally { rmSync(root,{recursive:true,force:true}) }
+await import('./constitution.test.mjs')

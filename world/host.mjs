@@ -1,3 +1,4 @@
+import {authorize,surroundings} from './constitution.mjs'
 import {readFileSync} from 'node:fs'
 import {runWorld} from './store.mjs'
 import {fileURLToPath} from 'node:url'
@@ -28,14 +29,14 @@ function observe(tide,checkpoint=trace){
   const {answers:res,trace:decisions} = machine(program.rules,checkpoint)(program.facts)
   return {decisions,open:site.paths.map((_,i)=>res['open:'+i])}
 }
-function channel(walk,readSite=observe){
-  return violetTurn(site,{edition:'long',tide:3,walk},readSite)
+function channel(walk,edition){
+  return violetTurn(site,{edition,tide:3,walk},observe)
 }
 // Distances refer to paths, since returning to a point can change lens inventory.
 // Explore only open edges, stopping at the first victory on each branch.
 function pilot(dir,s){
   check(s.program,'Review in Bellwater to learn piloting')
-  const rules = channel(s.walk)
+  const rules = channel(s.walk,s.definition.edition)
   const {open} = observe(rules.tide)
   const exits = here => site.paths.flatMap(([a,b],i)=>
     !open[i]?[]:a===here?[b]:b===here?[a]:[])
@@ -60,43 +61,47 @@ function pilot(dir,s){
 }
 function view(s,local){
   const {at,tick,who,walk} = s
-  if(at==='B') local ??= bridge(s.b,{op:'status'}).local
-  if(at==='V'){
-    const rules=channel(walk)
+  const context=surroundings(s)
+  if(context.kind==='place') local={}
+  if(context.kind==='bellwater') local ??= bridge(s.b,{op:'status'}).local
+  if(context.kind==='violet'){
+    const rules=channel(walk,s.definition.edition)
     local={walk,won:rules.won(walk),limit:rules.limit,pilot:!!s.program,
            guidedSteps:s.program?.runs??0}
   }
-  if(at==='R') local ??= river(s.r,{op:'read'})
-  return {ok:true,tick,gas:24-tick,at,who,local}
+  if(context.kind==='river') local ??= river(s.r,{op:'read'})
+  return {ok:true,tick,gas:24-tick,at,who,local,context}
 }
 function change(edit,s,c){
   if(c.op==='init'){
-    s.who=bridge(s.b,{op:'init'}).who
-    river(s.r,{op:'init',request:'W',linked:true})
-    channel(s.walk)
+    if(s.b) s.who=bridge(s.b,{op:'init'}).who
+    if(s.r) river(s.r,{op:'init',request:'W',linked:true})
+    if(Object.values(s.definition.regions).includes('violet')) channel(s.walk,s.definition.edition)
     return view(s)
   }
   let local
+  const kind=s.definition.regions[s.at]
+  authorize(s,c)
   if(c.op==='walk'){
-    check(({B:['V'],V:['B','R'],R:['V']})[s.at].includes(c.to),'No link')
-    if(s.at==='V') check(s.walk.at(-1)==='slip'||channel(s.walk).won(s.walk),'Return to slip or win')
+    if(kind==='violet') check(s.walk.at(-1)==='slip'||channel(s.walk,s.definition.edition).won(s.walk),'Return to slip or win')
     s.at=c.to
-  }else if(s.at==='B' && c.op==='review'){
+  }else if(kind==='bellwater' && c.op==='review'){
     const result=bridge(edit('b'),c)
     local=result.local
-  }else if(s.at==='V' && c.op==='step'){
+    if(result.trained) s.program=result.trained
+  }else if(kind==='violet' && c.op==='step'){
     s.walk.push(c.to)
-  }else if(s.at==='V' && c.op==='pilot'){
+  }else if(kind==='violet' && c.op==='pilot'){
     pilot(s.b,s)
-  }else if(s.at==='R' && c.op==='river'){
+  }else if(kind==='river' && c.op==='river'){
     check(['offer','turn','accept','report'].includes(c.cmd?.op))
     local=river(edit('r'),c.cmd)
-  }else throw Error('Action unavailable here')
+  }else if(c.op!=='learn') throw Error('Action unavailable here')
   s.tick++
   return view(s,local)
 }
-export function dispatch(directory,c){
-  const fields={look:[],init:[],walk:['tick','to'],step:['tick','to'],review:['tick'],
+export function dispatch(directory,c,definition){
+  const fields={learn:['tick','from','skill'],look:[],init:[],walk:['tick','to'],step:['tick','to'],review:['tick'],
                 river:['tick','cmd'],pilot:['tick']}
   check(typeof c?.op==='string' && Object.hasOwn(fields,c.op))
   const keys=fields[c.op]
@@ -108,6 +113,6 @@ export function dispatch(directory,c){
       check(s.tick<24,'Out of gas')
     }
     return change(edit,s,c)
-  })
+  },definition)
 }
 
