@@ -21,11 +21,11 @@ async function runtime() {
   try {
     return await import('@mojulo/world-runtime')
   } catch {
-    throw Error('Prime World needs the source checkout or @mojulo/world-runtime 4.0.0-alpha.14 installed alongside mojulo.')
+    throw Error('Prime World needs the source checkout or @mojulo/world-runtime 4.0.0-alpha.15 installed alongside mojulo.')
   }
 }
 
-async function run(root, {op, ref, template, definition, tick, revision, action, actions, who}) {
+async function run(root, {op, ref, template, definition, tick, revision, action, actions, who, region, source, digest}) {
   const api = await runtime()
   if (op === 'list') {
     const refs = existsSync(root) ? readdirSync(root, {withFileTypes:true})
@@ -39,10 +39,14 @@ async function run(root, {op, ref, template, definition, tick, revision, action,
   const world = op === 'create'
     ? api.createWorld(dir, definition ?? fromTemplate(api,template??'harbour'))
     : api.openWorld(dir)
-  if (op === 'edit' || op === 'act') {
+  if (['previewRecipe','bindRecipe'].includes(op) && !api.bindRecipe)
+    throw Error('Upgrade @mojulo/world-runtime to alpha.15 for recipe bindings.')
+  if (op==='previewRecipe') return {ref,tick:world.current.tick,revision:world.revision,...api.previewRecipe(world.constitution,region,source)}
+  if (op === 'edit' || op === 'act' || op === 'bindRecipe') {
     if (tick !== world.current.tick || revision !== world.revision)
       throw Error('Stale world. Inspect this ref again before changing it.')
     if (op === 'edit') world.edit(definition)
+    else if(op==='bindRecipe')api.bindRecipe(world,region,source,digest)
     else world.act(action)
   }
   if(op==='perspective')return {ref,tick:world.current.tick,revision:world.revision,perspective:world.perspective(who)}

@@ -10,6 +10,7 @@ export function sky(world,{focus=world.exits[0]?.to,angle=32}={}) {
     : world.nearby.length ? 'Nearby  '+world.nearby.join(', ') : 'No one nearby'
   const fit=world.embodiment?.actors[world.resident]
   const captions=[
+    ...(world.recipe?['Recipe '+world.recipe.ref+' / '+world.recipe.digest.slice(7,19)]:[]),
     ...(world.embodiment?.echo?['Echo / '+(world.embodiment.echo.join(', ')||'none')]:[]),
     ...(fit?[fit.body+' / '+(fit.reach*1000).toFixed(3)+' mm reach / hands '+fit.hands,
       ...fit.controls.map(r=>r.op+' / '+(r.blocked??'within reach'))]:[]),

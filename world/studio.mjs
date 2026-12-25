@@ -5,10 +5,10 @@ import {checkpoint} from './host.mjs'
 // Trusted local child process. Only the studio supplies the save root.
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
-import {createWorld, openWorld, templateWorld} from './index.mjs'
+import {previewRecipe,bindRecipe,createWorld, openWorld, templateWorld} from './index.mjs'
 
 const valid = ref => typeof ref==='string' && /^[a-z][a-z0-9-]{0,39}$/.test(ref)
-async function studio(root,{op,ref,revision,tick,action,definition,focus,angle,progress,template}) {
+async function studio(root,{op,ref,revision,tick,action,definition,focus,angle,progress,template,region,source,digest}) {
   const refs=()=>existsSync(root)?readdirSync(root,{withFileTypes:true})
     .filter(f=>f.isDirectory()&&valid(f.name)&&existsSync(join(root,f.name,'delta.sqlite')))
     .map(f=>f.name).sort():[]
@@ -17,11 +17,13 @@ async function studio(root,{op,ref,revision,tick,action,definition,focus,angle,p
   const dir=join(root,ref)
   if(op==='checkpoint')return checkpoint(dir)
   if(op==='html')return {html:exportHTML(dir)}
-  if(!['create','open','act','edit','import'].includes(op)) throw Error('Unknown operation')
+  if(!['create','open','act','edit','import','previewRecipe','bindRecipe'].includes(op)) throw Error('Unknown operation')
   const w=op==='import'?importWorld(dir,progress):op==='create'?createWorld(dir,templateWorld(template??'harbour')):openWorld(dir)
-  if(op==='act'||op==='edit') {
+  if(op==='previewRecipe')return previewRecipe(w.constitution,region,source)
+  if(op==='act'||op==='edit'||op==='bindRecipe') {
     if(w.revision!==revision || w.current.tick!==tick) throw Error('Stale view. Reload the world before continuing.')
     if(op==='act') w.act({...action,tick})
+    else if(op==='bindRecipe')bindRecipe(w,region,source,digest)
     else w.edit(definition)
   }
   const frame=await w.render(op==='open'?{focus,angle}:{})

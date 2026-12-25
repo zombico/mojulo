@@ -1,3 +1,5 @@
+import harbourRecipe from '../harbour-recipe.json' with {type:'json'}
+import {bindRecipe,previewRecipe,harbourWorld} from '../index.mjs'
 import {importWorld} from '../restore.mjs'
 import {checkpoint} from '../host.mjs'
 import {readCheckpoint} from '../checkpoint.mjs'
@@ -26,7 +28,7 @@ async function play(html,storage=localStorage){
     createElement:()=>({setAttribute(){},click(){saved=resolveObjectURL(this.href)}})}
   nodes.frame.getContext=()=>({createImageData:(w,h)=>({data:new Uint8ClampedArray(w*h*4)}),
     putImageData:image=>assert.equal(image.data[3],255)})
-  const context=vm.createContext({document,localStorage:storage,navigator,URL,Blob,crypto,structuredClone,
+  const context=vm.createContext({document,localStorage:storage,navigator,URL,Blob,crypto,TextEncoder,structuredClone,
     DecompressionStream,Response,atob,setTimeout:()=>{},Option:function(){}})
   const cache=new Map()
   async function link(url){
@@ -73,6 +75,17 @@ if(process.argv[3]==='studio'){
       '--localstorage-file='+join(dir,'storage'),fileURLToPath(import.meta.url),dir],{stdio:'inherit'})
   }finally{rmSync(dir,{recursive:true,force:true})}
 }else{
+  const pier=join(root,'pier')
+  const pinned=createWorld(pier,harbourWorld())
+  const sketch={ref:'wharf',manifest:{...harbourRecipe,note:'</script> ⚓'}}
+  const {pin}=previewRecipe(pinned.constitution,'Quay',sketch)
+  bindRecipe(pinned,'Quay',sketch,pin.digest)
+  const offline=await play(exportHTML(pier))
+  assert.ok(offline.nodes.captions.textContent.includes(pin.digest.slice(7,19)))
+  await offline.click('Learn signals')
+  const returnedPin=importWorld(join(root,'pin-return'),await offline.save())
+  assert.deepEqual(returnedPin.constitution.recipes.Quay,pin)
+  assert.equal(returnedPin.current.tick,1)
   const path=join(root,'harbour'),out=path+'.html'
   const cli=fileURLToPath(new URL('../cli.mjs',import.meta.url))
   const run=(...args)=>execFileSync(process.execPath,[cli,path,...args],{stdio:'pipe'})

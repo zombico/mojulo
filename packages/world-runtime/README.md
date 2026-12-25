@@ -4,7 +4,7 @@ An ESM library for trusted local Node.js applications. Requires Node 24 or later
 
 Install the local archive from your project directory.
 
-    npm install --offline ./mojulo-world-runtime-4.0.0-alpha.14.tgz
+    npm install --offline ./mojulo-world-runtime-4.0.0-alpha.15.tgz
 
 Save this example as start.mjs and run node start.mjs once in a new directory.
 
@@ -355,3 +355,19 @@ List the same templates and action names used by the operator tool, Studio and b
 Each call returns an independent definition. Existing named factories still work.
 The CLI accepts the same template names. Installing this package does not install
 the Studio application or convert 3.3 sketch references into world saves.
+
+## Phase 16 · Library recipes (alpha.15)
+
+The Studio and prime_world tool resolve a 3.3 sketch ref through the local operator's sketch repository. Outside Studio, export a JSON row containing ref and manifest. A greybox example manifest ships in world/harbour-recipe.json.
+
+    mojulo-world harbour create harbour
+    mojulo-world harbour recipe Quay watch.json > review.json
+    mojulo-world harbour bind watch.json review.json
+    mojulo-world harbour learn Ren signals
+    mojulo-world harbour export watch.html
+
+After editing the original sketch, export its updated row and repeat recipe and bind. Use the same save path. The preview carries the source digest and the save's tick and author revision. Recheck if any has changed. In Node, use previewRecipe(world.constitution, region, row), then bindRecipe(world, region, freshlyReadRow, preview.pin.digest).
+
+A binding stores ref, kind, SHA-256 and an inert manifest in definition.recipes[region]. Kindless diagrams use sketch. The digest covers UTF-8 JSON of the unpacked manifest with keys sorted recursively, preserving array order. It detects mismatches and does not authenticate the source. Only bind content suitable for sharing. HTML and JSON exports include the full pinned manifests. External assets and executable dependencies are never fetched. Combined recipe data is limited to 32 KiB and 96 levels of content nesting.
+
+Greybox blocks (1–256) in place regions use the shared CPU renderer. The first floor anchors a resident marker. Movement still follows regional links. Other kinds and specialist regions retain their usual depiction with a revision caption. No library or network is needed to reopen a pinned save.

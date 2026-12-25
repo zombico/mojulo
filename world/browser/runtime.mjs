@@ -1,3 +1,4 @@
+import {verifyPortable} from '../recipes.mjs'
 import {actionNames} from '../../control/lib/world/catalogue.mjs'
 import {perspective} from '../attention.mjs'
 import {initialBody} from '../stand.mjs'
@@ -49,11 +50,13 @@ async function session(ref,initial,store=localStorage,locks=navigator.locks){
       if(c.op!=='look'&&raw!==seen)throw Error('Stale view. Reload before continuing.')
       const data=seed??JSON.parse(raw)
       validate(data)
+      await verifyPortable(data.definition)
       if(data.bell&&data.bell.screen!==initialBell().screen)throw Error('Invalid Bellwater screen')
       const s={...data,revision:JSON.stringify(data.definition),b:!!data.bell,r:!!data.desk,
         program:data.bell?.reviews?{runs:data.guidedSteps}:null}
       if(c.op==='edit'){
         validateEdit(s,c.definition)
+        await verifyPortable(c.definition)
         const revision=JSON.stringify(c.definition)
         if(revision!==s.revision){
           s.definition=c.definition

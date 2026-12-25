@@ -33,6 +33,26 @@ export async function scene(world,view,bellMesh) {
     box(x,y+.86,z,.28,.27,.28,cream)
     box(x,y+1.12,z,.39,.09,.38,slate)
   }
+  if(world.recipe?.blocks){
+    // 3.3 metres, footprint centre and base elevation. Convert Z-up to Y-up.
+    // The first floor anchors the resident marker. Travel still uses world links.
+    const blocks=world.recipe.blocks
+    const floor=blocks.find(b=>!b.tone||b.tone==='floor')??blocks[0]
+    const [fx,fy,fz]=floor.at
+    for(const {at:[x,y,z],size:[w,d,h],turn,tone} of blocks){
+      const color=tone==='wall'?cream:tone==='prop'?gold:tone==='edge'?slate:wood
+      box(x,z,-y,w,h,d,color,-(turn??0)*Math.PI/180)
+    }
+    person(fx,fz+floor.size[2],-fy,0x82cfcc)
+    const bounds=[0,1,2].map(i=>{
+      const values=t.filter((_,j)=>j%3===i)
+      return [Math.min(...values),Math.max(...values)]
+    })
+    const center=bounds.map(([lo,hi])=>(lo+hi)/2)
+    const [width,height,depth]=bounds.map(([lo,hi])=>hi-lo)
+    const span=Math.hypot(width,depth)
+    return {t,c,center,scale:Math.min(1080/span,540/(.52*span+.86*height))}
+  }
   if(world.terrain) {
     const {points,paths}=world.terrain
     const pos=id=>points.find(p=>p.id===id)

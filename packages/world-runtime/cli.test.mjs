@@ -17,6 +17,14 @@ try {
     return fail?JSON.parse(p.stderr).error:JSON.parse(p.stdout)
   }
   assert.equal(execFileSync(bin,['--version'],{cwd,encoding:'utf8'}).trim(),pack.version)
+  const recipe={ref:'watch',manifest:JSON.parse(readFileSync(join(cwd,'node_modules/@mojulo/world-runtime/world/harbour-recipe.json')))}
+  run(['pier','create','harbour'])
+  const preview=run(['pier','recipe','Quay','-'],recipe)
+  writeFileSync(join(cwd,'review.json'),JSON.stringify(preview))
+  const bind=['pier','bind','-','review.json']
+  assert.match(run(bind,{...recipe,manifest:{...recipe.manifest,title:'changed'}},true),/Stale recipe/)
+  assert.equal(run(bind,recipe).definition.recipes.Quay.digest,preview.pin.digest)
+  assert.match(run(bind,recipe,true),/Stale revision/)
   const ref='My harbour'
   const cli=(...args)=>run([ref,...args])
   cli('create','harbour')

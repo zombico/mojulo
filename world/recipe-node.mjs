@@ -1,0 +1,28 @@
+import {hash} from 'node:crypto'
+import {canonical,kindOf,validateRecipes} from './recipes.mjs'
+const digest=manifest=>'sha256:'+hash('sha256',canonical(manifest))
+export function verified(d){
+  validateRecipes(d)
+  for(const pin of Object.values(d.recipes??{}))
+    if(digest(pin.manifest)!==pin.digest)throw Error('Recipe digest mismatch')
+  return d
+}
+export function previewRecipe(d,region,row){
+  if(typeof region!=='string'||!Object.hasOwn(d.regions,region))throw Error('Choose an existing region')
+  if(!row?.manifest)throw Error('Missing library recipe')
+  const manifest=JSON.parse(JSON.stringify(row.manifest))
+  const pin={ref:row.ref,kind:kindOf(manifest),digest:digest(manifest),manifest}
+  validateRecipes({...d,recipes:{...d.recipes,[region]:pin}})
+  const old=d.recipes?.[region]
+  const status=!old?'unbound':old.ref!==pin.ref?'replacement':old.digest===pin.digest?'current':'changed'
+  return {region,status,pin}
+}
+export function bindRecipe(world,region,row,expected){
+  const d=world.constitution
+  const {pin,status}=previewRecipe(d,region,row)
+  if(expected!==pin.digest)throw Error('Stale recipe. Preview the library revision again.')
+  if(status==='current')return world.current
+  d.recipes??={}
+  d.recipes[region]={...d.recipes[region],...pin}
+  return world.edit(d)
+}

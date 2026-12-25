@@ -1,3 +1,4 @@
+import {resolveRecipe} from '../../lib/prime-world/recipes.mjs'
 import { allowed, invoke } from './bridge.mjs'
 import { documentHTML } from './ui.mjs'
 
@@ -27,7 +28,10 @@ export async function POST(req) {
   const input=await req.text()
   if(Buffer.byteLength(input)>65536) return json({error:'Edit exceeds 64 KiB'},413)
   try {
-    const result=await invoke(input)
+    let request
+    try { request=await resolveRecipe(JSON.parse(input)) }
+    catch(e) { return json({error:/^(Choose a region|Missing library|Recipe exceeds)/.test(e.message)?e.message:'Invalid request or library unavailable'},400) }
+    const result=await invoke(JSON.stringify(request))
     return json(result,result.error?(/^Stale|Already initialized/.test(result.error)?409:400):200)
   } catch {
     return json({error:'Prime World unavailable. Reload to check the saved turn.'},503)

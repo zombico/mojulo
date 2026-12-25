@@ -4,7 +4,7 @@ import {execFileSync} from 'node:child_process'
 import {fileURLToPath} from 'node:url'
 const root=fileURLToPath(new URL('../',import.meta.url))
 const suites=[
-  'world/test','world/time.test','world/sati.test','world/stand.test','world/attention.test',
+  'world/recipes.test','world/test','world/time.test','world/sati.test','world/stand.test','world/attention.test',
   'world/cosmos.test','world/market.test','world/workshop.test','world/production.test',
   'world/browser/test','world/browser/standalone.test','world/studio.test','world/core.test',
   'packages/world-runtime/test','packages/world-runtime/cli.test','world/audit'

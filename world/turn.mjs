@@ -80,7 +80,12 @@ function echo(start,energy,tide){
 function view(s,bridge,river,local){
   const {at,tick,who,walk} = s
   const context=s.project(s)
-  if(context.kind==='place') local={}
+  const pin=s.definition.recipes?.[at]
+  if(pin)context.recipe={ref:pin.ref,kind:pin.kind,digest:pin.digest}
+  if(context.kind==='place'){
+    local={}
+    if(pin?.kind==='greybox')context.recipe.blocks=pin.manifest.blocks
+  }
   if(context.kind==='bellwater') local ??= bridge(s.b,{op:'status'}).local
   if(context.kind==='violet'){
     const rules=channel(walk,s.definition.edition)

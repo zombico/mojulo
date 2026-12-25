@@ -1,3 +1,4 @@
+import harbourRecipe from './harbour-recipe.json' with {type:'json'}
 // Run from a full checkout with control dependencies installed and Node 24.
 import assert from 'node:assert/strict'
 import { mkdtempSync, rmSync } from 'node:fs'
@@ -115,6 +116,35 @@ export async function exercise(server) {
   assert.equal((await call('pack_game',{tool:'prime_world',args:{op:'inspect',ref}},guest)).result.isError,true)
   await assert.rejects(server.invokeRegisteredTool('prime_world',{op:'inspect',ref},guest),/admin-only/)
   assert.equal(read(await direct({op:'inspect',ref})).revision,2)
+  delete process.env.MOJULO_ROLES
+  {
+    const {SketchRepository:library}=await import('../control/lib/db/repositories/sketches.js')
+    const target={ref:'recipe-trip',region:'Quay',recipeRef:'harbour-watch'}
+    read(await direct({op:'create',ref:target.ref}))
+    const preview={...target,op:'previewRecipe'}
+    assert.equal((await direct(preview)).result.isError,true)
+    library.create({ref:target.recipeRef,title:'Harbour watch',manifest:harbourRecipe})
+    const first=read(await packed(preview))
+    assert.deepEqual(first.pin.manifest,harbourRecipe)
+    const bind={...target,op:'bindRecipe',tick:0,revision:0,digest:first.pin.digest}
+    const bound=await (await studio({...bind,source:{manifest:{}}})).json()
+    assert.equal(bound.revision,1)
+    assert.deepEqual(bound.definition.recipes.Quay,first.pin)
+    const tripLearned=read(await direct({op:'act',ref:target.ref,tick:0,revision:1,action:{op:'learn',from:'Ren',skill:'signals'}}))
+    const moved=structuredClone(harbourRecipe)
+    moved.blocks.find(b=>b.id==='lamp').at[0]=-1
+    library.update({ref:target.recipeRef,manifest:moved})
+    const accept={...bind,revision:1,tick:tripLearned.tick}
+    assert.equal((await studio(accept)).status,409)
+    const changed=await (await studio(preview)).json()
+    assert.equal(changed.status,'changed')
+    const resumed=read(await direct({...accept,digest:changed.pin.digest}))
+    assert.equal(resumed.revision,2)
+    assert.equal(resumed.tick,1)
+    assert.deepEqual(resumed.state.context.skills,['signals'])
+    assert.deepEqual(library.getByRef(target.recipeRef).manifest,moved)
+    console.log('PASS 3.3 repository create, Studio pin, MCP learn, library update, conflict and return')
+  }
   console.log('PASS MCP discovery, pack, plan, studio handoff, conflict handling and role boundaries')
 }
 

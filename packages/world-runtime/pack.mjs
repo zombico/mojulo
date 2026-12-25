@@ -14,9 +14,9 @@ const fixtures = geometry+'fixtures/'
 
 // Never walk the working tree for publication. Geometry identity includes fixture code.
 const files = [
-  'LICENSE', 'NOTICE', 'river.mjs', 'world/harbour.json','world/inheritance.json','world/workshop.json','world/market.json','world/commons.json','world/ferry.json','world/wharf.json','world/school.json','world/settlement.json', 'world/resident.py',
+  'LICENSE', 'NOTICE', 'river.mjs', 'world/harbour-recipe.json','world/harbour.json','world/inheritance.json','world/workshop.json','world/market.json','world/commons.json','world/ferry.json','world/wharf.json','world/school.json','world/settlement.json', 'world/resident.py',
   ...['build.mjs','portable.mjs','runtime.mjs','bell.mjs','client.mjs','index.html','README.md'].map(n=>'world/browser/'+n),
-  ...'index cli templates production cosmos attention stand humanji sati time checkpoint restore standalone snapshot pixels turn river-rules bifrost constitution earth host indra manifest scene sky store virtual-gpu'.split(' ').map(n=>'world/'+n+'.mjs'),
+  ...'index cli recipes recipe-node templates production cosmos attention stand humanji sati time checkpoint restore standalone snapshot pixels turn river-rules bifrost constitution earth host indra manifest scene sky store virtual-gpu'.split(' ').map(n=>'world/'+n+'.mjs'),
   'control/lib/world/catalogue.mjs','control/lib/world/contracts.js', 'control/lib/world/session-memory.js',
   'docs/pcb-04/engine.mjs', 'research/pcb-integration-01/site.mjs',
   'research/cascade/violet.mjs', 'research/cascade/start/settlement.json',

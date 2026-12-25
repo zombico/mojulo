@@ -6,7 +6,7 @@ import {checkpoint} from './host.mjs'
 import {snapshot} from './snapshot.mjs'
 
 import {existsSync,readFileSync,writeFileSync} from 'node:fs'
-import {createWorld,openWorld,templateNames,templateWorld} from './index.mjs'
+import {previewRecipe,bindRecipe,createWorld,openWorld,templateNames,templateWorld} from './index.mjs'
 import {createInterface} from 'node:readline/promises'
 const [save,...args]=process.argv.slice(2)
 const metadata=new URL('../package.json',import.meta.url)
@@ -16,6 +16,8 @@ const help=`mojulo-world SAVE COMMAND
   import FILE.html|FILE.json        Resume a checkpoint in a new save
   create [${templateNames.join('|')}|FILE.json]   Create a save once (alias: init)
   inspect | look | play             Full inspection, resident view or interactive shell
+  recipe REGION ROW.json            Preview an exported 3.3 {ref,manifest} row
+  bind ROW.json PREVIEW.json        Accept a checked recipe preview for this save
   edit FILE.json [REVISION]         Replace definition or apply an edited inspection
   execute FILE.json                 Run one action, or {tick,revision,action}
   render NEW.svg [EXIT] [ANGLE]     Capture a view without spending a turn
@@ -70,6 +72,17 @@ async function main(){
  const inspect=()=>({tick:world.current.tick,revision:world.revision,
    definition:world.constitution,state:world.current,propagation:world.propagation})
  if(op==='inspect'&&args.length===1)return print(inspect())
+ if(op==='recipe'&&args.length===3){
+   return print({save,tick:world.current.tick,revision:world.revision,
+     ...previewRecipe(world.constitution,file,read(extra))})
+ }
+ if(op==='bind'&&args.length===3){
+   const row=read(file),preview=read(extra)
+   checkVersion(world,preview)
+   if(preview.save!==save||preview.pin?.ref!==row.ref)throw Error('Preview this recipe for the same save')
+   bindRecipe(world,preview.region,row,preview.pin.digest)
+   return print(inspect())
+ }
  if(op==='edit'&&file&&args.length<=3){
    const input=read(file)
    if(input?.definition)checkVersion(world,input)

@@ -1,3 +1,4 @@
+import {verified} from './recipe-node.mjs'
 export function saveWork(db,work){
   db.exec('CREATE TABLE IF NOT EXISTS commons(id INTEGER PRIMARY KEY CHECK(id=1), data TEXT NOT NULL) STRICT')
   db.prepare('INSERT OR REPLACE INTO commons VALUES (1,?)').run(JSON.stringify(work))
@@ -68,6 +69,7 @@ export function runWorld(root, c, execute, definition, decode) {
     const s = init ? {tick:0, at:definition.inhabitants[definition.resident].at} : db.prepare('SELECT * FROM resident').get()
     const saved = !init && version===2 && db.prepare('SELECT * FROM constitution WHERE id=1').get()
     s.definition = init ? definition : version===2 ? decode(saved.definition) : primeWorld()
+    verified(s.definition)
     s.revision = saved ? saved.definition : JSON.stringify(s.definition)
     if(db.prepare("SELECT 1 FROM sqlite_master WHERE name='embodiment'").get())
       s.physical=JSON.parse(db.prepare('SELECT data FROM embodiment WHERE id=1').get().data)
@@ -119,6 +121,7 @@ export function runWorld(root, c, execute, definition, decode) {
       if (!saved) throw Error('Editing requires a version 2 save')
       if (c.tick!==s.tick) throw Error('Stale tick')
       const d=c.definition
+      verified(d)
       validateEdit(s,d)
       const raw=JSON.stringify(d)
       if (raw!==saved.definition) {

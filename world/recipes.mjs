@@ -1,0 +1,41 @@
+// Hash only JSON content, independent of key order and library metadata.
+// Array order (including layer order) matters. Never load referenced resources.
+const record=x=>x!==null&&typeof x==='object'&&!Array.isArray(x)
+export function canonical(value,depth=0){
+  if(depth>96)throw Error('Recipe nesting exceeds 96 levels')
+  if(Array.isArray(value))return '['+value.map(x=>canonical(x,depth+1)).join(',')+']'
+  if(!record(value))return JSON.stringify(value)
+  return '{'+Object.keys(value).sort().map(k=>JSON.stringify(k)+':'+canonical(value[k],depth+1)).join(',')+'}'
+}
+export const kindOf=manifest=>manifest?.kind??'sketch'
+const bounded=n=>Number.isFinite(n)&&Math.abs(n)<=100000
+const triple=v=>Array.isArray(v)&&v.length===3&&v.every(bounded)
+function validBox(b){
+  return triple(b?.at)&&triple(b.size)&&b.size.every(n=>n>0)&&bounded(b.turn??0)
+}
+export function validateRecipes(d){
+  if(!Object.hasOwn(d,'recipes'))return
+  const pins=d.recipes
+  if(!record(pins))throw Error('Expected recipes by region')
+  if(new TextEncoder().encode(JSON.stringify(pins)).length>32768)throw Error('World recipe snapshots exceed 32 KiB')
+  for(const [at,p] of Object.entries(pins)){
+    if(!Object.hasOwn(d.regions,at)||!record(p)||!record(p.manifest)||
+      typeof p.ref!=='string'||!/^[a-zA-Z0-9_.:-]{1,128}$/.test(p.ref)||
+      typeof p.kind!=='string'||!/^[a-zA-Z0-9_.:-]{1,128}$/.test(p.kind)||p.kind!==kindOf(p.manifest)||
+      typeof p.digest!=='string'||!/^sha256:[a-f0-9]{64}$/.test(p.digest))
+      throw Error('Invalid recipe binding at '+at)
+    if(p.kind==='greybox'){
+      const {blocks}=p.manifest
+      if(!Array.isArray(blocks)||!blocks.length||blocks.length>256||!blocks.every(validBox))
+        throw Error('Expected 1–256 greybox blocks with finite positions and positive dimensions')
+    }
+  }
+}
+export async function verifyPortable(d){
+  for(const pin of Object.values(d.recipes??{})){
+    const bytes=new TextEncoder().encode(canonical(pin.manifest))
+    const hash=await crypto.subtle.digest('SHA-256',bytes)
+    const hex=Array.from(new Uint8Array(hash),b=>b.toString(16).padStart(2,'0')).join('')
+    if('sha256:'+hex!==pin.digest)throw Error('Recipe digest mismatch')
+  }
+}

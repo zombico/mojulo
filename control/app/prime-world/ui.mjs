@@ -41,6 +41,12 @@ textarea{height:380px;margin:12px 0}#view{margin:12px 0}#status{color:#436669}ma
 <aside><h2 id="where"></h2><div id="facts"></div><details id="forecast" hidden><summary>Zawarudo · preview next turn</summary><pre id="future"></pre></details><pre id="commons" hidden style="font:15px/1.55 system-ui;white-space:pre-wrap;background:#e3efe9;color:#173c35;padding:14px;border-radius:8px"></pre><pre id="attention" hidden style="font:14px/1.6 system-ui;white-space:pre-wrap"></pre><section id="bodyPanel" hidden><h3>Body and training</h3><pre id="bodyText" style="font:14px/1.6 system-ui;white-space:pre-wrap"></pre></section><section id="evidence" hidden><h3>Evidence</h3><select id="group" aria-label="Group evidence"><option value="beliefs">Current beliefs</option><option value="question">By question</option><option value="witness">By original witness</option></select>
 <pre id="notes" style="white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.6 system-ui"></pre></section><h3>Actions</h3><div id="actions"></div>
 <h3>Last consequence</h3><div id="effects"></div></aside></div>
+<details><summary>Library recipe</summary>
+<p>Choose a region and paste its 3.3 sketch ref. Accepting a revision saves a copy of the manifest with this world. External assets stay in the library.</p>
+<div class="row"><select id="region" aria-label="Recipe region"></select>
+<input id="recipeRef" placeholder="Sketch ref" aria-label="Sketch ref">
+<button id="checkRecipe">Preview revision</button><button id="acceptRecipe" disabled>Accept revision</button></div>
+<pre id="binding" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:20rem;overflow:auto"></pre></details>
 <details id="editor"><summary>Inspect and edit constitution</summary>
 <p>Edit the saved rules, links and inhabitants. The current turn and acquired skills stay in place. Keep the resident, starting region and existing regional services.</p>
 <div class="row"><button id="toggle">Change tower rule</button><button id="undo">Discard draft</button></div>
@@ -79,10 +85,24 @@ const commonsSummary=${commonsSummary.toString()}
 const attentionSummary=${attentionSummary.toString()}
 const bodySummary=${bodySummary.toString()}
 const physicalBlock=${physicalBlock.toString()}
+let pending
+function resetRecipe(){
+  pending=null
+  $('acceptRecipe').disabled=true
+  const pin=current.definition.recipes?.[$('region').value]
+  $('recipeRef').value=pin?.ref||''
+  $('binding').textContent=pin?'Saved · '+pin.ref+' · '+pin.kind+' · '+pin.digest:'No saved recipe'
+}
+$('region').onchange=resetRecipe
+$('recipeRef').oninput=()=>{pending=null;$('acceptRecipe').disabled=true;$('binding').textContent='Preview to check this ref.'}
+$('checkRecipe').onclick=()=>request({op:'previewRecipe',region:$('region').value,recipeRef:$('recipeRef').value.trim()})
+$('acceptRecipe').onclick=()=>pending&&request({...pending,op:'bindRecipe'},'Recipe accepted')
 function draw(data){
   const {state:s,ref,revision,trace,exits,definition}=data
   const {context:c,local}=s
   current=data
+  choices('region',Object.keys(definition.regions),s.at)
+  resetRecipe()
   history.replaceState(null,'','?ref='+encodeURIComponent(ref))
   $('work').hidden=$('reload').hidden=false
   choices('saves',['',...data.refs],ref)
@@ -170,6 +190,8 @@ async function request(cmd,label){
     $('saves').value=current.ref
     return
   }
+  pending=null
+  $('acceptRecipe').disabled=true
   busy=true
   document.body.classList.add('busy')
   $('draft').readOnly=true
@@ -178,6 +200,16 @@ async function request(cmd,label){
       body:JSON.stringify({ref:current?.ref,tick:current?.state.tick,revision:current?.revision,...cmd})})
     const data=await response.json()
     if(!response.ok)throw Error(data.error||'Could not load the world')
+    if(cmd.op==='previewRecipe'){
+      const {region,pin,status}=data
+      if(region!==$('region').value||pin.ref!==$('recipeRef').value.trim())throw Error('Selection changed. Preview again.')
+      const old=current.definition.recipes?.[region]
+      $('binding').textContent=pretty({status,saved:old?.digest,library:pin})
+      pending={region,recipeRef:pin.ref,digest:pin.digest}
+      $('acceptRecipe').disabled=status==='current'
+      tell(region+' · '+status+' · '+pin.kind+' · '+pin.digest.slice(7,19))
+      return
+    }
     if(cmd.op==='checkpoint'||cmd.op==='html'){
       const html=cmd.op==='html'
       const link=document.createElement('a')

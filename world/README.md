@@ -495,3 +495,11 @@ from an externally supplied checkpoint.
 Tests cover an absent inventor, a no-product control, a third generation,
 replay, nested splits, stock exhaustion, body restrictions, teaching and
 offline return. The existing 24-turn horizon applies.
+
+## Phase 16 · Return to a revised harbour
+
+In the 3.3 library create a sketch using the manifest in [harbour-recipe.json](harbour-recipe.json). Open a Harbour save in Prime World. Under **Library recipe**, select Quay, enter the sketch ref, preview it and accept. Learn signals from Ren and walk to Tower. Use the 3.3 sketch editor to move the block named lamp from [2,-1,0] to [-1,-1,0]. In Prime World select Quay again, preview the changed digest and accept it. Walk back as Iva. Only the walks and lesson spend turns. A previously exported HTML keeps the earlier lamp.
+
+Through prime_world use previewRecipe with ref, region and recipeRef. For bindRecipe send those same fields, digest from pin.digest and the latest tick and revision. Missing refs, a changed source or a stale save fail without writing. No library lookup occurs when opening imported data. The binding records a single snapshot, so export before replacing it if you want a separate playable past.
+
+See [package usage and limits](../packages/world-runtime/README.md#phase-16--library-recipes-alpha15). Run node world/recipes.test.mjs for the harbour acceptance test and node world/agents.test.mjs with control dependencies for the repository and transport test.

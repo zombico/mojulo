@@ -1,3 +1,4 @@
+export {previewRecipe,bindRecipe} from './recipe-node.mjs'
 import {actionNames} from '../control/lib/world/catalogue.mjs'
 export * from './templates.mjs'
 export {templateNames,actionNames} from '../control/lib/world/catalogue.mjs'
