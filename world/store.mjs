@@ -1,0 +1,93 @@
+import { DatabaseSync } from 'node:sqlite'
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, rmSync } from 'node:fs'
+import { basename, join } from 'node:path'
+
+// Preserve Delta's relative regional pointers so whole save directories can move.
+function region(root, name) {
+  if (!/^\.delta-[a-zA-Z0-9]{6}$/.test(name)) throw Error('Invalid region pointer')
+  return join(root, name)
+}
+
+function programAt(dir) {
+  const db = new DatabaseSync(join(dir, 'bellwater.db'), {readOnly:true})
+  try {
+    return JSON.parse(db.prepare('SELECT data FROM world WHERE singleton=1').get().data)
+  } finally { db.close() }
+}
+
+export function runWorld(root, c, execute) {
+  const file = join(root, 'delta.sqlite')
+  const init = c.op === 'init'
+  if (init) mkdirSync(root, {recursive:true})
+  else if (!existsSync(file)) throw Error('Initialize first')
+  const db = new DatabaseSync(file)
+  const staged = [], retired = []
+  let committed = false
+  try {
+    db.exec(c.op === 'look' ? 'BEGIN' : 'BEGIN IMMEDIATE')
+    const ready = db.prepare("SELECT 1 FROM sqlite_master WHERE name='resident'").get()
+    if (init && ready) throw Error('Already initialized')
+    if (!init && !ready) throw Error('Initialize first')
+    const version = db.prepare('PRAGMA user_version').get().user_version
+    if (version > 1 || version < 0) throw Error('Unsupported save version')
+    if (init) db.exec(`
+      PRAGMA user_version=1;
+      CREATE TABLE resident (
+        id INTEGER PRIMARY KEY CHECK(id=1),
+        tick INTEGER NOT NULL CHECK(tick BETWEEN 0 AND 24),
+        at TEXT NOT NULL CHECK(at IN ('B','V','R')),
+        b TEXT NOT NULL, r TEXT NOT NULL
+      ) STRICT;
+      CREATE TABLE crossing (
+        seq INTEGER PRIMARY KEY CHECK(seq BETWEEN 1 AND 8),
+        destination TEXT NOT NULL,
+        guided INTEGER NOT NULL CHECK(guided IN (0,1))
+      ) STRICT;
+    `)
+    const s = init ? {tick:0, at:'B'} : db.prepare('SELECT * FROM resident').get()
+    const steps = db.prepare('SELECT * FROM crossing ORDER BY seq').all()
+    s.walk = ['slip', ...steps.map(row => row.destination)]
+    if (!init) {
+      s.b = region(root, s.b)
+      s.r = region(root, s.r)
+      const {instance, program} = programAt(s.b)
+      s.who = instance
+      if (program.runs) s.program = {
+        version:program.version, abilities:{pilot:program.abilities.review},
+        runs:steps.filter(row => row.guided).length
+      }
+    }
+    // Each regional writer commits privately. Only the outer commit makes it visible.
+    function edit(key) {
+      const dir = mkdtempSync(join(root, '.delta-'))
+      staged.push(dir)
+      if (!init) {
+        const files = key === 'r' ? ['river.sqlite'] : ['bellwater.db','bellwater.db.host']
+        for (const name of files) copyFileSync(join(s[key], name), join(dir, name))
+        retired.push(s[key])
+      }
+      s[key] = dir
+      return dir
+    }
+    if (init) { edit('b'); edit('r') }
+    const result = execute(s, edit)
+    if (init) {
+      db.prepare('INSERT INTO resident VALUES (1,0,?,?,?)').run(s.at,basename(s.b),basename(s.r))
+    } else if (c.op !== 'look') {
+      db.prepare('UPDATE resident SET tick=?,at=?,b=?,r=?')
+        .run(s.tick,s.at,basename(s.b),basename(s.r))
+      if (c.op === 'step' || c.op === 'pilot') {
+        db.prepare('INSERT INTO crossing VALUES (?,?,?)')
+          .run(s.walk.length-1,s.walk.at(-1),Number(c.op === 'pilot'))
+      }
+    }
+    db.exec('COMMIT')
+    committed = true
+    return result
+  } finally {
+    db.close()
+    for (const dir of committed ? retired : staged) {
+      try { rmSync(dir,{recursive:true,force:true}) } catch { /* unreferenced copy */ }
+    }
+  }
+}

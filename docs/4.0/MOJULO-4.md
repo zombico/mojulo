@@ -4,6 +4,10 @@
 
 This baseline preserves those relationships through edits. It combines world, observation, authority, painting and transfer studies in one checkout. Their integration into a single production runtime remains open.
 
+## Prime World runtime
+
+[Create, reopen and operate a persistent world](../../world/README.md) with Node 24 and Python. Run `node world/test.mjs` for the focused lifecycle checks.
+
 ## 1224 research consolidation
 
 [CASCADE](../../research/cascade/README.md) connects the settlement editor, command host, world clock and inherited guides in one playable example. The agent choosing a command and the player making a move use the same saved map. The current session supplies the deadline. Changing that deadline leaves the map revision intact.
