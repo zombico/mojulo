@@ -8,7 +8,7 @@ import { join } from 'node:path'
 import {previewRecipe,bindRecipe,createWorld, openWorld, templateWorld} from './index.mjs'
 
 const valid = ref => typeof ref==='string' && /^[a-z][a-z0-9-]{0,39}$/.test(ref)
-async function studio(root,{op,ref,revision,tick,action,definition,focus,angle,progress,template,region,source,digest}) {
+async function studio(root,{op,ref,revision,tick,action,definition,focus,angle,progress,template,region,source,digest,checkSave}) {
   const refs=()=>existsSync(root)?readdirSync(root,{withFileTypes:true})
     .filter(f=>f.isDirectory()&&valid(f.name)&&existsSync(join(root,f.name,'delta.sqlite')))
     .map(f=>f.name).sort():[]
@@ -19,6 +19,8 @@ async function studio(root,{op,ref,revision,tick,action,definition,focus,angle,p
   if(op==='html')return {html:exportHTML(dir)}
   if(!['create','open','act','edit','import','previewRecipe','bindRecipe'].includes(op)) throw Error('Unknown operation')
   const w=op==='import'?importWorld(dir,progress):op==='create'?createWorld(dir,templateWorld(template??'harbour')):openWorld(dir)
+  if(op==='previewRecipe'&&checkSave&&(tick!==w.current.tick||revision!==w.revision))
+    throw Error('Stale view. Reload the world before saving a sketch.')
   if(op==='previewRecipe')return previewRecipe(w.constitution,region,source)
   if(op==='act'||op==='edit'||op==='bindRecipe') {
     if(w.revision!==revision || w.current.tick!==tick) throw Error('Stale view. Reload the world before continuing.')

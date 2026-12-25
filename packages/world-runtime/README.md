@@ -4,7 +4,7 @@ An ESM library for trusted local Node.js applications. Requires Node 24 or later
 
 Install the local archive from your project directory.
 
-    npm install --offline ./mojulo-world-runtime-4.0.0-alpha.15.tgz
+    npm install --offline ./mojulo-world-runtime-4.0.0-alpha.16.tgz
 
 Save this example as start.mjs and run node start.mjs once in a new directory.
 
@@ -371,3 +371,7 @@ After editing the original sketch, export its updated row and repeat recipe and 
 A binding stores ref, kind, SHA-256 and an inert manifest in definition.recipes[region]. Kindless diagrams use sketch. The digest covers UTF-8 JSON of the unpacked manifest with keys sorted recursively, preserving array order. It detects mismatches and does not authenticate the source. Only bind content suitable for sharing. HTML and JSON exports include the full pinned manifests. External assets and executable dependencies are never fetched. Combined recipe data is limited to 32 KiB and 96 levels of content nesting.
 
 Greybox blocks (1–256) in place regions use the shared CPU renderer. The first floor anchors a resident marker. Movement still follows regional links. Other kinds and specialist regions retain their usual depiction with a revision caption. No library or network is needed to reopen a pinned save.
+
+## Phase 17 · Studio compatibility (alpha.16)
+
+The packaged harbour fixture uses the same block vocabulary as the 3.3 greybox reader. The lamp is the last block. Existing pinned saves remain readable. The interactive library, editor and live preview run in the Studio source checkout. This package contains the portable player and CLI.

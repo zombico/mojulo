@@ -19,7 +19,7 @@ function Body({ authEnabled }) {
   // somewhere real instead of on an empty page.
   const shelf = shelfByKey(params.get('shelf')).key;
 
-  return <LibraryBrowser authEnabled={authEnabled} initialShelf={shelf} />;
+  return <LibraryBrowser authEnabled={authEnabled} initialShelf={shelf} primePicker={params.get('pick') === 'prime'} />;
 }
 
 export default function LibraryBody({ authEnabled = false }) {

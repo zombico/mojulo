@@ -1,3 +1,4 @@
+import {workshop,creatorScript} from './creator-ui.mjs'
 import {templateOptions} from '../../lib/world/catalogue.mjs'
 import {commonsSummary} from '../../../world/cosmos.mjs'
 import {attentionSummary} from '../../../world/attention.mjs'
@@ -22,6 +23,13 @@ details{margin:20px auto}textarea,pre{display:block;width:100%;font:14px/1.55 mo
 textarea{height:380px;margin:12px 0}#view{margin:12px 0}#status{color:#436669}main{padding-bottom:44px}
 [hidden]{display:none!important}body.busy main{pointer-events:none;opacity:.75}
 @media(max-width:800px){.grid{grid-template-columns:1fr;gap:12px}nav{padding-block:12px}aside,details{padding:14px}}
+#modes{margin:16px 0}#creator{background:#e6ede6;padding:18px;border-radius:12px}
+#creator iframe{width:100%;height:clamp(360px,56vh,760px);border:0;background:#102631;border-radius:8px}
+#library{margin-top:12px}#creator #library{height:72vh}#creator #blockTools{margin-top:16px}
+#blockTools .row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:12px}
+#blockTools input,#recipeTitle{width:100%}#bench{grid-template-columns:minmax(0,1.7fr) minmax(310px,1fr)}
+#bench details{padding:10px}#bench p,#binding{overflow-wrap:anywhere}#bench textarea{height:300px}
+@media(max-width:800px){#bench{grid-template-columns:minmax(0,1fr)}#creator{padding:10px}}
 </style></head><body>
 <nav><a href="/">← Mojulo studio</a><small>World workshop</small></nav>
 <main><h1>Prime World</h1>
@@ -34,6 +42,8 @@ textarea{height:380px;margin:12px 0}#view{margin:12px 0}#status{color:#436669}ma
 <small>For a return trip, choose a new world name and import the latest playable HTML or checkpoint JSON. Your original stays intact.</small>
 <p id="notice" role="status">Loading saved worlds…</p>
 <section id="work" hidden>
+${workshop}
+<div id="residentPanel">
 <div class="grid"><div><img id="frame" alt="Current harbour view">
 <div class="row" id="view"><label>Look toward <select id="focus"></select></label>
 <button id="rotate">Rotate view</button><a id="download" download="prime-world.svg">Save frame</a><button id="portable">Browser checkpoint</button><button id="html">Save playable HTML</button></div>
@@ -41,17 +51,11 @@ textarea{height:380px;margin:12px 0}#view{margin:12px 0}#status{color:#436669}ma
 <aside><h2 id="where"></h2><div id="facts"></div><details id="forecast" hidden><summary>Zawarudo · preview next turn</summary><pre id="future"></pre></details><pre id="commons" hidden style="font:15px/1.55 system-ui;white-space:pre-wrap;background:#e3efe9;color:#173c35;padding:14px;border-radius:8px"></pre><pre id="attention" hidden style="font:14px/1.6 system-ui;white-space:pre-wrap"></pre><section id="bodyPanel" hidden><h3>Body and training</h3><pre id="bodyText" style="font:14px/1.6 system-ui;white-space:pre-wrap"></pre></section><section id="evidence" hidden><h3>Evidence</h3><select id="group" aria-label="Group evidence"><option value="beliefs">Current beliefs</option><option value="question">By question</option><option value="witness">By original witness</option></select>
 <pre id="notes" style="white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.6 system-ui"></pre></section><h3>Actions</h3><div id="actions"></div>
 <h3>Last consequence</h3><div id="effects"></div></aside></div>
-<details><summary>Library recipe</summary>
-<p>Choose a region and paste its 3.3 sketch ref. Accepting a revision saves a copy of the manifest with this world. External assets stay in the library.</p>
-<div class="row"><select id="region" aria-label="Recipe region"></select>
-<input id="recipeRef" placeholder="Sketch ref" aria-label="Sketch ref">
-<button id="checkRecipe">Preview revision</button><button id="acceptRecipe" disabled>Accept revision</button></div>
-<pre id="binding" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:20rem;overflow:auto"></pre></details>
 <details id="editor"><summary>Inspect and edit constitution</summary>
 <p>Edit the saved rules, links and inhabitants. The current turn and acquired skills stay in place. Keep the resident, starting region and existing regional services.</p>
 <div class="row"><button id="toggle">Change tower rule</button><button id="undo">Discard draft</button></div>
 <textarea id="draft" spellcheck="false" aria-label="Constitution JSON"></textarea>
-<button class="primary" id="apply">Apply edit</button><p id="feedback" role="status"></p></details>
+<button class="primary" id="apply">Apply edit</button><p id="feedback" role="status"></p></details></div>
 <details><summary>Resident state and propagation</summary><pre id="inspect"></pre></details>
 </section></main>
 <script type="module">
@@ -85,24 +89,13 @@ const commonsSummary=${commonsSummary.toString()}
 const attentionSummary=${attentionSummary.toString()}
 const bodySummary=${bodySummary.toString()}
 const physicalBlock=${physicalBlock.toString()}
-let pending
-function resetRecipe(){
-  pending=null
-  $('acceptRecipe').disabled=true
-  const pin=current.definition.recipes?.[$('region').value]
-  $('recipeRef').value=pin?.ref||''
-  $('binding').textContent=pin?'Saved · '+pin.ref+' · '+pin.kind+' · '+pin.digest:'No saved recipe'
-}
-$('region').onchange=resetRecipe
-$('recipeRef').oninput=()=>{pending=null;$('acceptRecipe').disabled=true;$('binding').textContent='Preview to check this ref.'}
-$('checkRecipe').onclick=()=>request({op:'previewRecipe',region:$('region').value,recipeRef:$('recipeRef').value.trim()})
-$('acceptRecipe').onclick=()=>pending&&request({...pending,op:'bindRecipe'},'Recipe accepted')
+${creatorScript}
 function draw(data){
   const {state:s,ref,revision,trace,exits,definition}=data
   const {context:c,local}=s
   current=data
   choices('region',Object.keys(definition.regions),s.at)
-  resetRecipe()
+  mode(false)
   history.replaceState(null,'','?ref='+encodeURIComponent(ref))
   $('work').hidden=$('reload').hidden=false
   choices('saves',['',...data.refs],ref)
@@ -190,24 +183,33 @@ async function request(cmd,label){
     $('saves').value=current.ref
     return
   }
-  pending=null
-  $('acceptRecipe').disabled=true
+  if(!['previewRecipe','createRecipe','saveRecipe'].includes(cmd.op)&&!canLeave()){
+    $('saves').value=current.ref
+    return
+  }
   busy=true
+  $('creator').inert=true
   document.body.classList.add('busy')
   $('draft').readOnly=true
   try{
-    const response=await fetch('/prime-world',{method:'POST',headers:{'Content-Type':'application/json','X-Prime-World':'studio'},
-      body:JSON.stringify({ref:current?.ref,tick:current?.state.tick,revision:current?.revision,...cmd})})
-    const data=await response.json()
-    if(!response.ok)throw Error(data.error||'Could not load the world')
-    if(cmd.op==='previewRecipe'){
-      const {region,pin,status}=data
-      if(region!==$('region').value||pin.ref!==$('recipeRef').value.trim())throw Error('Selection changed. Preview again.')
-      const old=current.definition.recipes?.[region]
-      $('binding').textContent=pretty({status,saved:old?.digest,library:pin})
-      pending={region,recipeRef:pin.ref,digest:pin.digest}
-      $('acceptRecipe').disabled=status==='current'
-      tell(region+' · '+status+' · '+pin.kind+' · '+pin.digest.slice(7,19))
+    async function send(payload){
+      const response=await fetch('/prime-world',{method:'POST',headers:{'Content-Type':'application/json','X-Prime-World':'studio'},
+        body:JSON.stringify({ref:current?.ref,tick:current?.state.tick,revision:current?.revision,...payload})})
+      const data=await response.json()
+      if(!response.ok)throw Error(data.error||'Could not load the world')
+      return data
+    }
+    const data=await send(cmd)
+    if(['previewRecipe','saveRecipe','createRecipe'].includes(cmd.op)){
+      let preview=data
+      if(cmd.op!=='previewRecipe'){
+        clearRecipe()
+        $('recipeRef').value=data.recipeRef
+        try{preview=await send({op:'previewRecipe',region:cmd.region,recipeRef:data.recipeRef})}
+        catch(e){throw Error('Saved '+data.recipeRef+' in the library. '+e.message)}
+      }
+      editRecipe(preview)
+      tell(preview.region+' · '+preview.status+' · '+preview.pin.kind+' · '+preview.pin.digest.slice(7,19))
       return
     }
     if(cmd.op==='checkpoint'||cmd.op==='html'){
@@ -233,7 +235,7 @@ async function request(cmd,label){
     $('saves').value=current?.ref||''
     if(current)$('focus').value=current.focus||''
     tell(e.message,true)
-  } finally {busy=false;document.body.classList.remove('busy');$('draft').readOnly=false}
+  } finally {busy=false;$('creator').inert=false;document.body.classList.remove('busy');$('draft').readOnly=false}
 }
 const parseReturn=${readCheckpoint.toString().replaceAll('</script','<\\/script')}
 $('bring').onclick=()=>{
@@ -271,7 +273,7 @@ $('toggle').onclick=()=>{
   }catch(e){tell(e.message,true)}
 }
 $('apply').onclick=()=>{try{return request({op:'edit',definition:draft()},'Constitution updated')}catch(e){tell(e.message,true)}}
-window.onbeforeunload=e=>{if(dirty()){e.preventDefault();e.returnValue=''}}
+window.onbeforeunload=e=>{if(dirty()||recipeDirty()){e.preventDefault();e.returnValue=''}}
 const ref=new URL(location.href).searchParams.get('ref')
 await request({op:'list'})
 if(ref)await request({op:'open',ref},'Returned')

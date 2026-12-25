@@ -2,15 +2,15 @@
   "kind":"greybox",
   "title":"Harbour watch",
   "blocks":[
-    {"id":"quay","tone":"floor","at":[0,-2,-0.5],"size":[7,3,0.5]},
-    {"id":"pier","tone":"floor","at":[0,0.6,-0.35],"size":[2,2.2,0.35]},
-    {"id":"landing","tone":"floor","at":[0,3,-0.5],"size":[4,2.6,0.5]},
-    {"id":"tower","tone":"wall","at":[0,3,0],"size":[1.6,1.6,2.8]},
-    {"id":"gallery","tone":"edge","at":[0,3,2.8],"size":[2,2,0.2]},
-    {"id":"lantern","tone":"prop","at":[0,3,3],"size":[1.2,1.2,0.8]},
-    {"id":"roof","tone":"edge","at":[0,3,3.8],"size":[1.6,1.6,0.25]},
-    {"id":"crate","tone":"wall","at":[-2.5,-2,0],"size":[1,1,1],"turn":15},
-    {"id":"bollard","tone":"edge","at":[3,-3,-0.7],"size":[0.35,0.35,1.25]},
-    {"id":"lamp","tone":"prop","at":[2,-1,0],"size":[0.23,0.23,2.1]}
+    {"tone":"floor","at":[0,-2,-0.5],"size":[7,3,0.5]},
+    {"tone":"floor","at":[0,0.6,-0.35],"size":[2,2.2,0.35]},
+    {"tone":"floor","at":[0,3,-0.5],"size":[4,2.6,0.5]},
+    {"tone":"wall","at":[0,3,0],"size":[1.6,1.6,2.8]},
+    {"tone":"edge","at":[0,3,2.8],"size":[2,2,0.2]},
+    {"tone":"prop","at":[0,3,3],"size":[1.2,1.2,0.8]},
+    {"tone":"edge","at":[0,3,3.8],"size":[1.6,1.6,0.25]},
+    {"tone":"wall","at":[-2.5,-2,0],"size":[1,1,1],"turn":15},
+    {"tone":"edge","at":[3,-3,-0.7],"size":[0.35,0.35,1.25]},
+    {"tone":"prop","at":[2,-1,0],"size":[0.23,0.23,2.1]}
   ]
 }

@@ -9,7 +9,7 @@ const suites=[
   'world/browser/test','world/browser/standalone.test','world/studio.test','world/core.test',
   'packages/world-runtime/test','packages/world-runtime/cli.test','world/audit'
 ]
-if(process.argv.includes('--control'))suites.push('world/agents.test')
+if(process.argv.includes('--control'))suites.push('world/agents.test','world/creator.test')
 if(process.argv.includes('--pcb'))suites.push('research/pcb-integration-01/test','research/pcb-integration-02/test')
 for(const suite of suites){
   const args=suite==='world/audit'&&process.argv.includes('--history')?['--history']:[]

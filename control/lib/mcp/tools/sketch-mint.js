@@ -1056,6 +1056,12 @@ function slimReadout(stats, prevStats, { readout, touched, cuts, archivedRev }) 
 }
 
 export async function updateSketchHandler(input) {
+  return updateSketchWithCommit(input, (write) => write());
+}
+
+// A local editor may supply a synchronous transaction around the final writes.
+// The public MCP handler never takes a callback from its arguments.
+export async function updateSketchWithCommit(input, commit) {
   if (!input || typeof input !== 'object') {
     throw new Error('update_sketch requires { ref, title?, manifest? | patch?, readout?, folder_ref?, note? }');
   }
@@ -1299,20 +1305,23 @@ export async function updateSketchHandler(input) {
   // before the overwrite — rev 1 is the mint manifest, written lazily at the first edit (no mint
   // site changes); the sketches row stays HEAD, the beats posture verbatim.
   let revision = null;
-  if (nextManifest !== undefined && existingSketch?.manifest && REVISIONED_KINDS.has(existingSketch.manifest.kind)) {
-    const archived = SketchRevisionRepository.append({ ref, manifest: existingSketch.manifest, note: note ?? null, patch: patch ?? null });
-    revision = { archived_rev: archived.rev, head_rev: archived.rev + 1 };
-  }
-  const updated = SketchRepository.update({
-    ref,
-    title: title !== undefined ? title.trim() : undefined,
-    manifest: stampBrief(nextManifest),
-    folderRef,
-    bucket,
+  const updated = commit(() => {
+    if (nextManifest !== undefined && existingSketch?.manifest && REVISIONED_KINDS.has(existingSketch.manifest.kind)) {
+      const archived = SketchRevisionRepository.append({ ref, manifest: existingSketch.manifest, note: note ?? null, patch: patch ?? null });
+      revision = { archived_rev: archived.rev, head_rev: archived.rev + 1 };
+    }
+    const updated = SketchRepository.update({
+      ref,
+      title: title !== undefined ? title.trim() : undefined,
+      manifest: stampBrief(nextManifest),
+      folderRef,
+      bucket,
+    });
+    if (!updated) {
+      throw new Error(`No sketch exists at ref '${ref}'`);
+    }
+    return updated;
   });
-  if (!updated) {
-    throw new Error(`No sketch exists at ref '${ref}'`);
-  }
   // A changed manifest is a new PNG cache key, so the previous warm is stale —
   // re-bake in the background off the validated manifest. Title/folder/bucket-
   // only edits don't change the key, so they skip the warm.

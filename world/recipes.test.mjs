@@ -37,7 +37,7 @@ try{
   const before=checkpoint(path)
   assert.ok(before.memory.length)
   const stale=openWorld(path)
-  row.manifest.blocks.find(b=>b.id==='lamp').at[0]=-1
+  row.manifest.blocks.at(-1).at[0]=-1
   const edited=JSON.stringify(row)
   assert.equal(preview().status,'changed')
   assert.throws(()=>accept(first.pin.digest),/Stale recipe/)

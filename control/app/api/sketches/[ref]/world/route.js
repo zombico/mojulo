@@ -13,6 +13,7 @@
  * /svg, which can render it as a still.
  */
 
+import { libraryRevision } from '@/lib/prime-world/revision.mjs';
 import { wantsWorldLoader, worldLoaderHtml } from '@/lib/graph/worlds/world-loader.js';
 import { NextResponse } from 'next/server';
 import fs from 'node:fs';
@@ -274,8 +275,13 @@ export async function GET(request, { params }) {
       return NextResponse.json({ error: `Sketch '${ref}' has no manifest` }, { status: 400 });
     }
 
+    const expected = request.nextUrl.searchParams.get('primeVersion');
+    if (expected && expected !== libraryRevision(sketch)) {
+      return new Response('The library changed. Reload the recipe in Prime World.', { status: 409, headers: { 'Cache-Control': 'no-store' } });
+    }
+
     const coloredOverridePath = path.join(process.cwd(), 'data', 'exports', `${ref}_vertex_colored.glb`);
-    if (fs.existsSync(coloredOverridePath)) {
+    if (!expected && fs.existsSync(coloredOverridePath)) {
       const download = ['1', 'true'].includes(request.nextUrl.searchParams.get('download'));
       return new Response(glbViewerHtml({ ref, title: sketch.title || sketch.manifest?.title }), {
         status: 200,

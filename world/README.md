@@ -498,8 +498,22 @@ offline return. The existing 24-turn horizon applies.
 
 ## Phase 16 · Return to a revised harbour
 
-In the 3.3 library create a sketch using the manifest in [harbour-recipe.json](harbour-recipe.json). Open a Harbour save in Prime World. Under **Library recipe**, select Quay, enter the sketch ref, preview it and accept. Learn signals from Ren and walk to Tower. Use the 3.3 sketch editor to move the block named lamp from [2,-1,0] to [-1,-1,0]. In Prime World select Quay again, preview the changed digest and accept it. Walk back as Iva. Only the walks and lesson spend turns. A previously exported HTML keeps the earlier lamp.
+In the 3.3 library create a sketch using the manifest in [harbour-recipe.json](harbour-recipe.json). Open a Harbour save in Prime World. Under **Library recipe**, select Quay, enter the sketch ref, preview it and accept. Learn signals from Ren and walk to Tower. Use the 3.3 sketch editor to move the last block (the lamp) from [2,-1,0] to [-1,-1,0]. In Prime World select Quay again, preview the changed digest and accept it. Walk back as Iva. Only the walks and lesson spend turns. A previously exported HTML keeps the earlier lamp.
 
 Through prime_world use previewRecipe with ref, region and recipeRef. For bindRecipe send those same fields, digest from pin.digest and the latest tick and revision. Missing refs, a changed source or a stale save fail without writing. No library lookup occurs when opening imported data. The binding records a single snapshot, so export before replacing it if you want a separate playable past.
 
 See [package usage and limits](../packages/world-runtime/README.md#phase-16--library-recipes-alpha15). Run node world/recipes.test.mjs for the harbour acceptance test and node world/agents.test.mjs with control dependencies for the repository and transport test.
+
+## Phase 17 · Create and inhabit in Studio
+
+Run the Studio with its control dependencies, Node 24 and the local operator account. Open Prime World and create or reopen a Harbour save.
+
+1. Select **Create & edit places**. Choose Quay. **Browse library** opens the existing library on its Scenes shelf. Select a row and open the recipe, or choose **New harbour** and **Create in library**.
+2. Review the live 3.3 world and its revision. **Accept revision and return** attaches it. Learn signals from Ren.
+3. Open creator mode again. Choose Lamp, change X to −1 and **Save to library**. The 3.3 view reloads the saved recipe. Returning as Iva without accepting keeps the old world geometry.
+4. Accept the revision. Iva keeps the turn, skills, evidence and regional history. Reload to verify. A stale library edit requires reloading the sketch. A stale world requires reloading the save.
+5. For a portable save without its original library, use **Copy saved recipe**, then **Create in library**. This creates a new ref. Copying the Phase 16 starter removes its obsolete block labels from the draft so the 3.3 parser accepts it.
+
+Library selection sends only a ref from the same-origin picker. The editor uses the 3.3 world creation and revision handlers. The preview uses the live world endpoint and verifies the selected library revision, including the title. Referenced external assets can change independently. Only the explicit accept operation changes the Prime binding. Live preview movement has no authority over play. Resident rendering still uses the Phase 16 CPU geometry and regional travel rules. The shared 32 KiB binding limit remains.
+
+Run node world/creator.test.mjs with control installed for the Studio workflow and node world/verify.mjs --control for the wider checks.

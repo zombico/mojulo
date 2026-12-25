@@ -132,7 +132,7 @@ export async function exercise(server) {
     assert.deepEqual(bound.definition.recipes.Quay,first.pin)
     const tripLearned=read(await direct({op:'act',ref:target.ref,tick:0,revision:1,action:{op:'learn',from:'Ren',skill:'signals'}}))
     const moved=structuredClone(harbourRecipe)
-    moved.blocks.find(b=>b.id==='lamp').at[0]=-1
+    moved.blocks.at(-1).at[0]=-1
     library.update({ref:target.recipeRef,manifest:moved})
     const accept={...bind,revision:1,tick:tripLearned.tick}
     assert.equal((await studio(accept)).status,409)

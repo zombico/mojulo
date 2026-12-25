@@ -1,0 +1,102 @@
+// Run with the 3.3 control dependencies installed. No permanent library writes.
+import assert from 'node:assert/strict'
+import {mkdtempSync,rmSync} from 'node:fs'
+import {tmpdir} from 'node:os'
+import {join} from 'node:path'
+import {fileURLToPath} from 'node:url'
+import {runInNewContext} from 'node:vm'
+import {registerMojuloLoader} from '../control/scripts/register-loader.mjs'
+import {checkpoint} from './host.mjs'
+
+const tmp=mkdtempSync(join(tmpdir(),'prime-creator-'))
+const prior=process.cwd()
+try{
+  process.chdir(fileURLToPath(new URL('../control/',import.meta.url)))
+  process.env.SQLITE_PATH=join(tmp,'creator.db')
+  delete process.env.CONTROL_PLANE_USER
+  delete process.env.MOJULO_ROLES
+  await registerMojuloLoader()
+  const {assembleGreyboxScene}=await import('../control/lib/graph/level/greybox-scene.js')
+  const {GET,POST}=await import('../control/app/prime-world/route.js')
+  const origin='http://localhost',href=origin+'/prime-world'
+  const send=(path,options)=>POST(new Request(origin+path,options))
+  const post=data=>send('/prime-world',{method:'POST',body:JSON.stringify(data),
+    headers:{'Content-Type':'application/json','X-Prime-World':'studio',origin}})
+  const html=await (await GET({})).text()
+  const element=()=>({value:'',children:[],replaceChildren(...items){this.children=items},append(x){this.children.push(x)}})
+  const nodes=Object.fromEntries([...html.matchAll(/ id="([^"]+)"/g)].map(m=>[m[1],element()]))
+  const document={body:{classList:{add(){},remove(){}}},getElementById:id=>nodes[id],createElement:element}
+  const window={}
+  nodes.library.contentWindow={}
+  await runInNewContext('(async()=>{'+html.split('<script type="module">')[1].split('</script>')[0]+'})()',
+    {window,document,location:{origin,href},history:{replaceState(){}},confirm:()=>true,
+      Option:function(){},URL,Blob,fetch:send})
+  const click=id=>nodes[id].onclick()
+  nodes.name.value='port'
+  await nodes.create.onsubmit({preventDefault(){}})
+  const saved=()=>checkpoint(process.env.SQLITE_PATH+'.prime-world/port')
+  const original=saved()
+  await click('design')
+  await click('newHarbour')
+  await click('copyRecipe')
+  assert.match(nodes.live.src,/\/world\?primeVersion=[a-f0-9]{64}/,nodes.notice.textContent)
+  const recipeRef=nodes.recipeRef.value
+  assert.deepEqual(saved(),original)
+  await click('browse')
+  assert.match(nodes.library.src,/pick=prime/)
+  const message={origin,source:nodes.library.contentWindow,data:{type:'mojulo.library.pick',ref:recipeRef}}
+  await window.onmessage({...message,source:{}})
+  await window.onmessage({...message,origin:'https://wrong.example'})
+  assert.equal(nodes.picker.hidden,false)
+  await window.onmessage(message)
+  assert.equal(nodes.picker.hidden,true)
+  await click('acceptRecipe')
+  assert.equal(saved().authorRevision,1)
+  const earlier=assembleGreyboxScene(saved().definition.recipes.Quay.manifest)
+  assert.ok(earlier.faces.length)
+  assert.equal(nodes.creator.hidden,true)
+  await nodes.actions.children.find(b=>b.textContent.startsWith('Learn signals')).onclick()
+  const before=saved()
+  assert.deepEqual(before.learned,['signals'])
+  await click('design')
+  const old=nodes.live.src
+  nodes.bx.value='-1'
+  nodes.bx.oninput()
+  assert.equal(nodes.acceptRecipe.disabled,true)
+  await click('saveRecipe')
+  assert.notEqual(nodes.live.src,old,nodes.notice.textContent)
+  assert.deepEqual(saved(),before)
+  const stale=await post({op:'saveRecipe',ref:'port',tick:1,revision:1,recipeRef,region:'Quay',
+    title:'Stale',version:old.split('=').at(-1),manifest:before.definition.recipes.Quay.manifest})
+  assert.equal(stale.status,409)
+  await click('acceptRecipe')
+  const after=saved()
+  assert.equal(after.definition.recipes.Quay.manifest.blocks.at(-1).at[0],-1)
+  assert.notDeepEqual(assembleGreyboxScene(after.definition.recipes.Quay.manifest).faces,earlier.faces)
+  assert.deepEqual(after,{...before,definition:after.definition,authorRevision:2})
+  assert.equal(nodes.where.textContent,'Iva at Quay')
+  const {getDb}=await import('../control/lib/db/index.js')
+  const {SketchRepository}=await import('../control/lib/db/repositories/sketches.js')
+  const {guardedWrite}=await import('../control/app/prime-world/creator.mjs')
+  const {libraryRevision}=await import('../control/lib/prime-world/revision.mjs')
+  const guard=guardedWrite(getDb(),SketchRepository,recipeRef,libraryRevision(SketchRepository.getByRef(recipeRef)))
+  SketchRepository.update({ref:recipeRef,title:'Concurrent rename'})
+  assert.throws(()=>guard(()=>assert.fail('unexpected write')),/Stale library/)
+  await click('design')
+  nodes.bx.value='0'
+  nodes.bx.oninput()
+  await click('saveRecipe')
+  await click('inhabit')
+  assert.deepEqual(saved(),after)
+  assert.equal(nodes.creator.hidden,true)
+  await click('design')
+  await click('recover')
+  assert.equal(Number(nodes.bx.value),-1)
+  await click('copyRecipe')
+  assert.notEqual(nodes.recipeRef.value,recipeRef)
+  assert.deepEqual(saved(),after)
+  console.log('PASS Studio create, picker origin, live preview URL, guarded edit, separate acceptance and Iva return')
+}finally{
+  process.chdir(prior)
+  rmSync(tmp,{recursive:true,force:true})
+}

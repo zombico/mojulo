@@ -154,8 +154,10 @@ function SortHeader({ col, label, sort, onSort, className }) {
   );
 }
 
-export default function LibraryBrowser({ initialShelf = 'recent', authEnabled = false }) {
+export default function LibraryBrowser({ initialShelf = 'recent', authEnabled = false, primePicker = false }) {
+  const choose = (ref) => window.parent.postMessage({ type: 'mojulo.library.pick', ref }, window.location.origin);
   const t = useTranslations('sketchesIndex');
+  const tRooms = useTranslations('rooms');
   const tFolder = useTranslations('sketchesIndex.folder');
   const tLibrary = useTranslations('library');
   const tShelves = useTranslations('library.shelves');
@@ -400,9 +402,13 @@ export default function LibraryBrowser({ initialShelf = 'recent', authEnabled = 
                 <span className="w-24 text-xs tabular-nums text-[color:var(--ink-secondary)]">{shortDate(s.createdAt)}</span>
                 <span className="w-32 truncate font-mono text-[11px] text-[color:var(--ink-muted)]">{s.ref}</span>
                 <span className="flex w-24 justify-end gap-1 opacity-0 group-hover:opacity-100" onClick={(e) => e.stopPropagation()}>
-                  <a href={`/sketches/${encodeURIComponent(s.ref)}`} target="_blank" rel="noreferrer" aria-label={t('openNewTab')} title={t('openNewTab')} className={iconButton}>
-                    <ExternalLinkIcon className="h-3 w-3" />
-                  </a>
+                  {primePicker ? (
+                    <button type="button" onClick={() => choose(s.ref)} className="text-xs underline">{tRooms('open')}</button>
+                  ) : (
+                    <a href={`/sketches/${encodeURIComponent(s.ref)}`} target="_blank" rel="noreferrer" aria-label={t('openNewTab')} title={t('openNewTab')} className={iconButton}>
+                      <ExternalLinkIcon className="h-3 w-3" />
+                    </a>
+                  )}
                 </span>
               </div>
             );
@@ -431,7 +437,11 @@ export default function LibraryBrowser({ initialShelf = 'recent', authEnabled = 
             </p>
           </div>
           <div className="flex shrink-0 flex-wrap items-center justify-end gap-2">
-            <SketchDownloads sketch={focused} t={t} />
+            {primePicker ? (
+              <button type="button" onClick={() => choose(focused.ref)} className="rounded bg-teal-700 px-4 py-2 text-sm text-white">
+                {tRooms('open')} Prime World
+              </button>
+            ) : <SketchDownloads sketch={focused} t={t} />}
           </div>
         </>
       ) : (
@@ -440,32 +450,38 @@ export default function LibraryBrowser({ initialShelf = 'recent', authEnabled = 
     </div>
   );
 
+  const browser = (
+    <div className="flex min-h-0 flex-1">
+      {rail}
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+        {header}
+        {error && (
+          <div className="mx-6 mb-3 rounded border border-red-700 bg-red-900/30 px-4 py-2 text-sm text-red-400">
+            {error}
+          </div>
+        )}
+        {shelfByKey(shelf).capped && !searching && (
+          <p className="px-6 pb-2 text-[11px] text-[color:var(--ink-muted)]">{tLibrary('recentNote')}</p>
+        )}
+        {onRegistryShelf ? (
+          <div className="min-h-0 flex-1 overflow-y-auto border-t border-[color:var(--bay-rail)] px-6 py-4">
+            <MaterialShelf />
+          </div>
+        ) : (
+          <>
+            {table}
+            {strip}
+          </>
+        )}
+      </div>
+    </div>
+  );
+  if (primePicker) {
+    return <div className="flex h-screen min-h-0 flex-col bg-[color:var(--bay-bench)] text-[color:var(--ink-primary)]">{browser}</div>;
+  }
   return (
     <WorkshopShell posture="pinned" width={1600} authEnabled={authEnabled} crumb={tLibrary('crumb')}>
-      <div className="flex min-h-0 flex-1">
-        {rail}
-        <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-          {header}
-          {error && (
-            <div className="mx-6 mb-3 rounded border border-red-700 bg-red-900/30 px-4 py-2 text-sm text-red-400">
-              {error}
-            </div>
-          )}
-          {shelfByKey(shelf).capped && !searching && (
-            <p className="px-6 pb-2 text-[11px] text-[color:var(--ink-muted)]">{tLibrary('recentNote')}</p>
-          )}
-          {onRegistryShelf ? (
-            <div className="min-h-0 flex-1 overflow-y-auto border-t border-[color:var(--bay-rail)] px-6 py-4">
-              <MaterialShelf />
-            </div>
-          ) : (
-            <>
-              {table}
-              {strip}
-            </>
-          )}
-        </div>
-      </div>
+      {browser}
     </WorkshopShell>
   );
 }
