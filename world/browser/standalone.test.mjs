@@ -9,7 +9,7 @@ import {fileURLToPath} from 'node:url'
 import {join} from 'node:path'
 import vm from 'node:vm'
 import {resolveObjectURL} from 'node:buffer'
-import {createWorld,ferryWorld,wharfWorld,schoolWorld,livingWorld} from '../index.mjs'
+import {createWorld,commonsWorld,ferryWorld,wharfWorld,schoolWorld,livingWorld} from '../index.mjs'
 import {exportHTML} from '../standalone.mjs'
 
 // Execute only the exported script and its embedded blob graph. No fetch,
@@ -114,6 +114,18 @@ if(process.argv[3]==='studio'){
   resumed.act({op:'walk',to:'Garden'})
   assert.throws(()=>importWorld(dest,played),/Already/)
   assert.equal(checkpoint(path).tick,0)
+  const mill=join(root,'mill')
+  const nativeMill=createWorld(mill,commonsWorld())
+  const village=await play(exportHTML(mill))
+  await village.click('Run up to 6 turns')
+  assert.match(village.nodes.commons.textContent,/5 contributions/)
+  const returnedMill=importWorld(join(root,'returned-mill'),await village.save())
+  assert.deepEqual(returnedMill.current,nativeMill.act({op:'spin',limit:6}))
+  await village.click('Run until rest')
+  assert.match(village.nodes.commons.textContent,/No room for batch/)
+  const atRest=importWorld(join(root,'rest'),await village.save())
+  assert.deepEqual(atRest.current,returnedMill.act({op:'spin',limit:24}))
+
   const ferry=join(root,'ferry')
   const watch=createWorld(ferry,ferryWorld())
   const sailor=await play(exportHTML(ferry))

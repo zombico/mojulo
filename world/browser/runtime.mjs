@@ -63,8 +63,8 @@ async function session(ref,initial,store=localStorage,locks=navigator.locks){
       result=projection.run(project=>{
         const out=executeTurn(s,c,k=>k,project,(_,cmd)=>bellService(s,cmd),(_,cmd)=>river(s,cmd))
         const {definition,authorRevision,tick,at,who,learned,walk,guidedSteps,bell,desk}=s
-        const next=JSON.stringify({format,...(s.physical?{physical:s.physical}:{}),...(s.memory?{memory:s.memory}:{}),...(s.clocks?{clocks:s.clocks}:{}),definition,authorRevision,tick,at,who,learned,walk,guidedSteps,bell,desk})
-        const write=seed||c.op!=='look'&&!(c.op==='attend'&&tick===c.tick)
+        const next=JSON.stringify({format,...(s.physical?{physical:s.physical}:{}),...(s.work?{work:s.work}:{}),...(s.memory?{memory:s.memory}:{}),...(s.clocks?{clocks:s.clocks}:{}),definition,authorRevision,tick,at,who,learned,walk,guidedSteps,bell,desk})
+        const write=seed||c.op!=='look'&&!(['spin','attend'].includes(c.op)&&tick===c.tick)
         if(write)store.setItem(key,next)
         seen=write?next:raw
         return out
@@ -83,7 +83,7 @@ async function session(ref,initial,store=localStorage,locks=navigator.locks){
     checkpoint(){return JSON.parse(seen)},
     look:()=>run({op:'look'}),
     async act(action){
-      if(!['walk','review','step','pilot','river','learn','wait','start','attend','observe','teach','fit','ring','train'].includes(action?.op))throw Error('Invalid action')
+      if(!['walk','review','step','pilot','river','learn','wait','start','spin','attend','observe','teach','fit','ring','train'].includes(action?.op))throw Error('Invalid action')
       return run({tick:result.state.tick,...structuredClone(action),expectedRevision:result.revision})
     },
     async edit(input){
@@ -99,7 +99,7 @@ export const openWorld=ref=>session(ref)
 export const restoreWorld=(ref,input)=>session(ref,structuredClone(input))
 export async function createWorld(ref,input=primeWorld()){
   const d=constitute(input)
-  return session(ref,{format,...(d.embodiment?{physical:initialBody(d)}:{}),...(d.inquiries?{memory:[]}:{}),...(d.time?{clocks:counters(d)}:{}),definition:d,authorRevision:0,tick:0,at:d.inhabitants[d.resident].at,
+  return session(ref,{format,...(d.embodiment?{physical:initialBody(d)}:{}),...(d.cosmos?{work:[]}:{}),...(d.inquiries?{memory:[]}:{}),...(d.time?{clocks:counters(d)}:{}),definition:d,authorRevision:0,tick:0,at:d.inhabitants[d.resident].at,
     who:has(d,'bellwater')?crypto.randomUUID().replaceAll('-','').slice(0,16):d.resident,
     learned:[],walk:['slip'],guidedSteps:0,bell:has(d,'bellwater')?initialBell():null,
     desk:has(d,'river')?{rev:0,keeper:'E',water:'E',pending:null,accounts:accounts()}:null})

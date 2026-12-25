@@ -4,7 +4,7 @@ An ESM library for trusted local Node.js applications. Requires Node 24 or later
 
 Install the local archive from your project directory.
 
-    npm install --offline ./mojulo-world-runtime-4.0.0-alpha.9.tgz
+    npm install --offline ./mojulo-world-runtime-4.0.0-alpha.10.tgz
 
 Save this example as start.mjs and run node start.mjs once in a new directory.
 
@@ -267,3 +267,24 @@ declines, gas and evidence stay unchanged. Manual observations also count.
 KAR records predicted and observed changes in available route value, along
 with coverage, accuracy and unchanged repeats. Full inspection and action
 responses remain operator views. Use alpha.9 or later for attention saves.
+
+## Phase 11 · Mill commons (alpha.10)
+
+    mojulo-world mill create commons
+    mojulo-world mill spin 6
+    mojulo-world mill export Mill.html
+    mojulo-world mill spin 24
+
+Or import `commonsWorld` and `createWorld` and run this example.
+
+    const w = createWorld('./new-mill', commonsWorld())
+    const state = w.act({op:'spin',limit:6})
+    console.log(state.context.cosmos, w.perspective('Ren'))
+
+Spin gives inhabitants up to 1–24 turns to investigate and contribute at
+their shared workshop. Priorities depend on shortages, time since service,
+and practice. Each worker spends a reserve to produce for another household.
+The first batch supplies one unit and later batches supply two. The group
+stops if no proposal is viable. Inspect `commonsWorld().cosmos` to change
+households and trades. Practice and stock survive restart and HTML return.
+Use alpha.10 or later for these saves. Existing worlds remain opt-in.

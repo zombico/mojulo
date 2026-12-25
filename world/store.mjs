@@ -1,3 +1,7 @@
+export function saveWork(db,work){
+  db.exec('CREATE TABLE IF NOT EXISTS commons(id INTEGER PRIMARY KEY CHECK(id=1), data TEXT NOT NULL) STRICT')
+  db.prepare('INSERT OR REPLACE INTO commons VALUES (1,?)').run(JSON.stringify(work))
+}
 export function saveBody(db,physical){
   db.exec('CREATE TABLE IF NOT EXISTS embodiment(id INTEGER PRIMARY KEY CHECK(id=1), data TEXT NOT NULL) STRICT')
   db.prepare('INSERT OR REPLACE INTO embodiment VALUES (1,?)').run(JSON.stringify(physical))
@@ -67,6 +71,8 @@ export function runWorld(root, c, execute, definition, decode) {
     s.revision = saved ? saved.definition : JSON.stringify(s.definition)
     if(db.prepare("SELECT 1 FROM sqlite_master WHERE name='embodiment'").get())
       s.physical=JSON.parse(db.prepare('SELECT data FROM embodiment WHERE id=1').get().data)
+    const commons=db.prepare("SELECT 1 FROM sqlite_master WHERE name='commons'").get()
+    if(commons)s.work=JSON.parse(db.prepare('SELECT data FROM commons WHERE id=1').get().data)
     const evidence=db.prepare("SELECT 1 FROM sqlite_master WHERE name='evidence'").get()
     if(evidence)s.memory=db.prepare('SELECT data FROM evidence ORDER BY id').all().map(row=>JSON.parse(row.data))
     const timed=db.prepare("SELECT 1 FROM sqlite_master WHERE name='local_clocks'").get()
@@ -125,8 +131,9 @@ export function runWorld(root, c, execute, definition, decode) {
         s.authorRevision++
       }
     }
+    const previousEvidence=s.memory?.length??0
     const result = execute(s, edit)
-    const unchanged=c.op==='attend'&&c.tick===s.tick
+    const unchanged=['spin','attend'].includes(c.op)&&c.tick===s.tick
     if (init) {
       db.prepare("INSERT INTO constitution VALUES (1,?, '[]')").run(JSON.stringify(s.definition))
       db.prepare('INSERT INTO resident VALUES (1,0,?,?,?)').run(s.at,s.b ? basename(s.b) : null,s.r ? basename(s.r) : null)
@@ -140,8 +147,10 @@ export function runWorld(root, c, execute, definition, decode) {
       }
     }
     if(!unchanged&&c.op!=='look'){
+      if(s.work)saveWork(db,s.work)
+      else if(commons)db.exec('DROP TABLE commons')
       if(s.physical)saveBody(db,s.physical)
-      if(s.memory)saveEvidence(db,['attend','observe','teach'].includes(c.op)?[s.memory.at(-1)]:[])
+      if(s.memory)saveEvidence(db,s.memory.slice(previousEvidence))
       else if(evidence)db.exec('DROP TABLE evidence')
       if(s.clocks)saveClocks(db,s.clocks)
       else if(timed)db.exec('DROP TABLE local_clocks')

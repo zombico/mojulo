@@ -16,7 +16,7 @@ export function validateBodies(d){
   for(const r of b.controls){
     check(exact(r,['at','op','distance','hands','skill'])&&id(r.at)&&own(d.regions,r.at))
     const kind=d.regions[r.at],key=r.at+':'+r.op
-    check(['ring','enter','learn','teach','observe','start',...({
+    check(['work','ring','enter','learn','teach','observe','start',...({
       bellwater:['review'],violet:['pilot','step'],river:['river'],place:[]
     })[kind]].includes(r.op)&&!seen.has(key))
     seen.add(key)
@@ -117,7 +117,7 @@ export function bodySummary(b){
 }
 export function physicalBlock(b,action){
   if(!b||['fit','ring','train'].includes(action.op))return
-  const who=action.op==='observe'?action.who:action.op==='teach'?action.from:b.resident
+  const who=['work','observe'].includes(action.op)?action.who:action.op==='teach'?action.from:b.resident
   if(!Object.hasOwn(b.actors,who))return
   return b.actors[who].controls.find(r=>r.op===action.op)?.blocked
 }

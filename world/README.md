@@ -1,4 +1,4 @@
-# Prime World runtime · Phase 10
+# Prime World runtime · Phase 11
 
 From the repository root with Node 24 and Python 3.12 (python3 or PYTHON), run
 
@@ -267,3 +267,69 @@ World time and observation budgets range from 0 to 24 turns.
 For the local prime_world MCP tool use `{"op":"perspective","ref":"ferry","who":"Iva"}`
 and then `{"op":"act","ref":"ferry","tick":0,"revision":0,"action":{"op":"attend","who":"Iva"}}`
 with current clocks. Act returns the operator view. Older definitions need no migrations.
+
+## Phase 11 · A commons that can come to rest
+
+Create Mill commons in the Studio, or run this example in a fresh directory.
+
+    node world/cli.mjs /tmp/mill create commons
+    node world/cli.mjs /tmp/mill perspective Iva
+    node world/cli.mjs /tmp/mill spin 2
+    node world/cli.mjs /tmp/mill perspective Ren
+    node world/cli.mjs /tmp/mill spin 24
+    node world/cosmos.test.mjs
+
+The [mill](commons.json) starts with bread for Iva, no water for Ren and
+no flour for Bea. There is no route commission, job queue or demand feed.
+Iva can afford to investigate Flow. Her observation determines which pump
+she can use. Pumping spends bread and replenishes water. With that water,
+Ren can mill flour, which allows Bea to bake. Work changes both what is
+needed and who can address it. Try turning the water west **before** starting,
+removing Ren's milling skill, or filling every store at creation.
+
+### Author a commons
+
+The optional `cosmos` section names a single region (`at`), up to 16
+`households` keyed by inhabitant and up to 16 named `trades`. Each
+household has a resource (`need`), capacity from 1 to 24 and an initial
+balance (`start`) between zero and capacity. A trade specifies a capability
+(`skill`), a resource (`makes`) and a belief condition (`when`, either
+null or a SATI question and answer such as `Flow:E`). Both participants
+must be present and awake. The resident must be awake at the commons.
+An optional embodiment control with op `work` gates the worker's reach,
+hands and training. A trade consumes one unit of the worker's reserve.
+Its first completion supplies one unit to another household. Practice
+subsequently produces a batch of two for that worker and trade, including
+after a change of body. A whole batch must fit.
+
+- **COSMOS** generates priorities for each worker from the fractional
+  shortage times ten, plus a quarter point per turn since the recipient
+  last received supplies (or turn zero), plus one point for a practiced
+  batch. These coefficients are runtime assumptions. The ranking can change
+  without editing a goal or supplying another request.
+- **TAO** exposes the available and blocked contributions in
+  `state.context.cosmos.surface`. Phase 10 considers these alongside
+  declared uses. Its one-step comparison holds the present shortage score
+  fixed while checking next-turn feasibility. Only explicit priors enable
+  autonomous investigation. A belief is evidence, and can go stale.
+- **SPIN** compares proposals, selecting the highest valued contribution
+  or its investigation at expected value less price. Ties favour whoever
+  worked least recently, then declaration order. Each committed moment
+  costs one world gas. The runtime re-evaluates after every moment.
+  The batch ends at the requested limit, exhaustion, or no viable offer.
+  It never silently travels, waits through dormancy, or starts another batch.
+
+The local MCP operation is `{"op":"act","ref":"mill","tick":0,"revision":0,"action":{"op":"spin","limit":6}}`.
+Use the current tick and revision. A batch accepts only a bound from 1 to 24.
+The native transaction and browser save persist the whole batch together.
+Work records are replayed to recover stock, practice and recency. Import
+checks transfer arithmetic and turn consistency. It cannot authenticate
+external history. Keep used trade identities, original stores and the
+commons location stable when editing. Changing available capacity can
+bring a resting group back to work.
+
+The default run uses one observation and twelve contributions. Eleven gas
+remain. Ren has five water, Iva four bread and Bea four flour. No practiced
+batch fits. Increase Iva's capacity to seven to reopen a contribution.
+The tests also cover a worker switching recipients, a broken chain, no
+input stock, price and body constraints, sleep, cold restart and exhaustion.

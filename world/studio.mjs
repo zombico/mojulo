@@ -5,7 +5,7 @@ import {checkpoint} from './host.mjs'
 // Trusted local child process. Only the studio supplies the save root.
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
-import { createWorld, openWorld, ferryWorld,wharfWorld, schoolWorld, livingWorld } from './index.mjs'
+import { createWorld, openWorld, commonsWorld,ferryWorld,wharfWorld, schoolWorld, livingWorld } from './index.mjs'
 
 const valid = ref => typeof ref==='string' && /^[a-z][a-z0-9-]{0,39}$/.test(ref)
 async function studio(root,{op,ref,revision,tick,action,definition,focus,angle,progress,template}) {
@@ -18,7 +18,7 @@ async function studio(root,{op,ref,revision,tick,action,definition,focus,angle,p
   if(op==='checkpoint')return checkpoint(dir)
   if(op==='html')return {html:exportHTML(dir)}
   if(!['create','open','act','edit','import'].includes(op)) throw Error('Unknown operation')
-  const w=op==='import'?importWorld(dir,progress):op==='create'?createWorld(dir,template==='ferry'?ferryWorld():template==='wharf'?wharfWorld():template==='school'?schoolWorld():template==='living'?livingWorld():JSON.parse(readFileSync(new URL('./harbour.json',import.meta.url)))):openWorld(dir)
+  const w=op==='import'?importWorld(dir,progress):op==='create'?createWorld(dir,template==='commons'?commonsWorld():template==='ferry'?ferryWorld():template==='wharf'?wharfWorld():template==='school'?schoolWorld():template==='living'?livingWorld():JSON.parse(readFileSync(new URL('./harbour.json',import.meta.url)))):openWorld(dir)
   if(op==='act'||op==='edit') {
     if(w.revision!==revision || w.current.tick!==tick) throw Error('Stale view. Reload the world before continuing.')
     if(op==='act') w.act({...action,tick})

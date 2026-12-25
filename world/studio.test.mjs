@@ -130,6 +130,11 @@ try {
   assert.match(q.facts.textContent,/signals, dispatch/)
   assert.match(q.status.textContent,/Revision 3.*Turn 4/)
   assert.deepEqual(JSON.parse(q.draft.value),changed)
+  const mill=await page(route)
+  mill.name.value=mill.template.value='commons'
+  await mill.create.onsubmit({preventDefault(){}})
+  await mill.actions.children.find(b=>b.textContent==='Run up to 6 turns').onclick()
+  assert.match(mill.commons.textContent,/5 contributions/)
   const ferry=await page(route)
   ferry.name.value=ferry.template.value='ferry'
   await ferry.create.onsubmit({preventDefault(){}})

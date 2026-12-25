@@ -143,3 +143,12 @@ then let her decide again. Her second reading opens West. Ren independently
 values Keeper. Save the HTML and import it to resume with the remaining
 budget, evidence and KAR history. The Studio and standalone pages are
 operator views. Use `w.perspective('Iva')` for just Iva's plan.
+
+## Mill commons
+
+Create Mill commons and choose **Step one turn**, **Run up to 6 turns**
+or **Run until rest**. The commons shows balances, the next proposal,
+other offers and the five latest contributions. The full history is in
+the inspection view. Save after six turns and import to continue from
+the same balances and practice. An idle world uses no gas. A batch needs
+a new request to resume after rest, a limit or a change in conditions.

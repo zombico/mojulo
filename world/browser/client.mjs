@@ -1,3 +1,5 @@
+import commons from '../commons.json' with {type:'json'}
+import {commonsSummary} from '../cosmos.mjs'
 import ferry from '../ferry.json' with {type:'json'}
 import {attentionSummary} from '../attention.mjs'
 import wharf from '../wharf.json' with {type:'json'}
@@ -37,6 +39,16 @@ function actions({embodiment,time,resident,kind,teachers,exits,local,gas,terrain
     b.disabled=!!reason
     b.onclick=()=>run(async()=>{await w.act(action);await draw(label)})
     el('actions').append(b)
+  }
+  const community=w.current.context.cosmos
+  el('commons').hidden=!community
+  if(community){
+    el('commons').textContent=commonsSummary(community)
+    if(community.next){
+      add('Step one turn',{op:'spin',limit:1})
+      add('Run up to 6 turns',{op:'spin',limit:6})
+      add('Run until rest',{op:'spin',limit:24})
+    }
   }
   const plans=Object.values(w.current.context.attention??{})
   el('attention').hidden=!plans.length
@@ -128,7 +140,7 @@ async function enter(name,open){
   await draw('Saved locally')
 }
 el('load').onclick=()=>run(()=>enter(el('saves').value,openWorld))
-el('create').onclick=()=>run(()=>enter(el('name').value,id=>createWorld(id,[harbour,primeWorld(),living,school,wharf,ferry][el('template').selectedIndex??0])))
+el('create').onclick=()=>run(()=>enter(el('name').value,id=>createWorld(id,[harbour,primeWorld(),living,school,wharf,ferry,commons][el('template').selectedIndex??0])))
 el('import').onclick=()=>el('file').click()
 el('file').onchange=()=>run(async()=>{
   const file=el('file').files[0]

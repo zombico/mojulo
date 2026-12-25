@@ -1,3 +1,4 @@
+import {label} from './cosmos.mjs'
 import {answers,scope} from './sati.mjs'
 import {signals,zawarudo} from './time.mjs'
 import {physicalBlock} from './stand.mjs'
@@ -50,12 +51,15 @@ function account(events,who,c){
 function bounded(d,state,who,c){
   const {context:h,tick,gas,at}=state
   const now=h.time,after=now&&gas?zawarudo(d,state)[0]:now
-  const knowledge=h.knowledge.beliefs.filter(b=>b.who===who).map(
+  const knowledge=(h.knowledge?.beliefs??[]).filter(b=>b.who===who).map(
     ({question,scope,value,observedTurn,witness})=>({question,scope,value,observedTurn,witness}))
   const uses=c.uses.filter(u=>h.exits.includes(u.to)).map(u=>({...u,
     needs:d.laws.filter(l=>l.on==='enter'&&l.at===u.to).map(l=>l.requires),
     blocked:h.embodiment?.entries.find(a=>a.at===u.to)?.blocked||
       (h.kind==='violet'&&!state.local.won&&state.local.walk.at(-1)!=='slip'?'Return to slip':null)}))
+  for(const j of h.cosmos?.surface??[])if(j.who===who)
+    uses.push({to:label(j),value:j.value,deadline:24,needs:j.needs,blocked:j.blocked,
+      work:{trade:j.trade,to:j.to,units:j.units}})
   const questions=entries(c.priors).map(([name,prior])=>{
     const q=d.inquiries[name], [kind,key]=q.read.split(':')
     const active=scope(q,now)
@@ -66,14 +70,14 @@ function bounded(d,state,who,c){
   const publicFacts=t=>[...h.skills,...(t?signals(t):[]),...(h.embodiment?.last?['rang:'+h.embodiment.last.who]:[])]
   const frames=[now,after].map(t=>({
     facts:publicFacts(t),awake:!t||t.awake.includes(d.resident),
-    scopes:Object.fromEntries(entries(d.inquiries).map(([k,q])=>[k,scope(q,t)]))
+    scopes:Object.fromEntries(entries(d.inquiries??{}).map(([k,q])=>[k,scope(q,t)]))
   }))
   return {who,tick,gas,at,uses,questions,knowledge,frames,price:c.price,fresh:c.fresh,
     timed:!!now,available:(!now||now.awake.includes(d.resident))&&(who===d.resident||h.nearby.includes(who)),
-    kar:account(h.knowledge.events,who,c)}
+    kar:account(h.knowledge?.events??[],who,c)}
 }
 
-// A single probe followed by at most one resident crossing. Evaluate all
+// A single probe followed by at most one crossing or contribution. Evaluate all
 // requirements together. Never sum the values of mutually exclusive routes.
 function decide(v){
   const {who,tick,gas,kar,price,uses,knowledge,frames}=v
@@ -86,7 +90,7 @@ function decide(v){
       facts.add('believes:'+who+':'+b.question+':'+b.value)
     if(question&&question.active===question.later)facts.add('believes:'+who+':'+question.name+':'+answer)
     for(const u of uses)if(!u.blocked&&tick+delay+1<=u.deadline&&u.value>choice.value&&
-      u.needs.every(k=>facts.has(k)))choice={to:u.to,value:u.value}
+      u.needs.every(k=>facts.has(k)))choice={to:u.to,value:u.value,...(u.work?{work:u.work}:{})}
     return choice
   }
   const now=best(0),later=best(1)
@@ -113,7 +117,10 @@ function decide(v){
     question:selected?.question??null,decision:!v.available?'stop':selected?'investigate':v.timed&&later.value-price>now.value?'wait':now.to?'act':'stop'}
 }
 export function attention(d,state){
-  return Object.fromEntries(entries(d.attention).map(([who,c])=>[who,decide(bounded(d,state,who,c))]))
+  const policies={...d.attention}
+  for(const who of Object.keys(d.cosmos?.households??{}))if(!own(policies,who))
+    policies[who]={uses:[],priors:{},price:1,budget:24,fresh:0}
+  return Object.fromEntries(entries(policies).map(([who,c])=>[who,decide(bounded(d,state,who,c))]))
 }
 export function perspective(state,who){
   const plans=state.context.attention
@@ -133,7 +140,7 @@ export function attentionSummary(plan){
   const fraction=r=>r.total?r.count+'/'+r.total:'—'
   const last=kar.records.at(-1)
   return [
-    who+' · '+(question?'Investigate '+question:decision==='act'?'Walk to '+now.to:decision==='wait'?'Wait for '+later.to:'Stop'),
+    who+' · '+(question?'Investigate '+question:decision==='act'?(now.work?now.to:'Walk to '+now.to):decision==='wait'?'Wait for '+later.to:'Stop'),
     'Best now · '+(now.to??'Stop')+' ('+now.value+') · Observation price '+plan.price,
     ...candidates.map(c=>c.question+' → '+(c.gravity.join(' / ')||'—')+' · net '+n(c.net)+' · '+(c.reason||(c.question===question?'Selected':'Lower priority'))),
     'KAR · '+kar.spent+'/'+kar.budget+' gas · Coverage '+fraction(kar.coverage)+' · Accuracy '+fraction(kar.accuracy)+' · Redundancy '+fraction(kar.redundancy),

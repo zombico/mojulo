@@ -1,3 +1,4 @@
+import {commons,choose} from './cosmos.mjs'
 import {attention,perspective,receipt} from './attention.mjs'
 import {requirePhysical,reconcile,applyBody} from './stand.mjs'
 import {record} from './sati.mjs'
@@ -13,7 +14,7 @@ function check(test,message='Invalid command'){
   if(!test) throw Error(message)
 }
 export function validateCommand(c){
-  const fields={attend:['tick','who'],fit:['tick','who','body'],ring:['tick','who'],train:['tick','who','from','skill'],observe:['tick','who','question'],teach:['tick','from','to','question'],wait:['tick'],start:['tick','clock'],edit:['tick','definition'],learn:['tick','from','skill'],look:[],init:[],walk:['tick','to'],step:['tick','to'],review:['tick'],
+  const fields={spin:['tick','limit'],attend:['tick','who'],fit:['tick','who','body'],ring:['tick','who'],train:['tick','who','from','skill'],observe:['tick','who','question'],teach:['tick','from','to','question'],wait:['tick'],start:['tick','clock'],edit:['tick','definition'],learn:['tick','from','skill'],look:[],init:[],walk:['tick','to'],step:['tick','to'],review:['tick'],
                 river:['tick','cmd'],pilot:['tick']}
   check(typeof c?.op==='string' && Object.hasOwn(fields,c.op))
   const keys=['look','init'].includes(c.op)?fields[c.op]:[...fields[c.op],'expectedRevision']
@@ -89,10 +90,21 @@ function view(s,bridge,river,local){
   }
   if(context.kind==='river') local ??= river(s.r,{op:'read'})
   const state={ok:true,tick,gas:24-tick,at,who,local,context}
-  if(s.definition.attention)context.attention=attention(s.definition,state)
+  if(s.definition.cosmos)context.cosmos=commons(s,context)
+  if(s.definition.attention||context.cosmos)context.attention=attention(s.definition,state)
+  if(context.cosmos)choose(state)
   return state
 }
 function change(edit,s,c,bridge,river){
+  if(c.op==='spin'){
+    check(s.definition.cosmos&&Number.isInteger(c.limit)&&c.limit>0&&c.limit<=24,'Expected a commons and 1–24 turns')
+    let state=view(s,bridge,river)
+    for(let i=0;i<c.limit&&state.context.cosmos.next;i++){
+      const next=state.context.cosmos.next
+      state=change(edit,s,next,bridge,river)
+    }
+    return state
+  }
   if(c.op==='init'){
     if(s.b) s.who=bridge(s.b,{op:'init'}).who
     if(s.r) river(s.r,{op:'init',request:'W',linked:true})
@@ -114,7 +126,11 @@ function change(edit,s,c,bridge,river){
   if(here.time?.dormant.includes(s.definition.resident)&&c.op!=='wait')throw Error('Resident dormant')
   requirePhysical(here,c)
   if(c.op!=='walk') authorize(s,c,here)
-  if(['fit','ring','train'].includes(c.op)){
+  if(c.op==='work'){
+    // Only the internal proposal selected from this moment can enter here.
+    const {who,trade,to,units}=c
+    s.work.push({turn:s.tick+1,who,trade,to,units})
+  }else if(['fit','ring','train'].includes(c.op)){
     applyBody(s,c,here)
   }else if(c.op==='observe'||c.op==='teach'){
     record(s,c,view(s,bridge,river),travelBlock)
@@ -142,6 +158,8 @@ function change(edit,s,c,bridge,river){
   return view(s,bridge,river,local)
 }
 export function executeTurn(s,c,edit,project,bridge,river){
+    if(s.definition.cosmos)s.work??=[]
+    else delete s.work
     s.project=project
     if(s.definition.embodiment)s.physical=reconcile(s.definition,s.physical,s.tick)
     if(s.definition.inquiries)s.memory??=[]
@@ -156,7 +174,7 @@ export function executeTurn(s,c,edit,project,bridge,river){
     }
     if(c.op!=='init'){
       check(c.tick===s.tick,'Stale tick')
-      check(c.op==='attend'||s.tick<24,'Out of gas')
+      check(c.op==='spin'||c.op==='attend'||s.tick<24,'Out of gas')
     }
     return snapshot(change(edit,s,c,bridge,river))
 }

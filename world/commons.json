@@ -1,0 +1,31 @@
+{
+  "regions":{"Mill":"river","Yard":"place"},
+  "links":[["Mill","Yard"]],
+  "resident":"Iva",
+  "inhabitants":{
+    "Iva":{"at":"Mill","has":["draw"]},
+    "Ren":{"at":"Mill","has":["grind"]},
+    "Bea":{"at":"Mill","has":["bake","draw"]}
+  },
+  "capabilities":["draw","grind","bake"],"teachers":[],"laws":[],
+  "inquiries":{"Flow":{"at":"Mill","read":"water"}},
+  "attention":{
+    "Iva":{"budget":2,"price":1,"fresh":3,"uses":[],"priors":{"Flow":{"E":0.6,"W":0.4}}},
+    "Bea":{"budget":1,"price":1,"fresh":3,"uses":[],"priors":{"Flow":{"E":0.5,"W":0.5}}}
+  },
+  "cosmos":{
+    "at":"Mill",
+    "households":{
+      "Iva":{"need":"Bread","capacity":5,"start":4},
+      "Ren":{"need":"Water","capacity":5,"start":0},
+      "Bea":{"need":"Flour","capacity":5,"start":0}
+    },
+    "trades":{
+      "EastPump":{"skill":"draw","makes":"Water","when":"Flow:E"},
+      "WestPump":{"skill":"draw","makes":"Water","when":"Flow:W"},
+      "MillGrain":{"skill":"grind","makes":"Flour","when":null},
+      "Bake":{"skill":"bake","makes":"Bread","when":null}
+    }
+  },
+  "edition":"long"
+}

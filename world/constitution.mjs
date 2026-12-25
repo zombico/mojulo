@@ -1,3 +1,4 @@
+import {validateCosmos,keepWork} from './cosmos.mjs'
 import {validateAttention} from './attention.mjs'
 import {validateBodies,reconcile} from './stand.mjs'
 import {knowledgeLaw,validateInquiries,validateMemory} from './sati.mjs'
@@ -27,7 +28,7 @@ function shape(obj, keys) {
 export function constitute(input) {
   const d = JSON.parse(JSON.stringify(input))
   const timed=Object.hasOwn(d,'time')
-  shape(d,[...Object.keys(primeWorld()),...(Object.hasOwn(d,'attention')?['attention']:[]),...(Object.hasOwn(d,"embodiment")?["embodiment"]:[]),...(timed?['time']:[]),...(Object.hasOwn(d,'inquiries')?['inquiries']:[])])
+  shape(d,[...Object.keys(primeWorld()),...(Object.hasOwn(d,'cosmos')?['cosmos']:[]),...(Object.hasOwn(d,'attention')?['attention']:[]),...(Object.hasOwn(d,"embodiment")?["embodiment"]:[]),...(timed?['time']:[]),...(Object.hasOwn(d,'inquiries')?['inquiries']:[])])
   const {regions,links,resident,inhabitants,capabilities,teachers,laws,edition}=d
   requireValid(['long','short'].includes(edition),'edition')
   for (const map of [regions,inhabitants])
@@ -62,6 +63,7 @@ export function constitute(input) {
   if(d.embodiment!==undefined)validateBodies(d)
   if(timed)validateTime(d)
   if(d.inquiries!==undefined)validateInquiries(d)
+  if(Object.hasOwn(d,'cosmos'))validateCosmos(d)
   if(Object.hasOwn(d,'attention'))validateAttention(d)
   for (const law of laws) {
     shape(law,['at','on','requires'])
@@ -98,6 +100,7 @@ export function authorize(s,c,here) {
 }
 
 export function validateEdit(s,d){
+  keepWork(s,d)
   const old=s.definition
   reconcile(d,s.physical,s.tick)
   if(s.memory?.length){
