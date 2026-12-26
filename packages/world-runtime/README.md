@@ -4,7 +4,7 @@ An ESM library for trusted local Node.js applications. Requires Node 24 or later
 
 Install the local archive from your project directory.
 
-    npm install --offline ./mojulo-world-runtime-4.0.0-alpha.39.tgz
+    npm install --offline ./mojulo-world-runtime-4.0.0-alpha.40.tgz
 
 Save this example as start.mjs and run node start.mjs once in a new directory.
 
@@ -612,6 +612,54 @@ attachment, patch scores and admissions on device. Inspect meritBytes,
 meritReadBytes and meritDispatches for scheduler costs on active passes.
 GPU merit.awards is empty because only totals return to the host.
 Use unlimited mode for a full-detail reference.
+
+## Phase 24X · Local shadow knowledge and selective recalibration
+
+Open Harbour benchmark and use Calibrate 24X. The player automatically
+restores matching evidence when WebGPU starts or surface detail changes.
+Timing trials run only on request. The default checks just the due
+estimates. Flag one comparison if performance has changed. Forget saved
+learning removes all shadow evidence for this browser storage area and
+resets the active renderer. No knowledge is included in exported worlds.
+
+The four estimates are full.build, full.retain, 512.build and 512.retain.
+A build trial uses the direct control. A retain trial uses release.
+With six pairs this means 12 measured target draws per due estimate
+plus separate warmup, preparation and image verification. All current
+means zero calibration draws. Valid entries keep their own timestamps.
+A current negative retention result vetoes building while applicable.
+
+Each versioned record stores paired queue times and shadow forecasts
+for a matching adapter description, timestamp support, surface code,
+resolution, face count and shadow allocation. Only identified hardware
+with validated measurements can contribute. Restore recomputes verdicts
+from the samples. Estimates with at least 15% median separation and four
+times the median absolute deviation last 30 days. Other accepted estimates
+last seven days. Missing, malformed, noisy, future-dated and expired
+evidence does not activate a learned factor. Estimates outside their
+forecast range stay inactive. Browser-reported adapter identity may not
+reveal a driver change. Use a targeted recheck when that happens.
+
+The browser keeps up to 12 contexts under mojulo.shadow-evidence.v1.
+Storage is local to the browser and origin. File URLs may have separate
+storage per file. Blocked storage or a failed write falls back to memory.
+In the library import createShadowKnowledge, shadowContext and
+calibrateShadows from the crossover export. Share one knowledge instance
+between calls. Supply a localStorage-compatible storage option outside
+the browser. Apply the returned profile to a matching live renderer.
+
+```js
+const knowledge = createShadowKnowledge()
+const context = shadowContext(renderer, materials.work)
+renderer.setShadowProfile(knowledge.inspect(context).profile)
+// When the user requests calibration, use a separate benchmark canvas.
+const report = await calibrateShadows({ materials, canvas, knowledge })
+if (report.valid) renderer.setShadowProfile(report.profile)
+```
+
+The command tests exercise reload and selective recovery with synthetic
+timings. Physical performance and adapter timestamp behavior remain
+unverified in the development environment.
 
 ## Phase 24W · Device calibration for shadow evidence
 

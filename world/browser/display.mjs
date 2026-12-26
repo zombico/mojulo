@@ -1,4 +1,5 @@
 import {surfaceWork} from '../render/manifestation.mjs'
+import {createShadowKnowledge,shadowContext} from '../render/shadow-knowledge.mjs'
 import {showCrossover} from './crossover-panel.mjs'
 import data from './stillwater.mjs'
 import {createProjection,createMaterials,cpuFrame,retainedCPU} from '../render/frame.mjs'
@@ -37,10 +38,16 @@ export function display(el){
   const idleBudget=()=>Number(memory?.value??32)*1048576
   const gas=()=>limit?.value==='adaptive'?'adaptive':limit?.value==='auto'?'auto':limit?.value&&limit.value!=='full'?Number(limit.value):Infinity
   let revision=0
+  const knowledge=createShadowKnowledge()
+  function restore(){
+    if(gpu)gpu.setShadowProfile(knowledge.inspect(shadowContext(gpu,materials.work)).profile)
+  }
   const benchmark=el('benchmark')
   if(benchmark)benchmark.onclick=()=>{
     ++revision
-    showCrossover({work:selectedWork(),apply:profile=>gpu?.setShadowProfile(profile)??false})
+    const work=selectedWork()
+    showCrossover({work,knowledge,context:gpu&&shadowContext(gpu,work),
+      apply:profile=>gpu?.setShadowProfile(profile)??false})
   }
   function schedule(merit){
     if(refine)refine.disabled=!merit?.deferred||gas()===0
@@ -61,6 +68,7 @@ export function display(el){
   const selectedWork=()=>surfaceWork('combined',Number(detail?.value)||0)
   if(detail)detail.onchange=()=>{
     if(materials)materials.work=selectedWork()
+    restore()
     return refresh()
   }
   if(limit)limit.onchange=refresh
@@ -204,7 +212,10 @@ export function display(el){
       materials.work=selectedWork()
       if(!disabled){
         try{
-          gpu??=await openGPU(gpuCanvas,materials,fallback)
+          if(!gpu){
+            gpu=await openGPU(gpuCanvas,materials,fallback)
+            restore()
+          }
           const transfer=await gpu.draw(last,false,{gas:gas(),idleBudget:idleBudget()})
           if(token===revision)present(transfer)
         }catch(error){fallback(error)}

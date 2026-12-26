@@ -24,7 +24,7 @@ const candidates=codes.map((_,i)=>i).sort((a,b)=>score(samples[b])-score(samples
 const masks=!bell?[]:JSON.parse(execFileSync(process.execPath,[join(root,base,'geometry/live.mjs')],{
   input:JSON.stringify({weather:[weather]})
 }))
-const files=['control/lib/world/shrine-editor.mjs','world/render/frame.mjs','world/render/changes.mjs','world/render/illumination.mjs','world/render/observation.mjs','world/render/merit.mjs','world/render/resident-merit.mjs','world/render/manifestation.mjs','world/render/crossover.mjs','world/browser/crossover-panel.mjs','world/render/webgpu.mjs','world/browser/display.mjs',
+const files=['control/lib/world/shrine-editor.mjs','world/render/frame.mjs','world/render/changes.mjs','world/render/illumination.mjs','world/render/observation.mjs','world/render/merit.mjs','world/render/resident-merit.mjs','world/render/manifestation.mjs','world/render/crossover.mjs','world/render/shadow-knowledge.mjs','world/browser/crossover-panel.mjs','world/render/webgpu.mjs','world/browser/display.mjs',
   'control/lib/graph/color-theorist/light.js','research/rendering-24a/harbour.mjs',
   ...['engine','contracts','rill'].map(n=>'research/rendering-24a/kit/'+n+'.mjs'),
   'LICENSE','NOTICE','docs/pcb-04/engine.mjs','control/lib/world/contracts.js',

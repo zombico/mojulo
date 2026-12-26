@@ -6,7 +6,7 @@ import {join} from 'node:path'
 import {createWorld,shrineWorld,reciprocalWorld} from '../index.mjs'
 import {checkpoint} from '../host.mjs'
 import {createMaterials,createProjection,cpuFrame,packFrame} from './frame.mjs'
-import {calibrateShadows,shadowProfile,shadowVerdict,harbourTrace} from './crossover.mjs'
+import {createShadowKnowledge,calibrateShadows,shadowProfile,shadowVerdict,harbourTrace} from './crossover.mjs'
 import {retainedCPU} from './frame.mjs'
 import {reservationPolicy,demandPool} from './resident-merit.mjs'
 import {surfaceWork} from './manifestation.mjs'
@@ -602,6 +602,77 @@ try{
   for(const rows of Object.values(calibration.samples))for(const row of rows){
     row.direct.ms=10;row.build.ms=7;row.retain.ms=6;row.release.ms=9
   }
+  // Fresh instances share only the serialized evidence. Times above are
+  // fixture inputs, never hardware measurements.
+  let savedEvidence=null,stamp=Date.now()
+  const storage={getItem:()=>savedEvidence,setItem:(k,s)=>{savedEvidence=s},removeItem:()=>{savedEvidence=null}}
+  const session=()=>createShadowKnowledge({storage,now:()=>stamp})
+  const local=session()
+  assert.equal(local.update(calibration).current.length,4)
+  assert.ok(!savedEvidence.includes('factor'))
+  const reopened=session()
+  const restored=reopened.inspect(calibration)
+  assert.equal(restored.due.length,0)
+  for(const patch of [{work:-519},{width:1400},{timestampQueries:false},{faces:345},
+    {adapter:{...identity,device:'other'}},{adapter:{...identity,isFallbackAdapter:true}}])
+    assert.equal(reopened.inspect({...calibration,...patch}).profile,null)
+  const rig={...gpu,requestAdapter:async()=>({info:identity,features:new Set(['timestamp-query']),requestDevice:async()=>device})}
+  const resume=await openGPU(canvas,materials,null,rig)
+  assert.ok(resume.setShadowProfile(restored.profile))
+  assert.equal((await resume.draw(trace[2])).shadowMerit.factor,1.3)
+  resume.close()
+  const config={materials,canvas,gpu:rig,knowledge:reopened}
+  const beforeReuse=passes.length
+  const reuse=await calibrateShadows(config)
+  assert.equal(passes.length,beforeReuse)
+  assert.equal(reuse.reused.length,4)
+  assert.deepEqual(reuse.samples,{})
+  const original=savedEvidence
+  const broken=JSON.parse(original)
+  broken[0].entries['512.retain'].pairs[0][0]=null
+  savedEvidence=JSON.stringify(broken)
+  assert.deepEqual(session().inspect(calibration).due,['512.retain'])
+  const partial=await calibrateShadows(config)
+  assert.deepEqual(Object.keys(partial.samples),['512'])
+  assert.equal(partial.reused.length,3)
+  for(const row of partial.samples['512'])assert.deepEqual(row.order.slice().sort(),['release','retain'])
+  const untouched=JSON.parse(savedEvidence)[0].entries['full.build']
+  assert.deepEqual(untouched,JSON.parse(original)[0].entries['full.build'])
+  savedEvidence=original
+  reopened.forget(calibration,'full.build')
+  assert.deepEqual(session().inspect(calibration).due,['full.build'])
+  const retest=await calibrateShadows(config)
+  assert.deepEqual(Object.keys(retest.samples),['full'])
+  for(const row of retest.samples.full)assert.deepEqual(row.order.slice().sort(),['build','direct'])
+  savedEvidence=original
+  stamp+=31*86400000
+  assert.equal(session().inspect(calibration).due.length,4)
+  stamp-=31*86400000
+  const weak=structuredClone(calibration)
+  for(const row of weak.samples.full)row.build.ms=9
+  reopened.forget()
+  assert.equal(savedEvidence,null)
+  reopened.update(weak)
+  stamp+=8*86400000
+  assert.deepEqual(session().inspect(calibration).due,['full.build'])
+  stamp-=8*86400000
+  savedEvidence='invalid'
+  assert.equal(session().inspect(calibration).profile,null)
+  const blocked=createShadowKnowledge({storage:{getItem(){throw Error('blocked')}}})
+  assert.equal(blocked.update(calibration).durable,false)
+  assert.equal(blocked.inspect(calibration).current.length,4)
+  blocked.forget()
+  assert.equal(blocked.inspect(calibration).profile,null)
+  const quota=createShadowKnowledge({storage:{...storage,setItem(){throw Error('quota')}}})
+  assert.equal(quota.update(calibration).durable,false)
+  assert.equal(quota.inspect(calibration).current.length,4)
+  quota.forget()
+  assert.equal(savedEvidence,null)
+  console.log('KNOWLEDGE '+JSON.stringify({schema:'mojulo.knowledge-checks/1',device:'mock',
+    hardwareMeasured:false,restored:reuse.reused,unchangedDraws:0,partialTrials:partial.samples['512'].length,
+    actions:partial.samples['512'][0].order,protected:partial.reused,
+    checks:['session reload','adapter isolation','detail change','timestamp support','selective corruption',
+      'selective reset','confidence expiry','unavailable storage','clear']}))
   const lesson=shadowProfile(calibration)
   assert.equal(lesson.rules.full.build.factor,1.3)
   calibration.samples.full[0].mismatch=1

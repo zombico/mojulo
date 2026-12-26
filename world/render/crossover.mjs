@@ -1,3 +1,5 @@
+import {median,adapterType,shadowVerdict} from './shadow-knowledge.mjs'
+export {adapterType,shadowVerdict,createShadowKnowledge,shadowContext} from './shadow-knowledge.mjs'
 // Reproducible renderer experiment. No live world handles or in-game spending.
 import {studioProjection,cpuFrame,retainedCPU} from './frame.mjs'
 import {stepsFor,workloads,surfaceWork} from './manifestation.mjs'
@@ -37,10 +39,6 @@ export function harbourTrace(bays){
   })
 }
 
-const median=values=>{
-  const a=values.slice().sort((x,y)=>x-y),m=a.length>>1
-  return a.length%2?a[m]:(a[m-1]+a[m])/2
-}
 export function comparison(pairs,key='totalMs'){
   if(!pairs.length||pairs.some(p=>![p.full[key],p.limited[key]].every(t=>Number.isFinite(t)&&t>0)))
     throw Error('Invalid timing sample')
@@ -104,13 +102,6 @@ export function compareImage(a,b){
     }
   }
   return {changed,mean:sum/(3*a.w*a.h),badFraction:bad/(a.w*a.h)}
-}
-
-export function adapterType(info){
-  if(info?.isFallbackAdapter||/swiftshader|llvmpipe|lavapipe|software|warp\b/i.test(
-    [info?.vendor,info?.architecture,info?.description,info?.device].join(' ')))return 'software'
-  if(info?.isFallbackAdapter===false&&(info.vendor||info.architecture||info.description))return 'hardware'
-  return 'unverified'
 }
 
 // A pair uses the same prepared packets, one viewer and cleared history per arm.
@@ -358,24 +349,6 @@ export async function runAdaptive({materials,canvas,backend='webgpu',pairs=6,tap
   }finally{renderer.close?.()}
 }
 
-// Compare transitions starting from identical cache states. Queue time
-// includes encoding and completion. GPU time covers the shading or capture
-// pass only, so it cannot price a host allocation or destruction by itself.
-export function shadowVerdict(samples,action,control){
-  const rows=samples.map(s=>[s[action].ms,s[control].ms])
-  const uncertain={factor:1,reason:'insufficient evidence'}
-  if(rows.length<6||rows.some(r=>r.some(x=>!Number.isFinite(x)||x<=0)))return uncertain
-  const gains=rows.map(([a,b])=>1-a/b),gain=median(gains)
-  const mad=median(gains.map(x=>Math.abs(x-gain)))
-  const wins=gains.filter(x=>x>0).length
-  const matching=gains.filter(x=>x*gain>0).length
-  const delta=median(rows.map(([a,b])=>b-a))
-  const summary={gain,mad,wins,delta}
-  if(matching<Math.ceil(.8*rows.length)||Math.abs(gain)<Math.max(.05,2*mad)||
-    Math.abs(delta)<.1||delta*gain<=0)return {...uncertain,...summary}
-  return {...summary,factor:gain<0?0:1+Math.min(1,gain),reason:gain<0?'slower':'faster'}
-}
-
 export function shadowProfile(report){
   if(!report.valid||adapterType(report.adapter)!=='hardware')return null
   const rules={}
@@ -386,14 +359,14 @@ export function shadowProfile(report){
     // A losing warm cache cannot repay repeated construction.
     if(!retain.factor)Object.assign(build,{factor:0,reason:'warm cache lost'})
     if(build.factor===1&&retain.factor===1)continue
-    const forecasts=rows.map(r=>r.retain.forecast)
+    const forecasts=rows.map(r=>(r.retain??r.build).forecast)
     rules[mode]={build,retain,min:Math.min(...forecasts)*.75,max:Math.max(...forecasts)*1.25}
   }
   return Object.keys(rules).length?{adapter:report.adapter,work:report.work,width:report.width,
     height:report.height,faces:report.faces,bytes:report.bytes,rules}:null
 }
 
-export async function calibrateShadows({materials,canvas,pairs=6,signal,progress=()=>{},
+export async function calibrateShadows({materials,canvas,pairs=6,signal,knowledge,progress=()=>{},
   yieldFrame=async()=>{},visible=()=>true,gpu=globalThis.navigator?.gpu}){
   if(!Number.isInteger(pairs)||pairs<6||pairs>30||pairs%2)throw Error('Choose 6–30 even pairs')
   const frames=harbourTrace(0),{faces,viewBox}=frames[0].packet
@@ -411,8 +384,8 @@ export async function calibrateShadows({materials,canvas,pairs=6,signal,progress
     width:viewBox.width,height:viewBox.height,bytes,samples:{},valid:true}
   const order=['direct','retain','build','release']
   const options=(gas,on)=>({gas,pooling:false,idleBudget:on?33554432:0})
-  async function trial(gas,i){
-    const names=order.slice()
+  async function trial(gas,i,actions){
+    const names=order.filter(name=>actions.includes(name))
     if(i&2)names.push(...names.splice(0,2))
     if(i%2)names.reverse()
     const row={order:names,mismatch:0,valid:true}
@@ -451,19 +424,29 @@ export async function calibrateShadows({materials,canvas,pairs=6,signal,progress
     return row
   }
   try{
+    const prior=knowledge?.inspect(report)
+    if(prior)report.reused=prior.current
     for(const gas of [Infinity,512]){
       const mode=gas===Infinity?'full':'512'
+      const actions=[]
+      if(!prior||prior.due.includes(mode+'.build'))actions.push('direct','build')
+      if(!prior||prior.due.includes(mode+'.retain'))actions.push('release','retain')
+      if(!actions.length)continue
       const rows=report.samples[mode]=[]
-      await trial(gas,0) // warm pipelines and query resources outside the sample
+      await trial(gas,0,actions) // warm pipelines and query resources outside the sample
       for(let i=0;i<pairs;i++){
         progress({mode,pair:i+1,pairs})
         await yieldFrame()
-        rows.push(await trial(gas,i))
+        rows.push(await trial(gas,i,actions))
       }
     }
     check()
     report.valid=Object.values(report.samples).every(rows=>rows.every(r=>r.valid&&!r.mismatch))
-    report.profile=shadowProfile(report)
+    if(knowledge){
+      const {current,due,durable,profile}=knowledge.update(report)
+      report.knowledge={current,due,durable}
+      report.profile=profile
+    }else report.profile=shadowProfile(report)
     return report
   }finally{renderer.close()}
 }

@@ -577,10 +577,16 @@ export async function openGPU(canvas,materials,onLoss,gpu=globalThis.navigator?.
           const price=want*(!flush&&cells.size===want ? .125 : .375)
           const rule=profile?.rules[gas===Infinity?'full':String(gas)]
           const operation=!flush&&cells.size===want?'retain':'build'
-          const fit=unified&&evaluating&&rule&&work===profile.work&&width===profile.width&&
-            height===profile.height&&n===profile.faces&&want===profile.bytes&&lastBenefit>=rule.min&&
-            lastBenefit<=rule.max&&(gas===Infinity||fused&&cacheAware&&sparse)
-          const factor=fit?rule[operation].factor:1
+          const compatible=unified&&evaluating&&rule&&work===profile.work&&width===profile.width&&
+            height===profile.height&&n===profile.faces&&want===profile.bytes&&
+            (gas===Infinity||fused&&cacheAware&&sparse)
+          const now=compatible&&profile.persistent?Date.now():0
+          const fits=estimate=>profile.persistent?
+            estimate.at<=now&&now<estimate.expires&&lastBenefit>=estimate.min&&lastBenefit<=estimate.max:
+            lastBenefit>=rule.min&&lastBenefit<=rule.max
+          // A negative warm result vetoes construction only while it is current.
+          const veto=compatible&&rule.retain.factor===0&&fits(rule.retain)
+          const factor=veto?0:compatible&&fits(rule[operation])?rule[operation].factor:1
           const choice=unified?budget.decide(want,lastBenefit*factor,price,idleBudget):
             {keep:true,requested:4096*4096}
           const bytes=choice.keep?choice.requested:4
@@ -592,7 +598,7 @@ export async function openGPU(canvas,materials,onLoss,gpu=globalThis.navigator?.
             budget.rebind()
             group=bind()
           }
-          stats.shadowMerit={...choice,forecast:lastBenefit,factor,learned:!!fit&&factor!==1,bytes:bytes===4?0:bytes,
+          stats.shadowMerit={...choice,forecast:lastBenefit,factor,learned:factor!==1,bytes:bytes===4?0:bytes,
             allocated:replaced?bytes:0,action:choice.keep?(replaced||flush?'build':'retain'):evaluating?'recompute':'release'}
           stats.observationCapacity=bytes+baseBytes+stats.integralBytes
           stats.observationClearBytes=0
@@ -720,6 +726,7 @@ export async function openGPU(canvas,materials,onLoss,gpu=globalThis.navigator?.
     function setShadowProfile(next){
       if(!next){profile=undefined;return true}
       if(closed||measureShadow||!next.adapter||!next.rules||adapterInfo.isFallbackAdapter!==false||
+        (next.persistent&&next.timestampQueries!==timed)||
         !Object.values(next.rules).every(r=>[r?.build?.factor,r?.retain?.factor].every(
           n=>Number.isFinite(n)&&n>=0&&n<=2))||
         ['vendor','architecture','device','description','isFallbackAdapter'].some(k=>next.adapter[k]!==adapterInfo[k]))return false
