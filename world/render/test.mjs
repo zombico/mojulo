@@ -71,7 +71,7 @@ try{
     },
     createShaderModule({code}){assert.match(code,/@fragment|@compute/);return {}},
     createComputePipeline({compute}){return {getBindGroupLayout:()=>({}),name:compute.entryPoint}},
-    createRenderPipeline(spec){assert.equal(spec.fragment.entryPoint,'demand');return {getBindGroupLayout:()=>({}),test:'demand'}},
+    createRenderPipeline(spec){assert.ok(['demand','captureSurface','resolveSurface'].includes(spec.fragment.entryPoint));return {getBindGroupLayout:()=>({}),test:spec.fragment.entryPoint}},
     createQuerySet:resource,
     async createRenderPipelineAsync(spec){
       if(spec.vertex.buffers){
@@ -81,7 +81,7 @@ try{
       return {getBindGroupLayout:()=>({}),test:spec.depthStencil.depthCompare}
     },
     createBindGroup:({entries})=>{
-      if(entries[3])shadowBuffer=entries[3].resource.buffer
+      if(entries.length===7&&entries[3].binding===3)shadowBuffer=entries[3].resource.buffer
       return {}
     },
     createCommandEncoder:()=>({
@@ -301,6 +301,11 @@ try{
   const shifted=await renderer.draw(released,false,{gas:0})
   assert.equal(shifted.meritBytes,16)
   assert.equal(shifted.visibilityFaces,340)
+  assert.equal(shifted.prepasses,0)
+  assert.equal(shifted.geometryPasses,1)
+  assert.equal(passes.at(-2).draws[0][0],'captureSurface')
+  assert.equal(passes.at(-2).spec.colorAttachments.length,2)
+  assert.equal(passes.at(-1).draws[0][0],'resolveSurface')
   assert.equal((await renderer.draw(next,false,{gas:'auto'})).control.policy,'bypass')
   materials.work=surfaceWork('combined',64)
   simulated=[900,512,0,200000]
@@ -310,7 +315,12 @@ try{
   assert.equal(missing.meritReadBytes,24)
   simulated=[47,47,0,0]
   const updated=await renderer.draw(next,false,{gas:512})
-  assert.equal(updated.visibilityFaces,340)
+  assert.equal(updated.visibilityFaces,0)
+  assert.equal(updated.geometryPasses,0)
+  assert.equal(updated.prepasses,0)
+  assert.equal(updated.pendingBytes,1200*620*16)
+  assert.equal(passes.at(-1).draws[0][0],'resolveSurface')
+  assert.equal(dispatches.at(-3)[0],'gather')
   assert.equal(updated.meritDispatches,3)
   assert.equal(updated.merit.deferred,0)
   delete materials.work

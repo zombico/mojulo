@@ -4,7 +4,7 @@ An ESM library for trusted local Node.js applications. Requires Node 24 or later
 
 Install the local archive from your project directory.
 
-    npm install --offline ./mojulo-world-runtime-4.0.0-alpha.31.tgz
+    npm install --offline ./mojulo-world-runtime-4.0.0-alpha.32.tgz
 
 Save this example as start.mjs and run node start.mjs once in a new directory.
 
@@ -612,6 +612,31 @@ attachment, patch scores and admissions on device. Inspect meritBytes,
 meritReadBytes and meritDispatches for scheduler costs on active passes.
 GPU merit.awards is empty because only totals return to the host.
 Use unlimited mode for a full-detail reference.
+
+## Phase 24P · Demand during shading
+
+Capped and adaptive draws discover demand from the same depth winners
+that supply direct lighting and material coordinates. Refining the same
+view reuses its shading inputs. Unlimited cached rendering keeps its
+direct path. No world migration or extra game actions are required.
+
+Open **Frame changes** to inspect geometry passes, merit prepasses and
+shading input bytes. In **Harbour benchmark**, select either **Compare
+24P** button for a paired test against the old path. In code, use
+
+```js
+import {runAdaptive} from '@mojulo/world-runtime/crossover'
+const report = await runAdaptive({canvas, materials, taps:64, pairs:6, fusion:true})
+console.log(report.device,report.valid,report.aware.vsPrepass,report.adaptive.vsPrepass)
+```
+
+The two vsPrepass summaries compare like policies. A ratio below 1
+favours the single geometry pass. Compare report.adaptive.total against
+cached full rendering before enabling adaptive mode. The two controls
+are different. Use `fused:false` on draw only to reproduce the old path.
+At 1200 × 620 the extra inputs occupy 20,832,000 bytes per capped CPU
+viewer and 11,904,000 bytes per WebGPU attachment. The latter can stay
+allocated until resize or device closure.
 
 ## Phase 24O · Cache-aware observation
 

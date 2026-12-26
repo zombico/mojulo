@@ -22,11 +22,11 @@ const markup=`
 .mjSweep [hidden]{display:none}
 .mjSweep [role=status]{border-left:3px solid #ffbf76;background:#142e39;padding:12px;margin:16px 0;color:#fff2d7}
 </style>
-<div class="bar"><small style="flex:1">MOJULO &nbsp; / &nbsp; 24O &nbsp; · &nbsp; WEBGPU</small><button data-x="close">Close</button></div>
+<div class="bar"><small style="flex:1">MOJULO &nbsp; / &nbsp; 24P &nbsp; · &nbsp; WEBGPU</small><button data-x="close">Close</button></div>
 <h2 id="sweepTitle">Harbour crossover</h2>
 <p>Replay Iva’s slide, step and turn with a fixed 68-box harbour at 0, 4, 16 and 64 taps per selected effect, or vary geometry alone. Extended mode widens the sampling kernel at 256 and 512 taps and may be slow. A tap samples grain, local relief shading or procedural fibres. Each surface trial times full, scheduled, cached and cached + scheduled rendering. Savings compare the last path with full rendering. All four must agree after refinement. The benchmark has its own renderer and leaves your world untouched.</p>
-<p>Compare adaptive scheduling on the same retained cache. Each capped pass has 512 gas. Adaptive can switch to unrestricted cached rendering. This comparison uses the selected pair count and a fixed cost.</p>
-<div class="bar"><button data-x="compare64">Compare adaptive · 64 taps</button><button data-x="compare256">Compare adaptive · 256 taps</button></div>
+<p>Compare direct demand discovery with the separate 24O prepass on the same retained cache. Each capped pass has 512 gas. Adaptive can switch to unrestricted cached rendering. This comparison uses the selected pair count and a fixed cost.</p>
+<div class="bar"><button data-x="compare64">Compare 24P · 64 taps</button><button data-x="compare256">Compare 24P · 256 taps</button></div>
 <pre data-x="comparison" style="white-space:pre-wrap"></pre>
 <div class="bar">
 <label>Vary <select data-x="workload"><option value="combined">All three effects</option><option value="material">Material synthesis</option><option value="illumination">Relief illumination</option><option value="detail">Procedural detail</option><option value="extended">All three · extended</option><option value="geometry">Geometry only · 24L</option></select></label>
@@ -80,7 +80,7 @@ export function showCrossover(){
     if(!report)return
     const link=document.createElement('a')
     link.href=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}))
-    link.download='Mojulo-24O-'+(report.workload??'adaptive')+'-'+report.device+'-'+(report.gas??report.taps)+'.json'
+    link.download='Mojulo-24P-'+(report.workload??'adaptive')+'-'+report.device+'-'+(report.gas??report.taps)+'.json'
     link.click()
     setTimeout(()=>URL.revokeObjectURL(link.href),30000)
   }
@@ -102,18 +102,18 @@ export function showCrossover(){
     try{
       const materials=createMaterials(Uint8Array.from(atob(data),c=>c.charCodeAt(0)))
       if(taps){
-        report=await runAdaptive({materials,canvas:el('view'),taps,pairs:Number(el('pairs').value),
+        report=await runAdaptive({fusion:true,materials,canvas:el('view'),taps,pairs:Number(el('pairs').value),
           signal:controller.signal,visible:()=>!document.hidden,
           yieldFrame:()=>new Promise(resolve=>setTimeout(resolve,24)),
           progress:({pair,pairs})=>status('Adaptive · '+taps+' taps · trial '+pair+' of '+pairs)})
         const lines=['Settled median at '+taps+' taps · cached full '+report.adaptive.total.full.toFixed(1)+' ms']
-        for(const [key,name] of [['legacy','Patch grants'],['aware','Miss grants'],['adaptive','Adaptive']]){
-          const m=report[key].total
-          lines.push(name+' · '+m.limited.toFixed(1)+' ms · '+((1-m.ratio)*100).toFixed(1)+'% saved · '+m.wins+'/'+report.pairs+' wins')
+        for(const [key,name] of [['aware','512 grants'],['adaptive','Adaptive']]){
+          const m=report[key].vsPrepass.total
+          lines.push(name+' · '+m.full.toFixed(1)+' → '+m.limited.toFixed(1)+' ms · '+((1-m.ratio)*100).toFixed(1)+'% saved · '+m.wins+'/'+report.pairs+' wins')
         }
         el('comparison').textContent=lines.join('\n')
         status(!report.valid?'Image validation failed. Discard the timings.':report.device!=='hardware'?
-          'Images matched. No verified hardware result.':'Images matched. Savings are relative to cached full detail.')
+          'Images matched. No verified hardware result.':'Images matched. Savings are relative to the matching 24O prepass.')
         el('save').disabled=false
         return
       }

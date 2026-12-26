@@ -1,5 +1,63 @@
 # Mojulo native rendering · Studio and player
 
+## Phase 24P · Demand during visibility and shading
+
+The default capped path has one scene rasterization on movement, none
+during still refinement, and no demand-only geometry pass. Ranking and
+optional shading still follow the depth test. The unlimited path remains
+direct. The old path is available as the explicit fused=false control.
+
+**CPU.** The ordinary winning sample resolves its chart coordinates and
+direct shadow once. It records merit using those coordinates. Cached hits
+can shade immediately. Unresolved pixels retain two local coordinates,
+footprint and packed lit colour with material kind (28 bytes per pixel of
+capacity). Resolve funded pixels in original pixel order after allocation.
+On a still view the existing refinement mask selects saved inputs. An
+invalidation, material change, camera or scope transition rebuilds them.
+Unrestricted draws release the staging arrays. Historical surface
+integrals retain their 24N lifetime.
+
+**WebGPU.** A depth-tested draw emits the demand ID and score in r32uint
+and the visible shading payload in rgba32uint. The latter preserves the
+float bits of UV and reciprocal depth and packs the byte-derived direct
+lighting and material kind into the last word. The same depth winner
+supplies both attachments. The gather, histogram and allocation stages
+remain resident. A fullscreen triangle resolves the granted material
+response from these inputs. Still refinement rechecks newly cached
+addresses from the saved attachment without replaying any world geometry.
+The cost is another 16 bytes per pixel of attachment storage, plus write
+and resolve traffic. A diagnostic timestamp control may draw the scene
+again for calibration. It is separate from merit discovery.
+
+### Harbour replay
+
+```sh
+node world/render/fused.test.mjs
+node world/render/adaptive-cpu.mjs /path/to/field24576.bin 64 fused
+node world/render/adaptive-cpu.mjs /path/to/field24576.bin 256 fused
+```
+
+In Studio and standalone HTML use Harbour benchmark → Compare 24P.
+Each trial measures cached full, fixed 512 with and without the prepass,
+and adaptive with and without it. All arms start cold. Adjacent orders
+reverse. Compare motion and settled times independently. No display
+readback is timed. A paired time ratio below one favours the new path.
+
+Median CPU seconds through settlement, six trials per cost, Node 24.24.0
+on shared Linux AMD EPYC 9V74. Percentages use median within-trial ratios.
+All 12 trials matched the settled reference. GPU command tests verify
+bindings and draw sequences. Shader execution and physical adapter timing
+remain unverified.
+
+| Taps | Cached full | 24O fixed | 24P fixed | Fixed saving | 24O adaptive | 24P adaptive | Adaptive saving |
+|---:|---:|---:|---:|---:|---:|---:|---:|
+| 64 | 1.199 | 1.991 | 1.459 | 27.8% | 1.421 | 1.260 | 11.6% |
+| 256 | 1.695 | 2.539 | 1.959 | 23.4% | 1.999 | 1.757 | 13.6% |
+
+Fixed scheduling dropped from 11 scene passes to four, including three
+still refinements. Adaptive dropped from six to four. Cached full detail
+remained fastest on this trace. Automatic defaults are unchanged.
+
 ## Phase 24O · Cache-aware merit and adaptive scheduling
 
 With persistent surface synthesis, a grant now buys one physical patch

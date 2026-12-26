@@ -28,7 +28,7 @@ export function adaptiveGas(work,change,cold,previous,area,camera){
     previous.missSamples>previous.hitSamples&&previous.deferredSamples>area/4?512:Infinity
 }
 
-function visible(packet,rows,changed,cache){
+function visible(packet,rows,changed,cache,raster){
   let hitSamples=0,missSamples=0
   const texel=x=>Math.min(511,Math.floor((x-Math.floor(x))*512))
   const {width,height}=packet.viewBox
@@ -41,15 +41,11 @@ function visible(packet,rows,changed,cache){
   for(const [i,f] of packet.faces.entries()){
     if(!f.surface)continue
     const [a,b,,d]=f.corners
-    charts.set(f,{id:i+1,offset:f.group==='greybox:prop'?262144:0,u:axis(a,b),v:axis(a,d),row:rows.get(f.address),
+    charts.set(f,{id:i+1,offset:f.group==='greybox:prop'?262144:0,u:raster?null:axis(a,b),v:raster?null:axis(a,d),row:rows.get(f.address),
       changed:changed.has(f.part),seen:new Map()})
   }
-  // Same clipped depth winners as the reference renderer. No grain,
-  // deposit, shadow or colour sampling in this prepass.
-  perspective({...packet,deferred:true,visibilityOnly:true,sampleSurface(f,x,y,z,footprint,_,k){
+  function demand(f,a,b,footprint,k){
     const c=charts.get(f)
-    if(!c||footprint*85>=1)return
-    const a=c.u(x,y,z),b=c.v(x,y,z)
     const u=Math.floor(a*8),v=Math.floor(b*8)
     const key=u+v*1048576
     let p=c.seen.get(key)
@@ -76,6 +72,12 @@ function visible(packet,rows,changed,cache){
     const priority=4*gaze+2*(1-85*footprint)
     if(cache)peaks[k]=priority
     p.peak=Math.max(p.peak,priority)
+    return !p.ready
+  }
+  if(raster)raster(demand)
+  else perspective({...packet,deferred:true,visibilityOnly:true,sampleSurface(f,x,y,z,footprint,_,k){
+    const c=charts.get(f)
+    if(c&&footprint*85<1)demand(f,c.u(x,y,z),c.v(x,y,z),footprint,k)
   }})
   return {patches,pixels,hitSamples,missSamples,keys,peaks}
 }
@@ -109,7 +111,7 @@ function refresh(view,cache,mask){
 
 export function meritField(){
   let rows=new Map(),view,unfinished=false,active=false,aware=false
-  return (packet,delta,gas,reset=false,device=false,diagnostic=false,cache)=>{
+  return (packet,delta,gas,reset=false,device=false,diagnostic=false,cache,raster)=>{
     checkGas(gas)
     const enabled=gas!==Infinity,transition=enabled!==active||aware!==!!cache
     aware=!!cache
@@ -124,7 +126,8 @@ export function meritField(){
       repair=new Uint8Array(width*height)
       freed=refresh(view,cache,repair)
     }
-    if(!view||delta.reason!=='unchanged'){
+    const rebuild=!view||delta.reason!=='unchanged'
+    if(rebuild){
       const next=new Map()
       for(const f of packet.faces){
         if(!f.surface)continue
@@ -133,7 +136,7 @@ export function meritField(){
         next.set(f.address,old?.stamp===stamp?old:{stamp,paid:new Set(),age:new Map()})
       }
       rows=next
-      view=visible(packet,rows,new Set(delta.parts.filter(p=>p.reasons.includes('pose')).map(p=>p.part)),cache)
+      view=visible(packet,rows,new Set(delta.parts.filter(p=>p.reasons.includes('pose')).map(p=>p.part)),cache,raster)
     }
     if(cache&&!previousDebt&&delta.reason==='unchanged'&&!transition&&!reset){
       view.hitSamples+=view.missSamples
@@ -190,6 +193,6 @@ export function meritField(){
     if(mask)delta={...delta,mask,redraw,reuse:width*height-redraw}
     const merit={...(cache?{cacheAware:true,hitSamples:view.hitSamples,missSamples:view.missSamples}:{}),gas,spent,remaining:gas-spent,retained,deferred:queue.length-spent,
       deferredSamples,awards:[...byPart].sort((a,b)=>b[1]-a[1])}
-    return {delta,merit,grants,field}
+    return {delta,merit,grants,field,prepass:rebuild&&!raster}
   }
 }

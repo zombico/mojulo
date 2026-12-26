@@ -83,6 +83,9 @@ export function display(el){
     }else if(!transfer&&gas()==='auto')lines.push('Automatic · CPU full detail · ranking bypassed')
     const m=transfer?.merit??observation?.merit
     if(!transfer&&gas()==='adaptive')lines.push('Adaptive · '+(m?'rank missing detail':'full detail · ranking bypassed'))
+    const measured=transfer??observation
+    if(m&&measured)lines.push('Geometry passes · '+measured.geometryPasses+' · Merit prepasses · '+measured.prepasses+
+      ' · Shading inputs · '+measured.pendingBytes+' bytes')
     if(m?.cacheAware)lines.push('Surface demand · '+m.hitSamples+' cached pixels · '+m.missSamples+' missing before grants')
     if(m){
       lines.push('Merit field · '+m.spent+' of '+m.gas+' gas spent · '+m.remaining+' left',

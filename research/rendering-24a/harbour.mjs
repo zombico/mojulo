@@ -95,24 +95,28 @@ export function materialize(packet,field,rill,history,work){
     const [a,b,,d]=f.corners
     return [f,{observe:history?.chart(f),u:axis(a,b),v:axis(a,d),stone:f.group!=='greybox:prop'}]
   }))
-  return {...packet,deferred:!!history,sampleSurface(face,x,y,z,footprint,color,pixel){
+  return {...packet,deferred:!!history,shade,sampleSurface(face,x,y,z,footprint,color,pixel){
     const chart=charts.get(face)
     if(!chart)return color
     const u=chart.u(x,y,z),v=chart.v(x,y,z)
     const proof=chart.observe?.(u,v,pixel)
     if(proof===2||(!proof&&face.shadows&&occluded(face.shadows,u,v)))color=parseInt(face.ambient.slice(1),16)
+    const pending=footprint*85<1&&history?.collect?.(face,u,v,footprint,color,pixel,chart.stone)
+    return shade(chart.stone,u,v,footprint,color,pixel,pending)
+  }}
+  function shade(stone,u,v,footprint,color,pixel,pending=false){
     // Very small negative coordinates can round fract() to exactly one.
     const s=Math.min(fract(u/2),1-Number.EPSILON),t=Math.min(fract(v/2),1-Number.EPSILON)
     const row=Math.floor(t*512),k=4*(Math.floor(s*512)+512*row)
     // Within one grain row the 192-row deposit grid can cross at most
     // one boundary. Its row parity disambiguates the two possibilities.
-    const index=!history?0:chart.stone?Math.floor(s*1024)+1024*row+
+    const index=!history?0:stone?Math.floor(s*1024)+1024*row+
       524288*(Math.floor(t*192)%2):1048576+k/4
-    const deferred=history&&(footprint*85>=1&&history.budgeted||history.grants&&!history.grants[pixel])
+    const deferred=pending||history&&(footprint*85>=1&&history.budgeted||history.grants&&!history.grants[pixel])
     let response=deferred?0:compatible?history?.detail[index]:undefined
     if(!Number.isFinite(response)){
-      const grain=field[k+(chart.stone?0:2)]/255-.5
-      const deposit=chart.stone&&rill?rill.sample(s,t):null
+      const grain=field[k+(stone?0:2)]/255-.5
+      const deposit=stone&&rill?rill.sample(s,t):null
       const weather=deposit?(.22*deposit.relief-.32*deposit.moisture)/255:0
       response=grain*.85+weather
       if(history){
@@ -123,12 +127,12 @@ export function materialize(packet,field,rill,history,work){
     const fade=clamp(1-footprint*85)
     const joint=band(fract(v*3+.5)-.5,.012,footprint*3)
     if(work&&!deferred&&fade>0){
-      const key=(k>>2)+(chart.stone?0:262144)
+      const key=(k>>2)+(stone?0:262144)
       let extra=history?.integrals?.[key]
       if(Number.isFinite(extra)){
         history.stats.surfaceHits=(history.stats.surfaceHits??0)+1
       }else{
-        extra=work.sample(field,k,chart.stone)
+        extra=work.sample(field,k,stone)
         if(history?.integrals)history.integrals[key]=extra
         if(history)history.stats.surfaceSamples=(history.stats.surfaceSamples??0)+1
       }
@@ -136,5 +140,5 @@ export function materialize(packet,field,rill,history,work){
     }
     const value=1+fade*response-.24*joint
     return byte((color>>16)*value)<<16|byte(((color>>8)&255)*value)<<8|byte((color&255)*value)
-  }}
+  }
 }

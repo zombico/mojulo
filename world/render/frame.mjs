@@ -137,19 +137,20 @@ export function identical(a,b){
 }
 export function retainedCPU(){
   const observe=observations(),budget=meritField()
-  let prior,pixels,field,rill,reset,workCode,integrals,previousMerit
+  let prior,pixels,field,rill,reset,workCode,integrals,previousMerit,pending,lastFused
   function invalidate(reason='external'){
-    prior=pixels=field=rill=integrals=undefined
+    prior=pixels=field=rill=integrals=pending=undefined
     reset=reason
   }
-  function draw(frame,materials,{coverage=false,gas=Infinity,cacheAware=true}={}){
+  function draw(frame,materials,{coverage=false,gas=Infinity,cacheAware=true,fused=true}={}){
     const adaptive=gas==='adaptive'
     const automatic=gas==='auto'
     if(automatic)gas=Infinity
     const packet=validateFrame(frame)
     const water=materials.rill?.bytes()??new Uint8Array()
     const stale=prior&&(workCode!==materials.work?.code||!identical(field,materials.field)||!identical(rill,water))
-    const change=changes(prior,frame,stale?'materials':reset)
+    const switched=prior&&fused!==lastFused
+    const change=changes(prior,frame,stale?'materials':switched?'quality':reset)
     const cold=!prior||stale||change.reason==='scope'
     const area=packet.viewBox.width*packet.viewBox.height
     if(adaptive)gas=adaptiveGas(materials.work,change,cold,previousMerit,area,packet.cameras[0].worldFraming)
@@ -164,15 +165,54 @@ export function retainedCPU(){
       history.integrals=integrals
       history.stats.integralBytes=integrals.byteLength
     }
-    const {delta,merit,grants,field:meritMap}=budget(packet,change,gas,cold,false,coverage,
-      cacheAware&&gas!==Infinity?integrals:undefined)
+    const inline=fused&&gas!==Infinity
+    if(!inline)pending=undefined
+    let base,surface
+    // The ordinary depth winners emit demand while resolving direct light.
+    // Save only pending local inputs. No saved face is projected a second time.
+    function raster(demand){
+      if(!pending||pending.tint.length!==area)
+        pending={uvf:new Float64Array(area*3),tint:new Uint32Array(area)}
+      const {uvf,tint}=pending
+      tint.fill(0)
+      history.collect=(face,u,v,footprint,color,k,stone)=>{
+        if(!demand(face,u,v,footprint,k))return false
+        uvf[k*3]=u;uvf[k*3+1]=v;uvf[k*3+2]=footprint
+        tint[k]=color|(stone?0x1000000:0x2000000)
+        return true
+      }
+      history.budgeted=true
+      surface=materialize(packet,materials.field,materials.rill,history,materials.work)
+      base=perspective(surface)
+      history.collect=undefined
+    }
+    const {delta,merit,grants,field:meritMap,prepass}=budget(packet,change,gas,cold||switched,false,coverage,
+      cacheAware&&gas!==Infinity?integrals:undefined,inline?raster:undefined)
     if(!adaptive||cold)previousMerit=undefined
     if(adaptive&&merit)previousMerit={...merit,camera:structuredClone(packet.cameras[0].worldFraming)}
     else if(previousMerit&&change.reason==='camera')previousMerit={camera:previousMerit.camera}
     history.grants=grants
     history.budgeted=!!merit
-    const result=!delta.redraw?pixels:perspective(materialize(packet,materials.field,materials.rill,history,materials.work),
+    let result=pixels
+    const stats=history.stats
+    stats.prepasses=Number(!!prepass)
+    stats.geometryPasses=stats.prepasses+Number(inline?!!base:!!delta.redraw)
+    stats.pendingBytes=pending?area*28:0
+    if(inline&&delta.redraw){
+      result=base??{...pixels,rgb:pixels.rgb.slice()}
+      surface??=materialize(packet,materials.field,materials.rill,history,materials.work)
+      const {uvf,tint}=pending,{rgb}=result
+      for(let k=0;k<area;k++){
+        const tag=tint[k]
+        if(!tag||grants&&!grants[k]||!base&&delta.mask&&!delta.mask[k])continue
+        const color=surface.shade(!!(tag&0x1000000),uvf[3*k],uvf[3*k+1],uvf[3*k+2],tag&0xffffff,k)
+        const j=3*k+1+Math.floor(k/packet.viewBox.width)
+        rgb[j]=color>>16;rgb[j+1]=color>>8;rgb[j+2]=color
+        tint[k]=0
+      }
+    }else if(delta.redraw)result=perspective(materialize(packet,materials.field,materials.rill,history,materials.work),
       delta.reuse?{mask:delta.mask,rgb:pixels.rgb}:undefined)
+    lastFused=fused
     prior=snapshot(frame)
     if(!field||stale){
       workCode=materials.work?.code
