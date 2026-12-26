@@ -23,15 +23,24 @@ fn patchID(face: u32, uv: vec2f) -> u32 {
   let xy=min(vec2u(max(uv,vec2f(0.0))*8.0),dims-vec2u(1u));
   return grants[i]+xy.x+xy.y*dims.x;
 }
-fn admitted(uv: vec2f, face: u32) -> bool {
+// Read the identical chart address used by localIntegral. Never infer a hit
+// from last frame's patch grant. A single patch can contain both cases.
+fn known(uv: vec2f, stone: bool) -> bool {
+  if(grants[0]!=2u){return false;}
+  let g=vec2u(min(fract(uv*0.5),vec2f(0.99999994))*512.0);
+  let key=1310720u+select(262144u,0u,stone)+g.x+512u*g.y;
+  return atomicLoad(&responses[key])!=0u;
+}
+fn admitted(uv: vec2f, face: u32, stone: bool) -> bool {
   if (grants[0]==0u) { return true; }
-  return grants[16388u+patchID(face,uv)]==32u;
+  return grants[16388u+patchID(face,uv)]==32u || known(uv,stone);
 }
 // Write identity and peak priority through the normal depth test. The
 // nearest untextured blocker writes zero, hiding demand behind it.
 @fragment fn demand(input: Varying) -> @location(0) u32 {
   let fade=1.0-85.0/(input.pos.w*lens.eye.w);
   if (input.tint.w<0.5 || fade<=0.0) { return 0u; }
+  if(known(input.uv,input.tint.w<1.5)){return 0xff000000u;}
   let xy=input.pos.xy*2.0/vec2f(f32(grants[2]),f32(grants[3]))-vec2f(1.0);
   let gaze=max(0.0,1.0-dot(xy,xy));
   let score=u32(8.0*gaze+4.0*fade)+grants[7u+input.face*4u];
@@ -47,6 +56,11 @@ export const compute=`
 @group(0) @binding(2) var ids: texture_2d<u32>;
 fn observe(value: u32, n: u32) {
   if (value==0u) { return; }
+  if(state[0]==2u){
+    let end=arrayLength(&jobs);
+    if(value==0xff000000u){atomicAdd(&jobs[end-2u],n);return;}
+    atomicAdd(&jobs[end-1u],n);
+  }
   let id=(value & 0xffffffu)-1u;
   let cap=(arrayLength(&jobs)-68u)/3u;
   if (atomicAdd(&jobs[68u+cap+id],n)==0u) {
@@ -77,6 +91,7 @@ fn priority(id: u32,cap: u32) -> u32 {
   let cap=(arrayLength(&jobs)-68u)/3u;
   for(var i=p.x;i<atomicLoad(&jobs[0]);i+=8192u){
     let id=atomicLoad(&jobs[68u+i]);
+    if(state[0]==2u && state[16388u+id]==32u){state[16388u+id]=0u;}
     if(state[16388u+id]==32u){atomicAdd(&jobs[2],1u);}
     else{atomicAdd(&jobs[4u+priority(id,cap)],1u);}
   }
@@ -116,7 +131,7 @@ export function residentMerit(device,module,geometry,uniform){
   const usage=GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST
   const storage=size=>device.createBuffer({size,usage})
   let state=storage(16),jobs,ids,layout,programs,groups,capacity=0
-  let lastMeta,report,active=false,query,resolve,control,download
+  let aware=false,source,lastMeta,report,active=false,query,resolve,control,download
   const group=(pipeline,entries)=>device.createBindGroup({layout:pipeline.getBindGroupLayout(0),entries})
   const resource=(binding,buffer)=>({binding,resource:{buffer}})
   function prepare(){
@@ -128,19 +143,24 @@ export function residentMerit(device,module,geometry,uniform){
     programs={visibility,gather:make('gather'),histogram:make('histogram'),allocate:make('allocate')}
     download=device.createBuffer({size:64,usage:GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ})
   }
-  function plan(change,gas,width,height,reset){
+  function plan(change,gas,width,height,reset,useCache=false){
     const enabled=gas!==Infinity
-    const transition=enabled!==active
+    const transition=enabled!==active||aware!==useCache
+    aware=useCache
     if(reset||transition)report=layout=undefined
     active=enabled
     const still=change.reason==='unchanged'&&!!report
     const skip=still&&(!report.deferred||!gas)
     if(!enabled&&!transition)return {delta:change}
-    if(skip)return {delta:change,merit:{...report,spent:0,gas,remaining:gas,retained:report.retained+report.spent}}
+    if(skip)return {delta:change,merit:{...report,spent:0,gas,remaining:gas,retained:report.retained+report.spent,
+      ...(aware&&!report.deferred?{hitSamples:report.hitSamples+report.missSamples,missSamples:0}:{})}}
     const reason=transition&&!reset?'quality':still?'refine':change.reason
     return {delta:{...change,reason,box:undefined,redraw:width*height,reuse:0},still}
   }
-  function encode(encoder,frame,depth,vertices,gas,still,stats,probe,format){
+  function encode(encoder,frame,depth,vertices,gas,still,stats,probe,format,responses){
+    if(source!==responses){groups=undefined;source=responses}
+    // Rebuild the miss list after each grant. Other faces may now share it.
+    if(aware)still=false
     if(!active){
       encoder.clearBuffer(state,0,4)
       return
@@ -152,7 +172,7 @@ export function residentMerit(device,module,geometry,uniform){
       state.destroy();jobs?.destroy()
       capacity=Math.max(1,next.total)
       state=storage((start+capacity)*4)
-      jobs=device.createBuffer({size:(68+capacity*3)*4,usage:usage|GPUBufferUsage.COPY_SRC})
+      jobs=device.createBuffer({size:(70+capacity*3)*4,usage:usage|GPUBufferUsage.COPY_SRC})
       layout=groups=undefined
     }
     if(!ids||ids.width!==width||ids.height!==height){
@@ -163,7 +183,7 @@ export function residentMerit(device,module,geometry,uniform){
     }
     if(!groups){
       const common=[resource(0,state),resource(1,jobs)]
-      groups={visibility:group(programs.visibility,[resource(0,uniform),resource(6,state)]),
+      groups={visibility:group(programs.visibility,[resource(0,uniform),resource(5,responses),resource(6,state)]),
         gather:group(programs.gather,[...common,{binding:2,resource:ids.createView()}]),
         histogram:group(programs.histogram,common),allocate:group(programs.allocate,common)}
     }
@@ -173,7 +193,7 @@ export function residentMerit(device,module,geometry,uniform){
       next.rows.every((row,i)=>layout.rows[i].key===row.key)
     const update=!still&&(!sameChart||lastMeta||moved.size)
     const header=new Uint32Array(4+(update?4*faces.length:0))
-    header.set([1,Math.min(limit,gas),width,height])
+    header.set([aware?2:1,Math.min(limit,gas),width,height])
     if(update){
       lastMeta=moved.size>0
       next.rows.forEach((row,i)=>{
@@ -186,7 +206,7 @@ export function residentMerit(device,module,geometry,uniform){
     layout=next
     device.queue.writeBuffer(state,0,header)
     stats.meritBytes=header.byteLength
-    stats.meritReadBytes=probe?64:16
+    stats.meritReadBytes=probe?64:aware?24:16
     stats.meritDispatches=still?2:3
     stats.visibilityFaces=still?0:faces.length
     stats.meritCapacity=state.size+jobs.size+width*height*4
@@ -231,6 +251,7 @@ export function residentMerit(device,module,geometry,uniform){
       encoder.copyBufferToBuffer(resolve,0,download,16,48)
     }
     encoder.copyBufferToBuffer(jobs,0,download,0,16)
+    if(aware)encoder.copyBufferToBuffer(jobs,jobs.size-8,download,16,8)
   }
   function clean(){
     query?.destroy();resolve?.destroy();control?.destroy()
@@ -244,6 +265,10 @@ export function residentMerit(device,module,geometry,uniform){
       const deferred=total-spent-retained
       if(deferred<0||spent!==Math.min(gas,total-retained))throw Error('Invalid GPU merit totals')
       report={gas,spent,retained,deferred,deferredSamples,remaining:gas-spent,awards:[],resident:true}
+      if(aware){
+        const [hitSamples,missSamples]=new Uint32Array(data,16,2)
+        Object.assign(report,{cacheAware:true,hitSamples,missSamples})
+      }
       return {report,timing:query?assess(new BigUint64Array(data,16,6)):undefined}
     }finally{download.unmap();clean()}
   }

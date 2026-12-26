@@ -4,7 +4,7 @@ An ESM library for trusted local Node.js applications. Requires Node 24 or later
 
 Install the local archive from your project directory.
 
-    npm install --offline ./mojulo-world-runtime-4.0.0-alpha.30.tgz
+    npm install --offline ./mojulo-world-runtime-4.0.0-alpha.31.tgz
 
 Save this example as start.mjs and run node start.mjs once in a new directory.
 
@@ -612,6 +612,37 @@ attachment, patch scores and admissions on device. Inspect meritBytes,
 meritReadBytes and meritDispatches for scheduler costs on active passes.
 GPU merit.awards is empty because only totals return to the host.
 Use unlimited mode for a full-detail reference.
+
+## Phase 24O · Cache-aware observation
+
+In **Frame changes**, select retained detail and choose a numeric pass
+budget to rank only missing local responses. Known detail remains visible
+at zero gas. Choose **Adaptive · cache misses** for a soft policy. It can
+switch to unlimited cached rendering to avoid ranking overhead. The
+existing Automatic setting and original surface style are unchanged.
+
+```js
+import {surfaceWork} from '@mojulo/world-runtime/manifestation'
+import {retainedCPU,createMaterials} from '@mojulo/world-runtime/render'
+const m = createMaterials(field)
+m.work = surfaceWork('combined',64)
+const viewer = retainedCPU()
+const image = viewer.draw(frame,m,{gas:'adaptive'})
+console.log(image.control.policy,image.merit?.hitSamples,image.merit?.missSamples)
+```
+
+With openGPU use viewer.draw(frame,false,{gas:'adaptive'}). The return
+value carries the same control and optional merit report. Sample counts
+describe visible pixel requests before grants, not distinct texels.
+Numeric budgets count patches with missing detail. Set cacheAware to
+false for the 24N patch control. Geometry and direct shadows stay live.
+
+Use the adaptive comparison buttons in **Harbour benchmark**, or import
+runAdaptive from @mojulo/world-runtime/crossover and pass
+`{canvas,materials,taps:64,pairs:6}`. Compare full cached detail, old
+patch scheduling, scheduling just misses, and the adaptive policy. Wall
+times include refinement and queue completion. Inspect device and valid
+before interpreting results. No CPU run establishes hardware performance.
 
 ## Phase 24N · Persistent surface responses
 

@@ -152,7 +152,7 @@ export async function runCrossover({materials,canvas,backend='webgpu',pairs=6,ga
         const draws=[]
         check()
         renderer.invalidate()
-        const options={gas:limited?gas:Infinity}
+        const options={gas:limited?gas:Infinity,cacheAware:false}
         const start=performance.now()
         let image,merit,passes=0,spent=0,meritBytes=0,surfaceSamples=0
         const draw=async frame=>{
@@ -244,6 +244,81 @@ export async function runCrossover({materials,canvas,backend='webgpu',pairs=6,ga
     if(!geometry)result.payback={motion:payback(rows,workload,'motion'),settled:payback(rows,workload)}
     if(reuse)result.reuse=reuseSummary(rows,workload)
     result.hardwareCrossover=result.device==='hardware'&&rows.every(r=>r.valid)?result.settled:null
+    return result
+  }finally{renderer.close?.()}
+}
+// Compare four policies at one fixed cost through final refinement.
+export async function runAdaptive({materials,canvas,backend='webgpu',pairs=6,taps=64,
+  signal,progress=()=>{},yieldFrame=async()=>{},visible=()=>true}={}){
+  if(!['webgpu','cpu'].includes(backend)||!Number.isInteger(pairs)||pairs<6||pairs>30||pairs%2||
+    ![16,64,256,512].includes(taps))throw Error('Invalid adaptive replay')
+  materials={...materials,work:surfaceWork(taps>64?'extended':'combined',taps)}
+  const cpu=backend==='cpu',frames=harbourTrace(0)
+  const options={full:{},legacy:{gas:512,cacheAware:false},aware:{gas:512},adaptive:{gas:'adaptive'}}
+  let lost
+  const renderer=cpu?retainedCPU():await openGPU(canvas,materials,msg=>{lost=msg})
+  const check=()=>{
+    signal?.throwIfAborted()
+    if(lost||!visible())throw Error(lost||'Hidden tab')
+  }
+  const adapter=renderer.adapterInfo,samples=[]
+  const result={schema:'mojulo.adaptive/1',backend,adapter,device:cpu?'cpu':adapterType(adapter),
+    taps,pairs,views:['hold','slide','step','turn'],started:new Date().toISOString(),samples}
+  async function run(name){
+    renderer.invalidate()
+    const draws=[],opt=options[name]
+    let image
+    const draw=async(frame,view)=>{
+      check()
+      image=cpu?renderer.draw(frame,materials,opt):await renderer.draw(frame,false,opt)
+      if(!cpu)await renderer.drain()
+      const m=image.merit,o=image.observation
+      if(m&&(m.spent<0||m.spent>512))throw Error('Invalid grants')
+      draws.push({view,policy:m?m.cacheAware?'misses':'legacy':'full',spent:m?.spent??0,
+        debt:m?.deferred??0,waitingPixels:m?.deferredSamples??0,hitSamples:m?.hitSamples,
+        missSamples:m?.missSamples,...(cpu?{solves:o.surfaceSamples??0,hits:o.surfaceHits??0}:{})})
+    }
+    const start=performance.now()
+    for(const [i,frame] of frames.entries())await draw(frame,result.views[i])
+    const motionMs=performance.now()-start
+    while(image.merit?.deferred){
+      const before=image.merit.deferred
+      await draw(frames.at(-1),'refine')
+      if((image.merit?.deferred??0)>=before)throw Error('No progress')
+    }
+    const totalMs=performance.now()-start
+    const final=cpu?image:await renderer.draw(frames.at(-1),true,opt)
+    return {metrics:{motionMs,totalMs,draws},final}
+  }
+  try{
+    check()
+    const warm=await run('full')
+    result.reference=compareImage(cpuFrame(frames.at(-1),materials),warm.final)
+    result.valid=result.reference.mean<=3&&result.reference.badFraction<=.05
+    for(const name of ['legacy','aware','adaptive']){
+      const test=await run(name)
+      if(compareImage(warm.final,test.final).changed)result.valid=false
+    }
+    for(let i=0;i<pairs;i++){
+      progress({pair:i+1,pairs})
+      await yieldFrame()
+      const order=Object.keys(options)
+      if(i&2)order.push(...order.splice(0,2))
+      if(i%2)order.reverse()
+      const s={order,mismatch:0}
+      for(const name of order){
+        const {metrics,final}=await run(name)
+        s[name]=metrics
+        s.mismatch=Math.max(s.mismatch,compareImage(warm.final,final).changed)
+      }
+      if(s.mismatch)result.valid=false
+      samples.push(s)
+    }
+    for(const key of ['legacy','aware','adaptive']){
+      const rows=samples.map(s=>({full:s.full,limited:s[key]}))
+      result[key]={motion:comparison(rows,'motionMs'),total:comparison(rows)}
+    }
+    check()
     return result
   }finally{renderer.close?.()}
 }

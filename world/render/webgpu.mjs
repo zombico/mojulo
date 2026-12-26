@@ -1,5 +1,5 @@
 import {residentMerit,admission} from './resident-merit.mjs'
-import {checkGas} from './merit.mjs'
+import {checkGas,adaptiveGas} from './merit.mjs'
 import {bounds,changes,snapshot} from './changes.mjs'
 import {packLens,packFace,identical,validateFrame} from './frame.mjs'
 
@@ -153,7 +153,7 @@ struct Varying {
   if (input.tint.w < 0.5) { return vec4f(input.tint.rgb,1.0); }
   let uv = min(fract(input.uv*0.5),vec2f(0.99999994));
   var response = 0.0;
-  if (1.0/(input.pos.w*lens.eye.w)*85.0<1.0 && admitted(input.uv,input.face)) {
+  if (1.0/(input.pos.w*lens.eye.w)*85.0<1.0 && admitted(input.uv,input.face,input.tint.w<1.5)) {
     response = materialResponse(uv,input.tint.w<1.5);
     if(lens.forward.w!=0.0){
       response += localIntegral(uv,input.tint.w<1.5,lens.forward.w);
@@ -337,9 +337,9 @@ export async function openGPU(canvas,materials,onLoss,gpu=globalThis.navigator?.
     if(issue||closed)throw Error(issue?.message||'Device lost')
 
     const setupBytes=textures.reduce((n,t)=>n+t.bytes.byteLength,0)
-    let previousWork=0,prior,vertices,indexBuffer,selection,indexCapacity=0,boxes=[],epoch=0,applied=0,tail=Promise.resolve()
+    let previousMerit,previousWork=0,prior,vertices,indexBuffer,selection,indexCapacity=0,boxes=[],epoch=0,applied=0,tail=Promise.resolve()
     function invalidate(){epoch++}
-    async function execute(frame,readback,generation,request,diagnostic){
+    async function execute(frame,readback,generation,request,diagnostic,cacheAware){
       if(closed)throw Error('Renderer closed')
       const {width,height,camera,clear}=packLens(frame)
       const {packet}=frame,{faces}=packet,n=faces.length
@@ -360,10 +360,13 @@ export async function openGPU(canvas,materials,onLoss,gpu=globalThis.navigator?.
       // draw's results. Use cached full detail in auto until independently timed.
       const probe=work>=0&&timed&&n>0&&change.reason!=='unchanged'&&
         (diagnostic||automatic&&!calibration)
-      const gas=automatic?(probe||calibration?.keep?1024:Infinity):request
-      const {delta,merit,still}=budget.plan(change,gas,width,height,!old||reason==='invalidated'||
-        (changedWork||uploads.some(Boolean))||prior.scope!==frame.scope||prior.region!==frame.region)
       const area=width*height
+      const cold=!old||reason==='invalidated'||changedWork||uploads.some(Boolean)||
+        prior.scope!==frame.scope||prior.region!==frame.region
+      const adaptive=request==='adaptive'
+      const gas=adaptive?adaptiveGas(materials.work,change,cold,previousMerit,area,packet.cameras[0].worldFraming):
+        automatic?(probe||calibration?.keep?1024:Infinity):request
+      const {delta,merit,still}=budget.plan(change,gas,width,height,cold,cacheAware&&work<0&&gas!==Infinity)
       const partial=!!delta.box&&delta.redraw<area
       const mode=!delta.redraw?'skip':partial?'repair':'full'
       const cameraDirty=changedWork||!old||JSON.stringify(old.cameras)!==JSON.stringify(packet.cameras)||
@@ -474,7 +477,7 @@ export async function openGPU(canvas,materials,onLoss,gpu=globalThis.navigator?.
                 stats.observationClearBytes+=4096
               }
               pending.clear()
-              budget.encode(encoder,frame,depth,buffer,gas,still,stats,probe,format)
+              budget.encode(encoder,frame,depth,buffer,gas,still,stats,probe,format,responses)
               if(grants!==budget.buffer()){grants=budget.buffer();group=bind()}
               function render(target,index){
                 const load=partial?'load':'clear'
@@ -521,6 +524,10 @@ export async function openGPU(canvas,materials,onLoss,gpu=globalThis.navigator?.
           }
         }
         if(automatic)stats.control={timed,probe,calibration,policy:gas===Infinity?'bypass':'resident'}
+        if(adaptive)stats.control={policy:gas===Infinity?'bypass':'misses',adaptive:true,timed:false}
+        if(!adaptive||cold)previousMerit=undefined
+        if(adaptive&&stats.merit)previousMerit={...stats.merit,camera:packet.cameras[0].worldFraming}
+        else if(previousMerit&&change.reason==='camera')previousMerit={camera:previousMerit.camera}
         previousWork=work
         prior=frame
         applied=generation
@@ -547,14 +554,14 @@ export async function openGPU(canvas,materials,onLoss,gpu=globalThis.navigator?.
         throw e
       }finally{copy?.destroy()}
     }
-    async function draw(frame,readback=false,{gas=Infinity,probe=false}={}){
+    async function draw(frame,readback=false,{gas=Infinity,probe=false,cacheAware=true}={}){
       if(probe&&materials.work?.reuse)throw Error('Paired probe would share surface cache')
-      if(probe&&(!timed||gas==='auto'||gas===Infinity))throw Error('Probe requires timestamps and a numeric budget')
-      if(gas!=='auto')checkGas(gas)
+      if(probe&&(!timed||gas==='auto'||gas==='adaptive'||gas===Infinity))throw Error('Probe requires timestamps and a numeric budget')
+      if(gas!=='auto'&&gas!=='adaptive')checkGas(gas)
       if(closed)throw Error('Renderer closed')
       validateFrame(frame)
       const saved={...snapshot(frame),version:frame.version},generation=epoch
-      const job=tail.then(()=>execute(saved,readback,generation,gas,probe))
+      const job=tail.then(()=>execute(saved,readback,generation,gas,probe,cacheAware))
       tail=job.catch(()=>{})
       return job
     }

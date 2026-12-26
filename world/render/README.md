@@ -1,5 +1,77 @@
 # Mojulo native rendering · Studio and player
 
+## Phase 24O · Cache-aware merit and adaptive scheduling
+
+With persistent surface synthesis, a grant now buys one physical patch
+containing at least one missing visible response. A paid patch in an older
+view cannot authorize a newly sampled texel. A new face may reuse an
+existing response without paying. Admission uses the same periodic field
+coordinate and stone/prop channel as the local synthesis cache. This rule
+covers the added 24M integrals. Basic grain, visibility, depth and direct
+shadows remain separate. Cached samples may still require composition.
+
+The CPU prepass excludes hits from priority and coverage. During still
+refinement it keeps an address and priority per pixel (eight extra bytes
+per pixel) and rechecks pending pixels against the updated cache. Two
+faces can share a response. Freed pixels reappear without a grant. The
+GPU demand pass reads the atomic response buffer directly, tags hits
+through depth testing and ranks only misses. A new gather on refinement
+rechecks shared addresses. Two extra counters add eight bytes of readback.
+The counters describe the pre-grant snapshot. A concurrent fill can
+satisfy a later request, so a missing sample is not a distinct solve.
+
+**Controls.** Numeric gas remains a hard patch cap. Set cacheAware=false
+for the 24N control. The existing auto policy is unchanged. The optional
+adaptive policy targets responsiveness, with no hard gas cap. Below 64
+taps it bypasses ranking. At higher costs it starts with 512 grants, then
+uses cached full detail for a repair or a still frame. A camera change
+rechecks misses when previous misses outnumbered hits and deferred pixels
+exceeded a quarter of the viewport. It also rechecks after moving two
+metres or rotating half the horizontal field of view since measurement.
+These thresholds are heuristics. The cache determines correctness, never
+the movement heuristic. Full detail on a bypass can pay outstanding debt.
+
+### Replaying the comparison
+
+```sh
+node world/render/adaptive.test.mjs
+node world/render/adaptive-cpu.mjs /path/to/field24576.bin 64
+node world/render/adaptive-cpu.mjs /path/to/field24576.bin 256
+```
+
+Choose either adaptive comparison in Harbour benchmark for WebGPU.
+All four paths use the same retained field, start cold and replay hold,
+slide, step and turn. The two fixed schedulers use 512 grants per draw.
+The adaptive arm may bypass the cap. Each trial reverses the previous
+order in pairs. Validation compares every settled image to the warm
+cached control outside the timer. Motion may temporarily defer detail.
+The older crossover exports deliberately retain their 24N control.
+
+### 24O shared CPU measurements
+
+Node 24.24.0 on AMD EPYC 9V74. Six four-way trials per cost, 1200 × 620,
+with some concurrent tests. All 12 trials matched after settlement.
+Times are median seconds for the full sequence including refinement.
+These are CPU measurements. The WebGPU command fixture checks resource
+and dispatch behaviour only. The shader still needs physical testing.
+
+| Taps per effect | Cached full | Legacy patches | Missing detail only | Adaptive |
+|---:|---:|---:|---:|---:|
+| 64 | 1.118 | 1.782 | 1.978 | 1.491 |
+| 256 | 1.805 | 2.489 | 2.827 | 2.066 |
+
+Adaptive ranked the initial hold and step. It used unrestricted cached
+detail for the slide and turn. Median paired time improved by 14.4% and
+16.6% against legacy scheduling. It remained 35.3% and 16.8% slower than
+cached full detail, respectively. The adaptive policy is opt-in.
+
+Under the fixed cap, the turn exposed 514,943 eligible pixel requests.
+419,548 already had a response, leaving 95,395 in the merit calculation.
+These requests can share a local texel. On the step, deferred pixels
+fell from 209,047 under legacy grants to 148,503 with the same 512 grants.
+This comes with a cost. Accurate miss coverage required three final passes
+instead of two because an old patch grant could hide a new sample.
+
 ## Phase 24N · Persistent material synthesis and illumination reuse
 
 The optional 24M local integrals now persist across draws in one viewer.

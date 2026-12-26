@@ -9,7 +9,7 @@ export const viewport=String.raw`
     <button id="capture">Save viewport PNG</button></div>
 <details id="reusePanel" hidden><summary>Frame changes</summary>
 <div class="row"><label>Surface detail <select id="surfaceDetail"><option value="0">Original</option><option value="4">Retained · 4 taps</option><option value="16">Retained · 16 taps</option><option value="64">Retained · 64 taps</option></select></label>
-<label>Detail gas per pass <select id="gasLimit"><option value="auto" selected>Automatic · measured</option><option value="1024">1,024</option><option value="512">512</option><option value="256">256</option><option value="0">0 · Hold</option><option value="full">Unlimited</option></select></label>
+<label>Detail gas per pass <select id="gasLimit"><option value="auto" selected>Automatic · measured</option><option value="adaptive">Adaptive · cache misses</option><option value="1024">1,024</option><option value="512">512</option><option value="256">256</option><option value="0">0 · Hold</option><option value="full">Unlimited</option></select></label>
 <label><input type="checkbox" id="autoDetail" checked> Refine when still</label>
 <button id="refineDetail" type="button">Spend next pass</button></div>
 <pre id="reuseLog" style="white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.6 monospace"></pre></details>

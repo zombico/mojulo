@@ -1,4 +1,4 @@
-import {meritField} from './merit.mjs'
+import {meritField,adaptiveGas} from './merit.mjs'
 import {observations} from './observation.mjs'
 import {illumination} from './illumination.mjs'
 import {changes,describe,snapshot} from './changes.mjs'
@@ -137,30 +137,38 @@ export function identical(a,b){
 }
 export function retainedCPU(){
   const observe=observations(),budget=meritField()
-  let prior,pixels,field,rill,reset,workCode,integrals
+  let prior,pixels,field,rill,reset,workCode,integrals,previousMerit
   function invalidate(reason='external'){
     prior=pixels=field=rill=integrals=undefined
     reset=reason
   }
-  function draw(frame,materials,{coverage=false,gas=Infinity}={}){
+  function draw(frame,materials,{coverage=false,gas=Infinity,cacheAware=true}={}){
+    const adaptive=gas==='adaptive'
     const automatic=gas==='auto'
     if(automatic)gas=Infinity
     const packet=validateFrame(frame)
     const water=materials.rill?.bytes()??new Uint8Array()
     const stale=prior&&(workCode!==materials.work?.code||!identical(field,materials.field)||!identical(rill,water))
     const change=changes(prior,frame,stale?'materials':reset)
-    const {delta,merit,grants,field:meritMap}=budget(packet,change,gas,!prior||stale||change.reason==='scope',false,coverage)
-    const map=coverage?new Uint8Array(packet.viewBox.width*packet.viewBox.height):undefined
-    const history=observe(packet,!prior||stale||delta.reason==='scope',map)
+    const cold=!prior||stale||change.reason==='scope'
+    const area=packet.viewBox.width*packet.viewBox.height
+    if(adaptive)gas=adaptiveGas(materials.work,change,cold,previousMerit,area,packet.cameras[0].worldFraming)
+    const map=coverage?new Uint8Array(area):undefined
+    const history=observe(packet,cold,map)
     // Local synthesis depends on chart texel and material channel, never on
     // the observer or world-space shadow. No retained colour or depth.
     if(!materials.work?.reuse)integrals=undefined
     else{
-      if(!prior||stale||delta.reason==='scope'||!integrals)
+      if(cold||!integrals)
         integrals=new Float64Array(2*512*512).fill(NaN)
       history.integrals=integrals
       history.stats.integralBytes=integrals.byteLength
     }
+    const {delta,merit,grants,field:meritMap}=budget(packet,change,gas,cold,false,coverage,
+      cacheAware&&gas!==Infinity?integrals:undefined)
+    if(!adaptive||cold)previousMerit=undefined
+    if(adaptive&&merit)previousMerit={...merit,camera:structuredClone(packet.cameras[0].worldFraming)}
+    else if(previousMerit&&change.reason==='camera')previousMerit={camera:previousMerit.camera}
     history.grants=grants
     history.budgeted=!!merit
     const result=!delta.redraw?pixels:perspective(materialize(packet,materials.field,materials.rill,history,materials.work),
@@ -173,7 +181,7 @@ export function retainedCPU(){
     }
     pixels=result
     reset=undefined
-    return {...pixels,...(automatic?{control:{policy:'bypass',timed:false}}:{}),...(merit?{merit}:{}),...(meritMap?{meritMap}:{}),...(coverage?{coverage:map}:{}),observation:history.stats,rgb:pixels.rgb.slice(),changes:describe(delta)}
+    return {...pixels,...(automatic||adaptive?{control:{policy:merit?'misses':'bypass',timed:false,adaptive}}:{}),...(merit?{merit}:{}),...(meritMap?{meritMap}:{}),...(coverage?{coverage:map}:{}),observation:history.stats,rgb:pixels.rgb.slice(),changes:describe(delta)}
   }
   return {draw,invalidate}
 }

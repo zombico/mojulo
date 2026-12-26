@@ -21,7 +21,7 @@ export function display(el){
   const cpu=retainedCPU()
   let lastLimited=false,gpu,materials,last,owner,project,preview,disabled=false
   const limit=el('gasLimit'),auto=el('autoDetail'),refine=el('refineDetail')
-  const gas=()=>limit?.value==='auto'?'auto':limit?.value&&limit.value!=='full'?Number(limit.value):Infinity
+  const gas=()=>limit?.value==='adaptive'?'adaptive':limit?.value==='auto'?'auto':limit?.value&&limit.value!=='full'?Number(limit.value):Infinity
   let revision=0
   const benchmark=el('benchmark')
   if(benchmark)benchmark.onclick=()=>{++revision;showCrossover()}
@@ -76,11 +76,14 @@ export function display(el){
     const control=transfer?.control
     if(control){
       const c=control.calibration
-      lines.push('Automatic · '+control.policy+(control.timed?'':' · timestamps unavailable'))
+      if(control.adaptive)lines.push('Adaptive · '+(control.policy==='misses'?'rank missing detail':'full detail · ranking bypassed'))
+      else lines.push('Automatic · '+control.policy+(control.timed?'':' · timestamps unavailable'))
       if(c)lines.push('GPU probe · decision '+(c.decision/1e6).toFixed(3)+' ms · gated draw '+(c.render/1e6).toFixed(3)+
         ' ms · full draw '+(c.full/1e6).toFixed(3)+' ms · '+(c.keep?'keep scheduler':'bypass scheduler'))
     }else if(!transfer&&gas()==='auto')lines.push('Automatic · CPU full detail · ranking bypassed')
     const m=transfer?.merit??observation?.merit
+    if(!transfer&&gas()==='adaptive')lines.push('Adaptive · '+(m?'rank missing detail':'full detail · ranking bypassed'))
+    if(m?.cacheAware)lines.push('Surface demand · '+m.hitSamples+' cached pixels · '+m.missSamples+' missing before grants')
     if(m){
       lines.push('Merit field · '+m.spent+' of '+m.gas+' gas spent · '+m.remaining+' left',
         'Detail patches · '+m.retained+' retained · '+m.deferred+' waiting · '+m.deferredSamples+' samples deferred')

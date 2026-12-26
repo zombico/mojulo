@@ -302,6 +302,18 @@ try{
   assert.equal(shifted.meritBytes,16)
   assert.equal(shifted.visibilityFaces,340)
   assert.equal((await renderer.draw(next,false,{gas:'auto'})).control.policy,'bypass')
+  materials.work=surfaceWork('combined',64)
+  simulated=[900,512,0,200000]
+  const missing=await renderer.draw(next,false,{gas:'adaptive'})
+  assert.equal(missing.control.policy,'misses')
+  assert.equal(missing.merit.cacheAware,true)
+  assert.equal(missing.meritReadBytes,24)
+  simulated=[47,47,0,0]
+  const updated=await renderer.draw(next,false,{gas:512})
+  assert.equal(updated.visibilityFaces,340)
+  assert.equal(updated.meritDispatches,3)
+  assert.equal(updated.merit.deferred,0)
+  delete materials.work
   const measured=await openGPU(canvas,materials,null,{...gpu,requestAdapter:async()=>({
     features:new Set(['timestamp-query']),requestDevice:async()=>device})})
   simulated=[1900,1024,0,10000]

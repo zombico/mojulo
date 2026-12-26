@@ -21,7 +21,7 @@ for(const gas of [Infinity,512]){
   const retained={...materials,work:surfaceWork('combined',4)}
   function draw(f,view){
     current.clear()
-    const cold=runner.draw(f,observed,{gas}),warm=cached.draw(f,retained,{gas})
+    const cold=runner.draw(f,observed,{gas}),warm=cached.draw(f,retained,{gas,cacheAware:false})
     assert.equal(compareImage(cold,warm).changed,0)
     assert.deepEqual(cold.merit,warm.merit)
     const requests=cold.observation.surfaceSamples??0

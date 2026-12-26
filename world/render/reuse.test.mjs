@@ -25,7 +25,7 @@ for(const gas of [Infinity,512]){
   let solves=0,hits=0,image
   function compare(frame){
     const ref=baseline.draw(frame,direct,{gas})
-    image=cached.draw(frame,materials,{gas})
+    image=cached.draw(frame,materials,{gas,cacheAware:false})
     assert.equal(compareImage(ref,image).changed,0)
     assert.deepEqual(image.merit,ref.merit)
     const o=image.observation
