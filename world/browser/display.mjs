@@ -41,7 +41,7 @@ export function display(el){
   let revision=0
   const knowledge=createShadowKnowledge()
   const panel=el('reusePanel')
-  let pinned,diagnostic,compareViews,probeView,lookPreview
+  let evidencePanel,pinned,diagnostic,compareViews,probeView,lookPreview
   if(panel?.append&&globalThis.document?.createElement){
     const pin=document.createElement('button'),compare=document.createElement('button')
     diagnostic=document.createElement('p')
@@ -85,7 +85,8 @@ export function display(el){
         ' · tested at 32, 64 and 128 pixels wide. This preview leaves Iva in place.':
         result.decision==='unchanged'?'No change since the pin.':'No angle separated the predictions well enough.'
     }
-    panel.append(pin,compare,diagnostic,probeView,lookPreview)
+    evidencePanel=document.createElement('details')
+    panel.append(pin,compare,diagnostic,probeView,lookPreview,evidencePanel)
   }
   // No forced idle timeout. A busy browser can defer work indefinitely.
   let timer,job,ready=false,summary=''
@@ -332,6 +333,16 @@ export function display(el){
     }
     if(lookPreview)lookPreview.hidden=true
     last=projection.frame
+    if(evidencePanel){
+      const records=last?.packet.environmentEvidence??[]
+      evidencePanel.hidden=!records.length
+      const summary=document.createElement('summary'),list=document.createElement('div')
+      summary.textContent='Environment evidence · '+records.length+' blocks'
+      list.style && (list.style.cssText='white-space:pre-line;max-height:16em;overflow:auto')
+      list.textContent=records.map(e=>'#'+e.block+' '+e.role+' · '+e.why+
+        (e.sources.length?' (#'+e.sources.join(', #')+')':'')+(e.deferred?' · budget limit':'')).join('\n')
+      evidencePanel.replaceChildren(summary,list)
+    }
     if(!last){
       inspect(null)
       gpu?.invalidate()

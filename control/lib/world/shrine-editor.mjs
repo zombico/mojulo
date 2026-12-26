@@ -15,15 +15,16 @@ export const shrineFields=`<div id="shrineFields" hidden>
 <label>Region <select id="env-region"></select></label>
 <label>Season <select id="env-season"><option>spring</option><option>summer</option><option>autumn</option><option>snow</option></select></label>
 <label>Growth <select id="env-density"><option>light</option><option>lush</option></select></label>
-<label>Seed <input id="env-seed" type="number" min="0" max="65535"></label>
+<label>Detail <select id="env-infer"><option value="true">Infer from surroundings</option><option value="false">Assigned paints only</option></select></label>
+<label>Seed <input id="env-seed"  type="number" min="0" max="65535"></label>
 </div></div>`
 
 export function shrineEditor(el){
   const draft=el('draft'),harbour=['water','material','cargo'],pass=['span','season','offering']
-  const region=el('env-region'),settings=['season','density','seed']
+  const region=el('env-region'),settings=['season','density','seed','infer']
   for(const k of settings)el('env-'+k).onchange=()=>{
     const d=JSON.parse(draft.value),field=el('env-'+k)
-    d.environments[region.value][k]=k==='seed'?Number(field.value):field.value
+    d.environments[region.value][k]=k==='seed'?Number(field.value):k==='infer'?field.value==='true':field.value
     draft.value=JSON.stringify(d,null,2)
     draft.oninput?.()
   }
@@ -37,7 +38,7 @@ export function shrineEditor(el){
       const name=names.includes(region.value)?region.value:names[0]
       region.replaceChildren(...names.map(n=>new Option(n,n)))
       region.value=name
-      for(const k of settings)el('env-'+k).value=map[name][k]
+      for(const k of settings)el('env-'+k).value=map[name][k]??false
     }
     const alpine=seed?.kind==='pass-v1'
     const active=alpine||seed?.kind==='harbour-v1'

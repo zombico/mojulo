@@ -41,13 +41,14 @@ export function constitute(input) {
     requireValid(map&&typeof map==='object'&&!Array.isArray(map),'environments')
     for(const [at,e] of Object.entries(map)){
       requireValid(Object.hasOwn(regions,at)&&regions[at]==='place','environment region')
-      shape(e,['seed','season','density','surfaces'])
+      shape(e,['seed','season','density','surfaces',...(Object.hasOwn(e,'infer')?['infer']:[])])
+      requireValid(!Object.hasOwn(e,'infer')||typeof e.infer==='boolean','environment inference')
       requireValid(Number.isInteger(e.seed)&&e.seed>=0&&e.seed<=65535&&
         ['spring','summer','autumn','snow'].includes(e.season)&&
         ['light','lush'].includes(e.density),'environment settings')
       requireValid(e.surfaces&&typeof e.surfaces==='object'&&!Array.isArray(e.surfaces)&&
         Object.keys(e.surfaces).length<=64&&Object.entries(e.surfaces).every(([paint,use])=>
-          /^#[0-9a-f]{6}$/.test(paint)&&['tree','bank','rock','roof','lamp','water','wood','stone'].includes(use)),
+          /^#[0-9a-f]{6}$/.test(paint)&&['tree','bank','rock','roof','lamp','water','wood','stone','plain'].includes(use)),
         'environment surfaces')
     }
   }

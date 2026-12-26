@@ -4,7 +4,7 @@ import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import {execFileSync} from 'node:child_process'
 import {templateWorld,manifestShrine,createWorld,openWorld,previewRecipe,bindRecipe} from './index.mjs'
-import {inspectPass,createMaterials,retainedCPU,cpuFrame,packFrame,createProjection,explainViews,validateFrame} from './render/frame.mjs'
+import {studioProjection,inspectPass,createMaterials,retainedCPU,cpuFrame,packFrame,createProjection,explainViews,validateFrame} from './render/frame.mjs'
 import {layoutFor} from './render/resident-merit.mjs'
 import {validateRecipes} from './recipes.mjs'
 import {documentHTML} from '../control/app/prime-world/ui.mjs'
@@ -32,11 +32,42 @@ try{
     return data
   }
   const garden=templateWorld('willow')
-  for(const bad of [{seed:-1},{season:'fall'},{density:'max'},{surfaces:{'#003344':'bogus'}}]){
+  for(const bad of [{infer:1},{seed:-1},{season:'fall'},{density:'max'},{surfaces:{'#003344':'bogus'}}]){
     const invalid=structuredClone(garden)
     Object.assign(invalid.environments.Garden,bad)
     assert.throws(()=>createWorld(join(root,'invalid'+Object.keys(bad)[0]),invalid),/environment/)
   }
+  const env=garden.environments.Garden
+  assert.deepEqual(env.surfaces,{})
+  const preview=studioProjection()
+  const render=(manifest,environment=env)=>validateFrame(preview({manifest,environment,region:'Demo',tick:0}))
+  const gardenRecipe=structuredClone(garden.recipes.Garden.manifest)
+  const source=render(gardenRecipe)
+  const count=(frame,role)=>frame.environmentEvidence.filter(n=>n.role===role).length
+  assert.equal(count(source,'tree'),6)
+  assert.equal(count(source,'lamp'),9)
+  assert.equal(count(source,'bank'),2)
+  const bare=render(gardenRecipe,{...env,infer:false})
+  assert.equal(bare.environmentEvidence,undefined)
+  assert.ok(bare.faces.length<source.faces.length)
+  const override=render(gardenRecipe,{...env,surfaces:{[gardenRecipe.blocks[4].paint]:'plain'}})
+  assert.equal(count(override,'tree'),0)
+  gardenRecipe.blocks[4].at[0]=-60
+  const changed=render(gardenRecipe)
+  assert.equal(count(changed,'tree'),3)
+  assert.equal(count(changed,'bank'),1)
+  assert.deepEqual(changed.faces.filter(f=>f.part===source.slots[26].key),
+    source.faces.filter(f=>f.part===source.slots[26].key))
+  const lamp=source.environmentEvidence.find(n=>n.role==='lamp')
+  gardenRecipe.blocks[lamp.sources[0]-1].at[0]=-54
+  assert.equal(count(render(gardenRecipe),'lamp'),8)
+  const basin={kind:'greybox',title:'Court',background:'#aabbcc',blocks:[
+    {tone:'floor',at:[0,0,-.2],size:[4,4,.2],paint:'#aaaaaa'},
+    ...[1,-1].flatMap(s=>[[s*2,0,0],[0,s*2,0]].map(at=>({at,tone:'edge',paint:'#aaaaaa',
+      size:at[0]?[.2,4,.3]:[4,.2,.3]})))]}
+  assert.equal(render(basin).faces.filter(f=>f.ember===10).length,12)
+  basin.blocks[1].at[0]=4
+  assert.ok(!render(basin).faces.some(f=>f.ember===10))
   const tea=createWorld(join(root,'garden'),garden)
   const draw=createProjection(),spring=validateFrame(draw(tea.current))
   assert.deepEqual(validateFrame(draw(tea.current)).faces,spring.faces)
@@ -57,6 +88,10 @@ try{
   const other=templateWorld('reciprocal')
   const paint=other.recipes.Quay.manifest.blocks.find(b=>b.paint).paint.toLowerCase()
   other.environments={Quay:{...garden.environments.Garden,surfaces:{[paint]:'water'}}}
+  const inferred=render(other.recipes.Quay.manifest)
+  assert.equal(count(inferred,'water'),1)
+  assert.equal(count(inferred,'lamp'),3)
+  assert.ok(!inferred.environmentEvidence.some(n=>n.block===8))
   const quay=createWorld(join(root,'quay'),other)
   assert.ok(validateFrame(createProjection()(quay.current)).faces.some(f=>f.ember===10))
   const start=studio({op:'create',template:'pass'})
@@ -70,6 +105,11 @@ try{
   assert.equal(new Set(initial.faces.map(f=>f.address)).size,initial.faces.length)
   const materials=createMaterials(new Uint8Array(512*512*4).fill(128))
   assert.equal(inspectPass(initial,initial,materials).views,0)
+  const compare=retainedCPU()
+  const draftFrame=manifest=>preview({manifest,environment:env,region:'Demo',tick:1})
+  compare.draw(draftFrame(garden.recipes.Garden.manifest),materials)
+  const repair=draftFrame(gardenRecipe)
+  assert.deepEqual(compare.draw(repair,materials).rgb,cpuFrame(repair,materials).rgb)
   const cpu=retainedCPU(),first=project(w.current)
   const full=cpu.draw(first,materials)
   assert.equal(cpu.draw(first,materials).changes.redraw,0)

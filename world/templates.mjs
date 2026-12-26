@@ -82,8 +82,7 @@ function garden(){
     inhabitants:{Iva:{at:'Garden',has:[]},Ren:{at:'Garden',has:['greeting']},Mei:{at:'Teahouse',has:[]}},
     capabilities:['greeting'],teachers:[{from:'Ren',to:'Iva',skill:'greeting'}],
     laws:[{at:'Teahouse',on:'enter',requires:'greeting'}],edition:'long',
-    environments:{Garden:{seed:118,season:'spring',density:'lush',surfaces:{
-      [stone]:'stone',[wood]:'wood',[tree]:'tree',[water]:'water',[bank]:'bank',[lamp]:'lamp',[rock]:'rock',[roof]:'roof'}}},
+    environments:{Garden:{seed:118,season:'spring',density:'lush',infer:true,surfaces:{}}},
     recipes:{Garden:{ref:'local:Garden',kind:'greybox',manifest,digest:'sha256:800e69fd38b40aa3bcaf2811e8acb59e1ad7d517f02f33a4186e5372995d77a3'}}}
 }
 const definitions={willow:garden(),pass,harbour,shrine,reciprocal,prime:primeWorld(),living:settlement,school,wharf,ferry,commons,market,workshop,inheritance}

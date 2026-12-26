@@ -13,11 +13,11 @@ export const version='mojulo.resident/1'
 // Each projection instance belongs to one open world. The report describes
 // the producer's observations. The backend compares its own applied history.
 function reporter(){
-  const light=illumination()
+  const light=illumination(),environmentCache={}
   let prior
   return frame=>{
     light(frame)
-    reconstructPass(frame.packet)
+    reconstructPass(frame.packet,environmentCache)
     frame.illumination.lightSolves=frame.evaluated
     delete frame.evaluated
     frame.changes=describe(changes(prior,frame))

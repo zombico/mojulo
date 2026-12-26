@@ -3,7 +3,72 @@
 const {PI,cos,sin}=Math
 const tint=(hex,k)=>'#'+[1,3,5].map(i=>Math.min(255,Math.round(parseInt(hex.slice(i,i+2),16)*k)).toString(16).padStart(2,'0')).join('')
 const dark='#322539',brass='#eda34e',ink='#22243a',cedar='#97332a'
-export function reconstructPass(packet){
+// Evidence is presentation data. All passes read the previous layer only.
+export function inferEnvironment(slots,env){
+  const nodes=slots.map(({pose:[[x,y,z],turn],shape:[w,l,h],material:[tone,paint],movable},i)=>{
+    const a=turn*PI/180,colour=paint?.toLowerCase()
+    const [r,g,b]=[1,3,5].map(j=>parseInt(colour?.slice(j,j+2),16))
+    const role=env.surfaces[colour]
+    return {i,x,y,z,w,l,h,top:z+h,c:cos(a),s:sin(a),tone,r,g,b,role,
+      fixed:!!role||movable,why:role?'paint override':'',sources:[]}
+  })
+  const inside=(a,x,y,pad=0)=>Math.abs((x-a.x)*a.c+(y-a.y)*a.s)<=a.w/2+pad&&
+    Math.abs((y-a.y)*a.c-(x-a.x)*a.s)<=a.l/2+pad
+  const assign=(a,role,why,...sources)=>Object.assign(a,{role,why,sources:sources.map(n=>n.i+1)})
+  for(const a of nodes){
+    if(a.fixed)continue
+    const {x,y,w,l,h,r,g,b,top,tone}=a
+    if(b>r+20&&g>r+15&&Math.min(w,l)>=3&&h<Math.min(w,l)*.2){
+      const shore=nodes.find(n=>n.tone==='floor'&&n.top>top&&n.top-top<2&&inside(a,n.x,n.y))
+      if(shore)assign(a,'water','cool sheet below deck',shore)
+    }
+  }
+  const water=nodes.filter(n=>n.role==='water')
+  for(const a of nodes){
+    const {x,y,z,w,l,h,r,g,b,top,tone}=a
+    const wet=water.find(n=>n!==a&&inside(n,x,y,.4)&&top>n.top&&z<n.top+.6)
+    if(wet&&a.role!=='plain')a.waterline=wet.top
+    if(a.fixed||a.role)continue
+    if(wet&&g>r+10&&g>b+12&&Math.min(w,l)>1&&top-wet.top<1.5){
+      assign(a,'bank','low green ground by water',wet)
+    }else if(wet&&Math.min(w,l)>1&&h>.45*Math.min(w,l)&&Math.max(r,g,b)-Math.min(r,g,b)<30&&tone!=='floor'){
+      assign(a,'rock','neutral mass at shoreline',wet)
+    }else if(tone==='edge'&&h<.25*Math.min(w,l)&&Math.min(w,l)>1){
+      const wall=nodes.find(n=>n.tone==='wall'&&Math.abs(n.top-z)<.12&&inside(n,x,y)&&n.w<w&&n.l<l)
+      if(wall)assign(a,'roof','overhang on wall',wall)
+    }
+    if(!a.role&&tone==='prop'&&r>210&&g>135&&b<g*.74&&h>.2&&(h<=1.2||Math.min(w,l)<.2)){
+      const support=nodes.find(n=>n!==a&&inside(n,x,y,.12)&&
+        (Math.abs(z-n.top)<.09||(n.tone==='wall'&&z>=n.z&&top<=n.top)))
+      if(support)assign(a,'lamp','warm raised fixture',support)
+    }
+  }
+  const banks=nodes.filter(n=>n.role==='bank')
+  for(const a of nodes){
+    if(a.fixed||a.role)continue
+    const {x,y,z,w,l,h,r,g,b,tone}=a
+    if(tone==='wall'&&h>3*Math.max(w,l)&&w>.24&&l>.24&&r>g&&g>b){
+      const ground=banks.find(n=>inside(n,x,y)&&Math.abs(z-n.top)<.16)
+      if(ground)assign(a,'tree','upright rooted in bank',ground)
+    }
+    if(!a.role&&r>g*1.24&&g>b&&b<100&&(tone==='floor'||tone==='wall'||Math.min(w,l)<.3))
+      assign(a,'wood','warm structural material')
+    if(!a.role&&tone==='floor'&&Math.abs(r-b)<50)assign(a,'stone','neutral paving')
+  }
+  // Four raised neighbours can catch rain on a level, uncovered floor.
+  for(const a of nodes){
+    if(a.fixed||a.tone!=='floor'||a.role!=='stone'||Math.min(a.w,a.l)<1)continue
+    const rim=[[1,0],[-1,0],[0,1],[0,-1]].map(([u,v])=>nodes.find(n=>
+      n.z<=a.top+.04&&n.top>a.top+.08&&inside(n,a.x+(u*a.w*a.c-v*a.l*a.s)/2,
+        a.y+(u*a.w*a.s+v*a.l*a.c)/2,.06)))
+    if(rim.every(Boolean)&&new Set(rim).size===4&&!nodes.some(n=>n.top>a.top&&inside(n,a.x,a.y))){
+      a.pool=true
+      assign(a,'stone','rain catchment',...rim)
+    }
+  }
+  return nodes
+}
+export function reconstructPass(packet,cache={}){
   const {slots,faces}=packet
   const pass=slots?.[0]?.key==='pass-v1/court',env=packet.environment
   if(!slots?.length||(!pass&&!env))return
@@ -11,7 +76,17 @@ export function reconstructPass(packet){
   const snow=season==='snow',frost=snow?'#cbd6eb':'#d85e28'
   const lush=env?.density!=='light'
   const foliage={spring:'#ffa0ad',summer:'#74943c',autumn:'#df6426',snow:'#c9d9f3'}[season]
-  const role=s=>env?.surfaces[s.material[1]?.toLowerCase()]
+  // One entry per projection. Lens, season and scatter changes leave spatial evidence intact.
+  const key=env?.infer?JSON.stringify([slots,env.surfaces]):null
+  if(key!==cache.key){
+    cache.nodes=key?inferEnvironment(slots,env):[]
+    cache.key=key
+  }
+  const evidence=cache.nodes
+  const roles=new Map(slots.map((s,i)=>[s,evidence[i]?.role??env?.surfaces[s.material[1]?.toLowerCase()]]))
+  const role=s=>roles.get(s)
+  if(env?.infer)packet.environmentEvidence=evidence.filter(n=>n.role).map(({i,role,why,sources})=>
+    ({block:i+1,role,why,sources:[...sources]}))
   const lamps=slots.filter(s=>role(s)==='lamp'||s.key.endsWith('/paper')).slice(0,32)
   let seed
   const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
@@ -147,9 +222,33 @@ export function reconstructPass(packet){
         case 'stone':retain(8);break
         default:keep.push(...all)
       }
+      const site=evidence[index]
+      if(site?.pool){
+        // A shallow irregular patch, entirely inside the paving.
+        const ring=Array.from({length:12},(_,j)=>{
+          const a=j*PI/6,r=.2+random()*.13
+          return [x+cos(a)*w*r,y+sin(a)*l*r,z+h+.006]
+        })
+        const mid=[x,y,z+h+.006]
+        for(let j=0;j<12;j++)quad('#437e90',mid,ring[j],ring[(j+1)%12],mid,10)
+      }
+      if(site?.waterline!==undefined&&['wood','stone','bank'].includes(use)&&
+          site.waterline>=z&&site.waterline<z+h-.025){
+        const base=site.waterline
+        // Damp tide mark on vertical faces, aligned to the block's yaw.
+        const rim=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([u,v])=>
+          [x+u*(w/2+.004),y+v*(l/2+.004)])
+        const line=rim.map(p=>[...p,Math.min(z+h,base+.065+random()*.14)])
+        for(let j=0;j<4;j++){
+          const k=(j+1)%4
+          quad('#414536',[...rim[j],base],[...rim[k],base],line[k],line[j],5)
+        }
+      }
       // Reserve every remaining physical face and five sky panels first.
       if(keep.length+extra.length+remaining+5>4096){
         keep.length=kept;extra.length=start;keep.push(...all)
+        const record=packet.environmentEvidence?.find(e=>e.block===index+1)
+        if(record)record.deferred=true
       }else if(slot.pose[1]){
         const a=slot.pose[1]*PI/180
         for(const p of new Set(extra.slice(start).flatMap(f=>f.corners))){

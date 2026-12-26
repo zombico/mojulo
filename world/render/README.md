@@ -1,5 +1,17 @@
 # Mojulo native rendering · Studio and player
 
+## Phase 28 · Inferring environmental detail
+
+Create willow and switch Detail between Infer from surroundings and Assigned paints only. Apply each edit. Open Environment evidence in the renderer to see reasons and one-based supporting block numbers. Willowmere now has an empty paint map. To opt another greybox place in, add this entry to its constitution using its region name.
+
+    "environments": {
+      "Quay": {"season":"summer","density":"lush","seed":11,"infer":true,"surfaces":{}}
+    }
+
+Omitting infer preserves Phase 27. Explicit paint roles win. Use plain to suppress reconstruction for that paint. Movable blocks are excluded from automatic role assignment. The rules look for water below decks, green banks near water, rooted trunks, shoreline rocks, supported overhangs and warm fixtures. Other heuristics identify timber and paving. Vertical faces touching the water can acquire a tide mark. A neutral floor with four distinct raised neighbours at its edge midpoints and an open centre can show a rain puddle.
+
+These are visual approximations based on colour, proportions, orientation and contact tolerances. They cannot establish watertightness, simulate rainfall or identify arbitrary materials. The existing lamp approximation uses the inferred emitters. Geometry, laws and authoritative motion remain unchanged. Each projector retains one inference result across camera movements and recomputes it on slot or paint-map changes. Decorative geometry still rebuilds and the face budget can defer replacements.
+
 ## Phase 27 · Shared environments
 
 Run `mojulo-world ./tea create willow`. Learn greeting from Ren, visit Teahouse and return. In Studio or a standalone player, change the environment and apply the draft. The recipe digest, walkable surfaces, interactions and accumulated story remain independent of decorative faces.
