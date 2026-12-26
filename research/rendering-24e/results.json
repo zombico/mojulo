@@ -1,0 +1,106 @@
+{
+  "sr": {
+    "bilinear": {
+      "mae": 7.07175,
+      "revealStable": 9.138,
+      "revealChanged": 5.683
+    },
+    "discard": {
+      "mae": 3.980938,
+      "revealStable": 9.138,
+      "revealChanged": 5.683
+    },
+    "keep": {
+      "mae": 4.316125,
+      "revealStable": 2.36,
+      "revealChanged": 42.199
+    },
+    "notice": {
+      "mae": 3.905125,
+      "revealStable": 2.36,
+      "revealChanged": 5.683
+    },
+    "residual": {
+      "mae": 3.910563,
+      "revealStable": 2.789,
+      "revealChanged": 5.806
+    }
+  },
+  "vi1": {
+    "reset": {
+      "error": 0.177153,
+      "temporal": 0.165121,
+      "archivedSeconds": 14.69
+    },
+    "keep": {
+      "error": 0.114281,
+      "temporal": 0.042565,
+      "archivedSeconds": 24.08
+    }
+  },
+  "vi2": {
+    "cheap": {
+      "error": 0.132059,
+      "hiddenReturn": 0.122926,
+      "samePurchasesNoHistory": 0.168875
+    },
+    "drop": {
+      "error": 0.140253,
+      "hiddenReturn": 0.160874,
+      "samePurchasesNoHistory": 0.168615
+    },
+    "high": {
+      "error": 0.163642,
+      "hiddenReturn": 0.15843,
+      "samePurchasesNoHistory": 0.16047
+    },
+    "keep": {
+      "error": 0.138379,
+      "hiddenReturn": 0.147306,
+      "samePurchasesNoHistory": 0.169357
+    },
+    "reset": {
+      "error": 0.17085,
+      "hiddenReturn": 0.167045,
+      "samePurchasesNoHistory": 0.167045
+    }
+  },
+  "vi3": {
+    "keep": {
+      "error": 0.157659,
+      "returns": 0.165597,
+      "firstNorth": 0.123517
+    },
+    "reset": {
+      "error": 0.166711,
+      "returns": 0.171818,
+      "firstNorth": 0.118613
+    },
+    "prior": {
+      "error": 0.146761,
+      "returns": 0.153319,
+      "firstNorth": 0.116047
+    },
+    "uniform": {
+      "error": 0.15416,
+      "returns": 0.159664,
+      "firstNorth": 0.123491
+    },
+    "local": {
+      "error": 0.156774,
+      "returns": 0.164444,
+      "firstNorth": 0.122851
+    }
+  },
+  "gpu23": {
+    "poses": 109,
+    "repeats": 11,
+    "calls": 8422,
+    "tri": 30756092,
+    "cap": 45372618
+  },
+  "gpuPolicyReplays": [
+    26,
+    28
+  ]
+}

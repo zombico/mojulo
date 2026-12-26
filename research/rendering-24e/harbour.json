@@ -1,0 +1,38 @@
+{
+  "slide": {
+    "blind": {
+      "requests": 186000,
+      "wrong": 218337,
+      "mae": 9.91888
+    },
+    "guarded": {
+      "requests": 432913,
+      "wrong": 0,
+      "mae": 0
+    }
+  },
+  "reopen": {
+    "blind": {
+      "requests": 186000,
+      "wrong": 0,
+      "mae": 0
+    },
+    "guarded": {
+      "requests": 186000,
+      "wrong": 0,
+      "mae": 0
+    }
+  },
+  "turn": {
+    "blind": {
+      "requests": 186000,
+      "wrong": 490483,
+      "mae": 32.87027
+    },
+    "guarded": {
+      "requests": 744000,
+      "wrong": 0,
+      "mae": 0
+    }
+  }
+}

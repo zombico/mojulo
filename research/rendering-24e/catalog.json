@@ -1,0 +1,629 @@
+[
+  {
+    "archive": "Bellwater-15.zip",
+    "bytes": 9411174,
+    "sha256": "3a212883ebb32b98d7293a2bc72910fe4f0393403510d519d069ee6c8b98ed7f",
+    "members": 50,
+    "entry": "s15/pilot/SCAPESHIFT.md"
+  },
+  {
+    "archive": "Bellwater-16.zip",
+    "bytes": 3911800,
+    "sha256": "a774afa085ca9467fd0fe86fc6fa40e72ad382539f30da5df58de16c12859ea1",
+    "members": 58,
+    "entry": "s16/README.md"
+  },
+  {
+    "archive": "Bellwater-GPU-Source.zip",
+    "bytes": 992485,
+    "sha256": "2a392f6ccfbe0e5c7fcc6b25d52b62e9441c29cb9ddec6fdf80522ae6dfa12c1",
+    "members": 13,
+    "entry": "README.md"
+  },
+  {
+    "archive": "Benevolent-Shrine-0.1.zip",
+    "bytes": 4299361,
+    "sha256": "e8299e9b161351bfd647eab8d761a17b74548005623807e8de4905a326daae60",
+    "members": 6,
+    "entry": "README.md"
+  },
+  {
+    "archive": "Benevolent-Shrine-27.zip",
+    "bytes": 10847479,
+    "sha256": "41cd8cdf00287375be19ac8c0f2b8e303d761726342bd5f6d97a7828d917db0b",
+    "members": 36,
+    "entry": "README.md"
+  },
+  {
+    "archive": "Benevolent-Shrine-28.zip",
+    "bytes": 13454354,
+    "sha256": "e5c78edd008166455a3a25e8ca7d4b4059e380c2d0d1996ad8032d4d78b8492c",
+    "members": 40,
+    "entry": "README.md"
+  },
+  {
+    "archive": "Benevolent-Shrine-29.zip",
+    "bytes": 21716992,
+    "sha256": "95f0b0e8e8c683b9289595e12b3fb66d1e6bd4d40a392bbdbb429330056af907",
+    "members": 56,
+    "entry": "README.md"
+  },
+  {
+    "archive": "Benevolent-Shrine-30.zip",
+    "bytes": 13346517,
+    "sha256": "13ffcbc8e0a403257abb232ac1b04e03a4474f68540ace48f2f001f7936465ff",
+    "members": 41,
+    "entry": "README.md"
+  },
+  {
+    "archive": "Benevolent-Shrine-31.zip",
+    "bytes": 8861706,
+    "sha256": "d62970e48db5ef41661a838475cc842de6cdbfdcfac13a77f34b89e3d0043d6e",
+    "members": 80,
+    "entry": "README.md"
+  },
+  {
+    "archive": "Benevolent-Shrine-32.zip",
+    "bytes": 14967040,
+    "sha256": "adb45cf30a097165f9ff570aec3c753ed38ba7bfd83cd7100b417e5686395d6c",
+    "members": 66,
+    "entry": "README.md"
+  },
+  {
+    "archive": "Benevolent-Shrine-33.zip",
+    "bytes": 11370225,
+    "sha256": "0c108b2438f88a62e557262a6cd0c0e981785967d9cc53c0a1edca1d7845bb72",
+    "members": 69,
+    "entry": "README.md"
+  },
+  {
+    "archive": "Benevolent-Shrine-34.zip",
+    "bytes": 995676,
+    "sha256": "b7c8a34611d6d216c6f317ad8032245eea7f3394b02fb8d54445afdaea221588",
+    "members": 35,
+    "entry": "README.md"
+  },
+  {
+    "archive": "Benevolent-Shrine-35.zip",
+    "bytes": 1229458,
+    "sha256": "041843a47f305e24c939be83c304242e3237fa5e949f100d1f773caeb3cb9965",
+    "members": 48,
+    "entry": "README.md"
+  },
+  {
+    "archive": "Benevolent-Shrine-36.zip",
+    "bytes": 145642,
+    "sha256": "b82c37c82e87dd768811008d49d9aa1d678009335055623ce94f866e6800169c",
+    "members": 33,
+    "entry": "README.md"
+  },
+  {
+    "archive": "Benevolent-Shrine-37.zip",
+    "bytes": 139191,
+    "sha256": "07afd6c53a62b07bac8a38e5af687c5d7046a5efa3900f67e8a0d66f3e614069",
+    "members": 28,
+    "entry": "README.md"
+  },
+  {
+    "archive": "Benevolent-Shrine-38.zip",
+    "bytes": 314407,
+    "sha256": "6e822dca86267b71de9e399e82ba23cd1bae17eba8e3c5f11dfda75fad69c877",
+    "members": 42,
+    "entry": "README.md"
+  },
+  {
+    "archive": "Benevolent-Shrine-39-41.zip",
+    "bytes": 464391,
+    "sha256": "d1919d38b93671a1a2222531b713ecdcb1fdfb92ef214083a5153a456414890f",
+    "members": 66,
+    "entry": "README.md"
+  },
+  {
+    "archive": "Benevolent-Shrine-Core.zip",
+    "bytes": 308354,
+    "sha256": "008fc32c56ecfa5abbedb2c4b81ec8a4304311cfe40dd435838c6cf484c2e2b1",
+    "members": 66,
+    "entry": "README.md"
+  },
+  {
+    "archive": "Catapult-GPU-01-Source.zip",
+    "bytes": 8690028,
+    "sha256": "4f8ec35c11b404d0abc997b97937ea55ca0e68be1f5bb22f273377b6dd244fbb",
+    "members": 110,
+    "entry": "README.md"
+  },
+  {
+    "archive": "Catapult-GPU-02.zip",
+    "bytes": 12543195,
+    "sha256": "1217259786f765b8ffbc02b9d5bae2cd98e9df339e7c77b2fbb1ec48dfc68b99",
+    "members": 143,
+    "entry": "README.md"
+  },
+  {
+    "archive": "Catapult-GPU-03.zip",
+    "bytes": 13472748,
+    "sha256": "f857a88d3e40b1a909ffd649f3f88238f10b54bfb8da105679528dde89a947cb",
+    "members": 84,
+    "entry": "README.md"
+  },
+  {
+    "archive": "Catapult-GPU-04.zip",
+    "bytes": 11701734,
+    "sha256": "9b5bff774f4d2f1f536d5f945d67c89d983c2858e8d88fc89b546450f5992d9d",
+    "members": 90,
+    "entry": "README.md"
+  },
+  {
+    "archive": "Catapult-GPU-05.zip",
+    "bytes": 1159304,
+    "sha256": "0a18f87ab81fd35570b9e9a641e5cc9b2613eea8b3d650dd52c46d8c6b35a273",
+    "members": 55,
+    "entry": "README.md"
+  },
+  {
+    "archive": "Catapult-GPU-06.zip",
+    "bytes": 14799223,
+    "sha256": "75e77687509168bd03fff3bd037055a80b72169396ff80361a4f091fb428ac55",
+    "members": 86,
+    "entry": "README.md"
+  },
+  {
+    "archive": "Catapult-GPU-07.zip",
+    "bytes": 48305772,
+    "sha256": "05572dddf215e03bca09be0db0ffe666a897096a0f4eec0e0139f2fe31effb07",
+    "members": 116,
+    "entry": "README.md"
+  },
+  {
+    "archive": "Catapult-GPU-08.zip",
+    "bytes": 61429363,
+    "sha256": "15a4fd266c511085157c4d3d4e84975ce8004b139d7a6a6f5cf8477a005400ea",
+    "members": 140,
+    "entry": "README.md"
+  },
+  {
+    "archive": "Catapult-GPU-09.zip",
+    "bytes": 73977118,
+    "sha256": "6daaa4fdfb4fe910c11cb5385f4ac04033f7a74cadae08c739821117ae0c464d",
+    "members": 155,
+    "entry": "README.md"
+  },
+  {
+    "archive": "Catapult-GPU-10.zip",
+    "bytes": 72414545,
+    "sha256": "14a00c138f71556cfef1fd686e158d4ad6a813bd30ecc695c7214405e2a2ebbb",
+    "members": 172,
+    "entry": "README.md"
+  },
+  {
+    "archive": "Catapult-GPU-11.zip",
+    "bytes": 84625919,
+    "sha256": "601dfe67a5af10b0397f71283ae2e5bd833fc8640174596eb479c8acabd1f0a2",
+    "members": 187,
+    "entry": "README.md"
+  },
+  {
+    "archive": "Catapult-GPU-12.zip",
+    "bytes": 67704802,
+    "sha256": "01e8de62a9daadc975e34f7cb68eb7275c46b53928295e595627d823770cf776",
+    "members": 172,
+    "entry": "README.md"
+  },
+  {
+    "archive": "Catapult-GPU-13.zip",
+    "bytes": 51395593,
+    "sha256": "4678e8bb68353ca623eb1abc833d34a4a0503e732118087507d33af8cf612ceb",
+    "members": 139,
+    "entry": "README.md"
+  },
+  {
+    "archive": "Catapult-GPU-14.zip",
+    "bytes": 98830125,
+    "sha256": "a299aa847ea1b441d9d1e9bcda0293779c3c661b11c6ba8d3a8c4aae887ef7c8",
+    "members": 205,
+    "entry": "README.md"
+  },
+  {
+    "archive": "Catapult-GPU-15.zip",
+    "bytes": 92813983,
+    "sha256": "e250ed8893d53a94fc1afd967d9ecbf4b69290cb5c4fcf83b0417794d7389001",
+    "members": 241,
+    "entry": "README.md"
+  },
+  {
+    "archive": "Catapult-GPU-16.zip",
+    "bytes": 128741245,
+    "sha256": "822b047f423c470deaac96e916538a9c53a01c73de4951ba139d976fc91c7afb",
+    "members": 263,
+    "entry": "README.md"
+  },
+  {
+    "archive": "Catapult-GPU-17.zip",
+    "bytes": 128355195,
+    "sha256": "c93266241fb79c9e086fce4784374b25c004b6d676a48f3d2abeeb87bdb4b266",
+    "members": 235,
+    "entry": "README.md"
+  },
+  {
+    "archive": "Catapult-GPU-18.zip",
+    "bytes": 109763255,
+    "sha256": "e0665dc8ab2a580b52796a6ee49f244d41eed7a547979cb75a20ff3936f99462",
+    "members": 205,
+    "entry": "README.md",
+    "lineage": {
+      "reference/view.js": "27c81748ac1b18719c56ad62460367be225ce0894af58e83daf6b5588d3b041d",
+      "reference/surface.js": "48518d79fc96267f0479ede0f62efdf576a6841041361fbf8b04898b1df522f4",
+      "candidate/view.js": "103763998f6e2255d4066639387c4142b6eb7049a2559324bae9384672f91acb",
+      "candidate/surface.js": "0f7347100703cb05eee00c1238a4e97268b08c1098ee48429ae5be103fbd9e73"
+    }
+  },
+  {
+    "archive": "Catapult-GPU-19.zip",
+    "bytes": 93226976,
+    "sha256": "cb1dd58e54a58ef3459352c3872ba2fc18a4f7030db87ef06956c40ef57f8cc8",
+    "members": 177,
+    "entry": "README.md",
+    "lineage": {
+      "reference/view.js": "103763998f6e2255d4066639387c4142b6eb7049a2559324bae9384672f91acb",
+      "reference/surface.js": "0f7347100703cb05eee00c1238a4e97268b08c1098ee48429ae5be103fbd9e73",
+      "candidate/view.js": "ae44409008b7ad5ecef20b5ef720b5b38e73be0c1ec3c293e0778b89d5442559",
+      "candidate/surface.js": "6080a60cdb50a1205bc7ab40f0270aa80f87081982f0d8218e9993c0e10ed984"
+    }
+  },
+  {
+    "archive": "Catapult-GPU-20.zip",
+    "bytes": 145156950,
+    "sha256": "eaceb7d91563bf87f36423bd95cf34cb53e3e800e2eb2ce337056589eb79b71a",
+    "members": 317,
+    "entry": "README.md",
+    "lineage": {
+      "reference/view.js": "ae44409008b7ad5ecef20b5ef720b5b38e73be0c1ec3c293e0778b89d5442559",
+      "reference/surface.js": "6080a60cdb50a1205bc7ab40f0270aa80f87081982f0d8218e9993c0e10ed984",
+      "candidate/view.js": "9a9ddf4ad228264f8de1ab8ed5d242cc7b9b06a8a2d0f8887c3faf6976a884a8",
+      "candidate/surface.js": "c7272a98e7f27c00b38d0077fd0d451c68a0febf009834d982c720139c5d6f61"
+    }
+  },
+  {
+    "archive": "Catapult-GPU-21.zip",
+    "bytes": 112208969,
+    "sha256": "2858313ba7f6e72ea07abcb5121c46caf065cdd7c176ab80c798ed529d96bb5a",
+    "members": 265,
+    "entry": "README.md",
+    "lineage": {
+      "reference/view.js": "9a9ddf4ad228264f8de1ab8ed5d242cc7b9b06a8a2d0f8887c3faf6976a884a8",
+      "reference/surface.js": "c7272a98e7f27c00b38d0077fd0d451c68a0febf009834d982c720139c5d6f61",
+      "candidate/view.js": "497351cf09c511b27e068f6914c2113ab96e9d8ee5517f9938c76b1e9ed8619b",
+      "candidate/surface.js": "55c578d15f6ab07f14b69157eb0e47417ad5b1318021c4e2068ef8d60accd07a"
+    }
+  },
+  {
+    "archive": "Catapult-GPU-22.zip",
+    "bytes": 126433582,
+    "sha256": "9d869c6eed072559196eb608940fc8aa52e3ca6943094ee2a4cbae8ea871bebb",
+    "members": 332,
+    "entry": "README.md",
+    "lineage": {
+      "reference/view.js": "497351cf09c511b27e068f6914c2113ab96e9d8ee5517f9938c76b1e9ed8619b",
+      "reference/surface.js": "55c578d15f6ab07f14b69157eb0e47417ad5b1318021c4e2068ef8d60accd07a",
+      "candidate/view.js": "f67a19d227ef9fd86a9c222957587f87b57184d5699e2ee4d9d3dd07fb64db8b",
+      "candidate/surface.js": "5304380f5c4ffba81b279966fd4e3a98ae6b6ca3fe9cf413751b626f60c3135c"
+    }
+  },
+  {
+    "archive": "Catapult-GPU-23.zip",
+    "bytes": 123672863,
+    "sha256": "444413e74d344f59184935440de99c8c2e4926c25e54f435186eec2ea859ce2f",
+    "members": 269,
+    "entry": "README.md",
+    "lineage": {
+      "reference/view.js": "497351cf09c511b27e068f6914c2113ab96e9d8ee5517f9938c76b1e9ed8619b",
+      "reference/surface.js": "55c578d15f6ab07f14b69157eb0e47417ad5b1318021c4e2068ef8d60accd07a",
+      "candidate/view.js": "faaf2675ed337e851b737a471b5d5afd85383a3d3bcd14dc6ddf004ebd7eaa94",
+      "candidate/surface.js": "175a540b0c8e0ac6f42ffefe6fc960fb4e1691e00153469fded03d50ff1949cd"
+    }
+  },
+  {
+    "archive": "Catapult-GPU-26.zip",
+    "bytes": 3671,
+    "sha256": "9c2aac09d907afe97a65ddc651363e62b5dafebf54770e2b30fb06557597810f",
+    "members": 2,
+    "entry": "result26.txt"
+  },
+  {
+    "archive": "Catapult-GPU-28.zip",
+    "bytes": 3400105,
+    "sha256": "2ef9a822d4022e9e96da42bcf721ae73edc0f5e7d80ef9afa18fc5f9a1648daf",
+    "members": 9,
+    "entry": "results.txt"
+  },
+  {
+    "archive": "Catapult-SR-01.zip",
+    "bytes": 10962624,
+    "sha256": "2d5646200c50f829224ba59cc1ddc8004b344dc716b8d2f39d8a2fc1f0bf0387",
+    "members": 38,
+    "entry": "README.txt"
+  },
+  {
+    "archive": "Digital-Sand-01-Source.zip",
+    "bytes": 17570118,
+    "sha256": "7f3abcc6946b50eb068d3e9feb37a3ef2456eb314f060e31f7c670ea443f49f9",
+    "members": 75,
+    "entry": "README.md"
+  },
+  {
+    "archive": "Digital-Sand-Source.zip",
+    "bytes": 2880786,
+    "sha256": "26756191ea819e193fb28031ed139a3fc119eef17fb8f75292154e1549acb8b8",
+    "members": 34,
+    "entry": "README.md"
+  },
+  {
+    "archive": "Mojulo-Research-Handoff.zip",
+    "bytes": 28179142,
+    "sha256": "8e0359ca42cd1bc415c7297363c3e332873291e1b9b3c9751926c2d4d1833c83",
+    "members": 51,
+    "entry": "README.md"
+  },
+  {
+    "archive": "Mojulo-World-Engine-0.1.zip",
+    "bytes": 182431,
+    "sha256": "d19a4678a6efb7d57cedc40f22cc9a4322730a98fab62069c383fd9fa6047850",
+    "members": 35,
+    "entry": "README.md"
+  },
+  {
+    "archive": "Shrine-05.zip",
+    "bytes": 111114,
+    "sha256": "56cb73b3eef278a6dfe2ed73d96e18a22ee3e61b71c5ac1c2478b845337ad195",
+    "members": 13,
+    "entry": "Axis-Mundi.md"
+  },
+  {
+    "archive": "Shrine-06.zip",
+    "bytes": 208639,
+    "sha256": "04acaf66e4d4409362f400296afbdd9490e2297a8aa5893dd4091ce7802e9264",
+    "members": 19,
+    "entry": "README.md"
+  },
+  {
+    "archive": "Shrine-06(1).zip",
+    "bytes": 749182,
+    "sha256": "533f1214ef643b4a78d1de2de5d32043e4bbf17a33c87799d75cbd839f19154c",
+    "members": 10,
+    "entry": "Shrine-06.md"
+  },
+  {
+    "archive": "Shrine-07.zip",
+    "bytes": 624782,
+    "sha256": "0b6d52b2bb5ba1f65de75e5b2e31fae27f8e9d519390fa962424b8553d577d16",
+    "members": 16,
+    "entry": "Shrine-07.md"
+  },
+  {
+    "archive": "Shrine-08.zip",
+    "bytes": 7981511,
+    "sha256": "18fa107e8208701001432df525c47ee3d04831734a3e0d7a45a9f9a9f5bfdbc7",
+    "members": 18,
+    "entry": "README.md"
+  },
+  {
+    "archive": "Shrine-09.zip",
+    "bytes": 7991806,
+    "sha256": "327a157a8fd0b3ca0792baba62c8a605c6b7e9e342e7d6677d00db502a88e552",
+    "members": 38,
+    "entry": "s09/Shrine-09.md"
+  },
+  {
+    "archive": "Shrine-10.zip",
+    "bytes": 16096849,
+    "sha256": "b8af049375274e3b6b53ee74930e5d53737cf7b3ca20a86c2097e67ea7b8b752",
+    "members": 48,
+    "entry": "s10/README.md"
+  },
+  {
+    "archive": "Shrine-11.zip",
+    "bytes": 7989213,
+    "sha256": "7594ee9fb36a909841fbee6aae9869e288473e91cae5dd4da99991a254e6f3ea",
+    "members": 25,
+    "entry": "s11/README.md"
+  },
+  {
+    "archive": "Shrine-12.zip",
+    "bytes": 16969,
+    "sha256": "93ea8a7a5f22c7d1e2bf2795a619352a291bdbafbe1fad113dcafb4818edcb9c",
+    "members": 18,
+    "entry": "s12/README.md"
+  },
+  {
+    "archive": "Shrine-13.zip",
+    "bytes": 17576,
+    "sha256": "37644dda4076711c36e77aba53108bbf18c58085795f535c19467ee703da8d37",
+    "members": 15,
+    "entry": "s13/README.md"
+  },
+  {
+    "archive": "Shrine-14.zip",
+    "bytes": 110785,
+    "sha256": "09bdc086088ab078547f660a08811851f38228ad8025f6771ba05b57c9af3f48",
+    "members": 21,
+    "entry": "s14/README.md"
+  },
+  {
+    "archive": "Shrine-17.zip",
+    "bytes": 82753,
+    "sha256": "c12c7812486781a5412510fef45034bc6985fd40004e439a000d1e82a8bc612c",
+    "members": 44,
+    "entry": "s17/README.md"
+  },
+  {
+    "archive": "Shrine-18.zip",
+    "bytes": 5536352,
+    "sha256": "a9425de428722dc6a399dc25f85a8e08a63e7064ad31c812f2a21ff87612c338",
+    "members": 36,
+    "entry": "README.md"
+  },
+  {
+    "archive": "Shrine-19.zip",
+    "bytes": 3434082,
+    "sha256": "5e22fd1ccc1ab030fd2f04ed0f11ef9d137adea6dcd5efd687e2d7241243fe86",
+    "members": 47,
+    "entry": "README.md"
+  },
+  {
+    "archive": "Shrine-20.zip",
+    "bytes": 3239547,
+    "sha256": "6d9ea5d82d4eb9990cb7bd5e139718223811da51798c47da2c46c04dea9488ef",
+    "members": 38,
+    "entry": "README.md"
+  },
+  {
+    "archive": "Shrine-21.zip",
+    "bytes": 2026333,
+    "sha256": "1fb908cb3d944bc72fa0cd7822bc8601da7b3f2c9b6351b9e7100fa125fbe5ff",
+    "members": 45,
+    "entry": "README.md"
+  },
+  {
+    "archive": "Shrine-22.zip",
+    "bytes": 1287638,
+    "sha256": "963d5e173e16f622664e329a48b5050f377b88bd6df6bf3251a84db5a246665a",
+    "members": 124,
+    "entry": "README.md"
+  },
+  {
+    "archive": "Shrine-23.zip",
+    "bytes": 74239,
+    "sha256": "aa885bdebf0071fd03549bf80ae0f5c48aece4e19f92af8a9ce42cf15e75f87a",
+    "members": 40,
+    "entry": "README.md"
+  },
+  {
+    "archive": "Shrine-24.zip",
+    "bytes": 68794,
+    "sha256": "3af0d4e11b39dc2089f51b34b523a46e50b4637804187a41930d35373383e6d1",
+    "members": 30,
+    "entry": "README.md"
+  },
+  {
+    "archive": "Shrine-25.zip",
+    "bytes": 317364,
+    "sha256": "6b5432eb77ce916da8806d831ebd4d1006bf70dcda70216eb01101ed1fe9f486",
+    "members": 50,
+    "entry": "README.md"
+  },
+  {
+    "archive": "Shrine-26.zip",
+    "bytes": 43624,
+    "sha256": "f1a7f21b8ec1ee2bcac02a2416acdbb57631b6e415e18c8fdfaffee3d86417fa",
+    "members": 21,
+    "entry": "README.md"
+  },
+  {
+    "archive": "Shrine-GPU-01-Source.zip",
+    "bytes": 3903862,
+    "sha256": "1f5fd543bf319997330e5c36a540585a3aaafd3dee3e05367b1290e034bb947d",
+    "members": 33,
+    "entry": "README.md"
+  },
+  {
+    "archive": "Shrine-GPU-02-Source.zip",
+    "bytes": 14440140,
+    "sha256": "52265fefb81699696f9f7cb62e4d851dd66ab81a2f95080e671eafb5289df548",
+    "members": 33,
+    "entry": "README.md"
+  },
+  {
+    "archive": "Shrine-GPU-03-Source.zip",
+    "bytes": 18340678,
+    "sha256": "62fa6b8348764cc810893bb6814066359c6114e8d66382096e197c4f99a1ea00",
+    "members": 61,
+    "entry": "README.md"
+  },
+  {
+    "archive": "Shrine-GPU-04-Source.zip",
+    "bytes": 31788069,
+    "sha256": "8fb545c323a193b832db85610fa5ff41c7164400c7168762ac58838b7a3c07eb",
+    "members": 72,
+    "entry": "NOTES.md"
+  },
+  {
+    "archive": "Shrine-GPU-05-Source.zip",
+    "bytes": 36169791,
+    "sha256": "d36065f834bf183de51ffde5b9b0b83a7434ce1092368267e2b95d1fefd797c0",
+    "members": 68,
+    "entry": "README05.md"
+  },
+  {
+    "archive": "Stillwater-Source.zip",
+    "bytes": 9460694,
+    "sha256": "c6da55ca09e1615bec30de1315839cd89ef33d119534e148e8c7432c2b5423db",
+    "members": 91,
+    "entry": "stills/README.txt"
+  },
+  {
+    "archive": "The-Sunwell-Source.zip",
+    "bytes": 628967,
+    "sha256": "83b6de9f524fb7be91b4f4eea9dff1192b984241e3183acf77f50fb1a62e054a",
+    "members": 9,
+    "entry": "README.md"
+  },
+  {
+    "archive": "Virtual-Illumination-01.zip",
+    "bytes": 3127435,
+    "sha256": "797486f65cbfcf9690019836fc1e60668f5562ea1ac83f46a933663519cce16c",
+    "members": 19,
+    "entry": "README.md"
+  },
+  {
+    "archive": "Virtual-Illumination-02.zip",
+    "bytes": 3148229,
+    "sha256": "478662c03f4098590fcf1491eb2bf97208037371d9e94c0a8821e6d8add48671",
+    "members": 28,
+    "entry": "README.md"
+  },
+  {
+    "archive": "Virtual-Illumination-03.zip",
+    "bytes": 3227224,
+    "sha256": "f92a91e43e46a50634f166eb6765c1e9965b1599d16472d7a2001b387252e3b3",
+    "members": 47,
+    "entry": "README.md"
+  },
+  {
+    "archive": "White-Thread-source.zip",
+    "bytes": 8289,
+    "sha256": "0f0afff34923322ef633a9ada4271f4eea055b4d42eeeee31ab00f5dace7ef65",
+    "members": 7,
+    "entry": "README.txt"
+  },
+  {
+    "archive": "World-Tree-01.zip",
+    "bytes": 400414,
+    "sha256": "0648f664b1f2ee977c366cd226396636567aabef8cbbea2db37db3f7fd45b037",
+    "members": 74,
+    "entry": "README.md"
+  },
+  {
+    "archive": "World-Tree-02.zip",
+    "bytes": 241143,
+    "sha256": "60fe1f3b60e091a292578236135f968a13ff2611073aa02769eb5c407d7906a8",
+    "members": 31,
+    "entry": "README.md"
+  },
+  {
+    "archive": "World-Tree-03.zip",
+    "bytes": 338995,
+    "sha256": "4c3639d863167316a70aaac71f57cd6a14276271aa86b779be8eeef766bb95b5",
+    "members": 55,
+    "entry": "README.md"
+  },
+  {
+    "archive": "Latchwater.html",
+    "bytes": 18680,
+    "sha256": "900e7fabb04f7255f2dcd4f9d5ef80a4a5675b86a836203aae07b2a88fddd440"
+  },
+  {
+    "archive": "Shrine-GPU-06.html",
+    "bytes": 7794946,
+    "sha256": "05fce1fdc925392a73eb6e7c3d5537d74222258324b1fd4c6c7dabcdbe167f36"
+  }
+]

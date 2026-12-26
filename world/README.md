@@ -1,5 +1,7 @@
 # Prime World runtime
 
+[Phase 24E · Rendering research and reconstruction tests](../research/rendering-24e/README.md) examines what can be retained when a world changes.
+
 [Phase 24D · Benevolent Shrine](SHRINE.md) builds a playable harbour from its constitution. Run `node world/cli.mjs ./haven create shrine` or choose **Harbour · Benevolent Shrine** in Studio.
 
 [Phase 24A rendering recovery](../research/rendering-24a/README.md) replays the resident harbour through the recovered Shrine and Digital Sand code with Three.js imports blocked.
