@@ -38,6 +38,8 @@ async function run(root, {op, ref, template, definition, tick, revision, action,
   if (existsSync(dir) && !lstatSync(dir).isDirectory()) throw Error('Invalid world directory')
   if(['reach','slide'].includes(action?.op)&&!api.actionNames?.includes('slide'))
     throw Error('Upgrade @mojulo/world-runtime to alpha.19 for resident interaction.')
+  if(definition?.agency&&!api.reciprocity)
+    throw Error('Upgrade @mojulo/world-runtime to alpha.21 for reciprocal decisions.')
   const supportsTeam=api.actionNames?.includes('recruit')
   const weighted=m=>m?.kind==='greybox'&&Array.isArray(m.blocks)&&m.blocks.some(b=>b?.massKg!==undefined)
   const needsTeam=d=>Object.values(d?.recipes??{}).some(pin=>weighted(pin?.manifest))
@@ -50,6 +52,8 @@ async function run(root, {op, ref, template, definition, tick, revision, action,
   const world = op === 'create'
     ? api.createWorld(dir, definition ?? fromTemplate(api,template??'harbour'))
     : api.openWorld(dir)
+  if(world.constitution.agency&&!api.reciprocity)
+    throw Error('Upgrade @mojulo/world-runtime to alpha.21 for reciprocal decisions.')
   if(!supportsTeam&&needsTeam(world.constitution))
     throw Error('Upgrade @mojulo/world-runtime to alpha.20 before using a weighted save.')
   if(!supportsSpace&&needsSpace(world.constitution))

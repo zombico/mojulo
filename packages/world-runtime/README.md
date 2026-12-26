@@ -4,7 +4,7 @@ An ESM library for trusted local Node.js applications. Requires Node 24 or later
 
 Install the local archive from your project directory.
 
-    npm install --offline ./mojulo-world-runtime-4.0.0-alpha.20.tgz
+    npm install --offline ./mojulo-world-runtime-4.0.0-alpha.21.tgz
 
 Save this example as start.mjs and run node start.mjs once in a new directory.
 
@@ -481,3 +481,51 @@ cardinal directions. Read the offered direction before acting. A helper
 who becomes dormant cannot contribute. The helper appears at that stance
 during the shared grip. No independent movement simulation runs between
 turns. Loads above the combined capacity remain blocked.
+
+## Phase 22 · Reciprocal agency (alpha.21)
+
+Choose **Harbour · Mutual aid** in Studio or create a fresh example from
+the terminal. This sequence lets Iva hear Ren's answers before and after
+Bea takes the watch and Iva draws water.
+
+    mojulo-world port create reciprocal
+    mojulo-world port learn Ren signals
+    mojulo-world port move 0 -1
+    mojulo-world port reach 8
+    mojulo-world port slide 8 east
+    mojulo-world port recruit 8 Ren
+    mojulo-world port recruit 8 Ren
+    mojulo-world port spin 1
+    mojulo-world port reach 8
+    mojulo-world port recruit 8 Ren
+    mojulo-world port slide 8 east
+    mojulo-world port walk Tower
+
+The recruit action asks. Check `state.context.space.reply` for the answer,
+`replies` for local history and `assist` for a currently available partner.
+A physically impossible request is blocked. An eligible request spends one
+shared turn and keeps the grip. A refusal spends no helper gas. Work,
+waiting or changing bodies releases the grip. Ask again after reaching.
+A helper who falls asleep or takes duty before the push cannot contribute.
+
+The optional constitution field `agency` maps inhabitants to personal
+budgets and initial trust. For example, use
+`{"Ren":{"gas":4,"reserve":1,"trust":{"Iva":0}}}`. Gas is an integer from
+0 to 24. Reserve is between zero and the budget. Directed trust runs from
+−3 to +3. Defaults are six gas, one reserved and neutral trust.
+
+Each completed commons work turn, joining and pushing costs the helper
+one unit of that personal budget when evaluating future requests. No
+second world turn is charged. Two turns must remain in the world and two
+personal units above the reserve. Active duties and empty supplies take
+priority. Trust increases by one per successful delivery from the requester
+and decreases by one per delivery or completed joint push given in return.
+With less than half a household reserve, helping requires a positive balance.
+Otherwise neutral suffices. Repeated requests never count as favours.
+Current supplies come from replaying the same commons as autonomous work.
+
+Responses record the conditions before the turn, so the watch can change
+as Ren answers. Editing a recipe starts a fresh local interaction history.
+Personal spending and exchanges continue across places and revisions.
+Phase 21 saves retain their completed moves. Open them with this runtime
+and export again to use the new choices in standalone HTML.

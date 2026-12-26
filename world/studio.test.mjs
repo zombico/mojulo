@@ -70,7 +70,7 @@ try {
     assert.ok(button&&!button.disabled,label+' '+quay.status.textContent)
     await button.onclick()
   }
-  for(const label of ['Learn signals','Move North','Reach for Crate','Slide Crate west','Recruit Ren','Slide Crate west with Ren','Walk to Tower'])await dockAction(label)
+  for(const label of ['Learn signals','Move North','Reach for Crate','Slide Crate west','Ask Ren for help','Slide Crate west with Ren','Walk to Tower'])await dockAction(label)
   assert.equal(quay.where.textContent,'Iva at Tower')
   let agent=await primeWorldHandler({op:'create',ref:'helper',definition})
   for(const action of [{op:'learn',skill:'signals',from:'Ren'},{op:'move',x:0,y:-1},
@@ -80,6 +80,16 @@ try {
   }
   assert.equal(agent.state.context.space.paths[0].blocked,null)
   assert.deepEqual((await (await post({op:'open',ref:'helper'})).json()).state.context.recipe.blocks[7].at,[.85,0,0])
+  const lean={...definition,agency:{Ren:{gas:2,reserve:1,trust:{Iva:3}}}}
+  let low=await primeWorldHandler({op:'create',ref:'low',definition:lean})
+  for(const action of [{op:'move',x:0,y:-1},{op:'reach',block:8},{op:'slide',block:8,direction:'east'},
+    {op:'recruit',block:8,who:'Ren'}]){
+    low=await primeWorldHandler({op:'act',ref:'low',revision:low.revision,tick:low.tick,action})
+  }
+  assert.equal(low.state.context.space.reply.decision,'gas')
+  const refusal=await page(route+'?ref=low')
+  assert.match(refusal.facts.textContent,/gas for my own work/)
+  assert.ok(!low.state.context.space.assist)
   const p=await page(route)
   p.name.value='harbour'
   await p.create.onsubmit({preventDefault(){}})

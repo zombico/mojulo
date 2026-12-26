@@ -6,15 +6,34 @@ import ferry from './ferry.json' with {type:'json'}
 import wharf from './wharf.json' with {type:'json'}
 import school from './school.json' with {type:'json'}
 import settlement from './settlement.json' with {type:'json'}
+import detailed from './detailed-harbour.json' with {type:'json'}
 import harbour from './harbour.json' with {type:'json'}
 import {primeWorld} from './constitution.mjs'
 import {templateNames} from '../control/lib/world/catalogue.mjs'
 
-const definitions={harbour,prime:primeWorld(),living:settlement,school,wharf,ferry,commons,market,workshop,inheritance}
+// The same harbour with a heavy load and a watch that changes hands.
+// The package audit checks this pinned digest against the actual blocks.
+const cargo=structuredClone(detailed)
+Object.assign(cargo.blocks[7],{massKg:80,at:[0,0,0]})
+const reciprocal={
+  ...harbour,
+  inhabitants:{...harbour.inhabitants,Iva:{at:'Quay',has:['draw']}},
+  capabilities:[...harbour.capabilities,'draw'],
+  recipes:{Quay:{ref:'shared-quay',kind:'greybox',manifest:cargo,
+    digest:'sha256:dab1412958510bf97e2d27ea0e09d68730eef4a2e0cf8dbd9b4ec0b66b1e09d1'}},
+  agency:{Ren:{gas:4,reserve:1,trust:{Iva:0}}},
+  time:{sun:{phases:['Dawn','Day','Dusk'],every:5},moons:{},
+    wake:{Bea:{clock:'Sun',during:['Day','Dusk']}},duties:{Watch:['Bea','Ren']}},
+  cosmos:{at:'Quay',
+    households:{Iva:{need:'Bread',capacity:3,start:3},Ren:{need:'Water',capacity:3,start:0}},
+    trades:{DrawWater:{skill:'draw',makes:'Water',when:null}}}
+}
+const definitions={harbour,reciprocal,prime:primeWorld(),living:settlement,school,wharf,ferry,commons,market,workshop,inheritance}
 export function templateWorld(name){
   if(!templateNames.includes(name)||!Object.hasOwn(definitions,name))throw Error('Unknown world template')
   return structuredClone(definitions[name])
 }
+export const reciprocalWorld=()=>templateWorld('reciprocal')
 export const harbourWorld=()=>templateWorld('harbour')
 export const livingWorld=()=>templateWorld('living')
 export const schoolWorld=()=>templateWorld('school')

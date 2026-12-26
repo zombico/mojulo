@@ -1,3 +1,4 @@
+import {validateAgency} from './agency.mjs'
 import {validateRecipes} from './recipes.mjs'
 import {validateCosmos,keepWork} from './cosmos.mjs'
 import {validateAttention} from './attention.mjs'
@@ -29,12 +30,13 @@ function shape(obj, keys) {
 export function constitute(input) {
   const d = JSON.parse(JSON.stringify(input))
   const timed=Object.hasOwn(d,'time')
-  shape(d,[...(Object.hasOwn(d,'recipes')?['recipes']:[]),...Object.keys(primeWorld()),...(Object.hasOwn(d,'cosmos')?['cosmos']:[]),...(Object.hasOwn(d,'attention')?['attention']:[]),...(Object.hasOwn(d,"embodiment")?["embodiment"]:[]),...(timed?['time']:[]),...(Object.hasOwn(d,'inquiries')?['inquiries']:[])])
+  shape(d,[...(Object.hasOwn(d,'agency')?['agency']:[]),...(Object.hasOwn(d,'recipes')?['recipes']:[]),...Object.keys(primeWorld()),...(Object.hasOwn(d,'cosmos')?['cosmos']:[]),...(Object.hasOwn(d,'attention')?['attention']:[]),...(Object.hasOwn(d,"embodiment")?["embodiment"]:[]),...(timed?['time']:[]),...(Object.hasOwn(d,'inquiries')?['inquiries']:[])])
   const {regions,links,resident,inhabitants,capabilities,teachers,laws,edition}=d
   requireValid(['long','short'].includes(edition),'edition')
   for (const map of [regions,inhabitants])
     requireValid(map && typeof map==='object' && !Array.isArray(map) && list(Object.keys(map)), 'IDs')
   validateRecipes(d)
+  validateAgency(d)
   const kinds=Object.values(regions)
   requireValid(kinds.every(k=>typeof k==='string'),'kind')
   const native=kinds.filter(k=>k!=='place')

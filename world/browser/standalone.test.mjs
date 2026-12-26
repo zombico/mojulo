@@ -130,7 +130,7 @@ if(process.argv[3]==='studio'){
   for(const label of ['Move North','Reach for Crate','Slide Crate east'])await heavy.click(label)
   assert.match(heavy.nodes.captions.textContent,/Needs help/)
   const tired=await play(await heavy.save())
-  await tired.click('Recruit Ren')
+  await tired.click('Ask Ren for help')
   const team=await play(await tired.save())
   assert.match(team.nodes.captions.textContent,/Ren joined/)
   const joined=importWorld(join(root,'joined'),await team.save())
@@ -142,6 +142,27 @@ if(process.argv[3]==='studio'){
   assert.equal(landed.current.context.space.paths[0].blocked,null)
   assert.equal(landed.current.context.space.effort.who,'Ren')
   console.log('PASS offline effort, recruitment, shared move and return')
+  const social=returnedPin.constitution
+  social.agency={Ren:{gas:4,reserve:1,trust:{Iva:0}}}
+  social.time={sun:{phases:['Dawn','Day'],every:7},moons:{},wake:{Bea:{clock:'Sun',during:['Day']}},duties:{Watch:['Bea','Ren']}}
+  social.capabilities.push('draw')
+  social.inhabitants.Iva.has.push('draw')
+  social.cosmos={at:'Quay',households:{Iva:{need:'Bread',capacity:3,start:3},Ren:{need:'Water',capacity:3,start:0}},
+    trades:{DrawWater:{skill:'draw',makes:'Water',when:null}}}
+  returnedPin.edit(social)
+  const port=await play(exportHTML(join(root,'pin-return')))
+  for(const label of ['Move North','Reach for Crate','Slide Crate east','Ask Ren for help'])await port.click(label)
+  assert.match(port.nodes.captions.textContent,/Watch duty/)
+  await port.click('Ask Ren for help')
+  assert.match(port.nodes.captions.textContent,/need Water/)
+  const resume=await play(await port.save())
+  for(const label of ['Step one turn','Reach for Crate','Ask Ren for help'])await resume.click(label)
+  assert.match(resume.nodes.captions.textContent,/You helped me/)
+  for(const label of ['Slide Crate east with Ren','Walk to Tower','Walk to Quay'])await resume.click(label)
+  const helped=importWorld(join(root,'reciprocal'),await resume.save())
+  assert.deepEqual(helped.current.context.space.replies.map(x=>x.decision),['duty','need','accept'])
+  assert.equal(helped.current.context.space.reply.remaining,2)
+  console.log('PASS offline duty, refusal, delivery, consent, joint slide and studio return')
   for(const label of ['Move East','Move North','Move North','Walk to Tower'])await cratePlayer.click(label)
   assert.equal(readCheckpoint(await cratePlayer.save()).at,'Tower')
   console.log('PASS blocked path, offline detour and saved position')

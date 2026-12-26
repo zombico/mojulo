@@ -85,7 +85,7 @@ try{
     assert.deepEqual(studio.state,result.state,name)
     assert.ok(studio.svg.includes('<svg'))
     table.push({name,resident:d.resident,regions:Object.values(d.regions),features:
-      ['time','inquiries','embodiment','attention','cosmos'].filter(k=>d[k])})
+      ['time','inquiries','embodiment','attention','cosmos','agency'].filter(k=>d[k])})
   }
   console.log(JSON.stringify({version:pack.version,historyChecked:process.argv.includes('--history'),
     actions:api.actionNames,templates:table,embedded:Object.keys(bundle.modules).sort()},null,2))

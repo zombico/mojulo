@@ -1,3 +1,4 @@
+import {replyFor,describeReply,verifyReply} from './agency.mjs'
 import {extension} from './humanji.mjs'
 import harbour from './harbour-recipe.json' with {type:'json'}
 export const eyePoint=(feet,body)=>[feet[0],feet[1],feet[2]+body.height*.91]
@@ -263,6 +264,9 @@ function options(s,p,feet,body,here){
   const local=e=>e.at===s.at&&e.digest===s.definition.recipes[s.at].digest
   const held=last?.tick===s.tick&&local(last)&&!last.direction&&last.revision===s.authorRevision
   const partner=held?last.effort?.partner:null
+  const replies=log.filter(e=>e.reply&&local(e)).map(e=>describeReply(e,log,s.work))
+  const reply=replies.at(-1)
+  const onDuty=partner&&Object.values(here.time?.duties??{}).includes(partner.who)
   const interactions=[]
   let effort
   for(const i of p.blocks.keys()){
@@ -288,20 +292,20 @@ function options(s,p,feet,body,here){
         const reasonToRefuse=reason||helperReason(here,who,ally)||(total<mass?'Too heavy together':null)
         const heading=!reasonToRefuse&&headings.find(dir=>!slideReason(p,i,feet,body,actor,dir)&&stance(p,i,feet,body,ally,dir))
         const blocked=reasonToRefuse||(!heading?'No clear working position':null)
-        interactions.push({label:'Recruit '+who+' · '+total+' kg together'+(heading?' · '+heading:''),
+        interactions.push({label:'Ask '+who+' for help · '+total+' kg together'+(heading?' · '+heading:''),
           action:{op:'recruit',block,who},blocked,heading:heading||null})
       }
     }
     for(const direction of Object.keys(directions)){
       if(partner&&direction!==last.effort.heading)continue
       const blocked=reason||slideReason(p,i,feet,body,actor,direction)||
-        (partner?helperReason(here,partner.who,partner):known&&mass>solo?'Too heavy alone':null)
+        (partner?helperReason(here,partner.who,partner)||(onDuty?'Helper on duty':null):known&&mass>solo?'Too heavy alone':null)
       interactions.push({label:'Slide '+name+' '+direction+(partner?' with '+partner.who:''),
         action:{op:'slide',block,direction},blocked:blocked??null})
     }
   }
-  const assist=partner&&here.nearby.includes(partner.who)?{...partner,block:last.block}:null
-  return {...(assist?{assist}:{}),interactions,holding:held?label(p,last.block-1):null,...(effort?{effort}:{})}
+  const assist=partner&&!onDuty&&here.nearby.includes(partner.who)?{...partner,block:last.block}:null
+  return {...(reply?{reply,replies}:{}),...(assist?{assist}:{}),interactions,holding:held?label(p,last.block-1):null,...(effort?{effort}:{})}
 }
 export function interact(s,c,here){
   const p=place(s,s.at)
@@ -325,9 +329,12 @@ export function interact(s,c,here){
   }
   if(c.op==='recruit'){
     const heading=option.heading
-    const partner={who:c.who,...profileOf(here.embodiment?.actors[c.who])}
-    partner.feet=stance(p,c.block-1,feet,body,partner,heading)
-    e.effort={kind:'joined',hands,heading,partner}
+    e.reply=replyFor(s,c.who,handling)
+    if(e.reply.decision==='accept'){
+      const partner={who:c.who,...profileOf(here.embodiment?.actors[c.who])}
+      partner.feet=stance(p,c.block-1,feet,body,partner,heading)
+      e.effort={kind:'joined',hands,heading,partner}
+    }else e.effort={kind:'declined',hands,heading,partner:null}
   }
   handling.push(e)
 }
@@ -391,6 +398,12 @@ export function spatialSummary(space){
     else if(f.kind==='joined'&&space.assist)lines.push(load+' · '+f.who+' joined · '+f.total+' kg together')
     else lines.push(load+' · '+f.solo+' kg alone'+(f.massKg>f.solo?' · Needs help':''))
   }
+  if(space.reply){
+    const r=space.reply
+    for(const a of space.replies.slice(-3))
+      lines.push('Turn '+a.tick+' · '+a.who+' · '+(a.accepted?'Yes':'No')+' · '+a.reason)
+    lines.push(r.who+' · '+r.remaining+' gas left · '+r.reserve+' reserved')
+  }
   const near=space.objects?.filter(b=>b.reachable).map(b=>b.label)
   if(near?.length)lines.push('Within reach · '+near.join(', '))
   return lines
@@ -409,7 +422,7 @@ function verifyEffort(s,e,prev,prior,p,body,actor,exact,fail){
     if(e.direction&&(mass||prev?.effort))fail()
     return
   }
-  if(!exact(f,['kind','heading','hands','partner'])||!['moved','strain','joined'].includes(f.kind)||
+  if(!exact(f,['kind','heading','hands','partner'])||!['moved','strain','joined','declined'].includes(f.kind)||
     typeof f.heading!=='string'||!Object.hasOwn(directions,f.heading)||![1,2].includes(f.hands)||
     (e.scale===null&&f.hands!==2)||e.direction!==(f.kind==='moved'?f.heading:null)||
     !prev||prev.direction||prev.tick!==e.tick-1||prev.at!==e.at||prev.block!==e.block||
@@ -420,9 +433,9 @@ function verifyEffort(s,e,prev,prior,p,body,actor,exact,fail){
       !point(a.feet)||![1,2].includes(a.hands)||(a.scale===null?a.hands!==2:!Number.isFinite(a.scale)||a.scale<.85||a.scale>1.15))fail()
     if(e.revision===s.authorRevision&&(a.who===s.definition.resident||s.definition.inhabitants[a.who]?.at!==e.at))fail()
   }
-  if(f.kind==='joined'){
+  if(f.kind==='joined'||f.kind==='declined'){
     const known=prior.findLast(v=>v.at===e.at&&v.digest===e.digest&&v.block===e.block&&v.effort)
-    if(!a||prev.effort?.partner||!known)fail()
+    if(!!a!==(f.kind==='joined')||prev.effort?.partner||!known)fail()
   }else if(a){
     const joined=prev.effort
     if(joined?.kind!=='joined'||joined.heading!==f.heading||joined.hands!==f.hands||
@@ -446,7 +459,7 @@ function verifyEffort(s,e,prev,prior,p,body,actor,exact,fail){
   if(a){
     const spot=stance(p,e.block-1,e.feet,body,a,f.heading)
     if(!spot||!same(spot,a.feet)||solo>=mass||solo+strength(a.scale,a.hands)<mass||f.kind==='strain')fail()
-  }else if((solo<mass)!==(f.kind==='strain'))fail()
+  }else if((solo<mass)!==['strain','declined'].includes(f.kind))fail()
 }
 
 export function validateMotion(s){
@@ -471,7 +484,7 @@ export function validateMotion(s){
   const prior=[]
   for(const e of m.handling??[]){
     const prev=prior.at(-1)
-    if(!exact(e,['tick','revision','at','digest','block','direction','feet','scale',...(e.effort?['effort']:[])])||
+    if(!exact(e,['tick','revision','at','digest','block','direction','feet','scale',...(e.effort?['effort']:[]),...(e.reply?['reply']:[])])||
       !Number.isSafeInteger(e.tick)||e.tick<=(prev?.tick??0)||e.tick>s.tick||m.history.some(h=>h.tick===e.tick)||
       !Number.isSafeInteger(e.revision)||e.revision<(prev?.revision??0)||e.revision>s.authorRevision||
       typeof e.at!=='string'||!/^[A-Za-z][A-Za-z0-9_-]{0,63}$/.test(e.at)||typeof e.digest!=='string'||!/^sha256:[a-f0-9]{64}$/.test(e.digest)||
@@ -490,6 +503,7 @@ export function validateMotion(s){
         e.direction&&slideReason(p,e.block-1,feet,body,actor,e.direction))fail()
       verifyEffort(s,e,prev,prior,p,body,actor,exact,fail)
     }else verifyEffort(s,e,prev,prior,null,null,null,exact,fail)
+    verifyReply(s,e,prior)
     prior.push(e)
   }
   const last=m.history.at(-1)

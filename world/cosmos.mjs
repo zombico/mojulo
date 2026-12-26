@@ -155,6 +155,14 @@ function settle(c,history){
   }
   return {stock,practice,served}
 }
+// Reuse the same settlement rules for a neighbour considering a request.
+// The caller supplies only work completed before the request.
+export function household(c,who,work,tick,memory){
+  const h=c&&own(c.households,who)&&c.households[who]
+  if(!h)return {need:null,stock:null,capacity:null}
+  const {stock,strain}=c.inventory?replay(c,work,tick,memory):settle(c,work)
+  return {need:h.need??strain[who][0]??'Rested',stock:stock[who],capacity:h.capacity}
+}
 export function validateWork(d,history,tick,memory=[]){
   if(!d.cosmos){check(history===undefined);return}
   check(Array.isArray(history)&&history.length<=tick)
