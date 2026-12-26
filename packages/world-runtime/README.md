@@ -4,7 +4,7 @@ An ESM library for trusted local Node.js applications. Requires Node 24 or later
 
 Install the local archive from your project directory.
 
-    npm install --offline ./mojulo-world-runtime-4.0.0-alpha.25.tgz
+    npm install --offline ./mojulo-world-runtime-4.0.0-alpha.26.tgz
 
 Save this example as start.mjs and run node start.mjs once in a new directory.
 
@@ -582,3 +582,16 @@ or background, 1 for earlier visibility, 2 for fresh uniform cells and
 changes. The GPU reports observationCapacity and observationClearBytes.
 History is disposable and independent of checkpoint contents. Changing
 viewer ownership requires invalidate() or a fresh renderer.
+
+## Phase 24J · Adaptive detail
+
+Use `cpu.draw(frame, materials, {gas:512, coverage:true})` on a retainedCPU
+viewer or `await gpu.draw(frame, false, {gas:512})` on an openGPU viewer.
+Read `merit.spent`, `remaining`, `retained`, `deferred`, `deferredSamples`
+and `awards` on the result's merit report. Awards are part and patch-count
+pairs. One gas funds one visible 12.5 cm patch of optional surface detail.
+Reissue the same frame with a positive budget to settle it. Zero holds
+detail and still updates visibility. Omitting gas selects unlimited mode.
+The CPU diagnostic meritMap marks 0 for no demand, 1 for retained,
+2 for newly funded and 3 for deferred. The player and Studio expose
+controls in Frame changes. This budget never spends actor gas.

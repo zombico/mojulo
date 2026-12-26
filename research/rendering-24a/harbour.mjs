@@ -78,7 +78,7 @@ export function occluded(shadows,u,v){
   }
   return false
 }
-function axis(a,b){
+export function axis(a,b){
   const [x,y,z]=b.map((v,i)=>v-a[i]),len=Math.hypot(x,y,z)
   if(!len) return ()=>0
   return (u,v,w)=>((u-a[0])*x+(v-a[1])*y+(w-a[2])*z)/len
@@ -108,7 +108,8 @@ export function materialize(packet,field,rill,history){
     // one boundary. Its row parity disambiguates the two possibilities.
     const index=!history?0:chart.stone?Math.floor(s*1024)+1024*row+
       524288*(Math.floor(t*192)%2):1048576+k/4
-    let response=compatible?history?.detail[index]:undefined
+    const deferred=history&&(footprint*85>=1&&history.budgeted||history.grants&&!history.grants[pixel])
+    let response=deferred?0:compatible?history?.detail[index]:undefined
     if(!Number.isFinite(response)){
       const grain=field[k+(chart.stone?0:2)]/255-.5
       const deposit=chart.stone&&rill?rill.sample(s,t):null
@@ -118,7 +119,7 @@ export function materialize(packet,field,rill,history){
         if(compatible)history.detail[index]=response
         history.stats.detailSolves++
       }
-    }else history.stats.detailHits++
+    }else if(!deferred)history.stats.detailHits++
     const fade=clamp(1-footprint*85)
     const joint=band(fract(v*3+.5)-.5,.012,footprint*3)
     const value=1+fade*response-.24*joint

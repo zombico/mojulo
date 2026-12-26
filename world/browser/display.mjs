@@ -18,6 +18,32 @@ export function display(el){
   const gpuCanvas=el('gpu'),canvas=el('frame'),label=el('backend')
   const cpu=retainedCPU()
   let gpu,materials,last,owner,project,preview,disabled=false
+  const limit=el('gasLimit'),auto=el('autoDetail'),refine=el('refineDetail')
+  const gas=()=>limit?.value&&limit.value!=='full'?Number(limit.value):Infinity
+  let revision=0
+  function schedule(merit){
+    if(refine)refine.disabled=!merit?.deferred||gas()===0
+    if(!merit?.deferred||!auto?.checked||!gas())return
+    const token=revision
+    setTimeout(()=>{if(token===revision&&auto.checked)refresh()},180)
+  }
+  async function refresh(){
+    if(!last)return
+    const token=++revision
+    if(!gpu)return fallback()
+    try{
+      const transfer=await gpu.draw(last,false,{gas:gas()})
+      if(token===revision)present(transfer)
+    }catch(error){if(token===revision)fallback(error)}
+  }
+  if(limit)limit.onchange=refresh
+  if(refine)refine.onclick=refresh
+  if(auto)auto.onchange=()=>{if(auto.checked)return refresh()}
+  function present(transfer){
+    inspect(last,transfer,transfer)
+    status(true,'Mojulo WebGPU · Shrine'+cause(transfer.parts)+' · '+transfer.mode+' · '+transfer.skipped+' faces skipped · '+transfer.reuse+' pixels retained')
+    schedule(transfer.merit)
+  }
   function status(active,text){
     gpuCanvas.hidden=!active
     canvas.hidden=active
@@ -36,6 +62,13 @@ export function display(el){
     if(!frame)return
     const {parts,reason}=delta
     const lines=[frame.region+' · Turn '+frame.tick+' · '+reason]
+    const m=transfer?.merit??observation?.merit
+    if(m){
+      lines.push('Merit field · '+m.spent+' of '+m.gas+' gas spent · '+m.remaining+' left',
+        'Detail patches · '+m.retained+' retained · '+m.deferred+' waiting · '+m.deferredSamples+' samples deferred')
+      for(const [part,n] of m.awards.slice(0,4))lines.push('  '+part+' · '+n+' patches funded')
+      if(transfer)lines.push('Merit upload · '+transfer.meritBytes+' bytes')
+    }
     const light=frame.illumination
     if(light)lines.push('Virtual Illumination · '+light.lightSolves+' light solves · '+light.tested+' visibility tests · '+light.reused+' reused · '+light.shadows+' shadows on '+light.receivers+' faces')
     if(observation){
@@ -55,7 +88,7 @@ export function display(el){
         'Presentation copy · '+t.presentBytes+' bytes',
         'Resident bytes · '+t.shadowCapacity+' shadows · '+t.vertexCapacity+' vertices · '+t.indexCapacity+' indices · '+t.targetBytes+' colour and depth · '+t.setupBytes+' material textures')
     }else{
-      if(reason==='surfaces'&&preview){
+      if(reason==='surfaces'&&preview&&!m){
         const plan=previewGPU(preview,frame)
         lines.push('WebGPU estimate only · '+plan.submitted+' of '+plan.faces+' faces · '+plan.redraw+' pixels in redraw area')
       }
@@ -81,16 +114,19 @@ export function display(el){
     gpu?.close()
     gpu=null
     if(last){
-      const image=cpu.draw(last,materials)
+      const image=cpu.draw(last,materials,{gas:gas()})
+      schedule(image.merit)
       if(image.changes.redraw)paint(canvas,image)
-      inspect(last,image.changes,null,image.observation)
+      inspect(last,image.changes,null,{...image.observation,merit:image.merit})
       const {reason,reuse,parts}=image.changes
       status(false,'Mojulo CPU · '+reason+cause(parts)+' · '+reuse+' pixels reused')
     }
   }
   async function show(session,options){
+    const token=++revision
     if(owner!==session){gpu?.invalidate();owner=session;cpu.invalidate('cold');project=createProjection()}
     const projection=await session.render({...options,project})
+    if(token!==revision)return projection
     last=projection.frame
     if(!last){
       inspect(null)
@@ -103,9 +139,8 @@ export function display(el){
       if(!disabled){
         try{
           gpu??=await openGPU(gpuCanvas,materials,fallback)
-          const transfer=await gpu.draw(last)
-          inspect(last,transfer,transfer)
-          status(true,'Mojulo WebGPU · Shrine'+cause(transfer.parts)+' · '+transfer.mode+' · '+transfer.skipped+' faces skipped · '+transfer.reuse+' pixels retained')
+          const transfer=await gpu.draw(last,false,{gas:gas()})
+          if(token===revision)present(transfer)
         }catch(error){fallback(error)}
       }else fallback()
     }
@@ -146,7 +181,7 @@ export function display(el){
     if(!last)throw Error('No resident view')
     if(!gpu)return canvas
     try{
-      const pixels=await gpu.draw(last,true)
+      const pixels=await gpu.draw(last,true,{gas:gas()===Infinity?Infinity:0})
       const copy=document.createElement('canvas')
       copy.width=pixels.w;copy.height=pixels.h
       paint(copy,pixels)

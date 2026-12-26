@@ -1,5 +1,36 @@
 # Mojulo native rendering · Studio and player
 
+## Phase 24J · Adaptive observation budgets and the GPU merit field
+
+Open **Frame changes** in the Studio or player. The default is 1,024 gas per pass with automatic refinement after 180 ms of stillness. Pick a smaller allowance to inspect the tradeoff, hold at zero or choose Unlimited. Turn off **Refine when still** and use **Spend next pass** to advance detail independently of the world's clock. The library defaults to unlimited for compatibility.
+
+One gas admits the optional grain and deposit detail of a visible 12.5 cm square on a surface. It does not represent milliseconds, pixels, energy or an inhabitant's action gas. The current pose, perspective, depth, colour, direct illumination, cast shadows and joint filter do not depend on admission. A patch that is waiting has zero extra grain and deposit contrast. No rendering decision enters a checkpoint.
+
+A shared CPU depth prepass identifies winning material samples. Samples whose footprint already filters away all detail are ignored. Group the rest by face address and local patch. For each unpaid patch use the following score, with ties resolved in the order of the first visible pixel.
+
+- Take the highest sample score of 4 × max(0, 1 − x² − y²) + 2 × (1 − 85 × footprint), with both screen coordinates normalized to −1 through 1.
+- Add min(3, log₂(visible pixel count) / 3), plus 3 if the part changed pose.
+- Add 0.5 for each visible pass it has waited. Offscreen patches receive no new gas. Each pass takes the best remaining candidates up to its allowance.
+
+The weights are initial heuristics. Paid patches follow stable face addresses and identical geometry. Moved faces lose their old grants. Scope, material texture, quality mode and explicit viewer resets clear the allocation history. A stationary view reuses the projected candidate list. CPU refinement touches only newly funded samples. With unfinished work a moving view can require a full redraw. WebGPU uses a screen-space grant buffer containing two 16-bit face IDs per word. While work remains, a fragment must match its assigned face before requesting detail. Once complete, the shader returns to the full path. CPU and GPU rasterization may differ at boundaries during refinement.
+
+The prepass, sorting, live face records and grant uploads are real costs. A partial 1200 × 620 GPU pass uploads 1,488,004 bytes of grants. This is an allocation experiment. No claim of faster frames follows from fewer material evaluations.
+
+### Reproduce the 512 gas run
+
+Use unloading cargo, learn signals, approach at (0, −1) and reach. Start the viewer at −28° pitch. Spend 512 gas per draw without intermediate idle passes. Slide east, step north and turn 30°. Stay at that angle for two additional passes.
+
+| View | Paid earlier | Spent | Waiting | Highest allocations |
+|---|---:|---:|---:|---|
+| Holding the crate | 0 | 512 | 1,696 | Pier 194, cargo 80 |
+| Slide east | 314 | 512 | 1,221 | Pier 374, cargo 138 |
+| Step north | 691 | 512 | 2,551 | Pier 230, landing 70 |
+| Turn 30° | 1,013 | 512 | 783 | Landing 174, water 160 |
+| First refinement | 1,525 | 512 | 271 | Landing 183, water 116 |
+| Second refinement | 2,037 | 271 | 0 | Shore 113, water 83 |
+
+The last two passes redraw 51,628 and 10,871 CPU samples respectively. The final image matches a cold full CPU render. Run `node world/render/merit.test.mjs` and `node world/render/test.mjs` for policy, convergence and WebGPU command tests. Adapter execution remains a separate check.
+
 ## Phase 24I · Persistent observation and temporal reconstruction
 
 In a Shrine harbour with unloading cargo, learn signals, move to (0, −1), reach for the crate and slide it east. With **Frame changes** open, move north, turn 30° and look back. Keep the same viewer. At a pitch of −28°, using the 1200 × 620 CPU renderer and the reference material field, the sequence produced these counts.

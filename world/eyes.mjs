@@ -66,13 +66,13 @@ export function residentScene(blocks,camera,background,assist,cache=[]){
 }
 
 // Offline and SVG backend for the same Z-up camera and pre-shaded 3.3 faces.
-export function perspective({faces,cameras,bg,sampleSurface,deferred,viewBox:{width:w,height:h}},repair){
+export function perspective({faces,cameras,bg,sampleSurface,deferred,visibilityOnly,viewBox:{width:w,height:h}},repair){
   const {cameraPosition:eye,lookAt,horizontalFov}=cameras[0].worldFraming
   const [a,b,c]=lookAt.map((v,i)=>v-eye[i]),d=Math.hypot(a,b)
   const focal=w/2/Math.tan(horizontalFov*rad/2)
   // Clear depth and replay ALL occluders at damaged samples. A moved
   // foreground object can uncover surfaces which were hidden last frame.
-  const depth=new Float32Array(w*h),rgb=repair?repair.rgb.slice():new Uint8Array(h*(3*w+1))
+  const depth=new Float32Array(w*h),rgb=visibilityOnly?null:repair?repair.rgb.slice():new Uint8Array(h*(3*w+1))
   // Preserve the original float depth test and the winning double precision
   // inverse depth. Reconstruct only the frontmost surface at each pixel.
   const owners=deferred?new Uint16Array(w*h):null
@@ -84,7 +84,7 @@ export function perspective({faces,cameras,bg,sampleSurface,deferred,viewBox:{wi
     rgb[k]=color>>16;rgb[k+1]=color>>8;rgb[k+2]=color
   }
   const sky=parseInt(bg.slice(1),16)
-  for(let i=0;i<w*h;i++)if(!mask||mask[i])put(i,sky)
+  if(rgb)for(let i=0;i<w*h;i++)if(!mask||mask[i])put(i,sky)
   function local(point){
     const [x,y,z]=point.map((v,i)=>v-eye[i])
     return [(b*x-a*y)/d,d*z-c*(a*x+b*y)/d,a*x+b*y+c*z]
@@ -106,8 +106,9 @@ export function perspective({faces,cameras,bg,sampleSurface,deferred,viewBox:{wi
   function resolveSample(k,i,j,inv,face,color){
     // Invert projection at the winning pixel centre, including clipped faces.
     const right=(i+.5-w/2)/focal,up=(h/2-j-.5)/focal,along=1-c*up/d
-    put(k,sampleSurface(face,eye[0]+(a*along+b*right/d)/inv,
-      eye[1]+(b*along-a*right/d)/inv,eye[2]+(c+d*up)/inv,1/(inv*focal),color,k))
+    const result=sampleSurface(face,eye[0]+(a*along+b*right/d)/inv,
+      eye[1]+(b*along-a*right/d)/inv,eye[2]+(c+d*up)/inv,1/(inv*focal),color,k)
+    if(rgb)put(k,result)
   }
   function triangle([x,y,z],[u,v,t],[l,m,n],color,face){
     const X=u-x,Y=v-y,U=l-x,V=m-y,D=X*V-Y*U
