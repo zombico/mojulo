@@ -61,6 +61,7 @@ try{
   let failure
   const resource=opts=>({opts,createView(){return this},destroy(){this.dead=true}})
   const dispatches=[]
+  let countOverride
   let simulated=[1900,0,0,210000]
   const device={lost:lost.promise,pushErrorScope(){},popErrorScope:async()=>{
     const result=failure;failure=null;return result
@@ -71,7 +72,7 @@ try{
     },
     createShaderModule({code}){assert.match(code,/@fragment|@compute/);return {}},
     createComputePipeline({compute}){return {getBindGroupLayout:()=>({}),name:compute.entryPoint}},
-    createRenderPipeline(spec){assert.ok(['demand','captureSurface','resolveSurface','pendingFragment'].includes(spec.fragment.entryPoint));return {getBindGroupLayout:()=>({}),test:spec.fragment.entryPoint}},
+    createRenderPipeline(spec){assert.ok(['demand','captureSurface','resolveSurface','resolvePacked','pendingFragment'].includes(spec.fragment.entryPoint));return {getBindGroupLayout:()=>({}),test:spec.fragment.entryPoint}},
     createQuerySet:resource,
     async createRenderPipelineAsync(spec){
       if(spec.vertex.buffers){
@@ -97,7 +98,8 @@ try{
       resolveQuerySet(_,a,n,dst){new BigUint64Array(dst.data.buffer).set([1n,3n,10n,24n,26n,41n])},
       copyBufferToBuffer(src,offset,dst,start,size){
         // Inject device totals only. This protocol fixture never executes WGSL.
-        if(size===16)new Uint32Array(dst.data.buffer).set(simulated)
+        if(start===24&&size===4)new Uint32Array(dst.data.buffer)[6]=countOverride??simulated[3]
+        else if(size===16)new Uint32Array(dst.data.buffer).set(simulated)
         else dst.data.set(src.data.subarray(offset,offset+size),start)
       },
       beginRenderPass(spec){
@@ -284,8 +286,12 @@ try{
   assert.equal(heldGas.merit.spent,0)
   assert.ok(heldGas.merit.deferred>0)
   assert.equal(heldGas.meritBytes,16+16*340)
-  assert.deepEqual(dispatches.map(d=>d[0]),['gather','histogram','allocate','collect'])
-  assert.equal(heldGas.meritReadBytes,16)
+  assert.deepEqual(dispatches.map(d=>d[0]),['gather','histogram','allocate'])
+  assert.equal(heldGas.meritReadBytes,20)
+  assert.equal(heldGas.collection,'resolve')
+  assert.equal(heldGas.submissions,1)
+  assert.equal(heldGas.pendingBytes,heldGas.resolveCapacity*24+4)
+  assert.equal(heldGas.pendingPeakBytes,heldGas.pendingBytes+heldGas.resolveVisits*16)
   simulated=[1900,128,0,104000]
   const funded=await renderer.draw(next,false,{gas:128})
   assert.equal(funded.merit.spent,128)
@@ -309,14 +315,41 @@ try{
   assert.equal(shifted.geometryPasses,1)
   assert.equal(passes.at(-2).draws[0][0],'captureSurface')
   assert.equal(passes.at(-2).spec.colorAttachments.length,2)
+  assert.equal(passes.at(-1).draws[0][0],'resolvePacked')
+  const qBaseline=await renderer.draw(released,false,{gas:0,packResolve:false})
+  assert.equal(qBaseline.collection,'collect')
+  assert.equal(qBaseline.submissions,2)
+  assert.equal(qBaseline.pendingBytes,33000*24+4)
   assert.equal(passes.at(-1).draws[0][0],'resolveSurface')
+  simulated=[1700,0,620,shifted.resolveCapacity+1]
+  const overflow=await renderer.draw(released,false,{gas:0})
+  assert.equal(overflow.collection,'overflow')
+  assert.equal(overflow.pendingBytes,overflow.resolveVisits*16)
+  assert.equal(overflow.submissions,1)
+  simulated=[1700,500,620,1000]
+  const smaller=await renderer.draw(released,false,{gas:500})
+  assert.equal(smaller.collection,'dense')
+  assert.equal(smaller.pendingBytes,overflow.pendingBytes)
+  assert.equal(smaller.submissions,1)
+  simulated=[1700,580,1120,0]
+  const settled=await renderer.draw(released,false,{gas:1080})
+  assert.equal(settled.pendingBytes,0)
+  assert.equal(settled.resolveVisits,overflow.resolveVisits)
+  assert.equal(settled.geometryPasses,0)
+  simulated=[1700,0,620,shifted.resolveCapacity]
+  const exact=await renderer.draw(next,false,{gas:0})
+  assert.equal(exact.collection,'resolve')
+  assert.equal(exact.pendingBytes,24*shifted.resolveCapacity+4)
+  countOverride=1
+  await assert.rejects(renderer.draw(released,false,{gas:0}),/Resolve count/)
+  countOverride=undefined
   assert.equal((await renderer.draw(next,false,{gas:'auto'})).control.policy,'bypass')
   materials.work=surfaceWork('combined',64)
   simulated=[900,512,0,200000]
   const missing=await renderer.draw(next,false,{gas:'adaptive'})
   assert.equal(missing.control.policy,'misses')
   assert.equal(missing.merit.cacheAware,true)
-  assert.equal(missing.meritReadBytes,24)
+  assert.equal(missing.meritReadBytes,28)
   simulated=[47,47,0,0]
   const updated=await renderer.draw(next,false,{gas:512})
   assert.equal(updated.visibilityFaces,0)

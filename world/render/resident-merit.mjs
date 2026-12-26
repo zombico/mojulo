@@ -217,6 +217,7 @@ export function residentMerit(device,module,geometry,uniform){
   const usage=GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST
   const storage=size=>device.createBuffer({size,usage})
   let state=storage(16),jobs,ids,layout,programs,groups,capacity=0
+  let pack=false,staging,packedCount
   let sparse=false,records,fused=false,payload,aware=false,source,lastMeta,report,active=false,query,resolve,control,download
   const group=(pipeline,entries)=>device.createBindGroup({layout:pipeline.getBindGroupLayout(0),entries})
   const resource=(binding,buffer)=>({binding,resource:{buffer}})
@@ -235,6 +236,8 @@ export function residentMerit(device,module,geometry,uniform){
       targets:[{format:'r32uint'},{format:'rgba32uint'}]}})
     programs.resolve=device.createRenderPipeline({layout:'auto',vertex:{module,entryPoint:'resolveVertex'},
       fragment:{module,entryPoint:'resolveSurface',targets:[{format}]}})
+    programs.packed=device.createRenderPipeline({layout:'auto',vertex:{module,entryPoint:'resolveVertex'},
+      fragment:{module,entryPoint:'resolvePacked',targets:[{format}]}})
     const packing=device.createShaderModule({code:compactShader})
     for(const entryPoint of ['collect','compact'])
       programs[entryPoint]=device.createComputePipeline({layout:'auto',compute:{module:packing,entryPoint}})
@@ -244,10 +247,12 @@ export function residentMerit(device,module,geometry,uniform){
       fragment:{module,entryPoint:'pendingFragment',targets:[{format}]},primitive:{topology:'point-list'}})
     download=device.createBuffer({size:64,usage:GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ})
   }
-  function plan(change,gas,width,height,reset,useCache=false,inline=true,compact=true){
+  function plan(change,gas,width,height,reset,useCache=false,inline=true,compact=true,packResolve=true){
     const enabled=gas!==Infinity
     const useList=inline&&compact&&enabled
-    const transition=enabled!==active||aware!==useCache||fused!==inline||sparse!==useList
+    const nextPack=useList&&packResolve
+    const transition=pack!==nextPack||enabled!==active||aware!==useCache||fused!==inline||sparse!==useList
+    pack=nextPack
     sparse=useList
     fused=inline
     aware=useCache
@@ -294,6 +299,16 @@ export function residentMerit(device,module,geometry,uniform){
         usage:GPUTextureUsage.RENDER_ATTACHMENT|GPUTextureUsage.TEXTURE_BINDING})
       groups=undefined
     }
+    if(pack&&!still){
+      const limit=Math.min(device.limits?.maxStorageBufferBindingSize??134217728,
+        device.limits?.maxBufferSize??268435456)
+      const slots=Math.min(Math.floor(width*height/3),Math.floor((limit-4)/24))
+      if(slots>0){
+        staging=device.createBuffer({size:4+24*slots,usage:usage|GPUBufferUsage.COPY_SRC})
+        encoder.clearBuffer(staging,0,4)
+        groups=undefined
+      }
+    }
     if(!groups){
       const common=[resource(0,state),resource(1,jobs)]
       groups={histogram:group(programs.histogram,common),allocate:group(programs.allocate,common)}
@@ -310,6 +325,9 @@ export function residentMerit(device,module,geometry,uniform){
         groups.capture=group(programs.capture,[resource(0,uniform),...bindings.light,resource(5,responses),resource(6,state)])
         groups.resolve=group(programs.resolve,[resource(0,uniform),...bindings.material,
           resource(5,responses),resource(6,state),{binding:7,resource:ids.createView()},{binding:8,resource:target}])
+        if(staging)groups.packed=group(programs.packed,[resource(0,uniform),...bindings.material,
+          resource(5,responses),resource(6,state),{binding:7,resource:ids.createView()},
+          {binding:8,resource:target},resource(10,staging)])
         groups.revisit=group(programs.revisit,[...common,{binding:2,resource:ids.createView()},
           {binding:3,resource:target},resource(4,responses)])
       }
@@ -333,11 +351,11 @@ export function residentMerit(device,module,geometry,uniform){
     layout=next
     device.queue.writeBuffer(state,0,header)
     stats.meritBytes=header.byteLength
-    stats.meritReadBytes=probe?64:aware?24:16
+    stats.meritReadBytes=probe?64:(aware?24:16)+(staging?4:0)
     stats.meritDispatches=still&&!revisit?2:3
     stats.visibilityFaces=still?0:faces.length
     stats.pendingBytes=stats.pendingPeakBytes=pendingBytes()
-    stats.resolveVisits=records?(records.size-4)/24:width*height
+    stats.resolveVisits=records?report.deferredSamples:width*height
     stats.meritCapacity=state.size+jobs.size+(ids?width*height*4:0)+stats.pendingBytes
     stats.prepasses=Number(!fused&&!still)
     stats.geometryPasses=Number(!still)+Number(!fused)
@@ -387,9 +405,9 @@ export function residentMerit(device,module,geometry,uniform){
   function resolveSurface(encoder,target){
     const pass=encoder.beginRenderPass({...timestamps(2),colorAttachments:[
       {view:target.createView(),loadOp:records?'load':'clear',storeOp:'store'}]})
-    pass.setPipeline(records?programs.points:programs.resolve)
-    pass.setBindGroup(0,records?groups.points:groups.resolve)
-    pass.draw(records?(records.size-4)/24:3)
+    pass.setPipeline(records?programs.points:staging?programs.packed:programs.resolve)
+    pass.setBindGroup(0,records?groups.points:staging?groups.packed:groups.resolve)
+    pass.draw(records?report.deferredSamples:3)
     pass.end()
   }
   function timestamps(i){
@@ -403,10 +421,12 @@ export function residentMerit(device,module,geometry,uniform){
       encoder.resolveQuerySet(query,0,6,resolve,0)
       encoder.copyBufferToBuffer(resolve,0,download,16,48)
     }
+    if(staging)encoder.copyBufferToBuffer(staging,0,download,24,4)
     encoder.copyBufferToBuffer(jobs,0,download,0,16)
     if(aware)encoder.copyBufferToBuffer(jobs,jobs.size-8,download,16,8)
   }
-  function clean(){
+  function clean(abort=false){
+    if(abort&&staging){staging.destroy();staging=groups=undefined}
     query?.destroy();resolve?.destroy();control?.destroy()
     query=resolve=control=undefined
   }
@@ -414,6 +434,7 @@ export function residentMerit(device,module,geometry,uniform){
     await download.mapAsync(GPUMapMode.READ)
     try{
       const data=download.getMappedRange()
+      if(staging)packedCount=new Uint32Array(data,24,1)[0]
       const previous=report
       const [total,spent,retained,deferredSamples]=new Uint32Array(data,0,4)
       const deferred=total-spent-retained
@@ -439,7 +460,36 @@ export function residentMerit(device,module,geometry,uniform){
     stats.pendingBytes=old
     if(!Number.isSafeInteger(count)||count<0||count>stats.resolveVisits)
       throw Error('Invalid outstanding pixel count')
-    if(bytes&&bytes===old&&records)return
+    if(staging){
+      const list=staging
+      staging=groups=undefined
+      stats.pendingPeakBytes=old+list.size
+      stats.resolveCapacity=(list.size-4)/24
+      if(packedCount!==count){
+        list.destroy()
+        throw Error('Resolve count disagrees with merit totals')
+      }
+      if(bytes>list.size){
+        // Partial lists are never consumed. Revisit the complete attachments.
+        list.destroy()
+        stats.collection='overflow'
+        return
+      }
+      stats.collection='resolve'
+      if(count)records=list
+      else list.destroy()
+      releaseTargets()
+      stats.pendingBytes=pendingBytes()
+      stats.meritCapacity=state.size+jobs.size+stats.pendingBytes
+      return
+    }
+    // A dense revisit may classify new shared hits while its ID texture
+    // still contains the original misses. Never collect from those stale IDs.
+    if(pack&&dense&&count){
+      stats.collection='dense'
+      return
+    }
+    if(bytes&&count===stats.resolveVisits&&records)return
     if(dense&&bytes>=dense)return // The index would cost more than the attachment.
     if(bytes>(device.limits?.maxStorageBufferBindingSize??134217728))return
     let next
@@ -461,6 +511,7 @@ export function residentMerit(device,module,geometry,uniform){
         device.queue.submit([encoder.finish()])
         stats.submissions++
         stats.meritDispatches++
+        stats.collection=records?'compact':'collect'
         stats.compactionVisits=stats.resolveVisits
         stats.pendingPeakBytes=old+bytes
       }finally{error=await device.popErrorScope()}

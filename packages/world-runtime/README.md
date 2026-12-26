@@ -4,7 +4,7 @@ An ESM library for trusted local Node.js applications. Requires Node 24 or later
 
 Install the local archive from your project directory.
 
-    npm install --offline ./mojulo-world-runtime-4.0.0-alpha.33.tgz
+    npm install --offline ./mojulo-world-runtime-4.0.0-alpha.34.tgz
 
 Save this example as start.mjs and run node start.mjs once in a new directory.
 
@@ -612,6 +612,34 @@ attachment, patch scores and admissions on device. Inspect meritBytes,
 meritReadBytes and meritDispatches for scheduler costs on active passes.
 GPU merit.awards is empty because only totals return to the host.
 Use unlimited mode for a full-detail reference.
+
+## Phase 24R · Collect deferred samples during WebGPU resolve
+
+The first capped sparse draw now appends unfunded depth winners during
+fullscreen shading. It uses the recorded ID and grant, independent of
+cache writes racing in the same draw. Four extra bytes in the existing
+readback validate the append count against the merit ledger. Mismatch
+fails the draw. Only the live prefix is rendered during refinement.
+
+The staging buffer reserves six words per slot plus a counter. Its limit
+is one third of the view or the device binding and buffer limits, whichever
+is smaller. Overflow discards the partial list and keeps full inputs until
+that view settles or changes. This avoids reusing stale IDs after new cache
+hits. A successful pack can retain spare capacity. Later point draws still
+use 24Q compaction when the backlog shrinks. Unlimited draws, probes and
+the CPU renderer keep their previous behaviour.
+
+In the command test with 744,000 pixels and 33,000 simulated misses, the
+initial draw submits once instead of twice. Pending storage is 5,952,004
+bytes versus 792,004 bytes, with peak shading input capacity 17,856,004
+versus 12,696,004. No physical GPU timing or shader execution was available.
+
+Run node world/render/test.mjs for protocol checks. Pass packResolve set
+to false to use 24Q. In Studio or standalone select Harbour benchmark
+and Compare 24R, or use runAdaptive with packing set to true on WebGPU.
+The 64 and 256 tap trials compare fixed and adaptive budgets against 24Q,
+record collection mode, submissions, peak capacity and overflow, and check
+settled images. Inspect motion and total time separately.
 
 ## Phase 24Q · Sparse shading during refinement
 

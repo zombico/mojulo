@@ -162,12 +162,29 @@ struct Varying {
 }
 @fragment fn resolveSurface(@builtin(position) pos: vec4f) -> @location(0) vec4f {
   let pixel=vec2i(pos.xy);
+  return resolveInput(textureLoad(surfaces,pixel,0),textureLoad(requestIDs,pixel,0).r);
+}
+@group(0) @binding(10) var<storage,read_write> backlog:array<atomic<u32>>;
+@fragment fn resolvePacked(@builtin(position) pos:vec4f)->@location(0) vec4f {
+  let pixel=vec2i(pos.xy);
   let raw=textureLoad(surfaces,pixel,0);
+  let id=textureLoad(requestIDs,pixel,0).r;
+  // Match the allocation ledger even if another fragment just warmed this UV.
+  if(id!=0u && id!=0xff000000u && grants[16388u+(id&0xffffffu)-1u]!=32u){
+    let j=1u+6u*atomicAdd(&backlog[0],1u);
+    if(j+5u<arrayLength(&backlog)){
+      atomicStore(&backlog[j],u32(pixel.y)*grants[2]+u32(pixel.x));
+      atomicStore(&backlog[j+1u],id);
+      for(var c=0u;c<4u;c++){atomicStore(&backlog[j+2u+c],raw[c]);}
+    }
+  }
+  return resolveInput(raw,id);
+}
+fn resolveInput(raw:vec4u,id:u32)->vec4f {
   let kind=raw.w>>24u;
   let lit=vec3f(vec3u(raw.w,raw.w>>8u,raw.w>>16u)&vec3u(255u))/255.0;
   if(kind==0u){return vec4f(lit,1.0);}
   let uv=bitcast<vec2f>(raw.xy);
-  let id=textureLoad(requestIDs,pixel,0).r;
   let stone=kind==1u;
   var funded=id==0xff000000u;
   if(!funded && id!=0u){
@@ -387,7 +404,7 @@ export async function openGPU(canvas,materials,onLoss,gpu=globalThis.navigator?.
     const setupBytes=textures.reduce((n,t)=>n+t.bytes.byteLength,0)
     let previousMerit,previousWork=0,prior,vertices,indexBuffer,selection,indexCapacity=0,boxes=[],epoch=0,applied=0,tail=Promise.resolve()
     function invalidate(){epoch++}
-    async function execute(frame,readback,generation,request,diagnostic,cacheAware,fused,sparse){
+    async function execute(frame,readback,generation,request,diagnostic,cacheAware,fused,sparse,packResolve){
       if(closed)throw Error('Renderer closed')
       const {width,height,camera,clear}=packLens(frame)
       const {packet}=frame,{faces}=packet,n=faces.length
@@ -414,7 +431,7 @@ export async function openGPU(canvas,materials,onLoss,gpu=globalThis.navigator?.
       const adaptive=request==='adaptive'
       const gas=adaptive?adaptiveGas(materials.work,change,cold,previousMerit,area,packet.cameras[0].worldFraming):
         automatic?(probe||calibration?.keep?1024:Infinity):request
-      const {delta,merit,still}=budget.plan(change,gas,width,height,cold,cacheAware&&work<0&&gas!==Infinity,fused,sparse&&!probe)
+      const {delta,merit,still}=budget.plan(change,gas,width,height,cold,cacheAware&&work<0&&gas!==Infinity,fused,sparse&&!probe,packResolve)
       const partial=!!delta.box&&delta.redraw<area
       const mode=!delta.redraw?'skip':partial?'repair':'full'
       const cameraDirty=changedWork||!old||JSON.stringify(old.cameras)!==JSON.stringify(packet.cameras)||
@@ -599,7 +616,7 @@ export async function openGPU(canvas,materials,onLoss,gpu=globalThis.navigator?.
         }
         return {w:width,h:height,rgb,stats}
       }catch(e){
-        budget.clean()
+        budget.clean(true)
         prior=undefined
         for(const t of textures)t.bytes=null
         colour?.destroy();depth?.destroy();buffer?.destroy()
@@ -609,14 +626,14 @@ export async function openGPU(canvas,materials,onLoss,gpu=globalThis.navigator?.
         throw e
       }finally{copy?.destroy()}
     }
-    async function draw(frame,readback=false,{gas=Infinity,probe=false,cacheAware=true,fused=true,sparse=true}={}){
+    async function draw(frame,readback=false,{gas=Infinity,probe=false,cacheAware=true,fused=true,sparse=true,packResolve=true}={}){
       if(probe&&materials.work?.reuse)throw Error('Paired probe would share surface cache')
       if(probe&&(!timed||gas==='auto'||gas==='adaptive'||gas===Infinity))throw Error('Probe requires timestamps and a numeric budget')
       if(gas!=='auto'&&gas!=='adaptive')checkGas(gas)
       if(closed)throw Error('Renderer closed')
       validateFrame(frame)
       const saved={...snapshot(frame),version:frame.version},generation=epoch
-      const job=tail.then(()=>execute(saved,readback,generation,gas,probe,cacheAware,fused,sparse))
+      const job=tail.then(()=>execute(saved,readback,generation,gas,probe,cacheAware,fused,sparse,packResolve))
       tail=job.catch(()=>{})
       return job
     }
