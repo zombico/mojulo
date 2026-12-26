@@ -1,5 +1,19 @@
 # Mojulo native rendering · Studio and player
 
+## Phase 31 · The apprentice
+
+Create `mender`. Wait seven turns near the entrance. Ren approaches on turn 5, shapes Cedar and Peg into lot P6 on turn 6 and installs it on turn 7. Choose Iva observes Joinery, Learn Mend from Ren, Move North, Shape repair stock and Repair deck. Each step costs one turn. On the CLI the last two actions are both `maintain Garden 2`. The second pair becomes P11 and is consumed on turn 12. Saving just before installation preserves the pending lot.
+
+A keeper environment with an embodied household workshop can add a joinery rule such as
+
+    "joinery": {"skill":"Mend","timber":"Cedar","fastener":"Peg","strength":10}
+
+The worker needs the skill, two usable hands, sufficient reach from a clear stance, and a live combined lot containing both material types with sufficient inherited strength. Shaping requires accessible compatible inputs and proficiency with raw materials. The workshop checks parentage on replay. A successful installation removes the lot from circulation. Each worker step is recorded once in the production ledger and charged against that worker's agency account. Other maintenance remains regional.
+
+The repair:Ren inquiry requires an actual installation witnessed in the same region by an awake resident within three metres and with a clear sightline. In this template the learning law requires Iva's SATI observation of that demonstration. Learning still requires the teacher. Skills survive body changes. Existing upkeep templates are unchanged.
+
+The keeper advances on Wait, using a straight swept approach of up to one metre each turn. There is no route search around obstacles. The renderer shows a kneeling work pose and installed boards. The stock is local inventory, with no separate tool or hauling simulation. Sight uses geometry and proximity independently of the camera direction. Run `node world/mender.test.mjs` for the replay and failure cases.
+
 ## Phase 30 · The groundskeeper
 
 Create `keeper`, learn greeting from Ren and wait four turns. Try the crossing after the first wait. Ren holds off during rain, drains the two basins on turns 4 and 5, and keeps one unit of gas. Walk to the teahouse and back. Further rain brings brambles and damaged timber. Use the offered maintenance actions to reopen the route. The original rain template is unchanged.

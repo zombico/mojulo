@@ -1,7 +1,7 @@
 import {residentCamera} from './eyes.mjs'
 import {spatialSummary} from './spatial.mjs'
 // Select a line of sight and composition without touching world time.
-export function sky(world,{focus=world.exits[0]?.to,mode="eyes",pitch=world.space?.assist?-10:world.space?.holding?-28:world.recipe?.environment?.weather?-13:3,angle}={}) {
+export function sky(world,{focus=world.exits[0]?.to,mode="eyes",pitch=world.space?.assist?-10:world.space?.holding?-28:world.recipe?.environment?.joinery?-30:world.recipe?.environment?.weather?-13:3,angle}={}) {
   const auto=angle===undefined
   if(auto)angle=mode==="eyes"&&world.space?.position?0:32
   if (!Number.isFinite(angle)) throw Error('Expected a finite camera angle')

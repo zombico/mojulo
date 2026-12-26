@@ -41,7 +41,16 @@ export function constitute(input) {
     requireValid(map&&typeof map==='object'&&!Array.isArray(map),'environments')
     for(const [at,e] of Object.entries(map)){
       requireValid(Object.hasOwn(regions,at)&&regions[at]==='place','environment region')
-      shape(e,['seed','season','density','surfaces',...(Object.hasOwn(e,'infer')?['infer']:[]),...(Object.hasOwn(e,'weather')?['weather']:[]),...(Object.hasOwn(e,'keeper')?['keeper']:[])])
+      shape(e,['seed','season','density','surfaces',...(Object.hasOwn(e,'infer')?['infer']:[]),...(Object.hasOwn(e,'weather')?['weather']:[]),...(Object.hasOwn(e,'keeper')?['keeper']:[]),...(Object.hasOwn(e,'joinery')?['joinery']:[])])
+      if(Object.hasOwn(e,'joinery')){
+        shape(e.joinery,['skill','timber','fastener','strength'])
+        const {skill,timber,fastener,strength}=e.joinery
+        requireValid(e.keeper&&d.embodiment&&d.cosmos?.at===at&&d.cosmos.inventory&&
+          [resident,e.keeper].every(w=>Object.hasOwn(d.cosmos.households,w))&&
+          [skill,timber,fastener].every(k=>id(k)&&capabilities.includes(k))&&
+          timber!==fastener&&[timber,fastener].every(k=>Object.hasOwn(d.cosmos.materials,k))&&
+          Number.isInteger(strength)&&strength>0&&strength<=320,'joinery')
+      }
       if(Object.hasOwn(e,'keeper'))requireValid(e.weather&&e.infer&&typeof e.keeper==='string'&&
         e.keeper!==resident&&inhabitants[e.keeper]?.at===at&&Object.hasOwn(d.agency??{},e.keeper)&&
         d.recipes?.[at]?.kind==='greybox','environment keeper')

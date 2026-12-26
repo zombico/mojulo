@@ -146,9 +146,14 @@ async function draw(message,focus){
     'Approach the chest. From the starting point, move north twice.')
   const history=world.recipe?.environment?.history
   const counts=history?.reduce((sum,row)=>row.map((n,i)=>n+sum[i]),[0,0,0,0])
+  const apprentice=world.recipe?.environment?.joinery
+  const lesson=apprentice&&(world.skills.includes(apprentice.skill)?
+    (world.space.interactions.find(j=>j.action.op==='maintain')?.blocked??'Use the repair actions when the deck weathers.'):
+    w.current.context.knowledge?.beliefs.some(b=>b.value==='demonstrated')?'Learn Mend from Ren.':
+    w.current.context.cosmos.history.some(e=>e.site?.witness)?'Choose Iva observes Joinery.':'Wait nearby to watch Ren work.')
   const status=counts?'Water '+counts[0]+' · Timber exposure '+counts[1]+' · Growth '+counts[2]+' · Wear '+counts[3]+'. ':''
   const care=world.space?.grounds?.map(g=>g.message).join(' · ')
-  show('detail',status+(care?care+'. '+(world.space.paths.find(p=>p.blocked)?.blocked||hint||''):hint||(world.local.won?'Channel complete':view.detail)))
+  show('detail',status+(care?care+'. '+(lesson||world.space.paths.find(p=>p.blocked)?.blocked||hint||''):hint||(world.local.won?'Channel complete':view.detail)))
   show('captions',view.captions.join('  ·  '))
   show('state',pretty({state:w.current,propagation:w.propagation}))
   el('focus').replaceChildren(...world.exits.map(({to})=>new Option('Look toward '+to,to)))

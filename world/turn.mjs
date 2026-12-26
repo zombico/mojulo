@@ -91,6 +91,14 @@ function view(s,bridge,river,local){
       context.recipe.blocks=placedBlocks(s,at)
       if(s.definition.environments?.[at])context.recipe.environment=structuredClone(s.definition.environments[at])
       if(context.recipe.environment?.weather)context.recipe.environment.history=surfaceHistory(s,at)
+      const env=context.recipe.environment
+      if(env?.joinery){
+        const work=s.work.filter(e=>e.site?.digest===pin.digest)
+        const worker=work.findLast(e=>e.who===env.keeper)
+        if(worker)env.worker={feet:worker.site.feet,block:worker.site.block,
+          scale:context.embodiment.actors[env.keeper].scale}
+        env.patches=work.filter(e=>e.trade.startsWith('install ')).map(e=>e.site.block)
+      }
       const moves=(s.motion?.handling??[]).filter(e=>e.direction&&e.at===at&&e.digest===pin.digest)
       if(moves.length)context.recipe.slides=moves.map(e=>({
         block:e.block,tick:e.tick,direction:e.direction,actor:s.definition.resident,
@@ -159,6 +167,7 @@ function change(edit,s,c,bridge,river){
     check([s.at,...here.exits].includes(c.at),'No local maintenance access')
     const job=grounds(s,c.at)?.jobs.find(j=>j.block===c.block)
     check(job,'No maintenance needed here')
+    if(job.manual?.reason)throw Error(job.manual.reason)
     upkeep={at:c.at,who:s.definition.resident,job}
   }else if(c.op==='work'||c.op==='instruct'){
     // Only the internal proposal selected from this moment can enter here.
@@ -196,6 +205,12 @@ function change(edit,s,c,bridge,river){
     check(['offer','turn','accept','report'].includes(c.cmd?.op))
     local=river(edit('r'),c.cmd)
   }else if(c.op!=='learn') throw Error('Action unavailable here')
+  if(upkeep?.job.worker){
+    const {who,job}=upkeep,step=who===s.definition.resident?job.manual:job.worker
+    check(step.trade,'No repair step available')
+    s.work.push({turn:s.tick+1,who,to:who,trade:step.trade,units:0,...(step.site?{site:step.site}:{})})
+    if(!step.trade.startsWith('install '))upkeep=null
+  }
   if(here.time){
     advance(s,here.time,c)
     evolveLandscape(s,here.time,upkeep)
@@ -292,7 +307,7 @@ function evolveLandscape(s,before,upkeep){
         if(kind==='repair'){age=0;wear=0}
         if(kind==='drain')water=0
         if(kind==='prune')growth=0
-        ;(s.upkeep??=[]).push({tick:s.tick+1,at,who:upkeep.who,kind,block})
+        if(!upkeep.job.worker)(s.upkeep??=[]).push({tick:s.tick+1,at,who:upkeep.who,kind,block})
       }
       if(water||age||growth||wear)rows.push([keys[i],water,age,growth,wear])
     }

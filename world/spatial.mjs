@@ -1,3 +1,4 @@
+import {replay} from './production.mjs'
 import {moment} from './time.mjs'
 import {harbourParts} from './shrine.mjs'
 import {replyFor,describeReply,verifyReply} from './agency.mjs'
@@ -373,7 +374,8 @@ export function spatialView(s,context){
     context.space.interactions=[]
     for(const {at,jobs} of sites)for(const j of jobs){
       const name={drain:'Drain basin',repair:'Repair deck',prune:'Prune bank'}[j.kind]
-      context.space.interactions.push({label:name+' #'+j.block+' · '+at,
+      const title=j.manual?.trade?.startsWith('shape ')?'Shape repair stock':name
+      context.space.interactions.push({label:title+' #'+j.block+' · '+at,blocked:j.manual?.reason,
         action:{op:'maintain',at,block:j.block}})
     }
   }
@@ -599,12 +601,74 @@ export function grounds(s,at){
   const r=replyFor(s,who,s.motion?.handling??[])
   const remaining=Math.max(0,r.budget-r.spent)
   const latest=s.upkeep?.findLast(e=>e.at===at)
+  if(env.joinery)for(const j of jobs)if(j.kind==='repair'){
+    j.manual=repairStep(s,at,s.definition.resident,j,env.joinery,time)
+    j.worker=repairStep(s,at,who,j,env.joinery,time)
+  }
   const job=jobs.find(j=>j.priority&&!(rain&&j.kind==='drain'))
   const reason=!jobs.length?'no outstanding work':!job?(rain&&jobs.some(j=>j.kind==='drain')?'waiting for the rain to stop':'watching the timber'):
     !r.worldGas?'no time left':time.dormant.includes(who)?'asleep':r.duty?'on '+r.duty+' duty':
-    r.stock===0?'needs '+r.need:remaining<=r.reserve?'keeping gas in reserve':null
+    r.stock===0?'needs '+r.need:remaining<=r.reserve?'keeping gas in reserve':job.worker?.reason??null
   const plan=reason?null:job
-  const message=who+' · '+remaining+' gas · '+(reason??('will '+job.kind+' #'+job.block+' on wait'))+
+  const last=env.joinery&&s.work.findLast(e=>e.site||e.trade.startsWith('shape '))
+  const report=last?' · T'+last.turn+' '+last.who+' · '+last.trade+(last.site?.witness?' · witnessed':''):''
+  const message=who+' · '+remaining+' gas · '+(reason??('will '+(job.worker?.trade??job.kind)+' #'+job.block+' on wait'))+report+
     (latest?' · Turn '+latest.tick+' · '+latest.who+' · '+latest.kind+' #'+latest.block:'')
   return {at,who,remaining,reason,plan,jobs,message}
+}
+
+// The approach uses the same swept path as resident movement. A crouching
+// worker must still reach the deck edge without reaching through another box.
+function repairStep(s,at,who,job,rule,time){
+  const d=s.definition,resident=who===d.resident,p=place(s,at)
+  const body=d.embodiment.bodies[s.physical.fits[who]]
+  const skills=[...d.inhabitants[who].has,...(resident?s.learned:s.physical.trained[who]??[])]
+  const digest=d.recipes[at].digest
+  const prior=s.work.findLast(e=>e.who===who&&e.site?.digest===digest)
+  const side=[p.origin[0]-.65,p.origin[1],p.origin[2]]
+  const start=sweep(p,p.origin,side,{radius:.3*body.scale,height:1.7*body.scale}).blocked?p.origin:side
+  const feet=resident?position(s,p):prior?.site.feet??start
+  const stop=reason=>({reason,feet})
+  if(sweep(p,feet,feet,{radius:.3*body.scale,height:1.7*body.scale}).blocked)return stop('no safe stance')
+  if(s.at!==at)return stop('come to '+at)
+  if(!skills.includes(rule.skill))return stop('requires '+rule.skill)
+  if(body.hands<2)return stop('requires two hands')
+  const index=job.block-1,b=p.boxes[index],local=b.local(feet)
+  const clamp=(x,n)=>Math.max(-n,Math.min(n,x))
+  const target=b.world([clamp(local[0],b.w),clamp(local[1],b.d),b.h+.01])
+  const clear=(start,end)=>!p.boxes.some((o,i)=>i!==index&&clip(o.local(start),o.local(end),[-o.w,-o.d,0],[o.w,o.d,o.h]))
+  const hand=[feet[0],feet[1],feet[2]+.32*body.scale]
+  const dist=(a,b)=>Math.hypot(...a.map((v,i)=>v-b[i]))
+  const reach=extension(body.scale)
+  const site={feet,digest,block:job.block,witness:false}
+  if(dist(hand,target)>reach){
+    if(resident)return stop('move closer to the deck')
+    const gap=Math.hypot(target[0]-feet[0],target[1]-feet[1])
+    const step=Math.min(1,gap-.36)
+    if(step<=0)return stop('deck beyond reach')
+    const next=mix(feet,target,step/gap)
+    next[2]=feet[2]
+    const route=sweep(p,feet,next,{radius:.3*body.scale,height:1.7*body.scale})
+    if(route.blocked)return stop(route.blocked)
+    return {trade:'approach',site:{...site,feet:next},feet}
+  }
+  if(!clear(hand,target))return stop('reach obstructed')
+  const {lots,live,stock}=replay(d.cosmos,s.work,s.tick,s.memory)
+  if(!stock[who])return stop('needs rest')
+  const available=[...live].map(id=>lots.get(id)).filter(a=>!a.owner||a.owner===who)
+  const contains=(a,name)=>a.name===name||a.parents.some(id=>contains(lots.get(id),name))
+  const ready=available.find(a=>a.generation&&a.strength>=rule.strength&&
+    contains(a,rule.timber)&&contains(a,rule.fastener))
+  if(!ready){
+    const canUse=a=>a.generation||skills.includes(a.name)
+    for(const a of available)for(const b of available){
+      if(a===b||!canUse(a)||!canUse(b)||a.cost!==b.cost||a.relieves!==b.relieves)continue
+      if(contains(a,rule.timber)&&contains(b,rule.fastener)&&a.strength+b.strength>=rule.strength)
+        return {trade:'shape '+a.id+' '+b.id,feet}
+    }
+    return stop('needs suitable '+rule.timber+' and '+rule.fastener)
+  }
+  const eye=eyePoint(position(s,p),bodyOf(s))
+  site.witness=!resident&&time.awake.includes(d.resident)&&dist(eye,target)<=3&&clear(eye,target)
+  return {trade:'install '+ready.id,site,feet}
 }

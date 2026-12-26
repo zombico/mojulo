@@ -5,6 +5,7 @@ function check(ok){if(!ok)throw Error('Invalid evidence or inquiry')}
 const clock=(d,k)=>k==='Sun'?d.time?.sun:d.time&&own(d.time.moons,k)?d.time.moons[k]:null
 export function answers(d,q){
   const [kind,name]=q.read.split(':')
+  if(kind==='repair')return ['demonstrated']
   if(kind==='phase')return clock(d,name).phases
   if(kind==='duty')return d.time.duties[name]
   if(kind==='exit')return ['open','blocked']
@@ -19,7 +20,8 @@ export function validateInquiries(d){
     if(own(q,'scope'))check(id(q.scope)&&clock(d,q.scope))
     const [kind,name,...rest]=q.read.split(':')
     check(['water','keeper'].includes(q.read)?d.regions[q.at]==='river':
-      !rest.length&&id(name)&&((kind==='phase'&&clock(d,name))||
+      !rest.length&&id(name)&&((kind==='repair'&&d.environments?.[q.at]?.joinery&&d.environments[q.at].keeper===name)||
+      (kind==='phase'&&clock(d,name))||
       (kind==='duty'&&d.time&&own(d.time.duties,name))||
       (kind==='exit'&&name!==q.at&&d.links.some(pair=>pair.includes(q.at)&&pair.includes(name)))))
   }
@@ -103,6 +105,12 @@ export function options(state,d){
     if(q.at!==state.at||!scope(q,time))continue
     const [kind,name]=q.read.split(':')
     if(kind==='phase'&&!time.clocks[name].active||kind==='duty'&&!time.duties[name])continue
+    if(kind==='repair'){
+      const demo=state.context.cosmos?.history.findLast(e=>e.who===name&&e.site?.witness&&e.trade.startsWith('install '))
+      if(demo&&!k.beliefs.some(b=>b.who===resident&&b.question===question&&b.turn>demo.turn))
+        out.push({label:resident+' observes '+question+' · '+name+' T'+demo.turn,action:{op:'observe',who:resident,question}})
+      continue
+    }
     for(const who of people)out.push({label:who+' observes '+question,action:{op:'observe',who,question}})
   }
   for(const b of k.beliefs){
@@ -123,7 +131,7 @@ export function record(s,c,state,travelBlock){
   const current=w=>k.beliefs.find(b=>b.active&&b.question===question&&b.who===w)
   const source=c.op==='teach'?current(c.from):null
   const [kind,name]=q.read.split(':')
-  const value=source?source.value:kind==='exit'?(travelBlock(state,name)?'blocked':'open'):
+  const value=source?source.value:kind==='repair'?'demonstrated':kind==='exit'?(travelBlock(state,name)?'blocked':'open'):
     kind==='phase'?time.clocks[name].phase:kind==='duty'?time.duties[name]:state.local[kind]
   const id=s.memory.length
   s.memory.push({id,kind:c.op,turn:s.tick+1,revision:s.authorRevision,at:s.at,who,question,

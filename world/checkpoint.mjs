@@ -24,6 +24,12 @@ export function validate(data){
   validateWork(d,data.work,tick,data.memory)
   validateBodyState(d,data.physical,tick)
   validateMemory(d,data.memory,tick,authorRevision)
+  for(const event of data.memory??[]){
+    const read=d.inquiries[event.question].read
+    if(event.kind==='observe'&&read.startsWith('repair:')&&
+      (event.who!==d.resident||!data.work?.some(e=>e.turn<event.turn&&e.site?.witness&&
+       e.trade.startsWith('install ')&&e.who===read.slice(7))))throw Error('Missing repair demonstration')
+  }
   validateCounters(d,data.clocks,tick)
   const count=(x,max)=>Number.isSafeInteger(x)&&x>=0&&x<=max
   if(data.format!==format||!count(tick,24)||!count(authorRevision,Number.MAX_SAFE_INTEGER-1)||

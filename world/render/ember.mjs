@@ -226,6 +226,13 @@ export function reconstructPass(packet,cache={}){
         default:keep.push(...all)
       }
       const site=evidence[index]
+      if(env?.patches?.includes(index+1)){
+        const X=Math.min(.78,w*.36),Y=y-l/2+Math.min(.25,l*.45)
+        for(const side of [-1,1]){
+          box(x,Y+side*.085,z+h+.006,X*2,.16,.019,age>3?'#8c5136':'#cf884f',2)
+          for(const end of [-1,1])taper(x+end*X*.88,Y+side*.085,z+h+.025,.022,0,.009,6,'#3b2932')
+        }
+      }
       if(env?.keeper&&use==='bank'&&growth>=5){
         // Brambles extend from the same bank footprint as the collision check.
         const spread=growth*.49
@@ -405,6 +412,33 @@ export function reconstructPass(packet,cache={}){
       k.endsWith('/ledge')?5:k.includes('glyph')||k.endsWith('/seal')?3:2)
   }
   for(const f of faces)if(f.part.startsWith('helper/'))keep.push(f)
+  if(env?.worker&&keep.length+extra.length<3900){
+    const {feet:[x,y,z],scale:k,block}=env.worker
+    const site=slots[block-1]
+    if(site){
+      part=site.key;id=800
+      const first=extra.length
+      for(const s of [-1,1]){
+        box(s*.13,-.08,0,.16,.34,.15,ink)
+        box(s*.13,.1,.07,.17,.29,.21,'#293754')
+        box(s*.225,.15,.36,.125,.32,.17,'#37637a')
+        box(s*.225,.31,.21,.112,.14,.19,'#34516b')
+        box(s*.225,.36,.15,.084,.15,.083,'#d09660')
+      }
+      taper(0,0,.17,.225,.245,.33,12,'#274865')
+      taper(0,0,.25,.239,.239,.064,12,'#a0442c')
+      taper(0,.045,.5,.25,.13,.12,12,'#386988')
+      taper(0,.12,.55,.105,.13,.19,10,'#8c563c')
+      taper(0,.12,.65,.135,.118,.13,12,ink)
+      taper(0,.12,.698,.32,.32,.022,16,'#743f28')
+      taper(0,.12,.72,.32,.016,.15,16,'#d69540')
+      const [X,Y]=site.pose[0],a=Math.atan2(X-x,Y-y)
+      for(const q of new Set(extra.slice(first).flatMap(f=>f.corners))){
+        const [u,v,h]=q
+        q[0]=x+k*(u*cos(a)+v*sin(a));q[1]=y+k*(v*cos(a)-u*sin(a));q[2]=z+k*h
+      }
+    }
+  }
   // A limited warm spill from local emission proxies. Use face centres
   // for distance attenuation. This is an approximation, without ray tests.
   for(const face of [...keep,...extra]){

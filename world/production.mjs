@@ -38,14 +38,36 @@ export function replay(c,history,tick,memory=[]){
   }
   let previous=0
   for(const e of history){
-    check(e&&Object.keys(e).length===5&&Number.isInteger(e.turn)&&e.turn>previous&&e.turn<=tick&&
+    check(e&&Object.keys(e).length===5+Number(own(e,'site'))&&Number.isInteger(e.turn)&&e.turn>previous&&e.turn<=tick&&
       !memory.some(m=>m.turn===e.turn)&&typeof e.who==='string'&&own(stock,e.who)&&typeof e.to==='string'&&
       own(stock,e.to)&&typeof e.trade==='string')
     const {turn,who,to,trade,units}=e
     previous=turn
     const [op,x,y,...extra]=trade.split(' ')
+    if(own(e,'site')){
+      const t=e.site
+      check(t&&Object.keys(t).length===4&&Number.isInteger(t.block)&&t.block>0&&t.block<=256&&
+        Array.isArray(t.feet)&&t.feet.length===3&&t.feet.every(Number.isFinite)&&
+        typeof t.digest==='string'&&/^sha256:[a-f0-9]{64}$/.test(t.digest)&&typeof t.witness==='boolean'&&
+        to===who&&units===0&&stock[who]>0&&['approach','install'].includes(op))
+      if(op==='approach')check(trade==='approach'&&!t.witness)
+      else{
+        const item=lots.get(x)
+        check(trade==='install '+x&&live.has(x)&&item.generation>0&&!item.owner)
+        live.delete(x)
+      }
+      continue
+    }
     const a=lots.get(x),b=lots.get(y)
     check(!extra.length&&live.has(x)&&(!a.owner||a.owner===(op==='teach'?to:who)))
+    if(op==='shape'){
+      check(to===who&&units===0&&stock[who]>0&&live.has(y)&&fits(a,b)&&(!b.owner||b.owner===who))
+      const lot=combine(a,b,turn,who)
+      live.delete(x);live.delete(y);add(lot)
+      stock[who]--
+      strain[who].push(a.cost)
+      continue
+    }
     if(op==='split'){
       check(!y&&trade==='split '+x&&a.generation&&units===0&&to===who)
       live.delete(x)

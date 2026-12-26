@@ -107,7 +107,26 @@ function groundskeeper(){
   d.environments.Garden.keeper='Ren'
   return d
 }
-const definitions={keeper:groundskeeper(),rain:rainGarden(),willow:garden(),pass,harbour,shrine,reciprocal,prime:primeWorld(),living:settlement,school,wharf,ferry,commons,market,workshop,inheritance}
+function mender(){
+  const d=garden()
+  d.time={sun:{phases:['Storm','Thaw'],every:4},moons:{},wake:{},duties:{}}
+  d.agency={Ren:{gas:4,reserve:1,trust:{Iva:0}}}
+  Object.assign(d.environments.Garden,{season:'snow',weather:{clock:'Sun',rain:['Storm']},
+    keeper:'Ren',joinery:{skill:'Mend',timber:'Cedar',fastener:'Peg',strength:10}})
+  d.capabilities.push('Mend','Cedar','Peg')
+  d.inhabitants.Ren.has.push('Mend','Cedar','Peg')
+  d.inhabitants.Iva.has.push('greeting','Cedar','Peg')
+  d.teachers=[{from:'Ren',to:'Iva',skill:'Mend'}]
+  d.inquiries={Joinery:{at:'Garden',read:'repair:Ren'}}
+  d.laws=[{at:'Garden',on:'learn',requires:'believes:Iva:Joinery:demonstrated'}]
+  d.embodiment={bodies:{Builder:{hands:2,scale:1},Injured:{hands:1,scale:1}},
+    initial:{Iva:'Builder',Ren:'Builder',Mei:'Builder'},controls:[]}
+  d.cosmos={at:'Garden',households:{Iva:{start:6,capacity:6},Ren:{start:6,capacity:6}},
+    materials:{Cedar:{relieves:'Damage',cost:'Fatigue',strength:7},Peg:{relieves:'Damage',cost:'Fatigue',strength:4}},
+    inventory:{Cedar:{owner:null,quantity:2},Peg:{owner:null,quantity:2}}}
+  return d
+}
+const definitions={mender:mender(),keeper:groundskeeper(),rain:rainGarden(),willow:garden(),pass,harbour,shrine,reciprocal,prime:primeWorld(),living:settlement,school,wharf,ferry,commons,market,workshop,inheritance}
 export function templateWorld(name){
   if(!templateNames.includes(name)||!Object.hasOwn(definitions,name))throw Error('Unknown world template')
   return structuredClone(definitions[name])

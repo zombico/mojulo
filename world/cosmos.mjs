@@ -166,7 +166,22 @@ export function household(c,who,work,tick,memory){
 export function validateWork(d,history,tick,memory=[]){
   if(!d.cosmos){check(history===undefined);return}
   check(Array.isArray(history)&&history.length<=tick)
-  if(d.cosmos.inventory)return replay(d.cosmos,history,tick,memory)
+  if(d.cosmos.inventory){
+    const result=replay(d.cosmos,history,tick,memory)
+    const env=d.environments?.[d.cosmos.at]
+    for(const e of history)if(e.site||e.trade.startsWith('shape ')){
+      const rule=env?.joinery
+      check(rule&&(e.who===d.resident||e.who===env.keeper))
+      if(e.site){
+        check(!e.site.witness||e.who===env.keeper)
+        if(e.trade==='approach'){check(e.who===env.keeper);continue}
+      }
+      const lot=result.lots.get(e.site?e.trade.split(' ')[1]:'P'+e.turn)
+      const contains=(a,name)=>a.name===name||a.parents.some(id=>contains(result.lots.get(id),name))
+      check(lot.strength>=rule.strength&&contains(lot,rule.timber)&&contains(lot,rule.fastener))
+    }
+    return result
+  }
   let prev=0
   for(const e of history){
     check(exact(e,['turn','who','trade','to','units',...(d.cosmos.materials?['symptom']:[]),...(d.cosmos.materials&&own(e,'lesson')?['lesson']:[])])&&Number.isInteger(e.turn)&&e.turn>prev&&e.turn<=tick&&
@@ -278,6 +293,7 @@ export function commonsSummary(c){
     ...c.inventory.map(a=>a.id+' · '+a.name+' · strength '+a.strength+' · '+(a.owner??'shared')),
     ...c.objects.filter(a=>a.generation).map(a=>'G'+a.generation+' · '+a.maker+' made '+a.id+' from '+a.parents.join(' and ')),
     ...c.techniques.filter(m=>m.from).map(m=>m.from+' taught '+m.who+' '+m.trade),
+    ...c.history.filter(e=>e.site).map(e=>'T'+e.turn+' · '+e.who+' · '+e.trade+' · deck #'+e.site.block),
     ...c.history.filter(e=>e.trade.startsWith('serve ')).map(e=>e.who+' supplied '+e.to+' × '+e.units),
     n?'Next · '+n.who+' · '+n.trade+' for '+n.to:c.reason
   ].join('\n')
