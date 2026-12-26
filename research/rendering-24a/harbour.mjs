@@ -26,7 +26,7 @@ export function projector(){
   return (state,options={})=>{
     const world=earth(state),{camera}=sky(world,options)
     if(!camera)throw Error('A resident greybox view is required')
-    return project({...world.recipe,camera,assist:world.space.assist,sun:options.sun})
+    return project({...world.recipe,region:world.at,camera,assist:world.space.assist,sun:options.sun})
   }
 }
 
@@ -34,9 +34,15 @@ export function projector(){
 // Callers own the camera. No simulated resident or second clock is needed.
 export function surfaceProjector(){
   const assess=machine(program)
+  const geometry=[]
   let light
-  return ({blocks,digest,background,camera,assist,sun='#ffdda2'})=>{
-    const mesh=residentScene(blocks,camera,background,assist)
+  return ({blocks,parts,slides,region,digest,background,camera,assist,sun='#ffdda2'})=>{
+    const mesh=residentScene(blocks,camera,background,assist,geometry)
+    const slots=blocks.map((b,i)=>({
+      key:parts?'harbour-v1/'+parts[i]:'snapshot/'+digest+'/'+i,
+      shape:b.size.slice(),pose:[b.at.slice(),b.turn??0],material:[b.tone??'floor',b.paint??null]
+    }))
+    for(const slide of slides??[])slots[slide.block-1].slide={...slide}
     const targets=blocks.map(b=>typeof b.paint==='string'&&/^#[0-9a-f]{6}$/i.test(b.paint)
       ?b.paint:GREYBOX_TONES[['floor','wall','edge','prop'].includes(b.tone)?b.tone:'floor'])
     if(!/^#[0-9a-f]{6}$/i.test(sun))throw Error('Expected an RGB sun')
@@ -44,14 +50,16 @@ export function surfaceProjector(){
       placement:JSON.stringify(blocks),helper:JSON.stringify(assist??null),lens:JSON.stringify(camera)})
     if(trace.find(t=>t.key==='material').ran)
       light=solveLight({targets,sky:'#92baff',sun,contrast:.52})
-    const faces=mesh.faces.map(face=>{
+    const faces=mesh.faces.map((face,j)=>{
       const i=Number(face.id.slice(6))
-      if(i>=blocks.length)return face // temporary helper already has its own colours
+      const part=slots[i]?.key??('helper/'+assist.who+'/'+(i-blocks.length))
+      const address=surfaceAddress({physicalRevision:JSON.stringify(['local',region??'',part]),stateKey:['top','east','west','north','south'][j%5]})
+      if(i>=blocks.length)return {...face,part,address}
       const cos=face.normal.reduce((s,n,j)=>s+n*GREYBOX_SUN[j],0)
       return {...face,fill:seen(light.bases[i],light,cos),
-        surface:surfaceAddress({physicalRevision:digest,stateKey:face.id})}
+        part,address,surface:address}
     })
-    return {packet:{...mesh,faces},ran:trace.filter(t=>t.ran).map(t=>t.key)}
+    return {packet:{...mesh,faces,slots},ran:trace.filter(t=>t.ran).map(t=>t.key)}
   }
 }
 

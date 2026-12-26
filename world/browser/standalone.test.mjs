@@ -74,6 +74,12 @@ if(process.argv[3]==='shrine'){
   assert.equal(resumed.constitution.shrine.water,'channel')
   assert.equal(resumed.current.tick,1)
   assert.throws(()=>resumed.act({op:'walk',to:'Tower'}),/Blocked/)
+  for(const label of ['Move North','Reach for Crate','Slide Crate east'])await a.click(label)
+  assert.match(a.nodes.reuseLog.textContent,/harbour-v1\/cargo · pose/)
+  assert.match(a.nodes.backend.textContent,/Iva slid block 4 east .* [1-9][0-9]+ pixels reused/)
+  const back=importWorld(join(root,'moved'),await a.save())
+  assert.equal(back.current.context.space.paths[0].blocked,null)
+  assert.equal(back.current.context.recipe.parts[3],'cargo')
   console.log('PASS isolated Shrine player, edit, export, return and obstruction')
 }else if(process.argv[3]==='studio'){
   const html=readFileSync(join(root,'offline.html'),'utf8')

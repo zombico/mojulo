@@ -1,3 +1,4 @@
+import {harbourParts} from './shrine.mjs'
 import {interact,placedBlocks,spatialView,traverse,validateMotion,checkFooting} from './spatial.mjs'
 import {actionFields} from '../control/lib/world/catalogue.mjs'
 const fields={init:[],look:[],edit:['tick','definition'],...Object.fromEntries(
@@ -88,6 +89,12 @@ function view(s,bridge,river,local){
     local={}
     if(pin?.kind==='greybox'){
       context.recipe.blocks=placedBlocks(s,at)
+      const moves=(s.motion?.handling??[]).filter(e=>e.direction&&e.at===at&&e.digest===pin.digest)
+      if(moves.length)context.recipe.slides=moves.map(e=>({
+        block:e.block,tick:e.tick,direction:e.direction,actor:s.definition.resident,
+        helper:e.effort?.partner?.who??null
+      }))
+      if(s.definition.shrine?.at===at)context.recipe.parts=harbourParts(s.definition)
       const bg=pin.manifest.background
       if(typeof bg==='string'&&/^#[a-f0-9]{6}$/i.test(bg))context.recipe.background=bg
     }

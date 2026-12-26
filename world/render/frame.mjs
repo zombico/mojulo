@@ -1,14 +1,27 @@
+import {changes,describe,snapshot} from './changes.mjs'
+export {changes,describe} from './changes.mjs'
 // Mojulo resident frame v1. No device objects, commands or save handles.
 import {readGreybox} from '../../control/lib/graph/level/greybox-scene.js'
 import {projector,surfaceProjector,materialize} from '../../research/rendering-24a/harbour.mjs'
 import {createRill,season} from '../../research/rendering-24a/kit/rill.mjs'
 import {perspective} from '../eyes.mjs'
 export const version='mojulo.resident/1'
+// Each projection instance belongs to one open world. The report describes
+// the producer's observations. The backend compares its own applied history.
+function reporter(){
+  let prior
+  return frame=>{
+    frame.changes=describe(changes(prior,frame))
+    prior=snapshot(frame)
+    return frame
+  }
+}
 export function createProjection(){
+  const report=reporter()
   const project=projector()
   return (state,options={})=>{
     const {packet,ran}=project(state,options)
-    return {version,packet,tick:state.tick,region:state.at,ran}
+    return report({version,packet,tick:state.tick,region:state.at,ran})
   }
 }
 export function createMaterials(field){
@@ -82,7 +95,7 @@ export function draftLens(manifest,{block,angle=0,zoom=1}={}){
   return {cameraPosition,lookAt:cameraPosition.map((v,i)=>v+direction[i]),horizontalFov:72}
 }
 export function studioProjection(){
-  const project=surfaceProjector()
+  const project=surfaceProjector(),report=reporter()
   return ({manifest,lens,digest,region,tick,...view})=>{
     if(manifest){
       view.camera=draftLens(manifest,lens)
@@ -90,6 +103,39 @@ export function studioProjection(){
       view.background=manifest.background
       digest='draft'
     }
-    return {version,tick,region,...project({...view,digest})}
+    return report({version,tick,region,scope:view.scope??'',...project({...view,digest,region})})
   }
+}
+
+// A single applied image, owned by the display. A cold restart always works.
+// Compare exact bytes, including in-place material changes. Nothing retained
+// here is part of a player's checkpoint.
+export function identical(a,b){
+  if(!a||a.length!==b.length)return false
+  for(let i=0;i<b.length;i++)if(a[i]!==b[i])return false
+  return true
+}
+export function retainedCPU(){
+  let prior,pixels,field,rill,reset
+  function invalidate(reason='external'){
+    prior=pixels=field=rill=undefined
+    reset=reason
+  }
+  function draw(frame,materials){
+    const packet=validateFrame(frame)
+    const water=materials.rill?.bytes()??new Uint8Array()
+    const stale=prior&&(!identical(field,materials.field)||!identical(rill,water))
+    const delta=changes(prior,frame,stale?'materials':reset)
+    const result=!delta.redraw?pixels:perspective(materialize(packet,materials.field,materials.rill),
+      delta.reuse?{mask:delta.mask,rgb:pixels.rgb}:undefined)
+    prior=snapshot(frame)
+    if(!field||stale){
+      field=new Uint8Array(materials.field)
+      rill=water.slice()
+    }
+    pixels=result
+    reset=undefined
+    return {...pixels,rgb:pixels.rgb.slice(),changes:describe(delta)}
+  }
+  return {draw,invalidate}
 }

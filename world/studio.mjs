@@ -27,7 +27,7 @@ async function studio(root,{op,ref,revision,tick,action,definition,focus,angle,p
     const world=earth(w.current)
     const {camera}=sky(world,{focus,angle,pitch})
     if(!camera)throw Error('No local camera')
-    return {camera,digest:world.recipe.digest,region:world.at,tick,assist:world.space.assist,blocks:world.recipe.blocks,background:world.recipe.background}
+    return {camera,slides:world.recipe.slides,parts:world.recipe.parts,digest:world.recipe.digest,region:world.at,tick,assist:world.space.assist,blocks:world.recipe.blocks,background:world.recipe.background}
   }
   if(op==='previewRecipe'&&checkSave&&(tick!==w.current.tick||revision!==w.revision))
     throw Error('Stale view. Reload the world before saving a sketch.')
@@ -45,7 +45,10 @@ async function studio(root,{op,ref,revision,tick,action,definition,focus,angle,p
       bindRecipe(w,region,row,pin.digest)
     }else w.edit(definition)
   }
-  const frame=await w.render(op==='open'?{focus,angle,pitch,mode}:{})
+  // Hold the grip lens through a slide. Never let a malformed display
+  // preference fail an action after its transaction committed.
+  const slide=op==='act'&&action?.op==='slide'&&Number.isFinite(angle)&&Number.isFinite(pitch)&&Math.abs(pitch)<=80
+  const frame=await w.render(op==='open'?{focus,angle,pitch,mode}:slide?{angle,pitch}:{})
   const state=w.current
   const forecasts=state.context.time&&state.gas?[{op:'wait'},...state.context.time.starts.map(clock=>({op:'start',clock}))].map(a=>w.preview([a])[0]):[]
   return {notebook:notebook(state,w.constitution),forecasts,refs:refs(),ref,state:w.current,definition:w.constitution,revision:w.revision,

@@ -1,4 +1,4 @@
-import {assembleGreyboxScene} from '../control/lib/graph/level/greybox-scene.js'
+import {readGreybox,greyboxBlockFaces} from '../control/lib/graph/level/greybox-scene.js'
 import {eyePoint} from './spatial.mjs'
 
 const rad=Math.PI/180
@@ -47,27 +47,39 @@ function deckhand(block,partner){
 }
 
 // Project only geometry. Never import a recipe's scripts, camera, entities or walk controls.
-export function residentScene(blocks,camera,background,assist){
+export function residentScene(blocks,camera,background,assist,cache=[]){
   if(assist)blocks=blocks.concat(deckhand(blocks[assist.block-1],assist))
-  const {faces,bg}=assembleGreyboxScene({kind:'greybox',walk:false,background,
+  const {blocks:normalized}=readGreybox({kind:'greybox',walk:false,background,
     blocks:blocks.map(({at,size,turn,tone,paint})=>({at,size,turn:turn??0,
       tone:['floor','wall','edge','prop'].includes(tone)?tone:'floor',
       ...(typeof paint==='string'&&/^#[0-9a-f]{6}$/i.test(paint)?{paint}:{})}))})
+  const bg=background??'#16171b'
+  // The cache owns normalized geometry only. Return detached corners so a
+  // consumer cannot change later frames by mutating one of its packets.
+  cache.length=normalized.length
+  const faces=normalized.flatMap((block,i)=>{
+    const key=JSON.stringify(block)
+    if(cache[i]?.key!==key)cache[i]={key,faces:greyboxBlockFaces(block,i)}
+    return cache[i].faces.map(f=>({...f,corners:f.corners.map(v=>v.slice()),normal:f.normal.slice()}))
+  })
   return {faces,bg,viewBox:{width:1200,height:620},cameras:[{name:'resident',worldFraming:camera}],walk:false}
 }
 
 // Offline and SVG backend for the same Z-up camera and pre-shaded 3.3 faces.
-export function perspective({faces,cameras,bg,sampleSurface,viewBox:{width:w,height:h}}){
+export function perspective({faces,cameras,bg,sampleSurface,viewBox:{width:w,height:h}},repair){
   const {cameraPosition:eye,lookAt,horizontalFov}=cameras[0].worldFraming
   const [a,b,c]=lookAt.map((v,i)=>v-eye[i]),d=Math.hypot(a,b)
   const focal=w/2/Math.tan(horizontalFov*rad/2)
-  const depth=new Float32Array(w*h),rgb=new Uint8Array(h*(3*w+1))
+  // Clear depth and replay ALL occluders at damaged samples. A moved
+  // foreground object can uncover surfaces which were hidden last frame.
+  const depth=new Float32Array(w*h),rgb=repair?repair.rgb.slice():new Uint8Array(h*(3*w+1))
+  const mask=repair?.mask
   function put(i,color){
     const k=3*i+1+Math.floor(i/w)
     rgb[k]=color>>16;rgb[k+1]=color>>8;rgb[k+2]=color
   }
   const sky=parseInt(bg.slice(1),16)
-  for(let i=0;i<w*h;i++)put(i,sky)
+  for(let i=0;i<w*h;i++)if(!mask||mask[i])put(i,sky)
   function local(point){
     const [x,y,z]=point.map((v,i)=>v-eye[i])
     return [(b*x-a*y)/d,d*z-c*(a*x+b*y)/d,a*x+b*y+c*z]
@@ -92,6 +104,7 @@ export function perspective({faces,cameras,bg,sampleSurface,viewBox:{width:w,hei
     const left=Math.max(0,Math.floor(Math.min(x,u,l))),right=Math.min(w-1,Math.ceil(Math.max(x,u,l)))
     const top=Math.max(0,Math.floor(Math.min(y,v,m))),bottom=Math.min(h-1,Math.ceil(Math.max(y,v,m)))
     for(let j=top;j<=bottom;j++)for(let i=left;i<=right;i++){
+      if(mask&&!mask[j*w+i])continue
       const dx=i+.5-x,dy=j+.5-y
       const r=(dx*V-dy*U)/D,s=(dy*X-dx*Y)/D
       if(r<0||s<0||r+s>1)continue

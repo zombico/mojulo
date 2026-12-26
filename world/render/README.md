@@ -1,5 +1,7 @@
 # Mojulo native rendering · Studio and player
 
+[Phase 24F · Persistent manifestation identity](RETENTION.md) explains stable part names, CPU pixel reuse and WebGPU buffer updates.
+
 Phase 24C builds on [Phase 24B](https://github.com/zombico/mojulo/commit/b242bb7f5f1f7022d0eb6675fbeb882f7c778340). The [24A replay](../../research/rendering-24a/README.md) remains the CPU reference.
 
 ## Inspect a harbour in Studio

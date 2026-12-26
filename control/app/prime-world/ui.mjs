@@ -133,7 +133,7 @@ function draw(data){
     const b=document.createElement('button')
     b.textContent=label+(reason?' · '+reason:'')
     b.disabled=!!reason||!s.gas||(action.op!=='wait'&&!!c.time?.dormant.includes(c.resident))
-    b.onclick=()=>request({op:'act',action},label)
+    b.onclick=()=>request({op:'act',action,...(action.op==='slide'?{angle,pitch}:{})},label)
     $('actions').append(b)
   }
   const community=c.cosmos

@@ -1,5 +1,5 @@
 import data from './stillwater.mjs'
-import {createProjection,createMaterials,cpuFrame} from '../render/frame.mjs'
+import {createProjection,createMaterials,cpuFrame,retainedCPU} from '../render/frame.mjs'
 import {openGPU} from '../render/webgpu.mjs'
 
 function paint(canvas,{w,h,rgb}){
@@ -16,6 +16,7 @@ function paint(canvas,{w,h,rgb}){
 
 export function display(el){
   const gpuCanvas=el('gpu'),canvas=el('frame'),label=el('backend')
+  const cpu=retainedCPU()
   let gpu,materials,last,owner,project,disabled=false
   function status(active,text){
     gpuCanvas.hidden=!active
@@ -23,21 +24,57 @@ export function display(el){
     label.textContent=text
     el('compare').hidden=!active
   }
+  function cause(parts){
+    const event=parts.find(p=>p.slide)?.slide
+    if(event)return ' · '+[event.actor,event.helper].filter(Boolean).join(' + ')+' slid block '+event.block+' '+event.direction
+    return parts.length===1?' · '+parts[0].part.split('/').pop()+' '+parts[0].reasons.join(', '):''
+  }
+  function inspect(frame,delta,transfer){
+    const panel=el('reusePanel')
+    if(!panel)return
+    panel.hidden=!frame
+    if(!frame)return
+    const {parts,reason}=delta
+    const lines=[frame.region+' · Turn '+frame.tick+' · '+reason]
+    if(transfer){
+      lines.push('Full WebGPU draw. Updated buffers and textures in bytes',
+        'Vertices '+transfer.vertexBytes+' · Lens '+transfer.cameraBytes+' · Textures '+transfer.textureBytes)
+    }else{
+      lines.push('CPU pixels · '+delta.redraw+' redrawn · '+delta.reuse+' reused')
+    }
+    if(reason==='cold'||reason==='scope'){
+      lines.push('Loaded '+frame.packet.slots.length+' parts into this view.')
+    }else if(!parts.length){
+      lines.push('No part changes.')
+    }else{
+      for(const {part,reasons,slide} of parts.slice(0,8)){
+        lines.push(part+' · '+reasons.join(', '))
+        if(slide)lines.push('Turn '+slide.tick+cause([{slide}]))
+      }
+      if(parts.length>8)lines.push('And '+(parts.length-8)+' more changed parts.')
+    }
+    el('reuseLog').textContent=lines.join('\n')
+  }
   function fallback(reason){
     if(!disabled&&reason)console.warn("Mojulo WebGPU",reason)
     disabled=true
     gpu?.close()
     gpu=null
     if(last){
-      paint(canvas,cpuFrame(last,materials))
-      status(false,'Mojulo CPU · WebGPU unavailable')
+      const image=cpu.draw(last,materials)
+      if(image.changes.redraw)paint(canvas,image)
+      inspect(last,image.changes)
+      const {reason,reuse,parts}=image.changes
+      status(false,'Mojulo CPU · '+reason+cause(parts)+' · '+reuse+' pixels reused')
     }
   }
   async function show(session,options){
-    if(owner!==session){owner=session;project=createProjection()}
+    if(owner!==session){owner=session;cpu.invalidate('cold');project=createProjection()}
     const projection=await session.render({...options,project})
     last=projection.frame
     if(!last){
+      inspect(null)
+      cpu.invalidate('overview')
       paint(canvas,projection)
       status(false,'Mojulo CPU · Overview')
     }else{
@@ -45,8 +82,9 @@ export function display(el){
       if(!disabled){
         try{
           gpu??=await openGPU(gpuCanvas,materials,fallback)
-          await gpu.draw(last)
-          status(true,'Mojulo WebGPU · Shrine')
+          const transfer=await gpu.draw(last)
+          inspect(last,last.changes,transfer)
+          status(true,'Mojulo WebGPU · Shrine'+cause(last.changes?.parts??[])+' · '+transfer.vertexBytes+' vertex bytes updated')
         }catch(error){fallback(error)}
       }else fallback()
     }

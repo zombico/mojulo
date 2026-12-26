@@ -7,11 +7,13 @@ export const viewport=String.raw`
   <div class="row"><small id="backend"></small>
     <button id="compareCPU" hidden>Compare with CPU</button>
     <button id="capture">Save viewport PNG</button></div>
+<details id="reusePanel" hidden><summary>Frame changes</summary>
+<pre id="reuseLog" style="white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.6 monospace"></pre></details>
 </div>`
 
 export const viewportScript=String.raw`
 let serial=0,queue=Promise.resolve(),engine,orbit=0,zoom=1,framed=false
-const nativeIDs={backend:'backend',frame:'cpuCanvas',gpu:'gpuCanvas',compare:'compareCPU'}
+const nativeIDs={reuseLog:'reuseLog',reusePanel:'reusePanel',backend:'backend',frame:'cpuCanvas',gpu:'gpuCanvas',compare:'compareCPU'}
 async function loadEngine(){
   const [{display},{studioProjection}]=await Promise.all([
     import('/prime-world?native=world/browser/display.mjs'),
@@ -19,7 +21,8 @@ async function loadEngine(){
   ])
   const renderer=display(key=>$(nativeIDs[key]))
   const project=studioProjection()
-  return {renderer,project}
+  const session={render:({frame})=>({frame})}
+  return {renderer,project,session}
 }
 function cancelViewport(){
   serial++
@@ -34,12 +37,12 @@ function present(author,read){
   note.textContent=engine?'Drawing…':'Preparing Mojulo materials…'
   queue=queue.then(async()=>{
     if(token!==serial)return
-    const {renderer,project}=await (engine??=loadEngine())
+    const {renderer,project,session}=await (engine??=loadEngine())
     if(token!==serial)return
     const view=await read()
     if(token!==serial)return
-    const frame=project(view)
-    await renderer.show({render:()=>({frame})},{})
+    const frame=project({...view,scope:JSON.stringify([current.ref,author])})
+    await renderer.show(session,{frame})
     if(token!==serial)return
     $(author?'draftScreen':'viewport').append($('nativeView'))
     $('nativeView').hidden=false

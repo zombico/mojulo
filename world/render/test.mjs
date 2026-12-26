@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {mkdtempSync,rmSync,readFileSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
-import {createWorld,reciprocalWorld} from '../index.mjs'
+import {createWorld,shrineWorld,reciprocalWorld} from '../index.mjs'
 import {checkpoint} from '../host.mjs'
 import {createMaterials,createProjection,cpuFrame,packFrame} from './frame.mjs'
 import {openGPU} from './webgpu.mjs'
@@ -39,7 +39,7 @@ try{
   // Record actual adapter calls, including resource ownership and padded BGRA readback.
   Object.assign(globalThis,{GPUBufferUsage:{COPY_DST:1,UNIFORM:2,VERTEX:4,MAP_READ:8},
     GPUTextureUsage:{COPY_DST:1,TEXTURE_BINDING:2,RENDER_ATTACHMENT:4,COPY_SRC:8},GPUMapMode:{READ:1}})
-  const log=[],lost=Promise.withResolvers()
+  const writes=[],log=[],lost=Promise.withResolvers()
   const resource=()=>({createView:()=>({}),destroy(){}})
   const device={lost:lost.promise,pushErrorScope(){},popErrorScope:async()=>null,
     createTexture:resource,createBuffer({size}){
@@ -61,16 +61,38 @@ try{
       },
       finish:()=>({})
     }),
-    queue:{writeTexture:(_,b)=>log.push(b.byteLength),writeBuffer(){},submit:()=>log.push('submit')},
+    queue:{writeTexture:(_,b)=>log.push(b.byteLength),writeBuffer(buffer,offset,values){
+      buffer.data.set(new Uint8Array(values.buffer,values.byteOffset,values.byteLength),offset)
+      writes.push({buffer,offset,length:values.byteLength})
+    },submit:()=>log.push('submit')},
     destroy:()=>log.push('destroy')}
   const gpu={requestAdapter:async()=>({requestDevice:async()=>device}),getPreferredCanvasFormat:()=> 'bgra8unorm'}
   const canvas={getContext:()=>({configure(){},unconfigure(){},getCurrentTexture:resource})}
   const renderer=await openGPU(canvas,materials,()=>log.push('lost'),gpu)
   const read=await renderer.draw(frame,true)
   assert.deepEqual([...read.rgb.slice(3602,3605)],[1,2,3])
-  await renderer.draw(project(w.current,{pitch:15}))
+  assert.deepEqual(await renderer.draw(project(w.current,{pitch:15})),{cameraBytes:64,vertexBytes:0,textureBytes:0})
   const count=vertices.length/9
   assert.deepEqual(log,[1048576,786432,count,'submit',count,'submit'])
+  const seed=shrineWorld()
+  seed.shrine.cargo='unloading'
+  const q=createWorld(join(dir,'generated'),seed)
+  q.act({op:'move',x:0,y:-1})
+  q.act({op:'reach',block:4})
+  const fixed={angle:0,pitch:-24},p=createProjection()
+  const first=p(q.current,fixed)
+  await renderer.draw(first)
+  assert.deepEqual(await renderer.draw(first),{cameraBytes:0,vertexBytes:0,textureBytes:0})
+  writes.length=0
+  q.act({op:'slide',block:4,direction:'east'})
+  const next=p(q.current,fixed)
+  assert.deepEqual(await renderer.draw(next),{cameraBytes:0,vertexBytes:1080,textureBytes:0})
+  assert.equal(writes.length,1)
+  assert.equal(writes[0].offset,3*1080)
+  const expected=new Uint8Array(packFrame(next).vertices.buffer)
+  assert.deepEqual(writes[0].buffer.data.slice(0,expected.length),expected)
+  materials.field[0]^=1
+  assert.deepEqual(await renderer.draw(next),{cameraBytes:0,vertexBytes:0,textureBytes:1048576})
   lost.resolve({message:'test loss'})
   await lost.promise
   assert.deepEqual(log.slice(-2),['destroy','lost'])

@@ -172,6 +172,9 @@ if(!vm.SourceTextModule){
     await click('apply')
     record('unloading')
     assert.ok(nodes.actions.children.find(x=>x.textContent.startsWith('Walk to Tower')).disabled)
+    for(const label of ['Move North','Reach for Crate','Slide Crate east'])await action(label)
+    assert.match(nodes.reuseLog.textContent,/harbour-v1\/cargo · pose/)
+    assert.match(nodes.backend.textContent,/Iva slid block 4 east .* [1-9][0-9]+ pixels reused/)
     offline=true
     nodes.name.value='other'
     nodes.template.value='reciprocal'

@@ -1,4 +1,4 @@
-import {packFrame} from './frame.mjs'
+import {packFrame,identical} from './frame.mjs'
 
 export const shader=`
 struct Lens {
@@ -74,10 +74,12 @@ export async function openGPU(canvas,materials,onLoss,gpu=globalThis.navigator?.
       depthStencil:{format:'depth32float',depthWriteEnabled:true,depthCompare:'less'}
     })
     const uniform=device.createBuffer({size:64,usage:GPUBufferUsage.UNIFORM|GPUBufferUsage.COPY_DST})
+    const textures=[]
     function texture(width,height,data){
       const tex=device.createTexture({size:[width,height],format:'rgba8unorm',
         usage:GPUTextureUsage.TEXTURE_BINDING|GPUTextureUsage.COPY_DST})
       device.queue.writeTexture({texture:tex},data,{bytesPerRow:width*4},[width,height])
+      textures.push({tex,width,height,bytes:new Uint8Array(data)})
       return tex.createView()
     }
     const group=device.createBindGroup({layout:pipeline.getBindGroupLayout(0),entries:[
@@ -87,13 +89,29 @@ export async function openGPU(canvas,materials,onLoss,gpu=globalThis.navigator?.
     ]})
     const issue=await device.popErrorScope()
     if(issue||closed)throw Error(issue?.message||'Device lost')
+    // Retain the last committed vertex bytes per device. Always submit the
+    // full draw because presentation textures and depth are transient.
+    let uploaded,lens
     async function draw(frame,readback=false){
       if(closed)throw Error('Renderer closed')
       const {width,height,camera,vertices,clear}=packFrame(frame)
       device.pushErrorScope('validation')
-      let copy,error
+      const old=uploaded,priorLens=lens
+      uploaded=lens=undefined // any failure forces a cold upload
+      const words=new Uint32Array(vertices.buffer)
+      const view=new Uint32Array(camera.buffer)
+      let copy,error,vertexBytes=0,cameraBytes=0,textureBytes=0
       const stride=Math.ceil(width*4/256)*256
       try{
+        const fields=[materials.field,materials.rill.bytes()]
+        for(const [i,t] of textures.entries()){
+          const data=fields[i]
+          if(!identical(t.bytes,data)){
+            device.queue.writeTexture({texture:t.tex},data,{bytesPerRow:t.width*4},[t.width,t.height])
+            t.bytes=new Uint8Array(data)
+            textureBytes+=data.byteLength
+          }
+        }
         if(!depth||canvas.width!==width||canvas.height!==height){
           canvas.width=width;canvas.height=height
           depth?.destroy()
@@ -104,8 +122,26 @@ export async function openGPU(canvas,materials,onLoss,gpu=globalThis.navigator?.
           size=Math.max(36,vertices.byteLength)
           buffer=device.createBuffer({size,usage:GPUBufferUsage.VERTEX|GPUBufferUsage.COPY_DST})
         }
-        device.queue.writeBuffer(uniform,0,camera)
-        if(vertices.length)device.queue.writeBuffer(buffer,0,vertices)
+        if(!priorLens||view.some((x,i)=>x!==priorLens[i])){
+          device.queue.writeBuffer(uniform,0,camera)
+          cameraBytes=camera.byteLength
+        }
+        // Coalesce adjacent changed quads. Compare actual packed data so
+        // skipped views, reordered geometry and transient helpers are safe.
+        const strideWords=54
+        let start=-1
+        for(let i=0;i<=words.length;i+=strideWords){
+          let dirty=i<words.length&&(!old||old.length!==words.length)
+          if(!dirty&&i<words.length){
+            for(let k=i;k<i+strideWords;k++)if(old[k]!==words[k]){dirty=true;break}
+          }
+          if(dirty&&start<0)start=i
+          if(!dirty&&start>=0){
+            device.queue.writeBuffer(buffer,start*4,vertices.subarray(start,i))
+            vertexBytes+=(i-start)*4
+            start=-1
+          }
+        }
         const target=context.getCurrentTexture()
         const encoder=device.createCommandEncoder()
         const pass=encoder.beginRenderPass({
@@ -123,8 +159,10 @@ export async function openGPU(canvas,materials,onLoss,gpu=globalThis.navigator?.
         }
         device.queue.submit([encoder.finish()])
       }finally{error=await device.popErrorScope()}
-      if(error||closed){copy?.destroy();throw Error(error?.message||'Device lost')}
-      if(!copy)return
+      if(error||closed){for(const t of textures)t.bytes=null;copy?.destroy();throw Error(error?.message||'Device lost')}
+      uploaded=words
+      lens=view
+      if(!copy)return {vertexBytes,cameraBytes,textureBytes}
       try{
         await copy.mapAsync(GPUMapMode.READ)
         const src=new Uint8Array(copy.getMappedRange()),rgb=new Uint8Array(height*(3*width+1))

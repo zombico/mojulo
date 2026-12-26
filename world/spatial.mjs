@@ -1,3 +1,4 @@
+import {harbourParts} from './shrine.mjs'
 import {replyFor,describeReply,verifyReply} from './agency.mjs'
 import {extension} from './humanji.mjs'
 import harbour from './harbour-recipe.json' with {type:'json'}
@@ -6,6 +7,7 @@ export const eyePoint=(feet,body)=>[feet[0],feet[1],feet[2]+body.height*.91]
 const names=['Quay','Pier','Landing','Tower','Gallery','Lantern','Roof','Crate','Bollard','Lamp']
 function label(p,index){
   const b=p.blocks[index]
+  if(p.parts?.[index]==='cargo')return 'Crate'
   return p.starter&&names[index]?names[index]:((b.tone||'floor')+' block '+(index+1))
 }
 // 3.3 greybox coordinates are metres, Z up, with XY at the footprint centre.
@@ -45,7 +47,7 @@ function place(s,at){
   const gates=pin.layout?.gates??{}
   const gate=to=>Object.hasOwn(gates,to)?gates[to]:pier.world([0,Math.max(0,pier.d-.3),pier.h])
   const starter=blocks.length>=names.length&&blocks.slice(0,names.length).every((b,i)=>same(b.size,harbour.blocks[i].size))
-  return {blocks,boxes:blocks.map(frame),origin,gate,starter}
+  return {blocks,boxes:blocks.map(frame),origin,gate,starter,parts:d.shrine?.at===at?harbourParts(d):null}
 }
 export function validateLayout(pin){
   const l=pin.layout
