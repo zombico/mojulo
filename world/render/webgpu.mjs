@@ -1,4 +1,5 @@
-import {meritField,checkGas} from './merit.mjs'
+import {residentMerit,admission} from './resident-merit.mjs'
+import {checkGas} from './merit.mjs'
 import {bounds,changes,snapshot} from './changes.mjs'
 import {packLens,packFace,identical,validateFrame} from './frame.mjs'
 
@@ -66,14 +67,7 @@ fn lighting(face: u32, uv: vec2f, lit: vec3f) -> vec3f {
   if (clearCell) { atomicStore(&cells[slot],tag+1u); }
   return lit;
 }
-@group(0) @binding(6) var<storage,read> grants: array<u32>;
-fn admitted(pos: vec2f, face: u32) -> bool {
-  let width = grants[0];
-  if (width==0u) { return true; }
-  let k = u32(pos.y)*width+u32(pos.x);
-  let pair = grants[1u+k/2u];
-  return ((pair >> ((k%2u)*16u)) & 65535u)==face+1u;
-}
+${admission}
 fn materialResponse(uv: vec2f, stone: bool) -> f32 {
   let g = vec2u(uv*vec2f(512.0));
   let r = vec2u(uv*vec2f(1024.0,192.0));
@@ -110,7 +104,7 @@ struct Varying {
   if (input.tint.w < 0.5) { return vec4f(input.tint.rgb,1.0); }
   let uv = min(fract(input.uv*0.5),vec2f(0.99999994));
   var response = 0.0;
-  if (1.0/(input.pos.w*lens.eye.w)*85.0<1.0 && admitted(input.pos.xy,input.face)) {
+  if (1.0/(input.pos.w*lens.eye.w)*85.0<1.0 && admitted(input.uv,input.face)) {
     response = materialResponse(uv,input.tint.w<1.5);
   }
   let footprint = 1.0/(input.pos.w*lens.eye.w);
@@ -178,7 +172,14 @@ const resetShader=`
 export async function openGPU(canvas,materials,onLoss,gpu=globalThis.navigator?.gpu){
   const adapter=await gpu?.requestAdapter()
   if(!adapter)throw Error('No WebGPU adapter')
-  const device=await adapter.requestDevice()
+  let timed=adapter.features?.has('timestamp-query')??false
+  let device
+  if(timed){
+    try{device=await adapter.requestDevice({requiredFeatures:['timestamp-query']})}
+    catch{timed=false}
+  }
+  device??=await adapter.requestDevice()
+  let calibration
   let closed=false,colour,depth,buffer,size=0,context
   const close=()=>{
     if(closed)return
@@ -196,7 +197,7 @@ export async function openGPU(canvas,materials,onLoss,gpu=globalThis.navigator?.
     device.pushErrorScope('validation')
     context.configure({device,format,alphaMode:'opaque',usage:GPUTextureUsage.RENDER_ATTACHMENT|GPUTextureUsage.COPY_DST})
     const module=device.createShaderModule({code:shader})
-    const pipeline=await device.createRenderPipelineAsync({
+    const geometry={
       layout:'auto',
       vertex:{module,entryPoint:'vertexMain',buffers:[{arrayStride:36,attributes:[
         {shaderLocation:0,offset:0,format:'float32x3'},
@@ -205,7 +206,8 @@ export async function openGPU(canvas,materials,onLoss,gpu=globalThis.navigator?.
       fragment:{module,entryPoint:'fragmentMain',targets:[{format}]},
       primitive:{topology:'triangle-list',cullMode:'none'},
       depthStencil:{format:'depth32float',depthWriteEnabled:true,depthCompare:'less'}
-    })
+    }
+    const pipeline=await device.createRenderPipelineAsync(geometry)
     const uniform=device.createBuffer({size:64,usage:GPUBufferUsage.UNIFORM|GPUBufferUsage.COPY_DST})
     const textures=[]
     function texture(width,height,data){
@@ -256,10 +258,8 @@ export async function openGPU(canvas,materials,onLoss,gpu=globalThis.navigator?.
     const cells=device.createBuffer({size:4096*4096,usage:storage})
     const responses=device.createBuffer({size:1310720*4,usage:storage})
     const pending=new Set()
-    const budget=meritField()
-    let grantSize=4,gate=false
-    const allocate=()=>device.createBuffer({size:grantSize,usage:GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST})
-    let grants=allocate()
+    const budget=residentMerit(device,module,geometry,uniform)
+    let grants=budget.buffer()
     const grainView=texture(512,512,materials.field),rockView=texture(1024,192,materials.rill.bytes())
     const bind=()=>device.createBindGroup({layout:pipeline.getBindGroupLayout(0),entries:[
       {binding:0,resource:{buffer:uniform}},
@@ -286,7 +286,7 @@ export async function openGPU(canvas,materials,onLoss,gpu=globalThis.navigator?.
     const setupBytes=textures.reduce((n,t)=>n+t.bytes.byteLength,0)
     let prior,vertices,indexBuffer,selection,indexCapacity=0,boxes=[],epoch=0,applied=0,tail=Promise.resolve()
     function invalidate(){epoch++}
-    async function execute(frame,readback,generation,gas){
+    async function execute(frame,readback,generation,request){
       if(closed)throw Error('Renderer closed')
       const {width,height,camera,clear}=packLens(frame)
       const {packet}=frame,{faces}=packet,n=faces.length
@@ -298,8 +298,11 @@ export async function openGPU(canvas,materials,onLoss,gpu=globalThis.navigator?.
       const reason=!old?'cold':applied!==generation?'invalidated':resize?'resize':
         uploads.some(Boolean)?'materials':undefined
       const change=changes(prior,frame,reason,true)
-      const {delta,merit,grants:mask}=budget(packet,change,gas,!old||reason==='invalidated'||
-        uploads.some(Boolean)||change.reason==='scope',true)
+      const automatic=request==='auto'
+      const probe=automatic&&timed&&!calibration&&change.reason!=='unchanged'&&n>0
+      const gas=automatic?(probe||calibration?.keep?1024:Infinity):request
+      const {delta,merit,still}=budget.plan(change,gas,width,height,!old||reason==='invalidated'||
+        uploads.some(Boolean)||prior.scope!==frame.scope||prior.region!==frame.region)
       const area=width*height
       const partial=!!delta.box&&delta.redraw<area
       const mode=!delta.redraw?'skip':partial?'repair':'full'
@@ -390,22 +393,6 @@ export async function openGPU(canvas,materials,onLoss,gpu=globalThis.navigator?.
           }
           stats.observationCapacity=4096*4096+1310720*4
           stats.observationClearBytes=0
-          if(delta.redraw&&(mask||gate)){
-            const data=new Uint32Array(mask?1+Math.ceil(area/2):1)
-            if(mask){
-              data[0]=width
-              for(let k=0;k<area;k+=2)data[1+k/2]=mask[k]|(mask[k+1]<<16)
-            }
-            if(data.byteLength>grantSize){
-              grantSize=data.byteLength
-              grants.destroy()
-              grants=allocate()
-              group=bind()
-            }
-            device.queue.writeBuffer(grants,0,data)
-            stats.meritBytes=data.byteLength
-            gate=!!mask
-          }
           if(delta.redraw||readback){
             const encoder=device.createCommandEncoder()
             if(delta.redraw){
@@ -418,26 +405,33 @@ export async function openGPU(canvas,materials,onLoss,gpu=globalThis.navigator?.
                 stats.observationClearBytes+=4096
               }
               pending.clear()
-              const load=partial?'load':'clear'
-              const pass=encoder.beginRenderPass({
-                colorAttachments:[{view:colour.createView(),clearValue:clear,loadOp:load,storeOp:'store'}],
-                depthStencilAttachment:{view:depth.createView(),depthClearValue:1,depthLoadOp:load,depthStoreOp:'store'}
-              })
-              if(partial){
-                const [x,y,r,b]=delta.box
-                pass.setScissorRect(x,y,r-x,b-y)
-                pass.setPipeline(erase)
-                pass.setBindGroup(0,resetGroup)
-                pass.draw(3)
+              budget.encode(encoder,frame,depth,buffer,gas,still,stats,probe,format)
+              if(grants!==budget.buffer()){grants=budget.buffer();group=bind()}
+              function render(target,index){
+                const load=partial?'load':'clear'
+                const pass=encoder.beginRenderPass({...budget.timestamps(index),
+                  colorAttachments:[{view:target.createView(),clearValue:clear,loadOp:load,storeOp:'store'}],
+                  depthStencilAttachment:{view:depth.createView(),depthClearValue:1,depthLoadOp:load,depthStoreOp:'store'}
+                })
+                if(partial){
+                  const [x,y,r,b]=delta.box
+                  pass.setScissorRect(x,y,r-x,b-y)
+                  pass.setPipeline(erase)
+                  pass.setBindGroup(0,resetGroup)
+                  pass.draw(3)
+                }
+                pass.setPipeline(pipeline)
+                pass.setBindGroup(0,group)
+                pass.setVertexBuffer(0,buffer)
+                if(indices){
+                  pass.setIndexBuffer(indexBuffer,'uint16')
+                  pass.drawIndexed(indices.length)
+                }else if(submitted)pass.draw(submitted*6,1,draws[0][0]*6)
+                pass.end()
               }
-              pass.setPipeline(pipeline)
-              pass.setBindGroup(0,group)
-              pass.setVertexBuffer(0,buffer)
-              if(indices){
-                pass.setIndexBuffer(indexBuffer,'uint16')
-                pass.drawIndexed(indices.length)
-              }else if(submitted)pass.draw(submitted*6,1,draws[0][0]*6)
-              pass.end()
+              render(colour,2)
+              budget.finish(encoder,render)
+              if(probe)stats.drawCalls+=Number(n>0)
               encoder.copyTextureToTexture({texture:colour},{texture:context.getCurrentTexture()},[width,height])
             }
             if(readback){
@@ -449,6 +443,12 @@ export async function openGPU(canvas,materials,onLoss,gpu=globalThis.navigator?.
           }
         }finally{error=await device.popErrorScope()}
         if(error||closed)throw Error(error?.message||'Device lost')
+        if(delta.redraw&&gas!==Infinity){
+          const {report,timing}=await budget.read(gas)
+          stats.merit=report
+          if(timing)calibration=timing
+        }
+        if(automatic)stats.control={timed,probe,calibration,policy:gas===Infinity?'bypass':'resident'}
         prior=frame
         applied=generation
         if(!copy)return stats
@@ -464,7 +464,7 @@ export async function openGPU(canvas,materials,onLoss,gpu=globalThis.navigator?.
         }
         return {w:width,h:height,rgb,stats}
       }catch(e){
-        gate=true
+        budget.clean()
         prior=undefined
         for(const t of textures)t.bytes=null
         colour?.destroy();depth?.destroy();buffer?.destroy()
@@ -475,7 +475,7 @@ export async function openGPU(canvas,materials,onLoss,gpu=globalThis.navigator?.
       }finally{copy?.destroy()}
     }
     async function draw(frame,readback=false,{gas=Infinity}={}){
-      checkGas(gas)
+      if(gas!=='auto')checkGas(gas)
       if(closed)throw Error('Renderer closed')
       validateFrame(frame)
       const saved={...snapshot(frame),version:frame.version},generation=epoch

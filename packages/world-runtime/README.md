@@ -4,7 +4,7 @@ An ESM library for trusted local Node.js applications. Requires Node 24 or later
 
 Install the local archive from your project directory.
 
-    npm install --offline ./mojulo-world-runtime-4.0.0-alpha.26.tgz
+    npm install --offline ./mojulo-world-runtime-4.0.0-alpha.27.tgz
 
 Save this example as start.mjs and run node start.mjs once in a new directory.
 
@@ -595,3 +595,20 @@ detail and still updates visibility. Omitting gas selects unlimited mode.
 The CPU diagnostic meritMap marks 0 for no demand, 1 for retained,
 2 for newly funded and 3 for deferred. The player and Studio expose
 controls in Frame changes. This budget never spends actor gas.
+
+## Phase 24K · Device merit and automatic control
+
+Call `await gpu.draw(frame, false, {gas:'auto'})` or
+`cpu.draw(frame, materials, {gas:'auto'})`. Automatic mode bypasses
+ranking on CPU or without GPU timestamp queries. On a timed adapter
+the viewer tries 1,024 gas and measures one full-quality control.
+Scheduling continues only if decision plus drawing costs under 80%
+of the control's GPU time. Inspect control.calibration for decision,
+render, full and saved durations in nanoseconds and the keep decision.
+Those times exclude host work and readback latency.
+
+A numeric gas value enforces its own cap. WebGPU keeps the identity
+attachment, patch scores and admissions on device. Inspect meritBytes,
+meritReadBytes and meritDispatches for scheduler costs on active passes.
+GPU merit.awards is empty because only totals return to the host.
+Use unlimited mode for a full-detail reference.

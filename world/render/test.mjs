@@ -37,7 +37,7 @@ try{
   await assert.rejects(openGPU({},materials,null,{requestAdapter:async()=>null}),/adapter/)
 
   // Record actual adapter calls, including resource ownership and padded BGRA readback.
-  Object.assign(globalThis,{GPUBufferUsage:{COPY_DST:1,UNIFORM:2,VERTEX:4,MAP_READ:8,INDEX:16,STORAGE:32},
+  Object.assign(globalThis,{GPUBufferUsage:{COPY_DST:1,UNIFORM:2,VERTEX:4,MAP_READ:8,INDEX:16,STORAGE:32,COPY_SRC:64,QUERY_RESOLVE:128},
     GPUTextureUsage:{COPY_DST:1,TEXTURE_BINDING:2,RENDER_ATTACHMENT:4,COPY_SRC:8},GPUMapMode:{READ:1}})
   const writes=[],log=[],lost=Promise.withResolvers()
   const passes=[],copies=[]
@@ -59,14 +59,19 @@ try{
   }
   let failure
   const resource=opts=>({opts,createView(){return this},destroy(){this.dead=true}})
+  const dispatches=[]
+  let simulated=[1900,0,0,210000]
   const device={lost:lost.promise,pushErrorScope(){},popErrorScope:async()=>{
     const result=failure;failure=null;return result
   },
-    createTexture:resource,createBuffer({size}){
+    createTexture:opts=>({...resource(opts),width:opts.size[0],height:opts.size[1]}),createBuffer({size}){
       const data=new Uint8Array(size)
-      return {data,destroy(){},mapAsync:async()=>{},getMappedRange:()=>data.buffer}
+      return {data,size,unmap(){},destroy(){},mapAsync:async()=>{},getMappedRange:()=>data.buffer}
     },
-    createShaderModule({code}){assert.match(code,/@fragment/);return {}},
+    createShaderModule({code}){assert.match(code,/@fragment|@compute/);return {}},
+    createComputePipeline({compute}){return {getBindGroupLayout:()=>({}),name:compute.entryPoint}},
+    createRenderPipeline(spec){assert.equal(spec.fragment.entryPoint,'demand');return {getBindGroupLayout:()=>({}),test:'demand'}},
+    createQuerySet:resource,
     async createRenderPipelineAsync(spec){
       if(spec.vertex.buffers){
         assert.equal(spec.depthStencil.depthCompare,'less')
@@ -79,9 +84,20 @@ try{
       return {}
     },
     createCommandEncoder:()=>({
-      clearBuffer(buffer,offset=0,length=buffer.data.length){
+      clearBuffer(buffer,offset=0,length=buffer.data.length-offset){
         assert.ok(offset+length<=buffer.data.length)
         buffer.data.fill(0,offset,offset+length)
+      },
+      beginComputePass(){
+        let name
+        return {setPipeline(p){name=p.name},setBindGroup(){},end(){},
+          dispatchWorkgroups(x,y){dispatches.push([name,x,y])}}
+      },
+      resolveQuerySet(_,a,n,dst){new BigUint64Array(dst.data.buffer).set([1n,3n,10n,24n,26n,41n])},
+      copyBufferToBuffer(src,offset,dst,start,size){
+        // Inject device totals only. This protocol fixture never executes WGSL.
+        if(size===16)new Uint32Array(dst.data.buffer).set(simulated)
+        else dst.data.set(src.data.subarray(offset,offset+size),start)
       },
       beginRenderPass(spec){
         const record={spec,draws:[]}
@@ -103,12 +119,12 @@ try{
           },end(){}}
       },
       copyTextureToTexture(src,dst,size){
-        assert.equal(src.texture,passes.at(-1).spec.colorAttachments[0].view)
+        assert.ok(passes.slice(-2).some(p=>src.texture===p.spec.colorAttachments[0].view))
         assert.notEqual(src.texture,dst.texture)
         copies.push(size)
       },
       copyTextureToBuffer(src,target){
-        assert.equal(src.texture,passes.at(-1).spec.colorAttachments[0].view)
+        assert.ok(passes.slice(-2).some(p=>src.texture===p.spec.colorAttachments[0].view))
         assert.equal(target.bytesPerRow,4864)
         target.buffer.data.set([3,2,1,255],target.bytesPerRow)
       },
@@ -257,19 +273,36 @@ try{
   const heldGas=await renderer.draw(next,false,{gas:0})
   assert.equal(heldGas.merit.spent,0)
   assert.ok(heldGas.merit.deferred>0)
-  const upload=writes.at(-1).buffer.data
-  const map=new Uint32Array(upload.buffer)
-  assert.equal(map[0],1200)
-  assert.ok(map.subarray(1).every(x=>x===0))
+  assert.equal(heldGas.meritBytes,16+16*340)
+  assert.deepEqual(dispatches.map(d=>d[0]),['gather','histogram','allocate'])
+  assert.equal(heldGas.meritReadBytes,16)
+  simulated=[1900,128,0,104000]
   const funded=await renderer.draw(next,false,{gas:128})
   assert.equal(funded.merit.spent,128)
-  assert.ok(map.subarray(1).some(x=>x!==0))
-  assert.equal(funded.meritBytes,4+1200*620*2)
+  assert.equal(funded.meritBytes,16)
+  assert.equal(funded.visibilityFaces,0)
+  assert.equal(funded.meritDispatches,2)
+  simulated=[1900,1772,128,0]
   const finish=await renderer.draw(next,false,{gas:100000})
   assert.equal(finish.merit.deferred,0)
   assert.equal(finish.merit.spent,heldGas.merit.deferred-128)
-  assert.equal(map[0],0)
   assert.equal((await renderer.draw(next,false,{gas:1})).submissions,0)
+  simulated=[1700,0,620,33000]
+  const shifted=await renderer.draw(released,false,{gas:0})
+  assert.equal(shifted.meritBytes,16)
+  assert.equal(shifted.visibilityFaces,340)
+  assert.equal((await renderer.draw(next,false,{gas:'auto'})).control.policy,'bypass')
+  const measured=await openGPU(canvas,materials,null,{...gpu,requestAdapter:async()=>({
+    features:new Set(['timestamp-query']),requestDevice:async()=>device})})
+  simulated=[1900,1024,0,10000]
+  const trial=await measured.draw(next,false,{gas:'auto'})
+  assert.ok(trial.control.probe)
+  assert.equal(trial.control.calibration.keep,false)
+  const cheap=await measured.draw(next,false,{gas:'auto'})
+  assert.equal(cheap.control.policy,'bypass')
+  assert.equal(cheap.meritBytes,0)
+  assert.equal(cheap.mode,'full')
+  measured.close()
   await assert.rejects(renderer.draw(next,false,{gas:-1}),/budget/)
   lost.resolve({message:'test loss'})
   await lost.promise

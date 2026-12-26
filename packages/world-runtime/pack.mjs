@@ -14,7 +14,7 @@ const fixtures = geometry+'fixtures/'
 
 // Never walk the working tree for publication. Geometry identity includes fixture code.
 const files = [
-  'world/render/frame.mjs','world/render/changes.mjs','world/render/illumination.mjs','world/render/observation.mjs','world/render/merit.mjs','world/render/webgpu.mjs','world/browser/display.mjs',
+  'world/render/frame.mjs','world/render/changes.mjs','world/render/illumination.mjs','world/render/observation.mjs','world/render/merit.mjs','world/render/resident-merit.mjs','world/render/webgpu.mjs','world/browser/display.mjs',
   'control/lib/graph/color-theorist/light.js','research/rendering-24a/harbour.mjs',
   ...['engine','contracts','rill'].map(n=>'research/rendering-24a/kit/'+n+'.mjs'),
   'research/rendering-24a/bake.mjs','control/lib/graph/city/plan/dice.js','control/lib/graph/color-theorist/oklab.js',

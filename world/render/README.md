@@ -1,5 +1,31 @@
 # Mojulo native rendering · Studio and player
 
+## Phase 24K · GPU-resident merit and expenditure control
+
+Select **Automatic · measured** in **Frame changes**. The Studio and browser player start in this mode. Explicit budgets still set hard limits even if the measurement would favour full detail. The library retains unlimited as the default. Pass `{gas:'auto'}` to opt in.
+
+The CPU fallback and adapters without timestamp queries use full detail in automatic mode. This avoids the software ranking pass that cost more than it saved in 24J. A timestamp-capable viewer probes one eligible view. The trial uses 1,024 gas. The same command buffer also draws a full-detail control into a private target. The control runs second with warm caches. GPU timestamps measure the interval from visibility start to colour start, then the colour draw, then the separate full draw. Keep scheduling only if the first two intervals together are strictly below 80% of the full draw. A tie, coarse or invalid timestamps, or insufficient savings select bypass for subsequent frames. This is a single-view heuristic. It does not time host preparation, queue latency, counter mapping, the presentation copy or later idle passes. The probe itself costs an additional render. No device speedup is inferred from protocol tests.
+
+### GPU path for finite budgets
+
+1. Use the same vertex stream, clipping and depth test to write the winning 12.5 cm patch ID and priority to an R32Uint attachment. Nearby samples near the centre and parts with changed poses receive higher scores. Helpers and fully faded surfaces write zero.
+2. Gather runs of up to eight pixels into a compact active list. Count coverage, retain peak priority and build 32 bins using visibility, projected area and wait time. Paid patches stay resident. Each work item counts higher bins and takes one atomic ticket within its bin. This caps admissions across workgroups. Equal-score order may differ between devices and from the CPU.
+3. The colour pass reads admission by face and local UV directly from storage. Depth, shadow tests and joints remain independent. A still view reuses the active list and runs only histogram and allocation. A settled repeat submits nothing. Pending or moving budgeted views draw the full viewport. Unlimited mode retains 24G scissored repair.
+4. A scope change, material reset, device invalidation or quality-mode change resets admissions. Changed or relocated charts are cleared. The field supports 4,194,304 patches. Oversized layouts throw to the display's CPU fallback. **Compare with CPU** settles a budgeted view and compares it to a forced full GPU pass and CPU reference.
+
+### What crosses the device boundary
+
+| 1200 × 620 harbour, 340 faces | 24J grant upload | 24K merit upload | 24K readback |
+|---|---:|---:|---:|
+| First partial pass | 1,488,004 B | 5,456 B | 16 B |
+| Camera only, unchanged chart metadata | 1,488,004 B | 16 B | 16 B |
+| Still refinement, work pending | 1,488,004 B | 16 B | 16 B |
+| Settled repeat | 0 B | 0 B | 0 B |
+
+The probe additionally reads 48 timestamp bytes. A changed movement bonus can require one more chart upload. These figures exclude normal geometry, illumination and presentation traffic. The extra resident buffers and attachment cost about 12.4 MiB for 623,407 harbour patches. A new view clears the work buffer on device and samples the entire visibility attachment. The UI reports counts rather than per-part awards on WebGPU, so the host never needs the active list.
+
+Run `node world/render/resident-merit.test.mjs` and `node world/render/test.mjs`. They check chart layout, timing decisions and encoded operations with injected totals. They do not compile or run WGSL. To measure a real device, open the standalone harbour, expand **Frame changes** and inspect the GPU probe line. Try a numeric budget, rotate, allow refinement, then use **Compare with CPU**.
+
 ## Phase 24J · Adaptive observation budgets and the GPU merit field
 
 Open **Frame changes** in the Studio or player. The default is 1,024 gas per pass with automatic refinement after 180 ms of stillness. Pick a smaller allowance to inspect the tradeoff, hold at zero or choose Unlimited. Turn off **Refine when still** and use **Spend next pass** to advance detail independently of the world's clock. The library defaults to unlimited for compatibility.

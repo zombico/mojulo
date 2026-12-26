@@ -17,9 +17,9 @@ function paint(canvas,{w,h,rgb}){
 export function display(el){
   const gpuCanvas=el('gpu'),canvas=el('frame'),label=el('backend')
   const cpu=retainedCPU()
-  let gpu,materials,last,owner,project,preview,disabled=false
+  let lastLimited=false,gpu,materials,last,owner,project,preview,disabled=false
   const limit=el('gasLimit'),auto=el('autoDetail'),refine=el('refineDetail')
-  const gas=()=>limit?.value&&limit.value!=='full'?Number(limit.value):Infinity
+  const gas=()=>limit?.value==='auto'?'auto':limit?.value&&limit.value!=='full'?Number(limit.value):Infinity
   let revision=0
   function schedule(merit){
     if(refine)refine.disabled=!merit?.deferred||gas()===0
@@ -40,6 +40,7 @@ export function display(el){
   if(refine)refine.onclick=refresh
   if(auto)auto.onchange=()=>{if(auto.checked)return refresh()}
   function present(transfer){
+    lastLimited=!!transfer.merit
     inspect(last,transfer,transfer)
     status(true,'Mojulo WebGPU · Shrine'+cause(transfer.parts)+' · '+transfer.mode+' · '+transfer.skipped+' faces skipped · '+transfer.reuse+' pixels retained')
     schedule(transfer.merit)
@@ -62,12 +63,20 @@ export function display(el){
     if(!frame)return
     const {parts,reason}=delta
     const lines=[frame.region+' · Turn '+frame.tick+' · '+reason]
+    const control=transfer?.control
+    if(control){
+      const c=control.calibration
+      lines.push('Automatic · '+control.policy+(control.timed?'':' · timestamps unavailable'))
+      if(c)lines.push('GPU probe · decision '+(c.decision/1e6).toFixed(3)+' ms · gated draw '+(c.render/1e6).toFixed(3)+
+        ' ms · full draw '+(c.full/1e6).toFixed(3)+' ms · '+(c.keep?'keep scheduler':'bypass scheduler'))
+    }else if(!transfer&&gas()==='auto')lines.push('Automatic · CPU full detail · ranking bypassed')
     const m=transfer?.merit??observation?.merit
     if(m){
       lines.push('Merit field · '+m.spent+' of '+m.gas+' gas spent · '+m.remaining+' left',
         'Detail patches · '+m.retained+' retained · '+m.deferred+' waiting · '+m.deferredSamples+' samples deferred')
       for(const [part,n] of m.awards.slice(0,4))lines.push('  '+part+' · '+n+' patches funded')
-      if(transfer)lines.push('Merit upload · '+transfer.meritBytes+' bytes')
+      if(transfer)lines.push('GPU merit · '+(transfer.meritDispatches??0)+' dispatches · '+transfer.meritBytes+' bytes up · '+
+        (transfer.meritReadBytes??0)+' bytes back')
     }
     const light=frame.illumination
     if(light)lines.push('Virtual Illumination · '+light.lightSolves+' light solves · '+light.tested+' visibility tests · '+light.reused+' reused · '+light.shadows+' shadows on '+light.receivers+' faces')
@@ -150,10 +159,16 @@ export function display(el){
     if(!gpu||!last)return
     try{
       const frame=last
-      const result=await gpu.draw(frame,true)
+      ++revision
+      // Settle through the actual resident gate before testing it against
+      // the unbudgeted shader. A mode switch first would erase the evidence.
+      const testing=lastLimited
+      const result=await gpu.draw(frame,true,{gas:testing?4194304:Infinity})
+      if(frame!==last)return
       // A forced full pass tests the retained image on the same hardware.
       gpu.invalidate()
       const full=await gpu.draw(frame,true)
+      lastLimited=false
       if(frame!==last)return
       const cpu=cpuFrame(frame,materials)
       let sum=0,bad=0,mismatch=0
@@ -171,7 +186,7 @@ export function display(el){
         }
       }
       const n=cpu.w*cpu.h
-      status(true,'Mojulo WebGPU · Retained vs full GPU · '+mismatch+' different pixels · CPU mean channel error '+(sum/(3*n)).toFixed(3)+
+      status(true,'Mojulo WebGPU · '+(testing?'Settled merit':'Retained')+' vs full GPU · '+mismatch+' different pixels · CPU mean channel error '+(sum/(3*n)).toFixed(3)+
         ' / 255 · '+(100*bad/n).toFixed(2)+'% of pixels differ by >8')
     }catch(error){fallback(error)}
   }
@@ -181,7 +196,7 @@ export function display(el){
     if(!last)throw Error('No resident view')
     if(!gpu)return canvas
     try{
-      const pixels=await gpu.draw(last,true,{gas:gas()===Infinity?Infinity:0})
+      const pixels=await gpu.draw(last,true,{gas:lastLimited?0:Infinity})
       const copy=document.createElement('canvas')
       copy.width=pixels.w;copy.height=pixels.h
       paint(copy,pixels)

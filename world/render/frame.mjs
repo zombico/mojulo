@@ -143,6 +143,8 @@ export function retainedCPU(){
     reset=reason
   }
   function draw(frame,materials,{coverage=false,gas=Infinity}={}){
+    const automatic=gas==='auto'
+    if(automatic)gas=Infinity
     const packet=validateFrame(frame)
     const water=materials.rill?.bytes()??new Uint8Array()
     const stale=prior&&(!identical(field,materials.field)||!identical(rill,water))
@@ -161,7 +163,7 @@ export function retainedCPU(){
     }
     pixels=result
     reset=undefined
-    return {...pixels,...(merit?{merit}:{}),...(meritMap?{meritMap}:{}),...(coverage?{coverage:map}:{}),observation:history.stats,rgb:pixels.rgb.slice(),changes:describe(delta)}
+    return {...pixels,...(automatic?{control:{policy:'bypass',timed:false}}:{}),...(merit?{merit}:{}),...(meritMap?{meritMap}:{}),...(coverage?{coverage:map}:{}),observation:history.stats,rgb:pixels.rgb.slice(),changes:describe(delta)}
   }
   return {draw,invalidate}
 }
