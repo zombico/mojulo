@@ -39,7 +39,54 @@ const pass={
   laws:[{at:'Sanctuary',on:'enter',requires:'signal'}],edition:'long',
   shrine:{kind:'pass-v1',at:'Pass',to:'Sanctuary',span:'high',season:'snow',offering:'crossing'}
 }
-const definitions={pass,harbour,shrine,reciprocal,prime:primeWorld(),living:settlement,school,wharf,ferry,commons,market,workshop,inheritance}
+// Ordinary 3.3 greybox. Only the constitution assigns environmental roles.
+function garden(){
+  const blocks=[]
+  const add=(paint,x,y,z,w,d,h,tone='edge',turn=0)=>{
+    const b={tone,paint,at:[x,y,z],size:[w,d,h],...(turn?{turn}:{})}
+    blocks.push(b)
+    return b
+  }
+  const stone='#998878',wood='#883d31',water='#408b94',bank='#66824a'
+  const tree='#624333',roof='#334455',lamp='#ffcc65',rock='#716675'
+  add(stone,0,-2,-.5,7,3,.5,'floor')
+  add(wood,0,4,-.34,3.4,9,.34,'floor')
+  add(stone,0,11,-.5,9,5,.5,'floor')
+  add(water,0,5,-.7,64,62,.13)
+  for(const s of [-1,1]){
+    add(bank,s*7,4,-2,8.8,16,1.93)
+    for(const [i,y] of [1.1,5,9,14].entries()){
+      const x=s*(i%2?6.6:4.45),h=(i%2?4.4:3.2)+.42*s
+      add(tree,x,y,-.08,.53,.53,h,'wall')
+      add(rock,s*(3.05+i*.32),y-.82,-1,1.45,1.35,1.46+.36*(i%2),'edge',18*i)
+    }
+    for(let i=0;i<5;i++){
+      const y=-.32+i*2.15
+      add(wood,s*1.61,y,-.65,.16,.16,1.48)
+      if(i%2===0)add(lamp,s*1.61,y,.83,.32,.32,.54,'prop')
+    }
+    add(wood,s*1.61,4,.55,.125,9,.085)
+  }
+  // A tea room facing the footbridge and two hill pavilions.
+  for(const [x,y,z,w] of [[0,12,0,6.6],[-8,16,1.4,4.8],[10,19,2.6,6]]){
+    add(wood,x,y,z,w,3,3,'wall')
+    add(roof,x,y,z+3,w+1.9,4.6,.44)
+    add(lamp,x,y-1.56,z+.5,w*.83,.11,2,'prop')
+    for(let i=-4;i<=4;i++)add(wood,x+w*i*.105,y-1.65,z+.35,.08,.12,2.45)
+    for(const sign of [-1,1])add(wood,x+sign*w*.45,y-2,z,.25,.25,3)
+    add(wood,x,y-1.72,z+1.84,w,.09,.09)
+  }
+  for(let i=-5;i<=5;i++)add(rock,i*6,24+Math.abs(i%2)*3,-4,11,12,9+Math.abs(i*7%6),'wall')
+  const manifest={kind:'greybox',title:'Willowmere',background:'#efb698',blocks}
+  return {regions:{Garden:'place',Teahouse:'place'},links:[['Garden','Teahouse']],resident:'Iva',
+    inhabitants:{Iva:{at:'Garden',has:[]},Ren:{at:'Garden',has:['greeting']},Mei:{at:'Teahouse',has:[]}},
+    capabilities:['greeting'],teachers:[{from:'Ren',to:'Iva',skill:'greeting'}],
+    laws:[{at:'Teahouse',on:'enter',requires:'greeting'}],edition:'long',
+    environments:{Garden:{seed:118,season:'spring',density:'lush',surfaces:{
+      [stone]:'stone',[wood]:'wood',[tree]:'tree',[water]:'water',[bank]:'bank',[lamp]:'lamp',[rock]:'rock',[roof]:'roof'}}},
+    recipes:{Garden:{ref:'local:Garden',kind:'greybox',manifest,digest:'sha256:800e69fd38b40aa3bcaf2811e8acb59e1ad7d517f02f33a4186e5372995d77a3'}}}
+}
+const definitions={willow:garden(),pass,harbour,shrine,reciprocal,prime:primeWorld(),living:settlement,school,wharf,ferry,commons,market,workshop,inheritance}
 export function templateWorld(name){
   if(!templateNames.includes(name)||!Object.hasOwn(definitions,name))throw Error('Unknown world template')
   return structuredClone(definitions[name])

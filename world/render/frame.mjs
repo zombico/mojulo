@@ -316,7 +316,7 @@ export function explainViews(before,after){
 // 25L, restricted to looks available from Iva's feet. Choose an angle
 // before evaluating the new observation. Do not charge or advance a turn.
 export function inspectPass(before,after,materials){
-  if(![before,after].every(p=>p.slots?.[0]?.key==='pass-v1/court'))throw Error('Pin an Ember Pass view')
+  if(![before,after].every(p=>p.environment||p.slots?.[0]?.key==='pass-v1/court'))return {decision:'unresolved',views:0}
   const old=before.cameras[0].worldFraming,current=after.cameras[0].worldFraming
   const equal=(a,b)=>JSON.stringify(a)===JSON.stringify(b)
   const previous=new Map(before.faces.map(f=>[f.address,f]))
@@ -324,7 +324,13 @@ export function inspectPass(before,after,materials){
   if(!equal(old,current))variants.push(['viewpoint',before,current])
   if(before.faces.length!==after.faces.length||after.faces.some(f=>!equal(f.corners,previous.get(f.address)?.corners)))
     variants.push(['structure',{...after,bg:before.bg,faces:after.faces.map(f=>({...f,fill:previous.get(f.address)?.fill??f.fill}))},old])
-  if(before.bg!==after.bg||after.faces.some(f=>previous.has(f.address)&&f.fill!==previous.get(f.address).fill)){
+  // A moved face receiving different lamp spill is already explained by its pose.
+  const recoloured=f=>{
+    const prior=previous.get(f.address)
+    if(!prior||prior.fill===f.fill)return false
+    return equal(prior.corners,f.corners)||(prior.unlitFill??prior.fill)!==(f.unlitFill??f.fill)
+  }
+  if(before.bg!==after.bg||after.faces.some(recoloured)){
     const paint=new Map(after.faces.map(f=>[f.address,f.fill]))
     variants.push(['colour',{...before,bg:after.bg,faces:before.faces.map(f=>({...f,fill:paint.get(f.address)??f.fill}))},old])
   }
@@ -352,8 +358,19 @@ export function inspectPass(before,after,materials){
     // No traversal cost. Each look costs one observation.
     candidates.push({yaw,pitch,least})
   }
-  const best=candidates.sort((a,b)=>b.least-a.least)[0]
-  if(best.least<4)return {decision:'unresolved',views:8,best}
+  // Stress the leading pair with two previously unsampled directions.
+  const pair=candidates.sort((a,b)=>b.least-a.least).slice(0,2)
+  for(const c of pair){
+    c.floor=c.least
+    for(const sign of [-1,1]){
+      const samples=variants.map(([,mesh,camera])=>render(mesh,camera,c.yaw+sign*2,c.pitch-sign*1.5,64))
+      for(let i=1;i<samples.length;i++)for(let j=0;j<i;j++)
+        c.floor=Math.min(c.floor,rms(samples[i],samples[j]))
+    }
+  }
+  const nearTie=pair[1].least>=.95*pair[0].least
+  const [best,runner]=pair.sort((a,b)=>b.floor-a.floor)
+  if(best.floor<4)return {decision:'unresolved',views:8,best,runner,nearTie}
   const {yaw,pitch}=best
   const checks=[32,64,128].map(w=>{
     const seen=render(after,current,yaw,pitch,w)
@@ -366,6 +383,6 @@ export function inspectPass(before,after,materials){
   const {winner,gain,margin}=checks[1]
   const accepted=winner!=='unchanged'&&gain>=.35&&margin>=.06&&checks.every(c=>c.winner===winner)
   const view=packet(after,current,yaw,pitch,600)
-  return {decision:accepted?winner:'unresolved',views:8,best,checks,
+  return {decision:accepted?winner:'unresolved',views:8,best,runner,nearTie,checks,
     image:perspective(materialize(view,materials.field,materials.rill))}
 }

@@ -31,6 +31,34 @@ try{
     assert.ok(!data.error,data.error)
     return data
   }
+  const garden=templateWorld('willow')
+  for(const bad of [{seed:-1},{season:'fall'},{density:'max'},{surfaces:{'#003344':'bogus'}}]){
+    const invalid=structuredClone(garden)
+    Object.assign(invalid.environments.Garden,bad)
+    assert.throws(()=>createWorld(join(root,'invalid'+Object.keys(bad)[0]),invalid),/environment/)
+  }
+  const tea=createWorld(join(root,'garden'),garden)
+  const draw=createProjection(),spring=validateFrame(draw(tea.current))
+  assert.deepEqual(validateFrame(draw(tea.current)).faces,spring.faces)
+  assert.ok(spring.faces.length>3000&&spring.faces.length<=4096)
+  assert.equal(new Set(spring.faces.map(f=>f.address)).size,spring.faces.length)
+  assert.ok(layoutFor(spring.faces).total<4194304)
+  tea.act({op:'learn',skill:'greeting',from:'Ren'})
+  tea.act({op:'walk',to:'Teahouse'})
+  tea.act({op:'walk',to:'Garden'})
+  const revision=tea.constitution
+  revision.environments.Garden.season='autumn'
+  tea.edit(revision)
+  const returned=openWorld(join(root,'garden'))
+  assert.ok(returned.current.context.skills.includes('greeting'))
+  const fall=validateFrame(draw(returned.current))
+  assert.deepEqual(fall.slots,spring.slots)
+  assert.ok(fall.faces.some((f,i)=>f.fill!==spring.faces[i]?.fill))
+  const other=templateWorld('reciprocal')
+  const paint=other.recipes.Quay.manifest.blocks.find(b=>b.paint).paint.toLowerCase()
+  other.environments={Quay:{...garden.environments.Garden,surfaces:{[paint]:'water'}}}
+  const quay=createWorld(join(root,'quay'),other)
+  assert.ok(validateFrame(createProjection()(quay.current)).faces.some(f=>f.ember===10))
   const start=studio({op:'create',template:'pass'})
   const eyes=studio({op:'eyes',tick:0,revision:start.revision})
   assert.equal(eyes.parts[3],'pass-v1/offering')
@@ -69,6 +97,7 @@ try{
   assert.equal(observation.decision,'structure')
   assert.ok(observation.checks.every(c=>c.winner==='structure'))
   assert.equal(observation.views,8)
+  assert.ok(observation.best.floor>=observation.runner.floor&&observation.best.floor<=observation.best.least)
   assert.equal(w.current.context.space.paths[0].blocked,null)
   const moved=packet()
   assert.equal(explainViews(close,moved).decision,'structure')

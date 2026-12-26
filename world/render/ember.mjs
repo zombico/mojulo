@@ -5,8 +5,17 @@ const tint=(hex,k)=>'#'+[1,3,5].map(i=>Math.min(255,Math.round(parseInt(hex.slic
 const dark='#322539',brass='#eda34e',ink='#22243a',cedar='#97332a'
 export function reconstructPass(packet){
   const {slots,faces}=packet
-  if(slots?.[0]?.key!=='pass-v1/court')return
-  const snow=packet.bg==='#eb957f',frost=snow?'#cbd6eb':'#d85e28'
+  const pass=slots?.[0]?.key==='pass-v1/court',env=packet.environment
+  if(!slots?.length||(!pass&&!env))return
+  const season=env?.season??(packet.bg==='#eb957f'?'snow':'autumn')
+  const snow=season==='snow',frost=snow?'#cbd6eb':'#d85e28'
+  const lush=env?.density!=='light'
+  const foliage={spring:'#ffa0ad',summer:'#74943c',autumn:'#df6426',snow:'#c9d9f3'}[season]
+  const role=s=>env?.surfaces[s.material[1]?.toLowerCase()]
+  const lamps=slots.filter(s=>role(s)==='lamp'||s.key.endsWith('/paper')).slice(0,32)
+  let seed
+  const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
+
   const keep=[],extra=[]
   let part,id
   function quad(fill,a,b,c,d,ember=1){
@@ -50,16 +59,111 @@ export function reconstructPass(packet){
         (.74+.23*sin(i*.19))*(i%2?1:.88)),a[i],a[k],b[k],b[i],j===0?1:6)
     }
   }
+  // World-space clusters and scatter share a deterministic stream per
+  // owner. Never consume a global random number or use the current lens.
+  function crown(x,y,z,r,col){
+    const n=7
+    const rim=Array.from({length:n},(_,j)=>{
+      const a=2*PI*j/n,t=r*(.74+random()*.42)
+      return [x+t*cos(a),y+t*sin(a),z+r*(random()-.5)*.36]
+    })
+    for(let j=0;j<n;j++){
+      const a=rim[j],b=rim[(j+1)%n]
+      const top=[x,y,z+r*.67],bottom=[x,y,z-r*.48]
+      quad(tint(col,.84+random()*.38),a,b,top,top,5)
+      quad(tint(col,.46+random()*.26),a,b,bottom,bottom,5)
+    }
+  }
+  function tree(x,y,z,h){
+    taper(x,y,z,.24,.08,h,8,'#513436',2,.015)
+    for(let i=0;i<(lush?10:5);i++){
+      const angle=i*2.4+random()*.6,r=h*(.13+.37*random())
+      const a=x+r*cos(angle),b=y+r*sin(angle),c=z+h*(.77+.43*random())
+      const start=z+h*.49
+      for(let j=0;j<4;j++){
+        const p=(k,t)=>[x+(a-x)*t+cos(k*PI/2)*(.12-.08*t),y+(b-y)*t+sin(k*PI/2)*(.12-.08*t),start+(c-start)*t]
+        quad('#492930',p(j,0),p(j+1,0),p(j+1,1),p(j,1),2)
+      }
+      crown(a,b,c,h*(.22+random()*.2),foliage)
+      for(let j=0;j<6;j++){
+        const X=a+(random()-.5)*h*.67,Y=b+(random()-.5)*h*.67,Z=c-random()*.88
+        const size=.05+random()*.17
+        quad(tint(foliage,.74+random()*.6),[X,Y,Z],[X+size,Y,Z+.08],[X+.05,Y+.08,Z+.2],[X-.09,Y,Z+.13],5)
+      }
+    }
+  }
+  function scatter(x,y,z,w,l,n){
+    for(let i=0;i<n;i++){
+      const a=x+(random()-.5)*w,b=y+(random()-.5)*l,t=.12+.43*random()
+      for(let j=-1;j<=1;j++){
+        const tip=[a+j*t*.42,b+random()*.16,z+t*(.64+random()*.55)]
+        quad(tint(snow?'#99a6be':'#809039',.52+random()*.74),[a-.046,b,z],[a+.046,b,z],tip,tip,5)
+        if(j===0&&i%2===0)crownBud(tip,i%4?'#ffcb4f':foliage)
+      }
+    }
+  }
+  function crownBud([x,y,z],colour){
+    quad(colour,[x-.08,y,z],[x,y-.07,z-.05],[x+.08,y,z],[x,y,z+.09],5)
+  }
   const originals=new Map()
   for(const face of faces){
     if(!originals.has(face.part))originals.set(face.part,[])
     originals.get(face.part).push(face)
   }
-  for(const slot of slots){
+  let remaining=faces.length
+  for(const [index,slot] of slots.entries()){
+    seed=((env?.seed??917)+Math.imul(index+1,2654435761))>>>0
     part=slot.key;id=0
     const k=part.slice(8),[x,y,z]=slot.pose[0],[w,l,h]=slot.shape,paint=slot.material[1]
     const all=originals.get(part)??[]
     const retain=(m=1)=>{for(const f of all){f.ember=m;keep.push(f)}}
+    remaining-=all.length
+    const use=role(slot)
+    if(use||!pass){
+      const start=extra.length,kept=keep.length
+      switch(use){
+        case 'tree':tree(x,y,z,h);break
+        case 'rock':{
+          const n=w>6?12:7
+          taper(x,y,z,w*.57,w*.125,h,n,paint,4,.17)
+          taper(x,y,z+h*.76,w*.26,w*.045,h*.26,n,snow?frost:tint(paint,1.18),5,.13)
+          break
+        }
+        case 'bank':
+          retain(5)
+          scatter(x,y,z+h,w,l,lush?52:16)
+          break
+        case 'lamp':
+          if(w>l*2)retain(3)
+          else{
+            taper(x,y,z,w*.33,w*.71,h*.5,9,paint,3)
+            taper(x,y,z+h*.5,w*.71,w*.33,h*.5,9,paint,3)
+            taper(x,y,z+h,w,w*.2,h*.28,8,ink)
+          }
+          break
+        case 'roof':roof(x,y,z,w,l,Math.min(w,l)*.33);break
+        case 'water':retain(10);break
+        case 'wood':retain(2);break
+        case 'stone':retain(8);break
+        default:keep.push(...all)
+      }
+      // Reserve every remaining physical face and five sky panels first.
+      if(keep.length+extra.length+remaining+5>4096){
+        keep.length=kept;extra.length=start;keep.push(...all)
+      }else if(slot.pose[1]){
+        const a=slot.pose[1]*PI/180
+        for(const p of new Set(extra.slice(start).flatMap(f=>f.corners))){
+          const dx=p[0]-x,dy=p[1]-y
+          p[0]=x+cos(a)*dx-sin(a)*dy;p[1]=y+sin(a)*dx+cos(a)*dy
+        }
+      }
+      continue
+    }
+    if(k.endsWith('/ledge')){
+      retain(5)
+      scatter(x,y,z+h,w,l,18)
+      continue
+    }
     if(/^(sun|cloud)\//.test(k))continue
     if(k==='mist'){retain(4);continue}
     if(k==='watch/crag'){
@@ -82,7 +186,7 @@ export function reconstructPass(packet){
       taper(x,y,z,radius,.03,h*1.81,12,paint,5,.15)
       taper(x,y,z+h*.29,radius*.91,.01,h*1.58,12,frost,5,.13)
       // Fans at different azimuths break the silhouette of each branch.
-      for(let i=0;i<15;i++){
+      for(let i=0;i<(lush?13:7);i++){
         const a=i*2.4+tier*.7,dx=cos(a),dy=sin(a),r=radius*(.78+.22*sin(i*33+y))
         const Z=z+h*(.12+.28*cos(a*4))
         const p=(u,v,H)=>[x+r*(dx*u-dy*v),y+r*(dy*u+dx*v),Z+h*H]
@@ -164,6 +268,22 @@ export function reconstructPass(packet){
     }
     retain(k==='court'||k==='landing'||k.endsWith('/mountain')||k.endsWith('/plinth')?8:
       k.endsWith('/ledge')?5:k.includes('glyph')||k.endsWith('/seal')?3:2)
+  }
+  for(const f of faces)if(f.part.startsWith('helper/'))keep.push(f)
+  // A limited warm spill from local emission proxies. Use face centres
+  // for distance attenuation. This is an approximation, without ray tests.
+  for(const face of [...keep,...extra]){
+    if(!face.ember||face.ember===3)continue
+    const centre=[0,1,2].map(i=>face.corners.reduce((sum,p)=>sum+p[i],0)/4)
+    let energy=0
+    for(const lamp of lamps){
+      const [x,y,z]=lamp.pose[0]
+      const r2=(x-centre[0])**2+(y-centre[1])**2+(z+lamp.shape[2]/2-centre[2])**2
+      if(r2<9)energy+=(1-r2/9)**2/(1+3*r2)
+    }
+    if(energy>0)face.unlitFill=face.fill
+    if(energy>0)face.fill='#'+[1,3,5].map((j,i)=>Math.min(255,
+      parseInt(face.fill.slice(j,j+2),16)+Math.round([78,41,8][i]*Math.min(1,energy))).toString(16).padStart(2,'0')).join('')
   }
   part=slots[0].key;id=500
   const p=[[-160,-160],[160,-160],[160,160],[-160,160]]

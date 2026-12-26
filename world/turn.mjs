@@ -89,6 +89,7 @@ function view(s,bridge,river,local){
     local={}
     if(pin?.kind==='greybox'){
       context.recipe.blocks=placedBlocks(s,at)
+      if(s.definition.environments?.[at])context.recipe.environment=structuredClone(s.definition.environments[at])
       const moves=(s.motion?.handling??[]).filter(e=>e.direction&&e.at===at&&e.digest===pin.digest)
       if(moves.length)context.recipe.slides=moves.map(e=>({
         block:e.block,tick:e.tick,direction:e.direction,actor:s.definition.resident,

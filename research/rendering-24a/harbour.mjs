@@ -37,7 +37,7 @@ export function surfaceProjector(){
   const assess=machine(program)
   const geometry=[]
   let light,shades
-  return ({blocks,parts,slides,region,digest,background,camera,assist,sun='#ffdda2'})=>{
+  return ({blocks,parts,slides,environment,region,digest,background,camera,assist,sun='#ffdda2'})=>{
     const mesh=residentScene(blocks,camera,background,assist,geometry)
     const slots=blocks.map((b,i)=>({
       key:parts?(parts[i].startsWith('pass-v1/')?parts[i]:'harbour-v1/'+parts[i]):'snapshot/'+digest+'/'+i,
@@ -66,7 +66,7 @@ export function surfaceProjector(){
       }
       return {...face,...shades.get(j).colours,part,address,surface:address}
     })
-    return {packet:{...mesh,faces,slots},evaluated,ran:trace.filter(t=>t.ran).map(t=>t.key)}
+    return {packet:{...mesh,faces,slots,...(environment?{environment}:{})},evaluated,ran:trace.filter(t=>t.ran).map(t=>t.key)}
   }
 }
 

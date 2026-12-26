@@ -30,6 +30,12 @@ export function alpine(m,color,x,y,z,eye){
     const halo=glow*.36+.39*sun**180,rim=ramp(.9966,.9969,sun)
     return rgb(mix(r+halo,1,rim),mix(g+halo*.57,1,rim),mix(bl+halo*.16,.83,rim))
   }
+  if(m===10){
+    const wave=fb(x*1.8,y*15)+.24*noise(x*4,y*44)
+    const glint=ramp(.72,.9,wave)*(.23+glow)
+    const rim=(1-abs(c))**3
+    return rgb(.045+.18*wave+.38*rim+glint,.27+.29*wave+.19*rim+glint*.82,.31+.35*wave+.1*rim+glint*.56)
+  }
   const u=x+.61*y,v=z+.27*y+.23*x
   const f=fb(u*2.4,v*2.4),grain=noise(u*117,v*117)
   let k=.77+f*.27+grain*.16
@@ -57,8 +63,6 @@ export function alpine(m,color,x,y,z,eye){
   }else{
     const ao=m===7||m===8?1:contact
     r*=ao*1.1;g*=ao*.93;bl*=ao*.98
-    const warm=exp(-abs(abs(x)-1.9)*3-abs(z-1.1)*2.3)
-    r+=warm*.36;g+=warm*.14
   }
   const mist=1-exp(-max(0,d-3)*(m===4?.043:.018))
   const flare=.18*glow
@@ -99,6 +103,12 @@ fn passLight(m:u32,baseColour:vec3f,p:vec3f)->vec3f {
     let halo=glow*0.36+0.39*pow(sun,180.0);
     return mix(sky+halo*vec3f(1,0.57,0.16),vec3f(1,1,0.83),smoothstep(0.9966,0.9969,sun));
   }
+  if(m==10u){
+    let wave=passFB(p.xy*vec2f(1.8,15.0))+0.24*passNoise(p.xy*vec2f(4.0,44.0));
+    let glint=smoothstep(0.72,0.9,wave)*(0.23+glow);
+    let rim=pow(max(0.0,1.0-abs(v.z)),3.0);
+    return vec3f(0.045,0.27,0.31)+wave*vec3f(0.18,0.29,0.35)+rim*vec3f(0.38,0.19,0.1)+glint*vec3f(1,0.82,0.56);
+  }
   let st=p.xz+vec2f(0.61,0.27)*p.y+vec2f(0.0,0.23*p.x);
   let f=passFB(st*2.4);
   let grain=passNoise(st*117.0);
@@ -126,8 +136,7 @@ fn passLight(m:u32,baseColour:vec3f,p:vec3f)->vec3f {
     col=vec3f(1.24,(0.8+0.22*f)*paper,(0.28+0.34*f)*paper);
   }else{
     let ao=select(1.0-0.29*exp(-abs(p.z)*5.0),1.0,m==7u||m==8u);
-    let warm=exp(-abs(abs(p.x)-1.9)*3.0-abs(p.z-1.1)*2.3);
-    col=col*vec3f(1.1,0.93,0.98)*ao+vec3f(0.36,0.14,0)*warm;
+    col=col*vec3f(1.1,0.93,0.98)*ao;
   }
   let mist=1.0-exp(-max(0.0,dist-3.0)*select(0.018,0.043,m==4u));
   return mix(col,vec3f(0.8,0.59,0.62),mist)+vec3f(1,0.59,0.16)*glow*0.18;

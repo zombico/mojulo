@@ -10,13 +10,35 @@ export const shrineFields=`<div id="shrineFields" hidden>
 <label>Crossing <select id="shore-span"><option value="high">Long pass</option><option value="short">Short pass</option></select></label>
 <label>Season <select id="shore-season"><option value="snow">First snow</option><option value="autumn">Autumn</option></select></label>
 <label>Offering chest <select id="shore-offering"><option value="crossing">On the path</option><option value="side">In the court</option><option value="none">Absent</option></select></label></div>
-<p>Apply to rebuild Ember Pass. The chest returns to its starting position when the recipe changes. Iva keeps learned skills.</p></div></div>`
+<p>Apply to rebuild Ember Pass. The chest returns to its starting position when the recipe changes. Iva keeps learned skills.</p></div></div>
+<div id="envFields" hidden><h3>Environment</h3><div class="row">
+<label>Region <select id="env-region"></select></label>
+<label>Season <select id="env-season"><option>spring</option><option>summer</option><option>autumn</option><option>snow</option></select></label>
+<label>Growth <select id="env-density"><option>light</option><option>lush</option></select></label>
+<label>Seed <input id="env-seed" type="number" min="0" max="65535"></label>
+</div></div>`
 
 export function shrineEditor(el){
   const draft=el('draft'),harbour=['water','material','cargo'],pass=['span','season','offering']
+  const region=el('env-region'),settings=['season','density','seed']
+  for(const k of settings)el('env-'+k).onchange=()=>{
+    const d=JSON.parse(draft.value),field=el('env-'+k)
+    d.environments[region.value][k]=k==='seed'?Number(field.value):field.value
+    draft.value=JSON.stringify(d,null,2)
+    draft.oninput?.()
+  }
+  region.onchange=sync
   function sync(){
-    let seed
-    try{seed=JSON.parse(draft.value).shrine}catch{}
+    let seed,map
+    try{const d=JSON.parse(draft.value);seed=d.shrine;map=d.environments}catch{}
+    const names=Object.keys(map??{}).filter(n=>map[n])
+    el('envFields').hidden=!names.length
+    if(names.length){
+      const name=names.includes(region.value)?region.value:names[0]
+      region.replaceChildren(...names.map(n=>new Option(n,n)))
+      region.value=name
+      for(const k of settings)el('env-'+k).value=map[name][k]
+    }
     const alpine=seed?.kind==='pass-v1'
     const active=alpine||seed?.kind==='harbour-v1'
     const keys=alpine?pass:harbour

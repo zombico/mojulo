@@ -4,7 +4,7 @@ An ESM library for trusted local Node.js applications. Requires Node 24 or later
 
 Install the local archive from your project directory.
 
-    npm install --offline ./mojulo-world-runtime-4.0.0-alpha.45.tgz
+    npm install --offline ./mojulo-world-runtime-4.0.0-alpha.46.tgz
 
 Save this example as start.mjs and run node start.mjs once in a new directory.
 
@@ -612,6 +612,21 @@ attachment, patch scores and admissions on device. Inspect meritBytes,
 meritReadBytes and meritDispatches for scheduler costs on active passes.
 GPU merit.awards is empty because only totals return to the host.
 Use unlimited mode for a full-detail reference.
+
+## Phase 27 · Shared environments
+
+Run `mojulo-world ./tea create willow`. Learn greeting from Ren, visit Teahouse and return. In Studio or a standalone player, change the environment and apply the draft. The recipe digest, walkable surfaces, interactions and accumulated story remain independent of decorative faces.
+
+A constitution can opt a place with a greybox recipe into reconstruction. Match explicit block paints with lowercase keys, for example
+
+    "environments": {
+      "Quay": {"season":"spring","density":"lush","seed":118,
+               "surfaces":{"#247e8b":"water","#844222":"tree"}}
+    }
+
+Use spring, summer, autumn or snow, light or lush growth, seed 0–65535 and up to 64 colours. Roles include water, tree, bank, rock, roof, lamp, wood and stone. Blocks sharing a paint share the role. Unmapped blocks keep their geometry. The sequence is seeded per block index, so reordering can change planting. Ember Pass retains its dedicated structures and shares the environmental primitives. Decorations regenerate during projection. The 4096-face budget reserves physical proxies ahead of extra detail. Lamp spill uses the first 32 emitters and face-centre distances without occlusion. Decorative geometry adds no physics or new shadow casters.
+
+Pin a view and choose Find next look after a change. Following Manifestation 25M, the top two of eight simulated directions are tested again with paired offsets of ±2° yaw and ∓1.5° pitch at 64 pixels. Rank by worst separation, flag initial scores within 5%, then check the selected direction at three resolutions. These simplified predictions can abstain. This tests local sensitivity inside one renderer and cannot establish an independent painting match.
 
 ## Phase 26 · Ember Pass reconstruction
 

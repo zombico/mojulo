@@ -82,7 +82,7 @@ function showDraft(){
     return
   }
   const lens={angle:orbit,zoom,block:framed?Number($('block').value):undefined}
-  present(true,()=>({manifest,lens,region:selectedRegion,tick:current.state.tick}))
+  present(true,()=>({manifest,lens,environment:current.definition.environments?.[selectedRegion],region:selectedRegion,tick:current.state.tick}))
 }
 $('orbitLeft').onclick=()=>{orbit-=30;showDraft()}
 $('orbitRight').onclick=()=>{orbit+=30;showDraft()}

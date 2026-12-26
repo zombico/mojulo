@@ -138,7 +138,8 @@ async function draw(message,focus){
   show('resident',world.resident+' · '+world.kind)
   show('skills','Skills · '+(world.skills.join(', ')||'None yet'))
   const pass=world.recipe?.parts?.[0]==='pass-v1/court'
-  const hint=pass&&(!world.skills.includes('signal')?'Learn the signal from Ren.':
+  const hint=world.at==='Garden'&&world.recipe?.environment?
+    (world.skills.includes('greeting')?'Walk to the teahouse.':'Learn the greeting from Ren.'):pass&&(!world.skills.includes('signal')?'Learn the signal from Ren.':
     !world.space.paths[0].blocked?'The pass is clear. Walk to Sanctuary.':
     world.space.holding?'Slide the chest east or west.':
     world.space.interactions.some(i=>i.action.op==='reach'&&!i.blocked)?'Reach for the offering chest.':

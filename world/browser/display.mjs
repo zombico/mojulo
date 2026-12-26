@@ -53,7 +53,7 @@ export function display(el){
     pin.onclick=()=>{
       if(!last)return
       pinned=last
-      probeView.hidden=last.packet.slots?.[0]?.key!=='pass-v1/court'
+      probeView.hidden=!last.packet.environment&&last.packet.slots?.[0]?.key!=='pass-v1/court'
       lookPreview.hidden=true
       compare.disabled=false
       diagnostic.textContent='Pinned turn '+last.tick+'. Move, look around or edit the scene, then compare.'
@@ -81,7 +81,7 @@ export function display(el){
       lookPreview.hidden=!result.image
       if(result.image)paint(lookPreview,result.image)
       diagnostic.textContent=result.image?
-        'Best of eight looks · yaw '+result.best.yaw+'° · pitch '+result.best.pitch+'° · '+result.decision+
+        (result.nearTie?'Close initial scores · ':'')+'Checked two leading looks · yaw '+result.best.yaw+'° · pitch '+result.best.pitch+'° · '+result.decision+
         ' · tested at 32, 64 and 128 pixels wide. This preview leaves Iva in place.':
         result.decision==='unchanged'?'No change since the pin.':'No angle separated the predictions well enough.'
     }

@@ -31,11 +31,26 @@ function shape(obj, keys) {
 export function constitute(input) {
   const d = JSON.parse(JSON.stringify(input))
   const timed=Object.hasOwn(d,'time')
-  shape(d,[...(Object.hasOwn(d,'shrine')?['shrine']:[]),...(Object.hasOwn(d,'agency')?['agency']:[]),...(Object.hasOwn(d,'recipes')?['recipes']:[]),...Object.keys(primeWorld()),...(Object.hasOwn(d,'cosmos')?['cosmos']:[]),...(Object.hasOwn(d,'attention')?['attention']:[]),...(Object.hasOwn(d,"embodiment")?["embodiment"]:[]),...(timed?['time']:[]),...(Object.hasOwn(d,'inquiries')?['inquiries']:[])])
+  shape(d,[...(Object.hasOwn(d,'environments')?['environments']:[]),...(Object.hasOwn(d,'shrine')?['shrine']:[]),...(Object.hasOwn(d,'agency')?['agency']:[]),...(Object.hasOwn(d,'recipes')?['recipes']:[]),...Object.keys(primeWorld()),...(Object.hasOwn(d,'cosmos')?['cosmos']:[]),...(Object.hasOwn(d,'attention')?['attention']:[]),...(Object.hasOwn(d,"embodiment")?["embodiment"]:[]),...(timed?['time']:[]),...(Object.hasOwn(d,'inquiries')?['inquiries']:[])])
   const {regions,links,resident,inhabitants,capabilities,teachers,laws,edition}=d
   requireValid(['long','short'].includes(edition),'edition')
   for (const map of [regions,inhabitants])
     requireValid(map && typeof map==='object' && !Array.isArray(map) && list(Object.keys(map)), 'IDs')
+  if(Object.hasOwn(d,'environments')){
+    const map=d.environments
+    requireValid(map&&typeof map==='object'&&!Array.isArray(map),'environments')
+    for(const [at,e] of Object.entries(map)){
+      requireValid(Object.hasOwn(regions,at)&&regions[at]==='place','environment region')
+      shape(e,['seed','season','density','surfaces'])
+      requireValid(Number.isInteger(e.seed)&&e.seed>=0&&e.seed<=65535&&
+        ['spring','summer','autumn','snow'].includes(e.season)&&
+        ['light','lush'].includes(e.density),'environment settings')
+      requireValid(e.surfaces&&typeof e.surfaces==='object'&&!Array.isArray(e.surfaces)&&
+        Object.keys(e.surfaces).length<=64&&Object.entries(e.surfaces).every(([paint,use])=>
+          /^#[0-9a-f]{6}$/.test(paint)&&['tree','bank','rock','roof','lamp','water','wood','stone'].includes(use)),
+        'environment surfaces')
+    }
+  }
   validateRecipes(d)
   validateAgency(d)
   const kinds=Object.values(regions)
