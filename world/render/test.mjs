@@ -628,6 +628,38 @@ try{
   assert.equal(reuse.reused.length,4)
   assert.deepEqual(reuse.samples,{})
   const original=savedEvidence
+  let tick=0
+  const monitored=await openGPU(canvas,materials,null,rig,false,()=>tick+=20)
+  monitored.setShadowProfile(restored.profile,(name,at)=>reopened.flag(calibration,name,at))
+  await monitored.draw(trace[2])
+  let result
+  for(let i=0;i<44;i++)result=await monitored.draw(trace[i%2?2:3])
+  monitored.close()
+  const drifted=session().inspect(calibration)
+  assert.equal(result.shadowWatch.samples,6)
+  const done=device.queue.onSubmittedWorkDone
+  let finishSample
+  device.queue.onSubmittedWorkDone=()=>new Promise(resolve=>{finishSample=resolve})
+  const late=await openGPU(canvas,materials,null,rig,false,()=>tick+=20)
+  late.setShadowProfile(restored.profile)
+  await late.draw(trace[2])
+  await late.draw(trace[3])
+  assert.equal(typeof finishSample,'function')
+  late.setShadowProfile(restored.profile)
+  finishSample()
+  await Promise.resolve()
+  await Promise.resolve()
+  assert.equal((await late.draw(trace[3])).shadowWatch.samples,0)
+  late.close()
+  device.queue.onSubmittedWorkDone=done
+  assert.deepEqual(drifted.due,['full.retain'])
+  assert.deepEqual(drifted.drift,drifted.due)
+  assert.equal(result.shadowMerit.factor,1)
+  assert.equal(reopened.flag(calibration,'full.build',stamp-1),false)
+  console.log('DRIFT '+JSON.stringify({schema:'mojulo.drift/1',hardwareMeasured:false,
+    device:'mock',fixtureMs:20,baselineMs:6,movingFrames:44,...result.shadowWatch,
+    preserved:drifted.current,dueAfterReload:drifted.due,finalFactor:result.shadowMerit.factor}))
+  savedEvidence=original
   const broken=JSON.parse(original)
   broken[0].entries['512.retain'].pairs[0][0]=null
   savedEvidence=JSON.stringify(broken)

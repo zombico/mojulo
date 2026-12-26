@@ -1,5 +1,30 @@
 # Mojulo native rendering · Studio and player
 
+## Phase 24Y · Passive shadow timing
+
+Calibrate 24Y in Harbour benchmark to establish paired estimates. Existing
+24X evidence works too. The player samples the first and every eighth
+eligible camera movement per estimate with one outstanding completion
+callback at most. It issues no extra draws or readbacks. It skips hidden
+views, queued draws, repairs, probes, changed geometry and mismatched
+forecasts. Only the arm actually selected by a learned rule is checked.
+A suppressed build due to a retention veto does not test construction.
+
+The elapsed time includes host work and queue completion. It can reflect
+backlog, scene variation or browser load. This is a warning about prediction
+quality, never proof of a faster alternative. The initial heuristic flags
+five of six observations on the same side of the paired arm median beyond
+the largest of 35%, 0.5 ms and four median absolute deviations.
+
+On drift the renderer immediately uses the default multiplier for that
+estimate. The player records the flag locally and lists it as due in
+Harbour benchmark. Other estimates keep their timestamps. Calibrate 24Y
+rechecks due comparisons on request. Observation windows are session-only.
+Applications using openGPU directly can pass a second argument to
+setShadowProfile(profile, (name, at) => knowledge.flag(profile, name, at))
+to preserve flags across sessions. Read stats.shadowWatch on subsequent
+draws. An unused estimate still relies on expiry or explicit review.
+
 ## Phase 24X · Local shadow knowledge and selective recalibration
 
 Open Harbour benchmark and use Calibrate 24X. The player automatically

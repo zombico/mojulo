@@ -4,7 +4,7 @@ An ESM library for trusted local Node.js applications. Requires Node 24 or later
 
 Install the local archive from your project directory.
 
-    npm install --offline ./mojulo-world-runtime-4.0.0-alpha.40.tgz
+    npm install --offline ./mojulo-world-runtime-4.0.0-alpha.41.tgz
 
 Save this example as start.mjs and run node start.mjs once in a new directory.
 
@@ -612,6 +612,31 @@ attachment, patch scores and admissions on device. Inspect meritBytes,
 meritReadBytes and meritDispatches for scheduler costs on active passes.
 GPU merit.awards is empty because only totals return to the host.
 Use unlimited mode for a full-detail reference.
+
+## Phase 24Y · Passive shadow timing
+
+Calibrate 24Y in Harbour benchmark to establish paired estimates. Existing
+24X evidence works too. The player samples the first and every eighth
+eligible camera movement per estimate with one outstanding completion
+callback at most. It issues no extra draws or readbacks. It skips hidden
+views, queued draws, repairs, probes, changed geometry and mismatched
+forecasts. Only the arm actually selected by a learned rule is checked.
+A suppressed build due to a retention veto does not test construction.
+
+The elapsed time includes host work and queue completion. It can reflect
+backlog, scene variation or browser load. This is a warning about prediction
+quality, never proof of a faster alternative. The initial heuristic flags
+five of six observations on the same side of the paired arm median beyond
+the largest of 35%, 0.5 ms and four median absolute deviations.
+
+On drift the renderer immediately uses the default multiplier for that
+estimate. The player records the flag locally and lists it as due in
+Harbour benchmark. Other estimates keep their timestamps. Calibrate 24Y
+rechecks due comparisons on request. Observation windows are session-only.
+Applications using openGPU directly can pass a second argument to
+setShadowProfile(profile, (name, at) => knowledge.flag(profile, name, at))
+to preserve flags across sessions. Read stats.shadowWatch on subsequent
+draws. An unused estimate still relies on expiry or explicit review.
 
 ## Phase 24X · Local shadow knowledge and selective recalibration
 

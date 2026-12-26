@@ -1,3 +1,4 @@
+import {shadowDrift} from './shadow-knowledge.mjs'
 import {idleLimit,checkIdleBudget,residentMerit,admission} from './resident-merit.mjs'
 import {checkGas,adaptiveGas} from './merit.mjs'
 import {bounds,changes,snapshot} from './changes.mjs'
@@ -304,7 +305,7 @@ const resetShader=`
 
 
 // One device per viewer. The caller owns CPU fallback and may retry with a new device.
-export async function openGPU(canvas,materials,onLoss,gpu=globalThis.navigator?.gpu,measureShadow=false){
+export async function openGPU(canvas,materials,onLoss,gpu=globalThis.navigator?.gpu,measureShadow=false,clockMs=()=>performance.now()){
   const adapter=await gpu?.requestAdapter()
   if(!adapter)throw Error('No WebGPU adapter')
   let timed=adapter.features?.has('timestamp-query')??false
@@ -314,7 +315,7 @@ export async function openGPU(canvas,materials,onLoss,gpu=globalThis.navigator?.
     catch{timed=false}
   }
   device??=await adapter.requestDevice()
-  let calibration,clock,profile
+  let calibration,clock,profile,monitor
   // Only the isolated replay allocates these resources. The live renderer
   // never adds a fence, query or readback to learn from the result.
   function clockWrites(){
@@ -442,10 +443,12 @@ export async function openGPU(canvas,materials,onLoss,gpu=globalThis.navigator?.
     if(issue||closed)throw Error(issue?.message||'Device lost')
 
     const setupBytes=textures.reduce((n,t)=>n+t.bytes.byteLength,0)
-    let previousMerit,previousWork=0,prior,vertices,indexBuffer,selection,indexCapacity=0,boxes=[],epoch=0,applied=0,tail=Promise.resolve()
+    let previousMerit,previousWork=0,prior,vertices,indexBuffer,selection,indexCapacity=0,boxes=[],epoch=0,applied=0,queued=0,tail=Promise.resolve()
     function invalidate(){epoch++}
-    async function execute(frame,readback,generation,request,diagnostic,cacheAware,fused,sparse,packResolve,adaptiveStorage,pooling,residency,idleBudget,unified){
+    async function execute(start,frame,readback,generation,request,diagnostic,cacheAware,fused,sparse,packResolve,adaptiveStorage,pooling,residency,idleBudget,unified){
       if(closed)throw Error('Renderer closed')
+      const watch=monitor
+      let sample
       const {width,height,camera,clear}=packLens(frame)
       const {packet}=frame,{faces}=packet,n=faces.length
       const old=prior?.packet
@@ -589,6 +592,17 @@ export async function openGPU(canvas,materials,onLoss,gpu=globalThis.navigator?.
           const factor=veto?0:compatible&&fits(rule[operation])?rule[operation].factor:1
           const choice=unified?budget.decide(want,lastBenefit*factor,price,idleBudget):
             {keep:true,requested:4096*4096}
+          // Compare only the learned arm actually taken. A warm veto of
+          // construction or a memory denial cannot test the build estimate.
+          if(watch&&start!==undefined&&compatible&&factor!==1&&(!veto||operation==='retain')&&
+            choice.keep===(factor>0)&&!cold&&!probe&&!readback&&!diagnostic&&
+            change.reason==='camera'&&mode==='full'&&!packed&&fits(rule[operation])){
+            const name=(gas===Infinity?'full':gas)+'.'+operation
+            const estimate=rule[operation],baseline=estimate.timing?.[choice.keep?0:1]
+            if(baseline&&(watch.count[name]=(watch.count[name]??0)+1)%8===1){
+              sample={name,estimate,baseline}
+            }
+          }
           const bytes=choice.keep?choice.requested:4
           const replaced=bytes!==cells.size
           if(replaced){
@@ -685,6 +699,24 @@ export async function openGPU(canvas,materials,onLoss,gpu=globalThis.navigator?.
         previousWork=work
         prior=frame
         applied=generation
+        if(watch)stats.shadowWatch={samples:watch.samples,drift:[...watch.drift]}
+        if(sample&&stats.submissions===1&&monitor===watch&&!globalThis.document?.hidden)try{
+          watch.pending=true
+          sample.done=device.queue.onSubmittedWorkDone().then(
+            ()=>globalThis.document?.hidden?null:clockMs()-start,()=>null)
+        }catch{watch.pending=false}
+        if(sample?.done)sample.done.then(ms=>{
+          watch.pending=false
+          if(closed||watch!==monitor||epoch!==generation||!Number.isFinite(ms)||ms<=0)return
+          const {name,estimate,baseline}=sample
+          if(Date.now()>=estimate.expires)return
+          watch.samples++
+          if(watch.observe(name,baseline,ms)){
+            estimate.factor=1
+            watch.drift.push(name)
+            watch.flag?.(name,estimate.at)
+          }
+        }).catch(()=>{watch.pending=false})
         if(!copy)return stats
         await copy.mapAsync(GPUMapMode.READ)
         const src=new Uint8Array(copy.getMappedRange()),rgb=new Uint8Array(height*(3*width+1))
@@ -714,23 +746,26 @@ export async function openGPU(canvas,materials,onLoss,gpu=globalThis.navigator?.
       if(probe&&(!timed||gas==='auto'||gas==='adaptive'||gas===Infinity))throw Error('Probe requires timestamps and a numeric budget')
       if(gas!=='auto'&&gas!=='adaptive')checkGas(gas)
       if(closed)throw Error('Renderer closed')
+      const start=monitor&&!monitor.pending&&!queued&&!globalThis.document?.hidden?clockMs():undefined
       validateFrame(frame)
       const saved={...snapshot(frame),version:frame.version},generation=epoch
-      const job=tail.then(()=>execute(saved,readback,generation,gas,probe,cacheAware,fused,sparse,packResolve,adaptiveStorage,pooling,residency,idleBudget,unified))
-      tail=job.catch(()=>{})
+      queued++
+      const job=tail.then(()=>execute(start,saved,readback,generation,gas,probe,cacheAware,fused,sparse,packResolve,adaptiveStorage,pooling,residency,idleBudget,unified))
+      tail=job.then(()=>{queued--},()=>{queued--})
       return job
     }
     const info=adapter.info??{}
     const adapterInfo={vendor:info.vendor,architecture:info.architecture,device:info.device,
       description:info.description,isFallbackAdapter:info.isFallbackAdapter??adapter.isFallbackAdapter}
-    function setShadowProfile(next){
-      if(!next){profile=undefined;return true}
+    function setShadowProfile(next,flag){
+      if(!next){monitor=undefined;profile=undefined;return true}
       if(closed||measureShadow||!next.adapter||!next.rules||adapterInfo.isFallbackAdapter!==false||
         (next.persistent&&next.timestampQueries!==timed)||
         !Object.values(next.rules).every(r=>[r?.build?.factor,r?.retain?.factor].every(
           n=>Number.isFinite(n)&&n>=0&&n<=2))||
         ['vendor','architecture','device','description','isFallbackAdapter'].some(k=>next.adapter[k]!==adapterInfo[k]))return false
       profile=structuredClone(next)
+      monitor=profile.persistent?{observe:shadowDrift(),count:{},samples:0,drift:[],flag}:undefined
       return true
     }
     return {draw,close,invalidate,shadowTime,setShadowProfile,trimPool:budget.trimPool,timed,adapterInfo,async drain(){

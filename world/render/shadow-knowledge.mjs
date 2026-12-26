@@ -52,8 +52,13 @@ function evaluate(entry,now){
   const forecasts=pairs.map(p=>p[2])
   const strong=Math.abs(verdict.gain)>=.15&&Math.abs(verdict.gain)>=4*verdict.mad
   const expires=at+(strong?30:7)*day
-  if(now>=expires)return null
-  return {...verdict,at,expires,min:Math.min(...forecasts)*.75,max:Math.max(...forecasts)*1.25}
+  if(now>=expires||entry.drift)return null
+  const timing=[0,1].map(i=>{
+    const ms=median(pairs.map(p=>p[i]))
+    const mad=median(pairs.map(p=>Math.abs(p[i]-ms)))
+    return {ms,tolerance:Math.max(.5,.35*ms,4*mad)}
+  })
+  return {...verdict,timing,at,expires,min:Math.min(...forecasts)*.75,max:Math.max(...forecasts)*1.25}
 }
 export function createShadowKnowledge({storage,now=Date.now}={}){
   let memory=[],durable=false
@@ -80,19 +85,19 @@ export function createShadowKnowledge({storage,now=Date.now}={}){
   function inspect(c){
     const eligible=adapterType(c.adapter)==='hardware'
     const entries=eligible?load().find(r=>r.id===identity(c))?.entries??{}:{}
-    const rules={},due=[],current=[],stamp=now()
+    const rules={},due=[],drift=[],current=[],stamp=now()
     for(const mode of modes){
       const rule={}
       for(const action of Object.keys(controls)){
         const name=mode+'.'+action
         const value=evaluate(entries[name],stamp)
         if(value){current.push(name);rule[action]=value}
-        else{due.push(name);rule[action]={factor:1,reason:'unmeasured'}}
+        else{if(entries[name]?.drift)drift.push(name);due.push(name);rule[action]={factor:1,reason:'unmeasured'}}
       }
       if(rule.build.expires||rule.retain.expires)rules[mode]=rule
     }
     const {adapter,work,width,height,faces,bytes,timestampQueries}=c
-    return {eligible,durable,due,current,profile:current.length?
+    return {eligible,durable,due,drift,current,profile:current.length?
       {adapter,work,width,height,faces,bytes,timestampQueries,rules,persistent:true}:null}
   }
   function update(report){
@@ -129,5 +134,27 @@ export function createShadowKnowledge({storage,now=Date.now}={}){
     }
     return durable
   }
-  return {inspect,update,forget}
+  function flag(c,name,at){
+    const rows=load(),entry=rows.find(r=>r.id===identity(c))?.entries[name]
+    if(!entry||entry.at!==at||!evaluate(entry,now()))return false
+    entry.drift=true
+    write(rows)
+    return true
+  }
+  return {inspect,update,forget,flag}
+}
+
+// A single observed arm can discredit a prediction, never elect a winner.
+export function shadowDrift(){
+  const windows=new Map()
+  return function observe(name,baseline,elapsed){
+    if(!baseline||!Number.isFinite(elapsed)||elapsed<=0)return false
+    const {ms,tolerance}=baseline
+    const diff=elapsed-ms
+    const a=windows.get(name)??[]
+    a.push(Math.abs(diff)>tolerance?Math.sign(diff):0)
+    if(a.length>6)a.shift()
+    windows.set(name,a)
+    return a.length===6&&[1,-1].some(d=>a.filter(v=>v===d).length>=5)
+  }
 }

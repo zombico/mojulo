@@ -7,6 +7,14 @@ import {mkdtempSync,rmSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 
+import {shadowDrift} from './shadow-knowledge.mjs'
+const observe=shadowDrift(),baseline={ms:10,tolerance:3.5}
+for(const ms of [10,12,11,50,10,10,10,NaN,0,1,20,1,20,1,20])
+  assert.equal(observe('full.build',baseline,ms),false)
+for(const ms of [5,5,5,10,5])assert.equal(observe('512.build',baseline,ms),false)
+assert.equal(observe('512.build',baseline,5),true)
+assert.equal(observe('full.retain',baseline,30),false)
+
 const evidence=times=>shadowVerdict(times.map(ms=>({build:{ms},direct:{ms:10}})),'build','direct')
 assert.equal(evidence([4,4,4,4,4]).factor,1)
 assert.equal(evidence([4,4,4,4,4,50]).factor,1.6)

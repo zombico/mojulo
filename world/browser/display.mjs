@@ -39,15 +39,18 @@ export function display(el){
   const gas=()=>limit?.value==='adaptive'?'adaptive':limit?.value==='auto'?'auto':limit?.value&&limit.value!=='full'?Number(limit.value):Infinity
   let revision=0
   const knowledge=createShadowKnowledge()
+  function install(profile){
+    return gpu?.setShadowProfile(profile,(name,at)=>knowledge.flag(profile,name,at))??false
+  }
   function restore(){
-    if(gpu)gpu.setShadowProfile(knowledge.inspect(shadowContext(gpu,materials.work)).profile)
+    if(gpu)install(knowledge.inspect(shadowContext(gpu,materials.work)).profile)
   }
   const benchmark=el('benchmark')
   if(benchmark)benchmark.onclick=()=>{
     ++revision
     const work=selectedWork()
     showCrossover({work,knowledge,context:gpu&&shadowContext(gpu,work),
-      apply:profile=>gpu?.setShadowProfile(profile)??false})
+      apply:install})
   }
   function schedule(merit){
     if(refine)refine.disabled=!merit?.deferred||gas()===0
@@ -119,6 +122,10 @@ export function display(el){
       lines.push(s.learned?'Device calibration · benefit × '+s.factor.toFixed(2):'Shadow cost · default estimate')
       if(s.limit!==undefined)lines.push('Estimated benefit '+s.benefit+' · storage '+s.price+
         ' · displaced reuse '+Math.round(s.displaced)+' byte equivalents')
+    }
+    if(measured?.shadowWatch){
+      const {samples,drift}=measured.shadowWatch
+      lines.push('Passive timings · '+samples+(drift.length?' · drift detected in '+drift.join(', '):''))
     }
     if(measured?.pool){
       const p=measured.pool
