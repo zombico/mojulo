@@ -1,5 +1,19 @@
 # Mojulo native rendering · Studio and player
 
+## Phase 29 · Persistent environmental consequences
+
+Run `mojulo-world ./garden create rain`. Wait three turns to fill the basins and six more to dry them. Learn the greeting, walk to the teahouse and return to see wear. A clocked greybox region opts in through its environment, for example
+
+    "weather": {"clock":"Sun","rain":["Rain"]}
+
+Name an existing Sun or Moon and rain phases on that clock. Use infer=true to display inferred roles. Each successful turn samples the previous phase, the new block placement and actual traversed segments. The Sun advances every turn. A Moon must receive a parent pulse while active. Weather continues away from the resident. Looking, previewing time and applying edits spend no turns. INDRA and Bifrost retain each region's exposure calculation until placement or definition changes.
+
+The environment history attached to the resident recipe lists [water, timber exposure, growth, wear] per block. Water gains two units of rain up to six, loses one under cover or during dry turns, and drains on the next local pulse after a rim opens. Wood darkens with rain or water contact up to twelve exposures. Shoreline banks seed adjacent banks after two growth pulses. Rain promotes up to eight growth steps outside snow season. Travelling abrades each crossed floor once per turn. The player shows summed units and the evidence panel shows per-block values.
+
+This is discrete surface history with centre-point cover, approximate bank adjacency and deck-level wear. It does not simulate fluid transport or change collision. The SQLite transaction and standalone checkpoint preserve sparse rows by region, authored pose, dimensions, paint, tone, mobility and duplicate ordinal. Editing one support preserves unchanged receivers. Replacing an owner, removing weather or removing its region discards the affected history. Older worlds remain opt-in.
+
+Run `node world/landscape.test.mjs` and `node world/pass.test.mjs` from the checkout.
+
 ## Phase 28 · Inferring environmental detail
 
 Create willow and switch Detail between Infer from surroundings and Assigned paints only. Apply each edit. Open Environment evidence in the renderer to see reasons and one-based supporting block numbers. Willowmere now has an empty paint map. To opt another greybox place in, add this entry to its constitution using its region name.

@@ -31,5 +31,9 @@ export function indra(d) {
       if (gates.has(at+':'+op)) place.checks.push(at+':'+op)
     }
   }
-  return {gates,readers,places}
+  // A single geometry dependency per weather region. Clock changes reuse
+  // the exposure graph until a new definition or placement replaces it.
+  const exposures=new Map(Object.entries(d.environments??{}).filter(([,e])=>e.weather)
+    .map(([at])=>[at,{}]))
+  return {gates,readers,places,exposures}
 }

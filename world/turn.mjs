@@ -90,6 +90,7 @@ function view(s,bridge,river,local){
     if(pin?.kind==='greybox'){
       context.recipe.blocks=placedBlocks(s,at)
       if(s.definition.environments?.[at])context.recipe.environment=structuredClone(s.definition.environments[at])
+      if(context.recipe.environment?.weather)context.recipe.environment.history=surfaceHistory(s,at)
       const moves=(s.motion?.handling??[]).filter(e=>e.direction&&e.at===at&&e.digest===pin.digest)
       if(moves.length)context.recipe.slides=moves.map(e=>({
         block:e.block,tick:e.tick,direction:e.direction,actor:s.definition.resident,
@@ -184,7 +185,10 @@ function change(edit,s,c,bridge,river){
     check(['offer','turn','accept','report'].includes(c.cmd?.op))
     local=river(edit('r'),c.cmd)
   }else if(c.op!=='learn') throw Error('Action unavailable here')
-  if(here.time)advance(s,here.time,c)
+  if(here.time){
+    advance(s,here.time,c)
+    evolveLandscape(s,here.time)
+  }
   s.tick++
   return view(s,bridge,river,local)
 }
@@ -192,6 +196,7 @@ export function executeTurn(s,c,edit,project,bridge,river){
     if(s.definition.cosmos)s.work??=[]
     else delete s.work
     s.project=project
+    if(c.op==='edit')reconcileLandscape(s)
     if(s.definition.embodiment)s.physical=reconcile(s.definition,s.physical,s.tick)
     if(s.definition.inquiries)s.memory??=[]
     else delete s.memory
@@ -212,4 +217,81 @@ export function executeTurn(s,c,edit,project,bridge,river){
       check(c.op==='spin'||c.op==='attend'||s.tick<24,'Out of gas')
     }
     return snapshot(change(edit,s,c,bridge,river))
+}
+
+// Only clocked regions participate. Index by authored identity so a moved
+// obstruction changes exposure without transferring a floor's accumulated wear.
+import {inferEnvironment} from './render/ember.mjs'
+import {crossedDeck} from './spatial.mjs'
+function landscapes(s){
+  return Object.entries(s.definition.environments??{}).filter(([at,e])=>
+    e.weather&&s.definition.recipes?.[at]?.kind==='greybox')
+}
+function identities(s,at){
+  const seen=new Map()
+  return s.definition.recipes[at].manifest.blocks.map(b=>{
+    const key=JSON.stringify([at,b.at,b.size,b.turn??0,b.paint??null,b.tone??'floor',!!b.movable])
+    const n=seen.get(key)??0
+    seen.set(key,n+1)
+    return key+'#'+n
+  })
+}
+export function validateLandscape(s){
+  if(s.land===undefined)return
+  const valid=new Set(landscapes(s).flatMap(([at])=>identities(s,at)))
+  check(Array.isArray(s.land)&&s.land.length>0&&s.land.length<=valid.size&&s.land.every(row=>
+    Array.isArray(row)&&row.length===5&&valid.delete(row[0])&&row.slice(1).some(Boolean)&&
+    row.slice(1).every((v,i)=>Number.isInteger(v)&&v>=0&&v<=Math.min([6,12,8,24][i],s.tick*(i===0?2:1)))),
+    'Invalid landscape history')
+}
+function reconcileLandscape(s){
+  if(!s.land)return
+  const keys=new Set(landscapes(s).flatMap(([at])=>identities(s,at)))
+  s.land=s.land.filter(([key])=>keys.has(key))
+  if(!s.land.length)delete s.land
+}
+function surfaceHistory(s,at){
+  const old=new Map(s.land?.map(([key,...values])=>[key,values]))
+  return identities(s,at).map(key=>old.get(key)??[0,0,0,0])
+}
+function evolveLandscape(s,before){
+  const places=landscapes(s)
+  if(!places.length)return
+  const event=s.motion?.history.at(-1)
+  const rows=[]
+  for(const [at,env] of places){
+    const {clock,rain}=env.weather,was=before.clocks[clock]
+    const pulse=was.active&&(clock==='Sun'||s.clocks[clock]>was.elapsed)
+    const wet=rain.includes(was.phase)
+    const parts=event?.tick===s.tick+1?event.parts.filter(p=>p.at===at):[]
+    const blocks=placedBlocks(s,at),keys=identities(s,at),old=surfaceHistory(s,at)
+    const solve=()=>{
+      const nodes=inferEnvironment(blocks.map(b=>({pose:[b.at,b.turn??0],shape:b.size,
+        material:[b.tone??'floor',b.paint??null],movable:b.movable})),env)
+      for(const a of nodes)a.covered=nodes.some(n=>n!==a&&n.top>a.top+.01&&
+        Math.abs((a.x-n.x)*n.c+(a.y-n.y)*n.s)<=n.w/2&&
+        Math.abs((a.y-n.y)*n.c-(a.x-n.x)*n.s)<=n.l/2)
+      return nodes
+    }
+    const nodes=s.project.exposure?.(at,JSON.stringify(blocks.map(b=>b.at)),solve)??solve()
+    const roots=nodes.filter(n=>n.role==='bank'&&old[n.i][2]>=2)
+    for(const a of nodes){
+      const i=a.i
+      let [water,age,growth,wear]=old[i]
+      if(crossedDeck(blocks[i],parts))wear++
+      if(pulse){
+        const rainHere=wet&&!a.covered
+        water=a.basin?Math.min(6,Math.max(0,water+(rainHere&&a.pool?2:-1))):0
+        if(a.role==='wood'&&(rainHere||a.waterline!==undefined&&a.waterline>=a.z))age=Math.min(12,age+1)
+        // Only mature neighbours from the previous moment can seed another bank.
+        if(a.role==='bank'&&rainHere&&env.season!=='snow'&&
+          (a.waterline!==undefined||roots.some(b=>Math.abs(a.x-b.x)<=(a.w+b.w)/2+1&&
+            Math.abs(a.y-b.y)<=(a.l+b.l)/2+1&&Math.abs(a.top-b.top)<1)))
+          growth=Math.min(8,growth+1)
+      }
+      if(water||age||growth||wear)rows.push([keys[i],water,age,growth,wear])
+    }
+  }
+  if(rows.length)s.land=rows
+  else delete s.land
 }

@@ -144,7 +144,10 @@ async function draw(message,focus){
     world.space.holding?'Slide the chest east or west.':
     world.space.interactions.some(i=>i.action.op==='reach'&&!i.blocked)?'Reach for the offering chest.':
     'Approach the chest. From the starting point, move north twice.')
-  show('detail',hint||(world.local.won?'Channel complete':view.detail))
+  const history=world.recipe?.environment?.history
+  const counts=history?.reduce((sum,row)=>row.map((n,i)=>n+sum[i]),[0,0,0,0])
+  const status=counts?'Water '+counts[0]+' · Timber exposure '+counts[1]+' · Growth '+counts[2]+' · Wear '+counts[3]+'. ':''
+  show('detail',status+(hint||(world.local.won?'Channel complete':view.detail)))
   show('captions',view.captions.join('  ·  '))
   show('state',pretty({state:w.current,propagation:w.propagation}))
   el('focus').replaceChildren(...world.exits.map(({to})=>new Option('Look toward '+to,to)))

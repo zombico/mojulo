@@ -4,13 +4,14 @@ import {validateBodyState} from './stand.mjs'
 import {validateMemory} from './sati.mjs'
 import {validateCounters} from './time.mjs'
 import {constitute} from './constitution.mjs'
-import {channel} from './turn.mjs'
+import {channel,validateLandscape} from './turn.mjs'
 export const format='mojulo-local-1'
 export const has=(d,kind)=>Object.values(d.regions).includes(kind)
 export function validate(data){
   const {definition:d,tick,at,who,learned,walk,authorRevision,guidedSteps,bell,desk}=data
   constitute(d)
   validateMotion(data)
+  validateLandscape(data)
   validateWork(d,data.work,tick,data.memory)
   validateBodyState(d,data.physical,tick)
   validateMemory(d,data.memory,tick,authorRevision)

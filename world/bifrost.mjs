@@ -66,6 +66,16 @@ export function bifrost() {
       lessons:place.lessons.filter(t=>active.has(t.from))}
   }
 
+  update.exposure=(at,key,solve)=>{
+    const entry=index.exposures.get(at)
+    trace.landscape??={rebuilt:[],reused:[]}
+    if(entry.key!==key){
+      entry.value=solve()
+      entry.key=key
+      trace.landscape.rebuilt.push(at)
+    }else trace.landscape.reused.push(at)
+    return entry.value
+  }
   return {
     update,
     // A failed command may have touched a staged projection. Never reuse it.

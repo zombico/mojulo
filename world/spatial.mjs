@@ -522,3 +522,15 @@ export function validateMotion(s){
     checkFooting(s)
   }
 }
+
+// A turn wears a deck once, even if its path includes several segments.
+export function crossedDeck(block,parts){
+  if(!floor(block))return false
+  const box=frame(block)
+  return parts.some(({start,end})=>{
+    const a=box.local(start),b=box.local(end)
+    if(Math.abs(a[2]-box.h)>eps||Math.hypot(a[0]-b[0],a[1]-b[1])<eps)return false
+    const span=clip(a,b,[-box.w,-box.d],[box.w,box.d])
+    return span&&span[1]-span[0]>eps
+  })
+}

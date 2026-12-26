@@ -85,7 +85,23 @@ function garden(){
     environments:{Garden:{seed:118,season:'spring',density:'lush',infer:true,surfaces:{}}},
     recipes:{Garden:{ref:'local:Garden',kind:'greybox',manifest,digest:'sha256:800e69fd38b40aa3bcaf2811e8acb59e1ad7d517f02f33a4186e5372995d77a3'}}}
 }
-const definitions={willow:garden(),pass,harbour,shrine,reciprocal,prime:primeWorld(),living:settlement,school,wharf,ferry,commons,market,workshop,inheritance}
+function rainGarden(){
+  const d=garden(),pin=d.recipes.Garden
+  d.time={sun:{phases:['Rain','Clear','Sunset'],every:3},moons:{},wake:{},duties:{}}
+  d.environments.Garden.weather={clock:'Sun',rain:['Rain']}
+  for(const x of [-1.04,1.04]){
+    const add=(dx,dy,w,l,tone)=>pin.manifest.blocks.push({tone,paint:'#96877d',
+      at:[x+dx,dy+1.55,tone==='floor'?-.22:.04],size:[w,l,tone==='floor'?.26:.17]})
+    add(0,0,1.04,1.68,'floor')
+    for(const sign of [-1,1]){
+      add(.52*sign,0,.09,1.78,'edge')
+      add(0,.84*sign,1.04,.09,'edge')
+    }
+  }
+  pin.digest='sha256:249d53c9ffb5e48af468313121528edc469fd8b7d99a17d715fbb50080d134d2'
+  return d
+}
+const definitions={rain:rainGarden(),willow:garden(),pass,harbour,shrine,reciprocal,prime:primeWorld(),living:settlement,school,wharf,ferry,commons,market,workshop,inheritance}
 export function templateWorld(name){
   if(!templateNames.includes(name)||!Object.hasOwn(definitions,name))throw Error('Unknown world template')
   return structuredClone(definitions[name])

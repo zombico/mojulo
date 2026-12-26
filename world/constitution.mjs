@@ -41,7 +41,14 @@ export function constitute(input) {
     requireValid(map&&typeof map==='object'&&!Array.isArray(map),'environments')
     for(const [at,e] of Object.entries(map)){
       requireValid(Object.hasOwn(regions,at)&&regions[at]==='place','environment region')
-      shape(e,['seed','season','density','surfaces',...(Object.hasOwn(e,'infer')?['infer']:[])])
+      shape(e,['seed','season','density','surfaces',...(Object.hasOwn(e,'infer')?['infer']:[]),...(Object.hasOwn(e,'weather')?['weather']:[])])
+      if(Object.hasOwn(e,'weather')){
+        shape(e.weather,['clock','rain'])
+        const {clock,rain}=e.weather
+        const cycle=clock==='Sun'?d.time?.sun:d.time?.moons?.[clock]
+        requireValid(typeof clock==='string'&&Array.isArray(cycle?.phases)&&Array.isArray(rain)&&
+          new Set(rain).size===rain.length&&rain.every(p=>cycle.phases.includes(p)),'weather clock')
+      }
       requireValid(!Object.hasOwn(e,'infer')||typeof e.infer==='boolean','environment inference')
       requireValid(Number.isInteger(e.seed)&&e.seed>=0&&e.seed<=65535&&
         ['spring','summer','autumn','snow'].includes(e.season)&&

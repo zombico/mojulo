@@ -340,7 +340,8 @@ export function display(el){
       summary.textContent='Environment evidence · '+records.length+' blocks'
       list.style && (list.style.cssText='white-space:pre-line;max-height:16em;overflow:auto')
       list.textContent=records.map(e=>'#'+e.block+' '+e.role+' · '+e.why+
-        (e.sources.length?' (#'+e.sources.join(', #')+')':'')+(e.deferred?' · budget limit':'')).join('\n')
+        (e.sources.length?' (#'+e.sources.join(', #')+')':'')+(e.history?.some(Boolean)?' · '+['water','weathering','growth','wear'].flatMap((k,i)=>
+          e.history[i]?[k+' '+e.history[i]]:[]).join(', '):'')+(e.deferred?' · budget limit':'')).join('\n')
       evidencePanel.replaceChildren(summary,list)
     }
     if(!last){

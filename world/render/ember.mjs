@@ -61,7 +61,9 @@ export function inferEnvironment(slots,env){
     const rim=[[1,0],[-1,0],[0,1],[0,-1]].map(([u,v])=>nodes.find(n=>
       n.z<=a.top+.04&&n.top>a.top+.08&&inside(n,a.x+(u*a.w*a.c-v*a.l*a.s)/2,
         a.y+(u*a.w*a.s+v*a.l*a.c)/2,.06)))
-    if(rim.every(Boolean)&&new Set(rim).size===4&&!nodes.some(n=>n.top>a.top&&inside(n,a.x,a.y))){
+    if(rim.every(Boolean)&&new Set(rim).size===4){
+      a.basin=true
+      if(nodes.some(n=>n.top>a.top&&inside(n,a.x,a.y)))continue
       a.pool=true
       assign(a,'stone','rain catchment',...rim)
     }
@@ -86,7 +88,7 @@ export function reconstructPass(packet,cache={}){
   const roles=new Map(slots.map((s,i)=>[s,evidence[i]?.role??env?.surfaces[s.material[1]?.toLowerCase()]]))
   const role=s=>roles.get(s)
   if(env?.infer)packet.environmentEvidence=evidence.filter(n=>n.role).map(({i,role,why,sources})=>
-    ({block:i+1,role,why,sources:[...sources]}))
+    ({block:i+1,role,why,sources:[...sources],history:env.history?.[i]}))
   const lamps=slots.filter(s=>role(s)==='lamp'||s.key.endsWith('/paper')).slice(0,32)
   let seed
   const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
@@ -194,6 +196,7 @@ export function reconstructPass(packet,cache={}){
     const retain=(m=1)=>{for(const f of all){f.ember=m;keep.push(f)}}
     remaining-=all.length
     const use=role(slot)
+    const [water,age,growth,wear]=env?.history?.[index]??[0,0,0,0]
     if(use||!pass){
       const start=extra.length,kept=keep.length
       switch(use){
@@ -206,7 +209,7 @@ export function reconstructPass(packet,cache={}){
         }
         case 'bank':
           retain(5)
-          scatter(x,y,z+h,w,l,lush?52:16)
+          scatter(x,y,z+h,w,l,(lush?52:16)+growth*(lush?6:2))
           break
         case 'lamp':
           if(w>l*2)retain(3)
@@ -223,10 +226,18 @@ export function reconstructPass(packet,cache={}){
         default:keep.push(...all)
       }
       const site=evidence[index]
-      if(site?.pool){
+      if(use==='wood'&&age){
+        for(const f of all)f.fill=tint(f.fill,1-.032*age)
+      }
+      if(wear&&slot.material[0]==='floor'&&['wood','stone'].includes(use)){
+        // Abrasion affects the deck's top coat, never its collision proxy.
+        for(const f of all)if(f.corners.every(p=>Math.abs(p[2]-z-h)<.0001))
+          f.fill=tint(f.fill,1+Math.min(.46,wear*.085))
+      }
+      if(env?.weather?water>0&&site?.basin:site?.pool){
         // A shallow irregular patch, entirely inside the paving.
         const ring=Array.from({length:12},(_,j)=>{
-          const a=j*PI/6,r=.2+random()*.13
+          const a=j*PI/6,r=(.2+random()*.13)*(env?.history?Math.sqrt(water/3):1)
           return [x+cos(a)*w*r,y+sin(a)*l*r,z+h+.006]
         })
         const mid=[x,y,z+h+.006]
