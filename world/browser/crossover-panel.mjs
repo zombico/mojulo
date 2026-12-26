@@ -22,11 +22,11 @@ const markup=`
 .mjSweep [hidden]{display:none}
 .mjSweep [role=status]{border-left:3px solid #ffbf76;background:#142e39;padding:12px;margin:16px 0;color:#fff2d7}
 </style>
-<div class="bar"><small style="flex:1">MOJULO &nbsp; / &nbsp; 24T &nbsp; · &nbsp; WEBGPU</small><button data-x="close">Close</button></div>
+<div class="bar"><small style="flex:1">MOJULO &nbsp; / &nbsp; 24U &nbsp; · &nbsp; WEBGPU</small><button data-x="close">Close</button></div>
 <h2 id="sweepTitle">Harbour crossover</h2>
 <p>Replay Iva’s slide, step and turn with a fixed 68-box harbour at 0, 4, 16 and 64 taps per selected effect, or vary geometry alone. Extended mode widens the sampling kernel at 256 and 512 taps and may be slow. A tap samples grain, local relief shading or procedural fibres. Each surface trial times full, scheduled, cached and cached + scheduled rendering. Savings compare the last path with full rendering. All four must agree after refinement. The benchmark has its own renderer and leaves your world untouched.</p>
-<p>Compare GPU memory pooling with 24S on the same adaptive reservations. Each capped pass has 512 gas. Adaptive can switch to unrestricted cached rendering. This comparison uses the selected pair count and a fixed cost.</p>
-<div class="bar"><button data-x="compare64">Compare 24T · 64 taps</button><button data-x="compare256">Compare 24T · 256 taps</button></div>
+<p>Compare adaptive residency with 24T’s oldest-first eviction at the same idle memory limit. Each capped pass has 512 gas. Adaptive can switch to unrestricted cached rendering. This comparison uses the selected pair count and a fixed cost.</p>
+<div class="bar"><label>Idle memory (MiB) <select data-x="budget"><option>0</option><option>4</option><option>8</option><option>12</option><option selected>16</option><option>32</option></select></label><button data-x="compare64">Compare 24U · 64 taps</button><button data-x="compare256">Compare 24U · 256 taps</button></div>
 <pre data-x="comparison" style="white-space:pre-wrap"></pre>
 <div class="bar">
 <label>Vary <select data-x="workload"><option value="combined">All three effects</option><option value="material">Material synthesis</option><option value="illumination">Relief illumination</option><option value="detail">Procedural detail</option><option value="extended">All three · extended</option><option value="geometry">Geometry only · 24L</option></select></label>
@@ -80,7 +80,7 @@ export function showCrossover(){
     if(!report)return
     const link=document.createElement('a')
     link.href=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}))
-    link.download='Mojulo-24T-'+(report.workload??'adaptive')+'-'+report.device+'-'+(report.gas??report.taps)+'.json'
+    link.download='Mojulo-24U-'+(report.workload??'adaptive')+'-'+report.device+'-'+(report.gas??report.taps)+'.json'
     link.click()
     setTimeout(()=>URL.revokeObjectURL(link.href),30000)
   }
@@ -94,7 +94,7 @@ export function showCrossover(){
     report=null
     el('save').disabled=true
     el('diagnostic').textContent=''
-    for(const k of ['workload','gas','pairs','run','compare64','compare256'])el(k).disabled=true
+    for(const k of ['workload','gas','pairs','budget','run','compare64','compare256'])el(k).disabled=true
     el('stop').hidden=false
     el('view').hidden=false
     table([])
@@ -102,30 +102,32 @@ export function showCrossover(){
     try{
       const materials=createMaterials(Uint8Array.from(atob(data),c=>c.charCodeAt(0)))
       if(taps){
-        report=await runAdaptive({pooling:true,materials,canvas:el('view'),taps,pairs:Number(el('pairs').value),
+        report=await runAdaptive({residency:true,idleBudget:Number(el('budget').value)*1048576,materials,canvas:el('view'),taps,pairs:Number(el('pairs').value),
           signal:controller.signal,visible:()=>!document.hidden,
           yieldFrame:()=>new Promise(resolve=>setTimeout(resolve,24)),
           progress:({pair,pairs})=>status('Adaptive · '+taps+' taps · trial '+pair+' of '+pairs)})
         const lines=['Settled median at '+taps+' taps · cached full '+report.adaptive.total.full.toFixed(1)+' ms']
         for(const [key,name] of [['aware','512 grants'],['adaptive','Adaptive']]){
-          const m=report[key].vsUnpooled.total
+          const m=report[key].vsFIFO.total
           lines.push(name+' · '+m.full.toFixed(1)+' → '+m.limited.toFixed(1)+' ms · '+((1-m.ratio)*100).toFixed(1)+'% saved · '+m.wins+'/'+report.pairs+' wins')
         }
         const first=report.samples[0]
         const draws=first.aware.draws
         const sum=rows=>rows.reduce((n,d)=>n+d.submissions,0)
+        const volume=rows=>(rows.reduce((n,d)=>n+d.pool.allocatedBytes,0)/1048576).toFixed(2)
         const over=rows=>rows.filter(d=>d.collection==='overflow').length
         const created=rows=>rows.reduce((n,d)=>n+d.pool.created,0)
         const mean=rows=>Math.round(rows.reduce((n,d)=>n+d.pool.totalBytes,0)/rows.length)
-        lines.push('First 512-grant trial · 24S → 24T · submissions '+sum(first.prior.draws)+' → '+sum(draws)+
+        lines.push('First 512-grant trial · 24T → 24U · submissions '+sum(first.prior.draws)+' → '+sum(draws)+
           ' · overflows '+over(first.prior.draws)+' → '+over(draws)+
           ' · allocations '+created(first.prior.draws)+' → '+created(draws)+
+          ' · allocation volume (MiB) '+volume(first.prior.draws)+' → '+volume(draws)+
           ' · mean bytes including idle storage '+mean(first.prior.draws)+' → '+mean(draws))
         lines.push('First fixed trial · idle pool bytes after each draw')
         lines.push(draws.map(d=>d.view+' '+d.pool.idleBytes).join(' → '))
         el('comparison').textContent=lines.join('\n')
         status(!report.valid?'Image validation failed. Discard the timings.':report.device!=='hardware'?
-          'Images matched. No verified hardware result.':'Images matched. Savings are relative to the matching 24S draw.')
+          'Images matched. No verified hardware result.':'Images matched. Savings are relative to the matching 24T draw.')
         el('save').disabled=false
         return
       }
@@ -163,7 +165,7 @@ export function showCrossover(){
     }finally{
       document.removeEventListener('visibilitychange',hidden)
       el('stop').hidden=true
-      for(const k of ['workload','gas','pairs','run','compare64','compare256'])el(k).disabled=false
+      for(const k of ['workload','gas','pairs','budget','run','compare64','compare256'])el(k).disabled=false
     }
   }
   el('workload').onchange=()=>{

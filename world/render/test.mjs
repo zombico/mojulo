@@ -422,14 +422,17 @@ try{
   const reference=createMaterials(process.argv[2]?readFileSync(process.argv[2]):new Uint8Array(512*512*4))
   reference.work=materials.work
   const demand=sequence.map(i=>cpu.draw(trace[i],reference,{gas:512}).merit)
-  async function reservationReplay(adaptiveStorage,pooling=false){
+  async function reservationReplay(adaptiveStorage,pooling=false,residency=false,mib=32){
     const firstTexture=attachments.length,firstList=lists.length
     renderer.invalidate()
     const rows=[]
     for(const [index,i] of sequence.entries()){
       const m=demand[index]
       simulated=[m.spent+m.retained+m.deferred,m.spent,m.retained,m.deferredSamples]
-      const row=await renderer.draw(trace[i],false,{gas:512,adaptiveStorage,pooling})
+      const idleBudget=(Array.isArray(mib)?mib[index]:mib)*1048576
+      const row=await renderer.draw(trace[i],false,{gas:512,adaptiveStorage,pooling,residency,idleBudget})
+      assert.ok(row.pool.idleBytes<=idleBudget)
+      assert.equal(row.pool.adaptive,residency)
       assert.equal(row.submissions,1)
       assert.equal(listBinding.size,4+24*row.resolveCapacity)
       assert.equal(row.pool.enabled,pooling)
@@ -443,11 +446,17 @@ try{
         ...row.reservation,pool:row.pool,collection:row.collection,bytes:row.pendingBytes,peak:row.pendingPeakBytes,submissions:row.submissions})
     }
     const unique=new Set(lists.slice(firstList)).size
-    assert.equal(attachments.length-firstTexture,pooling?2:2*sequence.length)
+    if(mib===32)assert.equal(attachments.length-firstTexture,pooling?2:2*sequence.length)
     assert.equal(rows.reduce((n,r)=>n+r.pool.created,0),attachments.length-firstTexture+unique)
     return rows
   }
   const base=await reservationReplay(false),learned=await reservationReplay(true)
+  const trials=[]
+  for(const budget of [0,4,8,12,16,32,[32,32,16,12,8,0,4,8,16,32]]){
+    const fifo=await reservationReplay(true,true,false,budget)
+    const adaptive=await reservationReplay(true,true,true,budget)
+    trials.push({budget,fifo,adaptive})
+  }
   assert.equal(learned[0].reason,'cold')
   assert.ok(learned.some((r,i)=>r.bytes<base[i].bytes))
   const pooled=await reservationReplay(true,true)
@@ -455,7 +464,21 @@ try{
   assert.deepEqual(logical(pooled),logical(learned))
   assert.ok(pooled.some(r=>r.pool.reused===3))
   assert.equal(pooled[0].pool.reused,0)
-  console.log('RESERVATIONS '+JSON.stringify({base,learned,pooled}))
+  for(const {fifo,adaptive} of trials){
+    assert.deepEqual(logical(fifo),logical(learned))
+    assert.deepEqual(logical(adaptive),logical(learned))
+  }
+  const created=rows=>rows.reduce((sum,r)=>sum+r.pool.created,0)
+  assert.equal(created(trials[0].adaptive),30)
+  assert.equal(created(trials[5].adaptive),created(pooled))
+  const medium=trials.find(t=>t.budget===16)
+  assert.ok(created(medium.adaptive)<created(medium.fifo))
+  const volume=rows=>rows.reduce((sum,r)=>sum+r.pool.allocatedBytes,0)
+  assert.ok(volume(medium.adaptive)<volume(medium.fifo))
+  assert.ok(trials[2].adaptive.some(r=>r.pool.evictions.some(e=>e.reason==='incompatible')))
+  console.log('RESIDENCY '+JSON.stringify(trials))
+  for(const idleBudget of [-1,1.5,NaN,33554433])await assert.rejects(
+    renderer.draw(trace[3],false,{idleBudget}),/idle GPU budget/)
   const lastList=lists.at(-1)
   assert.equal(renderer.trimPool(),pooled.at(-1).pool.idleBytes)
   assert.equal(renderer.trimPool(),0)
@@ -469,7 +492,7 @@ try{
   await renderer.draw(trace[3],false,{gas:512})
   assert.ok(lastList.dead)
   const tiny=demandPool(device)
-  tiny.begin(true)
+  tiny.begin(true,false)
   const firstLease=tiny.buffer(4096)
   tiny.release(firstLease)
   const secondLease=tiny.buffer(3072)
@@ -488,6 +511,7 @@ try{
   const huge=tiny.texture('rgba32uint',2048,2048)
   tiny.release(huge)
   assert.ok(huge.dead)
+  tiny.begin(true,false)
   const wide=tiny.texture('rgba32uint',1536,1024)
   const other=tiny.texture('rgba32uint',1600,1024)
   tiny.release(wide)
@@ -496,6 +520,24 @@ try{
   assert.ok(tiny.stats().idleBytes<=32*1024*1024)
   tiny.clear()
   assert.equal(tiny.stats().totalBytes,0)
+  // A repeatedly reused allocation should beat a larger one-off request.
+  const merit=demandPool(device)
+  merit.begin(true,true,4096)
+  const hot=merit.buffer(2048)
+  for(let i=0;i<4;i++){
+    merit.release(hot)
+    merit.begin(true,true,4096)
+    assert.equal(merit.buffer(2048),hot)
+  }
+  const active=merit.texture('r32uint',32,32)
+  merit.release(hot)
+  merit.release(merit.texture('rgba32uint',16,16))
+  assert.deepEqual(merit.stats().residents,['list'])
+  merit.begin(true,true,0)
+  assert.equal(merit.stats().idleBytes,0)
+  assert.ok(hot.dead&&!active.dead)
+  merit.clear()
+  assert.ok(active.dead)
   delete materials.work
   const measured=await openGPU(canvas,materials,null,{...gpu,requestAdapter:async()=>({
     features:new Set(['timestamp-query']),requestDevice:async()=>device})})

@@ -4,7 +4,7 @@ An ESM library for trusted local Node.js applications. Requires Node 24 or later
 
 Install the local archive from your project directory.
 
-    npm install --offline ./mojulo-world-runtime-4.0.0-alpha.36.tgz
+    npm install --offline ./mojulo-world-runtime-4.0.0-alpha.37.tgz
 
 Save this example as start.mjs and run node start.mjs once in a new directory.
 
@@ -612,6 +612,40 @@ attachment, patch scores and admissions on device. Inspect meritBytes,
 meritReadBytes and meritDispatches for scheduler costs on active passes.
 GPU merit.awards is empty because only totals return to the host.
 Use unlimited mode for a full-detail reference.
+
+## Phase 24U · Adaptive memory residency
+
+WebGPU now chooses which released demand resources to retain. Each draw
+accepts idleBudget in bytes (integer, 0 through 33554432, default 32 MiB).
+The limit applies to idle resources only. Zero disables retention. Active
+work, gas awards and visibility remain independent of the limit. Change
+Idle GPU memory in the player to apply a new limit on the next draw.
+Use residency set to false for 24T eviction with the same limit.
+
+The pool records up to 18 requests from the last six draws, including
+misses. Each compatible request contributes its requested bytes plus a
+256 KiB creation allowance, weighted by 0.7 per draw of age. This is a
+proxy for replacement cost. Under pressure the pool maximizes summed
+value within the cap across at most eight subsets of three resources.
+A buffer incompatible with the next known reservation is released before
+it can displace an attachment. Low-value items expire after one reuse
+opportunity, others after two. No timers run while paused. trimPool still
+releases idle memory immediately. pool.residents and pool.evictions
+identify retained resources and decisions for the current draw.
+
+Run node world/render/test.mjs with an optional field24576.bin argument.
+The ten-view command replay uses 64 taps and 512 grants. It checks six
+fixed budgets and one changing budget against FIFO, including protection
+of live refinement work. At 16 MiB, creations fell from 19 to 12 and
+cumulative allocation requests from 98.65 to 43.02 MiB. At 32 MiB both
+created eight resources. Counts come from CPU demand replayed on a
+mock WebGPU adapter. Actual residency and GPU timing remain unverified.
+
+For hardware comparison choose Harbour benchmark → Compare 24U, or use
+runAdaptive with residency set to true and idleBudget in bytes. The
+benchmark defaults to 16 MiB to exercise eviction. Both arms use the
+same limit. It checks settled images and reports elapsed time, active
+and idle bytes, resource requests and evictions.
 
 ## Phase 24T · Persistent GPU memory pooling
 

@@ -1,4 +1,4 @@
-import {residentMerit,admission} from './resident-merit.mjs'
+import {idleLimit,checkIdleBudget,residentMerit,admission} from './resident-merit.mjs'
 import {checkGas,adaptiveGas} from './merit.mjs'
 import {bounds,changes,snapshot} from './changes.mjs'
 import {packLens,packFace,identical,validateFrame} from './frame.mjs'
@@ -405,7 +405,7 @@ export async function openGPU(canvas,materials,onLoss,gpu=globalThis.navigator?.
     const setupBytes=textures.reduce((n,t)=>n+t.bytes.byteLength,0)
     let previousMerit,previousWork=0,prior,vertices,indexBuffer,selection,indexCapacity=0,boxes=[],epoch=0,applied=0,tail=Promise.resolve()
     function invalidate(){epoch++}
-    async function execute(frame,readback,generation,request,diagnostic,cacheAware,fused,sparse,packResolve,adaptiveStorage,pooling){
+    async function execute(frame,readback,generation,request,diagnostic,cacheAware,fused,sparse,packResolve,adaptiveStorage,pooling,residency,idleBudget){
       if(closed)throw Error('Renderer closed')
       const {width,height,camera,clear}=packLens(frame)
       const {packet}=frame,{faces}=packet,n=faces.length
@@ -432,7 +432,7 @@ export async function openGPU(canvas,materials,onLoss,gpu=globalThis.navigator?.
       const adaptive=request==='adaptive'
       const gas=adaptive?adaptiveGas(materials.work,change,cold,previousMerit,area,packet.cameras[0].worldFraming):
         automatic?(probe||calibration?.keep?1024:Infinity):request
-      const {delta,merit,still}=budget.plan(change,gas,width,height,cold,cacheAware&&work<0&&gas!==Infinity,fused,sparse&&!probe,packResolve,adaptiveStorage,pooling)
+      const {delta,merit,still}=budget.plan(change,gas,width,height,cold,cacheAware&&work<0&&gas!==Infinity,fused,sparse&&!probe,packResolve,adaptiveStorage,pooling,residency,idleBudget)
       const partial=!!delta.box&&delta.redraw<area
       const mode=!delta.redraw?'skip':partial?'repair':'full'
       const cameraDirty=changedWork||!old||JSON.stringify(old.cameras)!==JSON.stringify(packet.cameras)||
@@ -628,14 +628,15 @@ export async function openGPU(canvas,materials,onLoss,gpu=globalThis.navigator?.
         throw e
       }finally{copy?.destroy()}
     }
-    async function draw(frame,readback=false,{gas=Infinity,probe=false,cacheAware=true,fused=true,sparse=true,packResolve=true,adaptiveStorage=true,pooling=true}={}){
+    async function draw(frame,readback=false,{gas=Infinity,probe=false,cacheAware=true,fused=true,sparse=true,packResolve=true,adaptiveStorage=true,pooling=true,residency=true,idleBudget=idleLimit}={}){
+      checkIdleBudget(idleBudget)
       if(probe&&materials.work?.reuse)throw Error('Paired probe would share surface cache')
       if(probe&&(!timed||gas==='auto'||gas==='adaptive'||gas===Infinity))throw Error('Probe requires timestamps and a numeric budget')
       if(gas!=='auto'&&gas!=='adaptive')checkGas(gas)
       if(closed)throw Error('Renderer closed')
       validateFrame(frame)
       const saved={...snapshot(frame),version:frame.version},generation=epoch
-      const job=tail.then(()=>execute(saved,readback,generation,gas,probe,cacheAware,fused,sparse,packResolve,adaptiveStorage,pooling))
+      const job=tail.then(()=>execute(saved,readback,generation,gas,probe,cacheAware,fused,sparse,packResolve,adaptiveStorage,pooling,residency,idleBudget))
       tail=job.catch(()=>{})
       return job
     }

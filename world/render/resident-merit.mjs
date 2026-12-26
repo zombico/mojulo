@@ -249,9 +249,53 @@ export function reservationPolicy(){
 // Draws are serialized on one WebGPU queue. Only released resources are
 // candidates. Render attachments are cleared on capture and every list
 // append starts with a cleared counter. No CPU fence or pixel copy is needed.
+export const idleLimit=32*1024*1024
+export function checkIdleBudget(bytes){
+  if(!Number.isSafeInteger(bytes)||bytes<0||bytes>idleLimit)throw Error('Invalid idle GPU budget')
+}
+
 export function demandPool(device){
   const live=new Map(),idle=new Map()
-  const ceiling=32*1024*1024
+  let ceiling=idleLimit,adaptive=true
+  const history=[]
+  // Value compatible requests, even if a previous eviction forced a miss.
+  // The creation premium is a heuristic in bytes, not measured latency.
+  function value(item){
+    let weight=0
+    for(const request of history){
+      if(request.kind!==item.kind||request.bytes>item.bytes||item.bytes>2*request.bytes)continue
+      weight+=(request.bytes+262144)*Math.pow(.7,frame-request.frame)
+    }
+    return weight
+  }
+  function evict(object,reason){
+    const item=live.get(object)
+    log.evictions.push({kind:item.kind,bytes:item.bytes,reason})
+    drop(object)
+  }
+  function balance(){
+    if(free<=ceiling)return
+    if(!adaptive){
+      while(free>ceiling)evict(idle.values().next().value,'fifo')
+      return
+    }
+    // One list and two matching attachments in normal use. Select the
+    // subset with greatest expected replacement cost within the idle cap.
+    const candidates=Array.from(idle.values(),object=>{
+      const item=live.get(object)
+      return {object,bytes:item.bytes,score:value(item)}
+    })
+    let best=0,score=-1
+    for(let mask=0;mask<2**candidates.length;mask++){
+      let cost=0,gain=0
+      for(let i=0;i<candidates.length;i++)if(mask&(1<<i)){
+        cost+=candidates[i].bytes
+        gain+=candidates[i].score
+      }
+      if(cost<=ceiling&&gain>score){best=mask;score=gain}
+    }
+    candidates.forEach(({object},i)=>{if(!(best&(1<<i)))evict(object,'merit')})
+  }
   let enabled=false,total=0,free=0,frame=0,log={}
   function drop(object){
     const item=live.get(object)
@@ -262,21 +306,35 @@ export function demandPool(device){
     total-=item.bytes
     log.destroyed++
   }
-  function clear(){for(const object of live.keys())drop(object)}
+  function clear(){history.length=0;for(const object of live.keys())drop(object)}
   function trim(){
     const released=free
     for(const object of idle.values())drop(object)
     return released
   }
-  function begin(use){
+  function begin(use,policy=true,budget=idleLimit){
+    checkIdleBudget(budget)
     enabled=use
+    adaptive=policy
+    ceiling=use?budget:0
     frame++
-    log={enabled,created:0,reused:0,destroyed:0,allocatedBytes:0,peakBytes:total}
+    log={enabled,adaptive,ceiling,evictions:[],created:0,reused:0,destroyed:0,allocatedBytes:0,peakBytes:total}
+    while(history.length&&frame-history[0].frame>=6)history.shift()
+    if(!use||!adaptive)history.length=0
     for(const object of idle.values()){
-      if(!use||frame-live.get(object).released>2)drop(object)
+      const item=live.get(object)
+      const age=frame-item.released
+      // Unproven resources have one chance to earn a longer stay.
+      const lifetime=adaptive&&value(item)<item.bytes+262144?1:2
+      if(!use||age>lifetime)evict(object,use?'expired':'disabled')
     }
+    balance()
   }
   function take(kind,bytes,make){
+    if(enabled&&adaptive){
+      if(history.length===18)history.shift()
+      history.push({kind,bytes,frame})
+    }
     const cached=idle.get(kind)
     if(cached){
       const item=live.get(cached)
@@ -297,16 +355,21 @@ export function demandPool(device){
     log.peakBytes=Math.max(log.peakBytes,total)
     return object
   }
-  function release(object){
+  function release(object,nextBytes){
     if(!object)return
     const item=live.get(object)
     if(!item)return
-    if(!enabled||item.bytes>ceiling)return drop(object)
+    if(!enabled)return drop(object)
+    if(item.bytes>ceiling)return evict(object,'oversize')
+    if(adaptive&&nextBytes&&(item.bytes<nextBytes||item.bytes>2*nextBytes))
+      return evict(object,'incompatible')
     drop(idle.get(item.kind))
-    while(free+item.bytes>ceiling)drop(idle.values().next().value)
+    // Keep the decision bounded even if a caller supplies multiple extents.
+    if(idle.size>=3)evict(idle.values().next().value,'extent')
     item.released=frame
     free+=item.bytes
     idle.set(item.kind,object)
+    balance()
   }
   function texture(format,width,height){
     const bytes=width*height*(format==='r32uint'?4:16)
@@ -319,7 +382,8 @@ export function demandPool(device){
   }
   // Bind the logical range so arrayLength cannot consume spare capacity.
   const size=object=>live.get(object)?.bound
-  const stats=()=>({...log,idleBytes:free,liveBytes:total-free,totalBytes:total})
+  const stats=()=>({...log,idleBytes:free,liveBytes:total-free,totalBytes:total,
+    residents:Array.from(idle.keys())})
   return {begin,clear,trim,drop,release,texture,buffer,size,stats}
 }
 
@@ -360,8 +424,8 @@ export function residentMerit(device,module,geometry,uniform){
       fragment:{module,entryPoint:'pendingFragment',targets:[{format}]},primitive:{topology:'point-list'}})
     download=device.createBuffer({size:64,usage:GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ})
   }
-  function plan(change,gas,width,height,reset,useCache=false,inline=true,compact=true,packResolve=true,autoStorage=true,pooling=true){
-    pool.begin(pooling)
+  function plan(change,gas,width,height,reset,useCache=false,inline=true,compact=true,packResolve=true,autoStorage=true,pooling=true,residency=true,idleBudget=idleLimit){
+    pool.begin(pooling,residency,idleBudget)
     if(reset||change.reason==='resize'){
       pool.clear()
       records=staging=ids=payload=groups=undefined
@@ -388,7 +452,19 @@ export function residentMerit(device,module,geometry,uniform){
     return {delta:{...change,reason,box:undefined,redraw:width*height,reuse:0},still}
   }
   function encode(encoder,frame,depth,vertices,gas,still,stats,probe,format,responses,bindings){
-    if(!still&&records){pool.release(records);records=groups=undefined}
+    const {faces,viewBox:{width,height}}=frame.packet
+    if(pack&&!still){
+      const limit=Math.min(device.limits?.maxStorageBufferBindingSize??134217728,
+        device.limits?.maxBufferSize??268435456)
+      view=frame.packet.cameras[0].worldFraming
+      const cap=Math.min(Math.floor(width*height/3),Math.floor((limit-4)/24))
+      stats.reservation=adaptiveStorage?reservations.predict(width*height,limit,view,gas):
+        {slots:cap,cap,reason:'fixed'}
+    }
+    if(!still&&records){
+      pool.release(records,stats.reservation?4+24*stats.reservation.slots:undefined)
+      records=groups=undefined
+    }
     if(!active&&ids)releaseTargets()
     stats.pendingBytes=pendingBytes()
     if(source!==responses){groups=undefined;source=responses}
@@ -400,7 +476,6 @@ export function residentMerit(device,module,geometry,uniform){
       return
     }
     prepare(format)
-    const {faces,viewBox:{width,height}}=frame.packet
     const next=still?layout:layoutFor(faces)
     if(!jobs||next.total>capacity){
       state.destroy();jobs?.destroy()
@@ -418,13 +493,7 @@ export function residentMerit(device,module,geometry,uniform){
       payload=pool.texture('rgba32uint',width,height)
       groups=undefined
     }
-    if(pack&&!still){
-      const limit=Math.min(device.limits?.maxStorageBufferBindingSize??134217728,
-        device.limits?.maxBufferSize??268435456)
-      view=frame.packet.cameras[0].worldFraming
-      const cap=Math.min(Math.floor(width*height/3),Math.floor((limit-4)/24))
-      stats.reservation=adaptiveStorage?reservations.predict(width*height,limit,view,gas):
-        {slots:cap,cap,reason:'fixed'}
+    if(stats.reservation){
       const {slots}=stats.reservation
       if(slots>0){
         staging=pool.buffer(4+24*slots)

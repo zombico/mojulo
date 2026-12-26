@@ -21,6 +21,20 @@ export function display(el){
   const cpu=retainedCPU()
   let lastLimited=false,gpu,materials,last,owner,project,preview,disabled=false
   const limit=el('gasLimit'),auto=el('autoDetail'),refine=el('refineDetail')
+  // Apply a changed memory limit on the next draw without spending detail gas.
+  const anchor=limit?.closest?.('label')
+  let memory
+  if(anchor){
+    const label=document.createElement('label')
+    label.textContent='Idle GPU memory (MiB) '
+    label.title='Applies on the next draw. Active work is always protected.'
+    memory=document.createElement('select')
+    for(const mib of [0,4,8,12,16,32])memory.add(new Option(String(mib),String(mib)))
+    memory.value='32'
+    label.append(memory)
+    anchor.after(label)
+  }
+  const idleBudget=()=>Number(memory?.value??32)*1048576
   const gas=()=>limit?.value==='adaptive'?'adaptive':limit?.value==='auto'?'auto':limit?.value&&limit.value!=='full'?Number(limit.value):Infinity
   let revision=0
   const benchmark=el('benchmark')
@@ -36,7 +50,7 @@ export function display(el){
     const token=++revision
     if(!gpu)return fallback()
     try{
-      const transfer=await gpu.draw(last,false,{gas:gas()})
+      const transfer=await gpu.draw(last,false,{gas:gas(),idleBudget:idleBudget()})
       if(token===revision)present(transfer)
     }catch(error){if(token===revision)fallback(error)}
   }
@@ -91,7 +105,8 @@ export function display(el){
     if(measured?.pool){
       const p=measured.pool
       lines.push('GPU demand memory · '+p.created+' new · '+p.reused+' reused · '+p.liveBytes+
-        ' active bytes · '+p.idleBytes+' idle bytes')
+        ' active bytes · '+p.idleBytes+' of '+p.ceiling+' idle bytes')
+      if(p.enabled)lines.push('Resident · '+(p.residents.join(', ')||'none')+' · '+p.evictions.length+' evictions')
     }
     if(measured?.reservation){
       const r=measured.reservation
@@ -180,7 +195,7 @@ export function display(el){
       if(!disabled){
         try{
           gpu??=await openGPU(gpuCanvas,materials,fallback)
-          const transfer=await gpu.draw(last,false,{gas:gas()})
+          const transfer=await gpu.draw(last,false,{gas:gas(),idleBudget:idleBudget()})
           if(token===revision)present(transfer)
         }catch(error){fallback(error)}
       }else fallback()
@@ -195,11 +210,11 @@ export function display(el){
       // Settle through the actual resident gate before testing it against
       // the unbudgeted shader. A mode switch first would erase the evidence.
       const testing=lastLimited
-      const result=await gpu.draw(frame,true,{gas:testing?4194304:Infinity})
+      const result=await gpu.draw(frame,true,{idleBudget:idleBudget(),gas:testing?4194304:Infinity})
       if(frame!==last)return
       // A forced full pass tests the retained image on the same hardware.
       gpu.invalidate()
-      const full=await gpu.draw(frame,true)
+      const full=await gpu.draw(frame,true,{idleBudget:idleBudget()})
       lastLimited=false
       if(frame!==last)return
       const cpu=cpuFrame(frame,materials)
@@ -228,7 +243,7 @@ export function display(el){
     if(!last)throw Error('No resident view')
     if(!gpu)return canvas
     try{
-      const pixels=await gpu.draw(last,true,{gas:lastLimited?0:Infinity})
+      const pixels=await gpu.draw(last,true,{idleBudget:idleBudget(),gas:lastLimited?0:Infinity})
       const copy=document.createElement('canvas')
       copy.width=pixels.w;copy.height=pixels.h
       paint(copy,pixels)
