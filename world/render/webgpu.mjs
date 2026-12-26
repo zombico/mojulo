@@ -175,6 +175,29 @@ struct Varying {
   }
   return shadeVisible(uv,bitcast<f32>(raw.z),lit,stone,funded);
 }
+@group(0) @binding(9) var<storage,read> pending: array<u32>;
+struct PointInput {
+  @builtin(position) pos:vec4f,
+  @location(0) @interpolate(flat) id:u32,
+  @location(1) @interpolate(flat) raw:vec4u,
+}
+@vertex fn pendingVertex(@builtin(vertex_index) i:u32)->PointInput {
+  let j=1u+i*6u;
+  let k=pending[j];
+  let size=vec2f(f32(grants[2]),f32(grants[3]));
+  let pixel=vec2f(vec2u(k%grants[2],k/grants[2]))+vec2f(0.5);
+  let ndc=(pixel/size)*vec2f(2.0,-2.0)+vec2f(-1.0,1.0);
+  return PointInput(vec4f(ndc,0.0,1.0),pending[j+1u],
+    vec4u(pending[j+2u],pending[j+3u],pending[j+4u],pending[j+5u]));
+}
+@fragment fn pendingFragment(input:PointInput)->@location(0) vec4f {
+  let id=input.id;
+  let raw=input.raw;
+  if(id!=0xff000000u && grants[16388u+(id&0xffffffu)-1u]!=32u){discard;}
+  let lit=vec3f(vec3u(raw.w,raw.w>>8u,raw.w>>16u)&vec3u(255u))/255.0;
+  return shadeVisible(bitcast<vec2f>(raw.xy),bitcast<f32>(raw.z),lit,(raw.w>>24u)==1u,true);
+}
+
 fn shadeVisible(coords: vec2f, invW: f32, lit: vec3f, stone: bool, funded: bool) -> vec4f {
   let uv = min(fract(coords*0.5),vec2f(0.99999994));
   var response = 0.0;
@@ -364,7 +387,7 @@ export async function openGPU(canvas,materials,onLoss,gpu=globalThis.navigator?.
     const setupBytes=textures.reduce((n,t)=>n+t.bytes.byteLength,0)
     let previousMerit,previousWork=0,prior,vertices,indexBuffer,selection,indexCapacity=0,boxes=[],epoch=0,applied=0,tail=Promise.resolve()
     function invalidate(){epoch++}
-    async function execute(frame,readback,generation,request,diagnostic,cacheAware,fused){
+    async function execute(frame,readback,generation,request,diagnostic,cacheAware,fused,sparse){
       if(closed)throw Error('Renderer closed')
       const {width,height,camera,clear}=packLens(frame)
       const {packet}=frame,{faces}=packet,n=faces.length
@@ -391,7 +414,7 @@ export async function openGPU(canvas,materials,onLoss,gpu=globalThis.navigator?.
       const adaptive=request==='adaptive'
       const gas=adaptive?adaptiveGas(materials.work,change,cold,previousMerit,area,packet.cameras[0].worldFraming):
         automatic?(probe||calibration?.keep?1024:Infinity):request
-      const {delta,merit,still}=budget.plan(change,gas,width,height,cold,cacheAware&&work<0&&gas!==Infinity,fused)
+      const {delta,merit,still}=budget.plan(change,gas,width,height,cold,cacheAware&&work<0&&gas!==Infinity,fused,sparse&&!probe)
       const partial=!!delta.box&&delta.redraw<area
       const mode=!delta.redraw?'skip':partial?'repair':'full'
       const cameraDirty=changedWork||!old||JSON.stringify(old.cameras)!==JSON.stringify(packet.cameras)||
@@ -417,7 +440,7 @@ export async function openGPU(canvas,materials,onLoss,gpu=globalThis.navigator?.
           for(let j=start*6;j<(start+length)*6;j++)indices[i++]=j
       }
       const stride=Math.ceil(width*4/256)*256
-      const stats={geometryPasses:Number(delta.redraw>0&&submitted>0),prepasses:0,pendingBytes:0,...(merit?{merit}:{}),meritBytes:0,mode,reason:delta.reason,parts:delta.parts,scissor:partial?delta.box:null,
+      const stats={geometryPasses:Number(delta.redraw>0&&submitted>0),prepasses:0,pendingBytes:budget.pendingBytes(),resolveVisits:0,...(merit?{merit}:{}),meritBytes:0,mode,reason:delta.reason,parts:delta.parts,scissor:partial?delta.box:null,
         faces:n,packed,submitted,skipped:n-submitted,drawCalls:Number(submitted>0)+Number(partial),indexBytes:0,
         sceneTriangles:2*submitted,resetTriangles:Number(partial),
         redraw:delta.redraw,reuse:delta.reuse,vertexBytes:packed*216,vertexWrites:dirty.length,
@@ -549,6 +572,7 @@ export async function openGPU(canvas,materials,onLoss,gpu=globalThis.navigator?.
         if(delta.redraw&&gas!==Infinity){
           const {report,timing}=await budget.read(gas)
           stats.merit=report
+          await budget.retain(stats)
           if(timing){
             if(diagnostic)stats.probe=timing
             else calibration=timing
@@ -585,14 +609,14 @@ export async function openGPU(canvas,materials,onLoss,gpu=globalThis.navigator?.
         throw e
       }finally{copy?.destroy()}
     }
-    async function draw(frame,readback=false,{gas=Infinity,probe=false,cacheAware=true,fused=true}={}){
+    async function draw(frame,readback=false,{gas=Infinity,probe=false,cacheAware=true,fused=true,sparse=true}={}){
       if(probe&&materials.work?.reuse)throw Error('Paired probe would share surface cache')
       if(probe&&(!timed||gas==='auto'||gas==='adaptive'||gas===Infinity))throw Error('Probe requires timestamps and a numeric budget')
       if(gas!=='auto'&&gas!=='adaptive')checkGas(gas)
       if(closed)throw Error('Renderer closed')
       validateFrame(frame)
       const saved={...snapshot(frame),version:frame.version},generation=epoch
-      const job=tail.then(()=>execute(saved,readback,generation,gas,probe,cacheAware,fused))
+      const job=tail.then(()=>execute(saved,readback,generation,gas,probe,cacheAware,fused,sparse))
       tail=job.catch(()=>{})
       return job
     }

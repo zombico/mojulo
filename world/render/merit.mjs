@@ -28,15 +28,15 @@ export function adaptiveGas(work,change,cold,previous,area,camera){
     previous.missSamples>previous.hitSamples&&previous.deferredSamples>area/4?512:Infinity
 }
 
-function visible(packet,rows,changed,cache,raster){
+function visible(packet,rows,changed,cache,raster,list){
   let hitSamples=0,missSamples=0
   const texel=x=>Math.min(511,Math.floor((x-Math.floor(x))*512))
   const {width,height}=packet.viewBox
   const pixels=new Uint32Array(width*height),patches=[null]
   // Keep addresses for outstanding pixels so a still refinement does not
   // need another depth pass. The all-ones sentinel marks free, resolved hits.
-  const keys=cache?new Uint32Array(pixels.length):null
-  const peaks=cache?new Float32Array(pixels.length):null
+  const keys=cache&&!list?new Uint32Array(pixels.length):null
+  const peaks=cache&&!list?new Float32Array(pixels.length):null
   const charts=new Map()
   for(const [i,f] of packet.faces.entries()){
     if(!f.surface)continue
@@ -62,7 +62,8 @@ function visible(packet,rows,changed,cache,raster){
         hitSamples++
         return
       }
-      keys[k]=address
+      if(list)list.key=address
+      else keys[k]=address
       missSamples++
     }
     pixels[k]=p.index
@@ -70,7 +71,8 @@ function visible(packet,rows,changed,cache,raster){
     const dx=2*(k%width+.5)/width-1,dy=2*(Math.floor(k/width)+.5)/height-1
     const gaze=Math.max(0,1-dx*dx-dy*dy)
     const priority=4*gaze+2*(1-85*footprint)
-    if(cache)peaks[k]=priority
+    if(list)list.priority=priority
+    else if(cache)peaks[k]=priority
     p.peak=Math.max(p.peak,priority)
     return !p.ready
   }
@@ -84,7 +86,7 @@ function visible(packet,rows,changed,cache,raster){
 
 // A grant can fill another face's outstanding address. Restore those
 // pixels for free and rank only the remaining miss coverage.
-function refresh(view,cache,mask){
+function refresh(view,cache,mask,list){
   const {patches,pixels,keys,peaks}=view
   view.hitSamples+=view.missSamples
   view.missSamples=0
@@ -92,16 +94,18 @@ function refresh(view,cache,mask){
     patches[i].count=patches[i].peak=0
   }
   let freed=0
-  for(let k=0;k<pixels.length;k++){
+  for(let i=0,n=list?list.count:pixels.length;i<n;i++){
+    const page=list?.pages[i>>11],slot=i&2047
+    const k=page?page.pixel[slot]:i
     const p=patches[pixels[k]]
     if(!p||p.ready)continue
-    if(Number.isFinite(cache[keys[k]])){
+    if(Number.isFinite(cache[page?page.key[slot]:keys[k]])){
       pixels[k]=0xffffffff
-      mask[k]=1
+      if(mask)mask[k]=1
       freed++
     }else{
       p.count++
-      p.peak=Math.max(p.peak,peaks[k])
+      p.peak=Math.max(p.peak,page?page.peak[slot]:peaks[k])
       view.missSamples++
     }
   }
@@ -111,7 +115,7 @@ function refresh(view,cache,mask){
 
 export function meritField(){
   let rows=new Map(),view,unfinished=false,active=false,aware=false
-  return (packet,delta,gas,reset=false,device=false,diagnostic=false,cache,raster)=>{
+  return (packet,delta,gas,reset=false,device=false,diagnostic=false,cache,raster,list)=>{
     checkGas(gas)
     const enabled=gas!==Infinity,transition=enabled!==active||aware!==!!cache
     aware=!!cache
@@ -123,8 +127,8 @@ export function meritField(){
     if(!enabled)return {delta:transition?full('quality'):delta}
     let repair,freed=0
     if(cache&&view&&delta.reason==='unchanged'&&previousDebt){
-      repair=new Uint8Array(width*height)
-      freed=refresh(view,cache,repair)
+      if(!list)repair=new Uint8Array(width*height)
+      freed=refresh(view,cache,repair,list)
     }
     const rebuild=!view||delta.reason!=='unchanged'
     if(rebuild){
@@ -136,7 +140,7 @@ export function meritField(){
         next.set(f.address,old?.stamp===stamp?old:{stamp,paid:new Set(),age:new Map()})
       }
       rows=next
-      view=visible(packet,rows,new Set(delta.parts.filter(p=>p.reasons.includes('pose')).map(p=>p.part)),cache,raster)
+      view=visible(packet,rows,new Set(delta.parts.filter(p=>p.reasons.includes('pose')).map(p=>p.part)),cache,raster,list)
     }
     if(cache&&!previousDebt&&delta.reason==='unchanged'&&!transition&&!reset){
       view.hitSamples+=view.missSamples
@@ -168,10 +172,17 @@ export function meritField(){
     if(transition&&!reset)delta=full('quality')
     else if(previousDebt&&!reset&&(cache||spent||delta.reason!=='unchanged'))
       delta=full(delta.reason==='unchanged'?'refine':delta.reason)
-    const grants=unfinished?new Uint16Array(width*height):null
-    const mask=repair??(!device&&!cache&&delta.reason==='refine'?new Uint8Array(width*height):null)
+    const grants=unfinished&&!list?new Uint16Array(width*height):null
+    const mask=repair??(!list&&!device&&!cache&&delta.reason==='refine'?new Uint8Array(width*height):null)
     const field=diagnostic?new Uint8Array(width*height):undefined
     let deferredSamples=0,redraw=freed
+    if(list){
+      for(let i=0;i<queue.length;i++){
+        if(i<spent)redraw+=queue[i].count
+        else deferredSamples+=queue[i].count
+      }
+      if(delta.reason==='refine')delta={...delta,redraw,reuse:width*height-redraw}
+    }
     if(grants||mask||field)for(let k=0;k<pixels.length;k++){
       if(pixels[k]===0xffffffff){
         if(grants)grants[k]=1
@@ -187,12 +198,12 @@ export function meritField(){
         if(mask&&funded){mask[k]=1;redraw++}
       }else{
         if(field)field[k]=3
-        deferredSamples++
+        if(!list)deferredSamples++
       }
     }
     if(mask)delta={...delta,mask,redraw,reuse:width*height-redraw}
     const merit={...(cache?{cacheAware:true,hitSamples:view.hitSamples,missSamples:view.missSamples}:{}),gas,spent,remaining:gas-spent,retained,deferred:queue.length-spent,
       deferredSamples,awards:[...byPart].sort((a,b)=>b[1]-a[1])}
-    return {delta,merit,grants,field,prepass:rebuild&&!raster}
+    return {delta,merit,grants,field,patches,pixels,prepass:rebuild&&!raster}
   }
 }

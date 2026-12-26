@@ -148,6 +148,59 @@ fn readID(pixel: vec2i) -> u32 {
 }
 `)
 
+// Store a pixel index, demand word and four exact payload words. The
+// aggregate grant readback gives the destination size without a pixel read.
+const compactShader=`
+@group(0) @binding(0) var<storage,read> grants: array<u32>;
+@group(0) @binding(1) var<storage,read_write> dest: array<atomic<u32>>;
+@group(0) @binding(2) var ids: texture_2d<u32>;
+@group(0) @binding(3) var payload: texture_2d<u32>;
+@group(0) @binding(4) var<storage,read> src: array<u32>;
+fn waiting(id:u32)->bool {
+  if(id==0u || id==0xff000000u){return false;}
+  return grants[16388u+(id&0xffffffu)-1u]!=32u;
+}
+fn savePixel(k:u32,id:u32,raw:vec4u){
+  let j=1u+6u*atomicAdd(&dest[0],1u);
+  atomicStore(&dest[j],k);
+  atomicStore(&dest[j+1u],id);
+  for(var c=0u;c<4u;c++){atomicStore(&dest[j+2u+c],raw[c]);}
+}
+@compute @workgroup_size(128) fn collect(@builtin(global_invocation_id) p:vec3u){
+  for(var k=p.x;k<grants[2]*grants[3];k+=16384u){
+    let xy=vec2i(vec2u(k%grants[2],k/grants[2]));
+    let id=textureLoad(ids,xy,0).r;
+    if(waiting(id)){savePixel(k,id,textureLoad(payload,xy,0));}
+  }
+}
+@compute @workgroup_size(128) fn compact(@builtin(global_invocation_id) p:vec3u){
+  for(var i=p.x;i<src[0];i+=16384u){
+    let j=1u+6u*i;
+    let id=src[j+1u];
+    if(waiting(id)){savePixel(src[j],id,vec4u(src[j+2u],src[j+3u],src[j+4u],src[j+5u]));}
+  }
+}
+`
+
+// One thread per remaining record, including hits produced by a different
+// patch since the last grant. A freed record is shaded once, then dropped.
+const sparseCompute=gatherShader(`
+@group(0) @binding(3) var<storage,read_write> pending: array<u32>;
+@group(0) @binding(4) var<storage,read> retained: array<u32>;
+fn readID(pixel:vec2i)->u32{return 0u;}
+@compute @workgroup_size(128) fn gatherPending(@builtin(global_invocation_id) p:vec3u){
+  for(var i=p.x;i<pending[0];i+=16384u){
+    let j=1u+6u*i;
+    let uv=bitcast<vec2f>(vec2u(pending[j+2u],pending[j+3u]));
+    let g=vec2u(min(fract(uv*0.5),vec2f(0.99999994))*512.0);
+    let key=1310720u+select(262144u,0u,(pending[j+5u]>>24u)==1u)+g.x+512u*g.y;
+    if(retained[key]!=0u){pending[j+1u]=0xff000000u;}
+    observe(pending[j+1u],1u);
+  }
+}
+`)
+
+
 // The control is one matched full-quality draw. Include visibility and
 // ranking in the trial and require headroom. No recursive monitoring.
 export function assess(times){
@@ -164,7 +217,7 @@ export function residentMerit(device,module,geometry,uniform){
   const usage=GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST
   const storage=size=>device.createBuffer({size,usage})
   let state=storage(16),jobs,ids,layout,programs,groups,capacity=0
-  let fused=false,payload,aware=false,source,lastMeta,report,active=false,query,resolve,control,download
+  let sparse=false,records,fused=false,payload,aware=false,source,lastMeta,report,active=false,query,resolve,control,download
   const group=(pipeline,entries)=>device.createBindGroup({layout:pipeline.getBindGroupLayout(0),entries})
   const resource=(binding,buffer)=>({binding,resource:{buffer}})
   function prepare(format){
@@ -182,11 +235,20 @@ export function residentMerit(device,module,geometry,uniform){
       targets:[{format:'r32uint'},{format:'rgba32uint'}]}})
     programs.resolve=device.createRenderPipeline({layout:'auto',vertex:{module,entryPoint:'resolveVertex'},
       fragment:{module,entryPoint:'resolveSurface',targets:[{format}]}})
+    const packing=device.createShaderModule({code:compactShader})
+    for(const entryPoint of ['collect','compact'])
+      programs[entryPoint]=device.createComputePipeline({layout:'auto',compute:{module:packing,entryPoint}})
+    programs.remaining=device.createComputePipeline({layout:'auto',
+      compute:{module:device.createShaderModule({code:sparseCompute}),entryPoint:'gatherPending'}})
+    programs.points=device.createRenderPipeline({layout:'auto',vertex:{module,entryPoint:'pendingVertex'},
+      fragment:{module,entryPoint:'pendingFragment',targets:[{format}]},primitive:{topology:'point-list'}})
     download=device.createBuffer({size:64,usage:GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ})
   }
-  function plan(change,gas,width,height,reset,useCache=false,inline=true){
+  function plan(change,gas,width,height,reset,useCache=false,inline=true,compact=true){
     const enabled=gas!==Infinity
-    const transition=enabled!==active||aware!==useCache||fused!==inline
+    const useList=inline&&compact&&enabled
+    const transition=enabled!==active||aware!==useCache||fused!==inline||sparse!==useList
+    sparse=useList
     fused=inline
     aware=useCache
     if(reset||transition)report=layout=undefined
@@ -200,7 +262,9 @@ export function residentMerit(device,module,geometry,uniform){
     return {delta:{...change,reason,box:undefined,redraw:width*height,reuse:0},still}
   }
   function encode(encoder,frame,depth,vertices,gas,still,stats,probe,format,responses,bindings){
-    stats.pendingBytes=payload?payload.width*payload.height*16:0
+    if(!still&&records){records.destroy();records=groups=undefined}
+    if(!active&&payload)releaseTargets()
+    stats.pendingBytes=pendingBytes()
     if(source!==responses){groups=undefined;source=responses}
     // Rebuild the miss list after each grant. Other faces may now share it.
     if(aware&&!fused)still=false
@@ -219,22 +283,28 @@ export function residentMerit(device,module,geometry,uniform){
       jobs=device.createBuffer({size:(70+capacity*3)*4,usage:usage|GPUBufferUsage.COPY_SRC})
       layout=groups=undefined
     }
-    if(!ids||ids.width!==width||ids.height!==height){
+    if(!records&&(!ids||ids.width!==width||ids.height!==height)){
       ids?.destroy();payload?.destroy();payload=undefined
       ids=device.createTexture({size:[width,height],format:'r32uint',
         usage:GPUTextureUsage.RENDER_ATTACHMENT|GPUTextureUsage.TEXTURE_BINDING})
       groups=undefined
     }
-    if(fused&&!payload){
+    if(fused&&!payload&&!records){
       payload=device.createTexture({size:[width,height],format:'rgba32uint',
         usage:GPUTextureUsage.RENDER_ATTACHMENT|GPUTextureUsage.TEXTURE_BINDING})
       groups=undefined
     }
     if(!groups){
       const common=[resource(0,state),resource(1,jobs)]
-      groups={visibility:group(programs.visibility,[resource(0,uniform),resource(5,responses),resource(6,state)]),
-        gather:group(programs.gather,[...common,{binding:2,resource:ids.createView()}]),
-        histogram:group(programs.histogram,common),allocate:group(programs.allocate,common)}
+      groups={histogram:group(programs.histogram,common),allocate:group(programs.allocate,common)}
+      if(records){
+        groups.remaining=group(programs.remaining,[...common,resource(3,records),resource(4,responses)])
+        groups.points=group(programs.points,[resource(0,uniform),...bindings.material,resource(5,responses),
+          resource(6,state),resource(9,records)])
+      }else{
+        groups.visibility=group(programs.visibility,[resource(0,uniform),resource(5,responses),resource(6,state)])
+        groups.gather=group(programs.gather,[...common,{binding:2,resource:ids.createView()}])
+      }
       if(payload){
         const target=payload.createView()
         groups.capture=group(programs.capture,[resource(0,uniform),...bindings.light,resource(5,responses),resource(6,state)])
@@ -266,8 +336,9 @@ export function residentMerit(device,module,geometry,uniform){
     stats.meritReadBytes=probe?64:aware?24:16
     stats.meritDispatches=still&&!revisit?2:3
     stats.visibilityFaces=still?0:faces.length
-    stats.pendingBytes=payload?width*height*16:0
-    stats.meritCapacity=state.size+jobs.size+width*height*4+stats.pendingBytes
+    stats.pendingBytes=stats.pendingPeakBytes=pendingBytes()
+    stats.resolveVisits=records?(records.size-4)/24:width*height
+    stats.meritCapacity=state.size+jobs.size+(ids?width*height*4:0)+stats.pendingBytes
     stats.prepasses=Number(!fused&&!still)
     stats.geometryPasses=Number(!still)+Number(!fused)
     if(fused){
@@ -275,7 +346,7 @@ export function residentMerit(device,module,geometry,uniform){
       stats.skipped=faces.length-stats.submitted
       stats.sceneTriangles=stats.submitted*2
       stats.drawCalls=1
-      stats.resolveTriangles=1
+      stats.resolveTriangles=records?0:1
     }
     if(probe){
       query=device.createQuerySet({type:'timestamp',count:6})
@@ -306,7 +377,8 @@ export function residentMerit(device,module,geometry,uniform){
       pass.setBindGroup(0,groups[key])
       pass.dispatchWorkgroups(x,y)
     }
-    if(revisit)dispatch('revisit',Math.ceil(width/64),Math.ceil(height/8))
+    if(revisit&&records)dispatch('remaining',128)
+    else if(revisit)dispatch('revisit',Math.ceil(width/64),Math.ceil(height/8))
     else if(!still)dispatch('gather',Math.ceil(width/64),Math.ceil(height/8))
     dispatch('histogram',128)
     dispatch('allocate',128)
@@ -314,10 +386,10 @@ export function residentMerit(device,module,geometry,uniform){
   }
   function resolveSurface(encoder,target){
     const pass=encoder.beginRenderPass({...timestamps(2),colorAttachments:[
-      {view:target.createView(),loadOp:'clear',storeOp:'store'}]})
-    pass.setPipeline(programs.resolve)
-    pass.setBindGroup(0,groups.resolve)
-    pass.draw(3)
+      {view:target.createView(),loadOp:records?'load':'clear',storeOp:'store'}]})
+    pass.setPipeline(records?programs.points:programs.resolve)
+    pass.setBindGroup(0,records?groups.points:groups.resolve)
+    pass.draw(records?(records.size-4)/24:3)
     pass.end()
   }
   function timestamps(i){
@@ -342,16 +414,72 @@ export function residentMerit(device,module,geometry,uniform){
     await download.mapAsync(GPUMapMode.READ)
     try{
       const data=download.getMappedRange()
+      const previous=report
       const [total,spent,retained,deferredSamples]=new Uint32Array(data,0,4)
       const deferred=total-spent-retained
       if(deferred<0||spent!==Math.min(gas,total-retained))throw Error('Invalid GPU merit totals')
       report={gas,spent,retained,deferred,deferredSamples,remaining:gas-spent,awards:[],resident:true}
       if(aware){
         const [hitSamples,missSamples]=new Uint32Array(data,16,2)
-        Object.assign(report,{cacheAware:true,hitSamples,missSamples})
+        Object.assign(report,{cacheAware:true,missSamples,
+          hitSamples:records?previous.hitSamples+previous.missSamples-missSamples:hitSamples})
       }
       return {report,timing:query?assess(new BigUint64Array(data,16,6)):undefined}
     }finally{download.unmap();clean()}
   }
-  return {plan,encode,resolveSurface,finish,timestamps,read,clean,buffer:()=>state}
+  // The counter already read for the merit report determines exact capacity.
+  // Queue ordering keeps the old resources alive through compaction.
+  async function retain(stats){
+    if(!sparse)return
+    const count=report.deferredSamples
+    const bytes=count?4+24*count:0
+    const dense=payload?payload.width*payload.height*16:0
+    const old=records?.size??dense
+    stats.pendingPeakBytes=old
+    stats.pendingBytes=old
+    if(!Number.isSafeInteger(count)||count<0||count>stats.resolveVisits)
+      throw Error('Invalid outstanding pixel count')
+    if(bytes&&bytes===old&&records)return
+    if(dense&&bytes>=dense)return // The index would cost more than the attachment.
+    if(bytes>(device.limits?.maxStorageBufferBindingSize??134217728))return
+    let next
+    if(count){
+      device.pushErrorScope('validation')
+      let error
+      try{
+        next=storage(bytes)
+        const encoder=device.createCommandEncoder()
+        encoder.clearBuffer(next,0,4)
+        const pass=encoder.beginComputePass()
+        const kernel=records?programs.compact:programs.collect
+        const inputs=records?[resource(4,records)]:[
+          {binding:2,resource:ids.createView()},{binding:3,resource:payload.createView()}]
+        pass.setPipeline(kernel)
+        pass.setBindGroup(0,group(kernel,[resource(0,state),resource(1,next),...inputs]))
+        pass.dispatchWorkgroups(128,1)
+        pass.end()
+        device.queue.submit([encoder.finish()])
+        stats.submissions++
+        stats.meritDispatches++
+        stats.compactionVisits=stats.resolveVisits
+        stats.pendingPeakBytes=old+bytes
+      }finally{error=await device.popErrorScope()}
+      if(error){next?.destroy();throw Error(error.message)}
+    }
+    records?.destroy()
+    records=next
+    releaseTargets()
+    stats.pendingBytes=bytes
+    stats.meritCapacity=state.size+jobs.size+bytes
+  }
+  function releaseTargets(){
+    ids?.destroy()
+    payload?.destroy()
+    ids=payload=groups=undefined
+  }
+  function pendingBytes(){
+    return records?.size??(payload?payload.width*payload.height*16:0)
+  }
+
+  return {plan,encode,resolveSurface,retain,pendingBytes,finish,timestamps,read,clean,buffer:()=>state}
 }

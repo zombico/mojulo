@@ -135,21 +135,32 @@ export function identical(a,b){
   for(let i=0;i<b.length;i++)if(a[i]!==b[i])return false
   return true
 }
+// 2,048 records per page. Preserve double precision UVs and the exact
+// footprint. Only the live prefix is traversed, in original screen order.
+function storeSample(list,index,k,u,v,f,tag,key,peak){
+  const page=list.pages[index>>11]??={
+    uvf:new Float64Array(6144),tint:new Uint32Array(2048),pixel:new Uint32Array(2048),
+    key:new Uint32Array(2048),peak:new Float32Array(2048)}
+  const i=index&2047
+  page.uvf[3*i]=u;page.uvf[3*i+1]=v;page.uvf[3*i+2]=f
+  page.tint[i]=tag;page.pixel[i]=k;page.key[i]=key;page.peak[i]=peak
+}
+
 export function retainedCPU(){
   const observe=observations(),budget=meritField()
-  let prior,pixels,field,rill,reset,workCode,integrals,previousMerit,pending,lastFused
+  let prior,pixels,field,rill,reset,workCode,integrals,previousMerit,pending,lastFused,lastSparse
   function invalidate(reason='external'){
     prior=pixels=field=rill=integrals=pending=undefined
     reset=reason
   }
-  function draw(frame,materials,{coverage=false,gas=Infinity,cacheAware=true,fused=true}={}){
+  function draw(frame,materials,{coverage=false,gas=Infinity,cacheAware=true,fused=true,sparse=true}={}){
     const adaptive=gas==='adaptive'
     const automatic=gas==='auto'
     if(automatic)gas=Infinity
     const packet=validateFrame(frame)
     const water=materials.rill?.bytes()??new Uint8Array()
     const stale=prior&&(workCode!==materials.work?.code||!identical(field,materials.field)||!identical(rill,water))
-    const switched=prior&&fused!==lastFused
+    const switched=prior&&(fused!==lastFused||sparse!==lastSparse)
     const change=changes(prior,frame,stale?'materials':switched?'quality':reset)
     const cold=!prior||stale||change.reason==='scope'
     const area=packet.viewBox.width*packet.viewBox.height
@@ -167,18 +178,25 @@ export function retainedCPU(){
     }
     const inline=fused&&gas!==Infinity
     if(!inline)pending=undefined
+    if(switched)pending=undefined
+    const list=inline&&sparse?(pending??={pages:[],count:0,key:0,priority:0}):null
     let base,surface
     // The ordinary depth winners emit demand while resolving direct light.
     // Save only pending local inputs. No saved face is projected a second time.
     function raster(demand){
-      if(!pending||pending.tint.length!==area)
+      if(list)list.count=0
+      else if(!pending?.tint||pending.tint.length!==area)
         pending={uvf:new Float64Array(area*3),tint:new Uint32Array(area)}
       const {uvf,tint}=pending
-      tint.fill(0)
+      if(!list)tint.fill(0)
       history.collect=(face,u,v,footprint,color,k,stone)=>{
         if(!demand(face,u,v,footprint,k))return false
-        uvf[k*3]=u;uvf[k*3+1]=v;uvf[k*3+2]=footprint
-        tint[k]=color|(stone?0x1000000:0x2000000)
+        const tag=color|(stone?0x1000000:0x2000000)
+        if(list)storeSample(list,list.count++,k,u,v,footprint,tag,list.key,list.priority)
+        else{
+          uvf[k*3]=u;uvf[k*3+1]=v;uvf[k*3+2]=footprint
+          tint[k]=tag
+        }
         return true
       }
       history.budgeted=true
@@ -186,8 +204,8 @@ export function retainedCPU(){
       base=perspective(surface)
       history.collect=undefined
     }
-    const {delta,merit,grants,field:meritMap,prepass}=budget(packet,change,gas,cold||switched,false,coverage,
-      cacheAware&&gas!==Infinity?integrals:undefined,inline?raster:undefined)
+    const {delta,merit,grants,field:meritMap,prepass,pixels:ids,patches}=budget(packet,change,gas,cold||switched,false,coverage,
+      cacheAware&&gas!==Infinity?integrals:undefined,inline?raster:undefined,list)
     if(!adaptive||cold)previousMerit=undefined
     if(adaptive&&merit)previousMerit={...merit,camera:structuredClone(packet.cameras[0].worldFraming)}
     else if(previousMerit&&change.reason==='camera')previousMerit={camera:previousMerit.camera}
@@ -197,21 +215,42 @@ export function retainedCPU(){
     const stats=history.stats
     stats.prepasses=Number(!!prepass)
     stats.geometryPasses=stats.prepasses+Number(inline?!!base:!!delta.redraw)
-    stats.pendingBytes=pending?area*28:0
+    stats.pendingPeakBytes=list?list.pages.length*81920:pending?area*28:0
+    stats.resolveVisits=0
+    stats.shadedSamples=0
     if(inline&&delta.redraw){
       result=base??{...pixels,rgb:pixels.rgb.slice()}
       surface??=materialize(packet,materials.field,materials.rill,history,materials.work)
-      const {uvf,tint}=pending,{rgb}=result
-      for(let k=0;k<area;k++){
-        const tag=tint[k]
+      const {rgb}=result
+      let kept=0
+      stats.resolveVisits=list?list.count:area
+      for(let i=0;i<stats.resolveVisits;i++){
+        const page=list?list.pages[i>>11]:pending
+        const slot=list?i&2047:i,k=list?page.pixel[slot]:i
+        const {uvf,tint}=page,tag=tint[slot]
         if(!tag||grants&&!grants[k]||!base&&delta.mask&&!delta.mask[k])continue
-        const color=surface.shade(!!(tag&0x1000000),uvf[3*k],uvf[3*k+1],uvf[3*k+2],tag&0xffffff,k)
+        const t=3*slot
+        if(list&&ids[k]!==0xffffffff&&!patches[ids[k]].ready){
+          if(kept!==i)storeSample(list,kept,k,uvf[t],uvf[t+1],uvf[t+2],tag,page.key[slot],page.peak[slot])
+          kept++
+          continue
+        }
+        stats.shadedSamples++
+        const color=surface.shade(!!(tag&0x1000000),uvf[t],uvf[t+1],uvf[t+2],tag&0xffffff,k)
         const j=3*k+1+Math.floor(k/packet.viewBox.width)
         rgb[j]=color>>16;rgb[j+1]=color>>8;rgb[j+2]=color
-        tint[k]=0
+        if(!list)tint[k]=0
+      }
+      if(list){
+        list.count=kept
+        list.pages.length=Math.ceil(kept/2048)
       }
     }else if(delta.redraw)result=perspective(materialize(packet,materials.field,materials.rill,history,materials.work),
       delta.reuse?{mask:delta.mask,rgb:pixels.rgb}:undefined)
+    if(list&&list.count!==merit.deferredSamples)throw Error('Outstanding sample count mismatch')
+    stats.pendingSamples=merit?.deferredSamples??0
+    stats.pendingBytes=list?list.pages.length*81920:stats.pendingPeakBytes
+    lastSparse=sparse
     lastFused=fused
     prior=snapshot(frame)
     if(!field||stale){

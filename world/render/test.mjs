@@ -71,7 +71,7 @@ try{
     },
     createShaderModule({code}){assert.match(code,/@fragment|@compute/);return {}},
     createComputePipeline({compute}){return {getBindGroupLayout:()=>({}),name:compute.entryPoint}},
-    createRenderPipeline(spec){assert.ok(['demand','captureSurface','resolveSurface'].includes(spec.fragment.entryPoint));return {getBindGroupLayout:()=>({}),test:spec.fragment.entryPoint}},
+    createRenderPipeline(spec){assert.ok(['demand','captureSurface','resolveSurface','pendingFragment'].includes(spec.fragment.entryPoint));return {getBindGroupLayout:()=>({}),test:spec.fragment.entryPoint}},
     createQuerySet:resource,
     async createRenderPipelineAsync(spec){
       if(spec.vertex.buffers){
@@ -284,14 +284,18 @@ try{
   assert.equal(heldGas.merit.spent,0)
   assert.ok(heldGas.merit.deferred>0)
   assert.equal(heldGas.meritBytes,16+16*340)
-  assert.deepEqual(dispatches.map(d=>d[0]),['gather','histogram','allocate'])
+  assert.deepEqual(dispatches.map(d=>d[0]),['gather','histogram','allocate','collect'])
   assert.equal(heldGas.meritReadBytes,16)
   simulated=[1900,128,0,104000]
   const funded=await renderer.draw(next,false,{gas:128})
   assert.equal(funded.merit.spent,128)
   assert.equal(funded.meritBytes,16)
   assert.equal(funded.visibilityFaces,0)
-  assert.equal(funded.meritDispatches,2)
+  assert.equal(funded.meritDispatches,3)
+  assert.equal(funded.resolveVisits,210000)
+  assert.equal(funded.pendingBytes,104000*24+4)
+  assert.equal(dispatches.at(-1)[0],'compact')
+  assert.equal(passes.at(-1).spec.colorAttachments[0].loadOp,'load')
   simulated=[1900,1772,128,0]
   const finish=await renderer.draw(next,false,{gas:100000})
   assert.equal(finish.merit.deferred,0)
@@ -318,9 +322,10 @@ try{
   assert.equal(updated.visibilityFaces,0)
   assert.equal(updated.geometryPasses,0)
   assert.equal(updated.prepasses,0)
-  assert.equal(updated.pendingBytes,1200*620*16)
-  assert.equal(passes.at(-1).draws[0][0],'resolveSurface')
-  assert.equal(dispatches.at(-3)[0],'gather')
+  assert.equal(updated.pendingBytes,0)
+  assert.equal(updated.resolveVisits,200000)
+  assert.deepEqual(passes.at(-1).draws[0],['pendingFragment',0,200000])
+  assert.equal(dispatches.at(-3)[0],'gatherPending')
   assert.equal(updated.meritDispatches,3)
   assert.equal(updated.merit.deferred,0)
   delete materials.work

@@ -248,15 +248,17 @@ export async function runCrossover({materials,canvas,backend='webgpu',pairs=6,ga
   }finally{renderer.close?.()}
 }
 // Compare four policies at one fixed cost through final refinement.
-export async function runAdaptive({materials,canvas,backend='webgpu',pairs=6,taps=64,fusion=false,
+export async function runAdaptive({materials,canvas,backend='webgpu',pairs=6,taps=64,fusion=false,compact=false,
   signal,progress=()=>{},yieldFrame=async()=>{},visible=()=>true}={}){
   if(!['webgpu','cpu'].includes(backend)||!Number.isInteger(pairs)||pairs<6||pairs>30||pairs%2||
     ![16,64,256,512].includes(taps))throw Error('Invalid adaptive replay')
   materials={...materials,work:surfaceWork(taps>64?'extended':'combined',taps)}
   const cpu=backend==='cpu',frames=harbourTrace(0)
-  const options=fusion?{full:{},prior:{gas:512,fused:false},aware:{gas:512},
+  const options=compact?{full:{},prior:{gas:512,sparse:false},aware:{gas:512},
+    priorAdaptive:{gas:'adaptive',sparse:false},adaptive:{gas:'adaptive'}}:fusion?{full:{},prior:{gas:512,fused:false},aware:{gas:512},
     priorAdaptive:{gas:'adaptive',fused:false},adaptive:{gas:'adaptive'}}:
     {full:{},legacy:{gas:512,cacheAware:false},aware:{gas:512},adaptive:{gas:'adaptive'}}
+  if(!compact)for(const opt of Object.values(options))opt.sparse=false
   const variants=Object.keys(options).slice(1)
   let lost
   const renderer=cpu?retainedCPU():await openGPU(canvas,materials,msg=>{lost=msg})
@@ -265,7 +267,7 @@ export async function runAdaptive({materials,canvas,backend='webgpu',pairs=6,tap
     if(lost||!visible())throw Error(lost||'Hidden tab')
   }
   const adapter=renderer.adapterInfo,samples=[]
-  const result={schema:fusion?'mojulo.fused/1':'mojulo.adaptive/1',backend,adapter,device:cpu?'cpu':adapterType(adapter),
+  const result={schema:compact?'mojulo.sparse/1':fusion?'mojulo.fused/1':'mojulo.adaptive/1',backend,adapter,device:cpu?'cpu':adapterType(adapter),
     taps,pairs,views:['hold','slide','step','turn'],started:new Date().toISOString(),samples}
   async function run(name){
     renderer.invalidate()
@@ -278,7 +280,8 @@ export async function runAdaptive({materials,canvas,backend='webgpu',pairs=6,tap
       const m=image.merit,o=image.observation
       if(m&&(m.spent<0||m.spent>512))throw Error('Invalid grants')
       draws.push({view,prepasses:(o??image).prepasses,geometryPasses:(o??image).geometryPasses,
-        pendingBytes:(o??image).pendingBytes,policy:m?m.cacheAware?'misses':'legacy':'full',spent:m?.spent??0,
+        pendingPeakBytes:(o??image).pendingPeakBytes,resolveVisits:(o??image).resolveVisits,
+        shadedSamples:(o??image).shadedSamples,pendingBytes:(o??image).pendingBytes,policy:m?m.cacheAware?'misses':'legacy':'full',spent:m?.spent??0,
         debt:m?.deferred??0,waitingPixels:m?.deferredSamples??0,hitSamples:m?.hitSamples,
         missSamples:m?.missSamples,...(cpu?{solves:o.surfaceSamples??0,hits:o.surfaceHits??0}:{})})
     }
@@ -321,9 +324,9 @@ export async function runAdaptive({materials,canvas,backend='webgpu',pairs=6,tap
     for(const key of variants){
       const rows=samples.map(s=>({full:s.full,limited:s[key]}))
       result[key]={motion:comparison(rows,'motionMs'),total:comparison(rows)}
-      if(fusion&&(key==='aware'||key==='adaptive')){
+      if((fusion||compact)&&(key==='aware'||key==='adaptive')){
         const prior=samples.map(s=>({full:key==='aware'?s.prior:s.priorAdaptive,limited:s[key]}))
-        result[key].vsPrepass={motion:comparison(prior,'motionMs'),total:comparison(prior)}
+        result[key][compact?'vsDense':'vsPrepass']={motion:comparison(prior,'motionMs'),total:comparison(prior)}
       }
     }
     check()

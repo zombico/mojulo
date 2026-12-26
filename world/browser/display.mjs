@@ -86,6 +86,8 @@ export function display(el){
     const measured=transfer??observation
     if(m&&measured)lines.push('Geometry passes · '+measured.geometryPasses+' · Merit prepasses · '+measured.prepasses+
       ' · Shading inputs · '+measured.pendingBytes+' bytes')
+    if(m&&measured)lines.push('Pending shading · '+m.deferredSamples+' pixels · '+measured.resolveVisits+
+      ' inspected · '+(measured.pendingPeakBytes??measured.pendingBytes)+' peak bytes')
     if(m?.cacheAware)lines.push('Surface demand · '+m.hitSamples+' cached pixels · '+m.missSamples+' missing before grants')
     if(m){
       lines.push('Merit field · '+m.spent+' of '+m.gas+' gas spent · '+m.remaining+' left',

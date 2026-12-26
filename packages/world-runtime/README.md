@@ -4,7 +4,7 @@ An ESM library for trusted local Node.js applications. Requires Node 24 or later
 
 Install the local archive from your project directory.
 
-    npm install --offline ./mojulo-world-runtime-4.0.0-alpha.32.tgz
+    npm install --offline ./mojulo-world-runtime-4.0.0-alpha.33.tgz
 
 Save this example as start.mjs and run node start.mjs once in a new directory.
 
@@ -612,6 +612,46 @@ attachment, patch scores and admissions on device. Inspect meritBytes,
 meritReadBytes and meritDispatches for scheduler costs on active passes.
 GPU merit.awards is empty because only totals return to the host.
 Use unlimited mode for a full-detail reference.
+
+## Phase 24Q · Sparse shading during refinement
+
+Capped, fused rendering now retains outstanding samples. Pass `sparse: false`
+to draw with 24P storage. A changed view builds fresh demand. On a still
+view, awards and newly shared cache hits release samples. The unlimited
+path stays direct. Observation counters distinguish `resolveVisits`,
+`shadedSamples`, `pendingBytes` after the draw and transient `pendingPeakBytes`.
+These are shading input capacities. Visibility, colour, depth, merit,
+material cache and allocator overhead are outside these totals.
+
+CPU pages hold 2,048 records at 40 bytes each and compact in place.
+A dense four-byte patch index remains per pixel. A cold view with many
+misses can exceed the old 28-byte-per-pixel shading capacity. WebGPU
+starts with the full depth-tested attachments. After the existing merit
+counter read, a compute submission packs deferred pixels into 24-byte
+records plus a four-byte count if smaller than the shading attachment
+and within the binding limit. Otherwise it keeps the dense path.
+Point draws then update outstanding pixels over retained colour.
+Compaction has its own visits and temporarily requires both allocations.
+Calibration probes keep dense targets.
+
+Use Harbour benchmark → Compare 24Q or call runAdaptive with compact
+set to true. For CPU replay in the repository run
+
+```sh
+node world/render/sparse.test.mjs
+node world/render/adaptive-cpu.mjs /path/to/field24576.bin 64 sparse
+node world/render/adaptive-cpu.mjs /path/to/field24576.bin 256 sparse
+```
+
+Across four views and three refinements at 512 grants, CPU resolve
+visits fell from 5,208,000 to 1,081,253. Shading capacity peaked at
+17.42 MiB against 19.87 MiB and reached zero at settlement.
+Median paired total time over six alternating trials per cost on
+shared Linux EPYC 9V74, Node 24.24.0, was 4.8% lower at 64 taps
+and 5.3% lower at 256. Adaptive took 4.7% less and 1.9% more,
+respectively. These results establish reduced traversal on this trace.
+WebGPU commands were tested with a mock device. Shader execution,
+adapter timing and actual device memory remain unverified.
 
 ## Phase 24P · Demand during shading
 
