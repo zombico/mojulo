@@ -316,8 +316,8 @@ export async function openGPU(canvas,materials,onLoss,gpu=globalThis.navigator?.
   }
   device??=await adapter.requestDevice()
   let calibration,clock,profile,monitor
-  // Only the isolated replay allocates these resources. The live renderer
-  // never adds a fence, query or readback to learn from the result.
+  // These timestamp resources belong to isolated replay. Live drift
+  // sampling uses asynchronous queue completion without an image copy.
   function clockWrites(){
     return clock?{timestampWrites:{querySet:clock.query,beginningOfPassWriteIndex:0,endOfPassWriteIndex:1}}:{}
   }

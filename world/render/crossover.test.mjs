@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import {shadowVerdict,adapterType,compareImage,comparison,threshold,levels,harbourTrace,runCrossover} from './crossover.mjs'
+import {summarizeAudit,shadowVerdict,adapterType,compareImage,comparison,threshold,levels,harbourTrace,runCrossover} from './crossover.mjs'
 import {layoutFor} from './resident-merit.mjs'
 import {validateFrame,createProjection} from './frame.mjs'
 import {createWorld,shrineWorld} from '../index.mjs'
@@ -7,7 +7,19 @@ import {mkdtempSync,rmSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 
-import {shadowDrift} from './shadow-knowledge.mjs'
+import {maintenanceEnabled,shadowDrift} from './shadow-knowledge.mjs'
+for(const gas of ['auto','adaptive',512,Infinity]){
+  assert.equal(maintenanceEnabled(gas,32*1048576),true)
+  assert.equal(maintenanceEnabled(gas,16*1048576),false)
+}
+assert.equal(maintenanceEnabled(0,32*1048576),false)
+const arm=(ms,action,learned)=>({totalMs:ms,motionMs:ms,draws:[{shadow:{action,learned}}]})
+const fixture={samples:Array(6).fill({adaptive:arm(10,'retain',false),learned:arm(7,'release',true)}),
+  valid:true,device:'hardware'}
+assert.equal(summarizeAudit(fixture).verdict,'settled threshold met')
+assert.equal(summarizeAudit({...fixture,device:'software'}).verdict,'unverified adapter')
+fixture.samples[0].learned.draws[0].shadow.action='retain'
+assert.equal(summarizeAudit(fixture).verdict,'no changed decisions')
 const observe=shadowDrift(),baseline={ms:10,tolerance:3.5}
 for(const ms of [10,12,11,50,10,10,10,NaN,0,1,20,1,20,1,20])
   assert.equal(observe('full.build',baseline,ms),false)

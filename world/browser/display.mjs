@@ -1,6 +1,6 @@
 import {shadowMaintenance} from '../render/crossover.mjs'
 import {surfaceWork} from '../render/manifestation.mjs'
-import {createShadowKnowledge,shadowContext} from '../render/shadow-knowledge.mjs'
+import {maintenanceEnabled,createShadowKnowledge,shadowContext} from '../render/shadow-knowledge.mjs'
 import {showCrossover} from './crossover-panel.mjs'
 import data from './stillwater.mjs'
 import {createProjection,createMaterials,cpuFrame,retainedCPU} from '../render/frame.mjs'
@@ -43,8 +43,7 @@ export function display(el){
   // No forced idle timeout. A busy browser can defer work indefinitely.
   let timer,job,ready=false,summary=''
   const enabled=typeof globalThis.requestIdleCallback==='function'
-  const quiet=()=>ready&&gpu&&!gpuCanvas.hidden&&!document.hidden&&gas()>0&&
-    idleBudget()>=33554432&&!document.querySelector('dialog[open]')&&
+  const quiet=()=>ready&&gpu&&!gpuCanvas.hidden&&!document.hidden&&maintenanceEnabled(gas(),idleBudget())&&!document.querySelector('dialog[open]')&&
     !navigator.scheduling?.isInputPending?.()
   function idle(signal){
     return new Promise((resolve,reject)=>{

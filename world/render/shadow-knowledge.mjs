@@ -32,6 +32,10 @@ export function shadowVerdict(samples,action,control){
 const key='mojulo.shadow-evidence.v1'
 const modes=['full','512'],controls={build:'direct',retain:'release'}
 const day=86400000
+// The two named policies resolve to numeric grants inside the renderer.
+export function maintenanceEnabled(gas,idleBytes){
+  return (gas==='auto'||gas==='adaptive'||gas>0)&&idleBytes>=32*1048576
+}
 export function shadowContext(renderer,work){
   return {adapter:renderer.adapterInfo,timestampQueries:renderer.timed,work:work?.code??0,
     width:1200,height:620,faces:340,bytes:1572864}

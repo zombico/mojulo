@@ -6,7 +6,7 @@ import {join} from 'node:path'
 import {createWorld,shrineWorld,reciprocalWorld} from '../index.mjs'
 import {checkpoint} from '../host.mjs'
 import {createMaterials,createProjection,cpuFrame,packFrame} from './frame.mjs'
-import {shadowMaintenance,createShadowKnowledge,calibrateShadows,shadowProfile,shadowVerdict,harbourTrace} from './crossover.mjs'
+import {runAdaptive,shadowMaintenance,createShadowKnowledge,calibrateShadows,shadowProfile,shadowVerdict,harbourTrace} from './crossover.mjs'
 import {retainedCPU} from './frame.mjs'
 import {reservationPolicy,demandPool} from './resident-merit.mjs'
 import {surfaceWork} from './manifestation.mjs'
@@ -617,6 +617,14 @@ try{
     {adapter:{...identity,device:'other'}},{adapter:{...identity,isFallbackAdapter:true}}])
     assert.equal(reopened.inspect({...calibration,...patch}).profile,null)
   const rig={...gpu,requestAdapter:async()=>({info:identity,features:new Set(['timestamp-query']),requestDevice:async()=>device})}
+  const auditStore=createShadowKnowledge({storage:null})
+  auditStore.update({...calibration,work:surfaceWork('combined',64).code})
+  const audit=await runAdaptive({audit:auditStore,gpu:rig,materials,canvas})
+  assert.equal(audit.schema,'mojulo.hardware-audit/1')
+  assert.equal(new Set(audit.samples.map(s=>s.order.join())).size,6)
+  assert.equal(audit.audit.verdict,'invalid images') // fixture does not shade
+  assert.ok(audit.audit.influenced>0)
+  assert.equal(auditStore.inspect({...calibration,work:surfaceWork('combined',64).code}).current.length,4)
   const resume=await openGPU(canvas,materials,null,rig)
   assert.ok(resume.setShadowProfile(restored.profile))
   assert.equal((await resume.draw(trace[2])).shadowMerit.factor,1.3)

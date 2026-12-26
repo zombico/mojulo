@@ -1,4 +1,4 @@
-import {shadowIdentity,median,adapterType,shadowVerdict} from './shadow-knowledge.mjs'
+import {shadowContext,shadowIdentity,median,adapterType,shadowVerdict} from './shadow-knowledge.mjs'
 export {adapterType,shadowVerdict,createShadowKnowledge,shadowContext} from './shadow-knowledge.mjs'
 // Reproducible renderer experiment. No live world handles or in-game spending.
 import {studioProjection,cpuFrame,retainedCPU} from './frame.mjs'
@@ -239,12 +239,17 @@ export async function runCrossover({materials,canvas,backend='webgpu',pairs=6,ga
   }finally{renderer.close?.()}
 }
 // Compare four policies at one fixed cost through final refinement.
-export async function runAdaptive({materials,canvas,backend='webgpu',pairs=6,taps=64,fusion=false,compact=false,packing=false,storage=false,pooling=false,residency=false,unified=false,idleBudget=16*1048576,
+export async function runAdaptive({audit,gpu,materials,canvas,backend='webgpu',pairs=6,taps=64,fusion=false,compact=false,packing=false,storage=false,pooling=false,residency=false,unified=false,idleBudget=16*1048576,
   signal,progress=()=>{},yieldFrame=async()=>{},visible=()=>true}={}){
   if(!['webgpu','cpu'].includes(backend)||!Number.isInteger(pairs)||pairs<6||pairs>30||pairs%2||
     ![16,64,256,512].includes(taps))throw Error('Invalid adaptive replay')
   materials={...materials,work:surfaceWork(taps>64?'extended':'combined',taps)}
   const cpu=backend==='cpu',frames=harbourTrace(0)
+  if(audit){
+    if(cpu||taps!==64)throw Error('Hardware audit requires WebGPU and 64 taps')
+    unified=true
+    idleBudget=32*1048576
+  }
   if(unified){
     if(!Number.isSafeInteger(idleBudget)||idleBudget<16777216||idleBudget>33554432)
       throw Error('The 24U control needs at least 16 MiB for lighting')
@@ -254,7 +259,7 @@ export async function runAdaptive({materials,canvas,backend='webgpu',pairs=6,tap
   if(pooling)storage=true
   if(storage)packing=true
   if(packing&&cpu)throw Error('Resolve packing requires WebGPU')
-  const options=unified?{full:{},prior:{gas:512,unified:false},aware:{gas:512},
+  const options=audit?{full:{},adaptive:{gas:'adaptive'},learned:{gas:'adaptive'}}:unified?{full:{},prior:{gas:512,unified:false},aware:{gas:512},
     priorAdaptive:{gas:'adaptive',unified:false},adaptive:{gas:'adaptive'}}:residency?{full:{},prior:{gas:512,residency:false},aware:{gas:512},
     priorAdaptive:{gas:'adaptive',residency:false},adaptive:{gas:'adaptive'}}:pooling?{full:{},prior:{gas:512,pooling:false},aware:{gas:512},
     priorAdaptive:{gas:'adaptive',pooling:false},adaptive:{gas:'adaptive'}}:storage?{full:{},prior:{gas:512,adaptiveStorage:false},aware:{gas:512},
@@ -274,7 +279,7 @@ export async function runAdaptive({materials,canvas,backend='webgpu',pairs=6,tap
   if(!compact&&!packing)for(const opt of Object.values(options))opt.sparse=false
   const variants=Object.keys(options).slice(1)
   let lost
-  const renderer=cpu?retainedCPU():await openGPU(canvas,materials,msg=>{lost=msg})
+  const renderer=cpu?retainedCPU():await openGPU(canvas,materials,msg=>{lost=msg},gpu)
   const check=()=>{
     signal?.throwIfAborted()
     if(lost||!visible())throw Error(lost||'Hidden tab')
@@ -282,7 +287,19 @@ export async function runAdaptive({materials,canvas,backend='webgpu',pairs=6,tap
   const adapter=renderer.adapterInfo,samples=[]
   const result={idleBudget:residency?idleBudget:undefined,schema:unified?'mojulo.unified/1':residency?'mojulo.residency/1':pooling?'mojulo.pool/1':storage?'mojulo.reservation/1':packing?'mojulo.resolve-pack/1':compact?'mojulo.sparse/1':fusion?'mojulo.fused/1':'mojulo.adaptive/1',backend,adapter,device:cpu?'cpu':adapterType(adapter),
     taps,pairs,views:['hold','slide','step','turn'],started:new Date().toISOString(),samples}
+  let saved
   async function run(name){
+    if(audit){
+      check()
+      // Start each arm with the same full-detail turn and no idle pool.
+      renderer.setShadowProfile(null)
+      renderer.invalidate()
+      await renderer.draw(frames.at(-1),false,{idleBudget})
+      await renderer.drain()
+      renderer.trimPool()
+      check()
+      if(name==='learned'&&!renderer.setShadowProfile(saved.profile))throw Error('Profile mismatch')
+    }
     renderer.invalidate()
     const draws=[],opt=options[name]
     let image
@@ -314,6 +331,12 @@ export async function runAdaptive({materials,canvas,backend='webgpu',pairs=6,tap
   }
   try{
     check()
+    if(audit){
+      saved=audit.inspect(shadowContext(renderer,materials.work))
+      if(!saved.eligible||!saved.profile)throw Error('Calibrate retained 64 taps on this device first')
+      Object.assign(result,{schema:'mojulo.hardware-audit/1',workload:'audit',current:saved.current,
+        due:saved.due,timestampQueries:renderer.timed})
+    }
     const warm=await run('full')
     result.reference=compareImage(cpuFrame(frames.at(-1),materials),warm.final)
     result.valid=result.reference.mean<=3&&result.reference.badFraction<=.05
@@ -325,7 +348,8 @@ export async function runAdaptive({materials,canvas,backend='webgpu',pairs=6,tap
       progress({pair:i+1,pairs})
       await yieldFrame()
       const order=Object.keys(options)
-      if(i&2)order.push(...order.splice(0,2))
+      if(audit)order.push(...order.splice(0,Math.floor(i/2)%3))
+      else if(i&2)order.push(...order.splice(0,2))
       if(i%2)order.reverse()
       const s={order,mismatch:0}
       for(const name of order){
@@ -339,14 +363,29 @@ export async function runAdaptive({materials,canvas,backend='webgpu',pairs=6,tap
     for(const key of variants){
       const rows=samples.map(s=>({full:s.full,limited:s[key]}))
       result[key]={motion:comparison(rows,'motionMs'),total:comparison(rows)}
-      if((fusion||compact||packing)&&(key==='aware'||key==='adaptive')){
+      if(!audit&&(fusion||compact||packing)&&(key==='aware'||key==='adaptive')){
         const prior=samples.map(s=>({full:key==='aware'?s.prior:s.priorAdaptive,limited:s[key]}))
         result[key][unified?'vsSeparate':residency?'vsFIFO':pooling?'vsUnpooled':storage?'vsFixedStorage':packing?'vsSparse':compact?'vsDense':'vsPrepass']={motion:comparison(prior,'motionMs'),total:comparison(prior)}
       }
     }
     check()
+    if(audit)result.audit=summarizeAudit(result)
     return result
   }finally{renderer.close?.()}
+}
+
+export function summarizeAudit({samples,valid,device}){
+  const pairs=samples.map(s=>({full:s.adaptive,limited:s.learned}))
+  const motion=comparison(pairs,'motionMs'),total=comparison(pairs)
+  const influenced=samples.filter(s=>s.learned.draws.some(d=>d.shadow?.learned)).length
+  const changed=samples.filter(s=>s.learned.draws.some((d,i)=>
+    d.shadow?.action!==s.adaptive.draws[i]?.shadow?.action)).length
+  const verdict=!valid||samples.some(s=>s.mismatch)?'invalid images':
+    device!=='hardware'?'unverified adapter':
+    influenced!==samples.length?'incomplete profile coverage':
+    !changed?'no changed decisions':
+    total.pass?'settled threshold met':'settled threshold not met'
+  return {motion,total,influenced,changed,verdict}
 }
 
 export function shadowProfile(report){

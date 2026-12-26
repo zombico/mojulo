@@ -1,5 +1,78 @@
 # Mojulo native rendering · Studio and player
 
+## Phase 24 consolidation and hardware audit
+
+**Decision as of 26 December 2026** — Keep the native rendering path and
+selective repair. Keep learned scheduling opt-in through an initial manual
+calibration. Leave the CPU automatic path on cached full detail. No physical
+WebGPU speedup, crossover, memory saving in driver allocations or frame-time
+guarantee has been established by this audit. No new npm dependencies.
+
+### What reached the application
+
+| Phases | Shipped responsibility | Evidence and boundary |
+|---|---|---|
+| A–F | Reference sampler, native WebGPU viewport, Shrine manifestation and persistent addresses | The build includes the harbour kernel, resident packet, CPU fallback and GPU implementation. A and E also contain research. The player still ships Bellwater support where requested. This is not a repository-wide Three.js removal. |
+| G–I | Selective uploads, lighting evidence, projected damage and retained observation | The command fixture checks frame reuse and invalidation. These are savings in submitted work. There is no general neural upscaler or guarantee for arbitrary scenes. |
+| J–M | Gas limits, device merit, paired replay and variable surface workloads | Geometry and direct visibility stay outside optional detail gas. Capped draws still read back counters. The crossover sweep and high tap counts are diagnostics. |
+| N–P | Retained material integrals, cache-aware grants, adaptive choice, fused visibility | CPU equivalence passed. The replay below shows why fewer calculations alone cannot justify a scheduling policy. |
+| Q–V | Sparse refinement, deferred lists, capacity control, buffer pooling, residency and unified shadow selection | The command fixture exercises allocation decisions under pressure. These counts describe requests to WebGPU. Driver residency and physical bandwidth remain unmeasured. |
+| W–Z | Paired calibration, persistent profiles, drift sampling and idle repair | Four shadow comparisons only, for full and 512 gas. Active evidence is scoped to a device description, timing support, workload, dimensions, face count, bytes and forecast range. It is local to the browser. |
+
+**Integration fix.** The 24Z idle predicate compared gas against zero.
+The named Automatic and Adaptive policies both failed that comparison.
+Both are now eligible alongside positive numeric limits and unlimited
+detail. Hold and memory below 32 MiB still pause maintenance. Regression
+tests cover all of these choices. The 32 MiB setting limits the live
+shadow and idle pool. It does not cap all buffers on a second device.
+
+### Measured CPU control
+
+Node 24.24.0, shared Linux host, 1200 × 620, 68 boxes, 64 combined taps,
+six paired runs. Each arm holds, slides the crate, steps and turns, then
+settles any detail debt. The baseline already caches material work.
+All measured final images matched exactly. Times cover the whole trace.
+
+| CPU path | Median settled ms | Median paired overhead | Wins vs cached full | First trace surface solves |
+|---|---:|---:|---:|---:|
+| Cached full | 1122.9 | — | — | 320,841 |
+| Fixed 512, legacy | 1458.2 | 33.0% | 0/6 | 310,662 |
+| Fixed 512, cache-aware | 1508.7 | 35.1% | 0/6 | 304,944 |
+| Adaptive | 1331.8 | 17.6% | 0/6 | 312,590 |
+
+Overhead uses the median of paired ratios, so it can differ from a ratio
+of the displayed medians. Adaptive avoided 8,251 solves and visited
+1,488,000 resolve positions in the first trace. Timing includes other
+costs too. These measurements cannot isolate the cost of resolve or
+predict WebGPU throughput. Other tests ran concurrently during part of
+the shared-host replay. Reproduce with runAdaptive from the crossover
+entry point, backend cpu, 64 taps, six pairs and the baked Stillwater field.
+
+### Command and lifecycle checks
+
+The mock WebGPU trace packed 340 faces on entry and none for the identical
+view, which required zero submissions. Sliding the crate repacked five
+faces, submitted 57 and retained 415,215 of 744,000 pixels. Requested
+shadow storage at 32 MiB was 1.5 MiB versus the fixed 16 MiB control.
+At zero allowance the policy chose recomputation. The simulated drift
+test spent four draws before interruption, then 42 on a later attempt
+after refill. It revised full.retain and preserved three other entries.
+The fixture has no shader compiler. Its blank images must fail the new
+hardware audit even if fabricated timings look excellent.
+
+### Physical device protocol
+
+1. Open the harbour on WebGPU, select retained 64 taps and open Harbour benchmark. Keep the page visible. Use Calibrate 24Z with due estimates and save that JSON separately.
+2. Run **Audit saved learning · 64 taps**. Save the audit JSON. It uses 32 MiB independently of the older comparison selector. Six trials cover all six orders of cached full, adaptive and adaptive with saved estimates. Each arm gets an untimed full turn, idle pool trim and invalidation. Device allocations and allocator history may persist. No learning is written during the replay.
+3. Inspect motion, settled time, decisions and validation. Each timed draw drains the queue. The final image readback is outside timing. A CPU reference checks the full image and all arms must settle identically. A confirmed adapter, profile use in every pair, a changed decision, at least 80% wins and a median learned/adaptive ratio below 0.8 are required for the settled threshold. This is a single-workload screen. A device description is a browser signal, not hardware attestation.
+4. Compare learned against cached full as well. A win over adaptive can still lose to full. Use the separate workload sweep to investigate crossover. Repeat across devices and sessions before promoting defaults.
+5. Measure calibration and background checks separately. For each session subtract maintenance and initial calibration time from accumulated paired savings. Compare input-to-present p95 and p99 with maintenance on and off under matched foreground work and memory pressure. The replay excludes those costs and cannot certify interruption latency. Submitted GPU work cannot be cancelled.
+
+**Release disposition.** Remain on the current defaults. Return to Studio
+and game integration while collecting physical reports. Reopen performance
+policy only when repeated hardware results cover settled fidelity, net
+session savings and foreground responsiveness.
+
 ## Phase 24Z · Autonomous shadow recalibration
 
 Calibrate 24Z once in Harbour benchmark. In Studio and the standalone
@@ -849,7 +922,7 @@ For the acceptance route, learn signals from Ren, move north, reach for the crat
 | [display.mjs](../browser/display.mjs) | Separate WebGPU and 2D canvases allow a lost device to fall back without replacing the world. Compilation or adapter failure selects CPU for the rest of the page lifetime. The overview still uses the original software renderer. |
 | [build.mjs](../browser/build.mjs) | Bake the selected Stillwater field from trusted sources for embedding. A standalone checkpoint without Bellwater skips both its mesh generator and geometry masks. The full static distribution and native package retain Bellwater support and its licence. |
 
-The graphics API is available through the package subpaths `@mojulo/world-runtime/render` and `@mojulo/world-runtime/webgpu`. Call draw serially. Passing true as the second argument requests a padded texture copy and an RGB readback. Normal play issues no readback. Close the renderer when finished. The field bake runs at export time and increases build time and player size. No new npm dependency is required.
+The graphics API is available through the package subpaths `@mojulo/world-runtime/render` and `@mojulo/world-runtime/webgpu`. Call draw serially. Passing true as the second argument requests a padded texture copy and an RGB readback. Ordinary draws avoid full image readback. Capped draws can read merit counters. Close the renderer when finished. The field bake runs at export time and increases build time and player size. No new npm dependency is required.
 
 ## Verification
 

@@ -33,6 +33,8 @@ const markup=`
 <p>Replay Iva’s slide, step and turn with a fixed 68-box harbour at 0, 4, 16 and 64 taps per selected effect, or vary geometry alone. Extended mode widens the sampling kernel at 256 and 512 taps and may be slow. A tap samples grain, local relief shading or procedural fibres. Each surface trial times full, scheduled, cached and cached + scheduled rendering. Savings compare the last path with full rendering. All four must agree after refinement. The benchmark has its own renderer and leaves your world untouched.</p>
 <p>Compare 24V with 24U at the same combined limit for shadow evidence and idle memory. The 24U control reserves 16 MiB for shadows. Each capped pass has 512 gas. Adaptive can switch to unrestricted cached rendering. This comparison uses the selected pair count and a fixed cost.</p>
 <div class="bar"><label>Shared memory (MiB) <select data-x="budget"><option>16</option><option>20</option><option selected>24</option><option>28</option><option>32</option></select></label><button data-x="compare64">Compare 24V · 64 taps</button><button data-x="compare256">Compare 24V · 256 taps</button></div>
+<p>Audit cached full detail, adaptive scheduling and adaptive with saved estimates. Uses 64 taps and 32 MiB. Calibrate retained 64 taps first. No saved estimates are changed.</p>
+<button data-x="audit">Audit saved learning · 64 taps</button>
 <pre data-x="comparison" style="white-space:pre-wrap"></pre>
 <div class="bar">
 <label>Vary <select data-x="workload"><option value="combined">All three effects</option><option value="material">Material synthesis</option><option value="illumination">Relief illumination</option><option value="detail">Procedural detail</option><option value="extended">All three · extended</option><option value="geometry">Geometry only · 24L</option></select></label>
@@ -124,6 +126,7 @@ export function showCrossover({work,context,knowledge=createShadowKnowledge(),ap
     status(durable?'Saved shadow estimates cleared.':'Session reset. Browser storage unavailable.')
   }
   el('run').onclick=()=>start()
+  el('audit').onclick=()=>start('audit')
   el('compare64').onclick=()=>start(64)
   el('compare256').onclick=()=>start(256)
   async function start(taps){
@@ -133,7 +136,7 @@ export function showCrossover({work,context,knowledge=createShadowKnowledge(),ap
     report=null
     el('save').disabled=true
     el('diagnostic').textContent=''
-    for(const k of ['workload','gas','pairs','budget','scope','learn','forget','run','compare64','compare256'])el(k).disabled=true
+    for(const k of ['workload','gas','pairs','budget','scope','learn','forget','run','compare64','compare256','audit'])el(k).disabled=true
     el('stop').hidden=false
     el('view').hidden=false
     table([])
@@ -162,6 +165,24 @@ export function showCrossover({work,context,knowledge=createShadowKnowledge(),ap
         describe()
         status(!report.valid?'Validation failed. No change.':!report.profile?'No reliable hardware update. Existing estimates unchanged.':
           installed?'Active estimates '+report.knowledge.current.length+'/4 · '+report.reused.length+' reused.':'No matching live renderer. Results available in JSON.')
+        el('save').disabled=false
+        return
+      }
+      if(taps==='audit'){
+        report=await runAdaptive({audit:knowledge,materials,canvas:el('view'),pairs:Number(el('pairs').value),
+          signal:controller.signal,visible:()=>!document.hidden,
+          yieldFrame:()=>new Promise(resolve=>setTimeout(resolve,24)),
+          progress:({pair,pairs})=>status('Hardware audit · '+pair+' of '+pairs)})
+        const a=report.audit
+        const row=(title,m)=>title+' · '+m.full.toFixed(2)+' → '+m.limited.toFixed(2)+' ms · '+
+          ((1-m.ratio)*100).toFixed(1)+'% saved · '+m.wins+'/'+report.pairs+' wins'
+        el('comparison').textContent=['Median queue completion · 64 taps · 32 MiB',
+          row('Full → adaptive, settled',report.adaptive.total),
+          row('Adaptive → learned, motion',a.motion),row('Adaptive → learned, settled',a.total),
+          row('Full → learned, settled',report.learned.total),
+          'Pairs using evidence '+a.influenced+' · changed decisions '+a.changed].join('\n')
+        status('Learning · '+a.verdict)
+        el('diagnostic').textContent='Excludes calibration and background checks. Save JSON for per-draw costs.'
         el('save').disabled=false
         return
       }
@@ -229,7 +250,7 @@ export function showCrossover({work,context,knowledge=createShadowKnowledge(),ap
     }finally{
       document.removeEventListener('visibilitychange',hidden)
       el('stop').hidden=true
-      for(const k of ['workload','gas','pairs','budget','scope','learn','forget','run','compare64','compare256'])el(k).disabled=false
+      for(const k of ['workload','gas','pairs','budget','scope','learn','forget','run','compare64','compare256','audit'])el(k).disabled=false
       describe()
     }
   }
@@ -247,6 +268,6 @@ export function showCrossover({work,context,knowledge=createShadowKnowledge(),ap
   dialog.showModal()
   if(!navigator.gpu){
     status('WebGPU is unavailable here. Open this file in a WebGPU-enabled browser on the device you want to measure.')
-    for(const key of ['learn','run','compare64','compare256'])el(key).disabled=true
+    for(const key of ['learn','run','compare64','compare256','audit'])el(key).disabled=true
   }
 }
