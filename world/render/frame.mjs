@@ -61,8 +61,8 @@ export function validateFrame(frame){
     throw Error('Invalid camera direction')
   return frame.packet
 }
-export function cpuFrame(frame,{field,rill}){
-  return perspective(materialize(validateFrame(frame),field,rill))
+export function cpuFrame(frame,{field,rill,work}){
+  return perspective(materialize(validateFrame(frame),field,rill,undefined,work))
 }
 
 const rgb=hex=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255)
@@ -137,7 +137,7 @@ export function identical(a,b){
 }
 export function retainedCPU(){
   const observe=observations(),budget=meritField()
-  let prior,pixels,field,rill,reset
+  let prior,pixels,field,rill,reset,workCode
   function invalidate(reason='external'){
     prior=pixels=field=rill=undefined
     reset=reason
@@ -147,17 +147,18 @@ export function retainedCPU(){
     if(automatic)gas=Infinity
     const packet=validateFrame(frame)
     const water=materials.rill?.bytes()??new Uint8Array()
-    const stale=prior&&(!identical(field,materials.field)||!identical(rill,water))
+    const stale=prior&&(workCode!==materials.work?.code||!identical(field,materials.field)||!identical(rill,water))
     const change=changes(prior,frame,stale?'materials':reset)
     const {delta,merit,grants,field:meritMap}=budget(packet,change,gas,!prior||stale||change.reason==='scope',false,coverage)
     const map=coverage?new Uint8Array(packet.viewBox.width*packet.viewBox.height):undefined
     const history=observe(packet,!prior||stale||delta.reason==='scope',map)
     history.grants=grants
     history.budgeted=!!merit
-    const result=!delta.redraw?pixels:perspective(materialize(packet,materials.field,materials.rill,history),
+    const result=!delta.redraw?pixels:perspective(materialize(packet,materials.field,materials.rill,history,materials.work),
       delta.reuse?{mask:delta.mask,rgb:pixels.rgb}:undefined)
     prior=snapshot(frame)
     if(!field||stale){
+      workCode=materials.work?.code
       field=new Uint8Array(materials.field)
       rill=water.slice()
     }

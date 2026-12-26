@@ -6,6 +6,7 @@ import {join} from 'node:path'
 import {createWorld,shrineWorld,reciprocalWorld} from '../index.mjs'
 import {checkpoint} from '../host.mjs'
 import {createMaterials,createProjection,cpuFrame,packFrame} from './frame.mjs'
+import {surfaceWork} from './manifestation.mjs'
 import {openGPU,previewGPU} from './webgpu.mjs'
 import {materialize} from '../../research/rendering-24a/harbour.mjs'
 import {perspective} from '../eyes.mjs'
@@ -223,6 +224,13 @@ try{
   assert.equal(player.indexBytes,0) // identical visible list survived the intervening turn
   assert.deepEqual(previewGPU(grip,released),{submitted:player.submitted,faces:player.faces,redraw:player.redraw,reuse:player.reuse})
   for(const [label,t] of Object.entries({control,warm,slide,player}))console.log(label,JSON.stringify({...t,parts:undefined}))
+  materials.work=surfaceWork('combined',16)
+  const costly=await renderer.draw(released)
+  assert.deepEqual([costly.mode,costly.cameraBytes,costly.textureBytes],['full',64,0])
+  assert.equal(costly.observationClearBytes,costly.observationCapacity)
+  assert.equal((await renderer.draw(released)).mode,'skip')
+  delete materials.work
+  assert.equal((await renderer.draw(released)).mode,'full')
   materials.field[0]^=1
   const texture=await renderer.draw(released)
   assert.equal(texture.observationClearBytes,texture.observationCapacity)

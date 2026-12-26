@@ -4,7 +4,7 @@ An ESM library for trusted local Node.js applications. Requires Node 24 or later
 
 Install the local archive from your project directory.
 
-    npm install --offline ./mojulo-world-runtime-4.0.0-alpha.28.tgz
+    npm install --offline ./mojulo-world-runtime-4.0.0-alpha.29.tgz
 
 Save this example as start.mjs and run node start.mjs once in a new directory.
 
@@ -612,6 +612,28 @@ attachment, patch scores and admissions on device. Inspect meritBytes,
 meritReadBytes and meritDispatches for scheduler costs on active passes.
 GPU merit.awards is empty because only totals return to the host.
 Use unlimited mode for a full-detail reference.
+
+## Phase 24M · Cost of manifestation
+
+Choose **Harbour benchmark** in Studio or the standalone player. The default
+panel varies all three surface effects on the same harbour. Use the Vary
+menu for a single effect, the wider extended sweep or the 24L geometry test.
+
+The public crossover module below accepts an optional `workload` setting.
+The API default remains `geometry`. Use `material`, `illumination`, `detail`
+or `combined` for 0, 4, 16 and 64 taps per enabled effect. Use `extended`
+for all three at 0, 64, 256 and 512 taps with wider grain and relief kernels.
+Large runs may take minutes. For example, call
+`runCrossover({canvas, materials, workload: 'combined', gas: 512})`.
+
+Surface reports include the effect on the reference image, full and
+scheduled elapsed times and paired ratios. A payback bracket needs a
+median saving and at least 80% wins at two or more successive levels
+through the largest tested, with all levels valid. Check `device` before
+interpreting `payback.settled` or `payback.motion`. The stricter
+`hardwareCrossover` requires more than 20% median savings through
+refinement on an identified hardware adapter. Moving views may have
+less detail. The selected work applies only to this isolated experiment.
 
 ## Phase 24L · Harbour crossover
 

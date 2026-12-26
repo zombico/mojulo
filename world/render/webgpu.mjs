@@ -85,6 +85,42 @@ fn materialResponse(uv: vec2f, stone: bool) -> f32 {
   atomicStore(&responses[key],bitcast<u32>(response));
   return response;
 }
+// The unused fourth component of forward carries 8 * tap count + channel mask.
+fn surfaceIntegral(uv: vec2f, stone: bool, code: u32) -> f32 {
+  let g = vec2i(uv*512.0);
+  let channel = select(2u,0u,stone);
+  let h = textureLoad(grains,g,0)[channel]*255.0;
+  let count = i32(code>>3u);
+  let size = select(8,16,count>64);
+  let wide = select(size,32,count==512);
+  let bits = select(select(3u,4u,wide==16),5u,wide==32);
+  var paint = 0.0;
+  var shade = 0.0;
+  var fibre = 0.0;
+  for(var i=0; i<count; i++){
+    let u = (i*5+(i>>bits)*2)&(wide-1);
+    let v = (i*3+(i>>bits))&(size-1);
+    let a = 2*u+1-wide;
+    let b = 2*v+1-size;
+    if ((code&1u)!=0u){
+      let xy = (g+vec2i(2*a,b>>1u))&vec2i(511);
+      paint += textureLoad(grains,xy,0)[channel]*255.0-128.0;
+    }
+    if ((code&2u)!=0u){
+      let xy = (g+vec2i(a,b))&vec2i(511);
+      let rise = textureLoad(grains,xy,0)[channel]*255.0-h;
+      shade += max(0.0,rise-f32(3*(abs(a)+abs(b))));
+    }
+    if ((code&4u)!=0u){
+      let p = f32(g.x*8)+f32(u*8)/f32(wide);
+      let q = f32(g.y*8)+f32(v*8)/f32(size);
+      let warp = abs(p%256.0-128.0)*0.25;
+      let phase = (i32(q+warp)+((i32(p)>>5u)&3))&63;
+      fibre += select(1.0,-7.0,phase<8);
+    }
+  }
+  return (paint*0.002-shade*0.006+fibre*0.04)/f32(count);
+}
 struct Varying {
   @builtin(position) pos: vec4f,
   @location(0) uv: vec2f,
@@ -106,6 +142,9 @@ struct Varying {
   var response = 0.0;
   if (1.0/(input.pos.w*lens.eye.w)*85.0<1.0 && admitted(input.uv,input.face)) {
     response = materialResponse(uv,input.tint.w<1.5);
+    if(lens.forward.w>0.0){
+      response += surfaceIntegral(uv,input.tint.w<1.5,u32(lens.forward.w));
+    }
   }
   let footprint = 1.0/(input.pos.w*lens.eye.w);
   let fade = clamp(1.0-footprint*85.0,0.0,1.0);
@@ -284,7 +323,7 @@ export async function openGPU(canvas,materials,onLoss,gpu=globalThis.navigator?.
     if(issue||closed)throw Error(issue?.message||'Device lost')
 
     const setupBytes=textures.reduce((n,t)=>n+t.bytes.byteLength,0)
-    let prior,vertices,indexBuffer,selection,indexCapacity=0,boxes=[],epoch=0,applied=0,tail=Promise.resolve()
+    let previousWork=0,prior,vertices,indexBuffer,selection,indexCapacity=0,boxes=[],epoch=0,applied=0,tail=Promise.resolve()
     function invalidate(){epoch++}
     async function execute(frame,readback,generation,request,diagnostic){
       if(closed)throw Error('Renderer closed')
@@ -293,21 +332,24 @@ export async function openGPU(canvas,materials,onLoss,gpu=globalThis.navigator?.
       const old=prior?.packet
       const resize=!colour||canvas.width!==width||canvas.height!==height||
         (old&&(old.viewBox.width!==width||old.viewBox.height!==height))
+      const work=materials.work?.code??0
+      camera[15]=work
+      const changedWork=previousWork!==work
       const fields=[materials.field,materials.rill.bytes()]
       const uploads=textures.map((t,i)=>!identical(t.bytes,fields[i]))
       const reason=!old?'cold':applied!==generation?'invalidated':resize?'resize':
-        uploads.some(Boolean)?'materials':undefined
+        (changedWork||uploads.some(Boolean))?'materials':undefined
       const change=changes(prior,frame,reason,true)
       const automatic=request==='auto'
       const probe=timed&&n>0&&change.reason!=='unchanged'&&
         (diagnostic||automatic&&!calibration)
       const gas=automatic?(probe||calibration?.keep?1024:Infinity):request
       const {delta,merit,still}=budget.plan(change,gas,width,height,!old||reason==='invalidated'||
-        uploads.some(Boolean)||prior.scope!==frame.scope||prior.region!==frame.region)
+        (changedWork||uploads.some(Boolean))||prior.scope!==frame.scope||prior.region!==frame.region)
       const area=width*height
       const partial=!!delta.box&&delta.redraw<area
       const mode=!delta.redraw?'skip':partial?'repair':'full'
-      const cameraDirty=!old||JSON.stringify(old.cameras)!==JSON.stringify(packet.cameras)||
+      const cameraDirty=changedWork||!old||JSON.stringify(old.cameras)!==JSON.stringify(packet.cameras)||
         old.viewBox.width!==width||old.viewBox.height!==height
       const grow=!buffer||n*216>size
       if(grow)vertices=new Float32Array(Math.max(54,n*54))
@@ -385,7 +427,7 @@ export async function openGPU(canvas,materials,onLoss,gpu=globalThis.navigator?.
           }
           // Invalidation follows applied frames. Keep offscreen changes
           // pending until a command buffer actually consumes the history.
-          const flush=!old||reason==='invalidated'||uploads.some(Boolean)||
+          const flush=!old||reason==='invalidated'||(changedWork||uploads.some(Boolean))||
             prior.scope!==frame.scope||prior.region!==frame.region
           if(!flush)for(let i=0;i<n;i++){
             const a=old.faces[i],b=faces[i]
@@ -453,6 +495,7 @@ export async function openGPU(canvas,materials,onLoss,gpu=globalThis.navigator?.
           }
         }
         if(automatic)stats.control={timed,probe,calibration,policy:gas===Infinity?'bypass':'resident'}
+        previousWork=work
         prior=frame
         applied=generation
         if(!copy)return stats

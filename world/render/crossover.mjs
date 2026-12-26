@@ -1,5 +1,6 @@
 // Reproducible renderer experiment. No live world handles or in-game spending.
 import {studioProjection,cpuFrame,retainedCPU} from './frame.mjs'
+import {stepsFor,workloads,surfaceWork} from './manifestation.mjs'
 import {openGPU} from './webgpu.mjs'
 import {layoutFor} from './resident-merit.mjs'
 import harbour from '../harbour.json' with {type:'json'}
@@ -49,10 +50,26 @@ export function comparison(pairs,key='totalMs'){
     ratio,wins,pass:pairs.length>=6&&wins>=Math.ceil(.8*pairs.length)&&ratio<.8}
 }
 // Require confirmation at every heavier level. A last-point win is inconclusive.
-export function threshold(rows,key='total'){
+export function threshold(rows,key='total',workload='geometry'){
+  if(workload!=='geometry'){
+    const taps=stepsFor(workload)
+    if(!workloads.includes(workload)||rows.length!==taps.length||
+      rows.some((r,i)=>r.workload!==workload||r.taps!==taps[i]||r.bays!==0||!r.valid))return null
+    const j=rows.findIndex((_,k)=>k<rows.length-1&&rows.slice(k).every(r=>r[key].pass))
+    return j<0?null:{aboveTaps:taps[j-1]??null,firstTaps:taps[j]}
+  }
   if(rows.length!==levels.length||rows.some((r,i)=>r.bays!==levels[i]))return null
   const i=rows.findIndex((_,j)=>j<rows.length-1&&rows.slice(j).every(r=>r.valid&&r[key].pass))
   return i===-1?null:{aboveBoxes:rows[i-1]?.boxes??null,firstBoxes:rows[i].boxes}
+}
+// Distinguish paying for scheduling from the stronger 24L adoption threshold.
+// Use the same paired win frequency and confirmation at every heavier level.
+export function payback(rows,workload,key='total'){
+  if(workload==='geometry')return null
+  return threshold(rows.map(r=>{
+    const m=comparison(r.samples,key==='motion'?'motionMs':'totalMs')
+    return {...r,total:{pass:r.samples.length>=6&&m.wins>=Math.ceil(.8*r.samples.length)&&m.ratio<1}}
+  }),'total',workload)
 }
 export function compareImage(a,b){
   if(a.w!==b.w||a.h!==b.h||a.rgb.length!==b.rgb.length||a.rgb.length!==(a.w*3+1)*a.h)
@@ -83,10 +100,13 @@ export function adapterType(info){
 
 // A pair uses the same prepared packets, one viewer and cleared history per arm.
 // A queue fence is included for BOTH arms. Image readback follows timing.
-export async function runCrossover({materials,canvas,backend='webgpu',pairs=6,gas=512,
+export async function runCrossover({materials,canvas,backend='webgpu',pairs=6,gas=512,workload='geometry',
     signal,progress=()=>{},yieldFrame=async()=>{},visible=()=>true}={}){
   if(!['webgpu','cpu'].includes(backend)||!Number.isInteger(pairs)||pairs<6||pairs>30||pairs%2||
     ![256,512,1024].includes(gas))throw Error('Choose an even 6–30 pairs and 256, 512 or 1024 gas')
+  if(!workloads.includes(workload))throw Error('Invalid workload')
+  const geometry=workload==='geometry'
+  materials={...materials,work:undefined}
   const cpu=backend==='cpu'
   let lost
   const renderer=cpu?retainedCPU():await openGPU(canvas,materials,msg=>{lost=msg})
@@ -96,27 +116,31 @@ export async function runCrossover({materials,canvas,backend='webgpu',pairs=6,ga
     if(!visible())throw Error('Interrupted by a hidden tab. Keep the benchmark visible.')
   }
   const rows=[],adapter=renderer.adapterInfo
-  const result={schema:'mojulo.crossover/1',backend,adapter,device:cpu?'cpu':adapterType(adapter),
+  const result={schema:geometry?'mojulo.crossover/1':'mojulo.manifestation/1',workload,backend,adapter,device:cpu?'cpu':adapterType(adapter),
     timestampQueries:!!renderer.timed,pairs,gas,resolution:[1200,620],views:['hold','slide','step','turn'],
     started:new Date().toISOString(),rows}
   try{
-    for(const bays of levels){
+    let base
+    for(const level of geometry?levels:stepsFor(workload)){
+      const bays=geometry?level:0,n=geometry?0:level
+      materials.work=surfaceWork(workload,n)
       check()
-      progress({rows,bays,phase:'building',pairs})
+      progress({rows,bays,level,phase:'building',pairs})
       await yieldFrame()
       const frames=harbourTrace(bays),last=frames.at(-1)
       const samples=[]
-      const row={bays,boxes:last.packet.slots.length,faces:last.packet.faces.length,
+      const row={workload,taps:n,bays,boxes:last.packet.slots.length,faces:last.packet.faces.length,
         patches:layoutFor(last.packet.faces).total,shadows:last.illumination.shadows,samples}
       async function arm(limited){
         check()
         renderer.invalidate()
         const options={gas:limited?gas:Infinity}
         const start=performance.now()
-        let image,merit,passes=0,spent=0,meritBytes=0
+        let image,merit,passes=0,spent=0,meritBytes=0,surfaceSamples=0
         const draw=async frame=>{
           check()
           image=cpu?renderer.draw(frame,materials,options):await renderer.draw(frame,false,options)
+          surfaceSamples+=image.observation?.surfaceSamples??0
           merit=image.merit
           if(!cpu)await renderer.drain()
           if(limited&&(!merit||merit.spent>gas||merit.spent<0))throw Error('Unexpected grant count')
@@ -125,6 +149,7 @@ export async function runCrossover({materials,canvas,backend='webgpu',pairs=6,ga
         }
         for(const f of frames)await draw(f)
         const motionMs=performance.now()-start
+        const motionSamples=surfaceSamples
         const waiting=merit?.deferred??0
         while(merit?.deferred){
           const debt=merit.deferred
@@ -135,16 +160,20 @@ export async function runCrossover({materials,canvas,backend='webgpu',pairs=6,ga
         const totalMs=performance.now()-start
         check()
         const final=cpu?image:await renderer.draw(last,true,options)
-        return {final,metrics:{motionMs,totalMs,waiting,passes,spent,meritBytes}}
+        return {final,metrics:{motionMs,totalMs,waiting,passes,spent,meritBytes,...(cpu?{motionSamples,surfaceSamples}:{})}}
       }
       const warm=await arm(false)
       const reference=cpuFrame(last,materials)
+      if(!geometry){
+        base??=reference
+        row.effect=compareImage(base,reference)
+      }
       row.reference=compareImage(reference,warm.final)
       const settled=await arm(true)
       row.warmMismatch=compareImage(warm.final,settled.final).changed
-      row.valid=row.warmMismatch===0&&row.reference.mean<=3&&row.reference.badFraction<=.05
+      row.valid=(!n||row.effect.changed>0)&&row.warmMismatch===0&&row.reference.mean<=3&&row.reference.badFraction<=.05
       for(let i=0;i<pairs;i++){
-        progress({rows,bays,phase:'sampling',pair:i+1,pairs})
+        progress({rows,bays,level,phase:'sampling',pair:i+1,pairs})
         await yieldFrame()
         const reverse=!!(i%2)
         const a=await arm(reverse),b=await arm(!reverse)
@@ -168,8 +197,9 @@ export async function runCrossover({materials,canvas,backend='webgpu',pairs=6,ga
       rows.push(row)
     }
     check()
-    result.motion=threshold(rows,'motion')
-    result.settled=threshold(rows)
+    result.motion=threshold(rows,'motion',workload)
+    result.settled=threshold(rows,'total',workload)
+    if(!geometry)result.payback={motion:payback(rows,workload,'motion'),settled:payback(rows,workload)}
     result.hardwareCrossover=result.device==='hardware'&&rows.every(r=>r.valid)?result.settled:null
     return result
   }finally{renderer.close?.()}

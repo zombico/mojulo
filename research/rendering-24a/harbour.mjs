@@ -88,7 +88,7 @@ const byte=x=>Math.round(clamp(x/255)*255)
 
 // Flat quads only. The recovered 512² field is periodic. Face-local metres
 // keep the pattern attached through rotation and movement. No displacement.
-export function materialize(packet,field,rill,history){
+export function materialize(packet,field,rill,history,work){
   if(!(field instanceof Uint8Array)||field.length!==512*512*4)throw Error('Expected Stillwater RGBA8 field')
   const compatible=!rill||rill.width===1024&&rill.height===192
   const charts=new Map(packet.faces.filter(f=>f.surface).map(f=>{
@@ -122,6 +122,10 @@ export function materialize(packet,field,rill,history){
     }else if(!deferred)history.stats.detailHits++
     const fade=clamp(1-footprint*85)
     const joint=band(fract(v*3+.5)-.5,.012,footprint*3)
+    if(work&&!deferred&&fade>0){
+      response+=work.sample(field,k,chart.stone)
+      if(history)history.stats.surfaceSamples=(history.stats.surfaceSamples??0)+1
+    }
     const value=1+fade*response-.24*joint
     return byte((color>>16)*value)<<16|byte(((color>>8)&255)*value)<<8|byte((color&255)*value)
   }}

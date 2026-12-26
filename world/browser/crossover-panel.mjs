@@ -1,3 +1,4 @@
+import {stepsFor} from '../render/manifestation.mjs'
 import {runCrossover,levels} from '../render/crossover.mjs'
 import {createMaterials} from '../render/frame.mjs'
 import data from './stillwater.mjs'
@@ -21,21 +22,22 @@ const markup=`
 .mjSweep [hidden]{display:none}
 .mjSweep [role=status]{border-left:3px solid #ffbf76;background:#142e39;padding:12px;margin:16px 0;color:#fff2d7}
 </style>
-<div class="bar"><small style="flex:1">MOJULO &nbsp; / &nbsp; 24L &nbsp; · &nbsp; WEBGPU</small><button data-x="close">Close</button></div>
+<div class="bar"><small style="flex:1">MOJULO &nbsp; / &nbsp; 24M &nbsp; · &nbsp; WEBGPU</small><button data-x="close">Close</button></div>
 <h2 id="sweepTitle">Harbour crossover</h2>
-<p>Replay Iva’s slide, step and turn at five levels of detail. Each run includes the time to finish the last view. The benchmark has its own renderer and leaves your world untouched.</p>
+<p>Replay Iva’s slide, step and turn with a fixed 68-box harbour at 0, 4, 16 and 64 taps per selected effect, or vary geometry alone. Extended mode widens the sampling kernel at 256 and 512 taps and may be slow. A tap samples grain, local relief shading or procedural fibres. Each run includes the time to finish the last view. The benchmark has its own renderer and leaves your world untouched.</p>
 <div class="bar">
+<label>Vary <select data-x="workload"><option value="combined">All three effects</option><option value="material">Material synthesis</option><option value="illumination">Relief illumination</option><option value="detail">Procedural detail</option><option value="extended">All three · extended</option><option value="geometry">Geometry only · 24L</option></select></label>
 <label>Gas per pass <select data-x="gas"><option>256</option><option selected>512</option><option>1024</option></select></label>
 <label>Pairs per level <select data-x="pairs"><option>6</option><option>10</option><option>20</option></select></label>
 <button class="go" data-x="run">Run hardware test</button><button data-x="stop" hidden>Stop</button>
 <button data-x="save" disabled>Save JSON</button></div>
 <div role="status" data-x="message">Keep this tab visible. The test may take several minutes. Results stay on this device.</div>
 <canvas hidden data-x="view" width="1200" height="620" aria-label="Isolated harbour replay"></canvas>
-<div style="overflow:auto"><table><thead><tr><th>Boxes</th><th>Faces</th><th>Full ms</th><th>Scheduled ms</th><th>Time saved</th><th>Wins</th><th>Parity</th></tr></thead><tbody data-x="body"></tbody></table></div>
+<div style="overflow:auto"><table><thead><tr><th data-x="axis">Taps</th><th>Boxes</th><th>Motion saved</th><th>Full ms</th><th>Scheduled ms</th><th>Settled saved</th><th>Wins</th><th>Parity</th></tr></thead><tbody data-x="body"></tbody></table></div>
 <p data-x="diagnostic"></p>
 <small>PASS RULE</small>
-<p>Median paired time must drop by more than 20%, with wins in at least 80% of pairs and a matching final image. The improvement must hold at all higher levels, including at least one confirmation.</p>
-<p>Times cover the four views and final refinement, including GPU queue completion. Save the individual trials, motion-only results, adapter details and available GPU timestamps as JSON.</p>`
+<p>Median paired time must drop by more than 20%, with wins in at least 80% of pairs and a matching final image. Payback uses the same rule with any median time saving. The improvement must hold at all higher levels, including at least one confirmation.</p>
+<p>Motion may defer visible detail. Full and scheduled times cover the four views and final refinement, including GPU queue completion. Save the individual trials, motion-only results, adapter details and available GPU timestamps as JSON.</p>`
 
 export function showCrossover(){
   const dialog=document.createElement('dialog')
@@ -49,12 +51,15 @@ export function showCrossover(){
   const hidden=()=>{if(document.hidden)stop()}
   function table(rows){
     el('body').replaceChildren()
-    for(const bays of levels){
-      const r=rows.find(row=>row.bays===bays)
+    const geometry=el('workload').value==='geometry'
+    el('axis').textContent=geometry?'Faces':'Taps'
+    for(const level of geometry?levels:stepsFor(el('workload').value)){
+      const bays=geometry?level:0
+      const r=rows.find(row=>geometry?row.bays===bays:row.taps===level)
       const tr=document.createElement('tr'),boxes=68+5*bays
       const values=r?[r.total.full.toFixed(1),r.total.limited.toFixed(1),
         ((1-r.total.ratio)*100).toFixed(1)+'%',r.total.wins+'/'+r.samples.length,r.valid?'Match':'Failed']:['—','—','—','—','—']
-      for(const v of [boxes,boxes*5,...values]){
+      for(const v of [geometry?boxes*5:level,boxes,r?((1-r.motion.ratio)*100).toFixed(1)+'%':'—',...values]){
         const td=document.createElement('td')
         td.textContent=v
         tr.append(td)
@@ -70,7 +75,7 @@ export function showCrossover(){
     if(!report)return
     const link=document.createElement('a')
     link.href=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}))
-    link.download='Mojulo-24L-'+report.device+'-'+report.gas+'.json'
+    link.download='Mojulo-24M-'+report.workload+'-'+report.device+'-'+report.gas+'.json'
     link.click()
     setTimeout(()=>URL.revokeObjectURL(link.href),30000)
   }
@@ -80,27 +85,30 @@ export function showCrossover(){
     report=null
     el('save').disabled=true
     el('diagnostic').textContent=''
-    for(const k of ['gas','pairs','run'])el(k).disabled=true
+    for(const k of ['workload','gas','pairs','run'])el(k).disabled=true
     el('stop').hidden=false
     el('view').hidden=false
     table([])
     status('Checking the WebGPU adapter…')
     try{
       const materials=createMaterials(Uint8Array.from(atob(data),c=>c.charCodeAt(0)))
-      report=await runCrossover({materials,canvas:el('view'),gas:Number(el('gas').value),
+      report=await runCrossover({materials,workload:el('workload').value,canvas:el('view'),gas:Number(el('gas').value),
         pairs:Number(el('pairs').value),signal:controller.signal,visible:()=>!document.hidden,
         yieldFrame:()=>new Promise(resolve=>setTimeout(resolve,24)),
-        progress({rows,bays,phase,pair,pairs}){
+        progress({rows,bays,level,phase,pair,pairs}){
           table(rows)
-          status((68+5*bays)+' boxes · '+(phase==='building'?'preparing and validating':'pair '+pair+' of '+pairs))
+          status((el('workload').value==='geometry'?(68+5*bays)+' boxes':level+' taps')+' · '+(phase==='building'?'preparing and validating':'pair '+pair+' of '+pairs))
         }})
       table(report.rows)
       const t=report.hardwareCrossover
       const verdict=report.device!=='hardware'?'Adapter is '+report.device+'. No hardware conclusion.':
         report.rows.some(r=>!r.valid)?'Image validation failed. Inspect the exported results.':
+        report.workload!=='geometry'?(t?'Sustained settled win from '+t.firstTaps+' taps per effect.':'No sustained settled crossover through '+stepsFor(report.workload).at(-1)+' taps per effect.'):
         t?(t.aboveBoxes?'Crossover above '+t.aboveBoxes+' boxes, confirmed from '+t.firstBoxes+' boxes.':'Already ahead at the smallest level tested.'):
         'No sustained crossover through 388 boxes.'
-      status(verdict)
+      const paid=report.payback?.settled
+      status(report.device==='hardware'&&paid&&!t?
+        'Settled time improves from '+paid.firstTaps+' taps per effect. The sustained 20% target was missed.':verdict)
       const a=report.adapter
       el('diagnostic').textContent=[a.vendor,a.architecture,a.description,
         report.timestampQueries?'GPU probes recorded':'Queue timing only'].filter(Boolean).join(' · ')
@@ -110,8 +118,16 @@ export function showCrossover(){
     }finally{
       document.removeEventListener('visibilitychange',hidden)
       el('stop').hidden=true
-      for(const k of ['gas','pairs','run'])el(k).disabled=false
+      for(const k of ['workload','gas','pairs','run'])el(k).disabled=false
     }
+  }
+  el('workload').onchange=()=>{
+    report=null
+    el('save').disabled=true
+    el('diagnostic').textContent=''
+    el('view').hidden=true
+    table([])
+    if(navigator.gpu)status('Ready. Keep this tab visible during the test.')
   }
   table([])
   document.body.append(dialog)

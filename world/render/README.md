@@ -1,5 +1,96 @@
 # Mojulo native rendering · Studio and player
 
+## Phase 24M · Cost of manifestation
+
+In **Harbour benchmark**, vary a surface workload or select **Geometry only**
+for the original 24L sweep. The default panel tests all three effects.
+The API retains the 24L default. CPU example from the repository root
+
+```sh
+node world/render/crossover-cpu.mjs /path/to/field24576.bin combined 512 > combined.json
+```
+
+Keep 68 boxes, 340 faces, 1200 × 620, the four 24L views, the baked field
+and the pass budget fixed within a sweep. A tap is one sample of **each**
+enabled effect per admitted fragment with nonzero material fade. Gas still
+counts patch grants. A tap has no universal cost in gas, energy or time.
+
+| Workload | Added response at a surface |
+|---|---|
+| material | Average neighbouring grain along an anisotropic footprint |
+| illumination | Estimate local relief darkening from neighbouring height rises above a slope threshold |
+| detail | Supersample warped procedural fibres in local coordinates |
+| combined | All three integrals at 0, 4, 16 and 64 taps each |
+| extended | All three at 0, 64, 256 and 512 taps each |
+
+These are bounded shading experiments. Direct shadows and geometry stay
+mandatory. Illumination here measures local relief, with no extra world-space
+rays. The 64-tap anchor covers an 8 × 8 grid. The extended sweep widens
+the material and relief kernels to 16 × 16 and 32 × 16, and samples the
+fibre pattern more densely. The look can change between levels. Compare
+arms within a level. Both retain the original 24I responses and evaluate
+the extra integrals **after** cache lookup. This measures work paid on
+each eligible draw. Caching those integrals would be a different workload.
+
+The CPU and WebGPU paths use the same local coordinates and sample pattern.
+The lens uniform's spare forward.w carries 8 times the count plus channel
+bits 1, 2 and 4. A workload change invalidates retained output. Normal
+gameplay uses zero. CPU counts in motionSamples and surfaceSamples include
+only evaluations of the added integrals, with surfaceSamples including
+refinement. Multiply by taps and active effects for individual tap counts.
+GPU trials omit per-fragment counting to avoid charging extra atomics.
+
+Each nonzero level must change the cold CPU reference relative to zero.
+The 24L final-image and timing gates below still apply. Read payback for
+the weaker test of repeatable positive savings with the same win frequency,
+confirmation and validity requirements. A bracket describes sampled levels.
+Separate the motion result, which can defer visible detail, from the settled
+result. Only hardwareCrossover applies the strict settled gate on hardware.
+Use the exported paired trials to inspect variability.
+
+### CPU measurements at 512 gas per pass
+
+Node 24.24.0 on a shared AMD EPYC 9V74 host. Other tests and sweeps
+overlapped parts of the run. Use the within-pair ratios for screening.
+Each entry shows the median scheduled/full elapsed time ratio and wins
+out of six, in ascending tap order. A value below one favours scheduling.
+
+| Effect | Taps | Motion | Settled |
+|---|---:|---:|---:|
+| material | 0 | 1.509 (0/6) | 1.703 (0/6) |
+| material | 4 | 1.546 (0/6) | 1.716 (0/6) |
+| material | 16 | 1.451 (0/6) | 1.652 (0/6) |
+| material | 64 | 1.254 (1/6) | 1.407 (0/6) |
+| illumination | 0 | 1.290 (0/6) | 1.438 (0/6) |
+| illumination | 4 | 1.429 (0/6) | 1.604 (0/6) |
+| illumination | 16 | 1.431 (0/6) | 1.581 (0/6) |
+| illumination | 64 | 1.151 (0/6) | 1.260 (0/6) |
+| detail | 0 | 1.394 (0/6) | 1.613 (0/6) |
+| detail | 4 | 1.473 (0/6) | 1.631 (0/6) |
+| detail | 16 | 1.245 (0/6) | 1.400 (0/6) |
+| detail | 64 | 1.112 (1/6) | 1.216 (0/6) |
+| combined | 0 | 1.501 (0/6) | 1.711 (0/6) |
+| combined | 4 | 1.504 (0/6) | 1.689 (0/6) |
+| combined | 16 | 1.287 (0/6) | 1.440 (0/6) |
+| combined | 64 | 1.120 (0/6) | 1.227 (0/6) |
+| extended | 0 | 1.544 (0/6) | 1.751 (0/6) |
+| extended | 64 | 1.061 (2/6) | 1.156 (0/6) |
+| extended | 256 | 0.780 (6/6) | 0.841 (5/6) |
+| extended | 512 | 0.785 (6/6) | 0.830 (6/6) |
+
+In the extended sweep the first observed payback was at 256 taps per
+effect, confirmed at 512. Motion met the strict target at both levels.
+Settled savings of 15.9% and 17.0% missed it. The two 64-tap runs both
+lost despite variation in absolute timings. No isolated effect paid
+back through 64 taps.
+
+All 120 pairs matched after refinement. At every nonzero level, the full
+trace evaluated 1,882,618 added responses. Scheduling evaluated 1,377,658
+in motion and 1,440,157 including two final passes. Only 23.5% of the
+added work was avoided after refinement. This constrains the savings
+possible on this trace even as shading grows more expensive. Physical
+WebGPU timing and shader validation remain open.
+
 ## Phase 24L · Hardware validation and crossover measurement
 
 Choose **Harbour benchmark** in Studio or in a standalone export, keep the tab visible and select **Run hardware test**. The benchmark creates a separate viewer, builds independent frames and never touches the player's checkpoint. Run on the device being evaluated. **Save JSON** exports the raw pairs, settings, device classification, validation and any timestamp diagnostics. A hidden tab or device loss interrupts the sweep. Software and unidentified adapters cannot establish a hardware crossover.
