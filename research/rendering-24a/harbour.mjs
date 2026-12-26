@@ -39,7 +39,7 @@ export function surfaceProjector(){
   return ({blocks,parts,slides,region,digest,background,camera,assist,sun='#ffdda2'})=>{
     const mesh=residentScene(blocks,camera,background,assist,geometry)
     const slots=blocks.map((b,i)=>({
-      key:parts?'harbour-v1/'+parts[i]:'snapshot/'+digest+'/'+i,
+      key:parts?(parts[i].startsWith('pass-v1/')?parts[i]:'harbour-v1/'+parts[i]):'snapshot/'+digest+'/'+i,
       shape:b.size.slice(),pose:[b.at.slice(),b.turn??0],material:[b.tone??'floor',b.paint??null]
     }))
     for(const slide of slides??[])slots[slide.block-1].slide={...slide}

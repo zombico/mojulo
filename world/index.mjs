@@ -1,5 +1,5 @@
 import {materialize} from './recipe-node.mjs'
-export {manifestHarbour} from './shrine.mjs'
+export {manifestHarbour,manifestShrine} from './shrine.mjs'
 export {reciprocity} from './agency.mjs'
 export {previewRecipe,bindRecipe} from './recipe-node.mjs'
 import {actionNames} from '../control/lib/world/catalogue.mjs'

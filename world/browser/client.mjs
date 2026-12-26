@@ -133,11 +133,17 @@ async function draw(message,focus){
   el('gaze').hidden=!view.camera
   show('switchView',view.camera?'Map':'Resident view')
   show('rotate',view.camera?'Right':'Rotate 45°')
-  show('place',world.at)
+  show('place',world.recipe?.parts?.[0]==='pass-v1/court'?'Ember Pass':world.at)
   show('time','TURN '+world.tick+' / '+world.gas+' GAS')
   show('resident',world.resident+' · '+world.kind)
   show('skills','Skills · '+(world.skills.join(', ')||'None yet'))
-  show('detail',world.local.won?'Channel complete':view.detail)
+  const pass=world.recipe?.parts?.[0]==='pass-v1/court'
+  const hint=pass&&(!world.skills.includes('signal')?'Learn the signal from Ren.':
+    !world.space.paths[0].blocked?'The pass is clear. Walk to Sanctuary.':
+    world.space.holding?'Slide the chest east or west.':
+    world.space.interactions.some(i=>i.action.op==='reach'&&!i.blocked)?'Reach for the offering chest.':
+    'Approach the chest. From the starting point, move north twice.')
+  show('detail',hint||(world.local.won?'Channel complete':view.detail))
   show('captions',view.captions.join('  ·  '))
   show('state',pretty({state:w.current,propagation:w.propagation}))
   el('focus').replaceChildren(...world.exits.map(({to})=>new Option('Look toward '+to,to)))

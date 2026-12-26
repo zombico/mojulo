@@ -1,0 +1,81 @@
+import assert from 'node:assert/strict'
+import {mkdtempSync,rmSync} from 'node:fs'
+import {tmpdir} from 'node:os'
+import {join} from 'node:path'
+import {execFileSync} from 'node:child_process'
+import {templateWorld,manifestShrine,createWorld,openWorld,previewRecipe,bindRecipe} from './index.mjs'
+import {createProjection,explainViews,validateFrame} from './render/frame.mjs'
+import {layoutFor} from './render/resident-merit.mjs'
+import {validateRecipes} from './recipes.mjs'
+import {documentHTML} from '../control/app/prime-world/ui.mjs'
+import {shrineEditor} from '../control/lib/world/shrine-editor.mjs'
+const root=mkdtempSync(join(tmpdir(),'ember-'))
+try{
+  assert.match(documentHTML,/Ember Pass/)
+  const fields={},el=id=>fields[id]??={}
+  const sync=shrineEditor(el)
+  for(const span of ['short','high'])for(const season of ['snow','autumn'])
+    for(const offering of ['none','side','crossing']){
+      const d=templateWorld('pass')
+      Object.assign(d.shrine,{span,season,offering})
+      const recipe=manifestShrine(d)
+      const {pin}=previewRecipe(d,'Pass',recipe)
+      validateRecipes({...d,recipes:{Pass:pin}})
+      assert.deepEqual(manifestShrine(structuredClone(d)),recipe)
+      const w=createWorld(join(root,span+season+offering),d)
+      assert.equal(!!w.current.context.space.paths[0].blocked,offering==='crossing')
+    }
+  const studio=input=>{
+    const data=JSON.parse(execFileSync(process.execPath,['world/studio.mjs',root],{
+      input:JSON.stringify({ref:'ember',...input}),maxBuffer:8388608}))
+    assert.ok(!data.error,data.error)
+    return data
+  }
+  const start=studio({op:'create',template:'pass'})
+  const eyes=studio({op:'eyes',tick:0,revision:start.revision})
+  assert.equal(eyes.parts[3],'pass-v1/offering')
+  const dir=join(root,'ember'),w=openWorld(dir),project=createProjection()
+  const packet=(angle=0)=>validateFrame(project(w.current,{angle}))
+  const initial=packet()
+  assert.ok(layoutFor(initial.faces).total<4194304)
+  assert.equal(explainViews(initial,initial).decision,'unchanged')
+  assert.equal(explainViews(initial,packet(24)).decision,'viewpoint')
+  w.act({op:'learn',skill:'signal',from:'Ren'})
+  assert.throws(()=>w.act({op:'reach',block:4}),/reach/)
+  for(const y of [-1,0])w.act({op:'move',x:0,y})
+  const close=packet()
+  w.act({op:'reach',block:4})
+  w.act({op:'slide',block:4,direction:'east'})
+  assert.equal(w.current.context.space.paths[0].blocked,null)
+  const moved=packet()
+  assert.equal(explainViews(close,moved).decision,'structure')
+  const progress=w.current.tick
+  w.act({op:'walk',to:'Sanctuary'})
+  assert.equal(w.current.at,'Sanctuary')
+  w.act({op:'walk',to:'Pass'})
+  const before=packet()
+  const seed=w.constitution
+  delete seed.recipes
+  el('draft').value=JSON.stringify(seed)
+  sync()
+  el('shore-season').value='autumn'
+  el('shore-season').onchange()
+  w.edit(JSON.parse(el('draft').value))
+  const saved=openWorld(dir)
+  assert.ok(saved.current.tick>=progress)
+  assert.ok(saved.current.context.skills.includes('signal'))
+  assert.ok(saved.current.context.space.paths[0].blocked)
+  assert.equal(saved.constitution.shrine.season,'autumn')
+  const autumn=packet()
+  const recolour=structuredClone(initial)
+  recolour.bg='#000000'
+  assert.equal(explainViews(initial,recolour).decision,'colour')
+  const row={ref:'local:Pass',manifest:saved.constitution.recipes.Pass.manifest}
+  row.manifest.blocks[3].at[0]=-.85
+  const {pin}=previewRecipe(saved.constitution,'Pass',row)
+  bindRecipe(saved,'Pass',row,pin.digest)
+  assert.equal(saved.current.context.space.paths[0].blocked,null)
+  assert.equal(saved.constitution.shrine,undefined)
+  console.log(JSON.stringify({blocks:eyes.parts.length,faces:initial.faces.length,
+    slide:explainViews(close,moved),seasonAndReset:explainViews(before,autumn),progress}))
+}finally{rmSync(root,{recursive:true,force:true})}

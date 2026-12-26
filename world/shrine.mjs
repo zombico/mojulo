@@ -17,6 +17,15 @@ const rules={
 export function validateShrine(d){
   if(!Object.hasOwn(d,'shrine'))return
   const s=d.shrine
+  if(s?.kind==='pass-v1'){
+    if(Object.keys(s).sort().join()!=='at,kind,offering,season,span,to'||
+      !['snow','autumn'].includes(s.season)||!['high','short'].includes(s.span)||
+      !['crossing','side','none'].includes(s.offering)||
+      ![s.at,s.to].every(id=>typeof id==='string'&&d.regions[id]==='place')||
+      !d.links.some(link=>link.includes(s.at)&&link.includes(s.to)&&s.at!==s.to)||
+      (d.recipes?.[s.at]&&d.recipes[s.at].ref!=='shrine:'+s.at))throw Error('Invalid mountain pass intent')
+    return
+  }
   if(!s||s.kind!=='harbour-v1'||Object.keys(s).sort().join()!=='at,cargo,kind,material,to,water'||
     !['inlet','channel'].includes(s.water)||!['cedar','stone'].includes(s.material)||
     !['clear','moored','unloading'].includes(s.cargo)||
@@ -45,8 +54,11 @@ export function harbourParts(d){
   if(!addresses.has(d))manifestHarbour(d)
   return addresses.get(d).slice()
 }
-export function manifestHarbour(d){
+// Retain the original public entry point for existing hosts.
+export const manifestHarbour=d=>manifestShrine(d)
+export function manifestShrine(d){
   validateShrine(d)
+  if(d.shrine.kind==='pass-v1')return mountainPass(d)
   const {at,to,water,material,cargo}=d.shrine
   const people=Object.values(d.inhabitants)
   const count=id=>Math.min(5,people.filter(p=>p.at===id).length)
@@ -119,6 +131,124 @@ export function manifestHarbour(d){
   const manifest={kind:'greybox',title:at+' to '+to,background:'#ffcc99',blocks}
   readGreybox(manifest)
   if(new Set(parts).size!==blocks.length)throw Error('Duplicate Shrine part')
+  addresses.set(d,parts)
+  return {ref:'shrine:'+at,manifest}
+}
+
+// The crossing and the approach are the first two walkable surfaces.
+// Keep the centre line free except for the movable offering.
+function mountainPass(d){
+  const {at,to,span,season,offering}=d.shrine
+  const snow=season==='snow',end=span==='high'?10:7
+  const guarded=d.laws.some(l=>l.at===to&&l.on==='enter')
+  const count=where=>Object.values(d.inhabitants).filter(p=>p.at===where).length
+  const width=count(at)>2?4.4:3.8,levels=Math.min(4,2+count(to))
+  const parts=[],blocks=[],round=n=>Math.round(n*1000)/1000
+  function b(id,paint,x,y,z,w,l,h,tone='edge',turn=0){
+    parts.push('pass-v1/'+id)
+    const block={paint,tone,at:[x,y,z].map(round),size:[w,l,h].map(round)}
+    if(turn)block.turn=turn
+    blocks.push(block)
+    return block
+  }
+  const roof='#1c2c44',beam='#602c32',red='#bc4327',gold='#ed9b43',light='#ffe493'
+  const dust=snow?'#e2edf9':'#db7338',pine=snow?'#204151':'#793429',rock='#414966'
+  b('court','#696682',0,-2,-1,8,3,1,'floor')
+  b('walk','#97573c',0,(end-.5)/2,-.4,width,end+.5,.4,'floor')
+  b('landing',rock,0,end+2,-.7,8,4,.7,'floor')
+  if(offering!=='none')Object.assign(b('offering','#b54025',offering==='side'?-2.8:0,
+    offering==='side'?-2:1,0,1,1,.86,'prop'),{movable:true,massKg:18})
+  b('mist','#9389a1',0,15,-6,120,120,.2)
+  const gate=end-.75
+  for(const side of [-1,1]){
+    const k=side<0?'west':'east',x=side*width/2
+    b(k+'/sill',beam,x,(end-.5)/2,0,.2,end+.5,.17)
+    b(k+'/rail',red,x,(end-.5)/2,.59,.16,end+.5,.11)
+    b(k+'/cap',dust,x,(end-.5)/2,.7,.17,end+.5,.038)
+    const posts=span==='high'?4:3
+    for(let i=0;i<=posts;i++){
+      const y=-.32+(end+.2)*i/posts,u=k+'/lamp/'+i
+      b(u,beam,x,y,-.55,.22,.22,1.48)
+      b(u+'/brass',gold,x,y,.83,.29,.29,.12)
+      b(u+'/paper',light,x,y,.95,.25,.25,.4,'prop')
+      b(u+'/lid',roof,x,y,1.35,.42,.42,.1)
+      b(u+'/finial',dust,x,y,1.45,.27,.27,.08)
+    }
+    const gx=side*1.48
+    b(k+'/plinth',rock,gx,gate,0,.66,.67,.5)
+    b(k+'/column',red,gx,gate,.5,.41,.45,3.98)
+    for(const z of [.5,3.24,4.14])b(k+'/collar/'+z,gold,gx,gate,z,.47,.5,.14)
+    b(k+'/bracket',beam,gx,gate,4.26,1.15,.72,.25)
+    b(k+'/banner',red,side*2.29,gate,1.55,.63,.12,2.75)
+    for(const z of [1.7,3.54])b(k+'/stripe/'+z,gold,side*2.29,gate-.07,z,.63,.04,.095)
+    b(k+'/seal',light,side*2.29,gate-.08,2.75,.29,.05,.39)
+    b(k+'/mountain',rock,side*10,4,-6,8,13,5.5,'wall',side*13)
+    b(k+'/ledge',dust,side*10,4,-.5,8.1,13.1,.23,'edge',side*13)
+    for(let i=0;i<4;i++){
+      const p=k+'/fir/'+i,tx=side*(i===0?3.56:6.8+(i%2)*2),y=i===0?1:1+i*2.8
+      const h=[4.2,7,4.9,6.7][i]+(side>0?.4:0)
+      b(p+'/trunk',beam,tx,y,-5.8,.42,.42,6+h*.55)
+      for(let j=0;j<3;j++){
+        const w=h*(.5-j*.13),z=h*(.26+j*.23)
+        b(p+'/'+j,pine,tx,y,z,w,w,h*.23,'wall',35)
+        b(p+'/tip/'+j,dust,tx,y,z+h*.23,w*.96,w*.96,.13,'edge',35)
+      }
+    }
+  }
+  b('lintel',red,0,gate,3.53,5.7,.4,.28)
+  b('canopy',roof,0,gate,4.51,6.4,1.68,.25)
+  b('cornice',dust,0,gate,4.76,6.5,1.73,.12)
+  b('crest',red,0,gate,4.88,5.35,.87,.26)
+  if(guarded){
+    b('tablet',gold,0,gate-.25,3.39,.81,.17,1.09)
+    b('ink',roof,0,gate-.35,3.48,.66,.08,.91)
+    for(let i=0;i<3;i++)b('glyph/'+i,light,0,gate-.4,3.65+i*.22,i===1?.2:.37,.04,.08)
+  }
+  for(let i=0;i<levels;i++){
+    const z=i*2.22,w=4.25-i*.67,y=end+4,u='hall/'+i
+    b(u,red,0,y,z,w,3,1.9,'wall')
+    b(u+'/paper',light,0,y-1.54,z+.28,w*.8,.11,1.3)
+    for(let j=-2;j<=2;j++)b(u+'/screen/'+j,beam,j*w*.18,y-1.62,z+.22,.085,.12,1.45)
+    b(u+'/eave',roof,0,y,z+1.9,w+1.75,4.5,.21)
+    b(u+'/cap',dust,0,y,z+2.11,w+1.79,4.6,.11)
+  }
+  b('spire',gold,0,end+4,levels*2.22,.22,.22,1.55)
+  for(let i=-4;i<=4;i++){
+    const x=i*5.6,y=end+18+Math.abs(i%3)*2,h=5.2+Math.cos(i*2.4)*2.1
+    const tint=i%2?'#655976':'#806886'
+    for(let j=0;j<3;j++)b('ridge/'+i+'/'+j,j===2?dust:tint,x,y,-6+j*(h+6)/3,
+      9-j*2.5,7-j*2,(h+6)/3,'wall',31)
+  }
+  // A second ridge carries a lookout. Its height follows the number of
+  // occupied floors at the sanctuary, independent of the camera.
+  const tx=-8,ty=end+7
+  b('watch/crag','#55506d',tx,ty,-6,5.7,5.8,9.5,'wall',23)
+  for(let i=0;i<levels;i++){
+    const z=3.5+i*1.7,w=3-i*.52,k='watch/'+i
+    b(k,beam,tx,ty,z,w,w,1.37,'wall')
+    b(k+'/lit',gold,tx,ty-w/2-.04,z+.36,w*.69,.1,.7)
+    b(k+'/roof',roof,tx,ty,z+1.37,w+1.5,w+1.5,.2)
+    b(k+'/snow',dust,tx,ty,z+1.57,w+1.5,w+1.5,.13)
+  }
+  b('watch/vane',gold,tx,ty,3.5+levels*1.7,.16,.16,1.2)
+  // Stepped silhouette of the setting sun and a bank of high clouds.
+  for(let i=-5;i<=5;i++){
+    const w=2*Math.sqrt(5.6**2-i*i)
+    b('sun/'+i,'#ffed9c',23,55,22+i,w,.4,1.01,'prop')
+  }
+  for(const [i,x] of [-35,-23,16,30,38,-42].entries())
+    b('cloud/'+i,'#ffcb9e',x,48,13+i%3*2.5,8+i*1.83,.5,.38+i*.07)
+  for(const side of [-1,1]){
+    const k='gate/'+side
+    b(k+'/wing',roof,side*3,gate,4.84,.74,1.64,.22)
+    b(k+'/tip',dust,side*3,gate,5.06,.79,1.67,.1)
+    b(k+'/chain',beam,side*2.91,gate,3.56,.045,.06,1)
+    b(k+'/shade',gold,side*2.91,gate,3.08,.38,.4,.54)
+    b(k+'/tassel',red,side*2.91,gate,2.72,.055,.07,.36)
+  }
+  const manifest={kind:'greybox',title:'Ember Pass',background:snow?'#eb957f':'#fcaa64',blocks}
+  readGreybox(manifest)
+  if(new Set(parts).size!==blocks.length)throw Error('Duplicate pass part')
   addresses.set(d,parts)
   return {ref:'shrine:'+at,manifest}
 }

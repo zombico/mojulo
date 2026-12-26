@@ -264,3 +264,48 @@ export function retainedCPU(){
   }
   return {draw,invalidate}
 }
+
+// 25K counterfactual attribution. Reproject both snapshots from three
+// headings. These small flat-colour views test placement and palette,
+// excluding texture, shadow history and high-frequency material detail.
+export function explainViews(before,after){
+  function views(mesh,camera){
+    const {cameraPosition:p,lookAt}=camera
+    const [x,y]=lookAt.map((v,i)=>v-p[i])
+    const images=[]
+    for(const a of [-.42,0,.42]){
+      const c=Math.cos(a),s=Math.sin(a)
+      const lens={...camera,lookAt:[p[0]+x*c-y*s,p[1]+x*s+y*c,lookAt[2]]}
+      images.push(perspective({...mesh,cameras:[{worldFraming:lens}],viewBox:{width:120,height:62}}).rgb)
+    }
+    return images
+  }
+  const old=before.cameras[0].worldFraming,current=after.cameras[0].worldFraming
+  const base=views(before,old),target=views(after,current)
+  const colours=mesh=>new Map(mesh.faces.map(f=>[f.address,f.fill]))
+  const paint=(mesh,source)=>{
+    const palette=colours(source)
+    return {...mesh,bg:source.bg,faces:mesh.faces.map(f=>({...f,fill:palette.get(f.address)??f.fill}))}
+  }
+  let energy=0
+  for(const [j,image] of target.entries())
+    for(let i=0;i<image.length;i++)energy+=(image[i]-base[j][i])**2
+  if(!energy)return {decision:'unchanged',rank:[]}
+  const rank=[]
+  function score(family,trial){
+    let dot=0,norm=0
+    for(const [j,image] of trial.entries())for(let i=0;i<image.length;i++){
+      const delta=image[i]-base[j][i]
+      dot+=delta*(target[j][i]-base[j][i])
+      norm+=delta*delta
+    }
+    const scale=Math.max(0,Math.min(1.6,dot/(norm||1)))
+    rank.push({family,gain:(2*scale*dot-scale*scale*norm)/energy})
+  }
+  score('viewpoint',views(before,current))
+  score('structure',views(paint(after,before),old))
+  score('colour',views(paint(before,after),old))
+  rank.sort((a,b)=>b.gain-a.gain)
+  const margin=rank[0].gain-rank[1].gain
+  return {decision:rank[0].gain>=.35&&margin>=.06?rank[0].family:'unresolved',rank,margin}
+}

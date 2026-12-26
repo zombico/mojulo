@@ -4,7 +4,7 @@ An ESM library for trusted local Node.js applications. Requires Node 24 or later
 
 Install the local archive from your project directory.
 
-    npm install --offline ./mojulo-world-runtime-4.0.0-alpha.43.tgz
+    npm install --offline ./mojulo-world-runtime-4.0.0-alpha.44.tgz
 
 Save this example as start.mjs and run node start.mjs once in a new directory.
 
@@ -612,6 +612,42 @@ attachment, patch scores and admissions on device. Inspect meritBytes,
 meritReadBytes and meritDispatches for scheduler costs on active passes.
 GPU merit.awards is empty because only totals return to the host.
 Use unlimited mode for a full-detail reference.
+
+## Phase 25 · Ember Pass
+
+Choose Ember Pass in Prime World, use templateWorld('pass') or run
+`mojulo-world ./ember create pass`. The approach is a Shrine-generated
+3.3 greybox. Sanctuary is a linked place with Mei and a return path.
+Only the approach has a detailed resident view.
+
+Learn signal from Ren. From the court move north twice, reach for the
+offering chest, slide east or west and walk to Sanctuary. The distance
+and obstruction checks use the same blocks that Iva sees. Return to Pass
+to inspect the cleared path. Save playable HTML carries the checkpoint.
+
+In Constitution choose a span, season and offering position. The generated
+recipe changes with these choices, local population and the entrance law.
+Changing its digest resets physical placement. Learned skills and turn
+history survive. In Studio, opening the generated recipe and applying a
+block draft replaces the generator with a local copy. The default has 246
+of 256 allowed blocks. The sky ornaments are stylized distant blocks.
+This is a hand-designed procedural grammar, not an inferred landscape.
+
+Under Frame changes choose Pin view, then turn, edit or move something
+and select Explain change. The same controls work in the Studio viewport
+and the portable player. This adapts Manifestation 25K's least-squares
+test to three simplified 120 × 62 renders at the current and two offset
+headings. Each candidate changes only the camera, physical arrangement
+or face colours. Stable addresses match surfaces. The leading candidate
+needs at least 35% explained error and a six-point margin. Scores can
+overlap. Unresolved results and ties never cause a world edit. Textures,
+shadows, artistic reference disagreement and external image fitting are
+outside this test. A pin lasts only within the open view and region.
+
+From a checkout, `node world/pass.test.mjs` exercises all twelve choices,
+the Studio worker, resident actions, diagnosis, reopening, and 3.3 recipe
+binding. The Harbour benchmark remains a separate fixed trace. No harbour
+hardware estimate applies to this larger scene.
 
 ## Phase 24 consolidation and hardware audit
 

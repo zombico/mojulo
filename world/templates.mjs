@@ -32,7 +32,14 @@ const reciprocal={
 const shrine={...harbour,shrine:{kind:'harbour-v1',at:'Quay',to:'Tower',
   water:'inlet',material:'cedar',cargo:'moored'}}
 export const shrineWorld=()=>templateWorld('shrine')
-const definitions={harbour,shrine,reciprocal,prime:primeWorld(),living:settlement,school,wharf,ferry,commons,market,workshop,inheritance}
+const pass={
+  regions:{Pass:'place',Sanctuary:'place'},links:[['Pass','Sanctuary']],resident:'Iva',
+  inhabitants:{Iva:{at:'Pass',has:[]},Ren:{at:'Pass',has:['signal']},Mei:{at:'Sanctuary',has:[]}},
+  capabilities:['signal'],teachers:[{from:'Ren',to:'Iva',skill:'signal'}],
+  laws:[{at:'Sanctuary',on:'enter',requires:'signal'}],edition:'long',
+  shrine:{kind:'pass-v1',at:'Pass',to:'Sanctuary',span:'high',season:'snow',offering:'crossing'}
+}
+const definitions={pass,harbour,shrine,reciprocal,prime:primeWorld(),living:settlement,school,wharf,ferry,commons,market,workshop,inheritance}
 export function templateWorld(name){
   if(!templateNames.includes(name)||!Object.hasOwn(definitions,name))throw Error('Unknown world template')
   return structuredClone(definitions[name])

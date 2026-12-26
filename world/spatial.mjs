@@ -7,6 +7,7 @@ export const eyePoint=(feet,body)=>[feet[0],feet[1],feet[2]+body.height*.91]
 const names=['Quay','Pier','Landing','Tower','Gallery','Lantern','Roof','Crate','Bollard','Lamp']
 function label(p,index){
   const b=p.blocks[index]
+  if(p.parts?.[index]==='pass-v1/offering')return 'Offering chest'
   if(p.parts?.[index]==='cargo')return 'Crate'
   return p.starter&&names[index]?names[index]:((b.tone||'floor')+' block '+(index+1))
 }

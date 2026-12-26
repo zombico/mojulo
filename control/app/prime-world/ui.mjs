@@ -51,7 +51,7 @@ textarea{height:380px;margin:12px 0}#view{margin:12px 0}#status{color:#436669}ma
 <section id="work" hidden>
 ${workshop}
 <div id="residentPanel">
-<div class="grid"><div><div class="viewport" id="viewport"><img id="frame" alt="Current harbour view">${viewport}<p id="nativeNote" role="status"></p></div>
+<div class="grid"><div><div class="viewport" id="viewport"><img id="frame" alt="Current world view">${viewport}<p id="nativeNote" role="status"></p></div>
 <div class="row" id="view"><label>Look toward <select id="focus"></select></label>
 <button id="switchView" hidden>Map</button><span id="gaze" hidden><button id="left">Left</button><button id="up">Up</button><button id="down">Down</button><button id="resetLook">Centre</button></span><button id="rotate">Rotate view</button><a id="download" download="prime-world.svg">Save frame</a><button id="portable">Browser checkpoint</button><button id="html">Save playable HTML</button></div>
 <small id="status"></small></div>
@@ -251,7 +251,7 @@ async function request(cmd,label){
     }
     if(cmd.op==='list'){
       choices('saves',['',...data.refs],'')
-      tell('Name a new harbour or choose a saved world. Each action saves automatically.')
+      tell('Name a new world or choose a saved world. Each action saves automatically.')
       return
     }
     if(cmd.op==='edit'&&current.revision===data.revision)label='No changes'

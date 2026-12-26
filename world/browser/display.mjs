@@ -3,7 +3,7 @@ import {surfaceWork} from '../render/manifestation.mjs'
 import {maintenanceEnabled,createShadowKnowledge,shadowContext} from '../render/shadow-knowledge.mjs'
 import {showCrossover} from './crossover-panel.mjs'
 import data from './stillwater.mjs'
-import {createProjection,createMaterials,cpuFrame,retainedCPU} from '../render/frame.mjs'
+import {explainViews,createProjection,createMaterials,cpuFrame,retainedCPU} from '../render/frame.mjs'
 import {openGPU,previewGPU} from '../render/webgpu.mjs'
 
 function paint(canvas,{w,h,rgb}){
@@ -40,6 +40,32 @@ export function display(el){
   const gas=()=>limit?.value==='adaptive'?'adaptive':limit?.value==='auto'?'auto':limit?.value&&limit.value!=='full'?Number(limit.value):Infinity
   let revision=0
   const knowledge=createShadowKnowledge()
+  const panel=el('reusePanel')
+  let pinned,diagnostic,compareViews
+  if(panel?.append&&globalThis.document?.createElement){
+    const pin=document.createElement('button'),compare=document.createElement('button')
+    diagnostic=document.createElement('p')
+    compareViews=compare
+    pin.type=compare.type='button'
+    pin.textContent='Pin view'
+    compare.textContent='Explain change'
+    compare.disabled=true
+    pin.onclick=()=>{
+      if(!last)return
+      pinned=last
+      compare.disabled=false
+      diagnostic.textContent='Pinned turn '+last.tick+'. Move, look around or edit the scene, then compare.'
+    }
+    compare.onclick=()=>{
+      if(!pinned||!last)return
+      const {decision,rank}=explainViews(pinned.packet,last.packet)
+      diagnostic.textContent='Three angles · '+decision+' · '+(rank.length?
+        rank.map(r=>r.family+' '+Math.round(r.gain*100)+'%').join(' / ')+
+          '. Each score measures how much of the RGB change that factor alone explains in simplified views.':
+        'No visible change in the simplified views.')
+    }
+    panel.append(pin,compare,diagnostic)
+  }
   // No forced idle timeout. A busy browser can defer work indefinitely.
   let timer,job,ready=false,summary=''
   const enabled=typeof globalThis.requestIdleCallback==='function'
@@ -272,9 +298,16 @@ export function display(el){
   async function show(session,options){
     interrupt()
     const token=++revision
+    const previousOwner=owner
     if(owner!==session){gpu?.invalidate();owner=session;cpu.invalidate('cold');project=createProjection()}
     const projection=await session.render({...options,project})
     if(token!==revision)return projection
+    if(pinned&&(previousOwner!==session||pinned.region!==projection.frame?.region||
+      pinned.scope!==projection.frame?.scope)){
+      pinned=null
+      compareViews.disabled=true
+      diagnostic.textContent=''
+    }
     last=projection.frame
     if(!last){
       inspect(null)
