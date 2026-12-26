@@ -1,0 +1,258 @@
+{
+  "repository": "zombico/mojulo",
+  "refs": {
+    "main": "33bfcca60649096c29784ab57d3e294a92470556",
+    "consolidated": "3b5bb47c0289d0801961b697beaaa907b059bd83",
+    "phase22": "cf6966c8f101eebbc55b3a1b73dfb6ad46e0f837"
+  },
+  "blobOrder": [
+    "main",
+    "consolidated",
+    "phase22"
+  ],
+  "blobs": {
+    "control/lib/mcp/tools/create-game.js": [
+      "315573bb0f1e5108300bb38fe8b4a585f658fcb6",
+      "9adb6db3a053ec6ba91947e5e97e4a42f54d16e8",
+      "9adb6db3a053ec6ba91947e5e97e4a42f54d16e8"
+    ],
+    "control/lib/mcp/tools/export-game.js": [
+      "7e27d82e267d89ad5aa1731405f155af7f7e20e2",
+      "1b22dff49c41f94a63b65be16ba092eb4050ecd1",
+      "1b22dff49c41f94a63b65be16ba092eb4050ecd1"
+    ],
+    "control/lib/graph/worlds/world-scene.js": [
+      "c31a80500fe5bf1f082fc89db903c3e5d3f673df",
+      "599696fb9dc432f34a681f06b65dc99bec2baad6",
+      "599696fb9dc432f34a681f06b65dc99bec2baad6"
+    ],
+    "control/lib/graph/scene/scene-three.js": [
+      "c1ada67f586166a2397efd8d4df1b9c3701ab21a",
+      "f78ed05ad1afa0e9382fe676b928bda9175f202a",
+      "f78ed05ad1afa0e9382fe676b928bda9175f202a"
+    ],
+    "control/app/api/sketches/[ref]/game/route.js": [
+      "1629659a1c935cac34b338e01e0adf0776a58680",
+      "1629659a1c935cac34b338e01e0adf0776a58680",
+      "1629659a1c935cac34b338e01e0adf0776a58680"
+    ],
+    "control/components/WorkshopHome.jsx": [
+      "be94a2b573b7d9911af4097cdba70c09c4e97337",
+      "be94a2b573b7d9911af4097cdba70c09c4e97337",
+      "4179482e165abdaa3765206dcda72a3a656c5dae"
+    ],
+    "control/app/page.jsx": [
+      "b107afe3669b926b9437e6019adfc5d67a0b8816",
+      "b107afe3669b926b9437e6019adfc5d67a0b8816",
+      "d9285deef95b250b5fc200d355c9dd462a91caef"
+    ],
+    "control/lib/graph/level/greybox-scene.js": [
+      "93ebc37a76b83f991c6816a8de5db8edd0868d5f",
+      "93ebc37a76b83f991c6816a8de5db8edd0868d5f",
+      "9312427ab706834c5e49ee2d36e4a3c6b13f2fdc"
+    ],
+    "control/lib/graph/scene/channels/controllable/index.js": [
+      "fcd1a2e82750004f81461dbbf833e6815dfccf0f",
+      "dde1840ea0691409287e769ab2bfed93a89f3456",
+      "dde1840ea0691409287e769ab2bfed93a89f3456"
+    ],
+    "control/lib/graph/controls/live-pads.js": [
+      null,
+      "662bcec8d28a7e21b387ce15392836487977967a",
+      "662bcec8d28a7e21b387ce15392836487977967a"
+    ],
+    "control/lib/graph/figures/rig-bake.js": [
+      "799cde91a7964916171ad94598f99bdaf7fa18a6",
+      "799cde91a7964916171ad94598f99bdaf7fa18a6",
+      "799cde91a7964916171ad94598f99bdaf7fa18a6"
+    ],
+    "control/lib/graph/game/level-contract.js": [
+      "74508405df4a8d1bf670a709ee5af1508fb750c7",
+      "74508405df4a8d1bf670a709ee5af1508fb750c7",
+      "74508405df4a8d1bf670a709ee5af1508fb750c7"
+    ],
+    "control/lib/graph/game/level-synth.js": [
+      "7c275f668e6eb9aba4deb3ae94e1942924dde746",
+      "7c275f668e6eb9aba4deb3ae94e1942924dde746",
+      "7c275f668e6eb9aba4deb3ae94e1942924dde746"
+    ],
+    "control/lib/graph/game/game-resolve.js": [
+      "88353f8eab3b2f2f9949c8a0494e0d63c097b665",
+      "88353f8eab3b2f2f9949c8a0494e0d63c097b665",
+      "88353f8eab3b2f2f9949c8a0494e0d63c097b665"
+    ],
+    "control/lib/graph/game/shell-for.js": [
+      "ced3105e4e9c7c040a5c3dbc5998639fa6de8b52",
+      "f54ec2bf22c677c9122cad8a174028c26f5ebece",
+      "f54ec2bf22c677c9122cad8a174028c26f5ebece"
+    ],
+    "control/lib/graph/game/game-audit.js": [
+      "704bc7327b62e3920e6c9e8780b69fa5ec3889d2",
+      "704bc7327b62e3920e6c9e8780b69fa5ec3889d2",
+      "704bc7327b62e3920e6c9e8780b69fa5ec3889d2"
+    ],
+    "control/lib/graph/gameworld/game-bodies.js": [
+      "7608b03ae95999890ae48f4843e8b6f12fadf821",
+      "7608b03ae95999890ae48f4843e8b6f12fadf821",
+      "7608b03ae95999890ae48f4843e8b6f12fadf821"
+    ],
+    "control/lib/graph/worlds/motion-vocabulary.js": [
+      "fcd7a7842a1f0f9ea0cb9acbac8a3233e0c9fd0a",
+      "fcd7a7842a1f0f9ea0cb9acbac8a3233e0c9fd0a",
+      "fcd7a7842a1f0f9ea0cb9acbac8a3233e0c9fd0a"
+    ],
+    "control/lib/graph/beats/beats-world.js": [
+      "c98904357c4b8fb3d45b3946b2a223fde687ee57",
+      "c98904357c4b8fb3d45b3946b2a223fde687ee57",
+      "c98904357c4b8fb3d45b3946b2a223fde687ee57"
+    ],
+    "control/lib/graph/worlds/controllable/compose.js": [
+      "14ccf9ed6a7a73be372f312deafca08aa3b7ba82",
+      "14ccf9ed6a7a73be372f312deafca08aa3b7ba82",
+      "14ccf9ed6a7a73be372f312deafca08aa3b7ba82"
+    ],
+    "control/lib/graph/worlds/controllable/core.js": [
+      "c14e31d6b75bb4868c0821688ea65981e186838a",
+      "a06d6a24a5bf3bed375e1b57b6ffd3b84bd53cd8",
+      "a06d6a24a5bf3bed375e1b57b6ffd3b84bd53cd8"
+    ],
+    "control/lib/graph/worlds/controllable/rules-basic.js": [
+      "2086ff3bda8557e133b532542c89df13774c7549",
+      "0b6d05210ea5df6a99dc9bfbdc21f8b326f90a17",
+      "0b6d05210ea5df6a99dc9bfbdc21f8b326f90a17"
+    ],
+    "control/lib/graph/worlds/controllable/gait.js": [
+      "3a55ef51e0b629fb56a7730e1d935e7fa74a7100",
+      "3a55ef51e0b629fb56a7730e1d935e7fa74a7100",
+      "3a55ef51e0b629fb56a7730e1d935e7fa74a7100"
+    ],
+    "control/lib/graph/worlds/controllable/heave.js": [
+      "501129b5390126fdce6620efcbdcf717da423771",
+      "501129b5390126fdce6620efcbdcf717da423771",
+      "501129b5390126fdce6620efcbdcf717da423771"
+    ],
+    "control/lib/graph/worlds/controllable/rupa.js": [
+      "1467c4b95c01ef4ed4cf53e84f759d239c0ae4dc",
+      "1467c4b95c01ef4ed4cf53e84f759d239c0ae4dc",
+      "1467c4b95c01ef4ed4cf53e84f759d239c0ae4dc"
+    ],
+    "control/lib/graph/worlds/controllable/world-clock.js": [
+      "d0e2aef7898196df797008508f4feb8b46a5d954",
+      "d0e2aef7898196df797008508f4feb8b46a5d954",
+      "d0e2aef7898196df797008508f4feb8b46a5d954"
+    ],
+    "control/lib/graph/worlds/controllable/rules-frame.js": [
+      "0f2b494f3739ac6bfde04f8b97d1eb2f07294998",
+      "b08916f6f82b5acabaf5ac7c0937610bff7cf988",
+      "b08916f6f82b5acabaf5ac7c0937610bff7cf988"
+    ],
+    "control/lib/graph/worlds/controllable/buster.js": [
+      "243cba04e516f9934c01bf3f0fb039bdf80a1514",
+      "243cba04e516f9934c01bf3f0fb039bdf80a1514",
+      "243cba04e516f9934c01bf3f0fb039bdf80a1514"
+    ],
+    "control/lib/graph/worlds/controllable/style.js": [
+      "cc13dfb3ee683cb0c9c483edefa19aa162fd3cd4",
+      "cc13dfb3ee683cb0c9c483edefa19aa162fd3cd4",
+      "cc13dfb3ee683cb0c9c483edefa19aa162fd3cd4"
+    ],
+    "control/lib/graph/worlds/controllable/alert.js": [
+      "a62f96a04377393056132773116280c988282644",
+      "a62f96a04377393056132773116280c988282644",
+      "a62f96a04377393056132773116280c988282644"
+    ],
+    "control/lib/graph/worlds/controllable/mind.js": [
+      "aa4b551dfb7397c53164e8178dbead6cfc209fcc",
+      "aa4b551dfb7397c53164e8178dbead6cfc209fcc",
+      "aa4b551dfb7397c53164e8178dbead6cfc209fcc"
+    ],
+    "control/lib/graph/worlds/controllable/carry.js": [
+      "68364e51f46ed1d93bcc6c2631fcfcd1c3e55506",
+      "b64aa1d9b1adeb1acb1372f1daece97178c73cfb",
+      "b64aa1d9b1adeb1acb1372f1daece97178c73cfb"
+    ],
+    "control/lib/graph/worlds/controllable/rules-platform.js": [
+      "aa7dcead4db1c0842a462eedca9b975e9f5dbc68",
+      "44c942bda58e204fcc17fd5c5ae522b7c2ba71be",
+      "44c942bda58e204fcc17fd5c5ae522b7c2ba71be"
+    ],
+    "control/lib/graph/worlds/controllable/rules-hover.js": [
+      "268658650a6cb0f401f28cecf1d639ea29708863",
+      "268658650a6cb0f401f28cecf1d639ea29708863",
+      "268658650a6cb0f401f28cecf1d639ea29708863"
+    ]
+  },
+  "sincePhase15": {
+    "base": "e124e0b643257273b6b828588bbf9bae9f85e03d",
+    "paths": [
+      "control/app/api/sketches/[ref]/world/route.js",
+      "control/app/library/library-body.jsx",
+      "control/app/prime-world/creator-ui.mjs",
+      "control/app/prime-world/creator.mjs",
+      "control/app/prime-world/route.js",
+      "control/app/prime-world/ui.mjs",
+      "control/changelog/1226/1225/prime-agency.md",
+      "control/changelog/1226/1225/prime-creator.md",
+      "control/changelog/1226/1225/prime-effort.md",
+      "control/changelog/1226/1225/prime-eyes.md",
+      "control/changelog/1226/1225/prime-interaction.md",
+      "control/changelog/1226/1225/prime-spatial.md",
+      "control/changelog/1226/1225/prime-world-recipes.md",
+      "control/components/LibraryBrowser.jsx",
+      "control/lib/graph/level/greybox-scene.js",
+      "control/lib/mcp/tools/prime-world.js",
+      "control/lib/mcp/tools/sketch-mint.js",
+      "control/lib/prime-world/agent.mjs",
+      "control/lib/prime-world/recipes.mjs",
+      "control/lib/prime-world/revision.mjs",
+      "control/lib/world/catalogue.mjs",
+      "packages/world-runtime/README.md",
+      "packages/world-runtime/cli.test.mjs",
+      "packages/world-runtime/pack.mjs",
+      "packages/world-runtime/package.template.json",
+      "world/README.md",
+      "world/agency.mjs",
+      "world/agency.test.mjs",
+      "world/agents.test.mjs",
+      "world/attention.mjs",
+      "world/audit.mjs",
+      "world/browser/build.mjs",
+      "world/browser/client.mjs",
+      "world/browser/index.html",
+      "world/browser/runtime.mjs",
+      "world/browser/standalone.test.mjs",
+      "world/checkpoint.mjs",
+      "world/cli.mjs",
+      "world/constitution.mjs",
+      "world/cooperation.test.mjs",
+      "world/cosmos.mjs",
+      "world/creator.test.mjs",
+      "world/detailed-harbour.json",
+      "world/earth.mjs",
+      "world/eyes.mjs",
+      "world/eyes.test.mjs",
+      "world/harbour-recipe.json",
+      "world/host.mjs",
+      "world/index.mjs",
+      "world/indra.mjs",
+      "world/interaction.test.mjs",
+      "world/manifest.mjs",
+      "world/pixels.mjs",
+      "world/recipe-node.mjs",
+      "world/recipes.mjs",
+      "world/recipes.test.mjs",
+      "world/restore.mjs",
+      "world/scene.mjs",
+      "world/sky.mjs",
+      "world/spatial.mjs",
+      "world/spatial.test.mjs",
+      "world/stand.mjs",
+      "world/store.mjs",
+      "world/studio.mjs",
+      "world/studio.test.mjs",
+      "world/templates.mjs",
+      "world/turn.mjs",
+      "world/verify.mjs"
+    ]
+  }
+}
