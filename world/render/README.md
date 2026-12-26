@@ -1,5 +1,38 @@
 # Mojulo native rendering · Studio and player
 
+## Phase 24L · Hardware validation and crossover measurement
+
+Choose **Harbour benchmark** in Studio or in a standalone export, keep the tab visible and select **Run hardware test**. The benchmark creates a separate viewer, builds independent frames and never touches the player's checkpoint. Run on the device being evaluated. **Save JSON** exports the raw pairs, settings, device classification, validation and any timestamp diagnostics. A hidden tab or device loss interrupts the sweep. Software and unidentified adapters cannot establish a hardware crossover.
+
+### What is being compared
+
+The control is the native full-detail path with observation reuse, shadow caching and local repairs. The treatment uses the same renderer and a fixed numeric detail budget, including visibility, ranking and grant costs. Automatic bypass is intentionally disabled for the test. This comparison isolates the incremental merit scheduler. It does not measure the benefit of the entire native renderer against a separate engine.
+
+Each level adds five boxes per cargo bay on either side of the original lane. The nested levels have 68, 108, 168, 268 and 388 boxes. The four 1200 × 620 packets show Iva holding the crate, sliding it east, stepping north and turning 30°. The reference fixture is tested against a real replay. Scene generation is outside the clock. This sweep varies local geometry and shadow complexity, holding resolution, field and camera path constant.
+
+One warm-up per path precedes six, ten or twenty paired trials per level. The first path alternates. Each arm resets viewer history but retains the device and allocations. A WebGPU queue fence follows every draw on both paths. Motion time ends after the turn. Total time includes subsequent still passes until the visible detail debt reaches zero. Neither interval includes validation image readback. This measures serialized latency, including host work, merit counter readback and submitted GPU work, without waiting for monitor refresh. Separate cold diagnostic probes with timestamp queries measure GPU decision, gated render and control render times per view. Probe times do not determine the crossover.
+
+### Decision rule and safeguards
+
+- Within each pair, divide scheduled time by control time. Require the median ratio to be strictly below 0.80 and at least 80% of pairs to finish faster. Default six pairs require five wins. This is a screening rule, not a confidence interval.
+- Every settled image must equal its full-detail counterpart byte for byte. The control must also repeat exactly. Compare the warm control against the cold CPU reference, allowing mean absolute channel error up to 3 of 255 and at most 5% of pixels with any channel off by more than 8.
+- Require a passing level and all larger tested levels to pass, with at least one larger confirmation. A win only at 388 boxes is inconclusive. Report a sampled bracket rather than interpolating an exact threshold. The primary hardware result also requires all levels to be valid and the adapter to be identified as hardware.
+- Motion and settled results are separate. A motion-only win can involve temporarily reduced material detail. Neither result silently retunes production settings. Recheck at other budgets and resolutions before generalizing beyond this trace.
+
+### CPU control, 512 gas per pass
+
+Median elapsed milliseconds across six pairs per level on Node 24.24.0, Linux, AMD EPYC 9V74. The timing host is shared. All 30 settled images matched. Scheduling won no pairs for motion or for total latency. This CPU control cannot identify a WebGPU threshold.
+
+| Boxes | Faces | Final shadow polygons | Full | Scheduled motion | Scheduled total |
+|---:|---:|---:|---:|---:|---:|
+| 68 | 340 | 465 | 828 | 1,328 | 1,503 |
+| 108 | 540 | 886 | 1,003 | 1,573 | 1,883 |
+| 168 | 840 | 1,899 | 1,112 | 1,748 | 2,147 |
+| 268 | 1,340 | 3,853 | 1,319 | 2,033 | 2,741 |
+| 388 | 1,940 | 6,379 | 1,492 | 2,434 | 3,389 |
+
+Run `node world/render/crossover.test.mjs` for the test fixture and decision checks. For a fresh CPU sweep with the baked native field, run `node world/render/crossover-cpu.mjs /path/to/field24576.bin > report.json`. WebGPU command tests use injected timestamps. Physical adapter timings must come from the browser runner.
+
 ## Phase 24K · GPU-resident merit and expenditure control
 
 Select **Automatic · measured** in **Frame changes**. The Studio and browser player start in this mode. Explicit budgets still set hard limits even if the measurement would favour full detail. The library retains unlimited as the default. Pass `{gas:'auto'}` to opt in.

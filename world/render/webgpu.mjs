@@ -286,7 +286,7 @@ export async function openGPU(canvas,materials,onLoss,gpu=globalThis.navigator?.
     const setupBytes=textures.reduce((n,t)=>n+t.bytes.byteLength,0)
     let prior,vertices,indexBuffer,selection,indexCapacity=0,boxes=[],epoch=0,applied=0,tail=Promise.resolve()
     function invalidate(){epoch++}
-    async function execute(frame,readback,generation,request){
+    async function execute(frame,readback,generation,request,diagnostic){
       if(closed)throw Error('Renderer closed')
       const {width,height,camera,clear}=packLens(frame)
       const {packet}=frame,{faces}=packet,n=faces.length
@@ -299,7 +299,8 @@ export async function openGPU(canvas,materials,onLoss,gpu=globalThis.navigator?.
         uploads.some(Boolean)?'materials':undefined
       const change=changes(prior,frame,reason,true)
       const automatic=request==='auto'
-      const probe=automatic&&timed&&!calibration&&change.reason!=='unchanged'&&n>0
+      const probe=timed&&n>0&&change.reason!=='unchanged'&&
+        (diagnostic||automatic&&!calibration)
       const gas=automatic?(probe||calibration?.keep?1024:Infinity):request
       const {delta,merit,still}=budget.plan(change,gas,width,height,!old||reason==='invalidated'||
         uploads.some(Boolean)||prior.scope!==frame.scope||prior.region!==frame.region)
@@ -446,7 +447,10 @@ export async function openGPU(canvas,materials,onLoss,gpu=globalThis.navigator?.
         if(delta.redraw&&gas!==Infinity){
           const {report,timing}=await budget.read(gas)
           stats.merit=report
-          if(timing)calibration=timing
+          if(timing){
+            if(diagnostic)stats.probe=timing
+            else calibration=timing
+          }
         }
         if(automatic)stats.control={timed,probe,calibration,policy:gas===Infinity?'bypass':'resident'}
         prior=frame
@@ -474,15 +478,22 @@ export async function openGPU(canvas,materials,onLoss,gpu=globalThis.navigator?.
         throw e
       }finally{copy?.destroy()}
     }
-    async function draw(frame,readback=false,{gas=Infinity}={}){
+    async function draw(frame,readback=false,{gas=Infinity,probe=false}={}){
+      if(probe&&(!timed||gas==='auto'||gas===Infinity))throw Error('Probe requires timestamps and a numeric budget')
       if(gas!=='auto')checkGas(gas)
       if(closed)throw Error('Renderer closed')
       validateFrame(frame)
       const saved={...snapshot(frame),version:frame.version},generation=epoch
-      const job=tail.then(()=>execute(saved,readback,generation,gas))
+      const job=tail.then(()=>execute(saved,readback,generation,gas,probe))
       tail=job.catch(()=>{})
       return job
     }
-    return {draw,close,invalidate}
+    const info=adapter.info??{}
+    const adapterInfo={vendor:info.vendor,architecture:info.architecture,device:info.device,
+      description:info.description,isFallbackAdapter:info.isFallbackAdapter??adapter.isFallbackAdapter}
+    return {draw,close,invalidate,timed,adapterInfo,async drain(){
+      await device.queue.onSubmittedWorkDone()
+      if(closed)throw Error('Device lost during measurement')
+    }}
   }catch(e){close();throw e}
 }

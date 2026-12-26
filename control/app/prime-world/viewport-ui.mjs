@@ -5,7 +5,7 @@ export const viewport=String.raw`
   <canvas id="cpuCanvas" width="1200" height="620" aria-label="Mojulo CPU view" hidden></canvas>
   <canvas id="gpuCanvas" width="1200" height="620" aria-label="Mojulo WebGPU view" hidden></canvas>
   <div class="row"><small id="backend"></small>
-    <button id="compareCPU" hidden>Compare with CPU</button>
+    <button id="benchmark" type="button">Harbour benchmark</button><button id="compareCPU" hidden>Compare with CPU</button>
     <button id="capture">Save viewport PNG</button></div>
 <details id="reusePanel" hidden><summary>Frame changes</summary>
 <div class="row"><label>Detail gas per pass <select id="gasLimit"><option value="auto" selected>Automatic · measured</option><option value="1024">1,024</option><option value="512">512</option><option value="256">256</option><option value="0">0 · Hold</option><option value="full">Unlimited</option></select></label>
@@ -16,7 +16,7 @@ export const viewport=String.raw`
 
 export const viewportScript=String.raw`
 let serial=0,queue=Promise.resolve(),engine,orbit=0,zoom=1,framed=false
-const nativeIDs={gasLimit:'gasLimit',autoDetail:'autoDetail',refineDetail:'refineDetail',reuseLog:'reuseLog',reusePanel:'reusePanel',backend:'backend',frame:'cpuCanvas',gpu:'gpuCanvas',compare:'compareCPU'}
+const nativeIDs={benchmark:'benchmark',gasLimit:'gasLimit',autoDetail:'autoDetail',refineDetail:'refineDetail',reuseLog:'reuseLog',reusePanel:'reusePanel',backend:'backend',frame:'cpuCanvas',gpu:'gpuCanvas',compare:'compareCPU'}
 async function loadEngine(){
   const [{display},{studioProjection}]=await Promise.all([
     import('/prime-world?native=world/browser/display.mjs'),

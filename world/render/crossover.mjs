@@ -1,0 +1,176 @@
+// Reproducible renderer experiment. No live world handles or in-game spending.
+import {studioProjection,cpuFrame,retainedCPU} from './frame.mjs'
+import {openGPU} from './webgpu.mjs'
+import {layoutFor} from './resident-merit.mjs'
+import harbour from '../harbour.json' with {type:'json'}
+import {manifestHarbour,harbourParts} from '../shrine.mjs'
+import {residentCamera} from '../eyes.mjs'
+
+export const levels=Object.freeze([0,8,20,40,64])
+export function harbourTrace(bays){
+  if(!levels.includes(bays))throw Error('Unsupported harbour size')
+  // Pin the reference intent without loading unrelated Studio templates.
+  const seed={...harbour,shrine:{kind:'harbour-v1',at:'Quay',to:'Tower',
+    water:'inlet',material:'cedar',cargo:'unloading'}}
+  const {blocks,background}=manifestHarbour(seed).manifest,parts=harbourParts(seed)
+  // Nested additions to both sides. The original pier and walking lane stay clear.
+  for(let i=0;i<bays;i++){
+    const side=i%2?1:-1,j=i>>1
+    const x=side*(2.05+.86*Math.floor(j/8)),y=.05+.54*((j*3)%8)
+    const h=.35+((j*7)%5)*.16
+    function add(name,dx,z,size,paint,tone){
+      parts.push('berth/'+i+'/'+name)
+      blocks.push({at:[x+dx,y,z],size,paint,tone})
+    }
+    add('deck',0,-1.04,[.85,.53,1.04],'#80573b','floor')
+    add('load',0,0,[.68,.45,h],i%3?'#327584':'#c69054','prop')
+    add('lid',0,h,[.72,.48,.045],'#d3b17b','floor')
+    for(const dx of [-.22,.22])add('strap'+dx,dx,0,[.048,.47,h+.06],'#3c4447','edge')
+  }
+  const project=studioProjection()
+  return [[-1,0,0],[-1,0,.85],[0,0,.85],[0,30,.85]].map(([y,angle,x],i)=>{
+    const camera=residentCamera({position:[0,y,0],body:{height:1.7},paths:[]},undefined,angle,-28)
+    const scene=structuredClone(blocks)
+    scene[3].at[0]=x
+    return project({blocks:scene,parts,background,camera,tick:i+3,region:'Quay',digest:'bench-'+bays})
+  })
+}
+
+const median=values=>{
+  const a=values.slice().sort((x,y)=>x-y),m=a.length>>1
+  return a.length%2?a[m]:(a[m-1]+a[m])/2
+}
+export function comparison(pairs,key='totalMs'){
+  if(!pairs.length||pairs.some(p=>![p.full[key],p.limited[key]].every(t=>Number.isFinite(t)&&t>0)))
+    throw Error('Invalid timing sample')
+  const ratios=pairs.map(p=>p.limited[key]/p.full[key])
+  const ratio=median(ratios),wins=ratios.filter(x=>x<1).length
+  return {full:median(pairs.map(p=>p.full[key])),limited:median(pairs.map(p=>p.limited[key])),
+    ratio,wins,pass:pairs.length>=6&&wins>=Math.ceil(.8*pairs.length)&&ratio<.8}
+}
+// Require confirmation at every heavier level. A last-point win is inconclusive.
+export function threshold(rows,key='total'){
+  if(rows.length!==levels.length||rows.some((r,i)=>r.bays!==levels[i]))return null
+  const i=rows.findIndex((_,j)=>j<rows.length-1&&rows.slice(j).every(r=>r.valid&&r[key].pass))
+  return i===-1?null:{aboveBoxes:rows[i-1]?.boxes??null,firstBoxes:rows[i].boxes}
+}
+export function compareImage(a,b){
+  if(a.w!==b.w||a.h!==b.h||a.rgb.length!==b.rgb.length||a.rgb.length!==(a.w*3+1)*a.h)
+    throw Error('Invalid image dimensions')
+  let changed=0,sum=0,bad=0
+  for(let y=0,k=0;y<a.h;y++){
+    k++
+    for(let x=0;x<a.w;x++){
+      let peak=0
+      for(let c=0;c<3;c++,k++){
+        const d=Math.abs(a.rgb[k]-b.rgb[k])
+        sum+=d
+        peak=Math.max(peak,d)
+      }
+      if(peak)changed++
+      if(peak>8)bad++
+    }
+  }
+  return {changed,mean:sum/(3*a.w*a.h),badFraction:bad/(a.w*a.h)}
+}
+
+export function adapterType(info){
+  if(info?.isFallbackAdapter||/swiftshader|llvmpipe|lavapipe|software|warp\b/i.test(
+    [info?.vendor,info?.architecture,info?.description,info?.device].join(' ')))return 'software'
+  if(info?.isFallbackAdapter===false&&(info.vendor||info.architecture||info.description))return 'hardware'
+  return 'unverified'
+}
+
+// A pair uses the same prepared packets, one viewer and cleared history per arm.
+// A queue fence is included for BOTH arms. Image readback follows timing.
+export async function runCrossover({materials,canvas,backend='webgpu',pairs=6,gas=512,
+    signal,progress=()=>{},yieldFrame=async()=>{},visible=()=>true}={}){
+  if(!['webgpu','cpu'].includes(backend)||!Number.isInteger(pairs)||pairs<6||pairs>30||pairs%2||
+    ![256,512,1024].includes(gas))throw Error('Choose an even 6–30 pairs and 256, 512 or 1024 gas')
+  const cpu=backend==='cpu'
+  let lost
+  const renderer=cpu?retainedCPU():await openGPU(canvas,materials,msg=>{lost=msg})
+  const check=()=>{
+    signal?.throwIfAborted()
+    if(lost)throw Error(lost)
+    if(!visible())throw Error('Interrupted by a hidden tab. Keep the benchmark visible.')
+  }
+  const rows=[],adapter=renderer.adapterInfo
+  const result={schema:'mojulo.crossover/1',backend,adapter,device:cpu?'cpu':adapterType(adapter),
+    timestampQueries:!!renderer.timed,pairs,gas,resolution:[1200,620],views:['hold','slide','step','turn'],
+    started:new Date().toISOString(),rows}
+  try{
+    for(const bays of levels){
+      check()
+      progress({rows,bays,phase:'building',pairs})
+      await yieldFrame()
+      const frames=harbourTrace(bays),last=frames.at(-1)
+      const samples=[]
+      const row={bays,boxes:last.packet.slots.length,faces:last.packet.faces.length,
+        patches:layoutFor(last.packet.faces).total,shadows:last.illumination.shadows,samples}
+      async function arm(limited){
+        check()
+        renderer.invalidate()
+        const options={gas:limited?gas:Infinity}
+        const start=performance.now()
+        let image,merit,passes=0,spent=0,meritBytes=0
+        const draw=async frame=>{
+          check()
+          image=cpu?renderer.draw(frame,materials,options):await renderer.draw(frame,false,options)
+          merit=image.merit
+          if(!cpu)await renderer.drain()
+          if(limited&&(!merit||merit.spent>gas||merit.spent<0))throw Error('Unexpected grant count')
+          spent+=merit?.spent??0
+          meritBytes+=(image.meritBytes??0)+(image.meritReadBytes??0)
+        }
+        for(const f of frames)await draw(f)
+        const motionMs=performance.now()-start
+        const waiting=merit?.deferred??0
+        while(merit?.deferred){
+          const debt=merit.deferred
+          await draw(last)
+          if(++passes>Math.ceil(waiting/gas)||merit.deferred!==debt-merit.spent)
+            throw Error('Refinement failed to converge')
+        }
+        const totalMs=performance.now()-start
+        check()
+        const final=cpu?image:await renderer.draw(last,true,options)
+        return {final,metrics:{motionMs,totalMs,waiting,passes,spent,meritBytes}}
+      }
+      const warm=await arm(false)
+      const reference=cpuFrame(last,materials)
+      row.reference=compareImage(reference,warm.final)
+      const settled=await arm(true)
+      row.warmMismatch=compareImage(warm.final,settled.final).changed
+      row.valid=row.warmMismatch===0&&row.reference.mean<=3&&row.reference.badFraction<=.05
+      for(let i=0;i<pairs;i++){
+        progress({rows,bays,phase:'sampling',pair:i+1,pairs})
+        await yieldFrame()
+        const reverse=!!(i%2)
+        const a=await arm(reverse),b=await arm(!reverse)
+        const full=reverse?b:a,limited=reverse?a:b
+        const mismatch=compareImage(full.final,limited.final).changed
+        if(mismatch||compareImage(warm.final,full.final).changed)row.valid=false
+        samples.push({first:reverse?'limited':'full',full:full.metrics,limited:limited.metrics,mismatch})
+      }
+      row.motion=comparison(samples,'motionMs')
+      row.total=comparison(samples)
+      // Independent diagnostics, never used as the clock for the paired trials.
+      if(renderer.timed){
+        row.probes=[]
+        for(const frame of frames){
+          check()
+          renderer.invalidate()
+          const stats=await renderer.draw(frame,false,{gas,probe:true})
+          row.probes.push(stats.probe)
+        }
+      }
+      rows.push(row)
+    }
+    check()
+    result.motion=threshold(rows,'motion')
+    result.settled=threshold(rows)
+    result.hardwareCrossover=result.device==='hardware'&&rows.every(r=>r.valid)?result.settled:null
+    return result
+  }finally{renderer.close?.()}
+}

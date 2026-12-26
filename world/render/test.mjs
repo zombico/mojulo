@@ -133,7 +133,7 @@ try{
     queue:{writeTexture:(_,b)=>log.push(b.byteLength),writeBuffer(buffer,offset,values){
       buffer.data.set(new Uint8Array(values.buffer,values.byteOffset,values.byteLength),offset)
       writes.push({buffer,offset,length:values.byteLength})
-    },submit:()=>log.push('submit')},
+    },submit:()=>log.push('submit'),onSubmittedWorkDone:async()=>{}},
     destroy:()=>log.push('destroy')}
   const gpu={requestAdapter:async()=>({requestDevice:async()=>device}),getPreferredCanvasFormat:()=> 'bgra8unorm'}
   const canvas={getContext:()=>({configure(){},unconfigure(){},getCurrentTexture:resource})}
@@ -302,6 +302,13 @@ try{
   assert.equal(cheap.control.policy,'bypass')
   assert.equal(cheap.meritBytes,0)
   assert.equal(cheap.mode,'full')
+  measured.invalidate()
+  const diagnostic=await measured.draw(next,false,{gas:1024,probe:true})
+  assert.equal(diagnostic.probe.full,15)
+  assert.equal(diagnostic.probe.decision,9)
+  assert.equal(diagnostic.probe.render,14)
+  await measured.drain()
+  await assert.rejects(renderer.draw(next,false,{gas:512,probe:true}),/timestamps/)
   measured.close()
   await assert.rejects(renderer.draw(next,false,{gas:-1}),/budget/)
   lost.resolve({message:'test loss'})

@@ -1,3 +1,4 @@
+import {showCrossover} from './crossover-panel.mjs'
 import data from './stillwater.mjs'
 import {createProjection,createMaterials,cpuFrame,retainedCPU} from '../render/frame.mjs'
 import {openGPU,previewGPU} from '../render/webgpu.mjs'
@@ -21,6 +22,8 @@ export function display(el){
   const limit=el('gasLimit'),auto=el('autoDetail'),refine=el('refineDetail')
   const gas=()=>limit?.value==='auto'?'auto':limit?.value&&limit.value!=='full'?Number(limit.value):Infinity
   let revision=0
+  const benchmark=el('benchmark')
+  if(benchmark)benchmark.onclick=()=>{++revision;showCrossover()}
   function schedule(merit){
     if(refine)refine.disabled=!merit?.deferred||gas()===0
     if(!merit?.deferred||!auto?.checked||!gas())return

@@ -91,6 +91,7 @@ if(!vm.SourceTextModule){
     await click('design')
     await click('detailedHarbour')
     assert.equal(nodes.live.src,'about:blank')
+    assert.equal(typeof nodes.benchmark.onclick,'function')
     assert.match(nodes.backend.textContent,/CPU/)
     const overview=hash()
     record('draft')

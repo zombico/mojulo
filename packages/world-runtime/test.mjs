@@ -20,6 +20,8 @@ try {
       import assert from 'node:assert/strict'
       import {createWorld,openWorld,primeWorld,harbourWorld,constitute,version} from '@mojulo/world-runtime'
       import {createProjection,version as frameVersion} from '@mojulo/world-runtime/render'
+      import {runCrossover} from '@mojulo/world-runtime/crossover'
+      assert.equal(typeof runCrossover,'function')
       import {openGPU} from '@mojulo/world-runtime/webgpu'
       assert.equal(typeof openGPU,'function')
       assert.equal(typeof createProjection(),'function')

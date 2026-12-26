@@ -1,0 +1,123 @@
+import {runCrossover,levels} from '../render/crossover.mjs'
+import {createMaterials} from '../render/frame.mjs'
+import data from './stillwater.mjs'
+
+const markup=`
+<style>
+.mjSweep{width:min(950px,96vw);max-height:94vh;overflow:auto;background:#0b1c24;border:1px solid #48727a;border-radius:16px;color:#edf6f1;font:15px/1.55 system-ui;padding:clamp(15px,3vw,35px)}
+.mjSweep::backdrop{background:#030e15db}
+.mjSweep h2{font:normal clamp(28px,4vw,42px) Georgia;margin:9px 0}
+.mjSweep p{color:#b0cbd1;margin:10px 0 15px}
+.mjSweep .bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.mjSweep button,.mjSweep select{border:1px solid #46717a;border-radius:7px;padding:9px 13px;background:#15303c;color:inherit;font:inherit;cursor:pointer}
+.mjSweep button.go{background:#98e4ce;color:#082c2a;font-weight:650}
+.mjSweep button:disabled{opacity:.45;cursor:default}
+.mjSweep small,.mjSweep label{color:#a0ddce;font:600 13px/1.6 monospace}
+.mjSweep table{width:100%;font-variant-numeric:tabular-nums;border-collapse:collapse;font-size:14px}
+.mjSweep th,.mjSweep td{text-align:right;padding:9px 7px;border-bottom:1px solid #294955;white-space:nowrap}
+.mjSweep th:first-child,.mjSweep td:first-child{text-align:left}
+.mjSweep th{color:#a0c3ce;font-size:12px}
+.mjSweep canvas{display:block;width:100%;height:auto;max-height:28vh;object-fit:contain;margin:16px auto;background:#071820;border-radius:7px}
+.mjSweep [hidden]{display:none}
+.mjSweep [role=status]{border-left:3px solid #ffbf76;background:#142e39;padding:12px;margin:16px 0;color:#fff2d7}
+</style>
+<div class="bar"><small style="flex:1">MOJULO &nbsp; / &nbsp; 24L &nbsp; · &nbsp; WEBGPU</small><button data-x="close">Close</button></div>
+<h2 id="sweepTitle">Harbour crossover</h2>
+<p>Replay Iva’s slide, step and turn at five levels of detail. Each run includes the time to finish the last view. The benchmark has its own renderer and leaves your world untouched.</p>
+<div class="bar">
+<label>Gas per pass <select data-x="gas"><option>256</option><option selected>512</option><option>1024</option></select></label>
+<label>Pairs per level <select data-x="pairs"><option>6</option><option>10</option><option>20</option></select></label>
+<button class="go" data-x="run">Run hardware test</button><button data-x="stop" hidden>Stop</button>
+<button data-x="save" disabled>Save JSON</button></div>
+<div role="status" data-x="message">Keep this tab visible. The test may take several minutes. Results stay on this device.</div>
+<canvas hidden data-x="view" width="1200" height="620" aria-label="Isolated harbour replay"></canvas>
+<div style="overflow:auto"><table><thead><tr><th>Boxes</th><th>Faces</th><th>Full ms</th><th>Scheduled ms</th><th>Time saved</th><th>Wins</th><th>Parity</th></tr></thead><tbody data-x="body"></tbody></table></div>
+<p data-x="diagnostic"></p>
+<small>PASS RULE</small>
+<p>Median paired time must drop by more than 20%, with wins in at least 80% of pairs and a matching final image. The improvement must hold at all higher levels, including at least one confirmation.</p>
+<p>Times cover the four views and final refinement, including GPU queue completion. Save the individual trials, motion-only results, adapter details and available GPU timestamps as JSON.</p>`
+
+export function showCrossover(){
+  const dialog=document.createElement('dialog')
+  dialog.className='mjSweep'
+  dialog.innerHTML=markup
+  dialog.setAttribute('aria-labelledby','sweepTitle')
+  const el=k=>dialog.querySelector('[data-x="'+k+'"]')
+  const status=text=>{el('message').textContent=text}
+  let controller,report
+  const stop=()=>controller?.abort()
+  const hidden=()=>{if(document.hidden)stop()}
+  function table(rows){
+    el('body').replaceChildren()
+    for(const bays of levels){
+      const r=rows.find(row=>row.bays===bays)
+      const tr=document.createElement('tr'),boxes=68+5*bays
+      const values=r?[r.total.full.toFixed(1),r.total.limited.toFixed(1),
+        ((1-r.total.ratio)*100).toFixed(1)+'%',r.total.wins+'/'+r.samples.length,r.valid?'Match':'Failed']:['—','—','—','—','—']
+      for(const v of [boxes,boxes*5,...values]){
+        const td=document.createElement('td')
+        td.textContent=v
+        tr.append(td)
+      }
+      if(r)tr.style.color=r.valid&&r.total.pass?'#94f0d1':'#ffcc98'
+      el('body').append(tr)
+    }
+  }
+  el('close').onclick=()=>dialog.close()
+  el('stop').onclick=stop
+  dialog.onclose=()=>{stop();dialog.remove()}
+  el('save').onclick=()=>{
+    if(!report)return
+    const link=document.createElement('a')
+    link.href=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}))
+    link.download='Mojulo-24L-'+report.device+'-'+report.gas+'.json'
+    link.click()
+    setTimeout(()=>URL.revokeObjectURL(link.href),30000)
+  }
+  el('run').onclick=async()=>{
+    controller=new AbortController()
+    document.addEventListener('visibilitychange',hidden)
+    report=null
+    el('save').disabled=true
+    el('diagnostic').textContent=''
+    for(const k of ['gas','pairs','run'])el(k).disabled=true
+    el('stop').hidden=false
+    el('view').hidden=false
+    table([])
+    status('Checking the WebGPU adapter…')
+    try{
+      const materials=createMaterials(Uint8Array.from(atob(data),c=>c.charCodeAt(0)))
+      report=await runCrossover({materials,canvas:el('view'),gas:Number(el('gas').value),
+        pairs:Number(el('pairs').value),signal:controller.signal,visible:()=>!document.hidden,
+        yieldFrame:()=>new Promise(resolve=>setTimeout(resolve,24)),
+        progress({rows,bays,phase,pair,pairs}){
+          table(rows)
+          status((68+5*bays)+' boxes · '+(phase==='building'?'preparing and validating':'pair '+pair+' of '+pairs))
+        }})
+      table(report.rows)
+      const t=report.hardwareCrossover
+      const verdict=report.device!=='hardware'?'Adapter is '+report.device+'. No hardware conclusion.':
+        report.rows.some(r=>!r.valid)?'Image validation failed. Inspect the exported results.':
+        t?(t.aboveBoxes?'Crossover above '+t.aboveBoxes+' boxes, confirmed from '+t.firstBoxes+' boxes.':'Already ahead at the smallest level tested.'):
+        'No sustained crossover through 388 boxes.'
+      status(verdict)
+      const a=report.adapter
+      el('diagnostic').textContent=[a.vendor,a.architecture,a.description,
+        report.timestampQueries?'GPU probes recorded':'Queue timing only'].filter(Boolean).join(' · ')
+      el('save').disabled=false
+    }catch(e){
+      status(controller.signal.aborted?'Stopped. No crossover recorded.':'Test unavailable. '+e.message+' No hardware result was recorded.')
+    }finally{
+      document.removeEventListener('visibilitychange',hidden)
+      el('stop').hidden=true
+      for(const k of ['gas','pairs','run'])el(k).disabled=false
+    }
+  }
+  table([])
+  document.body.append(dialog)
+  dialog.showModal()
+  if(!navigator.gpu){
+    status('WebGPU is unavailable here. Open this file in a WebGPU-enabled browser on the device you want to measure.')
+    el('run').disabled=true
+  }
+}

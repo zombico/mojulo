@@ -4,7 +4,7 @@ An ESM library for trusted local Node.js applications. Requires Node 24 or later
 
 Install the local archive from your project directory.
 
-    npm install --offline ./mojulo-world-runtime-4.0.0-alpha.27.tgz
+    npm install --offline ./mojulo-world-runtime-4.0.0-alpha.28.tgz
 
 Save this example as start.mjs and run node start.mjs once in a new directory.
 
@@ -612,3 +612,26 @@ attachment, patch scores and admissions on device. Inspect meritBytes,
 meritReadBytes and meritDispatches for scheduler costs on active passes.
 GPU merit.awards is empty because only totals return to the host.
 Use unlimited mode for a full-detail reference.
+
+## Phase 24L · Harbour crossover
+
+The Studio and browser player include **Harbour benchmark**. For a
+separate browser canvas and native materials, use the public module.
+
+```js
+import {runCrossover} from '@mojulo/world-runtime/crossover'
+const result = await runCrossover({canvas, materials, gas: 512, pairs: 6,
+  visible: () => !document.hidden,
+  yieldFrame: () => new Promise(resolve => setTimeout(resolve, 24))
+})
+console.log(result.device, result.hardwareCrossover, result.rows)
+```
+
+Choose 256, 512 or 1024 gas and an even 6–30 pairs. The default backend
+requires WebGPU. Pass backend 'cpu' explicitly for a separate CPU study.
+The sweep supports an AbortSignal via signal and a progress callback.
+A null hardwareCrossover means no confirmed hardware result. Inspect
+device, per-level validity and paired times to distinguish an unverified
+adapter from no sustained win. Wall times are in milliseconds and any
+GPU timestamp probes are in nanoseconds. An isolated viewer is closed
+after each run. No player actions are committed.
