@@ -1,4 +1,4 @@
-import {spatialView,traverse,validateMotion,checkFooting} from './spatial.mjs'
+import {interact,placedBlocks,spatialView,traverse,validateMotion,checkFooting} from './spatial.mjs'
 import {actionFields} from '../control/lib/world/catalogue.mjs'
 const fields={init:[],look:[],edit:['tick','definition'],...Object.fromEntries(
   Object.entries(actionFields).map(([op,args])=>[op,['tick',...args]])
@@ -87,7 +87,7 @@ function view(s,bridge,river,local){
   if(context.kind==='place'){
     local={}
     if(pin?.kind==='greybox'){
-      context.recipe.blocks=pin.manifest.blocks
+      context.recipe.blocks=placedBlocks(s,at)
       const bg=pin.manifest.background
       if(typeof bg==='string'&&/^#[a-f0-9]{6}$/i.test(bg))context.recipe.background=bg
     }
@@ -160,6 +160,8 @@ function change(edit,s,c,bridge,river){
     if(reason) throw Error(reason)
     traverse(s,c)
     s.at=c.to
+  }else if(c.op==='reach'||c.op==='slide'){
+    interact(s,c,here.embodiment?.actors[s.definition.resident])
   }else if(c.op==='move'){
     traverse(s,c)
   }else if(kind==='bellwater' && c.op==='review'){

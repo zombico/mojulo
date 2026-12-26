@@ -31,6 +31,8 @@ const help=`mojulo-world SAVE COMMAND
   spin LIMIT                        Let the commons act for up to 1–24 turns
   perspective WHO | attend WHO
   observe WHO QUESTION | teach FROM TO QUESTION
+  reach BLOCK                        Take hold of a movable block by number
+  slide BLOCK east|west|north|south  Square and slide it 0.85 m, then release
   move X Y                           Walk a straight segment in local metres
   walk REGION | learn FROM SKILL | review | step DESTINATION | pilot
   offer W|E | accept W|E | turn W|E | report NAME 0|1
@@ -47,7 +49,7 @@ function command([op,...values],s){
   return {op:'river',tick,cmd:{op,rev:s.local.rev,...fields}}
  }
  if(op==='river'||!Object.hasOwn(actionFields,op)||values.length!==actionFields[op].length)throw Error(help)
- const fields=actionFields[op].map((key,i)=>[key,['x','y','limit'].includes(key)?Number(values[i]):values[i]])
+ const fields=actionFields[op].map((key,i)=>[key,['x','y','block','limit'].includes(key)?Number(values[i]):values[i]])
  return {op,tick,...Object.fromEntries(fields)}
 }
 function checkVersion(world,input) {

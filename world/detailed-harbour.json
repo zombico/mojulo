@@ -5,7 +5,7 @@
 {"tone":"edge","at":[0,3,2.8],"size":[2,2,0.2],"paint":"#323745"},
 {"tone":"prop","at":[0,3,3],"size":[1.2,1.2,0.8],"paint":"#ffbc55"},
 {"tone":"edge","at":[0,3,3.8],"size":[1.6,1.6,0.25],"paint":"#d64d36"},
-{"tone":"wall","at":[-2.5,-2,0],"size":[1,1,1],"turn":15,"paint":"#dc8652"},
+{"tone":"wall","at":[-2.5,-2,0],"size":[1,1,1],"movable":true,"turn":15,"paint":"#dc8652"},
 {"tone":"edge","at":[3,-3,-0.7],"size":[0.35,0.35,1.25],"paint":"#323745"},
 {"tone":"prop","at":[2,-1,0],"size":[0.23,0.23,2.1],"paint":"#323745"},
 {"at":[0,3,-1.4],"size":[112,94,1],"paint":"#398794","tone":"prop"},

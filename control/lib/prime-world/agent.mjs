@@ -36,6 +36,8 @@ async function run(root, {op, ref, template, definition, tick, revision, action,
   if (!valid(ref)) throw Error('Invalid world ref')
   const dir = join(root, ref)
   if (existsSync(dir) && !lstatSync(dir).isDirectory()) throw Error('Invalid world directory')
+  if(['reach','slide'].includes(action?.op)&&!api.actionNames?.includes('slide'))
+    throw Error('Upgrade @mojulo/world-runtime to alpha.19 for resident interaction.')
   const supportsSpace=api.actionNames?.includes('move')
   const needsSpace=d=>Object.values(d?.recipes??{}).some(pin=>pin?.kind==='greybox')
   if(!supportsSpace&&(needsSpace(definition)||source?.manifest?.kind==='greybox'||action?.op==='move'))

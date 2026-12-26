@@ -10,7 +10,9 @@ import { runInNewContext } from 'node:vm'
 import { GET, POST } from '../control/app/prime-world/route.js'
 import { runWithScope } from '../control/lib/roles/scope.js'
 import { createSessionToken } from '../control/lib/auth/session.js'
-import { openWorld } from './index.mjs'
+import {primeWorldHandler} from '../control/lib/mcp/tools/prime-world.js'
+import detailed from './detailed-harbour.json' with {type:'json'}
+import {previewRecipe,harbourWorld,openWorld} from './index.mjs'
 
 const cwd=process.cwd(),root=mkdtempSync(tmpdir()+'/studio-')
 process.chdir(fileURLToPath(new URL('../control/',import.meta.url)))
@@ -55,6 +57,27 @@ try {
     await runInNewContext('(async()=>{'+script+'})()',context)
     return elements
   }
+  const sketch=structuredClone(detailed)
+  sketch.blocks[7].at=[0,0,0]
+  const definition=harbourWorld()
+  definition.recipes={Quay:previewRecipe(definition,'Quay',{manifest:sketch,ref:'dock'}).pin}
+  const dock=await (await post({op:'create',ref:'dock'})).json()
+  assert.equal((await post({op:'edit',ref:'dock',definition,tick:dock.state.tick,revision:dock.revision})).status,200)
+  const quay=await page(route+'?ref=dock')
+  const dockAction=async label=>{
+    const button=quay.actions.children.find(b=>b.textContent.startsWith(label))
+    assert.ok(button&&!button.disabled,label+' '+quay.status.textContent)
+    await button.onclick()
+  }
+  for(const label of ['Learn signals','Move North','Reach for Crate','Slide Crate west','Walk to Tower'])await dockAction(label)
+  assert.equal(quay.where.textContent,'Iva at Tower')
+  let agent=await primeWorldHandler({op:'create',ref:'helper',definition})
+  for(const action of [{op:'learn',skill:'signals',from:'Ren'},{op:'move',x:0,y:-1},
+    {op:'reach',block:8},{op:'slide',block:8,direction:'east'}]){
+    agent=await primeWorldHandler({op:'act',ref:'helper',revision:agent.revision,tick:agent.tick,action})
+  }
+  assert.equal(agent.state.context.space.paths[0].blocked,null)
+  assert.deepEqual((await (await post({op:'open',ref:'helper'})).json()).state.context.recipe.blocks[7].at,[.85,0,0])
   const p=await page(route)
   p.name.value='harbour'
   await p.create.onsubmit({preventDefault(){}})

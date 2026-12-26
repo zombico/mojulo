@@ -4,7 +4,7 @@ An ESM library for trusted local Node.js applications. Requires Node 24 or later
 
 Install the local archive from your project directory.
 
-    npm install --offline ./mojulo-world-runtime-4.0.0-alpha.18.tgz
+    npm install --offline ./mojulo-world-runtime-4.0.0-alpha.19.tgz
 
 Save this example as start.mjs and run node start.mjs once in a new directory.
 
@@ -416,3 +416,37 @@ is included as world/detailed-harbour.json. Other kinds and nonspatial
 places retain their prior view. Blocks above the 3.3 size limit of 400 m
 use the map. The camera covers the pinned block geometry only. External
 figures, scripts, controllers and live library assets are excluded.
+
+## Phase 20 · Resident interaction (alpha.19)
+
+Import a Phase 19 obstructed harbour, or move the crate to [0,0,0] in the
+editor and accept the change. From Quay with signals learned, use these
+actions in order. Each successful action costs one turn.
+
+    mojulo-world port move 0 -1
+    mojulo-world port reach 8
+    mojulo-world port slide 8 east
+    mojulo-world port walk Tower
+
+Block numbers are one-based. In the library and MCP, inspect
+`state.context.space.interactions` for actions and reasons. For example
+`{op:'reach',block:8}` takes hold and `{op:'slide',block:8,direction:'west'}`
+slides and releases. Looking and saving preserve a grip. Another paid action
+or author revision ends it. The studio and exported player show the same
+choices. Re-export old HTML to get the new controls.
+
+Set `movable:true` on a non-floor greybox block. Existing harbour starters
+recognize the original crate. Explicit false locks it. A hand, line of sight,
+clear reach and a level deck are required. Slides square the block with the
+grid, then shift it 0.85 m along one cardinal axis. Both endpoints must be
+within reach. The full swept bounds must clear obstacles and the resident.
+Axis-aligned deck tiles must continuously support the centre with a 10 cm
+margin, capped at each half-extent. The outer edges may overhang. Rotation
+clearance uses a conservative bounding rectangle. Mass and lifting are
+outside this model.
+
+The saved handling history is scoped to region and recipe digest. A changed
+sketch starts at its authored coordinates. Returning to an identical snapshot
+reapplies its displacements. The effective geometry is in
+`state.context.recipe.blocks`. The library and constitution retain the
+authored coordinates. Use a checkpoint or playable HTML to carry progress.

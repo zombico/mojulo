@@ -17,7 +17,7 @@ export function validateBodies(d){
     check(exact(r,['at','op','distance','hands','skill'])&&id(r.at)&&own(d.regions,r.at))
     const kind=d.regions[r.at],key=r.at+':'+r.op
     check(['work','ring','enter','learn','teach','observe','start',...({
-      bellwater:['review'],violet:['pilot','step'],river:['river'],place:[]
+      bellwater:['review'],violet:['pilot','step'],river:['river'],place:['reach','slide']
     })[kind]].includes(r.op)&&!seen.has(key))
     seen.add(key)
     check(distance(r.distance)&&[1,2].includes(r.hands))

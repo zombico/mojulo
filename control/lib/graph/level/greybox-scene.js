@@ -4,7 +4,7 @@
  * it stands for, so the space reads by its masses: where the floor is, what walls it, what stands in it, an edge to
  * fall from.
  *
- *   { kind: 'greybox', blocks: [{ at: [x, y, z], size: [w, d, h], turn?, tone?, paint? }], title?, background?, walk?, figures? }
+ *   { kind: 'greybox', blocks: [{ at: [x, y, z], size: [w, d, h], turn?, tone?, paint?, movable? }], title?, background?, walk?, figures? }
  *     at    m, the centre of the block's footprint, on its base (z its bottom)
  *     size  m, its width (x), depth (y) and height (z) before it is turned
  *     turn  degrees about its own vertical (0 square to the axes)
@@ -41,7 +41,7 @@ export const GREYBOX_SUN = Object.freeze(SUN.map((v) => r3(v)));
 const shade = (hex, n) => { const s = 0.5 + 0.5 * Math.max(0, n[0] * SUN[0] + n[1] * SUN[1] + n[2] * SUN[2]); return `#${[1, 3, 5].map((i) => Math.round(parseInt(hex.slice(i, i + 2), 16) * s).toString(16).padStart(2, '0')).join('')}`; };
 // (`game`: the hosted level's contract a brawl's street carries, so a game's shell runs it: the game channel's)
 const KEYS = ['background', 'kind', 'blocks', 'title', 'walk', 'versus', 'brawl', 'game', 'screen', 'figures', 'entities', 'camera', 'pilot'];
-const BLOCK_KEYS = ['at', 'size', 'turn', 'tone', 'paint'];
+const BLOCK_KEYS = ['at', 'size', 'turn', 'tone', 'paint', 'movable'];
 /** the most blocks a greybox takes: a blockout, not a city */
 export const GREYBOX_MAX_BLOCKS = 400;
 
@@ -60,8 +60,9 @@ export function readGreybox(manifest = {}) {
       if (!Array.isArray(b.size) || b.size.length !== 3 || !b.size.every((v) => isNum(v) && v > 0 && v <= 400)) no(`${at}.size is [w, d, h], each over 0 and at most 400 m`);
       if (b.turn !== undefined && !isNum(b.turn)) no(`${at}.turn is degrees about its own vertical`);
       if (b.tone !== undefined && !GREYBOX_TONES[b.tone]) no(`${at}.tone is one of ${Object.keys(GREYBOX_TONES).join(', ')}`);
+      if (b.movable !== undefined && typeof b.movable !== 'boolean') no(`${at}.movable must be boolean`);
       if (b.paint !== undefined && (typeof b.paint !== 'string' || !/^#[a-f0-9]{6}$/i.test(b.paint))) no(`${at}.paint must be #RRGGBB`);
-      return { ...(b.paint === undefined ? {} : { paint: b.paint }), at: b.at.map(r3), size: b.size.map(r3), turn: r3(b.turn ?? 0), tone: b.tone ?? 'floor' };
+      return { ...(b.movable === undefined ? {} : { movable: b.movable }), ...(b.paint === undefined ? {} : { paint: b.paint }), at: b.at.map(r3), size: b.size.map(r3), turn: r3(b.turn ?? 0), tone: b.tone ?? 'floor' };
     }),
   };
 }

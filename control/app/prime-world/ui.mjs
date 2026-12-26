@@ -192,6 +192,8 @@ function draw(data){
     }
   }
   for(const x of c.embodiment?.choices??[])button(x.label,x.action,x.blocked)
+  for(const {label,action,blocked} of c.space?.interactions??[])
+    button(label,action,blocked||c.requirements[s.at+':'+action.op])
   for(const m of c.space?.moves??[])button('Move '+m.label+' · 1 m',{op:'move',x:m.x,y:m.y},m.blocked||c.requirements[s.at+':move'])
   for(const e of exits)button('Walk to '+e.to,{op:'walk',to:e.to},e.blocked)
   if(c.kind==='river'){

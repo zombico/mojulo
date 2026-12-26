@@ -27,7 +27,7 @@ export function validate(data){
     (has(d,'river')?(!desk||!count(desk.rev,6)||![desk.keeper,desk.water].every(k=>['E','W'].includes(k))||
     ![null,'E','W'].includes(desk.pending)||desk.pending===desk.keeper||
     !['Bea','Ren'].every(k=>[true,false,null].includes(desk.accounts?.[k]))):desk!==null)||
-    Object.values(data.physical?.trained??{}).flat().length+Number(!!data.physical?.last)+(data.work?.length??0)+(data.motion?.history.length??0)+(data.memory?.length??0)+learned.length+walk.length-1+(desk?.rev??0)+(bell?.reviews??0)>tick)throw Error('Invalid local checkpoint')
+    Object.values(data.physical?.trained??{}).flat().length+Number(!!data.physical?.last)+(data.work?.length??0)+(data.motion?.history.length??0)+(data.motion?.handling?.length??0)+(data.memory?.length??0)+learned.length+walk.length-1+(desk?.rev??0)+(bell?.reviews??0)>tick)throw Error('Invalid local checkpoint')
   if(has(d,'violet'))channel(walk,d.edition)
 }
 

@@ -34,6 +34,7 @@ function actions({space,embodiment,time,resident,kind,teachers,exits,local,gas,t
     b.textContent=label+(reason?' · '+reason:'')
     b.disabled=!!reason
     b.onclick=()=>run(async()=>{await w.act(action)
+      if(action.op==='reach'||action.op==='slide')pitch=undefined
       if(action.op==='walk'){angle=undefined;pitch=undefined;mode='eyes'}
       await draw(label)})
     el('actions').append(b)
@@ -102,6 +103,7 @@ function actions({space,embodiment,time,resident,kind,teachers,exits,local,gas,t
       send(who+' reports '+(value?'yes':'no'),{op:'report',who,value})
   }
   for(const x of embodiment?.choices??[])add(x.label,x.action,x.blocked)
+  for(const {label,action,blocked} of space?.interactions??[])add(label,action,blocked)
   for(const m of space?.moves??[])add('Move '+m.label+' · 1 m',{op:'move',x:m.x,y:m.y},m.blocked)
   for(const {to,blocked} of exits)add('Walk to '+to,{op:'walk',to},blocked)
 }
