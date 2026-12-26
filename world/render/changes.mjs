@@ -1,7 +1,7 @@
 // Exact for the present opaque, locally shaded quads. A future pass with
 // remote dependencies must invalidate until it has a complete dependency set.
 const same=(x,y)=>JSON.stringify(x)===JSON.stringify(y)
-function bounds(packet,face){
+export function bounds(packet,face,gpu=false){
   const {width:w,height:h}=packet.viewBox
   const {cameraPosition:eye,lookAt,horizontalFov}=packet.cameras[0].worldFraming
   const [a,b,c]=lookAt.map((v,i)=>v-eye[i]),d=Math.hypot(a,b)
@@ -11,6 +11,12 @@ function bounds(packet,face){
     const [x,y,z]=p.map((v,i)=>v-eye[i]),depth=x*a+y*b+z*c
     if(depth<=.1)return null
     const u=w/2+f*(b*x-a*y)/d/depth,v=h/2-f*(d*z-c*(a*x+b*y)/d)/depth
+    if(gpu){
+      // Leave room inside the one-pixel guard for f32 camera and vertex
+      // rounding. Extreme scales or grazing depth require full replay.
+      const error=2e-6*Math.max(1,...eye.map(Math.abs),...p.map(Math.abs))
+      if(depth<=.1+error||error*(f+Math.abs(u-w/2)+Math.abs(v-h/2))/depth>.5)return null
+    }
     l=Math.min(l,Math.floor(u)-1);t=Math.min(t,Math.floor(v)-1)
     r=Math.max(r,Math.ceil(u)+1);bottom=Math.max(bottom,Math.ceil(v)+1)
   }
@@ -34,7 +40,7 @@ function causes(before,after){
 
 // Compare the last actually consumed packet, never a tick guess or a
 // producer's previous frame. Presentation can skip frames or change lenses.
-export function changes(previous,frame,invalid){
+export function changes(previous,frame,invalid,envelope=false){
   const a=previous?.packet,b=frame.packet
   const {width,height}=b.viewBox,total=width*height
   const parts=causes(a,b)
@@ -53,14 +59,21 @@ export function changes(previous,frame,invalid){
     if(same(old,next))continue
     affected.add(next.part)
     for(const f of [old,next]){
-      const rect=bounds(b,f)
+      const rect=bounds(b,f,envelope)
       if(!rect)return full('near plane')
       if(rect[0]<rect[2]&&rect[1]<rect[3])rects.push(rect)
     }
   }
   for(const part of affected)if(!parts.some(x=>x.part===part))
-    parts.push({part,reasons:[part.startsWith('helper/')?'helper':'shading']})
+    parts.push({part,reasons:[part?.startsWith('helper/')?'helper':'shading']})
   if(!rects.length)return {reason:affected.size?'offscreen':'unchanged',parts,rects,redraw:0,reuse:total}
+  // The GPU issues one ordered replay, so use one conservative scissor.
+  if(envelope){
+    const box=rects.reduce(([x,y,w,h],[l,t,r,b])=>
+      [Math.min(x,l),Math.min(y,t),Math.max(w,r),Math.max(h,b)])
+    const redraw=(box[2]-box[0])*(box[3]-box[1])
+    return {reason:'surfaces',parts,rects,box,redraw,reuse:total-redraw}
+  }
   const mask=new Uint8Array(total)
   for(const [l,t,r,h] of rects)for(let y=t;y<h;y++)mask.fill(1,y*width+l,y*width+r)
   let redraw=0

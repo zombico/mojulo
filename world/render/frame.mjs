@@ -52,29 +52,35 @@ export function cpuFrame(frame,{field,rill}){
 }
 
 const rgb=hex=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255)
-export function packFrame(frame){
-  const {faces,cameras,bg,viewBox:{width,height}}=validateFrame(frame)
+export function packLens(frame){
+  const {cameras,bg,viewBox:{width,height}}=validateFrame(frame)
   const {cameraPosition:eye,lookAt,horizontalFov}=cameras[0].worldFraming
   const [a,b,c]=lookAt.map((v,i)=>v-eye[i]),d=Math.hypot(a,b)
   const focal=width/2/Math.tan(horizontalFov*Math.PI/360)
   const camera=new Float32Array([...eye,focal,b/d,-a/d,0,2*focal/width,
     -c*a/d,-c*b/d,d,2*focal/height,a,b,c,0])
-  const vertices=new Float32Array(faces.length*6*9)
-  let i=0
-  for(const face of faces){
-    const q=face.corners
-    const chart=end=>{
-      const v=end.map((x,j)=>x-q[0][j]),len=Math.hypot(...v)
-      return q.map(p=>len?p.reduce((s,x,j)=>s+(x-q[0][j])*v[j],0)/len:0)
-    }
-    const u=chart(q[1]),v=chart(q[3]),base=rgb(face.fill)
-    const kind=!face.surface?0:face.group==='greybox:prop'?2:1
-    for(const k of [0,1,2,0,2,3]){
-      vertices.set([...q[k],u[k],v[k],...base,kind],i)
-      i+=9
-    }
+  return {width,height,camera,clear:[...rgb(bg),1]}
+}
+
+export function packFace(vertices,i,face){
+  const q=face.corners
+  const chart=end=>{
+    const v=end.map((x,j)=>x-q[0][j]),len=Math.hypot(...v)
+    return q.map(p=>len?p.reduce((s,x,j)=>s+(x-q[0][j])*v[j],0)/len:0)
   }
-  return {width,height,camera,vertices,clear:[...rgb(bg),1]}
+  const u=chart(q[1]),v=chart(q[3]),base=rgb(face.fill)
+  const kind=!face.surface?0:face.group==='greybox:prop'?2:1
+  for(const k of [0,1,2,0,2,3]){
+    vertices.set([...q[k],u[k],v[k],...base,kind],i)
+    i+=9
+  }
+}
+
+export function packFrame(frame){
+  const lens=packLens(frame),faces=frame.packet.faces
+  const vertices=new Float32Array(faces.length*54)
+  faces.forEach((face,i)=>packFace(vertices,i*54,face))
+  return {...lens,vertices}
 }
 
 // The inspector moves the lens only. Overview uses the first deck instead

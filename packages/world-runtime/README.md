@@ -4,7 +4,7 @@ An ESM library for trusted local Node.js applications. Requires Node 24 or later
 
 Install the local archive from your project directory.
 
-    npm install --offline ./mojulo-world-runtime-4.0.0-alpha.22.tgz
+    npm install --offline ./mojulo-world-runtime-4.0.0-alpha.23.tgz
 
 Save this example as start.mjs and run node start.mjs once in a new directory.
 
@@ -547,3 +547,16 @@ renderer.close()
 ```
 
 Open a new projector for each save and release the renderer when leaving the viewer. Treat projection as read-only. Shader code and material bytes come from the trusted build. The save carries neither. Harbour-only standalone exports skip the legacy fixture generator. Full browser builds still prepare Bellwater.
+
+## Phase 24G · Selective WebGPU execution
+
+Keep the renderer alive across draws on its dedicated canvas. The result of
+`await renderer.draw(frame)` reports mode (full, repair or skip), reason,
+packed and submitted face counts, draw calls, redraw and reuse areas,
+upload bytes, target bytes and presentation copies. Readback also returns
+this report as `stats`. Call `renderer.invalidate()` before the next draw if
+external state invalidates the retained image. A new renderer starts cold.
+
+In the player, expand **Frame changes** before sliding the crate. **Compare
+with CPU** also checks the retained image against a forced full GPU render.
+These are work counts. Use real adapter measurements to assess frame time.

@@ -1,6 +1,6 @@
 import data from './stillwater.mjs'
 import {createProjection,createMaterials,cpuFrame,retainedCPU} from '../render/frame.mjs'
-import {openGPU} from '../render/webgpu.mjs'
+import {openGPU,previewGPU} from '../render/webgpu.mjs'
 
 function paint(canvas,{w,h,rgb}){
   const ctx=canvas.getContext('2d'),image=ctx.createImageData(w,h)
@@ -17,7 +17,7 @@ function paint(canvas,{w,h,rgb}){
 export function display(el){
   const gpuCanvas=el('gpu'),canvas=el('frame'),label=el('backend')
   const cpu=retainedCPU()
-  let gpu,materials,last,owner,project,disabled=false
+  let gpu,materials,last,owner,project,preview,disabled=false
   function status(active,text){
     gpuCanvas.hidden=!active
     canvas.hidden=active
@@ -37,9 +37,20 @@ export function display(el){
     const {parts,reason}=delta
     const lines=[frame.region+' · Turn '+frame.tick+' · '+reason]
     if(transfer){
-      lines.push('Full WebGPU draw. Updated buffers and textures in bytes',
-        'Vertices '+transfer.vertexBytes+' · Lens '+transfer.cameraBytes+' · Textures '+transfer.textureBytes)
+      const t=transfer
+      lines.push('WebGPU · '+t.mode+' · '+t.submissions+' submissions · '+t.drawCalls+' draws',
+        'Faces · '+t.packed+' packed · '+t.submitted+' of '+t.faces+' submitted · '+t.skipped+' skipped',
+        'Coverage · '+t.redraw+' pixels in redraw area · '+t.reuse+' retained',
+        'Triangles · '+t.sceneTriangles+' scene · '+t.resetTriangles+' reset',
+        'Upload bytes · '+t.vertexBytes+' vertices · '+t.indexBytes+' indices · '+t.cameraBytes+' lens · '+t.backgroundBytes+' background · '+t.textureBytes+' textures',
+        'Presentation copy · '+t.presentBytes+' bytes',
+        'Resident bytes · '+t.vertexCapacity+' vertices · '+t.indexCapacity+' indices · '+t.targetBytes+' colour and depth · '+t.setupBytes+' material textures')
     }else{
+      if(reason==='surfaces'&&preview){
+        const plan=previewGPU(preview,frame)
+        lines.push('WebGPU estimate only · '+plan.submitted+' of '+plan.faces+' faces · '+plan.redraw+' pixels in redraw area')
+      }
+      preview=frame
       lines.push('CPU pixels · '+delta.redraw+' redrawn · '+delta.reuse+' reused')
     }
     if(reason==='cold'||reason==='scope'){
@@ -69,11 +80,12 @@ export function display(el){
     }
   }
   async function show(session,options){
-    if(owner!==session){owner=session;cpu.invalidate('cold');project=createProjection()}
+    if(owner!==session){gpu?.invalidate();owner=session;cpu.invalidate('cold');project=createProjection()}
     const projection=await session.render({...options,project})
     last=projection.frame
     if(!last){
       inspect(null)
+      gpu?.invalidate()
       cpu.invalidate('overview')
       paint(canvas,projection)
       status(false,'Mojulo CPU · Overview')
@@ -83,8 +95,8 @@ export function display(el){
         try{
           gpu??=await openGPU(gpuCanvas,materials,fallback)
           const transfer=await gpu.draw(last)
-          inspect(last,last.changes,transfer)
-          status(true,'Mojulo WebGPU · Shrine'+cause(last.changes?.parts??[])+' · '+transfer.vertexBytes+' vertex bytes updated')
+          inspect(last,transfer,transfer)
+          status(true,'Mojulo WebGPU · Shrine'+cause(transfer.parts)+' · '+transfer.mode+' · '+transfer.skipped+' faces skipped · '+transfer.reuse+' pixels retained')
         }catch(error){fallback(error)}
       }else fallback()
     }
@@ -93,22 +105,29 @@ export function display(el){
   async function compare(){
     if(!gpu||!last)return
     try{
-      const result=await gpu.draw(last,true)
-      const cpu=cpuFrame(last,materials)
-      let sum=0,bad=0
+      const frame=last
+      const result=await gpu.draw(frame,true)
+      // A forced full pass tests the retained image on the same hardware.
+      gpu.invalidate()
+      const full=await gpu.draw(frame,true)
+      if(frame!==last)return
+      const cpu=cpuFrame(frame,materials)
+      let sum=0,bad=0,mismatch=0
       for(let y=0,i=0;y<cpu.h;y++){
         i++
         for(let x=0;x<cpu.w;x++){
-          let peak=0
+          let peak=0,changed=false
           for(let k=0;k<3;k++,i++){
+            if(full.rgb[i]!==result.rgb[i])changed=true
             const delta=Math.abs(cpu.rgb[i]-result.rgb[i])
             peak=Math.max(peak,delta);sum+=delta
           }
+          if(changed)mismatch++
           if(peak>8)bad++
         }
       }
       const n=cpu.w*cpu.h
-      status(true,'Mojulo WebGPU · Mean channel error '+(sum/(3*n)).toFixed(3)+
+      status(true,'Mojulo WebGPU · Retained vs full GPU · '+mismatch+' different pixels · CPU mean channel error '+(sum/(3*n)).toFixed(3)+
         ' / 255 · '+(100*bad/n).toFixed(2)+'% of pixels differ by >8')
     }catch(error){fallback(error)}
   }

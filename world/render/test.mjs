@@ -6,7 +6,7 @@ import {join} from 'node:path'
 import {createWorld,shrineWorld,reciprocalWorld} from '../index.mjs'
 import {checkpoint} from '../host.mjs'
 import {createMaterials,createProjection,cpuFrame,packFrame} from './frame.mjs'
-import {openGPU} from './webgpu.mjs'
+import {openGPU,previewGPU} from './webgpu.mjs'
 import {materialize} from '../../research/rendering-24a/harbour.mjs'
 import {perspective} from '../eyes.mjs'
 const dir=mkdtempSync(join(tmpdir(),'native-view-'))
@@ -37,25 +37,55 @@ try{
   await assert.rejects(openGPU({},materials,null,{requestAdapter:async()=>null}),/adapter/)
 
   // Record actual adapter calls, including resource ownership and padded BGRA readback.
-  Object.assign(globalThis,{GPUBufferUsage:{COPY_DST:1,UNIFORM:2,VERTEX:4,MAP_READ:8},
+  Object.assign(globalThis,{GPUBufferUsage:{COPY_DST:1,UNIFORM:2,VERTEX:4,MAP_READ:8,INDEX:16},
     GPUTextureUsage:{COPY_DST:1,TEXTURE_BINDING:2,RENDER_ATTACHMENT:4,COPY_SRC:8},GPUMapMode:{READ:1}})
   const writes=[],log=[],lost=Promise.withResolvers()
-  const resource=()=>({createView:()=>({}),destroy(){}})
-  const device={lost:lost.promise,pushErrorScope(){},popErrorScope:async()=>null,
+  const passes=[],copies=[]
+  let failure
+  const resource=opts=>({opts,createView(){return this},destroy(){this.dead=true}})
+  const device={lost:lost.promise,pushErrorScope(){},popErrorScope:async()=>{
+    const result=failure;failure=null;return result
+  },
     createTexture:resource,createBuffer({size}){
       const data=new Uint8Array(size)
       return {data,destroy(){},mapAsync:async()=>{},getMappedRange:()=>data.buffer}
     },
-    createShaderModule({code}){assert.match(code,/fragmentMain/);return {}},
+    createShaderModule({code}){assert.match(code,/@fragment/);return {}},
     async createRenderPipelineAsync(spec){
-      assert.equal(spec.depthStencil.depthCompare,'less')
-      assert.equal(spec.vertex.buffers[0].arrayStride,36)
-      return {getBindGroupLayout:()=>({})}
+      if(spec.vertex.buffers){
+        assert.equal(spec.depthStencil.depthCompare,'less')
+        assert.equal(spec.vertex.buffers[0].arrayStride,36)
+      }else assert.equal(spec.depthStencil.depthCompare,'always')
+      return {getBindGroupLayout:()=>({}),test:spec.depthStencil.depthCompare}
     },
     createBindGroup:()=>({}),
     createCommandEncoder:()=>({
-      beginRenderPass:()=>({setPipeline(){},setBindGroup(){},setVertexBuffer(){},draw:n=>log.push(n),end(){}}),
-      copyTextureToBuffer(_,target){
+      beginRenderPass(spec){
+        const record={spec,draws:[]}
+        passes.push(record)
+        let pipeline
+        return {setPipeline(p){pipeline=p},setBindGroup(){},setVertexBuffer(){},
+          setIndexBuffer(buffer,format){
+            assert.equal(format,'uint16')
+            record.index=new Uint16Array(buffer.data.buffer)
+          },
+          drawIndexed(n){
+            record.draws.push([pipeline.test,'indexed',n])
+            record.indices=record.index.slice(0,n)
+          },
+          setScissorRect(...args){record.rect=args},
+          draw(n,instances=1,first=0){
+            assert.equal(instances,1)
+            record.draws.push([pipeline.test,first,n])
+          },end(){}}
+      },
+      copyTextureToTexture(src,dst,size){
+        assert.equal(src.texture,passes.at(-1).spec.colorAttachments[0].view)
+        assert.notEqual(src.texture,dst.texture)
+        copies.push(size)
+      },
+      copyTextureToBuffer(src,target){
+        assert.equal(src.texture,passes.at(-1).spec.colorAttachments[0].view)
         assert.equal(target.bytesPerRow,4864)
         target.buffer.data.set([3,2,1,255],target.bytesPerRow)
       },
@@ -71,28 +101,128 @@ try{
   const renderer=await openGPU(canvas,materials,()=>log.push('lost'),gpu)
   const read=await renderer.draw(frame,true)
   assert.deepEqual([...read.rgb.slice(3602,3605)],[1,2,3])
-  assert.deepEqual(await renderer.draw(project(w.current,{pitch:15})),{cameraBytes:64,vertexBytes:0,textureBytes:0})
-  const count=vertices.length/9
-  assert.deepEqual(log,[1048576,786432,count,'submit',count,'submit'])
+  assert.equal(read.stats.setupBytes,1048576+786432)
+  const turned=await renderer.draw(project(w.current,{pitch:15}))
+  assert.deepEqual([turned.cameraBytes,turned.vertexBytes,turned.mode],[64,0,'full'])
+  assert.deepEqual(log,[1048576,786432,'submit','submit'])
+  assert.deepEqual(passes[0].draws,[['less',0,vertices.length/9]])
+
+  // Replay only recorded scene ranges inside the recorded scissor against
+  // the old CPU image. This independently checks occlusion and draw ordering.
+  function replay(first,next,t){
+    const {spec,rect,draws}=passes.at(-1)
+    assert.equal(spec.colorAttachments[0].loadOp,'load')
+    assert.equal(spec.depthStencilAttachment.depthLoadOp,'load')
+    assert.equal(spec.depthStencilAttachment.depthStoreOp,'store')
+    assert.equal(spec.colorAttachments[0].view,passes.at(-2).spec.colorAttachments[0].view)
+    assert.deepEqual(draws[0],['always',0,3])
+    assert.equal(t.drawCalls,draws.length)
+    const selected=[]
+    for(const [test,start,n] of draws.slice(1)){
+      assert.equal(test,'less')
+      if(start==='indexed'){
+        const {indices}=passes.at(-1)
+        for(let i=0;i<n;i+=6){
+          assert.equal(indices[i]%6,0)
+          for(let j=0;j<6;j++)assert.equal(indices[i+j],indices[i]+j)
+          selected.push(next.packet.faces[indices[i]/6])
+        }
+      }else selected.push(...next.packet.faces.slice(start/6,(start+n)/6))
+    }
+    assert.equal(selected.length,t.submitted)
+    const mask=new Uint8Array(744000),[x,y,w,h]=rect
+    assert.deepEqual(t.scissor,[x,y,x+w,y+h])
+    assert.equal(w*h,t.redraw)
+    assert.equal(t.redraw+t.reuse,744000)
+    for(let row=y;row<y+h;row++)mask.fill(1,row*1200+x,row*1200+x+w)
+    const image=perspective(materialize({...next.packet,faces:selected},materials.field,materials.rill),
+      {rgb:cpuFrame(first,materials).rgb,mask})
+    assert.ok(Buffer.from(image.rgb).equals(cpuFrame(next,materials).rgb),'selective replay diverged')
+  }
   const seed=shrineWorld()
   seed.shrine.cargo='unloading'
   const q=createWorld(join(dir,'generated'),seed)
   q.act({op:'move',x:0,y:-1})
   q.act({op:'reach',block:4})
   const fixed={angle:0,pitch:-24},p=createProjection()
-  const first=p(q.current,fixed)
-  await renderer.draw(first)
-  assert.deepEqual(await renderer.draw(first),{cameraBytes:0,vertexBytes:0,textureBytes:0})
+  const first=p(q.current,fixed),grip=p(q.current,{pitch:-28})
+  const baseline=checkpoint(join(dir,'generated'))
+  const control=await renderer.draw(first)
+  const warm=await renderer.draw(first)
+  assert.deepEqual([warm.packed,warm.submitted,warm.submissions,warm.presentBytes],[0,0,0,0])
+  assert.equal(copies.length,3)
+  assert.equal(control.faces,340)
+  assert.deepEqual(checkpoint(join(dir,'generated')),baseline)
   writes.length=0
   q.act({op:'slide',block:4,direction:'east'})
-  const next=p(q.current,fixed)
-  assert.deepEqual(await renderer.draw(next),{cameraBytes:0,vertexBytes:1080,textureBytes:0})
-  assert.equal(writes.length,1)
+  const next=p(q.current,fixed),released=p(q.current,{pitch:-28})
+  const slide=await renderer.draw(next)
+  assert.deepEqual([slide.mode,slide.packed,slide.vertexBytes,slide.cameraBytes],['repair',5,1080,0])
+  assert.ok(slide.reuse>0&&slide.submitted<slide.faces)
+  assert.equal(slide.drawCalls,2)
+  assert.equal(writes.length,2)
+  assert.equal(writes[1].length,slide.indexBytes)
+  assert.equal(slide.indexBytes,slide.submitted*12)
   assert.equal(writes[0].offset,3*1080)
   const expected=new Uint8Array(packFrame(next).vertices.buffer)
   assert.deepEqual(writes[0].buffer.data.slice(0,expected.length),expected)
+  replay(first,next,slide)
+  const grab=await renderer.draw(next,true)
+  assert.equal(grab.stats.drawCalls,0)
+  assert.equal(grab.stats.readbackBytes,4864*620)
+  assert.equal(copies.length,4)
+  await renderer.draw(grip)
+  const player=await renderer.draw(released)
+  replay(grip,released,player)
+  assert.equal(player.indexBytes,0) // identical visible list survived the intervening turn
+  assert.deepEqual(previewGPU(grip,released),{submitted:player.submitted,faces:player.faces,redraw:player.redraw,reuse:player.reuse})
+  for(const [label,t] of Object.entries({control,warm,slide,player}))console.log(label,JSON.stringify({...t,parts:undefined}))
   materials.field[0]^=1
-  assert.deepEqual(await renderer.draw(next),{cameraBytes:0,vertexBytes:0,textureBytes:1048576})
+  const texture=await renderer.draw(released)
+  assert.deepEqual([texture.mode,texture.textureBytes,texture.packed],['full',1048576,0])
+  renderer.invalidate()
+  assert.equal((await renderer.draw(released)).mode,'full')
+  const changed=structuredClone(released)
+  changed.packet.bg='#00ff33'
+  assert.equal((await renderer.draw(changed)).reason,'background')
+  changed.packet.faces.reverse()
+  assert.equal((await renderer.draw(changed)).reason,'topology')
+  changed.packet.viewBox.width=600
+  const resized=await renderer.draw(changed)
+  assert.equal(resized.reason,'resize')
+  assert.equal(resized.targetBytes,600*620*8)
+  assert.ok(passes.at(-2).spec.colorAttachments[0].view.dead)
+  failure={message:'simulated validation failure'}
+  await assert.rejects(renderer.draw(next),/simulated/)
+  const retry=await renderer.draw(next)
+  assert.equal(retry.packed,next.packet.faces.length)
+  assert.equal(retry.textureBytes,1048576+786432)
+  const [back,again]=await Promise.all([renderer.draw(first),renderer.draw(next)])
+  assert.equal(back.mode,'repair')
+  replay(first,next,again)
+
+  const saved=checkpoint(join(dir,'generated'))
+  // A detached offscreen quad changes its bytes without invalidating pixels.
+  const distant=structuredClone(next)
+  const face=distant.packet.faces[0]
+  face.corners=[[80,9,1],[81,9,1],[81,9,0],[80,9,0]]
+  await renderer.draw(distant)
+  face.fill='#ef9022'
+  const hidden=await renderer.draw(distant)
+  assert.equal(hidden.reason,'offscreen')
+  assert.equal(hidden.submissions,0)
+  assert.equal(hidden.vertexBytes,216)
+  face.corners[0]=distant.packet.cameras[0].worldFraming.cameraPosition
+  const clipped=await renderer.draw(distant)
+  assert.equal(clipped.mode,'full')
+  assert.equal(clipped.reason,'near plane')
+  const empty=structuredClone(distant)
+  empty.packet.faces=[]
+  const cleared=await renderer.draw(empty)
+  assert.equal(cleared.mode,'full')
+  assert.equal(cleared.drawCalls,0)
+  assert.equal((await renderer.draw(next)).packed,340)
+  assert.deepEqual(checkpoint(join(dir,'generated')),saved)
   lost.resolve({message:'test loss'})
   await lost.promise
   assert.deepEqual(log.slice(-2),['destroy','lost'])
