@@ -57,8 +57,19 @@ export function changes(previous,frame,invalid,envelope=false){
   for(let i=0;i<b.faces.length;i++){
     const old=a.faces[i],next=b.faces[i]
     if(same(old,next))continue
-    affected.add(next.part)
-    for(const f of [old,next]){
+    const {shadows:leftShadows=[],...leftFace}=old
+    const {shadows:rightShadows=[],...rightFace}=next
+    let damage=[old,next]
+    if(same(leftFace,rightFace)){
+      // Both the abandoned footprint and the new one need repair, even
+      // when the caster itself is off camera or a producer frame was skipped.
+      const changed=(a,b)=>{
+        const byPart=new Map(b.map(s=>[s.caster,s]))
+        return a.filter(s=>!same(s,byPart.get(s.caster)))
+      }
+      damage=[...changed(leftShadows,rightShadows),...changed(rightShadows,leftShadows)]
+    }else affected.add(next.part)
+    for(const f of damage){
       const rect=bounds(b,f,envelope)
       if(!rect)return full('near plane')
       if(rect[0]<rect[2]&&rect[1]<rect[3])rects.push(rect)
@@ -78,7 +89,7 @@ export function changes(previous,frame,invalid,envelope=false){
   for(const [l,t,r,h] of rects)for(let y=t;y<h;y++)mask.fill(1,y*width+l,y*width+r)
   let redraw=0
   for(let i=0;i<total;i++)redraw+=mask[i]
-  return {reason:affected.size?'surfaces':'unchanged',parts,rects,mask,redraw,reuse:total-redraw}
+  return {reason:'surfaces',parts,rects,mask,redraw,reuse:total-redraw}
 }
 
 export function describe(change){

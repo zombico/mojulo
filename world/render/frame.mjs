@@ -1,3 +1,4 @@
+import {illumination} from './illumination.mjs'
 import {changes,describe,snapshot} from './changes.mjs'
 export {changes,describe} from './changes.mjs'
 // Mojulo resident frame v1. No device objects, commands or save handles.
@@ -9,8 +10,12 @@ export const version='mojulo.resident/1'
 // Each projection instance belongs to one open world. The report describes
 // the producer's observations. The backend compares its own applied history.
 function reporter(){
+  const light=illumination()
   let prior
   return frame=>{
+    light(frame)
+    frame.illumination.lightSolves=frame.evaluated
+    delete frame.evaluated
     frame.changes=describe(changes(prior,frame))
     prior=snapshot(frame)
     return frame
@@ -20,8 +25,8 @@ export function createProjection(){
   const report=reporter()
   const project=projector()
   return (state,options={})=>{
-    const {packet,ran}=project(state,options)
-    return report({version,packet,tick:state.tick,region:state.at,ran})
+    const {packet,ran,evaluated}=project(state,options)
+    return report({version,packet,tick:state.tick,region:state.at,evaluated,ran})
   }
 }
 export function createMaterials(field){
@@ -40,6 +45,13 @@ export function validateFrame(frame){
     !hex(bg)||!Array.isArray(faces)||faces.length>4096||
     !faces.every(f=>hex(f.fill)&&Array.isArray(f.corners)&&f.corners.length===4&&f.corners.every(point)))
     throw Error('Invalid resident geometry')
+  for(const f of faces)if(f.shadows!==undefined){
+    if(!hex(f.ambient)||!Array.isArray(f.shadows)||!f.shadows.every(s=>
+      typeof s?.caster==='string'&&Array.isArray(s.bounds)&&s.bounds.length===4&&s.bounds.every(Number.isFinite)&&
+      Array.isArray(s.corners)&&s.corners.length===4&&s.corners.every(point)&&
+      Array.isArray(s.edges)&&s.edges.length>=9&&s.edges.length%3===0&&s.edges.every(Number.isFinite)))
+      throw Error('Invalid shadow evidence')
+  }
   if(!point(camera?.cameraPosition)||!point(camera.lookAt)||!Number.isFinite(camera.horizontalFov)||
      camera.horizontalFov<=0||camera.horizontalFov>=180)throw Error('Invalid lens')
   const direction=camera.lookAt.map((v,i)=>v-camera.cameraPosition[i])

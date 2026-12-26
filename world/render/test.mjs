@@ -37,10 +37,26 @@ try{
   await assert.rejects(openGPU({},materials,null,{requestAdapter:async()=>null}),/adapter/)
 
   // Record actual adapter calls, including resource ownership and padded BGRA readback.
-  Object.assign(globalThis,{GPUBufferUsage:{COPY_DST:1,UNIFORM:2,VERTEX:4,MAP_READ:8,INDEX:16},
+  Object.assign(globalThis,{GPUBufferUsage:{COPY_DST:1,UNIFORM:2,VERTEX:4,MAP_READ:8,INDEX:16,STORAGE:32},
     GPUTextureUsage:{COPY_DST:1,TEXTURE_BINDING:2,RENDER_ATTACHMENT:4,COPY_SRC:8},GPUMapMode:{READ:1}})
   const writes=[],log=[],lost=Promise.withResolvers()
   const passes=[],copies=[]
+  let shadowBuffer
+  function verifyRows(frame){
+    const data=new Float32Array(shadowBuffer.data.buffer)
+    for(const [i,f] of frame.packet.faces.entries()){
+      const shadows=f.shadows??[]
+      let p=data[5*i]
+      assert.equal(data[5*i+1],shadows.length)
+      if(shadows.length)assert.deepEqual(data.slice(i*5+2,i*5+5),
+        Float32Array.from([1,3,5],j=>parseInt(f.ambient.slice(j,j+2),16)/255))
+      for(const s of shadows){
+        const record=new Float32Array([...s.bounds,s.edges.length,...s.edges])
+        assert.deepEqual(data.slice(p,p+record.length),record)
+        p+=record.length
+      }
+    }
+  }
   let failure
   const resource=opts=>({opts,createView(){return this},destroy(){this.dead=true}})
   const device={lost:lost.promise,pushErrorScope(){},popErrorScope:async()=>{
@@ -58,7 +74,10 @@ try{
       }else assert.equal(spec.depthStencil.depthCompare,'always')
       return {getBindGroupLayout:()=>({}),test:spec.depthStencil.depthCompare}
     },
-    createBindGroup:()=>({}),
+    createBindGroup:({entries})=>{
+      if(entries[3])shadowBuffer=entries[3].resource.buffer
+      return {}
+    },
     createCommandEncoder:()=>({
       beginRenderPass(spec){
         const record={spec,draws:[]}
@@ -160,12 +179,15 @@ try{
   assert.deepEqual([slide.mode,slide.packed,slide.vertexBytes,slide.cameraBytes],['repair',5,1080,0])
   assert.ok(slide.reuse>0&&slide.submitted<slide.faces)
   assert.equal(slide.drawCalls,2)
-  assert.equal(writes.length,2)
+  assert.equal(warm.shadowBytes,0)
+  assert.ok(slide.shadowBytes>0&&slide.shadowBytes<control.shadowBytes)
+  assert.equal(writes.slice(2).reduce((n,w)=>n+w.length,0),slide.shadowBytes)
   assert.equal(writes[1].length,slide.indexBytes)
   assert.equal(slide.indexBytes,slide.submitted*12)
   assert.equal(writes[0].offset,3*1080)
   const expected=new Uint8Array(packFrame(next).vertices.buffer)
   assert.deepEqual(writes[0].buffer.data.slice(0,expected.length),expected)
+  verifyRows(next)
   replay(first,next,slide)
   const grab=await renderer.draw(next,true)
   assert.equal(grab.stats.drawCalls,0)
@@ -173,6 +195,7 @@ try{
   assert.equal(copies.length,4)
   await renderer.draw(grip)
   const player=await renderer.draw(released)
+  verifyRows(released)
   replay(grip,released,player)
   assert.equal(player.indexBytes,0) // identical visible list survived the intervening turn
   assert.deepEqual(previewGPU(grip,released),{submitted:player.submitted,faces:player.faces,redraw:player.redraw,reuse:player.reuse})

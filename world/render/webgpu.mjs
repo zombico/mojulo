@@ -11,19 +11,38 @@ struct Lens {
 @group(0) @binding(0) var<uniform> lens: Lens;
 @group(0) @binding(1) var grains: texture_2d<f32>;
 @group(0) @binding(2) var deposits: texture_2d<f32>;
+@group(0) @binding(3) var<storage,read> evidence: array<f32>;
+fn lighting(face: u32, uv: vec2f, lit: vec3f) -> vec3f {
+  let base = face*5u;
+  var p = u32(evidence[base]);
+  let count = u32(evidence[base+1u]);
+  for (var j=0u; j<count; j++) {
+    let n = u32(evidence[p+4u]);
+    var hit = uv.x>=evidence[p] && uv.y>=evidence[p+1u] &&
+              uv.x<=evidence[p+2u] && uv.y<=evidence[p+3u];
+    p += 5u;
+    for (var k=0u; k<n && hit; k+=3u) {
+      hit = uv.x*evidence[p+k]+uv.y*evidence[p+k+1u]+evidence[p+k+2u]>=0.0;
+    }
+    if (hit) { return vec3f(evidence[base+2u],evidence[base+3u],evidence[base+4u]); }
+    p += n;
+  }
+  return lit;
+}
 struct Varying {
   @builtin(position) pos: vec4f,
   @location(0) uv: vec2f,
+  @location(2) @interpolate(flat) face: u32,
   @location(1) @interpolate(flat) tint: vec4f,
 }
-@vertex fn vertexMain(@location(0) point: vec3f, @location(1) uv: vec2f,
+@vertex fn vertexMain(@builtin(vertex_index) idx: u32, @location(0) point: vec3f, @location(1) uv: vec2f,
                       @location(2) tint: vec4f) -> Varying {
   let p = point - lens.eye.xyz;
   let z = dot(p,lens.forward.xyz);
   let clip = vec4f(dot(p,lens.right.xyz)*lens.right.w,
                    dot(p,lens.up.xyz)*lens.up.w,
                    (z-0.1)*(8000.0/7999.9), z);
-  return Varying(clip,uv,tint);
+  return Varying(clip,uv,idx/6u,tint);
 }
 @fragment fn fragmentMain(input: Varying) -> @location(0) vec4f {
   if (input.tint.w < 0.5) { return vec4f(input.tint.rgb,1.0); }
@@ -39,7 +58,7 @@ struct Varying {
   let d = fract(input.uv.y*3.0+0.5)-0.5;
   let joint = clamp((min(d+0.5*w,0.012)-max(d-0.5*w,-0.012))/w,0.0,1.0);
   let scale = 1.0+fade*(detail*0.85+weather)-0.24*joint;
-  return vec4f(input.tint.rgb*scale,1.0);
+  return vec4f(lighting(input.face,input.uv,input.tint.rgb)*scale,1.0);
 }`
 
 // Retain face order (including equal-depth ties). Never cull a near-plane
@@ -135,10 +154,48 @@ export async function openGPU(canvas,materials,onLoss,gpu=globalThis.navigator?.
       textures.push({tex,width,height,bytes:new Uint8Array(data)})
       return tex.createView()
     }
+    // Stable rows keep one growing receiver from relocating its neighbours.
+    // Reclaim abandoned spans by compacting when the arena fills.
+    const capacity=4*1024*1024
+    const evidence=device.createBuffer({size:capacity,usage:GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST})
+    let rows=[],tailOffset=4096*5
+    function plan(faces,compact){
+      const writes=[]
+      if(compact){rows=[];tailOffset=4096*5}
+      rows.length=faces.length
+      for(const [i,f] of faces.entries()){
+        const list=f.shadows??[],key=list.length?JSON.stringify([f.ambient,list]):''
+        let row=rows[i]
+        if(row?.key===key)continue
+        const data=[]
+        for(const s of list)data.push(...s.bounds,s.edges.length,...s.edges)
+        if(!row||row.size<data.length){
+          row={offset:tailOffset,size:data.length}
+          tailOffset+=data.length
+          if(tailOffset*4>capacity){
+            if(compact)throw Error('Shadow storage exhausted')
+            return plan(faces,true)
+          }
+        }
+        rows[i]={...row,key}
+        const ambient=list.length?[1,3,5].map(j=>parseInt(f.ambient.slice(j,j+2),16)/255):[0,0,0]
+        writes.push([5*i,new Float32Array([row.offset,list.length,...ambient])])
+        if(data.length)writes.push([row.offset,new Float32Array(data)])
+      }
+      if(!compact)return writes
+      // A cold load needs just one contiguous write for each section.
+      const headers=new Float32Array(5*faces.length),payload=new Float32Array(tailOffset-4096*5)
+      for(const [offset,data] of writes){
+        if(offset<4096*5)headers.set(data,offset)
+        else payload.set(data,offset-4096*5)
+      }
+      return [[0,headers],[4096*5,payload]].filter(([,data])=>data.length)
+    }
     const group=device.createBindGroup({layout:pipeline.getBindGroupLayout(0),entries:[
       {binding:0,resource:{buffer:uniform}},
       {binding:1,resource:texture(512,512,materials.field)},
-      {binding:2,resource:texture(1024,192,materials.rill.bytes())}
+      {binding:2,resource:texture(1024,192,materials.rill.bytes())},
+      {binding:3,resource:{buffer:evidence}}
     ]})
     const reset=device.createShaderModule({code:resetShader})
     const erase=await device.createRenderPipelineAsync({
@@ -240,6 +297,12 @@ export async function openGPU(canvas,materials,onLoss,gpu=globalThis.navigator?.
             selection=indices
           }
           stats.indexCapacity=indexCapacity
+          stats.shadowCapacity=capacity
+          stats.shadowBytes=0
+          for(const [offset,data] of plan(faces,!old)){
+            device.queue.writeBuffer(evidence,offset*4,data)
+            stats.shadowBytes+=data.byteLength
+          }
           if(delta.redraw||readback){
             const encoder=device.createCommandEncoder()
             if(delta.redraw){

@@ -1,5 +1,26 @@
 # Mojulo native rendering · Studio and player
 
+## Phase 24H · Virtual Illumination
+
+Create a Shrine harbour with unloading cargo, approach and reach for the crate, then expand **Frame changes** and slide east. At the player grip angle of −28° the two views share the same camera.
+
+| Projection work | Held, cold | Slide east | Repeat |
+|---|---:|---:|---:|
+| Face lighting evaluations | 340 | 0 | 0 |
+| Receiver and caster pairs tested | 13,668 | 402 | 0 |
+| Pair results reused | 0 | 13,266 | 13,668 |
+| Clipped shadow polygons present | 461 | 465 | 465 |
+
+The 68 boxes each have three sun-facing surfaces in this scene. Each of those 204 surfaces considers 67 other casters. Changing one box requires testing 3 × 67 incoming pairs plus its outgoing contribution on 201 other surfaces. A test includes early rejection by disjoint projections along the sun. A polygon may be hidden by other geometry or overlap another shadow.
+
+The projector retains lit and sky-only RGB per face. The visibility cache keys geometry by physical part and receiver address within a view scope and light direction. It retains intersections sparsely. Unchanged geometry also proves a previous miss. Colour changes refresh the palette without moving shadows. A new projection reconstructs everything from world state.
+
+The solver clips the caster at the receiving plane, projects along the greybox sun, takes the convex hull and clips to the receiver in local metres. Both backends test the same half-planes and remove direct light once even under overlapping blockers. The damage calculation compares old and new footprints against the last packet each backend consumed. It includes off-camera casters. Topology and unsafe projections retain the 24G full replay rules.
+
+WebGPU uses a 4 MiB storage buffer per viewer. Each face has five header floats for offset, polygon count and sky RGB. A polygon stores UV bounds, coefficient count and edge triples. Growing rows relocate independently. Exhaustion triggers compaction, then a renderer error and player CPU fallback if still over capacity. The command recorder measured 39,040 bytes for the full harbour and 9,476 bytes of shadow writes for the east slide, in addition to 24G geometry and selection traffic. The scissor remains 356,454 pixels in this view. No hardware timing was measured. Projection still scans geometry and serializes frame evidence.
+
+Run `node world/render/illumination.test.mjs` for shadow-only repair, `node world/render/retention.test.mjs` for cold image and checkpoint parity, and `node world/render/test.mjs` for recorded buffer contents and ordered replay. On a WebGPU device use **Compare with CPU** for actual adapter validation. Hard directional shadows apply to opaque resident box surfaces. Temporary helpers cast shadows but keep their flat paint. Diffuse bounce, soft shadows and a moving solar clock remain outside this pass.
+
 [Phase 24G · Selective execution](RETENTION.md) covers retained colour and depth, scissored repairs, device comparison and expenditure accounting for the crate slide.
 
 Phase 24C builds on [Phase 24B](https://github.com/zombico/mojulo/commit/b242bb7f5f1f7022d0eb6675fbeb882f7c778340). The [24A replay](../../research/rendering-24a/README.md) remains the CPU reference.

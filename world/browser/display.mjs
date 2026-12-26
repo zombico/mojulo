@@ -36,15 +36,17 @@ export function display(el){
     if(!frame)return
     const {parts,reason}=delta
     const lines=[frame.region+' · Turn '+frame.tick+' · '+reason]
+    const light=frame.illumination
+    if(light)lines.push('Virtual Illumination · '+light.lightSolves+' light solves · '+light.tested+' visibility tests · '+light.reused+' reused · '+light.shadows+' shadows on '+light.receivers+' faces')
     if(transfer){
       const t=transfer
       lines.push('WebGPU · '+t.mode+' · Submissions '+t.submissions+' · Draw calls '+t.drawCalls,
         'Faces · '+t.packed+' packed · '+t.submitted+' of '+t.faces+' submitted · '+t.skipped+' skipped',
         'Coverage · '+t.redraw+' pixels in redraw area · '+t.reuse+' retained',
         'Triangles · '+t.sceneTriangles+' scene · '+t.resetTriangles+' reset',
-        'Upload bytes · '+t.vertexBytes+' vertices · '+t.indexBytes+' indices · '+t.cameraBytes+' lens · '+t.backgroundBytes+' background · '+t.textureBytes+' textures',
+        'Upload bytes · '+t.shadowBytes+' shadows · '+t.vertexBytes+' vertices · '+t.indexBytes+' indices · '+t.cameraBytes+' lens · '+t.backgroundBytes+' background · '+t.textureBytes+' textures',
         'Presentation copy · '+t.presentBytes+' bytes',
-        'Resident bytes · '+t.vertexCapacity+' vertices · '+t.indexCapacity+' indices · '+t.targetBytes+' colour and depth · '+t.setupBytes+' material textures')
+        'Resident bytes · '+t.shadowCapacity+' shadows · '+t.vertexCapacity+' vertices · '+t.indexCapacity+' indices · '+t.targetBytes+' colour and depth · '+t.setupBytes+' material textures')
     }else{
       if(reason==='surfaces'&&preview){
         const plan=previewGPU(preview,frame)

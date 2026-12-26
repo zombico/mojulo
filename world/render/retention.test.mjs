@@ -36,6 +36,10 @@ try{
   assert.deepEqual(slide.ran,['shape','frame'])
   assert.deepEqual(slide.changes.parts,[{part:'harbour-v1/cargo',reasons:['pose'],
     slide:{block:4,tick:3,direction:'east',actor:'Iva',helper:null}}])
+  assert.deepEqual(slide.packet,createProjection()(w.current,lens).packet)
+  assert.equal(slide.illumination.tested,402)
+  assert.equal(slide.illumination.reused,13266)
+  assert.equal(slide.illumination.lightSolves,0)
   const change=check(slide,'surfaces')
   assert.deepEqual(change,slide.changes)
   assert.equal(change.redraw,328785)

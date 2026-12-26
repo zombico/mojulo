@@ -35,7 +35,7 @@ export function projector(){
 export function surfaceProjector(){
   const assess=machine(program)
   const geometry=[]
-  let light
+  let light,shades
   return ({blocks,parts,slides,region,digest,background,camera,assist,sun='#ffdda2'})=>{
     const mesh=residentScene(blocks,camera,background,assist,geometry)
     const slots=blocks.map((b,i)=>({
@@ -48,21 +48,36 @@ export function surfaceProjector(){
     if(!/^#[0-9a-f]{6}$/i.test(sun))throw Error('Expected an RGB sun')
     const {trace}=assess({pin:digest,palette:JSON.stringify(targets),light:sun,
       placement:JSON.stringify(blocks),helper:JSON.stringify(assist??null),lens:JSON.stringify(camera)})
-    if(trace.find(t=>t.key==='material').ran)
+    if(trace.find(t=>t.key==='material').ran){
       light=solveLight({targets,sky:'#92baff',sun,contrast:.52})
+      shades=new Map()
+    }
+    let evaluated=0
     const faces=mesh.faces.map((face,j)=>{
       const i=Number(face.id.slice(6))
       const part=slots[i]?.key??('helper/'+assist.who+'/'+(i-blocks.length))
       const address=surfaceAddress({physicalRevision:JSON.stringify(['local',region??'',part]),stateKey:['top','east','west','north','south'][j%5]})
       if(i>=blocks.length)return {...face,part,address}
       const cos=face.normal.reduce((s,n,j)=>s+n*GREYBOX_SUN[j],0)
-      return {...face,fill:seen(light.bases[i],light,cos),
-        part,address,surface:address}
+      if(shades.get(j)?.cos!==cos){
+        shades.set(j,{cos,colours:{fill:seen(light.bases[i],light,cos),ambient:seen(light.bases[i],light,0)}})
+        evaluated++
+      }
+      return {...face,...shades.get(j).colours,part,address,surface:address}
     })
-    return {packet:{...mesh,faces,slots},ran:trace.filter(t=>t.ran).map(t=>t.key)}
+    return {packet:{...mesh,faces,slots},evaluated,ran:trace.filter(t=>t.ran).map(t=>t.key)}
   }
 }
 
+export function occluded(shadows,u,v){
+  outer:for(const {bounds,edges} of shadows){
+    if(u<bounds[0]||v<bounds[1]||u>bounds[2]||v>bounds[3])continue
+    for(let i=0;i<edges.length;i+=3)
+      if(u*edges[i]+v*edges[i+1]+edges[i+2]<0)continue outer
+    return true
+  }
+  return false
+}
 function axis(a,b){
   const [x,y,z]=b.map((v,i)=>v-a[i]),len=Math.hypot(x,y,z)
   if(!len) return ()=>0
@@ -83,6 +98,7 @@ export function materialize(packet,field,rill){
     const chart=charts.get(face)
     if(!chart)return color
     const u=chart.u(x,y,z),v=chart.v(x,y,z)
+    if(face.shadows&&occluded(face.shadows,u,v))color=parseInt(face.ambient.slice(1),16)
     const k=4*(Math.floor(fract(u/2)*512)+512*Math.floor(fract(v/2)*512))
     const grain=field[k+(chart.stone?0:2)]/255-.5
     const fade=clamp(1-footprint*85)
