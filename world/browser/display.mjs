@@ -1,3 +1,4 @@
+import {shadowMaintenance} from '../render/crossover.mjs'
 import {surfaceWork} from '../render/manifestation.mjs'
 import {createShadowKnowledge,shadowContext} from '../render/shadow-knowledge.mjs'
 import {showCrossover} from './crossover-panel.mjs'
@@ -39,6 +40,67 @@ export function display(el){
   const gas=()=>limit?.value==='adaptive'?'adaptive':limit?.value==='auto'?'auto':limit?.value&&limit.value!=='full'?Number(limit.value):Infinity
   let revision=0
   const knowledge=createShadowKnowledge()
+  // No forced idle timeout. A busy browser can defer work indefinitely.
+  let timer,job,ready=false,summary=''
+  const enabled=typeof globalThis.requestIdleCallback==='function'
+  const quiet=()=>ready&&gpu&&!gpuCanvas.hidden&&!document.hidden&&gas()>0&&
+    idleBudget()>=33554432&&!document.querySelector('dialog[open]')&&
+    !navigator.scheduling?.isInputPending?.()
+  function idle(signal){
+    return new Promise((resolve,reject)=>{
+      let id
+      function stop(){cancelIdleCallback(id);reject(signal.reason)}
+      function slot(deadline){
+        if(deadline.timeRemaining()<12){id=requestIdleCallback(slot);return}
+        signal.removeEventListener('abort',stop)
+        resolve()
+      }
+      signal.addEventListener('abort',stop,{once:true})
+      id=requestIdleCallback(slot)
+    })
+  }
+  const maintenance=shadowMaintenance({knowledge,idle})
+  function interrupt(){
+    ready=false
+    clearTimeout(timer)
+    job?.abort()
+  }
+  function arm(delay=3000){
+    if(!enabled||!ready)return
+    clearTimeout(timer)
+    timer=setTimeout(async()=>{
+      if(!quiet())return
+      const controller=job=new AbortController()
+      const stop=setTimeout(()=>controller.abort(),30000)
+      try{
+        const result=await maintenance.run({
+          context:shadowContext(gpu,materials.work),signal:controller.signal,visible:quiet,
+          prepare:()=>({canvas:document.createElement('canvas'),
+            materials:{...createMaterials(materials.field.slice()),work:materials.work}}),
+          apply:install
+        })
+        if(result){
+          summary='Shadow maintenance · '+result.target+' '+result.status+' · '+result.spent+' draws'
+          if(!controller.signal.aborted)el('reuseLog').textContent+='\n'+summary
+        }
+      }finally{
+        clearTimeout(stop)
+        if(job===controller){job=null;if(!controller.signal.aborted)arm(61000)}
+      }
+    },delay)
+  }
+  if(enabled){
+    const activity=()=>{
+      const resume=ready
+      interrupt()
+      ready=resume
+      arm()
+    }
+    for(const event of ['pointerdown','pointermove','keydown','wheel','visibilitychange','change'])
+      document.addEventListener(event,activity,{capture:true,passive:true})
+    document.addEventListener('close',activity,true)
+    globalThis.addEventListener('pagehide',interrupt)
+  }
   function install(profile){
     return gpu?.setShadowProfile(profile,(name,at)=>knowledge.flag(profile,name,at))??false
   }
@@ -47,6 +109,7 @@ export function display(el){
   }
   const benchmark=el('benchmark')
   if(benchmark)benchmark.onclick=()=>{
+    job?.abort()
     ++revision
     const work=selectedWork()
     showCrossover({work,knowledge,context:gpu&&shadowContext(gpu,work),
@@ -59,6 +122,7 @@ export function display(el){
     setTimeout(()=>{if(token===revision&&auto.checked)refresh()},180)
   }
   async function refresh(){
+    interrupt()
     if(!last)return
     const token=++revision
     if(!gpu)return fallback()
@@ -82,6 +146,8 @@ export function display(el){
     inspect(last,transfer,transfer)
     status(true,'Mojulo WebGPU · Shrine'+cause(transfer.parts)+' · '+transfer.mode+' · '+transfer.skipped+' faces skipped · '+transfer.reuse+' pixels retained')
     schedule(transfer.merit)
+    ready=!(transfer.merit?.deferred&&auto?.checked&&gas())
+    arm()
   }
   function status(active,text){
     gpuCanvas.hidden=!active
@@ -186,9 +252,11 @@ export function display(el){
       }
       if(parts.length>8)lines.push('And '+(parts.length-8)+' more changed parts.')
     }
+    if(summary)lines.push(summary)
     el('reuseLog').textContent=lines.join('\n')
   }
   function fallback(reason){
+    interrupt()
     if(!disabled&&reason)console.warn("Mojulo WebGPU",reason)
     disabled=true
     gpu?.close()
@@ -203,6 +271,7 @@ export function display(el){
     }
   }
   async function show(session,options){
+    interrupt()
     const token=++revision
     if(owner!==session){gpu?.invalidate();owner=session;cpu.invalidate('cold');project=createProjection()}
     const projection=await session.render({...options,project})
@@ -231,6 +300,7 @@ export function display(el){
     return projection
   }
   async function compare(){
+    job?.abort()
     if(!gpu||!last)return
     try{
       const frame=last
@@ -268,6 +338,7 @@ export function display(el){
   // Read the submitted texture explicitly. The browser may already have
   // discarded the presentation buffer by the time the user clicks Save.
   async function capture(){
+    job?.abort()
     if(!last)throw Error('No resident view')
     if(!gpu)return canvas
     try{

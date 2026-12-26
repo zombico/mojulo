@@ -23,12 +23,13 @@ const markup=`
 .mjSweep [hidden]{display:none}
 .mjSweep [role=status]{border-left:3px solid #ffbf76;background:#142e39;padding:12px;margin:16px 0;color:#fff2d7}
 </style>
-<div class="bar"><small style="flex:1">MOJULO &nbsp; / &nbsp; 24Y &nbsp; · &nbsp; WEBGPU</small><button data-x="close">Close</button></div>
+<div class="bar"><small style="flex:1">MOJULO &nbsp; / &nbsp; 24Z &nbsp; · &nbsp; WEBGPU</small><button data-x="close">Close</button></div>
 <h2 id="sweepTitle">Harbour crossover</h2>
 <p>Reliable shadow estimates stay in this browser for matching hardware and detail settings. Check missing or expired estimates, or flag one if performance has changed.</p>
 <p data-x="knowledge"></p>
+<p>After three quiet seconds, idle time can fund one expired or drifting comparison per minute. Set shadow and idle memory below 32 MiB to pause automatic checks. First calibration is manual.</p>
 <div class="bar"><select aria-label="Shadow estimates to check" data-x="scope"><option value="">Only due estimates</option><option value="full.build">Recheck full · build</option><option value="full.retain">Recheck full · retain</option><option value="512.build">Recheck 512 · build</option><option value="512.retain">Recheck 512 · retain</option></select>
-<button class="go" data-x="learn">Calibrate 24Y</button><button data-x="forget">Forget saved learning</button></div>
+<button class="go" data-x="learn">Calibrate 24Z</button><button data-x="forget">Forget saved learning</button></div>
 <p>Replay Iva’s slide, step and turn with a fixed 68-box harbour at 0, 4, 16 and 64 taps per selected effect, or vary geometry alone. Extended mode widens the sampling kernel at 256 and 512 taps and may be slow. A tap samples grain, local relief shading or procedural fibres. Each surface trial times full, scheduled, cached and cached + scheduled rendering. Savings compare the last path with full rendering. All four must agree after refinement. The benchmark has its own renderer and leaves your world untouched.</p>
 <p>Compare 24V with 24U at the same combined limit for shadow evidence and idle memory. The 24U control reserves 16 MiB for shadows. Each capped pass has 512 gas. Adaptive can switch to unrestricted cached rendering. This comparison uses the selected pair count and a fixed cost.</p>
 <div class="bar"><label>Shared memory (MiB) <select data-x="budget"><option>16</option><option>20</option><option selected>24</option><option>28</option><option>32</option></select></label><button data-x="compare64">Compare 24V · 64 taps</button><button data-x="compare256">Compare 24V · 256 taps</button></div>
@@ -85,7 +86,7 @@ export function showCrossover({work,context,knowledge=createShadowKnowledge(),ap
     if(!report)return
     const link=document.createElement('a')
     link.href=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}))
-    link.download='Mojulo-24Y-'+(report.workload??'adaptive')+'-'+report.device+'-'+(report.gas??report.taps)+'.json'
+    link.download='Mojulo-24Z-'+(report.workload??'adaptive')+'-'+report.device+'-'+(report.gas??report.taps)+'.json'
     link.click()
     setTimeout(()=>URL.revokeObjectURL(link.href),30000)
   }

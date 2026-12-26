@@ -1,4 +1,4 @@
-import {median,adapterType,shadowVerdict} from './shadow-knowledge.mjs'
+import {shadowIdentity,median,adapterType,shadowVerdict} from './shadow-knowledge.mjs'
 export {adapterType,shadowVerdict,createShadowKnowledge,shadowContext} from './shadow-knowledge.mjs'
 // Reproducible renderer experiment. No live world handles or in-game spending.
 import {studioProjection,cpuFrame,retainedCPU} from './frame.mjs'
@@ -366,7 +366,7 @@ export function shadowProfile(report){
     height:report.height,faces:report.faces,bytes:report.bytes,rules}:null
 }
 
-export async function calibrateShadows({materials,canvas,pairs=6,signal,knowledge,progress=()=>{},
+export async function calibrateShadows({admit,clock=()=>performance.now(),materials,canvas,pairs=6,signal,knowledge,progress=()=>{},
   yieldFrame=async()=>{},visible=()=>true,gpu=globalThis.navigator?.gpu}){
   if(!Number.isInteger(pairs)||pairs<6||pairs>30||pairs%2)throw Error('Choose 6–30 even pairs')
   const frames=harbourTrace(0),{faces,viewBox}=frames[0].packet
@@ -396,18 +396,21 @@ export async function calibrateShadows({materials,canvas,pairs=6,signal,knowledg
       check()
       const before=name==='retain'||name==='release'
       const after=name==='retain'||name==='build'
+      if(admit){await admit();check()}
       renderer.invalidate()
       const prep=await renderer.draw(start,false,options(gas,before))
       await renderer.drain()
       check()
+      if(admit){await admit();check()}
       const opt=options(gas,after)
-      const begin=performance.now()
+      const begin=clock()
       const result=await renderer.draw(end,false,opt)
       await renderer.drain()
-      const ms=performance.now()-begin
+      const ms=clock()-begin
       const gpuMs=await renderer.shadowTime()
       check()
       const shadow=result.shadowMerit
+      if(admit){await admit();check()}
       const image=await renderer.draw(end,true,options(gas===Infinity?Infinity:0,after))
       const grants=result.merit?.spent??0
       if(!reference){reference=image;spent=grants}
@@ -449,4 +452,71 @@ export async function calibrateShadows({materials,canvas,pairs=6,signal,knowledg
     }else report.profile=shadowProfile(report)
     return report
   }finally{renderer.close()}
+}
+
+// Separate from foreground surface gas. Each charge admits exactly one
+// rehearsal draw, including setup draws and verification readbacks.
+export function shadowMaintenance({knowledge,idle,now=()=>performance.now(),limit=42}){
+  if(!Number.isInteger(limit)||limit<0||limit>42)throw Error('Invalid maintenance allowance')
+  const charges=[],backoff=new Map()
+  let active=false
+  function remaining(){
+    while(charges.length&&now()-charges[0]>=60000)charges.shift()
+    return limit-charges.length
+  }
+  async function run({context,signal,visible,prepare,apply}){
+    if(active||remaining()<42||!visible()||signal.aborted)return
+    const state=knowledge.inspect(context)
+    const key=shadowIdentity(context)
+    const target=[...state.drift,...state.expired].find(n=>!(backoff.get(key+n)>now()))
+    if(!state.eligible||!target)return
+    active=true
+    let spent=0
+    const start=now()
+    const check=()=>{
+      signal.throwIfAborted()
+      if(!visible()||now()-start>30000)throw Error('No spare capacity')
+    }
+    const pause=async()=>{
+      check()
+      await idle(signal)
+      check()
+    }
+    async function admit(){
+      await pause()
+      if(!remaining()||spent>=42)throw Error('Allowance exhausted')
+      charges.push(now())
+      spent++
+    }
+    try{
+      await pause()
+      const config=prepare()
+      await pause()
+      // Capture only this comparison. Never write through the benchmark
+      // until the foreground, device and evidence have been rechecked.
+      const isolated={
+        inspect(report){
+          if(shadowIdentity(report)!==key)throw Error('Device changed')
+          return {due:[target],current:state.current}
+        },
+        update:()=>state
+      }
+      const report=await calibrateShadows({...config,pairs:6,signal,visible,knowledge:isolated,admit})
+      check()
+      const latest=knowledge.inspect(context)
+      if(![...latest.drift,...latest.expired].includes(target))return {target,spent,status:'superseded'}
+      const next=knowledge.update(report)
+      if(next.current.includes(target)){
+        apply(next.profile)
+        backoff.delete(key+target)
+        return {target,spent,status:'corrected'}
+      }
+      backoff.set(key+target,now()+300000)
+      return {target,spent,status:'inconclusive'}
+    }catch(error){
+      if(!signal.aborted)backoff.set(key+target,now()+300000)
+      return {target,spent,status:signal.aborted?'interrupted':'deferred'}
+    }finally{active=false}
+  }
+  return {run,remaining}
 }

@@ -1,5 +1,37 @@
 # Mojulo native rendering · Studio and player
 
+## Phase 24Z · Autonomous shadow recalibration
+
+Calibrate 24Z once in Harbour benchmark. In Studio and the standalone
+player, a matching WebGPU view with saved evidence can then repair drift
+or expiry automatically. Missing or forgotten records require manual
+calibration. The foreground continues using default estimates while due.
+
+The player waits three quiet seconds, then prioritizes drift over age.
+It uses a separate canvas and device, with a new browser idle callback
+offering at least 12 ms before each draw. It requires a visible view,
+positive foreground gas, completed automatic refinement, no benchmark
+dialog and the 32 MiB shadow and idle memory setting. Lower that setting
+to pause checks. Browsers without requestIdleCallback stay manual.
+
+The maintenance allowance is separate from observation gas. A unit buys
+one replay draw, regardless of duration. Each display permits 42 in a
+rolling minute. One comparison costs seven pairs including warmup, two
+arms per pair, three draws per arm for preparation, timing and verification.
+No partial comparison starts with less than 42 left. Interrupted attempts
+pay for admitted draws. The player aborts after 30 seconds or on activity,
+visibility changes, new rendering or loss. Uncertain evidence backs off
+for five minutes. Completed timing pairs must pass image, grant, hardware
+and confidence checks before live adoption. Maintenance never edits a world.
+
+The crossover entry point exports shadowMaintenance for custom hosts.
+Supply knowledge and an abortable idle callback. Call run with context,
+signal, visible, prepare (isolated canvas and materials) and apply.
+remaining() reports unused draws. Hosts must abort on input and provide
+their own timeout. Idle deadlines are estimates. Work already submitted
+cannot be preempted, and both devices may share a physical GPU. Timing
+and frame impact on real hardware still need validation.
+
 ## Phase 24Y · Passive shadow timing
 
 Calibrate 24Y in Harbour benchmark to establish paired estimates. Existing

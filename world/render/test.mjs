@@ -6,7 +6,7 @@ import {join} from 'node:path'
 import {createWorld,shrineWorld,reciprocalWorld} from '../index.mjs'
 import {checkpoint} from '../host.mjs'
 import {createMaterials,createProjection,cpuFrame,packFrame} from './frame.mjs'
-import {createShadowKnowledge,calibrateShadows,shadowProfile,shadowVerdict,harbourTrace} from './crossover.mjs'
+import {shadowMaintenance,createShadowKnowledge,calibrateShadows,shadowProfile,shadowVerdict,harbourTrace} from './crossover.mjs'
 import {retainedCPU} from './frame.mjs'
 import {reservationPolicy,demandPool} from './resident-merit.mjs'
 import {surfaceWork} from './manifestation.mjs'
@@ -659,6 +659,41 @@ try{
   console.log('DRIFT '+JSON.stringify({schema:'mojulo.drift/1',hardwareMeasured:false,
     device:'mock',fixtureMs:20,baselineMs:6,movingFrames:44,...result.shadowWatch,
     preserved:drifted.current,dueAfterReload:drifted.due,finalFactor:result.shadowMerit.factor}))
+  let time=0,slots=0,idleController=new AbortController(),installed
+  const idle=async()=>{if(++slots===7)idleController.abort()}
+  const maintenance=shadowMaintenance({knowledge:reopened,now:()=>time,idle})
+  const setup=()=>({
+    context:calibration,signal:idleController.signal,visible:()=>true,apply:p=>{installed=p},
+    prepare:()=>{
+      let i=0,ms=0
+      // retain/release order alternates. Six consistent paired wins.
+      const durations=[6,10,6,10,10,6,6,10,10,6,6,10,10,6]
+      return {materials,canvas,gpu:rig,clock:()=>{if(i%2)ms+=durations[i>>1];i++;return ms}}
+    }
+  })
+  const savedDrift=savedEvidence
+  const interrupted=await maintenance.run(setup())
+  assert.equal(interrupted.status,'interrupted')
+  assert.equal(interrupted.spent,4)
+  assert.equal(savedEvidence,savedDrift)
+  assert.equal(installed,undefined)
+  idleController=new AbortController()
+  assert.equal(await maintenance.run(setup()),undefined)
+  assert.equal(maintenance.remaining(),38)
+  time+=61000
+  assert.equal(await maintenance.run({...setup(),visible:()=>false}),undefined)
+  const repaired=await maintenance.run(setup())
+  assert.deepEqual(repaired,{status:'corrected',target:'full.retain',spent:42})
+  assert.equal(maintenance.remaining(),0)
+  assert.equal(installed.rules.full.retain.factor,1.4)
+  assert.deepEqual(session().inspect(calibration).due,[])
+  for(const name of drifted.current)assert.deepEqual(JSON.parse(savedEvidence)[0].entries[name],
+    JSON.parse(original)[0].entries[name])
+  time+=61000
+  assert.equal(await maintenance.run(setup()),undefined)
+  assert.equal(maintenance.remaining(),42)
+  console.log('MAINTENANCE '+JSON.stringify({device:'mock',hardwareMeasured:false,interrupted,
+    budgetAfterInterrupt:38,repaired,preserved:drifted.current,dueAfterReload:session().inspect(calibration).due}))
   savedEvidence=original
   const broken=JSON.parse(original)
   broken[0].entries['512.retain'].pairs[0][0]=null
@@ -678,6 +713,7 @@ try{
   for(const row of retest.samples.full)assert.deepEqual(row.order.slice().sort(),['build','direct'])
   savedEvidence=original
   stamp+=31*86400000
+  assert.equal(session().inspect(calibration).expired.length,4)
   assert.equal(session().inspect(calibration).due.length,4)
   stamp-=31*86400000
   const weak=structuredClone(calibration)

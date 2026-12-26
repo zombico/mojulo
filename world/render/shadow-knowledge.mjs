@@ -36,7 +36,7 @@ export function shadowContext(renderer,work){
   return {adapter:renderer.adapterInfo,timestampQueries:renderer.timed,work:work?.code??0,
     width:1200,height:620,faces:340,bytes:1572864}
 }
-function identity(c){
+export function shadowIdentity(c){
   const a=c.adapter
   return JSON.stringify([a.vendor,a.architecture,a.device,a.description,a.isFallbackAdapter,
     c.timestampQueries,c.work,c.width,c.height,c.faces,c.bytes])
@@ -84,26 +84,32 @@ export function createShadowKnowledge({storage,now=Date.now}={}){
   }
   function inspect(c){
     const eligible=adapterType(c.adapter)==='hardware'
-    const entries=eligible?load().find(r=>r.id===identity(c))?.entries??{}:{}
-    const rules={},due=[],drift=[],current=[],stamp=now()
+    const entries=eligible?load().find(r=>r.id===shadowIdentity(c))?.entries??{}:{}
+    const rules={},due=[],expired=[],drift=[],current=[],stamp=now()
     for(const mode of modes){
       const rule={}
       for(const action of Object.keys(controls)){
         const name=mode+'.'+action
         const value=evaluate(entries[name],stamp)
         if(value){current.push(name);rule[action]=value}
-        else{if(entries[name]?.drift)drift.push(name);due.push(name);rule[action]={factor:1,reason:'unmeasured'}}
+        else{
+          const entry=entries[name]
+          if(entry?.drift===true)drift.push(name)
+          else if(entry?.at<=stamp&&evaluate(entry,entry.at))expired.push(name)
+          due.push(name)
+          rule[action]={factor:1,reason:'unmeasured'}
+        }
       }
       if(rule.build.expires||rule.retain.expires)rules[mode]=rule
     }
     const {adapter,work,width,height,faces,bytes,timestampQueries}=c
-    return {eligible,durable,due,drift,current,profile:current.length?
+    return {eligible,durable,due,drift,expired,current,profile:current.length?
       {adapter,work,width,height,faces,bytes,timestampQueries,rules,persistent:true}:null}
   }
   function update(report){
     const before=inspect(report)
     if(!before.eligible||!report.valid)return before
-    const id=identity(report),entries={...memory.find(r=>r.id===id)?.entries}
+    const id=shadowIdentity(report),entries={...memory.find(r=>r.id===id)?.entries}
     const at=now()
     let changed=false
     for(const name of before.due){
@@ -126,7 +132,7 @@ export function createShadowKnowledge({storage,now=Date.now}={}){
       try{storage?.removeItem(key);durable=!!storage}catch{durable=false}
     }
     else{
-      const id=identity(c),rows=load()
+      const id=shadowIdentity(c),rows=load()
       if(name){
         for(const r of rows)if(r.id===id)delete r.entries[name]
         write(rows)
@@ -135,7 +141,7 @@ export function createShadowKnowledge({storage,now=Date.now}={}){
     return durable
   }
   function flag(c,name,at){
-    const rows=load(),entry=rows.find(r=>r.id===identity(c))?.entries[name]
+    const rows=load(),entry=rows.find(r=>r.id===shadowIdentity(c))?.entries[name]
     if(!entry||entry.at!==at||!evaluate(entry,now()))return false
     entry.drift=true
     write(rows)
