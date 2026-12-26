@@ -16,6 +16,10 @@ export function saveEvidence(db,events){
   const insert=db.prepare('INSERT INTO evidence VALUES(?,?)')
   for(const e of events)insert.run(e.id,JSON.stringify(e))
 }
+export function saveUpkeep(db,records){
+  db.exec('CREATE TABLE IF NOT EXISTS upkeep(id INTEGER PRIMARY KEY CHECK(id=1), data TEXT NOT NULL) STRICT')
+  db.prepare('INSERT OR REPLACE INTO upkeep VALUES(1,?)').run(JSON.stringify(records))
+}
 export function saveLandscape(db,rows){
   db.exec('CREATE TABLE IF NOT EXISTS landscape(id INTEGER PRIMARY KEY CHECK(id=1), data TEXT NOT NULL) STRICT')
   db.prepare('INSERT OR REPLACE INTO landscape VALUES(1,?)').run(JSON.stringify(rows))
@@ -87,6 +91,8 @@ export function runWorld(root, c, execute, definition, decode) {
     if(commons)s.work=JSON.parse(db.prepare('SELECT data FROM commons WHERE id=1').get().data)
     const evidence=db.prepare("SELECT 1 FROM sqlite_master WHERE name='evidence'").get()
     if(evidence)s.memory=db.prepare('SELECT data FROM evidence ORDER BY id').all().map(row=>JSON.parse(row.data))
+    if(db.prepare("SELECT 1 FROM sqlite_master WHERE name='upkeep'").get())
+      s.upkeep=JSON.parse(db.prepare('SELECT data FROM upkeep WHERE id=1').get().data)
     const landscape=db.prepare("SELECT 1 FROM sqlite_master WHERE name='landscape'").get()
     if(landscape)s.land=JSON.parse(db.prepare('SELECT data FROM landscape WHERE id=1').get().data)
     const timed=db.prepare("SELECT 1 FROM sqlite_master WHERE name='local_clocks'").get()
@@ -162,6 +168,7 @@ export function runWorld(root, c, execute, definition, decode) {
       }
     }
     if(!unchanged&&c.op!=='look'){
+      if(s.upkeep)saveUpkeep(db,s.upkeep)
       if(s.land)saveLandscape(db,s.land)
       else if(landscape)db.exec('DROP TABLE landscape')
       if(s.motion)saveMotion(db,s.motion)

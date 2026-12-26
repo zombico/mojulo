@@ -19,11 +19,11 @@ export function validateAgency(d){
 
 // A directed relationship. Only actual deliveries and completed joint moves
 // affect reciprocity. Asking, refusing and promising never earn credit.
-function account(who,from,prior,work){
+function account(who,from,prior,work,care=[]){
   const paid=prior.filter(e=>e.effort?.partner?.who===who)
   const helped=paid.filter(e=>e.effort.kind==='moved').length
   const gifts=(a,b)=>work.filter(e=>e.who===a&&e.to===b&&e.units>0).length
-  return {spent:paid.length+work.filter(e=>e.who===who).length,
+  return {spent:paid.length+care.filter(e=>e.who===who).length+work.filter(e=>e.who===who).length,
     received:gifts(from,who),given:gifts(who,from)+helped}
 }
 
@@ -49,11 +49,11 @@ export function replyFor(s,who,prior,clocks=s.clocks){
   const duty=Object.keys(time?.duties??{}).find(k=>time.duties[k]===who)??null
   const facts={who,from,duty,worldGas:24-s.tick,budget:policy.gas,reserve:policy.reserve,
     trust:Object.hasOwn(policy.trust,from)?policy.trust[from]:0,
-    ...household(d.cosmos,who,work,s.tick,s.memory),...account(who,from,prior,work)}
+    ...household(d.cosmos,who,work,s.tick,s.memory),...account(who,from,prior,work,s.upkeep?.filter(e=>e.tick<=s.tick))}
   return {...facts,decision:reciprocity(facts),clocks:clocks?{...clocks}:null}
 }
 
-export function describeReply(e,log,work=[]){
+export function describeReply(e,log,work=[],care=[]){
   const r=e.reply,accepted=r.decision==='accept'
   const reason={
     time:'There is no time left for the push.',
@@ -63,7 +63,7 @@ export function describeReply(e,log,work=[]){
     relationship:'I need some help in return first.',
     accept:r.received>r.given?'You helped me. I can help you.':'I can help.'
   }[r.decision]
-  const used=log.filter(v=>v.tick>=e.tick&&v.effort?.partner?.who===r.who).length+
+  const used=care.filter(v=>v.tick>e.tick&&v.who===r.who).length+log.filter(v=>v.tick>=e.tick&&v.effort?.partner?.who===r.who).length+
     work.filter(v=>v.turn>e.tick&&v.who===r.who).length
   return {...r,accepted,reason,tick:e.tick,block:e.block,remaining:Math.max(0,r.budget-r.spent-used)}
 }
@@ -85,7 +85,7 @@ export function verifyReply(s,e,prior){
     (!accepted||e.effort.partner?.who===r.who))
   check(r.clocks===null||record(r.clocks)&&Object.entries(r.clocks).every(([k,v])=>id(k)&&(v===null||between(v,0,e.tick-1))))
   const work=(s.work??[]).filter(v=>v.turn<e.tick)
-  const a=account(r.who,r.from,prior,work)
+  const a=account(r.who,r.from,prior,work,s.upkeep?.filter(v=>v.tick<e.tick))
   check(r.spent===a.spent&&r.given===a.given&&r.received===a.received)
   if(e.revision!==s.authorRevision)return
   const d=s.definition

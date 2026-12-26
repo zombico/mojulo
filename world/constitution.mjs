@@ -41,7 +41,10 @@ export function constitute(input) {
     requireValid(map&&typeof map==='object'&&!Array.isArray(map),'environments')
     for(const [at,e] of Object.entries(map)){
       requireValid(Object.hasOwn(regions,at)&&regions[at]==='place','environment region')
-      shape(e,['seed','season','density','surfaces',...(Object.hasOwn(e,'infer')?['infer']:[]),...(Object.hasOwn(e,'weather')?['weather']:[])])
+      shape(e,['seed','season','density','surfaces',...(Object.hasOwn(e,'infer')?['infer']:[]),...(Object.hasOwn(e,'weather')?['weather']:[]),...(Object.hasOwn(e,'keeper')?['keeper']:[])])
+      if(Object.hasOwn(e,'keeper'))requireValid(e.weather&&e.infer&&typeof e.keeper==='string'&&
+        e.keeper!==resident&&inhabitants[e.keeper]?.at===at&&Object.hasOwn(d.agency??{},e.keeper)&&
+        d.recipes?.[at]?.kind==='greybox','environment keeper')
       if(Object.hasOwn(e,'weather')){
         shape(e.weather,['clock','rain'])
         const {clock,rain}=e.weather

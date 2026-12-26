@@ -4,7 +4,7 @@ An ESM library for trusted local Node.js applications. Requires Node 24 or later
 
 Install the local archive from your project directory.
 
-    npm install --offline ./mojulo-world-runtime-4.0.0-alpha.48.tgz
+    npm install --offline ./mojulo-world-runtime-4.0.0-alpha.49.tgz
 
 Save this example as start.mjs and run node start.mjs once in a new directory.
 
@@ -612,6 +612,16 @@ attachment, patch scores and admissions on device. Inspect meritBytes,
 meritReadBytes and meritDispatches for scheduler costs on active passes.
 GPU merit.awards is empty because only totals return to the host.
 Use unlimited mode for a full-detail reference.
+
+## Phase 30 · The groundskeeper
+
+Create `keeper`, learn greeting from Ren and wait four turns. Try the crossing after the first wait. Ren holds off during rain, drains the two basins on turns 4 and 5, and keeps one unit of gas. Walk to the teahouse and back. Further rain brings brambles and damaged timber. Use the offered maintenance actions to reopen the route. The original rain template is unchanged.
+
+A clocked greybox with inference enabled can opt in with an environment field `"keeper":"Ren"`. The keeper must be a local non-resident inhabitant with an agency budget. On Wait the highest-priority eligible job in the region or its direct neighbours consumes one personal gas and the existing shared turn. The keeper checks dormancy, duty, depleted household stock and personal reserves. The same account includes work and cooperation. Drainage waits until rain stops. The resident can instead issue `maintain Garden 2` to spend one world turn on block 2. Regional tasks are available on either side of a link, including when a path is blocked. Repairs apply after the turn's weather. The maintenance log survives edits and standalone round trips.
+
+These are deterministic gameplay rules. From four water units a wet halo extends 0.08 metres per unit and limits crossing segments to one metre. From five growth steps a bank obstructs its expanded footprint by 0.49 metres per step. Exposed deck capacity is 150 minus eight per timber exposure and three per crossing. Demand is 100 times body scale cubed. Cracks and preventive repair priority start below 120. The movement solver checks the swept route including elevated basin edges. This model approximates footing and strength and does not simulate slipping or structural failure. Upkeep is a regional action with no tool or reach requirement. Keeper decisions use fixed priorities.
+
+Run `node world/keeper.test.mjs`, `node world/landscape.test.mjs` and `node world/pass.test.mjs`.
 
 ## Phase 29 · Persistent environmental consequences
 

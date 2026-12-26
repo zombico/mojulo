@@ -34,6 +34,7 @@ const help=`mojulo-world SAVE COMMAND
   reach BLOCK                        Take hold of a movable block by number
   recruit BLOCK WHO                  Ask for help and inspect the reply
   slide BLOCK east|west|north|south  Square and slide it 0.85 m, then release
+  maintain REGION BLOCK                    Tend a local environmental hazard
   move X Y                           Walk a straight segment in local metres
   walk REGION | learn FROM SKILL | review | step DESTINATION | pilot
   offer W|E | accept W|E | turn W|E | report NAME 0|1

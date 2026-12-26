@@ -1,3 +1,4 @@
+import {moment} from './time.mjs'
 import {harbourParts} from './shrine.mjs'
 import {replyFor,describeReply,verifyReply} from './agency.mjs'
 import {extension} from './humanji.mjs'
@@ -48,7 +49,8 @@ function place(s,at){
   const gates=pin.layout?.gates??{}
   const gate=to=>Object.hasOwn(gates,to)?gates[to]:pier.world([0,Math.max(0,pier.d-.3),pier.h])
   const starter=blocks.length>=names.length&&blocks.slice(0,names.length).every((b,i)=>same(b.size,harbour.blocks[i].size))
-  return {blocks,boxes:blocks.map(frame),origin,gate,starter,parts:d.shrine?.at===at?harbourParts(d):null}
+  const hazards=s.definition.environments?.[at]?.keeper?maintenanceNeeds(s,at,blocks):[]
+  return {hazards,blocks,boxes:blocks.map(frame),origin,gate,starter,parts:d.shrine?.at===at?harbourParts(d):null}
 }
 export function validateLayout(pin){
   const l=pin.layout
@@ -112,6 +114,16 @@ function sweep(p,start,end,body){
   if(t<=1){
     const b=p.blocks[block-1]
     return {block,blocked:'Blocked by '+label(p,block-1)+' at '+b.at.join(', ')+' m',stop:mix(start,end,t)}
+  }
+  if(!same(start,end))for(const job of p.hazards??[]){
+    const box=p.boxes[job.block-1],a=box.local(start),b=box.local(end)
+    if(Math.abs(a[2]-box.h)>.25)continue
+    const pad=job.kind==='repair'?0:body.radius+job.spread
+    const hit=clip(a,b,[-box.w-pad,-box.d-pad],[box.w+pad,box.d+pad])
+    if(!hit||hit[1]-hit[0]<eps)continue
+    if(job.kind==='drain'&&Math.hypot(a[0]-b[0],a[1]-b[1])<=1+eps)continue
+    if(job.kind==='repair'&&job.capacity>=100*(body.height/1.7)**3)continue
+    return {block:job.block,stop:mix(start,end,hit[0]),blocked:job.reason}
   }
   return {blocked:null}
 }
@@ -267,7 +279,7 @@ function options(s,p,feet,body,here){
   const local=e=>e.at===s.at&&e.digest===s.definition.recipes[s.at].digest
   const held=last?.tick===s.tick&&local(last)&&!last.direction&&last.revision===s.authorRevision
   const partner=held?last.effort?.partner:null
-  const replies=log.filter(e=>e.reply&&local(e)).map(e=>describeReply(e,log,s.work))
+  const replies=log.filter(e=>e.reply&&local(e)).map(e=>describeReply(e,log,s.work,s.upkeep))
   const reply=replies.at(-1)
   const onDuty=partner&&Object.values(here.time?.duties??{}).includes(partner.who)
   const interactions=[]
@@ -355,15 +367,27 @@ export function spatialView(s,context){
   })
   if(!p&&!paths.length)return
   context.space={paths}
+  const sites=[...new Set([s.at,...context.exits])].map(at=>grounds(s,at)).filter(Boolean)
+  if(sites.length){
+    context.space.grounds=sites
+    context.space.interactions=[]
+    for(const {at,jobs} of sites)for(const j of jobs){
+      const name={drain:'Drain basin',repair:'Repair deck',prune:'Prune bank'}[j.kind]
+      context.space.interactions.push({label:name+' #'+j.block+' · '+at,
+        action:{op:'maintain',at,block:j.block}})
+    }
+  }
   if(!p)return
   const feet=position(s,p),body=bodyOf(s)
   const moves=[['North',0,1],['South',0,-1],['East',1,0],['West',-1,0]].map(([label,x,y])=>{
     const end=[feet[0]+x,feet[1]+y,feet[2]]
     return {label,x:end[0],y:end[1],blocked:sweep(p,feet,end,body).blocked}
   })
+  const upkeep=context.space.interactions??[]
   Object.assign(context.space,{position:feet,body,moves,
     ...options(s,p,feet,body,context),
     objects:senses(p,feet,body,context.embodiment?.actors[context.resident])})
+  context.space.interactions.push(...upkeep)
 }
 export function traverse(s,c){
   const moving=c.op==='move',to=moving?s.at:c.to
@@ -388,7 +412,7 @@ export function traverse(s,c){
 }
 export function spatialSummary(space){
   if(!space)return []
-  const lines=[]
+  const lines=space.grounds?.map(site=>site.message)??[]
   if(space.position)lines.push('Position · '+space.position.map(v=>Number(v.toFixed(2))).join(', ')+' m')
   for(const p of space.paths){
     lines.push(p.to+' · '+(p.blocked??'Geometry clear')+(p.previous?' · Crossed on turn '+p.previous:''))
@@ -533,4 +557,54 @@ export function crossedDeck(block,parts){
     const span=clip(a,b,[-box.w,-box.d],[box.w,box.d])
     return span&&span[1]-span[0]>eps
   })
+}
+
+export function identities(s,at){
+  const seen=new Map()
+  return s.definition.recipes[at].manifest.blocks.map(b=>{
+    const key=JSON.stringify([at,b.at,b.size,b.turn??0,b.paint??null,b.tone??'floor',!!b.movable])
+    const n=seen.get(key)??0
+    seen.set(key,n+1)
+    return key+'#'+n
+  })
+}
+
+export function surfaceHistory(s,at){
+  const old=new Map(s.land?.map(([key,...values])=>[key,values]))
+  return identities(s,at).map(key=>old.get(key)??[0,0,0,0])
+}
+
+// Ratings are gameplay units. The same tests serve path previews and dispatch.
+function maintenanceNeeds(s,at,blocks){
+  return surfaceHistory(s,at).flatMap(([water,age,growth,wear],i)=>{
+    const block=i+1
+    const capacity=150-8*age-3*wear
+    if(floor(blocks[i])&&age)
+      return [{kind:'repair',block,capacity,priority:capacity<100?4:capacity<120?2:0,
+        reason:'Weak timber #'+block+' · repair before crossing'}]
+    if(growth>=5)return [{kind:'prune',block,spread:growth*.49,priority:3,
+      reason:'Overgrown bank #'+block+' · prune the crossing'}]
+    if(water>=4)return [{kind:'drain',block,spread:water*.08,priority:1,
+      reason:'Wet footing #'+block+' · take steps of 1 m or less'}]
+    return []
+  }).sort((a,b)=>b.priority-a.priority||a.block-b.block)
+}
+
+export function grounds(s,at){
+  const env=s.definition.environments?.[at]
+  if(!env?.keeper)return
+  const who=env.keeper,clock=env.weather.clock
+  const jobs=maintenanceNeeds(s,at,placedBlocks(s,at))
+  const time=moment(s),phase=time.clocks[clock],rain=phase.active&&env.weather.rain.includes(phase.phase)
+  const r=replyFor(s,who,s.motion?.handling??[])
+  const remaining=Math.max(0,r.budget-r.spent)
+  const latest=s.upkeep?.findLast(e=>e.at===at)
+  const job=jobs.find(j=>j.priority&&!(rain&&j.kind==='drain'))
+  const reason=!jobs.length?'no outstanding work':!job?(rain&&jobs.some(j=>j.kind==='drain')?'waiting for the rain to stop':'watching the timber'):
+    !r.worldGas?'no time left':time.dormant.includes(who)?'asleep':r.duty?'on '+r.duty+' duty':
+    r.stock===0?'needs '+r.need:remaining<=r.reserve?'keeping gas in reserve':null
+  const plan=reason?null:job
+  const message=who+' · '+remaining+' gas · '+(reason??('will '+job.kind+' #'+job.block+' on wait'))+
+    (latest?' · Turn '+latest.tick+' · '+latest.who+' · '+latest.kind+' #'+latest.block:'')
+  return {at,who,remaining,reason,plan,jobs,message}
 }

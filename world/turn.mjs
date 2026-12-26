@@ -154,7 +154,13 @@ function change(edit,s,c,bridge,river){
   if(here.time?.dormant.includes(s.definition.resident)&&c.op!=='wait')throw Error('Resident dormant')
   requirePhysical(here,c)
   if(c.op!=='walk') authorize(s,c,here)
-  if(c.op==='work'||c.op==='instruct'){
+  let upkeep
+  if(c.op==='maintain'){
+    check([s.at,...here.exits].includes(c.at),'No local maintenance access')
+    const job=grounds(s,c.at)?.jobs.find(j=>j.block===c.block)
+    check(job,'No maintenance needed here')
+    upkeep={at:c.at,who:s.definition.resident,job}
+  }else if(c.op==='work'||c.op==='instruct'){
     // Only the internal proposal selected from this moment can enter here.
     contribute(s,c)
   }else if(['fit','ring','train'].includes(c.op)){
@@ -164,6 +170,11 @@ function change(edit,s,c,bridge,river){
     if(plan)receipt(plan,s.memory.at(-1),automatic)
   }else if(c.op==='wait'||c.op==='start'){
     check(here.time,'No temporal constitution')
+    if(c.op==='wait'){
+      const choice=[...new Set([s.at,...here.exits])].map(at=>grounds(s,at)).filter(x=>x?.plan)
+        .sort((a,b)=>b.plan.priority-a.plan.priority)[0]
+      if(choice)upkeep={at:choice.at,who:choice.who,job:choice.plan}
+    }
   }else if(c.op==='walk'){
     const reason=travelBlock({gas:24-s.tick,context:here,local:kind==='violet'?{walk:s.walk,won:channel(s.walk,s.definition.edition).won(s.walk)}:{}},c.to)
     if(reason) throw Error(reason)
@@ -187,7 +198,7 @@ function change(edit,s,c,bridge,river){
   }else if(c.op!=='learn') throw Error('Action unavailable here')
   if(here.time){
     advance(s,here.time,c)
-    evolveLandscape(s,here.time)
+    evolveLandscape(s,here.time,upkeep)
   }
   s.tick++
   return view(s,bridge,river,local)
@@ -222,19 +233,10 @@ export function executeTurn(s,c,edit,project,bridge,river){
 // Only clocked regions participate. Index by authored identity so a moved
 // obstruction changes exposure without transferring a floor's accumulated wear.
 import {inferEnvironment} from './render/ember.mjs'
-import {crossedDeck} from './spatial.mjs'
+import {crossedDeck,identities,surfaceHistory,grounds} from './spatial.mjs'
 function landscapes(s){
   return Object.entries(s.definition.environments??{}).filter(([at,e])=>
     e.weather&&s.definition.recipes?.[at]?.kind==='greybox')
-}
-function identities(s,at){
-  const seen=new Map()
-  return s.definition.recipes[at].manifest.blocks.map(b=>{
-    const key=JSON.stringify([at,b.at,b.size,b.turn??0,b.paint??null,b.tone??'floor',!!b.movable])
-    const n=seen.get(key)??0
-    seen.set(key,n+1)
-    return key+'#'+n
-  })
 }
 export function validateLandscape(s){
   if(s.land===undefined)return
@@ -250,11 +252,7 @@ function reconcileLandscape(s){
   s.land=s.land.filter(([key])=>keys.has(key))
   if(!s.land.length)delete s.land
 }
-function surfaceHistory(s,at){
-  const old=new Map(s.land?.map(([key,...values])=>[key,values]))
-  return identities(s,at).map(key=>old.get(key)??[0,0,0,0])
-}
-function evolveLandscape(s,before){
+function evolveLandscape(s,before,upkeep){
   const places=landscapes(s)
   if(!places.length)return
   const event=s.motion?.history.at(-1)
@@ -288,6 +286,13 @@ function evolveLandscape(s,before){
           (a.waterline!==undefined||roots.some(b=>Math.abs(a.x-b.x)<=(a.w+b.w)/2+1&&
             Math.abs(a.y-b.y)<=(a.l+b.l)/2+1&&Math.abs(a.top-b.top)<1)))
           growth=Math.min(8,growth+1)
+      }
+      if(upkeep?.at===at&&upkeep.job.block===i+1){
+        const {kind,block}=upkeep.job
+        if(kind==='repair'){age=0;wear=0}
+        if(kind==='drain')water=0
+        if(kind==='prune')growth=0
+        ;(s.upkeep??=[]).push({tick:s.tick+1,at,who:upkeep.who,kind,block})
       }
       if(water||age||growth||wear)rows.push([keys[i],water,age,growth,wear])
     }

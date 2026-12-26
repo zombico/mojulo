@@ -226,8 +226,33 @@ export function reconstructPass(packet,cache={}){
         default:keep.push(...all)
       }
       const site=evidence[index]
+      if(env?.keeper&&use==='bank'&&growth>=5){
+        // Brambles extend from the same bank footprint as the collision check.
+        const spread=growth*.49
+        for(const side of [-1,1])for(let j=0;j<8;j++){
+          const Y=y+l*((j+.7*random())/8-.5),X=x+side*w/2
+          const length=spread*(.82+.18*random()),bend=random()-.5
+          const stem=t=>[X+side*length*t,Y+bend*sin(5*t),z+h+.14*t+.38*sin(2.5*t)]
+          for(let k=0;k<4;k++){
+            const [u,v,a]=stem(k/4),[U,V,A]=stem((k+1)/4)
+            quad('#4b5325',[u,v-.03,a],[u,v+.03,a+.04],[U,V+.03,A+.04],[U,V-.03,A],5)
+          }
+          for(let k=0;k<11;k++){
+            const [u,v,a]=stem(.18+.082*k),s=k%2?1:-1,r=.19+.31*random()
+            quad(tint('#759042',.6+.7*random()),[u,v,a],[u-.09,v+s*r*.5,a+.12],
+              [u+side*.17,v+s*r,a+.22*random()],[u+.14,v+s*r*.5,a+.07],5)
+            if(k%4===2)crownBud([u,v,a+.1],k===6?'#ffcb4f':foliage)
+          }
+        }
+      }
       if(use==='wood'&&age){
         for(const f of all)f.fill=tint(f.fill,1-.032*age)
+        if(env?.keeper&&slot.material[0]==='floor'&&150-8*age-3*wear<120){
+          for(let j=0;j<6;j++){
+            const Y=y+l*(random()-.5)*.83,X=x+w*(random()-.5)*.55,Z=z+h+.004
+            quad('#341f23',[X-w*.18,Y,Z],[X,Y-.026,Z],[X+w*.18,Y+.08,Z],[X,Y+.034,Z],2)
+          }
+        }
       }
       if(wear&&slot.material[0]==='floor'&&['wood','stone'].includes(use)){
         // Abrasion affects the deck's top coat, never its collision proxy.

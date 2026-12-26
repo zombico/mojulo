@@ -101,7 +101,13 @@ function rainGarden(){
   pin.digest='sha256:249d53c9ffb5e48af468313121528edc469fd8b7d99a17d715fbb50080d134d2'
   return d
 }
-const definitions={rain:rainGarden(),willow:garden(),pass,harbour,shrine,reciprocal,prime:primeWorld(),living:settlement,school,wharf,ferry,commons,market,workshop,inheritance}
+function groundskeeper(){
+  const d=rainGarden()
+  d.agency={Ren:{gas:3,reserve:1,trust:{Iva:0}}}
+  d.environments.Garden.keeper='Ren'
+  return d
+}
+const definitions={keeper:groundskeeper(),rain:rainGarden(),willow:garden(),pass,harbour,shrine,reciprocal,prime:primeWorld(),living:settlement,school,wharf,ferry,commons,market,workshop,inheritance}
 export function templateWorld(name){
   if(!templateNames.includes(name)||!Object.hasOwn(definitions,name))throw Error('Unknown world template')
   return structuredClone(definitions[name])

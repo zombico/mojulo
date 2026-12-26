@@ -147,7 +147,8 @@ async function draw(message,focus){
   const history=world.recipe?.environment?.history
   const counts=history?.reduce((sum,row)=>row.map((n,i)=>n+sum[i]),[0,0,0,0])
   const status=counts?'Water '+counts[0]+' · Timber exposure '+counts[1]+' · Growth '+counts[2]+' · Wear '+counts[3]+'. ':''
-  show('detail',status+(hint||(world.local.won?'Channel complete':view.detail)))
+  const care=world.space?.grounds?.map(g=>g.message).join(' · ')
+  show('detail',status+(care?care+'. '+(world.space.paths.find(p=>p.blocked)?.blocked||hint||''):hint||(world.local.won?'Channel complete':view.detail)))
   show('captions',view.captions.join('  ·  '))
   show('state',pretty({state:w.current,propagation:w.propagation}))
   el('focus').replaceChildren(...world.exits.map(({to})=>new Option('Look toward '+to,to)))
