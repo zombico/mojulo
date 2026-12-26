@@ -38,7 +38,7 @@ export function display(el){
     const lines=[frame.region+' · Turn '+frame.tick+' · '+reason]
     if(transfer){
       const t=transfer
-      lines.push('WebGPU · '+t.mode+' · '+t.submissions+' submissions · '+t.drawCalls+' draws',
+      lines.push('WebGPU · '+t.mode+' · Submissions '+t.submissions+' · Draw calls '+t.drawCalls,
         'Faces · '+t.packed+' packed · '+t.submitted+' of '+t.faces+' submitted · '+t.skipped+' skipped',
         'Coverage · '+t.redraw+' pixels in redraw area · '+t.reuse+' retained',
         'Triangles · '+t.sceneTriangles+' scene · '+t.resetTriangles+' reset',

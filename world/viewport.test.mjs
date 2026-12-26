@@ -174,6 +174,7 @@ if(!vm.SourceTextModule){
     assert.ok(nodes.actions.children.find(x=>x.textContent.startsWith('Walk to Tower')).disabled)
     for(const label of ['Move North','Reach for Crate','Slide Crate east'])await action(label)
     assert.match(nodes.reuseLog.textContent,/harbour-v1\/cargo · pose/)
+    assert.match(nodes.reuseLog.textContent,/WebGPU estimate only · 57 of 340 faces · 356454 pixels in redraw area/)
     assert.match(nodes.backend.textContent,/Iva slid block 4 east .* [1-9][0-9]+ pixels reused/)
     offline=true
     nodes.name.value='other'
