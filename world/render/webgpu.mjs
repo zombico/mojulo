@@ -297,10 +297,11 @@ export async function openGPU(canvas,materials,onLoss,gpu=globalThis.navigator?.
   }
   device??=await adapter.requestDevice()
   let calibration
-  let closed=false,colour,depth,buffer,size=0,context
+  let budget,closed=false,colour,depth,buffer,size=0,context
   const close=()=>{
     if(closed)return
     closed=true
+    budget?.clean(true)
     context?.unconfigure()
     device.destroy()
   }
@@ -376,7 +377,7 @@ export async function openGPU(canvas,materials,onLoss,gpu=globalThis.navigator?.
     const baseBytes=1310720*4,integralBytes=2*512*512*4
     let expanded=false,responses=device.createBuffer({size:baseBytes,usage:storage})
     const pending=new Set()
-    const budget=residentMerit(device,module,geometry,uniform)
+    budget=residentMerit(device,module,geometry,uniform)
     let grants=budget.buffer()
     const grainView=texture(512,512,materials.field),rockView=texture(1024,192,materials.rill.bytes())
     const bind=()=>device.createBindGroup({layout:pipeline.getBindGroupLayout(0),entries:[
@@ -404,7 +405,7 @@ export async function openGPU(canvas,materials,onLoss,gpu=globalThis.navigator?.
     const setupBytes=textures.reduce((n,t)=>n+t.bytes.byteLength,0)
     let previousMerit,previousWork=0,prior,vertices,indexBuffer,selection,indexCapacity=0,boxes=[],epoch=0,applied=0,tail=Promise.resolve()
     function invalidate(){epoch++}
-    async function execute(frame,readback,generation,request,diagnostic,cacheAware,fused,sparse,packResolve,adaptiveStorage){
+    async function execute(frame,readback,generation,request,diagnostic,cacheAware,fused,sparse,packResolve,adaptiveStorage,pooling){
       if(closed)throw Error('Renderer closed')
       const {width,height,camera,clear}=packLens(frame)
       const {packet}=frame,{faces}=packet,n=faces.length
@@ -431,7 +432,7 @@ export async function openGPU(canvas,materials,onLoss,gpu=globalThis.navigator?.
       const adaptive=request==='adaptive'
       const gas=adaptive?adaptiveGas(materials.work,change,cold,previousMerit,area,packet.cameras[0].worldFraming):
         automatic?(probe||calibration?.keep?1024:Infinity):request
-      const {delta,merit,still}=budget.plan(change,gas,width,height,cold,cacheAware&&work<0&&gas!==Infinity,fused,sparse&&!probe,packResolve,adaptiveStorage)
+      const {delta,merit,still}=budget.plan(change,gas,width,height,cold,cacheAware&&work<0&&gas!==Infinity,fused,sparse&&!probe,packResolve,adaptiveStorage,pooling)
       const partial=!!delta.box&&delta.redraw<area
       const mode=!delta.redraw?'skip':partial?'repair':'full'
       const cameraDirty=changedWork||!old||JSON.stringify(old.cameras)!==JSON.stringify(packet.cameras)||
@@ -595,6 +596,7 @@ export async function openGPU(canvas,materials,onLoss,gpu=globalThis.navigator?.
             else calibration=timing
           }
         }
+        stats.pool=budget.poolStats()
         if(automatic)stats.control={timed,probe,calibration,policy:gas===Infinity?'bypass':'resident'}
         if(adaptive)stats.control={policy:gas===Infinity?'bypass':'misses',adaptive:true,timed:false}
         if(!adaptive||cold)previousMerit=undefined
@@ -626,21 +628,21 @@ export async function openGPU(canvas,materials,onLoss,gpu=globalThis.navigator?.
         throw e
       }finally{copy?.destroy()}
     }
-    async function draw(frame,readback=false,{gas=Infinity,probe=false,cacheAware=true,fused=true,sparse=true,packResolve=true,adaptiveStorage=true}={}){
+    async function draw(frame,readback=false,{gas=Infinity,probe=false,cacheAware=true,fused=true,sparse=true,packResolve=true,adaptiveStorage=true,pooling=true}={}){
       if(probe&&materials.work?.reuse)throw Error('Paired probe would share surface cache')
       if(probe&&(!timed||gas==='auto'||gas==='adaptive'||gas===Infinity))throw Error('Probe requires timestamps and a numeric budget')
       if(gas!=='auto'&&gas!=='adaptive')checkGas(gas)
       if(closed)throw Error('Renderer closed')
       validateFrame(frame)
       const saved={...snapshot(frame),version:frame.version},generation=epoch
-      const job=tail.then(()=>execute(saved,readback,generation,gas,probe,cacheAware,fused,sparse,packResolve,adaptiveStorage))
+      const job=tail.then(()=>execute(saved,readback,generation,gas,probe,cacheAware,fused,sparse,packResolve,adaptiveStorage,pooling))
       tail=job.catch(()=>{})
       return job
     }
     const info=adapter.info??{}
     const adapterInfo={vendor:info.vendor,architecture:info.architecture,device:info.device,
       description:info.description,isFallbackAdapter:info.isFallbackAdapter??adapter.isFallbackAdapter}
-    return {draw,close,invalidate,timed,adapterInfo,async drain(){
+    return {draw,close,invalidate,trimPool:budget.trimPool,timed,adapterInfo,async drain(){
       await device.queue.onSubmittedWorkDone()
       if(closed)throw Error('Device lost during measurement')
     }}

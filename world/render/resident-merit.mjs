@@ -246,16 +246,94 @@ export function reservationPolicy(){
   return {reset,predict,observe}
 }
 
+// Draws are serialized on one WebGPU queue. Only released resources are
+// candidates. Render attachments are cleared on capture and every list
+// append starts with a cleared counter. No CPU fence or pixel copy is needed.
+export function demandPool(device){
+  const live=new Map(),idle=new Map()
+  const ceiling=32*1024*1024
+  let enabled=false,total=0,free=0,frame=0,log={}
+  function drop(object){
+    const item=live.get(object)
+    if(!item)return
+    if(idle.get(item.kind)===object){idle.delete(item.kind);free-=item.bytes}
+    live.delete(object)
+    object.destroy()
+    total-=item.bytes
+    log.destroyed++
+  }
+  function clear(){for(const object of live.keys())drop(object)}
+  function trim(){
+    const released=free
+    for(const object of idle.values())drop(object)
+    return released
+  }
+  function begin(use){
+    enabled=use
+    frame++
+    log={enabled,created:0,reused:0,destroyed:0,allocatedBytes:0,peakBytes:total}
+    for(const object of idle.values()){
+      if(!use||frame-live.get(object).released>2)drop(object)
+    }
+  }
+  function take(kind,bytes,make){
+    const cached=idle.get(kind)
+    if(cached){
+      const item=live.get(cached)
+      if(item.bytes>=bytes&&item.bytes<=2*bytes){
+        idle.delete(kind)
+        free-=item.bytes
+        item.bound=bytes
+        log.reused++
+        return cached
+      }
+      drop(cached)
+    }
+    const object=make()
+    live.set(object,{kind,bytes,bound:bytes})
+    total+=bytes
+    log.created++
+    log.allocatedBytes+=bytes
+    log.peakBytes=Math.max(log.peakBytes,total)
+    return object
+  }
+  function release(object){
+    if(!object)return
+    const item=live.get(object)
+    if(!item)return
+    if(!enabled||item.bytes>ceiling)return drop(object)
+    drop(idle.get(item.kind))
+    while(free+item.bytes>ceiling)drop(idle.values().next().value)
+    item.released=frame
+    free+=item.bytes
+    idle.set(item.kind,object)
+  }
+  function texture(format,width,height){
+    const bytes=width*height*(format==='r32uint'?4:16)
+    return take(format+'/'+width+'/'+height,bytes,()=>device.createTexture({
+      size:[width,height],format,usage:GPUTextureUsage.RENDER_ATTACHMENT|GPUTextureUsage.TEXTURE_BINDING}))
+  }
+  function buffer(size){
+    return take('list',size,()=>device.createBuffer({size,
+      usage:GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST|GPUBufferUsage.COPY_SRC}))
+  }
+  // Bind the logical range so arrayLength cannot consume spare capacity.
+  const size=object=>live.get(object)?.bound
+  const stats=()=>({...log,idleBytes:free,liveBytes:total-free,totalBytes:total})
+  return {begin,clear,trim,drop,release,texture,buffer,size,stats}
+}
+
 export function residentMerit(device,module,geometry,uniform){
   const usage=GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST
   const storage=size=>device.createBuffer({size,usage})
   let state=storage(16),jobs,ids,layout,programs,groups,capacity=0
+  const pool=demandPool(device)
   const reservations=reservationPolicy()
   let adaptiveStorage=false,view
   let pack=false,staging,packedCount
   let sparse=false,records,fused=false,payload,aware=false,source,lastMeta,report,active=false,query,resolve,control,download
   const group=(pipeline,entries)=>device.createBindGroup({layout:pipeline.getBindGroupLayout(0),entries})
-  const resource=(binding,buffer)=>({binding,resource:{buffer}})
+  const resource=(binding,buffer)=>({binding,resource:{buffer,size:pool.size(buffer)}})
   function prepare(format){
     if(programs)return
     const code=device.createShaderModule({code:compute})
@@ -282,7 +360,12 @@ export function residentMerit(device,module,geometry,uniform){
       fragment:{module,entryPoint:'pendingFragment',targets:[{format}]},primitive:{topology:'point-list'}})
     download=device.createBuffer({size:64,usage:GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ})
   }
-  function plan(change,gas,width,height,reset,useCache=false,inline=true,compact=true,packResolve=true,autoStorage=true){
+  function plan(change,gas,width,height,reset,useCache=false,inline=true,compact=true,packResolve=true,autoStorage=true,pooling=true){
+    pool.begin(pooling)
+    if(reset||change.reason==='resize'){
+      pool.clear()
+      records=staging=ids=payload=groups=undefined
+    }
     const enabled=gas!==Infinity
     const useList=inline&&compact&&enabled
     const nextPack=useList&&packResolve
@@ -305,8 +388,8 @@ export function residentMerit(device,module,geometry,uniform){
     return {delta:{...change,reason,box:undefined,redraw:width*height,reuse:0},still}
   }
   function encode(encoder,frame,depth,vertices,gas,still,stats,probe,format,responses,bindings){
-    if(!still&&records){records.destroy();records=groups=undefined}
-    if(!active&&payload)releaseTargets()
+    if(!still&&records){pool.release(records);records=groups=undefined}
+    if(!active&&ids)releaseTargets()
     stats.pendingBytes=pendingBytes()
     if(source!==responses){groups=undefined;source=responses}
     // Rebuild the miss list after each grant. Other faces may now share it.
@@ -327,14 +410,12 @@ export function residentMerit(device,module,geometry,uniform){
       layout=groups=undefined
     }
     if(!records&&(!ids||ids.width!==width||ids.height!==height)){
-      ids?.destroy();payload?.destroy();payload=undefined
-      ids=device.createTexture({size:[width,height],format:'r32uint',
-        usage:GPUTextureUsage.RENDER_ATTACHMENT|GPUTextureUsage.TEXTURE_BINDING})
+      releaseTargets()
+      ids=pool.texture('r32uint',width,height)
       groups=undefined
     }
     if(fused&&!payload&&!records){
-      payload=device.createTexture({size:[width,height],format:'rgba32uint',
-        usage:GPUTextureUsage.RENDER_ATTACHMENT|GPUTextureUsage.TEXTURE_BINDING})
+      payload=pool.texture('rgba32uint',width,height)
       groups=undefined
     }
     if(pack&&!still){
@@ -346,7 +427,7 @@ export function residentMerit(device,module,geometry,uniform){
         {slots:cap,cap,reason:'fixed'}
       const {slots}=stats.reservation
       if(slots>0){
-        staging=device.createBuffer({size:4+24*slots,usage:usage|GPUBufferUsage.COPY_SRC})
+        staging=pool.buffer(4+24*slots)
         encoder.clearBuffer(staging,0,4)
         groups=undefined
       }
@@ -469,7 +550,10 @@ export function residentMerit(device,module,geometry,uniform){
   }
   function clean(abort=false){
     if(abort)reservations.reset()
-    if(abort&&staging){staging.destroy();staging=groups=undefined}
+    if(abort){
+      pool.clear()
+      staging=records=ids=payload=groups=undefined
+    }
     query?.destroy();resolve?.destroy();control?.destroy()
     query=resolve=control=undefined
   }
@@ -498,7 +582,7 @@ export function residentMerit(device,module,geometry,uniform){
     const count=report.deferredSamples
     const bytes=count?4+24*count:0
     const dense=payload?payload.width*payload.height*16:0
-    const old=records?.size??dense
+    const old=pool.size(records)??dense
     stats.pendingPeakBytes=old
     stats.pendingBytes=old
     if(!Number.isSafeInteger(count)||count<0||count>stats.resolveVisits)
@@ -506,22 +590,22 @@ export function residentMerit(device,module,geometry,uniform){
     if(staging){
       const list=staging
       staging=groups=undefined
-      stats.pendingPeakBytes=old+list.size
-      stats.resolveCapacity=(list.size-4)/24
+      stats.pendingPeakBytes=old+pool.size(list)
+      stats.resolveCapacity=(pool.size(list)-4)/24
       if(packedCount!==count){
-        list.destroy()
+        pool.drop(list)
         throw Error('Resolve count disagrees with merit totals')
       }
       if(adaptiveStorage)reservations.observe(stats.resolveVisits,view,report.spent,count,stats.resolveCapacity)
-      if(bytes>list.size){
+      if(bytes>pool.size(list)){
         // Partial lists are never consumed. Revisit the complete attachments.
-        list.destroy()
+        pool.release(list)
         stats.collection='overflow'
         return
       }
       stats.collection='resolve'
       if(count)records=list
-      else list.destroy()
+      else pool.release(list)
       releaseTargets()
       stats.pendingBytes=pendingBytes()
       stats.meritCapacity=state.size+jobs.size+stats.pendingBytes
@@ -541,7 +625,7 @@ export function residentMerit(device,module,geometry,uniform){
       device.pushErrorScope('validation')
       let error
       try{
-        next=storage(bytes)
+        next=pool.buffer(bytes)
         const encoder=device.createCommandEncoder()
         encoder.clearBuffer(next,0,4)
         const pass=encoder.beginComputePass()
@@ -559,22 +643,22 @@ export function residentMerit(device,module,geometry,uniform){
         stats.compactionVisits=stats.resolveVisits
         stats.pendingPeakBytes=old+bytes
       }finally{error=await device.popErrorScope()}
-      if(error){next?.destroy();throw Error(error.message)}
+      if(error){pool.drop(next);throw Error(error.message)}
     }
-    records?.destroy()
+    pool.release(records)
     records=next
     releaseTargets()
     stats.pendingBytes=bytes
     stats.meritCapacity=state.size+jobs.size+bytes
   }
   function releaseTargets(){
-    ids?.destroy()
-    payload?.destroy()
+    pool.release(ids)
+    pool.release(payload)
     ids=payload=groups=undefined
   }
   function pendingBytes(){
-    return records?.size??(payload?payload.width*payload.height*16:0)
+    return pool.size(records)??(payload?payload.width*payload.height*16:0)
   }
 
-  return {plan,encode,resolveSurface,retain,pendingBytes,finish,timestamps,read,clean,buffer:()=>state}
+  return {poolStats:pool.stats,trimPool:pool.trim,plan,encode,resolveSurface,retain,pendingBytes,finish,timestamps,read,clean,buffer:()=>state}
 }

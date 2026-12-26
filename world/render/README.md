@@ -1,5 +1,37 @@
 # Mojulo native rendering · Studio and player
 
+## Phase 24T · Persistent GPU memory pooling
+
+WebGPU draws reuse demand ID and shading attachments by format and
+dimensions, plus one idle list buffer. Buffers must fit the request and
+may be at most twice its size. The bound range equals the 24S reservation
+so spare bytes cannot change overflow decisions. A draw clears attachments
+and the append counter before filling them. The serialized WebGPU queue
+orders uses without extra submissions or waits. Active refinement inputs
+are never handed out for reuse.
+
+Idle resources are capped at 32 MiB per renderer and expire after two
+subsequent draws without reuse. There is no wall-clock expiry while
+paused. Call renderer.trimPool() to release idle resources immediately
+and get the byte count. Pass pooling set to false to a draw for the 24S
+control. Invalidation on the next draw, resize, error, loss and close
+clear the pool. This storage is local to a device and absent from saves.
+
+The pool counters record resource creations, reuse, destruction, bytes
+requested from WebGPU, active and idle capacity and peak capacity. They
+cover these three resource types only. pendingBytes remains the logical
+shading reservation. Compare 24T in Harbour benchmark or call runAdaptive
+with pooling set to true to measure against 24S at both gas policies.
+
+Run node world/render/test.mjs with field24576.bin as an optional argument.
+On the 64-tap, 512-grant ten-view CPU demand replay, recorded creations
+fell from 30 to 8 and cumulative creation requests from 170.74 to 24.86
+MiB. Average demand capacity held after draws rose from 2.85 to 17.53 MiB
+including idle resources. Both peaked at 19.87 MiB including demand IDs,
+with ten submissions and no overflow. The mock checks resource identity,
+clears, range binding, trim and logical agreement. Physical residency,
+shader execution and adapter timings remain unverified.
+
 ## Phase 24S · Adaptive resolve storage
 
 Capped WebGPU draws learn from validated first resolves. No added pass

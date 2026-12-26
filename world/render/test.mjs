@@ -8,7 +8,7 @@ import {checkpoint} from '../host.mjs'
 import {createMaterials,createProjection,cpuFrame,packFrame} from './frame.mjs'
 import {harbourTrace} from './crossover.mjs'
 import {retainedCPU} from './frame.mjs'
-import {reservationPolicy} from './resident-merit.mjs'
+import {reservationPolicy,demandPool} from './resident-merit.mjs'
 import {surfaceWork} from './manifestation.mjs'
 import {openGPU,previewGPU} from './webgpu.mjs'
 import {materialize} from '../../research/rendering-24a/harbour.mjs'
@@ -63,15 +63,20 @@ try{
   }
   let failure
   const resource=opts=>({opts,createView(){return this},destroy(){this.dead=true}})
-  const dispatches=[]
+  const dispatches=[],attachments=[],lists=[]
+  let listBinding
   let countOverride
   let simulated=[1900,0,0,210000]
   const device={lost:lost.promise,pushErrorScope(){},popErrorScope:async()=>{
     const result=failure;failure=null;return result
   },
-    createTexture:opts=>({...resource(opts),width:opts.size[0],height:opts.size[1]}),createBuffer({size}){
+    createTexture(opts){
+      const t={...resource(opts),width:opts.size[0],height:opts.size[1]}
+      if(['r32uint','rgba32uint'].includes(opts.format))attachments.push(t)
+      return t
+    },createBuffer({size}){
       const data=new Uint8Array(size)
-      return {data,size,unmap(){},destroy(){},mapAsync:async()=>{},getMappedRange:()=>data.buffer}
+      return {data,size,unmap(){},destroy(){this.dead=true},mapAsync:async()=>{},getMappedRange:()=>data.buffer}
     },
     createShaderModule({code}){assert.match(code,/@fragment|@compute/);return {}},
     createComputePipeline({compute}){return {getBindGroupLayout:()=>({}),name:compute.entryPoint}},
@@ -85,6 +90,12 @@ try{
       return {getBindGroupLayout:()=>({}),test:spec.depthStencil.depthCompare}
     },
     createBindGroup:({entries})=>{
+      const list=entries.find(e=>e.binding===10)?.resource
+      if(list){
+        assert.ok(!list.buffer.dead&&list.size<=list.buffer.size)
+        listBinding=list
+        lists.push(list.buffer)
+      }
       if(entries.length===7&&entries[3].binding===3)shadowBuffer=entries[3].resource.buffer
       return {}
     },
@@ -101,11 +112,22 @@ try{
       resolveQuerySet(_,a,n,dst){new BigUint64Array(dst.data.buffer).set([1n,3n,10n,24n,26n,41n])},
       copyBufferToBuffer(src,offset,dst,start,size){
         // Inject device totals only. This protocol fixture never executes WGSL.
-        if(start===24&&size===4)new Uint32Array(dst.data.buffer)[6]=countOverride??simulated[3]
+        if(start===24&&size===4){
+          assert.equal(src,listBinding.buffer)
+          assert.equal(new Uint32Array(src.data.buffer)[0],0)
+          new Uint32Array(src.data.buffer)[0]=simulated[3]
+          new Uint32Array(dst.data.buffer)[6]=countOverride??simulated[3]
+        }
         else if(size===16)new Uint32Array(dst.data.buffer).set(simulated)
         else dst.data.set(src.data.subarray(offset,offset+size),start)
       },
       beginRenderPass(spec){
+        for(const a of spec.colorAttachments){
+          if(attachments.includes(a.view)){
+            assert.equal(a.loadOp,'clear')
+            assert.ok(!a.view.dead)
+          }
+        }
         const record={spec,draws:[]}
         passes.push(record)
         let pipeline
@@ -400,27 +422,80 @@ try{
   const reference=createMaterials(process.argv[2]?readFileSync(process.argv[2]):new Uint8Array(512*512*4))
   reference.work=materials.work
   const demand=sequence.map(i=>cpu.draw(trace[i],reference,{gas:512}).merit)
-  async function reservationReplay(adaptiveStorage){
+  async function reservationReplay(adaptiveStorage,pooling=false){
+    const firstTexture=attachments.length,firstList=lists.length
     renderer.invalidate()
     const rows=[]
     for(const [index,i] of sequence.entries()){
       const m=demand[index]
       simulated=[m.spent+m.retained+m.deferred,m.spent,m.retained,m.deferredSamples]
-      const row=await renderer.draw(trace[i],false,{gas:512,adaptiveStorage})
+      const row=await renderer.draw(trace[i],false,{gas:512,adaptiveStorage,pooling})
       assert.equal(row.submissions,1)
+      assert.equal(listBinding.size,4+24*row.resolveCapacity)
+      assert.equal(row.pool.enabled,pooling)
+      assert.ok(row.pool.idleBytes<=32*1024*1024)
+      assert.equal(row.pool.created+row.pool.reused,3)
       assert.equal(row.merit.spent,m.spent)
       assert.equal(row.merit.deferredSamples,m.deferredSamples)
       assert.ok(row.resolveCapacity<=row.reservation.cap)
       assert.equal(row.collection,m.deferredSamples>row.resolveCapacity?'overflow':'resolve')
       rows.push({view:['hold','slide','step','turn'][i],spent:m.spent,demand:m.deferredSamples,
-        ...row.reservation,collection:row.collection,bytes:row.pendingBytes,peak:row.pendingPeakBytes,submissions:row.submissions})
+        ...row.reservation,pool:row.pool,collection:row.collection,bytes:row.pendingBytes,peak:row.pendingPeakBytes,submissions:row.submissions})
     }
+    const unique=new Set(lists.slice(firstList)).size
+    assert.equal(attachments.length-firstTexture,pooling?2:2*sequence.length)
+    assert.equal(rows.reduce((n,r)=>n+r.pool.created,0),attachments.length-firstTexture+unique)
     return rows
   }
   const base=await reservationReplay(false),learned=await reservationReplay(true)
   assert.equal(learned[0].reason,'cold')
   assert.ok(learned.some((r,i)=>r.bytes<base[i].bytes))
-  console.log('RESERVATIONS '+JSON.stringify({base,learned}))
+  const pooled=await reservationReplay(true,true)
+  const logical=rows=>rows.map(({pool,...row})=>row)
+  assert.deepEqual(logical(pooled),logical(learned))
+  assert.ok(pooled.some(r=>r.pool.reused===3))
+  assert.equal(pooled[0].pool.reused,0)
+  console.log('RESERVATIONS '+JSON.stringify({base,learned,pooled}))
+  const lastList=lists.at(-1)
+  assert.equal(renderer.trimPool(),pooled.at(-1).pool.idleBytes)
+  assert.equal(renderer.trimPool(),0)
+  assert.ok(!lastList.dead)
+  simulated=[47,47,0,0]
+  const trimmed=await renderer.draw(trace[3],false,{gas:512})
+  assert.equal(trimmed.resolveVisits,pooled.at(-1).demand)
+  assert.equal(trimmed.geometryPasses,0)
+  assert.equal(trimmed.pendingBytes,0)
+  renderer.invalidate()
+  await renderer.draw(trace[3],false,{gas:512})
+  assert.ok(lastList.dead)
+  const tiny=demandPool(device)
+  tiny.begin(true)
+  const firstLease=tiny.buffer(4096)
+  tiny.release(firstLease)
+  const secondLease=tiny.buffer(3072)
+  assert.equal(firstLease,secondLease)
+  assert.equal(tiny.size(secondLease),3072)
+  const concurrent=tiny.buffer(3072)
+  assert.notEqual(concurrent,secondLease)
+  tiny.release(concurrent)
+  tiny.release(secondLease)
+  assert.ok(concurrent.dead)
+  const small=tiny.buffer(128)
+  assert.ok(firstLease.dead)
+  tiny.release(small)
+  for(let i=0;i<3;i++)tiny.begin(true)
+  assert.ok(small.dead)
+  const huge=tiny.texture('rgba32uint',2048,2048)
+  tiny.release(huge)
+  assert.ok(huge.dead)
+  const wide=tiny.texture('rgba32uint',1536,1024)
+  const other=tiny.texture('rgba32uint',1600,1024)
+  tiny.release(wide)
+  tiny.release(other)
+  assert.ok(wide.dead)
+  assert.ok(tiny.stats().idleBytes<=32*1024*1024)
+  tiny.clear()
+  assert.equal(tiny.stats().totalBytes,0)
   delete materials.work
   const measured=await openGPU(canvas,materials,null,{...gpu,requestAdapter:async()=>({
     features:new Set(['timestamp-query']),requestDevice:async()=>device})})

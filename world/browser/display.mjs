@@ -88,6 +88,11 @@ export function display(el){
       ' · Shading inputs · '+measured.pendingBytes+' bytes')
     if(m&&measured)lines.push('Pending shading · '+m.deferredSamples+' pixels · '+measured.resolveVisits+
       ' inspected · '+(measured.pendingPeakBytes??measured.pendingBytes)+' peak bytes')
+    if(measured?.pool){
+      const p=measured.pool
+      lines.push('GPU demand memory · '+p.created+' new · '+p.reused+' reused · '+p.liveBytes+
+        ' active bytes · '+p.idleBytes+' idle bytes')
+    }
     if(measured?.reservation){
       const r=measured.reservation
       lines.push('Reserved · '+r.slots+' of '+r.cap+' slots · '+r.reason)
