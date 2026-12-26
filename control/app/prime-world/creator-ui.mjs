@@ -15,12 +15,18 @@ export const workshop=String.raw`
 <div id="picker" hidden><button id="closePicker">Close library</button>
 <iframe id="library" title="Mojulo recipe library"></iframe></div>
 <div class="grid" id="bench" hidden>
-<div><h3>3.3 World preview</h3>
+<div><h3 id="previewHeading">Place preview</h3>
+<div class="row" id="cameraTools" hidden>
+<button id="overview">Overview</button><button id="frameBlock">Frame selected block</button>
+<button id="orbitLeft">Orbit left</button><button id="orbitRight">Orbit right</button>
+<button id="near">Zoom in</button><button id="far">Zoom out</button></div>
+<div id="draftScreen"></div><p id="draftNote" role="status"></p>
 <p id="previewNote"></p>
 <iframe id="live" title="Live 3.3 world preview" allow="fullscreen" hidden></iframe>
 <p id="compare"></p>
+<button id="applyLocal" hidden>Apply to world only</button>
 <button class="primary" id="acceptRecipe" disabled>Accept revision and return</button>
-<p>Accepting copies this revision into the world. Preview movement never spends a resident turn. External assets stay in the library.</p></div>
+<p>Apply to world only saves a local copy. Accept revision uses the saved library recipe. Neither spends a turn. The native preview shows blocks only.</p></div>
 <aside><h3>Library editor</h3>
 <label>Sketch title <input id="recipeTitle"></label>
 <div id="blockTools" hidden><p id="walkLine"></p><label>Block <select id="block"></select></label>
@@ -45,6 +51,8 @@ function picker(open){
   $('library').src=open?'/library?shelf=scenes&pick=prime':'about:blank'
 }
 function clearRecipe(){
+  cancelViewport()
+  orbit=0;zoom=1;framed=false
   loaded=null
   $('bench').hidden=true
   $('live').hidden=true
@@ -89,7 +97,7 @@ function blocks(){
       JSON.stringify(b.size)===JSON.stringify(harbourSeed.blocks[i].size))
     const labels=['Quay','Pier','Landing','Tower','Gallery','Lantern','Roof','Crate','Bollard','Lamp']
     $('block').replaceChildren(...m.blocks.map((b,i)=>new Option(starter&&labels[i]?labels[i]:(i+1)+' · '+(b.tone||'floor'),String(i))))
-    $('block').value=String(starter?9:0)
+    $('block').value=String(starter?7:0)
     if(starter)$('walkLine').textContent+=' · The pier crosses X 0, Y 0.'
     position()
     $('blockTools').hidden=false
@@ -97,10 +105,11 @@ function blocks(){
 }
 function changed(){
   $('acceptRecipe').disabled=$('saveRecipe').disabled||!loaded||loaded.status==='current'||recipeDirty()
-  $('previewNote').textContent=recipeDirty()?'Unsaved draft · Save to refresh the library preview.':
-    loaded?.mode==='world'?'Saved library revision · '+loaded.pin.digest.slice(7,19):'No live 3.3 world view for this recipe.'
+  $('previewNote').textContent=recipeDirty()?'Draft · The saved world is unchanged.':
+    loaded?.mode==='world'?'Saved library revision · '+loaded.pin.digest.slice(7,19):!loaded?'Current local recipe':'No live 3.3 world view for this recipe.'
+  showDraft()
 }
-function editRecipe(data,seed=harbourSeed){
+function editRecipe(data,seed=harbourSeed,local=false){
   clearRecipe()
   loaded=data
   const m=data?.pin.manifest??seed
@@ -113,11 +122,11 @@ function editRecipe(data,seed=harbourSeed){
   $('copyRecipe').textContent=data?'Save as new':'Create in library'
   $('raw').open=m.kind!=='greybox'
   $('compare').textContent=data?selectedRegion+' · '+data.status+' · '+data.pin.kind+' · '+data.pin.ref:'Draft · No library changes yet.'
-  if(data?.mode==='world'){
+  if(data?.mode==='world'&&m.kind!=='greybox'){
     $('live').hidden=false
     $('live').src='/api/sketches/'+encodeURIComponent(data.pin.ref)+'/world?primeVersion='+encodeURIComponent(data.version)
   }
-  baseline=data?recipeText():''
+  baseline=data||local?recipeText():''
   blocks()
   changed()
 }
@@ -129,7 +138,7 @@ $('mass').oninput=()=>{
   $('manifest').value=pretty(m)
   changed()
 }
-$('block').onchange=position
+$('block').onchange=()=>{position();if(framed)showDraft()}
 for(const id of ['bx','by','bz'])$(id).oninput=()=>{
   const coords=['bx','by','bz'].map(k=>$(k).value===''?NaN:Number($(k).value))
   if(!coords.every(Number.isFinite)){$('acceptRecipe').disabled=true;return}
@@ -155,13 +164,27 @@ async function loadRecipe(recipeRef){
   $('recipeRef').oninput()
   return request({op:'previewRecipe',region:selectedRegion,recipeRef})
 }
+async function openSelection(){
+  const pin=current.definition.recipes?.[selectedRegion]
+  if(!pin)return
+  if(pin.ref==='local:'+selectedRegion){
+    editRecipe(null,pin.manifest,true)
+    $('compare').textContent='Local recipe · '+selectedRegion
+    return
+  }
+  await loadRecipe(pin.ref)
+  if(!loaded&&pin.kind==='greybox'){
+    $('recover').onclick()
+    tell('Library recipe unavailable. Editing a copy from the saved world.')
+  }
+}
 $('design').onclick=()=>{
   if(busy)return
   if(dirty()&&!confirm('Discard your unsaved constitution edit?'))return
   $('draft').value=source
   mode(true)
   resetRecipe()
-  if($('recipeRef').value)return loadRecipe($('recipeRef').value)
+  return openSelection()
 }
 $('inhabit').onclick=()=>request({op:'open'},'Returned')
 $('detailedHarbour').onclick=()=>{if(canLeave())editRecipe(null,${JSON.stringify(detailed)})}
@@ -181,7 +204,7 @@ $('recover').onclick=()=>{
 $('region').onchange=()=>{
   if(busy||!canLeave()){$('region').value=selectedRegion;return}
   resetRecipe()
-  if($('recipeRef').value)return loadRecipe($('recipeRef').value)
+  return openSelection()
 }
 $('browse').onclick=()=>picker(true)
 $('closePicker').onclick=()=>picker(false)
@@ -198,6 +221,14 @@ function saveRecipe(create){
     if(!$('blockTools').hidden&&['bx','by','bz'].some(k=>$(k).value===''))throw Error('Complete all three coordinates.')
     return request({op:create?'createRecipe':'saveRecipe',region:selectedRegion,recipeRef:loaded?.pin.ref,
       version:loaded?.version,title:$('recipeTitle').value,manifest:JSON.parse($('manifest').value)})
+  }catch(e){tell(e.message,true)}
+}
+$('applyLocal').onclick=()=>{
+  try{
+    if(!$('blockTools').hidden&&['bx','by','bz'].some(id=>$(id).value===''))throw Error('Complete all three coordinates.')
+    const manifest=JSON.parse($('manifest').value)
+    if($('recipeTitle').value.trim())manifest.title=$('recipeTitle').value.trim()
+    return request({op:'bindDraft',region:selectedRegion,source:{manifest}},'Local recipe applied')
   }catch(e){tell(e.message,true)}
 }
 $('copyRecipe').onclick=()=>saveRecipe(true)

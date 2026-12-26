@@ -1,5 +1,6 @@
 // Mojulo resident frame v1. No device objects, commands or save handles.
-import {projector,materialize} from '../../research/rendering-24a/harbour.mjs'
+import {readGreybox} from '../../control/lib/graph/level/greybox-scene.js'
+import {projector,surfaceProjector,materialize} from '../../research/rendering-24a/harbour.mjs'
 import {createRill,season} from '../../research/rendering-24a/kit/rill.mjs'
 import {perspective} from '../eyes.mjs'
 export const version='mojulo.resident/1'
@@ -61,4 +62,34 @@ export function packFrame(frame){
     }
   }
   return {width,height,camera,vertices,clear:[...rgb(bg),1]}
+}
+
+// The inspector moves the lens only. Overview uses the first deck instead
+// of distant water/background blocks so the working area stays in view.
+export function draftLens(manifest,{block,angle=0,zoom=1}={}){
+  if(manifest?.kind!=='greybox'||!Number.isFinite(angle)||!(zoom>=.25&&zoom<=4))
+    throw Error('Choose a greybox and valid lens')
+  const {blocks}=readGreybox(manifest)
+  const focus=block===undefined?blocks.find(b=>b.tone==='floor')??blocks[0]:blocks[block]
+  if(!focus)throw Error('Choose a block')
+  const [x,y,z]=focus.at,[w,d,h]=focus.size
+  const overview=block===undefined
+  const target=[x,y+(overview?d*.6:0),z+(overview?h+.5:h/2)]
+  const radius=(overview?Math.max(5,w,d)*1.13:Math.max(.55,w,d,h)*2.4)/zoom
+  const yaw=angle*Math.PI/180
+  const direction=[-.8*Math.sin(yaw),.8*Math.cos(yaw),-.6]
+  const cameraPosition=target.map((v,i)=>v-radius*direction[i])
+  return {cameraPosition,lookAt:cameraPosition.map((v,i)=>v+direction[i]),horizontalFov:72}
+}
+export function studioProjection(){
+  const project=surfaceProjector()
+  return ({manifest,lens,digest,region,tick,...view})=>{
+    if(manifest){
+      view.camera=draftLens(manifest,lens)
+      view.blocks=manifest.blocks
+      view.background=manifest.background
+      digest='draft'
+    }
+    return {version,tick,region,...project({...view,digest})}
+  }
 }

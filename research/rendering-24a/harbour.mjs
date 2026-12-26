@@ -22,19 +22,26 @@ const program={
 // One instance per open world. The packet contains plain data. Only the
 // local CPU adapter below creates functions. Caching never controls play.
 export function projector(){
-  const assess=machine(program)
-  let light
+  const project=surfaceProjector()
   return (state,options={})=>{
     const world=earth(state),{camera}=sky(world,options)
     if(!camera)throw Error('A resident greybox view is required')
-    const {blocks,digest,background}=world.recipe
-    const mesh=residentScene(blocks,camera,background,world.space.assist)
+    return project({...world.recipe,camera,assist:world.space.assist,sun:options.sun})
+  }
+}
+
+// Shared optical path for an authorised resident view and an editor draft.
+// Callers own the camera. No simulated resident or second clock is needed.
+export function surfaceProjector(){
+  const assess=machine(program)
+  let light
+  return ({blocks,digest,background,camera,assist,sun='#ffdda2'})=>{
+    const mesh=residentScene(blocks,camera,background,assist)
     const targets=blocks.map(b=>typeof b.paint==='string'&&/^#[0-9a-f]{6}$/i.test(b.paint)
       ?b.paint:GREYBOX_TONES[['floor','wall','edge','prop'].includes(b.tone)?b.tone:'floor'])
-    const sun=options.sun??'#ffdda2'
     if(!/^#[0-9a-f]{6}$/i.test(sun))throw Error('Expected an RGB sun')
     const {trace}=assess({pin:digest,palette:JSON.stringify(targets),light:sun,
-      placement:JSON.stringify(blocks),helper:JSON.stringify(world.space.assist??null),lens:JSON.stringify(camera)})
+      placement:JSON.stringify(blocks),helper:JSON.stringify(assist??null),lens:JSON.stringify(camera)})
     if(trace.find(t=>t.key==='material').ran)
       light=solveLight({targets,sky:'#92baff',sun,contrast:.52})
     const faces=mesh.faces.map(face=>{

@@ -1,3 +1,4 @@
+import {readGreybox} from '../control/lib/graph/level/greybox-scene.js'
 import {earth} from './earth.mjs'
 import {sky} from './sky.mjs'
 import {notebook} from './sati.mjs'
@@ -19,23 +20,30 @@ async function studio(root,{op,ref,revision,tick,action,definition,focus,angle,p
   const dir=join(root,ref)
   if(op==='checkpoint')return checkpoint(dir)
   if(op==='html')return {html:exportHTML(dir)}
-  if(!['eyes','create','open','act','edit','import','previewRecipe','bindRecipe'].includes(op)) throw Error('Unknown operation')
+  if(!['eyes','bindDraft','create','open','act','edit','import','previewRecipe','bindRecipe'].includes(op)) throw Error('Unknown operation')
   const w=op==='import'?importWorld(dir,progress):op==='create'?createWorld(dir,templateWorld(template??'harbour')):openWorld(dir)
   if(op==='eyes'){
     if(w.revision!==revision||w.current.tick!==tick)throw Error('Stale view')
     const world=earth(w.current)
     const {camera}=sky(world,{focus,angle,pitch})
     if(!camera)throw Error('No local camera')
-    return {camera,assist:world.space.assist,blocks:world.recipe.blocks,background:world.recipe.background}
+    return {camera,digest:world.recipe.digest,region:world.at,tick,assist:world.space.assist,blocks:world.recipe.blocks,background:world.recipe.background}
   }
   if(op==='previewRecipe'&&checkSave&&(tick!==w.current.tick||revision!==w.revision))
     throw Error('Stale view. Reload the world before saving a sketch.')
   if(op==='previewRecipe')return previewRecipe(w.constitution,region,source)
-  if(op==='act'||op==='edit'||op==='bindRecipe') {
+  if(op==='act'||op==='edit'||op==='bindRecipe'||op==='bindDraft') {
     if(w.revision!==revision || w.current.tick!==tick) throw Error('Stale view. Reload the world before continuing.')
     if(op==='act') w.act({...action,tick})
     else if(op==='bindRecipe')bindRecipe(w,region,source,digest)
-    else w.edit(definition)
+    else if(op==='bindDraft'){
+      if(source?.manifest?.kind!=='greybox'||w.constitution.regions[region]!=='place')
+        throw Error('Choose a place and a greybox draft')
+      readGreybox(source.manifest)
+      const row={ref:'local:'+region,manifest:source.manifest}
+      const {pin}=previewRecipe(w.constitution,region,row)
+      bindRecipe(w,region,row,pin.digest)
+    }else w.edit(definition)
   }
   const frame=await w.render(op==='open'?{focus,angle,pitch,mode}:{})
   const state=w.current

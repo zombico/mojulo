@@ -74,5 +74,18 @@ export function display(el){
         ' / 255 · '+(100*bad/n).toFixed(2)+'% of pixels differ by >8')
     }catch(error){fallback(error)}
   }
-  return {show,compare}
+  // Read the submitted texture explicitly. The browser may already have
+  // discarded the presentation buffer by the time the user clicks Save.
+  async function capture(){
+    if(!last)throw Error('No resident view')
+    if(!gpu)return canvas
+    try{
+      const pixels=await gpu.draw(last,true)
+      const copy=document.createElement('canvas')
+      copy.width=pixels.w;copy.height=pixels.h
+      paint(copy,pixels)
+      return copy
+    }catch(error){fallback(error);return canvas}
+  }
+  return {show,compare,capture}
 }

@@ -1,6 +1,16 @@
-# Phase 24B · Mojulo resident rendering
+# Mojulo native rendering · Studio and player
 
-Direct base [Phase 24A](https://github.com/zombico/mojulo/commit/21c4471e809dc969a7bd420277a782cac11135d0). This is the browser and single-file backend for resident greybox views. The [24A replay](../../research/rendering-24a/README.md) remains the CPU reference. The existing Studio eyes endpoint still emits Three.js. That integration is a separate step.
+Phase 24C builds on [Phase 24B](https://github.com/zombico/mojulo/commit/b242bb7f5f1f7022d0eb6675fbeb882f7c778340). The [24A replay](../../research/rendering-24a/README.md) remains the CPU reference.
+
+## Inspect a harbour in Studio
+
+Open `/prime-world` in the running local Studio. Create a world, choose **Create & edit places**, then **Detailed harbour** at Quay. Orbit the draft, select the crate and frame it. Choose **Apply to world only** to bind the draft to this save and return as Iva. This replaces the region's library link with a local snapshot. The original library entry stays intact. Use the library picker to relink it.
+
+Learn signals, walk to Tower and return. Open the editor, set the crate's X and Y to zero and apply again. Iva sees the crate in the crossing. The route closes while the old crossing and learned signals remain. Reload to verify persistence. **Save viewport PNG** captures the native view. The SVG map remains available separately.
+
+The operator route serves a fixed subset of the embedded player modules. The first view builds the materials once per server process. Drafts stay in the browser until applied. The resident camera and geometry come from Earth and Sky at the specified revision and turn. Both views use the same native canvas pair, materials and display backend. Non-greybox library previews retain the existing 3.3 viewer.
+
+Run `node world/viewport.test.mjs` for the Studio route and UI flow with real saved worlds, a VM DOM adapter and CPU output. Set FRAMES to an existing directory to record 1200 × 620 RGBA frames. Run `node world/creator.test.mjs` with the control dependencies installed for library writes and stale revision handling.
 
 ## Play from a checkout
 
