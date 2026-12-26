@@ -4,7 +4,7 @@ export const taps=Object.freeze([0,4,16,64])
 export const extendedTaps=Object.freeze([0,64,256,512])
 export const stepsFor=kind=>kind==='extended'?extendedTaps:taps
 export const workloads=Object.freeze(['geometry','material','illumination','detail','combined','extended'])
-export function surfaceWork(kind,n){
+export function surfaceWork(kind,n,reuse=true){
   if(!workloads.includes(kind)||!stepsFor(kind).includes(n)||(kind==='geometry'&&n))throw Error('Invalid surface workload')
   if(!n)return undefined
   const mask=kind==='combined'||kind==='extended'?7:1<<(workloads.indexOf(kind)-1)
@@ -32,5 +32,5 @@ export function surfaceWork(kind,n){
     }
     return (paint*.002-shade*.006+fibre*.04)/n
   }
-  return Object.freeze({kind,n,code:8*n+mask,sample})
+  return Object.freeze({kind,n,reuse,code:(reuse?-1:1)*(8*n+mask),sample})
 }

@@ -123,8 +123,16 @@ export function materialize(packet,field,rill,history,work){
     const fade=clamp(1-footprint*85)
     const joint=band(fract(v*3+.5)-.5,.012,footprint*3)
     if(work&&!deferred&&fade>0){
-      response+=work.sample(field,k,chart.stone)
-      if(history)history.stats.surfaceSamples=(history.stats.surfaceSamples??0)+1
+      const key=(k>>2)+(chart.stone?0:262144)
+      let extra=history?.integrals?.[key]
+      if(Number.isFinite(extra)){
+        history.stats.surfaceHits=(history.stats.surfaceHits??0)+1
+      }else{
+        extra=work.sample(field,k,chart.stone)
+        if(history?.integrals)history.integrals[key]=extra
+        if(history)history.stats.surfaceSamples=(history.stats.surfaceSamples??0)+1
+      }
+      response+=extra
     }
     const value=1+fade*response-.24*joint
     return byte((color>>16)*value)<<16|byte(((color>>8)&255)*value)<<8|byte((color&255)*value)

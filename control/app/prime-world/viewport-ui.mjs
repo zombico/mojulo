@@ -8,7 +8,8 @@ export const viewport=String.raw`
     <button id="benchmark" type="button">Harbour benchmark</button><button id="compareCPU" hidden>Compare with CPU</button>
     <button id="capture">Save viewport PNG</button></div>
 <details id="reusePanel" hidden><summary>Frame changes</summary>
-<div class="row"><label>Detail gas per pass <select id="gasLimit"><option value="auto" selected>Automatic · measured</option><option value="1024">1,024</option><option value="512">512</option><option value="256">256</option><option value="0">0 · Hold</option><option value="full">Unlimited</option></select></label>
+<div class="row"><label>Surface detail <select id="surfaceDetail"><option value="0">Original</option><option value="4">Retained · 4 taps</option><option value="16">Retained · 16 taps</option><option value="64">Retained · 64 taps</option></select></label>
+<label>Detail gas per pass <select id="gasLimit"><option value="auto" selected>Automatic · measured</option><option value="1024">1,024</option><option value="512">512</option><option value="256">256</option><option value="0">0 · Hold</option><option value="full">Unlimited</option></select></label>
 <label><input type="checkbox" id="autoDetail" checked> Refine when still</label>
 <button id="refineDetail" type="button">Spend next pass</button></div>
 <pre id="reuseLog" style="white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.6 monospace"></pre></details>
@@ -16,7 +17,7 @@ export const viewport=String.raw`
 
 export const viewportScript=String.raw`
 let serial=0,queue=Promise.resolve(),engine,orbit=0,zoom=1,framed=false
-const nativeIDs={benchmark:'benchmark',gasLimit:'gasLimit',autoDetail:'autoDetail',refineDetail:'refineDetail',reuseLog:'reuseLog',reusePanel:'reusePanel',backend:'backend',frame:'cpuCanvas',gpu:'gpuCanvas',compare:'compareCPU'}
+const nativeIDs={surfaceDetail:'surfaceDetail',benchmark:'benchmark',gasLimit:'gasLimit',autoDetail:'autoDetail',refineDetail:'refineDetail',reuseLog:'reuseLog',reusePanel:'reusePanel',backend:'backend',frame:'cpuCanvas',gpu:'gpuCanvas',compare:'compareCPU'}
 async function loadEngine(){
   const [{display},{studioProjection}]=await Promise.all([
     import('/prime-world?native=world/browser/display.mjs'),

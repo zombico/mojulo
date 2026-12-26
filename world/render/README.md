@@ -1,5 +1,108 @@
 # Mojulo native rendering · Studio and player
 
+## Phase 24N · Persistent material synthesis and illumination reuse
+
+The optional 24M local integrals now persist across draws in one viewer.
+Choose **Frame changes → Surface detail** in the player or Studio.
+Original is still the default. The world and save schema are unchanged.
+
+**What survives movement.** The 512 × 512 grain coordinate and material
+channel determine the local grain filter, relief darkening and fibre value
+for a given workload and field. Matching local addresses may share a
+response across different faces. Cache only their scalar sum. Reapply
+footprint fade, joints, direct illumination, shadow evidence, tint and
+depth to the current face. World-space shadows still use 24H and 24I
+invalidation. The relief term is local shading, not global illumination.
+Changing the field, Rill, workload, region, viewer scope or explicitly
+invalidating drops this history. Camera and crate motion alone preserve it.
+Rill changes conservatively flush even though the extra term is independent.
+
+**Cost.** The CPU allocates 524,288 Float64 slots (4 MiB) with NaN for
+unknown. WebGPU extends the response buffer once by 2 MiB. It uses the
+sign of the lens workload code to switch on reuse. Atomic reads and
+writes allow redundant concurrent misses with identical results. Zero
+uses a negative-zero bit pattern to distinguish a cached zero from a
+cleared slot. CPU counts are exact. No GPU fragment count is inferred.
+Paired timestamp probes are disabled during retained work to avoid
+warming the second draw with the first. Automatic bypasses ranking in
+this mode. Explicit budgets still run the resident merit controller.
+
+### Reproduction
+
+```sh
+node world/render/reuse.test.mjs
+node world/render/reuse-trace.mjs /path/to/field24576.bin
+node world/render/crossover-cpu.mjs /path/to/field24576.bin combined 512 reuse
+node world/render/crossover-cpu.mjs /path/to/field24576.bin extended 512 reuse
+```
+
+The Studio and standalone Harbour benchmark use four paths for every
+surface sweep. Geometry remains a two-path control. Pass reuse=true with
+a surface workload in runCrossover. Each trial reverses the preceding
+order in pairs, with rotations between pairs. Each arm starts cold.
+Reference and readback checks are outside the timer. Every settled
+image must match the warm full image exactly. CPU tests also check every
+moving view and grant report against the same policy without caching.
+
+| JSON key | Policy |
+|---|---|
+| full | Unlimited, recompute each requested integral |
+| scheduled | 24M grants, recompute each admitted integral |
+| cached | Unlimited, retain integrals |
+| limited | Retain integrals with 24M grants |
+
+Rows compare limited against full, with three additional comparisons.
+cacheOnly compares cached against full, cacheUnderBudget compares limited
+against scheduled, and scheduleAfterCache compares limited against cached.
+A win for limited over full does not establish that scheduling is worthwhile
+once caching is available. Compare the latter two cached paths directly.
+
+### CPU replay at 512 gas
+
+Each of six trials per level times the four paths on the same four views
+through the final refinement. Both scheduled paths take two additional
+passes. Totals below are median milliseconds. The last column is the
+median within-trial ratio of scheduled + cached to cached alone. Below
+one favours scheduling. Node 24.24.0, AMD EPYC 9V74, shared Linux host.
+Tests overlapped portions of the runs. Treat these as screening data.
+The WebGPU shader and performance still need physical device validation.
+
+| Sweep | Taps | Full | Scheduled | Cached | Both | Both / cached |
+|---|---:|---:|---:|---:|---:|---:|
+| combined | 0 | 836 | 1531 | 854 | 1508 | 1.725 |
+| combined | 4 | 1057 | 1694 | 990 | 1633 | 1.619 |
+| combined | 16 | 1536 | 2367 | 1274 | 1830 | 1.465 |
+| combined | 64 | 2664 | 3010 | 1444 | 2146 | 1.524 |
+| extended | 0 | 1058 | 1886 | 930 | 1742 | 1.959 |
+| extended | 64 | 2611 | 2936 | 1440 | 1996 | 1.558 |
+| extended | 256 | 7079 | 6580 | 2255 | 2851 | 1.270 |
+| extended | 512 | 11697 | 9762 | 2847 | 3355 | 1.186 |
+
+The zero-tap anchor measures noise and cannot establish surface payback.
+Caching alone first paid at 16 taps in the standard sweep. It saved 75.7%
+at 512 taps in the extended sweep. Scheduling on top of caching still took
+18.6% longer than cached full rendering there.
+
+All 48 trials settled to identical pixels across all four paths. With
+nonzero work, the same trace required 1,882,618 uncached evaluations,
+1,440,157 after scheduling, 320,841 with caching alone and 310,662 with
+both. This is an 83.5% reduction in local evaluations against full.
+Adding scheduling after caching avoids just 10,179 additional solves.
+
+The independent replay counts one distinct key per draw first, then
+checks whether earlier draws saw that key. Of 1,440,157 scheduled
+requests, 742,318 repeated within their draw and 387,177 more were
+distinct within their draw but already available from an earlier draw.
+
+| View | Requests | Unique this draw | Found in earlier draws | New evaluations |
+|---|---:|---:|---:|---:|
+| hold | 245621 | 91401 | 0 | 91401 |
+| slide | 321226 | 170351 | 80865 | 89486 |
+| step | 358367 | 167191 | 78440 | 88751 |
+| turn | 452444 | 211445 | 173633 | 37812 |
+| refine | 51628 | 46733 | 44294 | 2439 |
+| refine | 10871 | 10718 | 9945 | 773 |
+
 ## Phase 24M · Cost of manifestation
 
 In **Harbour benchmark**, vary a surface workload or select **Geometry only**

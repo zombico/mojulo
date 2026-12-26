@@ -1,6 +1,6 @@
 {
   "name": "@mojulo/world-runtime",
-  "version": "4.0.0-alpha.29",
+  "version": "4.0.0-alpha.30",
   "description": "Persistent Mojulo worlds with resident actions, editable constitutions and WebGPU or CPU resident rendering",
   "license": "Apache-2.0",
   "type": "module",
@@ -9,6 +9,7 @@
   "exports": {
     ".": "./index.mjs",
     "./render": "./world/render/frame.mjs",
+    "./manifestation": "./world/render/manifestation.mjs",
     "./crossover": "./world/render/crossover.mjs",
     "./webgpu": "./world/render/webgpu.mjs",
     "./package.json": "./package.json"

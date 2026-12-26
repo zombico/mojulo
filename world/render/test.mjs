@@ -228,12 +228,14 @@ try{
   const costly=await renderer.draw(released)
   assert.deepEqual([costly.mode,costly.cameraBytes,costly.textureBytes],['full',64,0])
   assert.equal(costly.observationClearBytes,costly.observationCapacity)
+  assert.equal(costly.integralBytes,2097152)
+  await assert.rejects(renderer.draw(released,false,{gas:512,probe:true}),/share surface cache/)
   assert.equal((await renderer.draw(released)).mode,'skip')
   delete materials.work
   assert.equal((await renderer.draw(released)).mode,'full')
   materials.field[0]^=1
   const texture=await renderer.draw(released)
-  assert.equal(texture.observationClearBytes,texture.observationCapacity)
+  assert.equal(texture.observationClearBytes,texture.observationCapacity-texture.integralBytes)
   assert.deepEqual([texture.mode,texture.textureBytes,texture.packed],['full',1048576,0])
   renderer.invalidate()
   assert.equal((await renderer.draw(released)).mode,'full')

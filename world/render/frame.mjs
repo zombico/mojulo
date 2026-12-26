@@ -137,9 +137,9 @@ export function identical(a,b){
 }
 export function retainedCPU(){
   const observe=observations(),budget=meritField()
-  let prior,pixels,field,rill,reset,workCode
+  let prior,pixels,field,rill,reset,workCode,integrals
   function invalidate(reason='external'){
-    prior=pixels=field=rill=undefined
+    prior=pixels=field=rill=integrals=undefined
     reset=reason
   }
   function draw(frame,materials,{coverage=false,gas=Infinity}={}){
@@ -152,6 +152,15 @@ export function retainedCPU(){
     const {delta,merit,grants,field:meritMap}=budget(packet,change,gas,!prior||stale||change.reason==='scope',false,coverage)
     const map=coverage?new Uint8Array(packet.viewBox.width*packet.viewBox.height):undefined
     const history=observe(packet,!prior||stale||delta.reason==='scope',map)
+    // Local synthesis depends on chart texel and material channel, never on
+    // the observer or world-space shadow. No retained colour or depth.
+    if(!materials.work?.reuse)integrals=undefined
+    else{
+      if(!prior||stale||delta.reason==='scope'||!integrals)
+        integrals=new Float64Array(2*512*512).fill(NaN)
+      history.integrals=integrals
+      history.stats.integralBytes=integrals.byteLength
+    }
     history.grants=grants
     history.budgeted=!!merit
     const result=!delta.redraw?pixels:perspective(materialize(packet,materials.field,materials.rill,history,materials.work),

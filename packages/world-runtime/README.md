@@ -4,7 +4,7 @@ An ESM library for trusted local Node.js applications. Requires Node 24 or later
 
 Install the local archive from your project directory.
 
-    npm install --offline ./mojulo-world-runtime-4.0.0-alpha.29.tgz
+    npm install --offline ./mojulo-world-runtime-4.0.0-alpha.30.tgz
 
 Save this example as start.mjs and run node start.mjs once in a new directory.
 
@@ -612,6 +612,37 @@ attachment, patch scores and admissions on device. Inspect meritBytes,
 meritReadBytes and meritDispatches for scheduler costs on active passes.
 GPU merit.awards is empty because only totals return to the host.
 Use unlimited mode for a full-detail reference.
+
+## Phase 24N · Persistent surface responses
+
+Open **Frame changes → Surface detail** in Studio or the offline player.
+Original leaves the 24M appearance unchanged. Choose 4, 16 or 64 taps for
+retained material synthesis, local relief illumination and fibres. These
+are viewer settings and never consume the inhabitant's action gas.
+
+```js
+import {surfaceWork} from '@mojulo/world-runtime/manifestation'
+import {createMaterials,retainedCPU} from '@mojulo/world-runtime/render'
+const materials = createMaterials(field)
+materials.work = surfaceWork('combined', 16)
+const viewer = retainedCPU()
+const image = viewer.draw(frame, materials)
+console.log(image.observation.surfaceSamples ?? 0, image.observation.surfaceHits ?? 0)
+```
+
+Pass the same materials to openGPU for WebGPU. The renderer owns the
+cache. Use viewer.invalidate() to drop history before the next draw.
+CPU storage is 4 MiB per enabled viewer. WebGPU reserves an extra 2 MiB
+on first use until the device closes. Automatic uses cached full detail
+for these effects. Select a numeric budget for scheduled refinement.
+
+The Harbour benchmark now measures four variants for surface sweeps.
+Call `runCrossover({canvas, materials, workload: 'combined', gas: 512, reuse: true})`.
+The API still defaults to the two-path experiment when reuse is omitted.
+Inspect row.cacheOnly, row.cacheUnderBudget and row.scheduleAfterCache
+for paired comparisons. The result.reuse object gives separate payback
+and strict brackets for those comparisons. Only a hardware adapter can establish a WebGPU
+crossover. Each trial begins cold and retains responses through motion.
 
 ## Phase 24M · Cost of manifestation
 

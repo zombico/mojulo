@@ -1,3 +1,4 @@
+import {surfaceWork} from '../render/manifestation.mjs'
 import {showCrossover} from './crossover-panel.mjs'
 import data from './stillwater.mjs'
 import {createProjection,createMaterials,cpuFrame,retainedCPU} from '../render/frame.mjs'
@@ -38,6 +39,12 @@ export function display(el){
       const transfer=await gpu.draw(last,false,{gas:gas()})
       if(token===revision)present(transfer)
     }catch(error){if(token===revision)fallback(error)}
+  }
+  const detail=el('surfaceDetail')
+  const selectedWork=()=>surfaceWork('combined',Number(detail?.value)||0)
+  if(detail)detail.onchange=()=>{
+    if(materials)materials.work=selectedWork()
+    return refresh()
   }
   if(limit)limit.onchange=refresh
   if(refine)refine.onclick=refresh
@@ -85,12 +92,14 @@ export function display(el){
     if(light)lines.push('Virtual Illumination · '+light.lightSolves+' light solves · '+light.tested+' visibility tests · '+light.reused+' reused · '+light.shadows+' shadows on '+light.receivers+' faces')
     if(observation){
       const o=observation
+      if(o.integralBytes)lines.push('Surface synthesis · '+(o.surfaceSamples??0)+' computed · '+(o.surfaceHits??0)+' reused · '+o.integralBytes+' bytes')
       lines.push('Temporal reconstruction · '+o.history+' of '+o.samples+' surface samples used prior visibility',
         'Observation · '+o.newCells+' new cells · '+o.edgeTests+' exact edge tests',
         'Material · '+o.detailSolves+' new evaluations · '+o.detailHits+' cached samples')
     }
     if(transfer){
       const t=transfer
+      if(materials.work?.reuse)lines.push('Surface synthesis · '+materials.work.n+' taps per effect · '+t.integralBytes+' bytes reserved')
       lines.push('Observation cache · '+t.observationCapacity+' bytes · '+t.observationClearBytes+' cleared',
         'WebGPU · '+t.mode+' · Submissions '+t.submissions+' · Draw calls '+t.drawCalls,
         'Faces · '+t.packed+' packed · '+t.submitted+' of '+t.faces+' submitted · '+t.skipped+' skipped',
@@ -148,6 +157,7 @@ export function display(el){
       status(false,'Mojulo CPU · Overview')
     }else{
       materials??=createMaterials(Uint8Array.from(atob(data),c=>c.charCodeAt(0)))
+      materials.work=selectedWork()
       if(!disabled){
         try{
           gpu??=await openGPU(gpuCanvas,materials,fallback)

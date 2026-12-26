@@ -55,7 +55,8 @@ export function threshold(rows,key='total',workload='geometry'){
     const taps=stepsFor(workload)
     if(!workloads.includes(workload)||rows.length!==taps.length||
       rows.some((r,i)=>r.workload!==workload||r.taps!==taps[i]||r.bays!==0||!r.valid))return null
-    const j=rows.findIndex((_,k)=>k<rows.length-1&&rows.slice(k).every(r=>r[key].pass))
+    // Zero taps has no integral to reuse. Timing noise there is not payback.
+    const j=rows.findIndex((r,k)=>r.taps>0&&k<rows.length-1&&rows.slice(k).every(r=>r[key].pass))
     return j<0?null:{aboveTaps:taps[j-1]??null,firstTaps:taps[j]}
   }
   if(rows.length!==levels.length||rows.some((r,i)=>r.bays!==levels[i]))return null
@@ -70,6 +71,20 @@ export function payback(rows,workload,key='total'){
     const m=comparison(r.samples,key==='motion'?'motionMs':'totalMs')
     return {...r,total:{pass:r.samples.length>=6&&m.wins>=Math.ceil(.8*r.samples.length)&&m.ratio<1}}
   }),'total',workload)
+}
+// Compare the incremental benefit of each policy, using the original paired
+// times. A win against an uncached control cannot justify scheduling by itself.
+export function reuseSummary(rows,workload){
+  function evaluate(control,variant){
+    const study=rows.map(row=>{
+      const samples=row.samples.map(s=>({full:s[control],limited:s[variant]}))
+      return {...row,samples,total:comparison(samples),motion:comparison(samples,'motionMs')}
+    })
+    return {motion:threshold(study,'motion',workload),settled:threshold(study,'total',workload),
+      payback:{motion:payback(study,workload,'motion'),settled:payback(study,workload)}}
+  }
+  return {cacheOnly:evaluate('full','cached'),cacheUnderBudget:evaluate('scheduled','limited'),
+    scheduleAfterCache:evaluate('cached','limited')}
 }
 export function compareImage(a,b){
   if(a.w!==b.w||a.h!==b.h||a.rgb.length!==b.rgb.length||a.rgb.length!==(a.w*3+1)*a.h)
@@ -100,12 +115,13 @@ export function adapterType(info){
 
 // A pair uses the same prepared packets, one viewer and cleared history per arm.
 // A queue fence is included for BOTH arms. Image readback follows timing.
-export async function runCrossover({materials,canvas,backend='webgpu',pairs=6,gas=512,workload='geometry',
+export async function runCrossover({materials,canvas,backend='webgpu',pairs=6,gas=512,reuse=false,workload='geometry',
     signal,progress=()=>{},yieldFrame=async()=>{},visible=()=>true}={}){
   if(!['webgpu','cpu'].includes(backend)||!Number.isInteger(pairs)||pairs<6||pairs>30||pairs%2||
     ![256,512,1024].includes(gas))throw Error('Choose an even 6–30 pairs and 256, 512 or 1024 gas')
   if(!workloads.includes(workload))throw Error('Invalid workload')
   const geometry=workload==='geometry'
+  if(geometry&&reuse)throw Error('Reuse comparison requires surface work')
   materials={...materials,work:undefined}
   const cpu=backend==='cpu'
   let lost
@@ -116,14 +132,14 @@ export async function runCrossover({materials,canvas,backend='webgpu',pairs=6,ga
     if(!visible())throw Error('Interrupted by a hidden tab. Keep the benchmark visible.')
   }
   const rows=[],adapter=renderer.adapterInfo
-  const result={schema:geometry?'mojulo.crossover/1':'mojulo.manifestation/1',workload,backend,adapter,device:cpu?'cpu':adapterType(adapter),
-    timestampQueries:!!renderer.timed,pairs,gas,resolution:[1200,620],views:['hold','slide','step','turn'],
+  const result={schema:reuse?'mojulo.reuse/1':geometry?'mojulo.crossover/1':'mojulo.manifestation/1',workload,backend,adapter,device:cpu?'cpu':adapterType(adapter),
+    timestampQueries:!!renderer.timed&&!reuse,pairs,gas,resolution:[1200,620],views:['hold','slide','step','turn'],
     started:new Date().toISOString(),rows}
   try{
     let base
     for(const level of geometry?levels:stepsFor(workload)){
       const bays=geometry?level:0,n=geometry?0:level
-      materials.work=surfaceWork(workload,n)
+      const direct=surfaceWork(workload,n,false),cached=surfaceWork(workload,n,true)
       check()
       progress({rows,bays,level,phase:'building',pairs})
       await yieldFrame()
@@ -131,7 +147,9 @@ export async function runCrossover({materials,canvas,backend='webgpu',pairs=6,ga
       const samples=[]
       const row={workload,taps:n,bays,boxes:last.packet.slots.length,faces:last.packet.faces.length,
         patches:layoutFor(last.packet.faces).total,shadows:last.illumination.shadows,samples}
-      async function arm(limited){
+      async function arm(limited,retain=limited&&reuse){
+        materials.work=retain?cached:direct
+        const draws=[]
         check()
         renderer.invalidate()
         const options={gas:limited?gas:Infinity}
@@ -141,6 +159,8 @@ export async function runCrossover({materials,canvas,backend='webgpu',pairs=6,ga
           check()
           image=cpu?renderer.draw(frame,materials,options):await renderer.draw(frame,false,options)
           surfaceSamples+=image.observation?.surfaceSamples??0
+          if(cpu&&reuse)draws.push({solves:image.observation.surfaceSamples??0,hits:image.observation.surfaceHits??0,
+            bytes:image.observation.integralBytes??0})
           merit=image.merit
           if(!cpu)await renderer.drain()
           if(limited&&(!merit||merit.spent>gas||merit.spent<0))throw Error('Unexpected grant count')
@@ -160,7 +180,7 @@ export async function runCrossover({materials,canvas,backend='webgpu',pairs=6,ga
         const totalMs=performance.now()-start
         check()
         const final=cpu?image:await renderer.draw(last,true,options)
-        return {final,metrics:{motionMs,totalMs,waiting,passes,spent,meritBytes,...(cpu?{motionSamples,surfaceSamples}:{})}}
+        return {final,metrics:{motionMs,totalMs,waiting,passes,spent,meritBytes,...(cpu?{motionSamples,surfaceSamples,...(reuse?{draws}:{})}:{})}}
       }
       const warm=await arm(false)
       const reference=cpuFrame(last,materials)
@@ -170,22 +190,44 @@ export async function runCrossover({materials,canvas,backend='webgpu',pairs=6,ga
       }
       row.reference=compareImage(reference,warm.final)
       const settled=await arm(true)
+      if(reuse){
+        await arm(true,false)
+        await arm(false,true)
+      }
       row.warmMismatch=compareImage(warm.final,settled.final).changed
       row.valid=(!n||row.effect.changed>0)&&row.warmMismatch===0&&row.reference.mean<=3&&row.reference.badFraction<=.05
       for(let i=0;i<pairs;i++){
         progress({rows,bays,level,phase:'sampling',pair:i+1,pairs})
         await yieldFrame()
         const reverse=!!(i%2)
-        const a=await arm(reverse),b=await arm(!reverse)
-        const full=reverse?b:a,limited=reverse?a:b
-        const mismatch=compareImage(full.final,limited.final).changed
-        if(mismatch||compareImage(warm.final,full.final).changed)row.valid=false
-        samples.push({first:reverse?'limited':'full',full:full.metrics,limited:limited.metrics,mismatch})
+        // Reverse each adjacent pair of orders to balance warm/cold placement.
+        const order=reuse?['full','scheduled','cached','limited']:['full','limited']
+        if(reuse&&(i&2))order.push(...order.splice(0,2))
+        if(reverse)order.reverse()
+        const record={first:order[0],mismatch:0}
+        if(reuse)record.order=order
+        for(const name of order){
+          const run=await arm(name==='limited'||name==='scheduled',name==='limited'&&reuse||name==='cached')
+          record[name]=run.metrics
+          record.mismatch=Math.max(record.mismatch,compareImage(warm.final,run.final).changed)
+        }
+        if(record.mismatch)row.valid=false
+        samples.push(record)
       }
       row.motion=comparison(samples,'motionMs')
       row.total=comparison(samples)
+      if(reuse){
+        const compare=(control,variant)=>{
+          const pairs=samples.map(s=>({full:s[control],limited:s[variant]}))
+          return {motion:comparison(pairs,'motionMs'),total:comparison(pairs)}
+        }
+        row.cacheOnly=compare('full','cached')
+        row.cacheUnderBudget=compare('scheduled','limited')
+        row.scheduleAfterCache=compare('cached','limited')
+        materials.work=cached
+      }
       // Independent diagnostics, never used as the clock for the paired trials.
-      if(renderer.timed){
+      if(renderer.timed&&!reuse){
         row.probes=[]
         for(const frame of frames){
           check()
@@ -200,6 +242,7 @@ export async function runCrossover({materials,canvas,backend='webgpu',pairs=6,ga
     result.motion=threshold(rows,'motion',workload)
     result.settled=threshold(rows,'total',workload)
     if(!geometry)result.payback={motion:payback(rows,workload,'motion'),settled:payback(rows,workload)}
+    if(reuse)result.reuse=reuseSummary(rows,workload)
     result.hardwareCrossover=result.device==='hardware'&&rows.every(r=>r.valid)?result.settled:null
     return result
   }finally{renderer.close?.()}

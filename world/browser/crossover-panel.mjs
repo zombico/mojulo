@@ -22,9 +22,9 @@ const markup=`
 .mjSweep [hidden]{display:none}
 .mjSweep [role=status]{border-left:3px solid #ffbf76;background:#142e39;padding:12px;margin:16px 0;color:#fff2d7}
 </style>
-<div class="bar"><small style="flex:1">MOJULO &nbsp; / &nbsp; 24M &nbsp; · &nbsp; WEBGPU</small><button data-x="close">Close</button></div>
+<div class="bar"><small style="flex:1">MOJULO &nbsp; / &nbsp; 24N &nbsp; · &nbsp; WEBGPU</small><button data-x="close">Close</button></div>
 <h2 id="sweepTitle">Harbour crossover</h2>
-<p>Replay Iva’s slide, step and turn with a fixed 68-box harbour at 0, 4, 16 and 64 taps per selected effect, or vary geometry alone. Extended mode widens the sampling kernel at 256 and 512 taps and may be slow. A tap samples grain, local relief shading or procedural fibres. Each run includes the time to finish the last view. The benchmark has its own renderer and leaves your world untouched.</p>
+<p>Replay Iva’s slide, step and turn with a fixed 68-box harbour at 0, 4, 16 and 64 taps per selected effect, or vary geometry alone. Extended mode widens the sampling kernel at 256 and 512 taps and may be slow. A tap samples grain, local relief shading or procedural fibres. Each surface trial times full, scheduled, cached and cached + scheduled rendering. Savings compare the last path with full rendering. All four must agree after refinement. The benchmark has its own renderer and leaves your world untouched.</p>
 <div class="bar">
 <label>Vary <select data-x="workload"><option value="combined">All three effects</option><option value="material">Material synthesis</option><option value="illumination">Relief illumination</option><option value="detail">Procedural detail</option><option value="extended">All three · extended</option><option value="geometry">Geometry only · 24L</option></select></label>
 <label>Gas per pass <select data-x="gas"><option>256</option><option selected>512</option><option>1024</option></select></label>
@@ -33,11 +33,11 @@ const markup=`
 <button data-x="save" disabled>Save JSON</button></div>
 <div role="status" data-x="message">Keep this tab visible. The test may take several minutes. Results stay on this device.</div>
 <canvas hidden data-x="view" width="1200" height="620" aria-label="Isolated harbour replay"></canvas>
-<div style="overflow:auto"><table><thead><tr><th data-x="axis">Taps</th><th>Boxes</th><th>Motion saved</th><th>Full ms</th><th>Scheduled ms</th><th>Settled saved</th><th>Wins</th><th>Parity</th></tr></thead><tbody data-x="body"></tbody></table></div>
+<div style="overflow:auto"><table><thead><tr><th data-x="axis">Taps</th><th>Boxes</th><th>Motion saved</th><th>Full ms</th><th>Schedule ms</th><th>Cache ms</th><th>Both ms</th><th>Settled saved</th><th>Wins</th><th>Parity</th></tr></thead><tbody data-x="body"></tbody></table></div>
 <p data-x="diagnostic"></p>
 <small>PASS RULE</small>
 <p>Median paired time must drop by more than 20%, with wins in at least 80% of pairs and a matching final image. Payback uses the same rule with any median time saving. The improvement must hold at all higher levels, including at least one confirmation.</p>
-<p>Motion may defer visible detail. Full and scheduled times cover the four views and final refinement, including GPU queue completion. Save the individual trials, motion-only results, adapter details and available GPU timestamps as JSON.</p>`
+<p>Motion may defer visible detail. Times cover the four views and final refinement, including GPU queue completion. Save the individual trials, motion-only results, adapter details and available GPU timestamps as JSON.</p>`
 
 export function showCrossover(){
   const dialog=document.createElement('dialog')
@@ -57,8 +57,10 @@ export function showCrossover(){
       const bays=geometry?level:0
       const r=rows.find(row=>geometry?row.bays===bays:row.taps===level)
       const tr=document.createElement('tr'),boxes=68+5*bays
-      const values=r?[r.total.full.toFixed(1),r.total.limited.toFixed(1),
-        ((1-r.total.ratio)*100).toFixed(1)+'%',r.total.wins+'/'+r.samples.length,r.valid?'Match':'Failed']:['—','—','—','—','—']
+      const values=r?[r.total.full.toFixed(1),
+        (r.cacheUnderBudget?.total.full??r.total.limited).toFixed(1),r.cacheOnly?.total.limited.toFixed(1)??'—',
+        geometry?'—':r.total.limited.toFixed(1),
+        ((1-r.total.ratio)*100).toFixed(1)+'%',r.total.wins+'/'+r.samples.length,r.valid?'Match':'Failed']:['—','—','—','—','—','—','—']
       for(const v of [geometry?boxes*5:level,boxes,r?((1-r.motion.ratio)*100).toFixed(1)+'%':'—',...values]){
         const td=document.createElement('td')
         td.textContent=v
@@ -75,7 +77,7 @@ export function showCrossover(){
     if(!report)return
     const link=document.createElement('a')
     link.href=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}))
-    link.download='Mojulo-24M-'+report.workload+'-'+report.device+'-'+report.gas+'.json'
+    link.download='Mojulo-24N-'+report.workload+'-'+report.device+'-'+report.gas+'.json'
     link.click()
     setTimeout(()=>URL.revokeObjectURL(link.href),30000)
   }
@@ -92,7 +94,7 @@ export function showCrossover(){
     status('Checking the WebGPU adapter…')
     try{
       const materials=createMaterials(Uint8Array.from(atob(data),c=>c.charCodeAt(0)))
-      report=await runCrossover({materials,workload:el('workload').value,canvas:el('view'),gas:Number(el('gas').value),
+      report=await runCrossover({materials,reuse:el('workload').value!=='geometry',workload:el('workload').value,canvas:el('view'),gas:Number(el('gas').value),
         pairs:Number(el('pairs').value),signal:controller.signal,visible:()=>!document.hidden,
         yieldFrame:()=>new Promise(resolve=>setTimeout(resolve,24)),
         progress({rows,bays,level,phase,pair,pairs}){
@@ -107,8 +109,16 @@ export function showCrossover(){
         t?(t.aboveBoxes?'Crossover above '+t.aboveBoxes+' boxes, confirmed from '+t.firstBoxes+' boxes.':'Already ahead at the smallest level tested.'):
         'No sustained crossover through 388 boxes.'
       const paid=report.payback?.settled
-      status(report.device==='hardware'&&paid&&!t?
-        'Settled time improves from '+paid.firstTaps+' taps per effect. The sustained 20% target was missed.':verdict)
+      const summary=report.device==='hardware'&&paid&&!t?
+        'Settled time improves from '+paid.firstTaps+' taps per effect. The sustained 20% target was missed.':verdict
+      if(report.reuse&&report.device==='hardware'&&report.rows.every(row=>row.valid)){
+        const cache=report.reuse.cacheOnly.payback.settled
+        const extra=report.reuse.scheduleAfterCache.payback.settled
+        status('Both vs full · '+summary+' '+
+          (cache?'Caching alone pays from '+cache.firstTaps+' taps. ':'No sustained gain for caching alone. ')+
+          (extra?'Scheduling also improves on caching alone from '+extra.firstTaps+' taps.':
+            'Scheduling has no confirmed additional saving over caching alone.'))
+      }else status(summary)
       const a=report.adapter
       el('diagnostic').textContent=[a.vendor,a.architecture,a.description,
         report.timestampQueries?'GPU probes recorded':'Queue timing only'].filter(Boolean).join(' · ')

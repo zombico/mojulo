@@ -121,6 +121,19 @@ fn surfaceIntegral(uv: vec2f, stone: bool, code: u32) -> f32 {
   }
   return (paint*0.002-shade*0.006+fibre*0.04)/f32(count);
 }
+// Negative lens code enables a retained local integral. A zero result is
+// stored as negative zero so a cleared slot unambiguously means "unknown".
+// Concurrent misses compute identical values. No locks or waiting.
+fn localIntegral(uv: vec2f, stone: bool, work: f32) -> f32 {
+  if (work>0.0) { return surfaceIntegral(uv,stone,u32(work)); }
+  let g = vec2u(uv*512.0);
+  let key = 1310720u + select(262144u,0u,stone) + g.x + 512u*g.y;
+  let bits = atomicLoad(&responses[key]);
+  if (bits!=0u) { return bitcast<f32>(bits); }
+  let value = surfaceIntegral(uv,stone,u32(-work));
+  atomicStore(&responses[key],select(bitcast<u32>(value),0x80000000u,value==0.0));
+  return value;
+}
 struct Varying {
   @builtin(position) pos: vec4f,
   @location(0) uv: vec2f,
@@ -142,8 +155,8 @@ struct Varying {
   var response = 0.0;
   if (1.0/(input.pos.w*lens.eye.w)*85.0<1.0 && admitted(input.uv,input.face)) {
     response = materialResponse(uv,input.tint.w<1.5);
-    if(lens.forward.w>0.0){
-      response += surfaceIntegral(uv,input.tint.w<1.5,u32(lens.forward.w));
+    if(lens.forward.w!=0.0){
+      response += localIntegral(uv,input.tint.w<1.5,lens.forward.w);
     }
   }
   let footprint = 1.0/(input.pos.w*lens.eye.w);
@@ -295,7 +308,8 @@ export async function openGPU(canvas,materials,onLoss,gpu=globalThis.navigator?.
     }
     const storage=GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST
     const cells=device.createBuffer({size:4096*4096,usage:storage})
-    const responses=device.createBuffer({size:1310720*4,usage:storage})
+    const baseBytes=1310720*4,integralBytes=2*512*512*4
+    let expanded=false,responses=device.createBuffer({size:baseBytes,usage:storage})
     const pending=new Set()
     const budget=residentMerit(device,module,geometry,uniform)
     let grants=budget.buffer()
@@ -341,7 +355,10 @@ export async function openGPU(canvas,materials,onLoss,gpu=globalThis.navigator?.
         (changedWork||uploads.some(Boolean))?'materials':undefined
       const change=changes(prior,frame,reason,true)
       const automatic=request==='auto'
-      const probe=timed&&n>0&&change.reason!=='unchanged'&&
+      if(changedWork)calibration=undefined
+      // The second draw of a paired timestamp probe would inherit the first
+      // draw's results. Use cached full detail in auto until independently timed.
+      const probe=work>=0&&timed&&n>0&&change.reason!=='unchanged'&&
         (diagnostic||automatic&&!calibration)
       const gas=automatic?(probe||calibration?.keep?1024:Infinity):request
       const {delta,merit,still}=budget.plan(change,gas,width,height,!old||reason==='invalidated'||
@@ -434,15 +451,24 @@ export async function openGPU(canvas,materials,onLoss,gpu=globalThis.navigator?.
             if(!a||a.address!==b.address||JSON.stringify(a.corners)!==JSON.stringify(b.corners)||
               JSON.stringify(a.shadows)!==JSON.stringify(b.shadows))pending.add(i)
           }
-          stats.observationCapacity=4096*4096+1310720*4
+          if(work<0&&!expanded){
+            const previous=responses
+            responses=device.createBuffer({size:baseBytes+integralBytes,usage:storage})
+            previous.destroy()
+            expanded=true
+            group=bind()
+          }
+          stats.integralBytes=expanded?integralBytes:0
+          stats.observationCapacity=4096*4096+baseBytes+stats.integralBytes
           stats.observationClearBytes=0
           if(delta.redraw||readback){
             const encoder=device.createCommandEncoder()
             if(delta.redraw){
               if(flush){
                 encoder.clearBuffer(cells)
-                encoder.clearBuffer(responses)
-                stats.observationClearBytes=stats.observationCapacity
+                const clearBytes=baseBytes+(work<0?integralBytes:0)
+                encoder.clearBuffer(responses,0,clearBytes)
+                stats.observationClearBytes=4096*4096+clearBytes
               }else for(const i of pending){
                 encoder.clearBuffer(cells,i*4096,4096)
                 stats.observationClearBytes+=4096
@@ -522,6 +548,7 @@ export async function openGPU(canvas,materials,onLoss,gpu=globalThis.navigator?.
       }finally{copy?.destroy()}
     }
     async function draw(frame,readback=false,{gas=Infinity,probe=false}={}){
+      if(probe&&materials.work?.reuse)throw Error('Paired probe would share surface cache')
       if(probe&&(!timed||gas==='auto'||gas===Infinity))throw Error('Probe requires timestamps and a numeric budget')
       if(gas!=='auto')checkGas(gas)
       if(closed)throw Error('Renderer closed')
