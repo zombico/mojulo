@@ -225,35 +225,112 @@ function slideReason(p,i,feet,body,actor,direction){
   end.boxes[i]=frame(next)
   return gripReason(end,i,feet,body,actor)
 }
-function options(s,p,feet,body,actor){
-  const last=s.motion?.handling?.at(-1)
-  const held=last?.tick===s.tick&&last.at===s.at&&!last.direction&&last.digest===s.definition.recipes[s.at].digest&&last.revision===s.authorRevision
+// Simple game rule for a level deck. Scale follows the cross-section of
+// the fitted body. A massless legacy recipe keeps the old handling rules.
+const strength=(scale,hands)=>Math.round(25*(scale??1)**2*hands)
+const profileOf=a=>({scale:a?.scale??null,hands:a?.hands??2})
+function stance(p,i,feet,body,partner,heading){
+  const scale=partner.scale??1
+  const fit={radius:.3*scale,height:1.7*scale}
+  const actor={hands:partner.hands,reach:partner.scale===null ? .65 : extension(scale)}
+  const [x,y,z]=p.blocks[i].at,[dx,dy]=directions[heading]
+  const half=dx?p.boxes[i].d:p.boxes[i].w
+  const gap=body.radius+fit.radius
+  // A local helper approaches from the deck entrance. Try both sides,
+  // keeping separate footprints and hand contact through the slide.
+  for(const side of [-1,1])for(const along of [gap+.06,.85,.5]){
+    const offset=side*(half+fit.radius+.14)
+    const spot=[x+dx*along-dy*offset,y+dy*along+dx*offset,z]
+    const bend=[dx?spot[0]:p.origin[0],dy?spot[1]:p.origin[1],z]
+    const free=(a,b)=>{
+      const local=v=>[v[0]-feet[0],v[1]-feet[1]]
+      return !sweep(p,a,b,fit).blocked&&contact(local(a),local(b),0,0,gap)>1
+    }
+    if(free(p.origin,bend)&&free(bend,spot)&&!gripReason(p,i,spot,fit,actor)&&
+      !slideReason(p,i,spot,fit,actor,heading))return spot
+  }
+}
+function helperReason(here,who,partner){
+  if(!here.nearby.includes(who))return 'Helper unavailable'
+  if(!partner.hands)return 'Needs a hand'
+  const actor=here.embodiment?.actors[who]
+  return actor?.controls.find(r=>['slide','reach'].includes(r.op)&&r.blocked)?.blocked
+}
+function options(s,p,feet,body,here){
+  const actor=here.embodiment?.actors[here.resident]
+  const {scale,hands}=profileOf(actor),solo=strength(scale,hands)
+  const log=s.motion?.handling??[],last=log.at(-1)
+  const local=e=>e.at===s.at&&e.digest===s.definition.recipes[s.at].digest
+  const held=last?.tick===s.tick&&local(last)&&!last.direction&&last.revision===s.authorRevision
+  const partner=held?last.effort?.partner:null
   const interactions=[]
+  let effort
   for(const i of p.blocks.keys()){
     if(!movable(p,i))continue
     const block=i+1,name=label(p,i),reason=gripReason(p,i,feet,body,actor)
-    if(held&&last.block===block){
-      for(const direction of Object.keys(directions))interactions.push({
-        label:'Slide '+name+' '+direction,action:{op:'slide',block,direction},
-        blocked:reason||slideReason(p,i,feet,body,actor,direction)||null})
-    }else interactions.push({label:'Reach for '+name,action:{op:'reach',block},blocked:reason??null})
+    const mass=p.blocks[i].massKg
+    const known=mass&&log.findLast(e=>local(e)&&e.block===block&&e.effort)
+    const gripping=held&&last.block===block
+    if(known&&(gripping||!effort)){
+      const {kind,partner:help}=known.effort
+      effort={block,name,massKg:mass,solo,kind,tick:known.tick,who:help?.who??null,
+        total:strength(known.scale,known.effort.hands)+(help?strength(help.scale,help.hands):0)}
+    }
+    if(!gripping){
+      interactions.push({label:'Reach for '+name,action:{op:'reach',block},blocked:reason??null})
+      continue
+    }
+    if(known&&mass>solo&&!partner){
+      const headings=[...new Set([known.effort.heading,...Object.keys(directions)])]
+      for(const who of here.nearby){
+        const ally=profileOf(here.embodiment?.actors[who])
+        const total=solo+strength(ally.scale,ally.hands)
+        const reasonToRefuse=reason||helperReason(here,who,ally)||(total<mass?'Too heavy together':null)
+        const heading=!reasonToRefuse&&headings.find(dir=>!slideReason(p,i,feet,body,actor,dir)&&stance(p,i,feet,body,ally,dir))
+        const blocked=reasonToRefuse||(!heading?'No clear working position':null)
+        interactions.push({label:'Recruit '+who+' · '+total+' kg together'+(heading?' · '+heading:''),
+          action:{op:'recruit',block,who},blocked,heading:heading||null})
+      }
+    }
+    for(const direction of Object.keys(directions)){
+      if(partner&&direction!==last.effort.heading)continue
+      const blocked=reason||slideReason(p,i,feet,body,actor,direction)||
+        (partner?helperReason(here,partner.who,partner):known&&mass>solo?'Too heavy alone':null)
+      interactions.push({label:'Slide '+name+' '+direction+(partner?' with '+partner.who:''),
+        action:{op:'slide',block,direction},blocked:blocked??null})
+    }
   }
-  return {interactions,holding:held?label(p,last.block-1):null}
+  const assist=partner&&here.nearby.includes(partner.who)?{...partner,block:last.block}:null
+  return {...(assist?{assist}:{}),interactions,holding:held?label(p,last.block-1):null,...(effort?{effort}:{})}
 }
-export function interact(s,c,actor){
+export function interact(s,c,here){
   const p=place(s,s.at)
   if(!p)throw Error('No local deck')
   const feet=position(s,p),body=bodyOf(s)
-  const option=options(s,p,feet,body,actor).interactions.find(({action:a})=>
-    a.op===c.op&&a.block===c.block&&a.direction===c.direction)
-  if(!option)throw Error('Reach for a movable block before sliding it')
+  const option=options(s,p,feet,body,here).interactions.find(({action:a})=>
+    a.op===c.op&&a.block===c.block&&a.direction===c.direction&&a.who===c.who)
+  if(!option)throw Error(c.op==='recruit'?'No eligible helper for this grip':'Reach for a movable block before sliding it')
   if(option.blocked)throw Error(option.blocked)
   s.motion??={history:[]}
   const handling=s.motion.handling??=[]
-  handling.push({tick:s.tick+1,revision:s.authorRevision,at:s.at,digest:s.definition.recipes[s.at].digest,
-    block:c.block,direction:c.direction??null,feet,scale:actor?.scale??null})
+  const {scale,hands}=profileOf(here.embodiment?.actors[here.resident])
+  const e={tick:s.tick+1,revision:s.authorRevision,at:s.at,digest:s.definition.recipes[s.at].digest,
+    block:c.block,direction:c.direction??null,feet,scale}
+  const mass=p.blocks[c.block-1].massKg
+  if(mass&&c.op==='slide'){
+    const partner=handling.at(-1).effort?.partner??null
+    const enough=strength(scale,hands)+(partner?strength(partner.scale,partner.hands):0)>=mass
+    e.effort={kind:enough?'moved':'strain',hands,heading:c.direction,partner}
+    if(!enough)e.direction=null
+  }
+  if(c.op==='recruit'){
+    const heading=option.heading
+    const partner={who:c.who,...profileOf(here.embodiment?.actors[c.who])}
+    partner.feet=stance(p,c.block-1,feet,body,partner,heading)
+    e.effort={kind:'joined',hands,heading,partner}
+  }
+  handling.push(e)
 }
-
 export function spatialView(s,context){
   if(!s.definition.recipes)return
   const p=place(s,s.at)
@@ -275,7 +352,7 @@ export function spatialView(s,context){
     return {label,x:end[0],y:end[1],blocked:sweep(p,feet,end,body).blocked}
   })
   Object.assign(context.space,{position:feet,body,moves,
-    ...options(s,p,feet,body,context.embodiment?.actors[context.resident]),
+    ...options(s,p,feet,body,context),
     objects:senses(p,feet,body,context.embodiment?.actors[context.resident])})
 }
 export function traverse(s,c){
@@ -306,7 +383,14 @@ export function spatialSummary(space){
   for(const p of space.paths){
     lines.push(p.to+' · '+(p.blocked??'Geometry clear')+(p.previous?' · Crossed on turn '+p.previous:''))
   }
-  if(space.holding)lines.push('Holding '+space.holding+' · Slide now or release on your next action')
+  if(space.holding)lines.push('Holding '+space.holding)
+  const f=space.effort
+  if(f){
+    const load=f.name+' · '+f.massKg+' kg'
+    if(f.kind==='moved')lines.push(load+' · Moved '+(f.who?'with '+f.who:'alone')+' on turn '+f.tick)
+    else if(f.kind==='joined'&&space.assist)lines.push(load+' · '+f.who+' joined · '+f.total+' kg together')
+    else lines.push(load+' · '+f.solo+' kg alone'+(f.massKg>f.solo?' · Needs help':''))
+  }
   const near=space.objects?.filter(b=>b.reachable).map(b=>b.label)
   if(near?.length)lines.push('Within reach · '+near.join(', '))
   return lines
@@ -318,6 +402,53 @@ export function checkFooting(s){
   if(!p||sweep(p,feet,feet,bodyOf(s)).blocked)
     throw Error('Keep a clear floor under the resident')
 }
+function verifyEffort(s,e,prev,prior,p,body,actor,exact,fail){
+  const f=e.effort
+  const mass=p?.blocks[e.block-1]?.massKg
+  if(!f){
+    if(e.direction&&(mass||prev?.effort))fail()
+    return
+  }
+  if(!exact(f,['kind','heading','hands','partner'])||!['moved','strain','joined'].includes(f.kind)||
+    typeof f.heading!=='string'||!Object.hasOwn(directions,f.heading)||![1,2].includes(f.hands)||
+    (e.scale===null&&f.hands!==2)||e.direction!==(f.kind==='moved'?f.heading:null)||
+    !prev||prev.direction||prev.tick!==e.tick-1||prev.at!==e.at||prev.block!==e.block||
+    prev.digest!==e.digest||prev.revision!==e.revision||prev.scale!==e.scale||!same(prev.feet,e.feet))fail()
+  const a=f.partner
+  if(a!==null){
+    if(!exact(a,['who','feet','hands','scale'])||typeof a.who!=='string'||!/^[A-Za-z][A-Za-z0-9_-]{0,63}$/.test(a.who)||
+      !point(a.feet)||![1,2].includes(a.hands)||(a.scale===null?a.hands!==2:!Number.isFinite(a.scale)||a.scale<.85||a.scale>1.15))fail()
+    if(e.revision===s.authorRevision&&(a.who===s.definition.resident||s.definition.inhabitants[a.who]?.at!==e.at))fail()
+  }
+  if(f.kind==='joined'){
+    const known=prior.findLast(v=>v.at===e.at&&v.digest===e.digest&&v.block===e.block&&v.effort)
+    if(!a||prev.effort?.partner||!known)fail()
+  }else if(a){
+    const joined=prev.effort
+    if(joined?.kind!=='joined'||joined.heading!==f.heading||joined.hands!==f.hands||
+      joined.partner.who!==a.who||joined.partner.scale!==a.scale||joined.partner.hands!==a.hands||
+      !same(joined.partner.feet,a.feet))fail()
+  }else if(prev.effort)fail()
+  if(!p)return
+  if(e.revision===s.authorRevision){
+    const validFit=(scale,hands)=>s.definition.embodiment?
+      Object.values(s.definition.embodiment.bodies).some(b=>b.scale===scale&&b.hands===hands):
+      scale===null&&hands===2
+    if(!validFit(e.scale,f.hands)||a&&!validFit(a.scale,a.hands))fail()
+    if(e.tick===s.tick&&s.definition.embodiment){
+      const fitted=who=>s.definition.embodiment.bodies[s.physical?.fits?.[who]]
+      const sameBody=(who,scale,hands)=>fitted(who)?.scale===scale&&fitted(who)?.hands===hands
+      if(!sameBody(s.definition.resident,e.scale,f.hands)||a&&!sameBody(a.who,a.scale,a.hands))fail()
+    }
+  }
+  const solo=strength(e.scale,f.hands)
+  if(!mass||slideReason(p,e.block-1,e.feet,body,actor,f.heading))fail()
+  if(a){
+    const spot=stance(p,e.block-1,e.feet,body,a,f.heading)
+    if(!spot||!same(spot,a.feet)||solo>=mass||solo+strength(a.scale,a.hands)<mass||f.kind==='strain')fail()
+  }else if((solo<mass)!==(f.kind==='strain'))fail()
+}
+
 export function validateMotion(s){
   if(s.motion===undefined)return
   const m=s.motion
@@ -340,7 +471,7 @@ export function validateMotion(s){
   const prior=[]
   for(const e of m.handling??[]){
     const prev=prior.at(-1)
-    if(!exact(e,['tick','revision','at','digest','block','direction','feet','scale'])||
+    if(!exact(e,['tick','revision','at','digest','block','direction','feet','scale',...(e.effort?['effort']:[])])||
       !Number.isSafeInteger(e.tick)||e.tick<=(prev?.tick??0)||e.tick>s.tick||m.history.some(h=>h.tick===e.tick)||
       !Number.isSafeInteger(e.revision)||e.revision<(prev?.revision??0)||e.revision>s.authorRevision||
       typeof e.at!=='string'||!/^[A-Za-z][A-Za-z0-9_-]{0,63}$/.test(e.at)||typeof e.digest!=='string'||!/^sha256:[a-f0-9]{64}$/.test(e.digest)||
@@ -357,7 +488,8 @@ export function validateMotion(s){
       const actor=e.scale===null?undefined:{hands:1,reach:extension(scale)}
       if(!p||!same(feet,e.feet)||sweep(p,feet,feet,body).blocked||gripReason(p,e.block-1,feet,body,actor)||
         e.direction&&slideReason(p,e.block-1,feet,body,actor,e.direction))fail()
-    }
+      verifyEffort(s,e,prev,prior,p,body,actor,exact,fail)
+    }else verifyEffort(s,e,prev,prior,null,null,null,exact,fail)
     prior.push(e)
   }
   const last=m.history.at(-1)

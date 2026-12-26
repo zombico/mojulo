@@ -34,7 +34,7 @@ function actions({space,embodiment,time,resident,kind,teachers,exits,local,gas,t
     b.textContent=label+(reason?' · '+reason:'')
     b.disabled=!!reason
     b.onclick=()=>run(async()=>{await w.act(action)
-      if(action.op==='reach'||action.op==='slide')pitch=undefined
+      if(['reach','recruit','slide'].includes(action.op)){angle=undefined;pitch=undefined}
       if(action.op==='walk'){angle=undefined;pitch=undefined;mode='eyes'}
       await draw(label)})
     el('actions').append(b)

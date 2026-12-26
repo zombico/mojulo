@@ -160,8 +160,8 @@ function change(edit,s,c,bridge,river){
     if(reason) throw Error(reason)
     traverse(s,c)
     s.at=c.to
-  }else if(c.op==='reach'||c.op==='slide'){
-    interact(s,c,here.embodiment?.actors[s.definition.resident])
+  }else if(c.op==='reach'||c.op==='slide'||c.op==='recruit'){
+    interact(s,c,here)
   }else if(c.op==='move'){
     traverse(s,c)
   }else if(kind==='bellwater' && c.op==='review'){

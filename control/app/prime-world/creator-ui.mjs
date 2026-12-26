@@ -26,7 +26,8 @@ export const workshop=String.raw`
 <div id="blockTools" hidden><p id="walkLine"></p><label>Block <select id="block"></select></label>
 <div class="row"><label>X <input type="number" step="any" id="bx"></label>
 <label>Y <input type="number" step="any" id="by"></label>
-<label>Z <input type="number" step="any" id="bz"></label></div></div>
+<label>Z <input type="number" step="any" id="bz"></label>
+<label>Mass (kg) <input type="number" step="any" min="0" max="100000" placeholder="Unspecified" id="mass"></label></div></div>
 <details id="raw"><summary>Recipe JSON</summary>
 <textarea id="manifest" aria-label="Recipe JSON" spellcheck="false"></textarea></details>
 <div class="row"><button id="saveRecipe" class="primary">Save to library</button><button id="copyRecipe">Save as new</button></div>
@@ -69,7 +70,9 @@ function mode(create){
   if(!create)clearRecipe()
 }
 function position(){
-  const xyz=JSON.parse($('manifest').value).blocks[Number($('block').value)].at
+  const selected=JSON.parse($('manifest').value).blocks[Number($('block').value)]
+  const xyz=selected.at
+  $('mass').value=selected.massKg??''
   const fields=['bx','by','bz']
   fields.forEach((id,i)=>$(id).value=xyz[i])
 }
@@ -116,6 +119,14 @@ function editRecipe(data,seed=harbourSeed){
   }
   baseline=data?recipeText():''
   blocks()
+  changed()
+}
+$('mass').oninput=()=>{
+  const m=JSON.parse($('manifest').value)
+  const b=m.blocks[Number($('block').value)]
+  if($('mass').value==='')delete b.massKg
+  else b.massKg=Number($('mass').value)
+  $('manifest').value=pretty(m)
   changed()
 }
 $('block').onchange=position

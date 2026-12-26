@@ -59,6 +59,7 @@ try {
   }
   const sketch=structuredClone(detailed)
   sketch.blocks[7].at=[0,0,0]
+  sketch.blocks[7].massKg=80
   const definition=harbourWorld()
   definition.recipes={Quay:previewRecipe(definition,'Quay',{manifest:sketch,ref:'dock'}).pin}
   const dock=await (await post({op:'create',ref:'dock'})).json()
@@ -69,11 +70,12 @@ try {
     assert.ok(button&&!button.disabled,label+' '+quay.status.textContent)
     await button.onclick()
   }
-  for(const label of ['Learn signals','Move North','Reach for Crate','Slide Crate west','Walk to Tower'])await dockAction(label)
+  for(const label of ['Learn signals','Move North','Reach for Crate','Slide Crate west','Recruit Ren','Slide Crate west with Ren','Walk to Tower'])await dockAction(label)
   assert.equal(quay.where.textContent,'Iva at Tower')
   let agent=await primeWorldHandler({op:'create',ref:'helper',definition})
   for(const action of [{op:'learn',skill:'signals',from:'Ren'},{op:'move',x:0,y:-1},
-    {op:'reach',block:8},{op:'slide',block:8,direction:'east'}]){
+    {op:'reach',block:8},{op:'slide',block:8,direction:'east'},
+    {op:'recruit',block:8,who:'Ren'},{op:'slide',block:8,direction:'east'}]){
     agent=await primeWorldHandler({op:'act',ref:'helper',revision:agent.revision,tick:agent.tick,action})
   }
   assert.equal(agent.state.context.space.paths[0].blocked,null)
@@ -81,6 +83,24 @@ try {
   const p=await page(route)
   p.name.value='harbour'
   await p.create.onsubmit({preventDefault(){}})
+  await p.design.onclick()
+  p.detailedHarbour.onclick()
+  p.block.value='7'
+  p.block.onchange()
+  assert.equal(p.mass.value,'')
+  p.mass.value='80'
+  p.mass.oninput()
+  assert.equal(JSON.parse(p.manifest.value).blocks[7].massKg,80)
+  p.block.value='9'
+  p.block.onchange()
+  assert.equal(p.mass.value,'')
+  p.block.value='7'
+  p.block.onchange()
+  assert.equal(Number(p.mass.value),80)
+  p.mass.value=''
+  p.mass.oninput()
+  assert.equal(JSON.parse(p.manifest.value).blocks[7].massKg,undefined)
+  await p.inhabit.onclick()
   const portable=await (await post({op:'checkpoint',ref:'harbour'})).json()
   assert.equal(portable.format,'mojulo-local-1')
   assert.equal(portable.who,'Iva')

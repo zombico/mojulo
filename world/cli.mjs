@@ -32,6 +32,7 @@ const help=`mojulo-world SAVE COMMAND
   perspective WHO | attend WHO
   observe WHO QUESTION | teach FROM TO QUESTION
   reach BLOCK                        Take hold of a movable block by number
+  recruit BLOCK WHO                  Ask a nearby helper after a failed push
   slide BLOCK east|west|north|south  Square and slide it 0.85 m, then release
   move X Y                           Walk a straight segment in local metres
   walk REGION | learn FROM SKILL | review | step DESTINATION | pilot

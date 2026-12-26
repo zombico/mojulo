@@ -26,7 +26,7 @@ async function studio(root,{op,ref,revision,tick,action,definition,focus,angle,p
     const world=earth(w.current)
     const {camera}=sky(world,{focus,angle,pitch})
     if(!camera)throw Error('No local camera')
-    return {camera,blocks:world.recipe.blocks,background:world.recipe.background}
+    return {camera,assist:world.space.assist,blocks:world.recipe.blocks,background:world.recipe.background}
   }
   if(op==='previewRecipe'&&checkSave&&(tick!==w.current.tick||revision!==w.revision))
     throw Error('Stale view. Reload the world before saving a sketch.')

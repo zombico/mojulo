@@ -27,7 +27,7 @@ export function indra(d) {
     for (const to of place.exits) {
       if (gates.has(to+':enter')) place.checks.push(to+':enter')
     }
-    for (const op of ['learn','review','step','pilot','river']) {
+    for (const op of ['learn','move','reach','slide','recruit','review','step','pilot','river']) {
       if (gates.has(at+':'+op)) place.checks.push(at+':'+op)
     }
   }

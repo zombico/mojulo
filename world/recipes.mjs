@@ -12,7 +12,8 @@ export const kindOf=manifest=>manifest?.kind??'sketch'
 const bounded=n=>Number.isFinite(n)&&Math.abs(n)<=100000
 const triple=v=>Array.isArray(v)&&v.length===3&&v.every(bounded)
 function validBox(b){
-  return (b?.movable===undefined||typeof b.movable==='boolean')&&triple(b?.at)&&triple(b.size)&&b.size.every(n=>n>0)&&bounded(b.turn??0)
+  return (b?.massKg===undefined||Number.isFinite(b.massKg)&&b.massKg>0&&b.massKg<=100000)&&
+    (b?.movable===undefined||typeof b.movable==='boolean')&&triple(b?.at)&&triple(b.size)&&b.size.every(n=>n>0)&&bounded(b.turn??0)
 }
 export function validateRecipes(d){
   if(!Object.hasOwn(d,'recipes'))return

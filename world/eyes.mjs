@@ -11,8 +11,44 @@ export function residentCamera(space,focus,angle,pitch){
   return {cameraPosition:eye,lookAt:eye.map((x,i)=>x+dir[i]),horizontalFov:103}
 }
 
+// Draw a temporary deckhand at the verified contact point. These faces
+// belong to this view only and never enter the authored block list.
+function deckhand(block,partner){
+  const [x,y,z]=partner.feet,scale=partner.scale??1
+  const [u,v]=block.at,angle=Math.atan2(y-v,u-x)+Math.PI/2
+  const c=Math.cos(angle),s=Math.sin(angle),parts=[]
+  function box(a,b,h,w,d,t,paint){
+    parts.push({at:[x+(a*c-b*s)*scale,y+(a*s+b*c)*scale,z+(h>=1.31?h-.035:h)*scale],
+      size:[w*scale,d*scale,t*scale],turn:angle*180/Math.PI,paint,tone:'prop'})
+  }
+  const coat='#f4ab36',boot='#202d43',band='#ffedbf',skin='#b67452'
+  for(const side of [-1,1]){
+    box(side*.11,side*.05,0,.17,.30,.13,boot)
+    box(side*.11,side*.05,.13,.16,.18,.67,'#374f64')
+  }
+  box(0,0,.74,.43,.27,.57,coat)
+  box(0,0,.9,.445,.28,.07,band)
+  box(0,.05,1.31,.15,.13,.09,skin)
+  box(0,.08,1.38,.265,.245,.25,skin)
+  box(0,-.019,1.45,.28,.08,.18,boot)
+  box(0,.08,1.59,.31,.29,.11,coat)
+  box(0,.13,1.565,.33,.39,.045,boot)
+  for(const side of [-1,1]){
+    box(side*.082,.205,1.487,.034,.018,.035,boot)
+    const a=side*.225
+    box(a,.025,1.015,.125,.17,.27,coat)
+    if(side===1&&partner.hands===1)continue
+    const span=Math.max(.18,Math.hypot(u-x,v-y)/scale-Math.min(...block.size.slice(0,2))/(2*scale))
+    box(a,.08+span/2,1.015,.115,span,.115,coat)
+    box(a,span,.998,.125,.06,.13,band)
+    box(a,span+.08,.975,.135,.13,.14,boot)
+  }
+  return parts
+}
+
 // Project only geometry. Never import a recipe's scripts, camera, entities or walk controls.
-export function residentScene(blocks,camera,background){
+export function residentScene(blocks,camera,background,assist){
+  if(assist)blocks=blocks.concat(deckhand(blocks[assist.block-1],assist))
   const {faces,bg}=assembleGreyboxScene({kind:'greybox',walk:false,background,
     blocks:blocks.map(({at,size,turn,tone,paint})=>({at,size,turn:turn??0,
       tone:['floor','wall','edge','prop'].includes(tone)?tone:'floor',

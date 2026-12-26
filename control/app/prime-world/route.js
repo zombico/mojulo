@@ -17,7 +17,7 @@ export async function GET(req) {
       revision:Number(params.get('revision')),tick:Number(params.get('tick')),
       focus:params.get('focus')||undefined,angle:Number(params.get('angle')),pitch:Number(params.get('pitch'))}))
     if(result.error)return json(result,/^Stale/.test(result.error)?409:400)
-    const scene=residentScene(result.blocks,result.camera,result.background)
+    const scene=residentScene(result.blocks,result.camera,result.background,result.assist)
     const {emitThreeWorld}=await import('../../lib/graph/scene/scene-three.js')
     const html=emitThreeWorld({...scene,title:'Resident',capture:true,captureSize:scene.viewBox,
       glow:false,spin:false,hud:false,chrome:false,decollide:false})

@@ -11,7 +11,7 @@ export const templateOptions = templateNames.map(name =>
   '<option value="'+name+'">'+titles[name]+'</option>').join('')
 
 export const actionFields = Object.freeze({
-  walk:['to'], move:['x','y'], reach:['block'], slide:['block','direction'], review:[], step:['to'], pilot:[], river:['cmd'], learn:['from','skill'],
+  walk:['to'], move:['x','y'], reach:['block'], recruit:['block','who'], slide:['block','direction'], review:[], step:['to'], pilot:[], river:['cmd'], learn:['from','skill'],
   wait:[], start:['clock'], spin:['limit'], split:['lot'], attend:['who'],
   observe:['who','question'], teach:['from','to','question'], fit:['who','body'],
   ring:['who'], train:['who','from','skill']

@@ -4,7 +4,7 @@ An ESM library for trusted local Node.js applications. Requires Node 24 or later
 
 Install the local archive from your project directory.
 
-    npm install --offline ./mojulo-world-runtime-4.0.0-alpha.19.tgz
+    npm install --offline ./mojulo-world-runtime-4.0.0-alpha.20.tgz
 
 Save this example as start.mjs and run node start.mjs once in a new directory.
 
@@ -450,3 +450,34 @@ sketch starts at its authored coordinates. Returning to an identical snapshot
 reapplies its displacements. The effective geometry is in
 `state.context.recipe.blocks`. The library and constitution retain the
 authored coordinates. Use a checkpoint or playable HTML to carry progress.
+
+## Phase 21 · Effort and cooperation (alpha.20)
+
+Use the 3.3 block editor’s Mass (kg) field on a movable block, or set
+`massKg` in its manifest. Omitting mass preserves the Phase 20 behaviour.
+Try 80 kg on the harbour crate at [0,0,0]. Start at Quay with signals learned.
+
+    mojulo-world port move 0 -1
+    mojulo-world port reach 8
+    mojulo-world port slide 8 east
+    mojulo-world port recruit 8 Ren
+    mojulo-world port slide 8 east
+    mojulo-world port walk Tower
+
+Only the first physically valid attempt reveals a new load. If too heavy,
+it costs one turn, leaves the crate in place and keeps the grip. Inspect
+`state.context.space.effort` and `space.interactions`. The MCP action is
+`{op:'recruit',block:8,who:'Ren'}`. Recruiting takes one turn. The next
+slide uses both bodies. A different paid action or an author revision
+releases the grip. Evidence follows the block number, region and recipe
+digest through later visits and changes of body.
+
+This game uses a level-deck capacity of round(25 × hands × scale²) kg.
+Each default inhabitant has two hands and scale 1. A team can include one
+awake neighbour from this region. The helper needs a free approach from
+the deck entrance, a separate stance, sight and contact at both ends of
+the slide. Recruitment prefers the attempted direction, then checks other
+cardinal directions. Read the offered direction before acting. A helper
+who becomes dormant cannot contribute. The helper appears at that stance
+during the shared grip. No independent movement simulation runs between
+turns. Loads above the combined capacity remain blocked.
