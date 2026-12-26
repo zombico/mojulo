@@ -1,3 +1,5 @@
+import {materialize} from './recipe-node.mjs'
+export {manifestHarbour} from './shrine.mjs'
 export {reciprocity} from './agency.mjs'
 export {previewRecipe,bindRecipe} from './recipe-node.mjs'
 import {actionNames} from '../control/lib/world/catalogue.mjs'
@@ -41,7 +43,7 @@ function session(directory, op, definition) {
     get constitution() { return structuredClone(result.definition) },
     get revision() { return result.revision },
     edit(input) {
-      result=execute({op:'edit',definition:constitute(input),tick:result.state.tick,
+      result=execute({op:'edit',definition:materialize(constitute(input)),tick:result.state.tick,
         expectedRevision:result.revision})
       return structuredClone(result.state)
     },
@@ -51,5 +53,5 @@ function session(directory, op, definition) {
   }
 }
 
-export const createWorld = (directory, definition=primeWorld()) => session(directory, 'init', constitute(definition))
+export const createWorld = (directory, definition=primeWorld()) => session(directory, 'init', materialize(constitute(definition)))
 export const openWorld = directory => session(directory, 'look')

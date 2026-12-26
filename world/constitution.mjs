@@ -1,3 +1,4 @@
+import {validateShrine} from './shrine.mjs'
 import {validateAgency} from './agency.mjs'
 import {validateRecipes} from './recipes.mjs'
 import {validateCosmos,keepWork} from './cosmos.mjs'
@@ -30,7 +31,7 @@ function shape(obj, keys) {
 export function constitute(input) {
   const d = JSON.parse(JSON.stringify(input))
   const timed=Object.hasOwn(d,'time')
-  shape(d,[...(Object.hasOwn(d,'agency')?['agency']:[]),...(Object.hasOwn(d,'recipes')?['recipes']:[]),...Object.keys(primeWorld()),...(Object.hasOwn(d,'cosmos')?['cosmos']:[]),...(Object.hasOwn(d,'attention')?['attention']:[]),...(Object.hasOwn(d,"embodiment")?["embodiment"]:[]),...(timed?['time']:[]),...(Object.hasOwn(d,'inquiries')?['inquiries']:[])])
+  shape(d,[...(Object.hasOwn(d,'shrine')?['shrine']:[]),...(Object.hasOwn(d,'agency')?['agency']:[]),...(Object.hasOwn(d,'recipes')?['recipes']:[]),...Object.keys(primeWorld()),...(Object.hasOwn(d,'cosmos')?['cosmos']:[]),...(Object.hasOwn(d,'attention')?['attention']:[]),...(Object.hasOwn(d,"embodiment")?["embodiment"]:[]),...(timed?['time']:[]),...(Object.hasOwn(d,'inquiries')?['inquiries']:[])])
   const {regions,links,resident,inhabitants,capabilities,teachers,laws,edition}=d
   requireValid(['long','short'].includes(edition),'edition')
   for (const map of [regions,inhabitants])
@@ -75,6 +76,7 @@ export function constitute(input) {
     requireValid(exists(law.at) && ['enter','learn',...actions[regions[law.at]]].includes(law.on) &&
       ((law.requires==='pilot' && kinds.includes('bellwater'))||capabilities.includes(law.requires)||temporalLaw(d,law.requires)||knowledgeLaw(d,law.requires)||(d.embodiment&&Object.keys(inhabitants).some(w=>law.requires==='rang:'+w))), 'law')
   }
+  validateShrine(d)
   return d
 }
 

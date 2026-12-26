@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import {shrineFields} from '../../control/lib/world/shrine-editor.mjs'
 import {templateOptions} from '../../control/lib/world/catalogue.mjs'
 // Static, allowlisted client distribution. No save files or supervisor credentials.
 import {copyFileSync, mkdirSync, readFileSync, writeFileSync, mkdtempSync, rmSync} from 'node:fs'
@@ -23,12 +24,12 @@ const candidates=codes.map((_,i)=>i).sort((a,b)=>score(samples[b])-score(samples
 const masks=!bell?[]:JSON.parse(execFileSync(process.execPath,[join(root,base,'geometry/live.mjs')],{
   input:JSON.stringify({weather:[weather]})
 }))
-const files=['world/render/frame.mjs','world/render/webgpu.mjs','world/browser/display.mjs',
+const files=['control/lib/world/shrine-editor.mjs','world/render/frame.mjs','world/render/webgpu.mjs','world/browser/display.mjs',
   'control/lib/graph/color-theorist/light.js','research/rendering-24a/harbour.mjs',
   ...['engine','contracts','rill'].map(n=>'research/rendering-24a/kit/'+n+'.mjs'),
   'LICENSE','NOTICE','docs/pcb-04/engine.mjs','control/lib/world/contracts.js',
   'research/cascade/start/settlement.json','research/cascade/violet.mjs','research/pcb-integration-01/site.mjs',
-  'control/lib/graph/level/greybox-scene.js','world/eyes.mjs','world/detailed-harbour.json','world/harbour-recipe.json','world/harbour.json','world/inheritance.json','world/workshop.json','world/market.json','world/commons.json','world/ferry.json','world/wharf.json','world/school.json','world/settlement.json','control/lib/world/catalogue.mjs',...['agency','spatial','recipes','templates','production','cosmos','attention','stand','humanji','sati','time','bifrost','checkpoint','constitution','earth','indra','pixels','river-rules','scene','sky','turn',
+  'control/lib/graph/level/greybox-scene.js','world/eyes.mjs','world/detailed-harbour.json','world/harbour-recipe.json','world/harbour.json','world/inheritance.json','world/workshop.json','world/market.json','world/commons.json','world/ferry.json','world/wharf.json','world/school.json','world/settlement.json','control/lib/world/catalogue.mjs',...['shrine','agency','spatial','recipes','templates','production','cosmos','attention','stand','humanji','sati','time','bifrost','checkpoint','constitution','earth','indra','pixels','river-rules','scene','sky','turn',
   'browser/portable','browser/runtime','browser/client','browser/bell'].map(file=>'world/'+file+'.mjs')]
 mkdirSync(dest)
 for(const name of files){
@@ -36,7 +37,7 @@ for(const name of files){
   copyFileSync(join(root,name),join(dest,name))
 }
 writeFileSync(join(dest,'index.html'),readFileSync(join(root,'world/browser/index.html'),'utf8')
-  .replace('<!--world-templates-->',templateOptions))
+  .replace('<!--world-templates-->',templateOptions).replace('<!--shrine-->',shrineFields))
 copyFileSync(join(root,'world/browser/README.md'),join(dest,'README.md'))
 copyFileSync(join(root,base,'geometry/fixtures/base/LICENSE'),join(dest,'THREE-LICENSE'))
 writeFileSync(join(dest,'package.json'),'{"type":"module","private":true}')

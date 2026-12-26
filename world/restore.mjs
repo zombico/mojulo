@@ -1,3 +1,4 @@
+import {verified} from './recipe-node.mjs'
 import {saveMotion,saveWork,saveBody,saveEvidence,saveClocks} from './store.mjs'
 import {DatabaseSync} from 'node:sqlite'
 import {existsSync,mkdirSync,mkdtempSync,renameSync,rmSync} from 'node:fs'
@@ -85,6 +86,7 @@ export function importWorld(directory,input){
   if(existsSync(dest))throw Error('Already initialized or reserved. Choose a new save name.')
   const data=typeof input==='string'?readCheckpoint(input):structuredClone(input)
   validate(data)
+  if(data.definition.shrine)verified(data.definition)
   if(data.desk)checkDesk(data.desk)
   mkdirSync(dirname(dest),{recursive:true})
   const stage=mkdtempSync(join(dirname(dest),'.return-'))

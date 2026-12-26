@@ -1,4 +1,5 @@
-import {verifyPortable} from '../recipes.mjs'
+import {manifestHarbour} from '../shrine.mjs'
+import {verifyPortable,portableDigest,validateRecipes} from '../recipes.mjs'
 import {actionNames} from '../../control/lib/world/catalogue.mjs'
 import {perspective} from '../attention.mjs'
 import {initialBody} from '../stand.mjs'
@@ -91,7 +92,7 @@ async function session(ref,initial,store=localStorage,locks=navigator.locks){
       return run({tick:result.state.tick,...structuredClone(action),expectedRevision:result.revision})
     },
     async edit(input){
-      return run({op:'edit',definition:constitute(input),tick:result.state.tick,expectedRevision:result.revision})
+      return run({op:'edit',definition:await materialize(input),tick:result.state.tick,expectedRevision:result.revision})
     },
     async render(options){
       const world=earth(structuredClone(result.state)),view=sky(world,options)
@@ -103,8 +104,17 @@ async function session(ref,initial,store=localStorage,locks=navigator.locks){
 }
 export const openWorld=ref=>session(ref)
 export const restoreWorld=(ref,input)=>session(ref,structuredClone(input))
-export async function createWorld(ref,input=primeWorld()){
+async function materialize(input){
   const d=constitute(input)
+  if(d.shrine){
+    const {ref,manifest}=manifestHarbour(d)
+    d.recipes={...d.recipes,[d.shrine.at]:{ref,kind:manifest.kind,digest:await portableDigest(manifest),manifest}}
+    validateRecipes(d)
+  }
+  return d
+}
+export async function createWorld(ref,input=primeWorld()){
+  const d=await materialize(input)
   return session(ref,{format,...(d.embodiment?{physical:initialBody(d)}:{}),...(d.cosmos?{work:[]}:{}),...(d.inquiries?{memory:[]}:{}),...(d.time?{clocks:counters(d)}:{}),definition:d,authorRevision:0,tick:0,at:d.inhabitants[d.resident].at,
     who:has(d,'bellwater')?crypto.randomUUID().replaceAll('-','').slice(0,16):d.resident,
     learned:[],walk:['slip'],guidedSteps:0,bell:has(d,'bellwater')?initialBell():null,

@@ -1,3 +1,4 @@
+import {manifestHarbour} from './shrine.mjs'
 import {validateLayout} from './spatial.mjs'
 // Hash only JSON content, independent of key order and library metadata.
 // Array order (including layer order) matters. Never load referenced resources.
@@ -34,11 +35,22 @@ export function validateRecipes(d){
     }
   }
 }
+// Persist the result as an ordinary physical snapshot. A restored world
+// must agree with its intent even if a replacement block list hashes correctly.
+export function verifyShrine(d){
+  if(!d.shrine)return
+  const pin=d.recipes?.[d.shrine.at]
+  if(!pin||pin.layout!==undefined||canonical(pin.manifest)!==canonical(manifestHarbour(d).manifest))
+    throw Error('Shrine snapshot disagrees with its constitution')
+}
+export async function portableDigest(manifest){
+  const bytes=new TextEncoder().encode(canonical(manifest))
+  const hash=await crypto.subtle.digest('SHA-256',bytes)
+  return 'sha256:'+Array.from(new Uint8Array(hash),b=>b.toString(16).padStart(2,'0')).join('')
+}
 export async function verifyPortable(d){
+  verifyShrine(d)
   for(const pin of Object.values(d.recipes??{})){
-    const bytes=new TextEncoder().encode(canonical(pin.manifest))
-    const hash=await crypto.subtle.digest('SHA-256',bytes)
-    const hex=Array.from(new Uint8Array(hash),b=>b.toString(16).padStart(2,'0')).join('')
-    if('sha256:'+hex!==pin.digest)throw Error('Recipe digest mismatch')
+    if(await portableDigest(pin.manifest)!==pin.digest)throw Error('Recipe digest mismatch')
   }
 }

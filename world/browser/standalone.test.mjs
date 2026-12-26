@@ -55,7 +55,27 @@ async function play(html,storage=localStorage){
   },save:async()=>{await nodes.html.onclick();return saved.text()}}
 }
 const root=process.argv[2]
-if(process.argv[3]==='studio'){
+if(process.argv[3]==='shrine'){
+  const html=readFileSync(join(root,'shrine.html'),'utf8')
+  const a=await play(html)
+  const intent=JSON.parse(a.nodes.draft.value)
+  assert.equal(intent.recipes,undefined)
+  assert.equal(intent.shrine.kind,'harbour-v1')
+  const start=a.nodes.frame.pixels
+  await a.click('Learn signals')
+  assert.equal(a.nodes.shrineFields.hidden,false)
+  for(const [id,value] of [['shore-water','channel'],['shore-cargo','unloading']]){
+    a.nodes[id].value=value
+    a.nodes[id].onchange()
+  }
+  await a.nodes.apply.onclick()
+  assert.ok(!start.equals(a.nodes.frame.pixels))
+  const resumed=importWorld(join(root,'returned'),await a.save())
+  assert.equal(resumed.constitution.shrine.water,'channel')
+  assert.equal(resumed.current.tick,1)
+  assert.throws(()=>resumed.act({op:'walk',to:'Tower'}),/Blocked/)
+  console.log('PASS isolated Shrine player, edit, export, return and obstruction')
+}else if(process.argv[3]==='studio'){
   const html=readFileSync(join(root,'offline.html'),'utf8')
   const a=await play(html)
   for(const label of ['Learn signals','Walk to Tower','Learn dispatch'])await a.click(label)

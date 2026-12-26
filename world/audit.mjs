@@ -78,7 +78,11 @@ try{
     assert.deepEqual(d,installed.templateWorld(name))
     assert.deepEqual(d,browser.templateWorld(name))
     const result=JSON.parse(node(agent,[saves],JSON.stringify({op:'create',ref:name,template:name})))
-    assert.deepEqual(result.definition,d,name)
+    if(d.shrine){
+      const {recipes,...intent}=result.definition
+      assert.deepEqual(intent,d)
+      assert.deepEqual(recipes[d.shrine.at].manifest,api.manifestHarbour(d).manifest)
+    }else assert.deepEqual(result.definition,d,name)
     const inspection=JSON.parse(node(join(runtime,'world/cli.mjs'),[join(saves,name),'inspect']))
     assert.deepEqual(inspection.state,result.state)
     const studio=JSON.parse(node(join(root,'world/studio.mjs'),[saves],JSON.stringify({op:'open',ref:name})))

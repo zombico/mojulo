@@ -1,5 +1,7 @@
 # Prime World runtime
 
+[Phase 24D · Benevolent Shrine](SHRINE.md) builds a playable harbour from its constitution. Run `node world/cli.mjs ./haven create shrine` or choose **Harbour · Benevolent Shrine** in Studio.
+
 [Phase 24A rendering recovery](../research/rendering-24a/README.md) replays the resident harbour through the recovered Shrine and Digital Sand code with Three.js imports blocked.
 
 See the [Phase 23 game engine and Studio audit](../docs/4.0/GAME-ENGINE-AUDIT.md) for controller reuse, collision differences and the boundary between game saves and Prime checkpoints. Run `node world/game-audit.mjs` in the source checkout.

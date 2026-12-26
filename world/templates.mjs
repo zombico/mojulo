@@ -28,7 +28,11 @@ const reciprocal={
     households:{Iva:{need:'Bread',capacity:3,start:3},Ren:{need:'Water',capacity:3,start:0}},
     trades:{DrawWater:{skill:'draw',makes:'Water',when:null}}}
 }
-const definitions={harbour,reciprocal,prime:primeWorld(),living:settlement,school,wharf,ferry,commons,market,workshop,inheritance}
+// Only intent and relationships. No recipe, coordinates or block dimensions.
+const shrine={...harbour,shrine:{kind:'harbour-v1',at:'Quay',to:'Tower',
+  water:'inlet',material:'cedar',cargo:'moored'}}
+export const shrineWorld=()=>templateWorld('shrine')
+const definitions={harbour,shrine,reciprocal,prime:primeWorld(),living:settlement,school,wharf,ferry,commons,market,workshop,inheritance}
 export function templateWorld(name){
   if(!templateNames.includes(name)||!Object.hasOwn(definitions,name))throw Error('Unknown world template')
   return structuredClone(definitions[name])

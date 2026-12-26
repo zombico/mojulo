@@ -1,3 +1,4 @@
+import {shrineEditor} from '../../control/lib/world/shrine-editor.mjs'
 import {display} from './display.mjs'
 import {templateWorld} from '../templates.mjs'
 import {commonsSummary} from '../cosmos.mjs'
@@ -7,8 +8,22 @@ import {notebook} from '../sati.mjs'
 import {openFile,createWorld,openWorld,restoreWorld,listWorlds} from './runtime.mjs'
 const el=id=>document.getElementById(id)
 const show=(id,value)=>el(id).textContent=value
+const syncShrine=shrineEditor(el)
+el('draft').oninput=syncShrine
+function resetIntent(){
+  el('draft').value=intentText()
+  syncShrine()
+}
 const pretty=x=>JSON.stringify(x,null,2)
 let w,ref,angle,pitch,mode='eyes',busy=false
+function intentText(){
+  const d=w.constitution
+  if(d.shrine){
+    delete d.recipes[d.shrine.at]
+    if(!Object.keys(d.recipes).length)delete d.recipes
+  }
+  return pretty(d)
+}
 async function run(fn){
   if(busy)return
   busy=true
@@ -133,11 +148,11 @@ async function draw(message,focus){
   el('play').hidden=false
 }
 async function enter(name,open){
-  if(w&&el('draft').value!==pretty(w.constitution)&&!confirm('Discard unsaved edits?'))return
+  if(w&&el('draft').value!==intentText()&&!confirm('Discard unsaved edits?'))return
   w=await open(name)
   ref=name
   angle=undefined;mode='eyes';pitch=undefined
-  el('draft').value=pretty(w.constitution)
+  resetIntent()
   saves()
   await draw('Saved locally')
 }
@@ -172,7 +187,7 @@ el('left').onclick=()=>look(-30)
 el('up').onclick=()=>look(0,15)
 el('down').onclick=()=>look(0,-15)
 el('switchView').onclick=()=>look(undefined,0,true)
-el('reset').onclick=()=>el('draft').value=pretty(w.constitution)
+el('reset').onclick=resetIntent
 el('apply').onclick=()=>run(async()=>{
   await w.edit(JSON.parse(el('draft').value))
   el('reset').onclick()
@@ -203,7 +218,7 @@ if(filePlayer){
     const {world,persistent}=await openFile(filePlayer)
     w=world
     ref=w.constitution.resident
-    el('draft').value=pretty(w.constitution)
+    resetIntent()
     el('storage').hidden=false
     show('storage',persistent?'Progress saves in this browser. Save playable HTML to carry it with you.':
       'Temporary session. Choose Save playable HTML before closing to keep your progress.')

@@ -167,6 +167,11 @@ async function loadRecipe(recipeRef){
 async function openSelection(){
   const pin=current.definition.recipes?.[selectedRegion]
   if(!pin)return
+  if(current.definition.shrine?.at===selectedRegion){
+    editRecipe(null,pin.manifest,true)
+    $('compare').textContent='Benevolent Shrine · Edit the constitution to regenerate. Applying blocks here replaces the generator with a local copy.'
+    return
+  }
   if(pin.ref==='local:'+selectedRegion){
     editRecipe(null,pin.manifest,true)
     $('compare').textContent='Local recipe · '+selectedRegion

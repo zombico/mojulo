@@ -1,7 +1,7 @@
 // Plain data shared by the control package, native runtime and offline build.
 // The operator boundary stays in control. Only public resident actions go here.
 const titles = {
-  harbour:'Harbour', reciprocal:'Harbour · Mutual aid', prime:'Prime · Bellwater', living:'Living settlement',
+  harbour:'Harbour', reciprocal:'Harbour · Mutual aid', shrine:'Harbour · Benevolent Shrine', prime:'Prime · Bellwater', living:'Living settlement',
   school:'River school', wharf:'Wharf · Within reach', ferry:'Ferry watch',
   commons:'Mill commons', market:'Open market', workshop:'Workshop',
   inheritance:'Material inheritance'

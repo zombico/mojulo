@@ -1,3 +1,4 @@
+import {shrineFields,shrineEditor} from '../../lib/world/shrine-editor.mjs'
 import {viewport,viewportScript} from './viewport-ui.mjs'
 import {spatialSummary} from '../../../world/spatial.mjs'
 import {workshop,creatorScript} from './creator-ui.mjs'
@@ -59,6 +60,7 @@ ${workshop}
 <h3>Last consequence</h3><div id="effects"></div></aside></div>
 <details id="editor"><summary>Inspect and edit constitution</summary>
 <p>Edit the saved rules, links and inhabitants. The current turn and acquired skills stay in place. Keep the resident, starting region and existing regional services.</p>
+${shrineFields}
 <div class="row"><button id="toggle">Change tower rule</button><button id="undo">Discard draft</button></div>
 <textarea id="draft" spellcheck="false" aria-label="Constitution JSON"></textarea>
 <button class="primary" id="apply">Apply edit</button><p id="feedback" role="status"></p></details></div>
@@ -83,7 +85,9 @@ function draft(){
   if(!d||!Array.isArray(d.laws))throw Error('Expected a constitution with a laws array')
   return d
 }
+const syncShrine=(${shrineEditor.toString()})($)
 function ruleLabel(){
+  syncShrine()
   try {
     const d=draft()
     $('toggle').hidden=!d.regions.Tower||!d.capabilities.includes('signals')
@@ -192,7 +196,12 @@ function draw(data){
     (trace.rebuilt?'Loaded the saved rules.':'Turn '+s.tick+' · '+s.at)
   if(trace.events?.length)$('effects').textContent+=' · '+trace.events.map(e=>e.op==='handoff'?e.role+' '+(e.from||'vacant')+' → '+(e.to||'vacant'):e.who+' '+e.op).join(', ')
   $('inspect').textContent=pretty({state:s,propagation:trace})
-  $('draft').value=source=pretty(definition)
+  const intent=JSON.parse(JSON.stringify(definition))
+  if(intent.shrine){
+    delete intent.recipes[intent.shrine.at]
+    if(!Object.keys(intent.recipes).length)delete intent.recipes
+  }
+  $('draft').value=source=pretty(intent)
   ruleLabel()
 }
 async function request(cmd,label){

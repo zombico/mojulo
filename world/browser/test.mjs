@@ -5,7 +5,7 @@ import {fileURLToPath,pathToFileURL} from 'node:url'
 import {join} from 'node:path'
 import {inflateSync} from 'node:zlib'
 import assert from 'node:assert/strict'
-import {createWorld} from '../index.mjs'
+import {createWorld,shrineWorld} from '../index.mjs'
 import {checkpoint} from '../host.mjs'
 
 const root=process.argv[2]
@@ -18,6 +18,18 @@ if(!root){
   }finally{rmSync(dir,{recursive:true,force:true})}
 }else{
   const browser=await import(pathToFileURL(join(root,'static/world/browser/runtime.mjs')))
+  const intent=shrineWorld()
+  const generated=await browser.createWorld('shrine',intent)
+  const shore=join(root,'shrine')
+  const w=createWorld(shore,intent)
+  assert.deepEqual(generated.checkpoint(),checkpoint(shore))
+  intent.shrine.material='stone'
+  intent.shrine.water='channel'
+  w.edit(intent)
+  await generated.edit(intent)
+  assert.deepEqual(generated.checkpoint(),checkpoint(shore))
+  assert.deepEqual((await browser.openWorld('shrine')).current,w.current)
+  console.log('PASS browser Shrine creation and regeneration')
   for(const name of ['harbour','long','short']){
     const path=join(root,name)
     const native=createWorld(path,name==='harbour'?browser.harbour:{...browser.primeWorld(),edition:name})

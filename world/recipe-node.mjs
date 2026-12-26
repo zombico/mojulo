@@ -1,7 +1,17 @@
+import {manifestHarbour} from './shrine.mjs'
 import {hash} from 'node:crypto'
-import {canonical,kindOf,validateRecipes} from './recipes.mjs'
+import {canonical,kindOf,validateRecipes,verifyShrine} from './recipes.mjs'
 const digest=manifest=>'sha256:'+hash('sha256',canonical(manifest))
+export function materialize(d){
+  if(d.shrine){
+    const {at}=d.shrine
+    const {pin}=previewRecipe(d,at,manifestHarbour(d))
+    d.recipes={...d.recipes,[at]:pin}
+  }
+  return d
+}
 export function verified(d){
+  verifyShrine(d)
   validateRecipes(d)
   for(const pin of Object.values(d.recipes??{}))
     if(digest(pin.manifest)!==pin.digest)throw Error('Recipe digest mismatch')
@@ -22,6 +32,7 @@ export function bindRecipe(world,region,row,expected){
   const {pin,status}=previewRecipe(d,region,row)
   if(expected!==pin.digest)throw Error('Stale recipe. Preview the library revision again.')
   if(status==='current')return world.current
+  if(d.shrine?.at===region)delete d.shrine
   d.recipes??={}
   d.recipes[region]={...d.recipes[region],...pin}
   return world.edit(d)

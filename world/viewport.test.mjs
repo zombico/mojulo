@@ -154,6 +154,24 @@ if(!vm.SourceTextModule){
     assert.deepEqual(save(),after)
     assert.ok(!seen.some(url=>/three|sketches/i.test(url)))
     assert.equal((await fetch(href+'?eyes=port')).status,400)
+    nodes.name.value='generated'
+    nodes.template.value='shrine'
+    await nodes.create.onsubmit({preventDefault(){}})
+    await ready()
+    assert.equal(nodes.nativeView.hidden,false)
+    const intent=JSON.parse(nodes.draft.value)
+    assert.equal(intent.shrine.at,'Quay')
+    assert.equal(intent.recipes,undefined)
+    record('shrine')
+    await click('design')
+    assert.match(nodes.compare.textContent,/Benevolent Shrine/)
+    await click('inhabit')
+    nodes['shore-cargo'].value='unloading'
+    nodes['shore-cargo'].onchange()
+    assert.equal(JSON.parse(nodes.draft.value).shrine.cargo,'unloading')
+    await click('apply')
+    record('unloading')
+    assert.ok(nodes.actions.children.find(x=>x.textContent.startsWith('Walk to Tower')).disabled)
     offline=true
     nodes.name.value='other'
     nodes.template.value='reciprocal'
