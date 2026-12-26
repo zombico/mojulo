@@ -1,4 +1,4 @@
-# Prime World in the browser · Phase 06D
+# Prime World in the browser · Phase 24B
 
 From the extracted folder containing index.html, run
 
@@ -174,3 +174,11 @@ Mill to Harbour in the definition and apply. Save the file and return
 to it. Step again to let Bea make P2. Split P2 to recover its inputs
 or step again to serve Ren. The inspection view shows all objects and
 the separate list of live lots.
+
+## Native harbour rendering
+
+Select the reciprocal harbour and look above the canvas for the active backend. WebGPU needs an available adapter and a secure browser context. If the browser declines access, compilation fails, or the device is lost, the current resident frame is drawn with the CPU. Reload to try WebGPU again. Open the console for a failure reason. A map or a region without a resident camera uses the existing CPU overview.
+
+Compare with CPU asks the active WebGPU device to draw again and reads the same frame back. It reports mean absolute RGB channel error on a 0–255 scale and the percentage of pixels with any channel differing by more than eight. This manual comparison costs an extra draw and a CPU render. It consumes no world turn. Small differences can occur at triangle edges, texel boundaries and coplanar surfaces. Returning from the map restores the resident backend.
+
+The harbour uses the recovered Stillwater field and a fixed Rill season. These are visual inputs only. The browser still runs the saved simulation locally. Save playable HTML to transfer that history.

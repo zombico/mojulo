@@ -29,7 +29,8 @@ export function projector(){
     if(!camera)throw Error('A resident greybox view is required')
     const {blocks,digest,background}=world.recipe
     const mesh=residentScene(blocks,camera,background,world.space.assist)
-    const targets=blocks.map(b=>b.paint??GREYBOX_TONES[b.tone??'floor'])
+    const targets=blocks.map(b=>typeof b.paint==='string'&&/^#[0-9a-f]{6}$/i.test(b.paint)
+      ?b.paint:GREYBOX_TONES[['floor','wall','edge','prop'].includes(b.tone)?b.tone:'floor'])
     const sun=options.sun??'#ffdda2'
     if(!/^#[0-9a-f]{6}$/i.test(sun))throw Error('Expected an RGB sun')
     const {trace}=assess({pin:digest,palette:JSON.stringify(targets),light:sun,

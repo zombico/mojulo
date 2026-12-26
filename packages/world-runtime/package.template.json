@@ -1,13 +1,15 @@
 {
   "name": "@mojulo/world-runtime",
-  "version": "4.0.0-alpha.21",
-  "description": "Persistent Mojulo worlds with resident actions, editable constitutions and CPU rendering",
+  "version": "4.0.0-alpha.22",
+  "description": "Persistent Mojulo worlds with resident actions, editable constitutions and WebGPU or CPU resident rendering",
   "license": "Apache-2.0",
   "type": "module",
   "bin": { "mojulo-world": "./world/cli.mjs", "mojulo-world-browser": "./world/browser/build.mjs" },
   "engines": { "node": ">=24" },
   "exports": {
     ".": "./index.mjs",
+    "./render": "./world/render/frame.mjs",
+    "./webgpu": "./world/render/webgpu.mjs",
     "./package.json": "./package.json"
   },
   "repository": {

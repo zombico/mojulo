@@ -19,6 +19,11 @@ try {
     exec(process.execPath,['--input-type=module','-e',`
       import assert from 'node:assert/strict'
       import {createWorld,openWorld,primeWorld,harbourWorld,constitute,version} from '@mojulo/world-runtime'
+      import {createProjection,version as frameVersion} from '@mojulo/world-runtime/render'
+      import {openGPU} from '@mojulo/world-runtime/webgpu'
+      assert.equal(typeof openGPU,'function')
+      assert.equal(typeof createProjection(),'function')
+      assert.equal(frameVersion,'mojulo.resident/1')
       assert.equal(version,${JSON.stringify(meta.version)})
       assert.ok(import.meta.resolve('@mojulo/world-runtime').includes('/node_modules/'))
       assert.throws(()=>import.meta.resolve('@mojulo/world-runtime/world/store.mjs'))

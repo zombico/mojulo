@@ -14,6 +14,11 @@ const fixtures = geometry+'fixtures/'
 
 // Never walk the working tree for publication. Geometry identity includes fixture code.
 const files = [
+  'world/render/frame.mjs','world/render/webgpu.mjs','world/browser/display.mjs',
+  'control/lib/graph/color-theorist/light.js','research/rendering-24a/harbour.mjs',
+  ...['engine','contracts','rill'].map(n=>'research/rendering-24a/kit/'+n+'.mjs'),
+  'research/rendering-24a/bake.mjs','control/lib/graph/city/plan/dice.js','control/lib/graph/color-theorist/oklab.js',
+  ...['sand','form','raster'].map(n=>'control/lib/graph/paint-2d/'+n+'.js'),
   'LICENSE', 'NOTICE', 'river.mjs', 'world/harbour-recipe.json','world/harbour.json','world/inheritance.json','world/workshop.json','world/market.json','world/commons.json','world/ferry.json','world/wharf.json','world/school.json','world/settlement.json', 'world/resident.py',
   ...['build.mjs','portable.mjs','runtime.mjs','bell.mjs','client.mjs','index.html','README.md'].map(n=>'world/browser/'+n),
   ...'index cli eyes agency spatial recipes recipe-node templates production cosmos attention stand humanji sati time checkpoint restore standalone snapshot pixels turn river-rules bifrost constitution earth host indra manifest scene sky store virtual-gpu'.split(' ').map(n=>'world/'+n+'.mjs'),

@@ -1,12 +1,13 @@
 #!/usr/bin/env node
 import {templateOptions} from '../../control/lib/world/catalogue.mjs'
 // Static, allowlisted client distribution. No save files or supervisor credentials.
-import {copyFileSync, mkdirSync, readFileSync, writeFileSync} from 'node:fs'
+import {copyFileSync, mkdirSync, readFileSync, writeFileSync, mkdtempSync, rmSync} from 'node:fs'
 import {dirname, join, resolve} from 'node:path'
 import {fileURLToPath} from 'node:url'
 import {execFileSync} from 'node:child_process'
 import {gzipSync} from 'node:zlib'
-import {make} from '../../docs/4.0/world-engine/geometry/fixtures/engine.mjs'
+import {tmpdir} from 'node:os'
+const bell=!process.argv.includes('--no-bell')
 
 const root=fileURLToPath(new URL('../../',import.meta.url))
 const dest=resolve(process.argv[2]||'prime-browser')
@@ -19,10 +20,13 @@ const cell=training.map(distance).indexOf(Math.min(...training.map(distance)))
 const samples=read('archive.json')[cell]
 const score=x=>.35*Math.min(...x.slice(0,3))/117+.25*x[3]/1320+.4*x[4]/234
 const candidates=codes.map((_,i)=>i).sort((a,b)=>score(samples[b])-score(samples[a])).slice(0,8).map(i=>codes[i])
-const masks=JSON.parse(execFileSync(process.execPath,[join(root,base,'geometry/live.mjs')],{
+const masks=!bell?[]:JSON.parse(execFileSync(process.execPath,[join(root,base,'geometry/live.mjs')],{
   input:JSON.stringify({weather:[weather]})
 }))
-const files=['LICENSE','NOTICE','docs/pcb-04/engine.mjs','control/lib/world/contracts.js',
+const files=['world/render/frame.mjs','world/render/webgpu.mjs','world/browser/display.mjs',
+  'control/lib/graph/color-theorist/light.js','research/rendering-24a/harbour.mjs',
+  ...['engine','contracts','rill'].map(n=>'research/rendering-24a/kit/'+n+'.mjs'),
+  'LICENSE','NOTICE','docs/pcb-04/engine.mjs','control/lib/world/contracts.js',
   'research/cascade/start/settlement.json','research/cascade/violet.mjs','research/pcb-integration-01/site.mjs',
   'control/lib/graph/level/greybox-scene.js','world/eyes.mjs','world/detailed-harbour.json','world/harbour-recipe.json','world/harbour.json','world/inheritance.json','world/workshop.json','world/market.json','world/commons.json','world/ferry.json','world/wharf.json','world/school.json','world/settlement.json','control/lib/world/catalogue.mjs',...['agency','spatial','recipes','templates','production','cosmos','attention','stand','humanji','sati','time','bifrost','checkpoint','constitution','earth','indra','pixels','river-rules','scene','sky','turn',
   'browser/portable','browser/runtime','browser/client','browser/bell'].map(file=>'world/'+file+'.mjs')]
@@ -38,7 +42,14 @@ copyFileSync(join(root,base,'geometry/fixtures/base/LICENSE'),join(dest,'THREE-L
 writeFileSync(join(dest,'package.json'),'{"type":"module","private":true}')
 writeFileSync(join(dest,'world/browser/inputs.mjs'),'export default '+JSON.stringify({screen,candidates,minimum,masks}))
 // Preserve all the coordinates, including the precision used by the CPU depth test.
-const {t,c}=make([])
+const {t,c}=bell?(await import('../../docs/4.0/world-engine/geometry/fixtures/engine.mjs')).make([]):{t:[],c:[]}
+const work=mkdtempSync(join(tmpdir(),'stillwater-'))
+try{
+  mkdirSync(join(work,'lab'))
+  execFileSync(process.execPath,[join(root,'research/rendering-24a/bake.mjs')],{cwd:work})
+  const field=readFileSync(join(work,'lab/field24576.bin'))
+  writeFileSync(join(dest,'world/browser/stillwater.mjs'),'export default '+JSON.stringify(field.toString('base64')))
+}finally{rmSync(work,{recursive:true,force:true})}
 const bytes=Buffer.concat([Buffer.from(new Float64Array(t).buffer),Buffer.from(new Float64Array(c).buffer)])
 writeFileSync(join(dest,'world/browser/mesh.mjs'),'export const count='+t.length+';export const data="'+gzipSync(bytes).toString('base64')+'"')
 console.log(dest)

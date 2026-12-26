@@ -95,6 +95,8 @@ async function session(ref,initial,store=localStorage,locks=navigator.locks){
     },
     async render(options){
       const world=earth(structuredClone(result.state)),view=sky(world,options)
+      if(view.camera&&typeof options?.project==='function')
+        return {world,view,frame:options.project(structuredClone(result.state),options)}
       return {world,view,...pixels(await scene(world,view,bellMesh),view.angle)}
     }
   }

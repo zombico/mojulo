@@ -1,3 +1,4 @@
+import {display} from './display.mjs'
 import {templateWorld} from '../templates.mjs'
 import {commonsSummary} from '../cosmos.mjs'
 import {attentionSummary} from '../attention.mjs'
@@ -107,23 +108,16 @@ function actions({space,embodiment,time,resident,kind,teachers,exits,local,gas,t
   for(const m of space?.moves??[])add('Move '+m.label+' · 1 m',{op:'move',x:m.x,y:m.y},m.blocked)
   for(const {to,blocked} of exits)add('Walk to '+to,{op:'walk',to},blocked)
 }
+const renderer=display(el)
+el('compare').onclick=()=>run(renderer.compare)
 async function draw(message,focus){
-  const {world,view,w:width,h,rgb}=await w.render({angle,focus,pitch,mode})
+  const {world,view}=await renderer.show(w,{angle,focus,pitch,mode})
   angle=view.angle
   pitch=view.pitch
   el('switchView').hidden=!world.space?.position
   el('gaze').hidden=!view.camera
   show('switchView',view.camera?'Map':'Resident view')
   show('rotate',view.camera?'Right':'Rotate 45°')
-  const ctx=el('frame').getContext('2d'),image=ctx.createImageData(width,h)
-  for(let y=0,p=0,i=0;y<h;y++){
-    i++
-    for(let x=0;x<width;x++){
-      for(let c=0;c<3;c++)image.data[p++]=rgb[i++]
-      image.data[p++]=255
-    }
-  }
-  ctx.putImageData(image,0,0)
   show('place',world.at)
   show('time','TURN '+world.tick+' / '+world.gas+' GAS')
   show('resident',world.resident+' · '+world.kind)

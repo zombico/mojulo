@@ -4,7 +4,7 @@ An ESM library for trusted local Node.js applications. Requires Node 24 or later
 
 Install the local archive from your project directory.
 
-    npm install --offline ./mojulo-world-runtime-4.0.0-alpha.21.tgz
+    npm install --offline ./mojulo-world-runtime-4.0.0-alpha.22.tgz
 
 Save this example as start.mjs and run node start.mjs once in a new directory.
 
@@ -529,3 +529,21 @@ as Ren answers. Editing a recipe starts a fresh local interaction history.
 Personal spending and exchanges continue across places and revisions.
 Phase 21 saves retain their completed moves. Open them with this runtime
 and export again to use the new choices in standalone HTML.
+
+## Phase 24B · Resident rendering
+
+The browser and single-file player draw greybox resident views with WebGPU when available. The CPU fallback accepts the same camera, geometry and surface fields. Maps and the existing session.render() remain CPU outputs. Choose the reciprocal harbour for an already bound recipe.
+
+The package exposes createProjection, validateFrame, packFrame, createMaterials and cpuFrame from `@mojulo/world-runtime/render` and openGPU from `@mojulo/world-runtime/webgpu`. Build the static folder once to obtain the Stillwater field. Its world/browser/stillwater.mjs default export is base64 RGBA8. Pass the decoded Uint8Array to createMaterials. In a browser, use a dedicated WebGPU canvas. To draw a snapshot use
+
+```js
+const project = createProjection()
+const materials = createMaterials(bytes)
+const renderer = await openGPU(canvas, materials, onLoss)
+const frame = project(session.current, {angle: 0, pitch: -12})
+await renderer.draw(frame)
+const readback = await renderer.draw(frame, true)
+renderer.close()
+```
+
+Open a new projector for each save and release the renderer when leaving the viewer. Treat projection as read-only. Shader code and material bytes come from the trusted build. The save carries neither. Harbour-only standalone exports skip the legacy fixture generator. Full browser builds still prepare Bellwater.

@@ -1,0 +1,64 @@
+// Mojulo resident frame v1. No device objects, commands or save handles.
+import {projector,materialize} from '../../research/rendering-24a/harbour.mjs'
+import {createRill,season} from '../../research/rendering-24a/kit/rill.mjs'
+import {perspective} from '../eyes.mjs'
+export const version='mojulo.resident/1'
+export function createProjection(){
+  const project=projector()
+  return (state,options={})=>{
+    const {packet,ran}=project(state,options)
+    return {version,packet,tick:state.tick,region:state.at,ran}
+  }
+}
+export function createMaterials(field){
+  if(!(field instanceof Uint8Array)||field.length!==512*512*4)throw Error('Invalid Stillwater field')
+  const rill=createRill()
+  season(rill)
+  return {field,rill}
+}
+const point=p=>Array.isArray(p)&&p.length===3&&p.every(Number.isFinite)
+const hex=c=>typeof c==='string'&&/^#[a-f\d]{6}$/i.test(c)
+export function validateFrame(frame){
+  if(frame?.version!==version)throw Error('Unsupported resident frame')
+  const {faces,viewBox,cameras,bg}=frame.packet
+  const camera=cameras?.[0]?.worldFraming
+  if(![viewBox?.width,viewBox?.height].every(n=>Number.isInteger(n)&&n>0&&n<=4096)||
+    !hex(bg)||!Array.isArray(faces)||faces.length>4096||
+    !faces.every(f=>hex(f.fill)&&Array.isArray(f.corners)&&f.corners.length===4&&f.corners.every(point)))
+    throw Error('Invalid resident geometry')
+  if(!point(camera?.cameraPosition)||!point(camera.lookAt)||!Number.isFinite(camera.horizontalFov)||
+     camera.horizontalFov<=0||camera.horizontalFov>=180)throw Error('Invalid lens')
+  const direction=camera.lookAt.map((v,i)=>v-camera.cameraPosition[i])
+  if(Math.abs(Math.hypot(...direction)-1)>1e-5||Math.hypot(...direction.slice(0,2))<1e-6)
+    throw Error('Invalid camera direction')
+  return frame.packet
+}
+export function cpuFrame(frame,{field,rill}){
+  return perspective(materialize(validateFrame(frame),field,rill))
+}
+
+const rgb=hex=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255)
+export function packFrame(frame){
+  const {faces,cameras,bg,viewBox:{width,height}}=validateFrame(frame)
+  const {cameraPosition:eye,lookAt,horizontalFov}=cameras[0].worldFraming
+  const [a,b,c]=lookAt.map((v,i)=>v-eye[i]),d=Math.hypot(a,b)
+  const focal=width/2/Math.tan(horizontalFov*Math.PI/360)
+  const camera=new Float32Array([...eye,focal,b/d,-a/d,0,2*focal/width,
+    -c*a/d,-c*b/d,d,2*focal/height,a,b,c,0])
+  const vertices=new Float32Array(faces.length*6*9)
+  let i=0
+  for(const face of faces){
+    const q=face.corners
+    const chart=end=>{
+      const v=end.map((x,j)=>x-q[0][j]),len=Math.hypot(...v)
+      return q.map(p=>len?p.reduce((s,x,j)=>s+(x-q[0][j])*v[j],0)/len:0)
+    }
+    const u=chart(q[1]),v=chart(q[3]),base=rgb(face.fill)
+    const kind=!face.surface?0:face.group==='greybox:prop'?2:1
+    for(const k of [0,1,2,0,2,3]){
+      vertices.set([...q[k],u[k],v[k],...base,kind],i)
+      i+=9
+    }
+  }
+  return {width,height,camera,vertices,clear:[...rgb(bg),1]}
+}
