@@ -3,7 +3,7 @@ import {surfaceWork} from '../render/manifestation.mjs'
 import {maintenanceEnabled,createShadowKnowledge,shadowContext} from '../render/shadow-knowledge.mjs'
 import {showCrossover} from './crossover-panel.mjs'
 import data from './stillwater.mjs'
-import {explainViews,createProjection,createMaterials,cpuFrame,retainedCPU} from '../render/frame.mjs'
+import {inspectPass,explainViews,createProjection,createMaterials,cpuFrame,retainedCPU} from '../render/frame.mjs'
 import {openGPU,previewGPU} from '../render/webgpu.mjs'
 
 function paint(canvas,{w,h,rgb}){
@@ -41,7 +41,7 @@ export function display(el){
   let revision=0
   const knowledge=createShadowKnowledge()
   const panel=el('reusePanel')
-  let pinned,diagnostic,compareViews
+  let pinned,diagnostic,compareViews,probeView,lookPreview
   if(panel?.append&&globalThis.document?.createElement){
     const pin=document.createElement('button'),compare=document.createElement('button')
     diagnostic=document.createElement('p')
@@ -53,18 +53,39 @@ export function display(el){
     pin.onclick=()=>{
       if(!last)return
       pinned=last
+      probeView.hidden=last.packet.slots?.[0]?.key!=='pass-v1/court'
+      lookPreview.hidden=true
       compare.disabled=false
       diagnostic.textContent='Pinned turn '+last.tick+'. Move, look around or edit the scene, then compare.'
     }
     compare.onclick=()=>{
       if(!pinned||!last)return
+      lookPreview.hidden=true
       const {decision,rank}=explainViews(pinned.packet,last.packet)
       diagnostic.textContent='Three angles · '+decision+' · '+(rank.length?
         rank.map(r=>r.family+' '+Math.round(r.gain*100)+'%').join(' / ')+
           '. Each score measures how much of the RGB change that factor alone explains in simplified views.':
         'No visible change in the simplified views.')
     }
-    panel.append(pin,compare,diagnostic)
+    probeView=document.createElement('button')
+    probeView.type='button'
+    probeView.textContent='Find next look'
+    probeView.hidden=true
+    lookPreview=document.createElement('canvas')
+    lookPreview.width=600
+    lookPreview.height=310
+    lookPreview.hidden=true
+    probeView.onclick=()=>{
+      if(!pinned||!last)return
+      const result=inspectPass(pinned.packet,last.packet,materials)
+      lookPreview.hidden=!result.image
+      if(result.image)paint(lookPreview,result.image)
+      diagnostic.textContent=result.image?
+        'Best of eight looks · yaw '+result.best.yaw+'° · pitch '+result.best.pitch+'° · '+result.decision+
+        ' · tested at 32, 64 and 128 pixels wide. This preview leaves Iva in place.':
+        result.decision==='unchanged'?'No change since the pin.':'No angle separated the predictions well enough.'
+    }
+    panel.append(pin,compare,diagnostic,probeView,lookPreview)
   }
   // No forced idle timeout. A busy browser can defer work indefinitely.
   let timer,job,ready=false,summary=''
@@ -306,8 +327,10 @@ export function display(el){
       pinned.scope!==projection.frame?.scope)){
       pinned=null
       compareViews.disabled=true
+      probeView.hidden=true
       diagnostic.textContent=''
     }
+    if(lookPreview)lookPreview.hidden=true
     last=projection.frame
     if(!last){
       inspect(null)

@@ -1,4 +1,5 @@
 // Phase 24A reference path. No page, graphics library, or persistent writes.
+import {alpine} from '../../world/render/ember-light.mjs'
 import {earth} from '../../world/earth.mjs'
 import {sky} from '../../world/sky.mjs'
 import {residentScene} from '../../world/eyes.mjs'
@@ -97,10 +98,11 @@ export function materialize(packet,field,rill,history,work){
   }))
   return {...packet,deferred:!!history,shade,sampleSurface(face,x,y,z,footprint,color,pixel){
     const chart=charts.get(face)
-    if(!chart)return color
+    if(!chart)return face.ember?alpine(face.ember,color,x,y,z,packet.cameras[0].worldFraming.cameraPosition):color
     const u=chart.u(x,y,z),v=chart.v(x,y,z)
     const proof=chart.observe?.(u,v,pixel)
     if(proof===2||(!proof&&face.shadows&&occluded(face.shadows,u,v)))color=parseInt(face.ambient.slice(1),16)
+    if(face.ember)color=alpine(face.ember,color,x,y,z,packet.cameras[0].worldFraming.cameraPosition)
     const pending=footprint*85<1&&history?.collect?.(face,u,v,footprint,color,pixel,chart.stone)
     return shade(chart.stone,u,v,footprint,color,pixel,pending)
   }}

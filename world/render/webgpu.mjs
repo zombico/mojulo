@@ -1,3 +1,4 @@
+import {alpineShader} from './ember-light.mjs'
 import {shadowDrift} from './shadow-knowledge.mjs'
 import {idleLimit,checkIdleBudget,residentMerit,admission} from './resident-merit.mjs'
 import {checkGas,adaptiveGas} from './merit.mjs'
@@ -140,6 +141,7 @@ fn localIntegral(uv: vec2f, stone: bool, work: f32) -> f32 {
 }
 struct Varying {
   @builtin(position) pos: vec4f,
+  @location(3) world: vec3f,
   @location(0) uv: vec2f,
   @location(2) @interpolate(flat) face: u32,
   @location(1) @interpolate(flat) tint: vec4f,
@@ -151,12 +153,14 @@ struct Varying {
   let clip = vec4f(dot(p,lens.right.xyz)*lens.right.w,
                    dot(p,lens.up.xyz)*lens.up.w,
                    (z-0.1)*(8000.0/7999.9), z);
-  return Varying(clip,uv,idx/6u,tint);
+  return Varying(clip,point,uv,idx/6u,tint);
 }
+${alpineShader}
 @fragment fn fragmentMain(input: Varying) -> @location(0) vec4f {
-  if (input.tint.w < 0.5) { return vec4f(input.tint.rgb,1.0); }
+  let lit=visibleColour(input);
+  if (input.tint.w < 0.5) { return vec4f(lit,1.0); }
   let stone=input.tint.w<1.5;
-  let lit=lighting(input.face,input.uv,input.tint.rgb);
+
   return shadeVisible(input.uv,input.pos.w,lit,stone,admitted(input.uv,input.face,stone));
 }
 @group(0) @binding(7) var requestIDs: texture_2d<u32>;
@@ -271,7 +275,7 @@ function intersects(a,[x,y,r,b]){
   return !a||a[0]<r&&a[2]>x&&a[1]<b&&a[3]>y
 }
 function sameVertex(a,b){
-  if(!a||a.fill!==b.fill||!!a.surface!==!!b.surface||a.group!==b.group)return false
+  if(!a||a.ember!==b.ember||a.fill!==b.fill||!!a.surface!==!!b.surface||a.group!==b.group)return false
   for(let i=0;i<4;i++)for(let j=0;j<3;j++)
     if(a.corners[i][j]!==b.corners[i][j])return false
   return true

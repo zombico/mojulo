@@ -1,3 +1,4 @@
+import {reconstructPass} from './ember.mjs'
 import {meritField,adaptiveGas} from './merit.mjs'
 import {observations} from './observation.mjs'
 import {illumination} from './illumination.mjs'
@@ -16,6 +17,7 @@ function reporter(){
   let prior
   return frame=>{
     light(frame)
+    reconstructPass(frame.packet)
     frame.illumination.lightSolves=frame.evaluated
     delete frame.evaluated
     frame.changes=describe(changes(prior,frame))
@@ -83,7 +85,8 @@ export function packFace(vertices,i,face){
     return q.map(p=>len?p.reduce((s,x,j)=>s+(x-q[0][j])*v[j],0)/len:0)
   }
   const u=chart(q[1]),v=chart(q[3]),base=rgb(face.fill)
-  const kind=!face.surface?0:face.group==='greybox:prop'?2:1
+  // Preserve the two original material classes and the nine-float stride.
+  const kind=(!face.surface?0:face.group==='greybox:prop'?2:1)+(face.ember??0)/32
   for(const k of [0,1,2,0,2,3]){
     vertices.set([...q[k],u[k],v[k],...base,kind],i)
     i+=9
@@ -308,4 +311,61 @@ export function explainViews(before,after){
   rank.sort((a,b)=>b.gain-a.gain)
   const margin=rank[0].gain-rank[1].gain
   return {decision:rank[0].gain>=.35&&margin>=.06?rank[0].family:'unresolved',rank,margin}
+}
+
+// 25L, restricted to looks available from Iva's feet. Choose an angle
+// before evaluating the new observation. Do not charge or advance a turn.
+export function inspectPass(before,after,materials){
+  if(![before,after].every(p=>p.slots?.[0]?.key==='pass-v1/court'))throw Error('Pin an Ember Pass view')
+  const old=before.cameras[0].worldFraming,current=after.cameras[0].worldFraming
+  const equal=(a,b)=>JSON.stringify(a)===JSON.stringify(b)
+  const previous=new Map(before.faces.map(f=>[f.address,f]))
+  const variants=[['unchanged',before,old]]
+  if(!equal(old,current))variants.push(['viewpoint',before,current])
+  if(before.faces.length!==after.faces.length||after.faces.some(f=>!equal(f.corners,previous.get(f.address)?.corners)))
+    variants.push(['structure',{...after,bg:before.bg,faces:after.faces.map(f=>({...f,fill:previous.get(f.address)?.fill??f.fill}))},old])
+  if(before.bg!==after.bg||after.faces.some(f=>previous.has(f.address)&&f.fill!==previous.get(f.address).fill)){
+    const paint=new Map(after.faces.map(f=>[f.address,f.fill]))
+    variants.push(['colour',{...before,bg:after.bg,faces:before.faces.map(f=>({...f,fill:paint.get(f.address)??f.fill}))},old])
+  }
+  if(variants.length===1)return {decision:'unchanged',views:0}
+  const lens=(camera,yaw,pitch)=>{
+    const p=camera.cameraPosition,[x,y,z]=camera.lookAt.map((v,i)=>v-p[i])
+    const a=Math.atan2(x,y)+yaw*Math.PI/180,t=Math.max(-1.39,Math.min(1.39,Math.asin(z)+pitch*Math.PI/180))
+    return {...camera,lookAt:[p[0]+Math.sin(a)*Math.cos(t),p[1]+Math.cos(a)*Math.cos(t),p[2]+Math.sin(t)]}
+  }
+  const packet=(mesh,camera,yaw,pitch,w)=>({...mesh,cameras:[{worldFraming:lens(camera,yaw,pitch)}],
+    viewBox:{width:w,height:Math.round(w*31/60)}})
+  const render=(mesh,camera,yaw,pitch,w)=>perspective(packet(mesh,camera,yaw,pitch,w)).rgb
+  const rms=(a,b)=>{
+    let sum=0
+    for(let i=0;i<a.length;i++)sum+=(a[i]-b[i])**2
+    return Math.sqrt(sum/a.length)
+  }
+  const candidates=[]
+  for(const yaw of [0,-30,30])for(const pitch of [-15,0,15]){
+    if(!yaw&&!pitch)continue
+    const images=variants.map(([name,mesh,camera])=>[32,64].map(w=>render(mesh,camera,yaw,pitch,w)))
+    let least=Infinity
+    for(let i=1;i<images.length;i++)for(let j=0;j<i;j++)
+      least=Math.min(least,(rms(images[i][0],images[j][0])+rms(images[i][1],images[j][1]))/2)
+    // No traversal cost. Each look costs one observation.
+    candidates.push({yaw,pitch,least})
+  }
+  const best=candidates.sort((a,b)=>b.least-a.least)[0]
+  if(best.least<4)return {decision:'unresolved',views:8,best}
+  const {yaw,pitch}=best
+  const checks=[32,64,128].map(w=>{
+    const seen=render(after,current,yaw,pitch,w)
+    const scores=variants.map(([name,mesh,camera])=>({name,error:rms(seen,render(mesh,camera,yaw,pitch,w))**2}))
+    const energy=scores[0].error
+    scores.sort((a,b)=>a.error-b.error)
+    return {width:w,winner:scores[0].name,gain:energy?1-scores[0].error/energy:0,
+      margin:energy?(scores[1].error-scores[0].error)/energy:0}
+  })
+  const {winner,gain,margin}=checks[1]
+  const accepted=winner!=='unchanged'&&gain>=.35&&margin>=.06&&checks.every(c=>c.winner===winner)
+  const view=packet(after,current,yaw,pitch,600)
+  return {decision:accepted?winner:'unresolved',views:8,best,checks,
+    image:perspective(materialize(view,materials.field,materials.rill))}
 }

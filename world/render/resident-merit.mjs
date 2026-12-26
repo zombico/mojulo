@@ -56,8 +56,7 @@ struct Visible {
   @location(1) surface: vec4u,
 }
 @fragment fn captureSurface(input: Varying) -> Visible {
-  var lit=input.tint.rgb;
-  if(input.tint.w>=0.5){lit=lighting(input.face,input.uv,lit);}
+  let lit=visibleColour(input);
   let rgba=pack4x8unorm(vec4f(lit,0.0)) | (u32(input.tint.w)<<24u);
   return Visible(requestID(input),vec4u(bitcast<vec2u>(input.uv),bitcast<u32>(input.pos.w),rgba));
 }

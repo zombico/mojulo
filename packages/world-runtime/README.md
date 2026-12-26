@@ -4,7 +4,7 @@ An ESM library for trusted local Node.js applications. Requires Node 24 or later
 
 Install the local archive from your project directory.
 
-    npm install --offline ./mojulo-world-runtime-4.0.0-alpha.44.tgz
+    npm install --offline ./mojulo-world-runtime-4.0.0-alpha.45.tgz
 
 Save this example as start.mjs and run node start.mjs once in a new directory.
 
@@ -612,6 +612,49 @@ attachment, patch scores and admissions on device. Inspect meritBytes,
 meritReadBytes and meritDispatches for scheduler costs on active passes.
 GPU merit.awards is empty because only totals return to the host.
 Use unlimited mode for a full-detail reference.
+
+## Phase 26 · Ember Pass reconstruction
+
+The resident view now reconstructs detail from pass-v1 semantic slots in
+both Prime World and standalone builds. Existing pass checkpoints keep
+their recipe digest. The editor block draft and a detached local greybox
+still show authored boxes. Sanctuary remains a linked regional view.
+
+The default 246 blocks provide collision and directional shadow proxies.
+After solving illumination, the resident renderer replaces selected faces
+and adds pitched eaves, fir boughs, rocky silhouettes, lamps, shrine
+ornaments and movable fittings. The default yields 3,776 quads within the
+4,096 face limit. Secondary geometry has stable owner-relative addresses.
+It adds no collision or independent shadow casters. A detached recipe
+loses the Shrine addresses needed to derive this detail.
+
+The CPU and WGSL paths adapt the Manifestation 25L surface shader to a
+mountain palette. Multi-scale noise, directional wood, stone seams, paper
+lamps, near-ground darkening, sun, cloud and distance haze are deterministic.
+Pass materials are evaluated as base colour before optional funded
+synthesis. They cost work even when optional detail is held. Cached
+full and budgeted rendering can use the same inputs. A geometry reduction
+or performance gain is not claimed. The fixture tests do not compile WGSL.
+
+### Inspect a change
+
+Under Frame changes, pin a resident view, then change the camera, season
+or chest placement. Explain change retains the Phase 25 three-angle check.
+Find next look compares the distinct types of change present to an
+unchanged baseline from eight offset gaze directions. Predictions use
+flat-colour proxies. Score each look by the smallest pairwise RGB RMS
+separation averaged across widths 32 and 64. Reject a score below four.
+Check the selected look against the current world at widths 32, 64 and
+128. Require the same winner at all scales, at least 35% error reduction
+and a six-point lead at 64. The preview uses the lit renderer.
+
+This adapts 25L to a fixed position and one equal-cost observation. It
+neither walks Iva nor spends her turn gas. It measures consistency with
+the live model. There is no independent photograph, external image
+commission, automatic geometry correction or claim of reference accuracy.
+The pass test covers an unambiguous chest slide, ownership, exact settled
+CPU pixels, interaction and editing. Run `node world/pass.test.mjs` in a
+checkout. Use an actual WebGPU adapter to measure hardware performance.
 
 ## Phase 25 · Ember Pass
 

@@ -4,7 +4,7 @@ import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import {execFileSync} from 'node:child_process'
 import {templateWorld,manifestShrine,createWorld,openWorld,previewRecipe,bindRecipe} from './index.mjs'
-import {createProjection,explainViews,validateFrame} from './render/frame.mjs'
+import {inspectPass,createMaterials,retainedCPU,cpuFrame,packFrame,createProjection,explainViews,validateFrame} from './render/frame.mjs'
 import {layoutFor} from './render/resident-merit.mjs'
 import {validateRecipes} from './recipes.mjs'
 import {documentHTML} from '../control/app/prime-world/ui.mjs'
@@ -38,6 +38,18 @@ try{
   const packet=(angle=0)=>validateFrame(project(w.current,{angle}))
   const initial=packet()
   assert.ok(layoutFor(initial.faces).total<4194304)
+  assert.ok(initial.faces.length>3000&&initial.faces.length<=4096)
+  assert.equal(new Set(initial.faces.map(f=>f.address)).size,initial.faces.length)
+  const materials=createMaterials(new Uint8Array(512*512*4).fill(128))
+  assert.equal(inspectPass(initial,initial,materials).views,0)
+  const cpu=retainedCPU(),first=project(w.current)
+  const full=cpu.draw(first,materials)
+  assert.equal(cpu.draw(first,materials).changes.redraw,0)
+  const limited=retainedCPU()
+  let trial=limited.draw(first,materials,{gas:512})
+  for(let i=0;i<30&&trial.merit.deferred;i++)trial=limited.draw(first,materials,{gas:512})
+  assert.equal(trial.merit.deferred,0)
+  assert.ok(Buffer.from(full.rgb).equals(trial.rgb))
   assert.equal(explainViews(initial,initial).decision,'unchanged')
   assert.equal(explainViews(initial,packet(24)).decision,'viewpoint')
   w.act({op:'learn',skill:'signal',from:'Ren'})
@@ -45,7 +57,18 @@ try{
   for(const y of [-1,0])w.act({op:'move',x:0,y})
   const close=packet()
   w.act({op:'reach',block:4})
+  const held=project(w.current,{pitch:-28})
+  cpu.draw(held,materials)
   w.act({op:'slide',block:4,direction:'east'})
+  const shifted=project(w.current,{pitch:-28})
+  assert.ok(packFrame(shifted).vertices.every(Number.isFinite))
+  const repaired=cpu.draw(shifted,materials)
+  assert.ok(repaired.changes.reuse>0&&repaired.changes.redraw>0)
+  assert.ok(Buffer.from(repaired.rgb).equals(cpuFrame(shifted,materials).rgb))
+  const observation=inspectPass(held.packet,shifted.packet,materials)
+  assert.equal(observation.decision,'structure')
+  assert.ok(observation.checks.every(c=>c.winner==='structure'))
+  assert.equal(observation.views,8)
   assert.equal(w.current.context.space.paths[0].blocked,null)
   const moved=packet()
   assert.equal(explainViews(close,moved).decision,'structure')
@@ -69,6 +92,7 @@ try{
   const autumn=packet()
   const recolour=structuredClone(initial)
   recolour.bg='#000000'
+  for(const face of recolour.faces)if(face.ember===9)face.fill=recolour.bg
   assert.equal(explainViews(initial,recolour).decision,'colour')
   const row={ref:'local:Pass',manifest:saved.constitution.recipes.Pass.manifest}
   row.manifest.blocks[3].at[0]=-.85
