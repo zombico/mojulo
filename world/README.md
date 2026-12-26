@@ -1,5 +1,7 @@
 # Prime World runtime
 
+[Phase 24A rendering recovery](../research/rendering-24a/README.md) replays the resident harbour through the recovered Shrine and Digital Sand code with Three.js imports blocked.
+
 See the [Phase 23 game engine and Studio audit](../docs/4.0/GAME-ENGINE-AUDIT.md) for controller reuse, collision differences and the boundary between game saves and Prime checkpoints. Run `node world/game-audit.mjs` in the source checkout.
 
 Start with the [core integration audit](../docs/4.0/CORE-AUDIT.md) for the 1224 and 3.3 comparison. Run `node world/audit.mjs` for live template and host parity or `node world/verify.mjs --pcb` for the focused suite. Add `--control` after installing control dependencies.

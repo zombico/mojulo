@@ -1,0 +1,169 @@
+{
+  "Benevolent-Shrine-39-41.zip": {
+    "sha256": "d1919d38b93671a1a2222531b713ecdcb1fdfb92ef214083a5153a456414890f",
+    "members": {
+      "open.mjs": {
+        "path": "../../docs/4.0/world-engine/geometry/open.mjs",
+        "original": "1c815c13d02a523c36e304d1ed21b5c82092706a5288ce860d994b1b1ad718e5",
+        "landed": "1c815c13d02a523c36e304d1ed21b5c82092706a5288ce860d994b1b1ad718e5",
+        "mode": "existing"
+      },
+      "shelter.mjs": {
+        "path": "../../docs/4.0/world-engine/geometry/shelter.mjs",
+        "original": "9bd762119a129c953c23fba866b064e8c905c4ec74de12391df888de9dfad845",
+        "landed": "9bd762119a129c953c23fba866b064e8c905c4ec74de12391df888de9dfad845",
+        "mode": "existing"
+      },
+      "sound.mjs": {
+        "path": "../../docs/4.0/world-engine/geometry/sound.mjs",
+        "original": "edd09b09a6b02ede426821e1b05a91ef74d7e53a428b4eb49cd8f2f15eb3ec45",
+        "landed": "edd09b09a6b02ede426821e1b05a91ef74d7e53a428b4eb49cd8f2f15eb3ec45",
+        "mode": "existing"
+      }
+    }
+  },
+  "Shrine-GPU-05-Source.zip": {
+    "sha256": "d36065f834bf183de51ffde5b9b0b83a7434ce1092368267e2b95d1fefd797c0",
+    "members": {
+      "form/light.js": {
+        "path": "../../control/lib/graph/color-theorist/light.js",
+        "original": "c2732342758bfe29ed6d3bcc641cb209571688765e3637227da0b5f7008c98d2",
+        "landed": "984aec2eade7fcaae7c4dcf2ce5b16dad0db3460db549a651d7b4c3ed8034700",
+        "mode": "existing"
+      },
+      "depth.glsl": {
+        "path": "reference/depth.glsl",
+        "original": "4699d993603c94536d434a3a93bc315e462d0c0234aff0bde2410d22004b6cdc",
+        "landed": "4699d993603c94536d434a3a93bc315e462d0c0234aff0bde2410d22004b6cdc",
+        "mode": "exact"
+      }
+    }
+  },
+  "Stillwater-Source.zip": {
+    "sha256": "c6da55ca09e1615bec30de1315839cd89ef33d119534e148e8c7432c2b5423db",
+    "members": {
+      "paint-2d/sand.js": {
+        "path": "../../control/lib/graph/paint-2d/sand.js",
+        "original": "7396d5c8965a42c03f032aee1f4c6bcda7ce1cabba185698ad5279cb767775a6",
+        "landed": "cbd4a5e169d43aca671349a6752b51903f8e1bcde1a955e50963df6e7bda2f3c",
+        "mode": "existing"
+      },
+      "paint-2d/form.js": {
+        "path": "../../control/lib/graph/paint-2d/form.js",
+        "original": "56f10e1e80a6a2ace584ffdd86b4e43605d4284c3b20ebc23b0600141a04403d",
+        "landed": "baa6ef6c6fda7bd9186bb6ae97a4e5e927186b9dfe2fae876f2c9bf5975ce949",
+        "mode": "existing"
+      },
+      "paint-2d/raster.js": {
+        "path": "../../control/lib/graph/paint-2d/raster.js",
+        "original": "dfb20c5f2bc6eef3e19097030865cf66b875b7c248613a36cd5ea7800f5f062d",
+        "landed": "e034c133abc0ba81c4e9489268b95142783570fdda359e57fc00785d996982f6",
+        "mode": "existing"
+      },
+      "color-theorist/oklab.js": {
+        "path": "../../control/lib/graph/color-theorist/oklab.js",
+        "original": "637449cc89e57142ab83db84e1067bed92aa1b7ead7c0f874e061160c491f4f0",
+        "landed": "61069666e79f05019885625f7857344aac45cf818fb4572ba43996be03637fab",
+        "mode": "existing"
+      },
+      "city/plan/dice.js": {
+        "path": "../../control/lib/graph/city/plan/dice.js",
+        "original": "3ec73dc415efdb0587cc485a9d43e3a72908d58be91447c4f38f2aa33c876998",
+        "landed": "83ce28dc63887eab294e278e4e4151e15bfb839ca42f4da2631189e9d7d71e6f",
+        "mode": "existing"
+      },
+      "kit/engine.mjs": {
+        "path": "kit/engine.mjs",
+        "original": "d842b7ab402f9211cf03de6c77ed8e2cd677d921dd402ce9e3d3b5bac373c470",
+        "landed": "d842b7ab402f9211cf03de6c77ed8e2cd677d921dd402ce9e3d3b5bac373c470",
+        "mode": "exact"
+      },
+      "kit/contracts.mjs": {
+        "path": "kit/contracts.mjs",
+        "original": "fafda4d6ac187a1cffe41b3c6b8819e8395b74c98240bb25337cf51285e6d31b",
+        "landed": "fafda4d6ac187a1cffe41b3c6b8819e8395b74c98240bb25337cf51285e6d31b",
+        "mode": "exact"
+      },
+      "sand.mjs": {
+        "path": "bake.mjs",
+        "original": "8e747433d2cc613de3266a7c739c218323695c3eeb1625d6c00c9b588d3be4e9",
+        "landed": "8305406cf009437c883197958732a9b0925727bd3058383c75ee496842be4a5f",
+        "mode": "adapted"
+      },
+      "lab/fit.json": {
+        "path": "reference/fit.json",
+        "original": "a0cea8891a219c64e2734282a2d65974fa3657c7aaf443b4a1fd462cee2fea44",
+        "landed": "a0cea8891a219c64e2734282a2d65974fa3657c7aaf443b4a1fd462cee2fea44",
+        "mode": "exact"
+      }
+    }
+  },
+  "Digital-Sand-01-Source.zip": {
+    "sha256": "7f3abcc6946b50eb068d3e9feb37a3ef2456eb314f060e31f7c670ea443f49f9",
+    "members": {
+      "rill.js": {
+        "path": "kit/rill.mjs",
+        "original": "5763291c244e0abadc49f65456ff7386c0547ee7e943ec8122de93c812fbfbc1",
+        "landed": "5763291c244e0abadc49f65456ff7386c0547ee7e943ec8122de93c812fbfbc1",
+        "mode": "exact"
+      },
+      "Rill-Season.json": {
+        "path": "reference/season.json",
+        "original": "585a8792cb166dd0f9458b74cb1b3344ea17b183637a397c704447c92e783427",
+        "landed": "585a8792cb166dd0f9458b74cb1b3344ea17b183637a397c704447c92e783427",
+        "mode": "exact"
+      },
+      "engine.mjs": {
+        "path": "kit/engine.mjs",
+        "original": "d842b7ab402f9211cf03de6c77ed8e2cd677d921dd402ce9e3d3b5bac373c470",
+        "landed": "d842b7ab402f9211cf03de6c77ed8e2cd677d921dd402ce9e3d3b5bac373c470",
+        "mode": "existing"
+      }
+    }
+  },
+  "Catapult-GPU-23.zip": {
+    "sha256": "444413e74d344f59184935440de99c8c2e4926c25e54f435186eec2ea859ce2f",
+    "members": {
+      "candidate/surface.js": {
+        "path": "reference/band23.glsl",
+        "original": "175a540b0c8e0ac6f42ffefe6fc960fb4e1691e00153469fded03d50ff1949cd",
+        "landed": "0136e02c2ad4956e3d1e43244c10689a17af217f5fa1445145865bf70139ba8b",
+        "mode": "adapted"
+      }
+    }
+  },
+  "Virtual-Illumination-03.zip": {
+    "sha256": "f92a91e43e46a50634f166eb6765c1e9965b1599d16472d7a2001b387252e3b3",
+    "members": {
+      "visit.py": {
+        "path": "reference/visit.py",
+        "original": "d160cd65570087311bb7869eed60d0931c9a5a6fcb61b7a2e663147ac20b07ff",
+        "landed": "d160cd65570087311bb7869eed60d0931c9a5a6fcb61b7a2e663147ac20b07ff",
+        "mode": "exact"
+      }
+    }
+  },
+  "Mojulo-Research-Handoff.zip": {
+    "sha256": "8e0359ca42cd1bc415c7297363c3e332873291e1b9b3c9751926c2d4d1833c83",
+    "members": {
+      "a.js": {
+        "path": "kit/merit06.mjs",
+        "original": "3cc3efd4c26568a67b601a7d05893a0653416008b311bc0aa785f9a96d6944fb",
+        "landed": "78e69d253756c0ac983728c1d2a34cf3d70763519e81eaabd1ae35496c285a04",
+        "mode": "adapted"
+      }
+    },
+    "nested": "record/GPU-Merit-Field-06.zip"
+  },
+  "Catapult-GPU-28.zip": {
+    "sha256": "2ef9a822d4022e9e96da42bcf721ae73edc0f5e7d80ef9afa18fc5f9a1648daf",
+    "members": {
+      "gpu28.mjs": {
+        "path": "reference/gpu28.mjs",
+        "original": "e06f90989159e758a1108cdf64207826ade5aadc35cb3baa3bbc8db5d1b2d4e4",
+        "landed": "e06f90989159e758a1108cdf64207826ade5aadc35cb3baa3bbc8db5d1b2d4e4",
+        "mode": "exact"
+      }
+    }
+  }
+}

@@ -57,7 +57,7 @@ export function residentScene(blocks,camera,background,assist){
 }
 
 // Offline and SVG backend for the same Z-up camera and pre-shaded 3.3 faces.
-export function perspective({faces,cameras,bg,viewBox:{width:w,height:h}}){
+export function perspective({faces,cameras,bg,sampleSurface,viewBox:{width:w,height:h}}){
   const {cameraPosition:eye,lookAt,horizontalFov}=cameras[0].worldFraming
   const [a,b,c]=lookAt.map((v,i)=>v-eye[i]),d=Math.hypot(a,b)
   const focal=w/2/Math.tan(horizontalFov*rad/2)
@@ -86,7 +86,7 @@ export function perspective({faces,cameras,bg,viewBox:{width:w,height:h}}){
     }
     return out
   }
-  function triangle([x,y,z],[u,v,t],[l,m,n],color){
+  function triangle([x,y,z],[u,v,t],[l,m,n],color,face){
     const X=u-x,Y=v-y,U=l-x,V=m-y,D=X*V-Y*U
     if(Math.abs(D)<1e-9)return
     const left=Math.max(0,Math.floor(Math.min(x,u,l))),right=Math.min(w-1,Math.ceil(Math.max(x,u,l)))
@@ -96,13 +96,21 @@ export function perspective({faces,cameras,bg,viewBox:{width:w,height:h}}){
       const r=(dx*V-dy*U)/D,s=(dy*X-dx*Y)/D
       if(r<0||s<0||r+s>1)continue
       const inv=z+r*(t-z)+s*(n-z),k=j*w+i
-      if(inv>depth[k]){depth[k]=inv;put(k,color)}
+      if(inv<=depth[k])continue
+      depth[k]=inv
+      if(typeof sampleSurface!=='function'){put(k,color);continue}
+      // Optional trusted renderer hook. Invert the resident projection at the
+      // pixel centre after depth testing so detail stays anchored when clipped.
+      const right=(i+.5-w/2)/focal,up=(h/2-j-.5)/focal
+      const along=1-c*up/d
+      put(k,sampleSurface(face,eye[0]+(a*along+b*right/d)/inv,
+        eye[1]+(b*along-a*right/d)/inv,eye[2]+(c+d*up)/inv,1/(inv*focal),color))
     }
   }
   for(const face of faces){
     const polygon=clip(clip(face.corners.map(local),.1,1),8000,-1)
       .map(([x,y,z])=>[w/2+focal*x/z,h/2-focal*y/z,1/z])
-    for(let i=2;i<polygon.length;i++)triangle(polygon[0],polygon[i-1],polygon[i],parseInt(face.fill.slice(1),16))
+    for(let i=2;i<polygon.length;i++)triangle(polygon[0],polygon[i-1],polygon[i],parseInt(face.fill.slice(1),16),face)
   }
   return {w,h,rgb}
 }

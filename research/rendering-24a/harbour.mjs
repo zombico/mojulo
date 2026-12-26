@@ -1,0 +1,79 @@
+// Phase 24A reference path. No page, graphics library, or persistent writes.
+import {earth} from '../../world/earth.mjs'
+import {sky} from '../../world/sky.mjs'
+import {residentScene} from '../../world/eyes.mjs'
+import {solveLight,seen} from '../../control/lib/graph/color-theorist/light.js'
+import {GREYBOX_SUN,GREYBOX_TONES} from '../../control/lib/graph/level/greybox-scene.js'
+import {machine} from './kit/engine.mjs'
+import {surfaceAddress} from './kit/contracts.mjs'
+
+const clamp=x=>Math.max(0,Math.min(1,x))
+// CPU translation of the Sunwell 23A coverage integral, in chart units.
+export function band(d,half,w){
+  return w>0?clamp((Math.min(d+.5*w,half)-Math.max(d-.5*w,-half))/w):Number(Math.abs(d)<=half)
+}
+const program={
+  material:r=>JSON.stringify([r('pin'),r('palette'),r('light')]),
+  shape:r=>JSON.stringify([r('pin'),r('placement'),r('helper')]),
+  view:r=>r('lens'),
+  frame:r=>JSON.stringify([r('material'),r('shape'),r('view')])
+}
+
+// One instance per open world. The packet contains plain data. Only the
+// local CPU adapter below creates functions. Caching never controls play.
+export function projector(){
+  const assess=machine(program)
+  let light
+  return (state,options={})=>{
+    const world=earth(state),{camera}=sky(world,options)
+    if(!camera)throw Error('A resident greybox view is required')
+    const {blocks,digest,background}=world.recipe
+    const mesh=residentScene(blocks,camera,background,world.space.assist)
+    const targets=blocks.map(b=>b.paint??GREYBOX_TONES[b.tone??'floor'])
+    const sun=options.sun??'#ffdda2'
+    if(!/^#[0-9a-f]{6}$/i.test(sun))throw Error('Expected an RGB sun')
+    const {trace}=assess({pin:digest,palette:JSON.stringify(targets),light:sun,
+      placement:JSON.stringify(blocks),helper:JSON.stringify(world.space.assist??null),lens:JSON.stringify(camera)})
+    if(trace.find(t=>t.key==='material').ran)
+      light=solveLight({targets,sky:'#92baff',sun,contrast:.52})
+    const faces=mesh.faces.map(face=>{
+      const i=Number(face.id.slice(6))
+      if(i>=blocks.length)return face // temporary helper already has its own colours
+      const cos=face.normal.reduce((s,n,j)=>s+n*GREYBOX_SUN[j],0)
+      return {...face,fill:seen(light.bases[i],light,cos),
+        surface:surfaceAddress({physicalRevision:digest,stateKey:face.id})}
+    })
+    return {packet:{...mesh,faces},ran:trace.filter(t=>t.ran).map(t=>t.key)}
+  }
+}
+
+function axis(a,b){
+  const [x,y,z]=b.map((v,i)=>v-a[i]),len=Math.hypot(x,y,z)
+  if(!len) return ()=>0
+  return (u,v,w)=>((u-a[0])*x+(v-a[1])*y+(w-a[2])*z)/len
+}
+const fract=x=>x-Math.floor(x)
+const byte=x=>Math.round(clamp(x/255)*255)
+
+// Flat quads only. The recovered 512² field is periodic. Face-local metres
+// keep the pattern attached through rotation and movement. No displacement.
+export function materialize(packet,field,rill){
+  if(!(field instanceof Uint8Array)||field.length!==512*512*4)throw Error('Expected Stillwater RGBA8 field')
+  const charts=new Map(packet.faces.filter(f=>f.surface).map(f=>{
+    const [a,b,,d]=f.corners
+    return [f,{u:axis(a,b),v:axis(a,d),stone:f.group!=='greybox:prop'}]
+  }))
+  return {...packet,sampleSurface(face,x,y,z,footprint,color){
+    const chart=charts.get(face)
+    if(!chart)return color
+    const u=chart.u(x,y,z),v=chart.v(x,y,z)
+    const k=4*(Math.floor(fract(u/2)*512)+512*Math.floor(fract(v/2)*512))
+    const grain=field[k+(chart.stone?0:2)]/255-.5
+    const fade=clamp(1-footprint*85)
+    const joint=band(fract(v*3+.5)-.5,.012,footprint*3)
+    const deposit=chart.stone&&rill?rill.sample(u/2,fract(v/2)):null
+    const weather=deposit?(.22*deposit.relief-.32*deposit.moisture)/255:0
+    const value=1+fade*(grain*.85+weather)-.24*joint
+    return byte((color>>16)*value)<<16|byte(((color>>8)&255)*value)<<8|byte((color&255)*value)
+  }}
+}
