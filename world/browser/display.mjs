@@ -29,7 +29,7 @@ export function display(el){
     if(event)return ' · '+[event.actor,event.helper].filter(Boolean).join(' + ')+' slid block '+event.block+' '+event.direction
     return parts.length===1?' · '+parts[0].part.split('/').pop()+' '+parts[0].reasons.join(', '):''
   }
-  function inspect(frame,delta,transfer){
+  function inspect(frame,delta,transfer,observation){
     const panel=el('reusePanel')
     if(!panel)return
     panel.hidden=!frame
@@ -38,9 +38,16 @@ export function display(el){
     const lines=[frame.region+' · Turn '+frame.tick+' · '+reason]
     const light=frame.illumination
     if(light)lines.push('Virtual Illumination · '+light.lightSolves+' light solves · '+light.tested+' visibility tests · '+light.reused+' reused · '+light.shadows+' shadows on '+light.receivers+' faces')
+    if(observation){
+      const o=observation
+      lines.push('Temporal reconstruction · '+o.history+' of '+o.samples+' surface samples used prior visibility',
+        'Observation · '+o.newCells+' new cells · '+o.edgeTests+' exact edge tests',
+        'Material · '+o.detailSolves+' new evaluations · '+o.detailHits+' cached samples')
+    }
     if(transfer){
       const t=transfer
-      lines.push('WebGPU · '+t.mode+' · Submissions '+t.submissions+' · Draw calls '+t.drawCalls,
+      lines.push('Observation cache · '+t.observationCapacity+' bytes · '+t.observationClearBytes+' cleared',
+        'WebGPU · '+t.mode+' · Submissions '+t.submissions+' · Draw calls '+t.drawCalls,
         'Faces · '+t.packed+' packed · '+t.submitted+' of '+t.faces+' submitted · '+t.skipped+' skipped',
         'Coverage · '+t.redraw+' pixels in redraw area · '+t.reuse+' retained',
         'Triangles · '+t.sceneTriangles+' scene · '+t.resetTriangles+' reset',
@@ -76,7 +83,7 @@ export function display(el){
     if(last){
       const image=cpu.draw(last,materials)
       if(image.changes.redraw)paint(canvas,image)
-      inspect(last,image.changes)
+      inspect(last,image.changes,null,image.observation)
       const {reason,reuse,parts}=image.changes
       status(false,'Mojulo CPU · '+reason+cause(parts)+' · '+reuse+' pixels reused')
     }

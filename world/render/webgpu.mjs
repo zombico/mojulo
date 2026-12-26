@@ -12,22 +12,75 @@ struct Lens {
 @group(0) @binding(1) var grains: texture_2d<f32>;
 @group(0) @binding(2) var deposits: texture_2d<f32>;
 @group(0) @binding(3) var<storage,read> evidence: array<f32>;
+// Atomic tags make collisions replacements, never false matches. The face
+// owns 1024 slots. Two low bits encode clear, blocked or unresolved.
+@group(0) @binding(4) var<storage,read_write> cells: array<atomic<u32>>;
+@group(0) @binding(5) var<storage,read_write> responses: array<atomic<u32>>;
 fn lighting(face: u32, uv: vec2f, lit: vec3f) -> vec3f {
   let base = face*5u;
-  var p = u32(evidence[base]);
   let count = u32(evidence[base+1u]);
+  if (count==0u) { return lit; }
+  let sky = vec3f(evidence[base+2u],evidence[base+3u],evidence[base+4u]);
+  let q = floor(uv*32.0);
+  let valid = all(q>=vec2f(0.0)) && all(q<vec2f(32768.0));
+  let code = vec2u(clamp(q,vec2f(0.0),vec2f(32767.0)));
+  let tag = (code.x+32768u*code.y)*4u;
+  let slot = face*1024u+((code.x*73u+code.y*151u)%1024u);
+  let saved = atomicLoad(&cells[slot]);
+  if (valid && saved==tag+1u) { return lit; }
+  if (valid && saved==tag+2u) { return sky; }
+  let lo = q/32.0;
+  let hi = lo+vec2f(0.03125);
+  var p = u32(evidence[base]);
+  var clearCell = valid;
   for (var j=0u; j<count; j++) {
     let n = u32(evidence[p+4u]);
-    var hit = uv.x>=evidence[p] && uv.y>=evidence[p+1u] &&
-              uv.x<=evidence[p+2u] && uv.y<=evidence[p+3u];
+    let low = vec2f(evidence[p],evidence[p+1u]);
+    let high = vec2f(evidence[p+2u],evidence[p+3u]);
     p += 5u;
-    for (var k=0u; k<n && hit; k+=3u) {
-      hit = uv.x*evidence[p+k]+uv.y*evidence[p+k+1u]+evidence[p+k+2u]>=0.0;
+    if (any(hi<low) || any(lo>high)) { p+=n; continue; }
+    var hit = all(uv>=low) && all(uv<=high);
+    var inside = valid && all(lo>=low) && all(hi<=high);
+    var outside = false;
+    for (var k=0u; k<n; k+=3u) {
+      let a = evidence[p+k];
+      let b = evidence[p+k+1u];
+      let c = evidence[p+k+2u];
+      let guard = 0.000002*(abs(a)*max(abs(lo.x),abs(hi.x))+abs(b)*max(abs(lo.y),abs(hi.y))+abs(c)+1.0);
+      hit = hit && uv.x*a+uv.y*b+c>=0.0;
+      if (max(lo.x*a,hi.x*a)+max(lo.y*b,hi.y*b)+c < -guard) {
+        outside=true;
+        hit=false;
+        break;
+      }
+      inside = inside && min(lo.x*a,hi.x*a)+min(lo.y*b,hi.y*b)+c>guard;
     }
-    if (hit) { return vec3f(evidence[base+2u],evidence[base+3u],evidence[base+4u]); }
+    if (hit) {
+      if (inside) { atomicStore(&cells[slot],tag+2u); }
+      return sky;
+    }
+    clearCell = clearCell && outside;
     p += n;
   }
+  if (clearCell) { atomicStore(&cells[slot],tag+1u); }
   return lit;
+}
+fn materialResponse(uv: vec2f, stone: bool) -> f32 {
+  let g = vec2u(uv*vec2f(512.0));
+  let r = vec2u(uv*vec2f(1024.0,192.0));
+  let key = select(1048576u+g.x+512u*g.y,r.x+1024u*g.y+524288u*(r.y%2u),stone);
+  let prior = atomicLoad(&responses[key]);
+  if (prior!=0u) { return bitcast<f32>(prior); }
+  let grain = textureLoad(grains,vec2i(g),0);
+  let detail = select(grain.b,grain.r,stone)-0.5;
+  var weather = 0.0;
+  if (stone) {
+    let rock = textureLoad(deposits,vec2i(r),0);
+    weather = 0.22*(rock.g-rock.r)-0.32*rock.b;
+  }
+  let response = detail*0.85+weather;
+  atomicStore(&responses[key],bitcast<u32>(response));
+  return response;
 }
 struct Varying {
   @builtin(position) pos: vec4f,
@@ -46,18 +99,14 @@ struct Varying {
 }
 @fragment fn fragmentMain(input: Varying) -> @location(0) vec4f {
   if (input.tint.w < 0.5) { return vec4f(input.tint.rgb,1.0); }
-  let uv = fract(input.uv*0.5);
-  let grain = textureLoad(grains,vec2i(uv*vec2f(textureDimensions(grains,0))),0);
-  let stone = input.tint.w < 1.5;
-  let detail = select(grain.b,grain.r,stone)-0.5;
-  let rock = textureLoad(deposits,vec2i(uv*vec2f(textureDimensions(deposits,0))),0);
-  let weather = select(0.0,0.22*(rock.g-rock.r)-0.32*rock.b,stone);
+  let uv = min(fract(input.uv*0.5),vec2f(0.99999994));
+  let response = materialResponse(uv,input.tint.w<1.5);
   let footprint = 1.0/(input.pos.w*lens.eye.w);
   let fade = clamp(1.0-footprint*85.0,0.0,1.0);
   let w = footprint*3.0;
   let d = fract(input.uv.y*3.0+0.5)-0.5;
   let joint = clamp((min(d+0.5*w,0.012)-max(d-0.5*w,-0.012))/w,0.0,1.0);
-  let scale = 1.0+fade*(detail*0.85+weather)-0.24*joint;
+  let scale = 1.0+fade*response-0.24*joint;
   return vec4f(lighting(input.face,input.uv,input.tint.rgb)*scale,1.0);
 }`
 
@@ -191,11 +240,17 @@ export async function openGPU(canvas,materials,onLoss,gpu=globalThis.navigator?.
       }
       return [[0,headers],[4096*5,payload]].filter(([,data])=>data.length)
     }
+    const storage=GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST
+    const cells=device.createBuffer({size:4096*4096,usage:storage})
+    const responses=device.createBuffer({size:1310720*4,usage:storage})
+    const pending=new Set()
     const group=device.createBindGroup({layout:pipeline.getBindGroupLayout(0),entries:[
       {binding:0,resource:{buffer:uniform}},
       {binding:1,resource:texture(512,512,materials.field)},
       {binding:2,resource:texture(1024,192,materials.rill.bytes())},
-      {binding:3,resource:{buffer:evidence}}
+      {binding:3,resource:{buffer:evidence}},
+      {binding:4,resource:{buffer:cells}},
+      {binding:5,resource:{buffer:responses}}
     ]})
     const reset=device.createShaderModule({code:resetShader})
     const erase=await device.createRenderPipelineAsync({
@@ -303,9 +358,29 @@ export async function openGPU(canvas,materials,onLoss,gpu=globalThis.navigator?.
             device.queue.writeBuffer(evidence,offset*4,data)
             stats.shadowBytes+=data.byteLength
           }
+          // Invalidation follows applied frames. Keep offscreen changes
+          // pending until a command buffer actually consumes the history.
+          const flush=!old||reason==='invalidated'||uploads.some(Boolean)||
+            prior.scope!==frame.scope||prior.region!==frame.region
+          if(!flush)for(let i=0;i<n;i++){
+            const a=old.faces[i],b=faces[i]
+            if(!a||a.address!==b.address||JSON.stringify(a.corners)!==JSON.stringify(b.corners)||
+              JSON.stringify(a.shadows)!==JSON.stringify(b.shadows))pending.add(i)
+          }
+          stats.observationCapacity=4096*4096+1310720*4
+          stats.observationClearBytes=0
           if(delta.redraw||readback){
             const encoder=device.createCommandEncoder()
             if(delta.redraw){
+              if(flush){
+                encoder.clearBuffer(cells)
+                encoder.clearBuffer(responses)
+                stats.observationClearBytes=stats.observationCapacity
+              }else for(const i of pending){
+                encoder.clearBuffer(cells,i*4096,4096)
+                stats.observationClearBytes+=4096
+              }
+              pending.clear()
               const load=partial?'load':'clear'
               const pass=encoder.beginRenderPass({
                 colorAttachments:[{view:colour.createView(),clearValue:clear,loadOp:load,storeOp:'store'}],

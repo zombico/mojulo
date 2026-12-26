@@ -4,7 +4,7 @@ An ESM library for trusted local Node.js applications. Requires Node 24 or later
 
 Install the local archive from your project directory.
 
-    npm install --offline ./mojulo-world-runtime-4.0.0-alpha.24.tgz
+    npm install --offline ./mojulo-world-runtime-4.0.0-alpha.25.tgz
 
 Save this example as start.mjs and run node start.mjs once in a new directory.
 
@@ -570,3 +570,15 @@ while requiring a full screen redraw. Shadow polygons and sky-only
 colours travel with the resident frame. A save stores the world alone.
 The WebGPU report includes shadowBytes and shadowCapacity in bytes.
 This version handles hard sunlight on opaque greybox surfaces.
+
+## Phase 24I · Persistent observation
+
+Keep one retainedCPU() per open viewer. The returned image.observation
+reports surface samples, prior visibility hits, new cells, edge tests and
+material response evaluations and hits. For a diagnostic mask, pass
+{coverage:true} as the third draw argument. Values are 0 for untouched
+or background, 1 for earlier visibility, 2 for fresh uniform cells and
+3 for exact tests. CPU and WebGPU both retain observations across camera
+changes. The GPU reports observationCapacity and observationClearBytes.
+History is disposable and independent of checkpoint contents. Changing
+viewer ownership requires invalidate() or a fresh renderer.

@@ -1,5 +1,30 @@
 # Mojulo native rendering · Studio and player
 
+## Phase 24I · Persistent observation and temporal reconstruction
+
+In a Shrine harbour with unloading cargo, learn signals, move to (0, −1), reach for the crate and slide it east. With **Frame changes** open, move north, turn 30° and look back. Keep the same viewer. At a pitch of −28°, using the 1200 × 620 CPU renderer and the reference material field, the sequence produced these counts.
+
+| Work | One metre north | Turn 30° | Look back |
+|---|---:|---:|---:|
+| Visible material samples | 719,568 | 681,586 | 719,568 |
+| Samples using earlier sunlight visibility | 470,795 | 541,327 | 690,083 |
+| Newly classified surface cells | 61,056 | 85,386 | 0 |
+| Exact shadow boundary tests | 29,485 | 19,997 | 29,485 |
+| New material responses | 144,639 | 63,712 | 0 |
+
+The first two rows count samples. Many samples can fall in the same cell. Exact tests include cells for which the renderer cannot prove uniform visibility. Material responses use a separate cache and may be found within the same frame. These units measure rendering work and never debit inhabitants' action gas.
+
+### How it works
+
+- Rebuild current visibility from geometry and depth as the camera moves. On CPU, delay material work until the winning face is known. The depth test still uses the original float buffer. Reconstruct the winner with its original double precision inverse depth.
+- Map the current hit into the face's local metres. Store a visibility result in a 1/32 m square only if an entire shadow polygon covers the square or all polygons miss it. Test ambiguous cells at the sample. Compare face addresses, geometry and shadow footprints before reuse. A prior screen pixel is never blended into the new view.
+- Cache the periodic material response independently of lighting. Within one 512-row grain interval, the 192-row deposit texture can span at most two adjacent rows. Their parity plus the 1024-column index and grain row identifies both texture fetches. Props use their own grain channel. Reapply lighting, footprint fade and joints at the current sample.
+- Each CPU viewer retains up to 262,144 visibility cells and a 10 MiB response table. Eviction discards batches under pressure. The optional `draw(frame, materials, {coverage:true})` mask identifies untouched or background (0), prior proof (1), newly resolved uniform cell (2) and exact test (3). The regular report is `image.observation`.
+- WebGPU uses 1,024 atomic slots per face and 5 MiB for material responses, 21 MiB in total. The full cell tag and result share one word. Collisions can evict a result but cannot substitute a different cell. Clear affected rows before rendering and carry pending invalidations across skipped submissions. Scope, material and explicit resets clear both buffers. Unshadowed faces bypass visibility storage. Device reports give capacity and clear bytes. The CPU sample counts above do not estimate GPU hits.
+- This history lasts for the open viewer across camera motion, separate from saved world facts. A fresh viewer starts cold. The 24G repair path still applies to a stationary lens. Moving the camera requires a full raster pass. This is exact surface-space reuse without neural upscaling or screen-space colour accumulation.
+
+Run `node world/render/observation.test.mjs` for byte comparisons against uncached renders and `node world/render/test.mjs` for the WebGPU command protocol. Device shader execution and frame times need an adapter. The extra memory and atomic traffic may cost more than they save on some devices.
+
 ## Phase 24H · Virtual Illumination
 
 Create a Shrine harbour with unloading cargo, approach and reach for the crate, then expand **Frame changes** and slide east. At the player grip angle of −28° the two views share the same camera.

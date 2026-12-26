@@ -85,7 +85,7 @@ export function createRill({width=1024,height=192,seed=61}={}){
   for(const [u,dose] of state.events)pour(u,dose)
  }
  reset()
- return {sample,stats,snapshot,restore,reset,pour,bytes:()=>data.slice()}
+ return {width:w,height:h,sample,stats,snapshot,restore,reset,pour,bytes:()=>data.slice()}
 }
 
 // One old season. Other objects can start bare, or provide their own events.

@@ -88,24 +88,40 @@ const byte=x=>Math.round(clamp(x/255)*255)
 
 // Flat quads only. The recovered 512² field is periodic. Face-local metres
 // keep the pattern attached through rotation and movement. No displacement.
-export function materialize(packet,field,rill){
+export function materialize(packet,field,rill,history){
   if(!(field instanceof Uint8Array)||field.length!==512*512*4)throw Error('Expected Stillwater RGBA8 field')
+  const compatible=!rill||rill.width===1024&&rill.height===192
   const charts=new Map(packet.faces.filter(f=>f.surface).map(f=>{
     const [a,b,,d]=f.corners
-    return [f,{u:axis(a,b),v:axis(a,d),stone:f.group!=='greybox:prop'}]
+    return [f,{observe:history?.chart(f),u:axis(a,b),v:axis(a,d),stone:f.group!=='greybox:prop'}]
   }))
-  return {...packet,sampleSurface(face,x,y,z,footprint,color){
+  return {...packet,deferred:!!history,sampleSurface(face,x,y,z,footprint,color,pixel){
     const chart=charts.get(face)
     if(!chart)return color
     const u=chart.u(x,y,z),v=chart.v(x,y,z)
-    if(face.shadows&&occluded(face.shadows,u,v))color=parseInt(face.ambient.slice(1),16)
-    const k=4*(Math.floor(fract(u/2)*512)+512*Math.floor(fract(v/2)*512))
-    const grain=field[k+(chart.stone?0:2)]/255-.5
+    const proof=chart.observe?.(u,v,pixel)
+    if(proof===2||(!proof&&face.shadows&&occluded(face.shadows,u,v)))color=parseInt(face.ambient.slice(1),16)
+    // Very small negative coordinates can round fract() to exactly one.
+    const s=Math.min(fract(u/2),1-Number.EPSILON),t=Math.min(fract(v/2),1-Number.EPSILON)
+    const row=Math.floor(t*512),k=4*(Math.floor(s*512)+512*row)
+    // Within one grain row the 192-row deposit grid can cross at most
+    // one boundary. Its row parity disambiguates the two possibilities.
+    const index=!history?0:chart.stone?Math.floor(s*1024)+1024*row+
+      524288*(Math.floor(t*192)%2):1048576+k/4
+    let response=compatible?history?.detail[index]:undefined
+    if(!Number.isFinite(response)){
+      const grain=field[k+(chart.stone?0:2)]/255-.5
+      const deposit=chart.stone&&rill?rill.sample(s,t):null
+      const weather=deposit?(.22*deposit.relief-.32*deposit.moisture)/255:0
+      response=grain*.85+weather
+      if(history){
+        if(compatible)history.detail[index]=response
+        history.stats.detailSolves++
+      }
+    }else history.stats.detailHits++
     const fade=clamp(1-footprint*85)
     const joint=band(fract(v*3+.5)-.5,.012,footprint*3)
-    const deposit=chart.stone&&rill?rill.sample(u/2,fract(v/2)):null
-    const weather=deposit?(.22*deposit.relief-.32*deposit.moisture)/255:0
-    const value=1+fade*(grain*.85+weather)-.24*joint
+    const value=1+fade*response-.24*joint
     return byte((color>>16)*value)<<16|byte(((color>>8)&255)*value)<<8|byte((color&255)*value)
   }}
 }

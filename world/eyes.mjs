@@ -66,13 +66,18 @@ export function residentScene(blocks,camera,background,assist,cache=[]){
 }
 
 // Offline and SVG backend for the same Z-up camera and pre-shaded 3.3 faces.
-export function perspective({faces,cameras,bg,sampleSurface,viewBox:{width:w,height:h}},repair){
+export function perspective({faces,cameras,bg,sampleSurface,deferred,viewBox:{width:w,height:h}},repair){
   const {cameraPosition:eye,lookAt,horizontalFov}=cameras[0].worldFraming
   const [a,b,c]=lookAt.map((v,i)=>v-eye[i]),d=Math.hypot(a,b)
   const focal=w/2/Math.tan(horizontalFov*rad/2)
   // Clear depth and replay ALL occluders at damaged samples. A moved
   // foreground object can uncover surfaces which were hidden last frame.
   const depth=new Float32Array(w*h),rgb=repair?repair.rgb.slice():new Uint8Array(h*(3*w+1))
+  // Preserve the original float depth test and the winning double precision
+  // inverse depth. Reconstruct only the frontmost surface at each pixel.
+  const owners=deferred?new Uint16Array(w*h):null
+  const exact=deferred?new Float64Array(w*h):null
+  let ordinal=0
   const mask=repair?.mask
   function put(i,color){
     const k=3*i+1+Math.floor(i/w)
@@ -98,6 +103,12 @@ export function perspective({faces,cameras,bg,sampleSurface,viewBox:{width:w,hei
     }
     return out
   }
+  function resolveSample(k,i,j,inv,face,color){
+    // Invert projection at the winning pixel centre, including clipped faces.
+    const right=(i+.5-w/2)/focal,up=(h/2-j-.5)/focal,along=1-c*up/d
+    put(k,sampleSurface(face,eye[0]+(a*along+b*right/d)/inv,
+      eye[1]+(b*along-a*right/d)/inv,eye[2]+(c+d*up)/inv,1/(inv*focal),color,k))
+  }
   function triangle([x,y,z],[u,v,t],[l,m,n],color,face){
     const X=u-x,Y=v-y,U=l-x,V=m-y,D=X*V-Y*U
     if(Math.abs(D)<1e-9)return
@@ -111,19 +122,24 @@ export function perspective({faces,cameras,bg,sampleSurface,viewBox:{width:w,hei
       const inv=z+r*(t-z)+s*(n-z),k=j*w+i
       if(inv<=depth[k])continue
       depth[k]=inv
+      if(owners){owners[k]=ordinal;exact[k]=inv;continue}
       if(typeof sampleSurface!=='function'){put(k,color);continue}
-      // Optional trusted renderer hook. Invert the resident projection at the
-      // pixel centre after depth testing so detail stays anchored when clipped.
-      const right=(i+.5-w/2)/focal,up=(h/2-j-.5)/focal
-      const along=1-c*up/d
-      put(k,sampleSurface(face,eye[0]+(a*along+b*right/d)/inv,
-        eye[1]+(b*along-a*right/d)/inv,eye[2]+(c+d*up)/inv,1/(inv*focal),color))
+      resolveSample(k,i,j,inv,face,color)
     }
   }
   for(const face of faces){
+    ordinal++
     const polygon=clip(clip(face.corners.map(local),.1,1),8000,-1)
       .map(([x,y,z])=>[w/2+focal*x/z,h/2-focal*y/z,1/z])
     for(let i=2;i<polygon.length;i++)triangle(polygon[0],polygon[i-1],polygon[i],parseInt(face.fill.slice(1),16),face)
+  }
+  if(owners){
+    const colors=faces.map(f=>parseInt(f.fill.slice(1),16))
+    for(let k=0;k<owners.length;k++){
+      if(!owners[k])continue
+      const i=k%w,j=Math.floor(k/w),inv=exact[k],id=owners[k]-1
+      resolveSample(k,i,j,inv,faces[id],colors[id])
+    }
   }
   return {w,h,rgb}
 }

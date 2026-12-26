@@ -1,3 +1,4 @@
+import {observations} from './observation.mjs'
 import {illumination} from './illumination.mjs'
 import {changes,describe,snapshot} from './changes.mjs'
 export {changes,describe} from './changes.mjs'
@@ -134,17 +135,20 @@ export function identical(a,b){
   return true
 }
 export function retainedCPU(){
+  const observe=observations()
   let prior,pixels,field,rill,reset
   function invalidate(reason='external'){
     prior=pixels=field=rill=undefined
     reset=reason
   }
-  function draw(frame,materials){
+  function draw(frame,materials,{coverage=false}={}){
     const packet=validateFrame(frame)
     const water=materials.rill?.bytes()??new Uint8Array()
     const stale=prior&&(!identical(field,materials.field)||!identical(rill,water))
     const delta=changes(prior,frame,stale?'materials':reset)
-    const result=!delta.redraw?pixels:perspective(materialize(packet,materials.field,materials.rill),
+    const map=coverage?new Uint8Array(packet.viewBox.width*packet.viewBox.height):undefined
+    const history=observe(packet,!prior||stale||delta.reason==='scope',map)
+    const result=!delta.redraw?pixels:perspective(materialize(packet,materials.field,materials.rill,history),
       delta.reuse?{mask:delta.mask,rgb:pixels.rgb}:undefined)
     prior=snapshot(frame)
     if(!field||stale){
@@ -153,7 +157,7 @@ export function retainedCPU(){
     }
     pixels=result
     reset=undefined
-    return {...pixels,rgb:pixels.rgb.slice(),changes:describe(delta)}
+    return {...pixels,...(coverage?{coverage:map}:{}),observation:history.stats,rgb:pixels.rgb.slice(),changes:describe(delta)}
   }
   return {draw,invalidate}
 }

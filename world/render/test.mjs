@@ -79,6 +79,10 @@ try{
       return {}
     },
     createCommandEncoder:()=>({
+      clearBuffer(buffer,offset=0,length=buffer.data.length){
+        assert.ok(offset+length<=buffer.data.length)
+        buffer.data.fill(0,offset,offset+length)
+      },
       beginRenderPass(spec){
         const record={spec,draws:[]}
         passes.push(record)
@@ -120,8 +124,10 @@ try{
   const renderer=await openGPU(canvas,materials,()=>log.push('lost'),gpu)
   const read=await renderer.draw(frame,true)
   assert.deepEqual([...read.rgb.slice(3602,3605)],[1,2,3])
+  assert.equal(read.stats.observationClearBytes,22020096)
   assert.equal(read.stats.setupBytes,1048576+786432)
   const turned=await renderer.draw(project(w.current,{pitch:15}))
+  assert.equal(turned.observationClearBytes,0)
   assert.deepEqual([turned.cameraBytes,turned.vertexBytes,turned.mode],[64,0,'full'])
   assert.deepEqual(log,[1048576,786432,'submit','submit'])
   assert.deepEqual(passes[0].draws,[['less',0,vertices.length/9]])
@@ -187,6 +193,7 @@ try{
   assert.equal(writes[0].offset,3*1080)
   const expected=new Uint8Array(packFrame(next).vertices.buffer)
   assert.deepEqual(writes[0].buffer.data.slice(0,expected.length),expected)
+  assert.ok(slide.observationClearBytes>0&&slide.observationClearBytes<slide.observationCapacity)
   verifyRows(next)
   replay(first,next,slide)
   const grab=await renderer.draw(next,true)
@@ -202,6 +209,7 @@ try{
   for(const [label,t] of Object.entries({control,warm,slide,player}))console.log(label,JSON.stringify({...t,parts:undefined}))
   materials.field[0]^=1
   const texture=await renderer.draw(released)
+  assert.equal(texture.observationClearBytes,texture.observationCapacity)
   assert.deepEqual([texture.mode,texture.textureBytes,texture.packed],['full',1048576,0])
   renderer.invalidate()
   assert.equal((await renderer.draw(released)).mode,'full')
