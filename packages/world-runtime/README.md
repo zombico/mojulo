@@ -4,7 +4,7 @@ An ESM library for trusted local Node.js applications. Requires Node 24 or later
 
 Install the local archive from your project directory.
 
-    npm install --offline ./mojulo-world-runtime-4.0.0-alpha.34.tgz
+    npm install --offline ./mojulo-world-runtime-4.0.0-alpha.35.tgz
 
 Save this example as start.mjs and run node start.mjs once in a new directory.
 
@@ -612,6 +612,35 @@ attachment, patch scores and admissions on device. Inspect meritBytes,
 meritReadBytes and meritDispatches for scheduler costs on active passes.
 GPU merit.awards is empty because only totals return to the host.
 Use unlimited mode for a full-detail reference.
+
+## Phase 24S · Adaptive resolve storage
+
+Capped WebGPU draws learn from validated first resolves. No added pass
+or readback is required. A cold draw reserves 24R's one-third screen limit,
+bounded by the device. Subsequent reservations use the larger of last
+demand and an exponential mean (75% new), with 12.5% headroom. Translation
+and turn add a margin scaled to two world units and half the field of view.
+A lower budget adds a margin proportional to the fraction of previously
+spent grants it can no longer fund. Round up to 1,024 slots within the cap.
+This forecast only changes storage. It cannot award patches or spend gas.
+
+Camera cuts, cold starts and the first changed view after overflow use the
+full allowance. Still refinements do not train the estimate. On overflow
+the original attachments stay live until settlement or a view change.
+Storage can exceed the fixed policy on a surprise despite using fewer
+slots. Pass adaptiveStorage set to false for the 24R control, or use
+Harbour benchmark → Compare 24S (runAdaptive with storage set to true).
+Inspect reservation reason, slots, actual deferred samples, allocations,
+overflow and submissions alongside settled image validation.
+
+Run node world/render/test.mjs with an optional field24576.bin path.
+At 64 taps and 512 grants the command recorder uses measured CPU demand
+for hold, slide, step, turn, step, slide, hold, slide, step, turn. Mean
+retained shading inputs fell 9.6% over the first four and 37.3% over ten.
+Both policies submitted once per changed draw with no overflow on this
+trace. Peak shading capacity stayed 17.03 MiB. The test separately forces
+underprediction and checks recovery. These are requested buffer sizes.
+Hardware timing, GPU residency and shader execution remain unverified.
 
 ## Phase 24R · Collect deferred samples during WebGPU resolve
 

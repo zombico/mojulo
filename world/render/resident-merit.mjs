@@ -213,10 +213,45 @@ export function assess(times){
 
 // Reuse the identity attachment and the compact visible list while still.
 // Only aggregate counts cross back to the host. No CPU projection or pixel mask.
+// Learn only from validated first resolves. Refining a still image must
+// not teach the next moving frame that an empty work list is typical.
+export function reservationPolicy(){
+  let prior
+  function reset(){prior=undefined}
+  function predict(area,limit,camera,gas){
+    const cap=Math.min(Math.floor(area/3),Math.max(0,Math.floor((limit-4)/24)))
+    const full=reason=>({slots:cap,cap,reason})
+    if(!prior||prior.area!==area)return full('cold')
+    if(prior.overflow)return full('overflow recovery')
+    const delta=(a,b)=>a.map((x,i)=>x-b[i])
+    const last=prior.camera
+    const travel=Math.hypot(...delta(camera.cameraPosition,last.cameraPosition))
+    const a=delta(camera.lookAt,camera.cameraPosition),b=delta(last.lookAt,last.cameraPosition)
+    const cosine=a.reduce((sum,x,i)=>sum+x*b[i],0)/(Math.hypot(...a)*Math.hypot(...b))
+    const angle=Math.acos(Math.max(-1,Math.min(1,cosine)))
+    const motion=travel/2+angle*360/(Math.PI*camera.horizontalFov)
+    if(!Number.isFinite(motion)||motion>=1||camera.horizontalFov!==last.horizontalFov)
+      return full('camera cut')
+    // Carry the moving average, leave room for change, and increase cover
+    // when the new cap cannot buy as many patches as we actually purchased.
+    const pressure=prior.spent?Math.max(0,1-gas/prior.spent):0
+    const estimate=Math.max(prior.count,prior.mean)*1.125+cap*(.4*motion+pressure)
+    const slots=Math.min(cap,Math.max(1024,Math.ceil(estimate/1024)*1024))
+    return {slots,cap,reason:'history',motion,pressure,previous:prior.count}
+  }
+  function observe(area,camera,spent,count,slots){
+    const mean=prior?.area===area ? .75*count+.25*prior.mean : count
+    prior={area,camera:structuredClone(camera),spent,count,mean,overflow:count>slots}
+  }
+  return {reset,predict,observe}
+}
+
 export function residentMerit(device,module,geometry,uniform){
   const usage=GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST
   const storage=size=>device.createBuffer({size,usage})
   let state=storage(16),jobs,ids,layout,programs,groups,capacity=0
+  const reservations=reservationPolicy()
+  let adaptiveStorage=false,view
   let pack=false,staging,packedCount
   let sparse=false,records,fused=false,payload,aware=false,source,lastMeta,report,active=false,query,resolve,control,download
   const group=(pipeline,entries)=>device.createBindGroup({layout:pipeline.getBindGroupLayout(0),entries})
@@ -247,11 +282,14 @@ export function residentMerit(device,module,geometry,uniform){
       fragment:{module,entryPoint:'pendingFragment',targets:[{format}]},primitive:{topology:'point-list'}})
     download=device.createBuffer({size:64,usage:GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ})
   }
-  function plan(change,gas,width,height,reset,useCache=false,inline=true,compact=true,packResolve=true){
+  function plan(change,gas,width,height,reset,useCache=false,inline=true,compact=true,packResolve=true,autoStorage=true){
     const enabled=gas!==Infinity
     const useList=inline&&compact&&enabled
     const nextPack=useList&&packResolve
-    const transition=pack!==nextPack||enabled!==active||aware!==useCache||fused!==inline||sparse!==useList
+    const storageChange=adaptiveStorage!==autoStorage
+    if(reset||storageChange||change.reason==='resize'||!inline||!compact)reservations.reset()
+    adaptiveStorage=autoStorage
+    const transition=(storageChange&&nextPack)||pack!==nextPack||enabled!==active||aware!==useCache||fused!==inline||sparse!==useList
     pack=nextPack
     sparse=useList
     fused=inline
@@ -302,7 +340,11 @@ export function residentMerit(device,module,geometry,uniform){
     if(pack&&!still){
       const limit=Math.min(device.limits?.maxStorageBufferBindingSize??134217728,
         device.limits?.maxBufferSize??268435456)
-      const slots=Math.min(Math.floor(width*height/3),Math.floor((limit-4)/24))
+      view=frame.packet.cameras[0].worldFraming
+      const cap=Math.min(Math.floor(width*height/3),Math.floor((limit-4)/24))
+      stats.reservation=adaptiveStorage?reservations.predict(width*height,limit,view,gas):
+        {slots:cap,cap,reason:'fixed'}
+      const {slots}=stats.reservation
       if(slots>0){
         staging=device.createBuffer({size:4+24*slots,usage:usage|GPUBufferUsage.COPY_SRC})
         encoder.clearBuffer(staging,0,4)
@@ -426,6 +468,7 @@ export function residentMerit(device,module,geometry,uniform){
     if(aware)encoder.copyBufferToBuffer(jobs,jobs.size-8,download,16,8)
   }
   function clean(abort=false){
+    if(abort)reservations.reset()
     if(abort&&staging){staging.destroy();staging=groups=undefined}
     query?.destroy();resolve?.destroy();control?.destroy()
     query=resolve=control=undefined
@@ -469,6 +512,7 @@ export function residentMerit(device,module,geometry,uniform){
         list.destroy()
         throw Error('Resolve count disagrees with merit totals')
       }
+      if(adaptiveStorage)reservations.observe(stats.resolveVisits,view,report.spent,count,stats.resolveCapacity)
       if(bytes>list.size){
         // Partial lists are never consumed. Revisit the complete attachments.
         list.destroy()

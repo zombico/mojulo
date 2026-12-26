@@ -6,6 +6,9 @@ import {join} from 'node:path'
 import {createWorld,shrineWorld,reciprocalWorld} from '../index.mjs'
 import {checkpoint} from '../host.mjs'
 import {createMaterials,createProjection,cpuFrame,packFrame} from './frame.mjs'
+import {harbourTrace} from './crossover.mjs'
+import {retainedCPU} from './frame.mjs'
+import {reservationPolicy} from './resident-merit.mjs'
 import {surfaceWork} from './manifestation.mjs'
 import {openGPU,previewGPU} from './webgpu.mjs'
 import {materialize} from '../../research/rendering-24a/harbour.mjs'
@@ -316,12 +319,30 @@ try{
   assert.equal(passes.at(-2).draws[0][0],'captureSurface')
   assert.equal(passes.at(-2).spec.colorAttachments.length,2)
   assert.equal(passes.at(-1).draws[0][0],'resolvePacked')
+  assert.equal(shifted.reservation.previous,210000)
+  const trained=await renderer.draw(next,false,{gas:0})
+  assert.ok(trained.resolveCapacity<shifted.resolveCapacity)
+  assert.equal(trained.submissions,1)
+  simulated=[1700,0,620,trained.resolveCapacity+1]
+  const surprise=await renderer.draw(released,false,{gas:0})
+  assert.ok(surprise.resolveCapacity<surprise.reservation.cap)
+  assert.equal(surprise.collection,'overflow')
+  assert.equal(surprise.pendingBytes,surprise.resolveVisits*16)
+  assert.equal(surprise.submissions,1)
+  simulated=[1700,0,620,33000]
+  const recovery=await renderer.draw(next,false,{gas:0})
+  assert.equal(recovery.reservation.reason,'overflow recovery')
+  assert.equal(recovery.resolveCapacity,recovery.reservation.cap)
+  const fixedDraw=await renderer.draw(next,false,{gas:0,adaptiveStorage:false})
+  assert.equal(fixedDraw.reservation.reason,'fixed')
+  assert.equal(fixedDraw.resolveCapacity,shifted.reservation.cap)
+  assert.equal(fixedDraw.submissions,1)
   const qBaseline=await renderer.draw(released,false,{gas:0,packResolve:false})
   assert.equal(qBaseline.collection,'collect')
   assert.equal(qBaseline.submissions,2)
   assert.equal(qBaseline.pendingBytes,33000*24+4)
   assert.equal(passes.at(-1).draws[0][0],'resolveSurface')
-  simulated=[1700,0,620,shifted.resolveCapacity+1]
+  simulated=[1700,0,620,fixedDraw.resolveCapacity+1]
   const overflow=await renderer.draw(released,false,{gas:0})
   assert.equal(overflow.collection,'overflow')
   assert.equal(overflow.pendingBytes,overflow.resolveVisits*16)
@@ -336,10 +357,11 @@ try{
   assert.equal(settled.pendingBytes,0)
   assert.equal(settled.resolveVisits,overflow.resolveVisits)
   assert.equal(settled.geometryPasses,0)
-  simulated=[1700,0,620,shifted.resolveCapacity]
+  simulated=[1700,0,620,fixedDraw.resolveCapacity]
   const exact=await renderer.draw(next,false,{gas:0})
   assert.equal(exact.collection,'resolve')
-  assert.equal(exact.pendingBytes,24*shifted.resolveCapacity+4)
+  assert.equal(exact.reservation.reason,'overflow recovery')
+  assert.equal(exact.pendingBytes,24*fixedDraw.resolveCapacity+4)
   countOverride=1
   await assert.rejects(renderer.draw(released,false,{gas:0}),/Resolve count/)
   countOverride=undefined
@@ -361,6 +383,44 @@ try{
   assert.equal(dispatches.at(-3)[0],'gatherPending')
   assert.equal(updated.meritDispatches,3)
   assert.equal(updated.merit.deferred,0)
+  // Feed measured CPU totals to the command fixture. This measures buffer
+  // allocations and queue submissions only, never GPU time or shader output.
+  const trace=harbourTrace(0),policy=reservationPolicy()
+  const cameras=trace.map(f=>f.packet.cameras[0].worldFraming)
+  const predict=(camera,gas=512)=>policy.predict(744000,134217728,camera,gas)
+  policy.observe(744000,cameras[0],512,33000,248000)
+  assert.ok(predict(cameras[2]).slots>predict(cameras[0]).slots)
+  assert.ok(predict(cameras[0],256).slots>predict(cameras[0]).slots)
+  assert.equal(predict({...cameras[0],horizontalFov:75}).reason,'camera cut')
+  assert.equal(policy.predict(744000,24004,cameras[0],512).slots,1000)
+  policy.reset()
+  assert.equal(predict(cameras[0]).reason,'cold')
+  const sequence=[0,1,2,3,2,1,0,1,2,3]
+  const cpu=retainedCPU()
+  const reference=createMaterials(process.argv[2]?readFileSync(process.argv[2]):new Uint8Array(512*512*4))
+  reference.work=materials.work
+  const demand=sequence.map(i=>cpu.draw(trace[i],reference,{gas:512}).merit)
+  async function reservationReplay(adaptiveStorage){
+    renderer.invalidate()
+    const rows=[]
+    for(const [index,i] of sequence.entries()){
+      const m=demand[index]
+      simulated=[m.spent+m.retained+m.deferred,m.spent,m.retained,m.deferredSamples]
+      const row=await renderer.draw(trace[i],false,{gas:512,adaptiveStorage})
+      assert.equal(row.submissions,1)
+      assert.equal(row.merit.spent,m.spent)
+      assert.equal(row.merit.deferredSamples,m.deferredSamples)
+      assert.ok(row.resolveCapacity<=row.reservation.cap)
+      assert.equal(row.collection,m.deferredSamples>row.resolveCapacity?'overflow':'resolve')
+      rows.push({view:['hold','slide','step','turn'][i],spent:m.spent,demand:m.deferredSamples,
+        ...row.reservation,collection:row.collection,bytes:row.pendingBytes,peak:row.pendingPeakBytes,submissions:row.submissions})
+    }
+    return rows
+  }
+  const base=await reservationReplay(false),learned=await reservationReplay(true)
+  assert.equal(learned[0].reason,'cold')
+  assert.ok(learned.some((r,i)=>r.bytes<base[i].bytes))
+  console.log('RESERVATIONS '+JSON.stringify({base,learned}))
   delete materials.work
   const measured=await openGPU(canvas,materials,null,{...gpu,requestAdapter:async()=>({
     features:new Set(['timestamp-query']),requestDevice:async()=>device})})

@@ -88,6 +88,10 @@ export function display(el){
       ' · Shading inputs · '+measured.pendingBytes+' bytes')
     if(m&&measured)lines.push('Pending shading · '+m.deferredSamples+' pixels · '+measured.resolveVisits+
       ' inspected · '+(measured.pendingPeakBytes??measured.pendingBytes)+' peak bytes')
+    if(measured?.reservation){
+      const r=measured.reservation
+      lines.push('Reserved · '+r.slots+' of '+r.cap+' slots · '+r.reason)
+    }
     if(measured?.collection)lines.push('Collection · '+measured.collection+' · '+measured.submissions+
       ' submissions · '+(measured.compactionVisits??0)+' separate sample checks')
     if(m?.cacheAware)lines.push('Surface demand · '+m.hitSamples+' cached pixels · '+m.missSamples+' missing before grants')

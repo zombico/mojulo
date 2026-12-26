@@ -248,18 +248,21 @@ export async function runCrossover({materials,canvas,backend='webgpu',pairs=6,ga
   }finally{renderer.close?.()}
 }
 // Compare four policies at one fixed cost through final refinement.
-export async function runAdaptive({materials,canvas,backend='webgpu',pairs=6,taps=64,fusion=false,compact=false,packing=false,
+export async function runAdaptive({materials,canvas,backend='webgpu',pairs=6,taps=64,fusion=false,compact=false,packing=false,storage=false,
   signal,progress=()=>{},yieldFrame=async()=>{},visible=()=>true}={}){
   if(!['webgpu','cpu'].includes(backend)||!Number.isInteger(pairs)||pairs<6||pairs>30||pairs%2||
     ![16,64,256,512].includes(taps))throw Error('Invalid adaptive replay')
   materials={...materials,work:surfaceWork(taps>64?'extended':'combined',taps)}
   const cpu=backend==='cpu',frames=harbourTrace(0)
+  if(storage)packing=true
   if(packing&&cpu)throw Error('Resolve packing requires WebGPU')
-  const options=packing?{full:{},prior:{gas:512,packResolve:false},aware:{gas:512},
+  const options=storage?{full:{},prior:{gas:512,adaptiveStorage:false},aware:{gas:512},
+    priorAdaptive:{gas:'adaptive',adaptiveStorage:false},adaptive:{gas:'adaptive'}}:packing?{full:{},prior:{gas:512,packResolve:false},aware:{gas:512},
     priorAdaptive:{gas:'adaptive',packResolve:false},adaptive:{gas:'adaptive'}}:compact?{full:{},prior:{gas:512,sparse:false},aware:{gas:512},
     priorAdaptive:{gas:'adaptive',sparse:false},adaptive:{gas:'adaptive'}}:fusion?{full:{},prior:{gas:512,fused:false},aware:{gas:512},
     priorAdaptive:{gas:'adaptive',fused:false},adaptive:{gas:'adaptive'}}:
     {full:{},legacy:{gas:512,cacheAware:false},aware:{gas:512},adaptive:{gas:'adaptive'}}
+  if(!storage)for(const opt of Object.values(options))opt.adaptiveStorage=false
   if(compact&&!packing)for(const opt of Object.values(options))opt.packResolve=false
   if(!compact&&!packing)for(const opt of Object.values(options))opt.sparse=false
   const variants=Object.keys(options).slice(1)
@@ -270,7 +273,7 @@ export async function runAdaptive({materials,canvas,backend='webgpu',pairs=6,tap
     if(lost||!visible())throw Error(lost||'Hidden tab')
   }
   const adapter=renderer.adapterInfo,samples=[]
-  const result={schema:packing?'mojulo.resolve-pack/1':compact?'mojulo.sparse/1':fusion?'mojulo.fused/1':'mojulo.adaptive/1',backend,adapter,device:cpu?'cpu':adapterType(adapter),
+  const result={schema:storage?'mojulo.reservation/1':packing?'mojulo.resolve-pack/1':compact?'mojulo.sparse/1':fusion?'mojulo.fused/1':'mojulo.adaptive/1',backend,adapter,device:cpu?'cpu':adapterType(adapter),
     taps,pairs,views:['hold','slide','step','turn'],started:new Date().toISOString(),samples}
   async function run(name){
     renderer.invalidate()
@@ -282,7 +285,7 @@ export async function runAdaptive({materials,canvas,backend='webgpu',pairs=6,tap
       if(!cpu)await renderer.drain()
       const m=image.merit,o=image.observation
       if(m&&(m.spent<0||m.spent>512))throw Error('Invalid grants')
-      draws.push({view,...(packing?{collection:image.collection??'none',resolveCapacity:image.resolveCapacity??0,
+      draws.push({view,...(packing?{reservation:image.reservation,collection:image.collection??'none',resolveCapacity:image.resolveCapacity??0,
           submissions:image.submissions,compactionVisits:image.compactionVisits??0,meritReadBytes:image.meritReadBytes??0}:{}),
         prepasses:(o??image).prepasses,geometryPasses:(o??image).geometryPasses,
         pendingPeakBytes:(o??image).pendingPeakBytes,resolveVisits:(o??image).resolveVisits,
@@ -331,7 +334,7 @@ export async function runAdaptive({materials,canvas,backend='webgpu',pairs=6,tap
       result[key]={motion:comparison(rows,'motionMs'),total:comparison(rows)}
       if((fusion||compact||packing)&&(key==='aware'||key==='adaptive')){
         const prior=samples.map(s=>({full:key==='aware'?s.prior:s.priorAdaptive,limited:s[key]}))
-        result[key][packing?'vsSparse':compact?'vsDense':'vsPrepass']={motion:comparison(prior,'motionMs'),total:comparison(prior)}
+        result[key][storage?'vsFixedStorage':packing?'vsSparse':compact?'vsDense':'vsPrepass']={motion:comparison(prior,'motionMs'),total:comparison(prior)}
       }
     }
     check()
