@@ -168,7 +168,8 @@ try{
   const renderer=await openGPU(canvas,materials,()=>log.push('lost'),gpu)
   const read=await renderer.draw(frame,true)
   assert.deepEqual([...read.rgb.slice(3602,3605)],[1,2,3])
-  assert.equal(read.stats.observationClearBytes,22020096)
+  assert.equal(read.stats.observationClearBytes,5242880+read.stats.shadowMerit.bytes)
+  assert.ok(read.stats.shadowMerit.bytes<16777216)
   assert.equal(read.stats.setupBytes,1048576+786432)
   const turned=await renderer.draw(project(w.current,{pitch:15}))
   assert.equal(turned.observationClearBytes,0)
@@ -317,6 +318,12 @@ try{
   assert.equal(heldGas.submissions,1)
   assert.equal(heldGas.pendingBytes,heldGas.resolveCapacity*24+4)
   assert.equal(heldGas.pendingPeakBytes,heldGas.pendingBytes+heldGas.resolveVisits*16)
+  const relinquish=await renderer.draw(next,false,{gas:0,idleBudget:0})
+  assert.equal(relinquish.shadowMerit.action,'release')
+  assert.equal(relinquish.shadowMerit.bytes,0)
+  assert.equal(relinquish.pool.idleBytes,0)
+  assert.equal(relinquish.pendingBytes,heldGas.pendingBytes)
+  assert.equal(relinquish.submissions,0)
   simulated=[1900,128,0,104000]
   const funded=await renderer.draw(next,false,{gas:128})
   assert.equal(funded.merit.spent,128)
@@ -422,7 +429,13 @@ try{
   const reference=createMaterials(process.argv[2]?readFileSync(process.argv[2]):new Uint8Array(512*512*4))
   reference.work=materials.work
   const demand=sequence.map(i=>cpu.draw(trace[i],reference,{gas:512}).merit)
-  async function reservationReplay(adaptiveStorage,pooling=false,residency=false,mib=32){
+  const retained=retainedCPU()
+  for(const frame of trace){
+    const cached=retained.draw(frame,reference)
+    const direct=cpuFrame(frame,reference)
+    assert.ok(Buffer.from(cached.rgb).equals(direct.rgb))
+  }
+  async function reservationReplay(adaptiveStorage,pooling=false,residency=false,mib=32,unified=false){
     const firstTexture=attachments.length,firstList=lists.length
     renderer.invalidate()
     const rows=[]
@@ -430,8 +443,10 @@ try{
       const m=demand[index]
       simulated=[m.spent+m.retained+m.deferred,m.spent,m.retained,m.deferredSamples]
       const idleBudget=(Array.isArray(mib)?mib[index]:mib)*1048576
-      const row=await renderer.draw(trace[i],false,{gas:512,adaptiveStorage,pooling,residency,idleBudget})
+      const row=await renderer.draw(trace[i],false,{gas:512,adaptiveStorage,pooling,residency,idleBudget,unified})
       assert.ok(row.pool.idleBytes<=idleBudget)
+      if(unified)assert.ok(row.pool.idleBytes+row.shadowMerit.bytes<=idleBudget)
+      else assert.equal(row.shadowMerit.bytes,16777216)
       assert.equal(row.pool.adaptive,residency)
       assert.equal(row.submissions,1)
       assert.equal(listBinding.size,4+24*row.resolveCapacity)
@@ -443,7 +458,7 @@ try{
       assert.ok(row.resolveCapacity<=row.reservation.cap)
       assert.equal(row.collection,m.deferredSamples>row.resolveCapacity?'overflow':'resolve')
       rows.push({view:['hold','slide','step','turn'][i],spent:m.spent,demand:m.deferredSamples,
-        ...row.reservation,pool:row.pool,collection:row.collection,bytes:row.pendingBytes,peak:row.pendingPeakBytes,submissions:row.submissions})
+        ...row.reservation,shadow:row.shadowMerit,pool:row.pool,collection:row.collection,bytes:row.pendingBytes,peak:row.pendingPeakBytes,submissions:row.submissions})
     }
     const unique=new Set(lists.slice(firstList)).size
     if(mib===32)assert.equal(attachments.length-firstTexture,pooling?2:2*sequence.length)
@@ -459,8 +474,20 @@ try{
   }
   assert.equal(learned[0].reason,'cold')
   assert.ok(learned.some((r,i)=>r.bytes<base[i].bytes))
+  const logical=rows=>rows.map(({pool,shadow,...row})=>row)
+  const ledger=[]
+  for(const mib of [0,1,2,4,8,12,16,20,24,28,32,[32,16,0,1,4,8,12,16,24,32]]){
+    const current=await reservationReplay(true,true,true,mib,true)
+    assert.deepEqual(logical(current),logical(learned))
+    const control=typeof mib==='number'?trials.find(t=>t.budget===mib-16)?.adaptive:undefined
+    ledger.push({mib,current,control})
+  }
+  assert.ok(ledger[0].current.every(r=>r.shadow.action==='recompute'))
+  assert.ok(ledger.at(-1).current.some(r=>r.shadow.action==='retain'))
+  assert.ok(ledger.at(-1).current.slice(4).some(r=>r.shadow.action==='build'))
+  console.log('UNIFIED '+JSON.stringify(ledger))
+  assert.ok(ledger.some(t=>t.current.some(r=>!r.shadow.keep&&r.shadow.displaced>0)))
   const pooled=await reservationReplay(true,true)
-  const logical=rows=>rows.map(({pool,...row})=>row)
   assert.deepEqual(logical(pooled),logical(learned))
   assert.ok(pooled.some(r=>r.pool.reused===3))
   assert.equal(pooled[0].pool.reused,0)
@@ -533,6 +560,10 @@ try{
   merit.release(hot)
   merit.release(merit.texture('rgba32uint',16,16))
   assert.deepEqual(merit.stats().residents,['list'])
+  const lose=merit.decide(4096,10000,100,4096)
+  assert.ok(!lose.keep&&lose.displaced>10000&&!hot.dead)
+  const win=merit.decide(4096,lose.displaced+101,100,4096)
+  assert.ok(win.keep&&hot.dead&&!active.dead)
   merit.begin(true,true,0)
   assert.equal(merit.stats().idleBytes,0)
   assert.ok(hot.dead&&!active.dead)

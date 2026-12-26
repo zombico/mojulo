@@ -4,7 +4,7 @@ An ESM library for trusted local Node.js applications. Requires Node 24 or later
 
 Install the local archive from your project directory.
 
-    npm install --offline ./mojulo-world-runtime-4.0.0-alpha.37.tgz
+    npm install --offline ./mojulo-world-runtime-4.0.0-alpha.38.tgz
 
 Save this example as start.mjs and run node start.mjs once in a new directory.
 
@@ -612,6 +612,46 @@ attachment, patch scores and admissions on device. Inspect meritBytes,
 meritReadBytes and meritDispatches for scheduler costs on active passes.
 GPU merit.awards is empty because only totals return to the host.
 Use unlimited mode for a full-detail reference.
+
+## Phase 24V · Unified computation and memory merit
+
+WebGPU now shares idleBudget (0 to 32 MiB, default 32) between retained
+shadow evidence and idle demand resources. Active pending work, depth,
+colour, material responses, and integrals that inform gas awards are
+outside this policy. Choose Shadow and idle memory in the player. Set
+unified to false on a draw to restore 24U with a fixed 16 MiB shadow
+allocation outside its idle budget.
+
+The cache needs 4 KiB per face rounded up to 64-face blocks. The model
+uses projected receiver bounds, a per-face shadow count capped at 16,
+and a discount for overlap and uncertain visibility. One estimated
+polygon test contributes half a byte equivalent after discounting.
+Building costs 3/8 of capacity in the same units and holding costs 1/8.
+The pool estimates displaced reuse by comparing the best affordable
+resource sets with and without those bytes, including recently missed
+textures. Coefficients are heuristics. No adapter timing was available.
+
+When the predicted benefit exceeds both costs together, keep or build
+the cache. Otherwise evaluate the original polygons directly. A four-byte
+dummy binding disables cache access. Changing capacity rebuilds bindings
+and fresh allocations start clear. The material gate and live refinement
+lists remain intact. Inspect shadowMerit for the action, estimate,
+displaced value and actual allocation request.
+
+Run node world/render/test.mjs with an optional field24576.bin argument.
+Across ten views of the harbour the right-sized cache requested 1.5 MiB.
+At a shared 12 MiB the command replay selected direct lighting on eight
+draws. At 24 MiB it retained lighting after the first draw and requested
+24.86 MiB cumulatively for demand resources versus 138.38 MiB under
+24U. This comparison includes the benefit of right-sizing. The protocol
+uses CPU demand and a mock adapter. Direct and retained CPU pixels
+matched on four views. GPU shader execution and physical timing are open.
+
+Harbour benchmark → Compare 24V uses a common 16–32 MiB budget. The
+24U arm reserves 16 MiB first and gives the remainder to the idle pool.
+For the programmatic comparison use runAdaptive with unified set to true
+and idleBudget in bytes. Compare settled images and total times separately
+from request volume. The older reports retain their original controls.
 
 ## Phase 24U · Adaptive memory residency
 

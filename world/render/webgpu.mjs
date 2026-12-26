@@ -28,7 +28,10 @@ fn lighting(face: u32, uv: vec2f, lit: vec3f) -> vec3f {
   let code = vec2u(clamp(q,vec2f(0.0),vec2f(32767.0)));
   let tag = (code.x+32768u*code.y)*4u;
   let slot = face*1024u+((code.x*73u+code.y*151u)%1024u);
-  let saved = atomicLoad(&cells[slot]);
+  // The direct path binds a single dummy word. Never read or write it.
+  let cacheable = valid && arrayLength(&cells)>1u && slot<arrayLength(&cells);
+  var saved = 0u;
+  if(cacheable){saved=atomicLoad(&cells[slot]);}
   if (valid && saved==tag+1u) { return lit; }
   if (valid && saved==tag+2u) { return sky; }
   let lo = q/32.0;
@@ -58,13 +61,13 @@ fn lighting(face: u32, uv: vec2f, lit: vec3f) -> vec3f {
       inside = inside && min(lo.x*a,hi.x*a)+min(lo.y*b,hi.y*b)+c>guard;
     }
     if (hit) {
-      if (inside) { atomicStore(&cells[slot],tag+2u); }
+      if (cacheable && inside) { atomicStore(&cells[slot],tag+2u); }
       return sky;
     }
     clearCell = clearCell && outside;
     p += n;
   }
-  if (clearCell) { atomicStore(&cells[slot],tag+1u); }
+  if (cacheable && clearCell) { atomicStore(&cells[slot],tag+1u); }
   return lit;
 }
 ${admission}
@@ -233,6 +236,21 @@ fn shadeVisible(coords: vec2f, invW: f32, lit: vec3f, stone: bool, funded: bool)
   return vec4f(lit*scale,1.0);
 }`
 
+// Byte-equivalent forecast, not a timestamp. A polygon bound requires at
+// least four floats. Discount overlaps, mixed cells and uncertain coverage
+// by 31/32. Limit extrapolation for large and heavily occluded receivers.
+export function shadowBenefit(faces,boxes,area){
+  let tests=0
+  for(let i=0;i<faces.length;i++){
+    const count=faces[i].shadows?.length
+    if(!count)continue
+    const b=boxes[i]
+    const pixels=b?Math.max(0,b[2]-b[0])*Math.max(0,b[3]-b[1]):area/32
+    tests+=Math.min(pixels,area/4)*Math.min(16,count)
+  }
+  return Math.round(.5*Math.min(tests,area*24))
+}
+
 // Retain face order (including equal-depth ties). Never cull a near-plane
 // crossing merely because its unclipped corners are outside the scissor.
 function ranges(n,include){
@@ -373,7 +391,7 @@ export async function openGPU(canvas,materials,onLoss,gpu=globalThis.navigator?.
       return [[0,headers],[4096*5,payload]].filter(([,data])=>data.length)
     }
     const storage=GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST
-    const cells=device.createBuffer({size:4096*4096,usage:storage})
+    let cells=device.createBuffer({size:4,usage:storage}),lastBenefit=0
     const baseBytes=1310720*4,integralBytes=2*512*512*4
     let expanded=false,responses=device.createBuffer({size:baseBytes,usage:storage})
     const pending=new Set()
@@ -405,7 +423,7 @@ export async function openGPU(canvas,materials,onLoss,gpu=globalThis.navigator?.
     const setupBytes=textures.reduce((n,t)=>n+t.bytes.byteLength,0)
     let previousMerit,previousWork=0,prior,vertices,indexBuffer,selection,indexCapacity=0,boxes=[],epoch=0,applied=0,tail=Promise.resolve()
     function invalidate(){epoch++}
-    async function execute(frame,readback,generation,request,diagnostic,cacheAware,fused,sparse,packResolve,adaptiveStorage,pooling,residency,idleBudget){
+    async function execute(frame,readback,generation,request,diagnostic,cacheAware,fused,sparse,packResolve,adaptiveStorage,pooling,residency,idleBudget,unified){
       if(closed)throw Error('Renderer closed')
       const {width,height,camera,clear}=packLens(frame)
       const {packet}=frame,{faces}=packet,n=faces.length
@@ -528,17 +546,42 @@ export async function openGPU(canvas,materials,onLoss,gpu=globalThis.navigator?.
             group=bind()
           }
           stats.integralBytes=expanded?integralBytes:0
-          stats.observationCapacity=4096*4096+baseBytes+stats.integralBytes
+          // Each face has 1024 certified shadow cells. Group the rows in
+          // 64-face blocks so small topology edits need no reallocation.
+          const evaluating=delta.redraw&&(!still||!fused)
+          const needed=Math.ceil(n/64)*64*4096
+          if(cold)lastBenefit=0
+          if(unified&&evaluating)lastBenefit=shadowBenefit(faces,boxes,area)
+          const want=evaluating?needed:cells.size>4?cells.size:0
+          const price=want*(!flush&&cells.size===want ? .125 : .375)
+          const choice=unified?budget.decide(want,lastBenefit,price,idleBudget):
+            {keep:true,requested:4096*4096}
+          const bytes=choice.keep?choice.requested:4
+          const replaced=bytes!==cells.size
+          if(replaced){
+            const previous=cells
+            cells=device.createBuffer({size:bytes,usage:storage})
+            previous.destroy()
+            budget.rebind()
+            group=bind()
+          }
+          stats.shadowMerit={...choice,bytes:bytes===4?0:bytes,
+            allocated:replaced?bytes:0,action:choice.keep?(replaced||flush?'build':'retain'):evaluating?'recompute':'release'}
+          stats.observationCapacity=bytes+baseBytes+stats.integralBytes
           stats.observationClearBytes=0
           if(delta.redraw||readback){
             const encoder=device.createCommandEncoder()
             if(delta.redraw){
               if(flush){
-                encoder.clearBuffer(cells)
+                if(bytes>4)encoder.clearBuffer(cells)
                 const clearBytes=baseBytes+(work<0?integralBytes:0)
                 encoder.clearBuffer(responses,0,clearBytes)
-                stats.observationClearBytes=4096*4096+clearBytes
+                stats.observationClearBytes=(bytes>4?bytes:0)+clearBytes
+              }else if(replaced&&bytes>4){
+                encoder.clearBuffer(cells)
+                stats.observationClearBytes=bytes
               }else for(const i of pending){
+                if(i*4096>=bytes||bytes===4)continue
                 encoder.clearBuffer(cells,i*4096,4096)
                 stats.observationClearBytes+=4096
               }
@@ -628,7 +671,7 @@ export async function openGPU(canvas,materials,onLoss,gpu=globalThis.navigator?.
         throw e
       }finally{copy?.destroy()}
     }
-    async function draw(frame,readback=false,{gas=Infinity,probe=false,cacheAware=true,fused=true,sparse=true,packResolve=true,adaptiveStorage=true,pooling=true,residency=true,idleBudget=idleLimit}={}){
+    async function draw(frame,readback=false,{gas=Infinity,probe=false,cacheAware=true,fused=true,sparse=true,packResolve=true,adaptiveStorage=true,pooling=true,residency=true,idleBudget=idleLimit,unified=true}={}){
       checkIdleBudget(idleBudget)
       if(probe&&materials.work?.reuse)throw Error('Paired probe would share surface cache')
       if(probe&&(!timed||gas==='auto'||gas==='adaptive'||gas===Infinity))throw Error('Probe requires timestamps and a numeric budget')
@@ -636,7 +679,7 @@ export async function openGPU(canvas,materials,onLoss,gpu=globalThis.navigator?.
       if(closed)throw Error('Renderer closed')
       validateFrame(frame)
       const saved={...snapshot(frame),version:frame.version},generation=epoch
-      const job=tail.then(()=>execute(saved,readback,generation,gas,probe,cacheAware,fused,sparse,packResolve,adaptiveStorage,pooling,residency,idleBudget))
+      const job=tail.then(()=>execute(saved,readback,generation,gas,probe,cacheAware,fused,sparse,packResolve,adaptiveStorage,pooling,residency,idleBudget,unified))
       tail=job.catch(()=>{})
       return job
     }

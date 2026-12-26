@@ -22,11 +22,11 @@ const markup=`
 .mjSweep [hidden]{display:none}
 .mjSweep [role=status]{border-left:3px solid #ffbf76;background:#142e39;padding:12px;margin:16px 0;color:#fff2d7}
 </style>
-<div class="bar"><small style="flex:1">MOJULO &nbsp; / &nbsp; 24U &nbsp; · &nbsp; WEBGPU</small><button data-x="close">Close</button></div>
+<div class="bar"><small style="flex:1">MOJULO &nbsp; / &nbsp; 24V &nbsp; · &nbsp; WEBGPU</small><button data-x="close">Close</button></div>
 <h2 id="sweepTitle">Harbour crossover</h2>
 <p>Replay Iva’s slide, step and turn with a fixed 68-box harbour at 0, 4, 16 and 64 taps per selected effect, or vary geometry alone. Extended mode widens the sampling kernel at 256 and 512 taps and may be slow. A tap samples grain, local relief shading or procedural fibres. Each surface trial times full, scheduled, cached and cached + scheduled rendering. Savings compare the last path with full rendering. All four must agree after refinement. The benchmark has its own renderer and leaves your world untouched.</p>
-<p>Compare adaptive residency with 24T’s oldest-first eviction at the same idle memory limit. Each capped pass has 512 gas. Adaptive can switch to unrestricted cached rendering. This comparison uses the selected pair count and a fixed cost.</p>
-<div class="bar"><label>Idle memory (MiB) <select data-x="budget"><option>0</option><option>4</option><option>8</option><option>12</option><option selected>16</option><option>32</option></select></label><button data-x="compare64">Compare 24U · 64 taps</button><button data-x="compare256">Compare 24U · 256 taps</button></div>
+<p>Compare 24V with 24U at the same combined limit for shadow evidence and idle memory. The 24U control reserves 16 MiB for shadows. Each capped pass has 512 gas. Adaptive can switch to unrestricted cached rendering. This comparison uses the selected pair count and a fixed cost.</p>
+<div class="bar"><label>Shared memory (MiB) <select data-x="budget"><option>16</option><option>20</option><option selected>24</option><option>28</option><option>32</option></select></label><button data-x="compare64">Compare 24V · 64 taps</button><button data-x="compare256">Compare 24V · 256 taps</button></div>
 <pre data-x="comparison" style="white-space:pre-wrap"></pre>
 <div class="bar">
 <label>Vary <select data-x="workload"><option value="combined">All three effects</option><option value="material">Material synthesis</option><option value="illumination">Relief illumination</option><option value="detail">Procedural detail</option><option value="extended">All three · extended</option><option value="geometry">Geometry only · 24L</option></select></label>
@@ -80,7 +80,7 @@ export function showCrossover(){
     if(!report)return
     const link=document.createElement('a')
     link.href=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}))
-    link.download='Mojulo-24U-'+(report.workload??'adaptive')+'-'+report.device+'-'+(report.gas??report.taps)+'.json'
+    link.download='Mojulo-24V-'+(report.workload??'adaptive')+'-'+report.device+'-'+(report.gas??report.taps)+'.json'
     link.click()
     setTimeout(()=>URL.revokeObjectURL(link.href),30000)
   }
@@ -102,13 +102,13 @@ export function showCrossover(){
     try{
       const materials=createMaterials(Uint8Array.from(atob(data),c=>c.charCodeAt(0)))
       if(taps){
-        report=await runAdaptive({residency:true,idleBudget:Number(el('budget').value)*1048576,materials,canvas:el('view'),taps,pairs:Number(el('pairs').value),
+        report=await runAdaptive({unified:true,idleBudget:Number(el('budget').value)*1048576,materials,canvas:el('view'),taps,pairs:Number(el('pairs').value),
           signal:controller.signal,visible:()=>!document.hidden,
           yieldFrame:()=>new Promise(resolve=>setTimeout(resolve,24)),
           progress:({pair,pairs})=>status('Adaptive · '+taps+' taps · trial '+pair+' of '+pairs)})
         const lines=['Settled median at '+taps+' taps · cached full '+report.adaptive.total.full.toFixed(1)+' ms']
         for(const [key,name] of [['aware','512 grants'],['adaptive','Adaptive']]){
-          const m=report[key].vsFIFO.total
+          const m=report[key].vsSeparate.total
           lines.push(name+' · '+m.full.toFixed(1)+' → '+m.limited.toFixed(1)+' ms · '+((1-m.ratio)*100).toFixed(1)+'% saved · '+m.wins+'/'+report.pairs+' wins')
         }
         const first=report.samples[0]
@@ -117,17 +117,17 @@ export function showCrossover(){
         const volume=rows=>(rows.reduce((n,d)=>n+d.pool.allocatedBytes,0)/1048576).toFixed(2)
         const over=rows=>rows.filter(d=>d.collection==='overflow').length
         const created=rows=>rows.reduce((n,d)=>n+d.pool.created,0)
-        const mean=rows=>Math.round(rows.reduce((n,d)=>n+d.pool.totalBytes,0)/rows.length)
-        lines.push('First 512-grant trial · 24T → 24U · submissions '+sum(first.prior.draws)+' → '+sum(draws)+
+        const mean=rows=>Math.round(rows.reduce((n,d)=>n+d.pool.idleBytes+d.shadow.bytes,0)/rows.length)
+        lines.push('First 512-grant trial · 24U → 24V · submissions '+sum(first.prior.draws)+' → '+sum(draws)+
           ' · overflows '+over(first.prior.draws)+' → '+over(draws)+
           ' · allocations '+created(first.prior.draws)+' → '+created(draws)+
           ' · allocation volume (MiB) '+volume(first.prior.draws)+' → '+volume(draws)+
-          ' · mean bytes including idle storage '+mean(first.prior.draws)+' → '+mean(draws))
-        lines.push('First fixed trial · idle pool bytes after each draw')
-        lines.push(draws.map(d=>d.view+' '+d.pool.idleBytes).join(' → '))
+          ' · mean shadow and idle bytes '+mean(first.prior.draws)+' → '+mean(draws))
+        lines.push('First fixed trial · shadow decisions')
+        lines.push(draws.map(d=>d.view+' '+d.shadow.action).join(' → '))
         el('comparison').textContent=lines.join('\n')
         status(!report.valid?'Image validation failed. Discard the timings.':report.device!=='hardware'?
-          'Images matched. No verified hardware result.':'Images matched. Savings are relative to the matching 24T draw.')
+          'Images matched. No verified hardware result.':'Images matched. Savings are relative to the matching 24U draw.')
         el('save').disabled=false
         return
       }

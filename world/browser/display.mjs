@@ -26,10 +26,10 @@ export function display(el){
   let memory
   if(anchor){
     const label=document.createElement('label')
-    label.textContent='Idle GPU memory (MiB) '
+    label.textContent='Shadow and idle memory (MiB) '
     label.title='Applies on the next draw. Active work is always protected.'
     memory=document.createElement('select')
-    for(const mib of [0,4,8,12,16,32])memory.add(new Option(String(mib),String(mib)))
+    for(const mib of [0,1,2,4,8,12,16,20,24,28,32])memory.add(new Option(String(mib),String(mib)))
     memory.value='32'
     label.append(memory)
     anchor.after(label)
@@ -102,6 +102,12 @@ export function display(el){
       ' · Shading inputs · '+measured.pendingBytes+' bytes')
     if(m&&measured)lines.push('Pending shading · '+m.deferredSamples+' pixels · '+measured.resolveVisits+
       ' inspected · '+(measured.pendingPeakBytes??measured.pendingBytes)+' peak bytes')
+    if(measured?.shadowMerit){
+      const s=measured.shadowMerit
+      lines.push('Shadow evidence · '+s.action+' · '+s.bytes+' bytes')
+      if(s.limit!==undefined)lines.push('Estimated benefit '+s.benefit+' · storage '+s.price+
+        ' · displaced reuse '+Math.round(s.displaced)+' byte equivalents')
+    }
     if(measured?.pool){
       const p=measured.pool
       lines.push('GPU demand memory · '+p.created+' new · '+p.reused+' reused · '+p.liveBytes+

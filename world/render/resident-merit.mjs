@@ -273,6 +273,39 @@ export function demandPool(device){
     log.evictions.push({kind:item.kind,bytes:item.bytes,reason})
     drop(object)
   }
+  // Compare predicted avoided work with the value displaced from the same
+  // byte budget. Include the option of retaining no idle resources.
+  function opportunity(limit){
+    const items=Array.from(idle.values(),object=>live.get(object))
+    // Count the last compatible texture request even after eviction.
+    // Otherwise the first cache choice can permanently hide its own cost.
+    // Lists are only candidates when idle, never while holding live work.
+    for(let i=history.length-1;i>=0&&items.length<3;i--){
+      const r=history[i]
+      if(frame-r.frame>2||r.kind==='list'||items.some(t=>t.kind===r.kind))continue
+      items.push(r)
+    }
+    let best=0
+    for(let mask=1;mask<2**items.length;mask++){
+      let bytes=0,score=0
+      for(let i=0;i<items.length;i++)if(mask&(1<<i)){
+        bytes+=items[i].bytes
+        score+=value(items[i])
+      }
+      if(bytes<=limit)best=Math.max(best,score)
+    }
+    return best
+  }
+  function decide(bytes,benefit,price,limit){
+    const displaced=bytes<=limit?opportunity(limit)-opportunity(limit-bytes):0
+    const keep=bytes>0&&bytes<=limit&&benefit>price+displaced
+    if(keep){
+      ceiling=Math.min(ceiling,limit-bytes)
+      log.ceiling=ceiling
+      balance()
+    }
+    return {keep,benefit,price,displaced,limit,requested:bytes}
+  }
   function balance(){
     if(free<=ceiling)return
     if(!adaptive){
@@ -384,7 +417,7 @@ export function demandPool(device){
   const size=object=>live.get(object)?.bound
   const stats=()=>({...log,idleBytes:free,liveBytes:total-free,totalBytes:total,
     residents:Array.from(idle.keys())})
-  return {begin,clear,trim,drop,release,texture,buffer,size,stats}
+  return {begin,clear,trim,drop,release,texture,buffer,size,stats,decide}
 }
 
 export function residentMerit(device,module,geometry,uniform){
@@ -729,5 +762,5 @@ export function residentMerit(device,module,geometry,uniform){
     return pool.size(records)??(payload?payload.width*payload.height*16:0)
   }
 
-  return {poolStats:pool.stats,trimPool:pool.trim,plan,encode,resolveSurface,retain,pendingBytes,finish,timestamps,read,clean,buffer:()=>state}
+  return {decide:pool.decide,rebind:()=>{groups=undefined},poolStats:pool.stats,trimPool:pool.trim,plan,encode,resolveSurface,retain,pendingBytes,finish,timestamps,read,clean,buffer:()=>state}
 }
