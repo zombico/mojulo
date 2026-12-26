@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import {adapterType,compareImage,comparison,threshold,levels,harbourTrace,runCrossover} from './crossover.mjs'
+import {shadowVerdict,adapterType,compareImage,comparison,threshold,levels,harbourTrace,runCrossover} from './crossover.mjs'
 import {layoutFor} from './resident-merit.mjs'
 import {validateFrame,createProjection} from './frame.mjs'
 import {createWorld,shrineWorld} from '../index.mjs'
@@ -7,6 +7,13 @@ import {mkdtempSync,rmSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 
+const evidence=times=>shadowVerdict(times.map(ms=>({build:{ms},direct:{ms:10}})),'build','direct')
+assert.equal(evidence([4,4,4,4,4]).factor,1)
+assert.equal(evidence([4,4,4,4,4,50]).factor,1.6)
+assert.equal(evidence([4,4,4,4,15,15]).factor,1)
+assert.equal(evidence([4,4,4,4,4,NaN]).factor,1)
+assert.equal(evidence([9.9,9.9,9.9,9.9,9.9,9.9]).factor,1)
+assert.equal(evidence([20,20,20,20,20,20]).factor,0)
 const series=ratios=>comparison(ratios.map(r=>({limited:{totalMs:r*100},full:{totalMs:100}})))
 assert.equal(series([.6,.6,.7,.7,.7,1.3]).pass,true)
 assert.equal(series([.5,.6,.6,.6,1,1.2]).pass,false)

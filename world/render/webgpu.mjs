@@ -304,7 +304,7 @@ const resetShader=`
 
 
 // One device per viewer. The caller owns CPU fallback and may retry with a new device.
-export async function openGPU(canvas,materials,onLoss,gpu=globalThis.navigator?.gpu){
+export async function openGPU(canvas,materials,onLoss,gpu=globalThis.navigator?.gpu,measureShadow=false){
   const adapter=await gpu?.requestAdapter()
   if(!adapter)throw Error('No WebGPU adapter')
   let timed=adapter.features?.has('timestamp-query')??false
@@ -314,13 +314,29 @@ export async function openGPU(canvas,materials,onLoss,gpu=globalThis.navigator?.
     catch{timed=false}
   }
   device??=await adapter.requestDevice()
-  let calibration
+  let calibration,clock,profile
+  // Only the isolated replay allocates these resources. The live renderer
+  // never adds a fence, query or readback to learn from the result.
+  function clockWrites(){
+    return clock?{timestampWrites:{querySet:clock.query,beginningOfPassWriteIndex:0,endOfPassWriteIndex:1}}:{}
+  }
+  async function shadowTime(){
+    if(!clock)return null
+    await clock.read.mapAsync(GPUMapMode.READ)
+    try{
+      const [a,b]=new BigUint64Array(clock.read.getMappedRange())
+      return b>a?Number(b-a)/1e6:null
+    }finally{clock.read.unmap()}
+  }
   let budget,closed=false,colour,depth,buffer,size=0,context
   const close=()=>{
     if(closed)return
     closed=true
     budget?.clean(true)
     context?.unconfigure()
+    clock?.query.destroy()
+    clock?.resolve.destroy()
+    clock?.read.destroy()
     device.destroy()
   }
   device.lost.then(info=>{
@@ -331,6 +347,11 @@ export async function openGPU(canvas,materials,onLoss,gpu=globalThis.navigator?.
     context=canvas.getContext('webgpu')
     if(!context)throw Error('WebGPU canvas unavailable')
     device.pushErrorScope('validation')
+    if(timed&&measureShadow){
+      clock={query:device.createQuerySet({type:'timestamp',count:2}),
+        resolve:device.createBuffer({size:16,usage:GPUBufferUsage.QUERY_RESOLVE|GPUBufferUsage.COPY_SRC}),
+        read:device.createBuffer({size:16,usage:GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ})}
+    }
     context.configure({device,format,alphaMode:'opaque',usage:GPUTextureUsage.RENDER_ATTACHMENT|GPUTextureUsage.COPY_DST})
     const module=device.createShaderModule({code:shader})
     const geometry={
@@ -554,7 +575,13 @@ export async function openGPU(canvas,materials,onLoss,gpu=globalThis.navigator?.
           if(unified&&evaluating)lastBenefit=shadowBenefit(faces,boxes,area)
           const want=evaluating?needed:cells.size>4?cells.size:0
           const price=want*(!flush&&cells.size===want ? .125 : .375)
-          const choice=unified?budget.decide(want,lastBenefit,price,idleBudget):
+          const rule=profile?.rules[gas===Infinity?'full':String(gas)]
+          const operation=!flush&&cells.size===want?'retain':'build'
+          const fit=unified&&evaluating&&rule&&work===profile.work&&width===profile.width&&
+            height===profile.height&&n===profile.faces&&want===profile.bytes&&lastBenefit>=rule.min&&
+            lastBenefit<=rule.max&&(gas===Infinity||fused&&cacheAware&&sparse)
+          const factor=fit?rule[operation].factor:1
+          const choice=unified?budget.decide(want,lastBenefit*factor,price,idleBudget):
             {keep:true,requested:4096*4096}
           const bytes=choice.keep?choice.requested:4
           const replaced=bytes!==cells.size
@@ -565,7 +592,7 @@ export async function openGPU(canvas,materials,onLoss,gpu=globalThis.navigator?.
             budget.rebind()
             group=bind()
           }
-          stats.shadowMerit={...choice,bytes:bytes===4?0:bytes,
+          stats.shadowMerit={...choice,forecast:lastBenefit,factor,learned:!!fit&&factor!==1,bytes:bytes===4?0:bytes,
             allocated:replaced?bytes:0,action:choice.keep?(replaced||flush?'build':'retain'):evaluating?'recompute':'release'}
           stats.observationCapacity=bytes+baseBytes+stats.integralBytes
           stats.observationClearBytes=0
@@ -587,12 +614,12 @@ export async function openGPU(canvas,materials,onLoss,gpu=globalThis.navigator?.
               }
               pending.clear()
               budget.encode(encoder,frame,depth,buffer,gas,still,stats,probe,format,responses,{
-                light:[{binding:3,resource:{buffer:evidence}},{binding:4,resource:{buffer:cells}}],
+                clock:clockWrites(),light:[{binding:3,resource:{buffer:evidence}},{binding:4,resource:{buffer:cells}}],
                 material:[{binding:1,resource:grainView},{binding:2,resource:rockView}]})
               if(grants!==budget.buffer()){grants=budget.buffer();group=bind()}
               function render(target,index){
                 const load=partial?'load':'clear'
-                const pass=encoder.beginRenderPass({...budget.timestamps(index),
+                const pass=encoder.beginRenderPass({...budget.timestamps(index),...(gas===Infinity?clockWrites():{}),
                   colorAttachments:[{view:target.createView(),clearValue:clear,loadOp:load,storeOp:'store'}],
                   depthStencilAttachment:{view:depth.createView(),depthClearValue:1,depthLoadOp:load,depthStoreOp:'store'}
                 })
@@ -615,6 +642,10 @@ export async function openGPU(canvas,materials,onLoss,gpu=globalThis.navigator?.
               if(fused&&gas!==Infinity)budget.resolveSurface(encoder,colour)
               else render(colour,2)
               budget.finish(encoder,render)
+              if(clock&&(gas===Infinity||!still)){
+                encoder.resolveQuerySet(clock.query,0,2,clock.resolve,0)
+                encoder.copyBufferToBuffer(clock.resolve,0,clock.read,0,16)
+              }
               if(probe){
                 stats.drawCalls+=Number(n>0)
                 stats.geometryPasses+=Number(n>0)
@@ -686,7 +717,16 @@ export async function openGPU(canvas,materials,onLoss,gpu=globalThis.navigator?.
     const info=adapter.info??{}
     const adapterInfo={vendor:info.vendor,architecture:info.architecture,device:info.device,
       description:info.description,isFallbackAdapter:info.isFallbackAdapter??adapter.isFallbackAdapter}
-    return {draw,close,invalidate,trimPool:budget.trimPool,timed,adapterInfo,async drain(){
+    function setShadowProfile(next){
+      if(!next){profile=undefined;return true}
+      if(closed||measureShadow||!next.adapter||!next.rules||adapterInfo.isFallbackAdapter!==false||
+        !Object.values(next.rules).every(r=>[r?.build?.factor,r?.retain?.factor].every(
+          n=>Number.isFinite(n)&&n>=0&&n<=2))||
+        ['vendor','architecture','device','description','isFallbackAdapter'].some(k=>next.adapter[k]!==adapterInfo[k]))return false
+      profile=structuredClone(next)
+      return true
+    }
+    return {draw,close,invalidate,shadowTime,setShadowProfile,trimPool:budget.trimPool,timed,adapterInfo,async drain(){
       await device.queue.onSubmittedWorkDone()
       if(closed)throw Error('Device lost during measurement')
     }}

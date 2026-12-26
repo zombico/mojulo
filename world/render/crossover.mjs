@@ -357,3 +357,113 @@ export async function runAdaptive({materials,canvas,backend='webgpu',pairs=6,tap
     return result
   }finally{renderer.close?.()}
 }
+
+// Compare transitions starting from identical cache states. Queue time
+// includes encoding and completion. GPU time covers the shading or capture
+// pass only, so it cannot price a host allocation or destruction by itself.
+export function shadowVerdict(samples,action,control){
+  const rows=samples.map(s=>[s[action].ms,s[control].ms])
+  const uncertain={factor:1,reason:'insufficient evidence'}
+  if(rows.length<6||rows.some(r=>r.some(x=>!Number.isFinite(x)||x<=0)))return uncertain
+  const gains=rows.map(([a,b])=>1-a/b),gain=median(gains)
+  const mad=median(gains.map(x=>Math.abs(x-gain)))
+  const wins=gains.filter(x=>x>0).length
+  const matching=gains.filter(x=>x*gain>0).length
+  const delta=median(rows.map(([a,b])=>b-a))
+  const summary={gain,mad,wins,delta}
+  if(matching<Math.ceil(.8*rows.length)||Math.abs(gain)<Math.max(.05,2*mad)||
+    Math.abs(delta)<.1||delta*gain<=0)return {...uncertain,...summary}
+  return {...summary,factor:gain<0?0:1+Math.min(1,gain),reason:gain<0?'slower':'faster'}
+}
+
+export function shadowProfile(report){
+  if(!report.valid||adapterType(report.adapter)!=='hardware')return null
+  const rules={}
+  for(const [mode,rows] of Object.entries(report.samples)){
+    if(!rows.length||rows.some(r=>r.mismatch||!r.valid))continue
+    const build=shadowVerdict(rows,'build','direct')
+    const retain=shadowVerdict(rows,'retain','release')
+    // A losing warm cache cannot repay repeated construction.
+    if(!retain.factor)Object.assign(build,{factor:0,reason:'warm cache lost'})
+    if(build.factor===1&&retain.factor===1)continue
+    const forecasts=rows.map(r=>r.retain.forecast)
+    rules[mode]={build,retain,min:Math.min(...forecasts)*.75,max:Math.max(...forecasts)*1.25}
+  }
+  return Object.keys(rules).length?{adapter:report.adapter,work:report.work,width:report.width,
+    height:report.height,faces:report.faces,bytes:report.bytes,rules}:null
+}
+
+export async function calibrateShadows({materials,canvas,pairs=6,signal,progress=()=>{},
+  yieldFrame=async()=>{},visible=()=>true,gpu=globalThis.navigator?.gpu}){
+  if(!Number.isInteger(pairs)||pairs<6||pairs>30||pairs%2)throw Error('Choose 6–30 even pairs')
+  const frames=harbourTrace(0),{faces,viewBox}=frames[0].packet
+  let lost
+  const check=()=>{
+    signal?.throwIfAborted()
+    if(lost||!visible())throw Error(lost||'Calibration interrupted')
+  }
+  check()
+  const renderer=await openGPU(canvas,materials,msg=>{lost=msg||'Device lost'},gpu,true)
+  const adapter=renderer.adapterInfo,bytes=Math.ceil(faces.length/64)*64*4096
+  const report={schema:'mojulo.shadow-calibration/1',adapter,device:adapterType(adapter),
+    timestampQueries:renderer.timed,pairs,workload:'shadows',taps:materials.work?.n??0,
+    work:materials.work?.code??0,faces:faces.length,
+    width:viewBox.width,height:viewBox.height,bytes,samples:{},valid:true}
+  const order=['direct','retain','build','release']
+  const options=(gas,on)=>({gas,pooling:false,idleBudget:on?33554432:0})
+  async function trial(gas,i){
+    const names=order.slice()
+    if(i&2)names.push(...names.splice(0,2))
+    if(i%2)names.reverse()
+    const row={order:names,mismatch:0,valid:true}
+    const start=frames[2],end=frames[(i>>1)%2?1:3]
+    row.view=end===frames[1]?'step back':'turn'
+    let reference,spent
+    for(const name of names){
+      check()
+      const before=name==='retain'||name==='release'
+      const after=name==='retain'||name==='build'
+      renderer.invalidate()
+      const prep=await renderer.draw(start,false,options(gas,before))
+      await renderer.drain()
+      check()
+      const opt=options(gas,after)
+      const begin=performance.now()
+      const result=await renderer.draw(end,false,opt)
+      await renderer.drain()
+      const ms=performance.now()-begin
+      const gpuMs=await renderer.shadowTime()
+      check()
+      const shadow=result.shadowMerit
+      const image=await renderer.draw(end,true,options(gas===Infinity?Infinity:0,after))
+      const grants=result.merit?.spent??0
+      if(!reference){reference=image;spent=grants}
+      const changed=compareImage(reference,image).changed
+      row.mismatch=Math.max(row.mismatch,changed)
+      row[name]={ms,gpuMs,grants,changed,forecast:shadow.forecast,action:shadow.action,
+        allocated:shadow.allocated,bytes:shadow.bytes}
+      if(prep.shadowMerit.keep!==before||shadow.keep!==after||!result.redraw||
+        shadow.allocated!==({direct:0,build:bytes,retain:0,release:4})[name]||
+        shadow.bytes!==(after?bytes:0)||grants!==spent||!(ms>0)||!Number.isFinite(ms)||
+        (after&&shadow.action!==name))row.valid=false
+    }
+    check()
+    return row
+  }
+  try{
+    for(const gas of [Infinity,512]){
+      const mode=gas===Infinity?'full':'512'
+      const rows=report.samples[mode]=[]
+      await trial(gas,0) // warm pipelines and query resources outside the sample
+      for(let i=0;i<pairs;i++){
+        progress({mode,pair:i+1,pairs})
+        await yieldFrame()
+        rows.push(await trial(gas,i))
+      }
+    }
+    check()
+    report.valid=Object.values(report.samples).every(rows=>rows.every(r=>r.valid&&!r.mismatch))
+    report.profile=shadowProfile(report)
+    return report
+  }finally{renderer.close()}
+}

@@ -38,7 +38,10 @@ export function display(el){
   const gas=()=>limit?.value==='adaptive'?'adaptive':limit?.value==='auto'?'auto':limit?.value&&limit.value!=='full'?Number(limit.value):Infinity
   let revision=0
   const benchmark=el('benchmark')
-  if(benchmark)benchmark.onclick=()=>{++revision;showCrossover()}
+  if(benchmark)benchmark.onclick=()=>{
+    ++revision
+    showCrossover({work:selectedWork(),apply:profile=>gpu?.setShadowProfile(profile)??false})
+  }
   function schedule(merit){
     if(refine)refine.disabled=!merit?.deferred||gas()===0
     if(!merit?.deferred||!auto?.checked||!gas())return
@@ -105,6 +108,7 @@ export function display(el){
     if(measured?.shadowMerit){
       const s=measured.shadowMerit
       lines.push('Shadow evidence · '+s.action+' · '+s.bytes+' bytes')
+      lines.push(s.learned?'Device calibration · benefit × '+s.factor.toFixed(2):'Shadow cost · default estimate')
       if(s.limit!==undefined)lines.push('Estimated benefit '+s.benefit+' · storage '+s.price+
         ' · displaced reuse '+Math.round(s.displaced)+' byte equivalents')
     }

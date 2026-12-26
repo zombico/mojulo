@@ -604,7 +604,7 @@ export function residentMerit(device,module,geometry,uniform){
         const sky=[1,3,5].reduce((n,j,i)=>n+(parseInt(frame.packet.bg.slice(j,j+2),16)<<(8*i)),0)
         colorAttachments.push({view:payload.createView(),clearValue:[0,0,0,sky],loadOp:'clear',storeOp:'store'})
       }
-      const pass=encoder.beginRenderPass({...timestamps(0),colorAttachments,
+      const pass=encoder.beginRenderPass({...timestamps(0),...bindings.clock,colorAttachments,
         depthStencilAttachment:{view:depth.createView(),depthClearValue:1,depthLoadOp:'clear',depthStoreOp:'discard'}})
       pass.setPipeline(fused?programs.capture:programs.visibility)
       pass.setBindGroup(0,fused?groups.capture:groups.visibility)

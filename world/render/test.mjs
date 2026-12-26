@@ -6,7 +6,7 @@ import {join} from 'node:path'
 import {createWorld,shrineWorld,reciprocalWorld} from '../index.mjs'
 import {checkpoint} from '../host.mjs'
 import {createMaterials,createProjection,cpuFrame,packFrame} from './frame.mjs'
-import {harbourTrace} from './crossover.mjs'
+import {calibrateShadows,shadowProfile,shadowVerdict,harbourTrace} from './crossover.mjs'
 import {retainedCPU} from './frame.mjs'
 import {reservationPolicy,demandPool} from './resident-merit.mjs'
 import {surfaceWork} from './manifestation.mjs'
@@ -109,7 +109,9 @@ try{
         return {setPipeline(p){name=p.name},setBindGroup(){},end(){},
           dispatchWorkgroups(x,y){dispatches.push([name,x,y])}}
       },
-      resolveQuerySet(_,a,n,dst){new BigUint64Array(dst.data.buffer).set([1n,3n,10n,24n,26n,41n])},
+      resolveQuerySet(_,a,n,dst){
+        new BigUint64Array(dst.data.buffer).set(n===2?[100n,1000100n]:[1n,3n,10n,24n,26n,41n])
+      },
       copyBufferToBuffer(src,offset,dst,start,size){
         // Inject device totals only. This protocol fixture never executes WGSL.
         if(start===24&&size===4){
@@ -118,7 +120,7 @@ try{
           new Uint32Array(src.data.buffer)[0]=simulated[3]
           new Uint32Array(dst.data.buffer)[6]=countOverride??simulated[3]
         }
-        else if(size===16)new Uint32Array(dst.data.buffer).set(simulated)
+        else if(size===16&&dst.size!==16)new Uint32Array(dst.data.buffer).set(simulated)
         else dst.data.set(src.data.subarray(offset,offset+size),start)
       },
       beginRenderPass(spec){
@@ -570,6 +572,66 @@ try{
   merit.clear()
   assert.ok(active.dead)
   delete materials.work
+  // Exercise the isolated clock and four transitions with a software
+  // fixture. No host timing from the mock is eligible for automatic use.
+  simulated=[900,512,0,200000]
+  const software={...gpu,requestAdapter:async()=>({isFallbackAdapter:true,
+    features:new Set(['timestamp-query']),requestDevice:async()=>device})}
+  const calibration=await calibrateShadows({materials,canvas,gpu:software})
+  assert.equal(calibration.profile,null)
+  const checks={schema:'mojulo.shadow-checks/1',device:'mock',hardwareMeasured:false,
+    arms:Object.keys(calibration.samples.full[0]).filter(k=>calibration.samples.full[0].order.includes(k)),
+    observations:Object.values(calibration.samples).flat().length*4,
+    timestampProtocol:calibration.timestampQueries,softwareRejected:!calibration.profile}
+  assert.ok(calibration.valid)
+  for(const mode of ['full','512']){
+    const rows=calibration.samples[mode]
+    assert.equal(rows.length,6)
+    assert.deepEqual(rows[0].order.slice().reverse(),rows[1].order)
+    for(const row of rows){
+      for(const name of row.order)assert.equal(row[name].gpuMs,1)
+      assert.equal(row.direct.bytes,0)
+      assert.equal(row.retain.allocated,0)
+      assert.equal(row.build.allocated,calibration.bytes)
+      assert.equal(row.release.allocated,4)
+    }
+  }
+  await assert.rejects(calibrateShadows({materials,canvas,gpu:software,visible:()=>false}),/interrupted/)
+  const identity={vendor:'fixture',isFallbackAdapter:false}
+  calibration.adapter=identity
+  for(const rows of Object.values(calibration.samples))for(const row of rows){
+    row.direct.ms=10;row.build.ms=7;row.retain.ms=6;row.release.ms=9
+  }
+  const lesson=shadowProfile(calibration)
+  assert.equal(lesson.rules.full.build.factor,1.3)
+  calibration.samples.full[0].mismatch=1
+  assert.equal(shadowProfile(calibration).rules.full,undefined)
+  calibration.samples.full[0].mismatch=0
+  for(const row of calibration.samples.full)row.retain.ms=14
+  const slower=shadowProfile(calibration)
+  assert.equal(slower.rules.full.retain.factor,0)
+  checks.synthetic={description:'Injected queue times test the decision rule only. No adapter measurements.',
+    positive:lesson.rules.full,negative:slower.rules.full}
+  const live=await openGPU(canvas,materials,null,{...gpu,requestAdapter:async()=>({
+    info:identity,features:new Set(),requestDevice:async()=>device})})
+  assert.ok(!live.setShadowProfile({...lesson,adapter:{...identity,vendor:'other'}}))
+  assert.ok(live.setShadowProfile(lesson))
+  const raised=await live.draw(trace[2])
+  assert.equal(raised.shadowMerit.factor,1.3)
+  assert.ok(raised.shadowMerit.keep)
+  assert.ok(live.setShadowProfile(slower))
+  assert.equal((await live.draw(trace[3])).shadowMerit.action,'recompute')
+  assert.equal((await live.draw(trace[2])).shadowMerit.keep,false)
+  assert.equal((await live.draw(trace[1],false,{gas:512,idleBudget:0})).shadowMerit.keep,false)
+  materials.work=surfaceWork('combined',64)
+  assert.equal((await live.draw(trace[3])).shadowMerit.learned,false)
+  delete materials.work
+  live.setShadowProfile(null)
+  assert.equal((await live.draw(trace[2])).shadowMerit.learned,false)
+  assert.equal(live.setShadowProfile({...lesson,rules:{full:{}}}),false)
+  live.close()
+  console.log('SHADOW_CHECKS '+JSON.stringify(checks))
+  console.log('PASS isolated calibration, timestamps, eligibility, revision, matching and reset')
   const measured=await openGPU(canvas,materials,null,{...gpu,requestAdapter:async()=>({
     features:new Set(['timestamp-query']),requestDevice:async()=>device})})
   simulated=[1900,1024,0,10000]

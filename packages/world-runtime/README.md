@@ -4,7 +4,7 @@ An ESM library for trusted local Node.js applications. Requires Node 24 or later
 
 Install the local archive from your project directory.
 
-    npm install --offline ./mojulo-world-runtime-4.0.0-alpha.38.tgz
+    npm install --offline ./mojulo-world-runtime-4.0.0-alpha.39.tgz
 
 Save this example as start.mjs and run node start.mjs once in a new directory.
 
@@ -612,6 +612,49 @@ attachment, patch scores and admissions on device. Inspect meritBytes,
 meritReadBytes and meritDispatches for scheduler costs on active passes.
 GPU merit.awards is empty because only totals return to the host.
 Use unlimited mode for a full-detail reference.
+
+## Phase 24W · Device calibration for shadow evidence
+
+Enter a harbour with WebGPU, choose the surface detail, then open Harbour
+benchmark and select Calibrate 24W. Keep the tab visible. Reset learning
+clears this renderer's profile. Save JSON exports trials, adapter metadata
+and decisions. No automatic uploads or profile storage in world saves.
+
+An isolated renderer uses the same 68-box trace at 1200 × 620. After a
+warmup it replays four transitions in alternating order on two camera
+moves, at full detail and 512 grants. Both build and direct start without
+a shadow cache. Retain and release start with a populated cache. The
+test disables idle pooling and forces each transition using the shared
+limit. It checks actual buffer requests, matching grants and target
+pixels. A stopped or hidden run cannot install a profile.
+
+Each sample includes CPU encoding and waits through queue completion.
+The image readback and timestamp mapping happen afterwards. Where the
+adapter exposes timestamp queries, gpuMs covers the main pass at full
+detail or the visibility capture at 512 grants. The GPU pass excludes
+host allocation and destruction costs. Queue deltas drive the decision.
+Release measures the draw that relinquishes the buffer. It does not
+measure when the driver physically reclaims memory.
+
+The paired median must change by at least 5%, 0.1 ms and twice the
+median absolute deviation of relative changes. Require at least six
+pairs and 80% agreement on direction. A win scales the 24V benefit by
+one plus the median fraction saved. A loss sets the benefit to zero.
+A losing warm cache also disables construction. Uncertain comparisons
+use the default factor. Only a validated run on identified non-fallback
+hardware can supply a new profile. Recalibration replaces it. Different
+adapter metadata, dimensions, workload code, face count, cache size,
+gas mode or substantially different shadow demand fall back to 24V.
+The memory ceiling and displacement costs still apply.
+
+In code, call calibrateShadows from the crossover export with materials
+and a separate canvas. If report.profile exists, pass it to the active
+renderer via setShadowProfile. Pass null to reset. No calibration draws,
+queries or additional queue waits run on the live renderer.
+
+Run node world/render/test.mjs and node world/render/crossover.test.mjs
+for simulated device and decision tests. Physical adapter timings and
+shader execution remain unverified in the development workspace.
 
 ## Phase 24V · Unified computation and memory merit
 

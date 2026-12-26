@@ -1,5 +1,5 @@
 import {stepsFor} from '../render/manifestation.mjs'
-import {runAdaptive,runCrossover,levels} from '../render/crossover.mjs'
+import {calibrateShadows,runAdaptive,runCrossover,levels} from '../render/crossover.mjs'
 import {createMaterials} from '../render/frame.mjs'
 import data from './stillwater.mjs'
 
@@ -22,8 +22,10 @@ const markup=`
 .mjSweep [hidden]{display:none}
 .mjSweep [role=status]{border-left:3px solid #ffbf76;background:#142e39;padding:12px;margin:16px 0;color:#fff2d7}
 </style>
-<div class="bar"><small style="flex:1">MOJULO &nbsp; / &nbsp; 24V &nbsp; · &nbsp; WEBGPU</small><button data-x="close">Close</button></div>
+<div class="bar"><small style="flex:1">MOJULO &nbsp; / &nbsp; 24W &nbsp; · &nbsp; WEBGPU</small><button data-x="close">Close</button></div>
 <h2 id="sweepTitle">Harbour crossover</h2>
+<p>Calibrate shadow decisions at the player’s current surface detail. The isolated replay compares direct shading, building, retaining and releasing the cache. Accepted estimates apply to matching views on this renderer until reset or close.</p>
+<div class="bar"><button class="go" data-x="learn">Calibrate 24W</button><button data-x="forget">Reset learning</button></div>
 <p>Replay Iva’s slide, step and turn with a fixed 68-box harbour at 0, 4, 16 and 64 taps per selected effect, or vary geometry alone. Extended mode widens the sampling kernel at 256 and 512 taps and may be slow. A tap samples grain, local relief shading or procedural fibres. Each surface trial times full, scheduled, cached and cached + scheduled rendering. Savings compare the last path with full rendering. All four must agree after refinement. The benchmark has its own renderer and leaves your world untouched.</p>
 <p>Compare 24V with 24U at the same combined limit for shadow evidence and idle memory. The 24U control reserves 16 MiB for shadows. Each capped pass has 512 gas. Adaptive can switch to unrestricted cached rendering. This comparison uses the selected pair count and a fixed cost.</p>
 <div class="bar"><label>Shared memory (MiB) <select data-x="budget"><option>16</option><option>20</option><option selected>24</option><option>28</option><option>32</option></select></label><button data-x="compare64">Compare 24V · 64 taps</button><button data-x="compare256">Compare 24V · 256 taps</button></div>
@@ -42,7 +44,7 @@ const markup=`
 <p>Median paired time must drop by more than 20%, with wins in at least 80% of pairs and a matching final image. Payback uses the same rule with any median time saving. The improvement must hold at all higher levels, including at least one confirmation.</p>
 <p>Motion may defer visible detail. Times cover the four views and final refinement, including GPU queue completion. Save the individual trials, motion-only results, adapter details and available GPU timestamps as JSON.</p>`
 
-export function showCrossover(){
+export function showCrossover({work,apply=()=>false}={}){
   const dialog=document.createElement('dialog')
   dialog.className='mjSweep'
   dialog.innerHTML=markup
@@ -80,9 +82,14 @@ export function showCrossover(){
     if(!report)return
     const link=document.createElement('a')
     link.href=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}))
-    link.download='Mojulo-24V-'+(report.workload??'adaptive')+'-'+report.device+'-'+(report.gas??report.taps)+'.json'
+    link.download='Mojulo-24W-'+(report.workload??'adaptive')+'-'+report.device+'-'+(report.gas??report.taps)+'.json'
     link.click()
     setTimeout(()=>URL.revokeObjectURL(link.href),30000)
+  }
+  el('learn').onclick=()=>start('learn')
+  el('forget').onclick=()=>{
+    apply(null)
+    status('Default shadow estimates restored.')
   }
   el('run').onclick=()=>start()
   el('compare64').onclick=()=>start(64)
@@ -94,13 +101,37 @@ export function showCrossover(){
     report=null
     el('save').disabled=true
     el('diagnostic').textContent=''
-    for(const k of ['workload','gas','pairs','budget','run','compare64','compare256'])el(k).disabled=true
+    for(const k of ['workload','gas','pairs','budget','learn','forget','run','compare64','compare256'])el(k).disabled=true
     el('stop').hidden=false
     el('view').hidden=false
     table([])
     status('Checking the WebGPU adapter…')
     try{
       const materials=createMaterials(Uint8Array.from(atob(data),c=>c.charCodeAt(0)))
+      if(taps==='learn'){
+        report=await calibrateShadows({materials:{...materials,work},canvas:el('view'),pairs:Number(el('pairs').value),
+          signal:controller.signal,visible:()=>!document.hidden,
+          yieldFrame:()=>new Promise(resolve=>setTimeout(resolve,24)),
+          progress:({mode,pair,pairs})=>status('Calibrating · '+mode+' · '+pair+' of '+pairs)})
+        const lines=['Median queue completion in ms · '+(work?.n??0)+' taps · '+report.device]
+        for(const [mode,rows] of Object.entries(report.samples)){
+          const mid=rows.length/2
+          const times=['direct','build','retain','release'].map(name=>{
+            const t=rows.map(r=>r[name].ms).sort((a,b)=>a-b)
+            return name+' '+((t[mid-1]+t[mid])/2).toFixed(2)
+          })
+          lines.push(mode+' · '+times.join(' · '))
+          const rule=report.profile?.rules[mode]
+          lines.push(rule?'Build × '+rule.build.factor.toFixed(2)+' · retain × '+rule.retain.factor.toFixed(2):'No change')
+        }
+        el('comparison').textContent=lines.join('\n')
+        el('diagnostic').textContent=report.timestampQueries?'GPU pass timings included in JSON when resolved.':'Queue timings only.'
+        const installed=report.profile&&apply(report.profile)
+        status(!report.valid?'Validation failed. No change.':!report.profile?'No reliable hardware update. Existing estimates unchanged.':
+          installed?'Applied to matching views on this renderer.':'No matching live renderer. Results available in JSON.')
+        el('save').disabled=false
+        return
+      }
       if(taps){
         report=await runAdaptive({unified:true,idleBudget:Number(el('budget').value)*1048576,materials,canvas:el('view'),taps,pairs:Number(el('pairs').value),
           signal:controller.signal,visible:()=>!document.hidden,
@@ -165,7 +196,7 @@ export function showCrossover(){
     }finally{
       document.removeEventListener('visibilitychange',hidden)
       el('stop').hidden=true
-      for(const k of ['workload','gas','pairs','budget','run','compare64','compare256'])el(k).disabled=false
+      for(const k of ['workload','gas','pairs','budget','learn','forget','run','compare64','compare256'])el(k).disabled=false
     }
   }
   el('workload').onchange=()=>{
@@ -182,6 +213,6 @@ export function showCrossover(){
   dialog.showModal()
   if(!navigator.gpu){
     status('WebGPU is unavailable here. Open this file in a WebGPU-enabled browser on the device you want to measure.')
-    for(const key of ['run','compare64','compare256'])el(key).disabled=true
+    for(const key of ['learn','run','compare64','compare256'])el(key).disabled=true
   }
 }
