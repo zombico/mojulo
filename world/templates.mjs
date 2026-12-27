@@ -126,7 +126,16 @@ function mender(){
     inventory:{Cedar:{owner:null,quantity:2},Peg:{owner:null,quantity:2}}}
   return d
 }
-const definitions={mender:mender(),keeper:groundskeeper(),rain:rainGarden(),willow:garden(),pass,harbour,shrine,reciprocal,prime:primeWorld(),living:settlement,school,wharf,ferry,commons,market,workshop,inheritance}
+function portage(){
+  const d=mender()
+  d.agency.Ren.gas=7
+  d.cosmos.freight={
+    Cedar:{kg:28,points:[[-1.55,-1.37,0],[1.25,-1.82,0]]},
+    Peg:{kg:2,points:[[-1.32,-1.32,0],[.88,-1.74,0]]}
+  }
+  return d
+}
+const definitions={portage:portage(),mender:mender(),keeper:groundskeeper(),rain:rainGarden(),willow:garden(),pass,harbour,shrine,reciprocal,prime:primeWorld(),living:settlement,school,wharf,ferry,commons,market,workshop,inheritance}
 export function templateWorld(name){
   if(!templateNames.includes(name)||!Object.hasOwn(definitions,name))throw Error('Unknown world template')
   return structuredClone(definitions[name])

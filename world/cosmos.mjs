@@ -11,10 +11,18 @@ function check(ok){if(!ok)throw Error('Invalid commons or work history')}
 export function validateCosmos(d){
   const c=d.cosmos
   const discover=map(c)&&own(c,'materials')
-  check(exact(c,['at','households',discover?'materials':'trades',...(map(c)&&own(c,'inventory')?['inventory']:[])])&&id(c.at)&&own(d.regions,c.at))
+  check(exact(c,['at','households',discover?'materials':'trades',...(map(c)&&own(c,'inventory')?['inventory']:[]),...(map(c)&&own(c,'freight')?['freight']:[])])&&id(c.at)&&own(d.regions,c.at))
   const {households}=c,trades=discover?c.materials:c.trades
   check(map(households)&&map(trades)&&entries(households).length<=16&&entries(trades).length<=16)
   if(own(c,'inventory'))validateInventory(c)
+  if(own(c,'freight')){
+    check(d.environments?.[c.at]?.joinery&&c.inventory&&exact(c.freight,Object.keys(c.inventory))&&d.recipes[c.at].layout!==false)
+    for(const [name,v] of entries(c.freight)){
+      check(exact(v,['kg','points'])&&Number.isFinite(v.kg)&&v.kg>0&&v.kg<=100000&&
+        Array.isArray(v.points)&&v.points.length===c.inventory[name].quantity&&v.points.every(p=>
+          Array.isArray(p)&&p.length===3&&p.every(n=>Number.isFinite(n)&&Math.abs(n)<=100000)))
+    }
+  }
   for(const [who,h] of entries(households)){
     check(own(d.inhabitants,who)&&exact(h,discover?['capacity','start']:['need','capacity','start'])&&(discover||id(h.need))&&
       Number.isInteger(h.capacity)&&h.capacity>=1&&h.capacity<=24&&Number.isInteger(h.start)&&h.start>=0&&h.start<=h.capacity)
@@ -174,6 +182,7 @@ export function validateWork(d,history,tick,memory=[]){
       check(rule&&(e.who===d.resident||e.who===env.keeper))
       if(e.site){
         check(!e.site.witness||e.who===env.keeper)
+        if(e.trade.startsWith('collect ')||e.trade.startsWith('drop '))continue
         if(e.trade==='approach'){check(e.who===env.keeper);continue}
       }
       const lot=result.lots.get(e.site?e.trade.split(' ')[1]:'P'+e.turn)
@@ -200,7 +209,7 @@ export function keepWork(s,d){
     check(h&&h.start===v.start&&h.need===v.need)
   }
   if(old.inventory||d.cosmos.inventory){
-    check(JSON.stringify(old.inventory)===JSON.stringify(d.cosmos.inventory)&&
+    check(JSON.stringify(old.freight)===JSON.stringify(d.cosmos.freight)&&JSON.stringify(old.inventory)===JSON.stringify(d.cosmos.inventory)&&
       JSON.stringify(old.materials)===JSON.stringify(d.cosmos.materials))
     return
   }
@@ -290,7 +299,7 @@ export function commonsSummary(c){
   const n=c.next
   if(c.inventory)return [
     'Shared workshop · '+c.inventory.length+' available lots',
-    ...c.inventory.map(a=>a.id+' · '+a.name+' · strength '+a.strength+' · '+(a.owner??'shared')),
+    ...c.inventory.map(a=>a.id+' · '+a.name+' · strength '+a.strength+' · '+(a.owner??'shared')+(a.kg?' · '+a.kg+' kg · '+(a.carrier??a.point.join(', ')):'')),
     ...c.objects.filter(a=>a.generation).map(a=>'G'+a.generation+' · '+a.maker+' made '+a.id+' from '+a.parents.join(' and ')),
     ...c.techniques.filter(m=>m.from).map(m=>m.from+' taught '+m.who+' '+m.trade),
     ...c.history.filter(e=>e.site).map(e=>'T'+e.turn+' · '+e.who+' · '+e.trade+' · deck #'+e.site.block),

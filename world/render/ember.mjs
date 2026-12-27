@@ -412,6 +412,22 @@ export function reconstructPass(packet,cache={}){
       k.endsWith('/ledge')?5:k.includes('glyph')||k.endsWith('/seal')?3:2)
   }
   for(const f of faces)if(f.part.startsWith('helper/'))keep.push(f)
+  // A lot keeps its own visual address as custody changes.
+  for(const a of env?.supplies??[]){
+    if(!a.point||keep.length+extra.length+45>4096)continue
+    const peg=a.name===env.joinery.fastener
+    const [x,y,z]=a.point,raised=a.carrier?(a.carrier===env.keeper ? .36 : .65):.018
+    const X=x+(a.carrier?(peg ? .24:-.24):0),Y=y+(a.carrier ? .32:0),Z=z+raised
+    part='supply/'+a.id;id=0
+    if(peg){
+      box(X,Y,Z,.16,.24,.08,'#673320',2)
+      for(const s of [-1,1])taper(X+s*.037,Y,Z+.08,.028,.018,.095,7,'#efb75c')
+    }else{
+      box(X,Y,Z,.28,.72,.105,'#b25e34',2)
+      box(X,Y,Z+.108,.28,.72,.08,'#dc914e',2)
+      for(const s of [-1,1])box(X,Y+s*.21,Z,.291,.039,.197,ink)
+    }
+  }
   if(env?.worker&&keep.length+extra.length<3900){
     const {feet:[x,y,z],scale:k,block}=env.worker
     const site=slots[block-1]

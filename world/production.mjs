@@ -1,3 +1,4 @@
+import {extension} from './humanji.mjs'
 // A live lot is indivisible. Splitting reactivates its exact two parents.
 // Events carry references only. Recompute all inherited properties on replay.
 const own=Object.hasOwn
@@ -17,7 +18,7 @@ export function validateInventory(c){
 function combine(a,b,turn,who){
   const pair=[a,b].sort((x,y)=>x.name<y.name?-1:x.name>y.name?1:0)
   return {id:'P'+turn,name:'('+pair.map(x=>x.name).join(' + ')+')',maker:who,owner:null,at:a.at,
-    parents:[a.id,b.id],generation:1+Math.max(a.generation,b.generation),mass:a.mass+b.mass,
+    ...(a.kg?{kg:a.kg+b.kg,carrier:who,point:null}:{}),parents:[a.id,b.id],generation:1+Math.max(a.generation,b.generation),mass:a.mass+b.mass,
     strength:a.strength+b.strength,relieves:a.relieves,cost:a.cost}
 }
 function fits(a,b){
@@ -34,7 +35,7 @@ export function replay(c,history,tick,memory=[]){
   for(const [name,b] of Object.entries(c.inventory)){
     const m=c.materials[name]
     for(let i=1;i<=b.quantity;i++)add({id:name+'#'+i,name,maker:null,owner:b.owner,at:c.at,
-      parents:[],generation:0,mass:1,strength:m.strength??10,relieves:m.relieves,cost:m.cost})
+      ...(c.freight?{kg:c.freight[name].kg,point:c.freight[name].points[i-1],carrier:null}:{}),parents:[],generation:0,mass:1,strength:m.strength??10,relieves:m.relieves,cost:m.cost})
   }
   let previous=0
   for(const e of history){
@@ -46,20 +47,38 @@ export function replay(c,history,tick,memory=[]){
     const [op,x,y,...extra]=trade.split(' ')
     if(own(e,'site')){
       const t=e.site
-      check(t&&Object.keys(t).length===4&&Number.isInteger(t.block)&&t.block>0&&t.block<=256&&
+      check(t&&Object.keys(t).length===4+Number(op==='collect')&&Number.isInteger(t.block)&&t.block>0&&t.block<=256&&
         Array.isArray(t.feet)&&t.feet.length===3&&t.feet.every(Number.isFinite)&&
         typeof t.digest==='string'&&/^sha256:[a-f0-9]{64}$/.test(t.digest)&&typeof t.witness==='boolean'&&
-        to===who&&units===0&&stock[who]>0&&['approach','install'].includes(op))
+        to===who&&units===0&&stock[who]>0&&['approach','install','collect','drop'].includes(op))
+      if(op==='collect'||op==='drop'){
+        const item=lots.get(x)
+        check(c.freight&&trade===op+' '+x&&live.has(x)&&!t.witness&&(!item.owner||item.owner===who))
+        if(op==='collect'){
+          const held=[...live].map(id=>lots.get(id)).filter(a=>a.carrier===who)
+          const fit=t.fit
+          check(!item.carrier&&fit&&Object.keys(fit).length===2&&[1,2].includes(fit.hands)&&
+            Number.isFinite(fit.scale)&&fit.scale>=.85&&fit.scale<=1.15&&held.length<fit.hands&&
+            held.reduce((kg,a)=>kg+a.kg,item.kg)<=Math.round(25*fit.scale**2*fit.hands)&&
+            Math.hypot(...item.point.map((v,i)=>v-t.feet[i]+(i===2 ? .08-.32*fit.scale:0)))<=extension(fit.scale))
+          item.carrier=who;item.point=null
+        }else{
+          check(item.carrier===who)
+          item.carrier=null;item.point=t.feet.slice()
+        }
+        continue
+      }
       if(op==='approach')check(trade==='approach'&&!t.witness)
       else{
         const item=lots.get(x)
-        check(trade==='install '+x&&live.has(x)&&item.generation>0&&!item.owner)
+        check(trade==='install '+x&&live.has(x)&&item.generation>0&&!item.owner&&(!c.freight||item.carrier===who))
         live.delete(x)
       }
       continue
     }
     const a=lots.get(x),b=lots.get(y)
     check(!extra.length&&live.has(x)&&(!a.owner||a.owner===(op==='teach'?to:who)))
+    if(c.freight)check(a.carrier===who&&op==='shape'&&b?.carrier===who)
     if(op==='shape'){
       check(to===who&&units===0&&stock[who]>0&&live.has(y)&&fits(a,b)&&(!b.owner||b.owner===who))
       const lot=combine(a,b,turn,who)
@@ -118,6 +137,7 @@ export function production(s,h){
     const skills=actor?.skills??(who===h.resident?h.skills:d.inhabitants[who].has)
     if(s.at!==c.at||!present.has(who)||h.time?.dormant.includes(h.resident)||
        actor?.controls.some(r=>r.op==='work'&&r.blocked))continue
+    if(c.freight)continue // Physical stocks require a local handling action.
     const local=inventory.filter(a=>(!a.owner||a.owner===who)&&(a.generation||skills.includes(a.name)))
     if(who===h.resident)for(const a of local)if(a.generation)splits.push(a.id)
     if(!stock[who])continue

@@ -1,5 +1,22 @@
 # Mojulo native rendering · Studio and player
 
+## Phase 32 · The supply run
+
+Create `portage`. Wait ten turns at the entrance. Ren chooses nearby stock, retrieves a peg and cedar, carries both to the crossing and installs a repair. Observe Joinery and learn Mend. Move east once, collect Cedar#2 and Peg#2, then move north once. Shape and install the second repair. On the CLI use `collect Cedar#2`, `drop Cedar#2` and `maintain Garden 2`. Quote IDs when required by the shell.
+
+An embodied joinery workshop opts into spatial stock with a cosmos.freight map. Give every inventory material a positive kg per lot and one XYZ point in metres per unit, ordered by lot number. For example
+
+    "freight": {
+      "Cedar":{"kg":28,"points":[[-1.55,-1.37,0],[1.25,-1.82,0]]},
+      "Peg":{"kg":2,"points":[[-1.32,-1.32,0],[0.88,-1.74,0]]}
+    }
+
+Loose lots need a supporting deck. Pickup checks ownership, crouching reach, clear contact, free hands and combined mass against the existing strength formula. The load contributes to timber demand. Put stock down at the current position before leaving the region or switching to an incompatible body. Custody follows the carrier until drop or consumption. Shaping combines the parents into one carried product with their total mass. The work ledger, recipe view and renderer use the same lot identities. Existing non-freight workshops remain regional.
+
+Freight is scoped to joinery. Regional serve, split and automatic workshop trading are disabled for these stocks. Ren acts on Wait, tries straight swept segments up to one metre and can decline an excessive load. There is no general route search, shared lifting, collision hull for each loose item or inter-region hauling. Graphics use approximate hand offsets.
+
+Run `node world/portage.test.mjs` to check custody, reach, weight, restoration, and production.
+
 ## Phase 31 · The apprentice
 
 Create `mender`. Wait seven turns near the entrance. Ren approaches on turn 5, shapes Cedar and Peg into lot P6 on turn 6 and installs it on turn 7. Choose Iva observes Joinery, Learn Mend from Ren, Move North, Shape repair stock and Repair deck. Each step costs one turn. On the CLI the last two actions are both `maintain Garden 2`. The second pair becomes P11 and is consumed on turn 12. Saving just before installation preserves the pending lot.

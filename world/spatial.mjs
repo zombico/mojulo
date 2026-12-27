@@ -123,7 +123,7 @@ function sweep(p,start,end,body){
     const hit=clip(a,b,[-box.w-pad,-box.d-pad],[box.w+pad,box.d+pad])
     if(!hit||hit[1]-hit[0]<eps)continue
     if(job.kind==='drain'&&Math.hypot(a[0]-b[0],a[1]-b[1])<=1+eps)continue
-    if(job.kind==='repair'&&job.capacity>=100*(body.height/1.7)**3)continue
+    if(job.kind==='repair'&&job.capacity>=100*(body.height/1.7)**3+(body.load??0))continue
     return {block:job.block,stop:mix(start,end,hit[0]),blocked:job.reason}
   }
   return {blocked:null}
@@ -131,7 +131,7 @@ function sweep(p,start,end,body){
 function bodyOf(s){
   const e=s.definition.embodiment
   const scale=e?.bodies[s.physical?.fits[s.definition.resident]]?.scale??1
-  return {radius:.3*scale,height:1.7*scale}
+  return {radius:.3*scale,height:1.7*scale,...(s.definition.cosmos?.freight?{load:loadKg(s,s.definition.resident)}:{})}
 }
 function position(s,p){
   return s.motion?.position??p.origin
@@ -321,6 +321,9 @@ function options(s,p,feet,body,here){
     }
   }
   const assist=partner&&!onDuty&&here.nearby.includes(partner.who)?{...partner,block:last.block}:null
+  if(s.definition.cosmos?.freight)for(const item of interactions){
+    if(body.load||item.action.who&&loadKg(s,item.action.who))item.blocked='Put down supplies before handling a prop'
+  }
   return {...(reply?{reply,replies}:{}),...(assist?{assist}:{}),interactions,holding:held?label(p,last.block-1):null,...(effort?{effort}:{})}
 }
 export function interact(s,c,here){
@@ -389,6 +392,12 @@ export function spatialView(s,context){
   Object.assign(context.space,{position:feet,body,moves,
     ...options(s,p,feet,body,context),
     objects:senses(p,feet,body,context.embodiment?.actors[context.resident])})
+  if(s.definition.cosmos?.freight&&s.definition.cosmos.at===s.at){
+    const {actions,goods,load}=supplyView(s,p,feet)
+    context.space.freight={goods,load}
+    context.space.interactions.push(...actions)
+    if(load.count)for(const path of paths)if(path.to!==s.at)path.blocked='Put down supplies before leaving'
+  }
   context.space.interactions.push(...upkeep)
 }
 export function traverse(s,c){
@@ -415,6 +424,10 @@ export function traverse(s,c){
 export function spatialSummary(space){
   if(!space)return []
   const lines=space.grounds?.map(site=>site.message)??[]
+  if(space.freight){
+    const {kg,limit,count,hands}=space.freight.load
+    lines.push('Carrying '+kg+'/'+limit+' kg · '+count+'/'+hands+' hands')
+  }
   if(space.position)lines.push('Position · '+space.position.map(v=>Number(v.toFixed(2))).join(', ')+' m')
   for(const p of space.paths){
     lines.push(p.to+' · '+(p.blocked??'Geometry clear')+(p.previous?' · Crossed on turn '+p.previous:''))
@@ -612,7 +625,7 @@ export function grounds(s,at){
   const plan=reason?null:job
   const last=env.joinery&&s.work.findLast(e=>e.site||e.trade.startsWith('shape '))
   const report=last?' · T'+last.turn+' '+last.who+' · '+last.trade+(last.site?.witness?' · witnessed':''):''
-  const message=who+' · '+remaining+' gas · '+(reason??('will '+(job.worker?.trade??job.kind)+' #'+job.block+' on wait'))+report+
+  const message=who+' · '+remaining+' gas · '+(reason??('will '+(job.worker?.seeking?'approach '+job.worker.seeking:job.worker?.trade??job.kind)+' for deck #'+job.block+' on wait'))+report+
     (latest?' · Turn '+latest.tick+' · '+latest.who+' · '+latest.kind+' #'+latest.block:'')
   return {at,who,remaining,reason,plan,jobs,message}
 }
@@ -624,7 +637,8 @@ function repairStep(s,at,who,job,rule,time){
   const body=d.embodiment.bodies[s.physical.fits[who]]
   const skills=[...d.inhabitants[who].has,...(resident?s.learned:s.physical.trained[who]??[])]
   const digest=d.recipes[at].digest
-  const prior=s.work.findLast(e=>e.who===who&&e.site?.digest===digest)
+  if(!p)return {reason:'no local deck'}
+  const prior=s.work.findLast(e=>e.who===who&&e.site&&(d.cosmos.freight||e.site.digest===digest))
   const side=[p.origin[0]-.65,p.origin[1],p.origin[2]]
   const start=sweep(p,p.origin,side,{radius:.3*body.scale,height:1.7*body.scale}).blocked?p.origin:side
   const feet=resident?position(s,p):prior?.site.feet??start
@@ -641,6 +655,10 @@ function repairStep(s,at,who,job,rule,time){
   const dist=(a,b)=>Math.hypot(...a.map((v,i)=>v-b[i]))
   const reach=extension(body.scale)
   const site={feet,digest,block:job.block,witness:false}
+  if(d.cosmos.freight){
+    const step=retrieve(s,p,who,site,body,rule,skills)
+    if(step)return step
+  }
   if(dist(hand,target)>reach){
     if(resident)return stop('move closer to the deck')
     const gap=Math.hypot(target[0]-feet[0],target[1]-feet[1])
@@ -648,14 +666,14 @@ function repairStep(s,at,who,job,rule,time){
     if(step<=0)return stop('deck beyond reach')
     const next=mix(feet,target,step/gap)
     next[2]=feet[2]
-    const route=sweep(p,feet,next,{radius:.3*body.scale,height:1.7*body.scale})
+    const route=sweep(p,feet,next,{radius:.3*body.scale,height:1.7*body.scale,load:d.cosmos.freight?loadKg(s,who):0})
     if(route.blocked)return stop(route.blocked)
     return {trade:'approach',site:{...site,feet:next},feet}
   }
   if(!clear(hand,target))return stop('reach obstructed')
   const {lots,live,stock}=replay(d.cosmos,s.work,s.tick,s.memory)
   if(!stock[who])return stop('needs rest')
-  const available=[...live].map(id=>lots.get(id)).filter(a=>!a.owner||a.owner===who)
+  const available=[...live].map(id=>lots.get(id)).filter(a=>(!a.owner||a.owner===who)&&(!d.cosmos.freight||a.carrier===who))
   const contains=(a,name)=>a.name===name||a.parents.some(id=>contains(lots.get(id),name))
   const ready=available.find(a=>a.generation&&a.strength>=rule.strength&&
     contains(a,rule.timber)&&contains(a,rule.fastener))
@@ -671,4 +689,129 @@ function repairStep(s,at,who,job,rule,time){
   const eye=eyePoint(position(s,p),bodyOf(s))
   site.witness=!resident&&time.awake.includes(d.resident)&&dist(eye,target)<=3&&clear(eye,target)
   return {trade:'install '+ready.id,site,feet}
+}
+
+// Lot custody comes only from replay. A carried point follows its body,
+// while the ledger stores the last actual placement of a loose lot.
+function loadKg(s,who){
+  return supplies(s).filter(a=>a.carrier===who).reduce((kg,a)=>kg+a.kg,0)
+}
+function supplies(s){
+  const {lots,live}=replay(s.definition.cosmos,s.work,s.tick,s.memory)
+  return [...live].map(id=>lots.get(id))
+}
+function fitFor(s,who){
+  return s.definition.embodiment.bodies[s.physical.fits[who]]
+}
+function capacity(items,fit){
+  const kg=items.reduce((n,a)=>n+a.kg,0)
+  return {kg,limit:strength(fit.scale,fit.hands),hands:fit.hands,count:items.length}
+}
+function checkLoad(items,fit){
+  const {kg,limit,hands,count}=capacity(items,fit)
+  if(count>hands)return 'No free hand'
+  if(kg>limit)return 'Load '+kg+' kg exceeds '+limit+' kg'
+}
+export function validateLoad(s){
+  const c=s.definition.cosmos
+  if(!c?.freight)return
+  const goods=supplies(s)
+  const p=place(s,c.at)
+  if(!p)throw Error('Supplies need a deck')
+  // Check the pickup against the body's recorded position. Previous recipe
+  // revisions may have different origins and cannot use today's floor.
+  const digest=s.definition.recipes[c.at].digest
+  let worker
+  for(const e of s.work){
+    if(!e.site)continue
+    const local=e.site.digest===digest
+    if(local&&/^(collect|drop) /.test(e.trade)){
+      if(e.who===s.definition.resident){
+        const move=s.motion?.history.findLast(m=>m.tick<e.turn)
+        const part=move?.parts.at(-1)
+        if((!part||part.digest===digest)&&!same(e.site.feet,part?.end??p.origin))
+          throw Error('Supply action away from resident')
+      }else if(worker&&!same(worker,e.site.feet))throw Error('Supply action away from worker')
+    }
+    if(e.who!==s.definition.resident)worker=e.site.feet
+  }
+  for(const a of goods)if(a.point&&!supplyFloor(p,a.point))throw Error('Supply needs a supporting floor')
+  for(const who of new Set(goods.map(a=>a.carrier).filter(Boolean))){
+    const blocked=checkLoad(goods.filter(a=>a.carrier===who),fitFor(s,who))
+    if(blocked)throw Error(blocked)
+    if(who===s.definition.resident&&s.at!==c.at)throw Error('Put down supplies before leaving')
+  }
+}
+function supplyFloor(p,point){
+  return 1+p.boxes.findIndex((b,i)=>{
+    const [u,v,h]=b.local(point)
+    return floor(p.blocks[i])&&Math.abs(h-b.h)<eps&&Math.abs(u)<=b.w+eps&&Math.abs(v)<=b.d+eps
+  })
+}
+function pickup(p,feet,fit,item,held){
+  const blocked=checkLoad([...held,item],fit)
+  if(blocked)return blocked
+  const [x,y,z]=item.point
+  const hand=[feet[0],feet[1],feet[2]+.32*fit.scale],target=[x,y,z+.08]
+  if(Math.hypot(...target.map((v,i)=>v-hand[i]))>extension(fit.scale))return 'Out of reach'
+  if(!supplyFloor(p,item.point))return 'No supporting floor'
+  if(p.boxes.some(b=>clip(b.local(hand),b.local(target),[-b.w,-b.d,0],[b.w,b.d,b.h])))return 'Reach obstructed'
+}
+function supplyView(s,p,feet){
+  const d=s.definition,who=d.resident,fit=fitFor(s,who)
+  const goods=supplies(s),held=goods.filter(a=>a.carrier===who)
+  const actions=[]
+  for(const a of goods){
+    if(a.carrier&&a.carrier!==who||a.owner&&a.owner!==who)continue
+    const op=a.carrier?'drop':'collect'
+    const blocked=a.carrier?null:pickup(p,feet,fit,a,held)
+    const distance=a.point?Math.hypot(a.point[0]-feet[0],a.point[1]-feet[1]):0
+    const label=(a.carrier?'Put down ':'Pick up ')+a.id+' · '+a.kg+' kg'+(distance?' · '+distance.toFixed(1)+' m':'')
+    actions.push({action:{op,lot:a.id},label,blocked})
+  }
+  return {actions,goods,load:capacity(held,fit)}
+}
+export function handleSupply(s,c){
+  const d=s.definition,who=d.resident,p=place(s,s.at)
+  if(!d.cosmos?.freight||s.at!==d.cosmos.at||!p)throw Error('No local supplies')
+  const feet=position(s,p)
+  const item=supplyView(s,p,feet).actions.find(x=>x.action.op===c.op&&x.action.lot===c.lot)
+  if(!item||item.blocked)throw Error(item?.blocked??'Unavailable lot')
+  const site={feet,block:supplyFloor(p,feet),digest:d.recipes[s.at].digest,witness:false}
+  if(c.op==='collect')site.fit=fitFor(s,who)
+  s.work.push({who,to:who,trade:c.op+' '+c.lot,turn:s.tick+1,units:0,site})
+}
+function retrieve(s,p,who,site,fit,rule,skills){
+  const goods=supplies(s),held=goods.filter(a=>a.carrier===who)
+  const {feet}=site
+  const fail=reason=>({reason,feet})
+  if(held.some(a=>a.generation))return
+  const need=[rule.timber,rule.fastener].filter(n=>!held.some(a=>a.name===n))
+  if(!need.length)return
+  if(who===s.definition.resident)return fail('pick up '+need.join(' and '))
+  const distance=a=>Math.hypot(...a.point.map((v,i)=>v-feet[i]))
+  const items=goods.filter(a=>!a.carrier&&(!a.owner||a.owner===who)&&
+    (a.generation||need.includes(a.name)&&skills.includes(a.name))).sort((a,b)=>distance(a)-distance(b))
+  let reason
+  for(const a of items){
+    if(!a.generation){
+      const partner=[...held,...items].find(b=>b!==a&&b.name===(a.name===rule.timber?rule.fastener:rule.timber))
+      if(!partner||partner.strength+a.strength<rule.strength||a.cost!==partner.cost||a.relieves!==partner.relieves){
+        reason??='no compatible pair';continue
+      }
+      const load=checkLoad([a,partner],fit)
+      if(load){reason??=load;continue}
+    }
+    const blocked=pickup(p,feet,fit,a,held)
+    if(!blocked)return {feet,trade:'collect '+a.id,site:{...site,fit}}
+    if(blocked!=='Out of reach'){reason??=blocked;continue}
+    const gap=distance(a)
+    if(gap<=.28||Math.abs(feet[2]-a.point[2])>.25){reason??='different floor height';continue}
+    const next=mix(feet,a.point,Math.min(1,gap-.28)/gap)
+    next[2]=feet[2]
+    const route=sweep(p,feet,next,{radius:.3*fit.scale,height:1.7*fit.scale,load:capacity(held,fit).kg})
+    if(route.blocked){reason??=route.blocked;continue}
+    return {feet,trade:'approach',site:{...site,feet:next},seeking:a.id}
+  }
+  return fail(reason??'no accessible '+need.join(' or '))
 }

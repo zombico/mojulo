@@ -1,4 +1,4 @@
-import {validateMotion} from './spatial.mjs'
+import {validateMotion,validateLoad} from './spatial.mjs'
 import {validateWork} from './cosmos.mjs'
 import {validateBodyState} from './stand.mjs'
 import {validateMemory} from './sati.mjs'
@@ -23,6 +23,7 @@ export function validate(data){
   validateLandscape(data)
   validateWork(d,data.work,tick,data.memory)
   validateBodyState(d,data.physical,tick)
+  validateLoad(data)
   validateMemory(d,data.memory,tick,authorRevision)
   for(const event of data.memory??[]){
     const read=d.inquiries[event.question].read

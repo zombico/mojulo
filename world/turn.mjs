@@ -1,5 +1,5 @@
 import {harbourParts} from './shrine.mjs'
-import {interact,placedBlocks,spatialView,traverse,validateMotion,checkFooting} from './spatial.mjs'
+import {validateLoad,handleSupply,interact,placedBlocks,spatialView,traverse,validateMotion,checkFooting} from './spatial.mjs'
 import {actionFields} from '../control/lib/world/catalogue.mjs'
 const fields={init:[],look:[],edit:['tick','definition'],...Object.fromEntries(
   Object.entries(actionFields).map(([op,args])=>[op,['tick',...args]])
@@ -94,9 +94,15 @@ function view(s,bridge,river,local){
       const env=context.recipe.environment
       if(env?.joinery){
         const work=s.work.filter(e=>e.site?.digest===pin.digest)
-        const worker=work.findLast(e=>e.who===env.keeper)
+        const worker=(s.definition.cosmos.freight?s.work:work).findLast(e=>e.site&&e.who===env.keeper)
         if(worker)env.worker={feet:worker.site.feet,block:worker.site.block,
           scale:context.embodiment.actors[env.keeper].scale}
+        if(context.space?.freight){
+          env.supplies=context.space.freight.goods.map(a=>({
+            id:a.id,name:a.name,kg:a.kg,carrier:a.carrier,point:a.point??
+              (a.carrier===s.definition.resident?context.space.position:env.worker?.feet)
+          }))
+        }
         env.patches=work.filter(e=>e.trade.startsWith('install ')).map(e=>e.site.block)
       }
       const moves=(s.motion?.handling??[]).filter(e=>e.direction&&e.at===at&&e.digest===pin.digest)
@@ -163,7 +169,9 @@ function change(edit,s,c,bridge,river){
   requirePhysical(here,c)
   if(c.op!=='walk') authorize(s,c,here)
   let upkeep
-  if(c.op==='maintain'){
+  if(c.op==='collect'||c.op==='drop'){
+    handleSupply(s,c)
+  }else if(c.op==='maintain'){
     check([s.at,...here.exits].includes(c.at),'No local maintenance access')
     const job=grounds(s,c.at)?.jobs.find(j=>j.block===c.block)
     check(job,'No maintenance needed here')
@@ -174,6 +182,7 @@ function change(edit,s,c,bridge,river){
     contribute(s,c)
   }else if(['fit','ring','train'].includes(c.op)){
     applyBody(s,c,here)
+    validateLoad(s)
   }else if(c.op==='observe'||c.op==='teach'){
     record(s,c,view(s,bridge,river),travelBlock)
     if(plan)receipt(plan,s.memory.at(-1),automatic)
@@ -230,6 +239,7 @@ export function executeTurn(s,c,edit,project,bridge,river){
     else delete s.clocks
     const snapshot = state => {
       validateMotion(s)
+      validateLoad(s)
       if(!s.motion?.position&&(c.op==='edit'||c.op==='fit'))checkFooting(s)
       return {state,definition:s.definition,revision:s.authorRevision}
     }
