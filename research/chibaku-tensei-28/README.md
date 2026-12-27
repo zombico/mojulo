@@ -31,7 +31,7 @@ In E's second batch two requests use the original ledger. Five later requests us
 
 ## Method and boundaries
 
-The design and batches were hashed before the trials. Contexts were separated by instruction and directory. The second group saw the reversed record menu. Each had five reading gas. Three used five, three used four and four used three. Only two read the outlook. Everyone read the interface, ledger and market. The operating budget was 96 per batch, separate from reading. Even eight builds with fallback fit that ceiling. The experiment tests cost minimization under a common nonbinding cap.
+The design and batches were hashed before the trials. Contexts were separated by instruction and directory. The second group saw the reversed record menu. Each had five reading gas. Four used five, two used four and four used three. Only two read the outlook. Everyone read the interface, ledger and market. The operating budget was 96 per batch, separate from reading. Even eight builds with fallback fit that ceiling. The experiment tests cost minimization under a common nonbinding cap.
 
 The CT26 byte is deliberately fixed at 2 for every lot. Hidden six-witness histories consistent with it realize the given probabilities exactly across ten synthetic ledgers. Readers receive no decoded histories. A paid single reconstruction accesses one raw record. Building materializes a district and edition map, then current exclusions and gain time apply on each consultation. Edition changes replace the available records. Each request is a different lot. One shared index slot starts empty per batch.
 
