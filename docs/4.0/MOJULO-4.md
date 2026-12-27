@@ -50,6 +50,28 @@ Scope world truth to the constituted concepts, constraints and revision. Interpr
 
 When switching registers, check that the reader can still tell what persisted, what changed and what remains unknown.
 
+## Manufactured Ignorance
+
+**Working theory.** Ignorance is the originating condition of inquiry. What remains unresolved about an ask gives the intelligence something to investigate. We manufacture the conditions of that investigation by tuning what the intelligence receives, what it can discover and what it must work out for itself. For example, leave a previous conclusion out while keeping the evidence available. Preserve the user's original ask (SK1, “This”) intact.
+
+**Conjecture.** No single wording communicates an ask optimally across all intelligences and circumstances. Tune the context to support the chain of analysis. Judge understanding by how the interpretation responds to the demands of SK1, including changes that distinguish plausible readings.
+
+### Conceptual cohesion and outcome calculation
+
+1. **Conceptual cohesion.** The intelligence selects the relationships it considers consequential and explains how they fit together relative to SK1. Identify the constraints they cover, assumptions they introduce and questions they leave open. A coherent interpretation can still answer the wrong question.
+2. **Outcome calculation.** Once those relationships are selected, hold that interpretation fixed for the evaluation. Calculate what follows under the recorded world conditions and check the result independently against the rules. A correct calculation establishes what follows from the selected relationships. Their adequacy for SK1 remains a separate question.
+
+An outcome can prompt a revised interpretation. Keep the earlier selection and result so a later reader can tell whether the interpretation, the world conditions or the calculation changed.
+
+### Verify understanding relative to SK1
+
+- Recover the user's criteria directly from SK1. Separate explicit requirements from inferred expectations. If competing readings imply different success criteria, expose the ambiguity and seek clarification where needed.
+- Before evaluating, name a consequence that should change under a targeted intervention and one that should remain stable. Where possible, choose a case in which a plausible alternative interpretation predicts a different result.
+- Compare the observed consequences with those expectations. Check the calculation against the selected relationships, then check those relationships against SK1. Report evidence for each judgment separately. Leave either open when evidence is insufficient.
+- A matching outcome supports understanding within the tested conditions. Coincidence or compensating errors can produce the same answer. Keep the counterexample or unresolved alternative available to the next inquiry.
+
+**Illustrative test.** SK1 asks whether two carriers can deliver a load together before noon. Each can carry 6 units, the load weighs 10, their capacities add and the trip takes 20 minutes. Both are free from 11:30. A capacity-only reading and a reading that includes shared availability both predict success. Now delay one carrier until 11:50. Combined capacity stays at 12, but the earliest arrival moves to 12:10. A model that still checks only capacity can calculate 12 correctly while missing the deadline question. A model that selects the right departure time but adds 20 minutes incorrectly has a calculation error. Both failures can coexist.
+
 ## Prime World runtime
 
 [Phase 15 integration audit](CORE-AUDIT.md) compares the 3.3 application, 1224 research and Phase 14. Run `node world/audit.mjs` to check the installed and source interfaces together.
