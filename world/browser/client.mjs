@@ -123,10 +123,72 @@ function actions({space,embodiment,time,resident,kind,teachers,exits,local,gas,t
   for(const m of space?.moves??[])add('Move '+m.label+' · 1 m',{op:'move',x:m.x,y:m.y},m.blocked)
   for(const {to,blocked} of exits)add('Walk to '+to,{op:'walk',to},blocked)
 }
+// Keep the route separate from the rendered scene and from saved commands.
+function showRoute(context){
+  let panel=el('routePanel')
+  if(panel)panel.remove()
+  const {space,recipe,cosmos}=context
+  if(!space?.freight||!recipe?.blocks)return
+  const g=space.grounds.find(x=>x.at===context.at)
+  if(!g)return
+  const worker=(g.plan??g.jobs.find(j=>j.worker))?.worker
+  const trail=cosmos.history.filter(e=>e.who===g.who&&e.trade==='approach').map(e=>e.site.feet)
+  const feet=worker?.feet??recipe.environment.worker?.feet
+  if(!feet)return
+  const route=worker?.route,goods=space.freight.goods.filter(a=>!a.carrier&&a.point)
+  panel=document.createElement('div')
+  panel.id='routePanel'
+  const label=document.createElement('div'),map=document.createElement('canvas')
+  const forecast=route?' · '+route.cost+' actions forecast'+(g.reason?' (paused)':''):''
+  label.textContent=g.who+' · '+trail.length+' steps walked'+forecast
+  map.width=640
+  map.height=240
+  map.style.cssText='width:100%;max-width:520px;height:auto;display:block;border-radius:8px;margin:6px 0'
+  map.setAttribute('aria-label',label.textContent)
+  const ctx=map.getContext('2d')
+  ctx.fillStyle='#10222a'
+  ctx.fillRect(0,0,640,240)
+  const points=[feet,...trail,...(route?.points??[]),...goods.map(a=>a.point)]
+  const bounds=i=>[Math.min(...points.map(a=>a[i])),Math.max(...points.map(a=>a[i]))]
+  const [l,r]=bounds(0),[b,t]=bounds(1),scale=Math.min(80,580/(r-l+1),210/(t-b+1))
+  ctx.translate(320-scale*(r+l)/2,120+scale*(t+b)/2)
+  ctx.scale(scale,-scale)
+  for(const block of recipe.blocks){
+    const [x,y,z]=block.at,[w,d,h]=block.size
+    if(z+h<feet[2]-.001||z>feet[2]+1.7)continue
+    ctx.save()
+    ctx.translate(x,y)
+    ctx.rotate((block.turn??0)*Math.PI/180)
+    ctx.fillStyle=block.tone==='floor'?'#324c52':'#ba7257'
+    ctx.fillRect(-w/2,-d/2,w,d)
+    ctx.restore()
+  }
+  function line(points,color,dash){
+    ctx.beginPath()
+    for(const [x,y] of points)ctx.lineTo(x,y)
+    ctx.strokeStyle=color
+    ctx.lineWidth=4/scale
+    ctx.setLineDash(dash)
+    ctx.stroke()
+  }
+  line(trail,'#76e3c0',[])
+  if(route)line(route.points,'#fff2c9',[8/scale,6/scale])
+  for(const {point:[x,y]} of goods){
+    ctx.fillStyle='#ffbc50'
+    ctx.fillRect(x-.08,y-.08,.16,.16)
+  }
+  ctx.fillStyle='#76e3c0'
+  ctx.beginPath()
+  ctx.arc(feet[0],feet[1],8/scale,0,Math.PI*2)
+  ctx.fill()
+  panel.append(label,map,'Mint · worker and past positions　 /　 Dashed · forecast　 /　 Gold · supplies')
+  el('detail').parentElement.after(panel)
+}
 const renderer=display(el)
 el('compare').onclick=()=>run(renderer.compare)
 async function draw(message,focus){
   const {world,view}=await renderer.show(w,{angle,focus,pitch,mode})
+  showRoute({...w.current.context,at:w.current.at})
   angle=view.angle
   pitch=view.pitch
   el('switchView').hidden=!world.space?.position

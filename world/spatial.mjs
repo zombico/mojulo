@@ -647,17 +647,32 @@ function repairStep(s,at,who,job,rule,time){
   if(s.at!==at)return stop('come to '+at)
   if(!skills.includes(rule.skill))return stop('requires '+rule.skill)
   if(body.hands<2)return stop('requires two hands')
-  const index=job.block-1,b=p.boxes[index],local=b.local(feet)
+  const index=job.block-1,b=p.boxes[index]
   const clamp=(x,n)=>Math.max(-n,Math.min(n,x))
-  const target=b.world([clamp(local[0],b.w),clamp(local[1],b.d),b.h+.01])
+  function deck(a){
+    const [x,y]=b.local(a)
+    return b.world([clamp(x,b.w),clamp(y,b.d),b.h+.01])
+  }
+  const target=deck(feet)
   const clear=(start,end)=>!p.boxes.some((o,i)=>i!==index&&clip(o.local(start),o.local(end),[-o.w,-o.d,0],[o.w,o.d,o.h]))
   const hand=[feet[0],feet[1],feet[2]+.32*body.scale]
   const dist=(a,b)=>Math.hypot(...a.map((v,i)=>v-b[i]))
   const reach=extension(body.scale)
   const site={feet,digest,block:job.block,witness:false}
+  let route
   if(d.cosmos.freight){
-    const step=retrieve(s,p,who,site,body,rule,skills)
-    if(step)return step
+    if(resident){
+      const held=supplies(s).filter(a=>a.carrier===who)
+      const need=[rule.timber,rule.fastener].filter(n=>!held.some(a=>a.name===n))
+      if(!held.some(a=>a.generation)&&need.length)return stop('pick up '+need.join(' and '))
+    }else{
+      const step=freightPlan(s,p,who,site,body,rule,skills,deck,a=>{
+        const h=[a[0],a[1],a[2]+.32*body.scale],t=deck(a)
+        return dist(h,t)<=reach&&clear(h,t)
+      })
+      if(step.reason||step.trade)return step
+      route=step.route
+    }
   }
   if(dist(hand,target)>reach){
     if(resident)return stop('move closer to the deck')
@@ -682,13 +697,13 @@ function repairStep(s,at,who,job,rule,time){
     for(const a of available)for(const b of available){
       if(a===b||!canUse(a)||!canUse(b)||a.cost!==b.cost||a.relieves!==b.relieves)continue
       if(contains(a,rule.timber)&&contains(b,rule.fastener)&&a.strength+b.strength>=rule.strength)
-        return {trade:'shape '+a.id+' '+b.id,feet}
+        return {trade:'shape '+a.id+' '+b.id,feet,route}
     }
     return stop('needs suitable '+rule.timber+' and '+rule.fastener)
   }
   const eye=eyePoint(position(s,p),bodyOf(s))
   site.witness=!resident&&time.awake.includes(d.resident)&&dist(eye,target)<=3&&clear(eye,target)
-  return {trade:'install '+ready.id,site,feet}
+  return {trade:'install '+ready.id,site,feet,route}
 }
 
 // Lot custody comes only from replay. A carried point follows its body,
@@ -781,37 +796,97 @@ export function handleSupply(s,c){
   if(c.op==='collect')site.fit=fitFor(s,who)
   s.work.push({who,to:who,trade:c.op+' '+c.lot,turn:s.tick+1,units:0,site})
 }
-function retrieve(s,p,who,site,fit,rule,skills){
-  const goods=supplies(s),held=goods.filter(a=>a.carrier===who)
-  const {feet}=site
-  const fail=reason=>({reason,feet})
-  if(held.some(a=>a.generation))return
-  const need=[rule.timber,rule.fastener].filter(n=>!held.some(a=>a.name===n))
-  if(!need.length)return
-  if(who===s.definition.resident)return fail('pick up '+need.join(' and '))
-  const distance=a=>Math.hypot(...a.point.map((v,i)=>v-feet[i]))
-  const items=goods.filter(a=>!a.carrier&&(!a.owner||a.owner===who)&&
-    (a.generation||need.includes(a.name)&&skills.includes(a.name))).sort((a,b)=>distance(a)-distance(b))
-  let reason
-  for(const a of items){
-    if(!a.generation){
-      const partner=[...held,...items].find(b=>b!==a&&b.name===(a.name===rule.timber?rule.fastener:rule.timber))
-      if(!partner||partner.strength+a.strength<rule.strength||a.cost!==partner.cost||a.relieves!==partner.relieves){
-        reason??='no compatible pair';continue
-      }
-      const load=checkLoad([a,partner],fit)
-      if(load){reason??=load;continue}
-    }
-    const blocked=pickup(p,feet,fit,a,held)
-    if(!blocked)return {feet,trade:'collect '+a.id,site:{...site,fit}}
-    if(blocked!=='Out of reach'){reason??=blocked;continue}
-    const gap=distance(a)
-    if(gap<=.28||Math.abs(feet[2]-a.point[2])>.25){reason??='different floor height';continue}
-    const next=mix(feet,a.point,Math.min(1,gap-.28)/gap)
-    next[2]=feet[2]
-    const route=sweep(p,feet,next,{radius:.3*fit.scale,height:1.7*fit.scale,load:capacity(held,fit).kg})
-    if(route.blocked){reason??=route.blocked;continue}
-    return {feet,trade:'approach',site:{...site,feet:next},seeking:a.id}
+// Try a straight walk first. If it fails, search a half-metre lattice
+// rooted at the current stance. Every edge uses the live movement solver.
+function walkLeg(p,start,fit,load,goal,arrived,margin){
+  const body={radius:.3*fit.scale,height:1.7*fit.scale,load}
+  const safe=(a,b)=>!sweep(p,a,b,body).blocked
+  const path=[]
+  let a=start
+  for(let n=0;n<=24;n++){
+    if(arrived(a))return path
+    const target=goal(a),gap=Math.hypot(a[0]-target[0],a[1]-target[1])
+    if(gap<=margin)break
+    const b=mix(a,target,Math.min(1,gap-margin)/gap)
+    b[2]=a[2]
+    if(!safe(a,b))break
+    path.push(b)
+    a=b
   }
-  return fail(reason??'no accessible '+need.join(' or '))
+  const queue=[{x:0,y:0,a:start,path:[]}],seen=new Set(['0,0'])
+  const offsets=[[2,0],[-2,0],[0,2],[0,-2],[1,1],[1,-1],[-1,1],[-1,-1],[1,0],[-1,0],[0,1],[0,-1]]
+  for(let i=0;i<queue.length&&i<512;i++){
+    const node=queue[i]
+    if(node.path.length>=24)continue
+    for(const [dx,dy] of offsets){
+      const x=node.x+dx,y=node.y+dy,key=x+','+y
+      if(seen.has(key))continue
+      const b=[start[0]+x/2,start[1]+y/2,start[2]]
+      if(!safe(node.a,b))continue
+      seen.add(key)
+      const path=[...node.path,b]
+      if(arrived(b))return path
+      queue.push({x,y,a:b,path})
+    }
+  }
+}
+
+// Forecast only. The next wait commits one action, never a cached route.
+function freightPlan(s,p,who,site,fit,rule,skills,deck,canInstall){
+  const goods=supplies(s),held=goods.filter(a=>a.carrier===who)
+  const loose=goods.filter(a=>!a.carrier&&(!a.owner||a.owner===who))
+  const need=[rule.timber,rule.fastener].filter(n=>!held.some(a=>a.name===n))
+  const plans=[]
+  if(held.some(a=>a.generation)||!need.length)plans.push([])
+  else{
+    for(const a of loose){
+      if(a.generation){
+        if(!held.length&&a.strength>=rule.strength)plans.push([a])
+        continue
+      }
+      if(!need.includes(a.name)||!skills.includes(a.name))continue
+      const partners=held.length?held:loose
+      for(const b of partners){
+        if(b.name!==(a.name===rule.timber?rule.fastener:rule.timber)||!skills.includes(b.name))continue
+        if(a.strength+b.strength>=rule.strength&&a.cost===b.cost&&a.relieves===b.relieves)
+          plans.push(held.length?[a]:[a,b])
+      }
+    }
+  }
+  const {feet}=site
+  const distance=a=>Math.hypot(...a.point.map((v,i)=>v-feet[i]))
+  plans.sort((a,b)=>distance(a[0])-distance(b[0]))
+  let reason,best
+  // Limit pair trials as inventories can contain 32 lots.
+  for(const items of plans.slice(0,16)){
+    const load=checkLoad([...held,...items],fit)
+    if(load){reason??=load;continue}
+    const cargo=[...held],points=[feet],steps=[]
+    function travel(goal,arrived,margin,seeking){
+      const leg=walkLeg(p,points.at(-1),fit,capacity(cargo,fit).kg,goal,arrived,margin)
+      if(!leg)return false
+      for(const next of leg){
+        steps.push({trade:'approach',site:{...site,feet:next},seeking})
+        points.push(next)
+      }
+      return true
+    }
+    if(!items.every(item=>{
+      if(!travel(()=>item.point,a=>!pickup(p,a,fit,item,cargo),.28,item.id))return false
+      steps.push({trade:'collect '+item.id,site:{...site,feet:points.at(-1),fit}})
+      cargo.push(item)
+      return true
+    })||!travel(deck,canInstall,.36,'deck #'+site.block)){
+      reason??='no safe route found'
+      continue
+    }
+    const cost=steps.length+(cargo.some(a=>a.generation)?1:2)
+    if(!best||cost<best.route.cost)best={feet,...steps[0],route:{points,cost}}
+    if(cost===items.length+2)break
+  }
+  if(!best)return {feet,reason:reason??'no compatible pair'}
+  const r=replyFor(s,who,s.motion?.handling??[])
+  const gas=r.budget-r.spent-r.reserve,cost=best.route.cost
+  if(cost>r.worldGas||cost>gas)best.reason='needs '+cost+' actions · '+gas+' spendable gas · '+r.worldGas+' turns left'
+  return best
 }
