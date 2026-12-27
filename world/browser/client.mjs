@@ -97,7 +97,10 @@ function actions({space,embodiment,time,resident,kind,teachers,exits,local,gas,t
       return (a.clock?'Start '+a.clock:'Wait')+' → '+Object.entries(f.clocks).map(([k,c])=>k+' '+(c.active?c.phase:'paused')).join(', ')+'. Awake · '+f.awake.join(', ')+'. '+duties(f)
     }).join('\n\n'):'No turns left')
     for(const clock of time.starts)add('Start '+clock,{op:'start',clock})
-    add('Wait one turn',{op:'wait'})
+    const team=space?.grounds?.find(g=>g.plan?.worker?.site?.team)?.plan.worker
+    const stage=team?.trade.split(' ')[0]
+    const label={prepare:'Assemble on the ground',brace:'Brace together',install:'Carry together and install'}
+    add(team?'Wait one turn · '+label[stage]:'Wait one turn',{op:'wait'})
   }
   for(const {from,skill} of teachers)add('Learn '+skill+' from '+from,{op:'learn',from,skill})
   if(kind==='bellwater')add('Review screen',{op:'review'})
@@ -132,6 +135,8 @@ function showRoute(context){
   const g=space.grounds.find(x=>x.at===context.at)
   if(!g)return
   const worker=(g.plan??g.jobs.find(j=>j.worker))?.worker
+  const done=cosmos.history.findLast(e=>e.site?.team&&e.trade.startsWith('install '))
+  const team=worker?.route?.team??done?.site.team
   const trail=cosmos.history.filter(e=>e.who===g.who&&e.trade==='approach').map(e=>e.site.feet)
   const feet=worker?.feet??recipe.environment.worker?.feet
   if(!feet)return
@@ -139,8 +144,10 @@ function showRoute(context){
   panel=document.createElement('div')
   panel.id='routePanel'
   const label=document.createElement('div'),map=document.createElement('canvas')
-  const forecast=route?' · '+route.cost+' actions forecast'+(g.reason?' (paused)':''):''
-  label.textContent=g.who+' · '+trail.length+' steps walked'+forecast
+  const forecast=route?' · '+route.cost+(route.cost===1?' action forecast':' actions forecast')+(g.reason?' (paused)':''):''
+  const limit=v=>Math.round(25*v.hands*v.scale**2)
+  label.textContent=team?g.who+' + '+team.other+'  ·  '+team.mass+' kg / '+(limit(team.lead)+limit(team.mate))+' kg'+
+    (worker?.route?.team?forecast:' · Installed on turn '+done.turn):g.who+' · '+trail.length+' steps walked'+forecast
   map.width=640
   map.height=240
   map.style.cssText='width:100%;max-width:520px;height:auto;display:block;border-radius:8px;margin:6px 0'
@@ -149,6 +156,7 @@ function showRoute(context){
   ctx.fillStyle='#10222a'
   ctx.fillRect(0,0,640,240)
   const points=[feet,...trail,...(route?.points??[]),...goods.map(a=>a.point)]
+  if(team)points.push(team.start,team.partner,team.end)
   const bounds=i=>[Math.min(...points.map(a=>a[i])),Math.max(...points.map(a=>a[i]))]
   const [l,r]=bounds(0),[b,t]=bounds(1),scale=Math.min(80,580/(r-l+1),210/(t-b+1))
   ctx.translate(320-scale*(r+l)/2,120+scale*(t+b)/2)
@@ -173,6 +181,16 @@ function showRoute(context){
   }
   line(trail,'#76e3c0',[])
   if(route)line(route.points,'#fff2c9',[8/scale,6/scale])
+  if(team){
+    const pending=!!worker?.route?.team
+    if(!pending)line([team.start,done.site.feet],'#76e3c0',[])
+    line([team.partner,team.end],'#81caff',pending?[8/scale,6/scale]:[])
+    const [x,y]=pending?team.partner:team.end
+    ctx.fillStyle='#81caff'
+    ctx.beginPath()
+    ctx.arc(x,y,8/scale,0,Math.PI*2)
+    ctx.fill()
+  }
   for(const {point:[x,y]} of goods){
     ctx.fillStyle='#ffbc50'
     ctx.fillRect(x-.08,y-.08,.16,.16)
@@ -181,7 +199,7 @@ function showRoute(context){
   ctx.beginPath()
   ctx.arc(feet[0],feet[1],8/scale,0,Math.PI*2)
   ctx.fill()
-  panel.append(label,map,'Mint · worker and past positions　 /　 Dashed · forecast　 /　 Gold · supplies')
+  panel.append(label,map,team?'Mint · '+g.who+'　 /　 Blue · '+team.other+'　 /　 Gold · stock':'Mint · worker and past positions　 /　 Dashed · forecast　 /　 Gold · supplies')
   el('detail').parentElement.after(panel)
 }
 const renderer=display(el)
@@ -209,7 +227,8 @@ async function draw(message,focus){
   const history=world.recipe?.environment?.history
   const counts=history?.reduce((sum,row)=>row.map((n,i)=>n+sum[i]),[0,0,0,0])
   const apprentice=world.recipe?.environment?.joinery
-  const lesson=apprentice&&(world.skills.includes(apprentice.skill)?
+  const lift=world.space?.grounds?.find(g=>g.plan?.worker?.site?.team)
+  const lesson=lift?'Wait to take part in the lift. Moving away can break the grip.':apprentice&&(world.skills.includes(apprentice.skill)?
     (world.space.interactions.find(j=>j.action.op==='maintain')?.blocked??'Use the repair actions when the deck weathers.'):
     w.current.context.knowledge?.beliefs.some(b=>b.value==='demonstrated')?'Learn Mend from Ren.':
     w.current.context.cosmos.history.some(e=>e.site?.witness)?'Choose Iva observes Joinery.':'Wait nearby to watch Ren work.')

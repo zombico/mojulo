@@ -145,7 +145,14 @@ function detour(){
   pin.digest='sha256:d1262c6033bea5e903aee40ea45f3b5002dfea5799f6d74490defc91aee71bc5'
   return d
 }
-const definitions={detour:detour(),portage:portage(),mender:mender(),keeper:groundskeeper(),rain:rainGarden(),willow:garden(),pass,harbour,shrine,reciprocal,prime:primeWorld(),living:settlement,school,wharf,ferry,commons,market,workshop,inheritance}
+function tandem(){
+  const d=portage()
+  d.cosmos.inventory.Cedar.quantity=d.cosmos.inventory.Peg.quantity=1
+  d.cosmos.freight.Cedar={kg:78,points:[[-.325,-1.85,0]]}
+  d.cosmos.freight.Peg.points=[[-.49,-1.69,0]]
+  return d
+}
+const definitions={tandem:tandem(),detour:detour(),portage:portage(),mender:mender(),keeper:groundskeeper(),rain:rainGarden(),willow:garden(),pass,harbour,shrine,reciprocal,prime:primeWorld(),living:settlement,school,wharf,ferry,commons,market,workshop,inheritance}
 export function templateWorld(name){
   if(!templateNames.includes(name)||!Object.hasOwn(definitions,name))throw Error('Unknown world template')
   return structuredClone(definitions[name])

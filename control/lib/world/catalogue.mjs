@@ -1,7 +1,7 @@
 // Plain data shared by the control package, native runtime and offline build.
 // The operator boundary stays in control. Only public resident actions go here.
 const titles = {
-  harbour:'Harbour', reciprocal:'Harbour · Mutual aid', shrine:'Harbour · Benevolent Shrine', pass:'Ember Pass · Mountain sanctuary', detour:'Willowmere · The detour', portage:'Willowmere · The supply run', mender:'Willowmere · The apprentice', keeper:'Willowmere · The groundskeeper', rain:'Willowmere · Rain garden', willow:'Willowmere · The tea garden', prime:'Prime · Bellwater', living:'Living settlement',
+  harbour:'Harbour', reciprocal:'Harbour · Mutual aid', shrine:'Harbour · Benevolent Shrine', pass:'Ember Pass · Mountain sanctuary', tandem:'Willowmere · Two carriers', detour:'Willowmere · The detour', portage:'Willowmere · The supply run', mender:'Willowmere · The apprentice', keeper:'Willowmere · The groundskeeper', rain:'Willowmere · Rain garden', willow:'Willowmere · The tea garden', prime:'Prime · Bellwater', living:'Living settlement',
   school:'River school', wharf:'Wharf · Within reach', ferry:'Ferry watch',
   commons:'Mill commons', market:'Open market', workshop:'Workshop',
   inheritance:'Material inheritance'

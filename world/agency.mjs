@@ -21,7 +21,7 @@ export function validateAgency(d){
 // affect reciprocity. Asking, refusing and promising never earn credit.
 function account(who,from,prior,work,care=[]){
   const paid=prior.filter(e=>e.effort?.partner?.who===who)
-  const helped=paid.filter(e=>e.effort.kind==='moved').length
+  const helped=work.filter(e=>e.who===who&&e.site?.team&&e.trade.startsWith('install ')).length+paid.filter(e=>e.effort.kind==='moved').length
   const gifts=(a,b)=>work.filter(e=>e.who===a&&e.to===b&&e.units>0).length
   return {spent:paid.length+care.filter(e=>e.who===who).length+work.filter(e=>e.who===who).length,
     received:gifts(from,who),given:gifts(who,from)+helped}

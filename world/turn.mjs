@@ -217,6 +217,13 @@ function change(edit,s,c,bridge,river){
   if(upkeep?.job.worker){
     const {who,job}=upkeep,step=who===s.definition.resident?job.manual:job.worker
     check(step.trade,'No repair step available')
+    if(step.site?.team&&step.trade.startsWith('install ')){
+      const [x,y]=step.site.team.end
+      const move={op:'move',x,y}
+      requirePhysical(here,move)
+      authorize(s,move,here)
+      traverse(s,move)
+    }
     s.work.push({turn:s.tick+1,who,to:who,trade:step.trade,units:0,...(step.site?{site:step.site}:{})})
     if(!step.trade.startsWith('install '))upkeep=null
   }

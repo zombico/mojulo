@@ -1,7 +1,7 @@
 import {replay} from './production.mjs'
-import {moment} from './time.mjs'
+import {moment,validateCounters} from './time.mjs'
 import {harbourParts} from './shrine.mjs'
-import {replyFor,describeReply,verifyReply} from './agency.mjs'
+import {reciprocity,replyFor,describeReply,verifyReply} from './agency.mjs'
 import {extension} from './humanji.mjs'
 import harbour from './harbour-recipe.json' with {type:'json'}
 export const eyePoint=(feet,body)=>[feet[0],feet[1],feet[2]+body.height*.91]
@@ -670,6 +670,7 @@ function repairStep(s,at,who,job,rule,time){
         const h=[a[0],a[1],a[2]+.32*body.scale],t=deck(a)
         return dist(h,t)<=reach&&clear(h,t)
       })
+      if(step.reason)return teamPlan(s,p,who,site,body,rule,skills,deck)??step
       if(step.reason||step.trade)return step
       route=step.route
     }
@@ -740,6 +741,44 @@ export function validateLoad(s){
   for(const e of s.work){
     if(!e.site)continue
     const local=e.site.digest===digest
+    if(e.site.team){
+      const team=e.site.team,install=e.trade.startsWith('install ')
+      const fail=()=>{throw Error('Invalid joint carry')}
+      const entry=s.motion?.history.find(m=>m.tick===e.turn)
+      if(install!==!!entry||e.site.witness!==install)fail()
+      if(entry){
+        const part=entry.parts[0]
+        if(entry.from!==c.at||entry.to!==c.at||part.digest!==e.site.digest||
+          !same(part.start,team.partner)||!same(part.end,team.end))fail()
+      }
+      const prev=s.motion?.history.findLast(m=>m.tick<e.turn)?.parts.at(-1)
+      if(local){
+        if((!prev||prev.digest===digest)&&!same(team.partner,prev?.end??p.origin))fail()
+        // A later storm or prop slide cannot invalidate a completed stride.
+        const prior=(s.motion?.handling??[]).filter(m=>m.tick<e.turn)
+        const past=place({...s,motion:{handling:prior}},c.at)
+        past.hazards=[]
+        const finish=teamPath(past,team,e.site.block,team.mass)
+        if(!finish||!same(e.site.feet,install?finish:team.start))fail()
+        const side=[p.origin[0]-.65,p.origin[1],p.origin[2]]
+        const body={radius:.3*team.lead.scale,height:1.7*team.lead.scale}
+        const initial=sweep(past,p.origin,side,body).blocked?p.origin:side
+        if(!same(worker??initial,team.start))fail()
+      }
+      const {revision,clocks}=e.site
+      if(!Number.isSafeInteger(revision)||revision<0||revision>s.authorRevision)fail()
+      if(revision===s.authorRevision){
+        const d=s.definition
+        for(const v of [team.lead,team.mate])
+          if(!Object.values(d.embodiment.bodies).some(b=>b.scale===v.scale&&b.hands===v.hands))fail()
+        const then={...s,tick:e.turn-1,clocks,at:c.at,work:s.work.filter(a=>a.turn<e.turn)}
+        validateCounters(d,clocks,then.tick)
+        const time=moment(then)
+        const r=replyFor(then,e.who,(s.motion?.handling??[]).filter(m=>m.tick<e.turn))
+        if(!time.awake.includes(team.other)||!time.awake.includes(e.who)||
+          Object.values(time.duties).includes(team.other)||teamDecision(r,install)!=='accept')fail()
+      }
+    }
     if(local&&/^(collect|drop) /.test(e.trade)){
       if(e.who===s.definition.resident){
         const move=s.motion?.history.findLast(m=>m.tick<e.turn)
@@ -889,4 +928,90 @@ function freightPlan(s,p,who,site,fit,rule,skills,deck,canInstall){
   const gas=r.budget-r.spent-r.reserve,cost=best.route.cost
   if(cost>r.worldGas||cost>gas)best.reason='needs '+cost+' actions · '+gas+' spendable gas · '+r.worldGas+' turns left'
   return best
+}
+
+// A short team carry is a rigid translation. Use the same contact tests
+// for both walkers and sweep the stock between their hands.
+function teamPath(p,team,block,mass){
+  const {start,partner,end,lead,mate,point}=team
+  const delta=end.map((v,i)=>v-partner[i])
+  const shift=a=>a.map((v,i)=>v+delta[i])
+  const finish=shift(start),drop=shift(point)
+  if(!point.every(Number.isFinite)||point.length!==3)return
+  const gap=Math.hypot(...start.map((v,i)=>v-partner[i]))
+  if(gap<.3*(lead.scale+mate.scale)||Math.abs(delta[2])>eps||
+    Math.hypot(...delta)>1+eps||same(partner,end))return
+  const total=strength(lead.scale,lead.hands)+strength(mate.scale,mate.hands)
+  const deck=p.boxes[block-1]
+  if(!deck||!floor(p.blocks[block-1]))return
+  for(const [from,fit] of [[start,lead],[partner,mate]]){
+    const body={radius:.3*fit.scale,height:1.7*fit.scale,load:mass*strength(fit.scale,fit.hands)/total}
+    if(sweep(p,from,shift(from),body).blocked)return
+    // Both grips must be clear, independently of how the mass is shared.
+    if(pickup(p,from,fit,{point,kg:0},[]))return
+    const [x,y,z]=deck.local(shift(from))
+    const hand=shift(from)
+    hand[2]+=.32*fit.scale
+    const edge=deck.world([Math.max(-deck.w,Math.min(deck.w,x)),Math.max(-deck.d,Math.min(deck.d,y)),deck.h+.01])
+    if(p.boxes.some((o,i)=>i!==block-1&&clip(o.local(hand),o.local(edge),[-o.w,-o.d,0],[o.w,o.d,o.h])))return
+    if(Math.hypot(Math.max(0,Math.abs(x)-deck.w),Math.max(0,Math.abs(y)-deck.d),
+      z+.32*fit.scale-deck.h-.01)>extension(fit.scale))return
+  }
+  if(sweep(p,point,drop,{radius:.15,height:.55,load:mass}).blocked)return
+  return finish
+}
+
+function teamDecision(r,ready){
+  return ready?reciprocity({...r,spent:r.spent-1,worldGas:r.worldGas+1}):r.decision
+}
+function teamPlan(s,p,who,site,lead,rule,skills,deck){
+  const d=s.definition,other=d.resident,partner=position(s,p),start=site.feet
+  if(d.inhabitants[who].at!==s.at||who===other)return
+  const mate=fitFor(s,other),goods=supplies(s)
+  if(goods.some(a=>a.carrier===other||a.carrier===who))return
+  const loose=goods.filter(a=>!a.owner&&!a.carrier)
+  const first=strength(lead.scale,lead.hands),second=strength(mate.scale,mate.hands)
+  const time=moment(s),r=replyFor(s,who,s.motion?.handling??[])
+  const stop=reason=>({feet:start,reason})
+  const candidates=[]
+  for(const a of loose){
+    if(a.generation&&a.strength>=rule.strength)candidates.push([a])
+    if(a.name===rule.timber&&skills.includes(a.name))for(const b of loose){
+      if(b.name===rule.fastener&&skills.includes(b.name)&&a.cost===b.cost&&a.relieves===b.relieves&&
+        a.strength+b.strength>=rule.strength)candidates.push([a,b])
+    }
+  }
+  let failure
+  for(const [a,b] of candidates){
+    const mass=a.kg+(b?.kg??0)
+    if(mass>first+second){failure??=stop('Load '+mass+' kg exceeds combined '+(first+second)+' kg');continue}
+    if(b&&pickup(p,start,lead,b,[]))continue
+    const target=deck(start),dx=target[0]-start[0],dy=target[1]-start[1]
+    const length=Math.hypot(dx,dy)
+    if(length<=eps)continue
+    const fraction=Math.min(1,length-.4)/length
+    if(fraction<=0)continue
+    const end=[partner[0]+dx*fraction,partner[1]+dy*fraction,partner[2]]
+    const team={other,start,partner,end,lead,mate,point:a.point,mass}
+    const finish=teamPath(p,team,site.block,mass)
+    if(!finish){failure??=stop('Both carriers need a clear grip and route');continue}
+    const last=s.work.at(-1)
+    const ready=!b&&last?.turn===s.tick&&last.trade==='brace '+a.id&&last.site.digest===site.digest&&
+      last.site.block===site.block&&JSON.stringify(last.site.team)===JSON.stringify(team)
+    const cost=b?3:ready?1:2
+    const route={points:[start,finish],cost,team}
+    // The brace paid the first of the two turns covered by reciprocity.
+    // Re-evaluate current obligations and relationship at the actual lift.
+    const decision=teamDecision(r,ready)
+    const reason=time.dormant.includes(other)?other+' asleep':
+      Object.values(time.duties).includes(other)?other+' on duty':
+      decision!=='accept'?'joint lift declined · '+decision:
+      r.worldGas<cost?'not enough turns for joint lift':
+      r.budget-r.spent-r.reserve<cost?'not enough gas for joint lift':
+      b&&r.stock<=1?'needs rest before assembly':null
+    if(reason)return {...stop(reason),route}
+    const trade=b?'prepare '+a.id+' '+b.id:(ready?'install ':'brace ')+a.id
+    return {feet:start,trade,route,site:{...site,team,revision:s.authorRevision,clocks:structuredClone(s.clocks),feet:ready?finish:start,witness:ready}}
+  }
+  return failure
 }

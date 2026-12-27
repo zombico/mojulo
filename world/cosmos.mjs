@@ -181,11 +181,13 @@ export function validateWork(d,history,tick,memory=[]){
       const rule=env?.joinery
       check(rule&&(e.who===d.resident||e.who===env.keeper))
       if(e.site){
+        if(e.site.team)check(e.who===env.keeper&&e.site.team.other===d.resident)
+        if(e.trade.startsWith('brace '))continue
         check(!e.site.witness||e.who===env.keeper)
         if(e.trade.startsWith('collect ')||e.trade.startsWith('drop '))continue
         if(e.trade==='approach'){check(e.who===env.keeper);continue}
       }
-      const lot=result.lots.get(e.site?e.trade.split(' ')[1]:'P'+e.turn)
+      const lot=result.lots.get(e.site&&!e.trade.startsWith('prepare ')?e.trade.split(' ')[1]:'P'+e.turn)
       const contains=(a,name)=>a.name===name||a.parents.some(id=>contains(result.lots.get(id),name))
       check(lot.strength>=rule.strength&&contains(lot,rule.timber)&&contains(lot,rule.fastener))
     }

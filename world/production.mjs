@@ -37,7 +37,7 @@ export function replay(c,history,tick,memory=[]){
     for(let i=1;i<=b.quantity;i++)add({id:name+'#'+i,name,maker:null,owner:b.owner,at:c.at,
       ...(c.freight?{kg:c.freight[name].kg,point:c.freight[name].points[i-1],carrier:null}:{}),parents:[],generation:0,mass:1,strength:m.strength??10,relieves:m.relieves,cost:m.cost})
   }
-  let previous=0
+  let previous=0,braced
   for(const e of history){
     check(e&&Object.keys(e).length===5+Number(own(e,'site'))&&Number.isInteger(e.turn)&&e.turn>previous&&e.turn<=tick&&
       !memory.some(m=>m.turn===e.turn)&&typeof e.who==='string'&&own(stock,e.who)&&typeof e.to==='string'&&
@@ -47,10 +47,46 @@ export function replay(c,history,tick,memory=[]){
     const [op,x,y,...extra]=trade.split(' ')
     if(own(e,'site')){
       const t=e.site
-      check(t&&Object.keys(t).length===4+Number(op==='collect')&&Number.isInteger(t.block)&&t.block>0&&t.block<=256&&
+      check(t&&Object.keys(t).length===4+Number(op==='collect')+3*Number(!!t.team)&&Number.isInteger(t.block)&&t.block>0&&t.block<=256&&
         Array.isArray(t.feet)&&t.feet.length===3&&t.feet.every(Number.isFinite)&&
         typeof t.digest==='string'&&/^sha256:[a-f0-9]{64}$/.test(t.digest)&&typeof t.witness==='boolean'&&
-        to===who&&units===0&&stock[who]>0&&['approach','install','collect','drop'].includes(op))
+        to===who&&units===0&&stock[who]>0&&(t.team?['prepare','brace','install']:['approach','install','collect','drop']).includes(op))
+      if(t.team){
+        const team=t.team,a=lots.get(x),b=lots.get(y)
+        const loose=item=>item&&live.has(item.id)&&!item.owner&&!item.carrier&&item.point
+        const body=v=>v&&[1,2].includes(v.hands)&&Number.isFinite(v.scale)&&v.scale>=.85&&v.scale<=1.15
+        const limit=v=>Math.round(25*v.hands*v.scale**2)
+        const reaches=(feet,fit,point)=>Math.hypot(...point.map((v,i)=>v-feet[i]+(i===2 ? .08-.32*fit.scale:0)))<=extension(fit.scale)
+        check(c.freight&&loose(a)&&body(team.lead)&&body(team.mate)&&
+          [team.start,team.partner,team.end].every(v=>Array.isArray(v)&&v.length===3&&v.every(Number.isFinite))&&
+          reaches(team.start,team.lead,a.point)&&reaches(team.partner,team.mate,a.point)&&
+          ![...live].some(id=>[who,team.other].includes(lots.get(id).carrier)))
+        check(team.point?.length===3&&a.point.every((v,i)=>v===team.point[i]))
+        const first=limit(team.lead),second=limit(team.mate),mass=a.kg+(op==='prepare'?(b?.kg??0):0)
+        check(mass===team.mass&&mass<=first+second)
+        if(op==='prepare'){
+          check(trade==='prepare '+x+' '+y&&loose(b)&&fits(a,b)&&!a.generation&&!b.generation&&
+            reaches(team.start,team.lead,b.point)&&stock[who]>1&&!t.witness)
+          const lot=combine(a,b,turn,who)
+          lot.carrier=null
+          lot.point=a.point.slice()
+          live.delete(x);live.delete(y);add(lot)
+          stock[who]--
+          strain[who].push(a.cost)
+        }else{
+          check(a.generation&&trade===op+' '+x)
+          if(op==='brace'){
+            check(!t.witness)
+            braced=e
+          }else{
+            check(op==='install'&&braced?.turn===turn-1&&braced.who===who&&braced.trade==='brace '+x&&
+              braced.site.digest===t.digest&&braced.site.block===t.block&&
+              JSON.stringify(braced.site.team)===JSON.stringify(team))
+            live.delete(x)
+          }
+        }
+        continue
+      }
       if(op==='collect'||op==='drop'){
         const item=lots.get(x)
         check(c.freight&&trade===op+' '+x&&live.has(x)&&!t.witness&&(!item.owner||item.owner===who))
