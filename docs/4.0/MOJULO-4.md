@@ -4,6 +4,52 @@
 
 This baseline preserves those relationships through edits. It combines world, observation, authority, painting and transfer studies in one checkout. Their integration into a single production runtime remains open.
 
+## Explainer Registry · 27 December 2026
+
+Use **Conceptual Register** for the high-level account of how a situation is organized and what the intelligence can do with it. Preserve the original ask (SK1, “This”), the consequential relationships, the world revision and the limits of the evidence across all three registers.
+
+| Register | Responsibility |
+| --- | --- |
+| Conceptual | Explain how the concerns fit together, what follows and where judgment remains. A conjecture can originate here before anyone knows how to establish it. |
+| Comp Sci / Distributed Services | Explain the mechanism, state changes and execution records. Distinguish proposed machinery from running code. |
+| Math | State assumptions, constraints and the scope of the conclusion. Distinguish a witness in one run from a result for every admissible case. |
+
+### Functional interpretation
+
+**Mojulo uses these names for functional relational patterns. Their use makes no religious claim.** Keep the established tool and concept names. On first use, say what the named operation relates, what it changes or preserves and how that matters to the ask. A reader should be able to recover the explanation with the name removed. No familiarity with a source tradition or assent to its teachings is required.
+
+For example, INDRA maps which concerns depend on one another. Bifrost carries a relevant change across different representations. Zawarudo holds a shared moment for considering alternatives. Benevolent Shrine gives spatial form to constituted relationships. These descriptions identify intended roles. Cite execution evidence separately before claiming a tool ran. If the origin of a name matters, discuss that history separately. Neither the name nor an analogy supplies evidence for a mechanism or a belief.
+
+### Attribute the claim
+
+Use the following distinctions in prose or labels wherever the basis of a claim changes. Attribute each claim to its supporting record, model or open question. Preserve known authorship in provenance without speaking as a person or projecting later discoveries back onto them.
+
+- **Observation** — Identify what was seen, stipulated or recorded, under which conditions. Distinguish authored inputs from observed outcomes.
+- **Theory** — Describe the proposed relationship that explains the observations, its assumptions and its limits. Competing explanations may remain.
+- **Conjecture** — State what might follow, what remains unknown and what change or observation would test it.
+
+Keep the originating conjecture available alongside later evidence. Agreement across registers can show that a relationship survived translation. It supplies no independent confirmation of the underlying theory.
+
+### How to explain a process
+
+Start with the ask as received. The agent decides whether simulation would help unless the user has requested it. For a Mojulo inquiry, map the concerns into a causal field and consider the whole before choosing methods. Let procedural generation carry repeatable work so the agent can spend effort (gas) on consequential decisions. Anticipate diminishing returns early and revisit that judgment as the ask changes.
+
+A world seed carries interpreted intent. Its expansion into a world tree gives the local world shape and detail. Conceptual investigation can proceed without a view. When depiction matters, examine whether readers with different concerns recover compatible relationships from the manifestation. Coherence allows different levels of understanding.
+
+Scope world truth to the constituted concepts, constraints and revision. Interpretations depend on the observer's relationship to that world. Leave undecided questions open. If the constitution changes, revisit affected conclusions and retain the prior record. Show the consequences and let the user's next question guide further inquiry.
+
+### Worked example · the rebuilt crossing
+
+[CT06](../../research/chibaku-tensei-06/README.md) retains the historical label “Franz” for the Conceptual Register. Use the current name in new explanations.
+
+**Observation.** The study stipulated reuse of the same pieces and a check of the earlier joint. All three readers assigned the carpenter's question recovered the gap in verification after reassembly. The actual strength of the new joint remained unknown.
+
+**Theory.** Material identity can persist across a rebuild while verification depends on the particular assembly tested. This explains why the receipts and the repair record answer different questions.
+
+**Conjecture.** If a fresh check explicitly covered the new joint, readers might revise the carpenter's answer while retaining the merchant's answer. Change only that record and repeat both asks to test the prediction.
+
+When switching registers, check that the reader can still tell what persisted, what changed and what remains unknown.
+
 ## Prime World runtime
 
 [Phase 15 integration audit](CORE-AUDIT.md) compares the 3.3 application, 1224 research and Phase 14. Run `node world/audit.mjs` to check the installed and source interfaces together.
