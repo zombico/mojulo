@@ -6,7 +6,7 @@ Ren needs a fish. His question is whether he can leave the lot unvisited. Someti
 
 ## Design
 
-Two fresh same-model contexts per price, separate directories and instructions, reversed menu for the second five. Five record reads available each. Nine used five and one used four. Seven read their outlook. All received price as an input. All ten policies faced every price. The interface explicitly supplied the possible actions, compatible histories and cost objective. This tests decision-making given that support. CT26 tested design of the inheritance itself.
+Two fresh same-model contexts per price, separate directories and instructions, reversed menu for the second five. Five record reads available each. Nine used five and one used four. Six read their outlook. All received price as an input. All ten policies faced every price. The interface explicitly supplied the possible actions, compatible histories and cost objective. This tests decision-making given that support. CT26 tested design of the inheritance itself.
 
 Each trial starts with the CT26 compact code (87 values stored in one byte). Six witness ticks range independently from 0 through 4, with 0 absent. The byte preserves the maximum and the identities above 2.5, merging sets of four or more. The 15,625 histories are crossed with 42 exclusion sets and five gain times for 3,281,250 decisions per price. Equal weights. Each decision has ten operating gas, separate from the five reading gas. One optional lookup returns one witness's tick, even if their eligibility was revoked. An inspection costs five and secures any survivor. Passing costs zero. Missing a possible survivor is disallowed.
 
