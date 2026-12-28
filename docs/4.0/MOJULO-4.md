@@ -16,6 +16,10 @@ A creator can [launch The Survey, revise the encounter and restore the original]
 
 Run `node docs/4.0/check.mjs --1228b` on Node 24 in a clean checkout. This covers the prior authoring checks, adaptive surface choices, the recorded Earth 05 and 06 ledgers, three city views, contact, mission and revision checks. Use the browser and native commands in the study for visual and cross-language checks. This is a research entry point for one level. The 3.3 package and its public tool routing are unchanged.
 
+## 1228d · Dimensionality × Infinite Spin
+
+**The capability to bridge potentiality with reality intelligently.** [The working thesis](1228d.md) asks whether a first turn can realize the creator's intention and leave a useful next move legible to a fresh author. [The 1228b evidence](../../research/1228b/star-platinum.md) separates orientation, execution and verified results. Continuation across authors at equal total cost is an open question.
+
 ## Explainer Registry · 27 December 2026
 
 Use **Conceptual Register** for the high-level account of how a situation is organized and what the intelligence can do with it. Preserve the original ask (SK1, “This”), the consequential relationships, the world revision and the limits of the evidence across all three registers.
