@@ -41,13 +41,13 @@ function access(start,lamp,walk){
  }
  return candidates.sort((a,b)=>a.cost-b.cost)[0]?.path
 }
-export function patrol(actor,{observe,walk,kindle}){
+export function patrol(actor,{observe,walk,kindle},verification=()=>.6){
  const start=2.45,s=actor.state,events=[]
- let cursor,p,time,mode,mark,target,trail,path,pace,stride,clock,reach,scan,lastSeen
+ let cursor,p,time,mode,mark,target,trail,path,pace,stride,clock,reach,scan,lastSeen,checkDelay
  function log(type,extra={}){events.push({type,t:+time.toFixed(3),x:p.x,z:p.z,cursor,id:target?.id,...extra});if(events.length>100)events.shift()}
  function change(name){mode=name;clock=0;log(name)}
  function reset(at=start){
-  cursor=at;p=point(actor.route,at);stride=at;time=0;target=null;trail=[];path=[];events.length=0
+  mark=null;checkDelay=.6;cursor=at;p=point(actor.route,at);stride=at;time=0;target=null;trail=[];path=[];events.length=0
   reach=0;pace=1;scan=0;lastSeen=0;change('Patrol');paint()
  }
  function paint(){
@@ -118,7 +118,7 @@ export function patrol(actor,{observe,walk,kindle}){
     if(clock>.85&&view){
      const flame=paint()
      if(kindle(target.id,p,flame,s.lit)){
-      log('Relit',{flame,range:gap(p,target)});change('Checking')
+      checkDelay=verification();log('Relit',{flame,range:gap(p,target)});change('Checking')
      }else rejoin('Out of reach')
     }
    }else if(mode==='Need flame'&&s.lit)change('Tending')
@@ -129,7 +129,7 @@ export function patrol(actor,{observe,walk,kindle}){
    const h=min(dt,1/60)
    if(mode==='Checking'&&!s.paused&&s.present){
     time+=h;clock+=h;reach=Math.max(0,1-clock*2)
-    if(clock>.6){
+    if(clock>checkDelay){
      if(observe(p).some(l=>l.id===target.id&&l.lit))rejoin('Verified')
      else change('Tending')
     }
@@ -138,6 +138,20 @@ export function patrol(actor,{observe,walk,kindle}){
   }
   paint()
  }
+ // A continuation needs the approach, return trail, scan cadence and any
+ // commitment already made. Never serialize the scene or camera with it.
+ function snapshot(){
+  return JSON.parse(JSON.stringify({cursor,p,time,mode,mark,target,trail,path,pace,
+   stride,clock,reach,scan,lastSeen,checkDelay,events}))
+ }
+ function restore(data){
+  const saved=structuredClone(data)
+  if(!Array.isArray(saved.events)||!Array.isArray(saved.path)||!Array.isArray(saved.trail)
+     ||!Number.isFinite(saved.p?.x)||!Number.isFinite(saved.checkDelay))throw Error('Invalid patrol')
+  ;({cursor,p,time,mode,mark,target,trail,path,pace,stride,clock,reach,scan,lastSeen,checkDelay}=saved)
+  events.splice(0,events.length,...saved.events)
+  paint()
+ }
  reset()
- return {step,reset,events,get position(){return {...p}},get mode(){return mode},get target(){return target?.name},get time(){return time},get cursor(){return cursor}}
+ return {step,reset,events,snapshot,restore,get position(){return {...p}},get mode(){return mode},get target(){return target?.name},get time(){return time},get cursor(){return cursor}}
 }
