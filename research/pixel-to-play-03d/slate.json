@@ -1,0 +1,192 @@
+[
+ {
+  "name": "arrival",
+  "reason": "Cold start",
+  "counts": [
+   41600,
+   88000,
+   0,
+   0,
+   0
+  ],
+  "changed": 0,
+  "over4": 0,
+  "max": 0,
+  "mean": 0,
+  "ms": [
+   1001,
+   972
+  ]
+ },
+ {
+  "name": "rain",
+  "reason": "Tracking",
+  "counts": [
+   41600,
+   0,
+   82491,
+   5509,
+   0
+  ],
+  "changed": 63,
+  "over4": 1,
+  "max": 5,
+  "mean": 0.0005,
+  "ms": [
+   507,
+   696
+  ]
+ },
+ {
+  "name": "turn",
+  "reason": "Tracking",
+  "counts": [
+   40581,
+   84565,
+   4179,
+   270,
+   5
+  ],
+  "changed": 3327,
+  "over4": 128,
+  "max": 30,
+  "mean": 0.0391,
+  "ms": [
+   530,
+   644
+  ]
+ },
+ {
+  "name": "step",
+  "reason": "Tracking",
+  "counts": [
+   40685,
+   81244,
+   7182,
+   467,
+   22
+  ],
+  "changed": 5078,
+  "over4": 292,
+  "max": 20,
+  "mean": 0.062,
+  "ms": [
+   557,
+   692
+  ]
+ },
+ {
+  "name": "strike",
+  "reason": "Lightning",
+  "counts": [
+   40685,
+   88915,
+   0,
+   0,
+   0
+  ],
+  "changed": 0,
+  "over4": 0,
+  "max": 0,
+  "mean": 0,
+  "ms": [
+   533,
+   645
+  ]
+ },
+ {
+  "name": "fade",
+  "reason": "Lightning",
+  "counts": [
+   40685,
+   88915,
+   0,
+   0,
+   0
+  ],
+  "changed": 0,
+  "over4": 0,
+  "max": 0,
+  "mean": 0,
+  "ms": [
+   499,
+   648
+  ]
+ },
+ {
+  "name": "clear",
+  "reason": "Lightning",
+  "counts": [
+   40685,
+   88915,
+   0,
+   0,
+   0
+  ],
+  "changed": 0,
+  "over4": 0,
+  "max": 0,
+  "mean": 0,
+  "ms": [
+   552,
+   654
+  ]
+ },
+ {
+  "name": "recover",
+  "reason": "Tracking",
+  "counts": [
+   40685,
+   0,
+   83360,
+   5555,
+   0
+  ],
+  "changed": 199,
+  "over4": 0,
+  "max": 1,
+  "mean": 0.0015,
+  "ms": [
+   555,
+   641
+  ]
+ },
+ {
+  "name": "cut",
+  "reason": "Camera cut",
+  "counts": [
+   23692,
+   105908,
+   0,
+   0,
+   0
+  ],
+  "changed": 0,
+  "over4": 0,
+  "max": 0,
+  "mean": 0,
+  "ms": [
+   526,
+   671
+  ]
+ },
+ {
+  "name": "rest",
+  "reason": "Tracking",
+  "counts": [
+   23692,
+   0,
+   99291,
+   6617,
+   0
+  ],
+  "changed": 13,
+  "over4": 0,
+  "max": 1,
+  "mean": 0.0001,
+  "ms": [
+   463,
+   648
+  ]
+ }
+]
