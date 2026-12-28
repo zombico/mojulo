@@ -17,6 +17,14 @@ function run(dir, command, ...args) {
 }
 
 const node = process.execPath
+// Standalone authoring checks need only Node. Also include them in the integrated replay.
+if (process.argv.includes('--gauntlet') || process.argv.includes('--consolidated')) {
+  run('research/1228a/', node, 'verify.mjs')
+  run('research/1228a/gauntlet/', node, 'verify.mjs')
+  console.log('Keeper continuity and playable choices verified.')
+}
+if (process.argv.includes('--gauntlet') && !process.argv.includes('--consolidated')) process.exit(0)
+
 run('docs/forward-context/isa/', node, '--test', 'conformance.test.mjs')
 run('docs/world-alpha1/', node, 'replay.mjs')
 run('docs/world-masonry/', node, 'layout.test.mjs')

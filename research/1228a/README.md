@@ -2,6 +2,8 @@
 
 An experimental Mojulo 4.0 handoff. Light the inn yourself, take away the carried flame, or watch the keeper finish the watch. Save at any point. A trusted recipient can open the single downloaded page offline, change the next wick inspection and pass the world on.
 
+To give a courier a consequential choice in this same patrol, see [The Lantern Crossing](gauntlet/README.md). It also tests this authoring approach in a native Tandem world and a separate turn-based game.
+
 ## Play
 
 From the repository root, with Python 3 and a modern browser, build either village.

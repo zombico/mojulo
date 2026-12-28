@@ -4,6 +4,12 @@
 
 This baseline preserves those relationships through edits. It combines world, observation, authority, painting and transfer studies in one checkout. Their integration into a single production runtime remains open.
 
+## From an intention to a playable choice · 28 December 2026
+
+In [the 1228a authoring study](../../research/1228a/gauntlet/README.md), start with one distinction the player should be able to use. Check the rule, the opportunity to investigate it in time, and what the player can do differently afterwards. Evaluate each separately. A command can fail to move a body. A correct footstep rule can still leave the player too far from the fork to compare moving and waiting. Decide which discovery should still be actionable when it becomes visible. Moving closer to the clue can move the player farther from the place where they will need to act.
+
+Carry the chosen causal relationship in the World Seed. Keep a Catapult question optional and retain independent probes with the creator. The six Cosmos Cube facets are prompts for finding consequential omissions. The game's existing state and rules remain authoritative during play. See [the keeper handoff](../../research/1228a/README.md) for a running example of a commitment that survives a rule edit.
+
 ## Explainer Registry · 27 December 2026
 
 Use **Conceptual Register** for the high-level account of how a situation is organized and what the intelligence can do with it. Preserve the original ask (SK1, “This”), the consequential relationships, the world revision and the limits of the evidence across all three registers.
