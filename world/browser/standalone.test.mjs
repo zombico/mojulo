@@ -25,11 +25,11 @@ async function play(html,storage=localStorage){
   nodes.payload={textContent:html.split('id="payload">')[1].split('</script>')[0]}
   let saved
   const document={body:{classList:{add(){},remove(){}}},getElementById:id=>nodes[id],
-    createElement:()=>({setAttribute(){},click(){saved=resolveObjectURL(this.href)}})}
+    createElement:()=>({children:[],replaceChildren(...items){this.children=items},append(...items){this.children.push(...items)},setAttribute(){},click(){saved=resolveObjectURL(this.href)}})}
   nodes.frame.getContext=()=>({createImageData:(w,h)=>({data:new Uint8ClampedArray(w*h*4)}),
     putImageData:image=>{assert.equal(image.data[3],255);nodes.frame.pixels=Buffer.from(image.data)}})
   const context=vm.createContext({document,localStorage:storage,navigator,URL,Blob,crypto,TextEncoder,structuredClone,
-    DecompressionStream,Response,atob,setTimeout:()=>{},Option:function(){}})
+    DecompressionStream,Response,atob,setTimeout:()=>{},clearTimeout:()=>{},Option:function(){}})
   const cache=new Map()
   async function link(url){
     assert.ok(url.startsWith('blob:'),url)

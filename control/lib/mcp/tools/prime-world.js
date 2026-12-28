@@ -24,7 +24,7 @@ const inputSchema = {
     actions:{type:'array',items:{type:'object'},description:'Preview only. Sequence of wait or start actions.'},
     action:{type:'object',required:['op'],properties:{
       op:{type:'string',enum:actionNames},
-      block:{type:'integer',minimum:1,maximum:256},direction:{type:'string',enum:['east','west','north','south']},
+      at:{type:'string'},block:{type:'integer',minimum:1,maximum:256},direction:{type:'string',enum:['east','west','north','south']},
       x:{type:'number'},y:{type:'number'},lot:{type:'string'},limit:{type:'integer',minimum:1,maximum:24},body:{type:'string'},clock:{type:'string'},who:{type:'string'},question:{type:'string'},from:{type:'string'},skill:{type:'string'},to:{type:'string'},
       cmd:{type:'object',description:'RIVER command using state.local.rev, e.g. {op:"offer",to:"W",rev:0}.'},
     },additionalProperties:false},

@@ -54,7 +54,7 @@ if(!vm.SourceTextModule){
     const document={body:{classList:{add(){},remove(){}}},getElementById:id=>nodes[id],
       createElement:()=>({...element(),click(){download=this.download}})}
     const context=vm.createContext({document,window:{},location:{origin,href},history:{replaceState(){}},
-      confirm:()=>true,Option:function(){},URL,Blob,fetch,atob,TextEncoder,Math,Number,Uint8Array,Uint8ClampedArray,Float32Array})
+      setTimeout:()=>{},clearTimeout:()=>{},confirm:()=>true,Option:function(){},URL,Blob,fetch,atob,TextEncoder,Math,Number,Uint8Array,Uint8ClampedArray,Float32Array})
     const cache=new Map()
     function link(url){
       if(!cache.has(url))cache.set(url,(async()=>{

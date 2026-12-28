@@ -10,7 +10,7 @@ const headers={'Cache-Control':'private, no-store'}
 const json=(body,status=200)=>Response.json(body,{status,headers})
 
 export async function GET(req) {
-  if(!await allowed(req)) return new Response('Prime World requires the local studio operator and Node 24 source checkout.',{status:403})
+  if(!await allowed(req)) return new Response('Prime World requires a local studio operator, Node 24 and the matching world runtime.',{status:403})
   const params=req.url&&new URL(req.url).searchParams
   if(params?.has('native')){
     try{

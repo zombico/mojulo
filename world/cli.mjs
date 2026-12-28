@@ -5,14 +5,31 @@ import {exportHTML} from './standalone.mjs'
 import {checkpoint} from './host.mjs'
 import {snapshot} from './snapshot.mjs'
 
-import {existsSync,readFileSync,writeFileSync} from 'node:fs'
+import {existsSync,readFileSync,writeFileSync,lstatSync} from 'node:fs'
 import {previewRecipe,bindRecipe,createWorld,openWorld,templateNames,templateWorld} from './index.mjs'
 import {createInterface} from 'node:readline/promises'
-const [save,...args]=process.argv.slice(2)
+import {resolve,join} from 'node:path'
+import {homedir} from 'node:os'
+const argv=process.argv.slice(2)
+const studio=argv[0]==='--studio'
+const [input,...args]=argv.slice(studio?1:0)
+let save=input
+function studioSave(ref) {
+ if(typeof ref!=='string'||!/^[a-z][a-z0-9-]{0,39}$/.test(ref))throw Error('Use a lowercase Studio save name of at most 40 letters, digits and hyphens.')
+ const home=process.env.MOJULO_HOME||join(homedir(),'.mojulo')
+ const data=process.env.MOJULO_DATA_DIR||join(home,'data')
+ const db=resolve(process.env.SQLITE_PATH||join(data,'mojulo-lite.db'))
+ const root=db+'.prime-world',dir=join(root,ref)
+ for(const path of [root,dir,join(dir,'delta.sqlite')]){
+  if(lstatSync(path,{throwIfNoEntry:false})?.isSymbolicLink()) throw Error('Use a local unlinked save.')
+ }
+ return dir
+}
 const metadata=new URL('../package.json',import.meta.url)
 const read=file=>JSON.parse(readFileSync(file==='-'?0:file,'utf8'))
 const version=read(existsSync(metadata)?metadata:new URL('../packages/world-runtime/package.template.json',import.meta.url)).version
 const help=`mojulo-world SAVE COMMAND
+mojulo-world --studio NAME COMMAND    Open a named Studio save in the active MOJULO_HOME
   import FILE.html|FILE.json        Resume a checkpoint in a new save
   create [${templateNames.join('|')}|FILE.json]   Create a save once (alias: init)
   inspect | look | play             Full inspection, resident view or interactive shell
@@ -62,6 +79,7 @@ function checkVersion(world,input) {
 const print=value=>console.log(JSON.stringify(value))
 const write=(file,data)=>writeFileSync(file,data,{flag:'wx',mode:0o600})
 async function main(){
+ if(studio)save=studioSave(input)
  if(save==='--version')return console.log(version)
  if(!save||save==='--help')return console.log(help)
  const [op,file,extra]=args

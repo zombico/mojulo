@@ -4,7 +4,7 @@ An ESM library for trusted local Node.js applications. Requires Node 24 or later
 
 Install the local archive from your project directory.
 
-    npm install --offline ./mojulo-world-runtime-4.0.0-alpha.51.tgz
+    npm install --offline ./mojulo-world-runtime-4.0.0-alpha.52.tgz
 
 Save this example as start.mjs and run node start.mjs once in a new directory.
 
@@ -31,6 +31,10 @@ console.log(resumed.current.at)
 - session.constitution returns a copy. Change it and call session.edit(copy) to commit without spending a turn. Keep the resident, occupied region, starting region, native service assignments and learned skills. session.revision counts author changes. session.propagation describes the latest successful operation.
 - await session.render({focus, angle}) returns a detached world view, camera selection and standalone SVG. Both options are optional. The renderer uses the CPU.
 - In the default world, act with {op:'review'}, then {op:'walk',to:'V'} and {op:'pilot'}. In Harbour, learn dispatch from Bea at Tower before operating the Desk. Each save has 24 turns.
+
+## Named Studio worlds
+
+Use the same absolute MOJULO_HOME as the dashboard. Run `mojulo-world --studio visit inspect` to open the Studio save named visit, or `mojulo-world --studio visit import your-file.html` to create it from a public export. Plain directory arguments still address standalone folders. Only named Studio worlds are included in the Studio data backup. Stop writers and run `mojulo script pack-data --out my-backup.db.gz` with the matching core package. Keep that file private. Restore into an empty home with `mojulo script unpack-data my-backup.db.gz`.
 
 ## Compatibility
 

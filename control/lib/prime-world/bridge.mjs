@@ -2,10 +2,11 @@ import { existsSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { execFile } from 'node:child_process'
 import { promisify } from 'node:util'
-const worker=()=>resolve(process.cwd(),'..','world','studio.mjs')
+export const runtimeRoot=()=>process.env.MOJULO_WORLD_RUNTIME_DIR || resolve(process.cwd(),'..')
+const worker=()=>resolve(runtimeRoot(),'world','studio.mjs')
 export function sourceAvailable() {
   return Number(process.versions.node.split('.')[0])>=24 && existsSync(worker()) &&
-    existsSync(resolve(process.cwd(),'..','research','cascade','violet.mjs'))
+    existsSync(resolve(runtimeRoot(),'research','cascade','violet.mjs'))
 }
 const run=promisify(execFile)
 export async function invoke(input, agent = false) {

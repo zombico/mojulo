@@ -178,7 +178,11 @@ if (process.argv[2] === 'script') {
 const CLI_COMMANDS = new Set(['orient', 'tools', 'packs', 'help', 'call']);
 if (CLI_COMMANDS.has(process.argv[2]) || process.argv[2]?.startsWith('pack_')) {
   const { runCli } = await import('./mcp-cli.mjs');
-  process.exit(await runCli(process.argv.slice(2)));
+  const code = await runCli(process.argv.slice(2));
+  // A pipe can still have queued JSON when runCli returns.
+  await Promise.all([process.stdout, process.stderr].map(stream =>
+    new Promise(resolve => stream.write('', resolve))));
+  process.exit(code);
 }
 
 const { dispatchMcpRequest, ensureToolsRegistered } = await import('@/lib/mcp/server');

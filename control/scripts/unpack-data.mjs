@@ -5,7 +5,7 @@
  *
  * Usage (from control/, repo-dev sets MOJULO_DATA_DIR; an install: npx mojulo script unpack-data):
  *   node scripts/unpack-data.mjs <file.db.gz> [--force]
- * Prints one JSON line: { restored, rows: { sketches }, moved_aside? }.
+ * Validates private world snapshots in staging before moving the prior control database and world directory aside.
  *
  * The file is unzipped beside the database and checked (SQLite's integrity check, a sketches table) before anything is
  * touched. The database it replaces, if any, is moved aside with its write-ahead log, never deleted. A non-empty
@@ -20,7 +20,9 @@ import { pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 import { resolveMojuloPaths } from './mojulo-paths.mjs';
 
-const SIDE = ['-wal', '-shm'];
+import {stageWorlds, worldRoot} from './world-archive.mjs';
+const SIDE = ['-wal', '-shm', '-journal'];
+const exists = p => fs.lstatSync(p,{throwIfNoEntry:false}) !== undefined;
 
 /** A stamp for the moved-aside file, from a Date. Pure. */
 export function asideStamp(now) {
@@ -38,38 +40,48 @@ export function unpackData({ file, dbPath, force = false, now = new Date(), Data
     throw new Error(`${dbPath} has a write-ahead log in use: a mojulo server may have it open. Stop it, then run again (or --force)`);
   }
   fs.mkdirSync(path.dirname(dbPath), { recursive: true });
-  const incoming = `${dbPath}.incoming`;
-  fs.rmSync(incoming, { force: true });
+  const root=worldRoot(dbPath);
+  const current=fs.lstatSync(root,{throwIfNoEntry:false});
+  if (current && !current.isDirectory()) throw Error('Expected a local world directory');
+  if (exists(dbPath) && !fs.lstatSync(dbPath).isFile()) throw Error('Expected a local control database');
+  const work=fs.mkdtempSync(path.join(path.dirname(dbPath),'.mojulo-restore-'));
+  const incoming=path.join(work,'control.db');
+  const incomingWorlds=worldRoot(incoming);
   try {
-    fs.writeFileSync(incoming, zlib.gunzipSync(fs.readFileSync(file)));
-  } catch (err) {
-    fs.rmSync(incoming, { force: true });
-    throw new Error(`${file} is not a packed database (gzip): ${err.message}`);
-  }
-  let sketches;
-  try {
-    const check = new Database(incoming, { readonly: true });
     try {
-      const ok = check.pragma('integrity_check', { simple: true });
-      if (ok !== 'ok') throw new Error(`the copy failed its integrity check (${ok})`);
-      sketches = check.prepare('SELECT count(*) AS c FROM sketches').get().c;
-    } finally {
-      check.close();
+      fs.writeFileSync(incoming,zlib.gunzipSync(fs.readFileSync(file)),{flag:'wx',mode:0o600});
+    } catch (err) { throw Error('Input is not a packed database (gzip): '+err.message); }
+    let sketches,worlds;
+    try {
+      const check=new Database(incoming,{fileMustExist:true});
+      try {
+        if (check.pragma('integrity_check',{simple:true})!=='ok') throw Error('Failed integrity check');
+        sketches=check.prepare('SELECT count(*) AS c FROM sketches').get().c;
+        worlds=stageWorlds(check,incomingWorlds,Database);
+        if (check.pragma('integrity_check',{simple:true})!=='ok') throw Error('Failed staged integrity check');
+      } finally {check.close();}
+    } catch(err) { throw Error('Input does not hold a mojulo database and valid worlds: '+err.message); }
+    if (worlds===null && current && fs.readdirSync(root).length) throw Error('Legacy backup has no world catalog. Restore it into an empty home.');
+    // Validate everything before changing any existing path. Never reuse an
+    // aside name, even on two restores in the same second.
+    const suffixes=['',...SIDE,'.prime-world'];
+    const stamp=dbPath+'.before-unpack-'+asideStamp(now);
+    let aside=stamp;
+    for(let n=1;suffixes.some(s=>exists(aside+s));n++) aside=stamp+'-'+n;
+    const old=suffixes.filter(s=>exists(dbPath+s));
+    const moved=[];
+    const move=(from,to)=>{fs.renameSync(from,to);moved.push([from,to]);};
+    try {
+      for(const suffix of old) move(dbPath+suffix,aside+suffix);
+      move(incoming,dbPath);
+      if(worlds!==null) move(incomingWorlds,root);
+    } catch(err) {
+      for(const [from,to] of moved.reverse()) fs.renameSync(to,from);
+      throw err;
     }
-  } catch (err) {
-    fs.rmSync(incoming, { force: true });
-    throw new Error(`${file} does not hold a mojulo database: ${err.message}`);
-  }
-  let movedAside = null;
-  if (fs.existsSync(dbPath)) {
-    movedAside = `${dbPath}.before-unpack-${asideStamp(now)}`;
-    fs.renameSync(dbPath, movedAside);
-    for (const s of SIDE) if (fs.existsSync(dbPath + s)) fs.renameSync(dbPath + s, movedAside + s);
-  } else {
-    for (const s of SIDE) fs.rmSync(dbPath + s, { force: true });
-  }
-  fs.renameSync(incoming, dbPath);
-  return { restored: dbPath, rows: { sketches }, ...(movedAside ? { moved_aside: movedAside } : {}) };
+    return {restored:dbPath,rows:{sketches},...(worlds!==null?{worlds}:{}),
+      ...(old.includes('')?{moved_aside:aside}:{}),...(old.includes('.prime-world')?{worlds_moved_aside:worldRoot(aside)}:{})};
+  } finally { fs.rmSync(work,{recursive:true,force:true}); }
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {

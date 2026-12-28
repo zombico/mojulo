@@ -86,13 +86,13 @@ if(!root){
   const nodes=Object.fromEntries([...html.matchAll(/id="([^"]+)"/g)].map(([,id])=>[id,{
     children:[],replaceChildren(...items){this.children=items},append(item){this.children.push(item)}
   }]))
-  globalThis.document={body:{classList:{add(){},remove(){}}},getElementById:id=>nodes[id],createElement:()=>({})}
+  globalThis.document={body:{classList:{add(){},remove(){}}},getElementById:id=>nodes[id],createElement:()=>({children:[],replaceChildren(...items){this.children=items},append(...items){this.children.push(...items)},})}
   globalThis.Option=function(label,value){return {label,value}}
   nodes.frame.getContext=()=>({createImageData:(w,h)=>({data:new Uint8ClampedArray(w*h*4)}),
     putImageData:image=>assert.equal(image.data[3],255)})
   await import(pathToFileURL(join(root,'static/world/browser/client.mjs')))
   await nodes.create.onclick()
-  assert.equal(nodes.place.textContent,'Quay')
+  assert.equal(nodes.place.textContent,'Quay',nodes.status.textContent)
   assert.ok(nodes.actions.children[1].disabled)
   await nodes.actions.children[0].onclick()
   assert.equal(nodes.actions.children[0].disabled,false)

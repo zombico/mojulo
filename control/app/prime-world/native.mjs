@@ -1,3 +1,4 @@
+import {runtimeRoot} from '../../lib/prime-world/bridge.mjs'
 import {execFile} from 'node:child_process'
 import {promisify} from 'node:util'
 import {mkdtemp,readFile,rm} from 'node:fs/promises'
@@ -12,8 +13,8 @@ async function build(){
   try{
     const target=join(dir,'client')
     await promisify(execFile)(process.execPath,[
-      resolve(process.cwd(),'../world/browser/build.mjs'),target,'--no-bell'
-    ],{timeout:90000,env:{PATH:process.env.PATH,HOME:process.env.HOME,NODE_OPTIONS:'--import='+JSON.stringify(resolve(process.cwd(),'../research/rendering-24a/guard.mjs'))}})
+      resolve(runtimeRoot(),'world/browser/build.mjs'),target,'--no-bell'
+    ],{timeout:90000,env:{PATH:process.env.PATH,HOME:process.env.HOME,NODE_OPTIONS:'--import='+JSON.stringify(resolve(runtimeRoot(),'research/rendering-24a/guard.mjs'))}})
     const {modules}=JSON.parse(await readFile(join(target,'player.json'),'utf8'))
     const graph=new Map()
     function visit(key){

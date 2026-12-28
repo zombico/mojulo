@@ -109,6 +109,7 @@
     "scripts/bake-world-gi.py",
     "scripts/export-blender.mjs",
     "scripts/visual-gate.mjs",
+    "scripts/world-archive.mjs",
     "scripts/pack-data.mjs",
     "scripts/unpack-data.mjs",
     "scripts/recipes.mjs",

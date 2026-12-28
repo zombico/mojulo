@@ -121,7 +121,7 @@ try{
   SketchRepository.update({ref:recipeRef,title:'Concurrent rename'})
   assert.throws(()=>guard(()=>assert.fail('unexpected write')),/Stale library/)
   await click('design')
-  nodes.bx.value='0'
+  nodes.bx.value='2'
   nodes.bx.oninput()
   await click('saveRecipe')
   await click('inhabit')
@@ -129,7 +129,8 @@ try{
   assert.equal(nodes.creator.hidden,true)
   await click('design')
   await click('recover')
-  assert.equal(Number(nodes.bx.value),2)
+  assert.deepEqual(JSON.parse(nodes.manifest.value),after.definition.recipes.Quay.manifest)
+  assert.equal(Number(nodes.bx.value),after.definition.recipes.Quay.manifest.blocks[7].at[0])
   await click('copyRecipe')
   assert.notEqual(nodes.recipeRef.value,recipeRef)
   assert.deepEqual(saved(),after)
