@@ -63,6 +63,8 @@ At one 800 × 420 patrol frame, raising the cap from 0 to 26 to 72 selected 32,5
 
 [Star Platinum 01](star-platinum-01/README.md) prices a Catapult clarification against reading one more fact. Try the text-only planner with `node research/1228b/star-platinum-01/guide.mjs RVPS 6 1`. The companion Rhino test replays 12 independent pilots from the same core scan. Neither study changes the playable mission.
 
+[Star Platinum 02](star-platinum-02/README.md) hides the relationships and asks 28 fresh planners which evidence to acquire. Run `node research/1228b/star-platinum-02/verify.mjs` to replay the written maps, direct control and survey costs in concept space.
+
 ## Recheck
 
 ```sh

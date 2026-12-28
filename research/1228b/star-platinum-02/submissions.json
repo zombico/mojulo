@@ -1,0 +1,16 @@
+[
+  {"id":"iris","choice":"KEEP","six":"GJIEFL","map":"GDH,KHB,GKL,DBH,HKGL,DHEB/LJGH,KA,BHD,JG,EJDA,AKL/E,IF,AL,IJ,EIC,FALJ/CF,EF,GIL,GC,EF,JGL","five":"JGHLK"},
+  {"id":"cove","choice":"BUY","six":"CFAEIH","map":"FIJ,AEIJ,AFKD,IEJ,AEFK,LEIJ/ECKF,AH,JIEH,CFAH,HLCI,AEHK/LH,BD,HCK,CD,GLCD,BCH/GB,LBK,FDKC,GF,LBJ,FCIK","five":"CFEKA"},
+  {"id":"pearl","choice":"KEEP","six":"HDBKGL","map":"DGH,KHB,GKL,DBH,HLK,DEBH/HLJ,AK,BHD,GJ,DEJ,AKLH","five":"HKGBL"},
+  {"id":"frost","choice":"KEEP","six":"AEIFHJ","map":"FIJ,AEI,AFK,IEJ,AEFK,EIJL/CEK,AH,IJH,FCH,CHIL,AEHK","five":"AEFJK"},
+  {"id":"amber","choice":"KEEP","six":"IFEGCJ","map":"EAB,IF,ALGJ,IJ,CEI,FAJ/CF,EFBH,GIJH,CG,EFLI,GHJ","five":"CFEIJ"},
+  {"id":"reed","choice":"KEEP","six":"DFBGKH","map":"LHI,DBK,HFK,CD,GDH,BCH/BGF,LJK,FDK,GF,BLK,CFIK","five":"BGCDL"},
+  {"id":"clay","choice":"KEEP","six":"GDKHBL","map":"DG,KH,GK,DBH,GKLH,DEBH","five":"GDKHB"},
+  {"id":"kite","choice":"KEEP","six":"EIJAFK","map":"FEIJ,AEIJ,FABG,EIJ,AKFE,LEIJ","five":"FIAEJ"},
+  {"id":"dune","choice":"KEEP","six":"AKHJBD","map":"HLBD,AK,BDHKA,GJAK,AJEDB,HLKA","five":"LHAJK"},
+  {"id":"fern","choice":"KEEP","six":"AHEKCF","map":"EK,AH,EIJ,CF,CHL,AEHK","five":"KEHCA"},
+  {"id":"wren","choice":"KEEP","six":"IJEAFC","map":"DE,FIL,AGL,IJ,ACEIJ,AFJ","five":"IJEAF"},
+  {"id":"gale","choice":"KEEP","six":"DCLBHG","map":"LDI,DBK,CHF,DC,LDGH,BCGH","five":"DCHLB"},
+  {"id":"ash","choice":"KEEP","six":"GFLECI","map":"CFG,EFL,FGIL,CGK,EFL,GHJL","five":"CFEGJ"},
+  {"id":"lake","choice":"KEEP","six":"GFBKLC","map":"BGD,LJK,CFKD,GF,BLK,CFIJ","five":"GBLFC"}
+]

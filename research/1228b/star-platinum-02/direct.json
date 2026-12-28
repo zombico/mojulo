@@ -1,0 +1,16 @@
+[
+  {"id":"iris","choice":"BUY","six":"GJHLEK","five":"JGHLK"},
+  {"id":"cove","choice":"BUY","six":"KFCAHD","five":"CEKFA"},
+  {"id":"pearl","choice":"KEEP","six":"HKDGAL","five":"HKGBL"},
+  {"id":"frost","choice":"KEEP","six":"AEFHIC","five":"AEFJK"},
+  {"id":"amber","choice":"KEEP","six":"EFCIJG","five":"FCEIJ"},
+  {"id":"reed","choice":"KEEP","six":"LBGDCF","five":"BGLDC"},
+  {"id":"clay","choice":"KEEP","six":"DGKHBL","five":"DGKHB"},
+  {"id":"kite","choice":"KEEP","six":"FAIEJK","five":"FAIEJ"},
+  {"id":"dune","choice":"KEEP","six":"AKHJGL","five":"LHAJK"},
+  {"id":"fern","choice":"KEEP","six":"AHCFEK","five":"KEHAC"},
+  {"id":"wren","choice":"KEEP","six":"AEIJFC","five":"IJAEF"},
+  {"id":"gale","choice":"KEEP","six":"DCHLBG","five":"DCHLB"},
+  {"id":"ash","choice":"KEEP","six":"CFGEJL","five":"CFEGJ"},
+  {"id":"lake","choice":"BUY","six":"BGFLDC","five":"BGLFC"}
+]
