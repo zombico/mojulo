@@ -1,0 +1,172 @@
+{
+  "roles": {
+    "pa": {
+      "batches": 8,
+      "bytes": 4913,
+      "elapsed": 57.165,
+      "nonzero": 0,
+      "generation": 1,
+      "tick": 90,
+      "payloadSHA256": "18b5bf997c07c6ba2a8337b235a3c0d4c16ea34d6241f5d0691734c389fad02d"
+    },
+    "pb": {
+      "batches": 8,
+      "bytes": 6327,
+      "elapsed": 72.19,
+      "nonzero": 0,
+      "generation": 1,
+      "tick": 90,
+      "payloadSHA256": "18b5bf997c07c6ba2a8337b235a3c0d4c16ea34d6241f5d0691734c389fad02d"
+    },
+    "ha": {
+      "batches": 11,
+      "bytes": 7409,
+      "elapsed": 90.154,
+      "nonzero": 2,
+      "generation": 2,
+      "tick": 270,
+      "payloadSHA256": "940fda9cd947e34319749c804d5cb36debcebcaa52b70c0f7dcd1c179a6f0370"
+    },
+    "hb": {
+      "batches": 11,
+      "bytes": 8827,
+      "elapsed": 113.3,
+      "nonzero": 2,
+      "generation": 2,
+      "tick": 270,
+      "payloadSHA256": "940fda9cd947e34319749c804d5cb36debcebcaa52b70c0f7dcd1c179a6f0370"
+    }
+  },
+  "decisions": {
+    "reference": {
+      "expected": "accept",
+      "ha": {
+        "case": "Ash",
+        "decision": "accept"
+      },
+      "hb": {
+        "case": "Fir",
+        "decision": "accept"
+      },
+      "matches": 18,
+      "mismatches": 0,
+      "coordinatorLaunchAttempts": 1
+    },
+    "colour": {
+      "expected": "accept",
+      "ha": {
+        "case": "Oak",
+        "decision": "accept"
+      },
+      "hb": {
+        "case": "Bay",
+        "decision": "accept"
+      },
+      "matches": 18,
+      "mismatches": 0,
+      "coordinatorLaunchAttempts": 1
+    },
+    "inflight": {
+      "expected": "reject",
+      "ha": {
+        "case": "Bay",
+        "decision": "reject"
+      },
+      "hb": {
+        "case": "Pine",
+        "decision": "reject"
+      },
+      "matches": 7,
+      "mismatches": 11,
+      "coordinatorLaunchAttempts": 1
+    },
+    "default": {
+      "expected": "reject",
+      "ha": {
+        "case": "Yew",
+        "decision": "reject"
+      },
+      "hb": {
+        "case": "Elm",
+        "decision": "reject"
+      },
+      "matches": 5,
+      "mismatches": 13,
+      "coordinatorLaunchAttempts": 1
+    },
+    "revised": {
+      "expected": "accept",
+      "ha": {
+        "case": "Elm",
+        "decision": "accept"
+      },
+      "hb": {
+        "case": "Yew",
+        "decision": "accept"
+      },
+      "matches": 2,
+      "mismatches": 16,
+      "coordinatorLaunchAttempts": 1
+    },
+    "shrine": {
+      "expected": "reject",
+      "ha": {
+        "case": "Pine",
+        "decision": "reject"
+      },
+      "hb": {
+        "case": "Oak",
+        "decision": "reject"
+      },
+      "matches": 18,
+      "mismatches": 0,
+      "coordinatorLaunchAttempts": 1
+    },
+    "fuel": {
+      "expected": "reject",
+      "ha": {
+        "case": "Fir",
+        "decision": "reject"
+      },
+      "hb": {
+        "case": "Ash",
+        "decision": "reject"
+      },
+      "matches": 16,
+      "mismatches": 2,
+      "coordinatorLaunchAttempts": 3
+    }
+  },
+  "frozenVisitProbes": {
+    "sunrelay": [
+      1.05,
+      0.525,
+      0.525
+    ],
+    "moonthief": [
+      8,
+      4,
+      4
+    ],
+    "porto-rosso": [
+      9.7,
+      14.55,
+      14.55
+    ],
+    "breakwater": [
+      8,
+      16,
+      16
+    ],
+    "undertone": [
+      1.45,
+      2.9,
+      2.9
+    ],
+    "Rivet-Bay": [
+      845,
+      422.5,
+      422.5
+    ]
+  }
+}

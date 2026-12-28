@@ -43,3 +43,7 @@ node research/virtual-gpu-1228/merit-check.mjs
 The controller check covers 20 interruption points per village, healthy patrol, hidden outage, early lighting, a missing flame, blocked sight, reach and two transfers. The browser checks compare event sequences before comparing complete JSON. They reverse observer order, test a late camera, reset the draw path, play through controls, and actually download and reopen two generations in new offline browsers. Time, gameplay outcomes and rendering quality need separate measurements.
 
 For an editable example, inspect game.tpl for controls and the Visit adapter, simulation.mjs for input and time, and display.mjs for the observers. Build again after editing a source module. The inline module map in a saved visit preserves its original code. Intentional incompatible changes should use a new version or explicit migration.
+
+## Experiment record
+
+See [Ω 10 × The Witness](OMEGA-10.md) for the two independent handoffs, the six-game replay and the limits of a runnable example.
