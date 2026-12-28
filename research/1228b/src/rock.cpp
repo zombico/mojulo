@@ -61,7 +61,7 @@ float terrain(float x,float z){
  y-=sm((edge-1352)/180)*570;
  return max(-935.f,y+.29f*fbn(x*.19f,z*.19f,3));
 }
-float bed[NN],sh[NN]; RGB image[NN];
+float bed[NN],sh[NN]; RGB image[NN],ore[NN],slopeMap[NN];
 float at(int x,int z){return bed[clamp(z,0,N-1)*N+clamp(x,0,N-1)];}
 void dump(string f,void* p,int len){auto s=fopen(f.c_str(),"wb");fwrite(p,1,len,s);fclose(s);}
 int main(){
@@ -90,11 +90,17 @@ int main(){
  c=mix(c,{225,202,170},sat((a-276)*.01f+.40f*q)*.77);
  float sun=diff*(1-sh[l]);
  float grain=.22*s+.18*r+.14*q+.11*p;
+ // Unsunned reflectance and a world-space detail normal, independent
+ // of any particular shadow. B carries local shelter in the second map.
+ float inv=1.f/sqrtf(1.f+dx*dx+dz*dz);
+ ore[l]=asRGB(c*(1.f+grain*.88f));
+ slopeMap[l]=asRGB({128-126*dx*inv,128-126*dz*inv,255*sat(oc)});
  float amb=.45f-.16f*oc;
  c={c.r*(amb*.79f+sun*1.13f+grain),c.g*(amb*.94f+.99f*sun+grain),c.b*(amb*1.31f+.78f*sun+grain)+8};
  image[l]=asRGB(c*(1-.44f*oc));
  }
  dump("land.raw",image,sizeof image);
+ dump("ore.raw",ore,sizeof ore);dump("slope.raw",slopeMap,sizeof slopeMap);
  vector<int16_t> mesh;for(int j=0;j<=N;j+=8)for(int i=0;i<=N;i+=8)mesh.push_back(roundf(at(i,j)*32));
  dump("data/height.bin",mesh.data(),mesh.size()*2);
  // repeating regolith map and planetary surface

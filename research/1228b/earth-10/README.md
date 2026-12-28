@@ -1,0 +1,15 @@
+# Earth 10 × Scapeshift | The river that earned its bed
+
+This standalone 1228b experiment evaluates a candidate change to Earth 09 reach 1555. It does not publish the new height field into the runtime. To run the model from the full repository, use a clean working folder and run Node 24 on the absolute path of survey.mjs, then run bed.py and drain.py from their absolute paths with Python, NumPy and SciPy. The files are written to the working folder.
+
+For maps, a fieldbook and films, run `bash build.sh` in a scratch copy of `research/1228b/earth-10` with the surrounding directory structure intact. Outputs stay in this directory. Install Pillow with WebP, GCC with C++17 and OpenMP, FFmpeg with libx264 and drawtext, and DejaVu Sans on Linux. Earth 09 loads the original atlas without the Studio colour dependency. The renderer uses drawing primitives from the grass study.
+
+## Reading the result
+
+The baseline uses the atlas's existing terrain. The second input clears the analytic river segment tables on the same kernel levels, retaining prior regional shaping. This is not pristine pre-erosion geology. The 769 square grid has a one-metre pitch. Positive x is east. Positive row offsets are south. The original station is at the centre and section.csv runs west to east across it. The sentinel −999 means dry. course.csv describes the candidate centre and relative flow along each row.
+
+bed.py chooses a low route with a southward constraint, lateral step limit and cost for climb, synthetic resistant rock and local runoff. Accumulated local drainage follows steepest downhill neighbours of smoothed base terrain. A prescribed upstream supply, relative flow, slope and rock resistance determine incision and width. A minimum downhill grade is imposed, including the narrow centre strip. A simple load proxy places deposits when capacity drops. The sediment model is uncalibrated and does not close a mass balance. A connected mask below prescribed stage drives water, flood exposure and vegetation. Raising stage 1.15 m tests static connected extent only. Parameter choices are artistic. This is not a hydraulic simulation.
+
+drain.py tests the final wet bed from north to south, permitting strictly lower wet neighbours in the same or next row, including diagonals. A failure does not imply no water can flow. A real river can cross flat or rising bed sections. The old grid includes other channels. Local outlet alignment and height disagree with the adjacent unmodified atlas. Keep this as a candidate, not a seamless world edit.
+
+The film's first two shots use matching horizontal camera tracks. Walking camera height follows each ground. The final shots move to each west bank. Terrain and water are interpolated from metre samples, with decorative stones, foliage, background, sky, ripples and colour. The bank close-up does not validate millimetre elevations. The Earth 09 two-millimetre test cannot be repeated from this coarser grid. No equal GPU timing is claimed. The fieldbook script was tested with a simulated DOM.

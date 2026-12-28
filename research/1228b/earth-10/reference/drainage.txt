@@ -1,0 +1,1 @@
+[{'strict_south_rows': 188, 'wet_components': 3, 'outlets': 0}, {'strict_south_rows': 769, 'wet_components': 1, 'outlets': 4}]

@@ -1,0 +1,16 @@
+# Earth 09 × World Tree × GeoCube | Anatomy of a watershed
+
+The watershed check is committed at 37bcddede58e45bb56b98dbfa9885e810957c02e on 1228b-consolidated. It consumes the original terrain-atlas and atlas-kernel functions. This experiment exercises the terrain layer underlying the GeoCube work. The SQLite parent chain is specific to the study. No production database, GeoCube recipe or gameplay code is modified.
+
+## Run
+From a full Mojulo checkout with Node 24, run node research/1228b/earth-09/watershed.mjs --check in the checkout or use an absolute script path from a clean output directory. The chosen seed and station are fixed. Omit --check for the tiles.
+
+To produce the fieldbook and film, run `bash build.sh` in a scratch copy of `research/1228b/earth-09` with the surrounding directory structure intact. Use Node 24, Linux, GCC with OpenMP, Python with Pillow and NumPy, DejaVu Sans and FFmpeg with libx264. Outputs stay in this directory. The local atlas adapter isolates the two optional Studio colour imports for this uncoloured query. Either function throws if called. The atlas, terrain, erosion and math sources are unchanged. The drawing code reuses Earth 08.
+
+## Read
+Open address.json for the atlas levels, site, route identity and section samples. tree.sqlite contains the river polyline plus a compact chain from the sediment key to the world recipe. Compare a second clean run with reference/address.json. The 26 levels halve the view width each time. Every level queries the terrain function at new coordinates, starting at 278946.066 metres and ending at 0.008313 metres. The bank stays at one fixed screen fraction. The film interpolates shaded map levels and reverses the journey. The frozen inset magnifies level 12. The atlas overlay traces the actual channel at the widest views. The elevation lighting is exaggerated for legibility. The camera is orthographic.
+
+## Evidence and limits
+The station is selected by bisecting from a declared channel vertex toward the atlas focus. It sits 1 mm inland along this oblique transect. The local reconstructed half-width and water surface agree with the nearest named segment within 2 cm. All 2167 vertices read as wet and the route's assigned elevations never increase. This does not verify every point between vertices or tributary connectivity. The atlas uses a nominal length parameter distinct from measured polyline length. The 26 address round trips, reopened SQLite ancestry and a separate cold reconstruction are identity checks only.
+
+The kernel samples a prescribed 40 cm bank lip and low dry land behind it. The plotted line connects sparse samples. More investigation is needed before interpreting that as a floodable basin. The closest views combine relief with deterministic local crowns, gravel and grains keyed to the station, plus resolution-dependent texture. These are illustrative shading, not measured sediment, stable objects shared with neighbouring sites, or fine collision geometry. The nearest stored elevation grid is 17.09 m. Sampling the analytic channel and its material rules at small intervals does not create new surveyed elevation data. No player traversal, frame-time benchmark or hydraulic solver was tested. The fieldbook test exercises the script with a simulated DOM.

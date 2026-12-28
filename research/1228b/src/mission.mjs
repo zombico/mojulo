@@ -1,15 +1,15 @@
+import {planarRate,resourceMargin} from '../../../world/level/motion.mjs'
+import {heightField} from '../../../world/height-field.mjs'
 // The browser, Visit and the checks run this exact simulation. It has no renderer or wall clock.
 export function createMission(T,grid,relief,recipe) {
   const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z)
   const {sin,cos,exp,sqrt,hypot,min,max,abs,floor,atan2,PI,pow}=Math, tau=2*PI,
   clamp=(a,lo=0,hi=1)=>min(hi,max(lo,a)),mix=(a,b,f)=>a+(b-a)*f,smooth=t=>(t=clamp(t),t*t*(3-2*t)),ease=(t,a,b)=>smooth((t-a)/(b-a)),seg=(t,a,b)=>clamp((t-a)/(b-a))
+  const base=heightField(grid,{width:385,depth:385,x:-1536,z:-1536,step:8,divisor:32})
+  const detail=heightField(relief,{width:257,depth:545,x:-128,z:-224,divisor:256})
   function ground(x,z){
-   if(x>=-128&&x<128&&z>=-224&&z<320){
-     let i=x+128,j=z+224,k=floor(i)+257*floor(j),u=i%1,v=j%1
-     return (u+v<=1?relief[k]*(1-u-v)+relief[k+1]*u+relief[k+257]*v:relief[k+258]*(u+v-1)+relief[k+1]*(1-v)+relief[k+257]*(1-u))/256
-   }
-   let i=clamp(192+x/8,0,383.9999),j=clamp(192+z/8,0,383.9999),k=floor(i)+385*floor(j),u=i%1,v=j%1
-   return (u+v<=1?grid[k]*(1-u-v)+grid[k+1]*u+grid[k+385]*v:grid[k+386]*(u+v-1)+grid[k+1]*(1-v)+grid[k+385]*(1-u))/32
+    // Preserve the original east and south clamp on the outer asteroid.
+    return detail.contains(x,z)?detail.height(x,z):base.height(min(x,1535.9992),min(z,1535.9992))
   }
   const site=(x,z,a=0)=>V(x,ground(x,z)+a,z),cell=(x,z)=>site(x,z,3.9)
   function patrol(i,t){
@@ -21,6 +21,9 @@ export function createMission(T,grid,relief,recipe) {
   function relative(p,x,y,z){return p.clone().add(V(x,y,z))}
   const masts=[[-48,265,20],[35,162,14],[20,-110,26]]
   const obstacles=masts.map(([x,z])=>site(x,z))
+  // Fractions of a full generator. The instruments and movement read the
+  // same rates. A partially spent generator remains usable until exhausted.
+  const generator=Object.freeze({draw:.29,charge:.23,empty:.001,restart:.24})
   let run=null,mode='home',notice=null
   const missions=['Link Cole to the relay','Cross the rim','Break the patrol','Survey the ore body','Clear the anchor pads','Return to cover']
   const delta2=(p,q)=>hypot(p.x-q.x,p.z-q.z)
@@ -68,16 +71,16 @@ export function createMission(T,grid,relief,recipe) {
    s.hitGlow=max(0,(s.hitGlow||0)-dt*4)
    if(s.over>0)s.over-=dt
    const boost=i.boost&&s.boost>0&&(i.x||i.z)&&!s.empty
-   s.boost=clamp(s.boost+(boost?-.29:.23)*dt)
-   if(s.boost<=.001)s.empty=true
-   if(s.boost>.24)s.empty=false
+   s.boost=clamp(s.boost+(boost?-generator.draw:generator.charge)*dt)
+   if(s.boost<=generator.empty)s.empty=true
+   if(resourceMargin(s.boost,generator.restart,{strict:true}).ready)s.empty=false
    if((s.phase===0||s.phase===1||s.phase===3||s.phase===5)&&i.z<-.4&&abs(i.x)<.12){
      let a=playerDest()
      if((s.phase===5?1:-1)*(a.z-p.z)>0)i={...i,x:clamp((a.x-p.x)/max(11,abs(a.z-p.z)),-1,1)*(s.phase===5?-1:1)}
    }
-   const speed=(s.phase===5?-1:1)*(boost?recipe.boostSpeed:14)/max(1,hypot(i.x,i.z))
+   const speed=planarRate(i.x,i.z,(s.phase===5?-1:1)*(boost?recipe.boostSpeed:14))
    const r=1-exp(-dt*7.3)
-   vel.x=mix(vel.x,i.x*speed,r);vel.z=mix(vel.z,i.z*speed,r)
+   vel.x=mix(vel.x,speed.x,r);vel.z=mix(vel.z,speed.z,r)
    p.x=clamp(p.x+vel.x*dt,-75,75);p.z=clamp(p.z+vel.z*dt,s.phase<2?58:-125,283)
    // Keep solid survey masts and the heavy out of the player's path.
    for(const anchor of [...obstacles,...(s.phase===4?[s.boss]:[])]){
@@ -168,6 +171,6 @@ export function createMission(T,grid,relief,recipe) {
    mode='play';notice=v.notice;run=s
    return s
   }
-  return {newRun,update,capture,restore,ground,site,cell,masts,missions,patrol,playerDest,visible,
+  return {newRun,update,capture,restore,generator,ground,detail,site,cell,masts,missions,patrol,playerDest,visible,
     get run(){return run},get mode(){return mode},get notice(){return notice}}
 }

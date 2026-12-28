@@ -3,13 +3,5 @@
 *{box-sizing:border-box}body{margin:0;overflow:hidden;color:#fcf7ea;background:#090e17;font:14px Arial,sans-serif}canvas,#stage{position:absolute;inset:0;width:100%;height:100%}#stage{touch-action:none}#ui{pointer-events:none}#loading{position:absolute;inset:0;display:grid;place-content:center;text-align:center;background:#090e17;z-index:5;letter-spacing:.16em;line-height:2}#loading b{font:700 27px Arial;letter-spacing:.28em;margin:20px}#loading small{color:#f5b068}
 </style>
 <div id="stage"><canvas id="frame"></canvas><canvas id="ui"></canvas><div id="loading"><small>WARLORDS OF MARS</small><b>THE SURVEY</b>Preparing the flight</div></div>
-<script type=module>
-try{
-const DATA=__DATA__
-const uri=txt=>URL.createObjectURL(new Blob([txt],{type:'text/javascript'}))
-const T=await import(uri(DATA.module.replaceAll('./three.core.min.js',uri(DATA.core))))
-delete DATA.core;delete DATA.module
-__CODE__
-}catch(e){document.querySelector('#loading').style.display='grid';document.querySelector('#loading').textContent='Unable to launch this scene. Please open in a recent browser with WebGL 2 enabled. '+e.message;console.error(e.stack)}
-</script>
+<!--LEVEL-->
 </html>

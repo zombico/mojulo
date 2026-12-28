@@ -35,7 +35,106 @@ h1{font:800 min(7.5vw,16.3vh)/.98 Arial, sans-serif;margin:.24em 0 .23em;letter-
 @media(max-aspect-ratio:1/1){#stage[data-format="play"]::after,#stage[data-format="film"]::after{content:"Turn sideways for a wider view";position:absolute;top:calc(100% + 4vh);width:100%;text-align:center;color:#ced6e0;font-size:12px;letter-spacing:.05em}}
 @media(max-width:410px){#choose button{padding:0 9px;letter-spacing:.08em}#deck{gap:6px}#build{letter-spacing:.08em}}
 </style>
-<div id="sheet"><header id="brand"><svg viewBox="0 0 54 35" fill="currentColor"><path d="M0 0h10l9 18L27 0l8 18L44 0h10L36 35l-9-17-9 17Z"/></svg> WARLORDS OF MARS</header><section><small id="kicker">01  /  IRON ROSE</small><h1 id="title">The Survey</h1><p id="about"></p><div id="choose"><button id="primary"></button><button id="secondary"></button></div></section><footer id="build"><span>MOJULO</span> &nbsp; 04 &nbsp; / &nbsp; BLOOMQUARRY APPROACH</footer></div>
-<div id="tools"><button id="handoff" hidden>Save visit</button><button id="sound">Sound on</button><button id="back" hidden>Pause</button></div>
-<div id="deck" hidden><button id="hold">II</button><span id="clock"></span><input id="track" aria-label="Film position" type="range" min="0" max="80" step=".01" value="0"><button id="take">Pilot ↗</button></div>
+<div id="sheet"><header id="brand"><svg viewBox="0 0 54 35" fill="currentColor"><path d="M0 0h10l9 18L27 0l8 18L44 0h10L36 35l-9-17-9 17Z"/></svg> WARLORDS OF MARS</header><section><small id="kicker">01  /  IRON ROSE</small><h1 id="title">The Survey</h1><p id="about"></p><div id="choose"><button id="primary"></button><button id="secondary"></button></div><div id="explore"><button id="inspect"><svg class="emblem" viewBox="-12 -12 24 24" fill="currentColor" aria-hidden="true"><path transform="rotate(0)" d="M-1.6 -2V-9L0 -11L1.6 -9V-2Z"/><path transform="rotate(120)" d="M-1.6 -2V-9L0 -11L1.6 -9V-2Z"/><path transform="rotate(240)" d="M-1.6 -2V-9L0 -11L1.6 -9V-2Z"/></svg>Inspect Rock Hydra</button><button id="compare"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="5.4"/><path d="M12 0v4m0 16v4M0 12h4m16 0h4M3.5 3.5l3 3m11 11 3 3m-17 0 3-3m11-11 3-3"/></svg>Compare lighting</button></div></section><footer id="build"><span>MOJULO</span> &nbsp; 04 &nbsp; / &nbsp; BLOOMQUARRY APPROACH</footer></div>
+<style>
+#inspect,#compare{display:flex;align-items:center;gap:10px;margin:1.6em 0 0;padding:5px 0;font-size:clamp(10px,.92vw,14px);color:#eed6bc;letter-spacing:.15em}
+#compare:hover,#inspect:hover,#recenter:hover{color:white;text-decoration:underline;text-underline-offset:5px}
+.emblem{color:#ffb769;flex-shrink:0;width:23px;height:23px}
+#rigView{position:absolute;inset:0;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(180deg,#05091487,transparent 18%,transparent 75%,#060911d9 100%)}
+#rigView .caption{margin:4vh 0 0 4vw;display:flex;gap:12px;align-items:center;font-weight:bold;font-size:14px;letter-spacing:.14em;text-transform:uppercase;text-shadow:0 1px 5px #000}
+#rigView .caption small{font-size:10px}
+#rigBar{align-self:center;display:flex;gap:2vw;align-items:center;justify-content:center;padding:9px 12px;margin:0 0 2.4vh;background:#080f19e8;border:1px solid #ffffff35;pointer-events:auto}
+#rigBar span{display:flex;align-items:center;gap:4px}
+#rigBar button{font-size:11px;letter-spacing:.12em;min-height:34px;padding:0 11px}
+#rigBar button[aria-pressed="true"]{background:#ffd19b;color:#301717}
+#rigBar button:hover{background:#eee1d2;color:#230e09}
+#rigBar #phaseLabel{font-size:10px;display:block;text-align:center;min-width:12em;letter-spacing:.13em;text-transform:uppercase;font-weight:bold;color:#ffbd80}
+#inspectTime{width:min(15vw,224px);accent-color:#ffad67;cursor:pointer}
+#stage[data-format="inspect"]{cursor:grab}
+#stage[data-format="inspect"]:active{cursor:grabbing}
+#rigBar #closer,#rigBar #farther{font-size:18px;font-weight:400}
+#cycle{width:10em}
+#rigBar .tip{color:#e5d8ca;font-size:12px;margin-left:4px}
+@media(max-width:1080px){#rigBar .tip{display:none}}
+@media(max-width:920px){#rigBar{flex-wrap:wrap;gap:5px;padding:5px}#rigBar button{font-size:10px;padding:0 6px}#rigBar #phaseLabel{font-size:9px}}
+@media(max-width:728px){#rigBar{max-width:min(390px,96vw)}#rigView .caption small{display:none}#rigView .caption{font-size:11px;gap:6px;margin:2vh 0 0 3vw}#rigBar button{padding:0 5px}#rigBar #phaseLabel{min-width:10em}#inspectTime{width:25vw}}
+@media(max-height:490px){#inspect,#compare{margin-top:5px}#rigView .caption{margin-top:3vh}#rigBar{margin-bottom:1vh}}
+</style>
+<aside id="rigView" hidden>
+ <div class="caption"><svg class="emblem" viewBox="-12 -12 24 24" fill="currentColor" aria-hidden="true"><path transform="rotate(0)" d="M-1.6 -2V-9L0 -11L1.6 -9V-2Z"/><path transform="rotate(120)" d="M-1.6 -2V-9L0 -11L1.6 -9V-2Z"/><path transform="rotate(240)" d="M-1.6 -2V-9L0 -11L1.6 -9V-2Z"/></svg> Rock Hydra <small>Claim Authority</small></div>
+ <div id="rigBar">
+  <span><button id="viewPair">Pair</button><button id="viewGnat">Gnat</button><button id="viewRhino">Rhino</button></span>
+  <span><button id="farther" aria-label="Zoom out">−</button><button id="closer" aria-label="Zoom in">+</button><button id="recenter">Reset view</button></span>
+  <span><button id="cycle">Run cycle</button><input id="inspectTime" type="range" aria-label="Survey and fire cycle" min="0" max="6.3" step=".01" value="0"><output id="phaseLabel">Survey</output></span>
+  <span class="tip">Drag to orbit</span>
+ </div>
+</aside>
+<style>
+#seat{display:flex;align-items:center;justify-content:center;gap:10px;letter-spacing:.115em;font-size:11px;border:1px solid #fff5;padding:7px 10px;background:#060d17c4}
+#seat svg{width:18px;height:16px;color:#a9dcea}
+#seat kbd{font:700 10px Arial,sans-serif;padding:3px 4px;border-radius:2px;border:1px solid #aab4bf78}
+#seat[aria-pressed=true] svg{color:#ffb564}
+#tools.inFlight{top:4.2vh;right:2.15vw;gap:4px}
+#tools.inFlight button{height:30px;padding:4px 9px;color:#edf1f3;border:1px solid #c0d9ee36;background:#0a101bc9;font-size:10px}
+#tools.inFlight #back{font-size:0;letter-spacing:0;min-width:31px}
+#tools.inFlight #back:after{content:"";display:block;width:4px;height:12px;margin:auto;border-left:2px solid currentColor;border-right:2px solid currentColor}
+#tools button:hover{color:#fff;background:#243848;border-color:#f9ae64}
+#stage[data-format=play]~#tools #seat{gap:6px}
+@media(hover:none),(max-width:840px){#seat kbd{display:none}#seat{padding:6px 9px;font-size:9px;gap:6px}#seat svg{width:14px;height:13px}}
+@media(max-width:620px){#tools:not(.inFlight) #seat #angle{display:none}#tools:not(.inFlight) #seat{padding:5px}#tools:not(.inFlight) #seat svg{width:16px;height:14px}}
+@media(max-width:740px){#tools.inFlight button{height:25px;padding:3px 6px;font-size:9px}#tools.inFlight #seat svg{width:13px}}
+@media(min-aspect-ratio:1/1){
+ #stick{height:min(22vh,14vw,115px);width:min(22vh,14vw,115px);left:2vw}
+ #fire{height:min(17vh,12vw,92px);width:min(17vh,12vw,92px);right:2vw}
+ #thrust{height:min(15vh,11vw,74px);width:min(15vh,11vw,74px);right:3vw;bottom:calc(8vh + min(17vh,12vw,92px))}
+ #thumbs button{font-size:clamp(9px,2.45vh,13px)}
+}
+</style>
+<style>
+#explore{display:flex;align-items:center;gap:2.2vw}
+#explore button{letter-spacing:.1em;white-space:nowrap}
+#compare svg,#solar svg{color:#ffb769;width:18px;height:18px;flex-shrink:0}
+#solar{display:flex;align-items:center;gap:9px;justify-content:center;font-size:11px;letter-spacing:.115em;padding:7px 10px;border:1px solid #fff5;background:#060d17c4}
+#solar kbd{font:700 10px Arial,sans-serif;padding:3px 4px;border-radius:2px;border:1px solid #aab4bf78}
+#tools.inFlight #solar{padding-inline:7px}
+#tools.inFlight #solar svg{width:16px;height:16px}
+#tools.inFlight #solar :is(span,kbd){display:none}
+#study{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:4.4vh 0 4vh;pointer-events:none;background:linear-gradient(180deg,#04091492,transparent 20%,transparent 77%,#040914ab)}
+#study button{pointer-events:auto}
+#studyStrip{margin-left:3vw;align-self:flex-start;display:flex;align-items:center;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;background:#060d17c9;border:1px solid #fff4}
+#studyStrip span{min-width:13.5em;text-align:center}
+#studyStrip button{font-size:19px;padding:3px 11px 4px;height:33px;color:#ffc183}
+#studyStrip button:hover{background:#3e4655}
+#options{background:#060d17ec;display:flex;gap:4px;padding:5px;border:1px solid #fff5;pointer-events:auto}
+#options button{height:40px;min-width:11.1em;font-size:clamp(10px,1vw,14px);letter-spacing:.1em;color:#dfebf1}
+#options button:hover{background:#203144}
+#options button[aria-pressed=true],#tools #pilotLight{background:#ffbc73;color:#1c1713}
+#tools #pilotLight{padding:11px 14px;font-size:11px}
+@media(hover:none),(max-width:920px){
+ #solar kbd{display:none}#solar{font-size:9px;padding:6px 9px;gap:6px}#solar svg{width:14px;height:13px}
+ #explore button{font-size:9px;gap:6px}#explore svg{width:17px;height:17px}
+}
+@media(max-width:740px),(max-height:500px){
+ #study{padding:3vh 0 2vh}#studyStrip{font-size:10px}#studyStrip button{height:25px;font-size:14px;padding:2px 8px}
+ #tools #pilotLight{font-size:9px;padding:8px}
+ #tools.inFlight #solar svg{width:13px;height:13px}
+ #options button{height:30px;min-width:10.4em;font-size:9px}#options{gap:2px;padding:3px}
+}
+@media(max-width:720px){#solar span{display:none}#tools:not(.inFlight) #solar{padding:6px}}
+@media(max-width:550px) and (max-aspect-ratio:1/1){
+ #study{top:calc(50% - 34vw - 58px);bottom:calc(50% - 34vw - 93px);padding:0}
+ #options{display:grid;grid-template-columns:1fr 1fr}
+ #options button{height:35px;min-width:40vw}
+ #studyStrip{position:absolute;left:50%;top:18px;transform:translateX(-50%);margin:0}#options{position:absolute;bottom:0}
+ #brand{top:8vh}
+}
+@media(max-width:550px) and (min-aspect-ratio:1/1){#options button{min-width:0;font-size:8px}#studyStrip span{min-width:10em}#studyStrip button{padding:2px 6px}}
+@media(max-width:365px){#explore button{letter-spacing:0;font-size:8px}}
+</style>
+<aside id="study" hidden aria-label="Lighting study">
+ <div id="studyStrip"><button id="shotBefore" aria-label="Previous shot">←</button><span id="shotName" aria-live="polite"></span><button id="shotAfter" aria-label="Next shot">→</button></div>
+ <div id="options" role="group" aria-label="Lighting"></div>
+</aside>
+<div id="tools"><button id="pilotLight" hidden>Pilot →</button><button id="solar" title="Cycle lighting (L)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="5.4"/><path d="M12 0v4m0 16v4M0 12h4m16 0h4M3.5 3.5l3 3m11 11 3 3m-17 0 3-3m11-11 3-3"/></svg><span id="tone"></span><kbd>L</kbd></button><button id="seat" aria-label="Cockpit view" hidden><svg viewBox="0 0 24 20" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M2 15V9a10 9 0 0 1 20 0v6l-4 3H6zM3 8h18M8 9l-2 8M16 9l2 8"/></svg><span id="angle">Chase</span><kbd>V</kbd></button><button id="handoff" hidden>Save visit</button><button id="sound">Sound on</button><button id="back" hidden>Pause</button></div>
+<div id="deck" hidden><button id="hold">II</button><span id="clock"></span><input id="track" aria-label="Film position" type="range" min="0" max="80" step=".01" value="0"><button id="take">Pilot →</button></div>
 <div id="thumbs" hidden><div id="stick"><div id="nub"></div></div><button id="thrust">Boost</button><button id="fire">Fire</button></div>

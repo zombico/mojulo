@@ -10,6 +10,6 @@ for run in main second;do
  when="between(n,$((i*150)),$((i*150+149)))"
  bar="$bar,drawtext=fontfile=$f:text='${shots[i]}':fontsize=24:fontcolor=0xe9f5ef:x=w-tw-25:y=637:enable='$when'"
  done
- ffmpeg -loglevel error -y -i "$run.mp4" -filter_threads 2 -vf "$bar" -threads 4 -preset veryfast -crf 16 -pix_fmt yuv420p -movflags +faststart "/mnt/data/Inheritance-01-$target.mp4"
+ ffmpeg -loglevel error -y -i "$run.mp4" -filter_threads 2 -vf "$bar" -threads 4 -preset veryfast -crf 16 -pix_fmt yuv420p -movflags +faststart "Inheritance-01-$target.mp4"
 done
-ffmpeg -loglevel error -y -i main.mp4 -vf crop=960:540:960:0 -threads 4 -preset veryfast -crf 15 -pix_fmt yuv420p -movflags +faststart /mnt/data/Inheritance-01-River.mp4
+ffmpeg -loglevel error -y -i main.mp4 -vf crop=960:540:960:0 -threads 4 -preset veryfast -crf 15 -pix_fmt yuv420p -movflags +faststart Inheritance-01-River.mp4

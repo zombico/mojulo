@@ -1,5 +1,17 @@
 # 1228b · The Survey
 
+**[Final 1228b test · Warlords on WebGPU](WEBGPU.md)**. The page tries WebGPU first, with WebGL 2 as its fallback. The title screen identifies the active renderer. The same combat Visit can move between them.
+
+[Virtual GPU and terrain](TERRAIN.md) covers the common detail budget and the separate ground, watershed and rendering tests.
+
+See [Light on the ridge](LIGHTING.md) for the lighting study. Select **Compare lighting** on the menu or press L to cycle the light in flight. The default is Copper Rim.
+
+See [Inside the Vanguard](PILOT.md) for the central boost gauge, camera controls, radar and cockpit instruments. Press V or tap the view button to switch at any point during play.
+
+See [Rock Hydra](ROCK-HYDRA.md) for the Claim Authority machines, the inspection camera and the firing cues.
+
+See [Footfall](FOOTFALL.md) for the terrain-aware frames, contact measurements and matching camera takes.
+
 Start with one real-time level. Pilot a Vanguard over a ridge, clear the patrol, stop over the platinum deposit and find the moment the Rhino opens its armour. Return to cover to see the change in course. An 80-second directed version visits the same places.
 
 ## Start here
@@ -10,7 +22,7 @@ From the repository root with Node 24, choose a fresh directory.
 node research/1228b/studio.mjs new ../my-survey
 ```
 
-Open **../my-survey/rev-0001/The-Survey.html** locally in a current WebGL 2 browser. The page carries its own scripts, models, textures, music and effects. No npm install or server is needed. On a keyboard, W A S D or the arrows move, Shift boosts, Space fires the cutter and Esc pauses. Press P during the film to begin piloting at the landing. The controls assist steering and lock onto a visible target.
+Open **../my-survey/rev-0001/The-Survey.html** locally in a current browser with WebGPU or WebGL 2. The page carries its own scripts, models, textures, music and effects. No npm install or server is needed. On a keyboard, W A S D or the arrows move, Shift boosts, Space fires the cutter and Esc pauses. Press P during the film to begin piloting at the landing. The controls assist steering and lock onto a visible target.
 
 Stop in the blue marker for a scan. When the Rhino braces, boost sideways out of the impact circle and keep firing. Press forward after the camera turns to retreat.
 
@@ -57,7 +69,7 @@ The 1228a authoring study asks what the player can learn and act on. Here the wa
 
 The [Earth 05](../virtual-gpu-1228/earth-05) allocator accepts three losses per patch. The live Survey estimates the two potential benefits from projected rock height variation and visible grain. It has no full-detail image oracle. Coarse triangles retain the border vertices of finer neighbours. The same one-metre field always controls movement, ballistics targets and sightlines. Patches near the camera and visible pilots keep their full contact geometry. The remaining in-view patches may keep the base surface for zero extra pages, add shading for one, or draw fine geometry with shading for two. Hidden patches and mandatory work are reported separately. Only optional work draws from the cap. This changes drawing detail, with assets already in memory.
 
-At one 800 × 420 patrol frame, raising the cap from 0 to 26 to 72 selected 32,512, 102,272 and 172,032 corridor triangles. The mission snapshot stayed identical. This is a draw-count check. Hardware timing and human experience remain open. [Earth 06](../virtual-gpu-1228/earth-06) tests pricing past estimates separately.
+At one 800 × 420 patrol frame, raising the cap from 0 to 26 to 72 selected 32,512, 88,320 and 172,032 corridor triangles. The mission snapshot stayed identical. This is a draw-count check. Hardware timing and human experience remain open. [Earth 06](../virtual-gpu-1228/earth-06) tests pricing past estimates separately.
 
 ## How much intent to send
 
@@ -86,6 +98,6 @@ bash research/virtual-gpu-1228/earth-06/check.sh
 
 The first command uses the checkout alone. It exercises the keeper, Gauntlet, material and observer controls, recorded budgets, eight interruption points, a moving pilot, three losses, an edited scan and byte-exact rollback. The second requires Python Playwright and Chromium. It downloads and reopens two visits in separate offline browser processes and verifies the mission with several view budgets. The Earth checks cover native parity on 12 poses and the separately recorded SATI audit. See the [consolidation notes](../../docs/4.0/1228b.md) for dependencies and scope.
 
-To regenerate terrain, copy this folder to scratch, run `bash src/terrain.sh` there, then `python3 check_ground.py`. Linux, GCC C++17 with OpenMP, FFmpeg and ImageMagick convert are needed. Inputs are little-endian. Compare the six outputs in data before adopting them. To record, work in a fresh scratch copy, set FILM to the absolute generated HTML path and BROWSER to a Chromium executable, then run `python3 record.py` followed by `bash mux.sh`. This uses Playwright, NumPy, FFmpeg with libx264 and AAC, and ffprobe. It reuses completed reels. Start a fresh output for a different revision.
+To regenerate terrain, copy this folder to scratch, run `bash src/terrain.sh` there, then `python3 check_ground.py`. Linux, GCC C++17 with OpenMP, FFmpeg and ImageMagick convert are needed. Inputs are little-endian. Compare the eight outputs in data before adopting them. To record, work in a fresh scratch copy, set FILM to the absolute generated HTML path and BROWSER to a Chromium executable, then run `python3 record.py` followed by `bash mux.sh`. This uses Playwright, NumPy, FFmpeg with libx264 and AAC, and ffprobe. It reuses completed reels. Start a fresh output for a different revision.
 
 The Three.js license and repository notices travel in the offline page. The directed flight, original audio, effects and terrain come from the 28 December Survey study. This checkout is a first-level authoring experiment for Warlords. Public npm, plugin and native Studio commands keep their existing behaviour.

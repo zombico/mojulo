@@ -4,12 +4,12 @@ import {frameClips} from '../../../control/lib/graph/assault-frame/clips.js'
 import {MTS} from '../../../control/lib/graph/assault-frame/mts.js'
 import {CAMPAIGN_LEVELS} from '../../../control/lib/graph/gameworld/warlords-campaign.js'
 
-function pack(spec) {
+function pack(spec,castShell=false) {
  let body=frameBody(spec.build,{palette:spec.palette,profile:spec.profile,wear:spec.wear||'used'})
  let {idle,forward,boost,hover,boost_left,boost_right,land}=frameClips(body)
  const bones=body.bones.map(b=>{
    const v=[]
-   for(let f of body.faces.get(b.id)){
+   for(let f of castShell?[]:body.faces.get(b.id)){
      let col=parseInt(f.albedo.slice(1),16)
      let a=f.corners,ns=f.cornerNormals||a.map(()=>f.outNormal)
      let e=a[0],p=a[1].map((t,i)=>t-e[i]),q=a[2].map((t,i)=>t-e[i])
@@ -21,13 +21,14 @@ function pack(spec) {
    }
    return {...b,v}
  })
- return {bones,height:body.height,clips:{idle,forward,boost,hover,boost_left,boost_right,land},thrusters:body.thrusters,mounts:body.mounts}
+ return {bones,leg:body.rig.legs,height:body.height,clips:{idle,forward,boost,hover,boost_left,boost_right,land},thrusters:body.thrusters,mounts:body.mounts}
 }
 
 export function actors(){
  const survey=CAMPAIGN_LEVELS.find(([id])=>id==='survey')[1]
  const hero=pack(survey.airspace.frame)
  const cole=pack(survey.goal.operation.allies[0])
- const rhino=pack(MTS.rhino)
+ const rhino=pack(MTS.rhino,true)
+ rhino.leg={...rhino.leg,outrigger:.934}
  return gzipSync(JSON.stringify({hero,cole,rhino}),{level:8})
 }

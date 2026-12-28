@@ -1,0 +1,40 @@
+<!doctype html><html lang=en><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Low Water · Wick Sound</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#102d37;color:#fff7dc;font:15px system-ui,sans-serif;overflow:hidden;user-select:none}
+#water{display:block;width:100vw;height:100dvh;touch-action:none;cursor:crosshair}
+#loading{position:fixed;inset:0;display:grid;place-items:center;background:#0b2836;z-index:3}
+header{position:absolute;inset:0 0 auto;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;padding:clamp(18px,3vw,52px) 4vw 10vh;background:linear-gradient(#06262de0,#0a273148 52%,transparent);text-shadow:0 1px 4px #0626269c}
+h1{font:normal clamp(40px,4.8vw,82px)/1 Georgia,serif;letter-spacing:-.045em;margin:7px 0 11px}
+small,button,#status,output{font-size:11px;font-weight:650;letter-spacing:.12em;text-transform:uppercase}
+small{color:#ffda96}
+header section{font-size:clamp(13px,1.2vw,17px);max-width:47vw}
+nav{display:flex;pointer-events:auto;gap:6px}
+button,footer{background:#0b2930ed;border:1px solid #e3eac84d;color:#fff9e9;border-radius:4px}
+button{font-family:inherit;cursor:pointer;padding:12px 16px}
+button:hover,button:focus-visible{border-color:#ffe5ac;color:#ffe5ac}
+footer{position:absolute;bottom:max(20px,4.25vh);left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:24px;padding:15px 16px 15px 22px;box-shadow:0 6px 30px #06131638;white-space:nowrap}
+#status{color:#ffdb99;display:block;margin-bottom:4px}
+#info{min-width:257px;font-size:13px;color:#f2efda}
+label{display:flex;flex-direction:column;gap:4px;padding-left:22px;border-left:1px solid #fff3}
+output{display:flex;justify-content:space-between;letter-spacing:.06em}
+input{accent-color:#ffcd83;width:clamp(125px,14vw,235px);cursor:pointer;margin:4px 0}
+#go{color:#123039;background:#ffd694;min-width:144px;padding:15px 18px}
+#go:hover{background:#ffe3ac}
+@media(max-width:760px){
+ footer{width:94%;padding:12px;gap:12px;flex-wrap:wrap;justify-content:space-between}
+ #info{flex:1 1 100%;min-width:0}#status{display:inline;margin-right:8px}
+ label{padding-left:0;border:0;flex:1}input{width:100%}nav{flex-direction:column;gap:4px}
+ button,#go{font-size:10px;padding:10px}#go{min-width:108px}
+ header{padding:22px 4vw}header section{max-width:55vw}
+}
+@media(max-height:510px){header{padding:12px 3vw}h1{font-size:31px;margin:3px 0}header section{font-size:12px}footer{bottom:7px;padding:7px 10px;gap:8px}nav{flex-direction:row}nav button,#go{padding:9px 7px;font-size:9px}#info{font-size:11px;flex:auto;min-width:176px}#status{display:block;font-size:9px}label{padding-left:8px}input{width:100px}}
+</style>
+<canvas id="water" aria-label="Wick Sound. Click the water to steer. Use the tide control to clear shallows."></canvas>
+<header><section><small>Wick Sound &nbsp; / &nbsp; Mail run</small><h1>Low Water</h1>Deliver the post to the lighthouse.</section>
+<nav><button id="sun" title="Change sunlight (L)">Sunlight</button><button id="reset">Restart</button><button id="handoff">Save visit</button></nav></header>
+<footer><div id="info"><span id="status" role="status"></span><span id="advice"></span></div>
+<label><output for="tide">Tide <span id="level"></span></output><input type="range" step=".01" min="0" max="2" id="tide" aria-label="Tide in metres"></label><button id="go">Set course</button></footer>
+<div id="loading">Opening the chart…</div>
+<!--LEVEL-->
+</html>

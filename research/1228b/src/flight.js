@@ -35,6 +35,21 @@ function pathRhino(t){
  return here(-5+10*u,-270+136*u,.15)
 }
 function speed(fn,t){return fn(t+.02).distanceTo(fn(t-.02))*25}
+// Integrate the same trajectory to give both feet a distance phase after a seek.
+const routes=new Map()
+function routeAt(path,t){
+ if(!routes.has(path)){
+   const dist=new Float32Array(4802)
+   let v=path(0)
+   for(let i=1;i<dist.length;i++){
+    const next=path(i/60)
+    dist[i]=dist[i-1]+hypot(next.x-v.x,next.z-v.z);v=next
+   }
+   routes.set(path,dist)
+ }
+ const i=floor(t*60),a=routes.get(path),v=path(t+.01).sub(path(t-.01))
+ return {x:v.x,z:v.z,distance:mix(a[i],a[i+1],t*60-i)}
+}
 function pilot(t){
  let p=pathHero(t)
  let y=.31-.85*ease(t,15.2,17)+.74*ease(t,23,24)-.06*ease(t,29,32)
@@ -73,7 +88,7 @@ function direct(t){
    shotAt(relative(p,-3.43,8.9+5*w,14+3*u),relative(p,-1.43,6.5-6.3*w,-12),50-5*u,-.018)
  }else if(shot===6){
    const v=patrol(1,t)
-   shotAt(V(38-42*u,27-u*1.2,68),relative(v,-3,1,0),23-10*u,.065-.102*u)
+   shotAt(relative(v,-9.75+13.61*u,3.51-4.31*u,12.45-.779*w),relative(v,-.876+.753*u,.13,-.1),25.61-7.26*u,.062-.102*u)
  }else if(shot===7){
    shotAt(relative(p,-4.96,8.7+2.6*w,14.51+u*2),cross(relative(p,1,5.4,0),patrol(0,t),.205),45+2*u,.055*sin(u*PI))
  }else if(shot===8){
@@ -84,7 +99,7 @@ function direct(t){
    let f=u<.6?u/.6:1
    shotAt(V(-22+58*u,11-4*u,-41-u*10),cross(eye,relative(q,4,-1,-1),.27+.13*f-.395*ease(u,.4,.86)),49+7*u,-.059*sin(PI*u))
  }else if(shot===11){
-   shotAt(relative(r,-14+8*u,2.4+u,26),relative(r,0,6.5,0),35-9*u,-.02)
+   shotAt(relative(r,-17+21*u,2.71+.91*u,28.17),relative(r,0,5.93,0),33.3-3.51*u,-.02)
  }else if(shot===12){
    shotAt(relative(p,5,7.1,17.9),cross(eye,centre,.44),43+2*u,.053*sin(PI*u))
  }else if(shot===13){
@@ -103,17 +118,20 @@ function direct(t){
  }
  let a=pilot(t)
  const cq=-.41-.50*ease(t,15.1,17)+1.14*ease(t,22,23.6)-1.8*ease(t,40.6,42.9)+3.14*ease(t,46,51)-2.69*ease(t,56.6,58.6)-2.09*ease(t,59.12,60.19)-3.13*ease(t,66.1,67.7)
- chassis(hero,p,a,t,speed(pathHero,t),p.y-ground(p.x,p.z))
- chassis(cole,q,cq,t+.43,speed(pathCole,t),q.y-ground(q.x,q.z))
+ chassis(hero,p,a,t,speed(pathHero,t),p.y-ground(p.x,p.z),routeAt(pathHero,t))
+ chassis(cole,q,cq,t+.43,speed(pathCole,t),q.y-ground(q.x,q.z),routeAt(pathCole,t))
  if(t>38&&t<53.09){
-   chassis(rhino,r,face(r,p),t,speed(pathRhino,t))
-   if(t>46.4){rhino.pose(r,face(r,p),'land',2*ease(t,46.4,47.8)+3*ease(t,49.6,50.58))
-    let v=rhino.muzzle('backR');flash(v,signal,11*ease(t,46.5,48.28),1.7)
+   if(t<=46.4)chassis(rhino,r,face(r,p),t,speed(pathRhino,t),0,routeAt(pathRhino,t))
+   if(t>46.4){braceRhino(r,face(r,t<49.56?pathHero(48.45):p),t,47.14,48.67,50.1)
+    let v=rhino.muzzle('backR');flash(v,signal,11*ease(t,46.5,48.28)*(1-ease(t,48.67,48.89)),1.7)
    }
  }
  for(let j=0;j<3;j++){
    if(t<droneDeath[j]&&t<39){
-    let v=patrol(j,t);setDrone(j,v,face(v,p),t)
+    let v=patrol(j,t)
+    const cycle=(t*2.5+j*.73)%1,alert=ease(t,30.713+.133*j,31.23+.133*j)
+    const charge=t<31.98?ease(t,31.237,31.98):max(1-ease(cycle,0,.28),ease(cycle,.53,1))
+    setDrone(j,v,face(v,p),t,alert,charge)
     if(t>31.98&&t<droneDeath[j]&&((t*2.5+j*.73)%1)<.28){
       let d=relative(p,7*sin(j*43+floor(t*2.5)*5),0,5)
       ray(v,d,signal,.57);flashAt(d,.35)
@@ -132,7 +150,7 @@ function direct(t){
  if(t>=47.14&&t<50.32){
    let center=pathHero(48.45);ring(center,9+2*sin(17*t),signal,.8)
    if(t>=48.67&&t<49.56){
-    let f=seg(t,48.67,49.56),v=cross(relative(r,1,10,-1),center,f);v.y+=sin(PI*f)*11
+    let f=seg(t,48.67,49.56),v=cross(rhino.muzzle('backR'),center,f);v.y+=sin(PI*f)*11
     flash(v,hot,18,3);beam(v,relative(v,0,1.3,-4),0xffc748,.61)
    }
  }

@@ -1,0 +1,32 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Earth 09 · Watershed fieldbook</title>
+<style>
+*{box-sizing:border-box}body{background:#0e2024;color:#f5efe0;font:16px/1.5 system-ui;margin:auto;max-width:1140px;padding:3vw}header,section{display:flex;gap:24px;align-items:center;justify-content:space-between}header{margin-bottom:2em}h1,h2,p{margin:0 0 .5em}h1{font-size:clamp(26px,4vw,44px);letter-spacing:-.045em}small{font:bold 13px monospace;color:#edc579;letter-spacing:.12em}#view{width:56%;position:relative}img{display:block;width:100%}#pin{position:absolute;border:2px solid ivory;box-shadow:0 0 0 2px #142123;border-radius:100%;width:20px;height:20px;transform:translate(-50%,-50%)}aside{flex:1}output{display:block;font-size:42px;font-weight:650;color:#8bd5bf}button{background:#243d41;border:1px solid #517175;color:#fff;font:inherit;padding:.45em .72em;border-radius:5px;margin:3px 2px;cursor:pointer}button:hover,button.active{background:#91dac3;color:#102125}input[type=range]{width:100%;accent-color:#8bd5bf;margin:1.3em 0}label{display:block;margin:1em 0}article{border-top:1px solid #426064;margin-top:2em;padding-top:2em}svg{width:100%;min-width:320px;margin-top:1em}p{color:#ccdbd7}#note{min-height:5em}b{color:#f5efe0}@media(max-width:730px){section,header{display:block}#view{width:100%}aside{margin-top:20px}}
+</style>
+<header><div><small>EARTH 09 &nbsp; / &nbsp; FIELD STUDY</small><h1>Anatomy of a watershed</h1></div><small>REACH 1555 &nbsp; • &nbsp; NORTH UP</small></header>
+<section><div id=view><img id=map alt="Shaded relief centred near the selected riverbank"><span id=pin></span></div><aside>
+<small>WIDTH OF VIEW</small><output id=width></output><input id=zoom aria-label="Scale level" type=range min=0 max=25 value=0 step=1><div id=buttons></div>
+<label><input type=checkbox id=hold> Freeze detail at 68 metres</label>
+<p id=note></p><small>STATION &nbsp; / &nbsp; 28A6B1B3</small><p>−38,341.412 m east &nbsp; · &nbsp; −35,956.013 m north<br>97.96 m channel width</p>
+</aside></section>
+<article><small>THE BANK TEST &nbsp; / &nbsp; SECTION THROUGH THE RETICLE</small><h2>A raised edge above low ground</h2><p>The samples cross the bank obliquely. Ground rises <b>40.03 cm across 2 mm</b> at the edge. At 100 m along the same transect it falls <b>39.92 m below</b> the local water surface. The dotted line extends that water level for comparison.</p>
+<svg viewBox="0 0 860 277" id=plot></svg><p id=sample></p><input type=range id=probe min=0 max=14 step=1 value=6 aria-label="Survey point along transect">
+</article>
+<article><small>WHAT THE ATLAS SUPPLIES</small><p>All 2,167 declared channel vertices returned water. The prescribed level descends from 1,422.48 m to sea level without an uphill segment. At small scales the bright route is a locator overlay. The finest local atlas grid is 17.09 m. The kernel also calculates the channel analytically between grid points.</p><p>The colour, tree crowns and seeded gravel are illustrative. They do not enter collision or change the measured ground. The SQLite study stores one route and a bank address. These 26 precomputed maps share that address.</p></article>
+<script>
+const data=DATA_HERE,tiles=IMAGES_HERE,$=id=>document.getElementById(id),u=.5+data.bank[0]/data.atlas.span,v=.5-data.bank[1]/data.atlas.span;
+$('pin').style.left=u*100+'%';$('pin').style.top=v*100+'%';
+const stages=[[0,'Atlas'],[4,'Valley'],[8,'Bend'],[12,'Bank'],[16,'Strand'],[20,'Gravel'],[25,'Grains']];
+for(const [j,s] of stages){let b=document.createElement('button');b.textContent=s;b.onclick=()=>{$('zoom').value=j;show()};$('buttons').append(b)}
+function show(){
+let j=+$('zoom').value,w=data.views[j].width,h=$('hold').checked&&j>12;
+$('map').src=tiles[h?12:j];$('map').style.transformOrigin=u*100+'% '+v*100+'%';$('map').style.transform='scale('+(h?2**(j-12):1)+')';$('view').style.overflow='hidden';
+$('width').textContent=w>=1000?+(w/1000).toPrecision(3)+' km':w>=1?+w.toPrecision(3)+' m':w>=.01?+(w*100).toPrecision(3)+' cm':+(w*1000).toPrecision(3)+' mm';
+$('note').textContent=h?'Magnification only. Uncheck to resample at this same address.':j<6?'The line tracks the declared river. The ring marks the bank, one millimetre inland.':j<12?'Watch the main channel open up. The camera retains the same bank address.':'The atlas defines the wet edge. Locally seeded detail supplies the material texture.';
+[...$('buttons').children].forEach((b,i)=>b.classList.toggle('active',stages[i][0]===j))}
+$('zoom').oninput=$('hold').onchange=show;show()
+let a=data.audit.section,X=p=>64+(p.offset+20)*6.3,Y=h=>35+(105-h)*4.5;
+function probe(){let q=a[+$('probe').value],line=a.map(p=>X(p)+','+Y(p.ground)).join(' ');
+$('plot').innerHTML='<path d="M64 242 H820 V'+Y(a.at(-1).ground)+' L'+line.split(' ').reverse().join(' ')+' Z" fill="#4c493d"/><polyline points="'+line+'" fill="none" stroke="#edc579" stroke-width="3"/><path d="M64 '+Y(102.279)+' H820" stroke="#8bd5bf" stroke-width="2" stroke-dasharray="7 5"/><circle cx="'+X(q)+'" cy="'+Y(q.ground)+'" r="6" fill="white"/><g font-size="15" fill="#f5efe0"><text x="64" y="22">River</text><text x="204" y="22">Bank</text><text x="530" y="36" fill="#8bd5bf">Water level · 102.28 m</text><text x="64" y="264">−20 m</text><text x="185" y="264">0</text><text x="770" y="264">100 m</text></g>';
+$('sample').textContent=q.offset+' m from edge  /  Ground '+q.ground.toFixed(4)+' m  /  '+(q.water===null?'Dry':'Water '+q.water.toFixed(4)+' m')}
+$('probe').oninput=probe;probe()
+</script></html>

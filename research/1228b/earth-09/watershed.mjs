@@ -8,7 +8,7 @@
 // The test seed selects the bracket. Other seeds may have no such wet/dry pair.
 // The named route is sampled at vertices. Monotone prescribed water does not
 // establish hydraulic validity. Use audit.section to inspect the bank step.
-import {atlasField,composeAtlas} from '../../../control/lib/graph/terrain/terrain-atlas.js'
+import {atlasField,composeAtlas} from './atlas.mjs'
 import {atlasKernel} from '../../../control/lib/graph/terrain/atlas-kernel.js'
 import {DatabaseSync} from 'node:sqlite'
 import {isMainThread,Worker,workerData} from 'node:worker_threads'

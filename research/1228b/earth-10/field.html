@@ -1,0 +1,31 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Earth 10 · The river that earned its bed</title>
+<style>
+*{box-sizing:border-box}body{background:#102325;color:#f9f2df;font:16px/1.53 system-ui;margin:auto;padding:3vw;max-width:1250px}h1{font-size:clamp(26px,4vw,48px);line-height:1.1;letter-spacing:-.04em;margin:12px 0 24px}small{font:700 14px monospace;color:#f5c67c;letter-spacing:.09em}button{padding:11px 16px;border:1px solid #4d756d;border-radius:5px;background:#183533;color:#eff6ee;cursor:pointer;margin:0 4px 10px 0;font:inherit}button.active,button:hover{background:#a0dfc7;color:#152626}section{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:12px}figure{margin:0;position:relative}img{width:100%;display:block}#line{position:absolute;top:50%;width:100%;border-top:1px solid white;box-shadow:0 1px #1126}#dot{position:absolute;top:50%;border:3px solid #fff;border-radius:50%;box-shadow:0 0 0 2px #1129;transform:translate(-50%,-50%);width:18px;height:18px}p{color:#c4d7cc}svg{width:100%;display:block}input{width:100%;accent-color:#a0dfc7}output{font:bold 19px monospace;color:#9fe6cc}aside{border-top:1px solid #50746d;margin-top:24px;padding-top:18px}h2{margin:.25em 0 .5em}@media(max-width:800px){section{display:block}figure{margin-bottom:20px}}
+</style>
+<small>EARTH 10 &nbsp; / &nbsp; REACH 1555 &nbsp; / &nbsp; 768 M SQUARE</small>
+<h1>The river that earned its bed</h1>
+<nav><button>09 · Prescribed</button><button>10 · Terrain-guided</button><button>10 · Water +1.15 m</button></nav>
+<section><figure><img id=map alt="Plan view with north at top and a west to east transect"><div id=line></div><i id=dot></i></figure>
+<div><small>WEST TO EAST &nbsp; / &nbsp; ELEVATION IN METRES</small><h2 id=title></h2>
+<svg viewBox="0 0 560 245" id=chart></svg>
+<input id=probe type=range min=0 max=768 value=384 aria-label="East offset"><output id=value></output>
+<p id=desc></p><button id=reset>Original station</button><button id=bed>Channel centre</button></div></section>
+<aside><small>READING THE SECTION</small><p>The dashed line shows the other channel's bed. The pin starts at Earth 09’s dry bank. Slide along the white line or click the map to inspect that easting. Moving the pin preserves its location across views.</p>
+<p>At the south edge, the old water level is 99.74 m and the new one is 56.88 m. The two routes would need to be reconciled before joining this reach to adjacent terrain. The higher water view is a connected inundation test on fixed terrain. It does not predict flood timing.</p></aside>
+<script>
+const data=MAP_DATA,$=id=>document.getElementById(id),buttons=[...document.querySelectorAll('nav button')];let m=1;
+function show(){
+ const n=+$('probe').value,a=data[m],X=i=>40+510*i/768,Y=z=>215-(z-50)*3.5
+ $('map').src=a.img;$('dot').style.left=n/768*100+'%';
+ $('title').textContent=['Raised channel','Valley floor','Connected floodplain'][m];
+ $('value').textContent=(n-384)+' m east  /  '+a.h[n].toFixed(2)+' m ground  /  '+(a.s[n]>0?(a.s[n]-a.h[n]).toFixed(2)+' m deep':'dry');
+ $('desc').textContent=['The old river sits above much of the adjacent land. The original station is just west of the water.','The new bed follows lower ground. The original station is dry, 6.50 m above the water level on this section.','Raising the water by 1.15 m connects another '+(a.wet-data[1].wet).toLocaleString()+' one-metre grid samples to the river.'][m]
+ const points=h=>h.map((z,i)=>X(i)+','+Y(z)).join(' ')
+ let html=[60,80,100].map(z=>'<path d="M40 '+Y(z)+'H550" stroke="#405654"/><text x="3" y="'+(Y(z)+5)+'" fill="#bfd0c3">'+z+'</text>').join('')
+ html+='<polygon fill="#584d39" points="40,215 '+points(a.h)+' 550,215"/><polyline fill="none" stroke="#f5c67c" stroke-width="2" points="'+points(a.h)+'"/><polyline fill="none" stroke="#fff" stroke-dasharray="4 4" opacity=".6" points="'+points(data[m?0:1].h)+'"/>'
+ a.s.forEach((z,i)=>{if(z>0)html+='<path stroke="#66cfd5" stroke-width="1.2" d="M'+X(i)+' '+Y(z)+'V'+Y(a.h[i])+'"/>'})
+ $('chart').innerHTML=html+'<circle r="5" fill="white" cx="'+X(n)+'" cy="'+Y(a.h[n])+'"/><g fill="#bfcec8"><text x="40" y="239">−384 m</text><text x="265" y="239">Station</text><text x="489" y="239">384 m</text></g>'
+ buttons.forEach((b,i)=>b.classList.toggle('active',i===m))
+}
+buttons.forEach((b,i)=>b.onclick=()=>{m=i;show()});$('probe').oninput=show;$('reset').onclick=()=>{$('probe').value=384;show()};$('bed').onclick=()=>{$('probe').value=m?220:434;show()};$('map').onclick=e=>{$('probe').value=Math.round(768*e.offsetX/e.target.clientWidth);show()};show()
+</script></html>

@@ -15,4 +15,4 @@ with subprocess.Popen('ffmpeg -loglevel error -i passes.mp4 -f rawvideo -pix_fmt
   im[k][v]=encode(raw.crop((960,0,1920,540)))
  assert p.wait()==0
 assert all(all(a) for a in im)
-Path('/mnt/data/Inheritance-01-Passes.html').write_text(Path('viewer.html').read_text().replace('FRAME_DATA',json.dumps(im)).replace('TIME_DATA',json.dumps(t.round(1).tolist())))
+Path('Inheritance-01-Passes.html').write_text(Path('viewer.html').read_text().replace('FRAME_DATA',json.dumps(im)).replace('TIME_DATA',json.dumps(t.round(1).tolist())))

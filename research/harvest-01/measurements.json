@@ -1,0 +1,58 @@
+[
+  {
+    "hash": "6a361b201b727a42e6fe28284ed05c46806812b846abff261ec3f4a47e3c6d63",
+    "html": 10114334,
+    "data": 10022695,
+    "firstParty": 69119,
+    "byModule": {
+      "visit": 3928,
+      "surfaceBudget": 2093
+    },
+    "shared": 6021,
+    "localAndGlue": 63098,
+    "percent": 8.71
+  },
+  {
+    "hash": "4b7bd67d9a1affb4726a950a9ce4afe546421816716a1d14716ded22973c25f5",
+    "html": 14174464,
+    "data": 13975019,
+    "firstParty": 167530,
+    "byModule": {
+      "visit": 3928,
+      "surfaceBudget": 2093
+    },
+    "shared": 6021,
+    "localAndGlue": 161509,
+    "percent": 3.59
+  },
+  {
+    "hash": "c7a5c7168e2f97f5984bd8865dd4e3d1dfecf8b4495c89d360557cead0856abc",
+    "html": 14177283,
+    "data": 13975019,
+    "firstParty": 170349,
+    "byModule": {
+      "visit": 3928,
+      "surfaceBudget": 2093,
+      "heightField": 2355,
+      "staticSun": 3591
+    },
+    "shared": 11967,
+    "localAndGlue": 158382,
+    "percent": 7.02
+  },
+  {
+    "hash": "5e37e358514923fa8ee523e80437693efe92fb5dfd6e643ebc8d01e1cc17525a",
+    "html": 819411,
+    "data": 770258,
+    "firstParty": 29022,
+    "byModule": {
+      "visit": 3928,
+      "surfaceBudget": 2093,
+      "heightField": 2355,
+      "staticSun": 3591
+    },
+    "shared": 11967,
+    "localAndGlue": 17055,
+    "percent": 41.23
+  }
+]

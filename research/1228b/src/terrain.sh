@@ -1,6 +1,10 @@
 set -euo pipefail
 g++ -O3 -ffast-math -fopenmp -std=c++17 src/rock.cpp -o terrain-bake
 OMP_NUM_THREADS=4 ./terrain-bake
+# Keep the two horizontal components separate, even at sharp seams.
+for layer in ore slope; do
+ ffmpeg -loglevel error -y -f rawvideo -pix_fmt rgb24 -s 3072x3072 -i "$layer.raw" -vf scale=2048:2048:flags=lanczos -pix_fmt yuvj444p -q:v 4 -frames:v 1 data/"$layer.jpg"
+done
 for pair in land:3072x3072 stone:1024x1024 mars:2048x1024; do
  name=${pair%:*}
  quality=2

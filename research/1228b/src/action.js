@@ -23,7 +23,7 @@ function beginScene(t){
  for(let m of [hero,cole,rhino]){m.parent.visible=false;m.pose()}
  for(let d of drones)d.visible=false
  for(let {m,flame,floor} of candles)m.visible=flame.visible=floor.visible=false
- rigs.forEach(({b},i)=>b.material.opacity=.94+.51*sin(4*t+i))
+ rigs.forEach(({b,station})=>{b.material.opacity=.94+.51*sin(4*t);station.material=steel})
  rose.position.set(179-t*2.3,269,-653+t*.52);rose.rotation.set(-.19,-.36,.05)
  stones.rotation.y=t*.00098
 }
@@ -33,8 +33,8 @@ function readyScene(){
  cam.near=h>700?4:h>150?1:.26;cam.updateProjectionMatrix()
 }
 function lens(from,to,f=43,roll=0){
- cam.position.copy(from);cam.fov=f+(cam.aspect<1.47?20*(1.47-cam.aspect):0)
- cam.lookAt(to);cam.rotateZ(roll);cam.updateMatrixWorld();readyScene()
+ composeView(cam,from,to,{fov:f+(cam.aspect<1.47?20*(1.47-cam.aspect):0),roll})
+ readyScene()
 }
 function flashAt(p,intensity=1){
  if(intensity>shared.hotspot.value.w)shared.hotspot.value.set(p.x,p.y,p.z,intensity)
@@ -111,14 +111,68 @@ function relative(p,x,y,z){return p.clone().add(V(x,y,z))}
 function cross(p,q,t){return p.clone().lerp(q,t)}
 function here(x,z,h=0){return site(x,z,h)}
 function fromGround(a,b,u,h=0){return here(mix(a[0],b[0],u),mix(a[1],b[1],u),h)}
-function chassis(m,v,yaw,t,rate=0,alt=0){
+function chassis(m,v,yaw,t,rate=0,alt=0,travel){
  m.parent.visible=true
- let clip=alt>1.65?'hover':abs(rate)>10?'boost':abs(rate)>1?'forward':'idle'
- m.pose(v,yaw,clip,t*(clip==='forward'?6.23:1.52),rate>10?1.58:alt>1.65?1:0)
- if(rate>11&&alt<3.6)spray(v,t,.82,sin(yaw),cos(yaw))
+ const motion=travel||{x:-sin(yaw),z:-cos(yaw)}
+ const dx=motion.x,dz=motion.z,d=max(.001,hypot(dx,dz))
+ const side=(cos(yaw)*dx-sin(yaw)*dz)/d
+ let clip=alt>1.65?'hover':rate>15.1||rate>2.7&&abs(side)>.56?
+   (abs(side)>.56?(side>0?'boost_right':'boost_left'):'boost'):rate>1?'forward':'idle'
+ const stride=1.68*m.scale*(m.leg.L1+m.leg.L2)
+ const history=m.motion,dt=shared.clock.value-(history?.time??-1)
+ const dist=history?hypot(v.x-history.x,v.z-history.z):0
+ const keep=dt>=0&&dt<.25&&dist<10
+ const odometer=motion.distance??(keep?history.distance+dist:0)
+ m.motion={x:v.x,z:v.z,time:shared.clock.value,distance:odometer}
+ const skating=clip.startsWith('boost'),drive={glide:skating?.205:0}
+ const phase=clip==='forward'?(odometer%stride)*8/stride:t*1.52
+ m.pose(v,yaw,clip,phase,skating?1.37:alt>1.65?1:0,drive)
+ if(skating&&alt<2.7){
+   const f=m.state.soles
+   for(const foot of f)wake(foot,t,-dx/d,-dz/d,m.scale,.94-ease(alt,.74,2.8)*.92)
+ }
 }
-function setDrone(i,v,yaw,t){
+function setDrone(i,v,yaw,t,alert=0,charge=0){
  let d=drones[i];d.visible=true;d.position.copy(v);d.rotation.set(.09*sin(t*3),yaw,sin(t*3+i)*.23,'YXZ')
- flash(relative(v,0,0,.66),0xff321b,7,1.6)
+ d.observe(t,alert,charge)
  return d
+}
+
+// Distribution is centred on each pad. Airborne or distant frames pay nothing.
+function wake(f,t,dx,dz,k,intensity){
+ if(intensity<.015||cam.position.distanceToSquared(V(f.x,f.height,f.z))>108*108)return
+ for(let j=0;j<14;j++){
+  const w=(t*1.09+j*.61803)%1,a=2.39996*j
+  const x=f.x+dx*w*11*k+sin(a)*(.45+3.46*w),z=f.z+dz*w*11*k+cos(a)*(.45+3.46*w)
+  puff(site(x,z,.18+w*(1.21+.52*sin(13*j))),k*(.67+6.65*w),j%3?0xad7c64:0xedb684,.42*(1-w)*intensity)
+ }
+}
+function pressure(f,t,k){
+ if(t<0||t>1.51)return
+ for(let j=0;j<20;j++){
+  const w=clamp(t/(.8+.081*(j%9))),a=2.4*j,dist=k*(.75+(1-(1-w)**2)*(1.6+.39*(j%7)))
+  const x=f.x+sin(a)*dist,z=f.z+cos(a)*dist
+  puff(site(x,z,.086+w*(.44+.122*(j%5))),(.63+3.2*w)*k,j%3?0xb08062:0xf3b483,.537*(1-w)*ease(t,0,.11))
+  if(w<.68&&j%2){
+   const p=site(x,z,.055+.92*sin(PI*w/.68)*(.3+(j%4)*.22))
+   beam(p,relative(p,.09*sin(a),-.055,.085*cos(a)),0x805344,.038,.83)
+  }
+ }
+}
+function braceRhino(r,yaw,t,plant,shot,release){
+ const crouch=ease(t,plant-.54,plant+.09),stand=ease(t,release-.23,release+.49)
+ const brace=crouch*(1-stand),q=t-shot
+ const kick=q<0?0:sin(PI*clamp(q/.46)**.59)
+ rhino.parent.visible=true
+ const open=ease(t,plant-.199,plant)*(1-ease(t,release,release+.19))
+ const charge=ease(t,plant,shot)*(1-ease(t,shot,shot+.183))
+ rhino.pose(r,yaw,'land',2*crouch+3*stand,0,{brace,kick,lock:PI,open,charge})
+ for(const [i,f] of rhino.state.soles.entries()){
+   pressure(f,t-plant+.086*i,1.37)
+   pressure(f,q,.77)
+ }
+ if(q>=0&&q<.46){
+   const muzzle=rhino.muzzle('backR'),glare=1-ease(q,.025,.39)
+   flash(muzzle,0xff8543,18,glare*2.6);flashAt(muzzle,glare*.48)
+ }
 }

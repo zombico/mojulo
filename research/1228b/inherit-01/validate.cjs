@@ -1,5 +1,5 @@
 const fs=require('fs'),vm=require('vm'),assert=require('assert')
-const script=fs.readFileSync('/mnt/data/Inheritance-01-Passes.html','utf8').split('<script>')[1].split('</script>')[0]
+const script=fs.readFileSync('Inheritance-01-Passes.html','utf8').split('<script>')[1].split('</script>')[0]
 const make=()=>({style:{},children:[],classList:{toggle(){}},append(b){this.children.push(b)}})
 let n={},document={createElement:make,getElementById:id=>n[id]??=make(),querySelector:()=>make()}
 vm.runInNewContext(script,{document})

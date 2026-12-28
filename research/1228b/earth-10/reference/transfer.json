@@ -1,0 +1,26 @@
+{
+  "seed": "earth09",
+  "station": [
+    -38341.41153002065,
+    -35956.012687927716
+  ],
+  "size_m": 768,
+  "old_ground": 102.67865753173828,
+  "new_ground": 67.34418077957783,
+  "station_wet": false,
+  "old_center_x": 50.0,
+  "new_center_x": -143.01789072749906,
+  "west_x": -197,
+  "surface_at_reach": 59.95130343428398,
+  "inlet": 64.12959528857841,
+  "outlet": 53.72872628934765,
+  "uphill_bed_steps": 0,
+  "wet_components": 1,
+  "local_area_m2": 162577,
+  "wet_cells": 49487,
+  "additional_high_stage_cells": 12154,
+  "added_sediment_max_m": 0.9876820429193955,
+  "hardness_route_shift_m": 1.9309924499526687,
+  "max_bed_rise": -0.0009999999999976694,
+  "bank_max_step_m": 0.11683360672945753
+}
