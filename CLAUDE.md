@@ -2,6 +2,8 @@
 
 For 4.0 research, start with the [consolidated baseline](docs/4.0/MOJULO-4.md).
 
+For 1228b, [start a playable Survey project](research/1228b/README.md) with `node research/1228b/studio.mjs new ../my-survey` from the repository root. Run `node docs/4.0/check.mjs --1228b` on Node 24. No install is required. The published CLI remains separate.
+
 For 1228a, [resume the keeper](research/1228a/README.md) or [test a proposed player choice](research/1228a/gauntlet/README.md). Run `node research/1228a/gauntlet/verify.mjs` with Node 24. These studies use the checkout directly.
 
 For the integrated research replay, run `node docs/4.0/check.mjs --consolidated` after installing the control dependencies. See [CASCADE](research/cascade/README.md) for the playable world and focused tests.

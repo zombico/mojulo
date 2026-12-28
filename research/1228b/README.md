@@ -1,0 +1,75 @@
+# 1228b · The Survey
+
+Start with one real-time level. Pilot a Vanguard over a ridge, clear the patrol, stop over the platinum deposit and find the moment the Rhino opens its armour. Return to cover to see the change in course. An 80-second directed version visits the same places.
+
+## Start here
+
+From the repository root with Node 24, choose a fresh directory.
+
+```sh
+node research/1228b/studio.mjs new ../my-survey
+```
+
+Open **../my-survey/rev-0001/The-Survey.html** locally in a current WebGL 2 browser. The page carries its own scripts, models, textures, music and effects. No npm install or server is needed. On a keyboard, W A S D or the arrows move, Shift boosts, Space fires the cutter and Esc pauses. Press P during the film to begin piloting at the landing. The controls assist steering and lock onto a visible target.
+
+Stop in the blue marker for a scan. When the Rhino braces, boost sideways out of the impact circle and keep firing. Press forward after the camera turns to retreat.
+
+## A creator revises the level
+
+The first project uses [survey.json](survey.json). Use a partial JSON object on creation or revision. Each operation prints the new page path, recipe and hashes. Keep the project directory between sessions. These examples add two seconds to the core reading, then restore the opening version.
+
+```sh
+node research/1228b/studio.mjs inspect ../my-survey
+node research/1228b/studio.mjs revise ../my-survey 1 '{"coreSeconds":4.36,"closingLine":"She can sleep."}'
+node research/1228b/studio.mjs restore ../my-survey 2 1
+```
+
+The first number names the current revision. A stale writer fails. Restore takes a second number for the source revision. It appends a third revision with the original page bytes. All three versions stay playable. Each contains level.json, a receipt and an offline HTML file. Use the commands to edit. Manual changes to an archived recipe or page invalidate its receipt. Keep the whole folder to preserve history. Receipts detect accidental changes and provide no authentication.
+
+| Field | Accepted values | Scope |
+| --- | --- | --- |
+| title, brief, closingLine | 1–16, 1–140, 1–52 characters | Menu, title and final radio caption |
+| coreSeconds | 0.5–12 | Second scan |
+| boostSpeed | 16–60 | Boost travel speed in metres per second |
+| droneHull, rhinoArmour, mortarDamage | 1–48, 10–160, 1–100 | Live combat only |
+| pages | 0–72 | Optional corridor detail for both views |
+
+Only coreSeconds allows fractions. These are authoring ranges. A particular combination can be too hard or too easy. Changing combat numbers affects live play. The recorded camera paths and timed action still belong to the director.
+
+## A player continues a moment
+
+Pause during the mission and choose **Save visit**. Open the downloaded HTML and press Resume. It contains this version of the level and the pilot's state, including a shell in flight, the warning, heat, radio notice, scan progress, positions and armour. It starts paused. The score restarts at the current section and held buttons reset. Open only trusted HTML. A Visit is a running copy, separate from the project history and the native Studio backup.
+
+## Where to work
+
+| Change | Code |
+| --- | --- |
+| Create, edit, inspect, restore or package a level | [studio.mjs](studio.mjs) |
+| Generate the two pilots and Rhino from the [Studio campaign](../../control/lib/graph/gameworld/warlords-campaign.js) | [prepare.mjs](src/prepare.mjs) |
+| Rules, clock, ground, sightlines and Visit data | [mission.mjs](src/mission.mjs) |
+| Directed cameras and radio, player display and controls | [flight.js](src/flight.js), [play.js](src/play.js), [main.js](src/main.js) |
+| Rig, lighting, rock and surface detail | [render.js](src/render.js), [terrain-view.js](src/terrain-view.js), [planner](../../world/render/surface-budget.mjs) |
+| Edit the planet, crater and relief fields | [rock.cpp](src/rock.cpp), [detail.cpp](src/detail.cpp) |
+
+The 1228a authoring study asks what the player can learn and act on. Here the warning, the brace, the impact circle and the firing window matter. The [Visit kit](../../packages/visit/kit) keeps a successor in that same moment. The closing forecast uses a simple lateral displacement estimate of 0.01 m/s over eleven days. Orbital motion is authored.
+
+## What the Virtual GPU controls
+
+The [Earth 05](../virtual-gpu-1228/earth-05) allocator accepts three losses per patch. The live Survey estimates the two potential benefits from projected rock height variation and visible grain. It has no full-detail image oracle. Coarse triangles retain the border vertices of finer neighbours. The same one-metre field always controls movement, ballistics targets and sightlines. Patches near the camera and visible pilots keep their full contact geometry. The remaining in-view patches may keep the base surface for zero extra pages, add shading for one, or draw fine geometry with shading for two. Hidden patches and mandatory work are reported separately. Only optional work draws from the cap. This changes drawing detail, with assets already in memory.
+
+At one 800 × 420 patrol frame, raising the cap from 0 to 26 to 72 selected 32,512, 102,272 and 172,032 corridor triangles. The mission snapshot stayed identical. This is a draw-count check. Hardware timing and human experience remain open. [Earth 06](../virtual-gpu-1228/earth-06) tests pricing past estimates separately.
+
+## Recheck
+
+```sh
+node docs/4.0/check.mjs --1228b
+CHROMIUM=/path/to/chromium python3 research/1228b/browser.py
+bash research/virtual-gpu-1228/earth-05/check.sh
+bash research/virtual-gpu-1228/earth-06/check.sh
+```
+
+The first command uses the checkout alone. It exercises the keeper, Gauntlet, material and observer controls, recorded budgets, eight interruption points, a moving pilot, three losses, an edited scan and byte-exact rollback. The second requires Python Playwright and Chromium. It downloads and reopens two visits in separate offline browser processes and verifies the mission with several view budgets. The Earth checks cover native parity on 12 poses and the separately recorded SATI audit. See the [consolidation notes](../../docs/4.0/1228b.md) for dependencies and scope.
+
+To regenerate terrain, copy this folder to scratch, run `bash src/terrain.sh` there, then `python3 check_ground.py`. Linux, GCC C++17 with OpenMP, FFmpeg and ImageMagick convert are needed. Inputs are little-endian. Compare the six outputs in data before adopting them. To record, work in a fresh scratch copy, set FILM to the absolute generated HTML path and BROWSER to a Chromium executable, then run `python3 record.py` followed by `bash mux.sh`. This uses Playwright, NumPy, FFmpeg with libx264 and AAC, and ffprobe. It reuses completed reels. Start a fresh output for a different revision.
+
+The Three.js license and repository notices travel in the offline page. The directed flight, original audio, effects and terrain come from the 28 December Survey study. This checkout is a first-level authoring experiment for Warlords. Public npm, plugin and native Studio commands keep their existing behaviour.

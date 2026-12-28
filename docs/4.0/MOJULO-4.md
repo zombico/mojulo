@@ -10,6 +10,12 @@ In [the 1228a authoring study](../../research/1228a/gauntlet/README.md), start w
 
 Carry the chosen causal relationship in the World Seed. Keep a Catapult question optional and retain independent probes with the creator. The six Cosmos Cube facets are prompts for finding consequential omissions. The game's existing state and rules remain authoritative during play. See [the keeper handoff](../../research/1228a/README.md) for a running example of a commitment that survives a rule edit.
 
+## 1228b · A playable first level
+
+A creator can [launch The Survey, revise the encounter and restore the original](../../research/1228b/README.md). A player can carry a live shot through two offline browser visits. The simulation owns the ground and the effects of a shot. The [Virtual GPU](../../research/virtual-gpu-1228/README.md) changes visible detail within a view budget. A shot in flight must still reach the same point if the budget changes.
+
+Run `node docs/4.0/check.mjs --1228b` on Node 24 in a clean checkout. This covers the prior authoring checks, adaptive surface choices, the recorded Earth 05 and 06 ledgers, three city views, contact, mission and revision checks. Use the browser and native commands in the study for visual and cross-language checks. This is a research entry point for one level. The 3.3 package and its public tool routing are unchanged.
+
 ## Explainer Registry · 27 December 2026
 
 Use **Conceptual Register** for the high-level account of how a situation is organized and what the intelligence can do with it. Preserve the original ask (SK1, “This”), the consequential relationships, the world revision and the limits of the evidence across all three registers.

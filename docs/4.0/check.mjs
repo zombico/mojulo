@@ -17,13 +17,24 @@ function run(dir, command, ...args) {
 }
 
 const node = process.execPath
-// Standalone authoring checks need only Node. Also include them in the integrated replay.
-if (process.argv.includes('--gauntlet') || process.argv.includes('--consolidated')) {
+// These focused checks run directly from an uninstalled Node 24 checkout.
+const consolidated = process.argv.includes('--consolidated')
+const b = process.argv.includes('--1228b')
+const authoring = process.argv.includes('--gauntlet')
+if (authoring || b || consolidated) {
   run('research/1228a/', node, 'verify.mjs')
   run('research/1228a/gauntlet/', node, 'verify.mjs')
   console.log('Keeper continuity and playable choices verified.')
 }
-if (process.argv.includes('--gauntlet') && !process.argv.includes('--consolidated')) process.exit(0)
+if (b || consolidated) {
+  run('world/render/', node, 'surface-budget.test.mjs')
+  run('research/virtual-gpu-1228/', node, 'check.mjs')
+  run('research/virtual-gpu-1228/', node, 'merit-check.mjs')
+  run('research/virtual-gpu-1228/', node, 'verify-1228b.mjs')
+  run('research/1228b/', node, 'verify.mjs')
+  console.log('1228b authoring, view budget, mission and revision checks passed.')
+}
+if ((authoring || b) && !consolidated) process.exit(0)
 
 run('docs/forward-context/isa/', node, '--test', 'conformance.test.mjs')
 run('docs/world-alpha1/', node, 'replay.mjs')

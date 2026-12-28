@@ -1,0 +1,104 @@
+constexpr int P=40,NX=W/P,NY=H/P,M=NX*NY,L=W*H,F=168;
+RGB low[L],lightOnly[L],refRGB[L],smart[L],mapRGB[L];
+float oldZ[L],newZ[L],chosenZ[L];
+struct Trial{float e[3]={};};
+int prevMode[M],mode[M];
+float loss(RGB a,RGB b){return (sq(a.r-b.r)+sq(a.g-b.g)+sq(a.b-b.b))/3.f;}
+int idx(int m,int i,int j){return (m/NX*P+j)*W+m%NX*P+i;}
+bool pilot(int x,int y){return x%10==5&&y%10==5;}
+void decide(const Trial* sampleLoss,int* action,int budget,int* history){
+ static float dp[M+1][740];static int choice[M+1][740];
+ fill(dp[0],dp[0]+budget+1,1e20f);dp[0][0]=0;
+ for(int i=0;i<M;i++)for(int b=0;b<=budget;b++){
+ float best=1e25;
+ for(int m=0;m<=min(2,b);m++){
+ float x=dp[i][b-m]+sampleLoss[i].e[m]+(history[i]>=0&&history[i]!=m?22.f:0.f);
+ if(x<best){best=x;choice[i+1][b]=m;}}
+ dp[i+1][b]=best;}
+ int b=budget;for(int i=M-1;i>=0;i--){b-=action[i]=choice[i+1][b];}assert(!b);}
+void candidates(int k,float t,bool alt){
+ altNow=alt;richer=false;render(k,t,other,1,true);
+ memcpy(oldZ,depths,sizeof depths);memcpy(img,other,sizeof img);
+ surface(k,other,alt,1);plants(k,other,1,alt);memcpy(low,other,sizeof low);
+ memcpy(other,img,sizeof img);fine(k,alt);plants(k,other,1,alt);memcpy(lightOnly,other,sizeof lightOnly);
+ richer=true;render(k,t,other,1,true);richer=false;fine(k,alt);woody(k,alt);
+ memcpy(refRGB,other,sizeof refRGB);memcpy(newZ,dist0,sizeof newZ);
+}
+#include "feather"
+int age[M],fresh[M],before[M],oracle[M],oldFresh[M],first[M],refresh[M];
+Trial cached[M],truth[M];
+RGB anchor[M][16];
+float remembered[M],priority[M];
+int investigate(int j){
+ vector<int> rank;int n=0;
+ for(int m=0;m<M;m++){
+ int h=0;float diff=0;
+ for(int y=5;y<P;y+=10)for(int x=5;x<P;x+=10)
+ diff+=loss(low[idx(m,x,y)],anchor[m][h++])/16;
+ float movement=abs(push-remembered[m]);
+ priority[m]=sqrtf(diff)+age[m]*2.0f+movement*460;
+ rank.push_back(m);n+=priority[m]>21;}
+ sort(rank.begin(),rank.end(),[](int a,int b){return priority[a]==priority[b]?a<b:priority[a]>priority[b];});
+ int ask=j==0?M:min(480,((max(48,n)+3)/4)*4);
+ fill(refresh,refresh+M,0);
+ for(int i=0;i<ask;i++)refresh[rank[i]]=1;
+ for(int m=0;m<M;m++){
+ if(!refresh[m]){age[m]++;continue;}
+ age[m]=0;remembered[m]=push;cached[m]=truth[m];
+ int h=0;for(int y=5;y<P;y+=10)for(int x=5;x<P;x+=10)anchor[m][h++]=low[idx(m,x,y)];}
+ return ask;
+}
+struct Result{double mse,z;};
+Result evaluate(int* decisions,RGB*out){
+ copy(decisions,decisions+M,mode);
+ double e=0,z=0;
+ #pragma omp parallel for reduction(+:e,z)
+ for(int y=0;y<H;y++)for(int x=0;x<W;x++){
+ int l=y*W+x;float w[3]={};weights(x,y,w);
+ RGB c=composite(l,w);if(out)out[l]=c;
+ if(pilot(x,y))continue;
+ e+=loss(c,refRGB[l]);z+=fabs((w[2]>=.5f?newZ[l]:oldZ[l])-newZ[l]);}
+ return {e/912384.,z/912384.};}
+void emit(int k,int j,ofstream&log,ofstream&trace,ofstream&table){
+ for(int m=0;m<M;m++){
+ truth[m]=Trial{};
+ for(int y=5;y<P;y+=10)for(int x=5;x<P;x+=10){
+ int l=idx(m,x,y);truth[m].e[0]+=loss(low[l],refRGB[l])/16;truth[m].e[1]+=loss(lightOnly[l],refRGB[l])/16;}}
+ table.write((char*)truth,sizeof truth);
+ int ask=investigate(j),book=j?12:0,budget=720-ask/4-book;
+ decide(truth,before,576,oldFresh);
+ decide(cached,fresh,budget,prevMode);
+ decide(truth,oracle,budget,prevMode);
+ if(!j)copy(before,before+M,first);
+ int repeat=0,same=0,disagree=0,flip=0,oldest=0,prices=0;
+ for(int i=0;i<M;i++){
+ prices+=fresh[i];oldest=max(oldest,age[i]);
+ repeat+=fresh[i]==prevMode[i];same+=!refresh[i]&&fresh[i]==prevMode[i];
+ disagree+=!refresh[i]&&fresh[i]!=oracle[i];flip+=fresh[i]!=oracle[i];
+ trace<<char('0'+fresh[i]+refresh[i]*3);}
+ trace<<'\n';
+ assert(prices+book+ask/4==720&&accumulate(before,before+M,0)==576);
+ auto a=evaluate(before,img),b=evaluate(fresh,smart),c=evaluate(oracle,nullptr),d=evaluate(first,nullptr);
+ log<<k+1<<","<<j<<","<<ask<<","<<book<<","<<budget<<","<<repeat<<","<<same<<","<<disagree<<","<<flip<<","<<oldest<<","<<a.mse<<","<<b.mse<<","<<c.mse<<","<<d.mse<<","<<a.z<<","<<b.z<<endl;
+ if(j==96||j==120){
+ string key=to_string(k)+(j==120?"change":"");
+ still(key+"a",img);still(key+"b",smart);still(key+"d",refRGB);}
+ static RGB screen[H+24][W*2];
+ for(int y=0;y<H;y++){memcpy(screen[y],img+y*W,W*3);memcpy(screen[y]+W,smart+y*W,W*3);}
+ for(int y=H;y<H+24;y++)for(int x=0;x<W;x++){
+ screen[y][x]=RGB{244,174,80};screen[y][x+W]=x*M<ask*W?RGB{244,174,80}:RGB{44,185,166};}
+ if(fwrite(screen,1,sizeof screen,stdout)!=sizeof screen)exit(3);
+ copy(fresh,fresh+M,prevMode);copy(before,before+M,oldFresh);
+}
+int main(){
+ omp_set_num_threads(5);prepare();ofstream log("audit.csv"),trace("states.txt"),table("pilots.bin",ios::binary);
+ log<<"site,frame,asked,tracking,render,unchanged,inherited_unchanged,stale_disagree,all_disagree,oldest,fresh_mse,sati_mse,oracle_mse,frozen_mse,fresh_depth,sati_depth\n";
+ for(int k=0;k<6;k++){
+ push=0;build(k);shade(k,false);sort(seeds.begin(),seeds.end(),[](auto &a,auto &b){return a.z>b.z;});
+ float t=(k==5?114.f:62.f)/119.f;render(k,t,img);rangeAt[k]=hit;
+ fill(prevMode,prevMode+M,-1);fill(oldFresh,oldFresh+M,-1);
+ for(int j=0;j<F;j++){
+ bool alt=j>=120&&j<144;if(j==120||j==144)shade(k,alt);
+ push=.67f+.33f*sm(j/116.f);clockT=min(j,119)/30.f;
+ candidates(k,t,alt);emit(k,j,log,trace,table);
+ if(j%40==0)cerr<<k<<" "<<j<<endl;}}}

@@ -18,7 +18,10 @@ with sync_playwright() as pw:
    p.on('pageerror',lambda e:errors.append(str(e)[:320]))
    p.add_init_script('window.requestAnimationFrame=f=>{window.once=f;return 0}')
    p.goto(P('Kurotani-04E.html').resolve().as_uri())
+   # The page uses top-level await for its modules. A load event can precede the renderer.
+   p.wait_for_function("!!window.study || document.getElementById('boot').innerText.includes('WebGL 2 required')",polling=75,timeout=20000)
    if errors:raise RuntimeError(errors)
+   if not p.evaluate('!!window.study'):raise RuntimeError(p.locator('#boot').inner_text())
    p.evaluate(P('check.js').read_text())
    if not movie:P('audit.json').write_text(json.dumps(p.evaluate('audit()'),indent=2))
    for i,k,j in left[:4]:

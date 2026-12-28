@@ -1,0 +1,30 @@
+int main(){
+ omp_set_num_threads(3);prepare();ifstream in("pilots.bin",ios::binary);ifstream tr("states.txt");
+ ofstream out("prices.csv");out<<"site,frame,probe_sixteenths,asked,fresh_pages,sati_pages,fresh_mse,sati_mse\n";
+ constexpr int rates[]={0,1,2,4};int hx[4][M],hy[4][M],m1[M],m2[M];
+ for(int k=0;k<6;k++){
+ for(int i=0;i<4;i++){fill(hx[i],hx[i]+M,-1);fill(hy[i],hy[i]+M,-1);}
+ push=0;build(k);shade(k,false);sort(seeds.begin(),seeds.end(),[](auto &a,auto &b){return a.z>b.z;});
+ float t=(k==5?114.f:62.f)/119.f;render(k,t,img);rangeAt[k]=hit;
+ for(int j=0;j<F;j++){
+ string row;
+ for(int wait=0;wait<300&&tr.rdbuf()->in_avail()<M+1&&tr.tellg()>=0;wait++){
+ auto pos=tr.tellg();tr.seekg(0,ios::end);auto delta=tr.tellg()-pos;tr.seekg(pos);
+ if(delta>=M+1)break;
+ this_thread::sleep_for(chrono::seconds(1));}
+ tr>>row;assert(row.size()==M);in.read((char*)truth,sizeof truth);assert(in);
+ int ask=0;for(int m=0;m<M;m++)if(row[m]>='3'){cached[m]=truth[m];ask++;}
+ bool sample=j==12||j==36||j==60||j==84||j==108||j==120||j==124||j==144||j==148;
+ if(j==120||j==144)shade(k,j==120);
+ if(sample){push=.67f+.33f*sm(j/116.f);clockT=min(j,119)/30.f;candidates(k,t,j>=120&&j<144);}
+ for(int i=0;i<4;i++){
+ int p=rates[i],a=720-p*M/16,b=720-(j?12:0)-(p*ask+15)/16;
+ decide(truth,m1,a,hx[i]);decide(cached,m2,b,hy[i]);
+ copy(m1,m1+M,hx[i]);copy(m2,m2+M,hy[i]);
+ if(p==4)for(int m=0;m<M;m++)assert(m2[m]==(row[m]-'0')%3);
+ if(sample){auto x=evaluate(m1,nullptr),y=evaluate(m2,nullptr);
+ out<<k+1<<","<<j<<","<<p<<","<<ask<<","<<a<<","<<b<<","<<x.mse<<","<<y.mse<<endl;}
+ }
+ }
+ cerr<<"checked "<<k<<endl;
+ }}
