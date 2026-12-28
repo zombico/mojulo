@@ -1,0 +1,50 @@
+[
+  {
+    "id": "501",
+    "d": "R",
+    "world": 1357,
+    "path": "DBCH"
+  },
+  {
+    "id": "502",
+    "d": "V",
+    "world": 1974,
+    "path": "GHCAB"
+  },
+  {
+    "id": "503",
+    "d": "P",
+    "world": 2591,
+    "path": "GIH"
+  },
+  {
+    "id": "504",
+    "d": "S",
+    "world": 3208,
+    "path": "JLCHIB"
+  },
+  {
+    "id": "505",
+    "d": "R",
+    "world": 2738,
+    "path": "DCA"
+  },
+  {
+    "id": "506",
+    "d": "V",
+    "world": 2121,
+    "path": "GHD"
+  },
+  {
+    "id": "507",
+    "d": "P",
+    "world": 1504,
+    "path": "GHIJLC"
+  },
+  {
+    "id": "508",
+    "d": "S",
+    "world": 887,
+    "path": "JLCBH"
+  }
+]

@@ -69,6 +69,8 @@ At one 800 × 420 patrol frame, raising the cap from 0 to 26 to 72 selected 32,5
 
 [Star Platinum 04](star-platinum-04/README.md) calculates a six-stop route, withdraws waypoints and checks which alternative orders still bring the successor to the same destination. Run `node research/1228b/star-platinum-04/verify.mjs` to replay the study.
 
+[Star Platinum 05](star-platinum-05/README.md) withholds every waypoint and updates bearings from observed evidence. Run `node research/1228b/star-platinum-05/verify.mjs` to compare eight submitted rules and eight live journeys with the fixed courses.
+
 ## Recheck
 
 ```sh

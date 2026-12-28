@@ -36,6 +36,7 @@ if (b || consolidated) {
   run('research/1228b/star-platinum-02/', node, 'verify.mjs')
   run('research/1228b/star-platinum-03/', node, 'verify.mjs')
   run('research/1228b/star-platinum-04/', node, 'verify.mjs')
+  run('research/1228b/star-platinum-05/', node, 'verify.mjs')
   console.log('1228b authoring, view budget, mission and revision checks passed.')
 }
 if ((authoring || b) && !consolidated) process.exit(0)

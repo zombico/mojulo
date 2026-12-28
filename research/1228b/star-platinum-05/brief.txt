@@ -1,0 +1,20 @@
+Design your own deterministic navigation rule for one passenger. The passenger will encounter four duties in separate journeys. Write one ES module with exactly this export
+
+export function choose({goal,claims,open,path,left,links,moves}) { /* return one move id */ }
+
+Each journey has six gas. A move spends one gas to visit a distinct station, retain its reading, and possibly record one extra relationship when two consecutive visits align. Overlaps work. At six visits you stop. When all six claims are settled you stop automatically. A claim is settled if the evidence fixes its truth OR falsity regardless of unread facts. Aim to settle all six in every world. Among reliable policies, do so earlier and economically. We measure mean claims settled across visits 1 through 6 (carry a completed six forward), and mean gas spent, preferring fewer visits. The unknown facts are independent fair yes/no values. No advance itinerary, hidden rules, world values, oracle access, scoring feedback or test runs.
+
+Each call receives only the current navigation display.
+goal: a short duty description
+claims: six claim titles in order
+open: six booleans, true for unresolved claims
+path: string of previous station IDs, initially empty
+left: gas remaining, including this move
+links: array of [sourceID, destinationID, relationID] for the one-step bonus readings. A relation measured earlier is retained. IDs are opaque single characters.
+moves: array of unvisited alternatives, each {id, delta, gain, angle, safe}
+delta: six conditional probabilities that the next visit newly settles each claim
+gain: sum of delta
+angle: degrees between delta and the open-claim direction, null for zero change
+safe: true if choosing this station still permits a strategy guaranteed to settle all claims within budget under every possible subsequent reading. The strategy itself is unavailable. False remains a legal choice.
+
+The display updates from evidence actually acquired. No hidden station semantics are implied by ID or presentation order. The rule must always return one available id, even in ties or if nothing is safe. Use only local arithmetic and these arguments. No state between calls, input mutation, randomness, imports, external access, clock or loops of unbounded length. Keep the function compact, at most 40 lines. Nothing else in the module. Submit once.
