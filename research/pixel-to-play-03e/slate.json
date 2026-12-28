@@ -1,0 +1,230 @@
+[
+ {
+  "name": "arrival",
+  "powerDelta": null,
+  "bakes": 1,
+  "bakeMs": 128.5,
+  "counts": [
+   26658,
+   46350,
+   56592
+  ],
+  "changed": 2111,
+  "over4": 5,
+  "max": 30,
+  "mean": 0.0169,
+  "ms": [
+   910,
+   753
+  ]
+ },
+ {
+  "name": "rain",
+  "powerDelta": null,
+  "bakes": 1,
+  "bakeMs": 128.5,
+  "counts": [
+   26658,
+   46350,
+   56592
+  ],
+  "changed": 2084,
+  "over4": 4,
+  "max": 21,
+  "mean": 0.0165,
+  "ms": [
+   569,
+   535
+  ]
+ },
+ {
+  "name": "turn",
+  "powerDelta": null,
+  "bakes": 1,
+  "bakeMs": 128.5,
+  "counts": [
+   26751,
+   48048,
+   54801
+  ],
+  "changed": 2035,
+  "over4": 2,
+  "max": 14,
+  "mean": 0.0159,
+  "ms": [
+   551,
+   551
+  ]
+ },
+ {
+  "name": "step",
+  "powerDelta": null,
+  "bakes": 1,
+  "bakeMs": 128.5,
+  "counts": [
+   26367,
+   47891,
+   55342
+  ],
+  "changed": 2118,
+  "over4": 1,
+  "max": 6,
+  "mean": 0.0164,
+  "ms": [
+   540,
+   549
+  ]
+ },
+ {
+  "name": "strike",
+  "powerDelta": null,
+  "bakes": 1,
+  "bakeMs": 128.5,
+  "counts": [
+   26367,
+   47891,
+   55342
+  ],
+  "changed": 2056,
+  "over4": 2,
+  "max": 26,
+  "mean": 0.0162,
+  "ms": [
+   517,
+   509
+  ]
+ },
+ {
+  "name": "fade",
+  "powerDelta": null,
+  "bakes": 1,
+  "bakeMs": 128.5,
+  "counts": [
+   26367,
+   47891,
+   55342
+  ],
+  "changed": 2098,
+  "over4": 3,
+  "max": 31,
+  "mean": 0.0166,
+  "ms": [
+   643,
+   597
+  ]
+ },
+ {
+  "name": "clear",
+  "powerDelta": null,
+  "bakes": 1,
+  "bakeMs": 128.5,
+  "counts": [
+   26367,
+   47891,
+   55342
+  ],
+  "changed": 2084,
+  "over4": 3,
+  "max": 6,
+  "mean": 0.0162,
+  "ms": [
+   572,
+   594
+  ]
+ },
+ {
+  "name": "recover",
+  "powerDelta": null,
+  "bakes": 1,
+  "bakeMs": 128.5,
+  "counts": [
+   26367,
+   47891,
+   55342
+  ],
+  "changed": 2133,
+  "over4": 1,
+  "max": 6,
+  "mean": 0.0165,
+  "ms": [
+   593,
+   595
+  ]
+ },
+ {
+  "name": "dim",
+  "powerDelta": 299697,
+  "bakes": 1,
+  "bakeMs": 128.5,
+  "counts": [
+   26367,
+   47891,
+   55342
+  ],
+  "changed": 335,
+  "over4": 0,
+  "max": 1,
+  "mean": 0.0026,
+  "ms": [
+   539,
+   582
+  ]
+ },
+ {
+  "name": "restore",
+  "powerDelta": 0,
+  "bakes": 1,
+  "bakeMs": 128.5,
+  "counts": [
+   26367,
+   47891,
+   55342
+  ],
+  "changed": 2133,
+  "over4": 1,
+  "max": 6,
+  "mean": 0.0165,
+  "ms": [
+   473,
+   523
+  ]
+ },
+ {
+  "name": "cut",
+  "powerDelta": null,
+  "bakes": 1,
+  "bakeMs": 128.5,
+  "counts": [
+   17333,
+   34619,
+   77648
+  ],
+  "changed": 2544,
+  "over4": 4,
+  "max": 19,
+  "mean": 0.0201,
+  "ms": [
+   595,
+   485
+  ]
+ },
+ {
+  "name": "rest",
+  "powerDelta": null,
+  "bakes": 1,
+  "bakeMs": 128.5,
+  "counts": [
+   17333,
+   34619,
+   77648
+  ],
+  "changed": 2537,
+  "over4": 3,
+  "max": 19,
+  "mean": 0.0199,
+  "ms": [
+   566,
+   500
+  ]
+ }
+]
