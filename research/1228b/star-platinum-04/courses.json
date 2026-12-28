@@ -1,0 +1,130 @@
+{
+  "R": {
+    "route": "DABCGH",
+    "order": [
+      0,
+      3,
+      1,
+      2,
+      4,
+      5
+    ],
+    "patterns": {
+      "free": "......",
+      "static": "......",
+      "live": "......",
+      "one": "D.....",
+      "two": "D..C..",
+      "tail": "....GH",
+      "four": "DABC..",
+      "all": "DABCGH"
+    },
+    "peak": 24.6875,
+    "all": {
+      "n": 60480,
+      "full": 270,
+      "mean": 2.9658792162698413
+    },
+    "sameSet": {
+      "n": 720,
+      "full": 72,
+      "mean": 4.797916666666667
+    }
+  },
+  "V": {
+    "route": "GCHIDB",
+    "order": [
+      0,
+      2,
+      1,
+      3,
+      4,
+      5
+    ],
+    "patterns": {
+      "free": "......",
+      "static": "......",
+      "live": "......",
+      "one": "G.....",
+      "two": "G.H...",
+      "tail": "....DB",
+      "four": "GCHI..",
+      "all": "GCHIDB"
+    },
+    "peak": 24.0625,
+    "all": {
+      "n": 60480,
+      "full": 162,
+      "mean": 2.891364914021164
+    },
+    "sameSet": {
+      "n": 720,
+      "full": 42,
+      "mean": 4.480208333333334
+    }
+  },
+  "P": {
+    "route": "GHIJLC",
+    "order": [
+      2,
+      1,
+      0,
+      3,
+      4,
+      5
+    ],
+    "patterns": {
+      "free": "......",
+      "static": "......",
+      "live": "......",
+      "one": "..I...",
+      "two": ".HI...",
+      "tail": "....LC",
+      "four": "GHIJ..",
+      "all": "GHIJLC"
+    },
+    "peak": 22.875,
+    "all": {
+      "n": 60480,
+      "full": 108,
+      "mean": 3.210032242063492
+    },
+    "sameSet": {
+      "n": 720,
+      "full": 42,
+      "mean": 5.025
+    }
+  },
+  "S": {
+    "route": "JLCBHI",
+    "order": [
+      1,
+      2,
+      0,
+      3,
+      4,
+      5
+    ],
+    "patterns": {
+      "free": "......",
+      "static": "......",
+      "live": "......",
+      "one": ".L....",
+      "two": ".LC...",
+      "tail": "....HI",
+      "four": "JLCB..",
+      "all": "JLCBHI"
+    },
+    "peak": 24.75,
+    "all": {
+      "n": 60480,
+      "full": 30,
+      "mean": 2.793163029100529
+    },
+    "sameSet": {
+      "n": 720,
+      "full": 14,
+      "mean": 4.216666666666667
+    }
+  }
+}

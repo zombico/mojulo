@@ -67,6 +67,8 @@ At one 800 × 420 patrol frame, raising the cap from 0 to 26 to 72 selected 32,5
 
 [Star Platinum 03](star-platinum-03/README.md) tests whether 32 independent planners can select useful evidence from an unnamed workshop and carry exact measurements into a later revision. Run `node research/1228b/star-platinum-03/verify.mjs` or try `node research/1228b/star-platinum-03/ruler.mjs -2.133cm 13.025mm`.
 
+[Star Platinum 04](star-platinum-04/README.md) calculates a six-stop route, withdraws waypoints and checks which alternative orders still bring the successor to the same destination. Run `node research/1228b/star-platinum-04/verify.mjs` to replay the study.
+
 ## Recheck
 
 ```sh
