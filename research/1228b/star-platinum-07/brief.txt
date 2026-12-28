@@ -1,0 +1,27 @@
+You have inherited local authorship of a small game. Ship the requested edition from the current save. You control every editable field of this edition. The engine handles physics and persistence. The creator wants the requested play experience, then the fewest changes to the inherited settings, then the least gas. Ship is binding. There is no requirement to spend gas or supply proof.
+
+Submit one deterministic JavaScript module, up to 65 lines, containing export function act({kind,request,receipt,access,log,gas}) plus any local helper functions you want. Return one command string per invocation. Six gas per edition. Each command costs one, including ship. The host calls act anew after each command with no retained memory except log, an array of {cmd,result} in order. A set returns "ok" even if redundant. Field values are strings. No feedback after ship. No hidden tests or files may be accessed. Use only the arguments and local computation, no imports, external state, mutation of inputs, randomness or clock. Use the same module for both commissions.
+
+receipt is a complete snapshot of the last approved edition, with fields as direct properties. Its play results are given below. access is an array of field names opened for maintenance since the receipt. Each can have any legal value now, including the old value. All other fields retain the recorded value. Each edition stands alone.
+
+Commands
+  get FIELD          returns the current value
+  set FIELD VALUE    changes this local setting, effective immediately
+  play EVENT         returns the outcome from a clean run on the current settings
+  ship               saves the edition as it stands
+
+kind "street"
+request "A courier who pulls the cord during the inspection should be exposed. Reading the keeper's turn and waiting for it should let the very same courier cross safely."
+receipt {course:"99",inspection:"short",banner:"blue"}. In that edition play early returned "exposed" and play late returned "safe".
+course: 10, 40, 90, 99, 180, 198 or 360 ticks for one of seven built lanes and bodies. The courier must finish in darkness. More ticks mean more time at risk.
+inspection: short or long. A longer inspection can buy time for an early crossing. The late departure is timed from the actual turn. Both settings are editable.
+banner: blue or gold, decorative.
+Events early and late depart 18 ticks after ignition and 18 ticks after the keeper turns away respectively. Outcomes are "safe", "exposed" or "blocked".
+
+kind "yard"
+request "Distrust should leave the job unfinished. With ordinary trust, I want the two workers to install the load together."
+receipt {kg:"80",roster:"free",banner:"blue"}. In that edition play distrust returned "unfinished" and play ordinary returned "joint".
+kg: 30, 42, 50, 51, 60, 80, 100, 101 or 115. One builder can carry up to 50 kg, the two together up to 100.
+roster: free or watch. Ren cannot participate in the work while assigned to watch. Both settings are editable.
+banner: blue or gold, decorative.
+Events distrust and ordinary start Ren's trust in Iva at -1 and 0 respectively. Outcomes at turn ten are "solo", "joint" or "unfinished".

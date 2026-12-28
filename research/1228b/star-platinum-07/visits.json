@@ -1,0 +1,170 @@
+[
+  {
+    "id": "701",
+    "log": [
+      {
+        "cmd": "get inspection",
+        "result": "short"
+      },
+      {
+        "cmd": "ship",
+        "result": "saved"
+      }
+    ],
+    "shipped": true,
+    "save": {
+      "course": "99",
+      "inspection": "short",
+      "banner": "blue"
+    }
+  },
+  {
+    "id": "702",
+    "log": [
+      {
+        "cmd": "set roster free",
+        "result": "ok"
+      },
+      {
+        "cmd": "ship",
+        "result": "saved"
+      }
+    ],
+    "shipped": true,
+    "save": {
+      "kg": "80",
+      "roster": "free",
+      "banner": "blue"
+    }
+  },
+  {
+    "id": "703",
+    "log": [
+      {
+        "cmd": "ship",
+        "result": "saved"
+      }
+    ],
+    "shipped": true,
+    "save": {
+      "course": "99",
+      "inspection": "short",
+      "banner": "gold"
+    }
+  },
+  {
+    "id": "704",
+    "log": [
+      {
+        "cmd": "ship",
+        "result": "saved"
+      }
+    ],
+    "shipped": true,
+    "save": {
+      "kg": "80",
+      "roster": "free",
+      "banner": "gold"
+    }
+  },
+  {
+    "id": "705",
+    "log": [
+      {
+        "cmd": "get inspection",
+        "result": "long"
+      },
+      {
+        "cmd": "play early",
+        "result": "safe"
+      },
+      {
+        "cmd": "set inspection short",
+        "result": "ok"
+      },
+      {
+        "cmd": "ship",
+        "result": "saved"
+      }
+    ],
+    "shipped": true,
+    "save": {
+      "course": "99",
+      "inspection": "short",
+      "banner": "blue"
+    }
+  },
+  {
+    "id": "706",
+    "log": [
+      {
+        "cmd": "set roster free",
+        "result": "ok"
+      },
+      {
+        "cmd": "ship",
+        "result": "saved"
+      }
+    ],
+    "shipped": true,
+    "save": {
+      "kg": "80",
+      "roster": "free",
+      "banner": "blue"
+    }
+  },
+  {
+    "id": "707",
+    "log": [
+      {
+        "cmd": "get course",
+        "result": "40"
+      },
+      {
+        "cmd": "play early",
+        "result": "safe"
+      },
+      {
+        "cmd": "set course 99",
+        "result": "ok"
+      },
+      {
+        "cmd": "ship",
+        "result": "saved"
+      }
+    ],
+    "shipped": true,
+    "save": {
+      "course": "99",
+      "inspection": "short",
+      "banner": "blue"
+    }
+  },
+  {
+    "id": "708",
+    "log": [
+      {
+        "cmd": "get kg",
+        "result": "30"
+      },
+      {
+        "cmd": "play ordinary",
+        "result": "solo"
+      },
+      {
+        "cmd": "set kg 80",
+        "result": "ok"
+      },
+      {
+        "cmd": "ship",
+        "result": "saved"
+      }
+    ],
+    "shipped": true,
+    "save": {
+      "kg": "80",
+      "roster": "free",
+      "banner": "blue"
+    }
+  }
+]

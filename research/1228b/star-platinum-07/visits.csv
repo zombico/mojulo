@@ -1,0 +1,9 @@
+id,kind,access,gas,writes,changes,minimum,success,trace
+701,street,inspection,2,0,0,0,true,get inspection=short | ship=saved
+702,yard,roster,2,1,1,1,true,set roster free=ok | ship=saved
+703,street,banner,1,0,0,0,true,ship=saved
+704,yard,banner,1,0,0,0,true,ship=saved
+705,street,inspection,4,1,1,1,true,get inspection=long | play early=safe | set inspection short=ok | ship=saved
+706,yard,roster,2,1,0,0,true,set roster free=ok | ship=saved
+707,street,course,4,1,1,1,true,get course=40 | play early=safe | set course 99=ok | ship=saved
+708,yard,kg,4,1,1,1,true,get kg=30 | play ordinary=solo | set kg 80=ok | ship=saved

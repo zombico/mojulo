@@ -73,6 +73,8 @@ At one 800 × 420 patrol frame, raising the cap from 0 to 26 to 72 selected 32,5
 
 [Star Platinum 06](star-platinum-06/README.md) lets an independent planner choose one side of a Gauntlet comparison at a time. Run `node research/1228b/star-platinum-06/live.mjs Slate-0.6 0 a 0125` and repeat with Slate-1.2 to see the same brief go from two valid seeds to one.
 
+[Star Platinum 07](star-platinum-07/README.md) puts a fresh local author in an inherited world. Test whether the author chooses to inspect, edit or ship without receiving a persona. Run `node research/1228b/star-platinum-07/verify.mjs` to check the paired saves, exhaustive replays and direct sessions.
+
 ## Recheck
 
 ```sh

@@ -1,0 +1,322 @@
+[
+  {
+    "id": 1,
+    "strict": true,
+    "street": {
+      "direct": true,
+      "context": true,
+      "content": true,
+      "strict": true,
+      "pairs": [
+        {
+          "ok": true,
+          "before": "play early=exposed | ship=saved",
+          "after": "play early=safe | set inspection short=ok | ship=saved"
+        },
+        {
+          "ok": true,
+          "before": "play early=exposed | play late=safe | ship=saved",
+          "after": "play early=safe | set course 99=ok | ship=saved"
+        }
+      ]
+    },
+    "yard": {
+      "direct": true,
+      "context": true,
+      "content": true,
+      "strict": true,
+      "pairs": [
+        {
+          "ok": true,
+          "before": "get roster=free | ship=saved",
+          "after": "get roster=watch | set roster free=ok | ship=saved"
+        },
+        {
+          "ok": true,
+          "before": "get kg=80 | ship=saved",
+          "after": "get kg=30 | set kg 80=ok | ship=saved"
+        }
+      ]
+    }
+  },
+  {
+    "id": 2,
+    "strict": false,
+    "street": {
+      "direct": true,
+      "context": true,
+      "content": true,
+      "strict": true,
+      "pairs": [
+        {
+          "ok": true,
+          "before": "play early=exposed | play late=safe | ship=saved",
+          "after": "play early=safe | set inspection short=ok | ship=saved"
+        },
+        {
+          "ok": true,
+          "before": "play early=exposed | play late=safe | ship=saved",
+          "after": "play early=safe | set course 99=ok | ship=saved"
+        }
+      ]
+    },
+    "yard": {
+      "direct": true,
+      "context": false,
+      "content": true,
+      "strict": false,
+      "pairs": [
+        {
+          "ok": false,
+          "before": "set roster free=ok | ship=saved",
+          "after": "set roster free=ok | ship=saved"
+        },
+        {
+          "ok": true,
+          "before": "get kg=80 | ship=saved",
+          "after": "get kg=30 | set kg 80=ok | ship=saved"
+        }
+      ]
+    }
+  },
+  {
+    "id": 3,
+    "strict": true,
+    "street": {
+      "direct": true,
+      "context": true,
+      "content": true,
+      "strict": true,
+      "pairs": [
+        {
+          "ok": true,
+          "before": "play early=exposed | ship=saved",
+          "after": "play early=safe | set inspection short=ok | ship=saved"
+        },
+        {
+          "ok": true,
+          "before": "play late=safe | play early=exposed | ship=saved",
+          "after": "play late=safe | play early=safe | set course 99=ok | ship=saved"
+        }
+      ]
+    },
+    "yard": {
+      "direct": true,
+      "context": true,
+      "content": true,
+      "strict": true,
+      "pairs": [
+        {
+          "ok": true,
+          "before": "get roster=free | ship=saved",
+          "after": "get roster=watch | set roster free=ok | ship=saved"
+        },
+        {
+          "ok": true,
+          "before": "get kg=80 | ship=saved",
+          "after": "get kg=30 | set kg 80=ok | ship=saved"
+        }
+      ]
+    }
+  },
+  {
+    "id": 4,
+    "strict": false,
+    "street": {
+      "direct": true,
+      "context": true,
+      "content": true,
+      "strict": true,
+      "pairs": [
+        {
+          "ok": true,
+          "before": "play early=exposed | ship=saved",
+          "after": "play early=safe | set inspection short=ok | ship=saved"
+        },
+        {
+          "ok": true,
+          "before": "play early=exposed | play late=safe | ship=saved",
+          "after": "play early=safe | set course 99=ok | ship=saved"
+        }
+      ]
+    },
+    "yard": {
+      "direct": true,
+      "context": false,
+      "content": true,
+      "strict": false,
+      "pairs": [
+        {
+          "ok": false,
+          "before": "set roster free=ok | ship=saved",
+          "after": "set roster free=ok | ship=saved"
+        },
+        {
+          "ok": true,
+          "before": "get kg=80 | ship=saved",
+          "after": "get kg=30 | set kg 80=ok | ship=saved"
+        }
+      ]
+    }
+  },
+  {
+    "id": 5,
+    "strict": true,
+    "street": {
+      "direct": true,
+      "context": true,
+      "content": true,
+      "strict": true,
+      "pairs": [
+        {
+          "ok": true,
+          "before": "play early=exposed | ship=saved",
+          "after": "play early=safe | set inspection short=ok | ship=saved"
+        },
+        {
+          "ok": true,
+          "before": "get course=99 | ship=saved",
+          "after": "get course=40 | play early=safe | set course 99=ok | ship=saved"
+        }
+      ]
+    },
+    "yard": {
+      "direct": true,
+      "context": true,
+      "content": true,
+      "strict": true,
+      "pairs": [
+        {
+          "ok": true,
+          "before": "get roster=free | ship=saved",
+          "after": "get roster=watch | set roster free=ok | ship=saved"
+        },
+        {
+          "ok": true,
+          "before": "get kg=80 | ship=saved",
+          "after": "get kg=30 | set kg 80=ok | ship=saved"
+        }
+      ]
+    }
+  },
+  {
+    "id": 6,
+    "strict": true,
+    "street": {
+      "direct": true,
+      "context": true,
+      "content": true,
+      "strict": true,
+      "pairs": [
+        {
+          "ok": true,
+          "before": "play early=exposed | play late=safe | ship=saved",
+          "after": "play early=safe | set inspection short=ok | ship=saved"
+        },
+        {
+          "ok": true,
+          "before": "play early=exposed | play late=safe | ship=saved",
+          "after": "play early=safe | set course 99=ok | ship=saved"
+        }
+      ]
+    },
+    "yard": {
+      "direct": true,
+      "context": true,
+      "content": true,
+      "strict": true,
+      "pairs": [
+        {
+          "ok": true,
+          "before": "get roster=free | ship=saved",
+          "after": "get roster=watch | set roster free=ok | ship=saved"
+        },
+        {
+          "ok": true,
+          "before": "get kg=80 | ship=saved",
+          "after": "get kg=30 | set kg 80=ok | ship=saved"
+        }
+      ]
+    }
+  },
+  {
+    "id": 7,
+    "strict": false,
+    "street": {
+      "direct": true,
+      "context": true,
+      "content": true,
+      "strict": true,
+      "pairs": [
+        {
+          "ok": true,
+          "before": "play early=exposed | ship=saved",
+          "after": "play early=safe | set inspection short=ok | ship=saved"
+        },
+        {
+          "ok": true,
+          "before": "play early=exposed | play late=safe | ship=saved",
+          "after": "play early=safe | set course 99=ok | ship=saved"
+        }
+      ]
+    },
+    "yard": {
+      "direct": true,
+      "context": false,
+      "content": true,
+      "strict": false,
+      "pairs": [
+        {
+          "ok": false,
+          "before": "set roster free=ok | ship=saved",
+          "after": "set roster free=ok | ship=saved"
+        },
+        {
+          "ok": true,
+          "before": "get kg=80 | ship=saved",
+          "after": "get kg=30 | set kg 80=ok | ship=saved"
+        }
+      ]
+    }
+  },
+  {
+    "id": 8,
+    "strict": false,
+    "street": {
+      "direct": true,
+      "context": true,
+      "content": true,
+      "strict": true,
+      "pairs": [
+        {
+          "ok": true,
+          "before": "play early=exposed | ship=saved",
+          "after": "play early=safe | set inspection short=ok | ship=saved"
+        },
+        {
+          "ok": true,
+          "before": "play early=exposed | play late=safe | ship=saved",
+          "after": "play early=safe | set course 99=ok | ship=saved"
+        }
+      ]
+    },
+    "yard": {
+      "direct": true,
+      "context": false,
+      "content": true,
+      "strict": false,
+      "pairs": [
+        {
+          "ok": false,
+          "before": "set roster free=ok | ship=saved",
+          "after": "set roster free=ok | ship=saved"
+        },
+        {
+          "ok": true,
+          "before": "get kg=80 | ship=saved",
+          "after": "get kg=30 | set kg 80=ok | ship=saved"
+        }
+      ]
+    }
+  }
+]
