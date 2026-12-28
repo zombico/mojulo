@@ -1,0 +1,133 @@
+[
+  {
+    "tris": 51838,
+    "draws": 18,
+    "invalid": 0,
+    "joints": [
+      "Pelvis",
+      "Right thigh",
+      "Right knee",
+      "Right sandal",
+      "Left thigh",
+      "Left knee",
+      "Left sandal",
+      "Pleated hakama",
+      "Spine",
+      "Right shoulder",
+      "Right elbow",
+      "Right wrist",
+      "Left shoulder",
+      "Left elbow",
+      "Left wrist",
+      "Sheathed katana",
+      "Windblown scarf",
+      "Neck",
+      "Kasa"
+    ],
+    "articulated": [
+      "Pelvis",
+      "Right thigh",
+      "Right knee",
+      "Right sandal",
+      "Left thigh",
+      "Left knee",
+      "Left sandal",
+      "Spine",
+      "Right shoulder",
+      "Right elbow",
+      "Left shoulder",
+      "Left elbow",
+      "Left wrist",
+      "Neck"
+    ],
+    "drift": [],
+    "neutral": [
+      [
+        -1.1700755988571787,
+        -2.086162353975851e-09,
+        -0.3530834378969061
+      ],
+      [
+        0.8370006416278928,
+        1.8984481580262607,
+        0.36990880604565746
+      ]
+    ],
+    "ready": [
+      [
+        -1.1705064303544912,
+        -2.0861588012621723e-09,
+        -0.37576034828558136
+      ],
+      [
+        0.8059517736724064,
+        1.8551939596045273,
+        0.48733924297706466
+      ]
+    ]
+  },
+  {
+    "tris": 34430,
+    "draws": 17,
+    "invalid": 0,
+    "joints": [
+      "Hips",
+      "Right foot",
+      "Right shin",
+      "Right knee",
+      "Left foot",
+      "Left shin",
+      "Left knee",
+      "Spine",
+      "Right shoulder",
+      "Right elbow",
+      "Right wrist",
+      "Left shoulder",
+      "Left elbow",
+      "Left wrist",
+      "Scarf",
+      "Neck",
+      "Kasa"
+    ],
+    "articulated": [
+      "Hips",
+      "Right shin",
+      "Right knee",
+      "Left shin",
+      "Left knee",
+      "Spine",
+      "Right shoulder",
+      "Right elbow",
+      "Right wrist",
+      "Left shoulder",
+      "Left elbow",
+      "Left wrist",
+      "Neck"
+    ],
+    "drift": [],
+    "neutral": [
+      [
+        -1.3499541398494435,
+        9.059402117372883e-10,
+        -0.49036962662611217
+      ],
+      [
+        0.7814077511780049,
+        1.9005932031429573,
+        0.5110805576261797
+      ]
+    ],
+    "ready": [
+      [
+        -1.1898123306473174,
+        9.059402117372883e-10,
+        -0.6971456896156099
+      ],
+      [
+        0.8423425984350974,
+        1.8992374619334793,
+        0.6123950736990054
+      ]
+    ]
+  }
+]
