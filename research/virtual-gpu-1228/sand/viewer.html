@@ -1,0 +1,50 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Digital Sand 03 · What survives contact?</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#121817;color:#f4eee5;font:15px/1.5 system-ui}main{width:min(95%,1220px);margin:28px auto 70px}h1,h2{font:normal 39px/1.14 Georgia;margin:6px 0 13px}h2{font-size:25px}small,b{color:#f3c891;font-size:11px;letter-spacing:1.7px;text-transform:uppercase}header,.bar,nav{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between}nav{justify-content:flex-start}button{font:inherit;color:#ece8db;background:#212b28;border:1px solid #414e48;cursor:pointer;border-radius:5px;padding:9px 13px}button:hover{border-color:#ddb884}.on{background:#e9c18b;color:#121816;border-color:#e9c18b}#tabs,#stages{margin:14px 0}#tabs button,#stages button{flex:1;white-space:nowrap}#tabs button{padding:4px 4px 8px}#tabs img{aspect-ratio:3.35;object-fit:cover;margin-bottom:6px;border-radius:3px}.pair{display:grid;grid-template-columns:1fr 1fr;gap:4px}img{width:100%;display:block;aspect-ratio:4/3}figure{margin:0;position:relative;background:#202925}figcaption{position:absolute;left:10px;top:10px;padding:5px 10px;background:#080c0de3;color:#fff1d2;border-radius:3px}p{color:#becac2;margin:9px 0 13px}.bar{margin-top:17px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin:20px 0;padding:19px 0;border-block:1px solid #414c46}table{border-collapse:collapse;width:100%}td,th{padding:5px;text-align:right;border-bottom:1px solid #303d37;font-variant-numeric:tabular-nums}th:first-child,td:first-child{text-align:left}th{color:#d5b998;font-weight:500}summary{cursor:pointer;color:#eac28c}#status{font-size:14px;color:#b6cdba}#guide{color:#e7c58f}
+@media(max-width:810px){button{font-size:13px;padding:8px}#tabs button{flex:1 0 29%}.grid{grid-template-columns:1fr;gap:10px}figcaption{position:static;padding:5px;font-size:12px}h1{font-size:28px}h2{font-size:22px}main{margin-top:12px}#stages button{flex:1 0 29%}}
+</style>
+<main><header><div><small>Kurotani • World Tree &nbsp; / &nbsp; Digital Sand 03</small><h1>What survives contact?</h1></div><nav id=lenses></nav></header>
+<p>Try reversing rain and pressure. Compare the two surfaces while the seal is pressed into them, then release it.</p>
+<nav id=tabs></nav>
+<div class=bar><nav id=modes></nav><button id=play>▶ Run sequence</button></div>
+<nav id=stages></nav>
+<div class=pair><figure><img id=a alt="Comparison surface"><figcaption id=ca></figcaption></figure><figure><img id=b alt="Standard event sequence"><figcaption id=cb></figcaption></figure></div>
+<div class=bar><span id=status></span><button id=next>Next moment →</button></div>
+<div class=grid><div><b id=type></b><h2 id=headline></h2><p id=why></p><p id=guide></p></div>
+<div><table><thead><tr><th>World state</th><th>Left</th><th>Right</th></tr></thead><tbody id=facts></tbody></table><p>Values use a 0–1 scale for this model. Retained depth is the part of the impression that will remain once the force is removed.</p></div></div>
+<nav id=roles></nav><p id=read></p>
+<details><summary>What the renderer knows</summary><p>These six procedural materials follow authored rules for one relatively light load. Water separates into surface and absorbed portions. The load changes the current depression. The material can retain a different depth according to the moisture present when the press arrived. This experiment omits the press itself so you can see the surface beneath it.</p><p>The viewer reads an offline export of 288 rendered cases. A shared cache was tested using material identity, revision, moment, light and lens settings and visible state. It could reuse 132 of the 288 requests with no conflicts in these encoded images. That figure counts repeat queries in the test matrix. It is not a hardware benchmark.</p><p>The three readings are interpretations of the same facts. Their observation choices are replayed from Digital Sand 02. No new agents assessed these surfaces. The models are illustrative, with no measured friction, load limits or calibrated physics.</p></details>
+</main><script>
+const {model,index,pictures}=DATA_HERE,$=id=>document.getElementById(id)
+let mat=4,t=2,mode=3,lens=0,role=0,timer
+const names=['Dry reference','No rain','No pressure','Reverse order'], labels=['Dry','Rain','Pressure','Release','Drain','Dry again']
+const urls=pictures.map(data=>URL.createObjectURL(new Blob([Uint8Array.from(atob(data),c=>c.charCodeAt(0))],{type:'image/webp'})))
+function src(id){return urls[id]}
+function row(id,arr,n,fn){
+ let r=$(id);r.replaceChildren()
+ arr.forEach((s,i)=>{let b=document.createElement('button');b.innerHTML=s;b.className=n===i?'on':'';b.setAttribute('aria-pressed',i===n);b.onclick=()=>{stop();fn(i);show()};r.appendChild(b)})
+}
+function show(){
+ let trial=model.trials[mat],p=trial.patch,L=trial.states[model.forks[mode]][mode?t:0],R=trial.states.all[t]
+ let ia=index[[mat,lens,mode,L.at].join('')],ib=index[[mat,lens,0,t].join('')]
+ row('tabs',model.trials.map((x,i)=>'<img alt="" src="'+src(index[i+'000'])+'">'+x.patch.name),mat,i=>mat=i)
+ row('lenses',['20 cm','4.6 cm'],lens,i=>lens=i)
+ row('modes',names,mode,i=>mode=i)
+ row('stages',labels,t,i=>t=i)
+ row('roles',['Painter','Traveller','Tracker'],role,i=>role=i)
+ $('a').src=src(ia);$('b').src=src(ib)
+ $('ca').textContent=mode===3?'Left · Pressure first':'Left · '+names[mode]
+ $('cb').textContent='Right · Rain first'
+ $('status').textContent=ia===ib?'Same encoded picture on both sides':'Visible difference between the two histories'
+ $('facts').innerHTML=Object.entries({skin:'Surface water',pore:'Absorbed water',load:'Applied deformation',depth:'Visible depth',trace:'Retained depth'}).map(([k,n])=>'<tr><td>'+n+'</td><td>'+L[k].toFixed(3)+'</td><td>'+R[k].toFixed(3)+'</td></tr>').join('')
+ $('type').textContent=p.name+'   /   '+labels[t]
+ $('headline').textContent=ia===ib&&L.trace!==R.trace?'Same image, different futures':p.compliance===0?'No dent under this load':p.residual===0?'The weave springs back':'The surface keeps a trace'
+ $('why').textContent=['The grain darkens and the knot remains. This light pressure leaves the timber intact.','Water beads across the mineral veins. The press does not alter their shape.','The surface holds droplets while the green patina stays fixed. No water enters the metal in this recipe.','The weave takes the shape of the seal under pressure and returns to its original profile after release.','The same stamp leaves a deeper mark when the grains are wet at contact. Later rain cannot change the stored depth.','Clay retains a mark even in the dry branch. Pre-wetting makes the retained impression deeper.'][mat]
+ $('guide').textContent=mode===3&&mat>=4?(t===2?'Select Release. The depth currently hidden under the press becomes visible.':t>=3?'Compare retained depth. The present moisture matches on both sides.':'Step forward to Pressure and Release.'):'Try Beach sand with Reverse order, then select Pressure.'
+ $('read').textContent=[R.skin>.2?'The painter can look for glints on droplets and darkening under the wet surface.':R.pore>.1?'The painter can look for darkened fibres or grains after the surface has drained.':'The painter can follow the fixed grain, weave or mineral pattern under the changing relief.', 'The traveller knows how the surface reacted to this press. Friction and load capacity are unmeasured, so this is insufficient to certify footing.',R.load>0?'The tracker cannot read the eventual depth while the seal is pressing down. Wait for release.':R.trace>0?'A lasting pattern records contact. Its depth alone cannot distinguish applied force from earlier moisture.':'A clean surface cannot rule out previous contact. Compare No pressure with the released cloth.'][role]
+}
+function stop(){clearInterval(timer);timer=null;$('play').textContent='▶ Run sequence'}
+$('next').onclick=()=>{stop();t=(t+1)%6;show()}
+$('play').onclick=()=>{if(timer)return stop();t=0;show();$('play').textContent='Pause';timer=setInterval(()=>{t++;show();if(t===5)stop()},1250)}
+show()
+</script></html>
