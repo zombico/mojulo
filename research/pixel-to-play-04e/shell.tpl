@@ -38,7 +38,7 @@ try{
  }
  for(const k of ['before','after','pair'])id(k).onclick=()=>version(k)
  id('wet').oninput=e=>{wet=+e.target.value/100;id('amount').textContent=e.target.value+'%';if(rev)version('after')}
- 
+
  function splitAt(f){
   split=Math.min(.98,Math.max(.02,f));line.style.left=split*100+'%';art.style.clipPath=mode==='wipe'?'inset(0 '+((1-split)*100)+'% 0 0)':'none'
  }

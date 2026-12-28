@@ -1,0 +1,41 @@
+<style>
+body{user-select:none;-webkit-user-select:none;touch-action:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;text-transform:uppercase;font-size:12px;letter-spacing:.15em;font-weight:700}
+button:focus-visible{outline:2px solid #f9bf75;outline-offset:4px}
+button:hover{color:white;border-color:white}
+#sheet{position:absolute;inset:0;display:flex;align-items:center;background:linear-gradient(90deg,rgba(4,9,17,.94),rgba(4,9,17,.73) 25%,transparent 65%),linear-gradient(0deg,#06091250,transparent 33%)}
+#sheet section{margin-left:7vw;margin-top:-2%;width:min(54vw,840px)}
+#brand,#build{position:absolute;left:7vw;top:7vh;display:flex;gap:13px;align-items:center;font-size:clamp(10px,1.03vw,16px);letter-spacing:.26em;font-weight:700}
+#brand svg{width:clamp(28px,3.2vw,51px);color:#ffaf5b}
+small{font-weight:600;font-size:clamp(10px,.98vw,14px);letter-spacing:.23em;color:#ffb26a}
+#kicker{display:flex;gap:15px;align-items:center}
+#kicker:before{content:"";display:block;width:3vw;height:2px;background:#f6a552}
+h1{font:800 min(7.5vw,16.3vh)/.98 Arial, sans-serif;margin:.24em 0 .23em;letter-spacing:-.057em;white-space:nowrap;color:#fbf3de}
+#about{max-width:min(33em,40vw);color:#e8e5de;line-height:1.59;margin:0 0 2.3em;font-size:clamp(13px,1.26vw,21px);text-wrap:pretty}
+#choose{display:flex;gap:11px}
+#choose button{height:clamp(44px,4.18vw,68px);padding:0 1.94em;border:1px solid #dedbc096;background:#050c15a1;display:flex;gap:15px;align-items:center;justify-content:center;font-size:clamp(10px,.94vw,15px);white-space:nowrap}
+#choose button:first-child{background:#ffb564;color:#231a13;border-color:#ffb564}
+#choose button:first-child:after{content:"→";font-size:1.4em;font-weight:400}
+#choose button:hover{background:#fff7e7;color:#12151c}
+#build{top:auto;bottom:6vh;letter-spacing:.16em;font-size:clamp(9px,.8vw,12px);color:#fff9}
+#build span{color:#f7f1dc}
+[hidden]{display:none!important}
+#sound,#back,#handoff{background:#060d17a1;border:1px solid #fff5;padding:10px 14px;letter-spacing:.11em;font-size:11px}
+#tools{position:absolute;right:3vw;top:4.4vh;display:flex;gap:6px;align-items:center;transition:opacity .35s}
+#deck{position:absolute;left:4vw;right:4vw;bottom:3vh;display:flex;align-items:center;gap:14px;transition:opacity .35s;padding:6px 0;text-shadow:0 1px 5px black}
+#deck button{min-width:30px;padding:8px 5px;font-size:11px}#clock{font:12px monospace;white-space:nowrap}#track{accent-color:#ffb564;flex:1;min-width:60px;height:4px}
+#thumbs{position:absolute;inset:0;pointer-events:none}
+#thumbs>*{pointer-events:auto;position:absolute;border:1px solid #fffd;border-radius:100%;background:#07131a58;color:#fff;bottom:6vh;font-size:11px;display:grid;place-items:center}
+#stick{left:4vw;width:108px;height:108px}
+#nub{border-radius:50%;background:#fff9;width:40px;height:40px}
+#fire{right:4vw;width:84px;height:84px} #thrust{right:calc(4vw + 92px);width:68px;height:68px;bottom:14vh}
+#thumbs button:active{background:#da8943bf}
+@media(max-aspect-ratio:1/1){#sheet{background:linear-gradient(0deg,#040911ff 6%,#050915be 47%,transparent 70%)}#sheet section{width:86vw;margin-top:43vh}h1{font-size:13vw}#about{max-width:80vw;font-size:14px}#choose button{padding:0 14px;gap:8px}#brand{top:5vh}#brand svg{width:22px}#brand{letter-spacing:.1em}#tools{top:2vh}#build{bottom:4vh}#sound,#back,#handoff{font-size:9px;padding:7px 9px}}
+@media(max-height:500px){#brand{top:4vh}#build{bottom:3vh}#sheet section{margin-top:5vh;width:62vw}#about{margin-bottom:1em;line-height:1.32;max-width:43vw}#choose button{height:38px;padding:0 13px}#deck{bottom:0}#tools{top:3vh}#sound,#back,#handoff{font-size:9px;padding:7px 9px}}
+@media(max-aspect-ratio:1/1){#stage[data-format="play"]::after,#stage[data-format="film"]::after{content:"Turn sideways for a wider view";position:absolute;top:calc(100% + 4vh);width:100%;text-align:center;color:#ced6e0;font-size:12px;letter-spacing:.05em}}
+@media(max-width:410px){#choose button{padding:0 9px;letter-spacing:.08em}#deck{gap:6px}#build{letter-spacing:.08em}}
+</style>
+<div id="sheet"><header id="brand"><svg viewBox="0 0 54 35" fill="currentColor"><path d="M0 0h10l9 18L27 0l8 18L44 0h10L36 35l-9-17-9 17Z"/></svg> WARLORDS OF MARS</header><section><small id="kicker">01  /  IRON ROSE</small><h1 id="title">The Survey</h1><p id="about"></p><div id="choose"><button id="primary"></button><button id="secondary"></button></div></section><footer id="build"><span>MOJULO</span> &nbsp; 04 &nbsp; / &nbsp; BLOOMQUARRY APPROACH</footer></div>
+<div id="tools"><button id="handoff" hidden>Save visit</button><button id="sound">Sound on</button><button id="back" hidden>Pause</button></div>
+<div id="deck" hidden><button id="hold">II</button><span id="clock"></span><input id="track" aria-label="Film position" type="range" min="0" max="80" step=".01" value="0"><button id="take">Pilot ↗</button></div>
+<div id="thumbs" hidden><div id="stick"><div id="nub"></div></div><button id="thrust">Boost</button><button id="fire">Fire</button></div>

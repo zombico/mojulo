@@ -1,0 +1,3 @@
+data/*.bin binary
+data/*.jpg binary
+data/*.mp3 binary

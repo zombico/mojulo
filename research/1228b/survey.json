@@ -1,0 +1,11 @@
+{
+  "title": "The Survey",
+  "brief": "An asteroid will hit Bloomquarry in eleven days. Find solid ground for two engines and change its course.",
+  "closingLine": "Let her sleep.",
+  "coreSeconds": 2.36,
+  "boostSpeed": 37,
+  "droneHull": 14,
+  "rhinoArmour": 65,
+  "mortarDamage": 53,
+  "pages": 26
+}
