@@ -1,0 +1,270 @@
+[
+  {
+    "tris": 64930,
+    "draws": 18,
+    "invalid": 0,
+    "joints": [
+      "Pelvis",
+      "Right thigh",
+      "Right knee",
+      "Right sandal",
+      "Left thigh",
+      "Left knee",
+      "Left sandal",
+      "Pleated hakama",
+      "Spine",
+      "Right shoulder",
+      "Right elbow",
+      "Right wrist",
+      "Left shoulder",
+      "Left elbow",
+      "Left wrist",
+      "Sheathed katana",
+      "Windblown scarf",
+      "Neck",
+      "Kasa"
+    ],
+    "articulated": [
+      "Pelvis",
+      "Right thigh",
+      "Right knee",
+      "Right sandal",
+      "Left thigh",
+      "Left knee",
+      "Left sandal",
+      "Spine",
+      "Right shoulder",
+      "Right elbow",
+      "Left shoulder",
+      "Left elbow",
+      "Left wrist",
+      "Neck"
+    ],
+    "drift": [],
+    "neutral": [
+      [
+        -1.0628026729930875,
+        -2.086162353975851e-09,
+        -0.3592875681442962
+      ],
+      [
+        0.8370006416278928,
+        1.8995855959109562,
+        0.3773510195116714
+      ]
+    ],
+    "ready": [
+      [
+        -1.052515650572282,
+        -2.0861588012621723e-09,
+        -0.393320561455603
+      ],
+      [
+        0.8059517736724064,
+        1.8570500848558051,
+        0.48796772059780835
+      ]
+    ]
+  },
+  {
+    "tris": 64930,
+    "draws": 18,
+    "invalid": 0,
+    "joints": [
+      "Pelvis",
+      "Right thigh",
+      "Right knee",
+      "Right sandal",
+      "Left thigh",
+      "Left knee",
+      "Left sandal",
+      "Pleated hakama",
+      "Spine",
+      "Right shoulder",
+      "Right elbow",
+      "Right wrist",
+      "Left shoulder",
+      "Left elbow",
+      "Left wrist",
+      "Sheathed katana",
+      "Windblown scarf",
+      "Neck",
+      "Kasa"
+    ],
+    "articulated": [
+      "Pelvis",
+      "Right thigh",
+      "Right knee",
+      "Right sandal",
+      "Left thigh",
+      "Left knee",
+      "Left sandal",
+      "Spine",
+      "Right shoulder",
+      "Right elbow",
+      "Left shoulder",
+      "Left elbow",
+      "Left wrist",
+      "Neck"
+    ],
+    "drift": [],
+    "neutral": [
+      [
+        -1.0628026729930875,
+        -2.086162353975851e-09,
+        -0.3592875681442962
+      ],
+      [
+        0.8370006416278928,
+        1.8995855959109562,
+        0.3773510195116714
+      ]
+    ],
+    "ready": [
+      [
+        -1.052515650572282,
+        -2.0861588012621723e-09,
+        -0.393320561455603
+      ],
+      [
+        0.8059517736724064,
+        1.8570500848558051,
+        0.48796772059780835
+      ]
+    ]
+  },
+  {
+    "tris": 64758,
+    "draws": 18,
+    "invalid": 0,
+    "joints": [
+      "Pelvis",
+      "Right thigh",
+      "Right knee",
+      "Right sandal",
+      "Left thigh",
+      "Left knee",
+      "Left sandal",
+      "Pleated hakama",
+      "Spine",
+      "Right shoulder",
+      "Right elbow",
+      "Right wrist",
+      "Left shoulder",
+      "Left elbow",
+      "Left wrist",
+      "Sheathed katana",
+      "Windblown scarf",
+      "Neck",
+      "Kasa"
+    ],
+    "articulated": [
+      "Pelvis",
+      "Right thigh",
+      "Right knee",
+      "Right sandal",
+      "Left thigh",
+      "Left knee",
+      "Left sandal",
+      "Spine",
+      "Right shoulder",
+      "Right elbow",
+      "Left shoulder",
+      "Left elbow",
+      "Left wrist",
+      "Neck"
+    ],
+    "drift": [],
+    "neutral": [
+      [
+        -1.0628026729930875,
+        -2.086162353975851e-09,
+        -0.360027981944377
+      ],
+      [
+        0.8370006416278928,
+        1.899229975515949,
+        0.3762073682031115
+      ]
+    ],
+    "ready": [
+      [
+        -1.052515650572282,
+        -2.0861588012621723e-09,
+        -0.393320561455603
+      ],
+      [
+        0.8059517736724064,
+        1.8563217730610315,
+        0.48733924297706466
+      ]
+    ]
+  },
+  {
+    "tris": 64758,
+    "draws": 18,
+    "invalid": 0,
+    "joints": [
+      "Pelvis",
+      "Right thigh",
+      "Right knee",
+      "Right sandal",
+      "Left thigh",
+      "Left knee",
+      "Left sandal",
+      "Pleated hakama",
+      "Spine",
+      "Right shoulder",
+      "Right elbow",
+      "Right wrist",
+      "Left shoulder",
+      "Left elbow",
+      "Left wrist",
+      "Sheathed katana",
+      "Windblown scarf",
+      "Neck",
+      "Kasa"
+    ],
+    "articulated": [
+      "Pelvis",
+      "Right thigh",
+      "Right knee",
+      "Right sandal",
+      "Left thigh",
+      "Left knee",
+      "Left sandal",
+      "Spine",
+      "Right shoulder",
+      "Right elbow",
+      "Left shoulder",
+      "Left elbow",
+      "Left wrist",
+      "Neck"
+    ],
+    "drift": [],
+    "neutral": [
+      [
+        -1.0628026729930875,
+        -2.086162353975851e-09,
+        -0.360027981944377
+      ],
+      [
+        0.8370006416278928,
+        1.899229975515949,
+        0.3762073682031115
+      ]
+    ],
+    "ready": [
+      [
+        -1.052515650572282,
+        -2.0861588012621723e-09,
+        -0.393320561455603
+      ],
+      [
+        0.8059517736724064,
+        1.8563217730610315,
+        0.48733924297706466
+      ]
+    ]
+  }
+]
