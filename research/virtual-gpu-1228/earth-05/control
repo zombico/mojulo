@@ -1,0 +1,27 @@
+int main(){
+ omp_set_num_threads(3);prepare();
+ ifstream in("decisions.txt");ofstream csv("placement.csv");
+ csv<<"site,uniform_mse,adaptive_mse,mean_random_mse,random_as_good_or_better,permutations\n";
+ mt19937 rng(1228);
+ for(int k=0;k<6;k++){
+ string s;
+ for(int j=0;j<F;j++){if(!(in>>s)){cerr<<"Incomplete schedule"<<endl;return 2;}}
+ push=0;build(k);shade(k,false);sort(seeds.begin(),seeds.end(),[](auto &a,auto &b){return a.z>b.z;});
+ float t=(k==5?114.f:62.f)/119.f;render(k,t,img);rangeAt[k]=hit;push=1;clockT=(F-1)/30.f;candidates(k,t);
+ double e[M][3]={},baseline=0;
+ for(int m=0;m<M;m++)for(int y=0;y<P;y++)for(int x=0;x<P;x++){
+ if(pilot(x,y))continue;
+ int l=idx(m,x,y);e[m][0]+=loss(low[l],refRGB[l])/912384.;e[m][1]+=loss(lightOnly[l],refRGB[l])/912384.;}
+ for(int m=0;m<M;m++)baseline+=e[m][1];
+ auto score=[&](){
+ for(int i=0;i<M;i++)mode[i]=s[i]-'0';
+ double sum=0;
+ #pragma omp parallel for reduction(+:sum)
+ for(int y=0;y<H;y++)for(int x=0;x<W;x++){
+ if(pilot(x,y))continue;
+ int l=y*W+x;float w[3]={};weights(x,y,w);sum+=loss(composite(l,w),refRGB[l]);}
+ return sum/912384.;};
+ double observed=score(),mean=0;int wins=0;
+ for(int j=0;j<100;j++){shuffle(s.begin(),s.end(),rng);double x=score();mean+=x/100;wins+=x<=observed;}
+ csv<<k+1<<","<<baseline<<","<<observed<<","<<mean<<","<<wins<<",100"<<endl;
+ }}

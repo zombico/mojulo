@@ -1,0 +1,12 @@
+float weight(int p,int i){return max(0.f,1.f-fabsf((p+.5f)/P-i-.5f));}
+void weights(int x,int y,float* w){
+ int a=(x+P/2)/P,b=(y+P/2)/P;
+ for(int j=b-1;j<=b;j++)for(int i=a-1;i<=a;i++){
+ int m=clamp(j,0,NY-1)*NX+clamp(i,0,NX-1);
+ w[mode[m]]+=weight(x,i)*weight(y,j);}}
+RGB composite(int l,float*w){
+ C c={};
+ if(w[0]>0)c=c+asC(low[l])*w[0];
+ if(w[1]>0)c=c+asC(lightOnly[l])*w[1];
+ if(w[2]>0)c=c+asC(refRGB[l])*w[2];
+ return asRGB(c);}

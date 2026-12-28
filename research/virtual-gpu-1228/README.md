@@ -29,3 +29,10 @@ The test creates a Shrine world, renders a 1200 by 620 view at zero initial deta
 This is a high-error fixture. The small difference cannot establish general quality gains. Gas counts sample calls only. The full reference is precomputed for testing. A frame copy and scans can cost O(w*h) even at low gas. Existing merit gas buys surface squares, so adding the two budgets would misstate cost.
 
 Next independent contribution is a current-point sampler from the fused visibility pass. Compare it to cpuFrame before measuring cost. Another session can test moving cameras, sparse local errors and light changes against uniform sampling at matched calls. Hardware timing and a WebGPU implementation remain open.
+
+## 1228b additions
+
+- [Dormancy](dormancy) tests conditional mesh generation, including reflection-only houses. The four cameras share the pool for one moment.
+- [Atlas](atlas) retains parent identity through scale changes, removal and restoration. Only the small visual inputs are stored. The terrain and SQLite working set can be regenerated.
+- [Earth 05](earth-05) includes the Earth 01–04 surface, near field and relief code and a CPU reference. The [shared planner](../../world/render/surface-budget.mjs) accepts three losses per patch and returns mode choices under an explicit page limit. Reset its previous modes at a cut. Omit exact spending when some patches have no visible benefit.
+- [Digital Sand 03](sand) and [04](contact) preserve history and account for transfers independently of a viewer. These are separate experiments.

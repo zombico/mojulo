@@ -1,0 +1,183 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Atlas 01 · The maple at the crossing</title>
+<style>
+*{box-sizing:border-box}body{margin:2vh auto;width:min(96vw,1320px);background:#101918;color:#f6eedc;font:15px system-ui}header,footer,nav{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}h1{font:normal clamp(26px,3vw,42px) Georgia;margin:7px 0 14px}small,output{color:#e1c083;font:12px monospace;letter-spacing:1.6px}button{border:0;cursor:pointer;background:#223330;color:#fff1dd;border-radius:5px;padding:10px 14px;font:inherit}button.on{background:#ebc17b;color:#142620}canvas{width:100%;display:block;border-radius:5px}nav{margin:13px 0}input{min-width:100px;flex:1;accent-color:#ffcd78}footer{border-top:1px solid #48534e;padding-top:13px;color:#b9c6bf}p{max-width:90ch;line-height:1.6}</style>
+<header><div><small>MOJULO　 /　 SPATIAL ATLAS　01</small><h1>The maple at the crossing</h1></div><div><button id=labels>Hide labels</button> <button id=prune>Prune fork</button> <button id=cut>Fell maple</button></div></header>
+<canvas id=v width=1280 height=720></canvas>
+<nav><button id=play>Pause</button><input type=range id=range min=0 max=1 step=.0001 value=0 aria-label="Zoom"><div id=stops></div></nav>
+<footer><span id=detail></span><output id=count></output></footer>
+<p>Scroll over the scene or scrub to move between scales. Fell M17 to remove its crown, shadow and branch. Prune F2 to remove only the fork and its leaf. The camera holds the original address. Restore the tree to reverse the change.</p>
+<script>
+const $=id=>document.getElementById(id),v=$('v'),c=v.getContext('2d',{willReadFrequently:true}),{cos,sin,PI,pow,abs,exp,sqrt,max,min}=Math
+let seed=5741
+function R(a=0,b=1){seed=seed*16807%2147483647;return a+(b-a)*seed/2147483647}
+function pick(a){return a[Math.floor(R(0,a.length))]}
+function layer(w,h){let l=document.createElement('canvas');l.width=w;l.height=h;return l.getContext('2d',{willReadFrequently:true})}
+function oval(g,x,y,w,h,col,a=0){g.fillStyle=col;g.beginPath();g.ellipse(x,y,w,h,a,0,7);g.fill()}
+function path(g,col,...p){g.fillStyle=col;g.beginPath();for(let i=0;i<p.length;i+=2)g.lineTo(p[i],p[i+1]);g.closePath();g.fill()}
+function grad(g,y,h,...cols){let f=g.createLinearGradient(0,y,0,y+h);cols.forEach((s,i)=>f.addColorStop(i/(cols.length-1),s));return f}
+let db=@world
+let data=@assets,im={}
+const rows=db.map(([id,parent,kind,x,z,h,size])=>({id,parent,kind,x,z,h,size})),by=Object.fromEntries(rows.map(o=>[o.id,o]))
+function locate(id){let o=by[id];if(!o.parent)return o;let a=locate(o.parent);return {...o,x:o.x+a.x,z:o.z+a.z,h:o.h+a.h}}
+let objects=rows.filter(o=>['pine','maple','birch','copse','house','bridge'].includes(o.kind)).map(o=>locate(o.id)).sort((a,b)=>a.z-b.z)
+let root=locate('M17'),F=locate('F2'),L=locate('L8')
+const names=['Atlas','Valley','Crossing','Grove','Maple','Fork','Leaf'],spans=[12000,1400,290,46,19,4.2,.86],pAt=w=>Math.log(12000/w)/Math.log(12000/4.2)
+const sat=x=>min(1,max(0,x)),ease=(x,a,b)=>{let q=sat((x-a)/(b-a));return q*q*(3-2*q)}
+let pruned=false,gone=false,labels=true,pos=0,run=!location.search,steps=[],used=[],active=[]
+function line(a,b,d,e,col,w){c.strokeStyle=col;c.lineWidth=w;c.beginPath();c.moveTo(a,b);c.lineTo(d,e);c.stroke()}
+let sprites=[],bg={},fg={},hazeMaple=layer(168,144)
+ const palettes=[['#102e2b #193932 #245046 #39624a','#1d4137 #2d5641 #426c49 #6e8949'],['#561f21 #872822 #a8381b #cb501e','#9a291c #c83816 #e45214 #f77819'],['#414823 #596025 #857521 #9d8c28','#747119 #a5961e #d5ae24 #eec03a']]
+ let patches=[]
+function crop(img,x,y,w,h){
+ let a=max(0,-x/w),b=max(0,-y/h),u=min(1,(1280-x)/w)-a,j=min(1,(720-y)/h)-b
+ if(u<=0||j<=0)return
+ c.drawImage(img,a*img.width,b*img.height,u*img.width,j*img.height,x+a*w,y+b*h,u*w,j*h)
+}
+for(let k=0;k<6;k++){
+ let g=layer(160,160)
+ for(let j=0;j<160;j++){let a=R(0,6.28),d=R(0,61),x=80+cos(a)*d,y=80+sin(a)*d
+ oval(g,x,y,R(7,18),R(7,18),pick(palettes[k%3][x+y+R(-32,32)<155?1:0].split(' ')))}
+ patches.push(g.canvas)
+}
+function house(x,y,s,ct,st,i){
+ c.save();c.translate(x,y);c.scale(s,s)
+ let w=6,h=4*ct,r=4.2*st
+ path(c,'#352a21',-w,-h,w,-h,w,h,-w,h)
+ c.fillStyle='#dbb88a';c.fillRect(-w,h-r,2*w,r)
+ c.fillStyle='#5b3722';c.fillRect(-1.3,h-r*.85,2.6,r*.85)
+ for(let m of [-5,-3,3,5]){c.fillRect(m-.12,h-r,.24,r);c.fillStyle='#5b3722'}
+ let ridge=-r-2.5*st
+ path(c,'#202b32',-7,-r-h,7,-r-h,6,ridge,-6,ridge)
+ path(c,i%5?'#46525b':'#90412c',-6,ridge,6,ridge,7,h-r+st,-7,h-r+st)
+ line(-6,ridge,6,ridge,'#b0a999',.27)
+ for(let m=-6;m<=6;m++)line(m,ridge,m*1.1,h-r+st,'#17191e73',.09)
+ c.restore()
+}
+function tag(x,y,text,sub){
+ c.save();c.font='bold 15px system-ui';let w=c.measureText(text).width+30
+ if(sub)w=max(w,sub.length*8+23)
+ x=min(1265-w,max(12,x));y=min(649,max(12,y))
+ c.fillStyle='#101d1bdf';c.fillRect(x,y,w,sub?55:34);c.fillStyle='#fff3d4';c.fillText(text,x+13,y+22)
+ if(sub){c.fillStyle='#eac287';c.font='13px monospace';c.fillText(sub,x+13,y+42)}c.restore()
+}
+function render(p,remove=gone,show=labels,prune=pruned){
+ function exists(id){
+  for(let a=by[id];a;a=by[a.parent])if(remove&&a.id==='M17'||prune&&a.id==='F2')return false
+  return true
+ }
+ p*=pAt(.86);let w=12000*pow(4.2/12000,p),s=1280/w,k=names.reduce((a,v,i)=>abs(pAt(spans[i])-p)<abs(pAt(spans[a])-p)?i:a,0)
+ let micro=ease(p,1,pAt(.86));let tilt=ease(p,.32,.84),ct=1-.953*tilt,st=sqrt(1-ct*ct)
+ let close=ease(p,.80,1),cx=-1020*(1-ease(p,0,.245))+31*ease(p,.21,.43)*(1-ease(p,.46,.69))+close*(F.x+2.02)
+ let cy=640*(1-ease(p,0,.245))*ct-st*(6.42-close*1.9)
+ cx+=(L.x-cx)*micro;cy+=(-L.h*st-cy)*micro;let X=x=>640+(x-cx)*s,Y=(z,h=0)=>360+(ct*z-h*st-cy)*s
+ let mX=X(root.x),mY=Y(root.z),tx=X(F.x),ty=Y(F.z,F.h),forkY=ty-1.39*s*st
+ used=[];active=[]
+ c.setTransform(1,0,0,1,0,0);c.globalAlpha=1
+ c.drawImage(bg.canvas,0,0,1280,720)
+ let groundStart=Y(-195),groundEnd=Y(199)
+ c.save();let haze=ease(p,.62,.78)
+ let gh=max(0,groundStart*haze);c.beginPath();c.rect(0,gh,1280,720-gh);c.clip()
+ let tiers=[14800,2250,380,82],limit=max(w+2*abs(cx),min(w*.5625/ct+2*abs(cy)/ct,gh?410:1e8))
+ for(let j=0;j<4;j++){
+ let a=tiers[j],opacity=j?ease(limit,a,a*.62):1
+ if(!opacity||j<3&&limit<=tiers[j+1]*.62||gh>=720)continue
+ c.globalAlpha=opacity;crop(im[a],X(-a/2),Y(-a/2),s*a,s*a*ct);used.push(a)}
+ c.restore()
+ if(gh>0){c.fillStyle=grad(c,gh,72,'#9b9b72','#9b9b7200');c.fillRect(0,gh,1280,72)}
+ let veil=ease(p,.705,.895)
+ if(veil>0){
+ c.globalAlpha=veil;c.drawImage(bg.canvas,0,0,2880,1150,0,0,1280,max(1,mY-2.7*s));c.globalAlpha=1
+ let r=max(1,mY-2.7*s);c.fillStyle=grad(c,r-2,3.4*s,'#9d995d','#ae935000');c.globalAlpha=veil;c.fillRect(0,r-2,1280,3.4*s);c.globalAlpha=1}
+ let visible=[]
+ for(let o of objects){
+ let x=X(o.x),y=Y(o.z),r=s*o.size
+ if(o.kind==='house'&&o.z< -16&&p>.78)continue
+ if(o.kind==='copse'&&(r<.41||o.z< -196&&gh||o.z>190&&p>.58))continue
+ if(o.kind!=='bridge'&&(x+r*14<0||x-r*14>1280||y-r*21>720||y+r*9<0))continue
+ if(o.kind==='bridge'){if(w>54&&X(o.x-21)<1280&&X(o.x+21)>0)visible.push(o);continue}
+ visible.push(o)
+ if(remove&&o.id==='M17')continue
+ if(r>.8){
+ let z=sat((r-.8)/2),h=o.kind==='house'?5:9
+ c.globalAlpha=z*.7
+ for(let j=0;j<4;j++)oval(c,x+.47*h*r,y+1.7*ct*r,(h+.4*j)*r,(4.1+.33*j)*r*ct,'#10201663',.19*ct)
+ c.globalAlpha=1}
+ }
+ let near=ease(p,.45,.665)
+ for(let o of visible){
+ let {kind,id}=o,x=X(o.x),y=Y(o.z),r=s*o.size,j=+id.slice(1)||0
+ if(kind==='bridge'){
+ c.save();c.translate(x,y);c.scale(s,s);c.fillStyle='#603922';c.fillRect(-21,-2.6*ct,42,5.2*ct);for(let f=-20;f<21;f+=.93)line(f,-2.55*ct,f,2.55*ct,'#d59052',.5)
+ for(let d of [-1,1]){let q=2.6*ct*d;line(-21,q-st,21,q-st,'#ab4026',.46);for(let f=-21;f<=21;f+=3)line(f,q,f,q-st,'#492821',.44)}c.restore();continue}
+ if(kind==='house'){house(x,y,r,ct,st,j);continue}
+ let idx=kind==='maple'?1:kind==='pine'?0:kind==='birch'?2:j%11<8?0:j%11===8?1:2
+ if(id==='M17'&&remove){
+ c.fillStyle='#533728';c.fillRect(x-.61*s,y-.82*s*st,1.22*s,.82*s*st)
+ oval(c,x,y-.82*s*st,.62*s,s*(.07+.49*ct),'#d6a161');continue}
+ if(near<1){c.globalAlpha=1-near;c.drawImage(patches[idx],x-6*r,y-(6+7*st)*r,12*r,12*r);c.globalAlpha=1}
+ if(near>0){
+ c.globalAlpha=near*(kind==='copse'?(.64+.35*ease(o.z,-190,-15)):1)
+ let box=[x-420*r/36,y-677*r*st/36,840*r/36,720*r*st/36]
+ let blur=id==='M17'?ease(close,.15,.92):0
+ c.globalAlpha*=1-blur;if(blur<1)crop(sprites[idx],...box)
+ if(blur){c.globalAlpha=blur;crop(hazeMaple.canvas,...box)}c.globalAlpha=1}
+ if(id==='M17'&&p>.6&&exists('F2')){
+ active.push('F2');c.save();c.globalAlpha=ease(p,.6,.74)
+ c.translate(tx,ty);c.scale(s,s*st)
+ c.drawImage(im.fork,-.32,-3.51,F.size,3.76)
+ if(w<59&&exists('L8')){c.globalAlpha*=ease(w,59,38);
+ active.push('L8')
+ for(let [dx,dy,ang] of [[0,0,.12],[-.74,.03,-.43],[1.38,-.55,.21],[-1.17,-.05,.36]]){
+ let xx=L.x-F.x+dx,yy=F.h-L.h+dy
+ c.save();let [a,b]=dx===0?[345,124]:dx< -1?[188,174]:dx<0?[278,168]:[704,191]
+ line(-.32+(a+105)*4.4/884,-3.51+(b+80)*3.76/755,xx+sin(ang)*.146,yy-cos(ang)*.146,'#59371b',.013)
+ c.translate(xx,yy);c.rotate(ang);c.drawImage(im.leaf,-L.size/2,-L.size/2,L.size,L.size);c.restore()}}
+ c.restore()}
+ }
+ if(p>.61&&mY<820){c.globalAlpha=ease(p,.61,.75);c.drawImage(fg.canvas,640-720*s/36,mY-679*s/36,1440*s/36,810*s/36);c.globalAlpha=1}
+ if(show){
+ let x=mX,y=Y(0,st*7)
+ if(p<.68){
+ let dx=p<.43?-185:-163,dy=-103
+ line(x,y,x+dx*.68,y+dy+37,'#fff1c4',1.4)
+ c.strokeStyle='#ffe4a1';c.lineWidth=2;c.beginPath();c.arc(x,y,11,0,7);c.stroke()
+ oval(c,x,y,4,4,remove?'#7e1b10':'#ffc55d')
+ tag(x+dx,y+dy,p<.36?'Kurotani crossing':'Three-tree grove',remove?'M17  /  FELLED':'M17  /  STANDING')
+ if(w>3000){tag(X(-3820),Y(-1220),'North ridge');tag(X(1690),Y(2520),'Lower valley')}
+ if(w<2200&&w>110){let b=locate('B');tag(X(b.x)+28,Y(b.z)+22,'Stoneford bridge')}
+ }else{
+ let u=micro>.3?X(L.x):tx+2*s,q=micro>.3?Y(0,L.h):forkY
+ if(q>70&&q<650&&u>0&&u<1280){
+ let ax=u+116+micro*112,ay=q+70
+ line(u,q,ax,ay,'#ffe7ae',1.5);oval(c,u,q,4,4,'#ffe7ae');tag(ax,ay,remove?'Vacant address':prune?'Pruned fork':micro>.3?'Leaf L8':close>.32?'Fork F2':'Maple M17',remove?'PARENT FELLED':prune?'M17 STANDING':micro>.3?'M17  /  F2  /  L8':'G  /  M17  /  F2')}
+ }
+ }
+ let str=w<1?Math.round(100*w)+' cm':w>=1000?(w/1000).toFixed(1)+' km':w.toFixed(w<20?1:0)+' m'
+ let stock=rows.filter(o=>o.parent==='G'&&exists(o.id)).length
+ let stats={stock,leafExists:exists('L8'),stage:names[k],span:str,standing:!remove,sites:visible.length,active:[...active],tiles:[...used],fx:tx+2*s,fy:forkY}
+ if(show){
+ c.fillStyle=grad(c,606,114,'#0b121100','#0b1211e6');c.fillRect(0,606,1280,114)
+ c.fillStyle='#ffe7b6';c.font='15px monospace';c.fillText('0'+(k+1)+'   /   '+str+' ACROSS',31,653)
+ c.font='32px Georgia';c.fillStyle='#fff5dd';c.fillText(names[k],30,693)
+ c.font='17px monospace';c.textAlign='right';c.fillText('GROVE   ' +stock+' / 3     •     M17   '+(remove?'FELLED':'STANDING'),1246,686);c.textAlign='left'}
+ return stats
+}
+function refresh(){
+ let q=render(pos);$('range').value=pos
+ steps.forEach(b=>b.classList.toggle('on',b.textContent===q.stage))
+ $('detail').textContent='Kurotani   /   G   /   M17   ·   '+(gone?'Stump only':pruned?'F2 pruned':q.active.includes('L8')?'F2 + L8 visible':q.active.length?'Fork resolved':'Fork dormant')
+ $('count').textContent=q.sites+' SITES IN VIEW'
+}
+function play(x){run=x;$('play').textContent=x?'Pause':pos>=1?'Replay':'Play'}
+$('play').onclick=()=>{if(pos>=1)pos=0;play(!run)}
+$('labels').onclick=()=>{labels=!labels;$('labels').textContent=labels?'Hide labels':'Show labels';refresh()}
+$('prune').onclick=()=>{pruned=!pruned;$('prune').textContent=pruned?'Restore fork':'Prune fork';refresh()}
+$('cut').onclick=()=>{gone=!gone;$('prune').disabled=gone;$('cut').textContent=gone?'Restore maple':'Fell maple';refresh()}
+function seek(x){pos=sat(x);play(false);refresh()}
+$('range').oninput=e=>seek(+e.target.value)
+v.onwheel=e=>{e.preventDefault();seek(pos-e.deltaY*.00032)}
+steps=names.map((n,i)=>{let b=document.createElement('button');b.textContent=n;b.onclick=()=>seek(pAt(spans[i])/pAt(.86));$('stops').append(b);return b})
+let prev=0
+function tick(t){if(run){pos=min(1,pos+min(90,t-prev)/23500);refresh();if(pos===1)play(false)}prev=t;requestAnimationFrame(tick)}
+Promise.all(Object.entries(data).map(async([k,url])=>{let i=im[k]=new Image;i.src='data:image/webp;base64,'+url;await i.decode()})).then(()=>{sprites=[im.pine,im.maple,im.birch];bg.canvas=im.sky;fg.canvas=im.grass;hazeMaple.filter='blur(3px)';hazeMaple.drawImage(im.maple,0,0,168,144);refresh();window.ready=true;if(!location.search)requestAnimationFrame(tick)})
+</script>

@@ -1,0 +1,3 @@
+set -e
+f=DejaVu-Sans-Bold
+montage -size 1280x720 -depth 8 rgb:[0-5][a-c].rgb -background '#0e1921' -tile 3x6 -geometry 640x360+2+2 miff:- | convert - -gravity North -background '#0e1921' -splice 0x114 -font "$f" -pointsize 27 -gravity NorthWest -fill '#fff5e7' -annotate +22+19 'Uniform shading' -annotate +666+19 'Adaptive allocation' -annotate +1310+19 'Page decisions' -pointsize 20 -fill '#bfd1dd' -annotate +22+65 'EARTH 05     /     Final camera position' -annotate +666+65 '576 pages per frame' -fill '#fab051' -annotate +1310+65 'Geometry' -fill '#34bba9' -annotate +1470+65 'Shading' -fill '#9daebc' -annotate +1610+65 'Dormant' -quality 95 Earth-05-Atlas.jpg
