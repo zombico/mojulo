@@ -1,0 +1,29 @@
+{
+  "model": "Reed",
+  "rows": [
+    {
+      "label": "04B",
+      "stats": {
+        "fps": 0.19231508904188627,
+        "p95": 5199.799999999999,
+        "late": 1
+      },
+      "verdict": "Too few samples",
+      "intervals": [
+        5199.799999999999
+      ]
+    },
+    {
+      "label": "04C",
+      "stats": {
+        "fps": 0.20548648926333093,
+        "p95": 4866.5,
+        "late": 1
+      },
+      "verdict": "Too few samples",
+      "intervals": [
+        4866.5
+      ]
+    }
+  ]
+}
