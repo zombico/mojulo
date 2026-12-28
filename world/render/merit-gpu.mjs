@@ -108,7 +108,7 @@ fn full(@builtin(global_invocation_id) id:vec3u){
   image[id.y*512u+id.x]=over(material(p),shadow(p),foreground(p));
 }
 `
-export async function openMeritGPU(device,source){
+export async function openMeritGPU(device,source,code=meritShader){
   const S=GPUBufferUsage,bytes=512*288*4
   if(source.byteLength!==4801*900)throw Error('Invalid Shrine capture')
   const buffers=[]
@@ -132,7 +132,7 @@ export async function openMeritGPU(device,source){
     pixels[4*i]=source[k];pixels[4*i+1]=source[k+1];pixels[4*i+2]=source[k+2];pixels[4*i+3]=255
   }
   device.queue.writeBuffer(atlas,0,pixels)
-  const module=device.createShaderModule({code:meritShader})
+  const module=device.createShaderModule({code})
   const errors=(await module.getCompilationInfo()).messages.filter(m=>m.type==='error')
   if(errors.length)throw Error(errors.map(m=>m.lineNum+' '+m.message).join('\n'))
   const entries=[atlas,args,ring,image].map((buffer,binding)=>({binding,resource:{buffer}}))
@@ -155,7 +155,7 @@ export async function openMeritGPU(device,source){
       const t=code%2304
       params[164+(t>>2)]|=1<<((t%4)*3+Math.floor(code/2304))
     }
-    const size=full?18*4:params.byteLength
+    const size=full?(record.data.length>162?164:18)*4:params.byteLength
     device.queue.writeBuffer(args,0,params.buffer,0,size)
     const enc=device.createCommandEncoder()
     const timed=measure&&timing
@@ -178,7 +178,7 @@ export async function openMeritGPU(device,source){
     const result={uploaded:size}
     if(read||timed){
       await staging.mapAsync(GPUMapMode.READ,0,read?bytes+16:16)
-      const data=staging.getMappedRange()
+      const data=staging.getMappedRange(0,read?bytes+16:16)
       if(timed){
         const times=new BigUint64Array(data,0,2)
         result.ms=Number(times[1]-times[0])/1e6
