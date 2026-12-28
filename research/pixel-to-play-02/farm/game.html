@@ -1,0 +1,141 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Cloverwick</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#233f38;color:#3d4434;font:bold clamp(11px,1.6vw,17px) system-ui;display:grid;place-items:center;min-height:100svh}
+main{width:min(100%,1180px,134vh);background:#fff1ce;border-radius:18px;overflow:hidden;box-shadow:0 6px #a47749,0 15px 70px #142c26}
+header,footer{display:flex;gap:.65em;align-items:center;padding:.65em 1em;flex-wrap:wrap}
+b{font:bold 1.65em Georgia;color:#295644;margin-right:auto;letter-spacing:-1px}
+button{border:2px solid #835f40;background:#ffe3a5;box-shadow:0 3px #835f40;border-radius:11px;padding:.45em .8em;color:#593e2d;cursor:pointer;font:inherit}
+button:hover{filter:brightness(1.09)}button:active{transform:translateY(2px)}
+.on,header button{background:#347662;color:white;border-color:#234b44;box-shadow:0 3px #234b44}
+section{position:relative}canvas{width:100%;image-rendering:pixelated;display:block;cursor:pointer;touch-action:manipulation}
+section button{position:absolute;transform:translate(-50%,-100%)!important;font-size:.86em;background:#fff6d9;padding:.18em .65em;border-radius:20px;white-space:nowrap}
+aside{text-align:center;background:#345547;color:#fff3cf;padding:.6em;min-height:2.6em}
+footer{padding-bottom:1em;justify-content:center}
+dialog{max-width:min(94%,440px);background:#fff1ce;color:inherit;border:4px solid #704631;border-radius:20px;text-align:center;padding:1.4em}dialog::backdrop{background:#12272196}dialog button{margin:.4em}h2{font-family:Georgia;margin:0}
+@media(max-width:650px){header,footer{gap:5px;padding:8px}button{padding:5px}section button{font-size:9px;padding:1px 3px;border-width:1px}b{font-size:1.35em}}
+</style>
+<main><header><b>☘ Cloverwick</b><span id=day></span><span id=cash></span><button onclick="sleepy()">☾ Sleep</button></header>
+<section id=scene><canvas id=c width=480 height=270></canvas></section>
+<aside id=msg>Tap a ripe carrot to harvest, then tap the soil to plant. Visit your neighbors!</aside>
+<footer id=bar></footer></main><dialog id=box></dialog>
+<script>
+let g=c.getContext('2d'),s={d:1,m:14,b:[0,0,0],f:Array.from({length:15},(_,i)=>i==0||i==1||i==5?[0,1]:i==4||i==9?[2,1]:[]),h:[0,0],last:[0,0]},sel=0,n=['Carrot','Tomato','Corn'],icon=['🥕','🍅','🌽'],cost=[1,3,5],price=[4,10,17],names=['Pip','Fern'],rain=()=>s.d%4==3
+try{s=JSON.parse(localStorage.cloverwick1)||s}catch{}
+function update(t){
+if(t)msg.textContent=t
+day.textContent='Day '+s.d+(rain()?'  ☂ Rain':'  ☀ Sunny')
+cash.textContent='🪙 '+s.m
+bar.innerHTML=n.map((a,i)=>'<button class="'+(sel==i?'on':'')+'" onclick="sel='+i+';update(guide(sel))">'+icon[i]+' '+a+' · '+cost[i]+'g</button>').join('')+'<button onclick="shop()">🧺 Basket · '+s.b.reduce((a,b)=>a+b)+'</button>'
+try{localStorage.cloverwick1=JSON.stringify(s)}catch{}
+}
+function guide(i){return n[i]+' • '+(i+1)+' watered night'+(i?'s':'')+' to grow • Sells for '+price[i]+'g'}
+function popup(a,b,d='',close='Back'){
+box.innerHTML='<h2>'+a+'</h2><p>'+b+'</p>'+d+'<button onclick="box.close()">'+close+'</button>'
+box.showModal()}
+function shop(){
+let v=s.b.reduce((a,b,i)=>a+b*price[i],0)
+popup('Willow Market',icon.map((x,i)=>x+' × '+s.b[i]+' at '+price[i]+'g').join('　')+'<p>Save a crop for a neighbor or sell the whole basket.</p>',v?'<button onclick="sell('+v+')">Sell all · '+v+'g</button>':'')}
+function sell(v){s.m+=v;s.b.fill(0);box.close();update('Sold the harvest for '+v+' gold!')}
+function sleepy(){popup('Rest until morning?',s.f.filter(a=>a.length&&!a[2]&&a[1]<=a[0]).length+' growing plots still need water. Dry crops will wait.'+(s.d%4==2?' Rain tomorrow!':''),'<button onclick="night()">Sleep</button>')}
+function night(){box.close();s.d++;for(let a of s.f)if(a.length){if(a[2]&&a[1]<=a[0])a[1]++;a[2]=rain()||s.h[0]==3}update(rain()?'Rain has watered every plot.':'Good morning! Tap growing crops to water them.')}
+function talk(i){
+let h=s.h[i],k=(h+i)%3,l=s.last[i]==s.d
+popup(names[i]+'  '+('♥'.repeat(h)+'♡'.repeat(3-h)),(h==3?['Come sit by the river with me. The minnows are back!','We planted a rose garden for you!'][i]:l?'Thanks for helping! See you tomorrow.':['I’m packing a picnic for the mill crew. Could you spare a ','I’m testing a new soup. Have you got a '][i]+n[k].toLowerCase()+'?')+'<p>'+['Three hearts and I’ll build you sprinklers.','Three hearts and I’ll plant roses around the farm.'][i]+'</p>',h<3&&!l?'<button onclick="give('+i+','+k+')">Give '+icon[k]+' · Earn '+(price[k]+4)+'g</button>':'')}
+function give(i,k){box.close();if(!s.b[k])return update('Bring '+names[i]+' a '+n[k].toLowerCase()+' from your garden.')
+s.b[k]--;s.m+=price[k]+4;s.last[i]=s.d;s.h[i]++;update(s.h[i]==3?i?'The roses are in bloom!':'Sprinklers installed! All crops watered automatically.':'♥ '+names[i]+' loved your gift. Visit again tomorrow!')
+if(s.h[0]==3)for(let a of s.f)if(a.length)a[2]=true;update()}
+function hen(){if(s.egg==s.d)return update('Crumb is napping. Come back tomorrow.');s.egg=s.d;s.m+=5;update('You collected an egg from Crumb and sold it for 5 gold!')}
+function label(x,y,t,f){scene.insertAdjacentHTML('beforeend','<button style="left:'+x/4.8+'%;top:'+y/2.7+'%" onclick="'+f+'">'+t+'</button>')}
+label(123,105,'Pip','talk(0)');label(321,102,'Fern','talk(1)');label(408,169,'Market','shop()');label(112,194,'Crumb','hen()')
+update(s.d>1?"Welcome back! Tap your crops to tend them or visit a neighbor.":"")
+let X=170,Y=151,p=245,q=138,tx=p,ty=q,mx=-1,my=-1
+function tile(e){let r=c.getBoundingClientRect();mx=(e.clientX-r.left)*480/r.width;my=(e.clientY-r.top)*270/r.height
+return mx>=X&&mx<X+140&&my>=Y&&my<Y+84?Math.floor((my-Y)/28)*5+Math.floor((mx-X)/28):-1}
+c.onpointermove=tile;c.onpointerleave=()=>mx=-1
+c.onclick=e=>{
+let i=tile(e);tx=Math.max(87,Math.min(450,mx));ty=Math.max(120,Math.min(248,my))
+if(i<0){
+if(mx>365&&my>135&&my<222)shop()
+else if(Math.hypot(mx-112,my-207)<21)hen()
+else if(Math.hypot(mx-123,my-116)<20)talk(0)
+else if(Math.hypot(mx-321,my-116)<20)talk(1)
+else if(mx>177&&mx<273&&my<105)sleepy()
+return}
+tx=X+i%5*28+14;ty=my<193?141:252
+let a=s.f[i],k=a[0]
+if(!a.length){
+if(s.m<cost[sel])return update('Short on gold? Sell your basket or visit Crumb each day.')
+s.m-=cost[sel];s.f[i]=[sel,0,rain()||s.h[0]==3];update(guide(sel)+(s.f[i][2]?' • Watered':' • Tap again to water'))
+}else if(a[1]>k){s.b[k]++;s.f[i]=[];update('+1 '+n[k]+' in your basket. Sell at the market or give it to a neighbor!')}
+else{a[2]=true;update(n[k]+' watered • '+(k+1-a[1])+' more watered night(s) to harvest.')}
+}
+function R(x,y,w,h,f){g.fillStyle=f;g.fillRect(Math.round(x),Math.round(y),w,h)}
+function O(x,y,w,h,f){for(let j=-h;j<=h;j++){let z=Math.round(w*Math.sqrt(1-j*j/h/h));R(x-z,y+j,2*z+1,1,f)}}
+let seed,A=()=> (seed=seed*16807%2147483647)/2147483647,B='#663d37',W='#fff1c4',D='#2d6245',L='#a6cf52',T='#c47b42',sin=Math.sin
+function tree(x,y,r){
+O(x+4,y,r,6,'#427f4855');R(x-4,y-21,8,21,B);R(x-2,y-18,4,16,T)
+for(let [u,v,f] of [[0,0,D],[0,-4,'#398454'],[-2,-9,'#63a848'],[-4,-13,L]]){
+let w=r+Math.round(v*.48)
+O(x+u,y-r-6+v,w,w-2,f)
+for(let j=0;j<14;j++)O(x+u+(A()-.5)*w*2,y-r-6+v+(A()-.5)*w*1.6,4,3,f)}
+}
+function fence(x,y,l){
+R(x,y,l*16,5,B);R(x,y,l*16,3,'#e6a557')
+for(let j=0;j<=l;j++){R(x-3+j*16,y-6,7,16,B);R(x-2+j*16,y-6,5,14,T);R(x-2+j*16,y-6,5,4,W)}}
+function house(x,y,f,k){
+R(x-44,y-45,88,47,B);R(x-41,y-40,82,36,'#ffdb92')
+R(x-38,y-30,76,20,W)
+for(let j of [-29,26]){R(x+j-7,y-28,18,20,B);R(x+j-5,y-26,14,14,'#579696');R(x+j+1,y-26,2,14,W);R(x+j-5,y-20,14,2,W);R(x+j-9,y-12,22,4,T)}
+for(let i of [-29,26])for(let j=-7;j<10;j+=4){O(x+i+j,y-12,3,2,D);O(x+i+j,y-15,2,2,"#ff7662")}
+R(x-10,y-29,20,30,B);R(x-7,y-26,14,26,T);R(x+2,y-14,3,3,W)
+R(x+18,y-81,11,25,B);R(x+16,y-81,15,5,T)
+for(let i=0;i<7;i++){let w=32+3*i;R(x-w,y-71+i*6,w*2,10,B);R(x-w+2,y-71+i*6,w*2-4,7,k);R(x-w+2,y-71+i*6,w*2-4,3,f);for(let j=0;j<6;j++)R(x-w+3+A()*(2*w-8),y-70+i*6,4,2,f)}
+R(x-11,y-56,22,20,B);R(x-8,y-54,16,15,W);O(x,y-47,5,5,'#468383')
+for(let j=0;j<9;j++)R(x-2*j,y-66+j,4*j+1,3,B)
+}
+function person(x,y,f,h){
+O(x,y,10,3,'#47313255');R(x-6,y-6,5,6,B);R(x+1,y-6,5,6,B);R(x-7,y-11,14,8,f);R(x-9,y-22,18,14,B);R(x-7,y-18,14,9,h);for(let j of [-4,3])R(x+j,y-16,2,3,B)
+R(x-8,y-22,16,5,B);R(x-11,y-22,22,3,f);R(x-7,y-27,14,6,f);R(x-6,y-27,11,2,W);R(x-7,y-13,3,2,"#ee907a");R(x+4,y-13,3,2,"#ee907a");R(x-3,y-9,6,5,"#447080");R(x-9,y-20,5,4,B)}
+function draw(){
+let t=Date.now()/500;seed=7
+R(0,0,480,270,'#a6d66a')
+for(let j=0;j<1250;j++){let x=A()*480,y=A()*270;R(x,y,3,2,j%2?'#92c558':'#bde775');if(j%7==0){R(x,y,1,3,D);O(x,y-1,2,1,j%3?W:'#ff9b79')}}
+R(213,80,25,50,'#ebc581');R(360,80,21,125,'#ebc581')
+for(let i=0;i<480;i++)R(i,114+sin(i/28)*3,1,25+Math.floor(A()*4),'#ebc581')
+for(let i=0;i<210;i++)R(A()*480,119+A()*16,3,2,i%2?'#f6dc9b':'#dfae75')
+for(let i=0;i<270;i++){let x=37+sin(i/38)*9;R(x-30,i,60,1,D);R(x-28,i,56,1,'#e5bf6b');R(x-26,i,52,1,'#52b6be');R(x-22,i,44,1,'#68ced2');if(i%5==0)R(x+sin(t+i)*16,i,7,1,'#bef2db')}
+for(let j=0;j<10;j++){R(j*8,111,8,31,B);R(j*8,111,7,29,'#cd8647')}
+fence(0,111,5);fence(0,138,5)
+for(let i=0;i<510;i+=26)tree(i,49+Math.floor(A()*15),25)
+house(226,99,'#ff8652','#cc5140');house(371,95,'#63bdb1','#387789')
+for(let i of [81,162,291,453])tree(i,94,22)
+fence(160,149,10);fence(160,238,3);fence(272,238,3)
+R(168,150,144,87,B)
+s.f.forEach(([k,a,w],i)=>{
+let x=X+i%5*28+14,y=Y+Math.floor(i/5)*28+14
+R(x-14,y-14,27,27,w?'#804535':'#b7653f');R(x-13,y-13,25,23,w?'#985638':'#d58851')
+for(let j=0;j<9;j++)R(x-11+A()*19,y-11+A()*20,3,2,'#8c462a88')
+if(k!=null){
+let ripe=a>k
+O(x,y+6,8,3,'#76342c88')
+for(let j of [-1,1]){O(x+j*4,y-a*2-2,5,4,D);O(x+j*4,y-a*2-4,4,3,L)}
+if(ripe){O(x,y+2,6,k==1?5:7,B);O(x,y+1,5,k==1?5:7,['#ff8932','#ef4332','#ffdb52'][k]);R(x-3,y-2,3,2,W);R(x+8,y-10+sin(t)*2,1,7,W);R(x+6,y-7+sin(t)*2,5,1,W)}
+else if(w)O(x+8,y+8,2,2,'#90e9ff')
+}
+if(Math.abs(mx-x)<14&&Math.abs(my-y)<14){g.strokeStyle=W;g.lineWidth=2;g.strokeRect(x-13,y-13,26,26)}
+})
+for(let j of [380,432])R(j,175,5,38,B)
+R(374,198,68,18,B);R(376,202,64,11,T)
+for(let j=0;j<12;j++)O(380+j*5,196-A()*4,4,4,['#ec5140',L,'#ffbe34'][j%3])
+for(let j=0;j<10;j++){let x=368+j*8,f=j%2?W:'#ed6040';R(x,169,8,14,f);O(x+4,183,4,4,f)}
+for(let i of [1,75,136,346,396,456,480])tree(i,276,24)
+tree(475,183,22)
+if(s.h[1]==3)for(let j=0;j<34;j++)O(j%2?153:327,150+j*2,3,3,'#e94e69')
+person(123,132,'#e88036','#de9764');person(321,130,'#b66fa0','#ffbf88')
+O(112,207,9,7,W);O(118,202,5,5,W);R(118,201,2,2,B);R(116,195,4,3,'red');R(122,204,4,2,T)
+p+=(tx-p)*.14;q+=(ty-q)*.14;person(Math.round(p),Math.round(q),'#ffbf42','#ffcb95')
+if(rain()){R(0,0,480,270,'#44659933');for(let j=0;j<110;j++)R(A()*480,(A()*270+t*70)%270,1,5,'#fff8')}
+else for(let j=0;j<26;j++)O(A()*480+sin(t+j)*5,(A()*270+t*3)%270,1,1,W)
+}
+setInterval(draw,50);draw()
+</script>
