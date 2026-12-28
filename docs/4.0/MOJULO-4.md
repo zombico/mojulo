@@ -22,6 +22,11 @@ Run `node docs/4.0/check.mjs --1228b` on Node 24 in a clean checkout. This cover
 
 [Additive Recursive Understanding × Equanimity of Action](1228d.md#additive-recursive-understanding--equanimity-of-action) bridges 1228d to 1228e. As the world learns to support more, what can a participant safely leave to it?
 
+## The shape of the release · Working theses on 1228d
+
+- [1228e · Emptiness × Endgame × Equanimity of Action](1228e.md) examines Mojulo itself. What needs to come together for a creator, what can rest, and what would justify reopening the question?
+- [1228f · Form × Four Point O × Final](1228f.md) follows those promises into the distribution. Can a fresh agent discover, use and continue the work with only what ships?
+
 ## Explainer Registry · 27 December 2026
 
 Use **Conceptual Register** for the high-level account of how a situation is organized and what the intelligence can do with it. Preserve the original ask (SK1, “This”), the consequential relationships, the world revision and the limits of the evidence across all three registers.
