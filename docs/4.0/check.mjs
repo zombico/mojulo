@@ -32,6 +32,7 @@ if (b || consolidated) {
   run('research/virtual-gpu-1228/', node, 'merit-check.mjs')
   run('research/virtual-gpu-1228/', node, 'verify-1228b.mjs')
   run('research/1228b/', node, 'verify.mjs')
+  run('research/1228b/star-platinum-01/', node, 'verify.mjs')
   console.log('1228b authoring, view budget, mission and revision checks passed.')
 }
 if ((authoring || b) && !consolidated) process.exit(0)

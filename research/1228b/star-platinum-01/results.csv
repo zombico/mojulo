@@ -1,0 +1,13 @@
+arm,id,passes,clear,hp,metres,boost,heat,locked,ticks,missed,mark,impact,kind,thrust,locks,shots,first,stationaryHP,slower,shifted,armour
+A,cedar,000,true,100,0.092,1,0.458,false,606,Cutter,0.092,16.782,out,false,0,35,135,47,false,false,false
+A,larch,000,true,100,0.001,1,0.57,false,586,Cutter,0.092,16.8,out,false,0,35,135,47,false,false,false
+A,maple,000,true,100,0.092,1,0.513,false,578,Cutter,0.092,15.492,out,false,0,39,0,47,false,false,false
+B,birch,011,true,100,0.001,1,0.057,false,612,-,17.237,0.001,in,true,1,39,0,47,false,true,false
+B,elm,111,true,100,0,1,0.057,false,621,-,0.095,15.416,out,true,0,39,0,47,false,true,false
+B,oak,011,true,100,0.001,1,0.057,false,626,-,0.092,17.157,out,false,1,39,0,47,true,true,false
+C,cherry,111,true,100,0.001,1,0.117,false,651,-,0.092,19.83,out,false,0,35,136,47,true,true,false
+C,juniper,111,true,100,0.092,1,0.195,false,640,-,0.092,20.058,out,false,0,35,136,47,true,true,false
+C,pine,111,true,100,0.093,1,0.057,false,662,-,0.092,18.664,out,false,0,35,135,47,true,true,false
+D,aspen,111,true,100,0.092,1,0.24,false,611,-,0.092,18.659,out,false,1,35,135,47,true,true,true
+D,fir,011,true,100,0.092,1,0.237,false,647,-,0.092,20.996,out,false,0,35,135,47,true,true,false
+D,willow,111,true,100,0.001,1,0.057,false,706,-,0.092,18.732,out,false,0,35,136,0,true,true,false

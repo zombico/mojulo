@@ -59,6 +59,10 @@ The [Earth 05](../virtual-gpu-1228/earth-05) allocator accepts three losses per 
 
 At one 800 × 420 patrol frame, raising the cap from 0 to 26 to 72 selected 32,512, 102,272 and 172,032 corridor triangles. The mission snapshot stayed identical. This is a draw-count check. Hardware timing and human experience remain open. [Earth 06](../virtual-gpu-1228/earth-06) tests pricing past estimates separately.
 
+## How much intent to send
+
+[Star Platinum 01](star-platinum-01/README.md) prices a Catapult clarification against reading one more fact. Try the text-only planner with `node research/1228b/star-platinum-01/guide.mjs RVPS 6 1`. The companion Rhino test replays 12 independent pilots from the same core scan. Neither study changes the playable mission.
+
 ## Recheck
 
 ```sh

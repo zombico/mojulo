@@ -1,0 +1,55 @@
+Expected claims settled out of 6, balanced over duties. Fixed probe sets.
+gas  unsignalled  family  exact
+0 0 0 0
+1 0.625 1.125 1.375
+2 1.25 1.875 2.4375
+3 1.75 2.71875 3.375
+4 2.21875 3.625 4.28125
+5 2.765625 4.328125 5.09375
+6 3.25 4.96875 5.65625
+7 3.75 5.46875 5.9375
+8 4.265625 5.9375 6
+9 4.765625 6 6
+10 5.234375 6 6
+11 5.734375 6 6
+12 6 6 6
+
+Six probes | best set, within 95%, expectation and submitted orders
+RVPS DEFGHJ 32 3.25
+  GJDFEH 0.625 1.25 1.75 2.21875 2.765625 3.25
+  GJDFEH 0.625 1.25 1.75 2.21875 2.765625 3.25
+RV BCDEFG 6 4.9375
+  DEFCBG 1 1.875 2.8125 3.6875 4.34375 4.9375
+  DECFBG 1 1.875 2.6875 3.6875 4.34375 4.9375
+PS GHIJKL 2 5
+  JKLIHG 1.25 1.875 2.625 3.5625 4.3125 5
+  JKILGH 1.25 1.875 2.625 3.5625 4.25 5
+R ABCDEF 1 6
+  DECBAF 1.5 2.5 3.375 4.4375 5.5 6
+  DECABF 1.5 2.5 3.375 4.4375 5.5 6
+V CDEFGH 1 5.75
+  GFEHCD 1.5 2.25 3.125 4.1875 5.0625 5.75
+  GFEHCD 1.5 2.25 3.125 4.1875 5.0625 5.75
+P GHIJKL 3 5.5
+  GIHJKL 1 2.25 3.25 4.125 4.875 5.5
+  IGJHKL 1 2.25 3.25 4.125 4.875 5.5
+S BFHJKL 4 5.375
+  JLKBHF 1.5 2.75 3.75 4.375 4.9375 5.375
+  JLKBHF 1.5 2.75 3.75 4.375 4.9375 5.375
+
+precision_bits  random  observed  optimum  distinct_orders  distinct_sets
+0 2.73402 3.25 3.25 1 1
+1 2.73402 4.96875 4.96875 4 2
+2 2.73402 5.65625 5.65625 6 4
+
+One bit, all balanced partitions | optimal and swapped signal
+RV/PS 4.96875 1.0625
+RP/VS 3.640625 2.5546875
+RS/VP 4.15625 1.6875
+
+One bit per clarification, price in probes | optimum at six total gas
+cost  unsignalled  family  exact
+0 3.25 4.96875 5.65625
+1 3.25 4.328125 4.28125
+2 3.25 3.625 2.4375
+3 3.25 2.71875 0
