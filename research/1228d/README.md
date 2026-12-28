@@ -6,6 +6,8 @@ A fresh checkout can answer a new wish in Moonseed, restore a Rock Hydra dischar
 
 [Coalescence 02 · Reconstituting the Gem](coalescence-02/README.md) tests which work can rest when a wish changes. Add `--pcb` to the build below for an interactive pond with live counters. The focused check also exercises the existing SQLite river school.
 
+[Coalescence 03 · A second light](coalescence-03/README.md) carries that choice into the Virtual GPU. Add `--gpu` to compare the original water, selective reuse and new light in the same pond.
+
 ## Start here
 
 Run from the repository root with Node 24. No package installation is needed.

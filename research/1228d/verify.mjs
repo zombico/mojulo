@@ -61,6 +61,7 @@ try {
   console.log('PASS Moonseed, relay transfer, 12 submissions × 2,224 snapshots and three decisions')
   await import('./graphics.mjs')
   await import('./coalescence-02/verify.mjs')
+  await import('./coalescence-03/verify.mjs')
 } finally {
   rmSync(tmp,{recursive:true,force:true})
 }

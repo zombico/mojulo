@@ -31,3 +31,9 @@ if(process.argv.includes('--pcb')){
     .replace(/<script>\/\*APP\*\//,()=>'<script type="module">'+inline(new URL('app.js',import.meta.url),true))
   writeFileSync(join(dest,'The-Reflective-Gem.html'),document)
 }
+
+if(process.argv.includes('--gpu')){
+  const viewer=new URL('../coalescence-03/viewer.htm',import.meta.url)
+  const page=read(viewer).replace('/*APP*/',()=>inline(new URL('viewer.mjs',viewer)))
+  writeFileSync(join(dest,'Moonseed-A-Second-Light.html'),page)
+}

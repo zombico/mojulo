@@ -15,7 +15,10 @@ function rect(x,y,a,b,f){c.fillStyle=f;c.fillRect(x,y,a,b)}
 function dot(x,y,a,b,f,q=0,s=null,w=1){c.beginPath();c.ellipse(x,y,a,b,q,0,tau);paint(f,s,w)}
 function colors(g,a){a.forEach((v,i)=>g.addColorStop(i/(a.length-1),v));return g}
 const grad=(y,b,...a)=>colors(c.createLinearGradient(0,y,0,b),a)
-function light(x,y,a,b,col,k=1){c.save();c.translate(x,y);c.scale(a,b);c.globalAlpha*=k;c.globalCompositeOperation='lighter';const g=colors(c.createRadialGradient(0,0,0,0,0,1),[col+'e0',col+'6a',col+'22',col+'08',col+'00']);rect(-1,-1,2,2,g);c.restore()}
+let stamp=null
+function light(x,y,a,b,col,k=1){
+ if(stamp)return stamp.draw(c,x,y,a,b,col,k)
+c.save();c.translate(x,y);c.scale(a,b);c.globalAlpha*=k;c.globalCompositeOperation='lighter';const g=colors(c.createRadialGradient(0,0,0,0,0,1),[col+'e0',col+'6a',col+'22',col+'08',col+'00']);rect(-1,-1,2,2,g);c.restore()}
 function pine(x,y,h,col){
  c.save();c.translate(x,y);c.scale(h,h);rect(-.015,-.9,.03,.9,col)
  for(let k=0;k<13;k++){let u=k/13,a=.042+(.23+r()*.07)*u,b=-1+u*.8
@@ -198,17 +201,19 @@ for(let k=0;k<2;k++){
 }
 for(let i=0;i<210;i++){let x=r()*W,d=r()*20;leaf(x,H+7+r()*32,12+d*2.2,r()*tau,['#1c3347','#090c21'])}
 c=screen.getContext('2d',{alpha:false})
-function pondSurface(sol,waking){
- c.drawImage(water,0,0)
- if(!waking)return
+function pondSurface(sol,waking,pass){
+ if(!waking){c.drawImage(water,0,0);return}
+ if(pass)c.drawImage(water,0,0,W,L,0,0,W,L)
+ else c.drawImage(water,0,0)
  const step=6,nx=W/step+1,ny=(H-L)/step+1
- const grid=new Float32Array(nx*ny)
- for(let j=0;j<ny;j++)for(let i=0;i<nx;i++)grid[j*nx+i]=sol.rise(i*step/90,j*step/45)
+ const grid=pass?.grid??new Float32Array(nx*ny)
+ if(!pass)for(let j=0;j<ny;j++)for(let i=0;i<nx;i++)grid[j*nx+i]=sol.rise(i*step/90,j*step/45)
+ if(pass)dst.set(base)
  for(let y=0;y<H-L;y++){
   let iy=floor(y/step)*nx,v=(y%step)/step
   for(let x=0;x<W;x+=step){
    let i=iy+x/step, a=grid[i],b=grid[i+1],m=grid[i+nx],n=grid[i+nx+1],off=y*W+x
-   if(!(a||b||m||n)){for(let k=0;k<step;k++)dst[off+k]=base[off+k];continue}
+   if(!(a||b||m||n)){if(!pass)for(let k=0;k<step;k++)dst[off+k]=base[off+k];continue}
    let dx=((b-a)*(1-v)+(n-m)*v)*300
    for(let k=0;k<step;k++){
     let u=k/step,dy=((m-a)*(1-u)+(n-b)*u)*225
@@ -216,6 +221,7 @@ function pondSurface(sol,waking){
    }
   }
  }
+ pass?.shade(f)
  c.putImageData(f,0,L)
 }
 function mix(a,b,u){
@@ -235,6 +241,16 @@ function lotus(x,y,s,open,age,level,rand,special=false){
   }
  }
  c.translate(0,-4)
+ // At either endpoint the local petals have settled. Preserve the random
+ // stream for live pollen and keep wave-driven transforms outside the tile.
+ if(stamp && (open===0||open===1)){
+  const key=[rand,open,level,special].join('/')
+  seed=stamp.flower(c,key,ctx=>{
+   const target=c
+   try{c=ctx;corolla();return seed}finally{c=target}
+  })
+ }else corolla()
+ function corolla(){
  function petal(theta,dist,width,j){
   c.save();c.rotate(theta)
   const l=dist*(.88+.19*r()),w=width
@@ -257,6 +273,7 @@ function lotus(x,y,s,open,age,level,rand,special=false){
   for(let k=0;k<16;k++){let x=r()*36-18,y=-23-r()*8;line(0,-6,x,y,'#fff192',1.1);dot(x,y,1.7,1.7,'#fffddc')}
  }
  for(let j=-1;j<=1;j+=2)petal(j*(.4+open*1.02),22+18*open,12,0)
+ }
  if(open){
   for(let i=0;i<8+level*5;i++){
    let u=(age*.46+r())%1,a=r()*tau,q=(17+34*u)*cos(a+.84*u),v=-16-118*u+12*sin(a)
@@ -309,14 +326,15 @@ function markersAt(which,t){
  c.restore()
  })
 }
-export function show(mode,t,opts={},markers=false,lines=true){
- const sol=outcome(t,mode,opts),reach=sol.o.reach,stone=sol.o.stones[0],id=1
+export function show(mode,t,opts={},markers=false,lines=true,view=null){
+ stamp=view?.stamp??null
+ const sol=view?.sol??outcome(t,mode,opts),reach=sol.o.reach,stone=sol.o.stones[0],id=1
  let art=padArt
  if(sol.which>=0){
   const [x,y]=map(sites[sol.which])
   art=padArt.concat({x,y,size:1.04,seed:9412})
  }
- const live=t-stone.at;pondSurface(sol,id>0&&live>=0&&(live<reach/input.speed+.9||sol.lit.some(u=>u!==null&&t-u<reach/input.speed+.9)))
+ const live=t-stone.at;pondSurface(sol,id>0&&live>=0&&(live<reach/input.speed+.9||sol.lit.some(u=>u!==null&&t-u<reach/input.speed+.9)),view?.pass)
  for(const a of sol.rings){
   const [x,y]=map(a),q=a.r/reach,w=a.r*90
   c.save();c.translate(x,y);c.scale(1,.5);c.globalCompositeOperation='lighter';c.globalAlpha=(.98-.61*q*q)*ease((1-q)*7)
@@ -354,5 +372,6 @@ export function show(mode,t,opts={},markers=false,lines=true){
  c.drawImage(pin,0,0)
 
  if(markers)markersAt(sol.which,t)
+ stamp=null
  return {count:sol.count,which:sol.which,lit:sol.lit}
 }
