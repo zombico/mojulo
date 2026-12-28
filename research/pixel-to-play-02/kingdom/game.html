@@ -1,0 +1,170 @@
+<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><title>The Bells of Alderfall</title>
+<style>*{margin:0;touch-action:none;user-select:none}canvas{width:100vw;height:100dvh;display:block;image-rendering:pixelated;cursor:crosshair}body{background:#203441}</style>
+<canvas id="v"></canvas><script>
+let $=a=>document.createElement('canvas'),g=$(),m=$(),c=g.getContext('2d',{willReadFrequently:true}),C=v.getContext('2d'),S=1800,A=900,X=A,Y=945,W,H,t=0,seed=44,R=(n=1)=>(seed=seed*16807%2147483647)/2147483647*n,D=Math.hypot,s=Math.sin,b='#262339',e='#fff0c2',gold='#ffce58',red='#e73e47',blue='#4ceadd',p=(x,y,w,h,f)=>{c.fillStyle=f;c.fillRect(Math.round(x),Math.round(y),w,h)},o=(x,y,w,h,f)=>{for(let i=-h;i<=h;i++){let a=Math.round(w*Math.sqrt(1-i*i/h/h));p(x-a,y+i,2*a+1,1,f)}},
+L=(x,y,text,color=e,size=9)=>{c.font='bold '+size+'px Georgia,serif';c.textAlign='center';c.fillStyle=b;c.fillText(text,x,y+1);c.fillStyle=color;c.fillText(text,x,y)},
+sites=[[900,900,'Alderfall'],[393,461,'Rosewood'],[946,239,'Frostspire'],[1500,770,'Honey Vale'],[1156,1503,'Duskfen'],[410,1302,'Jade Bay']],objects=[],add=(x,y,k,r=0)=>objects.push({x,y,k,r}),path=[],keys={},map=false,travel=false,dx=0,dy=1,run=0,dir=1,near,msg='',until=0,stars=0,won=false,notes=0,mouse,
+dist=(x,y)=>D(X-x,Y-y),tell=a=>{msg=a;until=t+4},
+water=(x,y)=>D(x-A,y-A)+26*s(x/41)+32*s(y/47)+15*s(x/15+y/28)>805||Math.abs(x-625-71*s(y/120)-22*s(y/45))<31+8*s(y/50)||D(x-1260,y-1076)<172+16*s(x/42)+18*s(y/37),
+land=(x,y)=>x<580?y<861?1:5:y<500?2:y>1220?4:x>1200?3:0
+g.width=g.height=S
+let colors=['#9cc759','#d9a16e','#d8ebeb','#e8bd59','#9284ad','#65bc82']
+for(let y=0;y<S;y+=2)for(let x=0;x<S;x+=2){
+let h=x+23*s(y/40)+6*s(y/14),j=y+31*s(x/71)+8*s(x/13)
+p(x,y,2,2,water(x,y)?water(x,y-5)?water(x,y-13)?'#277999':'#4fc2bb':'#c4edcf':water(x,y+6)?'#cc9959':water(x,y+13)?'#ffe299':colors[land(h,j)])}
+for(let i=0;i<52000;i++){
+let x=R(S),y=R(S)
+if(water(x,y)){p(x,y,R(9)+1,1,R()<.2?'#a2eeea':'#358da4');continue}
+o(x,y,2+~~R(8),1+~~R(3),R()<.5?'#ffff991b':'#40373e0d')
+p(x,y,1,2,'#27433744');p(x+2,y-1,1,2,'#27433744')
+if(R()<.17)p(x-1,y-2,2,2,R()<.5?'#fff4b6':'#ff8857')}
+for(let [i,[x,y,n]] of sites.entries()){
+if(i)add(x,y,'bell',i)
+else add(x,y,'castle')
+for(let a=0;a<1;a+=.003){
+let u=A+(x-A)*a+37*s(a*9.425),w=969+(y-969)*a+23*s(a*6.283)
+path.push([u,w])
+if(!water(u,w)){o(u,w,11,7,'#dfb663');o(u,w,9,6,'#f4d58f');p(u+R(14)-7,w+R(8)-4,3,1,'#bc9359')}
+}
+for(let k of [-1,1])add(x+k*85,y+43,'house',i)
+add(x-48,y+66,'person',i)
+}
+for(let i=0;i<3400;i++){
+let x=~~R(S),y=~~R(S)
+if(water(x,y)||sites.some(([u,w])=>Math.abs(u-x)<119&&y>w-68&&y<w+108)||path.some(([u,w])=>D(x-u,y-w)<18))continue
+add(x,y,'tree',R())}
+for(let i=0;i<25;i++){let [x,y]=path[335+~~(i/5)*334+44+i%5*52];if(Math.abs(x-A)<75&&y<908)y=914;add(x,y,'star')}
+m.width=m.height=178;m.getContext('2d').drawImage(g,0,0,178,178)
+function roof(x,y,w,h,z){
+for(let j=0;j<h;j++){
+let a=~~(w*(1-j/h))
+p(x-a,y-j,a*2+1,1,b);p(x-a+1,y-j,a*2-1,1,z?'#414377':'#982f47')
+p(x-a+1,y-j,a+~~(a/3),1,z?j%4?'#546ba4':'#7ab2cb':j%4?'#cf4a3c':'#ff904d')}
+p(x,y-h,1,3,gold)}
+function tower(x,y,w,h,z){
+p(x-w,y-h,w*2,h,b);p(x-w+1,y-h,2*w-2,h-2,'#a57468');p(x-w+2,y-h,1.45*w,h-3,'#ffe0a5')
+for(let j=4;j<h;j+=10){p(x-w+3,y-j,4,2,'#eeb27a');p(x-2,y-j-5,4,8,b);p(x-1,y-j-4,2,5,gold)}
+p(x-w-2,y-h,2*w+4,5,b);p(x-w-1,y-h,2*w+2,3,e)
+roof(x,y-h,w+5,z?32:17,z)
+if(z){p(x,y-h-44,1,13,b);for(let j=0;j<16;j++)p(x+j,y-h-44+~~(s(t*6+j/4)*2),1,8-j%16/3,won?gold:red)}}
+function draw({x,y,k,r}){
+let fade=y>Y&&Math.abs(x-X)<(k=='castle'?78:24)&&y-Y<(k=='castle'?128:50)
+let a=land(x,y),u=~~(s(3*t+x)*2)
+c.save();c.translate(Math.round(x),Math.round(y));x=y=0
+if(fade)c.globalAlpha=.37
+if(k=='tree'){
+
+let h=~~(14+r*20)
+o(3,0,12,4,'#213d4055');p(-2,-11,5,11,b);p(-1,-9,2,8,'#994c39')
+let [d,l,f]=[['#19504b','#32814d','#8dbd41'],['#7b3951','#db5e6b','#ffae9a'],['#41496c','#6d98b7','#f6faff'],['#924137','#e06c33','#ffd044'],['#423451','#744f88','#dc83c6'],['#164955','#13716a','#58ac72']][a]
+if(a==2||r<.4)for(let j=0;j<3;j++){let w=11-j*2;for(let i=0;i<w*2;i++){let z=w-(i>>1);p(-z,-5-j*7-i,2*z+1,1,i<4?d:l);if(i>=6)p(-z,-5-j*7-i,z,1,f)}}
+else for(let [j,v] of [[0,-13],[-6,-16],[6,-16],[0,-h+5]]){o(j,v,9,9,d);o(j-1,v-3,8,7,l);o(j-3,v-6,5,3,f);p(j,v-2,3,2,f)}
+}else if(k=='star'){if(!r){o(0,-7+u,5,5,'#fff5a955');p(-4,-8+u,9,2,gold);p(-1,-12+u,3,10,gold);p(-1,-9+u,3,4,'white')}}
+else{
+o(3,0,k=='castle'?77:k=='house'?30:12,k=='castle'?16:5,'#25304055')
+if(k=='castle'){
+tower(0,-33,20,44,1)
+for(let i of [-1,1])tower(i*32,-22,12,37,1)
+p(-61,-30,122,29,'#ba8064');p(-61,-28,122,20,'#edbe89')
+for(let j=-60;j<60;j+=9){p(j,-35,6,7,e);p(j,-21,3,7,b)}
+for(let i of [-1,1]){tower(i*58,0,13,32,1);p(i*31-4,-33,9,22,red);p(i*31-1,-26,3,6,gold)}
+tower(0,2,19,32,0)
+o(0,-13,10,10,b);p(-10,-12,21,15,b)
+if(!won)for(let j=-8;j<=8;j+=4)p(j,-15,2,17,'#92584f')
+else p(-8,-14,17,16,gold)
+for(let i=1;i<=5;i++)o(i*6-18,-26,2,2,sites[i][3]?blue:b)
+}else if(k=='house'){
+p(-18,-22,37,22,b);p(-17,-21,34,19,'#ffcf8d');p(9,-37,6,13,b);roof(0,-19,23,20,0);p(-5,-14,10,14,b)
+for(let i of [-13,10]){p(i,-15,5,8,b);p(i+1,-14,3,5,gold)}
+}else if(k=='bell'){
+for(let j of [-11,7])p(j,-34,5,33,b)
+roof(0,-32,18,17,1)
+let q=sites[r][3]?blue:gold
+o(0,-20,6,8,q);p(-8,-16,17,3,q);o(0,-11,2,2,q);p(-3,-24,2,6,e)
+for(let i=0;i<14;i++)p(17*s(i*8+t),-((t*17+13*i)%52),2,2,q)
+}else{
+if(k=='hero'){
+if(water(X,Y)){o(0,-1,15,5,b);o(0,-3,14,4,'#be6938');p(-11,4,22,1,e)}
+c.scale(dir,1);c.translate(0,~~(2*Math.abs(s(run))))
+p(-5,-6,4,6+2*s(run),b);p(1,-6,4,6-2*s(run),b)
+p(-7,-12,13,10,b);p(-6,-11,11,7,red);p(-15,-13+u,12,3,red)
+o(0,-17,8,7,b);o(-1,-18,7,6,red);p(-3,-20,10,7,b);p(0,-18,2,3,e);p(5,-18,1,3,e);p(-6,-13,11,2,gold)
+if(stars==25){o(0,-31,8,2,gold);o(0,-31,6,1,e)}
+if(won)for(let j=-5;j<=5;j++)p(j,-24-2*s(j*2),1,5,gold)
+}else{p(-5,-11,11,11,b);p(-4,-9,9,7,blue);o(0,-14,6,5,'#ad5237');p(-4,-15,9,5,'#ffce90');p(-2,-14,1,2,b);p(2,-14,1,2,b);roof(0,-16,9,8,1);L(0,-27+u,'...',e,13)}
+}}
+c.restore()}
+let cx,cy
+function use(){
+if(!near)return
+let {k,r}=near
+if(k=='castle'){
+if(notes==5){won=true;tell('Crowned at last! Your kingdom awaits.')}
+else tell('Five bells unlock the crown. Follow the roads.')}
+if(k=='person')tell(['Ring every bell, then return to the gate.','The river lends you a boat. Just step in.','Stars grant speed. Follow the gold trail.','Walk behind roofs to find hidden paths.','Lit bells open a shortcut to the keep.','Even the far sea is yours to sail.'][r])
+if(k=='bell'){
+if(!sites[r][3]){sites[r][3]=1;notes++;chime();tell(sites[r][2]+' sings! '+(notes==5?'Return to the gate.':notes+' of 5 bells.'))}
+else {X=A;Y=928;tell('The echo carries you home.')}}
+}
+let sound
+function chime(){
+try{sound??=new AudioContext;let h=sound.createOscillator(),amp=sound.createGain()
+h.connect(amp);amp.connect(sound.destination);h.frequency.value=notes*58+310
+amp.gain.value=.14;amp.gain.exponentialRampToValueAtTime(.0001,sound.currentTime+2)
+h.start();h.stop(sound.currentTime+2)}catch{}}
+onkeydown=a=>{let k=a.key.toLowerCase();keys[k]=1;if(a.repeat)return
+if(k=='m'||k=='escape')map=!map
+else if(k=='e'||k==' '){if(map)map=false;else use()}}
+onkeyup=a=>keys[a.key.toLowerCase()]=0
+onblur=()=>{keys={};mouse=null}
+function pointer(a){mouse=[a.clientX*W/innerWidth,a.clientY*H/innerHeight]}
+onpointerdown=a=>{pointer(a);if(map||mouse[0]>W-70&&mouse[1]<45){map=!map;mouse=null}else if(near&&mouse[1]>H-55){use();mouse=null}}
+onpointermove=a=>{if(mouse)pointer(a)}
+onpointerup=onpointercancel=()=>mouse=null
+let last=0
+function frame(now){
+requestAnimationFrame(frame)
+let dt=Math.min(.05,(now-last)/1000);last=now;t+=dt
+let z=Math.min(innerWidth/480,innerHeight/330,3)
+W=v.width=innerWidth/z;H=v.height=innerHeight/z;c=C;c.imageSmoothingEnabled=false
+let key=(a,h)=>keys[a]||keys['arrow'+h]||0
+dx=key('d','right')-key('a','left');dy=key('s','down')-key('w','up')
+if(mouse){dx=mouse[0]-W/2;dy=mouse[1]-H/2-30;if(D(dx,dy)<6)dx=dy=0}
+let l=D(dx,dy)
+if(l&&!map){
+if(dx)dir=Math.sign(dx)
+run+=dt*13
+let rate=dt*(86+stars*2+(keys.shift?53:0))/l
+function ok(x,y){return x>12&&y>12&&x<S-12&&y<S-12&&!objects.some(j=>j.k=='castle'?Math.abs(x-900)<66&&y>856&&y<903:j.k=='house'&&Math.abs(x-j.x)<18&&Math.abs(y-j.y+9)<11)}
+if(ok(X+dx*rate,Y))X+=dx*rate
+if(ok(X,Y+dy*rate))Y+=dy*rate}
+cx=Math.round(X-W/2);cy=Math.round(Y-H/2-30)
+p(0,0,W,H,'#277999');c.translate(-cx,-cy);c.drawImage(g,0,0)
+near=null
+let visible=objects.filter(j=>Math.abs(j.x-X)<W/2+95&&Math.abs(j.y-Y)<H/2+150)
+for(let j of visible){
+let d=dist(j.x,j.y)
+if(j.k=='star'&&!j.r&&d<14){stars++;j.r=1;if(stars==25)tell('All stars recovered! A halo of sunlight is yours.')}
+if(['castle','bell','person'].includes(j.k)&&d<32)near=j}
+visible.push({x:X,y:Y,k:'hero'})
+visible.sort((a,b)=>a.y-b.y).forEach(draw)
+for(let i=0;i<150;i++)p((i*383+t*13)%S,(i*727+6*s(i+t))%S,2,1,'#fff9be')
+c.resetTransform()
+function box(x,y,w,h){p(x,y,w,h,'#191b32ee');p(x+2,y+2,w-4,1,'#92664c');p(x+2,y+h-3,w-4,1,'#92664c')}
+if(won)for(let i=0;i<64;i++)p((i*67+12*s(i+t))%W,(i*31+t*29)%H,2,3,[gold,e,blue,red][i%4])
+let title=sites.find(([x,y])=>dist(x,y)<151)||sites[land(X,Y)]
+box(8,8,112,34);L(64,23,title[2],e,13);L(64,35,'Bells '+notes+'/5   •   Stars '+stars+'/25',gold)
+box(W-64,8,56,23);L(W-36,23,'M   Map')
+let hint=near?'E  /  Tap    '+(near.k=='castle'?'Claim crown':near.k=='person'?'Talk':sites[near.r][3]?'Warp home':'Ring bell'):won?'Realm restored   •   Seek all 25 stars':notes==5?'Return to Alderfall for your crown':'Ring all five bells to reclaim your crown'
+box(W/2-115,H-38,230,30);L(W/2,H-25,hint,gold,10);L(W/2,H-14,'WASD / Arrows / Hold to move     Shift to sprint',e)
+if(t<until){box(W/2-131,49,262,22);L(W/2,63,msg,e,10)}
+if(map){
+let x=~~(W/2-89),y=~~(H/2-89)
+box(x-32,y-30,242,238)
+L(W/2,y-10,'The Bells of Alderfall',gold,14)
+c.drawImage(m,x,y)
+for(let [u,w,n,r] of sites){o(x+u/10,w/10+y,4,4,b);o(x+u/10,w/10+y,2,2,r?blue:gold);p(x+u/10-27,w/10+y-17,54,12,'#191b32dd');L(x+u/10,w/10+y-8,n)}
+o(x+X/10,y+Y/10,4,4,e);o(x+X/10,y+Y/10,3,3,red)
+L(W/2,y+196,'Red • You      Gold • Quest      Teal • Lit      M / Tap to close')}}
+requestAnimationFrame(frame)
+</script>
