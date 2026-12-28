@@ -1,0 +1,28 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Inheritance 01 · Earth 10</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101f20;color:#f6f3e8;font:16px/1.5 system-ui}main{max-width:1280px;padding:32px 4vw;margin:auto}small{color:#ebc385;font:700 13px monospace;letter-spacing:.13em}h1{font-size:clamp(25px,4vw,43px);letter-spacing:-.045em;line-height:1.1;margin:10px 0 20px}button{padding:8px 12px;font:inherit;font-size:15px;color:#ddd;background:#1c3436;border:1px solid #365759;border-radius:5px;cursor:pointer}button:hover,button.on{background:#a3debf;color:#0e2625}nav{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px}section{display:grid;grid-template-columns:1fr 260px;gap:20px}aside{display:flex;flex-direction:column;gap:5px}aside button{text-align:left}figure{margin:0;position:relative;overflow:hidden}img{width:100%;display:block}#right{position:absolute;inset:0}#line{position:absolute;top:0;height:100%;width:2px;background:#fff}em{font:600 13px system-ui;position:absolute;top:12px;padding:6px 11px;background:#142023da;left:12px}em:last-child{right:12px;left:auto}input{width:100%;accent-color:#acdaba}p{color:#c2d3c9;margin:.6em 0}h2{margin:0;color:#a3debf;font-size:21px}label{font-size:14px;color:#eac287}footer{border-top:1px solid #41605f;margin-top:22px;padding-top:12px;font-size:14px;color:#9cb8ae}@media(max-width:800px){section{display:block}aside{margin-top:16px;display:grid;grid-template-columns:1fr 1fr}small{font-size:11px}main{padding:20px 3vw}}
+</style><main>
+<small>VIRTUAL GPU &nbsp; / &nbsp; CONSOLIDATION 01</small><h1>The Right to Inherit Beauty</h1>
+<nav id=shots></nav><section><div>
+<figure><img id=left alt="Earth 10 reference"><img id=right alt="Cumulative pass"><div id=line></div><em>Earth 10</em><em id=tag></em></figure>
+<input type=range min=0 max=100 value=50 id=wipe aria-label="Reveal the original">
+<label>Drag to compare &nbsp; · &nbsp; <input id=prior type=checkbox style="width:auto"> Compare with previous pass</label><h2 id=title></h2><p id=desc></p><small id=cost></small></div>
+<aside id=list></aside></section>
+<footer>Each pass keeps the preceding changes. Timings are mean CPU milliseconds for five frames per view, excluding shared initialization. These diagnostic samples use wider time steps than the films. Brightness, colour and detail are artistic choices. Lower render time does not establish visual quality.</footer></main>
+<script>
+const frames=FRAME_DATA,timing=TIME_DATA,$=s=>document.getElementById(s)
+const acts=['Valley','Meadow','Floodplain','Gravel']
+const passes=[['Original','Earth 10 uses the same height field, water stage, frames and camera.'],['Surface detail','New ground and water shading, shaded grains and stones. This pass also changes sampling and sky rendering.'],['Material history','The sediment signal and proximity to water guide gravel and small debris clusters. Look near larger stones.'],['Branches and crowns','Tapered branches, forked limbs and overlapping leaf clusters replace the rounded canopy.'],['Plant communities','The Flora 04 population update runs on local moisture, light and substrate, affecting blade height, sedge and flower types.'],['One Wind','One shared gust grid influences grass, branch lean and ripple strength.'],['Light and shade','A cached approximation of shade cast by trees darkens the ground. A warm directional grade unifies the scene.'],['Motion history','Subpixel offsets and a previous-frame depth check recover compatible colour samples. See the film for motion.'],['Detail allocation','Projected size sets the leaf and blade counts. Smaller crowns and distant grass give up work to larger features.']]
+let shot=1,pass=8
+function add(id,items,cb){items.forEach((s,i)=>{let b=document.createElement('button');b.textContent=s;b.onclick=()=>{cb(i);draw()};$(id).append(b)})}
+add('shots',acts,i=>shot=i);add('list',passes.slice(1).map(([a],i)=>'0'+(i+1)+'   '+a),i=>pass=i+1)
+function draw(){
+ let base=$('prior').checked?pass-1:0
+ $('left').src=frames[base][shot];$('right').src=frames[pass][shot]
+ $('right').style.clipPath='inset(0 0 0 '+$('wipe').value+'%)';$('line').style.left=$('wipe').value+'%'
+ document.querySelector('em').textContent=base?'Pass 0'+base:'Earth 10';$('tag').textContent='Pass 0'+pass
+ $('title').textContent=passes[pass][0];$('desc').textContent=passes[pass][1]
+ $('cost').textContent=timing[base][shot]+' ms   →   '+timing[pass][shot]+' ms'
+ for(let [id,n] of [['shots',shot],['list',pass-1]])Array.from($(id).children).forEach((b,i)=>b.classList.toggle('on',n==i))}
+$('prior').onchange=$('wipe').oninput=draw;draw()
+</script></html>
