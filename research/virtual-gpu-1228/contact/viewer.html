@@ -1,0 +1,58 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Digital Sand 04 • The water between surfaces</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#111918;color:#eeeae1;font:15px/1.55 system-ui}main{width:min(94%,1160px);margin:24px auto 60px}h1,h2{font:normal 37px/1.12 Georgia;margin:6px 0 10px}h2{font-size:25px}small,b{color:#ecbe84;letter-spacing:2px;font-size:11px;text-transform:uppercase}header,nav,.line{display:flex;flex-wrap:wrap;align-items:center;gap:7px}header,.line{justify-content:space-between;margin:15px 0}button,select{font:inherit;color:inherit;background:#1d2b29;border:1px solid #44544e;border-radius:4px;cursor:pointer;padding:9px 14px}button:hover,select:hover{border-color:#f3c586}.on{background:#ebca97;color:#151b18;border-color:#ebca97}p{color:#becac5;margin:6px 0 16px}#stages button{flex:1}#stages{margin:16px 0}#surface{display:grid;grid-template-columns:1fr 1fr;gap:5px}figure{position:relative;margin:0}img{display:block;width:100%;aspect-ratio:4/3}figcaption{position:absolute;left:10px;top:10px;background:#101513e8;color:#fff;padding:6px 10px;border-left:3px solid #dea869}section{border-top:1px solid #3e4b48;padding:17px 0}.track{display:flex;height:11px;border-radius:2px;overflow:hidden;margin-top:12px}#meters{display:flex;flex-wrap:wrap;gap:10px 28px;font-variant-numeric:tabular-nums;margin:12px 0}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px}.hint{color:#a3d6c2}summary{color:#ebca97;cursor:pointer}#subjects{margin-bottom:12px}#caption{margin-top:10px}strong{color:#f4eddb}#air{font-size:13px}
+@media(max-width:690px){button,select{font-size:13px;padding:8px}h1{font-size:28px}#stages button{flex:1 0 29%}figcaption{font-size:12px;position:static}#meters{gap:5px 12px}body{font-size:14px}}
+</style>
+<main>
+<header><div><small>Earth × World Tree &nbsp; / &nbsp; Digital Sand 04</small><h1>The water between surfaces</h1></div><button id=play>▶ Follow the water</button></header>
+<p>A damp flower pattern starts on one cloth. Press it against three dry surfaces in sequence without rewetting it. Every drop that leaves the cloth has to appear somewhere.</p>
+<div class=line><label>Contact order &nbsp;<select id=order></select></label><nav id=modes></nav></div>
+<nav id=stages></nav>
+<nav id=subjects></nav>
+<div id=surface><figure><img id=a alt="First comparison"><figcaption id=ca></figcaption></figure><figure><img id=b alt="Second comparison"><figcaption id=cb></figcaption></figure></div>
+<p id=caption class=hint></p>
+<section><small>Share of the original water &nbsp; / &nbsp; Selected order</small><div class=track id=track></div><div id=meters></div><p id=explanation></p></section>
+<section><h2>What does the renderer have to remember?</h2>
+<p>Choose <strong>Shift contact</strong> at the Contact stage. Both sides have the same amount of water on the same material. The flower sits 32.4 mm farther right on the second side. A single wetness number would give both sides the same picture.</p>
+<details><summary>See the tests and assumptions</summary><p>Across six orders, two positions, six stages and four surfaces, the test compared 288 requests against individual renders. A cache using material, stage and total water gave 72 wrong pictures. A cache using material and the exact water grid required 149 distinct renders and gave zero conflicts. The camera, geometry and lighting are fixed here. All 72 balance checks preserved the initial quantity, including evaporation.</p><p>Each touch transfers an authored fraction of the water remaining on the cloth. The fractions are 55% for cedar, 36% for slate and 27% for copper. Spreading and evaporation start after all three touches. The labels indicate sequence, with no calibrated time or water units. Percentages are rounded. The darkening and highlights are an artistic response to the water field. This offline viewer uses the recorded SQLite results.</p></details></section>
+</main><script>
+const {model,images,index}=DATA_HERE,$=id=>document.getElementById(id)
+let route='012',t=1,m=0,mode=0,timer=null
+const other=()=>[...route].reverse().join(''),pct=q=>(100*q/model.total).toFixed(1)+'%',url={}
+function src(v){
+ const i=index[v.m+'-'+v.id]
+ return url[i]??=URL.createObjectURL(new Blob([Uint8Array.from(atob(images[i]),c=>c.charCodeAt(0))],{type:'image/webp'}))
+}
+function buttons(id,text,n,set){
+ $(id).replaceChildren()
+ text.forEach((label,k)=>{const b=document.createElement('button');b.textContent=label;b.className=k===n?'on':'';b.setAttribute('aria-pressed',n===k);b.onclick=()=>{stop();set(k);show()};$(id).append(b)})
+}
+const names=model.material
+function path(r){return [...r].map(i=>names[i]).join(' → ')}
+for(let r of model.order)$('order').add(new Option(path(r),r))
+$('order').onchange=()=>{stop();route=$('order').value;show()}
+function get(m,offset=-18,r=route,at=t){return model.views.find(v=>v.route===r&&v.offset===offset&&v.m===m&&v.t===at)}
+function show(){
+ buttons('modes',['Before / after','Shift contact','Reverse order'],mode,i=>{mode=i;if(i>0&&m===3)m=0;if(i>0&&(t===0||t===5))t=1})
+ buttons('stages',model.state,t,i=>t=i)
+ buttons('subjects',names,m,i=>m=i)
+ let l=mode?get(m):get(m,-18,route,0),r=mode===1?get(m,18):mode===2?get(m,-18,other()):get(m)
+ $('a').src=src(l);$('b').src=src(r)
+ let pos=route.indexOf(String(m))+1,op=other().indexOf(String(m))+1
+ $('ca').textContent=(mode===0?'Before':mode===1?'Left contact':m===3?'Selected order':'Touch '+pos)+' · '+pct(l.amount)
+ $('cb').textContent=(mode===0?model.state[t]:mode===1?'Right contact':m===3?'Reverse order':'Touch '+op)+' · '+pct(r.amount)
+ $('caption').textContent=mode===2?'Right side uses '+path(other())+'.':mode===1?(m===3?'The cloth keeps its original registration. Only the receivers move.':l.id===r.id?'No remaining spatial difference at this stage.':'Same total, different water locations.'):'Both views show '+names[m].toLowerCase()+' under the same light.'
+ let air=model.totals.find(v=>v.route===route&&v.offset===-18&&v.t===t).air
+ $('track').replaceChildren();$('meters').replaceChildren()
+ const colors=['#e9ba86','#9eb8d0','#9cccb2','#898ad2','#d8d9d3']
+ for(let i of [3,0,1,2,4]){
+ let a=i===4?air:get(i).amount,b=document.createElement('div'),c=document.createElement('span')
+ b.style.width=(100*a/model.total)+'%';b.style.background=colors[i];$('track').append(b)
+ c.innerHTML='<span class=dot style="background:'+colors[i]+'"></span>'+(names[i]||'Air')+' '+pct(a);$('meters').append(c)
+ }
+ $('explanation').textContent=model.moves.filter(v=>v.route===route).map(v=>names[v.m]+' takes '+pct(v.moved)).join('   ·   ')+'. The cloth keeps '+pct(get(3,-18,route,1).amount)+' immediately after the three contacts.'
+}
+function stop(){clearInterval(timer);timer=null;$('play').textContent='▶ Follow the water'}
+$('play').onclick=()=>{if(timer)return stop();t=0;show();$('play').textContent='Pause';timer=setInterval(()=>{t++;show();if(t===5)stop()},1200)}
+show()
+</script></html>
