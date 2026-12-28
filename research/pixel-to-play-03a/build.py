@@ -1,0 +1,30 @@
+"""Run from this study directory in a Mojulo checkout. No package installation needed."""
+from pathlib import Path as P
+from base64 import b64encode
+import json,sys
+root=P('../..')
+vendor=root/'control/public/vendor/three'
+def find(p):
+    p=P(p)
+    return p if p.exists() else vendor/p
+def data(s,kind='text/javascript'):
+    return 'data:'+kind+';base64,'+b64encode(s).decode()
+def module(p):return data(find(p).read_bytes())
+def art(p):return data(P(p).read_bytes(),'image/png') if P(p).exists() else ''
+mod=find('three.module.min.js').read_text().replace('./three.core.min.js','three-core')
+engine=P('engine.mjs') if P('engine.mjs').exists() else root/'research/rendering-24a/kit/engine.mjs'
+if P('adaptive.mjs').exists():adaptive=P('adaptive.mjs').read_text()
+else:
+    merit=(root/'world/render/merit.mjs').read_text()
+    i=merit.index('export function adaptiveGas')
+    adaptive=merit[i:merit.index('\n}',i)+2]
+modules={'three-core':module('three.core.min.js'),'three':data(mod.encode()),'ladder':module('ladder.mjs'),'machine':module(engine),'adaptive':data(adaptive.encode()),'gpu':module('gpu.mjs')}
+for n,i in [('a','cedar'),('b','slate')]:
+    for j,name in enumerate(['initial','scene']):modules[i+str(j)]=module(n+'/'+name+'.mjs')
+page=P('shell.tpl').read_text().replace('MAPDATA',json.dumps({'imports':modules})).replace('ARTDATA',art('target.png'))
+for i,n in enumerate(['a','b']):page=page.replace('FEEDBACK'+'AB'[i],art(n+'/feedback.png'))
+notice=(P('THREE-LICENSE') if P('THREE-LICENSE').exists() else vendor/'LICENSE').read_text()
+for n in ['NOTICE','LICENSE']:
+    f=P(n) if P(n).exists() else root/n
+    if f.exists():notice+=f.read_text()
+P(sys.argv[1] if len(sys.argv)>1 else 'Kurotani.html').write_text(page+'\n<!--'+notice+'-->')
