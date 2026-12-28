@@ -65,6 +65,8 @@ At one 800 × 420 patrol frame, raising the cap from 0 to 26 to 72 selected 32,5
 
 [Star Platinum 02](star-platinum-02/README.md) hides the relationships and asks 28 fresh planners which evidence to acquire. Run `node research/1228b/star-platinum-02/verify.mjs` to replay the written maps, direct control and survey costs in concept space.
 
+[Star Platinum 03](star-platinum-03/README.md) tests whether 32 independent planners can select useful evidence from an unnamed workshop and carry exact measurements into a later revision. Run `node research/1228b/star-platinum-03/verify.mjs` or try `node research/1228b/star-platinum-03/ruler.mjs -2.133cm 13.025mm`.
+
 ## Recheck
 
 ```sh
