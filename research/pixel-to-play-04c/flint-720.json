@@ -1,0 +1,29 @@
+{
+  "model": "Flint",
+  "rows": [
+    {
+      "label": "04B",
+      "stats": {
+        "fps": 0.2912734475125249,
+        "p95": 3433.199999999999,
+        "late": 1
+      },
+      "verdict": "Too few samples",
+      "intervals": [
+        3433.199999999999
+      ]
+    },
+    {
+      "label": "04C",
+      "stats": {
+        "fps": 0.2564234063285297,
+        "p95": 3899.7999999999993,
+        "late": 1
+      },
+      "verdict": "Too few samples",
+      "intervals": [
+        3899.7999999999993
+      ]
+    }
+  ]
+}
