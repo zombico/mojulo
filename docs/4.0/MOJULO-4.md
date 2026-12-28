@@ -20,6 +20,8 @@ Run `node docs/4.0/check.mjs --1228b` on Node 24 in a clean checkout. This cover
 
 **The capability to bridge potentiality with reality intelligently.** [The working thesis](1228d.md) asks whether a first turn can realize the creator's intention and leave a useful next move legible to a fresh author. [The 1228b evidence](../../research/1228b/star-platinum.md) separates orientation, execution and verified results. Continuation across authors at equal total cost is an open question.
 
+[Additive Recursive Understanding × Equanimity of Action](1228d.md#additive-recursive-understanding--equanimity-of-action) bridges 1228d to 1228e. As the world learns to support more, what can a participant safely leave to it?
+
 ## Explainer Registry · 27 December 2026
 
 Use **Conceptual Register** for the high-level account of how a situation is organized and what the intelligence can do with it. Preserve the original ask (SK1, “This”), the consequential relationships, the world revision and the limits of the evidence across all three registers.
