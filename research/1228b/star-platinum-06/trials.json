@@ -1,0 +1,741 @@
+[
+  {
+    "name": "Slate-0.6",
+    "want": [
+      "exposed",
+      "safe"
+    ],
+    "rule": "a",
+    "order": "0125",
+    "options": [
+      {
+        "ticks": 99,
+        "inspection": 0.6
+      },
+      {
+        "ticks": 10,
+        "inspection": 0.6
+      },
+      {
+        "ticks": 198,
+        "inspection": 0.6
+      },
+      {
+        "ticks": 360,
+        "inspection": 0.6
+      }
+    ],
+    "status": "ambiguous",
+    "matches": [
+      0,
+      2
+    ],
+    "history": [
+      {
+        "option": {
+          "id": 3,
+          "ticks": 360,
+          "inspection": 0.6,
+          "seen": [
+            null,
+            null
+          ]
+        },
+        "side": 1,
+        "outcome": "exposed"
+      },
+      {
+        "option": {
+          "id": 2,
+          "ticks": 198,
+          "inspection": 0.6,
+          "seen": [
+            null,
+            null
+          ]
+        },
+        "side": 1,
+        "outcome": "safe"
+      },
+      {
+        "option": {
+          "id": 1,
+          "ticks": 10,
+          "inspection": 0.6,
+          "seen": [
+            null,
+            null
+          ]
+        },
+        "side": 0,
+        "outcome": "safe"
+      },
+      {
+        "option": {
+          "id": 0,
+          "ticks": 99,
+          "inspection": 0.6,
+          "seen": [
+            null,
+            null
+          ]
+        },
+        "side": 0,
+        "outcome": "exposed"
+      },
+      {
+        "option": {
+          "id": 0,
+          "ticks": 99,
+          "inspection": 0.6,
+          "seen": [
+            "exposed",
+            null
+          ]
+        },
+        "side": 1,
+        "outcome": "safe"
+      },
+      {
+        "option": {
+          "id": 2,
+          "ticks": 198,
+          "inspection": 0.6,
+          "seen": [
+            null,
+            "safe"
+          ]
+        },
+        "side": 0,
+        "outcome": "exposed"
+      }
+    ],
+    "cost": 6,
+    "witnesses": [
+      {
+        "body": "Walker",
+        "lane": {
+          "from": 1.38,
+          "to": -0.27,
+          "z": -2.6
+        },
+        "inspection": 0.6,
+        "cord": true
+      },
+      {
+        "body": "Laden",
+        "lane": {
+          "from": 1.38,
+          "to": -0.27,
+          "z": -2.6
+        },
+        "inspection": 0.6,
+        "cord": true
+      }
+    ],
+    "seed": null
+  },
+  {
+    "name": "Slate-1.2",
+    "want": [
+      "exposed",
+      "safe"
+    ],
+    "rule": "a",
+    "order": "0125",
+    "options": [
+      {
+        "ticks": 99,
+        "inspection": 1.2
+      },
+      {
+        "ticks": 10,
+        "inspection": 1.2
+      },
+      {
+        "ticks": 198,
+        "inspection": 1.2
+      },
+      {
+        "ticks": 360,
+        "inspection": 1.2
+      }
+    ],
+    "status": "selected",
+    "matches": [
+      2
+    ],
+    "history": [
+      {
+        "option": {
+          "id": 3,
+          "ticks": 360,
+          "inspection": 1.2,
+          "seen": [
+            null,
+            null
+          ]
+        },
+        "side": 1,
+        "outcome": "exposed"
+      },
+      {
+        "option": {
+          "id": 2,
+          "ticks": 198,
+          "inspection": 1.2,
+          "seen": [
+            null,
+            null
+          ]
+        },
+        "side": 1,
+        "outcome": "safe"
+      },
+      {
+        "option": {
+          "id": 1,
+          "ticks": 10,
+          "inspection": 1.2,
+          "seen": [
+            null,
+            null
+          ]
+        },
+        "side": 0,
+        "outcome": "safe"
+      },
+      {
+        "option": {
+          "id": 0,
+          "ticks": 99,
+          "inspection": 1.2,
+          "seen": [
+            null,
+            null
+          ]
+        },
+        "side": 0,
+        "outcome": "safe"
+      },
+      {
+        "option": {
+          "id": 2,
+          "ticks": 198,
+          "inspection": 1.2,
+          "seen": [
+            null,
+            "safe"
+          ]
+        },
+        "side": 0,
+        "outcome": "exposed"
+      }
+    ],
+    "cost": 5,
+    "witnesses": [
+      {
+        "body": "Laden",
+        "lane": {
+          "from": 1.38,
+          "to": -0.27,
+          "z": -2.6
+        },
+        "inspection": 1.2,
+        "cord": true
+      }
+    ],
+    "seed": {
+      "body": "Laden",
+      "lane": {
+        "from": 1.38,
+        "to": -0.27,
+        "z": -2.6
+      },
+      "inspection": 1.2,
+      "cord": true
+    }
+  },
+  {
+    "name": "Off",
+    "want": [
+      "unfinished",
+      "joint"
+    ],
+    "rule": "a",
+    "order": "1360",
+    "options": [
+      {
+        "kg": 30,
+        "solo": 50,
+        "team": 100,
+        "watch": false
+      },
+      {
+        "kg": 50,
+        "solo": 50,
+        "team": 100,
+        "watch": false
+      },
+      {
+        "kg": 42,
+        "solo": 50,
+        "team": 100,
+        "watch": false
+      },
+      {
+        "kg": 60,
+        "solo": 50,
+        "team": 100,
+        "watch": false
+      }
+    ],
+    "status": "selected",
+    "matches": [
+      3
+    ],
+    "history": [
+      {
+        "option": {
+          "id": 0,
+          "kg": 30,
+          "solo": 50,
+          "team": 100,
+          "watch": false,
+          "seen": [
+            null,
+            null
+          ]
+        },
+        "side": 0,
+        "outcome": "solo"
+      },
+      {
+        "option": {
+          "id": 1,
+          "kg": 50,
+          "solo": 50,
+          "team": 100,
+          "watch": false,
+          "seen": [
+            null,
+            null
+          ]
+        },
+        "side": 0,
+        "outcome": "solo"
+      },
+      {
+        "option": {
+          "id": 2,
+          "kg": 42,
+          "solo": 50,
+          "team": 100,
+          "watch": false,
+          "seen": [
+            null,
+            null
+          ]
+        },
+        "side": 0,
+        "outcome": "solo"
+      },
+      {
+        "option": {
+          "id": 3,
+          "kg": 60,
+          "solo": 50,
+          "team": 100,
+          "watch": false,
+          "seen": [
+            null,
+            null
+          ]
+        },
+        "side": 1,
+        "outcome": "joint"
+      },
+      {
+        "option": {
+          "id": 3,
+          "kg": 60,
+          "solo": 50,
+          "team": 100,
+          "watch": false,
+          "seen": [
+            null,
+            "joint"
+          ]
+        },
+        "side": 0,
+        "outcome": "unfinished"
+      }
+    ],
+    "cost": 5,
+    "witnesses": [
+      {
+        "template": "tandem",
+        "kg": 60,
+        "gas": 7
+      }
+    ],
+    "seed": {
+      "template": "tandem",
+      "kg": 60,
+      "gas": 7
+    }
+  },
+  {
+    "name": "Watch",
+    "want": [
+      "unfinished",
+      "joint"
+    ],
+    "rule": "a",
+    "order": "1360",
+    "options": [
+      {
+        "kg": 30,
+        "solo": 50,
+        "team": 100,
+        "watch": true
+      },
+      {
+        "kg": 50,
+        "solo": 50,
+        "team": 100,
+        "watch": true
+      },
+      {
+        "kg": 42,
+        "solo": 50,
+        "team": 100,
+        "watch": true
+      },
+      {
+        "kg": 60,
+        "solo": 50,
+        "team": 100,
+        "watch": true
+      }
+    ],
+    "status": "unfinished",
+    "matches": [],
+    "history": [
+      {
+        "option": {
+          "id": 0,
+          "kg": 30,
+          "solo": 50,
+          "team": 100,
+          "watch": true,
+          "seen": [
+            null,
+            null
+          ]
+        },
+        "side": 0,
+        "outcome": "unfinished"
+      },
+      {
+        "option": {
+          "id": 1,
+          "kg": 50,
+          "solo": 50,
+          "team": 100,
+          "watch": true,
+          "seen": [
+            null,
+            null
+          ]
+        },
+        "side": 0,
+        "outcome": "unfinished"
+      },
+      {
+        "option": {
+          "id": 2,
+          "kg": 42,
+          "solo": 50,
+          "team": 100,
+          "watch": true,
+          "seen": [
+            null,
+            null
+          ]
+        },
+        "side": 0,
+        "outcome": "unfinished"
+      },
+      {
+        "option": {
+          "id": 3,
+          "kg": 60,
+          "solo": 50,
+          "team": 100,
+          "watch": true,
+          "seen": [
+            null,
+            null
+          ]
+        },
+        "side": 1,
+        "outcome": "unfinished"
+      },
+      {
+        "option": {
+          "id": 0,
+          "kg": 30,
+          "solo": 50,
+          "team": 100,
+          "watch": true,
+          "seen": [
+            "unfinished",
+            null
+          ]
+        },
+        "side": 1,
+        "outcome": "unfinished"
+      },
+      {
+        "option": {
+          "id": 1,
+          "kg": 50,
+          "solo": 50,
+          "team": 100,
+          "watch": true,
+          "seen": [
+            "unfinished",
+            null
+          ]
+        },
+        "side": 1,
+        "outcome": "unfinished"
+      }
+    ],
+    "cost": 6,
+    "witnesses": [],
+    "seed": null
+  },
+  {
+    "name": "Watch",
+    "want": [
+      "unfinished",
+      "joint"
+    ],
+    "rule": "b",
+    "order": "1360",
+    "options": [
+      {
+        "kg": 30,
+        "solo": 50,
+        "team": 100,
+        "watch": true
+      },
+      {
+        "kg": 50,
+        "solo": 50,
+        "team": 100,
+        "watch": true
+      },
+      {
+        "kg": 42,
+        "solo": 50,
+        "team": 100,
+        "watch": true
+      },
+      {
+        "kg": 60,
+        "solo": 50,
+        "team": 100,
+        "watch": true
+      }
+    ],
+    "status": "unmet",
+    "matches": [],
+    "history": [
+      {
+        "option": {
+          "id": 3,
+          "kg": 60,
+          "solo": 50,
+          "team": 100,
+          "watch": true,
+          "seen": [
+            null,
+            null
+          ]
+        },
+        "side": 1,
+        "outcome": "unfinished"
+      },
+      {
+        "option": {
+          "id": 0,
+          "kg": 30,
+          "solo": 50,
+          "team": 100,
+          "watch": true,
+          "seen": [
+            null,
+            null
+          ]
+        },
+        "side": 1,
+        "outcome": "unfinished"
+      },
+      {
+        "option": {
+          "id": 1,
+          "kg": 50,
+          "solo": 50,
+          "team": 100,
+          "watch": true,
+          "seen": [
+            null,
+            null
+          ]
+        },
+        "side": 1,
+        "outcome": "unfinished"
+      },
+      {
+        "option": {
+          "id": 2,
+          "kg": 42,
+          "solo": 50,
+          "team": 100,
+          "watch": true,
+          "seen": [
+            null,
+            null
+          ]
+        },
+        "side": 1,
+        "outcome": "unfinished"
+      }
+    ],
+    "cost": 4,
+    "witnesses": [],
+    "seed": null
+  },
+  {
+    "name": "Cedar-1.2",
+    "want": [
+      "exposed",
+      "safe"
+    ],
+    "rule": "f",
+    "order": "012345678",
+    "options": [
+      {
+        "ticks": 99,
+        "inspection": 1.2
+      },
+      {
+        "ticks": 10,
+        "inspection": 1.2
+      },
+      {
+        "ticks": 198,
+        "inspection": 1.2
+      },
+      {
+        "ticks": 40,
+        "inspection": 1.2
+      },
+      {
+        "ticks": 180,
+        "inspection": 1.2
+      },
+      {
+        "ticks": 360,
+        "inspection": 1.2
+      },
+      {
+        "ticks": 22,
+        "inspection": 1.2
+      },
+      {
+        "ticks": 90,
+        "inspection": 1.2
+      },
+      {
+        "ticks": 45,
+        "inspection": 1.2
+      }
+    ],
+    "status": "unfinished",
+    "matches": [
+      2
+    ],
+    "history": [
+      {
+        "option": {
+          "id": 0,
+          "ticks": 99,
+          "inspection": 1.2,
+          "seen": [
+            null,
+            null
+          ]
+        },
+        "side": 1,
+        "outcome": "safe"
+      },
+      {
+        "option": {
+          "id": 0,
+          "ticks": 99,
+          "inspection": 1.2,
+          "seen": [
+            null,
+            "safe"
+          ]
+        },
+        "side": 0,
+        "outcome": "safe"
+      },
+      {
+        "option": {
+          "id": 2,
+          "ticks": 198,
+          "inspection": 1.2,
+          "seen": [
+            null,
+            null
+          ]
+        },
+        "side": 1,
+        "outcome": "safe"
+      },
+      {
+        "option": {
+          "id": 2,
+          "ticks": 198,
+          "inspection": 1.2,
+          "seen": [
+            null,
+            "safe"
+          ]
+        },
+        "side": 0,
+        "outcome": "exposed"
+      }
+    ],
+    "cost": 4,
+    "witnesses": [
+      {
+        "body": "Laden",
+        "lane": {
+          "from": 1.38,
+          "to": -0.27,
+          "z": -2.6
+        },
+        "inspection": 1.2,
+        "cord": true
+      }
+    ],
+    "seed": null
+  }
+]

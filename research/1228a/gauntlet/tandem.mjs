@@ -20,24 +20,27 @@ export function liftSeed(seed,trust=0,extras={}){
  if(extras.watch)d.time.duties.Watch=['Ren']
  return d
 }
-export function lift(seed,extras={}){
+// A single trust setting can be measured without running its counterfactual.
+export function liftRun(seed,trust,extras={}){
+ if(![-1,0].includes(trust))throw Error('Unknown trust setting')
  const dir=mkdtempSync(join(tmpdir(),'1228a-lift-'))
  let invariant=true
  try{
-  const runs=[-1,0].map((trust,i)=>{
-   const d=liftSeed(seed,trust,extras)
-   const home=join(dir,'trial-'+i)
-   const w=createWorld(home,d),wait={op:'wait'}
-   while(w.current.tick<6)w.act(wait)
-   const heir=importWorld(join(dir,'heir-'+i),checkpoint(home))
-   invariant=invariant&&same(w.current,heir.current)
-   while(w.current.tick<10){w.act(wait);heir.act(wait)}
-   invariant=invariant&&same(w.current,heir.current)
-   const log=w.current.context.cosmos.history
-   const completion=log.find(e=>e.trade.startsWith('install '))
-   const outcome=!completion?'unfinished':completion.site.team?'joint':'solo'
-   return {trust,outcome,installed:completion?.turn??null,actions:log.map(e=>e.trade)}
-  })
-  return {invariant,runs}
+  const d=liftSeed(seed,trust,extras)
+  const home=join(dir,'trial')
+  const w=createWorld(home,d),wait={op:'wait'}
+  while(w.current.tick<6)w.act(wait)
+  const heir=importWorld(join(dir,'heir'),checkpoint(home))
+  invariant=invariant&&same(w.current,heir.current)
+  while(w.current.tick<10){w.act(wait);heir.act(wait)}
+  invariant=invariant&&same(w.current,heir.current)
+  const log=w.current.context.cosmos.history
+  const completion=log.find(e=>e.trade.startsWith('install '))
+  const outcome=!completion?'unfinished':completion.site.team?'joint':'solo'
+  return {invariant,run:{trust,outcome,installed:completion?.turn??null,actions:log.map(e=>e.trade)}}
  }finally{rmSync(dir,{recursive:true,force:true})}
+}
+export function lift(seed,extras={}){
+ const results=[-1,0].map(trust=>liftRun(seed,trust,extras))
+ return {invariant:results.every(r=>r.invariant),runs:results.map(r=>r.run)}
 }

@@ -71,6 +71,8 @@ At one 800 × 420 patrol frame, raising the cap from 0 to 26 to 72 selected 32,5
 
 [Star Platinum 05](star-platinum-05/README.md) withholds every waypoint and updates bearings from observed evidence. Run `node research/1228b/star-platinum-05/verify.mjs` to compare eight submitted rules and eight live journeys with the fixed courses.
 
+[Star Platinum 06](star-platinum-06/README.md) lets an independent planner choose one side of a Gauntlet comparison at a time. Run `node research/1228b/star-platinum-06/live.mjs Slate-0.6 0 a 0125` and repeat with Slate-1.2 to see the same brief go from two valid seeds to one.
+
 ## Recheck
 
 ```sh

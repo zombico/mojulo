@@ -1,0 +1,1086 @@
+[
+  {
+    "name": "Slate-0.6",
+    "kind": "crossing",
+    "seeds": [
+      {
+        "body": "Walker",
+        "lane": {
+          "from": 1.38,
+          "to": -0.27,
+          "z": -2.6
+        },
+        "inspection": 0.6,
+        "cord": true
+      },
+      {
+        "body": "Runner",
+        "lane": {
+          "from": 1.38,
+          "to": 0.6299999999999999,
+          "z": -2.6
+        },
+        "inspection": 0.6,
+        "cord": true
+      },
+      {
+        "body": "Laden",
+        "lane": {
+          "from": 1.38,
+          "to": -0.27,
+          "z": -2.6
+        },
+        "inspection": 0.6,
+        "cord": true
+      },
+      {
+        "body": "Runner",
+        "lane": {
+          "from": 1.38,
+          "to": -1.62,
+          "z": -2.6
+        },
+        "inspection": 0.6,
+        "cord": true
+      },
+      {
+        "body": "Walker",
+        "lane": {
+          "from": 1.38,
+          "to": -1.62,
+          "z": -2.6
+        },
+        "inspection": 0.6,
+        "cord": true
+      },
+      {
+        "body": "Laden",
+        "lane": {
+          "from": 1.38,
+          "to": -1.62,
+          "z": -2.6
+        },
+        "inspection": 0.6,
+        "cord": true
+      },
+      {
+        "body": "Runner",
+        "lane": {
+          "from": 1.38,
+          "to": -0.27,
+          "z": -2.6
+        },
+        "inspection": 0.6,
+        "cord": true
+      },
+      {
+        "body": "Laden",
+        "lane": {
+          "from": 1.38,
+          "to": 0.6299999999999999,
+          "z": -2.6
+        },
+        "inspection": 0.6,
+        "cord": true
+      },
+      {
+        "body": "Walker",
+        "lane": {
+          "from": 1.38,
+          "to": 0.6299999999999999,
+          "z": -2.6
+        },
+        "inspection": 0.6,
+        "cord": true
+      }
+    ],
+    "fields": [
+      {
+        "ticks": 99,
+        "inspection": 0.6
+      },
+      {
+        "ticks": 10,
+        "inspection": 0.6
+      },
+      {
+        "ticks": 198,
+        "inspection": 0.6
+      },
+      {
+        "ticks": 40,
+        "inspection": 0.6
+      },
+      {
+        "ticks": 180,
+        "inspection": 0.6
+      },
+      {
+        "ticks": 360,
+        "inspection": 0.6
+      },
+      {
+        "ticks": 22,
+        "inspection": 0.6
+      },
+      {
+        "ticks": 90,
+        "inspection": 0.6
+      },
+      {
+        "ticks": 45,
+        "inspection": 0.6
+      }
+    ],
+    "evidence": [
+      [
+        "exposed",
+        "safe"
+      ],
+      [
+        "safe",
+        "safe"
+      ],
+      [
+        "exposed",
+        "safe"
+      ],
+      [
+        "safe",
+        "safe"
+      ],
+      [
+        "exposed",
+        "safe"
+      ],
+      [
+        "exposed",
+        "exposed"
+      ],
+      [
+        "safe",
+        "safe"
+      ],
+      [
+        "exposed",
+        "safe"
+      ],
+      [
+        "safe",
+        "safe"
+      ]
+    ],
+    "matches": [
+      [
+        0,
+        2,
+        4,
+        7
+      ],
+      [
+        1,
+        3,
+        6,
+        8
+      ],
+      [
+        5
+      ],
+      []
+    ]
+  },
+  {
+    "name": "Slate-1.2",
+    "kind": "crossing",
+    "seeds": [
+      {
+        "body": "Walker",
+        "lane": {
+          "from": 1.38,
+          "to": -0.27,
+          "z": -2.6
+        },
+        "inspection": 1.2,
+        "cord": true
+      },
+      {
+        "body": "Runner",
+        "lane": {
+          "from": 1.38,
+          "to": 0.6299999999999999,
+          "z": -2.6
+        },
+        "inspection": 1.2,
+        "cord": true
+      },
+      {
+        "body": "Laden",
+        "lane": {
+          "from": 1.38,
+          "to": -0.27,
+          "z": -2.6
+        },
+        "inspection": 1.2,
+        "cord": true
+      },
+      {
+        "body": "Runner",
+        "lane": {
+          "from": 1.38,
+          "to": -1.62,
+          "z": -2.6
+        },
+        "inspection": 1.2,
+        "cord": true
+      },
+      {
+        "body": "Walker",
+        "lane": {
+          "from": 1.38,
+          "to": -1.62,
+          "z": -2.6
+        },
+        "inspection": 1.2,
+        "cord": true
+      },
+      {
+        "body": "Laden",
+        "lane": {
+          "from": 1.38,
+          "to": -1.62,
+          "z": -2.6
+        },
+        "inspection": 1.2,
+        "cord": true
+      },
+      {
+        "body": "Runner",
+        "lane": {
+          "from": 1.38,
+          "to": -0.27,
+          "z": -2.6
+        },
+        "inspection": 1.2,
+        "cord": true
+      },
+      {
+        "body": "Laden",
+        "lane": {
+          "from": 1.38,
+          "to": 0.6299999999999999,
+          "z": -2.6
+        },
+        "inspection": 1.2,
+        "cord": true
+      },
+      {
+        "body": "Walker",
+        "lane": {
+          "from": 1.38,
+          "to": 0.6299999999999999,
+          "z": -2.6
+        },
+        "inspection": 1.2,
+        "cord": true
+      }
+    ],
+    "fields": [
+      {
+        "ticks": 99,
+        "inspection": 1.2
+      },
+      {
+        "ticks": 10,
+        "inspection": 1.2
+      },
+      {
+        "ticks": 198,
+        "inspection": 1.2
+      },
+      {
+        "ticks": 40,
+        "inspection": 1.2
+      },
+      {
+        "ticks": 180,
+        "inspection": 1.2
+      },
+      {
+        "ticks": 360,
+        "inspection": 1.2
+      },
+      {
+        "ticks": 22,
+        "inspection": 1.2
+      },
+      {
+        "ticks": 90,
+        "inspection": 1.2
+      },
+      {
+        "ticks": 45,
+        "inspection": 1.2
+      }
+    ],
+    "evidence": [
+      [
+        "safe",
+        "safe"
+      ],
+      [
+        "safe",
+        "safe"
+      ],
+      [
+        "exposed",
+        "safe"
+      ],
+      [
+        "safe",
+        "safe"
+      ],
+      [
+        "exposed",
+        "safe"
+      ],
+      [
+        "exposed",
+        "exposed"
+      ],
+      [
+        "safe",
+        "safe"
+      ],
+      [
+        "safe",
+        "safe"
+      ],
+      [
+        "safe",
+        "safe"
+      ]
+    ],
+    "matches": [
+      [
+        2,
+        4
+      ],
+      [
+        0,
+        1,
+        3,
+        6,
+        7,
+        8
+      ],
+      [
+        5
+      ],
+      []
+    ]
+  },
+  {
+    "name": "Cedar-0.6",
+    "kind": "crossing",
+    "seeds": [
+      {
+        "body": "Walker",
+        "lane": {
+          "from": 1.38,
+          "to": -0.27,
+          "z": -2.6
+        },
+        "inspection": 0.6,
+        "cord": true
+      },
+      {
+        "body": "Runner",
+        "lane": {
+          "from": 1.38,
+          "to": 0.6299999999999999,
+          "z": -2.6
+        },
+        "inspection": 0.6,
+        "cord": true
+      },
+      {
+        "body": "Laden",
+        "lane": {
+          "from": 1.38,
+          "to": -0.27,
+          "z": -2.6
+        },
+        "inspection": 0.6,
+        "cord": true
+      },
+      {
+        "body": "Runner",
+        "lane": {
+          "from": 1.38,
+          "to": -1.62,
+          "z": -2.6
+        },
+        "inspection": 0.6,
+        "cord": true
+      },
+      {
+        "body": "Walker",
+        "lane": {
+          "from": 1.38,
+          "to": -1.62,
+          "z": -2.6
+        },
+        "inspection": 0.6,
+        "cord": true
+      },
+      {
+        "body": "Laden",
+        "lane": {
+          "from": 1.38,
+          "to": -1.62,
+          "z": -2.6
+        },
+        "inspection": 0.6,
+        "cord": true
+      },
+      {
+        "body": "Runner",
+        "lane": {
+          "from": 1.38,
+          "to": -0.27,
+          "z": -2.6
+        },
+        "inspection": 0.6,
+        "cord": true
+      },
+      {
+        "body": "Laden",
+        "lane": {
+          "from": 1.38,
+          "to": 0.6299999999999999,
+          "z": -2.6
+        },
+        "inspection": 0.6,
+        "cord": true
+      },
+      {
+        "body": "Walker",
+        "lane": {
+          "from": 1.38,
+          "to": 0.6299999999999999,
+          "z": -2.6
+        },
+        "inspection": 0.6,
+        "cord": true
+      }
+    ],
+    "fields": [
+      {
+        "ticks": 99,
+        "inspection": 0.6
+      },
+      {
+        "ticks": 10,
+        "inspection": 0.6
+      },
+      {
+        "ticks": 198,
+        "inspection": 0.6
+      },
+      {
+        "ticks": 40,
+        "inspection": 0.6
+      },
+      {
+        "ticks": 180,
+        "inspection": 0.6
+      },
+      {
+        "ticks": 360,
+        "inspection": 0.6
+      },
+      {
+        "ticks": 22,
+        "inspection": 0.6
+      },
+      {
+        "ticks": 90,
+        "inspection": 0.6
+      },
+      {
+        "ticks": 45,
+        "inspection": 0.6
+      }
+    ],
+    "evidence": [
+      [
+        "exposed",
+        "safe"
+      ],
+      [
+        "safe",
+        "safe"
+      ],
+      [
+        "exposed",
+        "safe"
+      ],
+      [
+        "safe",
+        "safe"
+      ],
+      [
+        "exposed",
+        "safe"
+      ],
+      [
+        "exposed",
+        "exposed"
+      ],
+      [
+        "safe",
+        "safe"
+      ],
+      [
+        "exposed",
+        "safe"
+      ],
+      [
+        "safe",
+        "safe"
+      ]
+    ],
+    "matches": [
+      [
+        0,
+        2,
+        4,
+        7
+      ],
+      [
+        1,
+        3,
+        6,
+        8
+      ],
+      [
+        5
+      ],
+      []
+    ]
+  },
+  {
+    "name": "Cedar-1.2",
+    "kind": "crossing",
+    "seeds": [
+      {
+        "body": "Walker",
+        "lane": {
+          "from": 1.38,
+          "to": -0.27,
+          "z": -2.6
+        },
+        "inspection": 1.2,
+        "cord": true
+      },
+      {
+        "body": "Runner",
+        "lane": {
+          "from": 1.38,
+          "to": 0.6299999999999999,
+          "z": -2.6
+        },
+        "inspection": 1.2,
+        "cord": true
+      },
+      {
+        "body": "Laden",
+        "lane": {
+          "from": 1.38,
+          "to": -0.27,
+          "z": -2.6
+        },
+        "inspection": 1.2,
+        "cord": true
+      },
+      {
+        "body": "Runner",
+        "lane": {
+          "from": 1.38,
+          "to": -1.62,
+          "z": -2.6
+        },
+        "inspection": 1.2,
+        "cord": true
+      },
+      {
+        "body": "Walker",
+        "lane": {
+          "from": 1.38,
+          "to": -1.62,
+          "z": -2.6
+        },
+        "inspection": 1.2,
+        "cord": true
+      },
+      {
+        "body": "Laden",
+        "lane": {
+          "from": 1.38,
+          "to": -1.62,
+          "z": -2.6
+        },
+        "inspection": 1.2,
+        "cord": true
+      },
+      {
+        "body": "Runner",
+        "lane": {
+          "from": 1.38,
+          "to": -0.27,
+          "z": -2.6
+        },
+        "inspection": 1.2,
+        "cord": true
+      },
+      {
+        "body": "Laden",
+        "lane": {
+          "from": 1.38,
+          "to": 0.6299999999999999,
+          "z": -2.6
+        },
+        "inspection": 1.2,
+        "cord": true
+      },
+      {
+        "body": "Walker",
+        "lane": {
+          "from": 1.38,
+          "to": 0.6299999999999999,
+          "z": -2.6
+        },
+        "inspection": 1.2,
+        "cord": true
+      }
+    ],
+    "fields": [
+      {
+        "ticks": 99,
+        "inspection": 1.2
+      },
+      {
+        "ticks": 10,
+        "inspection": 1.2
+      },
+      {
+        "ticks": 198,
+        "inspection": 1.2
+      },
+      {
+        "ticks": 40,
+        "inspection": 1.2
+      },
+      {
+        "ticks": 180,
+        "inspection": 1.2
+      },
+      {
+        "ticks": 360,
+        "inspection": 1.2
+      },
+      {
+        "ticks": 22,
+        "inspection": 1.2
+      },
+      {
+        "ticks": 90,
+        "inspection": 1.2
+      },
+      {
+        "ticks": 45,
+        "inspection": 1.2
+      }
+    ],
+    "evidence": [
+      [
+        "safe",
+        "safe"
+      ],
+      [
+        "safe",
+        "safe"
+      ],
+      [
+        "exposed",
+        "safe"
+      ],
+      [
+        "safe",
+        "safe"
+      ],
+      [
+        "exposed",
+        "safe"
+      ],
+      [
+        "exposed",
+        "exposed"
+      ],
+      [
+        "safe",
+        "safe"
+      ],
+      [
+        "safe",
+        "safe"
+      ],
+      [
+        "safe",
+        "safe"
+      ]
+    ],
+    "matches": [
+      [
+        2,
+        4
+      ],
+      [
+        0,
+        1,
+        3,
+        6,
+        7,
+        8
+      ],
+      [
+        5
+      ],
+      []
+    ]
+  },
+  {
+    "name": "Off",
+    "kind": "lift",
+    "seeds": [
+      {
+        "template": "tandem",
+        "kg": 60,
+        "gas": 7
+      },
+      {
+        "template": "tandem",
+        "kg": 30,
+        "gas": 7
+      },
+      {
+        "template": "tandem",
+        "kg": 101,
+        "gas": 7
+      },
+      {
+        "template": "tandem",
+        "kg": 50,
+        "gas": 7
+      },
+      {
+        "template": "tandem",
+        "kg": 80,
+        "gas": 7
+      },
+      {
+        "template": "tandem",
+        "kg": 115,
+        "gas": 7
+      },
+      {
+        "template": "tandem",
+        "kg": 42,
+        "gas": 7
+      },
+      {
+        "template": "tandem",
+        "kg": 100,
+        "gas": 7
+      },
+      {
+        "template": "tandem",
+        "kg": 51,
+        "gas": 7
+      }
+    ],
+    "fields": [
+      {
+        "kg": 60,
+        "solo": 50,
+        "team": 100,
+        "watch": false
+      },
+      {
+        "kg": 30,
+        "solo": 50,
+        "team": 100,
+        "watch": false
+      },
+      {
+        "kg": 101,
+        "solo": 50,
+        "team": 100,
+        "watch": false
+      },
+      {
+        "kg": 50,
+        "solo": 50,
+        "team": 100,
+        "watch": false
+      },
+      {
+        "kg": 80,
+        "solo": 50,
+        "team": 100,
+        "watch": false
+      },
+      {
+        "kg": 115,
+        "solo": 50,
+        "team": 100,
+        "watch": false
+      },
+      {
+        "kg": 42,
+        "solo": 50,
+        "team": 100,
+        "watch": false
+      },
+      {
+        "kg": 100,
+        "solo": 50,
+        "team": 100,
+        "watch": false
+      },
+      {
+        "kg": 51,
+        "solo": 50,
+        "team": 100,
+        "watch": false
+      }
+    ],
+    "evidence": [
+      [
+        "unfinished",
+        "joint"
+      ],
+      [
+        "solo",
+        "solo"
+      ],
+      [
+        "unfinished",
+        "unfinished"
+      ],
+      [
+        "solo",
+        "solo"
+      ],
+      [
+        "unfinished",
+        "joint"
+      ],
+      [
+        "unfinished",
+        "unfinished"
+      ],
+      [
+        "solo",
+        "solo"
+      ],
+      [
+        "unfinished",
+        "joint"
+      ],
+      [
+        "unfinished",
+        "joint"
+      ]
+    ],
+    "matches": [
+      [
+        0,
+        4,
+        7,
+        8
+      ],
+      [
+        1,
+        3,
+        6
+      ],
+      [
+        2,
+        5
+      ],
+      []
+    ]
+  },
+  {
+    "name": "Watch",
+    "kind": "lift",
+    "seeds": [
+      {
+        "template": "tandem",
+        "kg": 60,
+        "gas": 7
+      },
+      {
+        "template": "tandem",
+        "kg": 30,
+        "gas": 7
+      },
+      {
+        "template": "tandem",
+        "kg": 101,
+        "gas": 7
+      },
+      {
+        "template": "tandem",
+        "kg": 50,
+        "gas": 7
+      },
+      {
+        "template": "tandem",
+        "kg": 80,
+        "gas": 7
+      },
+      {
+        "template": "tandem",
+        "kg": 115,
+        "gas": 7
+      },
+      {
+        "template": "tandem",
+        "kg": 42,
+        "gas": 7
+      },
+      {
+        "template": "tandem",
+        "kg": 100,
+        "gas": 7
+      },
+      {
+        "template": "tandem",
+        "kg": 51,
+        "gas": 7
+      }
+    ],
+    "fields": [
+      {
+        "kg": 60,
+        "solo": 50,
+        "team": 100,
+        "watch": true
+      },
+      {
+        "kg": 30,
+        "solo": 50,
+        "team": 100,
+        "watch": true
+      },
+      {
+        "kg": 101,
+        "solo": 50,
+        "team": 100,
+        "watch": true
+      },
+      {
+        "kg": 50,
+        "solo": 50,
+        "team": 100,
+        "watch": true
+      },
+      {
+        "kg": 80,
+        "solo": 50,
+        "team": 100,
+        "watch": true
+      },
+      {
+        "kg": 115,
+        "solo": 50,
+        "team": 100,
+        "watch": true
+      },
+      {
+        "kg": 42,
+        "solo": 50,
+        "team": 100,
+        "watch": true
+      },
+      {
+        "kg": 100,
+        "solo": 50,
+        "team": 100,
+        "watch": true
+      },
+      {
+        "kg": 51,
+        "solo": 50,
+        "team": 100,
+        "watch": true
+      }
+    ],
+    "evidence": [
+      [
+        "unfinished",
+        "unfinished"
+      ],
+      [
+        "unfinished",
+        "unfinished"
+      ],
+      [
+        "unfinished",
+        "unfinished"
+      ],
+      [
+        "unfinished",
+        "unfinished"
+      ],
+      [
+        "unfinished",
+        "unfinished"
+      ],
+      [
+        "unfinished",
+        "unfinished"
+      ],
+      [
+        "unfinished",
+        "unfinished"
+      ],
+      [
+        "unfinished",
+        "unfinished"
+      ],
+      [
+        "unfinished",
+        "unfinished"
+      ]
+    ],
+    "matches": [
+      [],
+      [],
+      [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      []
+    ]
+  }
+]
