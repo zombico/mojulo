@@ -1,0 +1,205 @@
+<!doctype html><meta charset=utf-8><title>Ashwick • The Widow's Keys</title>
+<style>
+body{margin:0;background:#060507;color:#efdfc3;font:18px Georgia;overflow:hidden;user-select:none}
+canvas,section,#hud{width:100%;height:100%;position:absolute}
+section{display:flex;justify-content:center;flex-direction:column;padding:8vw;box-sizing:border-box;background:linear-gradient(90deg,#050508f5,transparent 85%)}
+h1{font:normal 9vw Times;margin:1vh -.5vw 2vh;letter-spacing:-.045em}
+b,small,button{font:12px Arial;letter-spacing:.21em;text-transform:uppercase;color:#e8bd80}
+button{cursor:pointer;width:250px;padding:18px;margin:4vh 0;background:#dfbf8b;color:#170c07;border:0}
+button:hover{background:#fff}
+small{color:#adaba6;letter-spacing:.1em;line-height:2}
+#hud{display:none;text-align:center;text-shadow:0 2px 4px black;pointer-events:none}
+#task{position:absolute;top:5%;left:3%}
+#msg{position:absolute;bottom:11%;width:100%;font-size:23px}
+#hint{position:absolute;bottom:3%;left:0;width:100%}
+</style>
+<canvas id=c></canvas>
+<div id=hud><b id=task></b><div id=msg></div><small id=hint>WASD move　 •　 Mouse or ← → turn　 •　 Shift run　 •　 M map　 •　 P pause</small></div>
+<section id=cover><b id=tag>◆　 The widow's keys　 /　 1896</b>
+<h1 id=heading>Ashwick</h1>
+<div id=desc>Find three brass keys and return to the front door.<br>The widow only moves when you look away.<br>Walk over keys to take them.</div>
+<button id=start>Enter the manor　 →</button>
+<small>WASD move　 /　 Mouse or arrows turn<br>Shift run　 /　 M floor plan　 /　 P pause</small></section>
+<script>
+let C=c.getContext('2d'),W,H,F,I,B
+onresize=()=>{W=c.width=720;H=c.height=Math.min(850,Math.round(W*innerHeight/innerWidth/2)*2);F=Math.max(400,H*.86);I=C.createImageData(W,H);B=I.data}
+onresize()
+let {sin,cos,hypot,abs,random:r,floor:f,min,max}=Math,
+map=[
+'###w###w###w###',
+'#..k..#...#..k#',
+'w.....s...p...w',
+'#..#......#...#',
+'#s.p#s#...#s.##',
+'#.....p...#...#',
+'p.............p',
+'#..##.s...s.#.#',
+'##.##.#...#.#.#',
+'#...#.........#',
+'w...s.s...s...w',
+'#.k.p.#...p...#',
+'#...#.........#',
+'###w###d###w###']
+let keys=[],grid=(x,y)=>map[f(y)]?.[f(x)],wall=(x,y)=>!'.k'.includes(grid(x,y))
+map.forEach((row,y)=>[...row].forEach((t,x)=>{if(t=='k')keys.push({x:x+.5,y:y+.5})}))
+function art(type){
+let a=document.createElement('canvas');a.width=a.height=256
+let g=a.getContext('2d'),box=(x,y,w,h,s)=>{g.fillStyle=s;g.fillRect(x,y,w,h)},oval=(x,y,w,h,s)=>{g.beginPath();g.ellipse(x,y,w,h,0,0,7);g.fillStyle=s;g.fill()},
+glow=(x,y,d,s)=>{let l=g.createRadialGradient(x,y,0,x,y,d);l.addColorStop(0,s);l.addColorStop(1,'transparent');g.globalCompositeOperation='screen';box(0,0,256,256,l);g.globalCompositeOperation='source-over'},
+gold='#bd8546',ink='#140e14',wood='#54302a',
+frame=(x,y,w,h,s)=>{box(x-3,y-3,w+6,h+6,ink);box(x,y,w,h,s);box(x+2,y+2,w-4,h-4,'#351c17');box(x+6,y+6,w-12,h-12,s);box(x+7,y+7,w-14,h-14,ink)}
+if(type=='g'){
+for(let i=0;i<120;i++){
+let x=r()*72-36
+g.strokeStyle=i%2?'#120f16':'#231f23';g.lineWidth=4;g.beginPath();g.moveTo(128+x*.4,45);g.lineTo(128+x,97);g.lineTo(128+x*1.6,205+r()*50);g.stroke()}
+oval(128,49,29,43,'#0b0910');oval(128,49,17,26,'#aa9483')
+for(let x of [119,137]){oval(x,45,7,6,ink);box(x,45,2,2,'white');box(x,48,2,13,'#482020')}
+oval(128,64,5,10,ink)
+for(let i=0;i<90;i++){let x=(r()>.5?1:-1)*(14+r()*13);box(128+x,31,1,50+r()*62,'#080609')}
+return a}
+if(type=='k'){
+glow(128,128,122,'#ffae32ce')
+g.translate(128,128);g.rotate(.68);g.strokeStyle='#ffdf7c';g.lineWidth=9;g.beginPath();g.arc(0,-47,22,0,7);g.stroke()
+for(let x of [-4,4])oval(x,-48,6,7,gold)
+box(-5,-25,10,100,'#ffe692');for(let y of [45,63])box(5,y,23,10,gold)
+box(-13,-22,26,6,gold);return a}
+box(0,0,256,256,'#354543')
+for(let y=0;y<256;y+=32)for(let x=y%64?0:16;x<=256;x+=32){
+oval(x,y,8,15,'#273637');oval(x,y,6,13,'#46524b');oval(x,y,4,9,'#223533')}
+for(let x of [0,128])frame(x,175,128,81,wood)
+for(let y of [0,7,165,247]){box(0,y,256,11,ink);box(0,y,256,5,wood);box(0,y,256,1,gold)}
+for(let x of [0,238]){box(x,0,18,256,wood);box(x,0,2,256,gold);box(x+6,0,5,256,ink)}
+if(type=='p'){
+frame(70,24,116,127,gold)
+oval(128,87,46,55,'#41212a');oval(128,77,26,37,ink);oval(128,78,16,22,'#a48466');oval(128,126,39,21,ink)
+for(let x of [119,136]){oval(x,76,6,4,ink);box(x,76,2,2,'white')}}
+if(type=='s'){
+oval(128,105,15,24,ink);oval(128,105,12,19,gold)
+for(let x of [101,128,155]){
+let y=x==128?73:87
+box(x-3,y,6,118-y,gold);box(x-5,y,10,21,'#ffe4aa');box(x-9,y+20,18,5,ink);glow(x,y,83,'#ff8e2180');oval(x,y-7,4,10,'#ffffcf')}
+box(98,116,60,4,gold)}
+if(type=='w'){
+frame(54,15,148,188,wood);box(62,23,132,172,'#578999');glow(116,65,172,'#d6fffe')
+for(let i=0;i<450;i++)box(62+r()*130,23+r()*164,1,8,'#ffffff54')
+for(let i=0;i<100;i++){let x=62+r()*131;box(x,130+r()*42,2,22,'#19304188')}
+for(let x=62;x<195;x+=32)box(x,22,5,175,ink)
+for(let y of [60,110,159])box(62,y,132,5,ink)}
+if(type=='d'){frame(39,14,178,242,gold)
+for(let x of [49,130]){frame(x,25,77,132,wood);frame(x,164,77,85,wood)}
+for(let x of [115,141])oval(x,149,6,8,gold)}
+if(type=='t')for(let x of [0,128])for(let y of [0,128])frame(x,y,128,128,wood)
+if(type=='b'||type=='r'){
+for(let y=0;y<256;y+=32){box(0,y,256,32,ink);box(0,y,256,30,wood);box(r()*256,y,2,32,ink)}
+if(type=='r'){box(18,0,220,256,'#851e2b')
+for(let x of [24,40,216,230])box(x,0,3,256,gold)
+for(let y=0;y<256;y+=16)for(let x of [32,224,128])oval(x,y,4,6,gold)
+for(let i=0;i<200;i++)oval(128+67*sin(i*.032),128+96*cos(i*.032),3,3,gold)}}
+let im=g.getImageData(0,0,256,256),p=im.data
+for(let i=0;i<p.length;i+=4){let n=r()*29-15+5*sin(i*.77);for(let j=0;j<3;j++)p[i+j]+=n}
+return p}
+let T={};for(let t of '#wpsdtbrkg')T[t]=art(t)
+let x=7.5,y=12.35,A=-1.5707963,G={x:7.5,y:1.5},D=[],K={},mode=0,time=1,flash=0,notice='',show=false,ac,last=0,beat=0,step=0,bob=0
+function sound(h,d,v,end=25){
+if(!ac)return
+let o=ac.createOscillator(),b=ac.createGain(),t=ac.currentTime
+o.frequency.value=h;o.frequency.exponentialRampToValueAtTime(end,t+d)
+b.gain.value=v;b.gain.exponentialRampToValueAtTime(.0001,t+d)
+o.connect(b).connect(ac.destination);o.start();o.stop(t+d)}
+function stop(title,txt,state){
+mode=state;K={};document.exitPointerLock?.();cover.style.display='flex';hud.style.display='none'
+heading.innerText=title;desc.innerText=txt;start.innerText=state==2?'Resume':'Play again'}
+start.onclick=()=>{
+if(mode==3){
+keys=[];map.forEach((row,y)=>[...row].forEach((t,x)=>{if(t=='k')keys.push({x:x+.5,y:y+.5})}))
+x=7.5;y=12.35;A=-1.5707963;G={x:7.5,y:1.5};flash=0;time=1}
+mode=1;cover.style.display='none';hud.style.display='block'
+try{ac??=new AudioContext();ac.resume();sound(82,3,.14);c.requestPointerLock()?.catch(()=>{})}catch{}}
+onmousemove=e=>{if(mode==1&&(document.pointerLockElement||e.buttons))A+=e.movementX*.003}
+c.onclick=()=>c.requestPointerLock?.()?.catch(()=>{})
+onkeydown=e=>{let k=e.key.toLowerCase();K[k]=1;if(k=='enter')e.preventDefault()
+if(e.repeat)return
+if(k=='m')show=!show
+if(k=='p'&&mode==1)stop('Stillness','The house waits.',2)
+else if((k=='enter'||k=='p')&&mode!=1)start.click()}
+onkeyup=e=>K[e.key.toLowerCase()]=0
+onblur=()=>{if(mode==1)stop('Stillness','The house waits.',2)}
+function chase(dt){
+let q=[[f(x),f(y)]],seen={}
+for(let [u,v] of q){
+if(u==f(G.x)&&v==f(G.y)){
+let [a,b]=seen[[u,v]]||[x-.5,y-.5],dx=a+.5-G.x,dy=b+.5-G.y
+let s=dt*(1.38-keys.length*.22)/max(.01,hypot(dx,dy))
+G.x+=dx*s;G.y+=dy*s;break}
+for(let [i,j] of [[u-1,v],[u+1,v],[u,v+1],[u,v-1]])if(!wall(i,j)&&!seen[[i,j]]&&(i!=f(x)||j!=f(y))){seen[[i,j]]=[u,v];q.push([i,j])}}
+}
+function frame(now){
+requestAnimationFrame(frame)
+let dt=min(.05,(now-last)/1000);last=now
+if(mode==2||mode==3)return
+time+=dt
+let held=k=>mode&&K[k]||0
+A+=(held('arrowright')-held('arrowleft'))*dt*2.35
+let a=cos(A),b=sin(A),u=held('w')+held('arrowup')-held('s')-held('arrowdown'),v=held('d')-held('a'),s=dt*(K.shift?3:1.72)/max(1,hypot(u,v))
+if(mode&& (u||v)){
+let dx=(a*u-b*v)*s,dy=(b*u+a*v)*s
+if(!wall(x+Math.sign(dx)*.21+dx,y))x+=dx
+if(!wall(x,y+Math.sign(dy)*.21+dy))y+=dy
+bob+=s*6;if((step-=s)<0){step=.78;sound(90,.15,.09)}}
+let storm=time%15
+if(storm<dt&&mode)sound(45,3,.29,14)
+let bolt=storm<.07||storm>.14&&storm<.23
+let h=H/2+Math.round(sin(bob)*4+sin(time*1.8)*2),pulse=.95+.035*sin(time*13)+.015*r()
+for(let i=0;i<W;i++){
+let p=(i-W/2)/F,l=a-b*p,m=b+a*p,z=0,X=f(x),Y=f(y),L=l>0?1:-1,M=m>0?1:-1,U=abs(1/l),V=abs(1/m),j=(l>0?1+X-x:x-X)*U,k=(m>0?1+Y-y:y-Y)*V,side
+while(!wall(X,Y)){
+if(side=j<k){z=j;j+=U;X+=L}else{z=k;k+=V;Y+=M}}
+D[i]=z
+let t=grid(X,Y),texture=T[t],tx=f(256*(side?y+m*z:x+l*z))&255,R=F*.5/z
+for(let row=0;row<H;row++){
+let e=row-h,d=z,src=texture,index,light
+if(abs(e)>R){
+d=F*.5/abs(e)
+let xx=x+l*d,yy=y+m*d
+src=T[e<0?'t':f(xx)==7?'r':'b']
+index=(f(xx*256)&255)+(f(yy*256)&255)*256
+light=e<0?.48:.92
+}else{
+index=tx+256*min(255,f(128+e*128/R))
+light=t=='w'||t=='s'?2.2:side?.83:1}
+let n=4*(row*W+i),o=index*4,q=light*pulse*(.24+1.32/(1+d*.32))/(1+2*p*p+2*e*e/F/F)
+B[n]=src[o]*q+3;B[n+1]=src[o+1]*q+5;B[n+2]=src[o+2]*q+10+d*.6+(bolt?38:0);B[n+3]=255}}
+C.putImageData(I,0,0)
+let watched=false,gap=hypot(x-G.x,y-G.y)
+for(let obj of [...keys,...(keys.length<3?[G]:[])]){
+let dx=obj.x-x,dy=obj.y-y,d=dx*a+dy*b,ghost=obj==G
+if(d<.08)continue
+let mid=W/2+F*(dy*a-dx*b)/d,w=F*(ghost?.98:.38)/d
+if(ghost&&mid>=0&&mid<W&&D[f(mid)]>d)watched=true
+for(let i=max(0,f(mid-w/2));i<min(W,mid+w/2);i++)if(D[i]>d)C.drawImage(T[ghost?'g':'k'],max(0,f(128+(i-mid)*256/w)),0,1,256,i,h-w/2+(ghost?0:sin(time*3)*w*.09),1,w)}
+let danger=keys.length<3?max(0,1-gap/6):0
+let g=C.createRadialGradient(W/2,h,40,W/2,h,W*.6)
+g.addColorStop(0,'transparent');g.addColorStop(1,'rgba('+f(124*danger)+',0,6,.95)');C.fillStyle=g;C.fillRect(0,0,W,H)
+C.fillStyle='#ffedbe55'
+for(let i=0;i<94;i++)C.fillRect((i*299+time*4+10*sin(i+time))%W,(i*121+time*6)%H,1,1)
+if(!mode)return
+if(keys.length<3){
+if(!watched)chase(dt)
+if((beat-=dt)<0){beat=.35+gap*.087;sound(68,.29,.07+danger*.23)}
+if(gap<.43){sound(620,1,.2);C.drawImage(T.g,W/2-H*1.5,-H*.11,H*3,H*3);return stop('Taken','Keep her in sight. Back away to gain distance.',3)}}
+keys=keys.filter(o=>{
+if(hypot(o.x-x,o.y-y)>.62)return true
+sound(1440,1,.085,1260);sound(1450,1,.06,1250)
+flash=3;notice=['','The door is open. Run.','One key remains.','She heard you.'][keys.length];return false})
+let exit=hypot(x-7.5,y-13)<.83
+if(exit&&!keys.length){sound(115,3,.15,310);return stop('Daybreak','You survived Ashwick Manor.',3)}
+task.innerText='◆　'+(keys.length?3-keys.length+' / 3　 Brass keys':'Return to the front door')
+msg.innerText=(flash-=dt)>0?notice:exit?'Locked':watched?'She is watching.':danger>.45?'Behind you…':''
+if(show){
+C.save();C.translate(W-158,15);C.scale(9,9)
+map.forEach((row,j)=>[...row].forEach((t,i)=>{C.fillStyle=t=='d'?'#74ffff':wall(i,j)?'#795d45':'#181517';C.fillRect(i,j,1,1)}))
+for(let o of keys){C.fillStyle='gold';C.fillRect(o.x-.3,o.y-.3,.6,.6)}
+C.fillStyle='white';C.fillRect(x-.26,y-.26,.52,.52);C.fillRect(x+a*.6-.12,y+b*.6-.12,.24,.24);C.restore()}
+}
+requestAnimationFrame(frame)
+</script>
