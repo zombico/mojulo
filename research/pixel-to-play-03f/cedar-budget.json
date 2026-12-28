@@ -1,0 +1,98 @@
+[
+  {
+    "j": 0,
+    "present": false,
+    "calls": 83,
+    "tri": 300544,
+    "pages": 0,
+    "ms": 1041
+  },
+  {
+    "j": 0,
+    "present": true,
+    "calls": 96,
+    "tri": 315522,
+    "pages": 0,
+    "ms": 792
+  },
+  {
+    "j": 1,
+    "present": true,
+    "calls": 96,
+    "tri": 315522,
+    "pages": 0,
+    "ms": 667
+  },
+  {
+    "j": 1,
+    "present": false,
+    "calls": 83,
+    "tri": 300544,
+    "pages": 0,
+    "ms": 789
+  },
+  {
+    "j": 2,
+    "present": false,
+    "calls": 83,
+    "tri": 300544,
+    "pages": 0,
+    "ms": 535
+  },
+  {
+    "j": 2,
+    "present": true,
+    "calls": 96,
+    "tri": 315522,
+    "pages": 0,
+    "ms": 708
+  },
+  {
+    "j": 3,
+    "present": true,
+    "calls": 96,
+    "tri": 315522,
+    "pages": 0,
+    "ms": 682
+  },
+  {
+    "j": 3,
+    "present": false,
+    "calls": 83,
+    "tri": 300544,
+    "pages": 0,
+    "ms": 692
+  },
+  {
+    "j": 4,
+    "present": false,
+    "calls": 83,
+    "tri": 300544,
+    "pages": 0,
+    "ms": 606
+  },
+  {
+    "j": 4,
+    "present": true,
+    "calls": 96,
+    "tri": 315522,
+    "pages": 0,
+    "ms": 715
+  },
+  {
+    "j": 5,
+    "present": true,
+    "calls": 96,
+    "tri": 315522,
+    "pages": 0,
+    "ms": 834
+  },
+  {
+    "j": 5,
+    "present": false,
+    "calls": 83,
+    "tri": 300544,
+    "pages": 0,
+    "ms": 643
+  }
+]
