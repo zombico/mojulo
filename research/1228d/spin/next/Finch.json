@@ -1,0 +1,14 @@
+[
+  {
+    "cmd": "push 2 -2",
+    "result": [
+      2,
+      5,
+      8
+    ]
+  },
+  {
+    "cmd": "ship",
+    "result": "sealed"
+  }
+]

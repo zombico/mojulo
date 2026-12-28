@@ -1,0 +1,5 @@
+[
+{"cuts":[2,4,9,1],"reason":"Each of the first three cuts halves every remaining group, giving groups of four, two, then one. Two cuts suffice with one read, and three need no reads."},
+{"cuts":[2,4,9,8],"reason":"Cooling splits evenly, then brake leaves four pairs, each resolved by one read. West XOR charge separates every pair without reads. West completes the full signature."},
+{"cuts":[4,2,9,8],"reason":"Each of the first three cuts halves every remaining group, giving groups of four, two, then one. The fourth makes all four signature bits recoverable."}
+]

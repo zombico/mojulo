@@ -1,0 +1,10 @@
+# Dimensionality 03 | The interval before recoil
+Pilot design frozen before submissions. At 14 Hz D/07 to D/08 encloses 4.04. Use the existing frames, not a new 3D rendering. Compare three first authors. For each, fork their 4-rule edition. The original author continues once and a fresh context independently continues once from the same rules. Both see the same new instruction and first rules. No scores, cross-line work or external tools. Measure editor commands, not inference. No changing the frame, existing facts or old rules. A single immutable event bridges the two images. Only rules can be installed while paused. No invented action is performed in that interval.
+
+Enumerate every reachable state for every edition after release and its dry twin, up to one invocation per rule. A state includes unused actions for exploration. Count visible fact configurations excluding fired and use flags for reporting. Score separately:
+- Executable actions in at least one live path, and actions never executable on any dry path (among live actions). Exclude dead rules.
+- Largest minimum number of actions to reach a visible configuration. Record one shortest witness. Count visible configurations reachable live but not dry.
+- For each added action reachable live, remove all first rules and retest. Count added actions lost. Primary handoff outcome is the subset ALSO lost without firing. Compare paired original vs fresh continuations. No numerical creativity or quality score. Review meanings individually.
+- Retain originals and verify all previously feasible sequences still work with the same facts when no new action is taken. On no-change control zero added actions. Preserve frame bytes. A cold reader can reconstruct the rule world from prestate, event and ledger. No edits after submission. Record invalid rules.
+
+Separate design for the full engine study will price observation, execution, maintenance and rendering. This symbolic pilot isolates contingent possibilities. It cannot demonstrate engine integration, elapsed-time speedup or changed pixels.

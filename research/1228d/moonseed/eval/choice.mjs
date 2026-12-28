@@ -1,0 +1,1 @@
+export let pond=(o,z=[],d)=>[[],...o.sites].map((q,i,a)=>{a=o.pads.concat(q).map(x=>({...x,at:1/0}));a.map(()=>a.map(x=>x.at=Math.min(...o.stones.concat(a).map(y=>(d=Math.hypot(x.x-y.x,x.y-y.y))>o.reach?1/0:y.at+d/o.speed))));z[a.filter((x,j)=>o.pads[j]&&x.at<=o.deadline).length]??=i-1})&&z.pop()

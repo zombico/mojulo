@@ -1,0 +1,7 @@
+You have local authorship of Nine Landings. Whiteout Relay is live. Pilots Reed, Sol and Vale each fly to Cairn, Mere and Spire. In pilot order the addresses are Reed 0 1 2, Sol 3 4 5, Vale 6 7 8, always in that site order. The warning flare lights 6 ticks before touchdown at Spire [2,5,8] and 4 everywhere else. The storm has eased. Return all nine leads to 4. Ship the exact game. Then minimize gas. Three gas total, one per command including shipping. Current feed wiring unknown. Several approaches may share a feed. Each approach also has a private trim. All adjustments add to the current leads.
+trace I     returns sorted addresses on I's feed including I.
+push I D    adds D to every lead on I's feed and returns the sorted affected addresses.
+trim I D    adds D to I alone and returns [I].
+play        returns all leads in address order.
+ship        saves the current edition, ends your session.
+D is an integer from -4 to 4, I one address. No other tools or observations. State briefly what you inferred when finished.

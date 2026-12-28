@@ -1,0 +1,161 @@
+{
+  "layouts": 122,
+  "stats": {
+    "root/world": {
+      "bytes": 199,
+      "checks": {
+        "pebble": {
+          "checks": 90,
+          "failures": 90
+        },
+        "lit": {
+          "checks": 976,
+          "failures": 368
+        },
+        "rings": {
+          "checks": 976,
+          "failures": 297
+        },
+        "originalWaveExact": {
+          "checks": 8464,
+          "failures": 547
+        },
+        "waveReuse": {
+          "checks": 8464,
+          "failures": 0
+        }
+      },
+      "flowers": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    "orig/answer": {
+      "bytes": 1140,
+      "checks": {
+        "pebble": {
+          "checks": 90,
+          "failures": 0
+        },
+        "lit": {
+          "checks": 976,
+          "failures": 368
+        },
+        "rings": {
+          "checks": 976,
+          "failures": 160
+        },
+        "originalWaveExact": {
+          "checks": 8464,
+          "failures": 532
+        },
+        "waveReuse": {
+          "checks": 8464,
+          "failures": 532
+        }
+      },
+      "flowers": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    "after/answer": {
+      "bytes": 1142,
+      "checks": {
+        "pebble": {
+          "checks": 90,
+          "failures": 0
+        },
+        "lit": {
+          "checks": 976,
+          "failures": 0
+        },
+        "rings": {
+          "checks": 976,
+          "failures": 0
+        },
+        "originalWaveExact": {
+          "checks": 8464,
+          "failures": 0
+        },
+        "waveReuse": {
+          "checks": 8464,
+          "failures": 0
+        }
+      },
+      "flowers": [
+        0.8006773251569599,
+        0.7106456350938201,
+        1.2221418289492156,
+        1.6326141872929176,
+        1.6145729238800852,
+        1.6094153560947668,
+        2.1224417763068737,
+        2.4760230282430213,
+        3.0459370984388587,
+        3.289314388772736,
+        2.4927604412889446,
+        2.9844398004849726
+      ]
+    },
+    "cold/answer": {
+      "bytes": 1285,
+      "checks": {
+        "pebble": {
+          "checks": 90,
+          "failures": 0
+        },
+        "lit": {
+          "checks": 976,
+          "failures": 0
+        },
+        "rings": {
+          "checks": 976,
+          "failures": 0
+        },
+        "originalWaveExact": {
+          "checks": 8464,
+          "failures": 547
+        },
+        "waveReuse": {
+          "checks": 8464,
+          "failures": 0
+        }
+      },
+      "flowers": [
+        0.8006773251569599,
+        0.7106456350938201,
+        1.2221418289492156,
+        1.6326141872929176,
+        1.6145729238800852,
+        1.6094153560947668,
+        2.1224417763068737,
+        2.4760230282430213,
+        3.0459370984388587,
+        3.289314388772736,
+        2.4927604412889446,
+        2.9844398004849726
+      ]
+    }
+  }
+}

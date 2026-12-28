@@ -1,0 +1,3 @@
+export let pond=({pads:p,sites:s,stones:k,t,deadline:h,reach:r,speed:v},b=-1,w)=>([[],...s].map((a,i)=>{let l=p.concat(a).map(x=>({...x,at:1/0})),q=k.concat(l),D=(x,y,d=Math.hypot(x.x-y.x,x.y-y.y))=>d<=r?d:1/0
+l.map(()=>l.map(x=>q.map(y=>x.at=Math.min(x.at,y.at+D(x,y)/v))))
+if((a=l.filter((x,j)=>j<p.length&&x.at<=h).length)>b)b=a,w={choice:i-1,lit:l.map(x=>x.at<=t?x.at:null),rings:q.flatMap(({x,y,at})=>at<=t&&t<=at+r/v?{x,y,at,r:(t-at)*v}:[]),rise:(x,y,d,u)=>q.reduce((m,z)=>(d=D({x,y},z),u=(t-(z.at+d/v))/.9,m+(u*(1-u)>=0?(.1-.055*d/r)*(1-u)**2*Math.cos(3*Math.PI*u):0)),0)}}),w)

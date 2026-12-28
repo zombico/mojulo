@@ -1,0 +1,16 @@
+{
+  "direct": 3,
+  "relays": [
+    {
+      "reach": 3.25,
+      "lit": 12
+    },
+    {
+      "reach": 3,
+      "lit": 6
+    }
+  ],
+  "samples": 1932,
+  "active": 737,
+  "beyondDirect": 500
+}

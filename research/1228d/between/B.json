@@ -1,0 +1,56 @@
+[
+ {
+  "act": "Lift tender catches the recoil in the ridge flywheel",
+  "need": [
+   "fired",
+   "braced",
+   "on_ridge"
+  ],
+  "block": [],
+  "add": [
+   "wheel_spinning"
+  ],
+  "remove": []
+ },
+ {
+  "act": "Lift tender spends the spin to hoist the stranded miners",
+  "need": [
+   "wheel_spinning"
+  ],
+  "block": [],
+  "add": [
+   "miners_safe"
+  ],
+  "remove": [
+   "wheel_spinning"
+  ]
+ },
+ {
+  "act": "Pump tender spends the spin to drain the flooded crystal nursery",
+  "need": [
+   "wheel_spinning"
+  ],
+  "block": [],
+  "add": [
+   "crystals_saved"
+  ],
+  "remove": [
+   "wheel_spinning"
+  ]
+ },
+ {
+  "act": "Rescued miners melt the nursery ice plug against the hot vanes",
+  "need": [
+   "miners_safe",
+   "vents_open"
+  ],
+  "block": [
+   "crystals_saved"
+  ],
+  "add": [
+   "crystals_saved",
+   "vanes_cracked"
+  ],
+  "remove": []
+ }
+]

@@ -1,0 +1,59 @@
+[
+ {
+  "act": "Have RH-12 map the shot’s echo",
+  "need": [
+   "fired",
+   "on_ridge"
+  ],
+  "block": [],
+  "add": [
+   "miners_located",
+   "ridge_cracking"
+  ],
+  "remove": []
+ },
+ {
+  "act": "Have the miners lash their cage to the ore sled",
+  "need": [
+   "miners_located",
+   "ridge_cracking"
+  ],
+  "block": [
+   "winch_spent"
+  ],
+  "add": [
+   "cage_lashed"
+  ],
+  "remove": []
+ },
+ {
+  "act": "Have RH-12 winch the miners up and abandon the ore",
+  "need": [
+   "miners_located"
+  ],
+  "block": [
+   "winch_spent",
+   "cage_lashed"
+  ],
+  "add": [
+   "miners_safe",
+   "winch_spent"
+  ],
+  "remove": []
+ },
+ {
+  "act": "Have RH-12 winch up the loaded sled before the ridge falls",
+  "need": [
+   "cage_lashed",
+   "braced"
+  ],
+  "block": [
+   "winch_spent"
+  ],
+  "add": [
+   "miners_safe",
+   "ore_saved"
+  ],
+  "remove": []
+ }
+]

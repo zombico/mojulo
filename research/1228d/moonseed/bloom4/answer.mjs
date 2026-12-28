@@ -1,0 +1,1 @@
+import{pond as p}from'./world.mjs';export let pond=(o,f=(s,t)=>p({...o,t,pads:o.pads.concat(s)}),a=[[],...o.sites],m=a.map(s=>f(s,o.deadline).lit.filter((x,j)=>x!=null&&j in o.pads).length),i=m.indexOf(Math.max(...m)))=>({...f(a[i],o.t),choice:i-1})

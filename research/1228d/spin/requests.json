@@ -1,0 +1,8 @@
+[
+ ["Whiteout Relay", [2,5,8], 6, "A blizzard hides Spire’s landing lights. The rescue crew needs extra time to guide each pilot in by radio."],
+ ["Silent Running", [0,1,2], 2, "Reed must delay each flare to give patrol drones less time to intercept the evacuation."],
+ ["Heavy Lifters", [3,7], 5, "Two flights carry mobile clinics. Ground crews need an extra tick to lock the unloading ramps."],
+ ["Flash Flood", [1,7], 3, "At Mere, Reed and Vale must wait for the floating pad to clear the floodgate before signaling touchdown."],
+ ["First Boots Down", [1,5,6], 6, "The first flight into each site gives volunteers time to clear a landing zone."],
+ ["Last Spark", [3], 2, "Sol’s damaged battery can sustain a signal for only two ticks on the final descent into Cairn."]
+]

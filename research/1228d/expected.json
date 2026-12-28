@@ -1,0 +1,21 @@
+{
+  "spin/results.json": "a7f794fcad17882edd4f68a48647a6c2ec030561e96a9ed22e58e58c22ca4c2c",
+  "spin/census.json": "58ad491b417d61b503145483734861e3ad500bae2d4d15cbb4604f4ae6f3efb3",
+  "gem/books.json": "4dcebadf0504b92d3b450a8f79751638f8db87bf172b6fc476c0c0d062e0fba2",
+  "gem/trials.json": "9f82c54bc1865757b667741000c0fa04cba81460a2840ac4f6ab815c7656eed3",
+  "gem/saves/solo.json": "fe180ee9e137d554dc0cd5da2256429859d6d75711aa6ec04dda972ab6537bfb",
+  "gem/saves/pair.json": "d4e44dee49e56e1449dbf45522b70d3848df2fd56c49a8e5a70cbe80ef3e1d1d",
+  "gem/saves/relay.json": "ca41414716730e09f327a0550c80631fb4cee85ea83d749d2a4d5f4019f99716",
+  "gem/saves/pool.json": "5ffaba3dcd540056c8d9573ac0012e0f95c2f606f961f7d9628161a8634ef6b3",
+  "gem/out.json": "02f88d978ecb4b9daddd3fb7a6b0fadfde9802fc7bffd4d9b1fa8f3044393ae6",
+  "gem/packing.json": "2146cfd2071c1858346f9cb35464aaa21cf321e6ba92d5f47fb1ec779e03901a",
+  "turn07/worlds.json": "615bf7815a5c9c9bb3b5fd2d1d6f99d4fb5c6c8c8c6e3b28e5586a337a77a8ca",
+  "turn07/results.json": "4fd9ebc3f3e4665c9dd38d6865fc5e36bcf528a316009ac290b82d3d25dd211b",
+  "turn07/extension.json": "5376a9d50613cb7ddfe135051df09ca81c5a95b79cf7b792a00cb2c786b27321",
+  "turn07/stress.json": "fac9a468816d24d0255067ca4106e0f4f68d36960c7f8ce26139c965f892675b",
+  "turn08/worlds.json": "d3a8f347a4c711c0b8c6e406b68cc3fe01dd7de5849679553c6878f7ed18534f",
+  "turn08/results.json": "f6ecaa95b652be293b8bac640994af489f29de23c45507158d005b06798399e2",
+  "turn08/bounds.json": "a043be4474f9e08d5f5d21661794a471cb53b5afaae3771ae7b5126f1b4b74a5",
+  "turn08/bridge.json": "93a74d8f411c28cb5670684699a6c288d301a0059d53c81e8d4c9c01dd5e9591",
+  "turn08/inheritance.json": "0b91f96899c21f3bef479d92d21be536f3403ba4f80e9ab3f0a610f694cd0481"
+}

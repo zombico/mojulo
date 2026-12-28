@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Moonseed · The Last Lotus</title>
+<style>
+@font-face{font-family:Story;src:url(data:font/ttf;base64,TITLE)}@font-face{font-family:Book;src:url(data:font/ttf;base64,BODY)}
+:root{color-scheme:dark;--ivory:#ffe1b7;--mist:#c2bbd2;--aqua:#93e8ec;--edge:#ffffff21;--deep:#110f1c}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 42% 4%,#28223b,#100f1b 78%) fixed;color:#f7edf1;font:15px/1.5 Book,system-ui,sans-serif}main{margin:auto;width:min(94%,1480px);padding:clamp(16px,3vw,36px) 0}
+header,nav,.row,.bar,summary,.dial{display:flex;align-items:center;justify-content:space-between;gap:12px}header{margin-bottom:20px}h1,h2,p{margin:0}h1,h2{font:normal clamp(32px,3.6vw,54px)/1.06 Story,Georgia,serif;letter-spacing:-.035em;color:var(--ivory)}h2{font-size:27px;line-height:1.18}p{color:var(--mist)}small,output,.label,.badge{font:12px/1.4 ui-monospace,monospace;letter-spacing:.11em;text-transform:uppercase;color:#ecc39f}.kicker{display:block;margin-bottom:7px}header p{text-align:right;font-size:14px;max-width:315px}button{font:inherit;color:#f7eef4;background:#282335;cursor:pointer;border:1px solid var(--edge);border-radius:10px;padding:10px 14px}button:hover{border-color:var(--ivory)}button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--aqua);outline-offset:3px}button[aria-pressed=true]{border-color:var(--aqua);color:var(--aqua);background:#24313d}.stage{display:grid;grid-template-columns:minmax(0,1fr) clamp(290px,25vw,340px);gap:clamp(14px,2vw,28px)}
+.film{overflow:hidden;border-radius:16px 16px 0 0;position:relative}canvas{display:block;width:100%;cursor:pointer;aspect-ratio:1440/890;touch-action:manipulation}.badge{position:absolute;bottom:13px;right:16px;pointer-events:none;background:#0f0b1fcb;color:var(--ivory);padding:7px 13px;border-radius:18px;letter-spacing:.05em}nav{padding:12px 14px;border:1px solid var(--edge);border-top:0;border-radius:0 0 16px 16px;background:#191625}nav button{font-size:14px;padding:7px 11px;border-radius:30px}#play{min-width:73px;background:var(--ivory);color:var(--deep)}input{cursor:pointer;min-width:25px;flex:1;accent-color:var(--ivory)}#stamp{color:#d4cce1;white-space:nowrap;font-size:12px;letter-spacing:0}#play,#restart{white-space:nowrap}
+aside{display:flex;flex-direction:column;gap:18px;padding:22px;background:linear-gradient(#2c253caa,#19162589);border:1px solid var(--edge);border-radius:16px}aside p{font-size:14px}.choices{display:grid;grid-template-columns:1fr 1fr;gap:8px}.choices button{display:flex;align-items:center;justify-content:flex-start;gap:9px;text-align:left;padding:11px;font-size:14px}.choices b{font:normal 13px/24px Book;width:24px;height:24px;border-radius:50%;text-align:center;background:#100f1eaa;color:var(--ivory)}.dial{display:grid;grid-template-columns:1fr auto;gap:6px}.dial input{grid-column:span 2;width:100%;margin:5px 0 2px}.answer{border-top:1px solid var(--edge);padding-top:14px;flex:1}.answer p{margin:8px 0 0}#answer{font:normal 22px/1.2 Story;color:var(--aqua)}#find{background:var(--ivory);color:#242034;border-radius:30px;width:100%}#find:hover,#play:hover{background:#fff1ce}.fine{display:flex;align-items:center;gap:7px;color:var(--mist);font-size:13px}.fine input{min-width:auto;flex:none}
+details{margin-top:18px;border:1px solid var(--edge);background:#171424;border-radius:14px}summary{cursor:pointer;list-style:none;min-height:58px;padding:15px 22px;color:var(--ivory)}summary::-webkit-details-marker{display:none}summary:after{content:'+';font-size:22px}details[open] summary:after{content:'−'}.lab{display:grid;grid-template-columns:1fr 1.2fr;gap:25px;padding:0 23px 24px}.lab p{font-size:14px;max-width:75ch}.lab .dial{margin:14px 0}.bar{margin:10px 0 6px;font-size:14px}.rail{position:relative;height:9px;background:#373145;border-radius:5px;margin-bottom:21px}.rail div{height:100%;border-radius:5px;background:#866e88}.rail .ok{background:var(--aqua)}.rail:after{content:'';height:19px;width:2px;position:absolute;top:-5px;left:var(--limit);background:var(--ivory)}#runs{color:var(--aqua)}.lab output{letter-spacing:0}.tip{margin:9px 0 0;font-size:13px}#money{width:100%}
+@media(max-width:1120px){aside{padding:16px;gap:12px}aside h2{font-size:22px}.choices button{padding:7px;font-size:13px}aside p,.tip{font-size:13px}}
+@media(max-width:880px){.stage{display:block}.tip,header p{display:none}aside{margin-top:13px}aside h2{font-size:23px}.choices{grid-template-columns:repeat(4,1fr)}.lab{grid-template-columns:1fr}header{margin-bottom:12px}nav{gap:7px;padding:9px}nav button{font-size:12px;padding:6px 8px}#play{min-width:56px}.badge{font-size:10px;bottom:7px;right:7px;padding:4px 8px}summary{padding:12px 14px;font-size:14px}#stamp{font-size:11px}#scrub{width:65px}.fine{font-size:12px}}
+@media(max-width:540px){.choices{grid-template-columns:1fr 1fr}.choices button{padding:6px 10px}small{font-size:10px}#stamp{letter-spacing:-.45px}h1{font-size:31px}.lab{padding:0 14px 18px}}
+</style>
+<main>
+<header><div><small class="kicker">MOONSEED　 /　 DIMENSIONALITY 10</small><h1>The Last Lotus</h1></div><p>One pebble. One seed. Twelve sleeping lilies.</p></header>
+<div class="stage">
+<div>
+<div class="film"><canvas id="scene" aria-label="Moonseed pond. Select a planting site with the buttons or tap a letter in the water."></canvas><span class="badge" id="count"></span></div>
+<nav><button id="play">Play</button><button id="restart">Replay</button><input id="scrub" type="range" min="0" max="4" step=".001" value="0" aria-label="Time since the start"><output id="stamp"></output></nav>
+<div class="row tip"><p>Each lily passes the wave on once. The blue lotus carries light but earns no point.</p><label class="fine"><input id="path" type="checkbox" checked> Light trails</label></div>
+</div>
+<aside>
+<small>The third wish</small>
+<h2>Where would you plant one last seed?</h2>
+<p>Wake as many of the original twelve lilies as you can before moonset. Keep the seed if it won’t help.</p>
+<div class="choices"><button><b>–</b>Keep it</button><button><b>A</b>North</button><button><b>B</b>South</button><button><b>C</b>East</button></div>
+<div class="dial"><label for="deadline">Moonset</label><output id="limit"></output><input id="deadline" type="range" min="1" max="5" step=".1" value="4"></div>
+<div class="answer" aria-live="polite"><div id="answer"></div><p id="explain"></p></div>
+<button id="find">Find the best site</button>
+</aside>
+</div>
+<details><summary>How much new code did the wish take?</summary>
+<div class="lab"><div>
+<p>Three authors per starting point worked toward 600 new bytes. A fourth in each group tried for 300. Move the budget to see which of the twelve complete entries fit.</p>
+<div class="dial"><label for="money">New code allowance</label><output id="cap"></output><input id="money" min="200" max="650" step="1" value="300" type="range"></div>
+<p id="runs"></p></div><div><div id="plot"></div><p>Bars show the smallest passing entry in each group. The gold line is your allowance. The full relay carries 2,281 earlier bytes. Drawing, tests, model tokens and runtime are outside this measure.</p></div></div>
+</details>
+</main><script>/*APP*/</script></html>

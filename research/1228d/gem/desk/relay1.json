@@ -1,0 +1,65 @@
+[
+ [
+  "act",
+  "Catch the kick in the starboard flywheel",
+  "pulse",
+  "freewheel",
+  "none"
+ ],
+ [
+  "part",
+  "+freewheel",
+  "east",
+  "ring",
+  "E7B459",
+  1,
+  0.62,
+  0.85,
+  3.65,
+  3.65,
+  0.66,
+  0
+ ],
+ [
+  "act",
+  "Jam the rim with the skid pawl",
+  "freewheel",
+  "rim_locked",
+  "brake"
+ ],
+ [
+  "part",
+  "rim_locked",
+  "east",
+  "box",
+  "FF593C",
+  1,
+  0.62,
+  1.33,
+  0.51,
+  4,
+  0.35,
+  -45
+ ],
+ [
+  "act",
+  "Bleed the spin into the boost coils",
+  "freewheel",
+  "rim_inducted",
+  "charge"
+ ],
+ [
+  "part",
+  "rim_inducted",
+  "east",
+  "halo",
+  "43FCE0",
+  1,
+  0.62,
+  1.1,
+  2.64,
+  2.64,
+  0.36,
+  0
+ ]
+]

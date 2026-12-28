@@ -1,0 +1,149 @@
+{
+  "layouts": 136,
+  "demos": 3,
+  "snapshots": 2224,
+  "choiceOnly": 2224,
+  "plantCases": 360,
+  "thresholds": [
+    [
+      300,
+      0,
+      0,
+      3
+    ],
+    [
+      450,
+      0,
+      3,
+      3
+    ],
+    [
+      600,
+      3,
+      3,
+      3
+    ],
+    [
+      750,
+      3,
+      3,
+      3
+    ],
+    [
+      900,
+      3,
+      3,
+      3
+    ],
+    [
+      1200,
+      3,
+      3,
+      3
+    ],
+    [
+      1800,
+      3,
+      3,
+      3
+    ]
+  ],
+  "runs": {
+    "bare1": {
+      "bytes": 589,
+      "pass": true,
+      "passed": 2224,
+      "correctChoices": 2224,
+      "probePoints": 41683,
+      "errors": {}
+    },
+    "bare2": {
+      "bytes": 595,
+      "pass": true,
+      "passed": 2224,
+      "correctChoices": 2224,
+      "probePoints": 41683,
+      "errors": {}
+    },
+    "bare3": {
+      "bytes": 600,
+      "pass": true,
+      "passed": 2224,
+      "correctChoices": 2224,
+      "probePoints": 41683,
+      "errors": {}
+    },
+    "bare4": {
+      "bytes": 584,
+      "pass": true,
+      "passed": 2224,
+      "correctChoices": 2224,
+      "probePoints": 41683,
+      "errors": {}
+    },
+    "pool1": {
+      "bytes": 441,
+      "pass": true,
+      "passed": 2224,
+      "correctChoices": 2224,
+      "probePoints": 41683,
+      "errors": {}
+    },
+    "pool2": {
+      "bytes": 426,
+      "pass": true,
+      "passed": 2224,
+      "correctChoices": 2224,
+      "probePoints": 41683,
+      "errors": {}
+    },
+    "pool3": {
+      "bytes": 442,
+      "pass": true,
+      "passed": 2224,
+      "correctChoices": 2224,
+      "probePoints": 41683,
+      "errors": {}
+    },
+    "pool4": {
+      "bytes": 416,
+      "pass": true,
+      "passed": 2224,
+      "correctChoices": 2224,
+      "probePoints": 41683,
+      "errors": {}
+    },
+    "bloom1": {
+      "bytes": 253,
+      "pass": true,
+      "passed": 2224,
+      "correctChoices": 2224,
+      "probePoints": 41683,
+      "errors": {}
+    },
+    "bloom2": {
+      "bytes": 230,
+      "pass": true,
+      "passed": 2224,
+      "correctChoices": 2224,
+      "probePoints": 41683,
+      "errors": {}
+    },
+    "bloom3": {
+      "bytes": 240,
+      "pass": true,
+      "passed": 2224,
+      "correctChoices": 2224,
+      "probePoints": 41683,
+      "errors": {}
+    },
+    "bloom4": {
+      "bytes": 249,
+      "pass": true,
+      "passed": 2224,
+      "correctChoices": 2224,
+      "probePoints": 41683,
+      "errors": {}
+    }
+  }
+}

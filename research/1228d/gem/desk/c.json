@@ -1,0 +1,65 @@
+[
+ [
+  "act",
+  "Wind the survey compass with mortar recoil",
+  "pulse",
+  "wound",
+  "none"
+ ],
+ [
+  "part",
+  "+wound",
+  "crown",
+  "ring",
+  "D89C48",
+  0,
+  0.26,
+  0.78,
+  3.42,
+  3.42,
+  0.52,
+  0
+ ],
+ [
+  "act",
+  "Pin west to arrest the slide",
+  "wound",
+  "west_lock",
+  "brake"
+ ],
+ [
+  "part",
+  "west_lock",
+  "crown",
+  "fin",
+  "64F4E0",
+  -0.58,
+  0.26,
+  1.15,
+  0.94,
+  2.56,
+  0.32,
+  90
+ ],
+ [
+  "act",
+  "Release east to fill boost",
+  "wound",
+  "east_surge",
+  "charge"
+ ],
+ [
+  "part",
+  "east_surge",
+  "crown",
+  "fin",
+  "FF6041",
+  0.58,
+  0.26,
+  1.15,
+  0.94,
+  2.56,
+  0.32,
+  -90
+ ]
+]

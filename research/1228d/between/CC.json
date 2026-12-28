@@ -1,0 +1,55 @@
+[
+ {
+  "act": "Miners guide a rescue skiff to the lit beacon",
+  "need": [
+   "beacon_lit"
+  ],
+  "block": [],
+  "add": [
+   "skiff_landed",
+   "miners_rescued"
+  ],
+  "remove": []
+ },
+ {
+  "act": "Keeper hides the drake among the hot vanes before the skiff lands",
+  "need": [
+   "drake_hatched",
+   "vents_open"
+  ],
+  "block": [
+   "skiff_landed"
+  ],
+  "add": [
+   "drake_hidden"
+  ],
+  "remove": []
+ },
+ {
+  "act": "Skiff captain nets the exposed drake for the exotic pet market",
+  "need": [
+   "skiff_landed",
+   "drake_hatched"
+  ],
+  "block": [
+   "drake_hidden"
+  ],
+  "add": [
+   "drake_caged"
+  ],
+  "remove": []
+ },
+ {
+  "act": "Miners trade their entire ore haul for the drake's freedom",
+  "need": [
+   "drake_caged"
+  ],
+  "block": [],
+  "add": [
+   "ore_surrendered"
+  ],
+  "remove": [
+   "drake_caged"
+  ]
+ }
+]

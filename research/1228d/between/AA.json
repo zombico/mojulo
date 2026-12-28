@@ -1,0 +1,59 @@
+[
+ {
+  "act": "Have RH-12 sweep the cracking ridge with its red lamp",
+  "need": [
+   "lamp_red",
+   "ridge_cracking"
+  ],
+  "block": [],
+  "add": [
+   "stranded_camp_spotted"
+  ],
+  "remove": []
+ },
+ {
+  "act": "Have the miners dump the ore into the fissure to brace the pass",
+  "need": [
+   "miners_located",
+   "ridge_cracking"
+  ],
+  "block": [
+   "cage_lashed"
+  ],
+  "add": [
+   "pass_stable"
+  ],
+  "remove": [
+   "ridge_cracking"
+  ]
+ },
+ {
+  "act": "Have the rescued miners lead the stranded campers over the pass",
+  "need": [
+   "miners_safe",
+   "pass_stable",
+   "stranded_camp_spotted"
+  ],
+  "block": [],
+  "add": [
+   "campers_safe"
+  ],
+  "remove": []
+ },
+ {
+  "act": "Have the miners trade the salvaged ore for a camp airlift",
+  "need": [
+   "ore_saved",
+   "stranded_camp_spotted"
+  ],
+  "block": [
+   "campers_safe"
+  ],
+  "add": [
+   "campers_safe"
+  ],
+  "remove": [
+   "ore_saved"
+  ]
+ }
+]

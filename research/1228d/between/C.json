@@ -1,0 +1,50 @@
+[
+ {
+  "act": "Ridge keeper catches a spark from the shot in a clay lamp",
+  "need": [
+   "fired"
+  ],
+  "block": [],
+  "add": [
+   "lamp_spark"
+  ],
+  "remove": []
+ },
+ {
+  "act": "Miners spend the spark to light the rescue beacon",
+  "need": [
+   "lamp_spark"
+  ],
+  "block": [],
+  "add": [
+   "beacon_lit"
+  ],
+  "remove": [
+   "lamp_spark"
+  ]
+ },
+ {
+  "act": "Ridge keeper spends the spark to hatch a stone drake",
+  "need": [
+   "lamp_spark"
+  ],
+  "block": [],
+  "add": [
+   "drake_hatched"
+  ],
+  "remove": [
+   "lamp_spark"
+  ]
+ },
+ {
+  "act": "Ridge keeper coaxes the young drake to light the rescue beacon",
+  "need": [
+   "drake_hatched"
+  ],
+  "block": [],
+  "add": [
+   "beacon_lit"
+  ],
+  "remove": []
+ }
+]

@@ -1,0 +1,493 @@
+{
+ "A": {
+  "title": "The Stare",
+  "shots": [
+   {
+    "length": 20,
+    "pages": 35,
+    "motion": "linear",
+    "keys": [
+     [
+      -10,
+      0.94,
+      16,
+      0,
+      6.76,
+      0,
+      49,
+      0
+     ],
+     [
+      -5.5,
+      0.8,
+      15,
+      0,
+      6.72,
+      0,
+      52,
+      0
+     ]
+    ]
+   },
+   {
+    "length": 22,
+    "pages": 2,
+    "motion": "linear",
+    "keys": [
+     [
+      -1.1,
+      5.85,
+      13,
+      -0.32,
+      7.38,
+      3.6,
+      27,
+      0
+     ],
+     [
+      -0.39,
+      5.99,
+      11.62,
+      0,
+      6.57,
+      3.93,
+      24.4,
+      0
+     ],
+     [
+      0,
+      6.47,
+      10.5,
+      0,
+      6.57,
+      3.93,
+      22,
+      0
+     ]
+    ]
+   }
+  ],
+  "note": "Skim the ground past the gun as the planet slips behind its shoulder. Cut on the crouch, while the eye is still gold. Let it turn red and fill the frame with the opening vanes."
+ },
+ "B": {
+  "title": "Under the Crescent",
+  "shots": [
+   {
+    "length": 20,
+    "pages": 32,
+    "motion": "ease",
+    "keys": [
+     [
+      9,
+      0.85,
+      10,
+      1.2,
+      6.48,
+      0,
+      62,
+      0
+     ],
+     [
+      4.2,
+      1.25,
+      14.1,
+      0,
+      6.84,
+      0,
+      57,
+      0
+     ]
+    ]
+   },
+   {
+    "length": 22,
+    "pages": 5,
+    "motion": "linear",
+    "keys": [
+     [
+      0,
+      5,
+      15,
+      0,
+      7.68,
+      3.93,
+      26,
+      0
+     ],
+     [
+      0,
+      5.3,
+      13.3,
+      0,
+      6.31,
+      3.93,
+      26,
+      0
+     ],
+     [
+      0,
+      5.6,
+      11.6,
+      0,
+      6.55,
+      3.93,
+      26,
+      0
+     ]
+    ]
+   }
+  ],
+  "note": "Skim the dust until the shoulders eclipse the crescent. Cut straight into the amber eye as the knees give. Follow it down, then keep moving closer as the warning vanes spread."
+ },
+ "C": {
+  "title": "Under the Crescent",
+  "shots": [
+   {
+    "length": 20,
+    "pages": 30,
+    "motion": "ease",
+    "keys": [
+     [
+      8,
+      0.95,
+      19,
+      0,
+      5.9,
+      1.7,
+      43,
+      0
+     ],
+     [
+      2,
+      1,
+      16.5,
+      0,
+      5.9,
+      1.7,
+      46,
+      0
+     ]
+    ]
+   },
+   {
+    "length": 22,
+    "pages": 7,
+    "motion": "linear",
+    "keys": [
+     [
+      0,
+      5.1,
+      14.5,
+      0,
+      7.2,
+      3.9,
+      31,
+      0
+     ],
+     [
+      0,
+      5.45,
+      12.35,
+      0,
+      6.65,
+      3.9,
+      27.5,
+      0
+     ],
+     [
+      0,
+      5.8,
+      10.6,
+      0,
+      6.57,
+      3.9,
+      25,
+      0
+     ]
+    ]
+   }
+  ],
+  "note": "Skim the dust as the shoulders eclipse the crescent. Cut to the amber eye just before it turns red. Let the machine drop into its stance, then close in until the lights fill the frame."
+ },
+ "D": {
+  "title": "Seven Embers",
+  "shots": [
+   {
+    "length": 3,
+    "pages": 2,
+    "motion": "ease",
+    "keys": [
+     [
+      -0.0,
+      6.47,
+      10.5,
+      -0.0,
+      6.57,
+      3.93,
+      22,
+      -0.0
+     ]
+    ]
+   },
+   {
+    "length": 10,
+    "pages": 36,
+    "motion": "linear",
+    "keys": [
+     [
+      -7.2,
+      3.2,
+      17.1,
+      -0.55,
+      9.85,
+      1.5,
+      33,
+      0
+     ],
+     [
+      -5.8,
+      3.45,
+      16.7,
+      -0.55,
+      9.85,
+      1.5,
+      33,
+      0
+     ]
+    ]
+   },
+   {
+    "length": 29,
+    "pages": 2,
+    "motion": "linear",
+    "keys": [
+     [
+      -1.65,
+      5.35,
+      8.4,
+      1.54,
+      6.48,
+      3.05,
+      24,
+      0
+     ],
+     [
+      -0.45,
+      5.85,
+      7.35,
+      1.65,
+      6.84,
+      3.05,
+      23,
+      0
+     ],
+     [
+      1.4,
+      7.45,
+      8.45,
+      1.13,
+      9.08,
+      3.15,
+      30,
+      0
+     ]
+    ]
+   }
+  ],
+  "note": "Hold the red eye for three beats, then give the mortar room above the shoulders. Follow the seven hot slats up into the closing cheek and let the amber lamp return at the edge."
+ },
+ "E": {
+  "title": "Seven Bars of Heat",
+  "shots": [
+   {
+    "length": 4,
+    "pages": 5,
+    "motion": "ease",
+    "keys": [
+     [
+      0,
+      5.6,
+      11.6,
+      0,
+      6.55,
+      3.93,
+      26,
+      0
+     ],
+     [
+      0,
+      5.6,
+      11.3,
+      0,
+      6.55,
+      3.93,
+      26,
+      0
+     ]
+    ]
+   },
+   {
+    "length": 9,
+    "pages": 34,
+    "motion": "linear",
+    "keys": [
+     [
+      8.6,
+      8,
+      15.2,
+      -0.5,
+      9.25,
+      0,
+      40,
+      0
+     ],
+     [
+      9.8,
+      8.6,
+      14.4,
+      -0.5,
+      9.65,
+      0,
+      40,
+      0
+     ]
+    ]
+   },
+   {
+    "length": 29,
+    "pages": 14,
+    "motion": "ease",
+    "keys": [
+     [
+      3.1,
+      6.1,
+      8.8,
+      1.72,
+      6.54,
+      3.08,
+      26,
+      0
+     ],
+     [
+      2.65,
+      6.6,
+      8.35,
+      1.72,
+      7.05,
+      3.08,
+      27,
+      0
+     ],
+     [
+      2.65,
+      8.38,
+      7.95,
+      1.72,
+      8.92,
+      3.08,
+      23,
+      0
+     ]
+    ]
+   }
+  ],
+  "note": "Hold the red eye, cut wide for ignition, then follow the seven orange bars up until the cheek covers them. The violet lamp stays beside the seam as a witness."
+ },
+ "F": {
+  "title": "Seven Bars of Fire",
+  "shots": [
+   {
+    "length": 4,
+    "pages": 7,
+    "motion": "linear",
+    "keys": [
+     [
+      -0.0,
+      5.8,
+      10.6,
+      -0.0,
+      6.57,
+      3.9,
+      25,
+      -0.0
+     ],
+     [
+      0,
+      5.83,
+      10.35,
+      0,
+      6.57,
+      3.9,
+      25,
+      0
+     ]
+    ]
+   },
+   {
+    "length": 9,
+    "pages": 22,
+    "motion": "linear",
+    "keys": [
+     [
+      -9.1,
+      5.8,
+      14.85,
+      -0.4,
+      10.4,
+      0,
+      36,
+      -0.055
+     ],
+     [
+      -10.1,
+      6.2,
+      14.15,
+      -0.4,
+      10.6,
+      0,
+      36,
+      -0.055
+     ]
+    ]
+   },
+   {
+    "length": 29,
+    "pages": 18,
+    "motion": "ease",
+    "keys": [
+     [
+      -1.32,
+      5.92,
+      8.38,
+      -1.48,
+      6.49,
+      3.27,
+      18.9,
+      -0.035
+     ],
+     [
+      0.4,
+      6.27,
+      7.8,
+      -1.44,
+      6.87,
+      3.27,
+      21,
+      0
+     ],
+     [
+      0.4,
+      8.31,
+      8.55,
+      -0.79,
+      8.96,
+      3.27,
+      22.5,
+      0
+     ]
+    ]
+   }
+  ],
+  "note": "Hold the red lamp, cut to the shell clearing the ridge, then glide across the seven hot fins. Rise with the closing cheek until the amber lamp takes over."
+ }
+}

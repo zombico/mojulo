@@ -1,0 +1,24 @@
+[
+  {
+    "cmd": "trim 2 2",
+    "result": [
+      2
+    ]
+  },
+  {
+    "cmd": "trim 5 2",
+    "result": [
+      5
+    ]
+  },
+  {
+    "cmd": "trim 8 2",
+    "result": [
+      8
+    ]
+  },
+  {
+    "cmd": "ship",
+    "result": "sealed"
+  }
+]

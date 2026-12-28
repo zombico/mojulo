@@ -1,0 +1,65 @@
+[
+ [
+  "act",
+  "Engage the west recoil clutch",
+  "pulse",
+  "clutch",
+  "none"
+ ],
+ [
+  "part",
+  "+clutch",
+  "west",
+  "ring",
+  "D89B4B",
+  -0.92,
+  0.65,
+  0.72,
+  3.2,
+  3.2,
+  0.58,
+  0
+ ],
+ [
+  "act",
+  "Pin the drum to arrest the slide",
+  "clutch",
+  "drum_pinned",
+  "brake"
+ ],
+ [
+  "part",
+  "drum_pinned",
+  "west",
+  "box",
+  "FFF1D2",
+  -0.92,
+  0.65,
+  1.09,
+  0.46,
+  3.96,
+  0.42,
+  43
+ ],
+ [
+  "act",
+  "Freewheel the drum into the boost cells",
+  "clutch",
+  "drum_spun",
+  "charge"
+ ],
+ [
+  "part",
+  "drum_spun",
+  "west",
+  "halo",
+  "47FFE7",
+  -0.92,
+  0.65,
+  1.08,
+  2.46,
+  2.46,
+  0.23,
+  0
+ ]
+]

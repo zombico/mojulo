@@ -1,0 +1,61 @@
+[
+ {
+  "act": "Keeper bends the red lamp through the nursery’s mother crystal",
+  "need": [
+   "crystals_saved",
+   "lamp_red"
+  ],
+  "block": [
+   "mother_crystal_spent"
+  ],
+  "add": [
+   "escape_path_lit"
+  ],
+  "remove": []
+ },
+ {
+  "act": "Miners leave their ore behind to climb the narrow lit passage",
+  "need": [
+   "escape_path_lit"
+  ],
+  "block": [
+   "miners_safe"
+  ],
+  "add": [
+   "miners_safe",
+   "ore_abandoned"
+  ],
+  "remove": []
+ },
+ {
+  "act": "Miners grind the mother crystal into a seal for the cracked vanes",
+  "need": [
+   "vanes_cracked",
+   "crystals_saved"
+  ],
+  "block": [
+   "escape_path_lit"
+  ],
+  "add": [
+   "mother_crystal_spent"
+  ],
+  "remove": [
+   "vanes_cracked"
+  ]
+ },
+ {
+  "act": "Keeper plants the mother crystal in the miners’ ore to grow a reef",
+  "need": [
+   "miners_safe",
+   "crystals_saved"
+  ],
+  "block": [
+   "ore_abandoned"
+  ],
+  "add": [
+   "mother_crystal_spent",
+   "reef_growing"
+  ],
+  "remove": []
+ }
+]

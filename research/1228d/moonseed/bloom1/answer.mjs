@@ -1,0 +1,1 @@
+import{pond as w}from'./world.mjs';export function pond(o){let p=o.pads,i=-1,m=i,r;for(let s of[[],...o.sites]){let a={...o,pads:p.concat(s)},l=w({...a,t:o.deadline}).lit,n=p.filter((_,i)=>l[i]!=null).length;if(n>m)m=n,r={...w(a),choice:i};i++}return r}

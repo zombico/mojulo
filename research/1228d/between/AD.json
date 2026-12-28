@@ -1,0 +1,56 @@
+[
+ {
+  "act": "Have RH-12 wedge itself into the crack to hold the ridge together",
+  "need": [
+   "miners_safe",
+   "ridge_cracking"
+  ],
+  "block": [],
+  "add": [
+   "hydra_trapped"
+  ],
+  "remove": [
+   "ridge_cracking"
+  ]
+ },
+ {
+  "act": "Have the miners tip the salvaged ore into the crack to seal it",
+  "need": [
+   "ore_saved",
+   "ridge_cracking"
+  ],
+  "block": [],
+  "add": [],
+  "remove": [
+   "ore_saved",
+   "ridge_cracking"
+  ]
+ },
+ {
+  "act": "Have the miners lead the ridge camp across the stable pass",
+  "need": [
+   "miners_safe"
+  ],
+  "block": [
+   "ridge_cracking"
+  ],
+  "add": [
+   "camp_safe"
+  ],
+  "remove": []
+ },
+ {
+  "act": "Have the evacuees pull RH-12 free and let the crack reopen",
+  "need": [
+   "camp_safe",
+   "hydra_trapped"
+  ],
+  "block": [],
+  "add": [
+   "ridge_cracking"
+  ],
+  "remove": [
+   "hydra_trapped"
+  ]
+ }
+]

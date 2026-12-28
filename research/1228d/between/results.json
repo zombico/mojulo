@@ -1,0 +1,289 @@
+{
+  "A": {
+    "spent": 4,
+    "enabled": 4,
+    "firedOnly": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "linked": [],
+    "both": [],
+    "depth": 3,
+    "witness": [
+      0,
+      1,
+      3
+    ],
+    "configurations": 5,
+    "dry": 1,
+    "uniqueLive": 4
+  },
+  "AA": {
+    "spent": 8,
+    "enabled": 8,
+    "firedOnly": [
+      0,
+      1,
+      2,
+      4,
+      5,
+      3,
+      7,
+      6
+    ],
+    "linked": [
+      4,
+      5,
+      7,
+      6
+    ],
+    "both": [
+      4,
+      5,
+      7,
+      6
+    ],
+    "depth": 5,
+    "witness": [
+      0,
+      2,
+      4,
+      5,
+      6
+    ],
+    "configurations": 15,
+    "dry": 1,
+    "uniqueLive": 14
+  },
+  "AD": {
+    "spent": 8,
+    "enabled": 8,
+    "firedOnly": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "linked": [
+      4,
+      5,
+      6,
+      7
+    ],
+    "both": [
+      4,
+      5,
+      6,
+      7
+    ],
+    "depth": 6,
+    "witness": [
+      0,
+      1,
+      3,
+      4,
+      6,
+      7
+    ],
+    "configurations": 13,
+    "dry": 1,
+    "uniqueLive": 12
+  },
+  "B": {
+    "spent": 4,
+    "enabled": 4,
+    "firedOnly": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "linked": [],
+    "both": [],
+    "depth": 3,
+    "witness": [
+      0,
+      1,
+      3
+    ],
+    "configurations": 5,
+    "dry": 1,
+    "uniqueLive": 4
+  },
+  "BB": {
+    "spent": 8,
+    "enabled": 8,
+    "firedOnly": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      6,
+      7,
+      5
+    ],
+    "linked": [
+      4,
+      6,
+      7,
+      5
+    ],
+    "both": [
+      4,
+      6,
+      7,
+      5
+    ],
+    "depth": 5,
+    "witness": [
+      0,
+      1,
+      3,
+      6,
+      7
+    ],
+    "configurations": 12,
+    "dry": 1,
+    "uniqueLive": 11
+  },
+  "BE": {
+    "spent": 8,
+    "enabled": 8,
+    "firedOnly": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      6,
+      7,
+      5
+    ],
+    "linked": [
+      4,
+      6,
+      7,
+      5
+    ],
+    "both": [
+      4,
+      6,
+      7,
+      5
+    ],
+    "depth": 4,
+    "witness": [
+      0,
+      2,
+      4,
+      5
+    ],
+    "configurations": 9,
+    "dry": 1,
+    "uniqueLive": 8
+  },
+  "C": {
+    "spent": 4,
+    "enabled": 4,
+    "firedOnly": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "linked": [],
+    "both": [],
+    "depth": 3,
+    "witness": [
+      0,
+      2,
+      3
+    ],
+    "configurations": 5,
+    "dry": 1,
+    "uniqueLive": 4
+  },
+  "CC": {
+    "spent": 8,
+    "enabled": 8,
+    "firedOnly": [
+      0,
+      1,
+      2,
+      4,
+      3,
+      5,
+      6,
+      7
+    ],
+    "linked": [
+      4,
+      5,
+      6,
+      7
+    ],
+    "both": [
+      4,
+      5,
+      6,
+      7
+    ],
+    "depth": 6,
+    "witness": [
+      0,
+      2,
+      3,
+      4,
+      6,
+      7
+    ],
+    "configurations": 12,
+    "dry": 1,
+    "uniqueLive": 11
+  },
+  "CF": {
+    "spent": 8,
+    "enabled": 8,
+    "firedOnly": [
+      0,
+      1,
+      2,
+      4,
+      5,
+      3,
+      7,
+      6
+    ],
+    "linked": [
+      4,
+      5,
+      7,
+      6
+    ],
+    "both": [
+      4,
+      5,
+      7,
+      6
+    ],
+    "depth": 6,
+    "witness": [
+      0,
+      1,
+      4,
+      6,
+      3,
+      7
+    ],
+    "configurations": 13,
+    "dry": 1,
+    "uniqueLive": 12
+  }
+}

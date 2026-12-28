@@ -1,0 +1,58 @@
+[
+ {
+  "act": "Miners burn the beacon oil to power their escape lift",
+  "need": [
+   "beacon_lit"
+  ],
+  "block": [
+   "miners_safe"
+  ],
+  "add": [
+   "miners_safe"
+  ],
+  "remove": [
+   "beacon_lit"
+  ]
+ },
+ {
+  "act": "Scouts burn the beacon oil to float their rescue balloon",
+  "need": [
+   "beacon_lit"
+  ],
+  "block": [
+   "scouts_safe"
+  ],
+  "add": [
+   "scouts_safe"
+  ],
+  "remove": [
+   "beacon_lit"
+  ]
+ },
+ {
+  "act": "Ridge keeper hatches the stone drake in the hot lift engine",
+  "need": [
+   "miners_safe"
+  ],
+  "block": [
+   "drake_hatched"
+  ],
+  "add": [
+   "drake_hatched"
+  ],
+  "remove": []
+ },
+ {
+  "act": "Young drake flies a lifeline across the ravine to the scouts",
+  "need": [
+   "drake_hatched"
+  ],
+  "block": [
+   "scouts_safe"
+  ],
+  "add": [
+   "scouts_safe"
+  ],
+  "remove": []
+ }
+]

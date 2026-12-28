@@ -1,0 +1,11 @@
+You are revising Nine Landings, a rescue game. Nine possible approaches, one per pilot/site pair. The warning flare currently lights 4 ticks before touchdown on every approach. Each commission is a new edition from that same baseline. Deliver the requested lead exactly on every named approach and keep all other leads at 4. Priorities in order: correct playable edition, least gas used. Ship is binding. No score before shipping.
+Addresses 0 1 2 = Reed at Cairn, Mere, Spire
+          3 4 5 = Sol at Cairn, Mere, Spire
+          6 7 8 = Vale at Cairn, Mere, Spire
+Each approach has a stable feed and a personal trim. Several approaches can share a feed. The current wiring is unknown. A command costs 1 gas, including ship. No overdraft. All numbers are integers. Lead is 4 + accumulated feed and trim adjustments. Adjustments add. Temporary out-of-range leads during editing are fine.
+trace I     returns the sorted array of addresses sharing the feed at address I including I.
+push I D    adds D to all leads on the feed of I, returns the sorted array of affected addresses.
+trim I D    adds D to I alone, returns [I].
+play        returns the full array of 9 current leads.
+ship        commits this local game as it stands. No further commands.
+D can be -4 to +4. I is one address 0 through 8. No need to submit reasoning or certify an edition.

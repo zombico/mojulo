@@ -1,0 +1,63 @@
+[
+ {
+  "act": "Nursery keeper cuts the mother crystal into a lift prism",
+  "need": [
+   "crystals_saved"
+  ],
+  "block": [
+   "miners_safe",
+   "mother_crystal_spent"
+  ],
+  "add": [
+   "lift_prism",
+   "mother_crystal_spent"
+  ],
+  "remove": []
+ },
+ {
+  "act": "Lift tender focuses the red lamp through the prism to raise the miners",
+  "need": [
+   "lift_prism",
+   "lamp_red"
+  ],
+  "block": [
+   "miners_safe"
+  ],
+  "add": [
+   "miners_safe",
+   "lift_light_powered"
+  ],
+  "remove": []
+ },
+ {
+  "act": "Miners fuse the mother crystal into the cracked vanes",
+  "need": [
+   "vanes_cracked",
+   "crystals_saved"
+  ],
+  "block": [
+   "mother_crystal_spent"
+  ],
+  "add": [
+   "mother_crystal_spent"
+  ],
+  "remove": [
+   "vanes_cracked"
+  ]
+ },
+ {
+  "act": "Rescued miners plant the mother crystal to seed a new seam",
+  "need": [
+   "miners_safe",
+   "crystals_saved"
+  ],
+  "block": [
+   "mother_crystal_spent"
+  ],
+  "add": [
+   "mother_crystal_spent",
+   "new_seam_seeded"
+  ],
+  "remove": []
+ }
+]

@@ -1,0 +1,5 @@
+[
+{"author":"Pearl","slot":2,"mask":0,"question":"0101000000001010","reason":"The new row separates every pair sharing masks 2 and 4, while giving 4 and 5 the same bit. All eight addresses remain distinct on both versions with zero future measurement gas. A linear mask would need both W and Q, making 12 and 5 collide."},
+{"author":"Amber","slot":2,"mask":0,"question":"0101000000001010","reason":"Replace mask 9 with W OR (Q AND NOT B). With C and B retained, all eight addresses have distinct codes and 4 and 5 share one stable code. No future reads or rewrites are needed. A linear replacement must distinguish 0 from 1, so it cannot keep 4 and 5 equal."},
+{"author":"Jade","slot":2,"mask":0,"question":"0101000001011111","reason":"Use W when B is set and Q otherwise. This distinguishes every pair sharing B and C, and gives 4 and 5 the same bit, so one measurement works forever. No parity mask can separate pairs differing by 1, 8 and 9 simultaneously."}
+]

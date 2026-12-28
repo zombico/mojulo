@@ -22,6 +22,8 @@ Run `node docs/4.0/check.mjs --1228b` on Node 24 in a clean checkout. This cover
 
 [Additive Recursive Understanding × Equanimity of Action](1228d.md#additive-recursive-understanding--equanimity-of-action) bridges 1228d to 1228e. As the world learns to support more, what can a participant safely leave to it?
 
+[Coalescence 01 · The Harvest](../../research/1228d/README.md) recovers the executable Dimensionality and Virtual GPU studies. Run `node docs/4.0/check.mjs --1228d` on Node 24. The inventory separates live replays, saved measurements and optional renderer checks.
+
 ## The shape of the release · Working theses on 1228d
 
 - [1228e · Emptiness × Endgame × Equanimity of Action](1228e.md) examines Mojulo itself. What needs to come together for a creator, what can rest, and what would justify reopening the question?
