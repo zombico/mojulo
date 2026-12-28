@@ -1,0 +1,19 @@
+<style>
+#instrument{margin:16px 0;padding:16px 18px;background:#201e2dee;border:1px solid #ffffff1c;border-radius:14px}
+#instrument .meters{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:12px 0;border-block:1px solid var(--edge);margin:12px 0}
+#instrument .meters div{display:grid;gap:4px;color:var(--mist);font-size:13px}
+#instrument .meters output{color:var(--aqua);font-size:18px;letter-spacing:0}
+#instrument p{font-size:14px}#instrument button{padding:6px 12px;font-size:13px}
+#instrument .row{flex-wrap:wrap;margin-bottom:10px}
+@media(max-width:540px){#instrument{padding:12px}#instrument .meters{gap:7px}#instrument .meters div{font-size:12px}}
+</style>
+<section id="instrument" aria-label="What the pond recalculates">
+  <div class="row"><small>The reflective gem</small><button id="follow">Show the best at moonset</button></div>
+  <div class="dial"><label for="reach">Wave reach</label><output id="metres" for="reach"></output><input type="range" id="reach" min="2.6" max="3.5" step="0.05" value="3"></div>
+  <div class="meters">
+    <div>Paths rebuilt<output id="flows"></output></div>
+    <div>Sites rescored<output id="counts"></output></div>
+    <div>Total path builds<output id="total"></output></div>
+  </div>
+  <p id="reason"></p>
+</section>

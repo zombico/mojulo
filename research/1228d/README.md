@@ -4,6 +4,8 @@
 
 A fresh checkout can answer a new wish in Moonseed, restore a Rock Hydra discharge, change the maintenance map and check what the next camera may reuse. This directory keeps research implementations together with their tests. The production world and renderer are unchanged.
 
+[Coalescence 02 · Reconstituting the Gem](coalescence-02/README.md) tests which work can rest when a wish changes. Add `--pcb` to the build below for an interactive pond with live counters. The focused check also exercises the existing SQLite river school.
+
 ## Start here
 
 Run from the repository root with Node 24. No package installation is needed.

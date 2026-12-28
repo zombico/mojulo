@@ -60,6 +60,7 @@ try {
   for(const [deadline,site,count] of [[4,2,12],[2.5,0,7],[2,-1,5]]) assert.deepEqual(solve({deadline})[0],{site,count})
   console.log('PASS Moonseed, relay transfer, 12 submissions × 2,224 snapshots and three decisions')
   await import('./graphics.mjs')
+  await import('./coalescence-02/verify.mjs')
 } finally {
   rmSync(tmp,{recursive:true,force:true})
 }
