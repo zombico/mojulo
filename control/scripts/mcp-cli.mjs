@@ -52,13 +52,20 @@ export const USAGE = `Usage:
   mojulo <pack_id> --json <v>   call the pack with pack-level args, as the MCP call
                                takes them ({"manual": …} or {"tool": …, "args": {…}})
   mojulo <pack_id> <tool> [args]   invoke a member through its pack
-  mojulo script <name> [args]  run a shipped worker script from the package root:
+  mojulo script <name> [args]  run a shipped script. Workers run from the package root:
                                recipes --out|--in <dir>, pack-data / unpack-data <file> (carry the
                                work to the next session), view (games and levels without the
                                dashboard), bake-world-gi | blender-bake | export-blender (Blender),
                                visual-gate (a handoff against the page), mould | print-bed |
                                print-latch (print tooling), gripper-study | cartesian-sort |
                                arm-sort (machine studies), sand-build (figures from image sheets)
+                               From your working directory:
+                               paint-2d --pad pad.html | paint-2d recipe.json art.png [brush.json]
+                               paint-2d --study horse|wait <dir> [stage] [seed] [--reveal]
+                               publication <dir> notebook | drawn-plate <dir> | table-rpg --packet
+                               export-wire-svg --source <mesh.json> --out <dir>
+                               publication-ink | publication-capillary | publication-materials
+                               render-film | export-blender-film (optional Blender workflows)
 
   [args] forms (combinable; flags win over --json):
     --json <v>       arguments as inline JSON object, @file.json, or - (stdin)

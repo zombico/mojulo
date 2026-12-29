@@ -433,6 +433,15 @@ async function main() {
 
     // ── CLI over the registry ────────────────────────────────────────────
     const stdio = path.join(pkgDir, 'scripts', 'mcp-stdio.mjs');
+    // A standalone pad must work without a checkout, a bundler or a dashboard.
+    const pad = spawnSync(process.execPath, [stdio, 'script', 'paint-2d', '--pad', 'pad.html'], {
+      cwd: tmp, env: { ...env, MOJULO_INVOKE_CWD: tmp }, encoding: 'utf8',
+    });
+    const padFile = path.join(tmp, 'pad.html');
+    if (pad.status !== 0 || !existsSync(padFile) || !readFileSync(padFile, 'utf8').includes('id="work"')) {
+      fail(`drawing pad export failed (exit ${pad.status}): ${(pad.stderr || '').slice(-400)}`);
+    } else ok('offline drawing pad exported in the caller directory');
+
     const call = (tool, json) => {
       const r = spawnSync(process.execPath, [stdio, 'call', tool, '--json', JSON.stringify(json)], {
         cwd: tmp,
