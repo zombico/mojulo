@@ -78,7 +78,7 @@ for (const [dir, files] of [
   new AsyncFunction('T', '"use strict";\n' + body)
 }
 for (const [dir,script] of [
-  ['science/', 'check.mjs'], ['roundness/','test.mjs'],
+  ['science/', 'check.mjs'], ['science/water/', 'check.mjs'], ['roundness/','test.mjs'],
   ['../town-harvest/','check.mjs'], ['../town-harvest/','example.mjs']
 ]) execFileSync(process.execPath,[script],{cwd:new URL(dir,import.meta.url),stdio:'inherit'})
 for (const example of ['dam','light','step']) {

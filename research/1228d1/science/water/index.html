@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Water That Went Around · Mojulo Science Studio</title>
+<!--modules-->
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--mint:#87e7d0;--dim:#9fb4ba;--line:#253840;--amber:#ffcf89}
+body{margin:0;background:#091318;color:#ecf3f4;font:14px/1.46 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+button,input{font:inherit;border-radius:5px;color:inherit;background:#15242b;border:1px solid #2d4149;padding:8px 12px;cursor:pointer;transition:background .14s}
+button:hover{background:#25383d}button:focus-visible,input:focus-visible{outline:2px solid var(--amber)}
+button[aria-pressed=true],.primary{background:var(--mint);border-color:var(--mint);color:#08211f;font-weight:600}
+header,.row,nav,.tools,.title{display:flex;align-items:center;justify-content:space-between;gap:9px}
+header{height:67px;padding:0 24px;border-bottom:1px solid var(--line)}
+.mark{font-size:18px;font-weight:750;letter-spacing:-1px}.mark em{font:500 14px system-ui;letter-spacing:0;color:var(--dim);margin-left:12px}
+.mark svg{vertical-align:-5px;margin-right:9px}
+.caps,small{font:600 11px/1.4 ui-monospace,monospace;letter-spacing:1.35px;text-transform:uppercase;color:var(--dim)}
+header .caps{color:var(--mint)}
+main{display:grid;grid-template-columns:minmax(0,1fr) clamp(320px,26vw,410px);min-height:calc(100svh - 67px)}
+article{display:flex;flex-direction:column;min-width:0}
+nav{justify-content:flex-start;padding:0 20px;overflow-x:auto;gap:5px;height:59px}
+nav button{display:flex;align-items:baseline;gap:7px;background:none;border:none;font-size:14px;color:var(--dim);padding:10px}
+nav small{font-size:10px;letter-spacing:0;color:inherit}
+nav button[aria-pressed=true]{background:#1a3337;color:var(--mint);border:0}
+#stage{position:relative;flex:1;min-height:355px;overflow:hidden;background:#11252e}
+canvas{position:absolute;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
+#stage:after{content:'';position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 70px #06101742;background:linear-gradient(transparent 75%,#03111b9e)}
+.tools{position:absolute;right:18px;bottom:17px;z-index:1;gap:5px;flex-wrap:wrap}
+.tools button,#badge{color:#e7f4f3;background:#07171dd9;border:1px solid #efffff3b;font-size:12px;padding:7px 10px}
+.tools button:hover{background:#263c43}
+#badge{position:absolute;left:19px;top:18px;border-radius:5px;letter-spacing:1px;font-size:11px}
+#badge:before{content:'●';margin-right:8px;color:var(--mint)}
+#viewdata{position:absolute;left:22px;bottom:15px;z-index:1;pointer-events:none;text-shadow:0 1px 3px #000}
+#viewdata small{color:#eee}#number{font-size:23px;font-weight:550}
+footer{padding:22px 26px 23px;display:grid;grid-template-columns:1fr auto;gap:20px;align-items:center}
+h1,h2,p{margin:0}h1{letter-spacing:-.65px;font:500 clamp(22px,2.3vw,38px)/1.14 Georgia,serif}
+p{color:var(--dim);margin-top:8px;max-width:73ch}
+aside{background:#0f1c22;border-left:1px solid var(--line);padding:22px}
+h2{font-size:18px;font-weight:550;letter-spacing:-.35px}
+aside .title button,.link{padding:3px 0;background:none;border:0;color:var(--mint);font-size:13px}
+#presets{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:14px 0 16px}
+#presets button{font-size:13px;padding:8px 4px}
+section{border-top:1px solid var(--line);padding:16px 0}
+.power{font-weight:500;font-size:clamp(34px,3.2vw,47px);letter-spacing:-1.6px;line-height:1.22}
+.power span{font-size:18px;color:var(--mint);letter-spacing:0}
+#delta{color:var(--mint);font-size:13px;margin-top:4px}
+#routing{height:8px;border-radius:3px;display:flex;overflow:hidden;background:#27383e;margin:12px 0 10px}
+#use{background:var(--mint)}#bypass{background:var(--amber)}
+.line{display:flex;justify-content:space-between;line-height:1.9;color:#b8cace;font-size:13px}
+.line b{color:white;font-weight:500}.dot{display:inline-block;width:8px;height:8px;margin-right:7px;border-radius:2px;background:var(--mint)}
+.gold{background:var(--amber)}
+#compare{display:flex;gap:6px;margin:12px 0 4px}
+#compare button{flex:1;font-size:12px;padding:8px 3px}
+#storage{position:relative;margin-top:11px;background:#34434a;height:7px;border-radius:2px}
+#waterline{display:block;height:100%;background:#72c4de;border-radius:2px}
+#starting{position:absolute;width:2px;top:-3px;bottom:-3px;background:#fff;transform:translateX(-2px)}
+#equation{font:14px/1.5 ui-monospace,monospace;color:var(--mint)}
+#balance{font-size:13px;color:var(--dim);margin:6px 0 2px}
+#hint{font-size:12px;color:var(--dim)}
+dialog{max-width:min(480px,94vw);background:#102028;border:1px solid #49606a;border-radius:12px;padding:24px}
+dialog::backdrop{background:#020a0dc9}dialog h2{font-size:23px}dialog p{margin:14px 0}
+input{width:94px;padding:6px;cursor:text}form label{display:flex;justify-content:space-between;align-items:center;margin:10px 0}
+#error{color:var(--amber)}
+#close{font-size:18px;padding:4px 10px}
+[hidden]{display:none!important}
+@media(max-width:1080px){nav{gap:1px;padding:0 9px}nav button{padding:8px 7px}nav small{display:none}aside{padding:18px}footer{padding:17px}#hint{display:none}}
+@media(max-width:890px){main{display:block}#stage{height:57svh;min-height:340px}aside{border:0;border-top:1px solid var(--line)}#presets{grid-template-columns:repeat(3,1fr)}header{height:55px;padding:0 14px}header .caps{display:none}nav{height:50px}footer{padding:16px}#viewdata{bottom:57px;left:13px}.tools{left:12px;right:auto;bottom:12px}.tools button{padding:7px 8px}#badge{top:12px;left:12px}}
+@media(max-width:510px){#stage{height:75vw;min-height:300px}#presets{grid-template-columns:1fr 1fr}nav button{font-size:13px}#number{font-size:18px}.tools button{font-size:11px;padding:6px}.mark em{margin-left:6px}.mark{font-size:16px}header button{font-size:12px}}
+</style>
+<header>
+<div class="mark"><svg width="25" height="24" viewBox="0 0 25 24" fill="none" stroke="#87e7d0" stroke-width="2.5"><path d="M1 18 9 4l5 9 4-7 6 12M6 21l4-7 4 7 4-7 4 7"/></svg>mojulo<em>Science Studio</em></div>
+<div class="caps">World Engine &nbsp; / &nbsp; Hydro 01</div>
+<button id="about">Model &amp; limits</button>
+</header>
+<main>
+<article>
+<nav aria-label="View"></nav>
+<div id="stage">
+<canvas aria-label="3D hydro station. Drag to orbit, scroll to zoom." tabindex="0"></canvas>
+<div id="badge" class="caps"></div>
+<div id="viewdata"><small id="measure"></small><div id="number"></div></div>
+<div class="tools">
+<button id="pause">Pause</button><button id="speed">1×</button><button id="light">Night</button><button id="detail">Detail · High</button><button id="reset">Reset view</button>
+</div>
+</div>
+<footer><div><h1>The Water That Went Around</h1><p id="explain"></p></div><div id="hint">Drag to orbit<br>Scroll to zoom</div></footer>
+</article>
+<aside>
+<div class="title"><h2>Choose a trial</h2><button id="edit">Edit inputs</button></div>
+<div id="presets"></div>
+<section aria-live="polite">
+<small>Electrical output</small>
+<div class="power"><b id="mw"></b> <span>MW</span></div>
+<div id="delta"></div>
+</section>
+<section>
+<div class="line">Head <b id="head"></b></div>
+<div class="line">Inflow <b id="inflow"></b></div>
+<div id="routing"><div id="use"></div><div id="bypass"></div></div>
+<div class="line"><span><i class="dot"></i>Turbine</span><b id="turbine"></b></div>
+<div class="line"><span><i class="dot gold"></i>Spillway</span><b id="spill"></b></div>
+</section>
+<section>
+<div class="row"><small>Storage after 60 s</small><strong id="end"></strong></div>
+<div id="storage"><i id="waterline"></i><i id="starting"></i></div>
+<div id="balance"></div>
+</section>
+<div class="row"><small>Reference</small><span id="refname"></span></div>
+<div id="compare"><button id="pin">Pin current</button><button id="swap">View reference</button></div>
+<button id="save" class="link">Save comparison ↓</button>
+</aside>
+</main>
+<dialog id="info"><div class="row"><h2>What this model measures</h2><button id="close" aria-label="Close">×</button></div>
+<p>Each trial starts with 6,000 m³. For one minute, inflow adds water while turbine discharge and spill remove it. A release above inflow draws on storage. The white mark is the starting volume. The blue bar shows the ending volume.</p>
+<p id="equation"></p><p>Electrical watts = 1,000 × 9.81 × head × turbine discharge × 0.95 × 0.90 × 0.95. Only water through the turbine earns power. Zero turbine flow represents a stopped machine.</p>
+<p>Head and routing stay fixed within a trial. The model omits capacity limits, changing water levels, transients and grid controls. These are teaching scenarios.</p>
+<p>Seven gates share spill equally. The water surface, spray, scaled cutaways and coil count are illustrative. The shaft turns at one eighth of its calculated rate at 1×. Playback loops independently of the 60 s calculation.</p>
+<p id="cost"></p><small>hydro-split/1 · 1228d1 · WebGL 2</small></dialog>
+<dialog id="editor"><form id="form"><h2>Set the trial</h2><p>Choose whole numbers within the display range.</p>
+<label>Head · 5–100 m<input type="number" required min="5" max="100"></label>
+<label>Inflow · 0–200 m³/s<input type="number" required min="0" max="200"></label>
+<label>Turbine · 0–60 m³/s<input type="number" required min="0" max="60"></label>
+<label>Spill · 0–100 m³/s<input type="number" required min="0" max="100"></label>
+<p id="error" role="alert"></p>
+<div class="row"><button id="cancel" type="button">Cancel</button><button class="primary">Run trial</button></div></form></dialog>
+<script type="module">import 'lab'</script>
+</html>

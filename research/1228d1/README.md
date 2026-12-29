@@ -12,6 +12,8 @@ node research/1228d1/science/compare.mjs light
 node research/1228d1/science/compare.mjs step
 ```
 
+Build [The Water That Went Around in 3D](science/water/README.md) with `node research/1228d1/science/water/build.mjs Water-Lab.html`. The six cameras and cutaways use the corrected balance. The Virtual GPU allocates water and machinery detail independently of the scientific record.
+
 Open [The Water That Went Around](science/hydro.html) locally for a standalone experiment. Pin Flood, try Divert 20, then Draw down. Use **Show replay data** to move the pair to another browser or pass its JSON to the replay command. The widget keeps the original compact `hydro-split/1` format. The command expands it into a versioned record with a prediction, source, assumptions, inputs and outputs. [The comparison functions](science/investigate.mjs) freeze both states. Replay rejects altered results and incompatible revisions. The record is for reproducibility. It gives no proof of authorship.
 
 ## Five investigations
