@@ -1,3 +1,4 @@
+import {validateObject} from './object.mjs'
 import {manifestHarbour} from './shrine.mjs'
 import {validateLayout} from './spatial.mjs'
 // Hash only JSON content, independent of key order and library metadata.
@@ -21,6 +22,7 @@ export function validateRecipes(d){
   const pins=d.recipes
   if(!record(pins))throw Error('Expected recipes by region')
   if(new TextEncoder().encode(JSON.stringify(pins)).length>32768)throw Error('World recipe snapshots exceed 32 KiB')
+  const objects=new Set()
   for(const [at,p] of Object.entries(pins)){
     if(!Object.hasOwn(d.regions,at)||!record(p)||!record(p.manifest)||
       typeof p.ref!=='string'||!/^[a-zA-Z0-9_.:-]{1,128}$/.test(p.ref)||
@@ -28,6 +30,12 @@ export function validateRecipes(d){
       typeof p.digest!=='string'||!/^sha256:[a-f0-9]{64}$/.test(p.digest))
       throw Error('Invalid recipe binding at '+at)
     validateLayout(p)
+    if(Object.hasOwn(p,'object')!==Object.hasOwn(p,'objectDigest'))throw Error('Missing object or digest')
+    if(Object.hasOwn(p,'object')){
+      validateObject(d,at,p,canonical)
+      if(objects.has(p.object.ref))throw Error('Duplicate object ref')
+      objects.add(p.object.ref)
+    }
     if(p.kind==='greybox'){
       const {blocks}=p.manifest
       if(!Array.isArray(blocks)||!blocks.length||blocks.length>256||!blocks.every(validBox))
@@ -51,6 +59,7 @@ export async function portableDigest(manifest){
 export async function verifyPortable(d){
   verifyShrine(d)
   for(const pin of Object.values(d.recipes??{})){
+    if(pin.object&&await portableDigest(pin.object)!==pin.objectDigest)throw Error('Object digest mismatch')
     if(await portableDigest(pin.manifest)!==pin.digest)throw Error('Recipe digest mismatch')
   }
 }

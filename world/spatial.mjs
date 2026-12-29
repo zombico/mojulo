@@ -9,6 +9,11 @@ export const eyePoint=(feet,body)=>[feet[0],feet[1],feet[2]+body.height*.91]
 const names=['Quay','Pier','Landing','Tower','Gallery','Lantern','Roof','Crate','Bollard','Lamp']
 function label(p,index){
   const b=p.blocks[index]
+  if(p.object){
+    const rows=p.object.source.placements
+    const row=rows[index-p.blocks.length+rows.length]
+    if(row)return p.object.ref+'/'+row.id
+  }
   if(p.parts?.[index]==='pass-v1/offering')return 'Offering chest'
   if(p.parts?.[index]==='cargo')return 'Crate'
   return p.starter&&names[index]?names[index]:((b.tone||'floor')+' block '+(index+1))
@@ -51,7 +56,7 @@ function place(s,at){
   const gate=to=>Object.hasOwn(gates,to)?gates[to]:pier.world([0,Math.max(0,pier.d-.3),pier.h])
   const starter=blocks.length>=names.length&&blocks.slice(0,names.length).every((b,i)=>same(b.size,harbour.blocks[i].size))
   const hazards=s.definition.environments?.[at]?.keeper?maintenanceNeeds(s,at,blocks):[]
-  return {hazards,blocks,boxes:blocks.map(frame),origin,gate,starter,parts:d.shrine?.at===at?harbourParts(d):null}
+  return {hazards,blocks,object:pin.object,boxes:blocks.map(frame),origin,gate,starter,parts:d.shrine?.at===at?harbourParts(d):null}
 }
 export function validateLayout(pin){
   const l=pin.layout

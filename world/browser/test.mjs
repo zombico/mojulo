@@ -18,6 +18,24 @@ if(!root){
   }finally{rmSync(dir,{recursive:true,force:true})}
 }else{
   const browser=await import(pathToFileURL(join(root,'static/world/browser/runtime.mjs')))
+  {
+    const yard=join(root,'yard')
+    const shop=await browser.createWorld('yard',browser.harbour),nativeYard=createWorld(yard,browser.harbour)
+    const change={op:'bench',ref:'tide'}
+    await shop.reviseObject('Quay',change)
+    nativeYard.reviseObject('Quay',change)
+    assert.deepEqual(shop.object('Quay'),nativeYard.object('Quay'))
+    const {ref,revision,source}=shop.object('Quay')
+    source.parts.at(-1).size[0]=1740
+    source.ink=[[[0,0],[1,1]]]
+    const revision2={op:'revise',ref,revision,source}
+    nativeYard.reviseObject('Quay',revision2)
+    await shop.reviseObject('Quay',revision2)
+    assert.deepEqual(shop.checkpoint(),checkpoint(yard))
+    assert.deepEqual((await browser.openWorld('yard')).object('Quay'),nativeYard.object('Quay'))
+    console.log('PASS object mount, annotation, revision and browser return')
+    localStorage.clear()
+  }
   const intent=shrineWorld()
   const generated=await browser.createWorld('shrine',intent)
   const shore=join(root,'shrine')

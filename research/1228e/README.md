@@ -37,6 +37,10 @@ Run `node world/character.test.mjs` for a complete offline return trip. [CLOSE 0
 
 To check a multi-take screening and import its checkpoint, run `node world/performance.test.mjs /path/to/The-Right-to-Inhabit.html` with the original CLOSE 05 handoff.
 
+## E03C · One Object, Many Forms
+
+[Mount and revise the Tide Bench](../../world/OBJECTS.md) on an ordinary harbour deck. The existing tooling parts index, print-bed planner, greybox geometry and STL writer work in the installed library and offline. Run `node world/object.test.mjs` to verify placement against collision, compare revisions, check the emitted triangles and resume from playable HTML. The product and drawing studies remain available for designs beyond the box assemblies supported here.
+
 ## Run the checks
 
 From the repository root with Node 24 and Python 3, no package install required.

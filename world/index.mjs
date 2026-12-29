@@ -1,7 +1,10 @@
+import {objectDraft,measureObject} from './object.mjs'
 import {findTake,performancePlayer,order2D} from './performance.mjs'
 export {performancePlayer}
 export {characterCheckpoint} from './character-project.mjs'
-import {materialize} from './recipe-node.mjs'
+export {measureObject,tideBench} from './object.mjs'
+export {objectPlate,printLayout,printObject} from './object-forms.mjs'
+import {materialize,digest} from './recipe-node.mjs'
 export {manifestHarbour,manifestShrine} from './shrine.mjs'
 export {reciprocity} from './agency.mjs'
 export {previewRecipe,bindRecipe} from './recipe-node.mjs'
@@ -40,6 +43,15 @@ function session(directory, op, definition) {
       if (!actionNames.includes(action?.op)) throw Error('Invalid action')
       result = execute({tick:result.state.tick, ...action, expectedRevision:result.revision})
       return structuredClone(result.state)
+    },
+    object(region){return measureObject(result.definition,region)},
+    reviseObject(region,change){
+      const d=objectDraft(result.definition,region,change)
+      const pin=d.recipes[region]
+      pin.digest=digest(pin.manifest)
+      if(pin.object)pin.objectDigest=digest(pin.object)
+      else delete pin.objectDigest
+      return this.edit(d)
     },
     performance(id,frame){return performancePlayer(findTake(result.state.character,id))(frame)},
     order2D(id){return order2D(structuredClone(findTake(result.state.character,id)))},

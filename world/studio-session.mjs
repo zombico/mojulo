@@ -14,8 +14,9 @@ export async function studio(root,{op,ref,revision,tick,id,frame:sampleFrame,cha
   const dir=saveDirectory(root,ref)
   if(op==='checkpoint')return checkpoint(dir)
   if(op==='html')return {html:exportHTML(dir)}
-  if(!['eyes','performance','character','bindDraft','create','open','act','edit','import','previewRecipe','bindRecipe'].includes(op)) throw Error('Unknown operation')
+  if(!['eyes','object','reviseObject','performance','character','bindDraft','create','open','act','edit','import','previewRecipe','bindRecipe'].includes(op)) throw Error('Unknown operation')
   const w=op==='import'?importWorld(dir,progress):op==='create'?createWorld(dir,templateWorld(template??'harbour')):openWorld(dir)
+  if(op==='object')return {tick:w.current.tick,revision:w.revision,object:w.object(region)}
   if(op==='performance'){
     checkVersion(w,{tick,revision})
     return {sample:w.performance(id,sampleFrame)}
@@ -31,9 +32,10 @@ export async function studio(root,{op,ref,revision,tick,id,frame:sampleFrame,cha
     throw Error('Stale view. Reload the world before saving a sketch.')
   if(op==='previewRecipe')return {ref,tick:w.current.tick,revision:w.revision,
     ...previewRecipe(w.constitution,region,source)}
-  if(op==='character'||op==='act'||op==='edit'||op==='bindRecipe'||op==='bindDraft') {
+  if(op==='reviseObject'||op==='character'||op==='act'||op==='edit'||op==='bindRecipe'||op==='bindDraft') {
     checkVersion(w,{tick,revision})
     if(op==='act') w.act({...action,tick})
+    else if(op==='reviseObject')w.reviseObject(region,change)
     else if(op==='character')w.character(change)
     else if(op==='bindRecipe')bindRecipe(w,region,source,digest)
     else if(op==='bindDraft'){

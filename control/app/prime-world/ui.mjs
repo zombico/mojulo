@@ -56,7 +56,10 @@ ${workshop}
 <div class="row" id="view"><label>Look toward <select id="focus"></select></label>
 <button id="switchView" hidden>Map</button><span id="gaze" hidden><button id="left">Left</button><button id="up">Up</button><button id="down">Down</button><button id="resetLook">Centre</button></span><button id="rotate">Rotate view</button><a id="download" download="prime-world.svg">Save frame</a><button id="portable">Browser checkpoint</button><button id="html">Save playable HTML</button></div>
 <small id="status"></small></div>
-<aside><h2 id="where"></h2>${characterFields}<div id="facts"></div><details id="forecast" hidden><summary>Zawarudo · preview next turn</summary><pre id="future"></pre></details><pre id="commons" hidden style="font:15px/1.55 system-ui;white-space:pre-wrap;background:#e3efe9;color:#173c35;padding:14px;border-radius:8px"></pre><pre id="attention" hidden style="font:14px/1.6 system-ui;white-space:pre-wrap"></pre><section id="bodyPanel" hidden><h3>Body and training</h3><pre id="bodyText" style="font:14px/1.6 system-ui;white-space:pre-wrap"></pre></section><section id="evidence" hidden><h3>Evidence</h3><select id="group" aria-label="Group evidence"><option value="beliefs">Current beliefs</option><option value="question">By question</option><option value="witness">By original witness</option></select>
+<aside><h2 id="where"></h2>${characterFields}<details id="objects" hidden><summary>Objects</summary>
+<p id="objectInfo"></p><button id="addBench">Place Tide Bench</button>
+<button id="objectCopy">Save editable workshop HTML</button>
+</details><div id="facts"></div><details id="forecast" hidden><summary>Zawarudo · preview next turn</summary><pre id="future"></pre></details><pre id="commons" hidden style="font:15px/1.55 system-ui;white-space:pre-wrap;background:#e3efe9;color:#173c35;padding:14px;border-radius:8px"></pre><pre id="attention" hidden style="font:14px/1.6 system-ui;white-space:pre-wrap"></pre><section id="bodyPanel" hidden><h3>Body and training</h3><pre id="bodyText" style="font:14px/1.6 system-ui;white-space:pre-wrap"></pre></section><section id="evidence" hidden><h3>Evidence</h3><select id="group" aria-label="Group evidence"><option value="beliefs">Current beliefs</option><option value="question">By question</option><option value="witness">By original witness</option></select>
 <pre id="notes" style="white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.6 system-ui"></pre></section><h3>Actions</h3><div id="actions"></div>
 <h3>Last consequence</h3><div id="effects"></div></aside></div>
 <details id="editor"><summary>Inspect and edit constitution</summary>
@@ -115,6 +118,13 @@ function draw(data){
   const {context:c,local}=s
   current=data
   choices('region',Object.keys(definition.regions),s.at)
+  const pin=definition.recipes?.[s.at],item=pin?.object
+  $('objects').hidden=!item&&(s.at!=='Quay'||definition.shrine?.at===s.at||!!pin)
+  $('addBench').hidden=!!item
+  $('objectCopy').hidden=!item
+  $('objectInfo').textContent=item?item.source.title+' · r'+item.revision+' · '+item.source.instances.length+' components. Open the saved HTML to edit the design.':'Add the harbour set with a bench on the first deck.'
+  $('addBench').onclick=()=>request({op:'reviseObject',region:s.at,change:{op:'bench',ref:'tide'}},'Bench placed')
+  $('objectCopy').onclick=()=>request({op:'html'})
   mode(false)
   history.replaceState(null,'','?ref='+encodeURIComponent(ref))
   $('work').hidden=$('reload').hidden=false

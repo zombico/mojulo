@@ -1,6 +1,6 @@
 import {validateShrine} from './shrine.mjs'
 import {validateAgency} from './agency.mjs'
-import {validateRecipes} from './recipes.mjs'
+import {validateRecipes,canonical} from './recipes.mjs'
 import {validateCosmos,keepWork} from './cosmos.mjs'
 import {validateAttention} from './attention.mjs'
 import {validateBodies,reconcile} from './stand.mjs'
@@ -145,6 +145,16 @@ export function authorize(s,c,here) {
 export function validateEdit(s,d){
   keepWork(s,d)
   const old=s.definition
+  for(const [region,pin] of Object.entries(d.recipes??{})){
+    const o=pin.object
+    if(!o)continue
+    const prior=old.recipes?.[region]?.object
+    if(!prior){
+      if(o.revision!==1)throw Error('Mount the first object revision')
+    }else if(canonical(o)!==canonical(prior)&&
+      (o.ref!==prior.ref||o.revision!==prior.revision+1||canonical(o.previous)!==canonical(prior.source)))
+      throw Error('Stale object revision or prior measurement')
+  }
   reconcile(d,s.physical,s.tick)
   if(s.memory?.length){
     validateMemory(d,s.memory,s.tick,s.authorRevision)

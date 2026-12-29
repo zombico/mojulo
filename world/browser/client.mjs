@@ -1,3 +1,4 @@
+import {objectEditor} from './object-editor.mjs'
 import {characterEditor} from '../../control/lib/world/character-editor.mjs'
 import {shrineEditor} from '../../control/lib/world/shrine-editor.mjs'
 import {display} from './display.mjs'
@@ -13,6 +14,12 @@ const showCharacter=characterEditor(el,change=>run(async()=>{
   await w.character(change)
   await draw('Character saved')
 }),(id,frame)=>w.performance(id,frame))
+const workshop=objectEditor(el,()=>w,async(region,change)=>{
+  if(el('draft').value!==intentText())throw Error('Save or reset the constitution draft first.')
+  await w.reviseObject(region,change)
+  resetIntent()
+  await draw('Object saved')
+})
 const syncShrine=shrineEditor(el)
 el('draft').oninput=syncShrine
 function resetIntent(){
@@ -220,6 +227,7 @@ async function draw(message,focus){
   show('rotate',view.camera?'Right':'Rotate 45°')
   show('place',world.recipe?.parts?.[0]==='pass-v1/court'?'Ember Pass':world.at)
   show('time','TURN '+world.tick+' / '+world.gas+' GAS')
+  workshop.sync(world.at)
   show('resident',showCharacter(w.current)+' · '+world.kind)
   show('skills','Skills · '+(world.skills.join(', ')||'None yet'))
   const pass=world.recipe?.parts?.[0]==='pass-v1/court'
@@ -331,5 +339,6 @@ if(filePlayer){
     show('storage',persistent?'Progress saves in this browser. Save playable HTML to carry it with you.':
       'Temporary session. Choose Save playable HTML before closing to keep your progress.')
     await draw('Offline')
+    workshop.openFirst()
   })
 }else run(saves)

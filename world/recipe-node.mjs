@@ -1,7 +1,7 @@
 import {manifestHarbour} from './shrine.mjs'
 import {hash} from 'node:crypto'
 import {canonical,kindOf,validateRecipes,verifyShrine} from './recipes.mjs'
-const digest=manifest=>'sha256:'+hash('sha256',canonical(manifest))
+export const digest=manifest=>'sha256:'+hash('sha256',canonical(manifest))
 export function materialize(d){
   if(d.shrine){
     const {at}=d.shrine
@@ -13,8 +13,10 @@ export function materialize(d){
 export function verified(d){
   verifyShrine(d)
   validateRecipes(d)
-  for(const pin of Object.values(d.recipes??{}))
+  for(const pin of Object.values(d.recipes??{})){
     if(digest(pin.manifest)!==pin.digest)throw Error('Recipe digest mismatch')
+    if(pin.object&&digest(pin.object)!==pin.objectDigest)throw Error('Object digest mismatch')
+  }
   return d
 }
 export function previewRecipe(d,region,row){
@@ -32,6 +34,7 @@ export function bindRecipe(world,region,row,expected){
   const {pin,status}=previewRecipe(d,region,row)
   if(expected!==pin.digest)throw Error('Stale recipe. Preview the library revision again.')
   if(status==='current')return world.current
+  if(d.recipes?.[region]?.object)throw Error('Remove the mounted object before replacing its set')
   if(d.shrine?.at===region)delete d.shrine
   d.recipes??={}
   d.recipes[region]={...d.recipes[region],...pin}

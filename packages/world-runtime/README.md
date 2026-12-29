@@ -1,5 +1,7 @@
 # Mojulo World Runtime
 
+See [One Object, Many Forms](world/OBJECTS.md) for the assembly editor, measurements, SVG drawings and scaled STL plates.
+
 See [Character Creator](world/CHARACTERS.md) in the installed package for resident identity, wardrobe edits and checkpoint portability.
 
 An ESM library for trusted local Node.js applications. Requires Node 24 or later with node:sqlite. The default world also needs Python 3.12 with sqlite3 and node on PATH. Set PYTHON to the Python executable if needed. Harbour uses Node alone. No npm dependencies, install scripts, network service or development checkout are needed.

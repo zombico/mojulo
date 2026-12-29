@@ -6,6 +6,7 @@ import { invoke } from '../../prime-world/bridge.mjs'
 const fields = {
   perspective:['ref','who'], list: [], create: ['ref','template','definition'], inspect: ['ref'], preview:['ref','actions'],
   previewRecipe:['ref','region','recipeRef'], bindRecipe:['ref','region','recipeRef','digest','tick','revision'],
+  object:['ref','region'],reviseObject:['ref','region','tick','revision','change'],
   performance:['ref','id','frame'],
   character:['ref','tick','revision','change'],
   edit: ['ref','tick','revision','definition'], act: ['ref','tick','revision','action'],
@@ -40,7 +41,7 @@ export async function primeWorldHandler(input, context={}) {
     throw Error('Prime World is restricted to the local operator.')
   if (Number(process.versions.node.split('.')[0]) < 24) throw Error('Prime World requires Node 24 or later.')
   if (!record(input) || typeof input.op !== 'string' || !Object.hasOwn(fields,input.op))
-    throw Error('Choose list, create, inspect, perspective, preview, previewRecipe, bindRecipe, character, performance, edit or act.')
+    throw Error('Choose list, create, inspect, perspective, preview, previewRecipe, bindRecipe, object, reviseObject, character, performance, edit or act.')
   const {op,ref,template,definition,tick,revision,action}=input
   if (Object.keys(input).some(key=>key!=='op' && !fields[op].includes(key))) throw Error('Unexpected field for '+op)
   if (op!=='list' && (typeof ref!=='string' || !/^[a-z][a-z0-9-]{0,39}$/.test(ref)))
@@ -51,8 +52,8 @@ export async function primeWorldHandler(input, context={}) {
   if (op==='act' && (!record(action)||Object.hasOwn(action,'tick')||Object.hasOwn(action,'expectedRevision')))
     throw Error('Supply one action with the clocks at the top level.')
   if(op==='performance'&&(typeof input.id!=='string'||!Number.isSafeInteger(input.frame)||input.frame<0))throw Error('Supply a take id and frame.')
-  if (op==='character'&&!record(input.change))throw Error('Supply one character change.')
-  if ((op==='character'||op==='act'||op==='edit'||op==='bindRecipe') && ![tick,revision].every(n=>Number.isSafeInteger(n)&&n>=0))
+  if ((op==='character'||op==='reviseObject')&&!record(input.change))throw Error('Supply one change.')
+  if ((op==='reviseObject'||op==='character'||op==='act'||op==='edit'||op==='bindRecipe') && ![tick,revision].every(n=>Number.isSafeInteger(n)&&n>=0))
     throw Error('Inspect first and supply tick and revision.')
   const raw=JSON.stringify(input)
   if (Buffer.byteLength(raw)>65536) throw Error('Prime World input exceeds 64 KiB.')
@@ -69,6 +70,7 @@ export async function primeWorldHandler(input, context={}) {
         create:'Use a new lowercase ref. Choose a template or a full definition. The default is harbour.',
         inspect:'Use the returned tick and revision for act, edit, character and bindRecipe. Inspect again after a conflict.',
         character:'Use change {op:"create",role:"Iva",base:"brann",ref:"person-1"} with the resident role and sola, iri or brann. Or bind {op:"bind",role,record}. Edit state.character.record via {op:"edit",ref,revision,edit:{op:"dress",fit:1}} using the character revision inside change. Adopt or refresh a saved hero name with {op:"hero",ref,revision,recipeRef}.',
+        object:'Read object with region. For reviseObject use the current tick and revision plus change {op:"bench",ref:"tide"} at an empty harbour Quay, {op:"mount",ref,source} on a greybox, or {op:"revise",ref,revision,source} from the measured object. Keep mm, instance IDs and floor anchor.',
         performance:'Use character change {op:"approve",ref,revision,take:{id,fps,clips:[{clip:"reach",frames:96}],shots:[{start:0,camera:"wide",yaw:20,rigRegister:"cel"}]}}. Reframe with {op:"recut",ref,revision,id,shots}. Read state.character.takes. Sample with {op:"performance",ref,id,frame} starting at frame zero.',
         edit:'Supply the full definition. Author edits do not spend a resident turn.',
         act:'Supply one action with op and its actionFields. Keep both clocks at the top level.',

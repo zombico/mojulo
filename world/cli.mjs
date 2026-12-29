@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import {objectPlate,printObject,printLayout} from './object-forms.mjs'
 import {actionFields} from '../control/lib/world/catalogue.mjs'
 import {screeningHTML} from './screening.mjs'
 import {characterCheckpoint} from './character-project.mjs'
@@ -26,6 +27,10 @@ mojulo-world --studio NAME COMMAND    Open a named Studio save in the active MOJ
   recipe REGION ROW.json            Preview an exported 3.3 {ref,manifest} row
   bind ROW.json PREVIEW.json        Accept a checked recipe preview for this save
   import-project FILE.json WORLD   Fork a character project's resident and selected checkpoint
+  object REGION [FILE.json]        Measure a mounted object or apply {tick,revision,change}
+  plate REGION NEW.svg             Publish the drawing and annotations
+  bed REGION                       Review packed parts and plate numbers in mm
+  stl REGION NEW.stl [PLATE]       Export a packed plate at the chosen model scale
   perform TAKE FRAME               Sample an approved performance without advancing play
   screening TAKE[,TAKE...] RENDERER.html NEW.html   Export an offline CLOSE 05 screening
   order2d TAKE NEW.json            Write the Animation Studio order and cast
@@ -98,6 +103,27 @@ async function main(){
    if(preview.save!==save||preview.pin?.ref!==row.ref)throw Error('Preview this recipe for the same save')
    bindRecipe(world,preview.region,row,preview.pin.digest)
    return print(inspect())
+ }
+ if(op==='object'&&[2,3].includes(args.length)){
+   if(extra){
+     const input=read(extra)
+     checkVersion(world,input)
+     world.reviseObject(file,input.change)
+     if(input.change.op==='remove')return print(inspect())
+   }
+   return print({tick:world.current.tick,revision:world.revision,object:world.object(file)})
+ }
+ if(op==='bed'&&args.length===2)return print(printLayout(world.object(file).source))
+ if(op==='plate'&&args.length===3&&extra.endsWith('.svg')){
+   const report=world.object(file)
+   write(extra,objectPlate(report))
+   return print({file:extra,ref:report.ref,revision:report.revision})
+ }
+ if(op==='stl'&&[3,4].includes(args.length)&&extra.endsWith('.stl')){
+   const report=world.object(file),plate=Number(args[3]??1)
+   const {bytes,triangleCount,bounds,plan}=printObject(report,plate)
+   write(extra,bytes)
+   return print({file:extra,ref:report.ref,revision:report.revision,units:'mm',plate,scale:plan.scale,triangleCount,bounds})
  }
  if(op==='perform'&&args.length===3&&/^\d+$/.test(extra))return print(world.performance(file,Number(extra)))
  if(op==='screening'&&args.length===4&&args[3].endsWith('.html')){

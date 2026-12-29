@@ -281,6 +281,12 @@ try {
   assert.equal((await post({op:'import',ref:'long-practice',progress:long})).status,200)
   assert.equal((await post({op:'edit',ref:'town',definition:long})).status,413)
   assert.equal((await (await post({op:'open',ref:'long-practice'})).json()).state.character.record.practice.length,230)
+  await post({op:'create',ref:'bench-yard'})
+  const yard=await page(base+'/prime-world?ref=bench-yard')
+  assert.equal(yard.addBench.hidden,false)
+  await yard.addBench.onclick()
+  assert.match(yard.objectInfo.textContent,/Tide Bench · r1 · 18 components/)
+  assert.equal(yard.objectCopy.hidden,false)
   console.log('PASS studio HTTP, page module with DOM adapter, edits, privileges and cross-process return')
 } finally {
   server.close()

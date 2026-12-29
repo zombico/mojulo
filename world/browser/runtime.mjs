@@ -1,3 +1,4 @@
+import {objectDraft,measureObject} from '../object.mjs'
 import {findTake,performancePlayer,order2D} from '../performance.mjs'
 import {manifestHarbour} from '../shrine.mjs'
 import {verifyPortable,portableDigest,validateRecipes} from '../recipes.mjs'
@@ -81,6 +82,15 @@ async function session(ref,initial,store=localStorage,locks=navigator.locks){
   await run({op:'look'},initial)
   return {
     get current(){return structuredClone(result.state)},
+    object(region){return measureObject(result.definition,region)},
+    async reviseObject(region,change){
+      const d=objectDraft(result.definition,region,change)
+      const pin=d.recipes[region]
+      pin.digest=await portableDigest(pin.manifest)
+      if(pin.object)pin.objectDigest=await portableDigest(pin.object)
+      else delete pin.objectDigest
+      return this.edit(d)
+    },
     performance(id,frame){return performancePlayer(findTake(result.state.character,id))(frame)},
     order2D(id){return order2D(structuredClone(findTake(result.state.character,id)))},
     perspective(who){return perspective(result.state,who)},

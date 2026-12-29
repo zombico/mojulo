@@ -24,7 +24,8 @@ canvas{width:100%;border-radius:12px;display:block;margin:15px 0}textarea,pre{wi
 <select id="template" aria-label="Starting constitution"><!--world-templates--></select>
 <button class="primary" id="create">Create world</button><button id="import">Import JSON</button><input hidden id="file" type="file" accept=".json"></nav>
 <p hidden id="storage"></p><p id="status" role="status">Name a new save or import a checkpoint. Each successful action saves locally.</p>
-<div id="play" hidden><main><section>
+<div id="objectWorkshop" hidden></div>
+<div id="play" hidden><button id="objectOpen" hidden>Object workshop</button><main><section>
 <div class="row"><h2 id="place"></h2><small id="time"></small></div>
 <div id="clocks" hidden></div>
 <div class="row"><small id="backend"></small><button id="benchmark" type="button">Harbour benchmark</button><button id="compare" hidden>Compare with CPU</button></div>

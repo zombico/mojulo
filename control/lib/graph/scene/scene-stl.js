@@ -24,7 +24,7 @@
  * The output is honest triangle soup, not a guaranteed-manifold solid — open
  * shells and intersecting parts survive; modern slicers repair them on import.
  *
- * No three.js import — pure Buffer assembly, unit-testable in node.
+ * Pure binary assembly in Node and the browser. Node returns a Buffer.
  */
 
 import { faceListToMesh, plainFaces } from '../figures/face-mesh.js';
@@ -178,13 +178,16 @@ export function facesToStl(payload = {}, { scale = 1, generator = 'mojulo scene-
   if (!triangleCount) return null;
   const bounds = { min, max, size: [max[0] - min[0], max[1] - min[1], max[2] - min[2]] };
 
-  const bytes = Buffer.alloc(HEADER_BYTES + 4 + triangleCount * TRI_BYTES);
-  bytes.write(String(generator).slice(0, HEADER_BYTES), 0, 'utf8');
-  bytes.writeUInt32LE(triangleCount, HEADER_BYTES);
+  // Keep Node's Buffer contract. The same little-endian writer also runs offline.
+  const length = HEADER_BYTES + 4 + triangleCount * TRI_BYTES;
+  const bytes = typeof Buffer === 'undefined' ? new Uint8Array(length) : Buffer.alloc(length);
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  new TextEncoder().encodeInto(String(generator).slice(0, HEADER_BYTES), bytes.subarray(0, HEADER_BYTES));
+  view.setUint32(HEADER_BYTES, triangleCount, true);
   let o = HEADER_BYTES + 4;
   for (let i = 0; i < tris.length; i += 12) {
-    for (let k = 0; k < 12; k++) o = bytes.writeFloatLE(tris[i + k], o);
-    o = bytes.writeUInt16LE(0, o); // attribute byte count
+    for (let k = 0; k < 12; k++, o += 4) view.setFloat32(o, tris[i + k], true);
+    o += 2; // zero-initialized attribute byte count
   }
 
   return { bytes, byteLength: bytes.length, triangleCount, vertexCount: triangleCount * 3, bounds };

@@ -198,6 +198,27 @@ export async function exercise(server) {
     assert.equal((await direct({...view,frame:-1})).result.isError,true)
     console.log('PASS saved hero, explicit refresh, Studio and packed MCP character edits')
   }
+  {
+    const ref='tide-study',region='Quay'
+    read(await direct({op:'create',ref}))
+    const place={op:'reviseObject',ref,region,tick:0,revision:0,change:{op:'bench',ref:'tide'}}
+    assert.equal(read(await packed(place)).revision,1)
+    const inspect={op:'object',ref,region}
+    const before=read(await direct(inspect))
+    assert.deepEqual(before.object.size,[1560,478,440])
+    assert.deepEqual((await (await studio(inspect)).json()).object,before.object)
+    const {source}=before.object
+    source.parts.find(p=>p.id==='slat').size[0]=1740
+    const revise={...place,revision:1,change:{op:'revise',ref:'tide',revision:1,source}}
+    assert.equal((await studio(revise)).status,200)
+    assert.equal((await direct(revise)).result.isError,true)
+    const after=read(await packed(inspect))
+    assert.equal(after.tick,0)
+    assert.equal(after.object.revision,2)
+    assert.equal(after.object.size[0],1740)
+    assert.deepEqual(after.object.parts.filter(p=>p.status==='revised').map(p=>p.part),['slat'])
+    console.log('PASS packed MCP mount, Studio revision and agent measurement')
+  }
   console.log('PASS MCP discovery, pack, plan, studio handoff, conflict handling and role boundaries')
 }
 
