@@ -10,6 +10,8 @@ A fresh checkout can answer a new wish in Moonseed, restore a Rock Hydra dischar
 
 [Coalescence 04 · The Unanticipated Wish](coalescence-04/README.md) compares six fresh participants in two versions of Moonseed. Run the separate lantern build there to try any submission.
 
+[Harmony 01 · The Indra of Form](harmony-01/README.md) uses the playable WebGPU Survey to compare a ship-only upgrade with the same additional geometry shared across the ship, yard and cockpit. The separate builder includes three inspection cameras and an art switch.
+
 ## Start here
 
 Run from the repository root with Node 24. No package installation is needed.

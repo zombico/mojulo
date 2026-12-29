@@ -1,0 +1,5 @@
+# Harmony 01 · The Indra of Form
+
+Start from the WebGPU Survey for 1228b inherited by 1228d at c55e7f2. Three reviewers independently inspect the original reel without development history. Hold the world, inputs, authored lights, camera, HUD and simulation fixed. The single-asset arm spends 480 box additions on Iron Rose. The ensemble spends 160 there, 48 per mast, 64 per pad and 48 on the cockpit. These are 5,760 extra triangles in either installed arrangement. No new textures, draw batches or post-process passes. Use the same hull material on the ship in both. The ensemble can extend that treatment and add a response to local fixtures. Count actual submitted geometry separately. This is an equal geometry allowance, not equal shader or authoring time.
+
+Compare original, ship and ensemble at the same times. Ask three new independent reviewers to judge without labels, rotating the order. Ask about the whole, ship alone, conspicuous mismatches and legibility. Record ties. Check selected pilot frames and state. This is an art-direction study. No hardware performance or general preference claim.
