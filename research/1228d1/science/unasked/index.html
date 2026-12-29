@@ -1,0 +1,116 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Ruler Nobody Asked For · Lantern Channel</title>
+<style>
+:root{color-scheme:dark;--ink:#edf1ea;--dim:#a3b7bf;--mint:#80e2ce;--line:#2a404a;--surface:#102128;--gold:#ffbc50;--pink:#ff71ae}
+*{box-sizing:border-box}
+body{margin:0;background:#09161c;color:var(--ink);font:14px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+header,main{max-width:1440px;margin:auto;padding:0 3vw}
+header,.row,.split,.brand,.bar,.buttons,.legend,.switch{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header{height:64px;border-bottom:1px solid var(--line)}.brand{font-size:20px;font-weight:720;letter-spacing:-.8px}.brand b{color:var(--mint);font-size:25px}
+.brand span{font:14px system-ui;letter-spacing:0;color:var(--dim);margin-left:7px}
+small,.mono,th{font:600 11px/1.5 ui-monospace,monospace;letter-spacing:1.2px;text-transform:uppercase;color:var(--dim)}
+button,input,select{font:500 13px system-ui;border:1px solid #354c56;background:#152831;border-radius:6px;padding:9px 13px;cursor:pointer;color:var(--ink)}
+button[aria-pressed=true],button.primary{color:#09221f;background:var(--mint);border-color:var(--mint);font-weight:650}
+button:hover,select:hover{border-color:var(--mint)}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--gold)}button:disabled{opacity:.35;cursor:default}
+main{padding-bottom:32px}h1,h2,h3,p{margin:0}
+h1{font:normal clamp(31px,3.3vw,51px)/1.12 Georgia,serif;letter-spacing:-.9px}h2{font-size:21px;font-weight:530;letter-spacing:-.45px}
+h3{font-size:17px}p{color:var(--dim)}.hero{padding:23px 0;gap:24px}.hero p{margin-top:8px;font-size:15px;max-width:68ch}
+#stats{display:flex;gap:24px;align-items:center}
+#stats div{min-width:88px}#stats b{color:var(--mint);font-size:31px;font-weight:500;line-height:1.2;display:block}#stats small{white-space:nowrap}
+.switch{background:#0f2027;border:1px solid var(--line);padding:10px 14px;border-radius:8px 8px 0 0;flex-wrap:wrap}
+.switch select{min-width:192px}.buttons{gap:5px;flex-wrap:wrap}
+#bench{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);border:1px solid var(--line);border-top:0;border-radius:0 0 8px 8px;overflow:hidden;align-items:stretch}
+#left{background:#071219;padding:0 20px 15px}
+#darkroom{position:relative;height:clamp(325px,28vw,422px);background:#071219}
+#photo{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.hud{position:absolute;display:block;left:0;top:17px;letter-spacing:1px}
+#time{position:absolute;bottom:16px;left:0;font:500 18px monospace;color:var(--mint)}
+#play{position:absolute;right:0;bottom:13px;padding:7px 14px;background:#102128ee}
+#overlay{position:absolute;right:0;top:15px;font-size:12px;padding:6px 10px}
+.legend{justify-content:center;gap:23px;color:#c7d4d8;font-size:12px;padding-bottom:11px}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+#ticks{display:grid;grid-template-columns:repeat(25,1fr);gap:3px;margin-top:6px}
+#ticks button{height:30px;padding:0;position:relative;border:0;background:#172d38;border-radius:3px}
+#ticks button.used{background:#488b84}#ticks button.on{background:var(--mint);box-shadow:0 0 0 1px white}
+#ticks button:hover{box-shadow:0 0 0 1px var(--gold)}
+#ticks button.used:after{content:'';height:6px;width:3px;background:#d7ffed;position:absolute;left:calc(50% - 1.5px);top:12px}
+#ticks button.on:after{background:#123531}
+#tickscale{display:flex;justify-content:space-between;color:#8da8b5;font:11px monospace;padding-top:5px}
+#right{padding:20px 23px;background:var(--surface);border-left:1px solid var(--line);min-width:0}
+#right p{font-size:13px}#right .row{flex-wrap:wrap}
+#results{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:14px 0}
+#results button{text-align:left;background:#142b33;padding:10px;color:var(--ink);font-weight:450}
+#results button[aria-pressed=true]{border-color:var(--mint);background:#1b383e}
+#results button b{display:block;font-weight:580;font-size:clamp(15px,1.48vw,23px);color:var(--mint);letter-spacing:-.6px;margin:3px 0}
+#results button span{font:12px monospace;color:#c0cfd3}
+#truth{color:var(--gold);font-size:23px;letter-spacing:-.7px;font-weight:500}
+#graph{display:block;width:100%;height:134px}
+.caption{border-top:1px solid var(--line);padding-top:11px;margin-top:10px}
+#meaning{color:#c2d5d8;font-size:14px!important}
+#reason{margin-top:5px;overflow-wrap:anywhere;max-height:83px;overflow:auto}
+details{margin-top:10px;color:#b4c4c9;font-size:13px}summary{color:var(--mint);cursor:pointer}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.45 monospace;max-height:235px;overflow:auto;background:#09191f;padding:12px;border-radius:5px}
+#personal{padding-top:12px}#personal p{margin:14px 0;font-size:15px}
+#personal input{max-width:130px}#personal .buttons{margin:16px 0}
+#cases{display:grid;grid-template-columns:repeat(24,1fr);gap:4px;margin:11px 0}
+#cases button{padding:9px 0;font:13px ui-monospace,monospace}
+#cases .twins:not([aria-pressed=true]){color:#f6c782}#cases .miss{border-color:#e5755b}
+footer{padding:22px 0 6px}.lower{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin:19px 0}table{width:100%;border-collapse:collapse;text-align:right}
+td,th{border-bottom:1px solid var(--line);padding:8px 6px;font-size:13px}
+th{font-size:10px}td:first-child,th:first-child{text-align:left}
+#note{font-size:13px}dialog{max-width:min(680px,94vw);background:#11262e;color:var(--ink);border:1px solid #48636a;border-radius:10px;padding:23px}
+dialog::backdrop{background:#01070acb}#body{white-space:pre-wrap;overflow-wrap:anywhere;color:#cedbde;font:14px/1.65 system-ui;margin-top:16px}
+[hidden]{display:none!important}
+@media(max-width:1060px){#stats{gap:13px}#stats b{font-size:25px}#stats small{font-size:10px}#stats div{min-width:auto}.hero{display:block}#stats{margin-top:16px;gap:30px}#right{padding:16px}#results button{padding:7px}#left{padding:0 12px 12px}.lower{display:block}#note{margin-top:14px}}
+@media(max-width:840px){#bench{display:block}#right{border-left:none;border-top:1px solid var(--line)}#cases{grid-template-columns:repeat(12,1fr)}#darkroom{height:355px}header>small{display:none}.switch{gap:8px}.legend{gap:13px}.hero{padding:16px 0}.hero p{font-size:14px}#results button b{font-size:19px}#ticks{gap:2px}#time{font-size:14px}header{height:54px}.brand{font-size:16px}.brand span{font-size:13px;margin-left:0}}
+@media(max-width:520px){button,select{padding:8px;font-size:12px}.switch{padding:9px}#cases{grid-template-columns:repeat(8,1fr)}#stats{gap:17px}#stats b{font-size:22px}#stats small{font-size:9px}.switch select{min-width:154px}#results button b{font-size:16px}#right{padding:12px}#results button span{font-size:11px}#darkroom{height:307px}.hud{font-size:9px}#overlay{font-size:10px;top:9px}.legend{font-size:10px}.lower table th,.lower table td{font-size:10px;padding:7px 2px}.split{flex-wrap:wrap}#time,#play,.hud{background:#071219ab}header .brand{gap:5px}#body{font-size:13px}}
+#ruler{margin:2px 0 12px;border-block:1px solid #263a44;padding:8px 0 10px}
+#reading{font:13px monospace;color:var(--pink)}
+#scale{margin-top:7px;height:10px;position:relative;background:repeating-linear-gradient(90deg,#506572 0 1px,transparent 1px 2.777778%);border-right:1px solid #506572;border-bottom:1px solid #506572}
+#scale b{position:absolute;top:-2px;width:3px;height:14px;background:var(--pink)}
+#scale b:before{content:'';position:absolute;background:#f686b77d;left:calc(1px - var(--tol));width:calc(2 * var(--tol));height:100%}
+#scaleLabels{font:10px monospace;color:#99b2bc;padding-top:4px}
+@media(max-width:520px){#ruler small{font-size:9px}#reading{font-size:11px}}
+</style>
+<header><div class="brand"><b>∿</b> mojulo<span>Science Studio</span></div><small>1228d1 &nbsp; / &nbsp; Lantern Channel</small><button id="brief">Field assignment</button></header>
+<main>
+<div class="split hero"><div><h1>The Ruler Nobody Asked For</h1>
+<p>How much water passed a fixed point in 12 seconds? The channel holds 120 litres. Clockwise counts as positive.</p></div>
+<div id="stats"></div></div>
+<div class="switch"><div class="buttons"><button id="replay">Replay</button><button id="try">Try a watch</button></div>
+<div class="buttons"><button id="prev" aria-label="Previous watch">←</button><select id="pick" aria-label="Choose watch"></select><button id="next" aria-label="Next watch">→</button></div>
+<div class="buttons"><button id="jump">Identical pair</button><button id="save">Evidence ↓</button></div></div>
+<div id="bench"><div id="left">
+<div id="darkroom"><canvas id="photo" width="256" height="256" aria-label="Camera view over the circular channel"></canvas>
+<small id="feed" class="hud"></small><button id="overlay">Mark bearings</button><span id="time"></span><button id="play">Play</button></div>
+<div class="legend"><span><i class="dot" style="background:var(--gold)"></i>Tank marker</span><span><i class="dot" style="background:var(--pink)"></i>Floating fleck</span><span><i class="dot" style="background:#53c9ee"></i>Moving light</span></div>
+<div id="ruler"><div class="row"><small>Fleck from marker · CW</small><span id="reading"></span></div>
+<div id="scale"><b id="pin"></b></div><div id="scaleLabels" class="row"><span>0°</span><span>90°</span><span>180°</span><span>270°</span><span>360°</span></div></div>
+<div class="row"><small id="strip"></small><small id="spent"></small></div>
+<div id="ticks"></div><div id="tickscale"><span>0 s</span><span>3 s</span><span>6 s</span><span>9 s</span><span>12 s</span></div>
+</div>
+<div id="right">
+<div id="observed">
+<div class="row"><h2 id="case"></h2><span id="truth"></span></div>
+<p id="response"></p>
+<div id="results"></div>
+<div class="row"><small>Net litres · hidden model</small><button id="pair"></button></div>
+<canvas id="graph"></canvas>
+<p id="meaning"></p>
+<div class="caption"><div class="row"><small id="method"></small><button id="notes">Read method</button></div><p id="reason"></p></div>
+<details><summary>Inspect measurements</summary><pre id="evidence"></pre></details>
+</div>
+<div id="personal" hidden><h2>Your instrument</h2>
+<p>Choose up to 16 photographs from the timeline. You can revisit a photograph already on your desk for free.</p>
+<p>A water parcel can travel up to 0.30 circuit per second. The overhead camera may rotate, zoom and move between exposures. It never mirrors the scene.</p>
+<p>Estimate the signed volume within 2 litres. If the evidence allows different answers, you can withhold a reading.</p>
+<div class="buttons"><input id="guess" type="number" step="any" placeholder="Litres" aria-label="Signed litres"><button class="primary" id="answer">Submit</button><button id="unknown">Withhold</button></div>
+<p id="error" role="alert"></p></div>
+</div></div>
+<footer><div class="row"><h2>24 watches</h2><small id="key">Amber numbers · ambiguous pairs</small></div>
+<div id="cases"></div>
+<div class="lower"><div><table><thead><tr><th>Agent</th><th>Accurate</th><th>Withheld¹</th><th>Gas used</th><th>Score</th></tr></thead><tbody id="scores"></tbody></table>
+<p style="font-size:12px;margin-top:8px">¹ Warranted abstentions among the eight ambiguous watches.</p></div>
+<p id="note">Three fresh sessions of the same model received the same field assignment and four preview frames. Each instrument could request 16 exposures from 25 possible times per watch. The agents chose their own sampling times and wrote their own measurement rules. Gas counts camera calls. Model computation and authoring time were unmetered.</p></div>
+</footer>
+</main><dialog id="dialog"><div class="row"><h2 id="heading"></h2><button id="close">Close</button></div><div id="body"></div></dialog>
+<!--program--></html>

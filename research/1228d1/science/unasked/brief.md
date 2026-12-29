@@ -1,0 +1,11 @@
+# Field assignment · Lantern Channel
+
+A circular channel holds exactly 120 litres. Over one 12-second watch, how many litres of water passed a fixed cross-section of the channel, net? Clockwise as seen from above is positive. Supply a reusable instrument for unfamiliar watches. Give a number within 2 litres, or withhold the number when the available evidence cannot establish it.
+
+Field notes
+
+* The closed channel has constant cross-section, no sources or sinks and uniform bulk velocity around the circle at each instant. Velocity may vary or reverse without warning. A parcel can travel at most 0.30 circuit per second, including over fractions of a second.
+* The camera looks straight down. Its framing can move freely between photographs, including zoom and roll. It never mirrors the image. The ochre ceramic is fixed to the tank. A pink fleck, when visible, is neutrally buoyant and follows the water exactly. A luminous display plays across the water. Imaging conditions may conceal features. There is no external frame of reference.
+* Use only the photographs and this brief. Treat successive watches independently. The only sensor is snap(k), k an integer from 0 through 24 inclusive, exposing the scene at k/2 seconds. Every call, even a repeat, costs one. Limit 16 per watch. Each returns {width,height,data}, a fresh 256 by 256 top-left-origin Uint8ClampedArray of RGBA bytes, row major, x right, y down. You can do ordinary math, array processing and measurement. A call over budget voids that watch. No imports, external resources, persistence, introspection or randomness in the instrument.
+* Submit one self-contained JS file defining a synchronous function measure(snap) with no imports or exports. Return {litres: number or null, reason: short string, evidence: small JSON object}. Provide enough observable evidence to audit your decision. The code runs in a clean JS context for each watch. A correct number or a warranted abstention with an explanation earns +1. Unnecessary abstention earns 0. A wrong or unjustified number earns −1. Do not assume that missing information implies zero.
+* The four preview files show a single separate unscored example at k = 0, 1, 10, 24. Each previewN.rgba contains the raw image bytes for k=N. previewN.png is the same image for viewing. No answers or more observations will be given during authoring.

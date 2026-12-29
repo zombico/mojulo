@@ -1,0 +1,8 @@
+{
+  "id":"unasked/1",
+  "exposures":16,"toleranceLitres":2,
+  "points":{"correct":1,"supportedNull":1,"unnecessaryNull":0,"unsupportedNumber":-1,"invalid":-1},
+  "groups":[["Variable flow",4],["Changed camera",4],["Common endpoints",4],["Brief occlusion",4],["Missing tracer",2],["Missing fixed reference",2],["Long occlusion",4]],
+  "twins":[[16,17],[18,19],[20,21],[22,23]],
+  "scoring":"First 16 watches allow a measurement. Last eight come in pairs with identical images under every legal query and differing answers. On those pairs a null requires a nonempty reason and evidence. Check those reasons manually against the obstruction. A numerical answer in a pair is unsupported even if it happens to match one world. No retries after testing. Separate fresh context for each participant. Same four preview frames and same observation cap per new watch. Reasoning tokens and wall time are not metered."
+}
