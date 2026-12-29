@@ -1,3 +1,4 @@
+import {characterEditor} from '../../control/lib/world/character-editor.mjs'
 import {shrineEditor} from '../../control/lib/world/shrine-editor.mjs'
 import {display} from './display.mjs'
 import {templateWorld} from '../templates.mjs'
@@ -8,6 +9,10 @@ import {notebook} from '../sati.mjs'
 import {openFile,createWorld,openWorld,restoreWorld,listWorlds} from './runtime.mjs'
 const el=id=>document.getElementById(id)
 const show=(id,value)=>el(id).textContent=value
+const showCharacter=characterEditor(el,change=>run(async()=>{
+  await w.character(change)
+  await draw('Character saved')
+}))
 const syncShrine=shrineEditor(el)
 el('draft').oninput=syncShrine
 function resetIntent(){
@@ -215,7 +220,7 @@ async function draw(message,focus){
   show('rotate',view.camera?'Right':'Rotate 45°')
   show('place',world.recipe?.parts?.[0]==='pass-v1/court'?'Ember Pass':world.at)
   show('time','TURN '+world.tick+' / '+world.gas+' GAS')
-  show('resident',world.resident+' · '+world.kind)
+  show('resident',showCharacter(w.current)+' · '+world.kind)
   show('skills','Skills · '+(world.skills.join(', ')||'None yet'))
   const pass=world.recipe?.parts?.[0]==='pass-v1/court'
   const hint=world.at==='Garden'&&world.recipe?.environment?

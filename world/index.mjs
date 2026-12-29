@@ -1,3 +1,4 @@
+export {characterCheckpoint} from './character-project.mjs'
 import {materialize} from './recipe-node.mjs'
 export {manifestHarbour,manifestShrine} from './shrine.mjs'
 export {reciprocity} from './agency.mjs'
@@ -42,6 +43,10 @@ function session(directory, op, definition) {
     preview(actions){return zawarudo(result.definition,result.state,actions)},
     get constitution() { return structuredClone(result.definition) },
     get revision() { return result.revision },
+    character(change) {
+      result=execute({op:'character',change:structuredClone(change),tick:result.state.tick,expectedRevision:result.revision})
+      return structuredClone(result.state)
+    },
     edit(input) {
       result=execute({op:'edit',definition:materialize(constitute(input)),tick:result.state.tick,
         expectedRevision:result.revision})

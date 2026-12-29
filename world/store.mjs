@@ -7,6 +7,10 @@ export function saveWork(db,work){
   db.exec('CREATE TABLE IF NOT EXISTS commons(id INTEGER PRIMARY KEY CHECK(id=1), data TEXT NOT NULL) STRICT')
   db.prepare('INSERT OR REPLACE INTO commons VALUES (1,?)').run(JSON.stringify(work))
 }
+export function saveCharacter(db,character){
+  db.exec('CREATE TABLE IF NOT EXISTS resident_character(id INTEGER PRIMARY KEY CHECK(id=1), data TEXT NOT NULL) STRICT')
+  db.prepare('INSERT OR REPLACE INTO resident_character VALUES (1,?)').run(JSON.stringify(character))
+}
 export function saveBody(db,physical){
   db.exec('CREATE TABLE IF NOT EXISTS embodiment(id INTEGER PRIMARY KEY CHECK(id=1), data TEXT NOT NULL) STRICT')
   db.prepare('INSERT OR REPLACE INTO embodiment VALUES (1,?)').run(JSON.stringify(physical))
@@ -83,6 +87,8 @@ export function runWorld(root, c, execute, definition, decode) {
     s.definition = init ? definition : version===2 ? decode(saved.definition) : primeWorld()
     verified(s.definition)
     s.revision = saved ? saved.definition : JSON.stringify(s.definition)
+    if(db.prepare("SELECT 1 FROM sqlite_master WHERE name='resident_character'").get())
+      s.character=JSON.parse(db.prepare('SELECT data FROM resident_character WHERE id=1').get().data)
     if(db.prepare("SELECT 1 FROM sqlite_master WHERE name='embodiment'").get())
       s.physical=JSON.parse(db.prepare('SELECT data FROM embodiment WHERE id=1').get().data)
     if(db.prepare("SELECT 1 FROM sqlite_master WHERE name='motion'").get())
@@ -98,7 +104,8 @@ export function runWorld(root, c, execute, definition, decode) {
     const timed=db.prepare("SELECT 1 FROM sqlite_master WHERE name='local_clocks'").get()
     if(timed)s.clocks=JSON.parse(db.prepare('SELECT data FROM local_clocks WHERE id=1').get().data)
     const hasEdits = db.prepare("SELECT 1 FROM sqlite_master WHERE name='author_revision'").get()
-    s.authorRevision = hasEdits ? db.prepare('SELECT revision FROM author_revision').get().revision : 0
+    const previousRevision = hasEdits ? db.prepare('SELECT revision FROM author_revision').get().revision : 0
+    s.authorRevision=previousRevision
     if (c.op!=='look' && !init && c.expectedRevision!==s.authorRevision) throw Error('Stale revision')
     s.learned = saved ? JSON.parse(saved.learned) : []
     if (!Object.hasOwn(s.definition.regions,s.at)) throw Error('Unknown saved region')
@@ -143,9 +150,6 @@ export function runWorld(root, c, execute, definition, decode) {
       validateEdit(s,d)
       const raw=JSON.stringify(d)
       if (raw!==saved.definition) {
-        db.exec('CREATE TABLE IF NOT EXISTS author_revision (revision INTEGER NOT NULL) STRICT')
-        if (!hasEdits) db.exec('INSERT INTO author_revision VALUES (0)')
-        db.exec('UPDATE author_revision SET revision=revision+1')
         db.prepare('UPDATE constitution SET definition=? WHERE id=1').run(raw)
         s.definition=d
         s.revision=raw
@@ -153,12 +157,19 @@ export function runWorld(root, c, execute, definition, decode) {
       }
     }
     const previousEvidence=s.memory?.length??0
+    const previousCharacter=s.character?.record.revision
     const result = execute(s, edit)
+    if(s.authorRevision!==previousRevision){
+      db.exec('CREATE TABLE IF NOT EXISTS author_revision (revision INTEGER NOT NULL) STRICT')
+      if(!hasEdits)db.exec('INSERT INTO author_revision VALUES (0)')
+      db.prepare('UPDATE author_revision SET revision=?').run(s.authorRevision)
+    }
+    if(s.character&&s.character.record.revision!==previousCharacter)saveCharacter(db,s.character)
     const unchanged=['spin','attend'].includes(c.op)&&c.tick===s.tick
     if (init) {
       db.prepare("INSERT INTO constitution VALUES (1,?, '[]')").run(JSON.stringify(s.definition))
       db.prepare('INSERT INTO resident VALUES (1,0,?,?,?)').run(s.at,s.b ? basename(s.b) : null,s.r ? basename(s.r) : null)
-    } else if (!unchanged && c.op !== 'look' && c.op !== 'edit') {
+    } else if (!unchanged && !['look','edit','character'].includes(c.op)) {
       if (c.op==='learn') db.prepare('UPDATE constitution SET learned=?').run(JSON.stringify(s.learned))
       db.prepare('UPDATE resident SET tick=?,at=?,b=?,r=?')
         .run(s.tick,s.at,s.b ? basename(s.b) : null,s.r ? basename(s.r) : null)

@@ -1,7 +1,8 @@
+import {authorCharacter,practiceCrossing} from './character.mjs'
 import {harbourParts} from './shrine.mjs'
 import {validateLoad,handleSupply,interact,placedBlocks,spatialView,traverse,validateMotion,checkFooting} from './spatial.mjs'
 import {actionFields} from '../control/lib/world/catalogue.mjs'
-const fields={init:[],look:[],edit:['tick','definition'],...Object.fromEntries(
+const fields={character:['tick','change'],init:[],look:[],edit:['tick','definition'],...Object.fromEntries(
   Object.entries(actionFields).map(([op,args])=>[op,['tick',...args]])
 )}
 import {commons,choose,contribute} from './cosmos.mjs'
@@ -126,6 +127,7 @@ function view(s,bridge,river,local){
   }
   if(context.kind==='river') local ??= river(s.r,{op:'read'})
   const state={ok:true,tick,gas:24-tick,at,who,local,context}
+  if(s.character)state.character=s.character
   if(s.definition.cosmos)context.cosmos=commons(s,context)
   if(s.definition.attention||context.cosmos)context.attention=attention(s.definition,state)
   if(context.cosmos)choose(state)
@@ -198,6 +200,7 @@ function change(edit,s,c,bridge,river){
     if(reason) throw Error(reason)
     traverse(s,c)
     s.at=c.to
+    if(s.character)s.character.record=practiceCrossing(s.character)
   }else if(c.op==='reach'||c.op==='slide'||c.op==='recruit'){
     interact(s,c,here)
   }else if(c.op==='move'){
@@ -249,6 +252,12 @@ export function executeTurn(s,c,edit,project,bridge,river){
       validateLoad(s)
       if(!s.motion?.position&&(c.op==='edit'||c.op==='fit'))checkFooting(s)
       return {state,definition:s.definition,revision:s.authorRevision}
+    }
+    if(c.op==='character'){
+      check(c.tick===s.tick,'Stale tick')
+      check(c.expectedRevision===s.authorRevision,'Stale revision')
+      authorCharacter(s,c.change)
+      return snapshot(view(s,bridge,river))
     }
     if(c.op==='look'||c.op==='edit') {
       if (c.op==='edit' && Object.values(s.definition.regions).includes('violet'))

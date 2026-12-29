@@ -160,6 +160,32 @@ export async function exercise(server) {
     assert.deepEqual(library.getByRef(target.recipeRef).manifest,moved)
     console.log('PASS 3.3 repository create, Studio pin, MCP learn, library update, conflict and return')
   }
+  {
+    const ref='character-trip',person='actor-1',recipeRef='named-mariner'
+    await server.invokeRegisteredTool('create_character',{as:'hero',spec:{cast:'male',name:'Mariner'},ref:recipeRef},ctx)
+    read(await direct({op:'create',ref}))
+    const request={op:'character',ref,tick:0,revision:0,change:{op:'create',role:'Iva',base:'brann',ref:person}}
+    const created=read(await packed(request))
+    assert.equal(created.state.character.record.name,'Brann')
+    assert.equal((await studio(request)).status,409)
+    const hero={...request,revision:1,change:{op:'hero',ref:person,revision:0,recipeRef}}
+    const linked=read(await direct(hero))
+    assert.deepEqual(linked.state.character.hero,{ref:recipeRef,name:'Mariner'})
+    await server.invokeRegisteredTool('update_character',{ref:recipeRef,spec:{name:'Ferryman'}},ctx)
+    const prior=await (await studio({op:'open',ref})).json()
+    assert.equal(prior.state.character.record.name,'Mariner')
+    const refreshed=await (await studio({...hero,revision:2,change:{...hero.change,revision:1,name:'spoof'}})).json()
+    assert.equal(refreshed.state.character.record.name,'Ferryman')
+    const dress={...request,revision:3,change:{op:'edit',ref:person,revision:2,edit:{op:'dress',fit:1}}}
+    const saved=read(await packed(dress))
+    assert.equal(saved.state.character.record.appearance.kit.fit,1)
+    assert.equal(saved.state.character.record.ref,person)
+    assert.equal(saved.tick,0)
+    assert.equal(saved.revision,4)
+    assert.equal((await direct({...dress,revision:4})).result.isError,true)
+    assert.deepEqual((await (await studio({op:'checkpoint',ref})).json()).character,saved.state.character)
+    console.log('PASS saved hero, explicit refresh, Studio and packed MCP character edits')
+  }
   console.log('PASS MCP discovery, pack, plan, studio handoff, conflict handling and role boundaries')
 }
 

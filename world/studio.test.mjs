@@ -52,7 +52,7 @@ try {
     const element=()=>({value:'',children:[],replaceChildren(...items){this.children=items},append(x){this.children.push(x)}})
     const elements=Object.fromEntries([...html.matchAll(/ id="([^"]+)"/g)].map(m=>[m[1],element()]))
     const document={body:{classList:{add(){},remove(){}}},getElementById:id=>elements[id],createElement:element}
-    const context={document,window:{},location:{href},history:{replaceState(){}},confirm:()=>true,
+    const context={document,crypto,window:{},location:{href},history:{replaceState(){}},confirm:()=>true,
       Option:class {},URL,Blob,fetch:(path,options)=>fetch(base+path,options)}
     await runInNewContext('(async()=>{'+script+'})()',context)
     return elements
@@ -248,6 +248,26 @@ try {
   assert.match(village.effects.textContent,/Ren → Bea/)
   assert.match(village.facts.textContent,/Watch Bea/)
   assert.match(village.status.textContent,/Turn 4/)
+  village.characterBase.value='iri'
+  await village.characterCreate.onclick()
+  assert.match(village.where.textContent,/Iri as Iva/)
+  const beforeColor=village.fabric0.title
+  village.characterFit.value='2'
+  await village.characterDress.onclick()
+  assert.notEqual(village.fabric0.title,beforeColor)
+  village.characterName.value='Captain'
+  await village.characterRename.onclick()
+  const captain=await page(route+'?ref=town')
+  assert.match(captain.where.textContent,/Captain as Iva/)
+  assert.equal(captain.characterFit.value,'2')
+  assert.match(captain.status.textContent,/Turn 4/)
+  const long=await (await post({op:'checkpoint',ref:'town'})).json()
+  const r=long.character.record
+  r.practice=Array(230).fill(r.practice[0])
+  assert.ok(JSON.stringify(long).length>65536)
+  assert.equal((await post({op:'import',ref:'long-practice',progress:long})).status,200)
+  assert.equal((await post({op:'edit',ref:'town',definition:long})).status,413)
+  assert.equal((await (await post({op:'open',ref:'long-practice'})).json()).state.character.record.practice.length,230)
   console.log('PASS studio HTTP, page module with DOM adapter, edits, privileges and cross-process return')
 } finally {
   server.close()

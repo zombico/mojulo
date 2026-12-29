@@ -68,7 +68,7 @@ async function session(ref,initial,store=localStorage,locks=navigator.locks){
       result=projection.run(project=>{
         const out=executeTurn(s,c,k=>k,project,(_,cmd)=>bellService(s,cmd),(_,cmd)=>river(s,cmd))
         const {definition,authorRevision,tick,at,who,learned,walk,guidedSteps,bell,desk}=s
-        const next=JSON.stringify({format,...(s.upkeep?{upkeep:s.upkeep}:{}),...(s.land?{land:s.land}:{}),...(s.motion?{motion:s.motion}:{}),...(s.physical?{physical:s.physical}:{}),...(s.work?{work:s.work}:{}),...(s.memory?{memory:s.memory}:{}),...(s.clocks?{clocks:s.clocks}:{}),definition,authorRevision,tick,at,who,learned,walk,guidedSteps,bell,desk})
+        const next=JSON.stringify({format,...(s.upkeep?{upkeep:s.upkeep}:{}),...(s.land?{land:s.land}:{}),...(s.motion?{motion:s.motion}:{}),...(s.character?{character:s.character}:{}),...(s.physical?{physical:s.physical}:{}),...(s.work?{work:s.work}:{}),...(s.memory?{memory:s.memory}:{}),...(s.clocks?{clocks:s.clocks}:{}),definition,authorRevision,tick,at,who,learned,walk,guidedSteps,bell,desk})
         const write=seed||c.op!=='look'&&!(['spin','split','attend'].includes(c.op)&&tick===c.tick)
         if(write)store.setItem(key,next)
         seen=write?next:raw
@@ -90,6 +90,9 @@ async function session(ref,initial,store=localStorage,locks=navigator.locks){
     async act(action){
       if(!actionNames.includes(action?.op))throw Error('Invalid action')
       return run({tick:result.state.tick,...structuredClone(action),expectedRevision:result.revision})
+    },
+    async character(change){
+      return run({op:'character',change:structuredClone(change),tick:result.state.tick,expectedRevision:result.revision})
     },
     async edit(input){
       return run({op:'edit',definition:await materialize(input),tick:result.state.tick,expectedRevision:result.revision})

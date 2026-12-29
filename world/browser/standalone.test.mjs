@@ -55,7 +55,24 @@ async function play(html,storage=localStorage){
   },save:async()=>{await nodes.html.onclick();return saved.text()}}
 }
 const root=process.argv[2]
-if(process.argv[3]==='shrine'){
+if(process.argv[3]==='character'){
+  const html=readFileSync(join(root,'brann.html'),'utf8')
+  const a=await play(html)
+  assert.match(a.nodes.resident.textContent,/Brann as Scout/)
+  const original=a.nodes.frame.pixels
+  a.nodes.characterFit.value='0'
+  await a.nodes.characterDress.onclick()
+  assert.equal(readCheckpoint(await a.save()).character.record.appearance.kit.fit,0)
+  assert.ok(!a.nodes.frame.pixels.equals(original))
+  await a.click('Walk to Pass')
+  const b=await play(await a.save())
+  assert.match(b.nodes.characterInfo.textContent,/17 practice samples/)
+  b.nodes.characterName.value='Brann </script>'
+  await b.nodes.characterRename.onclick()
+  const saved=await b.save()
+  assert.equal((await play(saved)).nodes.characterName.value,'Brann </script>')
+  writeFileSync(join(root,'continued.html'),saved)
+}else if(process.argv[3]==='shrine'){
   const html=readFileSync(join(root,'shrine.html'),'utf8')
   const a=await play(html)
   const intent=JSON.parse(a.nodes.draft.value)
@@ -97,10 +114,14 @@ if(process.argv[3]==='shrine'){
 }else if(!root){
   const dir=mkdtempSync(join(tmpdir(),'html-world-'))
   try{
-    execFileSync(process.execPath,['--experimental-vm-modules','--experimental-webstorage',
-      '--localstorage-file='+join(dir,'storage'),fileURLToPath(import.meta.url),dir],{stdio:'inherit'})
+    // Each VM owns a complete player and blob registry. Release them between
+    // independent stories, keeping the same storage through each return trip.
+    for(const story of ['pier','harbour','commons','time']){
+      execFileSync(process.execPath,['--experimental-vm-modules','--experimental-webstorage',
+        '--localstorage-file='+join(dir,'storage-'+story),fileURLToPath(import.meta.url),dir,story],{stdio:'inherit'})
+    }
   }finally{rmSync(dir,{recursive:true,force:true})}
-}else{
+}else if(process.argv[3]==='pier'){
   const pier=join(root,'pier')
   const pinned=createWorld(pier,harbourWorld())
   const sketch={ref:'wharf',manifest:{...harbourRecipe,note:'</script> ⚓'}}
@@ -192,6 +213,7 @@ if(process.argv[3]==='shrine'){
   for(const label of ['Move East','Move North','Move North','Walk to Tower'])await cratePlayer.click(label)
   assert.equal(readCheckpoint(await cratePlayer.save()).at,'Tower')
   console.log('PASS blocked path, offline detour and saved position')
+}else if(process.argv[3]==='harbour'){
   const path=join(root,'harbour'),out=path+'.html'
   const cli=fileURLToPath(new URL('../cli.mjs',import.meta.url))
   const run=(...args)=>execFileSync(process.execPath,[cli,path,...args],{stdio:'pipe'})
@@ -233,6 +255,8 @@ if(process.argv[3]==='shrine'){
   resumed.act({op:'walk',to:'Garden'})
   assert.throws(()=>importWorld(dest,played),/Already/)
   assert.equal(checkpoint(path).tick,0)
+  console.log('PASS isolated HTML boot, autosave, fork, blocked storage and RIVER return')
+}else if(process.argv[3]==='commons'){
   const mill14=join(root,'inheritance')
   const maker=createWorld(mill14,inheritanceWorld())
   maker.act({op:'spin',limit:1})
@@ -304,6 +328,7 @@ if(process.argv[3]==='shrine'){
   restored.act({op:'fit',who:'Iva',body:'Full'})
   assert.equal(restored.act({op:'pilot'}).local.guidedSteps,1)
   console.log('PASS portable fit, contact and retained Stand')
+}else if(process.argv[3]==='time'){
   const school=join(root,'school')
   createWorld(school,schoolWorld())
   const lesson=await play(exportHTML(school))
@@ -349,6 +374,6 @@ if(process.argv[3]==='shrine'){
   pilot.act({op:'pilot'})
   assert.equal(pilot.current.local.guidedSteps,2)
   assert.deepEqual((await play(exportHTML(back))).nodes.time.textContent,'TURN 4 / 20 GAS')
-  console.log('PASS edited round trip, RIVER window, guidance, collision and rollback')
-  console.log('PASS isolated HTML boot, autosave, fork, blocked storage, Bellwater and pilot')
-}
+  console.log('PASS guidance, collision and rollback')
+  console.log('PASS Bellwater and pilot')
+}else throw Error('Unknown standalone test story')

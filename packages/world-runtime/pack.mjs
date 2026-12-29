@@ -13,7 +13,9 @@ const geometry = engine+'geometry/'
 const fixtures = geometry+'fixtures/'
 
 // Never walk the working tree for publication. Geometry identity includes fixture code.
+import {characterFiles} from '../../world/character-files.mjs'
 const files = [
+  ...characterFiles,'world/CHARACTERS.md','world/character-files.mjs','world/character-project.mjs','research/1228e/character/identity/project.mjs',
   'world/render/ember.mjs','world/render/ember-light.mjs','world/render/frame.mjs','world/render/changes.mjs','world/render/illumination.mjs','world/render/observation.mjs','world/render/merit.mjs','world/render/resident-merit.mjs','world/render/manifestation.mjs','world/render/crossover.mjs','world/render/shadow-knowledge.mjs','world/browser/crossover-panel.mjs','world/render/webgpu.mjs','world/browser/display.mjs',
   'control/lib/graph/color-theorist/light.js','research/rendering-24a/harbour.mjs',
   ...['engine','contracts','rill'].map(n=>'research/rendering-24a/kit/'+n+'.mjs'),

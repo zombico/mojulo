@@ -1,4 +1,4 @@
-import {g12} from './ground.mjs'
+import {g12} from './axes.mjs'
 // Rest space: ankle y=0, sole z=0. Positive y heads toward the toes.
 // The toe edge is the fixed point. Integrate the sole tangent BACK from
 // that edge, with constant curvature across a 96 mm metatarsal flex zone.

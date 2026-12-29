@@ -16,6 +16,8 @@ The stable manifests still describe 3.3. [Candidate staging](../../../packages/r
 
 ## Character intake for E03A
 
+The following records the E01 intake. See [the E03A result](../../../world/CHARACTERS.md) for the later C handoff and native checkpoint support.
+
 Compare source by path before merging. At `1228c-consolidated` commit `8ec1c5b3` and E commit `0e2af724`, `research/1228c` has the same Git tree, `6922af88911b1bc2816bee1e94dc11bba4039a67`. That directory already contains the early [Iris work](../../1228c/README.md). D1 also brought [Iris 18B](../../1228d1/iris/README.md) and [Groundfall](../../1228d1/groundfall/README.md). Recheck the two tips when C closes.
 
 The Close 01 recovery materials remain outside Git. The package inventory resolves to the stored payloads and their SHA-256 digests match. The included patch matches the separate intake patch. The production merge remains open.

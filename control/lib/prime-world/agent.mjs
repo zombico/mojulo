@@ -3,17 +3,18 @@ import {readFileSync} from 'node:fs'
 import {saveDirectory,listSaves,checkVersion} from '../world/named.mjs'
 import {loadRuntime} from './runtime.mjs'
 
-function agent(api,root,{op,ref,template,definition,tick,revision,action,actions,who,region,source,digest}) {
-  if(!['inspect','create','act','edit','perspective','preview','previewRecipe','bindRecipe'].includes(op))
+function agent(api,root,{op,ref,template,definition,tick,revision,change,action,actions,who,region,source,digest}) {
+  if(!['inspect','character','create','act','edit','perspective','preview','previewRecipe','bindRecipe'].includes(op))
     throw Error('Unknown operation')
   const dir=saveDirectory(root,ref)
   const world=op==='create'
     ? api.createWorld(dir,definition??api.templateWorld(template??'harbour'))
     : api.openWorld(dir)
   if (op==='previewRecipe') return {ref,tick:world.current.tick,revision:world.revision,...api.previewRecipe(world.constitution,region,source)}
-  if (op === 'edit' || op === 'act' || op === 'bindRecipe') {
+  if (op === 'character' || op === 'edit' || op === 'act' || op === 'bindRecipe') {
     checkVersion(world,{tick,revision})
     if (op === 'edit') world.edit(definition)
+    else if(op==='character')world.character(change)
     else if(op==='bindRecipe')api.bindRecipe(world,region,source,digest)
     else world.act(action)
   }

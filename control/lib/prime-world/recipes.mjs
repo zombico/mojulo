@@ -5,6 +5,18 @@ async function lookup(ref){
   return SketchRepository.getByRef(ref)
 }
 export async function resolveRecipe(input,get=lookup){
+  // Resolve the saved hero only on explicit adoption or refresh. A client
+  // cannot substitute a name for the one held by create/update_character.
+  if(input?.op==='character'&&input.change?.op==='hero'){
+    const {recipeRef}=input.change
+    if(typeof recipeRef!=='string'||!/^[a-zA-Z0-9_.:-]{1,128}$/.test(recipeRef))
+      throw Error('Choose a saved hero ref')
+    const row=await get(recipeRef)
+    const name=row?.manifest?.hero?.name
+    if(row?.ref!==recipeRef||row.manifest?.kind!=='layered'||typeof name!=='string')
+      throw Error('Missing library hero or name')
+    return {...input,change:{...input.change,name}}
+  }
   if(!['previewRecipe','bindRecipe'].includes(input?.op))return input
   const {recipeRef,region}=input
   if(typeof recipeRef!=='string'||!/^[a-zA-Z0-9_.:-]{1,128}$/.test(recipeRef)||

@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import {characterStyles,characterFields} from '../../control/lib/world/character-editor.mjs'
 import {shrineFields} from '../../control/lib/world/shrine-editor.mjs'
 import {templateOptions} from '../../control/lib/world/catalogue.mjs'
 // Static, allowlisted client distribution. No save files or supervisor credentials.
@@ -24,7 +25,8 @@ const candidates=codes.map((_,i)=>i).sort((a,b)=>score(samples[b])-score(samples
 const masks=!bell?[]:JSON.parse(execFileSync(process.execPath,[join(root,base,'geometry/live.mjs')],{
   input:JSON.stringify({weather:[weather]})
 }))
-const files=['control/lib/world/shrine-editor.mjs','world/render/ember.mjs','world/render/ember-light.mjs','world/render/frame.mjs','world/render/changes.mjs','world/render/illumination.mjs','world/render/observation.mjs','world/render/merit.mjs','world/render/resident-merit.mjs','world/render/manifestation.mjs','world/render/crossover.mjs','world/render/shadow-knowledge.mjs','world/browser/crossover-panel.mjs','world/render/webgpu.mjs','world/browser/display.mjs',
+import {characterFiles} from '../character-files.mjs'
+const files=[...characterFiles,'control/lib/world/shrine-editor.mjs','world/render/ember.mjs','world/render/ember-light.mjs','world/render/frame.mjs','world/render/changes.mjs','world/render/illumination.mjs','world/render/observation.mjs','world/render/merit.mjs','world/render/resident-merit.mjs','world/render/manifestation.mjs','world/render/crossover.mjs','world/render/shadow-knowledge.mjs','world/browser/crossover-panel.mjs','world/render/webgpu.mjs','world/browser/display.mjs',
   'control/lib/graph/color-theorist/light.js','research/rendering-24a/harbour.mjs',
   ...['engine','contracts','rill'].map(n=>'research/rendering-24a/kit/'+n+'.mjs'),
   'LICENSE','NOTICE','docs/pcb-04/engine.mjs','control/lib/world/contracts.js',
@@ -37,7 +39,8 @@ for(const name of files){
   copyFileSync(join(root,name),join(dest,name))
 }
 writeFileSync(join(dest,'index.html'),readFileSync(join(root,'world/browser/index.html'),'utf8')
-  .replace('<!--world-templates-->',templateOptions).replace('<!--shrine-->',shrineFields))
+  .replace('</style>',characterStyles+'</style>')
+  .replace('<!--world-templates-->',templateOptions).replace('<!--shrine-->',shrineFields).replace('<!--character-->',characterFields))
 copyFileSync(join(root,'world/browser/README.md'),join(dest,'README.md'))
 copyFileSync(join(root,base,'geometry/fixtures/base/LICENSE'),join(dest,'THREE-LICENSE'))
 writeFileSync(join(dest,'package.json'),'{"type":"module","private":true}')

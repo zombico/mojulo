@@ -25,7 +25,11 @@ node packages/world-runtime/cli.test.mjs
 
 Use [the installed check](../../packages/recovery-candidate/world.test.mjs) with the directory produced by the [recovery installer](../../packages/recovery-candidate/README.md). It runs the actual dashboard and both CLIs in a new home. The checkout audit separately tests missing, mismatched and broken installations.
 
-E03A can use the named world as the owner of changing character history. The character appearance and the library recipe keep their own references. This pass leaves character import, Survey input timing, broader export work and the existing save format unchanged.
+## E03A · Character Creator
+
+[One persistent inhabitant](../../world/CHARACTERS.md) takes the resident role in a named world. The shared runtime imports a selected C project resident, tracks edits independently of play, and carries identity, appearance, practice and equipment through checkpoint JSON, playable HTML and private saves. The existing hero library owns the source recipe. A world adopts its name only on an explicit request.
+
+Run `node world/character.test.mjs` for a complete offline return trip. [CLOSE 01–04](character/README.md) preserves the source and replay checks. Detailed character rendering and timed performance remain separate from the map display.
 
 ## Run the checks
 

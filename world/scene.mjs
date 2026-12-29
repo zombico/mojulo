@@ -21,6 +21,8 @@ export async function scene(world,view,bellMesh) {
   }
   const cream=0xf4dfb1,slate=0x354755,wood=0xb77c54,gold=0xffb14e
   function person(x,y,z,col,who=world.resident) {
+    const outfit=who===world.resident?world.outfit:null
+    if(outfit)col=outfit[1]
     const fit=world.embodiment?.actors[who]
     if(fit)for(const side of [-1,1]){
       const use=side===1?fit.hands>0:fit.hands===2
@@ -30,10 +32,10 @@ export async function scene(world,view,bellMesh) {
         box(x+side*.245,y+.675,z+length,.11,.105,.11,cream)
       }else box(x+side*.245,y+.78-length,z,.095,length,.105,slate)
     }
-    box(x,y,z,.26,.43,.21,slate)
+    box(x,y,z,.26,.43,.21,outfit?.[0]??slate)
     box(x,y+.38,z,.41,.48,.31,col)
     box(x,y+.86,z,.28,.27,.28,cream)
-    box(x,y+1.12,z,.39,.09,.38,slate)
+    box(x,y+1.12,z,.39,.09,.38,outfit?.[2]??slate)
   }
   if(world.recipe?.blocks){
     // 3.3 metres, footprint centre and base elevation. Convert Z-up to Y-up.

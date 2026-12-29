@@ -1,3 +1,4 @@
+import {validateCharacter} from './character.mjs'
 import {change,names} from './river-rules.mjs'
 import {validateMotion,validateLoad} from './spatial.mjs'
 import {validateWork} from './cosmos.mjs'
@@ -11,6 +12,7 @@ export const has=(d,kind)=>Object.values(d.regions).includes(kind)
 export function validate(data){
   const {definition:d,tick,at,who,learned,walk,authorRevision,guidedSteps,bell,desk}=data
   constitute(d)
+  validateCharacter(data)
   if(data.upkeep!==undefined){
     const id=x=>typeof x==='string'&&/^[A-Za-z][A-Za-z0-9_-]{0,63}$/.test(x)
     if(!Array.isArray(data.upkeep)||!data.upkeep.length||data.upkeep.length>tick||

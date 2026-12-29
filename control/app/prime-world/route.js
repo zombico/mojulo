@@ -45,11 +45,14 @@ export async function POST(req) {
     !same)
     return json({error:'Use the same-origin studio'},403)
   const input=await req.text()
-  if(Buffer.byteLength(input)>65536) return json({error:'Edit exceeds 64 KiB'},413)
+  const bytes=Buffer.byteLength(input)
+  // A checkpoint can contain the full practice and custody histories.
+  if(bytes>1024*1024)return json({error:'Checkpoint exceeds 1 MiB'},413)
   try {
     let body
     try { body=JSON.parse(input) }
     catch { return json({error:'Invalid JSON'},400) }
+    if(bytes>65536&&body?.op!=='import')return json({error:'Edit exceeds 64 KiB'},413)
     if(['createRecipe','saveRecipe','previewRecipe'].includes(body?.op)){
       try {
         const result=await (body.op==='previewRecipe'?preview(body):saveRecipe(body))

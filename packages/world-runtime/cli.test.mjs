@@ -18,6 +18,20 @@ try {
   }
   assert.equal(execFileSync(bin,['--version'],{cwd,encoding:'utf8'}).trim(),pack.version)
   const recipe={ref:'watch',manifest:JSON.parse(readFileSync(join(cwd,'node_modules/@mojulo/world-runtime/world/harbour-recipe.json')))}
+  run(['actor','create','harbour'])
+  const change={op:'create',role:'Iva',base:'sola',ref:'courier'}
+  const author=['actor','character','-']
+  assert.match(run(author,{change},true),/Stale/)
+  const bound=run(author,{tick:0,revision:0,change})
+  assert.equal(bound.state.character.record.ref,'courier')
+  assert.match(run(author,{tick:0,revision:0,change},true),/Stale revision/)
+  run(['actor','learn','Ren','signals'])
+  const reached=run(['actor','walk','Tower'])
+  assert.equal(reached.character.record.practice.length,16)
+  run(['actor','export','--browser','actor.json'])
+  assert.deepEqual(run(['other','import','actor.json']).character,reached.character)
+  run(['actor','export','--private','fork'])
+  assert.deepEqual(run(['fork','look']).character,reached.character)
   run(['pier','create','harbour'])
   const preview=run(['pier','recipe','Quay','-'],recipe)
   writeFileSync(join(cwd,'review.json'),JSON.stringify(preview))

@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import {actionFields} from '../control/lib/world/catalogue.mjs'
+import {characterCheckpoint} from './character-project.mjs'
 import {importWorld} from './restore.mjs'
 import {exportHTML} from './standalone.mjs'
 import {checkpoint} from './host.mjs'
@@ -23,6 +24,8 @@ mojulo-world --studio NAME COMMAND    Open a named Studio save in the active MOJ
   inspect | look | play             Full inspection, resident view or interactive shell
   recipe REGION ROW.json            Preview an exported 3.3 {ref,manifest} row
   bind ROW.json PREVIEW.json        Accept a checked recipe preview for this save
+  import-project FILE.json WORLD   Fork a character project's resident and selected checkpoint
+  character FILE.json              Apply {tick,revision,change} or read - from stdin
   edit FILE.json [REVISION]         Replace definition or apply an edited inspection
   execute FILE.json                 Run one action, or {tick,revision,action}
   render NEW.svg [EXIT] [ANGLE] [eyes|map] [PITCH]     Capture a view without spending a turn
@@ -68,6 +71,7 @@ async function main(){
  if(!save||save==='--help')return console.log(help)
  const [op,file,extra]=args
  if(!op)throw Error(help)
+ if(op==='import-project'&&args.length===3)return print(importWorld(save,characterCheckpoint(read(file),extra)).current)
  if(op==='import'&&args.length===2)return print(importWorld(save,readFileSync(file,'utf8')).current)
  if(op==='init'||op==='create'){
    if(args.length>2)throw Error(help)
@@ -89,6 +93,12 @@ async function main(){
    checkVersion(world,preview)
    if(preview.save!==save||preview.pin?.ref!==row.ref)throw Error('Preview this recipe for the same save')
    bindRecipe(world,preview.region,row,preview.pin.digest)
+   return print(inspect())
+ }
+ if(op==='character'&&args.length===2){
+   const input=read(file)
+   checkVersion(world,input)
+   world.character(input.change)
    return print(inspect())
  }
  if(op==='edit'&&file&&args.length<=3){

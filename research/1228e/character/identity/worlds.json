@@ -1,0 +1,161 @@
+[
+  {
+    "ref": "west",
+    "name": "Westward Harbour",
+    "checkpoint": {
+      "format": "mojulo-local-1",
+      "definition": {
+        "regions": {
+          "Quay": "place",
+          "Tower": "place",
+          "Desk": "river"
+        },
+        "links": [
+          [
+            "Quay",
+            "Tower"
+          ],
+          [
+            "Tower",
+            "Desk"
+          ]
+        ],
+        "resident": "Iva",
+        "inhabitants": {
+          "Iva": {
+            "at": "Quay",
+            "has": []
+          },
+          "Ren": {
+            "at": "Quay",
+            "has": [
+              "signals"
+            ]
+          },
+          "Bea": {
+            "at": "Tower",
+            "has": [
+              "dispatch"
+            ]
+          }
+        },
+        "capabilities": [
+          "signals",
+          "dispatch"
+        ],
+        "teachers": [
+          {
+            "from": "Ren",
+            "to": "Iva",
+            "skill": "signals"
+          },
+          {
+            "from": "Bea",
+            "to": "Iva",
+            "skill": "dispatch"
+          }
+        ],
+        "laws": [
+          {
+            "at": "Tower",
+            "on": "enter",
+            "requires": "signals"
+          },
+          {
+            "at": "Desk",
+            "on": "river",
+            "requires": "dispatch"
+          }
+        ],
+        "edition": "long"
+      },
+      "authorRevision": 0,
+      "tick": 0,
+      "at": "Quay",
+      "who": "Iva",
+      "learned": [],
+      "walk": [
+        "slip"
+      ],
+      "guidedSteps": 0,
+      "bell": null,
+      "desk": {
+        "rev": 0,
+        "keeper": "E",
+        "water": "E",
+        "pending": null,
+        "accounts": {
+          "Bea": null,
+          "Ren": null
+        }
+      }
+    }
+  },
+  {
+    "ref": "pass",
+    "name": "High Pass",
+    "checkpoint": {
+      "format": "mojulo-local-1",
+      "definition": {
+        "regions": {
+          "Pass": "place",
+          "Fort": "place"
+        },
+        "links": [
+          [
+            "Pass",
+            "Fort"
+          ]
+        ],
+        "resident": "Scout",
+        "inhabitants": {
+          "Scout": {
+            "at": "Pass",
+            "has": []
+          },
+          "Guard": {
+            "at": "Fort",
+            "has": [
+              "trail"
+            ]
+          },
+          "Guide": {
+            "at": "Pass",
+            "has": [
+              "trail"
+            ]
+          }
+        },
+        "capabilities": [
+          "trail"
+        ],
+        "teachers": [
+          {
+            "from": "Guide",
+            "to": "Scout",
+            "skill": "trail"
+          }
+        ],
+        "laws": [
+          {
+            "at": "Fort",
+            "on": "enter",
+            "requires": "trail"
+          }
+        ],
+        "edition": "long"
+      },
+      "authorRevision": 0,
+      "tick": 0,
+      "at": "Pass",
+      "who": "Scout",
+      "learned": [],
+      "walk": [
+        "slip"
+      ],
+      "guidedSteps": 0,
+      "bell": null,
+      "desk": null
+    }
+  }
+]

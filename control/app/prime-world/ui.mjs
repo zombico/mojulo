@@ -1,3 +1,4 @@
+import {characterStyles,characterFields,characterEditor} from '../../lib/world/character-editor.mjs'
 import {shrineFields,shrineEditor} from '../../lib/world/shrine-editor.mjs'
 import {viewport,viewportScript} from './viewport-ui.mjs'
 import {spatialSummary} from '../../../world/spatial.mjs'
@@ -37,7 +38,7 @@ textarea{height:380px;margin:12px 0}#view{margin:12px 0}#status{color:#436669}ma
 #blockTools input,#recipeTitle{width:100%}#bench{grid-template-columns:minmax(0,1.7fr) minmax(310px,1fr)}
 #bench details{padding:10px}#bench p,#binding{overflow-wrap:anywhere}#bench textarea{height:300px}
 @media(max-width:800px){#bench{grid-template-columns:minmax(0,1fr)}#creator{padding:10px}}
-</style></head><body>
+${characterStyles}</style></head><body>
 <nav><a href="/">← Mojulo studio</a><small id="runtime">World workshop</small></nav>
 <main><h1>Prime World</h1>
 <div class="row"><form id="create" class="row"><input id="name" aria-label="New world name" pattern="[a-z][a-z0-9\-]{0,39}" maxlength="40" required value="harbour">
@@ -55,7 +56,7 @@ ${workshop}
 <div class="row" id="view"><label>Look toward <select id="focus"></select></label>
 <button id="switchView" hidden>Map</button><span id="gaze" hidden><button id="left">Left</button><button id="up">Up</button><button id="down">Down</button><button id="resetLook">Centre</button></span><button id="rotate">Rotate view</button><a id="download" download="prime-world.svg">Save frame</a><button id="portable">Browser checkpoint</button><button id="html">Save playable HTML</button></div>
 <small id="status"></small></div>
-<aside><h2 id="where"></h2><div id="facts"></div><details id="forecast" hidden><summary>Zawarudo · preview next turn</summary><pre id="future"></pre></details><pre id="commons" hidden style="font:15px/1.55 system-ui;white-space:pre-wrap;background:#e3efe9;color:#173c35;padding:14px;border-radius:8px"></pre><pre id="attention" hidden style="font:14px/1.6 system-ui;white-space:pre-wrap"></pre><section id="bodyPanel" hidden><h3>Body and training</h3><pre id="bodyText" style="font:14px/1.6 system-ui;white-space:pre-wrap"></pre></section><section id="evidence" hidden><h3>Evidence</h3><select id="group" aria-label="Group evidence"><option value="beliefs">Current beliefs</option><option value="question">By question</option><option value="witness">By original witness</option></select>
+<aside><h2 id="where"></h2>${characterFields}<div id="facts"></div><details id="forecast" hidden><summary>Zawarudo · preview next turn</summary><pre id="future"></pre></details><pre id="commons" hidden style="font:15px/1.55 system-ui;white-space:pre-wrap;background:#e3efe9;color:#173c35;padding:14px;border-radius:8px"></pre><pre id="attention" hidden style="font:14px/1.6 system-ui;white-space:pre-wrap"></pre><section id="bodyPanel" hidden><h3>Body and training</h3><pre id="bodyText" style="font:14px/1.6 system-ui;white-space:pre-wrap"></pre></section><section id="evidence" hidden><h3>Evidence</h3><select id="group" aria-label="Group evidence"><option value="beliefs">Current beliefs</option><option value="question">By question</option><option value="witness">By original witness</option></select>
 <pre id="notes" style="white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.6 system-ui"></pre></section><h3>Actions</h3><div id="actions"></div>
 <h3>Last consequence</h3><div id="effects"></div></aside></div>
 <details id="editor"><summary>Inspect and edit constitution</summary>
@@ -85,6 +86,7 @@ function draft(){
   if(!d||!Array.isArray(d.laws))throw Error('Expected a constitution with a laws array')
   return d
 }
+const showCharacter=(${characterEditor.toString()})($,change=>request({op:'character',change},'Character saved'))
 const syncShrine=(${shrineEditor.toString()})($)
 function ruleLabel(){
   syncShrine()
@@ -123,7 +125,7 @@ function draw(data){
   if(data.camera)showEyes(data)
   else cancelViewport()
   $('frame').alt=c.resident+' at '+s.at+' · '+exits.map(e=>e.to+' '+(e.blocked||'passable')).join(', ')
-  $('where').textContent=c.resident+' at '+s.at
+  $('where').textContent=showCharacter(s)+' at '+s.at
   $('status').textContent=ref+'  /  Revision '+revision+'  /  Turn '+s.tick+'  /  '+s.gas+' gas'
   $('facts').textContent='Nearby · '+(c.nearby.join(', ')||'No one')+'\nSkills · '+(c.skills.join(', ')||'None yet')
   if(c.space)$('facts').textContent+='\n'+spatialSummary(c.space).join('\n')

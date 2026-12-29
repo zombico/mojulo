@@ -1,5 +1,5 @@
 import {verified} from './recipe-node.mjs'
-import {saveUpkeep,saveLandscape,saveMotion,saveWork,saveBody,saveEvidence,saveClocks} from './store.mjs'
+import {saveCharacter,saveUpkeep,saveLandscape,saveMotion,saveWork,saveBody,saveEvidence,saveClocks} from './store.mjs'
 import {DatabaseSync} from 'node:sqlite'
 import {existsSync,mkdirSync,mkdtempSync,renameSync,rmSync} from 'node:fs'
 import {dirname,join,resolve} from 'node:path'
@@ -33,6 +33,7 @@ function hydrate(root,data){
     if(data.land)saveLandscape(db,data.land)
     if(data.motion)saveMotion(db,data.motion)
     if(data.work)saveWork(db,data.work)
+    if(data.character)saveCharacter(db,data.character)
     if(data.physical)saveBody(db,data.physical)
     if(data.memory)saveEvidence(db,data.memory)
     if(data.clocks)saveClocks(db,data.clocks)
