@@ -12,6 +12,8 @@ node research/1228d1/science/compare.mjs light
 node research/1228d1/science/compare.mjs step
 ```
 
+[The Price of Precision](science/precision/README.md) tests the cost of meeting a tolerance across the eight instruments. Build the comparison with `node research/1228d1/science/precision/build.mjs Price-of-Precision.html`.
+
 [A ruler that travels](science/rulers/README.md) brings four reusable instruments to eight studies. Use `node research/1228d1/science/rulers/build.mjs Science-Rulers.html` for the offline lab. A second reader measures the plotted marks and reports calibration errors separately from changes to the model.
 
 Build [The Water That Went Around in 3D](science/water/README.md) with `node research/1228d1/science/water/build.mjs Water-Lab.html`. The six cameras and cutaways use the corrected balance. The Virtual GPU allocates water and machinery detail independently of the scientific record.

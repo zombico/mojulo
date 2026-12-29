@@ -66,3 +66,7 @@ node rulers.mjs replay Ruler-shadow.json
 ```sh
 python browser.py ../../../../Science-Rulers.html "$CHROMIUM" Science-Rulers.jpg
 ```
+
+## How much detail does a reading require?
+
+[The Price of Precision](../precision/README.md) allocates one budget across these eight studies. A second set of grid positions checks which tolerances survive and how much calibration costs.

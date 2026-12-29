@@ -1,0 +1,99 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Price of Precision · Mojulo Science Studio</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f3ed;color:#172d2c;font:14px/1.48 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+header{background:#102c2c;color:#f4f4ec}header>div,main{max-width:1380px;margin:auto;padding:0 34px}
+header>div,.row,.hero,.controls,.scale,.sub,.head{display:flex;align-items:center;justify-content:space-between;gap:16px}
+header>div{height:57px}.logo{font-size:21px;font-weight:720;letter-spacing:-1px}.logo span{color:#85efd0;margin-right:8px}.logo em{font:400 14px system-ui;letter-spacing:0;color:#c1d6d1;margin-left:12px}
+small,.cap,th{font:600 11px/1.45 ui-monospace,monospace;letter-spacing:1.2px;text-transform:uppercase;color:#546c68}
+header small{color:#b6c9c5}main{padding-bottom:36px}.hero{padding:24px 0 20px}.hero>div:first-child{flex:1}
+h1,h2,p{margin:0}h1{font:normal clamp(36px,4vw,58px)/1.04 Georgia,serif;letter-spacing:-1.8px}
+.hero p{color:#455d58;margin-top:9px;font-size:15px}
+button,select{font:500 13px system-ui;color:inherit;border:1px solid #c6d0c9;background:transparent;cursor:pointer;padding:8px 12px;border-radius:6px}
+button:hover,select:hover{background:#e0ebe3}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #cb7834;outline-offset:2px}
+#save{background:#183e39;border-color:#183e39;color:white}#save:hover{background:#285950}
+.controls{padding:12px 16px;background:#e4e9e2;border-top:1px solid #ced9d0;border-bottom:1px solid #ced9d0;gap:24px}
+.controls label{display:flex;align-items:center;gap:12px;font-weight:550}
+.controls label:first-child{flex:1}input{accent-color:#006f5b;cursor:pointer;min-width:40px}
+#budget{flex:1}#blockLabel{min-width:33px;text-align:center;font:700 17px monospace}
+select{background:#fcfcf7}#cost{font-size:13px;color:#445d58}
+#policies{display:grid;grid-template-columns:repeat(5,1fr);margin:18px 0;gap:8px}
+#policies button{padding:12px 15px;text-align:left;background:#fcfcf8;border:1px solid #d0d9cf}
+#policies button:hover{border-color:#478277}
+#policies button.active{color:white;background:#125248;border-color:#125248}
+#policies b{font-size:28px;letter-spacing:-1px;font-weight:560}#policies span{font-size:13px;opacity:.78}
+#policies .bar{height:4px;background:#d9ded9;margin-top:6px}#policies i{height:100%;background:#168874;display:block}
+#policies .active i{background:#90f2c9}#policies .active .bar{background:#34685e}
+.workspace{display:grid;grid-template-columns:minmax(0,1.11fr) minmax(0,1fr);gap:21px;align-items:start}
+h2{font-size:19px;letter-spacing:-.4px;font-weight:600}.head{padding:4px 0 8px}
+#policyInfo{color:#506560;min-height:48px;font-size:13px}
+table{width:100%;border-collapse:collapse;text-align:right;margin-top:7px}
+th,td{padding:9px 8px;border-bottom:1px solid #d6ded5}
+th{font-size:10px;letter-spacing:.7px}th:first-child,td:first-child{text-align:left}
+td{font-size:13px;white-space:nowrap}td button{border:0;font-weight:600;padding:4px 0;background:transparent!important}
+tr.selected{background:#d8eae0;box-shadow:inset 3px 0 #11765e}tbody tr{cursor:pointer}tbody tr:hover{background:#e3ece3}
+.level{display:flex;gap:3px;justify-content:end;align-items:center}.level i{background:#d0d8ce;width:13px;height:10px;border-radius:2px}
+.level i.on{background:#127461}.level span{width:31px}
+.bad{color:#a33e19!important}.pass{color:#006a53}
+.note{font-size:13px;margin-top:11px;color:#516962}
+aside{background:#fffefa;border:1px solid #d2dbd3;border-radius:9px;overflow:hidden}
+#art{height:172px;position:relative;background:#07141a}#view{display:block;width:100%;height:100%}
+#badge{position:absolute;left:13px;top:9px;color:#b1d7d1;font-size:10px}
+#pause{position:absolute;right:10px;top:9px;font-size:11px;color:#e1eeea;border:1px solid #8eaea958;padding:4px 7px;background:#0b2228b0}
+.pad{padding:14px 18px}.sub{align-items:baseline}.sub small{letter-spacing:.65px}
+#detailText{font-size:13px;margin:5px 0 8px;color:#51645f}
+#bars{height:63px;display:flex;gap:3px;position:relative;align-items:end;border-bottom:1px solid #a5b4ab}
+#bars button{flex:1;padding:0;min-width:0;height:100%;border:0;position:relative;border-radius:0}
+#bars button.active{background:#fdedca;outline:1px solid #daa64d}
+#bars i{background:#178570;position:absolute;bottom:0;left:0;width:100%}#bars i.fail{background:#de7340}
+#bars:after{content:'';pointer-events:none;position:absolute;bottom:var(--target);left:0;right:0;border-top:1px dashed #5b645d}
+.scale{font-size:11px;color:#52635e;margin-top:4px}
+.numbers{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:12px}
+.numbers b{display:block;font-size:17px;font-weight:580}.numbers small{font-size:10px;letter-spacing:.6px}
+#verdict{font-size:13px;margin-top:10px;line-height:1.4}
+#bill{padding:17px 20px;margin-top:21px;border-top:2px solid #42655c;background:#e4e9e2}
+#bill p,details{font-size:13px;color:#435a55;margin-top:8px}#bill label{font-size:13px}#bill b{color:#173c33}
+.fixed{margin:26px 0 20px}.scroll{overflow-x:auto}.fixed table{min-width:620px}.fixed p{margin:8px 0 10px;max-width:100ch}.fixed td:first-child{font-weight:600}.fixed tr{cursor:default}details{padding-top:8px}summary{cursor:pointer;font-weight:600}details p{margin:7px 0;max-width:108ch}
+@media(max-width:1050px){main,header>div{padding-left:18px;padding-right:18px}.workspace{gap:14px}th,td{padding:8px 5px}td,td button{font-size:12px}.level i{width:7px}#policies button{padding:10px}.controls{flex-wrap:wrap;gap:12px}.controls label:first-child{min-width:240px}#cost{display:none}.numbers b{font-size:15px}}
+@media(max-width:850px){.workspace{grid-template-columns:1fr}#policies{display:flex;overflow:auto}#policies button{min-width:134px}#art{height:212px}#policyInfo{min-height:0}.hero{align-items:start}#save{white-space:nowrap}header small{display:none}}
+@media(max-width:530px){main{padding:0 12px 20px}.hero{flex-wrap:wrap;padding:16px 0}.hero>div:first-child{flex-basis:100%}.hero p{font-size:13px}h1{font-size:34px}.controls label:first-child{flex-basis:100%}.controls{padding:10px}.controls label{font-size:13px}.level i{display:none}.level span{width:auto}th,td{padding:8px 4px}th{font-size:9px}td,td button{font-size:11px}.head{flex-wrap:wrap;gap:3px}.pad{padding:12px}.row{flex-wrap:wrap}.numbers b{font-size:14px}.sub{gap:4px;flex-wrap:wrap}#art{height:166px}.head small{font-size:10px}}
+</style>
+<header><div><div class="logo"><span>∿</span>mojulo<em>Science Studio</em></div><small>Virtual GPU &nbsp; / &nbsp; 1228d1</small></div></header>
+<main>
+<div class="hero"><div><h1>The Price of Precision</h1><p>Eight instruments share a rendering budget. Which ones need the extra pixels?</p></div><button id="save">Save comparison ↓</button></div>
+<div class="controls">
+<label>Extra blocks<input id="budget" type="range" min="0" max="16" value="8"><output id="blockLabel">8</output></label>
+<label>Allowed error<select id="factor"><option value="0.25">¼× · very strict</option><option value="0.5">½× · strict</option><option selected value="1">1× · standard</option><option value="2">2× · relaxed</option><option value="4">4× · wide</option></select></label>
+<span id="cost"></span><button id="reset">Reset</button></div>
+<div id="policies" aria-label="Comparison methods"></div>
+<div class="workspace"><section>
+<div class="head"><h2 id="headline"></h2><small id="coverage"></small></div>
+<p id="policyInfo"></p>
+<table><thead><tr><th>Study</th><th>Rows</th><th>Allowed error</th><th>Worst</th><th>Passed</th></tr></thead><tbody id="rows"></tbody></table>
+<p class="note">Select a study to inspect its errors. Each block adds 48 rows to one 1,440-column measurement layer. All eight start with one block.</p>
+</section><aside>
+<div id="art"><canvas id="view"></canvas><small id="badge"></small><button id="pause">Pause</button></div>
+<div class="pad">
+<div class="sub"><h2 id="study"></h2><small id="setting"></small></div>
+<p id="detailText"></p><div id="bars"></div>
+<div class="scale"><span>32 test positions · select a bar</span><span>– – allowed error</span></div>
+<div class="numbers"><div><small>Source</small><b id="truth"></b></div><div><small>From pixels</small><b id="pixels"></b></div><div><small>Abs. error</small><b id="error"></b></div></div>
+<p id="verdict"></p></div>
+</aside></div>
+<div id="bill">
+<div class="row"><h2>Does calibration pay for itself?</h2><label>Renders <select id="frames"><option>32</option><option>64</option><option>96</option><option>128</option><option>192</option><option>384</option></select></label></div>
+<p id="invoice"></p><p id="audit"></p></div>
+<section class="fixed">
+<small>Fixed follow-up · standard tolerances · 192 new positions</small>
+<h2>Same total budget, including calibration</h2>
+<p>Two integrals missed their targets on the denser grid. We raised their resolution after checking how large the error could get between test positions. We also checked the endpoint error for both storage measurements.</p>
+<div class="scroll"><table><thead><tr><th>Method</th><th>Setup</th><th>Blocks / render</th><th>Total</th><th>Plot RMS</th><th>Passed</th></tr></thead><tbody id="proof"></tbody></table></div>
+<p>The calibrated plots had more vertical error on average, yet more readings met their tolerance. All 52 misses under equal allocation came from reservoir storage. Plot RMS measures vertical error as a percentage of plot height.</p>
+<small>Rows per instrument after calibration</small><p id="allocation"></p>
+</section>
+<details><summary>How the test works and what it can establish</summary>
+<p>The allocator gets eight pilot readings per tier for each anonymous study. It minimises expected missed tolerances and breaks ties using the average error relative to tolerance. It cannot see the 32 new vertical grid positions used for scoring. The hindsight ceiling can see them and is shown for comparison only. These positions sample the same underlying trace and are correlated.</p>
+<p>The score compares each pixel reading with the same rule applied to saved model or scene samples. Passing this test covers the additional error of the marked vertical raster. It does not establish physical accuracy, recover missing source information or measure the artistic quality of the illustrations. The pulse question uses alignment over angle. A flat pulse has no resolvable gap even at maximum detail.</p>
+<p>All five cards share a per-render budget. Uniform allocation has no calibration cost. Each calibrated policy uses 384 blocks for its pilot data. The bill shows the cheapest plan that passed all eight local pilots per study, which can spend fewer blocks than the selected card. It also tests that quote on a denser grid. The illustration, source generation, CPU work and display compositing are outside the raster count.</p>
+<p id="scope"></p></details>
+</main><!--bundle--></html>
