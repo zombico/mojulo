@@ -1,0 +1,5 @@
+cache/
+frames/
+__pycache__/
+*.html
+*.mp4
