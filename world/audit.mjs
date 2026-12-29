@@ -2,7 +2,7 @@
 // verifies the pinned revisions in a repository with all three commits.
 import assert from 'node:assert/strict'
 import {execFileSync} from 'node:child_process'
-import {mkdtempSync,readFileSync,writeFileSync,rmSync,mkdirSync,copyFileSync} from 'node:fs'
+import {existsSync,renameSync,mkdtempSync,readFileSync,writeFileSync,rmSync,mkdirSync,copyFileSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join,dirname} from 'node:path'
 import {fileURLToPath,pathToFileURL} from 'node:url'
@@ -65,12 +65,38 @@ try{
   assert.ok(bundle.modules['world/templates.mjs'])
   // Force the real package fallback. Never resolve the checkout worker.
   const control=join(scratch,'node_modules/mojulo')
-  for(const file of ['lib/world/catalogue.mjs','lib/prime-world/agent.mjs']){
+  for(const file of ['package.json','lib/world/catalogue.mjs','lib/world/named.mjs','lib/prime-world/runtime.mjs','lib/prime-world/agent.mjs']){
     mkdirSync(dirname(join(control,file)),{recursive:true})
     copyFileSync(join(root,'control',file),join(control,file))
   }
   const agent=join(control,'lib/prime-world/agent.mjs')
   const saves=join(scratch,'saves')
+  // Alter only the disposable install. A failure must precede all save I/O.
+  const probe=(op='list')=>JSON.parse(node(agent,[saves],JSON.stringify({op,ref:'probe'})))
+  const manifest=join(control,'package.json')
+  const original=read(manifest)
+  const reject=status=>{
+    for(const op of ['list','create']){
+      const response=probe(op)
+      assert.equal(response.runtime.status,status)
+      assert.equal(response.runtime.available,false)
+      assert.equal(response.refs,undefined)
+      assert.ok(response.error && !JSON.stringify(response).includes(scratch))
+      assert.ok(!existsSync(saves))
+    }
+  }
+  renameSync(runtime,runtime+'-absent')
+  reject('missing')
+  renameSync(runtime+'-absent',runtime)
+  writeFileSync(manifest,JSON.stringify({...JSON.parse(original),version:'4.0.0-test-mismatch'}))
+  reject('incompatible')
+  writeFileSync(manifest,original)
+  const entry=join(runtime,'index.mjs')
+  renameSync(entry,entry+'.old')
+  writeFileSync(entry,"throw Error('private details '+import.meta.url)")
+  reject('load-failed')
+  renameSync(entry+'.old',entry)
+  assert.equal(probe().runtime.version,pack.version)
   const table=[]
   for(const name of api.templateNames){
     const d=api.constitute(api.templateWorld(name))

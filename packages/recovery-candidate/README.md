@@ -16,6 +16,16 @@ mojulo-world --version
 
 Repeat both exports in each new shell from the same folder. Use an absolute MOJULO_HOME. Use a different empty home for each test restore. Leave advanced directory overrides including SQLITE_PATH and MOJULO_DATA_DIR unset. Keep your work separate from the application. Do not run two writers during backup or recovery.
 
+## Verify the installed world
+
+The installer checks the runtime with an empty save root before it creates the final Studio directory. To verify all three entry points together, run the following command from the kit. It starts a local dashboard, uses a disposable operator home and removes its test saves on exit.
+
+```sh
+node world.test.mjs studio
+```
+
+The test creates a world in Studio, edits it with the CLI, teaches Iva through the agent, walks to the Tower in Studio and reopens the same turn. It checks refusal of stale writes and leaves a preview uncommitted.
+
 ## Recover from a backup
 
 Stop Studio and close other writers before restoring. Use an empty home. Replace the example file name with the path to your private backup. If you have no backup, skip to the next section.
@@ -25,7 +35,7 @@ mojulo script unpack-data ./backup.db.gz
 mojulo call prime_world --json '{"op":"list"}'
 ```
 
-Compare the restored world names with the list. Run recovery once before opening Studio or calling the agent. If recovery fails, keep the backup, read the error and retry in another empty home. A nonempty write-ahead log prevents replacement while another process could be writing. A pre-4.0 database backup has no world catalog. You need a separate export to recover those worlds. Restoring over existing data moves the previous database and its named worlds aside together. This replaces the active workspace. It does not merge saves.
+Check that `runtime.available` is true and compare the restored world names with `refs`. If discovery fails, read `runtime.status` and `runtime.error` before retrying. An unavailable runtime cannot tell you whether saves exist. Run recovery once before opening Studio or calling the agent. If recovery fails, keep the backup, read the error and retry in another empty home. A nonempty write-ahead log prevents replacement while another process could be writing. A pre-4.0 database backup has no world catalog. You need a separate export to recover those worlds. Restoring over existing data moves the previous database and its named worlds aside together. This replaces the active workspace. It does not merge saves.
 
 ## Open a world
 

@@ -5,26 +5,14 @@ import {exportHTML} from './standalone.mjs'
 import {checkpoint} from './host.mjs'
 import {snapshot} from './snapshot.mjs'
 
-import {existsSync,readFileSync,writeFileSync,lstatSync} from 'node:fs'
+import {existsSync,readFileSync,writeFileSync} from 'node:fs'
 import {previewRecipe,bindRecipe,createWorld,openWorld,templateNames,templateWorld} from './index.mjs'
 import {createInterface} from 'node:readline/promises'
-import {resolve,join} from 'node:path'
-import {homedir} from 'node:os'
+import {studioRoot,saveDirectory,checkVersion} from '../control/lib/world/named.mjs'
 const argv=process.argv.slice(2)
 const studio=argv[0]==='--studio'
 const [input,...args]=argv.slice(studio?1:0)
 let save=input
-function studioSave(ref) {
- if(typeof ref!=='string'||!/^[a-z][a-z0-9-]{0,39}$/.test(ref))throw Error('Use a lowercase Studio save name of at most 40 letters, digits and hyphens.')
- const home=process.env.MOJULO_HOME||join(homedir(),'.mojulo')
- const data=process.env.MOJULO_DATA_DIR||join(home,'data')
- const db=resolve(process.env.SQLITE_PATH||join(data,'mojulo-lite.db'))
- const root=db+'.prime-world',dir=join(root,ref)
- for(const path of [root,dir,join(dir,'delta.sqlite')]){
-  if(lstatSync(path,{throwIfNoEntry:false})?.isSymbolicLink()) throw Error('Use a local unlinked save.')
- }
- return dir
-}
 const metadata=new URL('../package.json',import.meta.url)
 const read=file=>JSON.parse(readFileSync(file==='-'?0:file,'utf8'))
 const version=read(existsSync(metadata)?metadata:new URL('../packages/world-runtime/package.template.json',import.meta.url)).version
@@ -72,14 +60,10 @@ function command([op,...values],s){
  const fields=actionFields[op].map((key,i)=>[key,['x','y','block','limit'].includes(key)?Number(values[i]):values[i]])
  return {op,tick,...Object.fromEntries(fields)}
 }
-function checkVersion(world,input) {
-  if(input.tick!==world.current.tick)throw Error('Stale tick')
-  if(input.revision!==world.revision)throw Error('Stale revision')
-}
 const print=value=>console.log(JSON.stringify(value))
 const write=(file,data)=>writeFileSync(file,data,{flag:'wx',mode:0o600})
 async function main(){
- if(studio)save=studioSave(input)
+ if(studio)save=saveDirectory(studioRoot(),input)
  if(save==='--version')return console.log(version)
  if(!save||save==='--help')return console.log(help)
  const [op,file,extra]=args

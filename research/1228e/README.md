@@ -8,6 +8,25 @@ The [1228e thesis](../../docs/4.0/1228e.md) asks which parts of a studio a creat
 
 Start with [E01 · The Whole of Mojulo](census/README.md). The census traces the installed tools and build contents back to source, records the character handoff from C and identifies the first runtime decisions for E02.
 
+## E02 · One World, One Runtime
+
+The [resolver](../../control/lib/prime-world/runtime.mjs) checks the actual runtime package at dashboard launch and in the isolated worker. [Named save handling](../../control/lib/world/named.mjs) is shared by the agent, Studio and the CLI. Each writer checks both clocks. The store still checks the transaction at commit. Previewing a turn or an attachment changes neither clock.
+
+Read the [operator guide](../../world/README.md#discover-the-runtime) for the meaning of a listing. In the checkout, use Node 24 with the control dependencies installed. Run each command from the repository root.
+
+```sh
+node world/audit.mjs
+node world/agents.test.mjs
+node world/studio.test.mjs
+node world/recipes.test.mjs
+node packages/world-runtime/test.mjs
+node packages/world-runtime/cli.test.mjs
+```
+
+Use [the installed check](../../packages/recovery-candidate/world.test.mjs) with the directory produced by the [recovery installer](../../packages/recovery-candidate/README.md). It runs the actual dashboard and both CLIs in a new home. The checkout audit separately tests missing, mismatched and broken installations.
+
+E03A can use the named world as the owner of changing character history. The character appearance and the library recipe keep their own references. This pass leaves character import, Survey input timing, broader export work and the existing save format unchanged.
+
 ## Run the checks
 
 From the repository root with Node 24 and Python 3, no package install required.

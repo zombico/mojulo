@@ -20,6 +20,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { existsSync, readFileSync } from 'node:fs';
+import { loadRuntime } from '../lib/prime-world/runtime.mjs';
 import { resolveMojuloPaths } from './mojulo-paths.mjs';
 import { UI_PACKAGE_BIN, UI_PACKAGE_NAME } from '../lib/version/ui-package.js';
 
@@ -196,20 +197,11 @@ export async function startDashboard({ standaloneServer, argv, openUrl = default
   // vocab cards / catalysts / templates on any other host (and throws ERR_INVALID_FILE_URL_PATH on
   // Windows). The core package ships the complete lib/ tree, so resources resolve from it, and
   // lazily loaded packages resolve from its install too (lib/motion/glyph-carver.js).
-  process.env.MOJULO_CONTROL_DIR ??= CONTROL_DIR;
-  // Resolve in the Node launcher, outside the compiled Next server. Only
-  // installed products use this root. Source builds use the adjacent tree.
-  const localWorld = path.resolve(CONTROL_DIR, '..', 'world', 'studio.mjs');
-  if (CONTROL_DIR.split(path.sep).includes('node_modules') || !existsSync(localWorld)) {
-    const require = createRequire(import.meta.url);
-    const manifest = require.resolve('@mojulo/world-runtime/package.json');
-    const runtimeVersion = JSON.parse(readFileSync(manifest, 'utf8')).version;
-    const coreVersion = JSON.parse(readFileSync(path.join(CONTROL_DIR, 'package.json'), 'utf8')).version;
-    if (coreVersion !== runtimeVersion) throw Error('Install the matching Mojulo world runtime ' + coreVersion);
-    process.env.MOJULO_WORLD_RUNTIME_DIR = path.dirname(manifest);
-  } else {
-    process.env.MOJULO_WORLD_RUNTIME_DIR = path.dirname(path.dirname(localWorld));
-  }
+  process.env.MOJULO_CONTROL_DIR = CONTROL_DIR;
+  // Resolve outside Next using exactly the worker's package and catalogue checks.
+  const runtime = await loadRuntime();
+  if (!runtime.info.available) throw Error(runtime.info.error);
+  process.env.MOJULO_WORLD_RUNTIME_DIR = runtime.root;
 
   // The docs (and every mojulo surface that prints a dashboard URL) say 3001: prefer it, fall
   // back to an OS-assigned free port only when it's taken.

@@ -40,14 +40,16 @@ import path from 'node:path';
 import fs from 'node:fs';
 
 export function resolveMojuloPaths() {
-  const home = process.env.MOJULO_HOME || path.join(os.homedir(), '.mojulo');
-  const dataDir = process.env.MOJULO_DATA_DIR || path.join(home, 'data');
+  // Resolve relative operator paths before any bin changes its cwd.
+  const home = path.resolve(process.env.MOJULO_HOME || path.join(os.homedir(), '.mojulo'));
+  const dataDir = path.resolve(process.env.MOJULO_DATA_DIR || path.join(home, 'data'));
   const modelsDir = process.env.MOJULO_MODELS_DIR || path.join(home, 'models');
 
-  process.env.MOJULO_HOME ??= home;
-  process.env.MOJULO_DATA_DIR ??= dataDir;
+  process.env.MOJULO_HOME = home;
+  process.env.MOJULO_DATA_DIR = dataDir;
   process.env.MOJULO_MODELS_DIR ??= modelsDir;
-  process.env.SQLITE_PATH ??= path.join(dataDir, 'mojulo-lite.db');
+  if (process.env.SQLITE_PATH !== ':memory:')
+    process.env.SQLITE_PATH = path.resolve(process.env.SQLITE_PATH || path.join(dataDir, 'mojulo-lite.db'));
   process.env.STORAGE_ROOT ??= path.join(dataDir, 'storage');
   process.env.MOJULO_OUTCOMES_DIR ??= path.join(dataDir, 'outcomes');
   process.env.MOJULO_EXPORTS_DIR ??= path.join(dataDir, 'exports');

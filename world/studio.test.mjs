@@ -1,7 +1,7 @@
 import {execFileSync} from 'node:child_process'
 // Run with Node 24 from either repository root or control/. Uses a temporary studio database path.
 import assert from 'node:assert/strict'
-import { writeFileSync,readFileSync,mkdtempSync, rmSync } from 'node:fs'
+import { mkdirSync,symlinkSync,writeFileSync,readFileSync,mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { fileURLToPath } from 'node:url'
 import { createServer } from 'node:http'
@@ -64,7 +64,19 @@ try {
   definition.recipes={Quay:previewRecipe(definition,'Quay',{manifest:sketch,ref:'dock'}).pin}
   const dock=await (await post({op:'create',ref:'dock'})).json()
   assert.equal((await post({op:'edit',ref:'dock',definition,tick:dock.state.tick,revision:dock.revision})).status,200)
+  if(process.platform!=='win32'){
+    const saves=process.env.SQLITE_PATH+'.prime-world'
+    symlinkSync(saves+'/dock',saves+'/alias')
+    mkdirSync(saves+'/linked')
+    symlinkSync(saves+'/dock/delta.sqlite',saves+'/linked/delta.sqlite')
+    for(const ref of ['alias','linked']){
+      assert.equal((await post({op:'open',ref})).status,400)
+      await assert.rejects(primeWorldHandler({op:'inspect',ref}),/unlinked/)
+    }
+    assert.deepEqual((await primeWorldHandler({op:'list'})).refs,['dock'])
+  }
   const quay=await page(route+'?ref=dock')
+  assert.match(quay.runtime.textContent,/checkout/)
   const dockAction=async label=>{
     const button=quay.actions.children.find(b=>b.textContent.startsWith(label))
     assert.ok(button&&!button.disabled,label+' '+quay.status.textContent)

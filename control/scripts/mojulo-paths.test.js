@@ -65,6 +65,21 @@ describe('resolveMojuloPaths', () => {
     });
   });
 
+  it('anchors relative data and database paths before a launcher changes directory', () => {
+    withCleanEnv(() => {
+      const home = mkdtempSync(path.join(os.tmpdir(), 'mojulo-paths-'));
+      process.env.MOJULO_HOME = path.relative(process.cwd(), home);
+      process.env.MOJULO_DATA_DIR = path.relative(process.cwd(), path.join(home, 'custom'));
+      process.env.SQLITE_PATH = path.relative(process.cwd(), path.join(home, 'studio.db'));
+      const paths = resolveMojuloPaths();
+      expect(paths.home).toBe(home);
+      expect(paths.dataDir).toBe(path.join(home, 'custom'));
+      expect(paths.dbPath).toBe(path.join(home, 'studio.db'));
+      process.env.SQLITE_PATH = ':memory:';
+      expect(resolveMojuloPaths().dbPath).toBe(':memory:');
+    });
+  });
+
   it('never overrides an explicit MOJULO_OUTCOMES_DIR / MOJULO_EXPORTS_DIR', () => {
     withCleanEnv(() => {
       const home = mkdtempSync(path.join(os.tmpdir(), 'mojulo-paths-'));

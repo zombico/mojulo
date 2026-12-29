@@ -14,7 +14,7 @@ function explore(d) {
   $('totals').innerHTML=metric(d.entries.length,'Tracked files')+metric(r.tools.length,'Flat tools')+
     metric(d.worldFiles.length,'Runtime files')+metric(d.browser.length,'Player modules')
   const intro=d.alone.error ? 'The core worker could list saves only after the runtime was added.' : 'The core worker listed saves on its own.'
-  $('finding').textContent=intro+' The recovery kit already stages matching versions. Start E02 by aligning how Studio discovers the installed runtime.'
+  $('finding').textContent=intro+' The recovery kit stages the runtime with Studio. Use the installed handoff check to verify that both CLIs and the dashboard share one save.'
   const packages=[
     ['Core · '+d.versions.core,number(d.coreFiles.length)+' package entries. World dependency in dependencies · '+(d.versions.runtimeDependency??'undeclared')],
     ['Core worker · list',JSON.stringify(d.alone)],

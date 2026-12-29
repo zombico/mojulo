@@ -63,7 +63,13 @@ function packages() {
   const built = JSON.parse(node(src,'packages/world-runtime/pack.mjs',temp))
   const worldFiles = unpack(built.archive,join(mods,'@mojulo/world-runtime'))
   const together = list()
-  assert.deepEqual(together,{refs:[]})
+  if(!coreInfo.dependencies['@mojulo/world-runtime']) {
+    assert.equal(alone.runtime.status,'missing')
+    assert.ok(!Object.hasOwn(alone,'refs'))
+  }
+  assert.deepEqual(together.refs,[])
+  assert.equal(together.runtime.available,true)
+  assert.equal(together.runtime.version,built.version)
   node(src,'world/browser/build.mjs',join(temp,'web'),'--no-bell')
   const browser = Object.keys(json(join(temp,'web/player.json')).modules).sort()
   const absentScripts = registry.scripts.filter(s=>!coreFiles.includes('scripts/'+s+'.mjs'))

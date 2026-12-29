@@ -166,7 +166,15 @@ The same npm tarball includes mojulo-world. See the [terminal walkthrough](../pa
 
 The operator's existing Mojulo agent interfaces can use the same saves as Workshop Home. Use Node 24 and a checkout of this branch with control dependencies installed. The new tool is in the game pack (creative install group). It uses the active host's normal registration, telemetry, authorization and write serialization. It does not add a second MCP server.
 
+### Discover the runtime
+
+Use `prime_world` with `{"op":"list"}` first. On success, `refs` lists the saved worlds. `runtime` reports the checkout or package, its version, the agent operations, resident actions and templates. The current world still determines which actions are possible. Studio shows the same runtime version beside the workshop name.
+
+If `runtime.available` is false, `refs` is omitted. Read `runtime.error`. A missing package needs the runtime installed alongside core. Incompatible packages need a matching build. A load failure means initialization failed and the cause needs local diagnosis. See the [candidate kit](../packages/recovery-candidate/README.md) for installation and the cross-process check.
+
 ### Share one save root
+
+Installed commands share `MOJULO_HOME` by default. The CLI form `mojulo-world --studio port inspect` addresses the same name as the agent. Without `--studio`, the CLI takes a directory. Use the same absolute home when launching from different directories. An explicit `SQLITE_PATH` takes precedence over `MOJULO_DATA_DIR` and the home default.
 
 Start the studio and the stdio host with **the same absolute SQLITE_PATH**. Otherwise the development studio and the installed command can default to different databases. The save named port occupies the directory obtained by appending .prime-world/port to that path. Never pass the database path, credentials or server directory as tool arguments.
 

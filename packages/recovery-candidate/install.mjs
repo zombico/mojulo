@@ -4,6 +4,7 @@ import {fileURLToPath} from 'node:url'
 import {execFileSync} from 'node:child_process'
 const here=path.dirname(fileURLToPath(import.meta.url))
 const target=path.join(here,'studio')
+const version='4.0.0-rc.2'
 const registry=process.argv[2]==='--registry'
 if(process.argv.length!==(registry?3:2)) throw Error('Usage: node install.mjs [--registry]')
 if(process.versions.node.split('.')[0]!=='24') throw Error('Use Node.js 24 for this candidate.')
@@ -21,9 +22,18 @@ try{
  execFileSync('npm',['ci','--no-update-notifier','--ignore-scripts','--include=optional','--no-fund','--no-audit','--cache',path.join(stage,'.install-cache'),...(registry?[]:['--offline'])],{cwd:stage,stdio:'inherit',env})
  for(const name of ['mojulo','mojulo-ui','@mojulo/world-runtime']){
   const p=JSON.parse(fs.readFileSync(path.join(stage,'node_modules',name,'package.json'),'utf8'))
-  if(p.version!=='4.0.0-rc.2'||p.name!==name) throw Error('Package mismatch: '+name)
+  if(p.version!==version||p.name!==name) throw Error('Package mismatch: '+name)
  }
  execFileSync(process.execPath,['--input-type=module','-e',"import Database from 'better-sqlite3'; import {version} from '@mojulo/world-runtime'; const db=new Database(':memory:'); db.close(); console.log('Mojulo '+version+' database and runtime ready')"],{cwd:stage,stdio:'inherit',env})
+ // Exercise the installed bridge before making the candidate available.
+ // This child receives an empty root and cannot open an operator's saves.
+ const agent=path.join(stage,'node_modules/mojulo/lib/prime-world/agent.mjs')
+ const probe=JSON.parse(execFileSync(process.execPath,[agent,path.join(stage,'.world-check')],{
+   cwd:stage,env:{PATH:process.env.PATH,HOME:stage},input:'{"op":"list"}',encoding:'utf8',timeout:30000
+ }))
+ if(!probe.runtime?.available || probe.runtime.source!=='package' || probe.runtime.version!==version ||
+    !Array.isArray(probe.refs) || probe.refs.length)
+   throw Error(probe.runtime?.error || 'Installed Prime World worker failed discovery.')
  fs.rmSync(path.join(stage,'.install-cache'),{recursive:true,force:true})
  fs.renameSync(stage,target)
  console.log('Installed. Follow README.md to choose a home and restore or create worlds.')

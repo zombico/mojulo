@@ -38,7 +38,7 @@ textarea{height:380px;margin:12px 0}#view{margin:12px 0}#status{color:#436669}ma
 #bench details{padding:10px}#bench p,#binding{overflow-wrap:anywhere}#bench textarea{height:300px}
 @media(max-width:800px){#bench{grid-template-columns:minmax(0,1fr)}#creator{padding:10px}}
 </style></head><body>
-<nav><a href="/">← Mojulo studio</a><small>World workshop</small></nav>
+<nav><a href="/">← Mojulo studio</a><small id="runtime">World workshop</small></nav>
 <main><h1>Prime World</h1>
 <div class="row"><form id="create" class="row"><input id="name" aria-label="New world name" pattern="[a-z][a-z0-9\-]{0,39}" maxlength="40" required value="harbour">
 <select id="template" aria-label="World template">${templateOptions}</select>
@@ -250,6 +250,7 @@ async function request(cmd,label){
       return
     }
     if(cmd.op==='list'){
+      $('runtime').textContent='World workshop · '+data.runtime.version+' · '+data.runtime.source
       choices('saves',['',...data.refs],'')
       tell('Name a new world or choose a saved world. Each action saves automatically.')
       return
