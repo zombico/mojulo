@@ -53,7 +53,7 @@ if(!vm.SourceTextModule){
     canvas.toDataURL=()=>'data:image/png;base64,test'
     const document={body:{classList:{add(){},remove(){}}},getElementById:id=>nodes[id],
       createElement:()=>({...element(),click(){download=this.download}})}
-    const context=vm.createContext({document,window:{},location:{origin,href},history:{replaceState(){}},
+    const context=vm.createContext({structuredClone,document,window:{},location:{origin,href},history:{replaceState(){}},
       setTimeout:()=>{},clearTimeout:()=>{},confirm:()=>true,Option:function(){},URL,Blob,fetch,atob,TextEncoder,Math,Number,Uint8Array,Uint8ClampedArray,Float32Array})
     const cache=new Map()
     function link(url){

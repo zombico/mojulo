@@ -14,6 +14,8 @@ See [Footfall](FOOTFALL.md) for the terrain-aware frames, contact measurements a
 
 Start with one real-time level. Pilot a Vanguard over a ridge, clear the patrol, stop over the platinum deposit and find the moment the Rhino opens its armour. Return to cover to see the change in course. An 80-second directed version visits the same places.
 
+**1228e timing update.** New builds use [fixed 60 Hz mission steps](../1228e/VERIFICATION.md#the-survey). Keyboard and pointer events carry timestamps. A Visit reopens paused with no held controls. Previously exported HTML keeps its original controller.
+
 ## Start here
 
 From the repository root with Node 24, choose a fresh directory.

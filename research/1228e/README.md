@@ -57,6 +57,10 @@ To check a multi-take screening and import its checkpoint, run `node world/perfo
 
 [Plan a crossing and recheck an earlier note](../../world/GUIDANCE.md). Run `node world/guidance.test.mjs` for action costs, body limits, observation, clocks and stale permissions. A route note never commits a turn on import.
 
+## E06 · Verification and Inheritance
+
+[Choose checks and read the evidence](VERIFICATION.md). Use `node research/1228e/verify.mjs --changed --plan` to preview the route from the checkout.
+
 ## Run the checks
 
 From the repository root with Node 24 and Python 3, no package install required.
@@ -114,9 +118,9 @@ The slower SQLite option materializes every accepted example. The [optional live
 
 [The Survey](survey/calibrate.mjs) replays the live mission to a heavy shell in flight. Delaying boost by 28 steps preserves 100 hull. At 29 steps the pilot has 47 left. The recorded WebGPU and WebGL 2 comparison covers 24 configurations and 72 trajectories on software rendering. The verifier checks the saved readings against a new calibration. It makes no hardware timing claim.
 
-[The timing comparison](survey/clock.mjs) reruns 456 synthetic schedules. With the same press 29.5 steps after launch, sampling once per frame gives 100 hull at 30 Hz and 47 at 60 Hz. Applying the press at the first step starting at or after the event gives 47 on both. Across the tested offsets, three hull decisions diverge with frame sampling and zero with timestamped steps. The live controller is still frame-sampled.
+[The timing comparison](survey/clock.mjs) reruns 456 synthetic schedules. With the same press 29.5 steps after launch, sampling once per frame gives 100 hull at 30 Hz and 47 at 60 Hz. Applying the press at the first step starting at or after the event gives 47 on both. Across the tested offsets, three hull decisions diverge with frame sampling and zero with timestamped steps. The comparison now uses the same input clock as new player builds.
 
-**Open timing issue · E02 and E06.** The live player still needs verification of timestamped controls. Keep simulation time, input event time and drawing independently observable. Include a one-step change, uneven frames, press and release in one frame, a paused visit and late delivery. Verify the in-flight return before carrying a timing promise to [1228f](../../docs/4.0/1228f.md).
+[Check the player in Chromium](VERIFICATION.md#the-survey) for a paused return with a shell in flight, the one-step boundary, uneven frames, a short tap and late delivery. Hardware latency and pilot judgement remain open.
 
 ## The last crossing
 

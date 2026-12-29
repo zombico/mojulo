@@ -29,7 +29,7 @@ try{
   const window={}
   nodes.library.contentWindow={}
   await runInNewContext('(async()=>{'+html.split('<script type="module">')[1].split('</script>')[0]+'})()',
-    {window,document,location:{origin,href},history:{replaceState(){}},confirm:()=>true,
+    {structuredClone,setTimeout:()=>{},clearTimeout:()=>{},window,document,location:{origin,href},history:{replaceState(){}},confirm:()=>true,
       Option:function(){},URL,Blob,fetch:send})
   const click=id=>nodes[id].onclick()
   nodes.name.value='port'
@@ -77,7 +77,9 @@ try{
   const earlier=assembleGreyboxScene(saved().definition.recipes.Quay.manifest)
   assert.ok(earlier.faces.length)
   assert.equal(nodes.creator.hidden,true)
-  await nodes.actions.children.find(b=>b.textContent.startsWith('Learn signals')).onclick()
+  const learn=nodes.actions.children.find(b=>b.textContent.startsWith('Learn signals'))
+  assert.ok(learn,nodes.notice.textContent||nodes.nativeNote.textContent)
+  await learn.onclick()
   const walk=to=>nodes.actions.children.find(b=>b.textContent.startsWith('Walk to '+to))
   await walk('Tower').onclick()
   await walk('Quay').onclick()

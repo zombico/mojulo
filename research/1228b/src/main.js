@@ -3,7 +3,7 @@ const $=id=>document.getElementById(id)
 const heroIntro=recipe.brief
 const hangar=inspection($,()=>mode==='inspect')
 document.title=recipe.title+' • Warlords of Mars'
-let clockLast=performance.now(),lastMove=clockLast,renderLast=0,lastHome=0,homeStill=0,firstBtn,secondBtn,playback=false,stickId=null
+let clockLast=performance.now(),lastMove=clockLast,renderLast=0,lastHome=0,homeStill=0,firstBtn,secondBtn,playback=false
 function sec(x){return Math.floor(x/60)+':'+String(floor(x%60)).padStart(2,'0')}
 function panel(title,caption,kicker,a,fn,b,fn2){
  $('title').textContent=title;$('kicker').textContent=kicker;$('about').textContent=caption
@@ -130,7 +130,7 @@ window.addEventListener('keydown',e=>{
   if(e.code==='ArrowLeft'||e.code==='ArrowRight'){plateDraw(e.code==='ArrowRight'?1:-1);return}
   if(/^Digit[1-4]$/.test(e.code)){lightChoice(Number(e.code.slice(-1))-1);return}
  }
- keys.add(e.code)
+ keyChange(e,true)
  if(e.code==='Escape'){if(mode==='play')pause();else home()}
  if(e.code==='KeyP'){if(mode==='play')pause();else if(mode!=='victory'){soundInit();newRun()}}
  if(e.code==='KeyV'&&['play','home','lost'].includes(mode))switchView()
@@ -141,22 +141,25 @@ window.addEventListener('keydown',e=>{
  if(e.code==='Enter'&&!$('sheet').hidden&&document.activeElement.tagName!=='BUTTON')$('primary').click()
  if(mode==='film'&&['ArrowLeft','ArrowRight'].includes(e.code)){filmTime=clamp(filmTime+(e.code==='ArrowRight'?5:-5),0,79.9);scoreAt(filmTime);frameDraw(filmTime)}
 })
-window.addEventListener('keyup',e=>keys.delete(e.code))
+window.addEventListener('keyup',e=>keyChange(e,false))
 window.addEventListener('blur',()=>{resetKeys();if(mode==='play'&&!paused)pause()})
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&['film','victory','play'].includes(mode)&&!paused)pause()})
 function stick(e){
  const r=$('stick').getBoundingClientRect(),x=e.clientX-r.left-r.width*.5,z=e.clientY-r.top-r.height*.5,d=min(39,r.width*.37),l=max(d,hypot(x,z))
- stickX=x/l;stickY=z/l;$('nub').style.transform='translate('+d*.9*stickX+'px,'+d*.9*stickY+'px)'
+ const stickX=x/l,stickY=z/l;inputEvent(e,{stickX,stickY});$('nub').style.transform='translate('+d*.9*stickX+'px,'+d*.9*stickY+'px)'
 }
 for(const id of ['stick','fire','thrust']){
  let e=$(id)
  e.onpointerdown=ev=>{ev.preventDefault();e.setPointerCapture(ev.pointerId);if(id==='stick'){stickId=ev.pointerId;stick(ev)}
- if(id==='fire')fireHeld=true;if(id==='thrust')keys.add('boost')}
+ if(id!=='stick')inputEvent(ev,{[id==='fire'?'fire':'boost']:true})}
  e.onpointermove=ev=>{if(id==='stick'&&ev.pointerId===stickId)stick(ev)}
- e.onlostpointercapture=()=>{if(id==='stick'){stickId=null;stickX=stickY=0;$('nub').style.transform='none'}if(id==='fire')fireHeld=false;if(id==='thrust')keys.delete('boost')}
+ e.onpointerup=e.onpointercancel=e.onlostpointercapture=ev=>{
+  if(id!=='stick')inputEvent(ev,{[id==='fire'?'fire':'boost']:false})
+  else if(ev.pointerId===stickId){stickId=null;inputEvent(ev,{stickX:0,stickY:0});$('nub').style.transform='none'}
+ }
 }
-stage.onpointerdown=ev=>{if(ev.button===0&&mode==='play'&&!paused&&!touching)fireHeld=true}
-window.addEventListener('pointerup',ev=>{if(!touching&&ev.button===0)fireHeld=false})
+stage.onpointerdown=ev=>{if(ev.button===0&&mode==='play'&&!paused&&!touching)inputEvent(ev,{fire:true})}
+for(const type of ['pointerup','pointercancel'])window.addEventListener(type,ev=>{if(!touching&&(type==='pointercancel'||ev.button===0))inputEvent(ev,{fire:false})})
 function cover(t){
  beginScene(t)
  let n=cam.aspect<1,base=site(5,106,.13)
@@ -186,8 +189,7 @@ function animate(now){
  }else if(mode==='play'){
   if(!paused){
    eyeControls(d)
-   let i=controls(),n=Math.ceil(d*60)
-   for(let j=0;j<n&&mode==='play';j++)update(d/n,i)
+   playFrame(now)
    if(mode==='play'){live();liveSounds()}
   }
  }else if(mode==='inspect'){
@@ -212,7 +214,7 @@ const returned=MojuloVisit.register({
 if(!returned)cover(0)
 window.ready=true
 requestAnimationFrame(animate)
-if(opt.has('verify'))window.probe={run:()=>run,update:(dt,i)=>update(dt,i),draw:live,newRun,mode:()=>mode,controls,shot:direct,home,watch,visible,site,words,ground,pause,
+if(opt.has('verify'))window.probe={run:()=>run,update:(dt,i)=>update(dt,i),draw:live,newRun,mode:()=>mode,controls,timing:inputClock.status,shot:direct,home,watch,visible,site,words,ground,pause,
   light:()=>daylight.index,view:()=>inCab?'cockpit':'chase',eye:()=>cam.position.toArray(),
   lease:()=>({
    fittings:rhino.fittings.map(({e})=>[e.name,...e.position.toArray(),...e.quaternion.toArray()]),

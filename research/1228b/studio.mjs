@@ -8,6 +8,7 @@ import {heightField} from '../../world/height-field.mjs'
 import {staticSun} from '../../world/render/static-sun.mjs'
 import {actors} from './src/prepare.mjs'
 import {createStance} from './src/footing.mjs'
+import {createInputClock} from './src/input.mjs'
 import {createMission} from './src/mission.mjs'
 import {surfaceBudget} from '../../world/render/surface-budget.mjs'
 
@@ -40,7 +41,7 @@ export function build(recipe=original) {
   assets['actors.gz']=actors().toString('base64')
   const layout=read('src/page.htm').replace('<!--LEVEL-->',()=>read('src/interface.txt')+'<!--LEVEL-->')
   return portableLevel({layout,recipe:rules,assets,scripts:[
-    planarRate,twoLinks,composeView,resourceMargin,heightField,staticSun,createMission,surfaceBudget,createStance,
+    planarRate,twoLinks,composeView,resourceMargin,heightField,staticSun,createInputClock,createMission,surfaceBudget,createStance,
     read('src/webgpu.js'),'const nativeMaterials='+JSON.stringify({world:read('src/orbit.wgsl'),resolve:read('src/resolve.wgsl')}),
     ...['hardware' ,'hydra','daylight','light','render','prints','terrain-view','action','flight','play','cockpit','observer','hud','audio','start','inspection','main'].map(id=>read('src/'+id+'.js'))
   ]})

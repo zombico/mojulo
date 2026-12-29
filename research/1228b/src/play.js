@@ -1,8 +1,7 @@
 // Live mission. World events and player position drive the radio, targeting and encounters.
 const touching=navigator.maxTouchPoints>0||matchMedia('(pointer:coarse)').matches;
 let setPanel=()=>{};
-const keys=new Set(),pads=new Map()
-let run=null,mode='home',paused=false,musicOn=true,filmTime=0,homeTime=0,stickX=0,stickY=0,fireHeld=false
+let run=null,mode='home',paused=false,musicOn=true,filmTime=0,homeTime=0
 function newRun(){
  resetKeys();mode='play';paused=false
  run=mission.newRun()
@@ -21,11 +20,38 @@ function update(dt,input){
    if(run.phase===5)scoreAt(58)
  }
 }
-function controls(){
- const p=(navigator.getGamepads?.()||[])[0],b=i=>!!p?.buttons[i]?.pressed,d=i=>Math.abs(p?.axes[i]||0)>.16?p.axes[i]:0
- let k=(x,y)=>Number(keys.has(x)||keys.has(y))
- return {x:clamp(k('KeyD','ArrowRight')-k('KeyA','ArrowLeft')+d(0)+stickX,-1,1),
-  z:clamp(k('KeyS','ArrowDown')-k('KeyW','ArrowUp')+d(1)+stickY,-1,1),fire:k('Space','KeyJ')||b(7)||fireHeld,boost:k('ShiftLeft','ShiftRight')||b(0)||keys.has('boost')}
+const inputClock=createInputClock()
+const gameKeys=new Set(['KeyD','KeyA','KeyW','KeyS','ArrowRight','ArrowLeft','ArrowUp','ArrowDown','KeyJ','Space','ShiftLeft','ShiftRight'])
+let pad={},stickId=null
+function inputEvent(e,patch){
+ if(mode!=='play'||paused)return
+ const ms=e.timeStamp>1e12?e.timeStamp-performance.timeOrigin:e.timeStamp
+ inputClock.record(Number.isFinite(ms)?ms:performance.now(),patch)
+}
+function keyChange(e,on){
+ if(gameKeys.has(e.code))inputEvent(e,{[e.code]:on})
+}
+function pollPad(){
+ const p=navigator.getGamepads?.()[0],axis=i=>Math.abs(p?.axes[i]||0)>.16?p.axes[i]:0
+ const next={padX:axis(0),padZ:axis(1),trigger:!!p?.buttons[7]?.pressed,thrust:!!p?.buttons[0]?.pressed}
+ if(Object.keys(next).some(k=>next[k]!==pad[k]))inputClock.record(performance.now(),next)
+ pad=next
+}
+function mixControls(h){
+ const k=(a,b)=>Number(!!(h[a]||h[b]))
+ return {x:clamp(k('KeyD','ArrowRight')-k('KeyA','ArrowLeft')+(h.padX||0)+(h.stickX||0),-1,1),
+  z:clamp(k('KeyS','ArrowDown')-k('KeyW','ArrowUp')+(h.padZ||0)+(h.stickY||0),-1,1),
+  fire:!!(h.Space||h.KeyJ||h.trigger||h.fire),boost:!!(h.ShiftLeft||h.ShiftRight||h.thrust||h.boost)}
+}
+let sampled=mixControls({})
+function controls(){return {...sampled}}
+function playFrame(now){
+ pollPad()
+ inputClock.advance(now,(dt,h)=>{
+  sampled=mixControls(h)
+  update(dt,sampled)
+  return mode==='play'
+ })
 }
 // Let the camera see a bracing frame through a foreground relay. The relay
 // remains solid and the pilot still has to steer round its base.
@@ -78,4 +104,8 @@ function live(){
  if(!paused)instruments()
  else {ctx.resetTransform();ctx.clearRect(0,0,hud.width,hud.height)}
 }
-function resetKeys(){clearGaze();keys.clear();fireHeld=false;stickX=stickY=0;pads.clear()}
+function resetKeys(){
+ clearGaze();stickId=null;pad={};sampled=mixControls({})
+ document.getElementById('nub').style.transform='none'
+ inputClock.reset(performance.now())
+}

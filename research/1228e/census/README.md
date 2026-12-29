@@ -40,7 +40,7 @@ Keep `create_character` and `update_character` responsible for editable identity
 | E03E | Science, engineering and robotics | Use [paired observations](../../../world/INSTRUMENTS.md) to replay registered models and compare matched inputs. The record preserves units, assumptions and sensor readings. |
 | E04 | Manifestation and Virtual GPU | [Save a resident view](../../../world/MANIFESTATIONS.md) and verify the same scene and player information across local detail budgets. |
 | E05 | Stand, Star Platinum and MAHORAGA | [Preview a route](../../../world/GUIDANCE.md), check an earlier diagnosis and authorize one current step. Each turn or edit invalidates the previous execution request. |
-| E06 | Package tests, world tests and Engineering 01–04 | Distinguish saved observations from live checks. Survey still samples live input per frame. Carry this limitation through verification. |
+| E06 | Package tests, world tests and Engineering 01–04 | [Route verification](../VERIFICATION.md) through existing runners. Separate saved readings from new checks. Verify the Survey input clock through a paused Visit. |
 | E07 | Exports and recovery | Name the next supported action for each recipe, checkpoint, playable HTML, Visit, model, desktop project and private backup. |
 | E08 | Preservation and removal | Keep the Cascade, PCB integration and rendering research inputs shipped by the runtime. Trace build inputs and consumers before retiring copied files. |
 | E09 | Installed candidate and adapters | Verify installation, recovery and available tools per host before the [1228f](../../../docs/4.0/1228f.md) handoff. |
