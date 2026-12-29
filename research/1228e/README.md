@@ -1,0 +1,74 @@
+# 1228e · Engineering and Exports
+
+A creator should be able to close a project while something is still in motion, give it to somebody else and trust what happens next. Start with [Westward Harbour](#export-westward-harbour). Offer duty to the West keeper. Save **before** they accept.
+
+The [1228e thesis](../../docs/4.0/1228e.md) asks which parts of a studio a creator can leave behind. These checks start from the 1228d1 preservation merge at `16ac878e7cb12fa65fefeb0c7186e7ed12a9dbe4`. They bring Engineering 01–04 into the checkout alongside the [D1 crossing](#the-last-crossing). They do not publish a package or deploy a site.
+
+## Run the checks
+
+From the repository root with Node 24 and Python 3, no package install required.
+
+```sh
+node docs/4.0/check.mjs --1228e
+node docs/4.0/check.mjs --1228d1
+```
+
+The first command runs fresh model comparisons, the crossing in a clean folder, Survey calibration and input timing, both Harbour builds and an offline player under Node VM modules. It also checks saved Adapt sessions and historical renderer observations. Those records do not constitute new participant or GPU runs. Temporary builds and saves are removed.
+
+## Export Westward Harbour
+
+Choose a new destination. The builder uses the current browser runtime, Harbour constitution, standalone serializer and desktop shell generator. It substitutes the study's illustrated client. The desk rules now travel in the normal checkpoint module. No source rewriting or generated table is needed.
+
+```sh
+node research/1228e/harbour/build.mjs ../westward
+```
+
+- Open `../westward/web/estuary/index.html` directly. For GitHub Pages, put the contents of the estuary directory at the intended site path, including the dotfile, notices and recipe.
+- The Electron source is in `../westward/desktop`. Run `npm install` there, then `npm start` on a graphical desktop. The manifest targets Electron 44. The source output requires a runtime, and provides no signed installer.
+- The two targets carry byte-identical HTML in a single build. A new build starts a new save identity. Local autosave depends on browser storage, profile and origin. Take a playable copy or a JSON checkpoint to move between machines.
+
+Walk to the Tower before training and check that the refusal costs nothing. Learn signals from Ren, walk to the Tower, learn dispatch from Bea and go to the Desk. Offer the watch to West. Save both formats. Reopen and accept, record Ren's report, send water west, then walk to the Tower and return.
+
+| Moment | Turn | Gas left | Duty | Pending | Water | Ren's report |
+| --- | ---: | ---: | --- | --- | --- | --- |
+| Offer and reopen | 5 | 19 | East | West | East | Clear |
+| Accept | 6 | 18 | West | None | East | Clear |
+| Report | 7 | 17 | West | None | East | Filed |
+| Change flow | 8 | 16 | West | None | West | Clear |
+| Return | 10 | 14 | West | None | West | Clear |
+
+### Engineering 03 · Which histories can travel?
+
+The old portable reader admitted a completed transfer on river revision 1. An offer and acceptance take two actions. Native import already rejected that save. [The shared reader](../../world/checkpoint.mjs) now derives possible public desk states from the actual river transitions, lazily through the requested revision. It caches only the reachable projections. Native and newly exported players check the same rule.
+
+[The test](harbour/check.mjs) independently enumerates turn, offer, accept and report effects. Across the six-revision model, 260 of 504 candidate desk states can occur. This establishes reachability of the desk fields at that revision. It cannot reconstruct the full history of an individual player. Already distributed HTML retains its old code.
+
+```sh
+node --experimental-vm-modules research/1228e/harbour/check.mjs --sqlite
+node world/browser/test.mjs
+node world/browser/standalone.test.mjs
+```
+
+The slower SQLite option materializes every accepted example. The [optional live check](harbour/browser.mjs) uses Playwright and Chromium. Set CHROME to the executable if required, then run `node research/1228e/harbour/browser.mjs`. It exercises a local subpath, real downloads, reload, an edited save and a narrow offline window without storage. Running the Electron window and checking a deployed host remain separate. This builder demonstrates one playable export. The general export_game command is unchanged.
+
+## Engineering 01 and 02 · What may change?
+
+[Controls](controls.mjs) checks hydro views, the limit on inferring current from glow, a rim preview and the planted feet of Ren in Groundfall. At the passing pose the hip midpoint moves 97.03 mm while the tracked feet agree. The contour example pays in polygon sides.
+
+[Adapt](adapt/check.mjs) checks the earlier recorded encounters against an action budget. A new import can retain the last fit while the permission to use it has expired. In the matched handoff, the three successors with a spent grant consulted, and the six with renewed or standing permission acted. The [candidate guard](adapt/guard.mjs) checks the current reading, scope, usage, verification cost and reserve. The caller still owns the grant ledger. This research does not install a permission service.
+
+## Engineering 04 · What does a change of machine cost?
+
+[The Survey](survey/calibrate.mjs) replays the live mission to a heavy shell in flight. Delaying boost by 28 steps preserves 100 hull. At 29 steps the pilot has 47 left. The recorded WebGPU and WebGL 2 comparison covers 24 configurations and 72 trajectories on software rendering. The verifier checks the saved readings against a new calibration. It makes no hardware timing claim.
+
+[The timing comparison](survey/clock.mjs) reruns 456 synthetic schedules. With the same press 29.5 steps after launch, sampling once per frame gives 100 hull at 30 Hz and 47 at 60 Hz. Applying the press at the first step starting at or after the event gives 47 on both. Across the tested offsets, three hull decisions diverge with frame sampling and zero with timestamped steps. The live controller is still frame-sampled.
+
+**Next · Engineering 05 × ZAWARUDO.** Exercise timestamped controls in the real player. Keep simulation time, input event time and drawing independently observable. Include a one-step change, uneven frames, press and release in one frame, a paused visit and late delivery. Verify the in-flight return before carrying a timing promise to [1228f](../../docs/4.0/1228f.md).
+
+## The last crossing
+
+```sh
+node research/1228e/crossing/pack.mjs ../crossing
+```
+
+Give only the new folder to a fresh investigator. Start with Brief.md and an eight-call budget including replays. Record the choices, calls and any additional help separately. The isolated command shares the bridge instrument with Science Studio. It checks that Lock and Shore use the same mass and position. A pair of individually reproducible observations can otherwise describe two different loads. The model is an idealized game inspection. The automated check leaves blind successor performance open.

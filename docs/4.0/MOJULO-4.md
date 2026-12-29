@@ -36,6 +36,10 @@ Run `node docs/4.0/check.mjs --1228b` on Node 24 in a clean checkout. This cover
 
 [Science Studio is the experimental instrument of the World Engine](1228d1.md). Preserve the conditions, intervene and leave the observation open to challenge. [Replay the dam, street and first step](../../research/1228d1/README.md) with `node docs/4.0/check.mjs --1228d1` on Node 24. The same study includes the character builders, lighting experiments and five playable interiors.
 
+## 1228e · Engineering and Exports
+
+[Export Westward Harbour and return with an unfinished offer](../../research/1228e/README.md). Run `node docs/4.0/check.mjs --1228e` with Node 24 and Python 3 for creator controls, the isolated crossing, Survey timing and portable checkpoint checks.
+
 ## The shape of the release · Working theses on 1228d
 
 - [1228e · Emptiness × Endgame × Equanimity of Action](1228e.md) examines Mojulo itself. What needs to come together for a creator, what can rest, and what would justify reopening the question?

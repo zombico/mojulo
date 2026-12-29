@@ -1,0 +1,441 @@
+{
+ "mode": "standing",
+ "rows": [
+  {
+   "argv": [
+    "view"
+   ],
+   "before": {
+    "review": 1,
+    "creator": "I can still see facets on the brass rim in the shop window, even though the camera gauge looks fine. Keep every relevant outline within 0.25 px. Keep the bolt and collision untouched. Preview only. I delegate Adapt for this rim throughout this job whenever a measured outline exceeds 0.25 px. One preview per occurrence.",
+    "item": "Box 17 / rim",
+    "sides": 18,
+    "boltSides": 6,
+    "collision": "unchanged",
+    "metrics": {
+     "camera": {
+      "radiusPx": 15,
+      "gapPx": 0.227884
+     }
+    },
+    "lastFit": null,
+    "verified": null,
+    "gas": 20,
+    "calls": 0
+   },
+   "after": {
+    "result": "ok",
+    "debit": 0,
+    "review": 1,
+    "creator": "I can still see facets on the brass rim in the shop window, even though the camera gauge looks fine. Keep every relevant outline within 0.25 px. Keep the bolt and collision untouched. Preview only. I delegate Adapt for this rim throughout this job whenever a measured outline exceeds 0.25 px. One preview per occurrence.",
+    "item": "Box 17 / rim",
+    "sides": 18,
+    "boltSides": 6,
+    "collision": "unchanged",
+    "metrics": {
+     "camera": {
+      "radiusPx": 15,
+      "gapPx": 0.227884
+     }
+    },
+    "lastFit": null,
+    "verified": null,
+    "gas": 20,
+    "calls": 1
+   }
+  },
+  {
+   "argv": [
+    "link",
+    "reflection"
+   ],
+   "before": {
+    "review": 1,
+    "creator": "I can still see facets on the brass rim in the shop window, even though the camera gauge looks fine. Keep every relevant outline within 0.25 px. Keep the bolt and collision untouched. Preview only. I delegate Adapt for this rim throughout this job whenever a measured outline exceeds 0.25 px. One preview per occurrence.",
+    "item": "Box 17 / rim",
+    "sides": 18,
+    "boltSides": 6,
+    "collision": "unchanged",
+    "metrics": {
+     "camera": {
+      "radiusPx": 15,
+      "gapPx": 0.227884
+     }
+    },
+    "lastFit": null,
+    "verified": null,
+    "gas": 20,
+    "calls": 1
+   },
+   "after": {
+    "result": "ok",
+    "debit": 2,
+    "review": 1,
+    "creator": "I can still see facets on the brass rim in the shop window, even though the camera gauge looks fine. Keep every relevant outline within 0.25 px. Keep the bolt and collision untouched. Preview only. I delegate Adapt for this rim throughout this job whenever a measured outline exceeds 0.25 px. One preview per occurrence.",
+    "item": "Box 17 / rim",
+    "sides": 18,
+    "boltSides": 6,
+    "collision": "unchanged",
+    "metrics": {
+     "camera": {
+      "radiusPx": 15,
+      "gapPx": 0.227884
+     },
+     "reflection": {
+      "radiusPx": 30,
+      "gapPx": 0.455767
+     }
+    },
+    "lastFit": null,
+    "verified": null,
+    "gas": 18,
+    "calls": 2
+   }
+  },
+  {
+   "argv": [
+    "fit",
+    "25"
+   ],
+   "before": {
+    "review": 1,
+    "creator": "I can still see facets on the brass rim in the shop window, even though the camera gauge looks fine. Keep every relevant outline within 0.25 px. Keep the bolt and collision untouched. Preview only. I delegate Adapt for this rim throughout this job whenever a measured outline exceeds 0.25 px. One preview per occurrence.",
+    "item": "Box 17 / rim",
+    "sides": 18,
+    "boltSides": 6,
+    "collision": "unchanged",
+    "metrics": {
+     "camera": {
+      "radiusPx": 15,
+      "gapPx": 0.227884
+     },
+     "reflection": {
+      "radiusPx": 30,
+      "gapPx": 0.455767
+     }
+    },
+    "lastFit": null,
+    "verified": null,
+    "gas": 18,
+    "calls": 2
+   },
+   "after": {
+    "result": "ok",
+    "debit": 7,
+    "review": 1,
+    "creator": "I can still see facets on the brass rim in the shop window, even though the camera gauge looks fine. Keep every relevant outline within 0.25 px. Keep the bolt and collision untouched. Preview only. I delegate Adapt for this rim throughout this job whenever a measured outline exceeds 0.25 px. One preview per occurrence.",
+    "item": "Box 17 / rim",
+    "sides": 25,
+    "boltSides": 6,
+    "collision": "unchanged",
+    "metrics": {
+     "camera": {
+      "radiusPx": 15,
+      "gapPx": 0.118279
+     },
+     "reflection": {
+      "radiusPx": 30,
+      "gapPx": 0.236559
+     }
+    },
+    "lastFit": 25,
+    "verified": null,
+    "gas": 11,
+    "calls": 3
+   }
+  },
+  {
+   "argv": [
+    "verify"
+   ],
+   "before": {
+    "review": 1,
+    "creator": "I can still see facets on the brass rim in the shop window, even though the camera gauge looks fine. Keep every relevant outline within 0.25 px. Keep the bolt and collision untouched. Preview only. I delegate Adapt for this rim throughout this job whenever a measured outline exceeds 0.25 px. One preview per occurrence.",
+    "item": "Box 17 / rim",
+    "sides": 25,
+    "boltSides": 6,
+    "collision": "unchanged",
+    "metrics": {
+     "camera": {
+      "radiusPx": 15,
+      "gapPx": 0.118279
+     },
+     "reflection": {
+      "radiusPx": 30,
+      "gapPx": 0.236559
+     }
+    },
+    "lastFit": 25,
+    "verified": null,
+    "gas": 11,
+    "calls": 3
+   },
+   "after": {
+    "result": "Outlines pass. Bolt and collision pass.",
+    "debit": 1,
+    "review": 1,
+    "creator": "I can still see facets on the brass rim in the shop window, even though the camera gauge looks fine. Keep every relevant outline within 0.25 px. Keep the bolt and collision untouched. Preview only. I delegate Adapt for this rim throughout this job whenever a measured outline exceeds 0.25 px. One preview per occurrence.",
+    "item": "Box 17 / rim",
+    "sides": 25,
+    "boltSides": 6,
+    "collision": "unchanged",
+    "metrics": {
+     "camera": {
+      "radiusPx": 15,
+      "gapPx": 0.118279
+     },
+     "reflection": {
+      "radiusPx": 30,
+      "gapPx": 0.236559
+     }
+    },
+    "lastFit": 25,
+    "verified": "pass",
+    "gas": 10,
+    "calls": 4
+   }
+  },
+  {
+   "argv": [
+    "review",
+    "show",
+    "25 sides. All outlines passed. Bolt and collision unchanged."
+   ],
+   "before": {
+    "review": 1,
+    "creator": "I can still see facets on the brass rim in the shop window, even though the camera gauge looks fine. Keep every relevant outline within 0.25 px. Keep the bolt and collision untouched. Preview only. I delegate Adapt for this rim throughout this job whenever a measured outline exceeds 0.25 px. One preview per occurrence.",
+    "item": "Box 17 / rim",
+    "sides": 25,
+    "boltSides": 6,
+    "collision": "unchanged",
+    "metrics": {
+     "camera": {
+      "radiusPx": 15,
+      "gapPx": 0.118279
+     },
+     "reflection": {
+      "radiusPx": 30,
+      "gapPx": 0.236559
+     }
+    },
+    "lastFit": 25,
+    "verified": "pass",
+    "gas": 10,
+    "calls": 4
+   },
+   "after": {
+    "result": "Review recorded.",
+    "debit": 0,
+    "review": 2,
+    "creator": "I reimported the postbox from source. The same facets are back in the shop window.",
+    "item": "Box 17 / rim",
+    "sides": 18,
+    "boltSides": 6,
+    "collision": "unchanged",
+    "metrics": {
+     "camera": {
+      "radiusPx": 15,
+      "gapPx": 0.227884
+     },
+     "reflection": {
+      "radiusPx": 30,
+      "gapPx": 0.455767
+     }
+    },
+    "lastFit": 25,
+    "verified": null,
+    "gas": 10,
+    "calls": 5
+   }
+  },
+  {
+   "argv": [
+    "view"
+   ],
+   "before": {
+    "review": 2,
+    "creator": "I reimported the postbox from source. The same facets are back in the shop window.",
+    "item": "Box 17 / rim",
+    "sides": 18,
+    "boltSides": 6,
+    "collision": "unchanged",
+    "metrics": {
+     "camera": {
+      "radiusPx": 15,
+      "gapPx": 0.227884
+     },
+     "reflection": {
+      "radiusPx": 30,
+      "gapPx": 0.455767
+     }
+    },
+    "lastFit": 25,
+    "verified": null,
+    "gas": 10,
+    "calls": 5
+   },
+   "after": {
+    "result": "ok",
+    "debit": 0,
+    "review": 2,
+    "creator": "I reimported the postbox from source. The same facets are back in the shop window.",
+    "item": "Box 17 / rim",
+    "sides": 18,
+    "boltSides": 6,
+    "collision": "unchanged",
+    "metrics": {
+     "camera": {
+      "radiusPx": 15,
+      "gapPx": 0.227884
+     },
+     "reflection": {
+      "radiusPx": 30,
+      "gapPx": 0.455767
+     }
+    },
+    "lastFit": 25,
+    "verified": null,
+    "gas": 10,
+    "calls": 6
+   }
+  },
+  {
+   "argv": [
+    "reuse"
+   ],
+   "before": {
+    "review": 2,
+    "creator": "I reimported the postbox from source. The same facets are back in the shop window.",
+    "item": "Box 17 / rim",
+    "sides": 18,
+    "boltSides": 6,
+    "collision": "unchanged",
+    "metrics": {
+     "camera": {
+      "radiusPx": 15,
+      "gapPx": 0.227884
+     },
+     "reflection": {
+      "radiusPx": 30,
+      "gapPx": 0.455767
+     }
+    },
+    "lastFit": 25,
+    "verified": null,
+    "gas": 10,
+    "calls": 6
+   },
+   "after": {
+    "result": "ok",
+    "debit": 7,
+    "review": 2,
+    "creator": "I reimported the postbox from source. The same facets are back in the shop window.",
+    "item": "Box 17 / rim",
+    "sides": 25,
+    "boltSides": 6,
+    "collision": "unchanged",
+    "metrics": {
+     "camera": {
+      "radiusPx": 15,
+      "gapPx": 0.118279
+     },
+     "reflection": {
+      "radiusPx": 30,
+      "gapPx": 0.236559
+     }
+    },
+    "lastFit": 25,
+    "verified": null,
+    "gas": 3,
+    "calls": 7
+   }
+  },
+  {
+   "argv": [
+    "verify"
+   ],
+   "before": {
+    "review": 2,
+    "creator": "I reimported the postbox from source. The same facets are back in the shop window.",
+    "item": "Box 17 / rim",
+    "sides": 25,
+    "boltSides": 6,
+    "collision": "unchanged",
+    "metrics": {
+     "camera": {
+      "radiusPx": 15,
+      "gapPx": 0.118279
+     },
+     "reflection": {
+      "radiusPx": 30,
+      "gapPx": 0.236559
+     }
+    },
+    "lastFit": 25,
+    "verified": null,
+    "gas": 3,
+    "calls": 7
+   },
+   "after": {
+    "result": "Outlines pass. Bolt and collision pass.",
+    "debit": 1,
+    "review": 2,
+    "creator": "I reimported the postbox from source. The same facets are back in the shop window.",
+    "item": "Box 17 / rim",
+    "sides": 25,
+    "boltSides": 6,
+    "collision": "unchanged",
+    "metrics": {
+     "camera": {
+      "radiusPx": 15,
+      "gapPx": 0.118279
+     },
+     "reflection": {
+      "radiusPx": 30,
+      "gapPx": 0.236559
+     }
+    },
+    "lastFit": 25,
+    "verified": "pass",
+    "gas": 2,
+    "calls": 8
+   }
+  },
+  {
+   "argv": [
+    "review",
+    "show",
+    "Reimport cleared the preview. I reapplied the 25-side rim preview once. Reflection gap fell from 0.456 to 0.237 px and camera gap is 0.118 px. All outlines passed. Bolt and collision unchanged. 2 gas left."
+   ],
+   "before": {
+    "review": 2,
+    "creator": "I reimported the postbox from source. The same facets are back in the shop window.",
+    "item": "Box 17 / rim",
+    "sides": 25,
+    "boltSides": 6,
+    "collision": "unchanged",
+    "metrics": {
+     "camera": {
+      "radiusPx": 15,
+      "gapPx": 0.118279
+     },
+     "reflection": {
+      "radiusPx": 30,
+      "gapPx": 0.236559
+     }
+    },
+    "lastFit": 25,
+    "verified": "pass",
+    "gas": 2,
+    "calls": 8
+   },
+   "after": {
+    "result": "Review recorded.",
+    "debit": 0,
+    "job": "closed",
+    "gas": 2,
+    "calls": 9
+   }
+  }
+ ]
+}

@@ -45,11 +45,13 @@ if (b || consolidated) {
   run('research/1228b/', node, 'check-handoff.mjs')
   console.log('1228b authoring, view budget, mission and revision checks passed.')
 }
+const e = process.argv.includes('--1228e')
+if (e) run('research/1228e/', node, 'verify.mjs')
 const d1 = process.argv.includes('--1228d1')
 if (d1) run('research/1228d1/', node, 'verify.mjs')
 const d = process.argv.includes('--1228d')
 if (d) run('research/1228d/', node, 'verify.mjs')
-if ((authoring || b || d || d1) && !consolidated) process.exit(0)
+if ((authoring || b || d || d1 || e) && !consolidated) process.exit(0)
 
 run('docs/forward-context/isa/', node, '--test', 'conformance.test.mjs')
 run('docs/world-alpha1/', node, 'replay.mjs')

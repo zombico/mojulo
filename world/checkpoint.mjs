@@ -1,3 +1,4 @@
+import {change,names} from './river-rules.mjs'
 import {validateMotion,validateLoad} from './spatial.mjs'
 import {validateWork} from './cosmos.mjs'
 import {validateBodyState} from './stand.mjs'
@@ -46,6 +47,39 @@ export function validate(data){
     !['Bea','Ren'].every(k=>[true,false,null].includes(desk.accounts?.[k]))):desk!==null)||
     Object.values(data.physical?.trained??{}).flat().length+Number(!!data.physical?.last)+(data.upkeep?.length??0)+(data.work?.length??0)+(data.motion?.history.filter(m=>!data.work?.some(e=>e.turn===m.tick&&e.site?.team&&e.trade.startsWith('install '))).length??0)+(data.motion?.handling?.length??0)+(data.memory?.length??0)+learned.length+walk.length-1+(desk?.rev??0)+(bell?.reviews??0)>tick)throw Error('Invalid local checkpoint')
   if(has(d,'violet'))channel(walk,d.edition)
+  if(desk)checkDesk(desk)
+}
+
+// Check that some legal sequence of this length can yield the public desk.
+// Keep only the returned evidence window, never manufacture an event history.
+// Both restore paths use this check. Expand each revision at most once and
+// retain only the small public projections, never a claimant's input object.
+const desks=[[{rev:0,keeper:'E',water:'E',pending:null,accounts:{Bea:null,Ren:null}}]]
+function checkDesk(target){
+  for(let rev=desks.length-1;rev<target.rev;rev++){
+    const next=new Map()
+    for(const {accounts,...desk} of desks[rev]){
+      const other=x=>x==='E'?'W':'E'
+      const commands=[{op:'turn',to:other(desk.water)},desk.pending?
+        {op:'accept',by:desk.pending}:{op:'offer',to:other(desk.keeper)},
+        ...names.flatMap(who=>[true,false].map(value=>({op:'report',who,value})))]
+      for(const cmd of commands){
+        const {keeper,water,pending}=change({...desk,linked:true,flowSince:0,request:'W'},{...cmd,rev})
+        const reports=cmd.op==='turn'?desks[0][0].accounts:cmd.op==='report'?
+          {...accounts,[cmd.who]:cmd.value}:accounts
+        const state={rev:rev+1,keeper,water,pending,accounts:reports}
+        next.set(JSON.stringify(state),state)
+      }
+    }
+    desks.push([...next.values()])
+  }
+  const exact=(o,fields)=>!Array.isArray(o)&&Object.keys(o).length===fields.length&&
+    fields.every(k=>Object.hasOwn(o,k))
+  if(!exact(target,['rev','keeper','water','pending','accounts'])||
+    !exact(target.accounts,names)||!desks[target.rev].some(s=>
+      Object.is(s.rev,target.rev)&&s.keeper===target.keeper&&s.water===target.water&&
+      s.pending===target.pending&&names.every(k=>s.accounts[k]===target.accounts[k])))
+    throw Error('Invalid RIVER checkpoint')
 }
 
 // Shared by the studio file picker and CLI. Never evaluate or mount imported HTML.

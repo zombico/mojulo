@@ -1,0 +1,362 @@
+[
+ {
+  "generation": 0,
+  "view": {
+   "api": "WebGPU",
+   "cap": 72,
+   "width": 960,
+   "dimensions": [
+    960,
+    540
+   ],
+   "instrument": [
+    960,
+    540
+   ],
+   "cue": "SHIFT   /   BOOST SIDEWAYS",
+   "readout": "Boost sideways  \u00b7  0.94 s",
+   "hud": "019aed5358819997341ecf5f84214ad5f1e870b411a6e90b729e568803398339",
+   "checkpoint": "29e43fb91088fba884177dc064e6e58a0aaab55d1722503a3bc892df2578906d",
+   "plan": {
+    "limit": 72,
+    "spent": 14,
+    "base": 0,
+    "shaded": 0,
+    "fine": 5,
+    "frames": [
+     {
+      "id": 0,
+      "pixels": 211,
+      "mode": 2
+     },
+     {
+      "id": 1,
+      "pixels": 0,
+      "mode": 0
+     },
+     {
+      "id": 2,
+      "pixels": 114,
+      "mode": 2
+     },
+     {
+      "id": "gnat1",
+      "pixels": 0,
+      "mode": 0
+     }
+    ],
+    "hardware": 4,
+    "prints": 4,
+    "hidden": 28,
+    "fixed": 3,
+    "triangles": 65536
+   },
+   "stats": {
+    "api": "WebGPU",
+    "adapter": "swiftshader",
+    "software": true,
+    "frames": 3,
+    "depth": 8,
+    "triangles": 386741,
+    "cabins": 0,
+    "draws": 197,
+    "faults": []
+   }
+  },
+  "runs": [],
+  "bytes": 12156698
+ },
+ {
+  "generation": 1,
+  "view": {
+   "api": "WebGL 2",
+   "cap": 0,
+   "width": 480,
+   "dimensions": [
+    480,
+    270
+   ],
+   "instrument": [
+    960,
+    540
+   ],
+   "cue": "SHIFT   /   BOOST SIDEWAYS",
+   "readout": "Boost sideways  \u00b7  0.94 s",
+   "hud": "019aed5358819997341ecf5f84214ad5f1e870b411a6e90b729e568803398339",
+   "checkpoint": "29e43fb91088fba884177dc064e6e58a0aaab55d1722503a3bc892df2578906d",
+   "plan": {
+    "limit": 0,
+    "spent": 0,
+    "base": 5,
+    "shaded": 0,
+    "fine": 0,
+    "frames": [
+     {
+      "id": 0,
+      "pixels": 211,
+      "mode": 0
+     },
+     {
+      "id": 1,
+      "pixels": 0,
+      "mode": 0
+     },
+     {
+      "id": 2,
+      "pixels": 114,
+      "mode": 0
+     },
+     {
+      "id": "gnat1",
+      "pixels": 0,
+      "mode": 0
+     }
+    ],
+    "hardware": 0,
+    "prints": 4,
+    "hidden": 28,
+    "fixed": 3,
+    "triangles": 30656
+   },
+   "stats": null
+  },
+  "runs": [
+   {
+    "delay": 28,
+    "journey": "3cd54e8d03281d195d42c6dd6a42995ba5179abeb52bef0798abbb7369a79564",
+    "hull": 100,
+    "views": [
+     [
+      12,
+      960,
+      72,
+      14,
+      65536
+     ],
+     [
+      28,
+      480,
+      0,
+      0,
+      30656
+     ],
+     [
+      29,
+      960,
+      26,
+      14,
+      65536
+     ],
+     [
+      44,
+      720,
+      6,
+      6,
+      31872
+     ],
+     [
+      57,
+      480,
+      0,
+      0,
+      30656
+     ]
+    ]
+   },
+   {
+    "delay": 29,
+    "journey": "a94aa827bec393354d0019a3fb2d24a029c3b8c09df4e57a7662fd87ef14a4c3",
+    "hull": 47,
+    "views": [
+     [
+      12,
+      960,
+      72,
+      14,
+      65536
+     ],
+     [
+      28,
+      480,
+      0,
+      0,
+      30656
+     ],
+     [
+      29,
+      960,
+      26,
+      14,
+      65536
+     ],
+     [
+      44,
+      720,
+      6,
+      6,
+      31872
+     ],
+     [
+      57,
+      480,
+      0,
+      0,
+      31872
+     ]
+    ]
+   }
+  ],
+  "bytes": 12156698
+ },
+ {
+  "generation": 2,
+  "view": {
+   "api": "WebGPU",
+   "cap": 6,
+   "width": 720,
+   "dimensions": [
+    720,
+    405
+   ],
+   "instrument": [
+    960,
+    540
+   ],
+   "cue": "SHIFT   /   BOOST SIDEWAYS",
+   "readout": "Boost sideways  \u00b7  0.94 s",
+   "hud": "019aed5358819997341ecf5f84214ad5f1e870b411a6e90b729e568803398339",
+   "checkpoint": "29e43fb91088fba884177dc064e6e58a0aaab55d1722503a3bc892df2578906d",
+   "plan": {
+    "limit": 6,
+    "spent": 6,
+    "base": 2,
+    "shaded": 3,
+    "fine": 0,
+    "frames": [
+     {
+      "id": 0,
+      "pixels": 211,
+      "mode": 2
+     },
+     {
+      "id": 1,
+      "pixels": 0,
+      "mode": 0
+     },
+     {
+      "id": 2,
+      "pixels": 114,
+      "mode": 1
+     },
+     {
+      "id": "gnat1",
+      "pixels": 0,
+      "mode": 0
+     }
+    ],
+    "hardware": 3,
+    "prints": 4,
+    "hidden": 28,
+    "fixed": 3,
+    "triangles": 30656
+   },
+   "stats": {
+    "api": "WebGPU",
+    "adapter": "swiftshader",
+    "software": true,
+    "frames": 4,
+    "depth": 10,
+    "triangles": 330571,
+    "cabins": 0,
+    "draws": 197,
+    "faults": []
+   }
+  },
+  "runs": [
+   {
+    "delay": 28,
+    "journey": "3cd54e8d03281d195d42c6dd6a42995ba5179abeb52bef0798abbb7369a79564",
+    "hull": 100,
+    "views": [
+     [
+      12,
+      960,
+      72,
+      14,
+      65536
+     ],
+     [
+      28,
+      480,
+      0,
+      0,
+      30656
+     ],
+     [
+      29,
+      960,
+      26,
+      14,
+      65536
+     ],
+     [
+      44,
+      720,
+      6,
+      6,
+      31872
+     ],
+     [
+      57,
+      480,
+      0,
+      0,
+      30656
+     ]
+    ]
+   },
+   {
+    "delay": 29,
+    "journey": "a94aa827bec393354d0019a3fb2d24a029c3b8c09df4e57a7662fd87ef14a4c3",
+    "hull": 47,
+    "views": [
+     [
+      12,
+      960,
+      72,
+      14,
+      65536
+     ],
+     [
+      28,
+      480,
+      0,
+      0,
+      30656
+     ],
+     [
+      29,
+      960,
+      26,
+      14,
+      65536
+     ],
+     [
+      44,
+      720,
+      6,
+      6,
+      31872
+     ],
+     [
+      57,
+      480,
+      0,
+      0,
+      31872
+     ]
+    ]
+   }
+  ]
+ }
+]

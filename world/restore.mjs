@@ -7,7 +7,7 @@ import {isDeepStrictEqual} from 'node:util'
 import {createWorld,openWorld} from './index.mjs'
 import {bridge,checkpoint} from './host.mjs'
 import {validate,readCheckpoint} from './checkpoint.mjs'
-import {riverKey,rules,names,change} from './river-rules.mjs'
+import {riverKey,rules,names} from './river-rules.mjs'
 import {openSessionMemory} from '../control/lib/world/session-memory.js'
 import {machine} from '../docs/pcb-04/engine.mjs'
 
@@ -16,30 +16,6 @@ function withDB(path,fn){
   try{return fn(db)}finally{db.close()}
 }
 
-// Check that some legal sequence of this length can yield the public desk.
-// Keep only the returned evidence window, never manufacture an event history.
-function checkDesk(target){
-  const initial={rev:0,keeper:'E',water:'E',pending:null,accounts:{Bea:null,Ren:null}}
-  let states=[initial]
-  for(let rev=0;rev<target.rev;rev++){
-    const next=new Map()
-    for(const {accounts,...desk} of states){
-      const other=x=>x==='E'?'W':'E'
-      const commands=[{op:'turn',to:other(desk.water)},desk.pending?
-        {op:'accept',by:desk.pending}:{op:'offer',to:other(desk.keeper)},
-        ...names.flatMap(who=>[true,false].map(value=>({op:'report',who,value})))]
-      for(const cmd of commands){
-        const {keeper,water,pending}=change({...desk,linked:true,flowSince:0,request:'W'},{...cmd,rev})
-        const reports=cmd.op==='turn'?initial.accounts:cmd.op==='report'?
-          {...accounts,[cmd.who]:cmd.value}:accounts
-        const state={rev:rev+1,keeper,water,pending,accounts:reports}
-        next.set(JSON.stringify(state),state)
-      }
-    }
-    states=[...next.values()]
-  }
-  if(!states.some(s=>isDeepStrictEqual(s,target)))throw Error('Invalid RIVER checkpoint')
-}
 function restoreDesk(db,{accounts,...state}){
   const desk={...state,request:'W',linked:true,flowSince:state.rev}
   const {trace}=machine(rules)({...desk,...accounts})
@@ -89,7 +65,6 @@ export function importWorld(directory,input){
   const data=typeof input==='string'?readCheckpoint(input):structuredClone(input)
   validate(data)
   if(data.definition.shrine)verified(data.definition)
-  if(data.desk)checkDesk(data.desk)
   mkdirSync(dirname(dest),{recursive:true})
   const stage=mkdtempSync(join(dirname(dest),'.return-'))
   try{
