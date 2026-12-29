@@ -4,7 +4,14 @@ import { scene } from './scene.mjs'
 import { raster } from './virtual-gpu.mjs'
 
 const escape=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
-export async function manifest(snapshot,options) {
+export async function manifest(snapshot,options,revision) {
+  if(options?.format==='view'||options?.format==='png'){
+    const {resolveView}=await import('./render/view.mjs')
+    const projection=await resolveView(snapshot,revision,options)
+    if(options.format==='view')return projection
+    const {capture}=await import('./render/capture.mjs')
+    return {...projection,...capture(projection.frame,options)}
+  }
   const world=earth(snapshot),view=sky(world,options)
   const mesh=await scene(world,view,async()=>{
     const {make}=await import('../docs/4.0/world-engine/geometry/fixtures/engine.mjs')

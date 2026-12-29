@@ -10,7 +10,7 @@ function chunk(type,bytes) {
   out.writeUInt32BE(crc32(data),data.length+4)
   return out
 }
-function png(w,h,rgb) {
+export function png(w,h,rgb) {
   const header=Buffer.alloc(13)
   header.writeUInt32BE(w)
   header.writeUInt32BE(h,4)

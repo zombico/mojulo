@@ -47,7 +47,14 @@ if(!root){
   await generated.edit(intent)
   assert.deepEqual(generated.checkpoint(),checkpoint(shore))
   assert.deepEqual((await browser.openWorld('shrine')).current,w.current)
-  console.log('PASS browser Shrine creation and regeneration')
+  const lens={format:'view',angle:32,pitch:-12,sun:'#aaddff'}
+  const nativeView=await w.render(lens)
+  const residentView=await generated.render({format:'view',record:JSON.parse(JSON.stringify(nativeView.record))})
+  assert.deepEqual(residentView.record,nativeView.record)
+  assert.deepEqual(residentView.frame.packet,nativeView.frame.packet)
+  assert.deepEqual((await w.render({format:'view',record:residentView.record})).record,nativeView.record)
+  assert.deepEqual(generated.checkpoint(),checkpoint(shore))
+  console.log('PASS browser Shrine creation, regeneration and two-way resident view')
   for(const name of ['harbour','long','short']){
     const path=join(root,name)
     const native=createWorld(path,name==='harbour'?browser.harbour:{...browser.primeWorld(),edition:name})
@@ -119,4 +126,29 @@ if(!root){
   await nodes.load.onclick()
   assert.equal(nodes.place.textContent,'Tower')
   console.log('PASS local controls, actions and return')
+
+  nodes.name.value='lens'
+  nodes.template.value='shrine'
+  await nodes.create.onclick()
+  assert.equal(nodes.residentTools.hidden,false,nodes.status.textContent)
+  const localView=await browser.openWorld('lens')
+  const before=localView.checkpoint()
+  const {record}=await localView.render({format:'view',angle:30,pitch:-14,sun:'#abc123'})
+  const reopen=async()=>{
+    nodes.viewFile.files=[{text:async()=>JSON.stringify(record)}]
+    await nodes.viewFile.onchange()
+  }
+  nodes.gasLimit.value='0'
+  await reopen()
+  assert.match(nodes.status.textContent,/View verified/)
+  assert.equal(nodes.sunTint.value,'#abc123')
+  assert.equal(nodes.gasLimit.value,'0')
+  await nodes.daylight.onclick()
+  assert.equal(nodes.sunTint.value,'#ffdda2')
+  assert.deepEqual((await browser.openWorld('lens')).checkpoint(),before)
+  await nodes.actions.children[0].onclick()
+  await reopen()
+  assert.match(nodes.status.textContent,/another turn/)
+  assert.equal(nodes.sunTint.value,'#ffdda2')
+  console.log('PASS local tint, budget, verified lens and stale view refusal')
 }

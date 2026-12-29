@@ -12,8 +12,7 @@ import {executeTurn,validateCommand} from '../turn.mjs'
 import {validateRiver,change,rules} from '../river-rules.mjs'
 import {machine} from '../../docs/pcb-04/engine.mjs'
 import {initialBell,bellService,bellMesh} from './bell.mjs'
-import {earth} from '../earth.mjs'
-import {sky} from '../sky.mjs'
+import {projectView,resolveView} from '../render/view.mjs'
 import {scene} from '../scene.mjs'
 import {pixels} from '../pixels.mjs'
 import harbour from '../harbour.json' with {type:'json'}
@@ -111,9 +110,12 @@ async function session(ref,initial,store=localStorage,locks=navigator.locks){
       return run({op:'edit',definition:await materialize(input),tick:result.state.tick,expectedRevision:result.revision})
     },
     async render(options){
-      const world=earth(structuredClone(result.state)),view=sky(world,options)
-      if(view.camera&&typeof options?.project==='function')
-        return {world,view,frame:options.project(structuredClone(result.state),options)}
+      const state=structuredClone(result.state)
+      if(options?.format==='view')return resolveView(state,result.revision,options)
+      const project=typeof options?.project==='function'?options.project:null
+      const projection=projectView(state,result.revision,options,project)
+      if(projection.frame)return projection
+      const {world,view}=projection
       return {world,view,...pixels(await scene(world,view,bellMesh),view.angle)}
     }
   }

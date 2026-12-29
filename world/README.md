@@ -1,5 +1,7 @@
 # Prime World runtime
 
+[One World, Many Manifestations](MANIFESTATIONS.md) covers matching a resident view across devices, local lighting and PNG capture.
+
 [One Instrument, Many Observations](INSTRUMENTS.md) covers source checks, matched trials and transferring a controller between simulated bodies.
 
 [One Game, Many Entrances](GAMES.md) explains how to identify a release and return a Visit to the same game.

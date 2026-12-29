@@ -49,6 +49,10 @@ To check a multi-take screening and import its checkpoint, run `node world/perfo
 
 [Build the field notebook](../../world/INSTRUMENTS.md) with `node world/cli.mjs --instrument notebook Notebook.html`. Use **Save record** to export a pair and `node world/cli.mjs --instrument replay FILE.json` to recompute it. The original D1 comparisons remain readable. The runtime supports nine instruments, including the independent Willowmere evaluator. The [checks](../../world/instruments.test.mjs) match 36 archived runs and reject a load change disguised as a support comparison.
 
+## E04 · One World, Many Manifestations
+
+[Save and verify a resident view](../../world/MANIFESTATIONS.md) across the installed command and offline player. Run `node world/render/view.test.mjs` for the Ember Pass budget and stale view checks.
+
 ## Run the checks
 
 From the repository root with Node 24 and Python 3, no package install required.

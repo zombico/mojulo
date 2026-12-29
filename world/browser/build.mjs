@@ -4,12 +4,12 @@ import {characterStyles,characterFields} from '../../control/lib/world/character
 import {shrineFields} from '../../control/lib/world/shrine-editor.mjs'
 import {templateOptions} from '../../control/lib/world/catalogue.mjs'
 // Static, allowlisted client distribution. No save files or supervisor credentials.
-import {copyFileSync, mkdirSync, readFileSync, writeFileSync, mkdtempSync, rmSync} from 'node:fs'
+import {copyFileSync, mkdirSync, readFileSync, writeFileSync} from 'node:fs'
 import {dirname, join, resolve} from 'node:path'
 import {fileURLToPath} from 'node:url'
 import {execFileSync} from 'node:child_process'
 import {gzipSync} from 'node:zlib'
-import {tmpdir} from 'node:os'
+import {stillwater} from '../render/stillwater.mjs'
 const bell=!process.argv.includes('--no-bell')
 
 const root=fileURLToPath(new URL('../../',import.meta.url))
@@ -28,7 +28,7 @@ const masks=!bell?[]:JSON.parse(execFileSync(process.execPath,[join(root,base,'g
 }))
 import {objectFiles} from '../object-files.mjs'
 import {characterFiles} from '../character-files.mjs'
-const files=[...objectFiles,...characterFiles,'control/lib/world/shrine-editor.mjs','world/render/ember.mjs','world/render/ember-light.mjs','world/render/frame.mjs','world/render/changes.mjs','world/render/illumination.mjs','world/render/observation.mjs','world/render/merit.mjs','world/render/resident-merit.mjs','world/render/manifestation.mjs','world/render/crossover.mjs','world/render/shadow-knowledge.mjs','world/browser/crossover-panel.mjs','world/render/webgpu.mjs','world/browser/display.mjs',
+const files=[...objectFiles,...characterFiles,'control/lib/world/shrine-editor.mjs','world/render/view.mjs','world/render/ember.mjs','world/render/ember-light.mjs','world/render/frame.mjs','world/render/changes.mjs','world/render/illumination.mjs','world/render/observation.mjs','world/render/merit.mjs','world/render/resident-merit.mjs','world/render/manifestation.mjs','world/render/crossover.mjs','world/render/shadow-knowledge.mjs','world/browser/crossover-panel.mjs','world/render/webgpu.mjs','world/browser/display.mjs',
   'control/lib/graph/color-theorist/light.js','research/rendering-24a/harbour.mjs',
   ...['engine','contracts','rill'].map(n=>'research/rendering-24a/kit/'+n+'.mjs'),
   'LICENSE','NOTICE','docs/pcb-04/engine.mjs','control/lib/world/contracts.js',
@@ -49,13 +49,7 @@ writeFileSync(join(dest,'package.json'),'{"type":"module","private":true}')
 writeFileSync(join(dest,'world/browser/inputs.mjs'),'export default '+JSON.stringify({screen,candidates,minimum,masks}))
 // Preserve all the coordinates, including the precision used by the CPU depth test.
 const {t,c}=bell?(await import('../../docs/4.0/world-engine/geometry/fixtures/engine.mjs')).make([]):{t:[],c:[]}
-const work=mkdtempSync(join(tmpdir(),'stillwater-'))
-try{
-  mkdirSync(join(work,'lab'))
-  execFileSync(process.execPath,[join(root,'research/rendering-24a/bake.mjs')],{cwd:work})
-  const field=readFileSync(join(work,'lab/field24576.bin'))
-  writeFileSync(join(dest,'world/browser/stillwater.mjs'),'export default '+JSON.stringify(field.toString('base64')))
-}finally{rmSync(work,{recursive:true,force:true})}
+writeFileSync(join(dest,'world/browser/stillwater.mjs'),'export default '+JSON.stringify(stillwater().toString('base64')))
 const bytes=Buffer.concat([Buffer.from(new Float64Array(t).buffer),Buffer.from(new Float64Array(c).buffer)])
 writeFileSync(join(dest,'world/browser/mesh.mjs'),'export const count='+t.length+';export const data="'+gzipSync(bytes).toString('base64')+'"')
 console.log(dest)

@@ -45,6 +45,8 @@ mojulo-world --studio NAME COMMAND    Open a named Studio save in the active MOJ
   character FILE.json              Apply {tick,revision,change} or read - from stdin
   edit FILE.json [REVISION]         Replace definition or apply an edited inspection
   execute FILE.json                 Run one action, or {tick,revision,action}
+  view NEW.json [LENS.json]         Save a resident view with optional focus, angle, pitch and sun
+  render NEW.png [VIEW.json|-] [full|GAS] [0|4|16|64]   One resident pass, current or saved lens
   render NEW.svg [EXIT] [ANGLE] [eyes|map] [PITCH]     Capture a view without spending a turn
   export NEW.json                   Reusable definition without progress
   export NEW.html                   Playable offline file with current progress
@@ -212,8 +214,26 @@ async function main(){
    write(file,JSON.stringify(world.constitution,null,2)+'\n')
    return print({file,revision:world.revision})
  }
- async function render([,file,focus,degrees,mode,tilt,...more]){
-   if(!file?.endsWith('.svg')||more.length)throw Error(help)
+ if(op==='view'&&file?.endsWith('.json')&&[2,3].includes(args.length)){
+   const lens=extra?read(extra):{}
+   if(!lens||Array.isArray(lens)||typeof lens!=='object'||Object.keys(lens).some(k=>!['focus','angle','pitch','sun'].includes(k)))
+     throw Error('Expected focus, angle, pitch or sun')
+   const {record}=await world.render({...lens,format:'view'})
+   write(file,JSON.stringify(record,null,2)+'\n')
+   return print({file,record})
+ }
+ async function render([,file,...params]){
+   if(file?.endsWith('.png')){
+     const [viewFile='-',gas='full',taps='0']=params
+     if(params.length>3||!viewFile||!['0','4','16','64'].includes(taps))throw Error(help)
+     if(gas!=='full'&&(!/^\d+$/.test(gas)||!Number.isSafeInteger(Number(gas))))throw Error('Invalid observation budget')
+     const result=await world.render({format:'png',record:viewFile==='-'?undefined:read(viewFile),
+       gas:gas==='full'?gas:Number(gas),taps:Number(taps)})
+     write(file,result.png)
+     return print({file,record:result.record,budget:result.budget})
+   }
+   if(!file?.endsWith('.svg')||params.length>4)throw Error(help)
+   const [focus,degrees,mode,tilt]=params
    const angle=degrees===undefined?undefined:Number(degrees)
    const {svg}=await world.render({focus,angle,mode,pitch:tilt===undefined?undefined:Number(tilt)})
    write(file,svg)

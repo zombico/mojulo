@@ -224,6 +224,9 @@ export function display(el){
     }else if(!transfer&&gas()==='auto')lines.push('Automatic · CPU full detail · ranking bypassed')
     const m=transfer?.merit??observation?.merit
     if(!transfer&&gas()==='adaptive')lines.push('Adaptive · '+(m?'rank missing detail':'full detail · ranking bypassed'))
+    const info=el('viewInfo')
+    if(info)info.textContent=frame.packet.faces.length+' faces · '+frame.illumination.shadows+' shadows · '+
+      (m?m.deferred+' detail patches pending':'Full detail')
     const measured=transfer??observation
     if(m&&measured)lines.push('Geometry passes · '+measured.geometryPasses+' · Merit prepasses · '+measured.prepasses+
       ' · Shading inputs · '+measured.pendingBytes+' bytes')

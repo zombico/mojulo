@@ -17,6 +17,16 @@ canvas{width:100%;border-radius:12px;display:block;margin:15px 0}textarea,pre{wi
 #clocks div[data-paused]{border-color:#527381;color:#a2b3bd}
 #future,#watch{white-space:pre-line;font-size:15px}#watch{color:#bde7dc}
 #actions button:disabled{color:#ecb695}aside>button{margin-bottom:8px}
+body:has(#setup[hidden]){padding-block:18px}
+body:has(#setup[hidden]) header>div:first-child{display:flex;align-items:baseline;gap:18px;flex-wrap:wrap}
+body:has(#setup[hidden]) h1{font-size:26px;margin:0}
+#storage{color:#a6bfbe;font-size:14px;margin:6px 0}
+#status{margin:6px 0 14px}
+#gaze:not([hidden]){display:inline-flex;flex-wrap:wrap;gap:6px}
+#residentTools{border-block:1px solid #35515a;margin:14px 0;padding:12px 0;gap:12px}
+#residentTools input{padding:2px;width:38px;vertical-align:middle;cursor:pointer}
+#residentTools label{display:flex;align-items:center;gap:7px}
+#viewInfo{flex:1 1 240px;color:#bde7dc;font-size:14px}
 </style>
 <header><div><small>MOJULO &nbsp; / &nbsp; LOCAL RUNTIME</small><h1>Prime World</h1></div>
 <div class="row" id="library"><label for="saves">ON THIS DEVICE</label><select id="saves"></select><button id="load">Open</button></div></header>
@@ -32,7 +42,15 @@ canvas{width:100%;border-radius:12px;display:block;margin:15px 0}textarea,pre{wi
 <canvas id="gpu" width="1200" height="620" hidden aria-label="Resident WebGPU view"></canvas>
 <canvas id="frame" width="1200" height="620" aria-label="Resident view"></canvas>
 <div class="row"><button id="switchView" hidden>Map</button><span id="gaze" hidden><button id="left">Left</button><button id="up">Up</button><button id="down">Down</button><button id="centre">Centre</button></span><button id="rotate">Rotate 45°</button><select id="focus" aria-label="Look toward"></select><span id="detail"></span></div>
-<details id="reusePanel" hidden><summary>Frame changes</summary>
+<div class="row" id="residentTools" hidden>
+<label>Sun tint <input id="sunTint" type="color" value="#ffdda2"></label>
+<button id="daylight" type="button">Reset tint</button>
+<button id="savePNG" type="button">Save PNG</button>
+<button id="saveView" type="button">Save view</button>
+<button id="loadView" type="button">Open view</button><input hidden id="viewFile" type="file" accept=".json">
+<span id="viewInfo"></span></div>
+<details id="reusePanel" hidden><summary>Surface budget and frame changes</summary>
+<p>Detail gas pays for surface patches per pass. It leaves turns, movement, light and shadows intact.</p>
 <div class="row"><label>Surface detail <select id="surfaceDetail"><option value="0">Original</option><option value="4">Retained · 4 taps</option><option value="16">Retained · 16 taps</option><option value="64">Retained · 64 taps</option></select></label>
 <label>Detail gas per pass <select id="gasLimit"><option value="auto" selected>Automatic · measured</option><option value="adaptive">Adaptive · cache misses</option><option value="1024">1,024</option><option value="512">512</option><option value="256">256</option><option value="0">0 · Hold</option><option value="full">Unlimited</option></select></label>
 <label><input type="checkbox" id="autoDetail" checked> Refine when still</label>

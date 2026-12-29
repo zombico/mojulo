@@ -1,3 +1,4 @@
+import {daylight,viewRecord} from '../render/view.mjs'
 import {objectEditor} from './object-editor.mjs'
 import {characterEditor} from '../../control/lib/world/character-editor.mjs'
 import {shrineEditor} from '../../control/lib/world/shrine-editor.mjs'
@@ -27,7 +28,7 @@ function resetIntent(){
   syncShrine()
 }
 const pretty=x=>JSON.stringify(x,null,2)
-let w,ref,angle,pitch,mode='eyes',busy=false
+let w,ref,angle,pitch,mode='eyes',busy=false,sun=daylight,shown
 function intentText(){
   const d=w.constitution
   if(d.shrine){
@@ -217,7 +218,11 @@ function showRoute(context){
 const renderer=display(el)
 el('compare').onclick=()=>run(renderer.compare)
 async function draw(message,focus){
-  const {world,view}=await renderer.show(w,{angle,focus,pitch,mode})
+  shown=await renderer.show(w,{angle,focus,pitch,mode,sun})
+  const {world,view}=shown
+  el('residentTools').hidden=!shown.frame
+  el('sunTint').value=sun
+  el('daylight').disabled=sun===daylight
   showRoute({...w.current.context,at:w.current.at})
   angle=view.angle
   pitch=view.pitch
@@ -267,6 +272,7 @@ async function enter(name,open){
   if(w&&el('draft').value!==intentText()&&!confirm('Discard unsaved edits?'))return
   w=await open(name)
   ref=name
+  sun=daylight
   angle=undefined;mode='eyes';pitch=undefined
   resetIntent()
   saves()
@@ -282,12 +288,47 @@ el('file').onchange=()=>run(async()=>{
   const input=JSON.parse(await file.text())
   await enter(el('name').value,id=>input.format?restoreWorld(id,input):createWorld(id,input))
 })
-el('export').onclick=()=>{
+function relight(tint){
+  return run(()=>{
+    sun=tint
+    return draw('Local light updated',el('focus').value||undefined)
+  })
+}
+el('sunTint').onchange=()=>relight(el('sunTint').value)
+el('daylight').onclick=()=>relight(daylight)
+el('savePNG').onclick=()=>run(async()=>{
+  const canvas=await renderer.capture()
+  const image=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'))
+  if(!image)throw Error('Could not encode this view')
+  download(image,ref+'-turn-'+shown.world.tick+'.png')
+  show('status','PNG saved · '+canvas.width+' × '+canvas.height+' · Current display detail')
+})
+el('saveView').onclick=()=>run(async()=>{
+  const record=await viewRecord(shown)
+  downloadJSON(record,ref+'-turn-'+record.tick+'-view.json')
+  show('status','View saved · Reopen with the matching world at this turn. Save playable HTML to carry both world and progress.')
+})
+el('loadView').onclick=()=>el('viewFile').click()
+el('viewFile').onchange=()=>run(async()=>{
+  const file=el('viewFile').files[0]
+  if(!file)return
+  el('viewFile').value=''
+  const {lens}=await w.render({format:'view',record:JSON.parse(await file.text())})
+  angle=lens.angle
+  pitch=lens.pitch
+  sun=lens.sun
+  await draw('View verified · Local detail budget retained',lens.focus)
+})
+el('export').onclick=()=>downloadJSON(w.checkpoint(),ref+'.json')
+function downloadJSON(data,filename){
+  download(new Blob([pretty(data)],{type:'application/json'}),filename)
+}
+function download(blob,filename){
   const a=document.createElement('a')
-  a.href=URL.createObjectURL(new Blob([pretty(w.checkpoint())],{type:'application/json'}))
-  a.download=ref+'.json'
+  a.href=URL.createObjectURL(blob)
+  a.download=filename
   a.click()
-  setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+  setTimeout(()=>URL.revokeObjectURL(a.href),30000)
 }
 function look(turn,tilt=0,toggle=false){
   return run(()=>{
@@ -320,11 +361,7 @@ el('html').onclick=()=>run(async()=>{
     if(!response.ok)throw Error('Player bundle unavailable')
     html=standalone(await response.json(),data)
   }
-  const link=document.createElement('a')
-  link.href=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'}))
-  link.download=ref+'-turn-'+data.tick+'.html'
-  link.click()
-  setTimeout(()=>URL.revokeObjectURL(link.href),30000)
+  download(new Blob([html],{type:'text/html;charset=utf-8'}),ref+'-turn-'+data.tick+'.html')
   show('status','Import this new file in Prime World to resume turn '+data.tick)
 })
 if(filePlayer){
