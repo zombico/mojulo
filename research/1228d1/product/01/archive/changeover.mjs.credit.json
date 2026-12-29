@@ -1,0 +1,19 @@
+{
+  "project": "Groundskeeper 13",
+  "stage": "Kinematic simulation",
+  "credit": "Franz Ombico",
+  "tools": "Mojulo appliance studies with OpenAI ChatGPT / Codex assistance in simulation, implementation and testing",
+  "scope": "Simulation review only",
+  "parts": [
+    {
+      "id": "head",
+      "parent": "Groundskeeper 11 fixed comb",
+      "role": "Reversible tool changeover and motion",
+      "files": [
+        "core/changeover.mjs",
+        "core/stroke.mjs"
+      ]
+    }
+  ],
+  "sha256": "43e990b30d22afce9485546bf7174ba7c88333618c8590c8490f4c54391c59aa"
+}

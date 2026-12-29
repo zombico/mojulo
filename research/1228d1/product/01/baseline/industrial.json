@@ -1,0 +1,41 @@
+{
+  "d4": {
+    "values": [
+      44.210526,
+      1,
+      36
+    ],
+    "evidence": [
+      "camera width 42 / shell width 95 × 100",
+      "camera accent ocean, shell accent ocean",
+      "Bay mouth 48 − 2 × 6 mm"
+    ],
+    "decision": "Use a matte ocean accent on the removable camera housing to match the shell, keeping the optics clear. Mark the two 6 mm bay bands flush, leaving 36 mm between them for a 42 mm camera, so the marks must stay out of the service path."
+  },
+  "folder": {
+    "values": [
+      91.891892,
+      1,
+      336
+    ],
+    "evidence": [
+      "collector width 340 / bed throat 370 × 100",
+      "collector accent saffron, bed accent saffron",
+      "Hatch width 356 − 2 × 10 mm"
+    ],
+    "decision": "Give the exposed collector face a satin saffron stripe matching the bed, clear of the jaws and packet path. Keep both 10 mm hatch bands flush because the 336 mm between marks is narrower than the 340 mm cassette."
+  },
+  "keeper": {
+    "values": [
+      95.121951,
+      1,
+      776
+    ],
+    "evidence": [
+      "head width 780 / carrier inner 820 × 100",
+      "head accent moss, carrier accent moss",
+      "Side gate width 800 − 2 × 12 mm"
+    ],
+    "decision": "Mark the comb-blade head’s outer face with a matte moss stripe matching the carrier and a contrasting comb-and-blade pictogram. Keep both 12 mm gate bands flush because the 776 mm between marks is narrower than the 780 mm head, and verify mode clearance separately."
+  }
+}

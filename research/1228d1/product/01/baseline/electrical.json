@@ -1,0 +1,41 @@
+{
+  "d4": {
+    "values": [
+      3,
+      1400,
+      null
+    ],
+    "evidence": [
+      "Bay allocation of 15 W less 12 W for the camera.",
+      "B2 measures 50 mm by 28 mm.",
+      "The record names J11 but gives neither its current rating nor its measured load."
+    ],
+    "decision": "The camera leaves 3 W in the simulated bay budget. The actual current margin at J11 remains unknown."
+  },
+  "folder": {
+    "values": [
+      4,
+      2079.0,
+      null
+    ],
+    "evidence": [
+      "The hatch allows 34 W and the collector draws an assumed 30 W.",
+      "The fifth delivery occurs at 16.5 + 4 × 13.2 = 69.3 s. Continuous consumption at 30 W for 69.3 s uses 2,079 J.",
+      "No motor startup measurements or drive data are supplied."
+    ],
+    "decision": "The collector leaves 4 W in the simulated hatch budget. Motor starting current and the ability to supply it remain unverified."
+  },
+  "keeper": {
+    "values": [
+      3,
+      0,
+      null
+    ],
+    "evidence": [
+      "The gate allows 12 W for a 9 W drive and a 0 W head.",
+      "The comb-blade head has a stated demand of 0 W.",
+      "The record provides only a screening power demand for the drive and no peak current measurement."
+    ],
+    "decision": "The index drive accounts for the entire simulated electrical load and leaves 3 W in the gate budget. Actual peak drive current remains unknown."
+  }
+}

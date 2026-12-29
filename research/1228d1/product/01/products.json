@@ -1,0 +1,35 @@
+{
+  "d4":{
+    "name":"D4 Pro", "intent":"Keep a compact folding camera quad with a removable imaging unit and an unobstructed service dock.",
+    "parts":{
+      "shell":{"id":"frame-shell-camera","width":95,"length":210,"height":75,"accent":"ocean"},
+      "arm":{"id":"arm-fold-camera","x":145,"z":130,"rotorDiameter":240,"count":4},
+      "bay":{"id":"nose-carrier","inner":52,"mouth":48,"feedBudget":15,"markedBand":6},
+      "camera":{"id":"gimbal-3axis-camera","rev":"A","width":42,"length":40,"height":46,"mass":60,"demand":12,"focal":72,"accent":"ocean"},
+      "board":{"id":"B2","width":50,"length":28,"port":"J11","lidTest":40},
+      "vision":{"id":"grove-optics","sensorWidth":224,"cameraHeight":1.6,"horizon":47,"sampleRow":83}
+    },
+    "sources":"Shell, rotor and gimbal envelope from D4-Integration. Motor coordinates and ideal level camera from Grove II. B2 board and sample lid travel from D4-B2. A composite reference combining study revisions. Bay, budget and finish are new proposed review fixtures. No whole-product mass or real electrical/optical validation."
+  },
+  "folder":{
+    "name":"Folder-12","intent":"Fold and deliver five packets with a low stack, a visible collector and a replaceable jaw cassette.",
+    "parts":{
+      "bed":{"id":"fold-table","throat":370,"rearSupport":410,"accent":"saffron"},
+      "collector":{"id":"jaw-cassette","rev":"A","width":340,"gap":50,"mass":720,"demand":30,"accent":"saffron"},
+      "hatch":{"id":"rear-hatch","width":356,"feedBudget":34,"markedBand":10},
+      "program":{"id":"batch-five","period":13.2,"first":16.5,"count":5,"depthLimit":315,"proxyLimit":24},
+      "trials":{"id":"compression","settings":{"70":[365.4,18.7],"60":[329.3,21.1],"50":[309.3,22.7],"40":[284.2,26.4]}}
+    },
+    "sources":"Folder-12 reference period, delivery, rear support and depth/peak mesh extension pairs from four five-packet runs. The gap selects the archived proxy only. Other package, finish and demand values are proposed screening fixtures. No new cloth solve, drive data or actual textile limits."
+  },
+  "keeper":{
+    "name":"Groundskeeper 13","intent":"Keep the combined comb and blade easy to identify and replace. Change modes only with adequate clearance.",
+    "parts":{
+      "carrier":{"id":"pivot","height":110,"back":129.5,"margin":15,"inner":820,"accent":"moss"},
+      "head":{"id":"comb-blade","rev":"A","width":780,"reach":110,"face":107,"lip":8,"thickness":8,"mass":1800,"demand":0,"accent":"moss"},
+      "gate":{"id":"side-gate","width":800,"feedBudget":12,"markedBand":12},
+      "drive":{"id":"index-drive","approachGap":24,"withdraw":150,"demand":9}
+    },
+    "sources":"Groundskeeper 13 pivot and head profile, retreat and approach gap from the changeover study. Widths, service gate, finish, mass and electric load values are new review fixtures. No traction or leaf-flow validation."
+  }
+}

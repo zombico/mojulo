@@ -12,6 +12,8 @@ node research/1228d1/science/compare.mjs light
 node research/1228d1/science/compare.mjs step
 ```
 
+[Product Designer 01 · The Same Object](product/01/README.md) follows one module change through five reviews of D4 Pro, Folder-12 and Groundskeeper 13. Build the offline viewer with `node research/1228d1/product/01/build.mjs The-Same-Object.html`.
+
 [Robotics 01 · The Body That Wasn’t Asked For](robotics/01/README.md) tracks three independent designs per job through changed conditions and fresh successors. Build the offline 3D comparison with `node research/1228d1/robotics/01/build.mjs The-Body-That-Wasnt-Asked-For.html`.
 
 [Math viewer](science/math/README.md) puts the graph, working and units beside each measurement. Build all nine studies offline with `node research/1228d1/science/math/build.mjs Science-Math.html`.

@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Same Object · Mojulo Product Designer</title>
+<style>
+:root{--base:#f6f6f2;--ink:#152b33;--edge:#cbd4d3;--muted:#56686e;--ocean:#126a72;--warn:#ac451f;--mint:#76ebd1}
+*{box-sizing:border-box}
+body{background:var(--base);font:15px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--ink);margin:0}
+header{background:#112732;color:#ebf6f3}
+main,header>div{max-width:1500px;width:94%;margin:auto}
+.row,.group,header>div,nav{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.group{justify-content:start;gap:6px}header>div{padding:13px 0}
+.logo{font-size:20px;font-weight:710;letter-spacing:-.8px}.logo i{color:var(--mint);font:25px Georgia}.logo span{margin-left:12px;font-size:14px;font-weight:450;letter-spacing:0;color:#baced0}
+small,summary,.label{font:600 11px/1.5 ui-monospace,monospace;text-transform:uppercase;letter-spacing:1.2px;color:var(--muted)}
+button,select{cursor:pointer;background:#fff;border:1px solid var(--edge);font:540 13px system-ui;color:var(--ink);padding:9px 13px;border-radius:6px}
+button[aria-pressed=true],button.primary{background:var(--ocean);border-color:var(--ocean);color:white}
+button:hover,select:hover{border-color:#307780}button:focus-visible,input:focus-visible,canvas:focus-visible{outline:3px solid #ec8b3c;outline-offset:2px}
+header button{color:#e4f4f4;background:#233b46;border-color:#3e5964}header small{color:#aac5cb}
+h1,h2,p,h3{margin:0}h1{font:normal 46px/1.08 Georgia,serif;letter-spacing:-1.5px}
+h2{font:normal 26px/1.22 Georgia,serif;letter-spacing:-.5px}p{color:var(--muted)}
+.intro{padding:22px 0 18px}.intro p{margin-top:6px;font-size:15px}nav{gap:6px}nav button{padding:11px 16px;font-size:14px}
+.layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:18px;align-items:start}
+.panel{border:1px solid var(--edge);border-radius:12px;background:#fff;overflow:hidden}
+#studio{position:relative;background:radial-gradient(ellipse at 48% 48%,#fcfdfc 8%,#e2e9e9 95%)}
+#studio:before{content:'';position:absolute;inset:0;background-image:radial-gradient(#61747438 .8px,transparent .9px);background-size:22px 22px;pointer-events:none}
+#scene{position:relative;display:block;width:100%;height:clamp(340px,29vw,460px);cursor:grab;touch-action:none}
+#scene:active{cursor:grabbing}
+.top,.bottom{padding:12px 16px;position:relative}
+#studio button,#studio select{background:#ffffffbf;font-size:12px;padding:7px 10px}
+#studio button[aria-pressed=true]{background:#1e3d4a}
+.bottom{font-size:12px;color:#53696d}
+#slide{accent-color:var(--ocean);width:115px}
+#hardware{padding:16px 19px;border-top:1px solid var(--edge)}
+#hardware .row{align-items:center}#part{font-size:19px;font-weight:570}
+#inputs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:17px;padding-top:15px}
+#inputs label{font-weight:470;font-size:13px}#inputs b{float:right;font-weight:600;color:var(--ocean)}
+#inputs input{display:block;accent-color:var(--ocean);width:100%;margin:9px 0 5px}
+#inputs select{display:block;width:100%;margin-top:5px;padding:4px 8px}
+#note{margin-top:9px;font-size:13px}#current{color:var(--ocean)}
+#lead{padding:18px 21px;background:#14323c;color:white}
+#lead small{color:#acd2d6}#lead h2{margin:7px 0;line-height:1.15;font-size:31px}#lead p{color:#d3e3e4;font-size:14px}
+#bar{height:63px;display:block;width:100%;margin-top:7px}
+.totals{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;border-bottom:1px solid var(--edge);padding:14px 0}
+.totals div+div{border-left:1px solid var(--edge)}.totals b{font:normal 27px Georgia;display:block}.totals small{font-size:10px}
+#roles{padding:8px 18px}
+#roles button{width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:13px 4px;text-align:left;border-radius:0;border:none;background:white;font-size:14px}
+#roles button+button{border-top:1px solid #e5ebe8}
+#roles button[aria-pressed=true]{color:var(--ocean);font-weight:700}
+#roles button:hover{background:#edf7f5}
+#roles .value{font:13px ui-monospace,monospace;color:var(--muted)}
+#roles button .value.dirty{color:var(--warn)}
+#source{padding:13px 20px;background:#eef2f0;font-size:13px}
+#review{margin-top:17px;padding:20px}
+#formulas{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin:18px 0}
+.metric{border-left:2px solid var(--edge);padding-left:15px;min-width:0}
+.metric h3{font-size:15px;font-weight:560;line-height:1.45;margin:5px 0 9px}
+.metric b{font:normal 25px Georgia,serif;letter-spacing:-.5px}
+.metric p{font-size:13px;margin-top:6px;overflow-wrap:anywhere}
+.revise{color:var(--warn)}.retain{color:#137068}
+#comment{background:#f0f5f4;border-radius:6px;padding:13px 16px;font-size:14px}
+#comment p{margin-top:5px}
+footer{margin:20px 0 45px}summary{cursor:pointer;color:var(--ocean)}footer p{max-width:112ch;margin-top:12px;font-size:14px}
+dialog{width:min(720px,94vw);border:1px solid #b5c4c5;border-radius:12px;color:var(--ink);padding:23px}dialog::backdrop{background:#122b36b8}
+#prose{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;margin-top:18px}
+#poster{display:none}
+body.print header,body.print main{display:none}body.print #poster{display:block;padding:38px 45px}
+#trio{margin-top:26px;display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+#trio canvas{width:100%;height:330px;display:block;background:linear-gradient(#e3ebeb,#f6f7f5)}
+#trio .card{padding:18px}#trio .card p{font-size:15px;margin:8px 0}
+#trio b{font-size:19px;font-weight:570}
+#poster h1{font-size:56px;margin:10px 0}
+#poster>p{font-size:18px}#poster .foot{margin-top:18px;font-size:15px}
+@media(max-width:1100px){.layout{grid-template-columns:1.3fr 1fr}#roles button{font-size:13px}#roles .value{font-size:12px}#inputs{gap:12px}#inputs b{float:none;display:block}}
+@media(max-width:920px){.layout{display:block}.layout>div+div{margin-top:16px}.intro{gap:16px}#scene{height:380px}#hardware{padding:13px}header small{display:none}#formulas{grid-template-columns:1fr}}
+@media(max-width:600px){h1{font-size:36px}.intro p{font-size:14px}nav button{padding:8px 9px;font-size:12px}.logo span{font-size:12px;margin-left:5px}header button,button{font-size:12px;padding:7px 9px}#scene{height:285px}#inputs label{font-size:12px}.bottom,.top{padding:10px}#slide{width:90px}.bottom{font-size:11px}#inputs select{font-size:12px}#part{font-size:16px}#lead h2{font-size:26px}#roles{padding:6px 11px}#review{padding:15px}}
+</style>
+<header><div><div class="logo"><i>∿</i> mojulo<span>Product Designer &nbsp; / &nbsp; 01</span></div>
+<small>Science Studio &nbsp; · &nbsp; 1228d1</small>
+<div class="group"><button id="trial">Study results</button><button id="save">Export record ↓</button></div></div></header>
+<main>
+<section class="intro row"><div><h1>The Same Object</h1><p>Replace one module and follow its effects across five design reviews.</p></div><nav id="tabs"></nav></section>
+<div class="layout">
+<div class="panel">
+<section id="studio">
+<div class="row top"><div class="group" id="modes"></div><div class="group"><button id="focus">Highlight part</button><button id="home">Reset view</button></div></div>
+<canvas id="scene" tabindex="0" aria-label="Orbit product with arrow keys or pointer"></canvas>
+<div class="row bottom"><span>Drag to orbit &nbsp; · &nbsp; Concept assembly</span><label class="group">Explode <input type="range" min="0" max="100" value="0" id="slide"></label></div>
+</section>
+<section id="hardware">
+<div class="row"><div><small id="current"></small><div id="part"></div></div>
+<div class="group"><button id="before">A · Original</button><button id="after">B · Swap</button></div></div>
+<div id="inputs"></div><p id="note"></p>
+</section>
+</div>
+<div class="panel">
+<div id="lead"><small>Service access &nbsp; / &nbsp; Straight withdrawal</small><h2 id="headline"></h2><p id="problem"></p>
+<canvas id="bar" aria-label="Module width and service opening comparison"></canvas></div>
+<div class="totals" id="totals"></div>
+<div id="roles"></div>
+<div id="source"></div>
+</div>
+</div>
+<section class="panel" id="review">
+<div class="row"><h2 id="discipline"></h2><div class="group"><button id="prior">Read both reviews</button><button id="fields">Component record</button></div></div>
+<div id="formulas"></div><div id="comment"></div>
+</section>
+<footer><details><summary>Evidence, assumptions &amp; limits</summary><p id="limits"></p>
+<p>The filters compare named calculation inputs. A retained result remains conditional on its original model and assumptions. An unknown input stays open. Numeric width checks ignore tolerances, fasteners, angular paths and deformations. The viewer combines a sampled B2 shell with schematic arms and camera for the D4. Both ground machines are illustrative layouts with parameterized modules. Visual placement alone cannot validate a mechanism.</p>
+<p>Only A and B received independent reviews. Slider edits are local, unreviewed what-if calculations. Export a record before switching products to keep the current edit.</p></details></footer>
+</main>
+<section id="poster"><div class="row"><small>MOJULO &nbsp; / &nbsp; PRODUCT DESIGNER 01</small><small>1228d1 &nbsp; / &nbsp; SCIENCE STUDIO</small></div><h1>The Same Object</h1>
+<p>All three replacements fit the space inside. Each is too wide to slide straight through its service opening.</p>
+<div id="trio"></div><p class="foot">Hypothetical replacements and nominal widths in millimetres. The drawings are concepts at individual scales.</p></section>
+<dialog id="modal"><div class="row"><h2 id="title"></h2><button id="close">Close</button></div><div id="prose"></div></dialog>
+<!--app--></html>

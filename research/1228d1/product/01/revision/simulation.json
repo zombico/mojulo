@@ -1,0 +1,35 @@
+{
+  "d4": {
+    "values": [4.000, 102.431272, null],
+    "status": ["revise", "revise", "open"],
+    "evidence": [
+      "Level projection gives 1.6 × 90 / (83 − 47) = 4.000 m.",
+      "The ideal horizontal angle is 2 atan(224 / 180) = 102.431272°.",
+      "The 18 W camera load cannot establish endurance without usable battery energy, whole-product mass and propulsion power."
+    ],
+    "reason": "The new 90 px focal length affects both optical estimates and the flight data remain incomplete.",
+    "decision": "The ideal camera now projects row 83 farther ahead with a narrower field of view. Sweep camera pitch in a ground-plane simulation and measure how far the row 83 intersection shifts from the 4.000 m level estimate."
+  },
+  "folder": {
+    "values": [694.200, 26.400, 69.300],
+    "status": ["revise", "revise", "retain"],
+    "evidence": [
+      "Rear support 410 mm plus the archived 40 mm gap depth of 284.2 mm gives 694.2 mm.",
+      "The 40 mm trial reports 26.4% peak mesh extension.",
+      "The fifth scheduled delivery is 16.5 + 4 × 13.2 = 69.3 s."
+    ],
+    "reason": "The smaller gap selects a different archived trial while the delivery program is unchanged.",
+    "decision": "The archived depth passes the 315 mm screen, but peak extension exceeds the 24% proxy limit by 2.4 percentage points. Run a paired five-packet cloth simulation with the revised cassette at 40 and 50 mm to check whether reopening the gap meets both limits."
+  },
+  "keeper": {
+    "values": [134, 0, 3],
+    "status": ["revise", "revise", "retain"],
+    "evidence": [
+      "The lip radius of 118.276725 mm exceeds the blade radius of 107.074740 mm. Adding 15 mm and rounding up gives 134 mm.",
+      "Height 110 mm covers the blade radius but falls 8 mm short of reach. Back clearance 129.5 mm falls 3.776725 mm short of the unrounded 133.276725 mm requirement.",
+      "Pivot height 110 mm minus blade face 107 mm gives 3 mm."
+    ],
+    "reason": "Longer reach changes the sweep and feasibility checks while pivot height and blade face still determine the same gap.",
+    "decision": "The nominal mode change fails both reach and back clearance checks despite the 3 mm blade gap. Simulate the full rotation and track ground clearance and remaining back margin by angle to locate the first violation."
+  }
+}

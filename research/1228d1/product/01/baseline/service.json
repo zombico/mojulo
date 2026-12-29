@@ -1,0 +1,29 @@
+{
+  "d4": {
+    "values": [6, 40, null],
+    "evidence": [
+      "Bay mouth 48 minus camera width 42 gives 6 mm total.",
+      "B2 lidTest records 40 mm as the maximum sampled travel.",
+      "No timed camera removal is recorded."
+    ],
+    "decision": "The camera clears the mouth in nominal width. Check the full extraction path and J11 access with the lid at the sampled 40 mm position, then measure removal time."
+  },
+  "folder": {
+    "values": [16, 356, null],
+    "evidence": [
+      "Rear hatch width 356 minus collector width 340 gives 16 mm total.",
+      "The rear-hatch fixture specifies a width of 356 mm.",
+      "The batch period and first delivery describe packet handling, with no cassette removal timing."
+    ],
+    "decision": "The cassette clears the hatch in nominal width. Check that the rear support leaves room to release and withdraw the cassette through the full stroke, then time removal."
+  },
+  "keeper": {
+    "values": [20, 174, null],
+    "evidence": [
+      "Side gate width 800 minus head width 780 gives 20 mm total.",
+      "The scheduled 24 mm approach gap plus 150 mm withdrawal gives 174 mm of free front distance.",
+      "The drive specifies distances only and no head removal time is recorded."
+    ],
+    "decision": "The head clears the gate in nominal width. Check the full side extraction path past the pivot and gate and time the removal separately, since the scheduled front gap describes changeover."
+  }
+}

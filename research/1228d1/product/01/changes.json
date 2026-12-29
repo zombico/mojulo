@@ -1,0 +1,5 @@
+{
+  "d4":{"part":"camera","set":{"rev":"B","width":50,"mass":82,"demand":18,"focal":90,"accent":"amber"}},
+  "folder":{"part":"collector","set":{"rev":"B","width":360,"gap":40,"mass":810,"demand":30,"accent":"saffron"}},
+  "keeper":{"part":"head","set":{"rev":"B","width":810,"reach":118,"mass":2050,"demand":0,"accent":"moss"}}
+}

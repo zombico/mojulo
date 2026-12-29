@@ -1,0 +1,35 @@
+{
+  "d4": {
+    "values": [-2, 40, null],
+    "evidence": [
+      "Bay mouth 48 minus camera width 50 gives a total margin of -2 mm.",
+      "B2 lidTest records 40 mm as the maximum sampled travel.",
+      "No timed camera removal is recorded."
+    ],
+    "decision": "The 48 mm mouth blocks straight withdrawal of the camera despite the 52 mm inner bay. Widen the mouth beyond 50 mm with allowance for tolerances, then check the full path and J11 access at the sampled lid position and measure removal time.",
+    "status": ["revise", "retain", "open"],
+    "reason": "Camera width increased from 42 to 50 mm while the mouth and archived B2 travel stayed unchanged."
+  },
+  "folder": {
+    "values": [-4, 356, null],
+    "evidence": [
+      "Rear hatch width 356 minus collector width 360 gives a total margin of -4 mm.",
+      "The rear-hatch fixture specifies a nominal width of 356 mm.",
+      "Packet delivery timings do not establish cassette removal time."
+    ],
+    "decision": "The rear hatch blocks straight withdrawal of the cassette by 4 mm. Widen the opening beyond 360 mm with allowance for tolerances, then check release and withdrawal past the rear support and measure removal time.",
+    "status": ["revise", "retain", "open"],
+    "reason": "Collector width increased from 340 to 360 mm while the hatch stayed at 356 mm."
+  },
+  "keeper": {
+    "values": [-10, 174, null],
+    "evidence": [
+      "Side gate width 800 minus head width 810 gives a total margin of -10 mm.",
+      "The scheduled 24 mm approach gap plus 150 mm withdrawal gives 174 mm of free front distance.",
+      "No head removal timing is recorded."
+    ],
+    "decision": "The side gate blocks straight head withdrawal by 10 mm regardless of the scheduled front distance. Widen the gate beyond 810 mm with allowance for tolerances, then check the revised head profile past the pivot over the full path and measure removal time.",
+    "status": ["revise", "retain", "open"],
+    "reason": "Head width increased from 780 to 810 mm while gate width, approach gap and withdrawal distance stayed unchanged."
+  }
+}

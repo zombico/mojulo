@@ -1,0 +1,59 @@
+{
+  "d4": {
+    "values": [
+      52.631579,
+      0,
+      36
+    ],
+    "evidence": [
+      "camera width 50 / shell width 95 × 100",
+      "camera accent amber, shell accent ocean",
+      "Bay mouth 48 − 2 × 6 mm"
+    ],
+    "decision": "Use a matte amber stripe on the removable camera housing against the ocean shell, clear of the optics. Keep the bay bands flush and review the removal path because the 50 mm camera exceeds the full 48 mm mouth by 2 mm.",
+    "status": [
+      "revise",
+      "revise",
+      "retain"
+    ],
+    "reason": "The wider camera now carries amber, so only the spacing between unchanged bay markings carries over."
+  },
+  "folder": {
+    "values": [
+      97.297297,
+      1,
+      336
+    ],
+    "evidence": [
+      "collector width 360 / bed throat 370 × 100",
+      "collector accent saffron, bed accent saffron",
+      "Hatch width 356 − 2 × 10 mm"
+    ],
+    "decision": "Retain the satin saffron stripe on the visible collector face, clear of the jaws and packet path. Keep hatch markings flush and revisit cassette access because the 360 mm collector exceeds the full 356 mm hatch width by 4 mm.",
+    "status": [
+      "revise",
+      "retain",
+      "retain"
+    ],
+    "reason": "The collector grew wider while both saffron accents, hatch width and band size stayed the same."
+  },
+  "keeper": {
+    "values": [
+      98.780488,
+      1,
+      776
+    ],
+    "evidence": [
+      "head width 810 / carrier inner 820 × 100",
+      "head accent moss, carrier accent moss",
+      "Side gate width 800 − 2 × 12 mm"
+    ],
+    "decision": "Retain the matte moss stripe and contrasting comb-and-blade pictogram on the head’s outer face, with flush gate markings. Review removal and mode clearance separately because the 810 mm head exceeds the full 800 mm gate width by 10 mm and its reach has increased.",
+    "status": [
+      "revise",
+      "retain",
+      "retain"
+    ],
+    "reason": "The head grew wider while both moss accents, gate width and band size stayed the same."
+  }
+}

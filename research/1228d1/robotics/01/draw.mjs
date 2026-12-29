@@ -10,6 +10,7 @@ function rotate([x,y,z],axis,angle){
   return [x,y*c-z*s,z*c+y*s]
 }
 function solid(part,expand){
+  if(part.triangles)return {role:part[7],tris:part.triangles}
   const [shape,x,y,z,w,h,d,role,rz=0,ry=0,rx=0]=part
   const half=[w/2,h/2,d/2],tris=[]
   const turn=p=>rotate(rotate(rotate(p,2,rz*rad),1,ry*rad),0,rx*rad)
@@ -92,7 +93,7 @@ export function render(canvas,parts,hue,yaw=-.62,tilt=.49,spread=1,quick=false){
       pixels[4*i+3]=255
     }
   }
-  for(const {role,tris} of solids)for(const [a,b,c] of tris)triangle(project(a),project(b),project(c),palette[role])
+  for(const {role,tris} of solids)for(const [a,b,c] of tris)triangle(project(a),project(b),project(c),palette[role]??role)
   if(!quick){
     const offsets=[2,6,15,33].flatMap(d=>Array.from({length:8},(_,i)=>{
       const angle=(i+.31*d)*PI/4,dist=d*W/800
@@ -116,6 +117,7 @@ export function render(canvas,parts,hue,yaw=-.62,tilt=.49,spread=1,quick=false){
   ctx.filter='blur('+Math.max(2,W/53)+'px)'
   shadow.fillStyle='#2d414f21'
   for(const p of parts){
+    if(p.triangles)continue
     const [x,y]=view([p[1]*spread,ground,p[3]*spread])
     shadow.beginPath()
     shadow.ellipse(cx+x*scale,cy-y*scale,scale*Math.max(p[4],p[6])*.54,scale*Math.max(.13,Math.min(p[4],p[6])*.52*Math.sin(tilt)),0,0,2*PI)

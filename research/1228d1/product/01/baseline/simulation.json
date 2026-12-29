@@ -1,0 +1,29 @@
+{
+  "d4": {
+    "values": [3.200, 114.529547, null],
+    "evidence": [
+      "Level projection gives 1.6 × 72 / (83 − 47) = 3.200 m.",
+      "The ideal horizontal angle is 2 atan(224 / 144) = 114.529547°.",
+      "Camera demand alone cannot predict endurance. Usable battery energy, whole-product mass and propulsion power are missing."
+    ],
+    "decision": "The model predicts ideal level-camera geometry only. Sweep camera pitch in a ground-plane simulation and compare the true distance at row 83 with the fixed 3.200 m estimate."
+  },
+  "folder": {
+    "values": [719.300, 22.700, 69.300],
+    "evidence": [
+      "Rear support 410 mm plus archived five-packet depth 309.3 mm at gap 50 mm.",
+      "The second entry of the 50 mm trial is 22.7% peak mesh extension.",
+      "The fifth scheduled delivery is 16.5 + 4 × 13.2 = 69.3 s."
+    ],
+    "decision": "At 50 mm the archived depth and extension pass both screening limits, while timing comes from the program. Rerun the five-packet cloth simulation at 50 mm and 40 mm to test whether the thinner stack at 40 mm still pushes peak extension above 24%."
+  },
+  "keeper": {
+    "values": [126, 1, 3],
+    "evidence": [
+      "The lip radius of 110.297263 mm exceeds the blade radius of 107.074740 mm. Adding 15 mm and rounding up gives 126 mm.",
+      "Height 110 mm equals reach and exceeds the blade radius. Back clearance 129.5 mm covers the unrounded 125.297263 mm requirement.",
+      "Pivot height 110 mm minus blade face 107 mm gives 3 mm."
+    ],
+    "decision": "The nominal geometry passes with zero height reserve at the comb tip. Simulate the full mode change and record minimum ground clearance by angle to distinguish tangency from interference."
+  }
+}

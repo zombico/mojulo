@@ -1,0 +1,32 @@
+{
+ "industrial":{
+  "commission":"Propose a concrete finish treatment for each product that preserves the stated intent. Specify the part and accent. Do not silently change the measured product.",
+  "d4":["Camera width as % of shell width","Camera accent matches shell accent, 1=yes 0=no","Width left after two marked bands on the bay mouth"],
+  "folder":["Collector width as % of bed throat","Collector accent matches bed accent, 1=yes 0=no","Width left after two marked bands on hatch"],
+  "keeper":["Head width as % of carrier inner width","Head accent matches carrier accent, 1=yes 0=no","Width left after two marked bands on side gate"]
+ },
+ "mechanical":{
+  "commission":"Review each assembly, give a specific integration decision and identify what still needs geometric validation.",
+  "d4":["Centred camera lateral clearance per side in bay inner width","Bounding disk radius about centre for all rotors, hypot(x,z) plus rotor radius","Whole machine mass in grams"],
+  "folder":["Centred collector clearance per side in throat","Collector mass in grams","Actual allowable wrist payload in grams"],
+  "keeper":["Centred head clearance per side inside carrier","Static clearance below tine tip, pivot height minus head reach","Actual bearing load limit in newtons"]
+ },
+ "electrical":{
+  "commission":"Review simulated electrical allocation. Identify the load that matters and state which hardware claims are unresolved. No wiring instructions.",
+  "d4":["Bay budget less camera demand, watts","B2 board area in square millimetres","Real current margin on J11 in amperes"],
+  "folder":["Hatch budget less collector demand, watts","Total collector energy in joules if continuously at stated demand from zero to final delivery","Measured motor starting current in amperes"],
+  "keeper":["Gate budget less both drive and head demand, watts","Head electrical demand in watts","Actual peak drive current in amperes"]
+ },
+ "service":{
+  "commission":"Review the removal path of the module on each product and propose a practical service change or check, retaining unresolved checks.",
+  "d4":["Total straight withdrawal width margin at mouth for camera","Archived maximum sampled B2 lid travel in mm","Removal time in seconds"],
+  "folder":["Total straight withdrawal width margin at hatch for collector","Nominal hatch width","Removal time in seconds"],
+  "keeper":["Total straight withdrawal width margin at gate for head","Scheduled free front distance after withdrawing","Removal time in seconds"]
+ },
+ "simulation":{
+  "commission":"Assess what the model can predict and recommend one discriminating simulation check per product.",
+  "d4":["Level projected distance at sampleRow in metres, height times focal pixels divided by offset below horizon","Horizontal field of view in degrees, 2 atan(sensorWidth/(2 focal))","Predicted flight duration in seconds"],
+  "folder":["Projected stack top in mm, rear support plus archived added depth at collector gap","Peak mesh extension proxy in percent at gap","Final delivery time in seconds"],
+  "keeper":["Required front room, ceil(max(hypot(reach-2.5,lip)+2.5,hypot(face,thickness/2))+margin)","Geometrically feasible, 1 if pivot height covers reach and hypot(face,thickness/2), and back covers the unrounded front requirement, else 0","Blade gap under pivot, height minus face"]
+ }
+}

@@ -1,0 +1,41 @@
+{
+  "d4": {
+    "values": [
+      5.0,
+      314.743421,
+      null
+    ],
+    "evidence": [
+      "(52 mm bay inner width − 42 mm camera width) / 2.",
+      "Motor centre offset hypot(145, 130) plus 120 mm rotor radius.",
+      "Only the 60 g camera mass is specified. The complete mass is unknown."
+    ],
+    "decision": "Retain camera A for a nominal layout check. Verify its removal path through the 48 mm mouth, dock access at J11 through lid travel, and clearance between the folding arms, rotor sweeps and gimbal."
+  },
+  "folder": {
+    "values": [
+      15.0,
+      720,
+      null
+    ],
+    "evidence": [
+      "(370 mm throat − 340 mm cassette) / 2.",
+      "Collector A is listed at 720 g.",
+      "The record gives no wrist payload rating or load envelope."
+    ],
+    "decision": "Retain cassette A at the 50 mm gap for layout review. Check the jaw sweep against the bed and packet stack, and verify fastener access and cassette withdrawal through the 356 mm hatch."
+  },
+  "keeper": {
+    "values": [
+      20.0,
+      0,
+      null
+    ],
+    "evidence": [
+      "(820 mm carrier inner width − 780 mm head) / 2.",
+      "110 mm pivot height − 110 mm tine reach gives contact at the nominal ground plane.",
+      "No bearing rating is supplied. Head mass alone cannot establish a load limit."
+    ],
+    "decision": "Keep head A as a nominal width fit and hold changeover approval because the tine has zero static ground clearance. Check the entire tine and blade sweep against the ground and carrier through withdrawal and indexing, and verify removal through the 800 mm gate."
+  }
+}

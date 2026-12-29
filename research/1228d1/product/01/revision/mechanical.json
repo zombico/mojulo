@@ -1,0 +1,59 @@
+{
+  "d4": {
+    "values": [
+      1.0,
+      314.743421,
+      null
+    ],
+    "evidence": [
+      "(52 mm bay inner width − 50 mm camera width) / 2.",
+      "Motor centre offset hypot(145, 130) plus 120 mm rotor radius.",
+      "Only the camera mass of 82 g is given. Total mass is unreported."
+    ],
+    "decision": "Hold integration because the 50 mm camera exceeds the 48 mm mouth by 2 mm for straight removal. Widen the mouth or demonstrate a collision-free alternative path, then verify tolerance clearance, gimbal travel and J11 access through lid travel.",
+    "status": [
+      "revise",
+      "retain",
+      "open"
+    ],
+    "reason": "The wider camera reduces side clearance, while unchanged motor positions and rotor diameter preserve the bounding radius."
+  },
+  "folder": {
+    "values": [
+      5.0,
+      810,
+      null
+    ],
+    "evidence": [
+      "(370 mm throat − 360 mm cassette) / 2.",
+      "Collector B is listed at 810 g.",
+      "The record gives no wrist payload rating or load envelope."
+    ],
+    "decision": "Hold cassette integration because its 360 mm width exceeds the 356 mm hatch by 4 mm for straight withdrawal. Revise the hatch or verify another removal path, and check the jaw sweep at the 40 mm gap against the bed and packet stack.",
+    "status": [
+      "revise",
+      "revise",
+      "open"
+    ],
+    "reason": "The throat still provides nominal clearance, but the wider, heavier cassette changes both clearance and mass."
+  },
+  "keeper": {
+    "values": [
+      5.0,
+      -8,
+      null
+    ],
+    "evidence": [
+      "(820 mm carrier inner width − 810 mm head) / 2.",
+      "110 mm pivot height − 118 mm reach places the tip 8 mm below the nominal ground plane.",
+      "No bearing rating is supplied. Head mass alone cannot establish a load limit."
+    ],
+    "decision": "Reject the current changeover geometry because the tine projects 8 mm below ground and the head exceeds the gate width by 10 mm for straight removal. Adjust pivot height or reach, then verify the full sweep against the ground and carrier and establish a clear service path.",
+    "status": [
+      "revise",
+      "revise",
+      "open"
+    ],
+    "reason": "The unchanged carrier still accommodates the head width nominally, but greater width and reach reduce both clearances."
+  }
+}
