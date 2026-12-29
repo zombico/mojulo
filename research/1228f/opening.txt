@@ -1,0 +1,6 @@
+Mojulo is a 3D creative studio for your agent.
+
+Describe a model, a scene or a playable world. Your agent can build it with you, show you the result and reopen the project for your next change.
+
+“Put a wooden bench on the harbour quay.”
+“Make the seat longer. Keep the legs where they are and show me the new dimensions.”
