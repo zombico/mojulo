@@ -39,7 +39,7 @@ Keep `create_character` and `update_character` responsible for editable identity
 | E03D | Stored games, Survey, Kurotani and Visit | Read the [game receipt](../../../world/GAMES.md) for level sources or a standalone release. Return a Visit through its own game. |
 | E03E | Science, engineering and robotics | Use [paired observations](../../../world/INSTRUMENTS.md) to replay registered models and compare matched inputs. The record preserves units, assumptions and sensor readings. |
 | E04 | Manifestation and Virtual GPU | [Save a resident view](../../../world/MANIFESTATIONS.md) and verify the same scene and player information across local detail budgets. |
-| E05 | Stand, Star Platinum and MAHORAGA | Use Star Platinum to identify the shortest supported route to a creator's goal. Use MAHORAGA to recognize a prior failure and recheck the current revision, permission and cost before reusing a remedy. |
+| E05 | Stand, Star Platinum and MAHORAGA | [Preview a route](../../../world/GUIDANCE.md), check an earlier diagnosis and authorize one current step. Each turn or edit invalidates the previous execution request. |
 | E06 | Package tests, world tests and Engineering 01–04 | Distinguish saved observations from live checks. Survey still samples live input per frame. Carry this limitation through verification. |
 | E07 | Exports and recovery | Name the next supported action for each recipe, checkpoint, playable HTML, Visit, model, desktop project and private backup. |
 | E08 | Preservation and removal | Keep the Cascade, PCB integration and rendering research inputs shipped by the runtime. Trace build inputs and consumers before retiring copied files. |

@@ -1,3 +1,4 @@
+import {guideFields,guideStyles,routeGuide} from '../../lib/world/route-guide.mjs'
 import {characterStyles,characterFields,characterEditor} from '../../lib/world/character-editor.mjs'
 import {shrineFields,shrineEditor} from '../../lib/world/shrine-editor.mjs'
 import {viewport,viewportScript} from './viewport-ui.mjs'
@@ -38,7 +39,12 @@ textarea{height:380px;margin:12px 0}#view{margin:12px 0}#status{color:#436669}ma
 #blockTools input,#recipeTitle{width:100%}#bench{grid-template-columns:minmax(0,1.7fr) minmax(310px,1fr)}
 #bench details{padding:10px}#bench p,#binding{overflow-wrap:anywhere}#bench textarea{height:300px}
 @media(max-width:800px){#bench{grid-template-columns:minmax(0,1fr)}#creator{padding:10px}}
-${characterStyles}</style></head><body>
+${characterStyles}
+${guideStyles}
+#direction{color:#e6eee8}
+#direction summary{color:#a2e7cf}
+#direction button:not(.primary),#direction select,#direction input{background:#17353f;color:#e6eee8;border:1px solid #527681}
+</style></head><body>
 <nav><a href="/">← Mojulo studio</a><small id="runtime">World workshop</small></nav>
 <main><h1>Prime World</h1>
 <div class="row"><form id="create" class="row"><input id="name" aria-label="New world name" pattern="[a-z][a-z0-9\-]{0,39}" maxlength="40" required value="harbour">
@@ -60,7 +66,7 @@ ${workshop}
 <p id="objectInfo"></p><button id="addBench">Place Tide Bench</button>
 <button id="objectCopy">Save editable workshop HTML</button>
 </details><div id="facts"></div><details id="forecast" hidden><summary>Zawarudo · preview next turn</summary><pre id="future"></pre></details><pre id="commons" hidden style="font:15px/1.55 system-ui;white-space:pre-wrap;background:#e3efe9;color:#173c35;padding:14px;border-radius:8px"></pre><pre id="attention" hidden style="font:14px/1.6 system-ui;white-space:pre-wrap"></pre><section id="bodyPanel" hidden><h3>Body and training</h3><pre id="bodyText" style="font:14px/1.6 system-ui;white-space:pre-wrap"></pre></section><section id="evidence" hidden><h3>Evidence</h3><select id="group" aria-label="Group evidence"><option value="beliefs">Current beliefs</option><option value="question">By question</option><option value="witness">By original witness</option></select>
-<pre id="notes" style="white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.6 system-ui"></pre></section><h3>Actions</h3><div id="actions"></div>
+<pre id="notes" style="white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.6 system-ui"></pre></section>${guideFields}<h3>Actions</h3><div id="actions"></div>
 <h3>Last consequence</h3><div id="effects"></div></aside></div>
 <details id="editor"><summary>Inspect and edit constitution</summary>
 <p>Edit the saved rules, links and inhabitants. The current turn and acquired skills stay in place. Keep the resident, starting region and existing regional services.</p>
@@ -113,10 +119,42 @@ const bodySummary=${bodySummary.toString()}
 const physicalBlock=${physicalBlock.toString()}
 ${creatorScript}
 ${viewportScript}
+async function send(payload){
+  const response=await fetch('/prime-world',{method:'POST',headers:{'Content-Type':'application/json','X-Prime-World':'studio'},
+    body:JSON.stringify({ref:current?.ref,tick:current?.state.tick,revision:current?.revision,...payload})})
+  const data=await response.json()
+  if(!response.ok)throw Error(data.error||'Could not load the world')
+  return data
+}
+async function guideRun(fn){
+  if(busy)return
+  busy=true
+  document.body.classList.add('busy')
+  try{await fn()}catch(e){tell(e.message,true)}
+  finally{busy=false;document.body.classList.remove('busy')}
+}
+const syncGuide=(${routeGuide.toString()})($,guideRun,()=>({
+  guide:(region,{reserve,prior})=>send({op:'guide',region,reserve,note:prior}),
+  async step(region,note,reserve){
+    if(dirty()||!canLeave())throw Error('Save or discard the draft before taking a step.')
+    const data=await send({op:'guideStep',region,note,reserve})
+    angle=data.angle
+    lens='eyes'
+    pitch=data.pitch
+    draw(data)
+  }
+}),({label})=>tell(label+' · '+current.ref+' saved at turn '+current.state.tick),(note,filename)=>{
+  const link=document.createElement('a')
+  link.href=URL.createObjectURL(new Blob([pretty(note)],{type:'application/json'}))
+  link.download=filename
+  link.click()
+  setTimeout(()=>URL.revokeObjectURL(link.href),1000)
+})
 function draw(data){
   const {state:s,ref,revision,trace,exits,definition}=data
   const {context:c,local}=s
   current=data
+  syncGuide(ref,{tick:s.tick,at:s.at,exits},revision,definition)
   choices('region',Object.keys(definition.regions),s.at)
   const pin=definition.recipes?.[s.at],item=pin?.object
   $('objects').hidden=!item&&(s.at!=='Quay'||definition.shrine?.at===s.at||!!pin)
@@ -237,13 +275,6 @@ async function request(cmd,label){
   document.body.classList.add('busy')
   $('draft').readOnly=true
   try{
-    async function send(payload){
-      const response=await fetch('/prime-world',{method:'POST',headers:{'Content-Type':'application/json','X-Prime-World':'studio'},
-        body:JSON.stringify({ref:current?.ref,tick:current?.state.tick,revision:current?.revision,...payload})})
-      const data=await response.json()
-      if(!response.ok)throw Error(data.error||'Could not load the world')
-      return data
-    }
     const data=await send(cmd)
     if(['previewRecipe','saveRecipe','createRecipe'].includes(cmd.op)){
       let preview=data

@@ -19,7 +19,7 @@ import {instrumentFiles} from '../../world/instrument-files.mjs'
 const files = [
   'world/level/entrance.mjs','world/GAMES.md','control/lib/world/game-tag.mjs',
   ...objectFiles,...characterFiles,'world/object-files.mjs','world/CHARACTERS.md','world/PERFORMANCES.md','world/OBJECTS.md','world/screening.mjs','world/character-files.mjs','world/character-project.mjs','research/1228e/character/identity/project.mjs',
-  'world/MANIFESTATIONS.md','world/render/view.mjs','world/render/capture.mjs','world/render/stillwater.mjs',
+  'world/GUIDANCE.md','world/MANIFESTATIONS.md','control/lib/world/route-guide.mjs','world/guidance.mjs','world/render/view.mjs','world/render/capture.mjs','world/render/stillwater.mjs',
   'world/render/ember.mjs','world/render/ember-light.mjs','world/render/frame.mjs','world/render/changes.mjs','world/render/illumination.mjs','world/render/observation.mjs','world/render/merit.mjs','world/render/resident-merit.mjs','world/render/manifestation.mjs','world/render/crossover.mjs','world/render/shadow-knowledge.mjs','world/browser/crossover-panel.mjs','world/render/webgpu.mjs','world/browser/display.mjs',
   'control/lib/graph/color-theorist/light.js','research/rendering-24a/harbour.mjs',
   ...['engine','contracts','rill'].map(n=>'research/rendering-24a/kit/'+n+'.mjs'),

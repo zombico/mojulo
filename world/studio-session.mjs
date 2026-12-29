@@ -9,13 +9,21 @@ import {checkpoint} from './host.mjs'
 import {saveDirectory,listSaves,checkVersion} from '../control/lib/world/named.mjs'
 import {previewRecipe,bindRecipe,createWorld, openWorld, templateWorld} from './index.mjs'
 
-export async function studio(root,{op,ref,revision,tick,id,frame:sampleFrame,change,action,definition,focus,angle,pitch,mode,progress,template,region,source,digest,checkSave}) {
+export async function studio(root,{op,ref,revision,tick,reserve,note,id,frame:sampleFrame,change,action,definition,focus,angle,pitch,mode,progress,template,region,source,digest,checkSave}) {
   if(op==='list')return {refs:listSaves(root)}
   const dir=saveDirectory(root,ref)
   if(op==='checkpoint')return checkpoint(dir)
   if(op==='html')return {html:exportHTML(dir)}
-  if(!['eyes','object','reviseObject','performance','character','bindDraft','create','open','act','edit','import','previewRecipe','bindRecipe'].includes(op)) throw Error('Unknown operation')
+  if(!['guide','guideStep','eyes','object','reviseObject','performance','character','bindDraft','create','open','act','edit','import','previewRecipe','bindRecipe'].includes(op)) throw Error('Unknown operation')
   const w=op==='import'?importWorld(dir,progress):op==='create'?createWorld(dir,templateWorld(template??'harbour')):openWorld(dir)
+  if(op==='guide'){
+    checkVersion(w,{tick,revision})
+    return {ref,...await w.guide(region,{reserve,prior:note})}
+  }
+  if(op==='guideStep'){
+    checkVersion(w,{tick,revision})
+    await w.step(region,note,reserve)
+  }
   if(op==='object')return {tick:w.current.tick,revision:w.revision,object:w.object(region)}
   if(op==='performance'){
     checkVersion(w,{tick,revision})

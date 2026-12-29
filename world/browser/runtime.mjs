@@ -1,3 +1,4 @@
+import {guideRoute,takeStep} from '../guidance.mjs'
 import {objectDraft,measureObject} from '../object.mjs'
 import {findTake,performancePlayer,order2D} from '../performance.mjs'
 import {manifestHarbour} from '../shrine.mjs'
@@ -99,6 +100,11 @@ async function session(ref,initial,store=localStorage,locks=navigator.locks){
     get propagation(){return structuredClone(result.trace)},
     checkpoint(){return JSON.parse(seen)},
     look:()=>run({op:'look'}),
+    guide(region,options){
+      if(store.getItem(key)!==seen)throw Error('Stale view. Reload before continuing.')
+      return guideRoute(this.checkpoint(),region,options)
+    },
+    step(region,note,reserve){return takeStep(this,region,note,reserve)},
     async act(action){
       if(!actionNames.includes(action?.op))throw Error('Invalid action')
       return run({tick:result.state.tick,...structuredClone(action),expectedRevision:result.revision})

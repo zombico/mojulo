@@ -1,3 +1,5 @@
+import {guideRoute,takeStep} from './guidance.mjs'
+export {guideRoute}
 import {objectDraft,measureObject} from './object.mjs'
 import {findTake,performancePlayer,order2D} from './performance.mjs'
 export {performancePlayer}
@@ -18,7 +20,7 @@ import { bifrost } from './bifrost.mjs'
 import { constitute, primeWorld } from './constitution.mjs'
 export { constitute, primeWorld }
 import { resolve } from 'node:path'
-import { dispatch } from './host.mjs'
+import { checkpoint,dispatch } from './host.mjs'
 
 function session(directory, op, definition) {
   const root = resolve(directory)
@@ -39,6 +41,12 @@ function session(directory, op, definition) {
       result = execute({op:'look'})
       return structuredClone(result.state)
     },
+    guide(region,options){
+      const data=checkpoint(root)
+      if(data.tick!==result.state.tick||data.authorRevision!==result.revision)throw Error('Stale view. Reload before continuing.')
+      return guideRoute(data,region,options)
+    },
+    step(region,note,reserve){return takeStep(this,region,note,reserve)},
     act(action) {
       if (!actionNames.includes(action?.op)) throw Error('Invalid action')
       result = execute({tick:result.state.tick, ...action, expectedRevision:result.revision})

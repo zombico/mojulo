@@ -16,6 +16,10 @@ Open a saved world to resume or refresh after another tab changes it.
 In Prime, review at B, walk to V and pilot one step at a time. Travel to R
 from the slip or after winning. The resident has 24 turns.
 
+## Route guide
+
+Choose a destination and select Find route. Reserve sets the turns you want to keep after arrival. Take one step applies only the first action. Save note preserves the route for Check note. Save playable HTML separately to keep your progress.
+
 ## Resident views
 
 Save view records the camera, tint and player information. Open view checks the current turn, author revision and scene before moving the camera. Save PNG captures the display. Save playable HTML separately to keep progress. Change the surface budget under the canvas without spending a turn.

@@ -1,3 +1,4 @@
+import {routeGuide} from '../../control/lib/world/route-guide.mjs'
 import {daylight,viewRecord} from '../render/view.mjs'
 import {objectEditor} from './object-editor.mjs'
 import {characterEditor} from '../../control/lib/world/character-editor.mjs'
@@ -53,6 +54,12 @@ function saves(){
   while(refs.includes('world-'+i))i++
   el('name').value='world-'+i
 }
+async function afterStep({action,label}){
+  if(['reach','recruit'].includes(action.op)){angle=undefined;pitch=undefined}
+  if(action.op==='walk'){angle=undefined;pitch=undefined;mode='eyes'}
+  await draw(label)
+}
+const syncGuide=routeGuide(el,run,()=>w,afterStep,downloadJSON)
 function actions({space,embodiment,time,resident,kind,teachers,exits,local,gas,terrain,actions:rules}){
   el('actions').replaceChildren()
   function add(label,action,blocked){
@@ -62,10 +69,10 @@ function actions({space,embodiment,time,resident,kind,teachers,exits,local,gas,t
     const reason=!gas?'Out of gas':action.op!=='wait'&&time?.dormant.includes(resident)?'Dormant':blocked||(missing&&'Requires '+missing)
     b.textContent=label+(reason?' · '+reason:'')
     b.disabled=!!reason
-    b.onclick=()=>run(async()=>{await w.act(action)
-      if(['reach','recruit'].includes(action.op)){angle=undefined;pitch=undefined}
-      if(action.op==='walk'){angle=undefined;pitch=undefined;mode='eyes'}
-      await draw(label)})
+    b.onclick=()=>run(async()=>{
+      await w.act(action)
+      await afterStep({action,label})
+    })
     el('actions').append(b)
   }
   const community=w.current.context.cosmos
@@ -265,6 +272,7 @@ async function draw(message,focus){
   el('focus').hidden=!view.exit
   if(view.exit)el('focus').value=view.exit.to
   actions(world)
+  syncGuide(w,world,w.revision,w.constitution)
   show('status',ref+'  /  Revision '+w.revision+'  /  '+message)
   el('play').hidden=false
 }

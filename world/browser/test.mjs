@@ -151,4 +151,21 @@ if(!root){
   assert.match(nodes.status.textContent,/another turn/)
   assert.equal(nodes.sunTint.value,'#ffdda2')
   console.log('PASS local tint, budget, verified lens and stale view refusal')
+  nodes.name.value='guide'
+  nodes.template.value='harbour'
+  await nodes.create.onclick()
+  nodes.destination.value='Desk'
+  const port=createWorld(join(root,'guide-port'),browser.harbour)
+  const route=await port.guide('Desk')
+  nodes.noteFile.files=[{text:async()=>JSON.stringify(route.note)}]
+  await nodes.noteFile.onchange()
+  assert.match(nodes.recheck.textContent,/verified/,nodes.status.textContent)
+  assert.equal(nodes.routeSteps.children.length,3)
+  const other=await browser.openWorld('guide')
+  await nodes.takeStep.onclick()
+  assert.equal(nodes.routeSteps.children.length,2,nodes.status.textContent)
+  assert.throws(()=>other.guide('Desk'),/Stale/)
+  await port.step('Desk',route.note)
+  assert.deepEqual((await browser.openWorld('guide')).checkpoint(),checkpoint(join(root,'guide-port')))
+  console.log('PASS browser route note, explicit step, stale tab and native parity')
 }

@@ -40,7 +40,7 @@ export async function loadRuntime() {
       return fail('incompatible','Mojulo '+core.version+' requires the matching world runtime. Found '+version+'.')
     const api=await load(join(root,source?'world/index.mjs':'index.mjs'))
     if((!source && api.version!==version) ||
-      !['createWorld','openWorld','templateWorld','bindRecipe','previewRecipe','reciprocity','characterCheckpoint','performancePlayer','measureObject'].every(key=>typeof api[key]==='function') ||
+      !['createWorld','openWorld','templateWorld','bindRecipe','previewRecipe','reciprocity','characterCheckpoint','performancePlayer','measureObject','guideRoute'].every(key=>typeof api[key]==='function') ||
       !includes(api.actionNames,actionNames) || !includes(api.templateNames,templateNames))
       return fail('incompatible','World runtime '+version+' does not support this Studio catalogue.')
     const session=join(root,'world/studio-session.mjs')

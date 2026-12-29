@@ -119,9 +119,22 @@ export async function exercise(server) {
   assert.equal(future.forecast[0].clocks.Kiln.active,true)
   const active=read(await direct({op:'act',ref:town,action:ignite,tick:timed.tick,revision:0}))
   assert.equal(active.state.context.time.clocks.Kiln.active,true)
+  read(await direct({op:'create',ref:'direction'}))
+  const requestRoute={ref:'direction',region:'Desk',change:{reserve:2}}
+  const bearing=read(await packed({...requestRoute,op:'guide'}))
+  assert.equal(bearing.cost,3)
+  const routeStep={...requestRoute,op:'guideStep',tick:0,revision:0,change:{reserve:2,note:bearing.note}}
+  const rechecked=read(await direct({...requestRoute,op:'guide',change:routeStep.change}))
+  assert.equal(rechecked.adaptation.result,'confirmed')
+  assert.equal(read(await direct(routeStep)).tick,1)
+  assert.equal((await packed(routeStep)).result.isError,true)
+  const later=read(await direct({...requestRoute,op:'guide'}))
+  assert.equal(later.cost,2)
   process.env.MOJULO_ROLES='enabled'
   process.env.MOJULO_TOOL_PACKS='off'
   const guest={userId:'guest',userRole:'privileged',userSpaceId:'other',userGrants:['pack_game']}
+  await assert.rejects(server.invokeRegisteredTool('prime_world',{...routeStep,tick:1,change:{reserve:2,note:later.note}},guest),/admin-only/)
+  assert.equal(read(await direct({op:'inspect',ref:'direction'})).tick,1)
   assert.ok(!(await rpc('tools/list',{},guest)).result.tools.some(t=>t.name==='prime_world'))
   assert.ok((await call('prime_world',{op:'inspect',ref},guest)).error)
   assert.equal((await call('pack_game',{tool:'prime_world',args:{op:'inspect',ref}},guest)).result.isError,true)

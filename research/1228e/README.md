@@ -53,6 +53,10 @@ To check a multi-take screening and import its checkpoint, run `node world/perfo
 
 [Save and verify a resident view](../../world/MANIFESTATIONS.md) across the installed command and offline player. Run `node world/render/view.test.mjs` for the Ember Pass budget and stale view checks.
 
+## E05 · Stand, Star Platinum and MAHORAGA
+
+[Plan a crossing and recheck an earlier note](../../world/GUIDANCE.md). Run `node world/guidance.test.mjs` for action costs, body limits, observation, clocks and stale permissions. A route note never commits a turn on import.
+
 ## Run the checks
 
 From the repository root with Node 24 and Python 3, no package install required.

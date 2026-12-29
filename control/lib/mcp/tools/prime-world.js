@@ -4,6 +4,7 @@ import { currentSpaceId } from '../../roles/scope.js'
 import { invoke } from '../../prime-world/bridge.mjs'
 
 const fields = {
+  guide:['ref','region','change'],guideStep:['ref','region','change','tick','revision'],
   perspective:['ref','who'], list: [], create: ['ref','template','definition'], inspect: ['ref'], preview:['ref','actions'],
   previewRecipe:['ref','region','recipeRef'], bindRecipe:['ref','region','recipeRef','digest','tick','revision'],
   object:['ref','region'],reviseObject:['ref','region','tick','revision','change'],
@@ -41,7 +42,7 @@ export async function primeWorldHandler(input, context={}) {
     throw Error('Prime World is restricted to the local operator.')
   if (Number(process.versions.node.split('.')[0]) < 24) throw Error('Prime World requires Node 24 or later.')
   if (!record(input) || typeof input.op !== 'string' || !Object.hasOwn(fields,input.op))
-    throw Error('Choose list, create, inspect, perspective, preview, previewRecipe, bindRecipe, object, reviseObject, character, performance, edit or act.')
+    throw Error('Choose list, create, inspect, guide, guideStep, perspective, preview, previewRecipe, bindRecipe, object, reviseObject, character, performance, edit or act.')
   const {op,ref,template,definition,tick,revision,action}=input
   if (Object.keys(input).some(key=>key!=='op' && !fields[op].includes(key))) throw Error('Unexpected field for '+op)
   if (op!=='list' && (typeof ref!=='string' || !/^[a-z][a-z0-9-]{0,39}$/.test(ref)))
@@ -53,11 +54,18 @@ export async function primeWorldHandler(input, context={}) {
     throw Error('Supply one action with the clocks at the top level.')
   if(op==='performance'&&(typeof input.id!=='string'||!Number.isSafeInteger(input.frame)||input.frame<0))throw Error('Supply a take id and frame.')
   if ((op==='character'||op==='reviseObject')&&!record(input.change))throw Error('Supply one change.')
-  if ((op==='reviseObject'||op==='character'||op==='act'||op==='edit'||op==='bindRecipe') && ![tick,revision].every(n=>Number.isSafeInteger(n)&&n>=0))
+  if(op==='guide'||op==='guideStep'){
+    if(typeof input.region!=='string'||input.region.length>64)throw Error('Choose a destination region')
+    const {change}=input
+    if(change!==undefined&&(!record(change)||Object.keys(change).some(k=>!['reserve','note'].includes(k))))throw Error('Use change {reserve,note}')
+    if((op==='guideStep'||change?.note!==undefined)&&!record(change?.note))throw Error('Supply a route note')
+  }
+  if ((op==='guideStep'||op==='reviseObject'||op==='character'||op==='act'||op==='edit'||op==='bindRecipe') && ![tick,revision].every(n=>Number.isSafeInteger(n)&&n>=0))
     throw Error('Inspect first and supply tick and revision.')
   const raw=JSON.stringify(input)
   if (Buffer.byteLength(raw)>65536) throw Error('Prime World input exceeds 64 KiB.')
-  const resolved=await resolveRecipe(input)
+  const resolved=op==='guide'||op==='guideStep'?
+    {...input,note:input.change?.note,reserve:input.change?.reserve}:await resolveRecipe(input)
   let result
   try { result=await invoke(JSON.stringify(resolved),true) }
   catch { throw Error('World worker unavailable. Inspect the saved state before retrying.') }
@@ -75,6 +83,8 @@ export async function primeWorldHandler(input, context={}) {
         edit:'Supply the full definition. Author edits do not spend a resident turn.',
         act:'Supply one action with op and its actionFields. Keep both clocks at the top level.',
         example:{op:'act',ref:'port',tick:0,revision:0,action:{op:'learn',from:'Ren',skill:'signals'}},
+        guide:'Preview a route to region without spending a turn. Optional change {reserve,note} protects turns or rechecks an earlier route.',
+        guideStep:'Only on explicit instruction, supply region, change {reserve,note} and both clocks to recheck and take the first step once.',
         preview:'Forecast wait or start actions without committing them.',
         bindRecipe:'Use previewRecipe first. Return pin.digest as digest with the same region and recipeRef.',
         space:'Inspect state.context.space. Move in absolute metres. Reach by block number, slide by direction and recruit after a failed effort.',

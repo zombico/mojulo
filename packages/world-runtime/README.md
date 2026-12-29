@@ -1,5 +1,7 @@
 # Mojulo World Runtime
 
+See [Stand, Star Platinum and MAHORAGA](world/GUIDANCE.md) to preview a route, protect a turn reserve and check previous advice.
+
 See [One World, Many Manifestations](world/MANIFESTATIONS.md) for resident views and PNG export.
 
 See [One Instrument, Many Observations](world/INSTRUMENTS.md) for the offline field notebook, the `--instrument` commands and the `@mojulo/world-runtime/instruments` library.

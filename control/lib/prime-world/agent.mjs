@@ -3,13 +3,19 @@ import {readFileSync} from 'node:fs'
 import {saveDirectory,listSaves,checkVersion} from '../world/named.mjs'
 import {loadRuntime} from './runtime.mjs'
 
-function agent(api,root,{op,ref,id,frame,template,definition,tick,revision,change,action,actions,who,region,source,digest}) {
-  if(!['inspect','object','reviseObject','performance','character','create','act','edit','perspective','preview','previewRecipe','bindRecipe'].includes(op))
+async function agent(api,root,{op,ref,reserve,note,id,frame,template,definition,tick,revision,change,action,actions,who,region,source,digest}) {
+  if(!['guide','guideStep','inspect','object','reviseObject','performance','character','create','act','edit','perspective','preview','previewRecipe','bindRecipe'].includes(op))
     throw Error('Unknown operation')
   const dir=saveDirectory(root,ref)
   const world=op==='create'
     ? api.createWorld(dir,definition??api.templateWorld(template??'harbour'))
     : api.openWorld(dir)
+  if(op==='guide')return {ref,...await world.guide(region,{reserve,prior:note})}
+  if(op==='guideStep'){
+    checkVersion(world,{tick,revision})
+    await world.step(region,note,reserve)
+    return {ref,tick:world.current.tick,revision:world.revision,state:world.current,propagation:world.propagation}
+  }
   if(op==='object')return {ref,tick:world.current.tick,revision:world.revision,object:world.object(region)}
   if(op==='performance')return {ref,tick:world.current.tick,revision:world.revision,sample:world.performance(id,frame)}
   if (op==='previewRecipe') return {ref,tick:world.current.tick,revision:world.revision,...api.previewRecipe(world.constitution,region,source)}

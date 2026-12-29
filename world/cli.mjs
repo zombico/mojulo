@@ -32,6 +32,8 @@ mojulo-world --studio NAME COMMAND    Open a named Studio save in the active MOJ
   import FILE.html|FILE.json        Resume a checkpoint in a new save
   create [${templateNames.join('|')}|FILE.json]   Create a save once (alias: init)
   inspect | look | play             Full inspection, resident view or interactive shell
+  guide REGION [RESERVE] [NOTE.json]    Preview a route, optionally rechecking a previous one
+  guide-step REGION NOTE.json [RESERVE]   Verify and take only the first step
   recipe REGION ROW.json            Preview an exported 3.3 {ref,manifest} row
   bind ROW.json PREVIEW.json        Accept a checked recipe preview for this save
   import-project FILE.json WORLD   Fork a character project's resident and selected checkpoint
@@ -134,10 +136,19 @@ async function main(){
    return print(createWorld(save,definition).current)
  }
  const world=openWorld(save)
- if(op==='perspective'&&args.length===2)return print(world.perspective(file))
- if(op==='preview'&&args.length<=2)return print(world.preview(file?[{op:'start',clock:file}]:undefined))
  const inspect=()=>({tick:world.current.tick,revision:world.revision,
    definition:world.constitution,state:world.current,propagation:world.propagation})
+ if(op==='guide'||op==='guide-step'){
+   const step=op==='guide-step',source=step?extra:args[3],amount=(step?args[3]:extra)??'0'
+   if(!file||step&&!source||args.length>4||!/^\d+$/.test(amount))throw Error(help)
+   const input=source?read(source):undefined
+   const note=input?.note??input,reserve=Number(amount)
+   if(!step)return print(await world.guide(file,{reserve,prior:note}))
+   await world.step(file,note,reserve)
+   return print(inspect())
+ }
+ if(op==='perspective'&&args.length===2)return print(world.perspective(file))
+ if(op==='preview'&&args.length<=2)return print(world.preview(file?[{op:'start',clock:file}]:undefined))
  if(op==='inspect'&&args.length===1)return print(inspect())
  if(op==='recipe'&&args.length===3){
    return print({save,tick:world.current.tick,revision:world.revision,

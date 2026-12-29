@@ -102,6 +102,15 @@ try {
   const refusal=await page(route+'?ref=low')
   assert.match(refusal.facts.textContent,/gas for my own work/)
   assert.ok(!low.state.context.space.assist)
+  const traveller=await page(route)
+  traveller.name.value='direction'
+  await traveller.create.onsubmit({preventDefault(){}})
+  traveller.destination.value='Desk'
+  await traveller.findRoute.onclick()
+  assert.equal(traveller.routeSteps.children.length,3,traveller.notice.textContent)
+  await traveller.takeStep.onclick()
+  assert.equal(traveller.routeSteps.children.length,2,traveller.notice.textContent)
+  assert.equal((await post({op:'guide',ref:'direction',tick:0,revision:0,region:'Desk'})).status,409)
   const p=await page(route)
   p.name.value='harbour'
   await p.create.onsubmit({preventDefault(){}})

@@ -1,0 +1,98 @@
+import assert from 'node:assert/strict'
+import {mkdtempSync,rmSync} from 'node:fs'
+import {tmpdir} from 'node:os'
+import {join} from 'node:path'
+import {createWorld,openWorld,harbourWorld,passWorld,wharfWorld,ferryWorld} from './index.mjs'
+import {checkpoint} from './host.mjs'
+import {importWorld} from './restore.mjs'
+
+const root=mkdtempSync(join(tmpdir(),'world-direction-'))
+const ops=r=>r.steps.map(s=>s.action.op)
+try{
+  const path=join(root,'harbour'),w=createWorld(path,harbourWorld())
+  const before=checkpoint(path),old=openWorld(path)
+  const plan=await w.guide('Desk',{reserve:21})
+  assert.equal(plan.status,'ready')
+  assert.deepEqual(ops(plan),['learn','walk','walk'])
+  assert.equal(plan.note.obstacles[0].reason,'Requires signals')
+  const prior=JSON.parse(JSON.stringify(plan.note))
+  assert.equal((await w.guide('Desk',{prior})).adaptation.result,'confirmed')
+  const hold=await w.guide('Desk',{prior,reserve:22})
+  assert.equal(hold.status,'hold')
+  assert.equal(hold.adaptation.result,'hold')
+  await assert.rejects(w.step('Desk',hold.note,22),/reserve/)
+  await assert.rejects(w.step('Desk',prior,0),/reserve/)
+  await assert.rejects(w.step('Tower',prior,21),/destination/)
+  const fake=structuredClone(prior)
+  fake.route[0]={op:'edit',definition:{}}
+  assert.equal((await w.guide('Desk',{prior:fake})).adaptation.result,'blocked')
+  await assert.rejects(w.step('Desk',fake,21),/Stale/)
+  await assert.rejects(w.guide('constructor'),/region/)
+  await assert.rejects(w.guide('Desk',{reserve:-1}),/Reserve/)
+  assert.deepEqual(checkpoint(path),before)
+  const fork=importWorld(join(root,'fork'),before)
+  await fork.step('Desk',prior,21)
+  assert.equal(fork.current.tick,1)
+  assert.deepEqual(checkpoint(path),before)
+  const attempts=await Promise.allSettled([w.step('Desk',prior,21),w.step('Desk',prior,21)])
+  assert.equal(attempts.filter(x=>x.status==='fulfilled').length,1)
+  assert.equal(w.current.tick,1)
+  assert.throws(()=>old.guide('Desk'),/Stale/)
+  await assert.rejects(w.step('Desk',prior,21),/Stale/)
+  const shorter=await w.guide('Desk',{prior})
+  assert.equal(shorter.adaptation.result,'shortened')
+  assert.deepEqual(shorter.adaptation.satisfied,['signals'])
+  assert.equal(shorter.adaptation.verified,2)
+  assert.equal(shorter.cost,2)
+  assert.equal((await w.guide('Quay')).status,'arrived')
+
+  const edit=createWorld(join(root,'edit'),harbourWorld())
+  const d=edit.constitution
+  d.laws.push({at:'Desk',on:'enter',requires:'dispatch'})
+  edit.edit(d)
+  const changed=await edit.guide('Desk',{prior})
+  assert.equal(changed.adaptation.result,'blocked')
+  assert.match(changed.adaptation.reason,/dispatch/)
+  assert.equal(changed.adaptation.verified,2)
+  assert.deepEqual(ops(changed),['learn','walk','learn','walk'])
+  await assert.rejects(edit.step('Desk',prior,21),/Stale/)
+  assert.equal(edit.current.tick,0)
+  const other=createWorld(join(root,'other'),d)
+  await assert.rejects(other.step('Desk',prior,21),/Stale/)
+  assert.equal((await other.guide('Tower',{prior})).adaptation.result,'unrelated')
+  assert.equal(other.current.tick,0)
+
+  const clock=harbourWorld()
+  clock.time={sun:{phases:['Dawn','Day'],every:1},moons:{},wake:{Ren:{clock:'Sun',during:['Day']}},duties:{}}
+  const shift=createWorld(join(root,'shift'),clock)
+  const daylight=await shift.guide('Tower')
+  assert.deepEqual(ops(daylight),['wait','learn','walk'])
+  for(const step of daylight.steps)shift.act(step.action)
+  assert.equal(shift.current.at,'Tower')
+
+  const pass=createWorld(join(root,'pass'),passWorld())
+  const crossing=await pass.guide('Sanctuary')
+  assert.equal(crossing.cost,5)
+  assert.ok(crossing.note.obstacles.some(x=>/Offering chest/.test(x.reason)))
+  for(const step of crossing.steps)pass.act(step.action)
+  assert.equal(pass.current.at,'Sanctuary')
+  const ferry=createWorld(join(root,'ferry'),ferryWorld())
+  const unknown=await ferry.guide('West')
+  assert.equal(unknown.status,'hold')
+  assert.equal(unknown.checked,unknown.limit)
+  assert.match(unknown.reason,/Search limit/)
+  assert.equal(unknown.cost,null)
+  const flow=await ferry.guide('East')
+  assert.deepEqual(ops(flow),['observe','walk'])
+  assert.equal(ferry.current.tick,0)
+  const wharf=wharfWorld()
+  wharf.embodiment.initial.Iva='Short'
+  wharf.embodiment.controls.find(r=>r.op==='ring'&&r.at==='V').distance=.62
+  const body=createWorld(join(root,'wharf'),wharf)
+  const ring=await body.guide('R')
+  assert.ok(ops(ring).includes('fit'))
+  assert.ok(ops(ring).includes('ring'))
+  for(const step of ring.steps)body.act(step.action)
+  assert.equal(body.current.at,'R')
+  console.log('PASS shortest crossing, Stand reach, observation, previous diagnosis, changed laws, scope, reserve, fork and one-turn race')
+}finally{rmSync(root,{recursive:true,force:true})}
