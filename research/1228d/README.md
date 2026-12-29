@@ -1,4 +1,4 @@
-# 1228d × Coalescence 01 × The Harvest
+# 1228d × Dimensionality × Infinite Spin
 
 [Dimensionality thesis](../../docs/4.0/1228d.md) · [1228b host](../1228b/README.md)
 
@@ -16,6 +16,8 @@ A fresh checkout can answer a new wish in Moonseed, restore a Rock Hydra dischar
 
 [Game Studio 01 · The Architecture of Adventure](game-studio-01/README.md) recovers 3.3 level design at campaign, district, route and body scale. Run `node research/1228d/game-studio-01/verify.mjs Last-Train-North.html` separately to explore how cover changes the journey.
 
+[Game Studio 02 and 03 · Kurotani](kurotani/README.md) pairs The Last Bell with The Village Beyond the Gate. The focused check runs the Studio 01 route search, rebuilds both villages, walks the earlier paths, spends the same coil in two ways and restores the porters mid-crossing. The optional browser test measures five views and resumes an exported visit.
+
 ## Start here
 
 Run from the repository root with Node 24. No package installation is needed.
@@ -23,6 +25,7 @@ Run from the repository root with Node 24. No package installation is needed.
 ```sh
 node docs/4.0/check.mjs --1228d
 node research/1228d/moonseed/build.mjs ./moonseed-view
+node research/1228d/kurotani/build.mjs ./kurotani-play
 ```
 
 Open `Moonseed.html` and `The-Last-Lotus.html` inside the output directory. Both work offline. Let the first ripple wake its neighbours, shorten its reach, then ask where to plant one more lily. Change the deadline from 4 to 2.5 to 2 seconds. The best response changes from east (12) to north (7) to keeping the seed (5). The pages use system fonts and the existing [surface allocator](../../world/render/surface-budget.mjs).
@@ -30,6 +33,8 @@ Open `Moonseed.html` and `The-Last-Lotus.html` inside the output directory. Both
 [verify.mjs](verify.mjs) rebuilds trial outputs in a temporary directory and checks the results against the recovered studies. [expected.json](expected.json) fingerprints the original generated ledgers, policy results and saves. Other studies check structured results or invariants directly. `--1228b` remains a separate regression run. Use LF line endings for the byte and digest checks. The submitted programs are trusted repository fixtures. Replay executes them locally.
 
 ## What came back
+
+Coalescence 01 · The Harvest
 
 Each row gives the entry point, what survives without the author's conversation and the limit of the check. **Replay** executes logic on Node. **Record** checks saved measurements. **Render** needs the optional host below. Individual artistic choices remain examples.
 

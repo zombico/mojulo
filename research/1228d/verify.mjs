@@ -63,6 +63,9 @@ try {
   await import('./coalescence-02/verify.mjs')
   await import('./coalescence-03/verify.mjs')
   await import('./coalescence-04/verify.mjs')
+  for (const study of ['game-studio-01', 'kurotani']) {
+    execFileSync(process.execPath, ['verify.mjs'], { cwd: join(lab, study), stdio: 'inherit' })
+  }
 } finally {
   rmSync(tmp,{recursive:true,force:true})
 }

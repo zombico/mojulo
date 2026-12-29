@@ -26,6 +26,8 @@ Run `node docs/4.0/check.mjs --1228b` on Node 24 in a clean checkout. This cover
 
 [Coalescence 01 · The Harvest](../../research/1228d/README.md) recovers the executable Dimensionality and Virtual GPU studies. Run `node docs/4.0/check.mjs --1228d` on Node 24. The inventory separates live replays, saved measurements and optional renderer checks.
 
+[From the pond to the village](1228d.md#what-1228d-now-holds) connects the unanticipated wish, selective rendering, visual harmony and level design. [Game Studio 02 and 03](../../research/1228d/kurotani/README.md) preserve both versions of Kurotani. The focused check now follows the route from a district map to a saved crossing and a duel. The optional browser test measures scene submissions separately.
+
 ## The shape of the release · Working theses on 1228d
 
 - [1228e · Emptiness × Endgame × Equanimity of Action](1228e.md) examines Mojulo itself. What needs to come together for a creator, what can rest, and what would justify reopening the question?

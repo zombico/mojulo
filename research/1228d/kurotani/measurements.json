@@ -1,0 +1,62 @@
+[
+  {
+    "view": "South road",
+    "snapshot": "start",
+    "original": [
+      605,
+      561314
+    ],
+    "expanded": [
+      286,
+      499280
+    ]
+  },
+  {
+    "view": "River crossing",
+    "snapshot": "beforebridge",
+    "original": [
+      228,
+      300352
+    ],
+    "expanded": [
+      163,
+      289346
+    ]
+  },
+  {
+    "view": "Final duel",
+    "snapshot": "parry4",
+    "original": [
+      283,
+      451760
+    ],
+    "expanded": [
+      248,
+      399752
+    ]
+  },
+  {
+    "view": "The inn",
+    "snapshot": "inn",
+    "original": [
+      201,
+      234172
+    ],
+    "expanded": [
+      71,
+      197094
+    ]
+  },
+  {
+    "view": "Fifty steps",
+    "snapshot": "steps",
+    "original": [
+      145,
+      172232
+    ],
+    "expanded": [
+      93,
+      170728
+    ]
+  }
+]

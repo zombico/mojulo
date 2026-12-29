@@ -1,0 +1,205 @@
+<!doctype html><html lang="en"><head><!-- The MIT License
+
+Copyright © 2010-2026 Three.js Authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+ --><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover"><title>Kurotani · The Last Bell</title>
+<style>
+*{box-sizing:border-box;-webkit-user-select:none;user-select:none;touch-action:none;-webkit-tap-highlight-color:transparent}
+:root{--g:#f7cd83;--w:#fff4d9;--r:#bf4325;--line:1px solid #ffe3a54a;--u:clamp(11px,1vw,16px)}
+body{background:#080e18;color:var(--w);margin:0;overflow:hidden;font:var(--u) Georgia,serif}
+#view,.layer{position:fixed;inset:0;width:100%;height:100%;display:block}
+[hidden]{display:none!important}
+button{font:inherit;border:0;background:none;color:inherit;cursor:pointer;touch-action:manipulation;transition:color .2s,background .2s}
+button:focus-visible{outline:2px solid white;outline-offset:4px}
+button:hover{color:var(--g)}
+#cast{background:linear-gradient(90deg,#09101af5,transparent 75%);padding-left:8vw;display:flex;align-items:center;pointer-events:none}#cast section{max-width:35vw}#cast h2{font-size:min(5.4vw,9vh);letter-spacing:-.035em;line-height:1.02;margin:.37em 0}#cast button{pointer-events:auto}#cast p{font-size:1.22em;margin-bottom:2em} @media(max-aspect-ratio:4/5){#cast{align-items:end;padding-bottom:6vh;background:linear-gradient(0deg,#080d17fe,transparent 62%)}#cast section{max-width:83vw}#cast p{margin:.81em 0}} #intro{background:linear-gradient(90deg,#090e19e6 0%,#0c111cb0 29%,transparent 65%),linear-gradient(0deg,#04091398,transparent 33%);display:flex;align-items:center;padding-left:8vw}
+.mark{display:flex;align-items:center;gap:1.18em;color:var(--g)}
+.mark svg{width:3em;height:3em}
+.label,.mark,small,.plain,.primary,#menu,.tool{font:600 .83em Arial,sans-serif;text-transform:uppercase;letter-spacing:.21em;line-height:1.55}
+h1,h2,h3,p{font-weight:400;margin:0}
+h1{font-size:min(9.6vw,15vh);line-height:.96;letter-spacing:-.05em;text-shadow:2px 3px 30px #080912;margin:.31em 0 .23em}
+h1 i{margin-right:.05em;font-size:.88em;font-weight:400}
+#intro p,#cast p{font-style:italic;color:#ffeacb;font-size:1.36em;line-height:1.5;margin:1.35em 0 2.45em}
+.primary{padding:1.2em 2.4em;background:#b33720;clip-path:polygon(1% 6%,98% 0,100% 7%,99% 85%,96% 94%,0 100%,1% 90%);letter-spacing:.15em;font-size:.91em;color:#fff9ec}
+.primary:hover{background:#da5130;color:#fff}
+.plain{padding:1.14em;font-size:.88em}
+.foot{position:absolute;bottom:4.8%;left:8%;opacity:.77}
+#hud{pointer-events:none;text-shadow:0 2px 5px black;background:linear-gradient(0deg,#060c16a6,transparent 19%,transparent 78%,#090f1aa8)}
+#damage{box-shadow:inset 0 0 12vw #fe4319;opacity:0}
+#vital,#mission{position:absolute;top:5%;left:4%}
+#vital{width:min(24vw,274px)}
+#mission{left:auto;right:8.5%;width:34%;text-align:right}
+#mission div,#rival div{color:var(--g)}
+#task{font-size:1.23em;margin:.32em 0}
+#vital span{float:right;color:var(--g)}
+.track{height:.49em;box-shadow:0 0 0 1px #060606,0 0 0 2px #ffd79175;background:#27181c;margin:.67em 1px}
+.track b{display:block;height:100%;background:linear-gradient(90deg,#ad301b,#ff8463);transition:width .14s}
+#tea{font:600 .87em Arial;letter-spacing:.13em;color:var(--g)}
+#rival{position:absolute;top:4%;left:50%;transform:translateX(-50%);width:min(32vw,424px);text-align:center}
+#rival h3{font-size:1.55em}
+#menu{position:absolute;top:4%;right:2.8%;pointer-events:auto;font-size:1.15em;background:#06091266;width:2.65em;height:2.65em;border:var(--line);padding-left:.57em;border-radius:100%}
+#tip,#cue{position:absolute;width:max-content;max-width:78%;left:50%;bottom:12%;transform:translateX(-50%);font-size:1.26em;line-height:1.4;background:linear-gradient(90deg,transparent,#070e19e8 11% 89%,transparent);padding:.55em 2.7em;text-align:center}
+#cue{bottom:auto;top:16%;color:var(--g)}
+#tip:empty,#cue:empty{display:none}
+#controls{position:absolute;bottom:4.2%;font:500 .91em Arial,sans-serif;letter-spacing:.055em;text-align:center;width:100%;color:#f5e4cb}
+#controls b{color:var(--g);padding:0 .4em 0 1.55em}
+#guide{position:absolute;display:flex;align-items:center;gap:.66em;right:4.3%;bottom:13%;font:bold .85em Arial;letter-spacing:.12em;color:var(--g)}
+#arrow{display:block;font-size:2.6em}
+#pin{position:absolute;transform:translate(-50%,-50%) rotate(45deg);width:1em;height:1em;background:#ffeaa5;box-shadow:0 0 0 3px #150b00,0 0 0 4px var(--g),0 0 16px 4px #ffb23b}
+#wait,#panel{display:grid;place-items:center;background:#050913bd}
+#paper{max-height:96vh;overflow:auto;touch-action:pan-y;width:min(92vw,800px);text-align:center;padding:3.4em;background:linear-gradient(120deg,#111d2af5,#090e18f5);border-top:1px solid var(--g);border-bottom:var(--line);box-shadow:0 12px 50px #0005}
+#panel[data-view=done]{align-items:end;padding-bottom:3vh;background:linear-gradient(0deg,#09101cf5,transparent 59%)}#panel[data-view=done] #paper{padding:1em 1.4em;background:#0a111dcc}#panel[data-view=done] #paper p{margin:.35em auto .77em;font-size:1.09em}#panel[data-view=talk]{background:linear-gradient(0deg,#070c17f0,transparent 70%);align-items:end;padding-bottom:5vh}
+#panel[data-view=talk] #paper{padding:1.7em 2.4em;background:#09101be8}
+#paper h2{font-size:2.52em;letter-spacing:-.025em;margin:.3em 0}
+#paper p{font-size:1.29em;line-height:1.53;max-width:35em;margin:1em auto 1.6em}
+small,.label{color:var(--g)}
+#journal{display:flex;text-align:left;gap:2.25em;justify-content:center;align-items:center;margin:1.6em auto}
+#map{width:auto;height:min(43vh,340px)}
+#journal p{font:1.06em/1.6 Arial;margin:.55em 0 1.1em}
+#journal p:last-child{margin-bottom:0}
+#choices button,.tool{border:var(--line);padding:.9em;margin:.24em}
+#choices{margin-bottom:.85em}
+#touch{pointer-events:none}
+#pad,.finger{pointer-events:auto;position:absolute;border:1px solid #ffe7b977;background:#10162199;border-radius:50%;color:#fff6db;font:600 11px Arial;padding:0;display:grid;place-items:center}
+#pad{width:108px;height:108px;bottom:6%;left:5%}
+#nub{width:47px;height:47px;border-radius:50%;background:#ffe7bc77}
+.finger{width:56px;height:56px;bottom:8%;right:4%}
+#block{right:calc(4% + 64px);bottom:5%}#roll{bottom:calc(8% + 64px)}
+#echo{right:calc(4% + 65px);bottom:calc(5% + 64px)}#drink{right:calc(4% + 126px);bottom:5%}
+#quiet{left:5%;bottom:calc(6% + 118px);width:62px;height:30px;border-radius:2px}
+@media(pointer:coarse),(max-width:670px){#controls{display:none}#tip{bottom:28%;font-size:1.08em;max-width:80%;padding:.5em 1.4em}#cue{top:20%}#guide{bottom:46%}#mission{right:13%;width:48%}#paper{padding:1.4em}#vital{width:27%}#rival{width:38%}#tea{letter-spacing:.02em}#journal{gap:.83em}#journal p{font-size:.95em}#paper h2{font-size:1.87em}.foot{display:none}}
+@media(max-height:530px){#paper{padding:1em 1.2em}#journal{margin:.3em}#intro p{margin:.88em 0 1.2em}#paper h2{font-size:1.6em}#map{height:51vh}#journal p{margin:.2em 0 .5em}#intro{padding-left:6%}#tip{bottom:13%;max-width:46%}}
+@media(max-aspect-ratio:4/5){#intro{align-items:flex-end;padding-bottom:11vh;background:linear-gradient(0deg,#080e1afc,transparent 81%)}h1{font-size:16vw}#map{max-width:36vw;height:auto}#journal p{font-size:1em}#rival{top:12%;width:55%}#cue{top:22%}#paper{padding:1.4em}#tip{bottom:28%}#panel[data-view=talk] #paper{padding:1em}#vital{width:33%}}
+</style></head><body>
+<canvas id="view"></canvas>
+<div id="intro" class="layer" hidden>
+<section>
+<div class="mark"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2"><circle cx="32" cy="32" r="30"/><g fill="currentColor" stroke="none"><ellipse cx="32" cy="17" rx="6" ry="10"/><ellipse cx="32" cy="17" rx="6" ry="10" transform="rotate(72 32 32)"/><ellipse cx="32" cy="17" rx="6" ry="10" transform="rotate(144 32 32)"/><ellipse cx="32" cy="17" rx="6" ry="10" transform="rotate(216 32 32)"/><ellipse cx="32" cy="17" rx="6" ry="10" transform="rotate(288 32 32)"/><circle cx="32" cy="32" r="3"/></g></svg>Kurotani &nbsp; / &nbsp; Chapter I</div>
+<h1><i>The</i> Last<br>Bell</h1>
+<p>A ferry lost in the fog.<br>Fifty steps to a silent shrine.</p>
+<button class="primary" id="go">Begin journey &nbsp; &rarr;</button> <button class="plain" id="more">How to play</button><button id="showcast" class="plain">Figures</button>
+</section><small class="foot">Mojulo &nbsp; / &nbsp; A sword adventure</small></div>
+<div class="layer" id="cast" hidden><section><small id="number"></small><h2 id="who"></h2><p id="bio"></p><button class="tool" id="prev" aria-label="Previous figure">←</button><button class="tool" id="next" aria-label="Next figure">→</button><button class="plain" id="return">Back</button></section></div>
+<div id="hud" class="layer" hidden>
+<div id="damage" class="layer"></div>
+<section id="vital"><small>Kuro</small><span id="life"></span><div class="track"><b id="hp"></b></div><div id="tea"></div></section>
+<section id="mission"><div class="label" id="place"></div><p id="task"></p></section>
+<section id="rival"><h3 id="foe"></h3><div class="track"><b id="enemy"></b></div></section>
+<button id="menu" aria-label="Pause and map"><svg width="14" height="14" viewBox="0 0 14 14"><path stroke="currentColor" stroke-width="3" d="M4 1V13M10 1V13"/></svg></button>
+<div id="pin"></div><div id="guide"><span id="metres"></span><span id="arrow">↑</span></div>
+<div id="tip"></div><div id="cue"></div><div id="controls"></div>
+<div id="touch" class="layer" hidden><div id="pad"><div id="nub"></div></div><button id="quiet" class="finger">Quiet</button><button id="hit" class="finger">Cut</button><button id="block" class="finger">Guard</button><button id="roll" class="finger">Step</button><button id="echo" class="finger">Echo</button><button id="drink" class="finger">Tea</button></div>
+</div>
+<div class="layer" id="panel" hidden><div id="paper">
+<small id="chapter"></small><h2 id="heading"></h2>
+<p id="story"></p><div id="journal"><canvas id="map" width="362" height="570"></canvas><article id="help"></article></div>
+<div id="choices"><button data-n="2">1 &nbsp; Mountain</button><button data-n="0">2 &nbsp; River</button><button data-n="1">3 &nbsp; Garden</button></div>
+<button id="ok" class="primary"></button><button id="audio" class="plain">Sound on</button><button id="handoff" class="plain" hidden>Save visit</button>
+</div></div>
+<div class="layer" id="wait"><div class="label">Entering Kurotani …</div></div>
+<script>window.addEventListener("error",e=>{let w=document.getElementById('wait');if(w&&!w.hidden)w.innerText="Unable to open the valley. Enable WebGL 2 in a desktop browser. "+(e.message||"")})</script>
+<script type="application/json" id="mojulo-visit-data"></script>
+<script id="mojulo-visit-code">
+/* Mojulo Visit • experimental browser primitive for 4.0. Apache-2.0.
+   A game owns its simulation. This module transports one declared instant. */
+(() => {
+ 'use strict';
+ if (window.MojuloVisit) throw Error('Mojulo Visit is already loaded');
+ const tag=document.currentScript, root=document.documentElement.cloneNode(true);
+ const slot='mojulo-visit-data', kind='mojulo.visit/1';
+ const saved=document.getElementById(slot).textContent.trim();
+ let adapter, count=0;
+ const check=(ok,why)=>{if(!ok)throw new Error('Mojulo Visit · '+why)};
+ function copy(v){
+  const stack=new Set();
+  function inspect(x){
+   if(x===null||typeof x==='string'||typeof x==='boolean'||Number.isFinite(x))return;
+   check(typeof x==='object'&&!stack.has(x),'expected finite JSON, no cycles or missing values');
+   const proto=Object.getPrototypeOf(x);
+   check(Array.isArray(x)||proto===Object.prototype||proto===null,'encode special objects first');
+   stack.add(x);
+   for(const y of Array.isArray(x)?x:Object.values(x))inspect(y);
+   stack.delete(x);
+  }
+  inspect(v);
+  return JSON.parse(JSON.stringify(v));
+ }
+ function valid(v){
+  check(v&&typeof v==='object'&&Number.isFinite(v.clock)&&v.clock>=0,'expected numeric clock');
+  check(v.rules&&typeof v.rules==='object'&&!Array.isArray(v.rules),'expected rules object');
+  check(v.state!==undefined,'missing state');
+  return v;
+ }
+ function snapshot(){
+  check(adapter,'register first');
+  return valid(copy(adapter.capture()));
+ }
+ function exportHTML(){
+  check(adapter,'register first');
+  adapter.pause();
+  const data={kind,game:adapter.id,version:adapter.version,generation:count+1,visit:snapshot()};
+  const source=root.cloneNode(true);
+  source.querySelector('#'+slot).textContent=JSON.stringify(data).replaceAll('<','\\u003c');
+  const final=source.querySelector('#mojulo-visit-code');
+  let last=final;
+  for(const el of document.scripts){
+   if(!(tag.compareDocumentPosition(el)&Node.DOCUMENT_POSITION_FOLLOWING))continue;
+   check(!el.hasAttribute('src'),'inline scripts before packing');
+   const next=el.cloneNode(true);last.after(next);last=next;
+  }
+  check(last!==final,'missing game code');
+  return '<!doctype html>\n'+source.outerHTML;
+ }
+ function download(){
+  const page=exportHTML(), url=URL.createObjectURL(new Blob([page],{type:'text/html;charset=utf-8'}));
+  const a=document.createElement('a');
+  a.href=url;a.download=adapter.id+'-visit-'+(count+1)+'.html';a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),15000);
+ }
+ function register(a){
+  check(!adapter,'one registration per game');
+  check(a&&typeof a.id==='string'&&/^[a-z0-9_-]+$/i.test(a.id)&&Number.isSafeInteger(a.version)&&a.version>=1,'expected game id and positive integer version');
+  for(const k of ['pause','capture','restore'])check(typeof a[k]==='function','supply '+k+'()');
+  adapter=a;
+  if(saved){
+   const x=JSON.parse(saved);
+   check(x.kind===kind&&x.game===a.id,'wrong game or format');
+   check(x.version===a.version,'save version differs');
+   check(Number.isSafeInteger(x.generation)&&x.generation>0,'invalid generation');
+   a.restore(valid(copy(x.visit)));a.pause();count=x.generation;
+  }
+  let button=document.getElementById('handoff');
+  if(!button){
+   button=document.createElement('button');button.id='handoff';button.type='button';
+   button.textContent='Save visit';
+   button.style.cssText='position:fixed;inset:auto 10px 10px auto;display:block;z-index:2147483646;pointer-events:auto;padding:8px 12px;border-radius:6px;border:1px solid #143338;background:#fff7d8;color:#143338;font:700 14px system-ui;cursor:pointer';
+   document.body.append(button);
+  }
+  button.addEventListener('click',e=>{
+   e.stopPropagation();
+   try{download()}catch(err){button.textContent='Save failed';button.title=err.message;console.error(err)}
+  });
+  return !!saved;
+ }
+ window.MojuloVisit=Object.freeze({register,snapshot,exportHTML,download,get generation(){return count}});
+})();
+
+</script>
+
