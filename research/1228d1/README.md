@@ -12,6 +12,8 @@ node research/1228d1/science/compare.mjs light
 node research/1228d1/science/compare.mjs step
 ```
 
+[Math viewer](science/math/README.md) puts the graph, working and units beside each measurement. Build all nine studies offline with `node research/1228d1/science/math/build.mjs Science-Math.html`.
+
 [The Ruler Nobody Asked For](science/unasked/README.md) follows three independent instruments from photographs to signed volume. Run `node research/1228d1/science/unasked/build.mjs Lantern-Channel.html` for the offline replay and practice desk.
 
 [The Price of Precision](science/precision/README.md) tests the cost of meeting a tolerance across the eight instruments. Build the comparison with `node research/1228d1/science/precision/build.mjs Price-of-Precision.html`.

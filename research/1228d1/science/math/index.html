@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Math viewer · Mojulo Science Studio</title>
+<style>
+:root{--ink:#1a3036;--muted:#52686b;--line:#cbd3cb;--green:#116b5d;--teal:#60e6c9;--orange:#ffbd72;--night:#102631}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:#f5f5ed;font:15px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main,header{width:min(94%,1370px);margin:auto}header,.row,nav,.group,.legend,.axes{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header{height:68px;border-bottom:1px solid var(--line)}.group{justify-content:flex-start;flex-wrap:wrap}
+.logo{font-size:20px;font-weight:720;letter-spacing:-1px}.logo i{font:italic 30px Georgia,serif;color:var(--green);margin-right:4px}
+.logo span{border-left:1px solid #bdcac4;padding-left:16px;margin-left:14px;font-size:14px;letter-spacing:0;font-weight:470;color:var(--muted)}
+button,select{cursor:pointer;font:520 14px system-ui;color:var(--ink);background:#fafbf5;border:1px solid #b9c9c4;border-radius:7px;padding:9px 13px;max-width:100%}
+button:hover,select:hover{border-color:var(--green)}button:focus-visible,select:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid #369e96;outline-offset:2px}
+button[aria-pressed=true],.primary{background:var(--green);border-color:var(--green);color:white}button:disabled{opacity:.5;cursor:default}
+nav{margin:21px 0;gap:6px;flex-wrap:wrap;justify-content:flex-start}
+nav button{background:none;border:1px solid transparent;font-size:15px;padding:9px 17px;color:#506566}
+nav button i{display:inline-block;font:italic 21px Georgia,serif;vertical-align:middle;margin-right:9px}
+nav button:not([aria-pressed=true]):hover{background:#e2e9df}
+small,summary,.tag{font:600 11px/1.5 ui-monospace,monospace;letter-spacing:1.35px;text-transform:uppercase;color:var(--muted)}
+h1,h2,p{margin:0}h1{font:normal clamp(36px,3.8vw,56px)/1.08 Georgia,serif;letter-spacing:-1.5px;margin:3px 0 8px}
+h2{font:normal 25px Georgia,serif}p{color:var(--muted)}
+.intro{margin:21px 0 24px;align-items:flex-end;flex-wrap:wrap}.intro p{font-size:16px}.intro .group{padding-bottom:4px}
+#topic{color:var(--green)}#choose{font-weight:650}
+.layout{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(330px,1fr);gap:20px;align-items:start}
+.plot{background:var(--night);color:white;border-radius:14px;padding:20px 22px 16px;box-shadow:0 5px 14px #1435320d}
+.plot .row{flex-wrap:wrap}.plot small{color:#bbd0d6}#graph{display:block;width:100%;height:clamp(280px,23vw,345px);margin:8px 0}
+.plot button{background:#173844;color:#e3f0ee;border-color:#44616a;font-size:13px;padding:6px 12px}
+.plot button[aria-pressed=true]{color:#142632;background:var(--orange)}
+.legend{justify-content:flex-start;flex-wrap:wrap;font-size:13px;color:#cee0e0;gap:6px 18px}
+.legend span:before{content:"";display:inline-block;vertical-align:middle;width:17px;border-top:3px solid var(--c);margin-right:7px}
+.legend .dashed:before{border-top-style:dashed}
+#caption{font-size:13px;margin-top:9px;color:#b3c8cf}
+.working{background:#fffef9;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+#solution{padding:20px 22px;background:#dfede4;border-bottom:1px solid var(--line)}
+#solution p{color:#385953;font-size:14px;line-height:1.45}#solution small{color:var(--green)}
+#value{color:#155c53;font:normal clamp(29px,2.8vw,41px)/1.15 Georgia,serif;letter-spacing:-.8px;margin:6px 0 9px;overflow-wrap:anywhere}
+#steps{padding:2px 22px 7px}.step{padding:16px 0}.step+.step{border-top:1px solid #dbe2d9}
+.step small{color:#607875}.formula{font:italic 23px/1.45 Georgia,serif;padding:4px 0;color:#123e44}
+.work{font:14px/1.55 ui-monospace,monospace;color:var(--green);overflow-wrap:anywhere}
+.step p{font-size:14px;margin-top:5px}.step sub{font-size:65%}
+.tools{padding:17px 2px}.tools button{font-size:13px;padding:6px 12px}.tools .row{flex-wrap:wrap}
+input[type=range]{display:block;cursor:pointer;accent-color:var(--green);width:100%;margin:9px 0;min-height:20px}
+#gas{margin:12px 0 9px}#stamp,.readout{color:var(--green);font:600 14px monospace}
+#trail{font-size:13px;line-height:1.65}#photos{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:13px}
+figure{margin:0;background:#071219;color:#eef7f2;border-radius:10px;text-align:center;min-width:0}
+canvas{display:block;width:min(100%,145px);height:auto;margin:auto}
+figcaption{font-size:13px;padding:5px 5px 9px;color:#dbe9e8}
+#extra{background:#e1ece4;padding:14px;margin-top:12px;border-radius:9px}#shared{font-size:14px;margin-top:8px}#gap{font-size:13px;margin-top:13px;padding:6px 10px}#tape .row{align-items:center}
+.axes{gap:26px}.axes label{flex:1;font-size:14px}.axes label b{display:block}
+#compare{padding:14px;background:#e5ebe1;border-radius:10px;margin-top:8px;font-size:14px}
+details{border-top:1px solid var(--line);padding:18px 0 34px;margin-top:6px}summary{cursor:pointer;color:var(--green);font-size:12px}
+details p{max-width:97ch;margin-top:12px}#source{font:13px/1.6 monospace;overflow-wrap:anywhere}
+[hidden]{display:none!important}
+@media(max-width:930px){.layout{grid-template-columns:1fr}.intro{align-items:start}.intro,.layout{gap:15px}nav{gap:4px}nav button{padding:8px 10px}.tools{padding-bottom:0}main{padding-bottom:20px}details{margin-top:20px}}
+@media(max-width:600px){.logo span{display:block;border:0;padding:0;margin:0;font-size:12px}.logo{line-height:1.05;font-size:16px}.logo i{font-size:21px}
+header button,button,select{font-size:12px;padding:8px 9px}.group{gap:6px}nav{margin:13px 0}nav button{font-size:13px;padding:6px 9px}nav button i{margin-right:4px;font-size:16px}
+.intro{margin:14px 0}.intro p{font-size:14px}h1{font-size:35px}.plot{padding:15px 12px}#graph{height:258px}small,.tag{font-size:10px}#photos{gap:5px}figcaption{font-size:11px}.legend{font-size:12px}.axes{gap:12px}#solution{padding:15px}#steps{padding:0 15px}.formula{font-size:21px}.layout>*{min-width:0}.axes label b{font-size:12px}#gap{max-width:100%}}
+</style>
+<header><div class="logo"><i>∿</i> mojulo<span>Science Studio &nbsp; / &nbsp; Math viewer</span></div>
+<div class="group"><button id="reset">Reset</button><button class="primary" id="download">Save reading ↓</button></div></header>
+<main>
+<nav aria-label="Choose a ruler"></nav>
+<section class="row intro"><div><small id="topic"></small><h1 id="title"></h1><p id="question"></p></div>
+<div class="group"><select id="choose" aria-label="Study or watch"></select><select id="setting" aria-label="Instrument or setting"></select></div></section>
+<div class="layout">
+<section><div class="plot">
+<div class="row"><small id="ylabel"></small><button id="reveal"></button></div>
+<svg id="graph" role="img" xmlns="http://www.w3.org/2000/svg"></svg>
+<div id="legend" class="legend"></div><p id="caption"></p>
+</div>
+<div class="tools" id="tape">
+<div class="row"><small>Photographs in query order</small><div class="group"><button id="ends">Endpoints</button><button id="all">All shots</button><span id="stamp"></span></div></div>
+<input type="range" id="gas" min="2" step="1" aria-label="Photographs available to the calculation">
+<p id="trail"></p>
+<div class="row"><select id="gap" aria-label="Inspect an interval"></select><button id="twin">Switch twin</button></div>
+<div id="extra" hidden><button id="borrow">Borrow A’s 10 s reading</button><p id="shared"></p></div><div id="photos"></div></div>
+<div class="tools" id="calipers" hidden>
+<div class="axes"><label>Start A <b class="readout" id="va"></b><input id="a" type="range" min="0" aria-label="Window start"></label>
+<label>End B <b class="readout" id="vb"></b><input id="b" type="range" min="1" aria-label="Window end"></label></div>
+<div id="compare"></div></div>
+</section>
+<section class="working"><div id="solution" aria-live="polite"><small id="metric"></small><div id="value"></div><p id="explain"></p></div>
+<div id="steps"></div></section>
+</div>
+<details><summary>Assumptions, units &amp; source</summary><p id="limits"></p><p id="source"></p></details>
+</main>
+<!--viewer-->
+</html>
