@@ -143,6 +143,8 @@ describe('export_game — world/level games', () => {
     const result = await exportGameHandler({ ref: 'sk_eg_duo' });
     expect(result.ok).toBe(true);
     const names = result.files.map((f) => f.file);
+    expect(result.gameplay).toMatchObject({ game: 'sk_eg_duo', entrance: 'arena' });
+    expect(readFileSync(path.join(result.dir, 'game.html'), 'utf8')).toContain(JSON.stringify(result.gameplay));
     // sovereignty: the shared map recipe ships ONCE beside the two light level recipes
     expect(names).toContain('recipe/sk_eg_map.json');
     expect(names.filter((f) => f === 'recipe/sk_eg_map.json')).toHaveLength(1);

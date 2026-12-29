@@ -22,7 +22,7 @@
  *     outcome can be replayed. Export/import round-trips byte-identically.
  */
 
-export function buildGameStoreKernel() {
+export function buildGameStoreKernel(revision = null) {
   // bumped only when the shell↔level wire shape or the envelope shape changes incompatibly.
   const CONTRACT_VERSION = 1;
 
@@ -244,7 +244,7 @@ export function buildGameStoreKernel() {
 
   // ── saves — { contractVersion, storeState, runLog } as canonical JSON ─────────
   function makeSave(state, runLog) {
-    return JSON.stringify({ contractVersion: CONTRACT_VERSION, storeState: state, runLog: runLog || [] });
+    return JSON.stringify({ contractVersion: CONTRACT_VERSION, ...(revision ? { revision } : {}), storeState: state, runLog: runLog || [] });
   }
   function parseSave(text) {
     let save;
@@ -252,6 +252,7 @@ export function buildGameStoreKernel() {
     const errors = [];
     if (!save || typeof save !== 'object') errors.push('save must be an object');
     else {
+      if (revision && save.revision !== revision) errors.push('save belongs to another game revision or has no revision');
       if (save.contractVersion !== CONTRACT_VERSION) errors.push('save.contractVersion ' + save.contractVersion + ' ≠ shell contract version ' + CONTRACT_VERSION);
       if (!save.storeState || typeof save.storeState !== 'object') errors.push('save.storeState missing');
       if (!Array.isArray(save.runLog)) errors.push('save.runLog must be an array');

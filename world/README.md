@@ -1,5 +1,7 @@
 # Prime World runtime
 
+[One Game, Many Entrances](GAMES.md) explains how to identify a release and return a Visit to the same game.
+
 [One Object, Many Forms](OBJECTS.md) covers mounting a parts graph, comparing revisions and exporting a drawing or a print bed.
 
 [Character Creator](CHARACTERS.md) explains how to assign a resident, adopt a saved hero name and resume a C project in Studio or offline.

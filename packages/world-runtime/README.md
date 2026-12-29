@@ -1,5 +1,7 @@
 # Mojulo World Runtime
 
+See [One Game, Many Entrances](world/GAMES.md) for `--game inspect` and `--game resume`.
+
 See [One Object, Many Forms](world/OBJECTS.md) for the assembly editor, measurements, SVG drawings and scaled STL plates.
 
 See [Character Creator](world/CHARACTERS.md) in the installed package for resident identity, wardrobe edits and checkpoint portability.

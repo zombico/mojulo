@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import {inspectGame,resumeGame} from './level/entrance.mjs'
 import {objectPlate,printObject,printLayout} from './object-forms.mjs'
 import {actionFields} from '../control/lib/world/catalogue.mjs'
 import {screeningHTML} from './screening.mjs'
@@ -20,6 +21,8 @@ const metadata=new URL('../package.json',import.meta.url)
 const read=file=>JSON.parse(readFileSync(file==='-'?0:file,'utf8'))
 const version=read(existsSync(metadata)?metadata:new URL('../packages/world-runtime/package.template.json',import.meta.url)).version
 const help=`mojulo-world SAVE COMMAND
+mojulo-world --game inspect FILE.html
+mojulo-world --game resume RELEASE.html VISIT.html NEW.html
 mojulo-world --studio NAME COMMAND    Open a named Studio save in the active MOJULO_HOME
   import FILE.html|FILE.json        Resume a checkpoint in a new save
   create [${templateNames.join('|')}|FILE.json]   Create a save once (alias: init)
@@ -80,6 +83,16 @@ async function main(){
  if(!save||save==='--help')return console.log(help)
  const [op,file,extra]=args
  if(!op)throw Error(help)
+ if(save==='--game'){
+   const page=path=>readFileSync(path,'utf8')
+   if(op==='inspect'&&args.length===2)return print(inspectGame(page(file)))
+   if(op==='resume'&&args.length===4){
+     const output=resumeGame(page(file),page(extra))
+     write(args[3],output)
+     return print(inspectGame(output))
+   }
+   throw Error('Use --game inspect FILE.html or --game resume RELEASE.html VISIT.html NEW.html')
+ }
  if(op==='import-project'&&args.length===3)return print(importWorld(save,characterCheckpoint(read(file),extra)).current)
  if(op==='import'&&args.length===2)return print(importWorld(save,readFileSync(file,'utf8')).current)
  if(op==='init'||op==='create'){

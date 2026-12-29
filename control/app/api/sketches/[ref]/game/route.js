@@ -12,7 +12,7 @@
 import { NextResponse } from 'next/server';
 
 import { SketchRepository } from '@/lib/db/repositories/sketches';
-import { resolveGame } from '@/lib/graph/game/game-resolve';
+import { resolveStoredGame } from '@/lib/graph/game/stored-game';
 import { emitShellFor } from '@/lib/graph/game/shell-for';
 
 // hud=0: game play screens present clean — the world page's dev-chrome strip (view cams,
@@ -103,7 +103,7 @@ export async function GET(request, { params }) {
 
     let resolved;
     try {
-      resolved = resolveGame(sketch.manifest, (r) => SketchRepository.getByRef(r), levelSrc, worldSrc);
+      resolved = resolveStoredGame(ref, sketch.manifest, (r) => SketchRepository.getByRef(r), levelSrc, worldSrc);
     } catch (err) {
       // A level was deleted or its contract drifted after the game was minted — teach, don't 500.
       return NextResponse.json({ error: err.message }, { status: 422 });

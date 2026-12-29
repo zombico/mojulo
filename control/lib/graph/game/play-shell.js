@@ -32,6 +32,7 @@ import { livePads } from '../controls/live-pads.js';
  * count of launches + 1); no Math.random, no clock.
  */
 
+import { receiptHTML } from '../../world/game-tag.mjs';
 import { buildGameStoreKernel } from './store-kernel.js';
 import { CONTRACT_VERSION, MSG_READY, MSG_INIT, MSG_OUTCOME, MSG_DOOR, MSG_SAVE, MSG_AUDIO, MSG_PAUSE, MSG_CONTROLS, MSG_MENU, MSG_GAMEPAD, MSG_SEATS, MSG_SHOWN, MSG_CARD_DONE, MSG_SCENE_END, MSG_LOADING, MSG_HOLD } from './level-contract.js';
 import { FONTS, FONT_IDS, STYLE_TOKENS, hexToRgba } from './hud-widgets.js';
@@ -83,7 +84,7 @@ const safeColor = (v, fallback) => (typeof v === 'string' && /^#[0-9a-fA-F]{3,8}
  * file), an image's address as it is, else a sketch's still from the server (game-resolve.js's portrait route). */
 export const pickArtSrc = (art, pickArt = null) => (pickArt && typeof pickArt[art] === 'string' ? pickArt[art] : /[/.:]/.test(art) ? art : `/api/sketches/${encodeURIComponent(art)}/png?inline=1`);
 
-export function emitPlayShell(manifest, levels = [], { playtest = false, startLevel = null, stingers = null, frontArt = null, frontStage = null, pickArt = null, uiArt = null, warm = null, preload = false } = {}) {
+export function emitPlayShell(manifest, levels = [], { receipt = null, playtest = false, startLevel = null, stingers = null, frontArt = null, frontStage = null, pickArt = null, uiArt = null, warm = null, preload = false } = {}) {
   if (!manifest || manifest.kind !== 'game') throw new Error("emitPlayShell needs a validated game manifest (kind: 'game')");
   const byRef = new Map(levels.map((l) => [l.ref, l]));
   for (const lv of manifest.levels) {
@@ -152,6 +153,7 @@ export function emitPlayShell(manifest, levels = [], { playtest = false, startLe
   const manaAll = ui ? shellManaConfig(ui, { uiArt, ...(hasPicks || (Number.isInteger(manifest.slots) && manifest.slots > 1) ? { picks: true } : {}), ...(stageCard ? { staged: true } : {}), ...(manifest.gameOver === true ? { gameOver: true } : {}), ...(manifest.naming ? { naming: manifest.naming } : {}), ...(slidesIn ? { slides: true } : {}), ...(Array.isArray(manifest.wardrobe) && manifest.wardrobe.length ? { wardrobe: true } : {}) }) : null;
   const { sounds: manaSounds = null, soundsK = null, soundsOf = null, ...manaRest } = manaAll || {};
   const cfg = {
+    ...(receipt ? { revision: receipt.revision } : {}),
     manifest,
     levels: levelTable,
     ...(links ? { links } : {}),
@@ -197,7 +199,7 @@ export function emitPlayShell(manifest, levels = [], { playtest = false, startLe
 
   return `<!doctype html>
 <html lang="en"${screen ? ` data-screen="${screen.pole}" data-orientation="${screen.orientation}"` : ''}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1${screen ? ', viewport-fit=cover' : ''}">
-<title>${esc(manifest.title)}${playtest ? ' · playtest' : ''}</title>
+${receipt ? receiptHTML(receipt) : ''}<title>${esc(manifest.title)}${playtest ? ' · playtest' : ''}</title>
 <style>
   :root{--bg:${c.bg};--ink:${c.ink};--accent:${c.accent};--accent2:${c.accent2};--line:${c.line};--panel:${panel};--dim:color-mix(in srgb,var(--ink) 58%,transparent)}
   *{box-sizing:border-box}
@@ -286,7 +288,7 @@ const __mojFront = (${playFrontRuntime.toString()});` : ''}${stageCard ? `
 const __mojStage = (${stageSource(playStageRuntime, stageCard, cfg.stage.background, cfg.stage.titleArt, mana && uiArt)});` : ''}${mana ? `
 ${shellManaScript(manaSounds ? { sounds: manaSounds, soundsK, soundsOf } : null, uiArt)}` : ''}${cine ? `
 const __mojCine = (${playCineRuntime.toString()});` : ''}
-const K = (${buildGameStoreKernel.toString()})();
+const K = (${buildGameStoreKernel.toString()})(${JSON.stringify(receipt?.revision ?? null)});
 const __mojFlowK = (${buildFlowKernel.toString()})();${manifest.campaign ? `
 const __campaignProgress = (${buildCampaignProgress.toString()})(${sideCampaign.toString()});` : ''}${hasTurns ? `
 const __mojTurnK = (${buildTurnKernel.toString()})();` : ''}
@@ -351,7 +353,7 @@ export function playShellRuntime(cfg, K) {
 
   // ---- the store: a save in localStorage for a game, memory for a playtest ----
   // (ROOT: the game's own keys, its settings, runs and bests; the save and what goes with it are a SLOT's, below)
-  const ROOT = M.campaign ? 'moj-campaign:' + M.campaign.key : 'moj-play:' + M.title;
+  const ROOT = cfg.revision ? 'moj-revision:' + cfg.revision : M.campaign ? 'moj-campaign:' + M.campaign.key : 'moj-play:' + M.title;
   const SET_KEY = ROOT + ':settings';
   const mem = {};
   let storage = { getItem: (k) => (k in mem ? mem[k] : null), setItem: (k, v) => { mem[k] = v; }, removeItem: (k) => { delete mem[k]; } };

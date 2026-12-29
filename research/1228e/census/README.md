@@ -36,7 +36,7 @@ Keep `create_character` and `update_character` responsible for editable identity
 | --- | --- | --- |
 | E03B | Actor tracks, film, 2D, audio and voice | Use [approved takes](../../../world/PERFORMANCES.md) with the installed `perform`, `order2d` and `screening` commands. The animation2d development script stays in the checkout. |
 | E03C | Sets, solids, products, printing, drawing and publication | Use [the mounted parts graph](../../../world/OBJECTS.md) for box assemblies. Keep the world checkpoint with each SVG or scaled STL plate. |
-| E03D | Stored games, Survey, Kurotani and Visit | Identify the authoritative gameplay revision on each playable route. |
+| E03D | Stored games, Survey, Kurotani and Visit | Read the [game receipt](../../../world/GAMES.md) for level sources or a standalone release. Return a Visit through its own game. |
 | E03E | Science, engineering and robotics | Retain instrument, controller, units and assumptions behind each observation. |
 | E04 | Manifestation and Virtual GPU | Preserve necessary visual information and shared renderer inputs across display budgets. |
 | E05 | Stand, Star Platinum and MAHORAGA | Use Star Platinum to identify the shortest supported route to a creator's goal. Use MAHORAGA to recognize a prior failure and recheck the current revision, permission and cost before reusing a remedy. |

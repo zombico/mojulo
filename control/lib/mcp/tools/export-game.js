@@ -35,7 +35,7 @@ import { registerTool } from '@/lib/mcp/server';
 import { pluginProfileActive, withPluginProfile } from '@/lib/mcp/plugin-profile';
 import { RENDER_TOOL_TIMEOUT_MS } from '@/lib/mcp/telemetry';
 import { SketchRepository } from '@/lib/db/repositories/sketches';
-import { resolveGame } from '@/lib/graph/game/game-resolve';
+import { resolveStoredGame } from '@/lib/graph/game/stored-game';
 import { MSG_LOADING } from '@/lib/graph/game/level-contract';
 import { emitShellFor } from '@/lib/graph/game/shell-for';
 import { gzipSync } from 'node:zlib';
@@ -597,8 +597,8 @@ export async function exportGameHandler(input, context = {}, deps = {}) {
   }
 
   // ── world/level games: resolve once with folder-relative resolvers, then bake each part ──
-  const getSketch = (r) => SketchRepository.getByRef(r);
-  const resolved = resolveGame(manifest, getSketch, LEVEL_SRC, MENU_SRC, BEATS_SRC, PORTRAIT_SRC, PREVIEW_SRC);
+  const resolved = resolveStoredGame(ref, manifest, (r) => SketchRepository.getByRef(r), LEVEL_SRC, MENU_SRC, BEATS_SRC, PORTRAIT_SRC, PREVIEW_SRC);
+  const { getSketch } = resolved;
   const norm = resolved.manifest;
 
   // menu.art (title-card backdrop): copy a locally-bound image into assets/ and repoint the
@@ -784,7 +784,6 @@ export async function exportGameHandler(input, context = {}, deps = {}) {
   // the level recipe alone can't re-mint without the map row it inherits from. Deduped: the whole
   // point of mapRef is that the map manifest exists ONCE for all its mode variants. A city's segment
   // level reads its city plan by ref (`city`) the same way, so the plan ships once beside its segments.
-  const mapRecipes = new Set();
   let firstPage = null;
   for (const lv of resolved.levels) {
     const levelSketch = getSketch(lv.ref);
@@ -795,16 +794,9 @@ export async function exportGameHandler(input, context = {}, deps = {}) {
     if (firstPage === null) firstPage = page;
     await write(LEVEL_SRC(lv.ref), page);
     await writeRecipe(`recipe/${lv.ref}.json`, levelSketch.manifest);
-    // a city's sites stand edifices by ref (city/plan/landmarks.js): each ships too, the city's and its segments'
-    const standsOf = (m) => (m && m.kind === 'city' && Array.isArray(m.sites) ? m.sites.map((x) => x && x.from) : []);
-    const lm = levelSketch.manifest ?? {}, queue = [lm.mapRef, lm.kind === 'city' ? lm.city : undefined, ...standsOf(lm)];
-    while (queue.length) {
-      const mapRef = queue.shift();
-      if (typeof mapRef !== 'string' || mapRecipes.has(mapRef)) continue;
-      mapRecipes.add(mapRef);
-      const mapSketch = getSketch(mapRef);
-      if (mapSketch?.manifest) { await writeRecipe(`recipe/${mapRef}.json`, mapSketch.manifest); queue.push(...standsOf(mapSketch.manifest)); }
-    }
+  }
+  for (const [key, recipe] of resolved.maps) {
+    if (recipe) await writeRecipe(`recipe/${key}.json`, recipe);
   }
 
   // THE RAMP: the title warms the first level, the page and the shared files it fetches (the figure and geometry banks),
@@ -878,7 +870,7 @@ export async function exportGameHandler(input, context = {}, deps = {}) {
   const totalBytes = files.reduce((n, f) => n + f.bytes, 0);
   const heavy = files.filter((f) => f.bytes > 25 * 1024 * 1024).map((f) => f.file);
   return withHandoff({
-    ok: true, ref, engine: 'shell', dir, ...(era !== undefined ? { era, era_marks: { approximated: Object.fromEntries([...eraReads].sort(([a], [b]) => a.localeCompare(b))) } } : {}),
+    ok: true, ref, engine: 'shell', gameplay: resolved.receipt, dir, ...(era !== undefined ? { era, era_marks: { approximated: Object.fromEntries([...eraReads].sort(([a], [b]) => a.localeCompare(b))) } } : {}),
     preview_url: `${outcomeUrlFor(ref)}game.html`,
     files, total_bytes: totalBytes,
     ...(storyPlates ? { story_plates: { files: storyPlates, note: 'the story slides painted from their words into assets/story/ (matte-paint/story-plate.js), the characters they name cut out of their own figures', ...(storySays.length ? { says: [...new Set(storySays)] } : {}) } } : {}),

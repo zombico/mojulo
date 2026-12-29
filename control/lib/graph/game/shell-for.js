@@ -14,6 +14,6 @@ import { emitPlayShell } from './play-shell.js';
  * whether that level is opened ahead behind its title (`preload`: play-shell.js cfg.preload).
  */
 export function emitShellFor(resolved, { manifest = resolved.manifest, menu = resolved.menu, frontArt = resolved.frontArt || null, frontStage = null, pickArt = null, uiArt = null, warm = null, preload = false } = {}) {
-  if (manifest.shell === 'play') return emitPlayShell(manifest, resolved.levels, { stingers: resolved.music, ...(frontArt ? { frontArt } : {}), ...(frontStage ? { frontStage } : {}), ...(pickArt ? { pickArt } : {}), ...(uiArt ? { uiArt } : {}), ...(warm ? { warm, ...(preload ? { preload: true } : {}) } : {}) });
-  return emitGameShell(manifest, resolved.levels, menu, resolved.music, resolved.setup, frontStage ? { frontStage } : {});
+  if (manifest.shell === 'play') return emitPlayShell(manifest, resolved.levels, { receipt: resolved.receipt, stingers: resolved.music, ...(frontArt ? { frontArt } : {}), ...(frontStage ? { frontStage } : {}), ...(pickArt ? { pickArt } : {}), ...(uiArt ? { uiArt } : {}), ...(warm ? { warm, ...(preload ? { preload: true } : {}) } : {}) });
+  return emitGameShell(manifest, resolved.levels, menu, resolved.music, resolved.setup, { receipt: resolved.receipt, frontStage });
 }

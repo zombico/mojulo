@@ -47,6 +47,7 @@
  * accuracy) as a full page; envelopes without stats keep the classic toast + level list.
  */
 
+import { receiptHTML } from '../../world/game-tag.mjs';
 import { buildGameStoreKernel } from './store-kernel.js';
 import { CONTRACT_VERSION, MSG_READY, MSG_INIT, MSG_OUTCOME, MSG_DOOR, MSG_AUDIO, MSG_PAUSE, MSG_CONTROLS, MSG_GAMEPAD, MSG_AI, MSG_SEATS } from './level-contract.js';
 import { FONTS, FONT_IDS, STYLE_TOKENS, hexToRgba } from './hud-widgets.js';
@@ -63,7 +64,7 @@ const PAUSE_BUTTONS = CTL.resolve(SCHEMES.shell, { gamepad: DEVICES.gamepad }).b
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
-export function emitGameShell(manifest, levels = [], menu = null, music = null, setup = null, { frontStage = null } = {}) {
+export function emitGameShell(manifest, levels = [], menu = null, music = null, setup = null, { frontStage = null, receipt = null } = {}) {
   if (!manifest || manifest.kind !== 'game') throw new Error("emitGameShell needs a validated game manifest (kind: 'game')");
   if (manifest.menu && !menu) throw new Error('emitGameShell: the manifest declares a menu — pass the resolved menu entries (resolveGame returns them)');
   if (manifest.music && !music) throw new Error('emitGameShell: the manifest declares music — pass the resolved music srcs (resolveGame returns them)');
@@ -137,7 +138,7 @@ ${art ? `  body,body.hud{background:#04070d url("${art}") center/cover no-repeat
 
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${esc(manifest.title)}</title>
+${receipt ? receiptHTML(receipt) : ''}<title>${esc(manifest.title)}</title>
 <style>
   :root{color-scheme:dark;--accent:${accent};--accent2:${accent2};
     --bg:${bg};--ink:${ink};--dim:#8fa5c8;--line:${line};--panel:${panelCss}}
@@ -408,7 +409,7 @@ ${stage ? `
 <div id="toast"></div>
 <script>
 // ---- the store kernel, generated reducers included (single source of truth) ----
-const K = (${buildGameStoreKernel.toString()})();
+const K = (${buildGameStoreKernel.toString()})(${JSON.stringify(receipt?.revision ?? null)});
 const MANIFEST = ${JSON.stringify(manifest)};
 const LEVELS = ${JSON.stringify(levelTable)};${manifest.links && manifest.links.length ? `
 // DOOR LINKS (game-manifest.js links): a door end of one level → the level and door it opens into, both ways
@@ -548,7 +549,7 @@ if (MUSIC) {
   });
 }
 const SCHEMA = MANIFEST.store;
-const SAVE_KEY = 'moj-game:' + ${JSON.stringify(manifest.title)};
+const SAVE_KEY = ${JSON.stringify(receipt ? 'moj-revision:' + receipt.revision : 'moj-game:' + manifest.title)};
 
 // ---- persistence: localStorage feature-detected, in-memory fallback (visible) ----
 const mem = {};

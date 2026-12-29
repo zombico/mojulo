@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import {release} from '../../research/1228e/games.mjs'
 import { execFileSync,spawnSync } from 'node:child_process'
 import { mkdtempSync, readFileSync, writeFileSync, rmSync, existsSync } from 'node:fs'
 import { join } from 'node:path'
@@ -17,6 +18,19 @@ try {
     return fail?JSON.parse(p.stderr).error:JSON.parse(p.stdout)
   }
   assert.equal(execFileSync(bin,['--version'],{cwd,encoding:'utf8'}).trim(),pack.version)
+  const game=await release('ward')
+  writeFileSync(join(cwd,'game.html'),game)
+  const info=run(['--game','inspect','game.html'])
+  assert.equal(info.game,'kurotani-village')
+  assert.equal(info.visit,null)
+  const moment={kind:'mojulo.visit/1',game:info.game,version:1,generation:2,
+    visit:{clock:5,rules:{hz:60},revision:info.revision,state:{time:1,game:{clock:5,flags:{},streak:[],s:{p:{x:1,z:2}}}}}}
+  const slot='id="mojulo-visit-data">'
+  writeFileSync(join(cwd,'visit.html'),game.replace(slot,()=>slot+JSON.stringify(moment)))
+  const resume=['--game','resume','game.html','visit.html','next.html']
+  assert.deepEqual(run(resume).visit,{clock:5,generation:2})
+  assert.match(run(resume,null,true),/EEXIST/)
+  assert.equal(run(['--game','inspect','next.html']).revision,info.revision)
   const recipe={ref:'watch',manifest:JSON.parse(readFileSync(join(cwd,'node_modules/@mojulo/world-runtime/world/harbour-recipe.json')))}
   run(['actor','create','harbour'])
   const change={op:'create',role:'Iva',base:'sola',ref:'courier'}

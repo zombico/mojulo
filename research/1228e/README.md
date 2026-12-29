@@ -41,6 +41,10 @@ To check a multi-take screening and import its checkpoint, run `node world/perfo
 
 [Mount and revise the Tide Bench](../../world/OBJECTS.md) on an ordinary harbour deck. The existing tooling parts index, print-bed planner, greybox geometry and STL writer work in the installed library and offline. Run `node world/object.test.mjs` to verify placement against collision, compare revisions, check the emitted triangles and resume from playable HTML. The product and drawing studies remain available for designs beyond the box assemblies supported here.
 
+## E03D · One Game, Many Entrances
+
+[Publish a release and return a Visit](../../world/GAMES.md). Live play and export resolve a stored game's levels together with their maps. Survey uses its verified project archive. Each Kurotani release keeps its own decisions and clock. Run `node research/1228e/games.test.mjs` for the transfer checks.
+
 ## Run the checks
 
 From the repository root with Node 24 and Python 3, no package install required.
