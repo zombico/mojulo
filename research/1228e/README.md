@@ -4,6 +4,10 @@ A creator should be able to close a project while something is still in motion, 
 
 The [1228e thesis](../../docs/4.0/1228e.md) asks which parts of a studio a creator can leave behind. These checks start from the 1228d1 preservation merge at `16ac878e7cb12fa65fefeb0c7186e7ed12a9dbe4`. They bring Engineering 01–04 into the checkout alongside the [D1 crossing](#the-last-crossing). They do not publish a package or deploy a site.
 
+## System consolidation
+
+Start with [E01 · The Whole of Mojulo](census/README.md). The census traces the installed tools and build contents back to source, records the character handoff from C and identifies the first runtime decisions for E02.
+
 ## Run the checks
 
 From the repository root with Node 24 and Python 3, no package install required.
@@ -63,7 +67,7 @@ The slower SQLite option materializes every accepted example. The [optional live
 
 [The timing comparison](survey/clock.mjs) reruns 456 synthetic schedules. With the same press 29.5 steps after launch, sampling once per frame gives 100 hull at 30 Hz and 47 at 60 Hz. Applying the press at the first step starting at or after the event gives 47 on both. Across the tested offsets, three hull decisions diverge with frame sampling and zero with timestamped steps. The live controller is still frame-sampled.
 
-**Next · Engineering 05 × ZAWARUDO.** Exercise timestamped controls in the real player. Keep simulation time, input event time and drawing independently observable. Include a one-step change, uneven frames, press and release in one frame, a paused visit and late delivery. Verify the in-flight return before carrying a timing promise to [1228f](../../docs/4.0/1228f.md).
+**Open timing issue · E02 and E06.** The live player still needs verification of timestamped controls. Keep simulation time, input event time and drawing independently observable. Include a one-step change, uneven frames, press and release in one frame, a paused visit and late delivery. Verify the in-flight return before carrying a timing promise to [1228f](../../docs/4.0/1228f.md).
 
 ## The last crossing
 
