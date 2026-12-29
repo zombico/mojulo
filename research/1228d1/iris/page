@@ -1,0 +1,22 @@
+<div class=group>
+<select id=side aria-label="Comparison"><option value=both>Compare</option><option value=new>Solo</option></select>
+<select id=mode aria-label="Camera"><option value=study>Bust</option><option value=portrait>Face</option><option value=cross>Strike</option><option value=full>Full body</option></select><button id=reset>Reset</button></div></header>
+<main id=stage><canvas id=links hidden></canvas><div class=labels><div id=left>17</div><div id=right>18</div></div><div id=divider></div></main>
+<div id=note>Reading motion…</div>
+<footer><div class=row id=marks>
+<button data-f=71>Notice</button><button data-f=77>Load</button><button data-f=81>Drive</button><button data-f=89.75>Reach</button><button data-f=100>Return</button><button data-f=107>Settle</button>
+</div>
+<div class=row><button id=play>Play</button><input type=range min=71 max=107 step=.05 id=seek aria-label="Source frame"><output id=phase></output><select id=speed aria-label="Playback speed"><option value=.125>⅛ speed</option><option value=.25 selected>¼ speed</option><option value=.5>½ speed</option><option value=1>1× speed</option></select></div>
+<div class=row id=takes><label id=compare>Left <select id=other aria-label="Left reading"><option value=iris>18B · On the return</option><option value=still>17 · Fixed focus</option><option value=control>Composed</option><option value=proud>Defiant</option><option value=effort>Straining</option></select></label>
+<button data-t=iris>18B</button><button data-t=control>Composed</button><button data-t=proud>Defiant</button><button data-t=effort>Straining</button></div>
+<div class=row id=views><button data-angle=24>Front</button><button data-angle=-9>¾ view</button><button data-angle=-36>60°</button><button data-angle=-64>Profile</button><button id=tune>Tune</button></div>
+<div id=tuning class=row hidden><label>Eye lead <output id=lead></output><input type=range id=early min=0 max=5 step=.25></label><label>Lingering effort <output id=linger></output><input type=range id=residue min=0 max=1.4 step=.05></label><label>Defiance <output id=intensity></output><input type=range min=0 max=1.25 step=.05 id=hint></label><label>Zoom<input type=range min=.65 max=1.65 step=.01 id=zoom></label></div>
+</footer>
+<style>
+#phase{width:64px}footer{gap:6px;padding:10px 3px}#tuning label{display:grid;grid-template-columns:1fr auto}#tuning input{grid-column:span 2}#tuning output{width:auto}
+#stage{min-height:260px}.labels{top:0}.labels div{padding:8px 0;background:#efedf4ce}
+#note{font-variant-numeric:tabular-nums;padding:6px 3px 9px}#note strong{color:#14685d}
+#takes{font-size:12px}#takes button,#views button{padding:6px 12px;font-size:12px}#takes button[aria-pressed=true]{background:#24675f;border-color:#24675f}
+#views button{border:0}#other{margin:0 6px;padding:5px 8px}
+@media(max-width:700px){#note{font-size:10.5px}#takes button,#views button,#marks button{font-size:11px;padding:6px}#other{font-size:11px;max-width:100px;margin:0}#phase{width:56px}.labels div{font-size:10px}#tuning{gap:8px}#tuning input{width:82px}#compare{font-size:0}}
+</style></body>

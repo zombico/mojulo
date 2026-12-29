@@ -1,0 +1,6 @@
+# Urban 03 · Fixed comparison
+A single packed array per active world, 4,644,864 32-bit words. Up to eight array reads, one sky and one haze call per invocation. Repack from scene geometry when source state changes. No extra reflected view. Quartz is the unchanged baseline and provides all nonwater shading through each student's own block decoder.
+
+The illustrated calibration image is excluded. Six previously unseen camera and lighting combinations form matched switch pairs. Three show the market and three move the light to moored boats after market closure. Within a pair geometry, light phase and water normals stay fixed. Emitting materials become dark shade in the off state. Ordinary windows and upper tower lights remain active.
+
+Primary test of localization is pooled F1 of the water pixels whose brightest channel increase from off to on reaches 32 display levels in the ray-traced teacher versus the candidate. Report precision, recall and separate market and boat results. No changes count as zero recovery. Secondary measures are mean absolute RGB error in the on and off water images, equal weighting by view, and errors for nonwater plus a lake control. Report cost separately. Results measure bounded lookup access, not performance equality.

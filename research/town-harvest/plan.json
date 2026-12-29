@@ -1,0 +1,99 @@
+{
+  "ids": [
+    "window",
+    "door",
+    "post",
+    "bench",
+    "hydrant"
+  ],
+  "cap": {
+    "pages": 5,
+    "triangles": 6604
+  },
+  "plans": {
+    "10": {
+      "label": "Postbox",
+      "order": "11111",
+      "triangles": 6604,
+      "spent": 5,
+      "method": "pages"
+    },
+    "11": {
+      "label": "Postbox",
+      "order": "11111",
+      "triangles": 6604,
+      "spent": 5,
+      "method": "pages"
+    },
+    "20": {
+      "label": "Hydrant",
+      "order": "11111",
+      "triangles": 6604,
+      "spent": 5,
+      "method": "pages"
+    },
+    "21": {
+      "label": "Hydrant",
+      "order": "11111",
+      "triangles": 6604,
+      "spent": 5,
+      "method": "pages + triangles"
+    },
+    "30": {
+      "label": "Bench",
+      "order": "11120",
+      "triangles": 6124,
+      "spent": 5,
+      "method": "pages"
+    },
+    "31": {
+      "label": "Bench",
+      "order": "22010",
+      "triangles": 6278,
+      "spent": 5,
+      "method": "pages + triangles"
+    },
+    "40": {
+      "label": "Balcony",
+      "order": "22010",
+      "triangles": 6278,
+      "spent": 5,
+      "method": "pages"
+    },
+    "41": {
+      "label": "Balcony",
+      "order": "22010",
+      "triangles": 6278,
+      "spent": 5,
+      "method": "pages"
+    },
+    "50": {
+      "label": "Letter slot",
+      "order": "12110",
+      "triangles": 5674,
+      "spent": 5,
+      "method": "pages + triangles"
+    },
+    "51": {
+      "label": "Letter slot",
+      "order": "21100",
+      "triangles": 5948,
+      "spent": 4,
+      "method": "pages + triangles"
+    },
+    "00": {
+      "label": "Square",
+      "order": "11111",
+      "triangles": 6604,
+      "spent": 5,
+      "method": "pages"
+    },
+    "01": {
+      "label": "Square",
+      "order": "21001",
+      "triangles": 6396,
+      "spent": 4,
+      "method": "pages + triangles"
+    }
+  }
+}

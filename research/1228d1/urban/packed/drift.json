@@ -1,0 +1,37 @@
+[
+ [
+  "drift",
+  "canal",
+  18579456,
+  "e481692dab1457bb39db491457a7909dc3f73727ee069584b109c7cc2c4f5d31",
+  0.1333
+ ],
+ [
+  "drift",
+  "quiet",
+  18579456,
+  "0eb5d6eea3f056472d05a0a61ab72f98cc4b3ae0fc4ef371b89c423a9d7bfde7",
+  0.003
+ ],
+ [
+  "drift",
+  "fleet",
+  18579456,
+  "e2223c90d3f8aba9802ebacb3b365af7fa95adc9d9344bea32f9fde9ac86ac9c",
+  0.1435
+ ],
+ [
+  "drift",
+  "unlit",
+  18579456,
+  "0eb5d6eea3f056472d05a0a61ab72f98cc4b3ae0fc4ef371b89c423a9d7bfde7",
+  0.0036
+ ],
+ [
+  "drift",
+  "lake",
+  18579456,
+  "8f251393927f4fe1843f3104ba6b9a051d50859a2c16231102b480cc320a518b",
+  0.0022
+ ]
+]

@@ -1,0 +1,119 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>The First Step · Realistic 14</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101719;color:#f4f1e9;font:14px system-ui,sans-serif;--honey:#ffc892;--ice:#91d9e5;--mint:#8adcc7;--edge:#354548;--soft:#aec2c3;color-scheme:dark}
+main{margin:auto;width:min(1220px,94%);padding:21px 0}header,.flex,.row,.group,.transport,footer{display:flex;gap:8px;align-items:center;flex-wrap:wrap}header,.row,footer{justify-content:space-between}
+header{margin:0 0 18px}h1,h2,p,figure{margin:0}h1{font:normal clamp(30px,3.1vw,44px) Georgia,serif;letter-spacing:-.03em}h2{font:normal 25px Georgia,serif}
+small,.eyebrow{display:block;font:600 10px/1.6 system-ui,sans-serif;letter-spacing:.19em;text-transform:uppercase;color:var(--honey)}
+button,select{border:1px solid var(--edge);border-radius:6px;color:inherit;background:#192427;font:500 13px system-ui;cursor:pointer;padding:8px 12px}
+button:hover,select:hover{border-color:#7d999c}button[aria-pressed=true],#play{color:#1a2223;background:var(--honey);border-color:var(--honey)}button:disabled,input:disabled{opacity:.45}input{cursor:pointer;min-width:0;accent-color:var(--honey);margin:0}
+nav{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-bottom:12px}
+nav button{text-align:left;padding:13px 14px;border-radius:5px;background:transparent;font-size:14px}
+nav b{font:11px ui-monospace,monospace;color:#95afb0;margin-right:10px}nav button[aria-pressed=true]{background:#243536;color:#faf6ee;border-color:#81a7a3}nav button[aria-pressed=true] b{color:var(--honey)}
+.study{display:grid;grid-template-columns:minmax(0,1fr) 331px;gap:14px}
+figure{position:relative;overflow:hidden;border-radius:9px 9px 0 0;background:radial-gradient(ellipse at 46% 41%,#667571,#394c50 52%,#1c2b31 98%)}
+#b{display:block;width:100%;height:clamp(416px,61vh,728px);object-fit:contain;cursor:grab;touch-action:none}
+#b:active{cursor:grabbing}figure::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 50px #0e16184d;pointer-events:none}
+.corner,#legend{position:absolute;z-index:2;pointer-events:none;left:18px;top:14px;font-size:18px;font-family:Georgia,serif}
+.corner small{color:#d2e2df;font-size:9px;margin-bottom:3px}#legend{top:auto;bottom:12px;left:14px;font:11px system-ui;background:#132023e8;padding:8px 12px;border-radius:6px}
+.handle{position:absolute;right:17px;bottom:14px;font-size:11px;color:#d8e6e4;pointer-events:none}
+.transport,.cam{padding:12px 15px;background:#182224}.transport{border-bottom:1px solid var(--edge)}.cam{border-radius:0 0 9px 9px}#play{min-width:75px}#clock{flex:1}output,.tab{font:12px ui-monospace,monospace;font-variant-numeric:tabular-nums}
+aside{padding:20px 18px;background:#162124;border:1px solid #2c3c40;border-radius:9px}
+#note{font-size:13px;line-height:1.55;color:#c1cfce;min-height:60px;padding-top:7px}
+#trace{width:100%;display:block;margin:8px 0}hr{border:0;border-top:1px solid var(--edge);margin:14px 0}
+.param{display:grid;grid-template-columns:85px minmax(0,1fr) 47px;align-items:center;gap:8px;margin:14px 0;font-size:13px}
+.param output{text-align:right}#hips{accent-color:var(--ice)}#breath{accent-color:var(--mint)}
+.check{font-size:13px;display:flex;align-items:center;gap:8px;margin-top:15px}#span{font:26px Georgia;color:var(--honey)}
+.stamp{color:#a5bcbb;font-size:12px}.cam button,.cam select{padding:7px 9px;font-size:12px}
+footer{margin-top:13px;color:var(--soft);font-size:12px}#status{max-width:760px}#pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}#pair output{font-size:17px;display:block;margin-top:3px}
+#loading{position:absolute;inset:48% 0 auto;text-align:center;color:#eee;font-family:Georgia;font-size:20px}
+@media(max-width:980px){.study{grid-template-columns:minmax(0,1fr) 295px}nav button{font-size:12px;padding:9px}nav b{display:block;margin-bottom:3px}.handle{display:none}#b{object-fit:cover;height:49vw}.cam{gap:10px}.corner{font-size:14px;left:10px}.corner small{font-size:8px}}
+@media(max-width:800px){.study{display:block}aside{margin-top:12px}#b{height:min(89vw,60vh);object-fit:cover}#trace{max-width:360px;margin:auto}#note{min-height:0}nav{display:flex;flex-wrap:wrap}nav button{flex:auto}nav b{display:inline}header{gap:13px}main{padding:14px 0}button,select{padding:7px 10px}#time{font-size:11px}.transport,.cam{padding:9px}#play{min-width:55px}.cam button,.cam select{font-size:11px;padding:6px 8px}}
+@media(max-width:510px){nav{display:grid;grid-template-columns:repeat(6,1fr)}nav button{grid-column:span 2;text-align:center;font-size:11px;padding:8px 1px}nav button:nth-child(n+4){grid-column:span 3}nav b{display:none}header small{font-size:9px}.corner small{display:none}.corner{font-size:13px;top:10px}.cam{justify-content:start}.stamp{font-size:11px}#legend{font-size:10px;padding:5px}.transport{gap:5px}#speed{width:64px}.group{gap:5px}}
+#origin{font:11px system-ui;text-transform:none;letter-spacing:.03em;color:#c1d9da}
+#mapHint{position:absolute;bottom:16px;left:18px;color:white;font-size:12px}
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:13px}
+#pair>div{display:flex;align-items:center;gap:10px}#pair output{font-size:15px}
+#pair{margin:6px 0}#topLabel{font-size:11px}#trace{margin:5px 0 12px}
+#note{min-height:50px;font-size:12px}aside{padding:14px 16px}
+#span{font:14px monospace;float:right}summary{cursor:pointer}summary #kicker{display:inline;margin-left:6px;font-size:10px}
+.param{margin:10px 0}.cam{padding:10px 8px}.cam button{padding:7px}hr{margin:9px 0}
+@media(max-width:510px){nav button:nth-child(n+4){grid-column:span 2}.corner small#origin{display:block;font-size:9px}#b{height:74vw}#trace{margin:8px auto}}
+nav{display:grid;grid-template-columns:repeat(3,1fr) auto}nav select{padding-inline:14px}
+button:disabled,input:disabled{opacity:.42;cursor:default}
+#b{object-fit:cover}#reverse{font-size:12px}#trace{margin:4px auto 10px}
+@media(max-width:680px){nav{grid-template-columns:repeat(3,1fr)}nav button{grid-column:auto}nav select{grid-column:1/-1;padding:6px}#reverse{padding:8px}#clock{min-width:48px}.transport{padding:10px 6px;gap:5px}#play{min-width:54px}#time{font-size:10px}}
+@media(max-width:460px){#time{display:none}#b{height:84vw}#legend{font-size:10px;bottom:7px;padding:4px 7px}}
+#opposite{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0}#opposite>div{display:flex;align-items:center;gap:10px}#opposite output{font-size:15px}#opposite+p{font-size:11px}
+#otherLabel{font-size:11px}#kicker{color:var(--honey)}#trace{background:#142024;border-radius:5px}.cam .group{gap:5px}.cam button,.cam select{padding:7px 6px}#b{height:clamp(430px,62vh,765px)}
+@media(max-width:980px){#b{height:49vw}}@media(max-width:800px){#b{height:min(92vw,60vh)}}@media(max-width:510px){#b{height:88vw}.cam button,.cam select{padding:7px 5px;font-size:11px}}
+nav{grid-template-columns:repeat(4,1fr) auto}#b{height:clamp(440px,62vh,690px);object-fit:contain}#trace{margin:0 auto 4px}#note{min-height:53px}#legend{bottom:7px}#time{white-space:nowrap}
+@media(max-width:980px){#b{height:47vw;object-fit:cover}}@media(max-width:800px){#b{height:min(94vw,60vh)}}@media(max-width:730px){nav{grid-template-columns:repeat(4,1fr)}nav button,nav button:nth-child(n+4){grid-column:auto;padding:8px 2px}nav select{grid-column:1/-1}}
+@media(max-width:510px){#b{height:96vw}nav button{font-size:11px}.cam .group{flex-wrap:wrap}#legend{padding:4px 6px;font-size:9px;bottom:4px;left:7px}}
+@media(max-width:600px){header small{font-size:8px;letter-spacing:.11em}.cam .group{gap:4px}.cam button,.cam select{font-size:11px}}
+@media(max-width:400px){nav button{font-size:10px}#b{height:92vw}.cam{padding:8px 4px}}
+#footBox{margin:12px 0 16px}.footInfo{display:grid;grid-template-columns:1fr 1.22fr 1fr;gap:5px;background:#243235;padding:10px;border-radius:6px;font-size:11px;color:#b9cecc}.footInfo output{display:block;margin-top:4px;color:#fff7ed;font-size:15px}.pad{display:flex;justify-content:space-between;color:#9cded1;font-size:12px;margin:9px 0}.compare{gap:4px}.compare button{font-size:13px;padding:10px 4px}.param{margin:10px 0}#b{object-fit:contain}.corner{background:#14222488;padding:7px 10px;border-radius:5px}
+@media(max-width:800px){#b{height:74vw}.corner{top:7px;left:7px;padding:5px}.corner small{font-size:7px}.study{display:flex;flex-direction:column;gap:6px}aside{margin-top:4px;padding:13px}#legend{left:6px;bottom:5px}#note{min-height:0}}
+@media(max-width:500px){nav b{display:none}nav button{font-size:12px}.cam{padding:6px}.cam button,.cam select{padding:6px 4px;font-size:10px}#origin{display:none}}
+#beats:not([hidden]){display:grid;grid-template-columns:repeat(4,1fr);gap:3px;margin:4px 0 12px}#beats button{font-size:11px;padding:6px 0}#beats button[aria-pressed=true]{background:#25413c;color:#98f4d4;border-color:#4c887c}#trace{max-height:132px}#groundBox summary{cursor:pointer;font-size:13px}#groundBox[open] summary{margin-bottom:8px}
+#phase14:not([hidden]){display:grid;grid-template-columns:repeat(6,1fr);gap:4px;padding:10px 12px 0;background:#182224}#phase14 button{font-size:12px;padding:7px 0}#phase14 button[aria-pressed=true]{background:#26403e;color:#99e7ce;border-color:#7ac9b3}#stepPanel{margin:14px 0 19px}#stepPanel .pad{padding:10px;border-radius:6px;background:#203438;color:#ace9d5}#stepPanel .param{grid-template-columns:75px minmax(0,1fr) 55px}#pair output{font-size:14px}#trace{max-height:146px}#b{height:clamp(410px,56vh,675px)}#play{min-width:70px}#trace{object-fit:contain}
+@media(max-width:980px){#b{height:45vw}}@media(max-width:800px){#b{height:70vw}#phase14:not([hidden]){padding:6px 4px 0;gap:3px}#phase14 button{font-size:11px}#play{min-width:56px}#legend{font-size:10px}}
+@media(max-width:500px){#phase14 button{font-size:10px}nav button{font-size:11px}#legend{font-size:9px}}
+</style>
+<main>
+<header><div><small>MOJULO 4.0　/　1228C　 ·　 REALISTIC 14　/　GROUNDFALL</small><h1>The First Step</h1></div>
+<div class=group><button data-actor=Ren>Ren</button><button data-actor=Erik>Erik</button><button data-actor=Anika>Anika</button><select id=finish aria-label="Surface"><option value=leg>Motion study</option><option value=bridge>Hip paths</option><option value=paths>Oblique paths</option><option value=skin>Training kit</option><option value=clay>Clay</option><option value=map>Shoulder map</option><option value=grid>Surface strain</option></select></div></header>
+<nav aria-label=Performances><button data-clip=first><b>01</b>First step</button><button data-clip=long><b>02</b>Long step</button><button data-clip=diagonal><b>03</b>Diagonal</button><button data-clip=soft><b>04</b>Soft landing</button><select id=legacy aria-label="Other performances"><option disabled value="">Other performances</option><option value=push>Push-off</option><option value=calf>Heel rise</option><option value=roll>Toe roll</option><option value=cut>Side push</option><option value=rise>Rising floor</option><option value=squat>Squat</option><option value=shift>Weight shift</option><option value=drive>Counterturn</option><option value=twist>Isolated twist</option><option value=bend>Side bend</option><option value=spiral>Twist and bend</option><option value=turn>Look back</option><option value=reach>Reach across</option><option value=brace>Prepare to strike</option><option value=settle>Grounded stance</option><option value=breath>Quiet breathing</option><option value=sweep>Shoulder sweep</option></select></nav>
+<div class=study><section>
+<figure><canvas id=b width=1440 height=1035 aria-label="Drag the portrait horizontally to orbit the character"></canvas><div class=corner><small id=phase>Vajra × Humanji</small><span id=actorTitle>Ren</span><small id=origin></small></div><div id=legend hidden><span style="color:#ffa775">Shorter</span>　·　Rest　·　<span style="color:#71e0cb">Longer</span></div><div id=mapHint hidden>Surface influence</div><span class=handle>Drag to orbit</span><div id=loading>Preparing the study…</div></figure>
+<div id=phase14><button data-stop="0">Start</button><button data-stop="1.1">Toe-off</button><button data-stop="1.86">Pass</button><button data-stop="2.65">Heel strike</button><button data-stop="3.09">Receive</button><button data-stop="4.4">Settle</button></div>
+<div class=transport><button id=play>Play</button><button id=reverse>Other side</button><input type=range min=0 max=4.4 step=.005 aria-label="Seek" id=clock><output id=time>2.12 / 4.40</output><select id=speed aria-label="Speed"><option value=.25>¼×</option><option value=.5>½×</option><option value=1 selected>1×</option></select></div>
+<div class="cam row"><div class=group><button data-a=0>Front</button><button data-a=45>45°</button><button data-a=90>Side</button><button id=backview>Rear ¾</button><button data-a=180>Back</button></div>
+<div class=group><button id=guides>Joint lines</button><button data-frame=11>Foot</button><button data-frame=10>Legs</button><button data-frame=7>Full</button><button data-frame=9>Hips</button><button data-frame=8>Waist</button><button data-frame=5>Shoulders</button><select id=hair aria-label=Hair><option value=tie>Short hair</option><option value=bob>Bob</option><option value=off>No hair</option></select></div></div>
+</section>
+<aside>
+<div class=compare><button data-version=12>12 · Rigid sole</button><button data-version=13>13 · Living foot</button></div>
+<h2 id=caption></h2><p id=note></p>
+<canvas id=trace width=594 height=280 aria-label="Overhead hip trajectory and support footprints"></canvas>
+<div id=beats><button data-beat=".95">Load</button><button data-beat="1.7">Release</button><button data-beat="2.4">Push</button><button data-beat="3.45">Return</button></div>
+<p id=topLabel class=stamp></p><div id=pair><div><span class=stamp>Right</span><output id=rightTravel></output></div><div><span class=stamp>Left</span><output id=leftTravel></output></div></div>
+<p class=stamp id=otherLabel>Opposite diagonal · dashed line</p>
+<div id=opposite><div><span class=stamp id=rightName>Rise</span><output id=rightCross></output></div><div><span class=stamp id=leftName>Roll</span><output id=leftCross></output></div></div>
+<div id=stepPanel>
+<div class=pad><span id=support14></span><span>Clearance　<output id=gap14></output></span></div>
+<label class=param>Step length<input type=range id=stride min=300 max=540 step=5><output id=strideOut></output></label>
+<label class=param>Side travel<input type=range id=shift14 min=0 max=1.15 step=.05><output id=shift14Out></output></label>
+<label class=param>Foot lift<input type=range id=clear14 min=32 max=104 step=2><output id=clear14Out></output></label>
+<label class=param>Step out<input type=range id=outward min=0 max=150 step=5><output id=outwardOut></output></label>
+<label class=param>Absorption<input type=range id=yield14 min=0 max=1.5 step=.05><output id=yield14Out></output></label>
+</div><div id=footBox>
+<div class=footInfo><div>Heel rise<output id=heelMM></output></div><div>Toe extension<output id=toeDeg></output></div><div>Ankle angle<output id=ankleDeg></output></div></div>
+<div class=pad><span id=touch></span><span id=loss></span></div>
+<label class=param>Heel pitch<input title="Maximum rear-foot pitch before the gesture scale" type=range id=release min=0 max=47 step=1><output id=releaseOut></output></label>
+<label class=param>Toe flex<input title="How much the toe can stay flat while the heel lifts" type=range id=extension min=0 max=1 step=.05><output id=extensionOut></output></label>
+<label class=param>Foot load<input title="Art-directed compression and calf tension" type=range id=pressure min=0 max=1.25 step=.05><output id=pressureOut></output></label>
+</div><details id=groundBox><summary>Groundfall</summary><div class=row><small>Platform</small><button id=level>Level</button><button id=zero>Zero</button></div>
+<label class=param><span id=liftHint>Lift · mm</span><input type=range id=lift12 min=-120 max=120 step=5><output id=lift12Out></output></label>
+<label class=param>Response<input type=range id=response min=0 max=1.2 step=.05><output id=responseOut></output></label>
+<label class=param>Stance<input type=range id=stance min=.75 max=1.3 step=.05><output id=stanceOut></output></label>
+<label class=param>Toe out<input type=range id=toe min=0 max=25 step=1><output id=toeOut></output></label>
+</details><details><summary><span id=kicker></span><output id=span></output></summary><label class=param>Rib turn<input id=ribs type=range min=-20 max=20 step=1><output id=rout></output></label>
+<label class=param>Pelvic turn<input id=hips type=range min=-20 max=20 step=1><output id=hout></output></label>
+<label class=check><input id=lock type=checkbox>Move pelvis with ribs</label>
+<hr>
+<label class=param>Motion<input type=range id=depth11 min=0 max=1.1 step=.05><output id=depth11Out></output></label>
+<label class=param>Pivot<input type=range id=pivot min=0 max=1.2 step=.05><output id=pivotOut></output></label>
+<label class=param>Contour<input type=range id=form min=0 max=1.4 step=.05><output id=formOut></output></label>
+<label class=param>Twist<input type=range id=turnAmount min=0 max=42 step=1><output id=turnAmountOut></output></label>
+<label class=param>Bend<input type=range id=bendAmount min=0 max=18 step=1><output id=bendAmountOut></output></label>
+<label class=param>Waist<input type=range id=link min=0 max=1.35 step=.05><output id=linkOut></output></label>
+<label class=param>Breath<input id=breath type=range min=0 max=1.5 step=.05><output id=bout></output></label>
+<label class=param>Glide<input type=range id=travel min=0 max=1.3 step=.05><output id=travelOut></output></label>
+<label class=param>Lift<input type=range id=lift min=0 max=1.3 step=.05><output id=liftOut></output></label>
+</details><label class=param>Camera<input id=yaw type=range min=-180 max=180 step=1><output id=y></output></label>
+<label class=param>Light<input id=light type=range min=-85 max=85 step=1><output id=l></output></label>
+</aside></div>
+<footer><p id=status>Loading…</p><div class=group><button id=save>Save pose</button><button id=reset>Reset</button></div></footer>
+<div hidden><input id=clay type=checkbox><input id=gain><input type=checkbox id=grain checked><input id=dermis02 value=100><output id=depth></output><span id=title></span><span id=stats1></span><select id=zoom><option>Portrait</option><option>Eyes</option><option>Mouth</option><option>Jaw</option><option>Chest</option><option>Neck</option><option>Ear</option><option>Full</option><option>Waist</option><option>Hips</option><option>Legs</option><option>Foot</option></select></div>
+</main>
+<script>onerror=(msg)=>document.querySelector('#status').textContent=msg;onunhandledrejection=e=>document.querySelector('#status').textContent=e.reason</script>
+<!--studio--></html>

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1">
+<title>Mojulo • Where the light lands</title>
+<style>
+*{box-sizing:border-box}body{background:#111a1c;color:#f8f2db;margin:0;font:14px/1.45 system-ui,sans-serif;--warm:#ffce86;--mute:#adbfbd}
+main{width:min(1160px,94%);margin:3vh auto}header,nav,.flex{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{margin:16px 0}small{font:11px/1.55 ui-monospace,monospace;color:var(--mute);text-transform:uppercase;letter-spacing:.1em}
+h1{margin:4px 0;font:normal clamp(32px,4vw,52px)/1.06 Georgia;letter-spacing:-.04em}em,strong{color:var(--warm)}nav{gap:5px;justify-content:flex-start}button{cursor:pointer;border:1px solid #445455;border-radius:5px;padding:9px 13px;background:none;color:inherit;font:inherit}button:hover{border-color:var(--warm)}button[aria-pressed=true]{background:var(--warm);border-color:var(--warm);color:#162225}figure{position:relative;margin:14px 0;aspect-ratio:16/9;overflow:hidden;background:#1d3233;border-radius:5px}figure:focus-within{outline:2px solid var(--warm)}img,input{position:absolute;width:100%;height:100%;inset:0;margin:0}#left{clip-path:inset(0 calc(100% - var(--cut)) 0 0)}input{opacity:0;cursor:ew-resize;touch-action:pan-y}#bar{position:absolute;left:var(--cut);width:2px;height:100%;background:ivory}#bar:after{position:absolute;content:'‹  ›';top:50%;transform:translate(-48%,-50%);color:#1c2421;background:ivory;border-radius:50%;text-align:center;font:bold 23px/34px system-ui;width:34px}
+.tag{position:absolute;top:12px;background:#101b1dee;padding:5px 10px;border-radius:4px}#a{left:12px}#b{right:12px}.meta{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:17px 0 10px}.item{background:#213034;padding:12px;border-radius:4px}.item span{display:block;font:21px Georgia;color:#eee8d2;margin-bottom:7px}.item i{display:inline-block;height:4px;width:26%;margin-right:2px;background:#475456}.item i.lit{background:var(--warm)}
+footer{border-top:1px solid #485351;color:var(--mute);margin-top:15px;padding:12px 0}p{margin:10px 0;color:#d8e2de}
+@media(max-width:710px){.meta{grid-template-columns:repeat(3,1fr)}.item{padding:7px}.item span{font-size:16px}button{font-size:13px;padding:7px 9px}.tag{top:5px;font-size:11px}small{font-size:10px}header{margin:10px 0}}
+</style>
+<main>
+<small>Mojulo &nbsp; / &nbsp; 1228d &nbsp; / &nbsp; Town harvest 01</small>
+<header><h1>Where the <em>light</em> lands</h1><nav id="lights"><button>Daylight</button><button>Lamps on</button></nav></header>
+<nav id="views"></nav>
+<figure><img id="right" alt="Right comparison"><img id="left" alt="Left comparison"><span id="bar"></span><span class="tag" id="a"></span><span class="tag" id="b"></span><input type="range" value="41" aria-label="Image divider"></figure>
+<div class="flex"><nav id="pairs"><button>Uniform vs chosen</button><button>Base vs chosen</button><button>Chosen vs full</button><button id="guard">Protect postbox</button></nav><small>Drag the divider or use arrow keys</small></div>
+<section aria-live="polite"><div id="parts" class="meta"></div><div class="flex"><small id="spent"></small><strong id="delta"></strong></div><p id="reason"></p></section>
+<footer>Six fixed views · Two light states · Offline ray tracing<br>Each part can use a basic shape, a simplified profile or the full construction. The chosen version has up to five detail pages and 6,604 triangles across those parts. The hall stays fixed. Error is mean squared RGB difference against the full version, measured at 960 × 540 before compression. A lower value means a closer match.</footer>
+</main>
+<script>
+const {plans,ids,cap,protectedPost}=__PLAN__, frames=__DATA__,q=s=>document.querySelector(s)
+let v=0,l=1,p=0
+for(let i=0;i<6;i++){let b=document.createElement('button');b.textContent=plans[i+'0'].label;q('#views').append(b)}
+const levels=['Base','Profile','Full'], labels=['Window','Door','Postbox','Bench','Hydrant']
+function split(){let x=+q('input').value;q('figure').style.setProperty('--cut',x+'%');q('#a').hidden=x<30;q('#b').hidden=x>70;q('#bar').hidden=x===0||x===100}
+function show(){
+ const k=''+v+l
+ q('#guard').hidden=k!=='01'
+ if(k!=='01'&&p===3)p=0
+ const o=p===3?{...plans[k],...protectedPost}:plans[k],f=frames[k],before=['11111','00000',o.order,plans[k].order][p],after=p===2?'22222':o.order
+ q('#left').src=f[before];q('#right').src=f[after];q('#a').textContent=['Uniform','Base','Chosen','Free choice'][p];q('#b').textContent=p===2?'Full':p===3?'Protected':'Chosen'
+ q('#parts').innerHTML=labels.map((name,i)=>'<div class="item"><small>'+name+'</small><span>'+levels[o.order[i]]+'</span>'+[0,1,2].map(j=>'<i class="'+(j<=+o.order[i]?'lit':'')+'"></i>').join('')+'</div>').join('')
+ q('#spent').textContent='Chosen   ·   '+o.spent+' / 5 pages    ·    '+o.triangles.toLocaleString('en-US')+' / 6,604 triangles'
+ const gain=100*(1-o.adaptive/o.uniform)
+ q('#delta').textContent=gain===0?'Same allocation as uniform':Math.abs(gain).toFixed(1)+'% '+(gain>0?'lower':'higher')+' error than uniform'
+ const opp=plans[''+v+(1-l)]
+ const ch=labels.filter((_,i)=>o.order[i]!==opp.order[i])
+ q('#reason').textContent='Uniform error '+o.uniform.toFixed(2)+'  ·  Chosen error '+o.adaptive.toFixed(2)+'. '+(ch.length?'Switching the light changes the detail assigned to '+ch.map(x=>x.toLowerCase()).join(', ')+'.':'The planner keeps this allocation under both lights.')
+ if(p===3)q('#reason').textContent='Keep the curved postbox by requiring at least its profile. The hydrant drops to base. Error rises from '+plans[k].adaptive.toFixed(2)+' to '+o.adaptive.toFixed(2)+', still below the uniform result of '+o.uniform.toFixed(2)+'.'
+ for(const [id,index,set] of [['views',v,i=>v=i],['lights',l,i=>l=i],['pairs',p,i=>p=i]])document.querySelectorAll('#'+id+' button').forEach((b,i)=>{b.setAttribute('aria-pressed',index===i);b.onclick=()=>{set(i);show()}})
+ split()
+}
+q('input').oninput=split;show()
+</script></html>

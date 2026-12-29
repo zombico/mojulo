@@ -1,0 +1,14 @@
+#include "select13.h"
+int main(){
+ shot=5; bed=0; beginWorld();init13();stage13=0;reload13(12);
+ for(int k=0;k<12;k++){viewAt(k,88);collect();previous12=allocate(3,previous12);}
+ Batch x;initialize13(x);
+ ofstream out("sample.bin",ios::binary);
+ auto put=[&](auto data){out.write((char*)&data,sizeof(data));};
+ auto vec=[&](auto &v){put(int(v.size()));out.write((char*)v.data(),v.size()*sizeof(v[0]));};
+ for(auto &f:x.inputs){
+ put(f.move);put(f.yaw);put(f.sun);put(f.gust);put(f.activeLimit);vec(f.bins);vec(f.pages);
+ put(int(f.known.size()));for(auto &k:f.known){put(k.ax);put(k.ay);put(k.az);put(k.bx);put(k.by);put(k.bz);put(k.r);put(k.mask);put(int(k.inherited));}
+ }
+ for(int i=0;i<3;++i){auto order=sequence13(x,i);checkOrder(x,order);put(int(order.size()));for(auto p:order){put(p.first);put(p.second);}cerr<<i<<" "<<order.size()<<endl;}
+}

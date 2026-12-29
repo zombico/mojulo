@@ -1,0 +1,9 @@
+{
+ "reference_height":720,
+ "curve_error_px":0.32,
+ "plant_min_width_px":9,
+ "ring_max_sides":44,
+ "cloth_edge_mm":3,
+ "hem_drop_mm":57,
+ "cameras":[[23.24,25.1,1.24,40],[23.64,24.0636,1.58,53],[20,22.3,1.68,38]]
+}

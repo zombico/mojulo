@@ -1,0 +1,3 @@
+Tour and map passed
+[['Dungeon', 1073, 6, 3, 74072, ''], ['Base', 1073, 6, 3, 28144, ''], ['Warehouse', 1073, 6, 3, 41680, ''], ['Lab', 1073, 6, 3, 46440, ''], ['Station', 1073, 6, 3, 24472, '']]
+Keyboard, movement, objective retention across all settings, tour return, HUD, help, Lite mode and restart passed.

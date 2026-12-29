@@ -1,39 +1,48 @@
-# 1228d1 · Science, lighting and characters
+# 1228d1 · Science Studio, lighting and performance
 
-This catch-up branches from 1228d at `42384ed5` and brings in the full 1228c tree at `8ec1c5b3`. It keeps the published studio and website unchanged. The entries below distinguish runnable code, recorded evidence and work awaiting source.
+[Science Studio is the experimental instrument of the World Engine](../../docs/4.0/1228d1.md). Start with one comparison. Save it, change a condition and ask whether the measurement still supports the conclusion.
 
-Run `node research/1228d1/verify.mjs` from the repository root on Node 24. The existing 1228d replay remains `node docs/4.0/check.mjs --1228d`.
+Run from the repository root on Node 24. No npm install is needed for these commands.
 
-## Science Studio
+```sh
+node docs/4.0/check.mjs --1228d1
+node research/1228d1/science/compare.mjs dam > /tmp/dam.json
+node research/1228d1/science/compare.mjs replay /tmp/dam.json
+node research/1228d1/science/compare.mjs light
+node research/1228d1/science/compare.mjs step
+```
 
-[The 3.3 inventory](Mojulo-Science-Inventory.json) records 64 recipes across 58 kinds, including nine WebGPU studies. Its 22 unique source paths resolve under `control/`. The HTML, frame and evidence paths refer to the separate display archive. The saved browser measurements are historical. The local check reads the inventory and exercises the hydro planners directly.
+Open [The Water That Went Around](science/hydro.html) locally for a standalone experiment. Pin Flood, try Divert 20, then Draw down. Use **Show replay data** to move the pair to another browser or pass its JSON to the replay command. The widget keeps the original compact `hydro-split/1` format. The command expands it into a versioned record with a prediction, source, assumptions, inputs and outputs. [The comparison functions](science/investigate.mjs) freeze both states. Replay rejects altered results and incompatible revisions. The record is for reproducibility. It gives no proof of authorship.
 
-**Try the dam first.** At 60 m head and 20 m³/s flow, the [plant model](../../control/lib/graph/physics/hydro.js) gives 9.561807 MW of electrical power. Double either input alone. Both changes give 19.123614 MW at the same fixed efficiencies. Which change raises jet speed? Only the extra head. Switch between the [six views](../../control/lib/graph/views/science/hydro-view.js), including the spillway. A larger drawing leaves the computed measurements unchanged. The displayed rotation is slowed. Use the reported shaft speed for comparisons.
+## Five investigations
 
-The separate 4.0 commission asks for five investigations under equal budgets. Its results are pending here.
+The [3.3 inventory](Mojulo-Science-Inventory.json) records 64 cards, 58 kinds, 163 distinct kind–scenario pairs and nine WebGPU exports. Paths to those exported pages refer to the separate display archive. The [checks](science/check.mjs) run against the source modules in this checkout.
 
-| Investigation | Starting point | What to check on arrival |
-| --- | --- | --- |
-| Hydroelectric plant | The two equal-power cases above | Which causal differences survive a change of view and a subsequent edit? Record assumptions added beyond the existing steady-state chain. |
-| Black-hole observer | `science/relativistic` and `science/eht-shadow` | Keep the solved ray result separate from the illustrated disk. Compare the same observer and pixel. |
-| Respiration across scales | [Energy cycle](../../control/lib/graph/views/bio/energy-cycle.js) | Identify exactly what travels between scales. The existing timed animation alone supplies no measured rate. |
-| Thunderstorm | `earth/lightning-storm` | Keep generated channel geometry distinct from glow. The recorded route from brightness to amperage is unsupported. |
-| Independent question | Leave the choice to the investigator | Keep the question, fixed conditions, intervention, result, limits and cost alongside the replay. |
+| Investigation | What to reproduce | Limit on the claim |
+|---|---|---|
+| The Water That Went Around | The [adapter](science/hydro.mjs) passes only positive turbine flow to the original solver. It handles shutdown explicitly. The old solver clamps zero flow to one. Across 428 valid cases the compact formula agrees with the electrical stage or the shutdown rule. Fifteen invalid inputs are rejected. | Two trials with the same 80 m³/s spill produce 9.562 and 19.124 MW. The higher output draws down storage. Head and routing are prescribed. The six legacy views retain their original single-flow semantics. |
+| The Light That Never Arrived | At 10° off axis both rays cross the disk at 4.71775 Rs. Observer inclination changes the frequency ratio from 0.61760 to 0.83998. | A continued CPU ray escapes. An opaque disk ends the visible path at its first hit. Only an unobstructed escape supplies a sky direction. |
+| A Journey Within a Breath | Double exchange area. The opening rate doubles, net entry at step 40 rises from 8.006 to 9.253 and tissue use stays at six model units. Doubling thickness too restores the original trajectory. | Transport recalculates from pressure. Later illustrations cannot establish molecular continuity or clinical outcomes. |
+| The Storm Beneath Your Feet | Check the shader's primary path, six attachment indices, branch switch and artistic pulse expression. | Source and arithmetic checks only. Brightness supplies no measurement of current. |
+| The Experiment Nobody Authored | Apply the pendulum crossing estimator to four rotations of the oblique pulsar. At 88° inclination the mean spacing is 180.984°. Opposing peaks differ. | The result is a crossing spacing in degrees. It cannot establish a half-turn rotation period or seconds. This adapter is experimental. |
 
-## Light and form
+The commission used a common number of starting conditions. It did not measure equal computation or token use. The public tools, production renderer and website remain unchanged.
 
-[The law of curvature](curvature.md) records the West & Pine postbox comparison. [The contour calculation](curvature.mjs) implements the projected circle estimate for a smooth span. Pass a shadow or reflection radius when that projection governs the error. A 30 px radius at 0.5 px tolerance requires 18 sides. Smooth normals can fix a striped highlight without moving the silhouette. Preserve authored flats and creases.
+## Two further instruments
 
-The helper is isolated from the renderer. The original Town mesh generator, lighting allocator and measured images still need to be imported and replayed. Keep the existing [Moonseed lighting](../1228d/coalescence-03/README.md) and [Survey lighting](../1228b/LIGHTING.md) as independent comparisons.
+[The street and performer adapters](science/worlds.mjs) use the same investigation record. At the square, lamps change the chosen construction from 11111 to 21001 within five detail pages and 6,604 triangles. Protecting the postbox changes the choice to 21100. These decisions use saved probes. The reference images cost extra to produce.
 
-## Characters
+At 1.86 seconds in Ren's first step, the pelvis shifts about 97 mm sideways with the same feet. The check compares both heels, balls, toes and ankles for Ren, Erik and Anika. The motion is kinematic. No ground reaction forces were measured.
 
-[Modern Anime 01](../1228c/README.md) and [02](../1228c/02/README.md) include their builders, shaders, motion, lighting and browser checks. The focused check parses both assembled JavaScript bodies. For visual review, build 02 with the control dependencies installed, lock the smile and camera, move the sun and toggle Fringe. Check the projected hair shadow separately from the face shading. Return to the same pose and light.
+## Rebuild and inspect
 
-## Outstanding source imports
+Run `bash research/1228d1/extended.sh` for the character builds, motion and mesh checks, Threshold repack, lighting policies, saved river measurements, urban encoders and forest ranking. This uses temporary copies on Linux x86-64 with Node 24, Bash, Python 3, NumPy, GCC with C++17, gzip and sha256sum. The optional native renders and browser scripts below are separate. Use scratch copies for scripts that write local outputs. Historical timing and preference records are evidence from the original studies.
 
-These filenames identify saved sources outside Git. Keep this list until the corresponding builders and checks work in a clean checkout.
+| Study | What is preserved |
+|---|---|
+| [Iris 01](../1228c/README.md), [02](../1228c/02/README.md) and [18B](iris/README.md) | Early live shadows and the later response on withdrawal. In iris run `python3 build.py` and `node audit.mjs`. The embedded 17 base includes the rig. The audit compares 725 samples. |
+| [Groundfall 14](groundfall/README.md) | Run `node build.mjs`, `node isolation.mjs` and `bash test.sh` inside groundfall. The Anika base and subjects are included. The sweep checks 42,432 poses. The mesh audit checks 624 poses. |
+| [Threshold](threshold/README.md) | Open the local HTML or run `python3 pack.py`. Switch among five settings while preserving progress. Reflections and projected light are approximations. |
+| [Light and geometry](LIGHTING.md) | Virtual GPU 06–13 studies, Urban 03, West & Pine 01E, Town Harvest and the law of curvature. |
 
-- **Science** — the 4.0 investigation report, source and replay when delivered. `Mojulo-Science-Display.zip` is the earlier inventory companion.
-- **Lighting** — start with `Town-Harvest-01.zip` and `Roundness-Source.zip`. Compare their coverage with Virtual GPU 06–13, Urban 01–03 and West & Pine through Town 01E before carrying forward earlier material.
-- **Characters** — check `Iris-Vesper-18B-Source.zip` against the earlier Iris studies and `Character-14-Source.zip` against Anika and Realistic through 13. Recover any missing dependencies. In The First Step, inspect Ren, Erik and Anika at toe-off, passing and weight reception. Check foot contact and pelvis travel from both sides.
+The consolidation keeps the latest runnable studies and their required predecessors. It omits redundant earlier exports, capture caches, films and full historical training or evaluation sets. The original [1228d replay](../1228d/README.md) remains available independently.

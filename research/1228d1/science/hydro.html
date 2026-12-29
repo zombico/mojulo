@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Water That Went Around · Science Studio</title>
+<style>
+:root{--font-size-base:1.2rem;--muted:#193a43;--viz-series-1:#51dbbb;--viz-series-2:#eca357;color-scheme:dark}
+body{margin:5vh auto;padding:0 5vw 2rem;max-width:58rem;background:#0c2129;color:#ebf5f7;font:16px/1.5 system-ui;font-variant-numeric:tabular-nums}
+h1{font:normal clamp(2rem,5vw,3.4rem)/1.1 Georgia;margin:.6rem 0}
+header{color:#8ee6d5;letter-spacing:.15em;font-size:.78rem}
+p{color:#c0d8dc;max-width:74ch}
+.viz-row{display:flex;flex-wrap:wrap;gap:.6em}
+.viz-controls{display:grid;gap:1em 2em;grid-template-columns:repeat(auto-fit,minmax(min(20rem,100%),1fr))}
+input,textarea{width:100%;box-sizing:border-box;accent-color:#51dbbb}textarea{height:6rem}
+button{font:inherit;padding:.4em .8em;border-radius:.35em;background:#17383f;border:1px solid #589398;color:inherit;cursor:pointer}
+button:disabled{opacity:.45}button[aria-pressed=true],.btn-primary{background:#91e4cf;color:#09252f}
+#delta{font-weight:bold}#warn{color:#ffd08d}hr{border:0;border-top:1px solid var(--muted)}
+</style>
+<header>MOJULO · SCIENCE STUDIO / 01</header>
+<h1>The Water That Went Around</h1>
+<p>Can two dams spill the same amount of water and generate different power? Select Divert 20 and use it as the reference. Predict what happens when you select Draw down.</p>
+<div id="hydro4" class="tabular-nums" role="group" aria-label="Hydro experiment. Compare a reference and trial over one minute.">
+<style>
+#hydro4{display:grid;gap:var(--font-size-base)}
+#hydro4 .hline{display:flex;justify-content:space-between;gap:.4em;flex-wrap:wrap}
+#hydro4 .band{height:14px;margin:.25em 0;background:var(--muted);display:flex}
+#hydro4 .ink{background:var(--viz-series-1)}
+#hydro4 .foam{background:var(--viz-series-2)}
+#hydro4 .key{display:inline-block;width:.8em;height:.8em;margin-right:.4em}
+#hydro4 .band>div{transition:width .15s ease}
+#hydro4 .hline>span{overflow-wrap:anywhere}
+@media(prefers-reduced-motion:reduce){#hydro4 .band>div{transition:none}}
+</style>
+<div class="viz-row"><button type="button" class="btn" id="pick0">Ordinary river</button><button type="button" class="btn" id="pick1">Flood</button><button type="button" class="btn" id="pick2">Divert 20</button><button type="button" class="btn" id="pick3">Lower head</button><button type="button" class="btn" id="pick4">Shut down</button><button type="button" class="btn" id="pick5">Draw down</button></div>
+<div class="viz-controls"><label class="form-label"><span class="hline"><span>Head</span><span><output id="val0"></output> m</span></span><input type="range" class="form-range" id="x0" min="5" max="120" step="1"></label><label class="form-label"><span class="hline"><span>River inflow</span><span><output id="val1"></output> m³/s</span></span><input type="range" class="form-range" id="x1" min="0" max="120" step="1"></label><label class="form-label"><span class="hline"><span>Through turbine</span><span><output id="val2"></output> m³/s</span></span><input type="range" class="form-range" id="x2" min="0" max="100" step="1"></label><label class="form-label"><span class="hline"><span>Over spillway</span><span><output id="val3"></output> m³/s</span></span><input type="range" class="form-range" id="x3" min="0" max="100" step="1"></label></div>
+<div>
+<div class="viz-row text-small"><span><i class="key ink"></i>Through turbine</span><span><i class="key foam"></i>Over spillway</span><span>Outflow in m³/s</span></div>
+<div class="band" aria-hidden="true"><div class="ink" id="t0"></div><div class="foam" id="s0"></div></div><div class="hline"><span id="name0"></span><span id="mw0"></span></div><hr><div class="band" aria-hidden="true"><div class="ink" id="t1"></div><div class="foam" id="s1"></div></div><div class="hline"><span id="name1"></span><span id="mw1"></span></div>
+</div>
+<div id="delta" aria-live="polite"></div>
+<div role="alert" class="text-destructive" hidden id="warn"></div>
+<div class="viz-row"><button type="button" class="btn btn-primary" id="pin">Use trial as reference</button><button type="button" class="btn" id="share">Show replay data</button></div>
+<div id="transfer" hidden><label class="form-label">Copy or paste replay data<textarea id="data" class="form-control" rows="3"></textarea></label><button type="button" class="btn" id="apply">Load comparison</button></div>
+</div>
+<script>
+(()=>{
+// hydro-split/1 · [head m, inflow, turbine, spill in m³/s]
+function hydro(row) {
+  if (!Array.isArray(row) || row.length !== 4) throw Error("Need four values");
+  const [H, I, T, S] = row;
+  if (![H,I,T,S].every(Number.isFinite) || H < 5 || H > 300 ||
+      I < 0 || S < 0 || T < 0 || T > 600 || (T > 0 && T < 1))
+    throw Error("Outside model range");
+  const dt = 60, start = 6000;
+  const end = start + dt * (I - T - S);
+  if (!Number.isFinite(end) || end < 0) throw Error("Insufficient storage or overflow");
+  const residual = start + dt * I - dt * (T + S) - end;
+  if (!Number.isFinite(residual) || Math.abs(residual) > 1e-8)
+    throw Error("Water balance failed");
+  const W = T === 0 ? 0 : 1000 * 9.81 * T * (H * .95) * .9 * .95;
+  return {MW: W / 1e6, end_m3: end, delta_m3: end-start, residual_m3: residual};
+}
+const trials = [[60,40,40,0], [60,100,40,60], [60,100,20,80],
+                [45,100,40,60], [60,100,0,100], [60,100,40,80]];
+const results = trials.map(hydro);
+if (results.some((r,i) => Math.abs(r.MW -
+    [19.123614,19.123614,9.561807,14.3427105,0,19.123614][i]) > 1e-9 ||
+    r.end_m3 !== (i === 5 ? 4800 : 6000))) throw Error("Replay failed");
+const root=document.getElementById('hydro4');
+const $=key=>root.querySelector('#'+key);
+let base=trials[0].slice(), row=trials[1].slice();
+const pack=()=>({version:'hydro-split/1',base:base.slice(),trial:row.slice()});
+function show(){
+ row.forEach((x,i)=>{$('x'+i).value=x;$('val'+i).textContent=x});
+ trials.forEach((t,i)=>$('pick'+i).setAttribute('aria-pressed',String(t.every((x,j)=>x===row[j]))));
+ let max=Math.max(1,base[2]+base[3],row[2]+row[3]);
+ [base,row].forEach(([h,q,t,s],i)=>{
+  $('t'+i).style.width=100*t/max+'%'; $('s'+i).style.width=100*s/max+'%';
+  $('name'+i).textContent=(i?'Trial':'Reference')+' · '+h+' m · '+q+' in · '+t+' + '+s+' out';
+  $('mw'+i).textContent='';
+ });
+ $('pin').disabled=$('share').disabled=true;
+ $('warn').hidden=true; $('delta').textContent='';
+ let a=hydro(base); $('mw0').textContent=a.MW.toFixed(3)+' MW';
+ try{
+  const b=hydro(row),diff=b.MW-a.MW;
+  $('mw1').textContent=b.MW.toFixed(3)+' MW';
+  $('delta').textContent=(diff>0?'+':'')+diff.toFixed(3)+' MW change · End storage '+a.end_m3+' → '+b.end_m3+' m³ · Balance error '+b.residual_m3+' m³';
+  $('pin').disabled=$('share').disabled=false;
+  $('data').value=JSON.stringify(pack());
+  return true;
+ }catch(e){$('warn').hidden=false;$('warn').textContent='Outflow exceeds the available water. Reduce a release or raise inflow.';$('transfer').hidden=true;return false}
+}
+function save(){
+ $('transfer').hidden=true;
+ if(show())window.openai?.setWidgetState?.(pack());
+}
+function loadPair(p){
+ if(p?.version!=='hydro-split/1')return false;
+ try{for(const q of [p.base,p.trial]){
+  hydro(q);
+  if(!q.every((x,i)=>Number.isInteger(x)&&x<=[120,120,100,100][i]))return false;
+ }}catch{return false}
+ base=p.base.slice();row=p.trial.slice();show();return true
+}
+trials.forEach((q,i)=>$('pick'+i).onclick=()=>{row=q.slice();save()});
+row.forEach((_,i)=>$('x'+i).oninput=()=>{row[i]=+$('x'+i).value;save()});
+$('pin').onclick=()=>{base=row.slice();save()};
+$('share').onclick=()=>{$('transfer').hidden=false;$('data').value=JSON.stringify(pack());$('data').select()};
+$('apply').onclick=()=>{try{if(loadPair(JSON.parse($('data').value))){save();return}}catch{}$('warn').hidden=false;$('warn').textContent='Check the version, input ranges and water balance.'};
+window.addEventListener('openai:set_globals',e=>loadPair(e.detail?.globals?.widgetState));
+if(!loadPair(window.openai?.widgetState))show();
+})();
+</script>
+<p>Each trial starts with 6,000 m³ and runs for 60 seconds. Head is prescribed. This teaching model holds efficiencies fixed and omits gate limits, reservoir geometry and tailwater. A falling store limits how long the release can continue.</p>
+</html>

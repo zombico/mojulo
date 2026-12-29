@@ -1,0 +1,63 @@
+Mojulo
+Copyright 2026 Franz Ombico
+
+This product includes software developed by Franz Ombico
+(https://github.com/zombico/mojulo), licensed under the Apache License, Version 2.0.
+
+mojulo is a trademark of Franz Ombico. The Apache License grants no rights in the name; a fork that
+changes mojulo ships under its own name. Policy: https://github.com/zombico/mojulo/blob/main/TRADEMARKS.md
+
+control/lib/util/dmath.js is a port of fdlibm, from FreeBSD's msun library, which carries this notice:
+
+  Copyright (C) 1993 by Sun Microsystems, Inc. All rights reserved.
+  Copyright (C) 2004 by Sun Microsystems, Inc. All rights reserved.
+  Developed at SunPro, a Sun Microsystems, Inc. business.
+  Permission to use, copy, modify, and distribute this software is freely granted, provided that
+  this notice is preserved.
+
+Its hypot follows V8's Math.hypot, and its exp V8's exact exp(1), under this license:
+
+  Copyright 2006-2011, the V8 project authors. All rights reserved.
+  Redistribution and use in source and binary forms, with or without modification, are permitted
+  provided that the following conditions are met:
+
+    * Redistributions of source code must retain the above copyright notice, this list of
+      conditions and the following disclaimer.
+    * Redistributions in binary form must reproduce the above copyright notice, this list of
+      conditions and the following disclaimer in the documentation and/or other materials provided
+      with the distribution.
+    * Neither the name of Google Inc. nor the names of its contributors may be used to endorse or
+      promote products derived from this software without specific prior written permission.
+
+  THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR
+  IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND
+  FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR
+  CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+  DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+  DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER
+  IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF
+  THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+control/lib/graph/figures/library/quaternius-ual.js carries animation clips derived from Quaternius's Universal
+Animation Library (free edition, https://quaternius.com), released under CC0 1.0. No notice is required; the credit
+is given with thanks.
+
+control/lib/graph/image-outcomes/fonts/archivo-black.ttf is Archivo Black, unmodified, under the SIL Open Font
+License, Version 1.1, whose full text ships beside it as archivo-black.OFL.txt:
+
+  Copyright 2017 The Archivo Black Project Authors (https://github.com/Omnibus-Type/ArchivoBlack)
+
+control/lib/graph/image-outcomes/fonts/ also carries Crimson Text, Courier Prime and IM Fell English, unmodified, under the
+SIL Open Font License, Version 1.1, each beside its full text (crimson-text.OFL.txt, courier-prime.OFL.txt,
+im-fell-english.OFL.txt):
+
+  Copyright 2010 The Crimson Text Project Authors (https://github.com/googlefonts/Crimson)
+  Copyright 2015 The Courier Prime Project Authors (https://github.com/quoteunquoteapps/CourierPrime)
+  Copyright (c) 2010, Igino Marini (mail@iginomarini.com), Reserved Font Names "IM FELL English" and "IM FELL"
+
+control/app/fonts/ carries the dashboard's faces, Geist and Geist Mono (geist-variable.woff2, geist-mono-variable.woff2,
+from the geist package) and Outfit (outfit-variable.woff2, its Latin subset from @fontsource-variable/outfit), unmodified,
+under the SIL Open Font License, Version 1.1, each beside its full text (geist.OFL.txt, outfit.OFL.txt):
+
+  Copyright (c) 2023 Vercel, in collaboration with basement.studio
+  Copyright 2021 The Outfit Project Authors (https://github.com/Outfitio/Outfit-Fonts)

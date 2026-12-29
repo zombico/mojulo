@@ -32,9 +32,9 @@ Run `node docs/4.0/check.mjs --1228b` on Node 24 in a clean checkout. This cover
 
 [From the pond to the village](1228d.md#what-1228d-now-holds) connects the unanticipated wish, selective rendering, visual harmony and level design. [Game Studio 02 and 03](../../research/1228d/kurotani/README.md) preserve both versions of Kurotani. The focused check now follows the route from a district map to a saved crossing and a duel. The optional browser test measures scene submissions separately.
 
-## 1228d1 · Science, lighting and characters
+## 1228d1 · Science Studio
 
-[The catch-up and remaining sources](../../research/1228d1/README.md) link the Science Studio inventory, hydroelectric comparisons, curvature study and Iris builders. Run `node research/1228d1/verify.mjs` for the focused checks.
+[Science Studio is the experimental instrument of the World Engine](1228d1.md). Preserve the conditions, intervene and leave the observation open to challenge. [Replay the dam, street and first step](../../research/1228d1/README.md) with `node docs/4.0/check.mjs --1228d1` on Node 24. The same study includes the character builders, lighting experiments and five playable interiors.
 
 ## The shape of the release · Working theses on 1228d
 

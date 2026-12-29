@@ -39,7 +39,7 @@ Choose the smallest permitted n with gap at or below the chosen tolerance. At R 
 
 In the close postbox comparison, the two 28-sided versions used the same 2,336 triangles. Smoothing the normals around the turned surfaces lowered full-frame mean squared RGB error from 4.476 to 1.453 against a 160-sided smooth reference. The original 2,864-triangle version scored 2.841. The stricter half-pixel estimate requested 42 sides at that distance. The 28-sided study deliberately tested a looser outline.
 
-These results measure image agreement and triangle count. They establish no general runtime advantage. The original experiment is in Roundness-Source.zip. This note is a design principle for 1228d, with no repository or runtime changes.
+These results measure image agreement and triangle count. They establish no general runtime advantage. The [Roundness study](roundness/README.md) includes the renderer, comparison data and portable normal calculation. The ring helper uses the shared chord calculation with an even-sided minimum of eight.
 
 ### Acceptance test
 

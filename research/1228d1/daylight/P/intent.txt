@@ -1,0 +1,3 @@
+In the supplied view I keep the chairs and broad leaves throughout, add the desk details after step 0, and keep the easel through step 8. The brushes stay simple. Their measured effect is small for 330 triangles per frame. The desk is cheapest to miss in the opening light, and removing the expensive easel detail in the final two frames frees most of the required gas with one change. This costs 10,654 units.
+
+I reprice every group from each view's survey. I interpolate odd steps and assume 35% of the common image error changes between adjacent frames when detail stays off. A switch exposes the full missing residual. Paired high-resolution frames showing faster shadow motion, stronger brush silhouettes, or cancellations between groups would change those estimates.

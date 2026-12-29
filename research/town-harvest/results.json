@@ -1,0 +1,141 @@
+{
+ "ids": [
+  "window",
+  "door",
+  "post",
+  "bench",
+  "hydrant"
+ ],
+ "cap": {
+  "pages": 5,
+  "triangles": 6604
+ },
+ "plans": {
+  "10": {
+   "label": "Postbox",
+   "order": "11111",
+   "triangles": 6604,
+   "spent": 5,
+   "method": "pages",
+   "uniform": 63.437125128600826,
+   "adaptive": 63.437125128600826,
+   "base": 847.836679526749
+  },
+  "11": {
+   "label": "Postbox",
+   "order": "11111",
+   "triangles": 6604,
+   "spent": 5,
+   "method": "pages",
+   "uniform": 57.85704603909465,
+   "adaptive": 57.85704603909465,
+   "base": 808.7487525720164
+  },
+  "20": {
+   "label": "Hydrant",
+   "order": "11111",
+   "triangles": 6604,
+   "spent": 5,
+   "method": "pages",
+   "uniform": 68.10234375,
+   "adaptive": 68.10234375,
+   "base": 704.0448675411523
+  },
+  "21": {
+   "label": "Hydrant",
+   "order": "11111",
+   "triangles": 6604,
+   "spent": 5,
+   "method": "pages + triangles",
+   "uniform": 71.81540895061728,
+   "adaptive": 71.81540895061728,
+   "base": 484.1899022633745
+  },
+  "30": {
+   "label": "Bench",
+   "order": "11120",
+   "triangles": 6124,
+   "spent": 5,
+   "method": "pages",
+   "uniform": 157.33519097222222,
+   "adaptive": 106.54825745884774,
+   "base": 913.8134953703703
+  },
+  "31": {
+   "label": "Bench",
+   "order": "22010",
+   "triangles": 6278,
+   "spent": 5,
+   "method": "pages + triangles",
+   "uniform": 221.33842785493826,
+   "adaptive": 69.89295910493827,
+   "base": 976.3652385545267
+  },
+  "40": {
+   "label": "Balcony",
+   "order": "22010",
+   "triangles": 6278,
+   "spent": 5,
+   "method": "pages",
+   "uniform": 187.7704005915638,
+   "adaptive": 0.0006751543209876543,
+   "base": 1627.7763901748972
+  },
+  "41": {
+   "label": "Balcony",
+   "order": "22010",
+   "triangles": 6278,
+   "spent": 5,
+   "method": "pages",
+   "uniform": 471.7126601080247,
+   "adaptive": 0.0010307355967078189,
+   "base": 2768.3630652006173
+  },
+  "50": {
+   "label": "Letter slot",
+   "order": "12110",
+   "triangles": 5674,
+   "spent": 5,
+   "method": "pages + triangles",
+   "uniform": 62.32623263888889,
+   "adaptive": 34.67090406378601,
+   "base": 1065.9657735339506
+  },
+  "51": {
+   "label": "Letter slot",
+   "order": "21100",
+   "triangles": 5948,
+   "spent": 4,
+   "method": "pages + triangles",
+   "uniform": 77.63144418724279,
+   "adaptive": 22.929283693415638,
+   "base": 846.2240483539094
+  },
+  "00": {
+   "label": "Square",
+   "order": "11111",
+   "triangles": 6604,
+   "spent": 5,
+   "method": "pages",
+   "uniform": 48.95433063271605,
+   "adaptive": 48.95433063271605,
+   "base": 648.811372813786
+  },
+  "01": {
+   "label": "Square",
+   "order": "21001",
+   "triangles": 6396,
+   "spent": 4,
+   "method": "pages + triangles",
+   "uniform": 90.74603973765431,
+   "adaptive": 43.455536908436216,
+   "base": 830.7348070987655
+  }
+ },
+ "protectedPost": {
+  "order": "21100",
+  "triangles": 5948,
+  "spent": 4,
+  "adaptive": 47.48819894547325
+ }
+}

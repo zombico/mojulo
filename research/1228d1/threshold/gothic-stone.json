@@ -1,0 +1,90 @@
+{
+  "kind": "stage",
+  "reference": "gothic-night",
+  "kit": "gothic-stone",
+  "rooms": [
+    {
+      "id": "nave",
+      "x": 0,
+      "y": 0,
+      "w": 12,
+      "d": 20,
+      "h": 9
+    },
+    {
+      "id": "gallery",
+      "x": 12,
+      "y": 6,
+      "w": 10,
+      "d": 8,
+      "h": 5
+    },
+    {
+      "id": "passage",
+      "x": 22,
+      "y": 8,
+      "w": 10,
+      "d": 4,
+      "h": 4
+    },
+    {
+      "id": "charnel",
+      "x": 32,
+      "y": 2,
+      "w": 10,
+      "d": 16,
+      "h": 6
+    },
+    {
+      "id": "chapel",
+      "x": 26,
+      "y": 18,
+      "w": 16,
+      "d": 8,
+      "h": 5
+    },
+    {
+      "id": "sepulchre",
+      "x": 14,
+      "y": 18,
+      "w": 12,
+      "d": 12,
+      "h": 7
+    }
+  ],
+  "links": [
+    {
+      "from": "nave",
+      "to": "gallery"
+    },
+    {
+      "from": "gallery",
+      "to": "passage"
+    },
+    {
+      "from": "passage",
+      "to": "charnel"
+    },
+    {
+      "from": "charnel",
+      "to": "chapel"
+    },
+    {
+      "from": "chapel",
+      "to": "sepulchre"
+    }
+  ],
+  "fire": true,
+  "shade": 0.24,
+  "plot": {
+    "nave": {
+      "fill": 0.66,
+      "lead": 1.08
+    },
+    "sepulchre": {
+      "fill": 0.55,
+      "key": 1.3
+    }
+  },
+  "seed": 8
+}

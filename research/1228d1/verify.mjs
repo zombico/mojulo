@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs'
+import { execFileSync } from 'node:child_process'
 import assert from 'node:assert/strict'
 import { planHydroChain } from '../../control/lib/graph/physics/hydro.js'
 import { HYDRO_SCENARIOS, planHydroScene } from '../../control/lib/graph/views/science/hydro-view.js'
@@ -76,4 +77,15 @@ for (const [dir, files] of [
   const body = code.replace("import * as T from 'three'", '')
   new AsyncFunction('T', '"use strict";\n' + body)
 }
-console.log('1228d1: science inventory, six hydro views, curvature and Iris source checks passed.')
+for (const [dir,script] of [
+  ['science/', 'check.mjs'], ['roundness/','test.mjs'],
+  ['../town-harvest/','check.mjs'], ['../town-harvest/','example.mjs']
+]) execFileSync(process.execPath,[script],{cwd:new URL(dir,import.meta.url),stdio:'inherit'})
+for (const example of ['dam','light','step']) {
+  const run = (name,input) => execFileSync(process.execPath,['compare.mjs',name],{
+    cwd:new URL('science/',import.meta.url),input,encoding:'utf8'
+  })
+  const saved = run(example)
+  assert.deepEqual(JSON.parse(run('replay',saved)),JSON.parse(saved))
+}
+console.log('1228d1: six legacy views and three independent comparison round trips passed.')

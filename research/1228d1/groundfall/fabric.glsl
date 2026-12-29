@@ -1,0 +1,117 @@
+ if(grid06>3.5&&ringB>35.){
+  float a=C.x,k=C.y;
+  float crest=190.-10.5*exp(-pow(abs((a-31.)/14.),2.))-5.*smoothstep(34.,59.,a);
+  float costal=143.+7.5*sin(3.14159265*a/59.)-1.7*exp(-pow(abs((a-6.)/6.),2.));
+  float lat=30.+6.*smoothstep(188.,214.,k)-4.*smoothstep(216.,242.,k);
+  float f=clamp((k-costal)/(crest-costal),0.,1.);
+  float ob=a-(35.-18.*f+1.4*sin(f*3.141593));
+  float obField=(1.-smoothstep(6.,10.,abs(ob)))*smoothstep(costal-1.,costal+1.,k)*(1.-smoothstep(crest-1.,crest+1.,k));
+  float glute=a-(56.-20.*smoothstep(184.,219.,k));
+  float gluteField=exp(-pow(abs(glute/8.),2.))*smoothstep(crest,200.,k)*(1.-smoothstep(217.,232.,k));
+  float band=1.-smoothstep(.1,.43,abs(mod(ob+2.,4.)-2.));
+  float edge=1.-smoothstep(.22,.8,abs(k-crest));
+  float ridge=1.-smoothstep(.25,.66,abs(a-lat));
+  float shine=pow(nh,19.);
+  float low=smoothstep(192.,192.5,k);
+  vec3 dye=mix(vec3(.36,.445,.45),vec3(.18,.26,.32),low);
+  vec3 mint=vec3(.28,.905,.76),gold=vec3(1.,.77,.45),blue=vec3(.43,.755,.99);
+  dye=mix(dye,mint,obField*(.24+.47*band));
+  dye=mix(dye,blue,gluteField*(.27+.53*(1.-smoothstep(.12,.52,abs(mod(glute+2.,4.)-2.)))));
+  dye=mix(dye,mint,.2*exp(-pow(abs((a-lat)/4.4),2.))*smoothstep(178.,187.,k));
+  vec3 mat=dye*(.48+.75*nd)+.09*shine;
+  mat=mix(mat,mint,ridge*smoothstep(175.,181.,k)*(1.-smoothstep(240.,247.,k)));
+  mat=mix(mat,gold,edge);
+  float pivot=length(vec2((a-34.)*.9,(k-214.)*.76));
+  float pin=min(length(vec2(a-30.,k-crest)),pivot);
+  mat=mix(mat,vec3(.06,.12,.15),1.-smoothstep(1.6,2.,pin));
+  mat=mix(mat,vec3(1.,.97,.85),1.-smoothstep(.75,1.35,pin));
+  outColor=vec4(mat,1.);return;
+ }
+ if(grid06>2.5&&ringB>35.){
+  float a=abs(C.x),k=C.y;
+  float low=143.+7.5*sin(3.14159265*a/59.)-1.7*exp(-pow(abs((a-6.)/6.),2.));
+  float high=190.-10.5*exp(-pow(abs((a-31.)/14.),2.))-5.*smoothstep(34.,59.,a);
+  float phase=clamp((k-low)/(high-low),0.,1.);
+  float axis=a-(35.-18.*phase+1.4*sin(3.14159265*phase));
+  float strip10=smoothstep(low-1.,low+.6,k)*(1.-smoothstep(high-.6,high+1.,k));
+  float t=abs(axis);
+  float stripe=1.-smoothstep(.14,.42,abs(mod(axis+2.,4.)-2.));
+  float inner=1.-smoothstep(.25,.56,t);
+  float r=abs(k-low),p=abs(k-high);
+  float mark=1.-smoothstep(.26,.63,min(r,p));
+  vec3 tissue=mix(vec3(.82,.87,.82),mix(vec3(1.,.48,.25),vec3(.17,.89,.78),step(0.,C.z)),smoothstep(0.,.135,abs(C.z)));
+  vec3 mat=vec3(.28,.36,.39)*(.59+.65*nd);
+  mat+=.033*pow(nh,12.);
+  mat=mix(mat,tissue*(.66+.34*nd),(.33+.44*stripe+.22*inner)*(1.-smoothstep(8.2,9.8,t))*strip10);
+  float crossRatio=C.x<0.?crossRatio10.x:crossRatio10.y;
+  float crossed=abs(a-(17.+17.*phase+1.4*sin(3.14159265*phase)));
+  float dash=smoothstep(-.2,.1,cos(62.83185*phase));
+  vec3 dye=mix(vec3(.87,.89,.84),mix(vec3(1.,.54,.31),vec3(.21,.96,.82),step(0.,crossRatio)),smoothstep(0.,.135,abs(crossRatio)));
+  mat=mix(mat,mat*.52,(1.-smoothstep(.58,.94,crossed))*strip10*dash);
+  mat=mix(mat,dye,(1.-smoothstep(.24,.55,crossed))*strip10*dash);
+  float dot10=1.-smoothstep(1.12,1.63,length(vec2(t,min(r,p))));
+  mat=mix(mat,r<p?vec3(1.,.806,.54):vec3(.52,.84,1.),mark*smoothstep(2.,6.,a)*(1.-smoothstep(47.,55.,a)));
+  mat=mix(mat,vec3(1.,.98,.9),dot10);
+  outColor=vec4(mat,1.);return;
+ }
+ if(grid06>1.5&&ringB>35.){
+  vec3 mat=vec3(.325,.4,.435);
+  mat=mix(mat,vec3(.37,.78,.91),smoothstep(.035,.92,C.z));
+  mat=mix(mat,vec3(.31,.89,.71),smoothstep(.045,.76,C.y));
+  mat=mix(mat,vec3(1.,.72,.35),smoothstep(.02,.82,C.x));
+  outColor=vec4(mat*(.52+.62*nd)+vec3(.045*pow(nh,16.)),1.);return;
+ }
+ if(grid06>.5&&ringB>35.){
+   float k=C.z,arm=smoothstep(31.98,32.08,C.y);
+   vec2 uv=vec2(C.y*.125,(k-138.)*.125);
+   vec2 wid=max(fwidth(uv),vec2(.0001));
+   vec2 d=abs(fract(uv+.5)-.5)/wid;
+   float line=1.-smoothstep(.15,.98,min(d.x,d.y));
+   float live=(1.-arm)*smoothstep(133.,140.,k)*(1.-smoothstep(192.,203.,k));
+   float metric=clamp(C.x,-.27,.27);
+   vec3 matte=vec3(.28,.38,.40);
+   matte=mix(matte,mix(vec3(.94,.445,.23),vec3(.20,.79,.72),step(0.,metric)),smoothstep(.008,.21,abs(metric))*live);
+   matte*=.57+.62*nd;
+   float stripe=1.-smoothstep(.45,1.3,min(abs(k-138.),min(abs(k-166.),abs(k-194.)))/max(.01,fwidth(k)));
+   vec3 mark=k<152.?vec3(.99,.75,.48):k<180.?vec3(.99,.98,.9):vec3(.50,.87,.98);
+   outColor=vec4(mix(mix(matte,vec3(.72,.85,.82),line*.29),mark,stripe*(1.-arm)),1.);return;
+ }
+ if(C.x>0.&&clay<.5&&ringB>34.){
+  float h=-rest.z,lat=abs(rest.x);
+  float arm=smoothstep(32.,32.4,C.y)*smoothstep(238.,310.,h);
+  float vis=visibility(projected,nl);
+  vis=mix(vis,1.,smoothstep(130.,188.,h));
+  float hemi=clamp(.48+.44*n.y+.11*n.z,0.,1.);
+  float key=clamp(.24+.8*nl,0.,1.)*(.22+.78*vis);
+  float band=1.-smoothstep(4.4,5.1,C.x);
+  float seamU=C.y-(24.+6.6*smoothstep(78.,120.,C.z)+1.7*sin((C.z-76.)*.055));
+  float seam=exp(-pow(abs(seamU)/.58,2.))*smoothstep(78.,83.,C.z)*(1.-smoothstep(120.,130.,C.z));
+  float edge=pow(1.-max(0.,n.z),3.);
+  float pant=(1.-arm)*smoothstep(612.,615.,h);
+  float stripe=(1.-arm)*smoothstep(615.,618.,h)*(1.-smoothstep(644.,646.,h));
+  float cuff=arm*smoothstep(674.,676.,h);
+  float under=1.-smoothstep(-112.,-47.,rest.y);
+  float arc=C.y-17.-6.*sin((h-312.)*.008)-.04*(h-355.);
+  float panel=smoothstep(-1.,1.,arc)*smoothstep(240.,337.,h)*(1.-arm);
+  float stitch=(1.-smoothstep(.18,.75,abs(arc)))*smoothstep(265.,338.,h)*(1.-arm);
+  float seam2=exp(-pow(abs(h-631.)/1.9,2.))*(1.-arm);
+  float seam3=exp(-pow(abs(h-693.)/2.2,2.))*arm;
+  vec3 dye=male07>.5?vec3(.115,.249,.273):vec3(.29,.19,.225);
+  dye*=1.-.25*panel-.135*arm-.36*band-.18*seam;
+  dye+=stitch*vec3(.063,.075,.06);
+  dye=mix(dye,vec3(.089,.126,.158),max(pant,cuff));
+  dye+=stripe*vec3(.029,.035,.039)+vec3(.075,.072,.069)*(seam2+seam3);
+  vec3 warp=dye*(.32+.59*hemi+key*.77);
+  warp+=vec3(.038,.055,.061)*(.13+.72*key);
+  warp+=vec3(.053,.088,.091)*edge+vec3(.069,.084,.082)*pow(nh,19.)*key;
+  float ribs=cos(C.y*5.6)*exp(-.21*fwidth(C.y*5.6));
+  warp*=1.+(.026+.12*band+.105*stripe)*ribs;
+  float pads=arm*smoothstep(714.,723.,h);
+  warp+=vec3(.035,.052,.055)*pads*(.4+.6*key);
+  warp*=1.-.14*pads*exp(-pow(abs((h-774.)/3.2),2.));
+  warp+=vec3(.11,.115,.092)*arm*exp(-pow(abs((h-714.)/1.65),2.));
+  warp+=vec3(.022)*(hash(floor(rest*1.3))-.5);
+  warp+=vec3(.034,.064,.067)*seam*smoothstep(-.18,.33,seamU);
+  warp*=1.-.28*exp(-pow(abs(C.y-32.)/3.6,2.)-pow(abs(h-274.)/37.,2.));
+  outColor=vec4(warp,1.);return;
+ }

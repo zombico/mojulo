@@ -1,0 +1,26 @@
+{
+  "milled strips": 41,
+  "vessels": 40,
+  "plants": 37,
+  "fabric panels": 24,
+  "122": {
+    "before": 3456,
+    "after": 4932,
+    "removed": 492
+  },
+  "123": {
+    "before": 57424,
+    "after": 85826,
+    "removed": 12936
+  },
+  "134": {
+    "before": 192,
+    "after": 4896,
+    "removed": 48
+  },
+  "135": {
+    "before": 48576,
+    "after": 82236,
+    "removed": 2968
+  }
+}

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>West &amp; Pine · Built to be used</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101a19;color:#fcf2dd;font:15px/1.45 system-ui,sans-serif;--g:#ffcd89;--d:#a6b9af}main{max-width:1210px;width:94%;margin:3vh auto}header,footer,nav,section{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}header{margin-bottom:16px}small{font:11px/1.6 ui-monospace,monospace;text-transform:uppercase;color:var(--d);letter-spacing:.1em}h1{font:normal clamp(30px,4.2vw,54px)/1.02 Georgia,serif;margin:5px 0 0;letter-spacing:-.035em}h1 em{color:var(--g)}button{border:1px solid #465551;padding:9px 14px;color:inherit;background:transparent;border-radius:4px;font:inherit;cursor:pointer}button[aria-pressed=true]{background:var(--g);border-color:var(--g);color:#101a19}button:hover{border-color:var(--g)}figure{margin:0;position:relative;aspect-ratio:16/9;overflow:hidden;border-radius:4px;background:#1c2622;--x:35%}img,input{position:absolute;inset:0;width:100%;height:100%;margin:0}#base{clip-path:inset(0 calc(100% - var(--x)) 0 0)}input{opacity:0;cursor:ew-resize}#line{position:absolute;left:var(--x);height:100%;width:2px;background:#fff7e1;transform:translateX(-1px)}#line:after{position:absolute;content:'‹  ›';font:bold 24px/36px system-ui;background:#fff1d5;color:#101a19;border-radius:50%;width:36px;top:50%;transform:translate(-48%,-50%);text-align:center}figure:focus-within{outline:2px solid var(--g)}.tag{position:absolute;left:12px;top:12px;padding:5px 9px;background:#0e1515de;border-radius:4px;font-size:13px}#right{left:auto;right:12px}section{margin-top:15px}footer{color:var(--d);border-top:1px solid #374340;padding-top:13px}p{color:#d2dfd7;margin:15px 0}nav{gap:6px}#hint{color:var(--d);font-size:13px}@media(max-width:700px){button{font-size:13px;padding:8px 10px}small{font-size:10px}.tag{font-size:11px;top:5px;left:5px}#right{right:5px}header{margin-bottom:10px}section{gap:7px}main{margin-top:15px}}
+footer{margin-top:17px}#stats{color:var(--g)}p{margin-bottom:6px}#views{justify-content:flex-start}button{padding:8px 10px}@media(max-width:700px){button{padding:6px 8px}#modes{justify-content:flex-start}}input{touch-action:pan-y}</style>
+<main>
+<header><div><small>1228d &nbsp; / &nbsp; Town 01E &nbsp; / &nbsp; West &amp; Pine</small><h1>Built to be <em>used</em></h1></div><nav id="views"><button>Windows</button><button>Door</button><button>Postbox</button><button>Hydrant</button><button>Bench</button><button>Pavement</button><button>Clock tower</button></nav></header>
+<figure><img id="new" alt="Revised street scene"><img id="base" alt="Reference view"><div id="line"></div><div class="tag" id="left"></div><div class="tag" id="right"></div><input type="range" min="0" max="100" value="43" aria-label="Width of reference image"></figure>
+<section><nav id="modes"><button>Façade</button><button>Fixtures</button><button>Distance test</button><button>Before &amp; after</button></nav><span id="hint">Drag the divider or use the arrow keys.</span></section>
+<p aria-live="polite"></p><small id="stats"></small>
+<footer><small>Fixed dusk sky &nbsp; · &nbsp; Matched exposure &nbsp; · &nbsp; 16 samples per pixel</small><small>Virtual GPU &nbsp; / &nbsp; Mojulo</small></footer>
+</main>
+<script>
+const frames=__IMAGES__, $=s=>document.querySelector(s);
+const report=__REPORT__, phases=[16,17,20,19],names=['Town 01D','Façade','Full detail','Town 01E'],pairs=[[0,1],[1,2],[2,3],[0,3]],
+notes=[
+'Look through the ironwork at the lit window. A shallow arch frames the glass, and the stone sill casts a second shadow below the rail.',
+'Follow the narrow highlights from the threshold to the door pull. The recessed panels keep their square corners.',
+'The letter slot sits in shadow under a projecting hood. A curved iron shell surrounds a flat service door.',
+'The dome catches a broad band of sky. The caps keep their flat wrench faces, with small chains hanging below.',
+'The slats stay straight along the seat. Their ends trace the curve of the supports, with daylight under the bench.',
+'Compare the three silhouettes along the pavement, then follow the reflection of the storefront across the wet ground.',
+'Check the skyline, distant trees and wet street. At this distance, the bright shop sign still carries more of the composition than the fittings.'];
+function explain(a,b){
+ const info=Object.values(report.views)[view][['facade','street','distance','combined'][mode]],fmt=n=>n.toLocaleString('en-US');
+ let note=notes[view];
+ if(mode===0 && view>1)note='Only West & Pine’s architecture changes here. Try Windows or Door to see the depth at the openings.';
+ if(mode===1 && (view<2 || view>4))note='The building is held fixed. Choose Postbox, Hydrant or Bench to inspect the new profiles at street level.';
+ if(mode===2)note='Only distant trees and vehicles change. '+fmt(info.over10)+' of 921,600 pixels changed by more than 10 levels in any RGB channel before compression.';
+ $('p').textContent=note;
+ $('#stats').textContent=fmt(report.triangles[phases[a]])+' → '+fmt(report.triangles[phases[b]])+' triangles   ·   '+(mode===2?'Distance test':'Fixed camera')+'   ·   Offline ray tracing';
+}
+let view=0,mode=3;
+function split(){const x=+$('input').value;$('figure').style.setProperty('--x',x+'%');$('#left').hidden=x<25;$('#right').hidden=x>67;$('#line').hidden=x===0||x===100}
+function show(){let [a,b]=pairs[mode];$('#left').textContent=names[a];$('#right').textContent=names[b];$('#base').src=frames[view][a];$('#new').src=frames[view][b];explain(a,b);for(const [id,v] of [['views',view],['modes',mode]])document.querySelectorAll('#'+id+' button').forEach((e,i)=>{e.setAttribute('aria-pressed',i===v);e.onclick=()=>{if(id==='views')view=i;else mode=i;show()}});split()}
+$('input').oninput=split;show()
+</script></html>

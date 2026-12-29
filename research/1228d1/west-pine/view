@@ -1,0 +1,2 @@
+source config
+sed "s/$/$1/" shots | ./render $1 ${2:-864} ${3:-486} ${4:-5}

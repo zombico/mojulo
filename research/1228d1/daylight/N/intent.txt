@@ -1,0 +1,3 @@
+For the supplied view I keep the open chairs and broad leaves throughout. I add the desk rails and foot at step 1 and drop easel detail at step 9. Delaying the desk at its weakest reading saves 30 units after loading, enough to close a 14-unit gap and keep the easel for nine steps. Brush tips have the smallest measured effect and stay off. Total gas is 10,654.
+
+I interpolate each view's survey and price a switch by the omitted detail's error on the less detailed frame. For continuous omissions I allow for changing shadows even when the average error stays similar. I assume the groups affect mostly separate pixels. Closer views of the brushes, stronger late easel shadows or measurements of how much error persists between frames could change the choices.

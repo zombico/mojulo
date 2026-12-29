@@ -1,0 +1,13 @@
+{
+  "samples": 42432,
+  "maxLengthError": 3.979039320256561e-13,
+  "maxToeDrift": 0,
+  "maxHeelDrift": 0,
+  "minSole": 0,
+  "maxSupportSlip": 0,
+  "maxFootDifference": 0,
+  "maxLockOffset": 1.4210854715202004e-14,
+  "maxMirrorDifference": 2.842170943040401e-14,
+  "maxAngleChange": 1.9261187001398667,
+  "airSamples": 14784
+}
