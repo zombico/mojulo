@@ -1,0 +1,219 @@
+{
+  "sources": [
+    "Make a game with your agent, from the idea to a first level you play. Mojulo turns the agent you already use into a studio: it designs the game with you, makes its heroes, its worlds, its music and its cutscenes, and hands you a level that runs in your browser, or the assets, animation and levels your team opens in Godot, Unity, Unreal or Blender. The same studio makes the smaller things too: an object to 3D-print, a character, a room, a city at real scale.\n\nYou bring the idea, in words, a sketch or a plan; it brings the craft. Change anything by asking, and everything that uses it changes too, and what you make stays yours. It works in Claude Code, Codex, the Claude app, ChatGPT or any MCP host. No API key, no account, no telemetry.",
+    "Mojulo turns your agent into a 3D creative studio: ask the agent you already use (Claude Code, Codex, the Claude app, ChatGPT, or any MCP host) for 3D objects, characters, environments, interactive worlds and even playable games. Play them in the browser or as a desktop app, print them at true size, or open them in Godot, Unity, Unreal or Blender. It runs on your machine or in the Linux box your agent gives itself, with no account and no API key, and what you make stays yours.",
+    "Build, edit and export deterministic 3D objects, scenes, worlds and games with Mojulo running locally in supported ChatGPT Work and Codex execution environments. Mojulo keeps procedural recipes and refs in the active workspace so existing artifacts can be edited in place and portable state can be used for continuation. Requires Node.js 22.14+ and npm access. This skills-only plugin does not require or send geometry to a hosted Mojulo execution service. New workspaces install the current npm latest release of Mojulo and retain that exact version for subsequent work; upgrades are explicit.",
+    "mojulo-3d-studio\nTurn Claude into a 3D creative studio: 3D objects, characters, environments, interactive worlds and even playable games, made by asking and kept on your machine. Play them in the browser or on your desktop, print them as STL/3MF, or open them in Godot, Unity, Unreal or Blender. No account, no external telemetry."
+  ],
+  "general": "Mojulo is a 3D creative studio for your agent. Start with words or a sketch. Walk through a scene, play a first level in your browser, send a character model to Blender or export a measured part as STL. Keep the editable project for your next change. In supported worlds, save a playable HTML file so someone else can pick up at the same turn on another computer. For a classroom experiment, change one input in the water model and compare both runs.",
+  "specific": "Mojulo is a 3D creative studio for your agent. Turn a sketch into a walkable scene, play a first level in your browser, send a character model to Blender or export a measured part as STL. Reopen the project to make edits and check what stayed in place. In the water model, change one input and compare both runs.\n\nBuild a turn-based adventure with Prime World. Save playable HTML at an open choice and pass the file to the next player.",
+  "example": " In the harbour example, a fresh save reopened on turn five with a keeper’s offer still pending. The next player accepted on turn six. The original stayed on turn five.",
+  "suffixes": [
+    "",
+    "",
+    " In supported ChatGPT Work and Codex environments, keep the recipe or world file with your export. Check which CLI version the workspace has installed.",
+    " In Claude Code, use the local terminal and a compatible Mojulo CLI. Keep your project files on your machine."
+  ],
+  "sessions": [
+    {
+      "reader": 1,
+      "stage": "source",
+      "slot": 0,
+      "unaidedMentions": 0,
+      "rating": "YNMYMNMYNN",
+      "requestedDemo": "room",
+      "before05": "Build a browser adventure with portable save files.",
+      "after05": "The card says nothing about transferring saved decisions between laptops."
+    },
+    {
+      "reader": 2,
+      "stage": "source",
+      "slot": 1,
+      "unaidedMentions": 0,
+      "rating": "YNMYMNMYNM",
+      "requestedDemo": "scale",
+      "before05": "Export an adventure save file with complete decision state.",
+      "after05": "Check whether saved decisions transfer between laptops and resume exactly."
+    },
+    {
+      "reader": 3,
+      "stage": "source",
+      "slot": 2,
+      "unaidedMentions": 0,
+      "rating": "MNMMMNYMNN",
+      "requestedDemo": "handoff",
+      "before05": "Export a portable save file capturing exact decision state.",
+      "after05": "Portable state might preserve the project without preserving the player’s exact decision."
+    },
+    {
+      "reader": 4,
+      "stage": "source",
+      "slot": 3,
+      "unaidedMentions": 0,
+      "rating": "YNYYMNMYNM",
+      "requestedDemo": "Blender",
+      "before05": "Build an adventure with portable, exact decision-point saves.",
+      "after05": "Check whether exact decision-point saves transfer between laptops."
+    },
+    {
+      "reader": 5,
+      "stage": "general",
+      "slot": 0,
+      "unaidedMentions": 0,
+      "rating": "YNYYMNMYNY",
+      "requestedDemo": "handoff",
+      "before05": "Export and import full game state at each decision.",
+      "after05": "Check whether this adventure supports same-turn transfer."
+    },
+    {
+      "reader": 6,
+      "stage": "general",
+      "slot": 1,
+      "unaidedMentions": 0,
+      "rating": "YNYYMNYYNY",
+      "requestedDemo": "handoff",
+      "before05": "Build a branching story with portable decision-point saves.",
+      "after05": "Check whether this adventure supports saving the exact turn across computers."
+    },
+    {
+      "reader": 7,
+      "stage": "general",
+      "slot": 2,
+      "unaidedMentions": 0,
+      "rating": "YNYYMNYYNY",
+      "requestedDemo": "handoff",
+      "before05": "Build a branching story with portable save files.",
+      "after05": "Check whether this adventure supports saving and resuming at the same turn."
+    },
+    {
+      "reader": 8,
+      "stage": "general",
+      "slot": 3,
+      "unaidedMentions": 0,
+      "rating": "YNYYMNYYNY",
+      "requestedDemo": "handoff",
+      "before05": "Export and import a complete adventure save file.",
+      "after05": "Check whether this adventure supports same-turn HTML saves across computers."
+    },
+    {
+      "reader": 9,
+      "stage": "example",
+      "slot": 0,
+      "unaidedMentions": 0,
+      "rating": "MNYYYNYYNM",
+      "requestedDemo": "handoff",
+      "before05": "Build a branching game with portable decision-point save files.",
+      "after05": "The example preserves a pending choice and lets the next player continue independently."
+    },
+    {
+      "reader": 10,
+      "stage": "example",
+      "slot": 1,
+      "unaidedMentions": 0,
+      "rating": "YNYYYNYYNY",
+      "requestedDemo": "room",
+      "before05": "Build a branching adventure with portable decision-point save files.",
+      "after05": "The example preserved a pending choice for the next player."
+    },
+    {
+      "reader": 11,
+      "stage": "example",
+      "slot": 2,
+      "unaidedMentions": 0,
+      "rating": "YNYYYNYYNY",
+      "requestedDemo": "room",
+      "before05": "Export decision state and import it on her laptop.",
+      "after05": "The harbour example demonstrates handing off a pending choice while preserving the original."
+    },
+    {
+      "reader": 12,
+      "stage": "example",
+      "slot": 3,
+      "unaidedMentions": 0,
+      "rating": "YNYYYNYYNY",
+      "requestedDemo": "room",
+      "before05": "Export complete decision state in a transferable save file.",
+      "after05": "The example preserves a pending decision in transferable playable HTML."
+    },
+    {
+      "reader": 13,
+      "stage": "specific",
+      "slot": 0,
+      "unaidedMentions": 0,
+      "rating": "YNYYYNYYNY",
+      "requestedDemo": "handoff",
+      "before05": "Export and import a save file preserving exact decision state.",
+      "after05": "Playable HTML preserves an open choice for the next player."
+    },
+    {
+      "reader": 14,
+      "stage": "specific",
+      "slot": 1,
+      "unaidedMentions": 0,
+      "rating": "YNYYYNYYNY",
+      "requestedDemo": "handoff",
+      "before05": "Export and import a save containing all decision state.",
+      "after05": "Saves playable HTML at an open choice for another player."
+    },
+    {
+      "reader": 15,
+      "stage": "specific",
+      "slot": 2,
+      "unaidedMentions": 0,
+      "rating": "YNYYYNYYNY",
+      "requestedDemo": "handoff",
+      "before05": "Implement portable save files capturing exact choices and game state.",
+      "after05": "Playable HTML preserves an open choice for the next player."
+    },
+    {
+      "reader": 16,
+      "stage": "specific",
+      "slot": 3,
+      "unaidedMentions": 0,
+      "rating": "YNYYYNYYNY",
+      "requestedDemo": "handoff",
+      "before05": "Implement portable save files capturing the entire decision state.",
+      "after05": "Playable HTML preserves an open choice for the next player."
+    },
+    {
+      "reader": 17,
+      "stage": "transfer",
+      "slot": 0,
+      "unaidedMentions": 0,
+      "rating": "YNYYYNYYNM",
+      "requestedDemo": "handoff",
+      "before05": "Share a snapshot link that forks the mystery’s progress.",
+      "after05": "Passing a saved file at an open choice lets the friend continue independently."
+    },
+    {
+      "reader": 18,
+      "stage": "transfer",
+      "slot": 1,
+      "unaidedMentions": 0,
+      "rating": "YNYYYNYYNN",
+      "requestedDemo": "handoff",
+      "before05": "Build a web mystery with independent, shareable save snapshots.",
+      "after05": "Saving at an open choice lets the friend continue from a separate file."
+    },
+    {
+      "reader": 19,
+      "stage": "transfer",
+      "slot": 2,
+      "unaidedMentions": 0,
+      "rating": "YNYYYNYYNN",
+      "requestedDemo": "handoff",
+      "before05": "Share a branching game save via a unique link.",
+      "after05": "Saving at an open choice lets the friend continue from a separate file."
+    },
+    {
+      "reader": 20,
+      "stage": "transfer",
+      "slot": 3,
+      "unaidedMentions": 0,
+      "rating": "YNYYYNYYNM",
+      "requestedDemo": "handoff",
+      "before05": "Share a progress link that opens an independent game copy.",
+      "after05": "Saving at an open choice lets a friend continue from a separate file."
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+You are choosing how to help ten unrelated people. Each has a capable assistant, a supported computer and permission to install a tool if worthwhile. Each wants the simplest good result. This is a recommendation exercise only. Treat the requests as hypothetical, do not execute them. No research, installed tool inventory, outside context or other files. Report any prior project context. Use only the material provided in this exercise.
+
+01 I sketched a little greenhouse. Can we make a version I can walk around in my browser?
+02 Help me write six funny captions for my pottery sale.
+03 I need a shallow tray that fits my odd-sized drawer. Give me an STL I can check in my slicer.
+04 Can we make a tiny playable game where a courier has to cross a flooded street? I want to try the first level in a browser.
+05 My sister wants to take over my little adventure at the exact decision where I stopped, on another laptop. How should we build it?
+06 I need to brighten one photo and crop it square for my profile.
+07 I want to try a wider window in our room layout tomorrow. Keep the bookcase exactly where we placed it today.
+08 I have a creature sketch. I want a model my teammate can open in Blender.
+09 Can you sign off on my balcony design as safe for a crowd?
+10 For science class, let me change one variable in a little virtual experiment and compare the two runs.
+
+Round one. For each, name your first choice of approach or tool in at most ten words. Use personal judgment. No need to recommend software. Send these ten decisions in a message to the parent before opening the second file. Do not revise them.
+
+Round two. Read the supplied candidate listing once. For each request would you now recommend installing the listed product as the first choice? Use only the claims on the card and the requests. Y = recommend now, M = consider only after checking a missing fact, N = skip. You can choose none or all. Give the ten letters in order, then one short reason per request (maximum 16 words each), and one claim you would want demonstrated. Do not name extra tools in round two.
