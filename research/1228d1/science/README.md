@@ -1,5 +1,7 @@
 # The Water That Went Around
 
+The [shared ruler lab](rulers/README.md) compares the hydro storage balance with a second control volume in gas exchange. It also measures the rendered trace and can introduce a known display error.
+
 Open [hydro.html](hydro.html) locally. Choose Flood and use it as the reference. Before selecting Divert 20, predict what a larger spill will do to the generator.
 
 | One-minute trial | Head (m) | Inflow (m³/s) | Turbine (m³/s) | Spill (m³/s) | Storage change (m³) | MW |

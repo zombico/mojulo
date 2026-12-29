@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mojulo · Science Studio · A ruler that travels</title>
+<style>
+:root{color-scheme:dark;--fg:#edeee6;--muted:#9fb3b7;--mint:#7bf3d0;--gold:#f8c486;--line:#263840;--bg:#081317}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font:14px/1.45 system-ui,sans-serif;color:var(--fg);font-variant-numeric:tabular-nums}
+header,section,.row,.brand,.tools{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header{padding:0 3vw;height:68px;border-bottom:1px solid var(--line)}.brand{font-weight:650;letter-spacing:-1px;font-size:21px}.brand b{color:var(--mint);font-size:24px}.brand span{font:15px system-ui;letter-spacing:0;color:var(--muted);padding-left:8px}
+button{font:500 13px system-ui;color:inherit;background:#13252c;border:1px solid #30454c;border-radius:5px;padding:9px 14px;cursor:pointer}
+button:hover{background:#233940}button:focus-visible,input:focus-visible{outline:2px solid var(--gold)}
+#save,button[aria-pressed=true]{background:var(--mint);color:#0a2523;border-color:var(--mint)}
+small,.cap{font:600 11px/1.55 ui-monospace,monospace;letter-spacing:1.3px;color:var(--muted);text-transform:uppercase}
+main{max-width:1610px;margin:auto;display:grid;grid-template-columns:210px 1fr;min-height:calc(100svh - 68px)}
+nav{padding:27px 15px;border-right:1px solid var(--line);background:#0b181e}
+nav small{display:block;margin:24px 0 8px 11px;color:#82a2a9}nav small:first-child{margin-top:0}
+nav button{border:none;text-align:left;width:100%;font-size:14px;font-weight:450;background:none;padding:12px}
+nav button span{font:12px monospace;margin-right:10px;color:#8da6ae}
+nav button[aria-pressed=true]{background:#183733;color:var(--mint)}nav button[aria-pressed=true] span{color:var(--mint)}
+article{padding:25px clamp(16px,2.5vw,44px);min-width:0}
+h1,h2,p{margin:0}h1{font:400 clamp(27px,2.6vw,44px)/1.2 Georgia,serif;letter-spacing:-.5px}
+#question{font-size:15px;color:#bed0d0;margin-top:6px;max-width:65ch}
+#settings{display:flex;gap:5px;flex-wrap:wrap;justify-content:end}
+#settings button{white-space:nowrap}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) clamp(260px,25%,335px);margin:22px 0;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+#stage{position:relative;min-height:306px;background:#061016}
+#picture{width:100%;height:100%;position:absolute;inset:0;display:block}
+#tag{position:absolute;top:15px;left:16px;color:#c6d3d5;letter-spacing:1px;background:#081317bb;padding:4px 7px}
+#transport{position:absolute;bottom:11px;left:16px;right:16px;display:flex;gap:14px;align-items:center}
+input{min-width:30px;flex:1;accent-color:var(--mint);cursor:pointer}
+#clock{font:13px monospace;background:#081317d9;padding:5px;white-space:nowrap}
+aside{background:#0e2026;padding:20px;border-left:1px solid var(--line)}
+#score{font-size:clamp(28px,2.7vw,44px);font-weight:520;line-height:1.2;letter-spacing:-1px;color:var(--mint);margin:6px 0 14px}
+#score span{font-size:17px;font-weight:500;letter-spacing:0}
+#results{border-top:1px solid #2a4448;padding-top:8px}
+#results .row{font-size:13px;line-height:1.9;color:#acc0c2}
+#results b{color:var(--fg);font:500 14px ui-monospace,monospace}
+#limit{color:#b3c5c8;font-size:13px;margin-top:12px}
+#tracebox{position:relative;padding:0;margin:12px 0 0;height:156px;cursor:crosshair;touch-action:none;background:#0b1b21;border:1px solid #23373c;border-radius:5px}
+#trace,#guides{position:absolute;inset:0;width:100%;height:100%}
+#guide{color:var(--muted);font-size:13px}
+#rulers{display:flex;gap:20px;align-items:center;margin:12px 0 20px}
+#rulers label{flex:1;display:flex;align-items:center;gap:9px;font:13px monospace;white-space:nowrap}
+#rulers output{min-width:85px}#rulers label:first-child{color:var(--gold)}#rulers label:last-child{color:var(--mint)}
+#rulers label:first-child input{accent-color:var(--gold)}
+#xaxis{display:flex;justify-content:space-between;color:#b8cdcd;font:12px monospace;padding-top:6px}
+#diagnostics{flex-wrap:wrap;border-top:1px solid var(--line);padding-top:16px}
+#status{font-size:14px;color:var(--mint);font-weight:600}#status.bad{color:#ffac83}
+#scaninfo{font-size:13px;color:var(--muted);margin-top:4px}
+#drift[aria-pressed=true]{background:#f3ae7a;color:#231508;border-color:#f3ae7a}
+#reset{background:none;border:0;color:var(--mint);padding:5px}
+details{margin-top:16px;color:var(--muted);font-size:13px}summary{cursor:pointer}details p{padding:6px 0;max-width:92ch}
+code{overflow-wrap:anywhere}
+@media(max-width:1070px){main{grid-template-columns:166px 1fr}nav{padding:24px 7px}nav button{padding:11px 7px;font-size:13px}#top{align-items:flex-start;flex-direction:column}.grid{grid-template-columns:minmax(0,1fr) 240px}aside{padding:15px}#stage{min-height:285px}#guide{display:none}}
+@media(max-width:820px){main{display:block}nav{display:flex;overflow-x:auto;gap:4px;padding:9px 12px;border-bottom:1px solid var(--line)}nav small{display:none}nav button{width:auto;white-space:nowrap;padding:10px 12px}nav button span{display:none}.grid{display:block}aside{border-left:none;border-top:1px solid var(--line)}#stage{height:clamp(265px,53vw,380px)}article{padding-top:15px}#score{margin:3px 0 7px}#rulers{flex-direction:column;gap:7px}#rulers label{width:100%}#diagnostics{flex-wrap:wrap}header small{display:none}header{height:55px}.brand span{font-size:13px;padding:0}#motion{padding:6px 8px}#settings{justify-content:start}#tracebox{height:130px}#settings button{padding:8px}#tag{font-size:9px}#titlebar{align-items:flex-start}.brand{font-size:17px;gap:6px}#save{font-size:12px;padding:8px}}
+</style>
+<header><div class="brand"><b>∿</b> mojulo <span>Science Studio</span></div><small>1228d1 &nbsp; / &nbsp; A ruler that travels</small><button id="save">Save reading ↓</button></header>
+<main><nav aria-label="Studies"></nav><article>
+<section id="top"><div><h1 id="title"></h1><p id="question"></p></div><div id="settings"></div></section>
+<div class="grid"><div id="stage"><canvas id="picture"></canvas><small id="tag"></small>
+<div id="transport"><button id="motion">Pause</button><input aria-label="Sample" id="cursor" type="range" min="0"><span id="clock"></span></div></div>
+<aside aria-live="polite"><small id="quantity"></small><div id="score"></div><div id="results"></div><p id="limit"></p></aside></div>
+<section id="titlebar"><small id="axes"></small><span id="guide">Drag either marker to change the interval</span><button id="reset">Full span ↺</button></section>
+<div id="tracebox"><canvas id="trace"></canvas><canvas id="guides"></canvas></div>
+<div id="xaxis"></div>
+<div id="rulers"><label>A <input id="a" type="range" min="0" aria-label="Start marker"><output id="first"></output></label><label>B <input id="b" type="range" min="1" aria-label="End marker"><output id="last"></output></label></div>
+<section id="diagnostics"><div><p id="status"></p><p id="scaninfo"></p></div><div><small>From pixels</small><div id="imageValue"></div></div><div class="tools"><button id="density">Fine scale</button><button id="drift">Shift trace 8 px</button></div></section>
+<details><summary>Method, source and limits</summary>
+<p id="method"></p><p>The green trace contains a coloured mark at each sample. A second pass reads these marks from the canvas and checks their heights against the source using the plot scale. Shift the trace to simulate a display fault. The model reading stays fixed. The check covers the trace, excluding the illustrative scene above, overlays and axis labels.</p>
+<p>Fine and coarse change the raster resolution. A passing check allows one raster pixel of vertical error and requires a mark for every sample. The second ruler applies the same method to the scanned heights and known horizontal positions. Its result can agree even when the entire trace has shifted. The export contains the source comparison, window and settings. The display test stays local.</p>
+<code id="source"></code></details>
+</article></main>
+<!--lab-->
+</html>
