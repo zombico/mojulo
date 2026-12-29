@@ -19,6 +19,7 @@ const focused=[
   check('calibrate','games',e+'survey/calibrate.mjs','Recreate heavy shell launch and one-step boundary'),
   check('clock','games',e+'survey/clock.mjs','456 schedules with the old model and the current input clock','current',['calibrate']),
   check('matrix','games',e+'survey/verify.py','24 stored render configurations, 72 trajectories and four continuations against fresh calibration','mixed',['calibrate','clock']),
+  check('handoff','export','world/handoff.test.mjs','Public export, matched files, owner recovery and return'),
   check('harbour','export',e+'harbour/check.mjs','Build Harbour and run the offline script in a VM')
 ]
 function prime(path){
@@ -36,8 +37,9 @@ function prime(path){
   return check(id,group,path+'.mjs',claim)
 }
 const browser=check('chromium','browser',e+'survey/browser.py','Offline Chromium, WebGL 2, scheduled input and a downloaded Visit','software',['calibrate'])
+const harbourBrowser=check('harbour-browser','browser',e+'harbour/browser.mjs','Chromium, local subpath, autosave, offline download and native return','software')
 const product=check('control','product','control/scripts/test-changed.mjs','Product tests selected by the control import graph')
-export const catalog=[...focused,...worldSuites({control:true}).map(prime),product,browser]
+export const catalog=[...focused,...worldSuites({control:true}).map(prime),product,browser,harbourBrowser]
 
 // Route conservatively. Shared sources and unknown paths get the wider pass.
 export function select({files,full=false,chromium=false}={}){
@@ -57,7 +59,7 @@ export function select({files,full=false,chromium=false}={}){
   for(const row of catalog){
     if(groups.has(row.group)||(wide&&!['browser','product'].includes(row.group)))ids.add(row.id)
   }
-  if(chromium)ids.add(browser.id)
+  if(chromium){ids.add(browser.id);ids.add(harbourBrowser.id)}
   if(ids.size)ids.add('routing')
   for(const id of ids)for(const need of catalog.find(c=>c.id===id).needs)ids.add(need)
   return catalog.filter(row=>ids.has(row.id))

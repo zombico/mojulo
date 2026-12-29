@@ -1,6 +1,7 @@
 import { DatabaseSync, backup } from 'node:sqlite'
 import { copyFileSync, chmodSync, mkdirSync, rmSync, lstatSync } from 'node:fs'
 import { join, resolve } from 'node:path'
+import {separateOutput} from './destinations.mjs'
 import { openWorld } from './index.mjs'
 
 // Capture only the databases named by this commit. The supervisor credential
@@ -8,6 +9,8 @@ import { openWorld } from './index.mjs'
 export async function snapshot(source,target) {
   const path=resolve(target)
   const file=join(source,'delta.sqlite')
+  separateOutput(path)
+  if(!lstatSync(source).isDirectory()||!lstatSync(file).isFile())throw Error('Expected a trusted local save')
   const lock=new DatabaseSync(file)
   let created=false
   try {
@@ -30,6 +33,7 @@ export async function snapshot(source,target) {
     const reader=new DatabaseSync(file,{readOnly:true})
     try { await backup(reader,join(path,'delta.sqlite')) }
     finally { reader.close() }
+    chmodSync(join(path,'delta.sqlite'),0o600)
     lock.exec('COMMIT')
     const copy=openWorld(path)
     return {path,private:true,tick:copy.current.tick,revision:copy.revision}

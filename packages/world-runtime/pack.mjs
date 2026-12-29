@@ -17,6 +17,8 @@ import {objectFiles} from '../../world/object-files.mjs'
 import {characterFiles} from '../../world/character-files.mjs'
 import {instrumentFiles} from '../../world/instrument-files.mjs'
 const files = [
+  'world/destinations.mjs','world/handoff.mjs','world/EXPORTS.md','control/lib/graph/game/desktop-shell.js',
+  'control/lib/graph/game/screen.js','control/lib/graph/scene/engines/registry.js',
   'world/level/entrance.mjs','world/GAMES.md','control/lib/world/game-tag.mjs',
   ...objectFiles,...characterFiles,'world/object-files.mjs','world/CHARACTERS.md','world/PERFORMANCES.md','world/OBJECTS.md','world/screening.mjs','world/character-files.mjs','world/character-project.mjs','research/1228e/character/identity/project.mjs',
   'world/GUIDANCE.md','world/MANIFESTATIONS.md','control/lib/world/route-guide.mjs','world/guidance.mjs','world/render/view.mjs','world/render/capture.mjs','world/render/stillwater.mjs',

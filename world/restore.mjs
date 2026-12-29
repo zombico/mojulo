@@ -1,3 +1,4 @@
+import {privateDestination} from './destinations.mjs'
 import {verified} from './recipe-node.mjs'
 import {saveCharacter,saveUpkeep,saveLandscape,saveMotion,saveWork,saveBody,saveEvidence,saveClocks} from './store.mjs'
 import {DatabaseSync} from 'node:sqlite'
@@ -66,6 +67,7 @@ export function importWorld(directory,input){
   const data=typeof input==='string'?readCheckpoint(input):structuredClone(input)
   validate(data)
   if(data.definition.shrine)verified(data.definition)
+  privateDestination(dest)
   mkdirSync(dirname(dest),{recursive:true})
   const stage=mkdtempSync(join(dirname(dest),'.return-'))
   try{

@@ -9,7 +9,17 @@ import {constitute} from './constitution.mjs'
 import {channel,validateLandscape} from './turn.mjs'
 export const format='mojulo-local-1'
 export const has=(d,kind)=>Object.values(d.regions).includes(kind)
+// This allowlist is the same for native, browser and standalone returns.
+const optional=['upkeep','land','motion','character','physical','work','memory','clocks']
+export function publicCheckpoint(s,{bell,desk,guidedSteps}=s){
+  const {definition,authorRevision,tick,at,who,learned,walk}=s
+  const data={format}
+  for(const name of optional)if(s[name]!=null)data[name]=s[name]
+  return Object.assign(data,{definition,authorRevision,tick,at,who,learned,walk,guidedSteps,bell,desk})
+}
 export function validate(data){
+  const fields=publicCheckpoint(data)
+  if(Object.keys(data).some(k=>!Object.hasOwn(fields,k)))throw Error('Unexpected checkpoint field')
   const {definition:d,tick,at,who,learned,walk,authorRevision,guidedSteps,bell,desk}=data
   constitute(d)
   validateCharacter(data)
@@ -91,6 +101,7 @@ export function readCheckpoint(text){
   const start=text.indexOf(marker)
   try{
     if(start<0)return JSON.parse(text)
+    if(start!==text.lastIndexOf(marker))throw Error('Ambiguous checkpoint')
     const end=text.indexOf('</scr'+'ipt>',start)
     if(end>=0)return JSON.parse(text.slice(start+marker.length,end)).checkpoint
   }catch{}

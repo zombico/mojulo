@@ -55,7 +55,7 @@ async function run(row){
   }else console.log(stdout.trim())
   if(stderr)console.error(stderr.trim())
   if(row.id==='control'&&/no test reaches the change|prose only: no tests/.test(stdout))return 'no tests selected'
-  if(row.id==='chromium')row.observations=stdout.trim().split('\n')
+  if(row.evidence==='software')row.observations=stdout.trim().split('\n')
   if(row.id==='calibrate'){
     row.hull=json('calibration').all.filter(t=>t.x===1&&[28,29].includes(t.delay)).map(t=>t.hull)
     assert.deepEqual(row.hull,[100,47])

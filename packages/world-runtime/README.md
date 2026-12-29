@@ -1,5 +1,7 @@
 # Mojulo World Runtime
 
+See [Exports and Recovery](world/EXPORTS.md) for web and Electron targets, inspecting a handoff and recovering a private world.
+
 See [Stand, Star Platinum and MAHORAGA](world/GUIDANCE.md) to preview a route, protect a turn reserve and check previous advice.
 
 See [One World, Many Manifestations](world/MANIFESTATIONS.md) for resident views and PNG export.

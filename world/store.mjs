@@ -1,3 +1,4 @@
+import {privateDestination} from './destinations.mjs'
 import {verified} from './recipe-node.mjs'
 export function saveMotion(db,motion){
   db.exec('CREATE TABLE IF NOT EXISTS motion(id INTEGER PRIMARY KEY CHECK(id=1), data TEXT NOT NULL) STRICT')
@@ -53,7 +54,7 @@ function programAt(dir) {
 export function runWorld(root, c, execute, definition, decode) {
   const file = join(root, 'delta.sqlite')
   const init = c.op === 'init'
-  if (init) mkdirSync(root, {recursive:true})
+  if (init) { privateDestination(root); mkdirSync(root, {recursive:true}) }
   else if (!existsSync(file)) throw Error('Initialize first')
   const db = new DatabaseSync(file)
   const staged = [], retired = []

@@ -5,8 +5,10 @@ import {actionFields} from '../control/lib/world/catalogue.mjs'
 import {screeningHTML} from './screening.mjs'
 import {characterCheckpoint} from './character-project.mjs'
 import {importWorld} from './restore.mjs'
-import {exportHTML} from './standalone.mjs'
+import {handoffOptions,inspectHandoff} from './handoff.mjs'
+import {exportHTML,exportTargets} from './standalone.mjs'
 import {checkpoint} from './host.mjs'
+import {separateOutput} from './destinations.mjs'
 import {snapshot} from './snapshot.mjs'
 
 import {existsSync,readFileSync,writeFileSync} from 'node:fs'
@@ -26,6 +28,9 @@ mojulo-world --instrument measure NAME [REQUEST.json] NEW.json
 mojulo-world --instrument replay RECORD.json [NEW.json]
 mojulo-world --instrument compare LEFT.json RIGHT.json
 mojulo-world --instrument notebook NEW.html [RECORD.json ...]
+mojulo-world --handoff list
+mojulo-world --handoff inspect FILE_OR_DIRECTORY
+mojulo-world --handoff recover TRUSTED_PRIVATE_DIRECTORY NEW_DIRECTORY
 mojulo-world --game inspect FILE.html
 mojulo-world --game resume RELEASE.html VISIT.html NEW.html
 mojulo-world --studio NAME COMMAND    Open a named Studio save in the active MOJULO_HOME
@@ -53,6 +58,9 @@ mojulo-world --studio NAME COMMAND    Open a named Studio save in the active MOJ
   export NEW.json                   Reusable definition without progress
   export NEW.html                   Playable offline file with current progress
   export --browser NEW.json         Resumable local browser checkpoint
+  export --web NEW_DIRECTORY        Static site and current checkpoint
+  export --desktop NEW_DIRECTORY    Electron source and current checkpoint
+  export --handoff NEW_DIRECTORY    Both targets from one public checkpoint
   export --private NEW_DIRECTORY    Resumable copy including private host files
   wait | start CLOCK | preview [CLOCK]  Advance, activate or forecast a timed world
   fit WHO BODY | ring WHO | train WHO FROM SKILL
@@ -117,6 +125,12 @@ async function main(){
    return print({instrument:record.instrument,revision:record.revision,changed:record.changed,
      operation:op,basis,units:record.machine?.units??record.pair.units,frame:record.pair.frame,
      reference:result(record.pair.reference),trial:result(record.pair.trial),file:dest})
+ }
+ if(save==='--handoff'){
+   if(op==='list'&&args.length===1)return print(handoffOptions())
+   if(op==='inspect'&&args.length===2)return print(inspectHandoff(file))
+   if(op==='recover'&&args.length===3)return print(await snapshot(file,extra))
+   throw Error('Use --handoff list, inspect or recover. See --help.')
  }
  if(save==='--game'){
    const page=path=>readFileSync(path,'utf8')
@@ -211,6 +225,10 @@ async function main(){
    return print(inspect())
  }
  if(op==='export'){
+   if(args.length===3&&['--web','--desktop','--handoff'].includes(file))
+     return print(exportTargets(save,extra,file.slice(2)))
+   if(args.length===2)separateOutput(file)
+   if(file==='--browser'&&extra)separateOutput(extra)
    if(args.length===2&&file.endsWith('.html')){
      write(file,exportHTML(save))
      return print({file,format:'html'})

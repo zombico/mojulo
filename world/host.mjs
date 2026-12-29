@@ -1,3 +1,4 @@
+import {publicCheckpoint} from './checkpoint.mjs'
 import {executeTurn,validateCommand} from './turn.mjs'
 import {runWorld} from './store.mjs'
 import {fileURLToPath} from 'node:url'
@@ -25,9 +26,7 @@ export function dispatch(directory,c,definition,project,decode){
 // Read only public regional values under the same resident transaction.
 // Host credentials and SQLite paths never enter a browser checkpoint.
 export function checkpoint(directory){
-  return runWorld(directory,{op:'look'},s=>({
-    format:'mojulo-local-1',...(s.upkeep?{upkeep:s.upkeep}:{}),...(s.land?{land:s.land}:{}),...(s.motion?{motion:s.motion}:{}),...(s.character?{character:s.character}:{}),...(s.physical?{physical:s.physical}:{}),...(s.work?{work:s.work}:{}),...(s.memory?{memory:s.memory}:{}),...(s.clocks?{clocks:s.clocks}:{}),definition:s.definition,authorRevision:s.authorRevision,
-    tick:s.tick,at:s.at,who:s.who,learned:s.learned,walk:s.walk,
+  return runWorld(directory,{op:'look'},s=>publicCheckpoint(s,{
     guidedSteps:s.program?.runs??0,
     bell:s.b?bridge(s.b,{op:'status'}).local:null,
     desk:s.r?river(s.r,{op:'read'}):null

@@ -61,6 +61,10 @@ To check a multi-take screening and import its checkpoint, run `node world/perfo
 
 [Choose checks and read the evidence](VERIFICATION.md). Use `node research/1228e/verify.mjs --changed --plan` to preview the route from the checkout.
 
+## E07 · Exports and Recovery
+
+[Choose a recipient and a continuation](../../world/EXPORTS.md). The CLI, installed library and Westward Harbour share the target writer. Native and browser saves use one public field list. Run `node world/handoff.test.mjs` to check fresh credentials, backup isolation, independent returns and changed files.
+
 ## Run the checks
 
 From the repository root with Node 24 and Python 3, no package install required.
@@ -79,6 +83,8 @@ Choose a new destination. The builder uses the current browser runtime, Harbour 
 ```sh
 node research/1228e/harbour/build.mjs ../westward
 ```
+
+To carry a live watch, add `--from SAVE` after the output directory. The illustrated client requires the Harbour definition. For other worlds use `node world/cli.mjs SAVE export --handoff NEW_DIRECTORY`. Run `node world/cli.mjs --handoff inspect ../westward` before installing desktop dependencies.
 
 - Open `../westward/web/estuary/index.html` directly. For GitHub Pages, put the contents of the estuary directory at the intended site path, including the dotfile, notices and recipe.
 - The Electron source is in `../westward/desktop`. Run `npm install` there, then `npm start` on a graphical desktop. The manifest targets Electron 44. The source output requires a runtime, and provides no signed installer.
@@ -106,7 +112,7 @@ node world/browser/test.mjs
 node world/browser/standalone.test.mjs
 ```
 
-The slower SQLite option materializes every accepted example. The [optional live check](harbour/browser.mjs) uses Playwright and Chromium. Set CHROME to the executable if required, then run `node research/1228e/harbour/browser.mjs`. It exercises a local subpath, real downloads, reload, an edited save and a narrow offline window without storage. Running the Electron window and checking a deployed host remain separate. This builder demonstrates one playable export. The general export_game command is unchanged.
+The slower SQLite option materializes every accepted example. The [optional live check](harbour/browser.mjs) uses Playwright and Chromium. Set CHROME to the executable if required, then run `node research/1228e/harbour/browser.mjs`. It exercises a local subpath, real downloads, reload, an edited save and a narrow offline window without storage. Running the Electron window and checking a deployed host remain separate. This builder supplies the illustrated client to the shared world exporter. The general export_game command is unchanged.
 
 ## Engineering 01 and 02 · What may change?
 

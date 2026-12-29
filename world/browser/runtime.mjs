@@ -19,7 +19,7 @@ import {pixels} from '../pixels.mjs'
 import harbour from '../harbour.json' with {type:'json'}
 export {harbour,primeWorld,constitute}
 
-import {format,has,validate} from '../checkpoint.mjs'
+import {format,has,validate,publicCheckpoint} from '../checkpoint.mjs'
 const prefix=format+':'
 const accounts=()=>({Bea:null,Ren:null})
 function river(s,cmd){
@@ -69,9 +69,8 @@ async function session(ref,initial,store=localStorage,locks=navigator.locks){
       }
       result=projection.run(project=>{
         const out=executeTurn(s,c,k=>k,project,(_,cmd)=>bellService(s,cmd),(_,cmd)=>river(s,cmd))
-        const {definition,authorRevision,tick,at,who,learned,walk,guidedSteps,bell,desk}=s
-        const next=JSON.stringify({format,...(s.upkeep?{upkeep:s.upkeep}:{}),...(s.land?{land:s.land}:{}),...(s.motion?{motion:s.motion}:{}),...(s.character?{character:s.character}:{}),...(s.physical?{physical:s.physical}:{}),...(s.work?{work:s.work}:{}),...(s.memory?{memory:s.memory}:{}),...(s.clocks?{clocks:s.clocks}:{}),definition,authorRevision,tick,at,who,learned,walk,guidedSteps,bell,desk})
-        const write=seed||c.op!=='look'&&!(['spin','split','attend'].includes(c.op)&&tick===c.tick)
+        const next=JSON.stringify(publicCheckpoint(s))
+        const write=seed||c.op!=='look'&&!(['spin','split','attend'].includes(c.op)&&s.tick===c.tick)
         if(write)store.setItem(key,next)
         seen=write?next:raw
         return out

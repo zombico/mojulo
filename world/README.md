@@ -1,5 +1,7 @@
 # Prime World runtime
 
+[Exports and Recovery](EXPORTS.md) covers web and desktop exports, checkpoint inspection and independent recovery of a private save.
+
 [Stand, Star Platinum and MAHORAGA](GUIDANCE.md) covers optional route guidance, rechecking a saved remedy and taking a single step.
 
 [One World, Many Manifestations](MANIFESTATIONS.md) covers matching a resident view across devices, local lighting and PNG capture.
