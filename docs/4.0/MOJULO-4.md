@@ -20,6 +20,8 @@ Run `node docs/4.0/check.mjs --1228b` on Node 24 in a clean checkout. This cover
 
 **The capability to bridge potentiality with reality intelligently.** [The working thesis](1228d.md) asks whether a first turn can realize the creator's intention and leave a useful next move legible to a fresh author. [The 1228b evidence](../../research/1228b/star-platinum.md) separates orientation, execution and verified results. Continuation across authors at equal total cost is an open question.
 
+[The Wheel-Turning Seal of Mojulo](1228d.md#the-wheel-turning-seal-of-mojulo) applies strict duality and nonduality to every phenomenon, including Mojulo itself. Distinguish observer and observed precisely. Follow their encounter as a single process. Ask how the instrument used to judge a result helped shape it.
+
 [Gravity beyond worlds · Araki logic](1228d.md#gravity-beyond-worlds) asks how independently formed worlds can give one another new possibilities. A village needs a way home through a flood. A pond can carry light. Their encounter makes the timing of a ripple matter to a traveller.
 
 [Additive Recursive Understanding × Equanimity of Action](1228d.md#additive-recursive-understanding--equanimity-of-action) bridges 1228d to 1228e. As the world learns to support more, what can a participant safely leave to it?
