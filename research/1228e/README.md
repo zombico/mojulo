@@ -31,6 +31,12 @@ Use [the installed check](../../packages/recovery-candidate/world.test.mjs) with
 
 Run `node world/character.test.mjs` for a complete offline return trip. [CLOSE 01–04](character/README.md) preserves the source and replay checks. Detailed character rendering and timed performance remain separate from the map display.
 
+## E03B · One Character, Many Performances
+
+[Approve and recut a take](../../world/PERFORMANCES.md) from the existing resident. The film clock, 2D rig and acting tracks drive the same C performance. Run `node world/performance.test.mjs` to compare every sample against the 2D compositor, recut a held pose in a playable HTML copy and reopen it after the resident changes.
+
+To check a multi-take screening and import its checkpoint, run `node world/performance.test.mjs /path/to/The-Right-to-Inhabit.html` with the original CLOSE 05 handoff.
+
 ## Run the checks
 
 From the repository root with Node 24 and Python 3, no package install required.

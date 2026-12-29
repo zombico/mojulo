@@ -184,6 +184,18 @@ export async function exercise(server) {
     assert.equal(saved.revision,4)
     assert.equal((await direct({...dress,revision:4})).result.isError,true)
     assert.deepEqual((await (await studio({op:'checkpoint',ref})).json()).character,saved.state.character)
+    const take={id:'signal',fps:24,clips:[{clip:'reach',frames:106,step:2}],
+      shots:[{start:0,camera:'wide',yaw:20,rigRegister:'cel'}]}
+    const approve={...request,revision:4,change:{op:'approve',ref:person,revision:3,take}}
+    assert.equal(read(await packed(approve)).revision,5)
+    const view={op:'performance',ref,id:take.id,frame:53}
+    const a=read(await direct(view))
+    assert.equal(a.sample.sourceFrame,52)
+    assert.equal(a.sample.ref,person)
+    const b=await (await studio({...view,tick:0,revision:5})).json()
+    assert.deepEqual(b.sample,a.sample)
+    assert.equal((await studio({...view,tick:0,revision:4})).status,409)
+    assert.equal((await direct({...view,frame:-1})).result.isError,true)
     console.log('PASS saved hero, explicit refresh, Studio and packed MCP character edits')
   }
   console.log('PASS MCP discovery, pack, plan, studio handoff, conflict handling and role boundaries')

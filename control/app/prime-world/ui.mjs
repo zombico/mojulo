@@ -86,7 +86,13 @@ function draft(){
   if(!d||!Array.isArray(d.laws))throw Error('Expected a constitution with a laws array')
   return d
 }
-const showCharacter=(${characterEditor.toString()})($,change=>request({op:'character',change},'Character saved'))
+const showCharacter=(${characterEditor.toString()})($,change=>request({op:'character',change},'Character saved'),async(id,frame)=>{
+  const response=await fetch('/prime-world',{method:'POST',headers:{'Content-Type':'application/json','X-Prime-World':'studio'},
+    body:JSON.stringify({op:'performance',ref:current.ref,tick:current.state.tick,revision:current.revision,id,frame})})
+  const data=await response.json()
+  if(!response.ok)throw Error(data.error||'Could not sample take')
+  return data.sample
+})
 const syncShrine=(${shrineEditor.toString()})($)
 function ruleLabel(){
   syncShrine()

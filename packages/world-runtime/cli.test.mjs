@@ -32,6 +32,12 @@ try {
   assert.deepEqual(run(['other','import','actor.json']).character,reached.character)
   run(['actor','export','--private','fork'])
   assert.deepEqual(run(['fork','look']).character,reached.character)
+  const take={id:'wave',fps:24,clips:[{clip:'reach',frames:48,step:2}],
+    shots:[{start:0,camera:'portrait',yaw:12,rigRegister:'cel'}]}
+  run(author,{tick:reached.tick,revision:1,change:{op:'approve',ref:'courier',revision:reached.character.record.revision,take}})
+  assert.equal(run(['actor','perform','wave','17']).sourceFrame,16)
+  run(['actor','order2d','wave','wave.json'])
+  assert.equal(JSON.parse(readFileSync(join(cwd,'wave.json'))).bible.cast.resident.identity,'courier')
   run(['pier','create','harbour'])
   const preview=run(['pier','recipe','Quay','-'],recipe)
   writeFileSync(join(cwd,'review.json'),JSON.stringify(preview))

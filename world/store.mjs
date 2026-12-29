@@ -164,7 +164,7 @@ export function runWorld(root, c, execute, definition, decode) {
       if(!hasEdits)db.exec('INSERT INTO author_revision VALUES (0)')
       db.prepare('UPDATE author_revision SET revision=?').run(s.authorRevision)
     }
-    if(s.character&&s.character.record.revision!==previousCharacter)saveCharacter(db,s.character)
+    if(s.character&&(c.op==='character'||s.character.record.revision!==previousCharacter))saveCharacter(db,s.character)
     const unchanged=['spin','attend'].includes(c.op)&&c.tick===s.tick
     if (init) {
       db.prepare("INSERT INTO constitution VALUES (1,?, '[]')").run(JSON.stringify(s.definition))

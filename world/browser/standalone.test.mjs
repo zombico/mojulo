@@ -55,7 +55,20 @@ async function play(html,storage=localStorage){
   },save:async()=>{await nodes.html.onclick();return saved.text()}}
 }
 const root=process.argv[2]
-if(process.argv[3]==='character'){
+if(process.argv[3]==='performance'){
+  const a=await play(readFileSync(join(root,'review.html'),'utf8'))
+  assert.equal(a.nodes.takeList.value,'watch')
+  a.nodes.performancePanel.open=true
+  a.nodes.takeFrame.value='17'
+  await a.nodes.performancePanel.ontoggle()
+  assert.match(a.nodes.takeStatus.textContent,/frame 17 .*pose 16/)
+  a.nodes.takeCamera.value='profile'
+  await a.nodes.takeCut.onclick()
+  const saved=await a.save()
+  const b=await play(saved)
+  assert.equal(b.nodes.takeList.value,'watch')
+  writeFileSync(join(root,'recut.html'),saved)
+}else if(process.argv[3]==='character'){
   const html=readFileSync(join(root,'brann.html'),'utf8')
   const a=await play(html)
   assert.match(a.nodes.resident.textContent,/Brann as Scout/)

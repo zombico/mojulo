@@ -1,3 +1,4 @@
+import {editTakes,validateTakes} from './performance.mjs'
 import {readCharacter,newCharacter,editCharacter,materializeCharacter} from '../research/1228e/character/identity/character.mjs'
 import {poseConfig} from '../research/1228e/character/shared/config.mjs'
 import {crossingSample} from '../research/1228e/character/action/observe.mjs'
@@ -10,7 +11,8 @@ function fields(value,keys){
 export function validateCharacter(s){
   if(!Object.hasOwn(s,'character'))return
   const linked=Object.hasOwn(s.character??{},'hero')
-  fields(s.character,linked?['role','record','hero']:['role','record'])
+  const takes=Object.hasOwn(s.character??{},'takes')
+  fields(s.character,['role','record',...(linked?['hero']:[]),...(takes?['takes']:[])])
   if(linked){
     const hero=s.character.hero
     fields(hero,['ref','name'])
@@ -20,6 +22,7 @@ export function validateCharacter(s){
   }
   if(s.character.role!==s.definition.resident)throw Error('Wrong resident role')
   const r=readCharacter(s.character.record)
+  if(takes)validateTakes(s.character)
   // Reserve enough history for every remaining turn. Never evict earlier practice.
   const remaining=24-s.tick
   if(r.practice.length+remaining>512||r.revision+remaining>=Number.MAX_SAFE_INTEGER)
@@ -29,7 +32,9 @@ export function validateCharacter(s){
 const edits={rename:['name'],dress:['fit'],tailor:['kit'],lineage:['source'],atelier:['source','slot','style']}
 export function authorCharacter(s,change){
   if(s.authorRevision>=Number.MAX_SAFE_INTEGER-1)throw Error('Author revision limit')
-  if(change?.op==='hero'){
+  if(change?.op==='approve'||change?.op==='recut'){
+    editTakes(s.character,change)
+  }else if(change?.op==='hero'){
     fields(change,['op','ref','revision','recipeRef','name'])
     if(!s.character||s.character.record.ref!==change.ref)throw Error('Unknown character')
     if(s.character.hero&&s.character.hero.ref!==change.recipeRef)throw Error('Keep the linked hero')

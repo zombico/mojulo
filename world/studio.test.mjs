@@ -52,7 +52,7 @@ try {
     const element=()=>({value:'',children:[],replaceChildren(...items){this.children=items},append(x){this.children.push(x)}})
     const elements=Object.fromEntries([...html.matchAll(/ id="([^"]+)"/g)].map(m=>[m[1],element()]))
     const document={body:{classList:{add(){},remove(){}}},getElementById:id=>elements[id],createElement:element}
-    const context={document,crypto,window:{},location:{href},history:{replaceState(){}},confirm:()=>true,
+    const context={document,crypto,clearTimeout,setTimeout,window:{},location:{href},history:{replaceState(){}},confirm:()=>true,
       Option:class {},URL,Blob,fetch:(path,options)=>fetch(base+path,options)}
     await runInNewContext('(async()=>{'+script+'})()',context)
     return elements
@@ -261,9 +261,22 @@ try {
   assert.match(captain.where.textContent,/Captain as Iva/)
   assert.equal(captain.characterFit.value,'2')
   assert.match(captain.status.textContent,/Turn 4/)
+  captain.takeClip.value='reach'
+  await captain.takeApprove.onclick()
+  assert.equal(captain.takeList.value,'take-1')
+  captain.performancePanel.open=true
+  await captain.performancePanel.ontoggle()
+  assert.match(captain.takeStatus.textContent,/Captain · reach · frame 53/)
+  captain.takeCamera.value='profile'
+  await captain.takeCut.onclick()
+  const savedTake=(await (await post({op:'checkpoint',ref:'town'})).json()).character.takes[0]
+  assert.equal(savedTake.shots[1].start,53)
+  assert.equal(savedTake.shots[1].yaw,90)
   const long=await (await post({op:'checkpoint',ref:'town'})).json()
   const r=long.character.record
-  r.practice=Array(230).fill(r.practice[0])
+  // Keep the approved practice prefix and give the longer history its own revision.
+  r.revision++
+  r.practice.push(...Array(230-r.practice.length).fill(r.practice[0]))
   assert.ok(JSON.stringify(long).length>65536)
   assert.equal((await post({op:'import',ref:'long-practice',progress:long})).status,200)
   assert.equal((await post({op:'edit',ref:'town',definition:long})).status,413)

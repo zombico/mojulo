@@ -12,7 +12,7 @@ const show=(id,value)=>el(id).textContent=value
 const showCharacter=characterEditor(el,change=>run(async()=>{
   await w.character(change)
   await draw('Character saved')
-}))
+}),(id,frame)=>w.performance(id,frame))
 const syncShrine=shrineEditor(el)
 el('draft').oninput=syncShrine
 function resetIntent(){

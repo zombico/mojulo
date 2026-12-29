@@ -34,7 +34,7 @@ Keep `create_character` and `update_character` responsible for editable identity
 
 | Stage | Existing work to carry forward | Decision to settle |
 | --- | --- | --- |
-| E03B | Actor tracks, film, 2D, audio and voice | Preserve approved performances across camera edits. The 2D studio library ships while the animation2d script remains in the checkout. Decide the supported invocation. |
+| E03B | Actor tracks, film, 2D, audio and voice | Use [approved takes](../../../world/PERFORMANCES.md) with the installed `perform`, `order2d` and `screening` commands. The animation2d development script stays in the checkout. |
 | E03C | Sets, solids, products, printing, drawing and publication | Keep editable sources, dimensions and anchors through revision. Recalculate affected measurements. |
 | E03D | Stored games, Survey, Kurotani and Visit | Identify the authoritative gameplay revision on each playable route. |
 | E03E | Science, engineering and robotics | Retain instrument, controller, units and assumptions behind each observation. |

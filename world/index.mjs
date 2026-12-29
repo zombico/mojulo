@@ -1,3 +1,5 @@
+import {findTake,performancePlayer,order2D} from './performance.mjs'
+export {performancePlayer}
 export {characterCheckpoint} from './character-project.mjs'
 import {materialize} from './recipe-node.mjs'
 export {manifestHarbour,manifestShrine} from './shrine.mjs'
@@ -39,6 +41,8 @@ function session(directory, op, definition) {
       result = execute({tick:result.state.tick, ...action, expectedRevision:result.revision})
       return structuredClone(result.state)
     },
+    performance(id,frame){return performancePlayer(findTake(result.state.character,id))(frame)},
+    order2D(id){return order2D(structuredClone(findTake(result.state.character,id)))},
     perspective(who){return perspective(result.state,who)},
     preview(actions){return zawarudo(result.definition,result.state,actions)},
     get constitution() { return structuredClone(result.definition) },

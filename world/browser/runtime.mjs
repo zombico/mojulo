@@ -1,3 +1,4 @@
+import {findTake,performancePlayer,order2D} from '../performance.mjs'
 import {manifestHarbour} from '../shrine.mjs'
 import {verifyPortable,portableDigest,validateRecipes} from '../recipes.mjs'
 import {actionNames} from '../../control/lib/world/catalogue.mjs'
@@ -80,6 +81,8 @@ async function session(ref,initial,store=localStorage,locks=navigator.locks){
   await run({op:'look'},initial)
   return {
     get current(){return structuredClone(result.state)},
+    performance(id,frame){return performancePlayer(findTake(result.state.character,id))(frame)},
+    order2D(id){return order2D(structuredClone(findTake(result.state.character,id)))},
     perspective(who){return perspective(result.state,who)},
     preview(actions){return zawarudo(result.definition,result.state,actions)},
     get constitution(){return structuredClone(result.definition)},

@@ -1,6 +1,6 @@
 import {anatomy} from '../origin/inherit.mjs'
 const defaults={"gain":1,"high":false,"relief":1,"bridge":1,"power":1,"delay":0.22,"flare":1,"fold":1,"breath":1,"response":1,"lift12":0,"toe":6,"stride":420,"outward":0,"shift14":1,"clear14":64,"yield14":1,"release":40,"extension":1,"pressure":1,"mirror":false,"form":1,"pivot":1,"depth11":1,"stance":1,"travel":1,"lift":1,"version":"14","link":1,"turnAmount":32,"bendAmount":15,"ribs":0,"hips":0,"lock":false}
-const limits={wait03:7.45,pair15:7.45,squat:4.4,reach:4.4,brace:4.4,spiral:4.4,first:4.4}
+export const limits={wait03:7.45,pair15:7.45,squat:4.4,reach:4.4,brace:4.4,spiral:4.4,first:4.4}
 const neutral={power:0,grace:0,guard:0,frame:0,acting:0}
 export function poseConfig(person,options={}){
    const {clip='wait03',t=3.5,fast=false,art=null,balance=0,repair=false,act07=0}=options

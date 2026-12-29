@@ -23,6 +23,8 @@ From the repository root with Node 24 and Python 3.12 (python3 or PYTHON), run
 
 In play enter review, walk V, then pilot six times. Use help for syntax and quit to leave. On a different save, try walk V, walk R, offer W, accept W, turn W. Shell actions print JSON and exit nonzero on error. Use a fresh directory per world outside the checkout.
 
+[One Character, Many Performances](PERFORMANCES.md) covers approval, recutting, Animation Studio orders and offline screenings.
+
 ## Library
 
 ```js

@@ -25,6 +25,8 @@ resumed.act({op:'walk', to:'Tower'})
 console.log(resumed.current.at)
 ```
 
+See [One Character, Many Performances](world/PERFORMANCES.md) for the take editor, frame inspection and exports.
+
 ## Public API
 
 - version is the installed package version. primeWorld() and harbourWorld() return independent editable definitions. constitute(definition) validates and copies one.

@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import {actionFields} from '../control/lib/world/catalogue.mjs'
+import {screeningHTML} from './screening.mjs'
 import {characterCheckpoint} from './character-project.mjs'
 import {importWorld} from './restore.mjs'
 import {exportHTML} from './standalone.mjs'
@@ -25,6 +26,9 @@ mojulo-world --studio NAME COMMAND    Open a named Studio save in the active MOJ
   recipe REGION ROW.json            Preview an exported 3.3 {ref,manifest} row
   bind ROW.json PREVIEW.json        Accept a checked recipe preview for this save
   import-project FILE.json WORLD   Fork a character project's resident and selected checkpoint
+  perform TAKE FRAME               Sample an approved performance without advancing play
+  screening TAKE[,TAKE...] RENDERER.html NEW.html   Export an offline CLOSE 05 screening
+  order2d TAKE NEW.json            Write the Animation Studio order and cast
   character FILE.json              Apply {tick,revision,change} or read - from stdin
   edit FILE.json [REVISION]         Replace definition or apply an edited inspection
   execute FILE.json                 Run one action, or {tick,revision,action}
@@ -94,6 +98,15 @@ async function main(){
    if(preview.save!==save||preview.pin?.ref!==row.ref)throw Error('Preview this recipe for the same save')
    bindRecipe(world,preview.region,row,preview.pin.digest)
    return print(inspect())
+ }
+ if(op==='perform'&&args.length===3&&/^\d+$/.test(extra))return print(world.performance(file,Number(extra)))
+ if(op==='screening'&&args.length===4&&args[3].endsWith('.html')){
+   write(args[3],screeningHTML(checkpoint(save),file,readFileSync(extra,'utf8')))
+   return print({file:args[3],take:file})
+ }
+ if(op==='order2d'&&args.length===3){
+   write(extra,JSON.stringify(world.order2D(file),null,2))
+   return print({file:extra,take:file})
  }
  if(op==='character'&&args.length===2){
    const input=read(file)
