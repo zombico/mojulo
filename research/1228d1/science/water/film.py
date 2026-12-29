@@ -31,9 +31,6 @@ with sync_playwright() as p:
         const shade=g.createLinearGradient(0,352,0,540)
         shade.addColorStop(0,'#06141b00');shade.addColorStop(1,'#031117fc')
         g.fillStyle=shade;g.fillRect(0,352,960,188)
-        g.fillStyle='#06161de6';g.fillRect(24,22,381,32)
-        g.font='bold 14px monospace';g.fillStyle='#93ead5'
-        g.fillText('SCIENCE STUDIO   /   '+name.toUpperCase()+'   /   '+trial.toUpperCase(),36,43)
         g.fillStyle='#ffffff';g.font='32px Georgia,serif';g.fillText(note,30,468)
         g.fillStyle='#9af3df';g.font='bold 17px monospace'
         const txt=id=>document.getElementById(id).textContent
@@ -41,8 +38,12 @@ with sync_playwright() as p:
         return c.toDataURL('image/jpeg',.96).split(',')[1]
       }
     }""")
+    captions=['drawbox=x=23:y=21:w=420:h=34:color=0x0a1e26:t=fill']
+    for i,(name,trial,_,_) in enumerate(cuts):
+        title='SCIENCE STUDIO   /   '+name.upper()+'   /   '+trial.upper()
+        captions.append(f"drawtext=font=monospace:fontsize=14:fontcolor=0x93ead5:x=36:y=32:text='{title}':enable='between(n,{24*i},{24*i+23})'")
     encoder=subprocess.Popen(['ffmpeg','-v','error','-y','-f','image2pipe','-framerate','12',
-        '-vcodec','mjpeg','-i','-','-an','-c:v','libx264','-threads','3','-pix_fmt','yuv420p',
+        '-vcodec','mjpeg','-i','-','-an','-vf',','.join(captions),'-c:v','libx264','-threads','3','-pix_fmt','yuv420p',
         '-crf','16','-movflags','+faststart',sys.argv[3]],stdin=subprocess.PIPE)
     for name,trial,day,note in cuts:
         print(name,trial,flush=True)
