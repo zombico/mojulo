@@ -22,6 +22,8 @@ Run `node docs/4.0/check.mjs --1228b` on Node 24 in a clean checkout. This cover
 
 [The Wheel-Turning Seal of Mojulo](1228d.md#the-wheel-turning-seal-of-mojulo) applies strict duality and nonduality to every phenomenon, including Mojulo itself. Distinguish observer and observed precisely. Follow their encounter as a single process. Ask how the instrument used to judge a result helped shape it.
 
+[Star Platinum × MAHORAGA](1228d.md#star-platinum--mahoraga) names the symmetry of aspiration and adaptation within the Stand. Discovery can give a wish direction. Learning to fulfill it can reveal new possibilities.
+
 [Gravity beyond worlds · Araki logic](1228d.md#gravity-beyond-worlds) asks how independently formed worlds can give one another new possibilities. A village needs a way home through a flood. A pond can carry light. Their encounter makes the timing of a ripple matter to a traveller.
 
 [Additive Recursive Understanding × Equanimity of Action](1228d.md#additive-recursive-understanding--equanimity-of-action) bridges 1228d to 1228e. As the world learns to support more, what can a participant safely leave to it?
