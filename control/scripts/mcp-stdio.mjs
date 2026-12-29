@@ -161,15 +161,20 @@ console.info = console.error;
 // ones that ship in `files`; the child inherits stdio and the paths env resolved above.
 // `script` is one more reserved word on the bin.
 const SCRIPT_COMMANDS = ['bake-world-gi', 'blender-bake', 'export-blender', 'visual-gate', 'pack-data', 'unpack-data', 'recipes', 'view', 'mould', 'print-bed', 'print-latch', 'gripper-study', 'cartesian-sort', 'arm-sort', 'sand-build'];
+const CREATIVE_SCRIPTS = ['paint-2d', 'publication', 'drawn-plate', 'table-rpg', 'export-wire-svg', 'publication-ink', 'publication-materials', 'publication-capillary', 'render-film', 'export-blender-film'];
 if (process.argv[2] === 'script') {
   const name = process.argv[3];
-  if (!SCRIPT_COMMANDS.includes(name)) {
-    process.stderr.write(`Usage: mojulo script <${SCRIPT_COMMANDS.join('|')}> [args…]\n`);
+  const commands = [...SCRIPT_COMMANDS, ...CREATIVE_SCRIPTS];
+  if (!commands.includes(name)) {
+    process.stderr.write(`Usage: mojulo script <${commands.join('|')}> [args…]\n`);
     process.exit(2);
   }
   const { spawn } = await import('node:child_process');
+  // Creative scripts resolve artwork and output paths relative to the caller.
+  // The original worker scripts keep their package-root working directory.
+  const cwd = CREATIVE_SCRIPTS.includes(name) ? process.env.MOJULO_INVOKE_CWD : CONTROL_DIR;
   const child = spawn(process.execPath, [path.join(CONTROL_DIR, 'scripts', `${name}.mjs`), ...process.argv.slice(4)], {
-    stdio: 'inherit', cwd: CONTROL_DIR, env: process.env,
+    stdio: 'inherit', cwd, env: process.env,
   });
   const code = await new Promise((resolve) => child.on('close', resolve));
   process.exit(code ?? 1);

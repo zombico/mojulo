@@ -33,6 +33,14 @@ function referencedScripts(rel) {
   return out;
 }
 
+function scriptNames() {
+  const source = read('scripts/mcp-stdio.mjs');
+  return ['SCRIPT_COMMANDS', 'CREATIVE_SCRIPTS'].flatMap((name) => {
+    const list = source.split(`const ${name} = [`)[1].split(']')[0];
+    return [...list.matchAll(/'([\w-]+)'/g)].map((m) => m[1]);
+  });
+}
+
 describe('package.json files covers what the shipped scripts run', () => {
   it('ships every bin', () => {
     for (const bin of Object.values(pkg.bin)) expect(shipped, bin).toContain(bin.replace(/^\.\//, ''));
@@ -48,8 +56,7 @@ describe('package.json files covers what the shipped scripts run', () => {
 
   it('ships the model fetch `install recall` runs, and every `mojulo script` command', () => {
     expect(referencedScripts('scripts/mcp-install.mjs')).toContain('scripts/fetch-embed-model.js');
-    const commands = read('scripts/mcp-stdio.mjs').match(/const SCRIPT_COMMANDS = \[([^\]]*)\]/)[1];
-    const names = [...commands.matchAll(/'([\w-]+)'/g)].map((m) => m[1]);
+    const names = scriptNames();
     expect(names.length).toBeGreaterThan(0);
     for (const name of names) expect(shipped, name).toContain(`scripts/${name}.mjs`);
   });
@@ -57,8 +64,7 @@ describe('package.json files covers what the shipped scripts run', () => {
   // The usage error lists the allowlist; `mojulo --help` is where an agent in a shell reads what a script is for.
   // A command added to the list and not to the help is one only its author knows about.
   it('names every `mojulo script` command in the CLI help', () => {
-    const commands = read('scripts/mcp-stdio.mjs').match(/const SCRIPT_COMMANDS = \[([^\]]*)\]/)[1];
-    const names = [...commands.matchAll(/'([\w-]+)'/g)].map((m) => m[1]);
+    const names = scriptNames();
     const help = read('scripts/mcp-cli.mjs').match(/mojulo script <name> \[args\][\s\S]*?\n\n/)[0];
     expect(names.filter((name) => !new RegExp(`(^|[^\\w-])${name}([^\\w-]|$)`).test(help))).toEqual([]);
   });

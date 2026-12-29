@@ -116,6 +116,22 @@ Every export says plainly what did not make the trip. Whether it looks good is y
 - **Useful things.** A wall hook, a phone stand, a case for a board, a storage bin, a bolt and its nut, a gear train: a solid at true size in millimetres with real threads and fits, ready to print or to open in your CAD tool.
 - **3D exhibits.** A concept to show a class or a gallery, fitted to who comes and how long they have.
 
+### Drawing and storytelling from a terminal
+
+Run these from your project directory with a build that lists them in `mojulo --help`. Use `node /path/to/control/scripts/mcp-stdio.mjs` in place of `mojulo` when working from source.
+
+```sh
+mojulo script paint-2d --pad studio.html
+mojulo script paint-2d Painting.json painting.png brush.json
+mojulo script paint-2d --study horse bay 4 61
+mojulo script publication shelf notebook
+mojulo script drawn-plate plates alchemy --finish wash
+mojulo script export-wire-svg --source mesh.json --out views
+mojulo script table-rpg --packet
+```
+
+Open `studio.html`, select **Draw by hand** and save a session as `Painting.json` beside the page. Keep that session to replay the whole drawing. The optional `brush.json` carries the remaining ink onto a fresh sheet. The horse study gives text readings. Use `--study wait dog 4 43` for the second portrait, or append `--reveal` to see the stages. The wire exporter takes a mesh with vertices and faces. The publication command makes both a press page and a reader.
+
 ## Where it runs
 
 On your machine (macOS, Windows, Linux) you get everything: the dashboard, your work kept under `~/.mojulo/`, and any Blender, slicer, OpenSCAD or game engine you have, picked up automatically. In a chat app's Linux box nothing touches your machine; keep the bundle.
