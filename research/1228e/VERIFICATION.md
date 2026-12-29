@@ -15,7 +15,7 @@ node research/1228e/verify.mjs --full --chromium --report ../handoff.json
 
 | Option | Scope |
 | --- | --- |
-| Default | Engineering, guidance, resident views, instruments, games, Survey timing and Harbour exports. |
+| Default | Engineering, guidance, resident views, instruments, games, Survey timing, Harbour exports and the runtime package boundary. |
 | `--changed` | Working tree against HEAD, including untracked files. The [selection rules](checks.mjs) narrow Survey, Visit, Harbour, Adapt and crossing changes. Shared and unfamiliar sources take the wider route. |
 | `--since REF` | Includes working changes and branch work since the merge base with REF. Requires Git history. |
 | `--full` | Adds the [Prime World suite](../../world/suites.mjs) including package, CLI, Node player, rendering protocols, Studio and agent checks. Install control dependencies first. Combine with `--since` or `--changed` for product selection. |

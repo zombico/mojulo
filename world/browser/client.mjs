@@ -66,7 +66,7 @@ function actions({space,embodiment,time,resident,kind,teachers,exits,local,gas,t
     const b=document.createElement('button')
     blocked=blocked||physicalBlock(embodiment,action)
     const missing=rules.find(r=>r.op===action.op)?.missing
-    const reason=!gas?'Out of gas':action.op!=='wait'&&time?.dormant.includes(resident)?'Dormant':blocked||(missing&&'Requires '+missing)
+    const reason=!gas?'No turns left':action.op!=='wait'&&time?.dormant.includes(resident)?'Dormant':blocked||(missing&&'Requires '+missing)
     b.textContent=label+(reason?' · '+reason:'')
     b.disabled=!!reason
     b.onclick=()=>run(async()=>{
@@ -238,7 +238,7 @@ async function draw(message,focus){
   show('switchView',view.camera?'Map':'Resident view')
   show('rotate',view.camera?'Right':'Rotate 45°')
   show('place',world.recipe?.parts?.[0]==='pass-v1/court'?'Ember Pass':world.at)
-  show('time','TURN '+world.tick+' / '+world.gas+' GAS')
+  show('time','TURN '+world.tick+' / '+world.gas+' TURNS LEFT')
   workshop.sync(world.at)
   show('resident',showCharacter(w.current)+' · '+world.kind)
   show('skills','Skills · '+(world.skills.join(', ')||'None yet'))

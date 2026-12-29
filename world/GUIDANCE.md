@@ -1,12 +1,12 @@
-# Stand, Star Platinum and MAHORAGA
+# Plan a route and check a saved route
 
-The resident wants to reach the sanctuary. A chest blocks the direct crossing. Before spending a turn, the guide can ask what the current body can do, which lessons are available and where the resident can walk. It can also check a route someone else left behind.
+A chest blocks the direct crossing to the sanctuary. Before spending a turn, a player or an agent can ask three questions.
 
-| Faculty | Responsibility |
+| Question | What the guide checks |
 | --- | --- |
-| Stand | The resident's existing abilities and ordinary action rules decide what can happen. |
-| Star Platinum | Search for a shortest supported route to the chosen region. Report the present obstacles, turn cost and reserve. |
-| MAHORAGA | Check an earlier diagnosis and try its steps again on a disposable copy. Identify learned skills, changed obstacles and where the route stops working. |
+| What can I do here? | The resident’s current reach, skills and permitted actions. |
+| How can I get there? | A shortest supported route, its obstacles, the turn cost and the turns left on arrival. |
+| Does the old route still work? | The guide tries the saved steps on a disposable copy. It reports skills already learned, changed obstacles and the first step that no longer works. |
 
 ## In Studio or the offline player
 
@@ -14,7 +14,7 @@ The resident wants to reach the sanctuary. A chest blocks the direct crossing. B
 2. Choose **Save note**. This saves the route and the conditions it depends on. Save playable HTML separately to carry the world.
 3. Set **Reserve** to 20 and check the route. Arrival would leave only 19 turns. The guide holds the step. You can still play manually.
 4. Set the reserve back to zero. Check the route and select **Take one step**. Iva learns the signal from Ren. The guide recalculates after each accepted step.
-5. Use **Check note** to reopen the first note. Iva already knows the signal. MAHORAGA checks the four remaining actions against her current situation. Rechecking costs no world turns.
+5. Use **Check note** to reopen the first note. Iva already knows the signal. The guide checks the four remaining actions against her current situation. Rechecking costs no world turns.
 
 A note can include names, locations, action details and obstacles. Review it before sharing. Opening it never authorizes a move. The note is portable between copies of a matching save. It does not identify or authenticate its author.
 
@@ -56,5 +56,3 @@ The guide searches region arrivals in order of increasing turn count. Each allow
 The search stops after 512 candidate transitions or the remaining world turns. An optional note can add up to 24 replay checks. A limit means the search is incomplete. Other options, including free-coordinate movement, piloting, production, trading or changing the world, may still succeed. A reported route is shortest within the supported choices. A tie can have several solutions.
 
 The guide returns **ready**, **hold** or **arrived**. The reserve applies to the whole proposed route. The step operation checks the current checkpoint, clocks, destination, reserve and recalculated route, then submits only the freshly derived first action through the usual transaction. Each turn invalidates the preceding note for execution. Local checks of a note never grant standing permission. The guide does not create background jobs, commit a sequence or change the save format.
-
-Run `node world/guidance.test.mjs` from a checkout. The browser, Studio, agent and installed CLI suites check their own interfaces and save boundaries. The original Adapt rim measurements and navigation studies remain separate evidence.

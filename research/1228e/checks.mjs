@@ -19,6 +19,7 @@ const focused=[
   check('calibrate','games',e+'survey/calibrate.mjs','Recreate heavy shell launch and one-step boundary'),
   check('clock','games',e+'survey/clock.mjs','456 schedules with the old model and the current input clock','current',['calibrate']),
   check('matrix','games',e+'survey/verify.py','24 stored render configurations, 72 trajectories and four continuations against fresh calibration','mixed',['calibrate','clock']),
+  check('preservation','export','packages/world-runtime/preservation.test.mjs','Trace packed dependencies, public language and the offline player'),
   check('handoff','export','world/handoff.test.mjs','Public export, matched files, owner recovery and return'),
   check('harbour','export',e+'harbour/check.mjs','Build Harbour and run the offline script in a VM')
 ]

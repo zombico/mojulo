@@ -1,12 +1,12 @@
-# E03A · Character Creator
+# Character Creator
 
 Open a named world and expand **Character Creator**. Choose Sola, Iri or Brann. The choice binds one person to the resident role for this save. To play a different person, start a separate save. Earlier worlds remain playable without a character.
 
-**Rename** changes the person’s local name. **Wear preset** replaces the current tailoring and updates the colour swatches and the resident figure on overview maps. The figure is a map symbol. The detailed rig, wardrobe fitting and gesture controller are available in the C handoff under `research/1228e/character` in the source checkout. The first-person view and Stand capabilities retain their existing rules.
+**Rename** changes the person’s local name. **Wear preset** replaces the current tailoring and updates the colour swatches and the resident figure on overview maps. The figure is a map symbol. The detailed rig, wardrobe fitting and gesture controller are available under `research/1228e/character` in the source checkout. Changing appearance leaves the first-person view and the resident’s abilities unchanged.
 
 ## Continue a project
 
-Use a new save name and the C project’s explicit world reference. This example selects Brann as Scout at Fort.
+Use a new save name and the world reference recorded in your character project. This example selects Brann as Scout at Fort.
 
 ```sh
 mojulo-world --studio fort import-project Brann-at-the-Fort.json pass
@@ -48,6 +48,6 @@ The CLI accepts the same tick, revision and change in `mojulo-world --studio har
 ## What changes with a turn
 
 - Character edits advance the author revision and leave time and gas alone. Each record has a stable person reference and a separately versioned appearance. A wardrobe change preserves practice, equipment serial and custody order.
-- A successful inter-region `walk` records one simulated crossing from the shared C body solver. The solver compares a performed pair of steps with rest. The record revision, practice and destination commit together. A blocked walk, forecast, inspection or camera move adds nothing.
+- A successful inter-region `walk` records one simulated crossing from the shared movement solver. The solver compares a performed pair of steps with rest. The record revision, practice and destination commit together. A blocked walk, forecast, inspection or camera move adds nothing.
 - The runtime reserves enough history for the remaining turn budget when it accepts a character. Invalid imports and stale edits leave the previous save intact. The resident role continues to determine lessons, laws and abilities.
 - Test with `node world/character.test.mjs`, `node world/studio.test.mjs`, `node world/agents.test.mjs` and `node packages/world-runtime/cli.test.mjs`. The first test runs a real exported module graph offline and compares the returned save with native play.

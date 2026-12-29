@@ -165,7 +165,7 @@ if(!vm.SourceTextModule){
     assert.equal(intent.recipes,undefined)
     record('shrine')
     await click('design')
-    assert.match(nodes.compare.textContent,/Benevolent Shrine/)
+    assert.match(nodes.compare.textContent,/Generated layout/)
     await click('inhabit')
     nodes['shore-cargo'].value='unloading'
     nodes['shore-cargo'].onchange()

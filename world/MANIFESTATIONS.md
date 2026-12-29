@@ -6,7 +6,7 @@ A saved view lets someone inspect a particular moment with their own device budg
 
 1. In Ember Pass, look toward the offering chest. Choose **Save playable HTML** to carry the world and its progress.
 2. Turn the camera or change **Sun tint**. Choose **Save view** for the JSON and **Save PNG** for a picture from the active display.
-3. Open the matching world. Under **Surface budget and frame changes**, choose 16 taps and zero detail gas. Choose **Open view** and select the saved JSON. The camera and tint return with your local budget intact.
+3. Open the matching world. Under **Surface budget and frame changes**, choose 16 taps and set the detail budget to zero. Choose **Open view** and select the saved JSON. The camera and tint return with your local budget intact.
 4. Choose unlimited detail. The surface grain can change. The offering chest, shadows, position, turn and requirements to reach the sanctuary stay in place.
 5. Learn the signal from Ren. Opening the previous view now fails, even if the picture still looks identical. To revisit that moment, open the original checkpoint in a fresh save.
 

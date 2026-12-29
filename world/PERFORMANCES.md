@@ -1,4 +1,4 @@
-# E03B · One Character, Many Performances
+# One Character, Many Performances
 
 Open **Character Creator → Performances** in Studio or a playable HTML copy. Choose a clip, give the take a unique ID and approve it. Scrub the joint preview, select a new shot and use **Cut at this frame**. The camera and finish can change even while a pose holds. The approved name, body, wardrobe, practice and acting stay fixed. Play and edit the resident as usual. Approve a new take to capture a later version.
 
@@ -8,7 +8,7 @@ Approving or recutting updates the save’s author revision. Neither spends a tu
 
 Switch between **sentinel** and **departure** in the Take menu. Both preserve Neri at the same revision. The sentinel take runs 572 frames at 24 fps. Compare frames 156 and 157. The cut changes from wide maquette to cel portrait. Both read pose 156. The screening lets you inspect another view, restore the cut, save the world or download the Animation Studio order.
 
-With Node 24 and the installed runtime, use fresh save and output names.
+This example assumes you have the Neri checkpoint and the original screening renderer. Use your own filenames and fresh save names with Node 24 and the installed runtime.
 
 ```sh
 mojulo-world --studio fort import Neri-E03B.json
@@ -19,7 +19,7 @@ mojulo-world --studio fort screening sentinel,departure The-Right-to-Inhabit.htm
 mojulo-world --studio back import review.html
 ```
 
-Pass one take ID or a comma-separated list to review up to 18,000 frames within a 16 MiB file. The last two commands use the optional WebGL 2 screening. Building it requires the original CLOSE 05 renderer from the C handoff. The exporter checks the file digest before embedding the renderer. Viewing a finished screening works offline without the original. Both HTML exports contain the full checkpoint including character history. Share them with that in mind.
+Pass one take ID or a comma-separated list to review up to 18,000 frames within a 16 MiB file. The last two commands use the optional WebGL 2 screening. Building it requires the matching renderer file, The-Right-to-Inhabit.html in this example. The exporter checks the file digest before embedding the renderer. Viewing a finished screening works offline without the original. Both HTML exports contain the full checkpoint including character history. Share them with that in mind.
 
 The 2D order supplies the existing Animation Studio planner with a cast reference, revision, rig clips, acting, cues and shots. Keep the checkpoint alongside the order to resolve the approved resident. The order contains no rendered frames or audio files.
 

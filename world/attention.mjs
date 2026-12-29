@@ -9,7 +9,7 @@ const map=x=>x&&typeof x==='object'&&!Array.isArray(x)
 const exact=(o,keys)=>map(o)&&Object.keys(o).length===keys.length&&keys.every(k=>own(o,k))
 const turns=x=>Number.isInteger(x)&&x>=0&&x<=24
 const amount=x=>Number.isFinite(x)&&x>=0&&x<=1e6
-function check(x){if(!x)throw Error('Invalid attention commission or KAR receipt')}
+function check(x){if(!x)throw Error('Invalid observation request or spending record')}
 export function validateAttention(d){
   check(map(d.attention)&&entries(d.attention).length<=16&&d.inquiries)
   for(const [who,c] of entries(d.attention)){
@@ -145,7 +145,7 @@ export function attentionSummary(plan){
     who+' · '+(question?'Investigate '+question:decision==='act'?(now.work?now.to:'Walk to '+now.to):decision==='wait'?'Wait for '+later.to:'Stop'),
     'Best now · '+(now.to??'Stop')+' ('+now.value+') · Observation price '+plan.price,
     ...candidates.map(c=>c.question+' → '+(c.gravity.join(' / ')||'—')+' · net '+n(c.net)+' · '+(c.reason||(c.question===question?'Selected':'Lower priority'))),
-    'KAR · '+kar.spent+'/'+kar.budget+' gas · Coverage '+fraction(kar.coverage)+' · Accuracy '+fraction(kar.accuracy)+' · Redundancy '+fraction(kar.redundancy),
+    'Observation budget · '+kar.spent+'/'+kar.budget+' turns · Coverage '+fraction(kar.coverage)+' · Accuracy '+fraction(kar.accuracy)+' · Redundancy '+fraction(kar.redundancy),
     ...(last?.forecast!=null?['Last '+last.question+' · Forecast '+n(last.forecast)+' · Observed gain '+n(last.actual)]:[])
   ].join('\n')
 }

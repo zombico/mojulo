@@ -1,6 +1,6 @@
 # One Game, Many Entrances
 
-A creator can publish a game again. A player can return to a moment in it. Those operations change different histories. E03D gives both the Studio and the recipient a way to tell which game they have.
+A release describes the rules of a game. A Visit records where a player stopped. Check the release and the Visit before resuming play.
 
 | Entrance | What identifies the rules | What the player keeps |
 | --- | --- | --- |
@@ -19,7 +19,7 @@ mojulo-world --game inspect Visit.html
 mojulo-world --game resume Village.html Visit.html Return.html
 ```
 
-Use your own fresh E03D release as the first file. The command checks its original page digest and takes only the declared Visit data from the second file. It writes a new page once, retaining the first file's code and the second file's generation. No saved world directory or Studio database is needed. The browser still runs the game's own restore checks. Inspection reads metadata and checks transport fields. It cannot certify a player's history, prove authorship or make an arbitrary game safe to run. Use trusted games and saves.
+Use an original release that supports Visits as the first file. The command checks its original page digest and takes only the declared Visit data from the second file. It writes a new page once, retaining the first file's code and the second file's generation. No saved world directory or Studio database is needed. The browser still runs the game's own restore checks. Inspection reads metadata and checks transport fields. It cannot certify a player's history, prove authorship or make an arbitrary game safe to run. Use trusted games and saves.
 
 ## Publish from a checkout
 

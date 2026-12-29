@@ -1,4 +1,4 @@
-# E03C · One Object, Many Forms
+# One Object, Many Forms
 
 Create a Harbour in Prime World Studio. At Quay, open **Objects → Place Tide Bench** and choose **Save editable workshop HTML**. Open the downloaded file in a browser. It contains the world, the design, its last revision when available and the tools to edit it offline.
 

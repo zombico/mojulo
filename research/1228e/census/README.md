@@ -42,7 +42,7 @@ Keep `create_character` and `update_character` responsible for editable identity
 | E05 | Stand, Star Platinum and MAHORAGA | [Preview a route](../../../world/GUIDANCE.md), check an earlier diagnosis and authorize one current step. Each turn or edit invalidates the previous execution request. |
 | E06 | Package tests, world tests and Engineering 01–04 | [Route verification](../VERIFICATION.md) through existing runners. Separate saved readings from new checks. Verify the Survey input clock through a paused Visit. |
 | E07 | Exports and recovery | [Check the next action](../../../world/EXPORTS.md) for definitions, public moments, Visits and private saves. Verify paired web and desktop targets before distribution. Engine assets carry no playable turn. |
-| E08 | Preservation and removal | Keep the Cascade, PCB integration and rendering research inputs shipped by the runtime. Trace build inputs and consumers before retiring copied files. |
+| E08 | Preservation and removal | [Trace the shipped inputs](../PRESERVATION.md) to their readers. Keep the installed task guide separate from development history and the renderer test hook. |
 | E09 | Installed candidate and adapters | Verify installation, recovery and available tools per host before the [1228f](../../../docs/4.0/1228f.md) handoff. |
 
 ## Rebuild the census

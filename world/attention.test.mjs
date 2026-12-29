@@ -3,6 +3,7 @@ import {mkdtempSync,rmSync} from 'node:fs'
 import {join} from 'node:path'
 import {tmpdir} from 'node:os'
 import {createWorld,openWorld,ferryWorld,constitute,wharfWorld} from './index.mjs'
+import {attentionSummary} from './attention.mjs'
 import {checkpoint} from './host.mjs'
 import {importWorld} from './restore.mjs'
 const root=mkdtempSync(join(tmpdir(),'attention-'))
@@ -17,6 +18,7 @@ const attend={op:'attend',who:'Iva'}
 const river=(w,op)=>w.act({op:'river',cmd:{op,to:'W',rev:w.current.local.rev}})
 try{
   const w=sample(),dir=join(root,'1')
+  assert.match(attentionSummary(plan(w)),/Observation budget · 0\/\d+ turns/)
   const stale=openWorld(dir)
   assert.equal(plan(w).question,'Flow')
   assert.equal(w.perspective('Ren').question,'Keeper')

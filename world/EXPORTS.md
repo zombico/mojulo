@@ -1,4 +1,4 @@
-# E07 · Exports and Recovery
+# Exports and recovery
 
 Choose the person who will receive the result and the action they need next. Run these examples with the installed `mojulo-world` command or substitute `node world/cli.mjs` in a checkout.
 
@@ -12,7 +12,7 @@ Choose the person who will receive the result and the action they need next. Run
 | Both publishers | `export --handoff release` | Web and desktop receive identical HTML from one read of the save. |
 | Owner | `export --private vault` | Private directory with the active databases and host credential. Keep it off public hosts. |
 
-## Continue an offer in another process
+## Transfer a duty between saves
 
 Use new destinations outside existing saves and deployment folders.
 

@@ -65,6 +65,10 @@ To check a multi-take screening and import its checkpoint, run `node world/perfo
 
 [Choose a recipient and a continuation](../../world/EXPORTS.md). The CLI, installed library and Westward Harbour share the target writer. Native and browser saves use one public field list. Run `node world/handoff.test.mjs` to check fresh credentials, backup isolation, independent returns and changed files.
 
+## E08 · Preservation and Removal
+
+[Check what crosses into the runtime](PRESERVATION.md). The installed guide, Studio and offline player explain the decisions in ordinary language. Run `node packages/world-runtime/preservation.test.mjs` to trace the archived inputs and exercise the guide against an extracted package.
+
 ## Run the checks
 
 From the repository root with Node 24 and Python 3, no package install required.

@@ -1,4 +1,6 @@
-# Mojulo World Runtime
+# Mojulo World Runtime · Maintainer reference
+
+The [installed guide](USAGE.md) is the package entry point. This checkout keeps the development history and earlier API notes.
 
 See [Exports and Recovery](world/EXPORTS.md) for web and Electron targets, inspecting a handoff and recovering a private world.
 

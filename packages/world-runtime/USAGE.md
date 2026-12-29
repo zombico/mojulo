@@ -1,0 +1,57 @@
+# Mojulo World Runtime
+
+Create a world, ask what a resident can do and carry the result into a browser or another application. You choose the names, rules and goals. A saved route is advice. Only a separate action can spend a turn.
+
+## Start in an empty project
+
+Use Node.js 24 or later with `node:sqlite`. Copy the local archive here and run the following commands. The mountain pass and harbour run with Node alone. The default Prime world also needs Python 3.12 with sqlite3 and Node on PATH. Set `PYTHON` to select the interpreter.
+
+```sh
+npm install --offline ./mojulo-world-runtime-4.0.0-alpha.52.tgz
+npx --no-install mojulo-world pass create pass
+npx --no-install mojulo-world pass guide Sanctuary 0 > route.json
+npx --no-install mojulo-world pass guide Sanctuary 20 route.json
+```
+
+The first `pass` names your save directory. The second selects Ember Pass. Iva needs five of her 24 turns to reach the sanctuary. The last command protects 20 turns, so it reports **hold**. Both checks leave Iva at turn zero.
+
+To take the first step of the original route, use its original reserve. Then ask what changed.
+
+```sh
+npx --no-install mojulo-world pass guide-step Sanctuary route.json 0
+npx --no-install mojulo-world pass guide Sanctuary 0 route.json
+npx --no-install mojulo-world pass export Play.html
+```
+
+Iva learned the signal from Ren. Four steps remain. Open your trusted Play.html offline and use **Save playable HTML** to keep further progress. The original directory stays at turn one.
+
+## Use the same save from code
+
+Save this as `read.mjs` beside the pass directory and run `node read.mjs`.
+
+```js
+import {openWorld} from '@mojulo/world-runtime'
+
+const world = openWorld('./pass')
+const plan = await world.guide('Sanctuary', {reserve: 2})
+console.log(world.current.tick, plan.status, plan.cost)
+```
+
+This prints `1 ready 4`. In an agent workflow, return the plan for review. On a separate request to act, call `await world.step('Sanctuary', plan.note, 2)`. If the save changes, request a new plan. Keep your own task names and decisions outside the note.
+
+| Goal | Where to start |
+| --- | --- |
+| Build a different world | Import `harbourWorld` and `createWorld`. Edit the definition returned by `harbourWorld()` before calling `createWorld('./port', definition)`. |
+| Change the rules later | Read `world.constitution`, edit that copy and use `world.edit(copy)`. The author revision changes without spending a turn. |
+| Inspect, preview or act | `world.look()` refreshes the observation. `world.preview(actions)` projects time. `world.act(action)` commits one accepted turn. See [route planning](world/GUIDANCE.md). |
+| Direct a scene | Choose a [character](world/CHARACTERS.md), record a [performance](world/PERFORMANCES.md) or capture a [resident view](world/MANIFESTATIONS.md). |
+| Make and measure | Edit an [assembly](world/OBJECTS.md), export a drawing or print plate, or compare [instrument readings](world/INSTRUMENTS.md). |
+| Share or resume | Choose a [game save](world/GAMES.md), a [browser player](world/browser/README.md) or a [web, desktop or private handoff](world/EXPORTS.md). |
+
+## Keep progress and private data separate
+
+Run `npx --no-install mojulo-world --help` for commands. In records, `tick` counts completed turns, `revision` tracks author edits and world `gas` counts remaining turns. A rendering budget affects detail independently of these values.
+
+Use one writer per local save. Never open an untrusted directory as a save. Back up the entire idle directory including hidden files, or use `export --private` to a new private location. Keep a matching runtime with older saves, especially Bellwater, which checks its model identity. Older database versions 0 and 1 support play without rule edits. New saves use version 2.
+
+Public checkpoints and playable pages can include names, observations and history. Review them before sharing. Keep private backups and host credentials off public sites. See LICENSE, NOTICE and the [geometry library licence](docs/4.0/world-engine/geometry/fixtures/base/LICENSE).

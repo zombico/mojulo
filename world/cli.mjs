@@ -53,7 +53,7 @@ mojulo-world --studio NAME COMMAND    Open a named Studio save in the active MOJ
   edit FILE.json [REVISION]         Replace definition or apply an edited inspection
   execute FILE.json                 Run one action, or {tick,revision,action}
   view NEW.json [LENS.json]         Save a resident view with optional focus, angle, pitch and sun
-  render NEW.png [VIEW.json|-] [full|GAS] [0|4|16|64]   One resident pass, current or saved lens
+  render NEW.png [VIEW.json|-] [full|DETAIL_BUDGET] [0|4|16|64]   One resident pass, current or saved lens
   render NEW.svg [EXIT] [ANGLE] [eyes|map] [PITCH]     Capture a view without spending a turn
   export NEW.json                   Reusable definition without progress
   export NEW.html                   Playable offline file with current progress

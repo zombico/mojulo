@@ -386,7 +386,7 @@ if(process.argv[3]==='performance'){
   assert.deepEqual(checkpoint(back),readCheckpoint(saved))
   pilot.act({op:'pilot'})
   assert.equal(pilot.current.local.guidedSteps,2)
-  assert.deepEqual((await play(exportHTML(back))).nodes.time.textContent,'TURN 4 / 20 GAS')
+  assert.deepEqual((await play(exportHTML(back))).nodes.time.textContent,'TURN 4 / 20 TURNS LEFT')
   console.log('PASS guidance, collision and rollback')
   console.log('PASS Bellwater and pilot')
 }else throw Error('Unknown standalone test story')

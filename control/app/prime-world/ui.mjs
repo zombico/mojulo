@@ -65,7 +65,7 @@ ${workshop}
 <aside><h2 id="where"></h2>${characterFields}<details id="objects" hidden><summary>Objects</summary>
 <p id="objectInfo"></p><button id="addBench">Place Tide Bench</button>
 <button id="objectCopy">Save editable workshop HTML</button>
-</details><div id="facts"></div><details id="forecast" hidden><summary>Zawarudo · preview next turn</summary><pre id="future"></pre></details><pre id="commons" hidden style="font:15px/1.55 system-ui;white-space:pre-wrap;background:#e3efe9;color:#173c35;padding:14px;border-radius:8px"></pre><pre id="attention" hidden style="font:14px/1.6 system-ui;white-space:pre-wrap"></pre><section id="bodyPanel" hidden><h3>Body and training</h3><pre id="bodyText" style="font:14px/1.6 system-ui;white-space:pre-wrap"></pre></section><section id="evidence" hidden><h3>Evidence</h3><select id="group" aria-label="Group evidence"><option value="beliefs">Current beliefs</option><option value="question">By question</option><option value="witness">By original witness</option></select>
+</details><div id="facts"></div><details id="forecast" hidden><summary>Preview next turn</summary><pre id="future"></pre></details><pre id="commons" hidden style="font:15px/1.55 system-ui;white-space:pre-wrap;background:#e3efe9;color:#173c35;padding:14px;border-radius:8px"></pre><pre id="attention" hidden style="font:14px/1.6 system-ui;white-space:pre-wrap"></pre><section id="bodyPanel" hidden><h3>Body and training</h3><pre id="bodyText" style="font:14px/1.6 system-ui;white-space:pre-wrap"></pre></section><section id="evidence" hidden><h3>Evidence</h3><select id="group" aria-label="Group evidence"><option value="beliefs">Current beliefs</option><option value="question">By question</option><option value="witness">By original witness</option></select>
 <pre id="notes" style="white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.6 system-ui"></pre></section>${guideFields}<h3>Actions</h3><div id="actions"></div>
 <h3>Last consequence</h3><div id="effects"></div></aside></div>
 <details id="editor"><summary>Inspect and edit constitution</summary>
@@ -180,7 +180,7 @@ function draw(data){
   else cancelViewport()
   $('frame').alt=c.resident+' at '+s.at+' · '+exits.map(e=>e.to+' '+(e.blocked||'passable')).join(', ')
   $('where').textContent=showCharacter(s)+' at '+s.at
-  $('status').textContent=ref+'  /  Revision '+revision+'  /  Turn '+s.tick+'  /  '+s.gas+' gas'
+  $('status').textContent=ref+'  /  Revision '+revision+'  /  Turn '+s.tick+'  /  '+s.gas+' turns left'
   $('facts').textContent='Nearby · '+(c.nearby.join(', ')||'No one')+'\nSkills · '+(c.skills.join(', ')||'None yet')
   if(c.space)$('facts').textContent+='\n'+spatialSummary(c.space).join('\n')
   $('actions').replaceChildren()

@@ -19,7 +19,7 @@ export const guideFields=`<details id="direction" open><summary>Route guide</sum
 <label>Reserve<input id="reserve" type="number" min="0" max="24" value="0" title="Turns to keep after arrival"></label></div>
 <div class="row"><button id="findRoute">Find route</button><button id="checkNote">Check note</button>
 <input type="file" hidden accept=".json" id="noteFile"></div>
-<div id="bearing" hidden aria-live="polite"><small>STAR PLATINUM</small>
+<div id="bearing" hidden aria-live="polite"><small>Suggested route</small>
 <p id="routePrice"></p><p id="obstacles"></p><ol id="routeSteps"></ol>
 <p id="recheck" hidden></p>
 <div class="row"><button class="primary" id="takeStep">Take one step</button><button id="saveNote">Save note</button></div></div>
@@ -73,7 +73,7 @@ export function routeGuide(el,run,session,redraw,save){
     if(adaptation){
       const words={unrelated:'New starting point',confirmed:'Previous route verified',blocked:'Previous route blocked',
         shortened:'Remaining steps verified',hold:'Reserve protected',empty:'No earlier steps',superseded:'Shorter route found'}
-      memory.textContent='MAHORAGA · '+words[adaptation.result]+
+      memory.textContent=words[adaptation.result]+
         (adaptation.reason?' · '+adaptation.reason:'')+
         (adaptation.changes.includes('revision')?' · Author revision changed':'')
     }

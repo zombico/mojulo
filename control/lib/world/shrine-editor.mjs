@@ -1,6 +1,6 @@
 // Both hosts edit the same seed. Only the host's Apply command commits.
 export const shrineFields=`<div id="shrineFields" hidden>
-<h3>Benevolent Shrine</h3>
+<h3>Edit the layout</h3>
 <div class="row" id="harbourFields">
 <label>Water <select id="shore-water"><option value="inlet">Inlet</option><option value="channel">Channel</option></select></label>
 <label>Deck <select id="shore-material"><option value="cedar">Cedar</option><option value="stone">Stone</option></select></label>

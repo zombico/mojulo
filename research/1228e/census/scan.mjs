@@ -7,6 +7,7 @@ import {tmpdir} from 'node:os'
 import {join,posix,resolve} from 'node:path'
 import {fileURLToPath} from 'node:url'
 import {render} from './view.mjs'
+import {entries as runtimeEntries} from '../../../packages/world-runtime/preservation.mjs'
 import {areas} from './areas.mjs'
 
 const here = fileURLToPath(new URL('.',import.meta.url))
@@ -90,7 +91,7 @@ function group(path) {
 function inventory(entries,pack) {
   const byPath = new Map(entries.map(e=>[e.path,e]))
   const dest = {core:pack.coreFiles.map(p=>'control/'+p),runtime:pack.worldFiles.map(p=>
-    ['package.json','index.mjs','README.md'].includes(p)?'packages/world-runtime/'+(p==='package.json'?'package.template.json':p):p),
+    Object.hasOwn(runtimeEntries,p)?'packages/world-runtime/'+runtimeEntries[p]:p),
     browser:pack.browser}
   const generated = {}
   for (const [target,paths] of Object.entries(dest)) {

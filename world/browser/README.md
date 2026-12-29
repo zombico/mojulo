@@ -1,4 +1,4 @@
-# Prime World in the browser · Phase 24B
+# Prime World in the browser
 
 From the extracted folder containing index.html, run
 
@@ -36,7 +36,7 @@ Download checkpoint before clearing browser data or changing origins.
 Storage belongs to this browser profile and exact scheme, hostname and port.
 Private windows can lose saves on close. A checkpoint is a separate continuation.
 It contains public game progress and no SQLite files or host credentials.
-It can be edited and carries no authority. Phase 06F can resume it as a new native save.
+It can be edited and carries no authority. The installed runtime can resume it as a new native save.
 Copies evolve independently. There is no live synchronization or automatic merge.
 
 ## Embedding from the built static directory
@@ -51,8 +51,8 @@ Copies evolve independently. There is no live synchronization or automatic merge
 Use await for look(), act(), edit() and render(). Read current, constitution,
 revision and propagation directly. RGB rows begin with a zero filter byte.
 Each successful write replaces one localStorage value under a Web Lock.
-Stale sessions must look again. The browser shares turn, law, INDRA, Bifrost,
-RIVER, Earth, Sky and CPU raster code. Bellwater supports the installed private
+Stale sessions must look again. The browser shares the same rules for turns,
+updates, regional actions, visibility and CPU rendering as the installed runtime. Bellwater supports the installed private
 review and pilot using generated seed inputs and geometry. It does not run
 arbitrary Python programs or preserve private regional audit history.
 
@@ -64,7 +64,7 @@ With Node 24 from the repository root run
 Run `node world/browser/test.mjs` from source for Node/browser parity tests
 with the native runtime prerequisites installed.
 
-## Standalone HTML · Phase 06E
+## Standalone HTML
 
 The studio and the local browser player both offer **Save playable HTML**.
 The CLI equivalent is `mojulo-world SAVE export World.html`. Apply any
@@ -93,7 +93,7 @@ The JSON checkpoint download remains available for import into the hosted player
 Run `node world/browser/standalone.test.mjs` from source to execute the HTML's
 inline loader and blob modules under Node 24 with a DOM adapter and no network.
 
-## Returning to the studio · Phase 06F
+## Returning to the studio
 
 1. In standalone play, apply any draft edits. Choose **Save playable HTML**
    or **Download checkpoint**. The original HTML retains its original turn.
@@ -105,7 +105,7 @@ inline loader and blob modules under Node 24 with a DOM adapter and no network.
 The studio picker reads files up to 16 MiB as text and sends only the extracted
 checkpoint through the existing operator route (64 KiB request limit). It never
 executes the imported scripts. For larger checkpoints use the library or CLI.
-A standalone file from Phase 06E works too. Use a trusted player to open HTML.
+Use a trusted player to open HTML.
 
 An import creates a fresh native save with new host credentials. The public
 snapshot must survive validation, regional reconstruction and read-back before
@@ -116,17 +116,17 @@ next action. An import cannot authenticate past play. Private history, individua
 guided-step labels, camera position and transient projection traces are absent
 from the portable format. There is no automatic reconciliation with a source save.
 
-## Phase 07 · Living settlement
+## Living settlement
 
 Create a Living settlement or open its standalone file. Compare Wait and
-Start Kiln under Zawarudo. Start the kiln, walk to Kilnhouse, learn glazing
+Start Kiln under **Preview next turn**. Start the kiln, walk to Kilnhouse, learn glazing
 and walk back to Quay. At dusk Bea takes the watch. Check the Market signal
 and wait until dawn to see Ren return. The kiln counts Sun pulses and the
 bench counts active kiln pulses. An inactive clock holds its count.
 Opening previews, rotating and inspecting the constitution spend no turns.
 Save playable HTML to carry the local clocks and current turn into the studio.
 
-## Phase 08 · River school
+## River school
 
 Create River school. Have Ren observe Flow, teach Iva and let Iva teach Bea.
 Turn the water west. Check Current beliefs before asking Iva to observe again.
@@ -135,7 +135,7 @@ requires Bea to believe the water is west. Compare By question and By original
 witness. The old lesson is still there. Export playable HTML to continue the
 same history elsewhere. The inspector shows the operator all records.
 
-## Phase 09 · Wharf
+## Wharf
 
 Choose Wharf, learn signals from Ren and review the screen at B. Walk to V.
 Try Short, OneHand and Full. Compare the measured reach and the pilot button.
@@ -149,7 +149,7 @@ Create Ferry watch and choose **Let Iva decide**. Her plan changes from
 investigating Flow to walking East. Turn the water west and offer to W,
 then let her decide again. Her second reading opens West. Ren independently
 values Keeper. Save the HTML and import it to resume with the remaining
-budget, evidence and KAR history. The Studio and standalone pages are
+budget, evidence and observation costs. The Studio and standalone pages are
 operator views. Use `w.perspective('Iva')` for just Iva's plan.
 
 ## Mill commons

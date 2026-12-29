@@ -1,5 +1,6 @@
 // Run ONLY on a disposable archive, after npm ci in control/. The registry and
 // plugin manifests in the source tree continue to describe the published stable release.
+import {entries} from '../world-runtime/preservation.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
 import {fileURLToPath} from 'node:url'
@@ -23,7 +24,7 @@ update('control/ui-package/package.json', p=>{
   p.engines.node='>=24'
   p.dependencies.mojulo=version
 })
-const readme=path.join(root,'packages/world-runtime/README.md')
+const readme=path.join(root,'packages/world-runtime',entries['README.md'])
 fs.writeFileSync(readme,fs.readFileSync(readme,'utf8').replace(/mojulo-world-runtime-4\.0\.0-[\w.]+\.tgz/g,'mojulo-world-runtime-'+version+'.tgz'))
 console.log('Staged matching Mojulo core, dashboard and runtime',version)
 // Package readers should see the candidate's instructions and version first.
