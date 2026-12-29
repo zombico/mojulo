@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Moonseed · The paper lantern</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;color:#fff4df;background:radial-gradient(ellipse at 27% 10%,#392236 0%,transparent 59%),#100f1e;font:15px/1.5 system-ui,sans-serif}
+main{width:min(94%,1370px);margin:auto;padding:30px 0}header,.line,.controls,.tabs{display:flex;justify-content:space-between;align-items:center;gap:10px}
+header{margin-bottom:20px;align-items:end}h1,h2{font:normal 50px/1.1 Georgia,serif;letter-spacing:-.034em;margin:7px 0 0}h2{font-size:34px}
+small,output,time,.name{font:12px/1.45 ui-monospace,monospace;color:#ffce94;letter-spacing:.09em;text-transform:uppercase}
+p{color:#d8cada;margin:8px 0 14px;font-size:14px}header p{max-width:410px;margin:0}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 312px;gap:20px}
+canvas{display:block;width:100%;height:auto;border-radius:10px;box-shadow:0 0 0 1px #ffffff14}
+aside{padding:21px 19px;border:1px solid #ffefcc21;background:#ffffff04;border-radius:10px}
+button{color:inherit;background:#ffffff06;font:inherit;cursor:pointer;padding:8px 12px;border:1px solid #f4dfce30;border-radius:6px;transition:background .16s}
+button:hover{background:#ffffff15}button:focus-visible,input:focus-visible{outline:2px solid #9eefff}
+button[aria-pressed=true],#play{background:#ffdbab;color:#241629;border-color:transparent}
+.tabs button{flex:1;padding:7px;font-size:14px}.tabs{gap:5px}
+hr{border:0;border-top:1px solid #ffefcc22;margin:20px 0}input{accent-color:#ffcc93;cursor:pointer;margin:0;min-width:0}
+#clock{flex:1}#play{min-width:86px}.controls{margin:16px 0;gap:15px}#limit{width:100%;margin:10px 0 6px}
+.line{margin:6px 0}.quiet{color:#bbaebf;font-size:12px}.cyan{color:#8fe7ff}#boat{min-height:45px}
+#chart{width:100%;display:block}b{font-weight:500}.numbers{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:12px}
+.numbers b{display:block;font:25px Georgia,serif}.numbers span{font-size:12px;color:#bfb4c7}
+details{border-top:1px solid #ffefcc22;margin-top:16px;padding:15px 0}summary{cursor:pointer;color:#ffce94}details p{max-width:850px}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}aside{display:grid;grid-template-columns:1fr 1fr;gap:24px}aside hr{display:none}header{display:block}header p{margin-top:10px;max-width:580px}}
+@media(max-width:560px){h1{font-size:37px}header{margin-bottom:14px}main{padding-top:18px}.grid{gap:0}aside{grid-template-columns:1fr;padding:14px;gap:14px}.controls{gap:9px}time{font-size:11px}#play{min-width:67px;padding:7px}h2{font-size:28px}#boat{min-height:0}.line{margin:3px 0}}
+</style></head><body><main>
+<header><div><small>Moonseed &nbsp; / &nbsp; Coalescence 04</small><h1>The paper lantern</h1></div>
+<p>Wake as many flowers as possible by moonset. Let the lantern cross only if the water stays within its limit at all 17 marks.</p></header>
+<div class="grid"><section>
+<canvas id="scene" width="1440" height="890" aria-label="Moonlit pond with a paper lantern crossing the ripples"></canvas>
+<div class="controls"><button id="play">Play</button><input id="clock" type="range" min="0" max="4.12" step=".001" value="2.68" aria-label="Pond time"><time id="time"></time></div>
+</section><aside>
+<section><small>Lantern tolerance</small>
+<div class="line"><span>Maximum wave height</span><output id="limitText"></output></div>
+<input id="limit" type="range" min="0" max="100" step="1" value="50" aria-label="Water tolerance in millimetres">
+<div class="tabs" id="presets"><button data-n="2">2</button><button data-n="20">20</button><button data-n="35">35</button><button data-n="50">50</button><button data-n="90">90</button></div>
+<div aria-live="polite"><h2 id="choice"></h2><p id="boat"></p></div>
+<svg id="chart" viewBox="0 0 272 84" role="img" aria-label="Absolute wave heights at the crossing marks"></svg>
+<div class="line quiet"><span id="status"></span><span id="peak" class="cyan"></span></div>
+</section><hr><section>
+<small>Choose a participant</small>
+<div class="line quiet"><span>The Third Wish</span><span>Consolidated</span></div>
+<div class="tabs" id="people"><button>K</button><button>R</button><button style="margin-right:12px">T</button><button>M</button><button>S</button><button>V</button></div>
+<div class="numbers"><div><b id="bytes"></b><span>New source bytes</span></div><div><b id="reads"></b><span>Trial water readings</span></div></div>
+<p id="method" class="quiet"></p>
+</section></aside></div>
+<details><summary>What changed between the two worlds?</summary>
+<p>The earlier pond can propagate a wave, wake a flower and choose a planting. The consolidated pond also remembers when every flower can wake and can reveal a chosen moment without solving the relay again. Both groups got the same new wish, 1,024 bytes of code, eight shell calls and at most one relay solve per possible planting.</p>
+<p>Six independent submissions passed all 168 cases each. S used the consolidated garden. The other five used the underlying relay and wave. M and S tried earlier launches first. When the judge supplied the same departure times in chronological order, every solution needed 2,574 water readings across the trial.</p>
+<p>This viewer runs the selected submission with the same painter for everyone. The figures below the participant buttons describe the original 168 cases. The three possible departures here are 1.0, 1.6 and 2.2 seconds. Moonset is at 4 seconds. A crossing may finish later. Success means passing every marked check, with no guarantee between marks.</p>
+</details>
+</main><script type="module">/*APP*/</script></body></html>

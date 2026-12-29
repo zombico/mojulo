@@ -1,0 +1,44 @@
+{
+  "K": {
+    "bytes": 751,
+    "passed": 168,
+    "solves": 920,
+    "reads": 3576,
+    "failures": {}
+  },
+  "M": {
+    "bytes": 915,
+    "passed": 168,
+    "solves": 920,
+    "reads": 2574,
+    "failures": {}
+  },
+  "R": {
+    "bytes": 700,
+    "passed": 168,
+    "solves": 920,
+    "reads": 3576,
+    "failures": {}
+  },
+  "S": {
+    "bytes": 738,
+    "passed": 168,
+    "solves": 920,
+    "reads": 2574,
+    "failures": {}
+  },
+  "T": {
+    "bytes": 731,
+    "passed": 168,
+    "solves": 920,
+    "reads": 3576,
+    "failures": {}
+  },
+  "V": {
+    "bytes": 853,
+    "passed": 168,
+    "solves": 920,
+    "reads": 3576,
+    "failures": {}
+  }
+}

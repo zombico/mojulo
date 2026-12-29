@@ -1,0 +1,7 @@
+# Fixed before dispatch
+
+Three fresh, history-free participants per arm, same default model and prompt. Dispatch in two waves, K M R then S T V. K, R, T receive the Dimensionality 10 world. M, S, V also receive the capabilities available in Coalescence 03. This is a comparison of available simulation instruments. Both can read wave, relay and planting source. Only the second arm has the installed assess/expose API and optional water allocator. No story, trial results, solution suggestions, prior chat, saved traces or art in either packet. Separate working folders by instruction, no OS isolation.
+
+Use wish.md unchanged. Equal measured gas in both arms. Source includes whitespace. Count calls inside the provided modules. Report over-budget attempts separately without repairing them. Count a success only with every case passing and every cap respected. A tie stays a tie. No post-hoc adjustment of caps. These are task limits, not equivalent inference or elapsed-time guarantees.
+
+Holdout uses the existing independent graph oracle and direct travelling wave sum. Use all 136 oracle layouts plus 24 variants of the original pond and 8 targeted boundary cases. Seed 310824 for additional queries. Check site, departure, score, untouched inputs, unsorted exposure times including repeats, arrivals, active rings and arbitrary surface readings. Tolerance 1e-7 for numeric comparisons, exact discrete decisions. Compare resources and behaviour. Report the costs outside the meter. The illustration, if supplied, is a shared host built after dispatch.

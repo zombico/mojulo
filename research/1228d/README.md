@@ -8,6 +8,8 @@ A fresh checkout can answer a new wish in Moonseed, restore a Rock Hydra dischar
 
 [Coalescence 03 · A second light](coalescence-03/README.md) carries that choice into the Virtual GPU. Add `--gpu` to compare the original water, selective reuse and new light in the same pond.
 
+[Coalescence 04 · The Unanticipated Wish](coalescence-04/README.md) compares six fresh participants in two versions of Moonseed. Run the separate lantern build there to try any submission.
+
 ## Start here
 
 Run from the repository root with Node 24. No package installation is needed.
