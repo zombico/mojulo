@@ -12,6 +12,8 @@ A fresh checkout can answer a new wish in Moonseed, restore a Rock Hydra dischar
 
 [Harmony 01 · The Indra of Form](harmony-01/README.md) uses the playable WebGPU Survey to compare a ship-only upgrade with the same additional geometry shared across the ship, yard and cockpit. The separate builder includes three inspection cameras and an art switch.
 
+[Harmony 02 · The Highest Rung](harmony-02/README.md) gives three fresh artists the same geometry allowance for the loose stone and quarry walls. Toggle the chosen treatment with G in the WebGPU Survey and inspect it from the cockpit.
+
 ## Start here
 
 Run from the repository root with Node 24. No package installation is needed.
