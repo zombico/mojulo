@@ -73,7 +73,9 @@ export { getServerVersion };
 // Budget ~230–260 words; paid once per session by every connecting agent.
 // Exported for the paradigm-coverage sweep in context.test.js (every PARADIGMS
 // member must be named here — the preamble is the first orientation surface).
-export const SERVER_INSTRUCTIONS = `Mojulo is a **3D compiler for agents** on the operator's machine: a stateful MCP server over its own SQLite store. The agent makes things by conversation, and each one is a tiny deterministic recipe: the recipe is the source, renders are derived and regenerate on every read. The first-class user makes the whole thing here, end to end; Godot, Unity, Unreal, Blender and the slicer take the same recipe after, as a consequence.
+export const SERVER_INSTRUCTIONS = `Mojulo is a **3D creative studio for your agent**. Keep the editable recipe or world save with the result so the creator can return to it.
+
+**Continue work first.** For a resident, journey or saved game in Prime World, operators start with \`prime_world({op:"list"})\`. Check \`runtime.available\` before interpreting \`refs\`. Inspect the matching save with \`{op:"inspect",ref}\`. Use the current tick and revision for each action. If the goal is met, stop. For a design, find its recipe and revise it in place. If the kind is unclear, check both accessible lists before asking for a file. Create only when needed and authorized.
 
 What it makes, by what people do with it:
 - **Play**: games, composed by \`design_game\` from worlds, characters (\`create_character\`: heroes, creatures, animals), gear and sound. It plays in the browser or as a desktop app; a team's engine gets its levels and assets.
@@ -96,7 +98,7 @@ Tool descriptions self-route. When unsure, call \`forward_context()\`, a cheap r
 // names its entry tool and its steps), so this says only what the skills do not: what mojulo is, that the skills route
 // with forward_context behind them, the rules every call keeps, and the secrets rule. The voice registers are not in
 // that build. Paid once per session; kept under a third of SERVER_INSTRUCTIONS (plugin-profile.test.js).
-export const PLUGIN_PROFILE_INSTRUCTIONS = `Mojulo is a **3D creative studio** on this machine: characters, objects, worlds, buildings, games, diagrams, scores and sound effects, each kept as a small deterministic recipe (the recipe is the source; renders regenerate on every read), played in the browser, printed as STL or 3MF, or handed to Godot, Unity, Unreal or Blender.
+export const PLUGIN_PROFILE_INSTRUCTIONS = `Mojulo is a **3D creative studio for your agent**. For play progress, operators use \`prime_world({op:"list"})\`. Check runtime availability, inspect the saved visit and use its current tick and revision. Stop if done. Recipes are separate.
 
 Existing game book + visual reference? Start with get_catalyst({id:"game-studio",stage:"reference"}).
 
@@ -131,12 +133,14 @@ export function cliInstructionsAddendum({ hostIds, cmd = 'mojulo' } = {}) {
   const ids = (hostIds || []).join(' / ');
   return `
 
-**You are on the CLI, not an MCP session.** Every body mojulo returns — this one, \`forward_context\`, a pack unveil, a vocab card — is written in MCP call grammar. Read it as shell:
+**CLI.** Translate MCP calls to shell commands.
   \`tool({ a: 1 })\`                          → \`${cmd} call tool --json '{"a":1}'\`   (or \`--a 1\` for a top-level property)
   \`pack_x({ tool: 'name', args: { … } })\`  → \`${cmd} pack_x name --json '{…}'\`
   \`pack_x({ manual: … })\` (any pack-level args) → \`${cmd} pack_x --json '{"manual":["a","b"]}'\`   (or \`--manual a,b\`)
   \`pack_x()\` (open a pack)                 → \`${cmd} pack_x\`
-\`${cmd} help <tool>\` shows the schema. If the entry tool is clear, go straight to its help. Otherwise use \`${cmd} call forward_context\` to choose. For an existing project without a ref, try \`${cmd} script recipes --list\` first (titles and refs, --offset N for nextOffset). If absent, ask for the recipe or checkpoint. There is no \`initialize\` here, so mojulo cannot see which host you are: set \`MOJULO_HOST=<profile>\` (${ids}) so export results name this host's door, \`get_adapter\` returns its card and the session takes the host's traits as an MCP connection would, and \`MOJULO_SURFACE=box\` when you are in the host's own box rather than on the operator's machine. A result's images are written to files, named after its text: read them to see them. Each \`${cmd}\` invocation is a fresh process; long-poll tools need \`--timeout <ms>\`.`;
+\`${cmd} help <tool>\` shows the schema. If the entry tool is clear, go straight to its help. Otherwise use \`${cmd} call forward_context\` to choose. For saved play use \`${cmd} call prime_world --json '{"op":"list"}'\`. For designs use \`${cmd} script recipes --list\` (--offset N for nextOffset), then \`${cmd} script recipes --show REF\`. Inspect the manifest before \`update_sketch\`. An empty recipe list says nothing about world saves.
+
+Set \`MOJULO_HOST=<profile>\` (${ids}) for host-specific exports and \`get_adapter\` guidance. Set \`MOJULO_SURFACE=box\` inside the host's workspace. Open the reported image files to see them. Each \`${cmd}\` call starts a fresh process. Long polls need \`--timeout <ms>\`.`;
 }
 
 const registeredTools = new Map();

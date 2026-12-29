@@ -580,7 +580,7 @@ function buildCreativeToolsetMap(profile = pluginProfileActive()) {
 // shared spine so an agent that jumps straight here is never missing the
 // standing rules.
 
-const STUDIO_OPENER = `The **call grammar**, mojulo's routing index. A **3D compiler for agents**: one store of refs, and every thing it makes IS its seeded deterministic recipe — renders are derived, byte-identical per read. Things to **Play** (browser or desktop app), **Print** (STL / 3MF at true scale), **Read**, **Hear** and **Observe**; **Workflows** orchestrate the rest. Inputs are words, images (a photo you can see → \`reference_protocol\`) and model files (MODEL FILE). Six verbs compose everything below; match the ask to a FORM in the mint dispatch and call the tool on that row.`;
+const STUDIO_OPENER = `The **call grammar** is the routing index for this 3D creative studio. Operators use \`prime_world({op:"list"})\` for saved play. Inspect the matching save. Designs use recipe refs. **Play**, **Print**, **Read**, **Hear**, **Observe** and **Workflows**. For photos use \`reference_protocol\`. For files see MODEL FILE.`;
 
 const STUDIO_ROUTING_INDEX = `## Routing index — the call grammar
 

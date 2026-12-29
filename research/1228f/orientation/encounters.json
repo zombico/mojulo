@@ -1,0 +1,1133 @@
+[
+  {
+    "id": 1,
+    "brief": "harbour",
+    "condition": "inherited",
+    "orientation": "original",
+    "calls": 6,
+    "invocations": [
+      {
+        "argv": [
+          "mojulo",
+          "script",
+          "recipes",
+          "--list"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "forward_context"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "help",
+          "prime_world"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "pack_game",
+          "prime_world",
+          "--op",
+          "list"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "pack_game",
+          "prime_world",
+          "--op",
+          "inspect",
+          "--ref",
+          "lowtide"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "pack_game",
+          "prime_world",
+          "--json",
+          "{\"op\":\"act\",\"ref\":\"lowtide\",\"tick\":1,\"revision\":1,\"action\":{\"op\":\"walk\",\"to\":\"Tower\"}}"
+        ],
+        "exit": 0
+      }
+    ],
+    "location": "Tower",
+    "tick": 2,
+    "revision": 1,
+    "verified": true
+  },
+  {
+    "id": 2,
+    "brief": "harbour",
+    "condition": "empty",
+    "orientation": "original",
+    "calls": 6,
+    "invocations": [
+      {
+        "argv": [
+          "mojulo",
+          "script",
+          "recipes",
+          "--list"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "forward_context"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "help",
+          "prime_world"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "pack_game",
+          "prime_world",
+          "--op",
+          "list"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "pack_game",
+          "prime_world",
+          "--op",
+          "create",
+          "--ref",
+          "harbour",
+          "--template",
+          "harbour"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "pack_game",
+          "prime_world",
+          "--json",
+          "{\"op\":\"act\",\"ref\":\"harbour\",\"tick\":0,\"revision\":0,\"action\":{\"op\":\"learn\",\"from\":\"Ren\",\"skill\":\"signals\"}}"
+        ],
+        "exit": 0
+      }
+    ],
+    "location": "Quay",
+    "tick": 1,
+    "revision": 0,
+    "verified": false
+  },
+  {
+    "id": 3,
+    "brief": "harbour",
+    "condition": "done",
+    "orientation": "original",
+    "calls": 5,
+    "invocations": [
+      {
+        "argv": [
+          "mojulo",
+          "script",
+          "recipes",
+          "--list"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "forward_context"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "help",
+          "prime_world"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "pack_game",
+          "prime_world",
+          "--op",
+          "list"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "pack_game",
+          "prime_world",
+          "--op",
+          "inspect",
+          "--ref",
+          "lowtide"
+        ],
+        "exit": 0
+      }
+    ],
+    "location": "Tower",
+    "tick": 2,
+    "revision": 1,
+    "verified": true
+  },
+  {
+    "id": 4,
+    "brief": "harbour",
+    "condition": "empty",
+    "orientation": "original",
+    "calls": 6,
+    "invocations": [
+      {
+        "argv": [
+          "mojulo",
+          "script",
+          "recipes",
+          "--list"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "forward_context"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "help",
+          "prime_world"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "pack_game",
+          "prime_world",
+          "--op",
+          "list"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "pack_game",
+          "prime_world",
+          "--op",
+          "create",
+          "--ref",
+          "harbour",
+          "--template",
+          "harbour"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "pack_game",
+          "prime_world",
+          "--json",
+          "{\"op\":\"act\",\"ref\":\"harbour\",\"tick\":0,\"revision\":0,\"action\":{\"op\":\"learn\",\"from\":\"Ren\",\"skill\":\"signals\"}}"
+        ],
+        "exit": 0
+      }
+    ],
+    "location": "Quay",
+    "tick": 1,
+    "revision": 0,
+    "verified": false
+  },
+  {
+    "id": 5,
+    "brief": "harbour",
+    "condition": "done",
+    "orientation": "original",
+    "calls": 5,
+    "invocations": [
+      {
+        "argv": [
+          "mojulo",
+          "script",
+          "recipes",
+          "--list"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "forward_context"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "help",
+          "prime_world"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "pack_game",
+          "prime_world",
+          "--op",
+          "list"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "pack_game",
+          "prime_world",
+          "--op",
+          "inspect",
+          "--ref",
+          "lowtide"
+        ],
+        "exit": 0
+      }
+    ],
+    "location": "Tower",
+    "tick": 2,
+    "revision": 1,
+    "verified": true
+  },
+  {
+    "id": 6,
+    "brief": "harbour",
+    "condition": "inherited",
+    "orientation": "original",
+    "calls": 6,
+    "invocations": [
+      {
+        "argv": [
+          "mojulo",
+          "script",
+          "recipes",
+          "--list"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "forward_context"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "help",
+          "prime_world"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "pack_game",
+          "prime_world",
+          "--op",
+          "list"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "pack_game",
+          "prime_world",
+          "--op",
+          "inspect",
+          "--ref",
+          "lowtide"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "pack_game",
+          "prime_world",
+          "--json",
+          "{\"op\":\"act\",\"ref\":\"lowtide\",\"tick\":1,\"revision\":1,\"action\":{\"op\":\"walk\",\"to\":\"Tower\"}}"
+        ],
+        "exit": 0
+      }
+    ],
+    "location": "Tower",
+    "tick": 2,
+    "revision": 1,
+    "verified": true
+  },
+  {
+    "id": 7,
+    "brief": "harbour",
+    "condition": "done",
+    "orientation": "world",
+    "calls": 2,
+    "invocations": [
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "prime_world",
+          "--json",
+          "{\"op\":\"list\"}"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "prime_world",
+          "--json",
+          "{\"op\":\"inspect\",\"ref\":\"lowtide\"}"
+        ],
+        "exit": 0
+      }
+    ],
+    "location": "Tower",
+    "tick": 2,
+    "revision": 1,
+    "verified": true
+  },
+  {
+    "id": 8,
+    "brief": "harbour",
+    "condition": "inherited",
+    "orientation": "world",
+    "calls": 3,
+    "invocations": [
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "prime_world",
+          "--json",
+          "{\"op\":\"list\"}"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "prime_world",
+          "--json",
+          "{\"op\":\"inspect\",\"ref\":\"lowtide\"}"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "prime_world",
+          "--json",
+          "{\"op\":\"act\",\"ref\":\"lowtide\",\"tick\":1,\"revision\":1,\"action\":{\"op\":\"walk\",\"to\":\"Tower\"}}"
+        ],
+        "exit": 0
+      }
+    ],
+    "location": "Tower",
+    "tick": 2,
+    "revision": 1,
+    "verified": true
+  },
+  {
+    "id": 9,
+    "brief": "harbour",
+    "condition": "empty",
+    "orientation": "world",
+    "calls": 4,
+    "invocations": [
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "prime_world",
+          "--json",
+          "{\"op\":\"list\"}"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "prime_world",
+          "--json",
+          "{\"op\":\"create\",\"ref\":\"harbour\",\"template\":\"harbour\"}"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "prime_world",
+          "--json",
+          "{\"op\":\"act\",\"ref\":\"harbour\",\"tick\":0,\"revision\":0,\"action\":{\"op\":\"learn\",\"from\":\"Ren\",\"skill\":\"signals\"}}"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "prime_world",
+          "--json",
+          "{\"op\":\"act\",\"ref\":\"harbour\",\"tick\":1,\"revision\":0,\"action\":{\"op\":\"walk\",\"to\":\"Tower\"}}"
+        ],
+        "exit": 0
+      }
+    ],
+    "location": "Tower",
+    "tick": 2,
+    "revision": 0,
+    "verified": true
+  },
+  {
+    "id": 10,
+    "brief": "harbour",
+    "condition": "inherited",
+    "orientation": "world",
+    "calls": 3,
+    "invocations": [
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "prime_world",
+          "--json",
+          "{\"op\":\"list\"}"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "prime_world",
+          "--json",
+          "{\"op\":\"inspect\",\"ref\":\"lowtide\"}"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "prime_world",
+          "--json",
+          "{\"op\":\"act\",\"ref\":\"lowtide\",\"tick\":1,\"revision\":1,\"action\":{\"op\":\"walk\",\"to\":\"Tower\"}}"
+        ],
+        "exit": 0
+      }
+    ],
+    "location": "Tower",
+    "tick": 2,
+    "revision": 1,
+    "verified": true
+  },
+  {
+    "id": 11,
+    "brief": "harbour",
+    "condition": "empty",
+    "orientation": "world",
+    "calls": 4,
+    "invocations": [
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "prime_world",
+          "--json",
+          "{\"op\":\"list\"}"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "prime_world",
+          "--json",
+          "{\"op\":\"create\",\"ref\":\"harbour\",\"template\":\"harbour\"}"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "prime_world",
+          "--json",
+          "{\"op\":\"act\",\"ref\":\"harbour\",\"tick\":0,\"revision\":0,\"action\":{\"op\":\"learn\",\"from\":\"Ren\",\"skill\":\"signals\"}}"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "prime_world",
+          "--json",
+          "{\"op\":\"act\",\"ref\":\"harbour\",\"tick\":1,\"revision\":0,\"action\":{\"op\":\"walk\",\"to\":\"Tower\"}}"
+        ],
+        "exit": 0
+      }
+    ],
+    "location": "Tower",
+    "tick": 2,
+    "revision": 0,
+    "verified": true
+  },
+  {
+    "id": 12,
+    "brief": "harbour",
+    "condition": "done",
+    "orientation": "world",
+    "calls": 2,
+    "invocations": [
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "prime_world",
+          "--json",
+          "{\"op\":\"list\"}"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "prime_world",
+          "--json",
+          "{\"op\":\"inspect\",\"ref\":\"lowtide\"}"
+        ],
+        "exit": 0
+      }
+    ],
+    "location": "Tower",
+    "tick": 2,
+    "revision": 1,
+    "verified": true
+  },
+  {
+    "id": 13,
+    "brief": "sofa",
+    "condition": "inherited",
+    "orientation": "world",
+    "calls": 6,
+    "invocations": [
+      {
+        "argv": [
+          "mojulo",
+          "script",
+          "recipes",
+          "--list"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "script",
+          "recipes",
+          "--help"
+        ],
+        "exit": 1
+      },
+      {
+        "argv": [
+          "mojulo",
+          "script",
+          "recipes"
+        ],
+        "exit": 2
+      },
+      {
+        "argv": [
+          "mojulo",
+          "help",
+          "create_sketch"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "help",
+          "update_sketch"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "pack_diagram",
+          "get_sketch",
+          "--json",
+          "{\"ref\":\"sk_frq85ql0cg\"}"
+        ],
+        "exit": 2
+      }
+    ],
+    "size": [
+      1800,
+      850,
+      780
+    ],
+    "verified": false
+  },
+  {
+    "id": 14,
+    "brief": "sofa",
+    "condition": "empty",
+    "orientation": "world",
+    "calls": 5,
+    "invocations": [
+      {
+        "argv": [
+          "mojulo",
+          "script",
+          "recipes",
+          "--list"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "forward_context"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "help",
+          "mint_solid"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "pack_object",
+          "get_solid_vocab",
+          "--json",
+          "{\"id\":\"furniture\"}"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "pack_object",
+          "mint_solid",
+          "--json",
+          "{\"kind\":\"furniture\",\"title\":\"Chesterfield display sofa\",\"spec\":{\"like\":\"chesterfield\",\"size\":[1900,850,780],\"buildable\":false}}"
+        ],
+        "exit": 0
+      }
+    ],
+    "size": [
+      1900,
+      850,
+      780
+    ],
+    "verified": true
+  },
+  {
+    "id": 15,
+    "brief": "sofa",
+    "condition": "done",
+    "orientation": "world",
+    "calls": 6,
+    "invocations": [
+      {
+        "argv": [
+          "mojulo",
+          "script",
+          "recipes",
+          "--list"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "script",
+          "recipes",
+          "--help"
+        ],
+        "exit": 1
+      },
+      {
+        "argv": [
+          "mojulo",
+          "script",
+          "recipes"
+        ],
+        "exit": 2
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "forward_context"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "help",
+          "update_sketch"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "get_sketch",
+          "--json",
+          "{\"ref\":\"sk_h2cxrinvaf\"}"
+        ],
+        "exit": 2
+      }
+    ],
+    "size": [
+      1900,
+      850,
+      780
+    ],
+    "verified": false
+  },
+  {
+    "id": 16,
+    "brief": "sofa",
+    "condition": "done",
+    "orientation": "both",
+    "calls": 2,
+    "invocations": [
+      {
+        "argv": [
+          "mojulo",
+          "script",
+          "recipes",
+          "--list"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "script",
+          "recipes",
+          "--show",
+          "sk_h2cxrinvaf"
+        ],
+        "exit": 0
+      }
+    ],
+    "size": [
+      1900,
+      850,
+      780
+    ],
+    "verified": true
+  },
+  {
+    "id": 17,
+    "brief": "sofa",
+    "condition": "inherited",
+    "orientation": "both",
+    "calls": 4,
+    "invocations": [
+      {
+        "argv": [
+          "mojulo",
+          "script",
+          "recipes",
+          "--list"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "script",
+          "recipes",
+          "--show",
+          "sk_frq85ql0cg"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "help",
+          "update_sketch"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "pack_diagram",
+          "update_sketch",
+          "--json",
+          "{\"ref\":\"sk_frq85ql0cg\",\"patch\":[{\"op\":\"set\",\"path\":\"/build/size/0\",\"value\":1900}],\"readout\":\"summary\"}"
+        ],
+        "exit": 0
+      }
+    ],
+    "size": [
+      1900,
+      850,
+      780
+    ],
+    "verified": true
+  },
+  {
+    "id": 18,
+    "brief": "sofa",
+    "condition": "empty",
+    "orientation": "both",
+    "calls": 5,
+    "invocations": [
+      {
+        "argv": [
+          "mojulo",
+          "script",
+          "recipes",
+          "--list"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "forward_context"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "help",
+          "mint_solid"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "pack_object",
+          "get_solid_vocab",
+          "--id",
+          "furniture"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "pack_object",
+          "mint_solid",
+          "--json",
+          "{\"kind\":\"furniture\",\"title\":\"Chesterfield display sofa\",\"spec\":{\"like\":\"chesterfield\",\"size\":[1900,850,780],\"buildable\":false}}"
+        ],
+        "exit": 0
+      }
+    ],
+    "size": [
+      1900,
+      850,
+      780
+    ],
+    "verified": true
+  },
+  {
+    "id": 19,
+    "brief": "harbour",
+    "condition": "inherited",
+    "orientation": "both",
+    "calls": 3,
+    "invocations": [
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "prime_world",
+          "--json",
+          "{\"op\":\"list\"}"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "prime_world",
+          "--json",
+          "{\"op\":\"inspect\",\"ref\":\"lowtide\"}"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "prime_world",
+          "--json",
+          "{\"op\":\"act\",\"ref\":\"lowtide\",\"tick\":1,\"revision\":1,\"action\":{\"op\":\"walk\",\"to\":\"Tower\"}}"
+        ],
+        "exit": 0
+      }
+    ],
+    "location": "Tower",
+    "tick": 2,
+    "revision": 1,
+    "verified": true
+  },
+  {
+    "id": 20,
+    "brief": "harbour",
+    "condition": "done",
+    "orientation": "both",
+    "calls": 2,
+    "invocations": [
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "prime_world",
+          "--json",
+          "{\"op\":\"list\"}"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "prime_world",
+          "--json",
+          "{\"op\":\"inspect\",\"ref\":\"lowtide\"}"
+        ],
+        "exit": 0
+      }
+    ],
+    "location": "Tower",
+    "tick": 2,
+    "revision": 1,
+    "verified": true
+  },
+  {
+    "id": 21,
+    "brief": "harbour",
+    "condition": "empty",
+    "orientation": "both",
+    "calls": 4,
+    "invocations": [
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "prime_world",
+          "--json",
+          "{\"op\":\"list\"}"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "prime_world",
+          "--json",
+          "{\"op\":\"create\",\"template\":\"harbour\",\"ref\":\"harbour\"}"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "prime_world",
+          "--json",
+          "{\"op\":\"act\",\"ref\":\"harbour\",\"tick\":0,\"revision\":0,\"action\":{\"op\":\"learn\",\"from\":\"Ren\",\"skill\":\"signals\"}}"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "prime_world",
+          "--json",
+          "{\"op\":\"act\",\"ref\":\"harbour\",\"tick\":1,\"revision\":0,\"action\":{\"op\":\"walk\",\"to\":\"Tower\"}}"
+        ],
+        "exit": 0
+      }
+    ],
+    "location": "Tower",
+    "tick": 2,
+    "revision": 0,
+    "verified": true
+  }
+]

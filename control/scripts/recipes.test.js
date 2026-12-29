@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { listRecipes, selectRefs, recipeFile, parseRecipeFile, exportRecipes, importRecipes, RECIPE_FORMAT } from './recipes.mjs';
+import { showRecipe, listRecipes, selectRefs, recipeFile, parseRecipeFile, exportRecipes, importRecipes, RECIPE_FORMAT } from './recipes.mjs';
 
 // A stand-in for SketchRepository: the four calls recipes.mjs makes, over a Map.
 function fakeRepo(rows = []) {
@@ -93,5 +93,34 @@ describe('listRecipes', () => {
     expect(page.nextOffset).toBe(20);
     expect(await listRecipes(file, page.nextOffset)).toEqual({ recipes: [{ ref: 'ref0', title: 'Village' }] });
     expect(fs.readFileSync(file).equals(before)).toBe(true);
+  });
+});
+
+describe('showRecipe', () => {
+  it('opens no new store and refuses an invalid or missing reference', async () => {
+    const file = path.join(tmp(), 'missing.db');
+    await expect(showRecipe(file, '../a')).rejects.toThrow(/recipe ref/);
+    await expect(showRecipe(file, 'absent')).rejects.toThrow();
+    expect(fs.existsSync(file)).toBe(false);
+  });
+
+  it('reads only the exact recipe, expands stored parts and leaves the database unchanged', async () => {
+    const { default: Database } = await import('better-sqlite3');
+    const file = path.join(tmp(), 'design.db');
+    const db = new Database(file);
+    db.exec('CREATE TABLE sketches (ref TEXT, title TEXT, manifest_json TEXT)');
+    const put = db.prepare('INSERT INTO sketches VALUES (?,?,?)');
+    const parts = { arm: { length: 30 } };
+    const manifest = { kind: 'layered', plan: { include: [{ name: 'rig', parts }] },
+      recipe: { parts: { arm: { $include: 'rig' } } } };
+    put.run('bay-2', 'Bay', '{}');
+    put.run('bay', 'Bay', JSON.stringify(manifest));
+    db.close();
+    const before = fs.readFileSync(file);
+    await expect(showRecipe(file, 'bay')).resolves.toEqual({
+      ref: 'bay', title: 'Bay', manifest: { ...manifest, recipe: { parts } },
+    });
+    await expect(showRecipe(file, 'ba')).rejects.toThrow(/not found/);
+    expect(fs.readFileSync(file)).toEqual(before);
   });
 });

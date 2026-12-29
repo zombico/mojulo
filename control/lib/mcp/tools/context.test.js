@@ -544,6 +544,8 @@ describe('TOOL_INDEX registry sweep — the golden-rule enforcer', () => {
 
 describe('creative toolsets (Ring 10 re-cut by FORM) — the partition + reader', () => {
   const RING10_TOOLS = [
+    // The game drawer also exposes named world saves to the operator.
+    'prime_world',
     'create_sketch', 'update_sketch', 'get_sketch_vocab', 'get_style_vocab', 'diff_sketches',
     'sketch_what_possible', 'create_cover',
     // create_character (3.1.0) — the Characters ring's door, its own form drawer

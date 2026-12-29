@@ -1,5 +1,7 @@
 # AGENTS.md
 
+For an installed 4.0 project, start with `mojulo orient` or the MCP instructions. [Find the existing work](research/1228f/orientation/README.md) before creating anything. Recipes and named world saves have separate lists.
+
 For 4.0 research, start with the [consolidated baseline](docs/4.0/MOJULO-4.md).
 
 For 1228b, [start a playable Survey project](research/1228b/README.md) with `node research/1228b/studio.mjs new ../my-survey` from the repository root. Run `node docs/4.0/check.mjs --1228b` on Node 24. No install is required. The published CLI remains separate.

@@ -7,6 +7,7 @@
  *
  * Usage (from control/; an install: npx mojulo script recipes):
  *   node scripts/recipes.mjs --list [--offset N]         newest first, refs and titles only
+ *   node scripts/recipes.mjs --show <ref>               inspect one editable manifest without exporting or migrating
  *   node scripts/recipes.mjs --out <dir> [--ref <ref>]…   write each sketch as <dir>/<ref>.json (all, or the refs named
  *                                                           and every ref they made: `<ref>-…`, a game's levels)
  *   node scripts/recipes.mjs --in <dir> [--replace]        mint each file's recipe under its own ref; one that already
@@ -124,17 +125,43 @@ export async function listRecipes(dbPath, offset = 0) {
   }
 }
 
+// Local operator CLI, like --list. Use the public manifest rather than the
+// compact storage representation. Never create an absent operator database.
+export async function showRecipe(dbPath, ref) {
+  if (typeof ref !== 'string' || !REF.test(ref)) throw new Error('Expected one recipe ref from --list');
+  const { default: Database } = await import('better-sqlite3');
+  const { unpackManifest } = await import('../lib/graph/sketch/manifest-store.js');
+  const db = new Database(dbPath, { readonly: true, fileMustExist: true });
+  try {
+    const row = db.prepare('SELECT ref, title, manifest_json FROM sketches WHERE ref = ?').get(ref);
+    if (!row) throw new Error('Recipe not found. Check --list in the active home.');
+    return { ref: row.ref, title: row.title, manifest: unpackManifest(JSON.parse(row.manifest_json)) };
+  } finally {
+    db.close();
+  }
+}
+
+const usage = 'Usage: recipes --list [--offset N]  |  recipes --show <ref>  |  recipes --out <dir> [--ref <ref>]…  |  recipes --in <dir> [--replace]';
+
 if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
-  const { values } = parseArgs({
+  const { values, tokens } = parseArgs({
+    tokens: true,
     options: {
+      help: { type: 'boolean', short: 'h' }, show: { type: 'string' },
       list: { type: 'boolean' }, offset: { type: 'string' },
       out: { type: 'string' }, in: { type: 'string' }, ref: { type: 'string', multiple: true }, replace: { type: 'boolean', default: false },
     },
   });
-  if ([values.list, values.out, values.in].filter(Boolean).length !== 1 ||
+  if (values.help && process.argv.length === 3) {
+    console.log(usage);
+    process.exit(0);
+  }
+  const showing = values.show !== undefined;
+  if (values.help || [values.list, showing, values.out, values.in].filter(Boolean).length !== 1 ||
+      (showing && (tokens.length !== 1 || !REF.test(values.show))) ||
       (values.list && (values.ref || values.replace || values.out !== undefined || values.in !== undefined)) ||
       (values.offset !== undefined && (!values.list || !/^[0-9]+$/.test(values.offset)))) {
-    process.stderr.write('Usage: recipes --list [--offset N]  |  recipes --out <dir> [--ref <ref>]…  |  recipes --in <dir> [--replace]\n');
+    process.stderr.write(usage + '\n');
     process.exit(2);
   }
   const { registerMojuloLoader } = await import('./register-loader.mjs');
@@ -144,8 +171,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.ar
   const { dbPath } = resolveMojuloPaths();
   process.chdir(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'));
   try {
-    if (values.list) {
-      const page = await listRecipes(dbPath, Number(values.offset ?? 0));
+    if (values.list || showing) {
+      const page = showing ? await showRecipe(dbPath, values.show) : await listRecipes(dbPath, Number(values.offset ?? 0));
       await new Promise(resolve => process.stdout.write(JSON.stringify(page) + '\n', resolve));
       process.exit(0);
     }
