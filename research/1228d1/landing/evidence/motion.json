@@ -1,0 +1,88 @@
+{
+  "width": 480,
+  "height": 270,
+  "hdr": true,
+  "staticTriangles": 69106,
+  "samples": [
+    {
+      "label": "Held",
+      "staticPasses": 0,
+      "instanceBytes": 0,
+      "differences": 0,
+      "max": 0
+    },
+    {
+      "label": "Release in progress",
+      "staticPasses": 0,
+      "instanceBytes": 145636,
+      "differences": 0,
+      "max": 0
+    },
+    {
+      "label": "Consequences only",
+      "staticPasses": 0,
+      "instanceBytes": 39072,
+      "differences": 0,
+      "max": 0
+    },
+    {
+      "label": "Petals",
+      "staticPasses": 0,
+      "instanceBytes": 198716,
+      "differences": 0,
+      "max": 0
+    },
+    {
+      "label": "Balcony",
+      "staticPasses": 2,
+      "instanceBytes": 0,
+      "differences": 0,
+      "max": 0
+    },
+    {
+      "label": "Grayscale",
+      "staticPasses": 0,
+      "instanceBytes": 0,
+      "differences": 0,
+      "max": 0
+    },
+    {
+      "label": "After contact",
+      "staticPasses": 2,
+      "instanceBytes": 519200,
+      "differences": 0,
+      "max": 0
+    },
+    {
+      "label": "Imported curves",
+      "staticPasses": 0,
+      "instanceBytes": 260840,
+      "differences": 0,
+      "max": 0
+    },
+    {
+      "label": "Carry off",
+      "staticPasses": 2,
+      "instanceBytes": 232360,
+      "differences": 0,
+      "max": 0
+    },
+    {
+      "label": "Carry on",
+      "staticPasses": 0,
+      "instanceBytes": 277588,
+      "differences": 0,
+      "max": 0
+    },
+    {
+      "label": "Remix",
+      "staticPasses": 2,
+      "instanceBytes": 143084,
+      "differences": 0,
+      "max": 0
+    }
+  ],
+  "validRoundTrip": true,
+  "invalidInputRetainedCast": true,
+  "engine": "158.0.8127.0"
+}

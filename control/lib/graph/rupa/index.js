@@ -162,3 +162,6 @@ export function loadAudit(breakables, { colliders = [], floor = 0, touch = 0.02 
   const loose = boxes.filter((b) => !held.has(b)).map((b) => b.id), crush = L.crush.map((b) => b.id), span = L.span.flat().map((b) => b.id);
   return { blocks: boxes.length, holds: !loose.length && !crush.length && !span.length, loose, crush, span };
 }
+
+// Opt-in vertical reactions and tipping in a single structural section.
+export { bearing } from './bearing.js';

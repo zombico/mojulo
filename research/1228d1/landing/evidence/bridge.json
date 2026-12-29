@@ -1,0 +1,63 @@
+{
+  "staticTriangles": 44664,
+  "frames": [
+    {
+      "commands": [],
+      "t": 1.21,
+      "diff": 0,
+      "triangles": 18618
+    },
+    {
+      "commands": [],
+      "t": 1.72,
+      "diff": 0,
+      "triangles": 17870
+    },
+    {
+      "commands": [],
+      "t": 2.23,
+      "diff": 0,
+      "triangles": 17870
+    },
+    {
+      "commands": [
+        "west"
+      ],
+      "t": 2.74,
+      "diff": 0,
+      "triangles": 15926
+    },
+    {
+      "commands": [
+        "shore",
+        "west"
+      ],
+      "t": 3.77,
+      "diff": 0,
+      "triangles": 15926
+    },
+    {
+      "commands": [
+        "west",
+        "east"
+      ],
+      "t": 4,
+      "diff": 0,
+      "triangles": 14730
+    },
+    {
+      "commands": [
+        "lock",
+        "shore",
+        "east"
+      ],
+      "t": 3,
+      "diff": 0,
+      "triangles": 17058
+    }
+  ],
+  "orbitRetained": true,
+  "orders": true,
+  "ballast": true,
+  "webgl": 0
+}

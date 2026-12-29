@@ -1,0 +1,1325 @@
+[
+  {
+    "format": "investigation/1",
+    "revision": "aphelion-receiver/1",
+    "source": "Aphelion.html 22c2e6dfdbdc07117ce39956fdb83425b4edf48174dbd1e6f056035c845b95fb / probe.py / frozen scene RGBA",
+    "frame": "616 x 546, time zero, 2.12 m from relay, sanded, post-tone, before film",
+    "units": {
+      "pixels": "masked samples",
+      "changed": "any 8-bit RGB difference",
+      "eight": "largest channel change >= 8",
+      "peak": "8-bit channel levels",
+      "mean": "mean absolute 8-bit RGB difference"
+    },
+    "assumptions": [
+      "Fixed camera per relay. No accumulation. Receiver excludes emissive rings and the floor.",
+      "Intervention changes only one local light RGB vector. Preserving component sum does not preserve perceived brightness.",
+      "Replays score captured buffers. Run probe.py for a fresh rendering."
+    ],
+    "prediction": "Activation changes the visible signal.",
+    "reference": {
+      "input": {
+        "relay": 0,
+        "phase": 2,
+        "surface": "signal",
+        "condition": "ready"
+      },
+      "result": {
+        "pixels": 6727,
+        "changed": 6727,
+        "eight": 6727,
+        "peak": 114,
+        "mean": 32.019
+      }
+    },
+    "trial": {
+      "input": {
+        "relay": 0,
+        "phase": 2,
+        "surface": "signal",
+        "condition": "linked"
+      },
+      "result": {
+        "pixels": 6727,
+        "changed": 6699,
+        "eight": 2861,
+        "peak": 15,
+        "mean": 4.789
+      }
+    }
+  },
+  {
+    "format": "investigation/1",
+    "revision": "aphelion-receiver/1",
+    "source": "Aphelion.html 22c2e6dfdbdc07117ce39956fdb83425b4edf48174dbd1e6f056035c845b95fb / probe.py / frozen scene RGBA",
+    "frame": "616 x 546, time zero, 2.12 m from relay, sanded, post-tone, before film",
+    "units": {
+      "pixels": "masked samples",
+      "changed": "any 8-bit RGB difference",
+      "eight": "largest channel change >= 8",
+      "peak": "8-bit channel levels",
+      "mean": "mean absolute 8-bit RGB difference"
+    },
+    "assumptions": [
+      "Fixed camera per relay. No accumulation. Receiver excludes emissive rings and the floor.",
+      "Intervention changes only one local light RGB vector. Preserving component sum does not preserve perceived brightness.",
+      "Replays score captured buffers. Run probe.py for a fresh rendering."
+    ],
+    "prediction": "Activation alone leaves the metal unchanged. Coupling the lamp should change it.",
+    "reference": {
+      "input": {
+        "relay": 0,
+        "phase": 2,
+        "surface": "body",
+        "condition": "ready"
+      },
+      "result": {
+        "pixels": 47774,
+        "changed": 0,
+        "eight": 0,
+        "peak": 0,
+        "mean": 0
+      }
+    },
+    "trial": {
+      "input": {
+        "relay": 0,
+        "phase": 2,
+        "surface": "body",
+        "condition": "linked"
+      },
+      "result": {
+        "pixels": 47774,
+        "changed": 45462,
+        "eight": 2858,
+        "peak": 23,
+        "mean": 2.555
+      }
+    }
+  },
+  {
+    "format": "investigation/1",
+    "revision": "aphelion-receiver/1",
+    "source": "Aphelion.html 22c2e6dfdbdc07117ce39956fdb83425b4edf48174dbd1e6f056035c845b95fb / probe.py / frozen scene RGBA",
+    "frame": "616 x 546, time zero, 2.12 m from relay, sanded, post-tone, before film",
+    "units": {
+      "pixels": "masked samples",
+      "changed": "any 8-bit RGB difference",
+      "eight": "largest channel change >= 8",
+      "peak": "8-bit channel levels",
+      "mean": "mean absolute 8-bit RGB difference"
+    },
+    "assumptions": [
+      "Fixed camera per relay. No accumulation. Receiver excludes emissive rings and the floor.",
+      "Intervention changes only one local light RGB vector. Preserving component sum does not preserve perceived brightness.",
+      "Replays score captured buffers. Run probe.py for a fresh rendering."
+    ],
+    "prediction": "Activation alone leaves the metal unchanged. Coupling the lamp should change it.",
+    "reference": {
+      "input": {
+        "relay": 0,
+        "phase": 2,
+        "surface": "cap",
+        "condition": "ready"
+      },
+      "result": {
+        "pixels": 11684,
+        "changed": 0,
+        "eight": 0,
+        "peak": 0,
+        "mean": 0
+      }
+    },
+    "trial": {
+      "input": {
+        "relay": 0,
+        "phase": 2,
+        "surface": "cap",
+        "condition": "linked"
+      },
+      "result": {
+        "pixels": 11684,
+        "changed": 11684,
+        "eight": 11430,
+        "peak": 17,
+        "mean": 7.294
+      }
+    }
+  },
+  {
+    "format": "investigation/1",
+    "revision": "aphelion-receiver/1",
+    "source": "Aphelion.html 22c2e6dfdbdc07117ce39956fdb83425b4edf48174dbd1e6f056035c845b95fb / probe.py / frozen scene RGBA",
+    "frame": "616 x 546, time zero, 2.12 m from relay, sanded, post-tone, before film",
+    "units": {
+      "pixels": "masked samples",
+      "changed": "any 8-bit RGB difference",
+      "eight": "largest channel change >= 8",
+      "peak": "8-bit channel levels",
+      "mean": "mean absolute 8-bit RGB difference"
+    },
+    "assumptions": [
+      "Fixed camera per relay. No accumulation. Receiver excludes emissive rings and the floor.",
+      "Intervention changes only one local light RGB vector. Preserving component sum does not preserve perceived brightness.",
+      "Replays score captured buffers. Run probe.py for a fresh rendering."
+    ],
+    "prediction": "Activation changes the visible signal.",
+    "reference": {
+      "input": {
+        "relay": 0,
+        "phase": 0,
+        "surface": "signal",
+        "condition": "ready"
+      },
+      "result": {
+        "pixels": 6727,
+        "changed": 6727,
+        "eight": 6727,
+        "peak": 113,
+        "mean": 31.583
+      }
+    },
+    "trial": {
+      "input": {
+        "relay": 0,
+        "phase": 0,
+        "surface": "signal",
+        "condition": "linked"
+      },
+      "result": {
+        "pixels": 6727,
+        "changed": 6696,
+        "eight": 2781,
+        "peak": 15,
+        "mean": 4.67
+      }
+    }
+  },
+  {
+    "format": "investigation/1",
+    "revision": "aphelion-receiver/1",
+    "source": "Aphelion.html 22c2e6dfdbdc07117ce39956fdb83425b4edf48174dbd1e6f056035c845b95fb / probe.py / frozen scene RGBA",
+    "frame": "616 x 546, time zero, 2.12 m from relay, sanded, post-tone, before film",
+    "units": {
+      "pixels": "masked samples",
+      "changed": "any 8-bit RGB difference",
+      "eight": "largest channel change >= 8",
+      "peak": "8-bit channel levels",
+      "mean": "mean absolute 8-bit RGB difference"
+    },
+    "assumptions": [
+      "Fixed camera per relay. No accumulation. Receiver excludes emissive rings and the floor.",
+      "Intervention changes only one local light RGB vector. Preserving component sum does not preserve perceived brightness.",
+      "Replays score captured buffers. Run probe.py for a fresh rendering."
+    ],
+    "prediction": "Activation alone leaves the metal unchanged. Coupling the lamp should change it.",
+    "reference": {
+      "input": {
+        "relay": 0,
+        "phase": 0,
+        "surface": "body",
+        "condition": "ready"
+      },
+      "result": {
+        "pixels": 47774,
+        "changed": 0,
+        "eight": 0,
+        "peak": 0,
+        "mean": 0
+      }
+    },
+    "trial": {
+      "input": {
+        "relay": 0,
+        "phase": 0,
+        "surface": "body",
+        "condition": "linked"
+      },
+      "result": {
+        "pixels": 47774,
+        "changed": 45017,
+        "eight": 2604,
+        "peak": 19,
+        "mean": 2.066
+      }
+    }
+  },
+  {
+    "format": "investigation/1",
+    "revision": "aphelion-receiver/1",
+    "source": "Aphelion.html 22c2e6dfdbdc07117ce39956fdb83425b4edf48174dbd1e6f056035c845b95fb / probe.py / frozen scene RGBA",
+    "frame": "616 x 546, time zero, 2.12 m from relay, sanded, post-tone, before film",
+    "units": {
+      "pixels": "masked samples",
+      "changed": "any 8-bit RGB difference",
+      "eight": "largest channel change >= 8",
+      "peak": "8-bit channel levels",
+      "mean": "mean absolute 8-bit RGB difference"
+    },
+    "assumptions": [
+      "Fixed camera per relay. No accumulation. Receiver excludes emissive rings and the floor.",
+      "Intervention changes only one local light RGB vector. Preserving component sum does not preserve perceived brightness.",
+      "Replays score captured buffers. Run probe.py for a fresh rendering."
+    ],
+    "prediction": "Activation alone leaves the metal unchanged. Coupling the lamp should change it.",
+    "reference": {
+      "input": {
+        "relay": 0,
+        "phase": 0,
+        "surface": "cap",
+        "condition": "ready"
+      },
+      "result": {
+        "pixels": 11684,
+        "changed": 0,
+        "eight": 0,
+        "peak": 0,
+        "mean": 0
+      }
+    },
+    "trial": {
+      "input": {
+        "relay": 0,
+        "phase": 0,
+        "surface": "cap",
+        "condition": "linked"
+      },
+      "result": {
+        "pixels": 11684,
+        "changed": 11684,
+        "eight": 1616,
+        "peak": 12,
+        "mean": 4.059
+      }
+    }
+  },
+  {
+    "format": "investigation/1",
+    "revision": "aphelion-receiver/1",
+    "source": "Aphelion.html 22c2e6dfdbdc07117ce39956fdb83425b4edf48174dbd1e6f056035c845b95fb / probe.py / frozen scene RGBA",
+    "frame": "616 x 546, time zero, 2.12 m from relay, sanded, post-tone, before film",
+    "units": {
+      "pixels": "masked samples",
+      "changed": "any 8-bit RGB difference",
+      "eight": "largest channel change >= 8",
+      "peak": "8-bit channel levels",
+      "mean": "mean absolute 8-bit RGB difference"
+    },
+    "assumptions": [
+      "Fixed camera per relay. No accumulation. Receiver excludes emissive rings and the floor.",
+      "Intervention changes only one local light RGB vector. Preserving component sum does not preserve perceived brightness.",
+      "Replays score captured buffers. Run probe.py for a fresh rendering."
+    ],
+    "prediction": "Activation changes the visible signal.",
+    "reference": {
+      "input": {
+        "relay": 0,
+        "phase": 1,
+        "surface": "signal",
+        "condition": "ready"
+      },
+      "result": {
+        "pixels": 6727,
+        "changed": 6727,
+        "eight": 6727,
+        "peak": 112,
+        "mean": 30.861
+      }
+    },
+    "trial": {
+      "input": {
+        "relay": 0,
+        "phase": 1,
+        "surface": "signal",
+        "condition": "linked"
+      },
+      "result": {
+        "pixels": 6727,
+        "changed": 6698,
+        "eight": 2638,
+        "peak": 14,
+        "mean": 4.602
+      }
+    }
+  },
+  {
+    "format": "investigation/1",
+    "revision": "aphelion-receiver/1",
+    "source": "Aphelion.html 22c2e6dfdbdc07117ce39956fdb83425b4edf48174dbd1e6f056035c845b95fb / probe.py / frozen scene RGBA",
+    "frame": "616 x 546, time zero, 2.12 m from relay, sanded, post-tone, before film",
+    "units": {
+      "pixels": "masked samples",
+      "changed": "any 8-bit RGB difference",
+      "eight": "largest channel change >= 8",
+      "peak": "8-bit channel levels",
+      "mean": "mean absolute 8-bit RGB difference"
+    },
+    "assumptions": [
+      "Fixed camera per relay. No accumulation. Receiver excludes emissive rings and the floor.",
+      "Intervention changes only one local light RGB vector. Preserving component sum does not preserve perceived brightness.",
+      "Replays score captured buffers. Run probe.py for a fresh rendering."
+    ],
+    "prediction": "Activation alone leaves the metal unchanged. Coupling the lamp should change it.",
+    "reference": {
+      "input": {
+        "relay": 0,
+        "phase": 1,
+        "surface": "body",
+        "condition": "ready"
+      },
+      "result": {
+        "pixels": 47774,
+        "changed": 0,
+        "eight": 0,
+        "peak": 0,
+        "mean": 0
+      }
+    },
+    "trial": {
+      "input": {
+        "relay": 0,
+        "phase": 1,
+        "surface": "body",
+        "condition": "linked"
+      },
+      "result": {
+        "pixels": 47774,
+        "changed": 44826,
+        "eight": 2566,
+        "peak": 19,
+        "mean": 1.764
+      }
+    }
+  },
+  {
+    "format": "investigation/1",
+    "revision": "aphelion-receiver/1",
+    "source": "Aphelion.html 22c2e6dfdbdc07117ce39956fdb83425b4edf48174dbd1e6f056035c845b95fb / probe.py / frozen scene RGBA",
+    "frame": "616 x 546, time zero, 2.12 m from relay, sanded, post-tone, before film",
+    "units": {
+      "pixels": "masked samples",
+      "changed": "any 8-bit RGB difference",
+      "eight": "largest channel change >= 8",
+      "peak": "8-bit channel levels",
+      "mean": "mean absolute 8-bit RGB difference"
+    },
+    "assumptions": [
+      "Fixed camera per relay. No accumulation. Receiver excludes emissive rings and the floor.",
+      "Intervention changes only one local light RGB vector. Preserving component sum does not preserve perceived brightness.",
+      "Replays score captured buffers. Run probe.py for a fresh rendering."
+    ],
+    "prediction": "Activation alone leaves the metal unchanged. Coupling the lamp should change it.",
+    "reference": {
+      "input": {
+        "relay": 0,
+        "phase": 1,
+        "surface": "cap",
+        "condition": "ready"
+      },
+      "result": {
+        "pixels": 11684,
+        "changed": 0,
+        "eight": 0,
+        "peak": 0,
+        "mean": 0
+      }
+    },
+    "trial": {
+      "input": {
+        "relay": 0,
+        "phase": 1,
+        "surface": "cap",
+        "condition": "linked"
+      },
+      "result": {
+        "pixels": 11684,
+        "changed": 11665,
+        "eight": 262,
+        "peak": 12,
+        "mean": 1.85
+      }
+    }
+  },
+  {
+    "format": "investigation/1",
+    "revision": "aphelion-receiver/1",
+    "source": "Aphelion.html 22c2e6dfdbdc07117ce39956fdb83425b4edf48174dbd1e6f056035c845b95fb / probe.py / frozen scene RGBA",
+    "frame": "616 x 546, time zero, 2.12 m from relay, sanded, post-tone, before film",
+    "units": {
+      "pixels": "masked samples",
+      "changed": "any 8-bit RGB difference",
+      "eight": "largest channel change >= 8",
+      "peak": "8-bit channel levels",
+      "mean": "mean absolute 8-bit RGB difference"
+    },
+    "assumptions": [
+      "Fixed camera per relay. No accumulation. Receiver excludes emissive rings and the floor.",
+      "Intervention changes only one local light RGB vector. Preserving component sum does not preserve perceived brightness.",
+      "Replays score captured buffers. Run probe.py for a fresh rendering."
+    ],
+    "prediction": "Activation changes the visible signal.",
+    "reference": {
+      "input": {
+        "relay": 1,
+        "phase": 2,
+        "surface": "signal",
+        "condition": "ready"
+      },
+      "result": {
+        "pixels": 6727,
+        "changed": 6727,
+        "eight": 6533,
+        "peak": 114,
+        "mean": 29.681
+      }
+    },
+    "trial": {
+      "input": {
+        "relay": 1,
+        "phase": 2,
+        "surface": "signal",
+        "condition": "linked"
+      },
+      "result": {
+        "pixels": 6727,
+        "changed": 6485,
+        "eight": 1745,
+        "peak": 14,
+        "mean": 3.649
+      }
+    }
+  },
+  {
+    "format": "investigation/1",
+    "revision": "aphelion-receiver/1",
+    "source": "Aphelion.html 22c2e6dfdbdc07117ce39956fdb83425b4edf48174dbd1e6f056035c845b95fb / probe.py / frozen scene RGBA",
+    "frame": "616 x 546, time zero, 2.12 m from relay, sanded, post-tone, before film",
+    "units": {
+      "pixels": "masked samples",
+      "changed": "any 8-bit RGB difference",
+      "eight": "largest channel change >= 8",
+      "peak": "8-bit channel levels",
+      "mean": "mean absolute 8-bit RGB difference"
+    },
+    "assumptions": [
+      "Fixed camera per relay. No accumulation. Receiver excludes emissive rings and the floor.",
+      "Intervention changes only one local light RGB vector. Preserving component sum does not preserve perceived brightness.",
+      "Replays score captured buffers. Run probe.py for a fresh rendering."
+    ],
+    "prediction": "Activation alone leaves the metal unchanged. Coupling the lamp should change it.",
+    "reference": {
+      "input": {
+        "relay": 1,
+        "phase": 2,
+        "surface": "body",
+        "condition": "ready"
+      },
+      "result": {
+        "pixels": 47776,
+        "changed": 0,
+        "eight": 0,
+        "peak": 0,
+        "mean": 0
+      }
+    },
+    "trial": {
+      "input": {
+        "relay": 1,
+        "phase": 2,
+        "surface": "body",
+        "condition": "linked"
+      },
+      "result": {
+        "pixels": 47776,
+        "changed": 45838,
+        "eight": 2978,
+        "peak": 21,
+        "mean": 2.581
+      }
+    }
+  },
+  {
+    "format": "investigation/1",
+    "revision": "aphelion-receiver/1",
+    "source": "Aphelion.html 22c2e6dfdbdc07117ce39956fdb83425b4edf48174dbd1e6f056035c845b95fb / probe.py / frozen scene RGBA",
+    "frame": "616 x 546, time zero, 2.12 m from relay, sanded, post-tone, before film",
+    "units": {
+      "pixels": "masked samples",
+      "changed": "any 8-bit RGB difference",
+      "eight": "largest channel change >= 8",
+      "peak": "8-bit channel levels",
+      "mean": "mean absolute 8-bit RGB difference"
+    },
+    "assumptions": [
+      "Fixed camera per relay. No accumulation. Receiver excludes emissive rings and the floor.",
+      "Intervention changes only one local light RGB vector. Preserving component sum does not preserve perceived brightness.",
+      "Replays score captured buffers. Run probe.py for a fresh rendering."
+    ],
+    "prediction": "Activation alone leaves the metal unchanged. Coupling the lamp should change it.",
+    "reference": {
+      "input": {
+        "relay": 1,
+        "phase": 2,
+        "surface": "cap",
+        "condition": "ready"
+      },
+      "result": {
+        "pixels": 11682,
+        "changed": 0,
+        "eight": 0,
+        "peak": 0,
+        "mean": 0
+      }
+    },
+    "trial": {
+      "input": {
+        "relay": 1,
+        "phase": 2,
+        "surface": "cap",
+        "condition": "linked"
+      },
+      "result": {
+        "pixels": 11682,
+        "changed": 11682,
+        "eight": 11446,
+        "peak": 16,
+        "mean": 7.474
+      }
+    }
+  },
+  {
+    "format": "investigation/1",
+    "revision": "aphelion-receiver/1",
+    "source": "Aphelion.html 22c2e6dfdbdc07117ce39956fdb83425b4edf48174dbd1e6f056035c845b95fb / probe.py / frozen scene RGBA",
+    "frame": "616 x 546, time zero, 2.12 m from relay, sanded, post-tone, before film",
+    "units": {
+      "pixels": "masked samples",
+      "changed": "any 8-bit RGB difference",
+      "eight": "largest channel change >= 8",
+      "peak": "8-bit channel levels",
+      "mean": "mean absolute 8-bit RGB difference"
+    },
+    "assumptions": [
+      "Fixed camera per relay. No accumulation. Receiver excludes emissive rings and the floor.",
+      "Intervention changes only one local light RGB vector. Preserving component sum does not preserve perceived brightness.",
+      "Replays score captured buffers. Run probe.py for a fresh rendering."
+    ],
+    "prediction": "Activation changes the visible signal.",
+    "reference": {
+      "input": {
+        "relay": 1,
+        "phase": 0,
+        "surface": "signal",
+        "condition": "ready"
+      },
+      "result": {
+        "pixels": 6727,
+        "changed": 6727,
+        "eight": 6533,
+        "peak": 114,
+        "mean": 29.575
+      }
+    },
+    "trial": {
+      "input": {
+        "relay": 1,
+        "phase": 0,
+        "surface": "signal",
+        "condition": "linked"
+      },
+      "result": {
+        "pixels": 6727,
+        "changed": 6478,
+        "eight": 1711,
+        "peak": 15,
+        "mean": 3.634
+      }
+    }
+  },
+  {
+    "format": "investigation/1",
+    "revision": "aphelion-receiver/1",
+    "source": "Aphelion.html 22c2e6dfdbdc07117ce39956fdb83425b4edf48174dbd1e6f056035c845b95fb / probe.py / frozen scene RGBA",
+    "frame": "616 x 546, time zero, 2.12 m from relay, sanded, post-tone, before film",
+    "units": {
+      "pixels": "masked samples",
+      "changed": "any 8-bit RGB difference",
+      "eight": "largest channel change >= 8",
+      "peak": "8-bit channel levels",
+      "mean": "mean absolute 8-bit RGB difference"
+    },
+    "assumptions": [
+      "Fixed camera per relay. No accumulation. Receiver excludes emissive rings and the floor.",
+      "Intervention changes only one local light RGB vector. Preserving component sum does not preserve perceived brightness.",
+      "Replays score captured buffers. Run probe.py for a fresh rendering."
+    ],
+    "prediction": "Activation alone leaves the metal unchanged. Coupling the lamp should change it.",
+    "reference": {
+      "input": {
+        "relay": 1,
+        "phase": 0,
+        "surface": "body",
+        "condition": "ready"
+      },
+      "result": {
+        "pixels": 47776,
+        "changed": 0,
+        "eight": 0,
+        "peak": 0,
+        "mean": 0
+      }
+    },
+    "trial": {
+      "input": {
+        "relay": 1,
+        "phase": 0,
+        "surface": "body",
+        "condition": "linked"
+      },
+      "result": {
+        "pixels": 47776,
+        "changed": 45412,
+        "eight": 2728,
+        "peak": 18,
+        "mean": 2.276
+      }
+    }
+  },
+  {
+    "format": "investigation/1",
+    "revision": "aphelion-receiver/1",
+    "source": "Aphelion.html 22c2e6dfdbdc07117ce39956fdb83425b4edf48174dbd1e6f056035c845b95fb / probe.py / frozen scene RGBA",
+    "frame": "616 x 546, time zero, 2.12 m from relay, sanded, post-tone, before film",
+    "units": {
+      "pixels": "masked samples",
+      "changed": "any 8-bit RGB difference",
+      "eight": "largest channel change >= 8",
+      "peak": "8-bit channel levels",
+      "mean": "mean absolute 8-bit RGB difference"
+    },
+    "assumptions": [
+      "Fixed camera per relay. No accumulation. Receiver excludes emissive rings and the floor.",
+      "Intervention changes only one local light RGB vector. Preserving component sum does not preserve perceived brightness.",
+      "Replays score captured buffers. Run probe.py for a fresh rendering."
+    ],
+    "prediction": "Activation alone leaves the metal unchanged. Coupling the lamp should change it.",
+    "reference": {
+      "input": {
+        "relay": 1,
+        "phase": 0,
+        "surface": "cap",
+        "condition": "ready"
+      },
+      "result": {
+        "pixels": 11682,
+        "changed": 0,
+        "eight": 0,
+        "peak": 0,
+        "mean": 0
+      }
+    },
+    "trial": {
+      "input": {
+        "relay": 1,
+        "phase": 0,
+        "surface": "cap",
+        "condition": "linked"
+      },
+      "result": {
+        "pixels": 11682,
+        "changed": 11682,
+        "eight": 11136,
+        "peak": 13,
+        "mean": 6.227
+      }
+    }
+  },
+  {
+    "format": "investigation/1",
+    "revision": "aphelion-receiver/1",
+    "source": "Aphelion.html 22c2e6dfdbdc07117ce39956fdb83425b4edf48174dbd1e6f056035c845b95fb / probe.py / frozen scene RGBA",
+    "frame": "616 x 546, time zero, 2.12 m from relay, sanded, post-tone, before film",
+    "units": {
+      "pixels": "masked samples",
+      "changed": "any 8-bit RGB difference",
+      "eight": "largest channel change >= 8",
+      "peak": "8-bit channel levels",
+      "mean": "mean absolute 8-bit RGB difference"
+    },
+    "assumptions": [
+      "Fixed camera per relay. No accumulation. Receiver excludes emissive rings and the floor.",
+      "Intervention changes only one local light RGB vector. Preserving component sum does not preserve perceived brightness.",
+      "Replays score captured buffers. Run probe.py for a fresh rendering."
+    ],
+    "prediction": "Activation changes the visible signal.",
+    "reference": {
+      "input": {
+        "relay": 1,
+        "phase": 1,
+        "surface": "signal",
+        "condition": "ready"
+      },
+      "result": {
+        "pixels": 6727,
+        "changed": 6727,
+        "eight": 6533,
+        "peak": 114,
+        "mean": 29.575
+      }
+    },
+    "trial": {
+      "input": {
+        "relay": 1,
+        "phase": 1,
+        "surface": "signal",
+        "condition": "linked"
+      },
+      "result": {
+        "pixels": 6727,
+        "changed": 6478,
+        "eight": 1711,
+        "peak": 15,
+        "mean": 3.634
+      }
+    }
+  },
+  {
+    "format": "investigation/1",
+    "revision": "aphelion-receiver/1",
+    "source": "Aphelion.html 22c2e6dfdbdc07117ce39956fdb83425b4edf48174dbd1e6f056035c845b95fb / probe.py / frozen scene RGBA",
+    "frame": "616 x 546, time zero, 2.12 m from relay, sanded, post-tone, before film",
+    "units": {
+      "pixels": "masked samples",
+      "changed": "any 8-bit RGB difference",
+      "eight": "largest channel change >= 8",
+      "peak": "8-bit channel levels",
+      "mean": "mean absolute 8-bit RGB difference"
+    },
+    "assumptions": [
+      "Fixed camera per relay. No accumulation. Receiver excludes emissive rings and the floor.",
+      "Intervention changes only one local light RGB vector. Preserving component sum does not preserve perceived brightness.",
+      "Replays score captured buffers. Run probe.py for a fresh rendering."
+    ],
+    "prediction": "Activation alone leaves the metal unchanged. Coupling the lamp should change it.",
+    "reference": {
+      "input": {
+        "relay": 1,
+        "phase": 1,
+        "surface": "body",
+        "condition": "ready"
+      },
+      "result": {
+        "pixels": 47776,
+        "changed": 0,
+        "eight": 0,
+        "peak": 0,
+        "mean": 0
+      }
+    },
+    "trial": {
+      "input": {
+        "relay": 1,
+        "phase": 1,
+        "surface": "body",
+        "condition": "linked"
+      },
+      "result": {
+        "pixels": 47776,
+        "changed": 45412,
+        "eight": 2728,
+        "peak": 18,
+        "mean": 2.276
+      }
+    }
+  },
+  {
+    "format": "investigation/1",
+    "revision": "aphelion-receiver/1",
+    "source": "Aphelion.html 22c2e6dfdbdc07117ce39956fdb83425b4edf48174dbd1e6f056035c845b95fb / probe.py / frozen scene RGBA",
+    "frame": "616 x 546, time zero, 2.12 m from relay, sanded, post-tone, before film",
+    "units": {
+      "pixels": "masked samples",
+      "changed": "any 8-bit RGB difference",
+      "eight": "largest channel change >= 8",
+      "peak": "8-bit channel levels",
+      "mean": "mean absolute 8-bit RGB difference"
+    },
+    "assumptions": [
+      "Fixed camera per relay. No accumulation. Receiver excludes emissive rings and the floor.",
+      "Intervention changes only one local light RGB vector. Preserving component sum does not preserve perceived brightness.",
+      "Replays score captured buffers. Run probe.py for a fresh rendering."
+    ],
+    "prediction": "Activation alone leaves the metal unchanged. Coupling the lamp should change it.",
+    "reference": {
+      "input": {
+        "relay": 1,
+        "phase": 1,
+        "surface": "cap",
+        "condition": "ready"
+      },
+      "result": {
+        "pixels": 11682,
+        "changed": 0,
+        "eight": 0,
+        "peak": 0,
+        "mean": 0
+      }
+    },
+    "trial": {
+      "input": {
+        "relay": 1,
+        "phase": 1,
+        "surface": "cap",
+        "condition": "linked"
+      },
+      "result": {
+        "pixels": 11682,
+        "changed": 11682,
+        "eight": 11136,
+        "peak": 13,
+        "mean": 6.227
+      }
+    }
+  },
+  {
+    "format": "investigation/1",
+    "revision": "aphelion-receiver/1",
+    "source": "Aphelion.html 22c2e6dfdbdc07117ce39956fdb83425b4edf48174dbd1e6f056035c845b95fb / probe.py / frozen scene RGBA",
+    "frame": "616 x 546, time zero, 2.12 m from relay, sanded, post-tone, before film",
+    "units": {
+      "pixels": "masked samples",
+      "changed": "any 8-bit RGB difference",
+      "eight": "largest channel change >= 8",
+      "peak": "8-bit channel levels",
+      "mean": "mean absolute 8-bit RGB difference"
+    },
+    "assumptions": [
+      "Fixed camera per relay. No accumulation. Receiver excludes emissive rings and the floor.",
+      "Intervention changes only one local light RGB vector. Preserving component sum does not preserve perceived brightness.",
+      "Replays score captured buffers. Run probe.py for a fresh rendering."
+    ],
+    "prediction": "Activation changes the visible signal.",
+    "reference": {
+      "input": {
+        "relay": 2,
+        "phase": 2,
+        "surface": "signal",
+        "condition": "ready"
+      },
+      "result": {
+        "pixels": 6727,
+        "changed": 6727,
+        "eight": 6727,
+        "peak": 114,
+        "mean": 31.988
+      }
+    },
+    "trial": {
+      "input": {
+        "relay": 2,
+        "phase": 2,
+        "surface": "signal",
+        "condition": "linked"
+      },
+      "result": {
+        "pixels": 6727,
+        "changed": 6692,
+        "eight": 2855,
+        "peak": 15,
+        "mean": 4.787
+      }
+    }
+  },
+  {
+    "format": "investigation/1",
+    "revision": "aphelion-receiver/1",
+    "source": "Aphelion.html 22c2e6dfdbdc07117ce39956fdb83425b4edf48174dbd1e6f056035c845b95fb / probe.py / frozen scene RGBA",
+    "frame": "616 x 546, time zero, 2.12 m from relay, sanded, post-tone, before film",
+    "units": {
+      "pixels": "masked samples",
+      "changed": "any 8-bit RGB difference",
+      "eight": "largest channel change >= 8",
+      "peak": "8-bit channel levels",
+      "mean": "mean absolute 8-bit RGB difference"
+    },
+    "assumptions": [
+      "Fixed camera per relay. No accumulation. Receiver excludes emissive rings and the floor.",
+      "Intervention changes only one local light RGB vector. Preserving component sum does not preserve perceived brightness.",
+      "Replays score captured buffers. Run probe.py for a fresh rendering."
+    ],
+    "prediction": "Activation alone leaves the metal unchanged. Coupling the lamp should change it.",
+    "reference": {
+      "input": {
+        "relay": 2,
+        "phase": 2,
+        "surface": "body",
+        "condition": "ready"
+      },
+      "result": {
+        "pixels": 47774,
+        "changed": 0,
+        "eight": 0,
+        "peak": 0,
+        "mean": 0
+      }
+    },
+    "trial": {
+      "input": {
+        "relay": 2,
+        "phase": 2,
+        "surface": "body",
+        "condition": "linked"
+      },
+      "result": {
+        "pixels": 47774,
+        "changed": 45395,
+        "eight": 3311,
+        "peak": 24,
+        "mean": 2.679
+      }
+    }
+  },
+  {
+    "format": "investigation/1",
+    "revision": "aphelion-receiver/1",
+    "source": "Aphelion.html 22c2e6dfdbdc07117ce39956fdb83425b4edf48174dbd1e6f056035c845b95fb / probe.py / frozen scene RGBA",
+    "frame": "616 x 546, time zero, 2.12 m from relay, sanded, post-tone, before film",
+    "units": {
+      "pixels": "masked samples",
+      "changed": "any 8-bit RGB difference",
+      "eight": "largest channel change >= 8",
+      "peak": "8-bit channel levels",
+      "mean": "mean absolute 8-bit RGB difference"
+    },
+    "assumptions": [
+      "Fixed camera per relay. No accumulation. Receiver excludes emissive rings and the floor.",
+      "Intervention changes only one local light RGB vector. Preserving component sum does not preserve perceived brightness.",
+      "Replays score captured buffers. Run probe.py for a fresh rendering."
+    ],
+    "prediction": "Activation alone leaves the metal unchanged. Coupling the lamp should change it.",
+    "reference": {
+      "input": {
+        "relay": 2,
+        "phase": 2,
+        "surface": "cap",
+        "condition": "ready"
+      },
+      "result": {
+        "pixels": 11684,
+        "changed": 0,
+        "eight": 0,
+        "peak": 0,
+        "mean": 0
+      }
+    },
+    "trial": {
+      "input": {
+        "relay": 2,
+        "phase": 2,
+        "surface": "cap",
+        "condition": "linked"
+      },
+      "result": {
+        "pixels": 11684,
+        "changed": 11684,
+        "eight": 11419,
+        "peak": 19,
+        "mean": 8.143
+      }
+    }
+  },
+  {
+    "format": "investigation/1",
+    "revision": "aphelion-receiver/1",
+    "source": "Aphelion.html 22c2e6dfdbdc07117ce39956fdb83425b4edf48174dbd1e6f056035c845b95fb / probe.py / frozen scene RGBA",
+    "frame": "616 x 546, time zero, 2.12 m from relay, sanded, post-tone, before film",
+    "units": {
+      "pixels": "masked samples",
+      "changed": "any 8-bit RGB difference",
+      "eight": "largest channel change >= 8",
+      "peak": "8-bit channel levels",
+      "mean": "mean absolute 8-bit RGB difference"
+    },
+    "assumptions": [
+      "Fixed camera per relay. No accumulation. Receiver excludes emissive rings and the floor.",
+      "Intervention changes only one local light RGB vector. Preserving component sum does not preserve perceived brightness.",
+      "Replays score captured buffers. Run probe.py for a fresh rendering."
+    ],
+    "prediction": "Activation changes the visible signal.",
+    "reference": {
+      "input": {
+        "relay": 2,
+        "phase": 0,
+        "surface": "signal",
+        "condition": "ready"
+      },
+      "result": {
+        "pixels": 6727,
+        "changed": 6727,
+        "eight": 6727,
+        "peak": 114,
+        "mean": 31.865
+      }
+    },
+    "trial": {
+      "input": {
+        "relay": 2,
+        "phase": 0,
+        "surface": "signal",
+        "condition": "linked"
+      },
+      "result": {
+        "pixels": 6727,
+        "changed": 6686,
+        "eight": 2841,
+        "peak": 15,
+        "mean": 4.766
+      }
+    }
+  },
+  {
+    "format": "investigation/1",
+    "revision": "aphelion-receiver/1",
+    "source": "Aphelion.html 22c2e6dfdbdc07117ce39956fdb83425b4edf48174dbd1e6f056035c845b95fb / probe.py / frozen scene RGBA",
+    "frame": "616 x 546, time zero, 2.12 m from relay, sanded, post-tone, before film",
+    "units": {
+      "pixels": "masked samples",
+      "changed": "any 8-bit RGB difference",
+      "eight": "largest channel change >= 8",
+      "peak": "8-bit channel levels",
+      "mean": "mean absolute 8-bit RGB difference"
+    },
+    "assumptions": [
+      "Fixed camera per relay. No accumulation. Receiver excludes emissive rings and the floor.",
+      "Intervention changes only one local light RGB vector. Preserving component sum does not preserve perceived brightness.",
+      "Replays score captured buffers. Run probe.py for a fresh rendering."
+    ],
+    "prediction": "Activation alone leaves the metal unchanged. Coupling the lamp should change it.",
+    "reference": {
+      "input": {
+        "relay": 2,
+        "phase": 0,
+        "surface": "body",
+        "condition": "ready"
+      },
+      "result": {
+        "pixels": 47774,
+        "changed": 0,
+        "eight": 0,
+        "peak": 0,
+        "mean": 0
+      }
+    },
+    "trial": {
+      "input": {
+        "relay": 2,
+        "phase": 0,
+        "surface": "body",
+        "condition": "linked"
+      },
+      "result": {
+        "pixels": 47774,
+        "changed": 45280,
+        "eight": 2646,
+        "peak": 21,
+        "mean": 2.359
+      }
+    }
+  },
+  {
+    "format": "investigation/1",
+    "revision": "aphelion-receiver/1",
+    "source": "Aphelion.html 22c2e6dfdbdc07117ce39956fdb83425b4edf48174dbd1e6f056035c845b95fb / probe.py / frozen scene RGBA",
+    "frame": "616 x 546, time zero, 2.12 m from relay, sanded, post-tone, before film",
+    "units": {
+      "pixels": "masked samples",
+      "changed": "any 8-bit RGB difference",
+      "eight": "largest channel change >= 8",
+      "peak": "8-bit channel levels",
+      "mean": "mean absolute 8-bit RGB difference"
+    },
+    "assumptions": [
+      "Fixed camera per relay. No accumulation. Receiver excludes emissive rings and the floor.",
+      "Intervention changes only one local light RGB vector. Preserving component sum does not preserve perceived brightness.",
+      "Replays score captured buffers. Run probe.py for a fresh rendering."
+    ],
+    "prediction": "Activation alone leaves the metal unchanged. Coupling the lamp should change it.",
+    "reference": {
+      "input": {
+        "relay": 2,
+        "phase": 0,
+        "surface": "cap",
+        "condition": "ready"
+      },
+      "result": {
+        "pixels": 11684,
+        "changed": 0,
+        "eight": 0,
+        "peak": 0,
+        "mean": 0
+      }
+    },
+    "trial": {
+      "input": {
+        "relay": 2,
+        "phase": 0,
+        "surface": "cap",
+        "condition": "linked"
+      },
+      "result": {
+        "pixels": 11684,
+        "changed": 11684,
+        "eight": 11414,
+        "peak": 15,
+        "mean": 6.98
+      }
+    }
+  },
+  {
+    "format": "investigation/1",
+    "revision": "aphelion-receiver/1",
+    "source": "Aphelion.html 22c2e6dfdbdc07117ce39956fdb83425b4edf48174dbd1e6f056035c845b95fb / probe.py / frozen scene RGBA",
+    "frame": "616 x 546, time zero, 2.12 m from relay, sanded, post-tone, before film",
+    "units": {
+      "pixels": "masked samples",
+      "changed": "any 8-bit RGB difference",
+      "eight": "largest channel change >= 8",
+      "peak": "8-bit channel levels",
+      "mean": "mean absolute 8-bit RGB difference"
+    },
+    "assumptions": [
+      "Fixed camera per relay. No accumulation. Receiver excludes emissive rings and the floor.",
+      "Intervention changes only one local light RGB vector. Preserving component sum does not preserve perceived brightness.",
+      "Replays score captured buffers. Run probe.py for a fresh rendering."
+    ],
+    "prediction": "Activation changes the visible signal.",
+    "reference": {
+      "input": {
+        "relay": 2,
+        "phase": 1,
+        "surface": "signal",
+        "condition": "ready"
+      },
+      "result": {
+        "pixels": 6727,
+        "changed": 6727,
+        "eight": 6727,
+        "peak": 114,
+        "mean": 31.865
+      }
+    },
+    "trial": {
+      "input": {
+        "relay": 2,
+        "phase": 1,
+        "surface": "signal",
+        "condition": "linked"
+      },
+      "result": {
+        "pixels": 6727,
+        "changed": 6686,
+        "eight": 2841,
+        "peak": 15,
+        "mean": 4.766
+      }
+    }
+  },
+  {
+    "format": "investigation/1",
+    "revision": "aphelion-receiver/1",
+    "source": "Aphelion.html 22c2e6dfdbdc07117ce39956fdb83425b4edf48174dbd1e6f056035c845b95fb / probe.py / frozen scene RGBA",
+    "frame": "616 x 546, time zero, 2.12 m from relay, sanded, post-tone, before film",
+    "units": {
+      "pixels": "masked samples",
+      "changed": "any 8-bit RGB difference",
+      "eight": "largest channel change >= 8",
+      "peak": "8-bit channel levels",
+      "mean": "mean absolute 8-bit RGB difference"
+    },
+    "assumptions": [
+      "Fixed camera per relay. No accumulation. Receiver excludes emissive rings and the floor.",
+      "Intervention changes only one local light RGB vector. Preserving component sum does not preserve perceived brightness.",
+      "Replays score captured buffers. Run probe.py for a fresh rendering."
+    ],
+    "prediction": "Activation alone leaves the metal unchanged. Coupling the lamp should change it.",
+    "reference": {
+      "input": {
+        "relay": 2,
+        "phase": 1,
+        "surface": "body",
+        "condition": "ready"
+      },
+      "result": {
+        "pixels": 47774,
+        "changed": 0,
+        "eight": 0,
+        "peak": 0,
+        "mean": 0
+      }
+    },
+    "trial": {
+      "input": {
+        "relay": 2,
+        "phase": 1,
+        "surface": "body",
+        "condition": "linked"
+      },
+      "result": {
+        "pixels": 47774,
+        "changed": 45280,
+        "eight": 2646,
+        "peak": 21,
+        "mean": 2.359
+      }
+    }
+  },
+  {
+    "format": "investigation/1",
+    "revision": "aphelion-receiver/1",
+    "source": "Aphelion.html 22c2e6dfdbdc07117ce39956fdb83425b4edf48174dbd1e6f056035c845b95fb / probe.py / frozen scene RGBA",
+    "frame": "616 x 546, time zero, 2.12 m from relay, sanded, post-tone, before film",
+    "units": {
+      "pixels": "masked samples",
+      "changed": "any 8-bit RGB difference",
+      "eight": "largest channel change >= 8",
+      "peak": "8-bit channel levels",
+      "mean": "mean absolute 8-bit RGB difference"
+    },
+    "assumptions": [
+      "Fixed camera per relay. No accumulation. Receiver excludes emissive rings and the floor.",
+      "Intervention changes only one local light RGB vector. Preserving component sum does not preserve perceived brightness.",
+      "Replays score captured buffers. Run probe.py for a fresh rendering."
+    ],
+    "prediction": "Activation alone leaves the metal unchanged. Coupling the lamp should change it.",
+    "reference": {
+      "input": {
+        "relay": 2,
+        "phase": 1,
+        "surface": "cap",
+        "condition": "ready"
+      },
+      "result": {
+        "pixels": 11684,
+        "changed": 0,
+        "eight": 0,
+        "peak": 0,
+        "mean": 0
+      }
+    },
+    "trial": {
+      "input": {
+        "relay": 2,
+        "phase": 1,
+        "surface": "cap",
+        "condition": "linked"
+      },
+      "result": {
+        "pixels": 11684,
+        "changed": 11684,
+        "eight": 11414,
+        "peak": 15,
+        "mean": 6.98
+      }
+    }
+  }
+]

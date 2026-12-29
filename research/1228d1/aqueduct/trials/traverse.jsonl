@@ -1,0 +1,4 @@
+{"attempt":1,"commands":[],"cost":0,"cart":2.4,"crushed":["east"],"mode":"tip","gone":["east"],"pivot":-2.6,"loads":[{"west":[33.746,75],"east":[60.43,48]},{}]}
+{"attempt":2,"commands":["shore"],"cost":2,"cart":2.4,"crushed":[],"mode":"hold","gone":[],"loads":[{"west":[27.188,75],"shore":[32.793,62],"east":[34.195,48]}]}
+{"attempt":3,"commands":["sleeve"],"cost":3,"cart":2.4,"crushed":[],"mode":"hold","gone":[],"loads":[{"west":[33.746,75],"east":[60.43,80]}]}
+{"attempt":4,"commands":["shore","sleeve"],"cost":5,"cart":2.4,"crushed":[],"mode":"hold","gone":[],"loads":[{"west":[27.188,75],"shore":[32.793,62],"east":[34.195,80]}]}

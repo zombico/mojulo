@@ -73,7 +73,8 @@ function __spaceBlast(at, size, seed) {
   const nl = within(F.lobes, F.lobes[0] + size / F.perSize);
   for (let i = 0; i < nl; i++) {
     const d = dir(), pace = span(F.pace) * size, life = span(F.life), tex = __sbTex.billows[i % 3], grow = span(F.grow);
-    B.parts.push({ kind: 'lobe', fire: sprite(tex, '#ffffff', THREE.AdditiveBlending), smoke: sprite(tex, S.tint[i % S.tint.length], THREE.NormalBlending), d, pace, life, slife: span(S.life), grow, spin: (rnd() - 0.5) * 0.6, delay: rnd() * 0.08 });
+    const fire = sprite(tex, '#ffffff', THREE.AdditiveBlending), smoke = sprite(tex, S.tint[i % S.tint.length], THREE.NormalBlending);
+    B.parts.push({ kind: 'lobe', fire, smoke, fireAngle: fire.material.rotation, smokeAngle: smoke.material.rotation, d, pace, life, slife: span(S.life), grow, spin: (rnd() - 0.5) * 0.6, delay: rnd() * 0.08 });
   }
   // the debris, flying straight on, tumbling, a third of it burning
   const nd = within(D.chunks, size / D.perSize);
@@ -108,11 +109,11 @@ function __spaceBlastAge() {
         // (out from the heart and slowing as it billows: its reach eases out; growing as it goes)
         const reach = p.pace * (1 - Math.exp(-tt * 1.8)) / 1.8, sz = z * (__SB.fire.start + p.grow * (1 - Math.pow(1 - Math.min(1, tt / (p.life * 0.8)), 2)));
         const x = at[0] + p.d[0] * reach, y = at[1] + p.d[1] * reach, w = at[2] + p.d[2] * reach;
-        p.fire.position.set(x, y, w); p.fire.scale.setScalar(sz); p.fire.material.rotation += p.spin * 0.016;
+        p.fire.position.set(x, y, w); p.fire.scale.setScalar(sz); p.fire.material.rotation = p.fireAngle + p.spin * tt;
         __sbHeat(u, c); p.fire.material.color.copy(c); p.fire.material.opacity = t < p.delay ? 0 : u < 1 ? Math.min(1, tt * 12) * (1 - Math.pow(u, 2.2)) : 0;
         // (the smoke behind it: rising as the fire cools, hanging, spreading, gone slowly)
         const v = Math.min(1, tt / p.slife), sm = Math.min(1, Math.max(0, (u - 0.25) / 0.35)) * (1 - Math.pow(v, 1.5));
-        p.smoke.position.set(x, y, w); p.smoke.scale.setScalar(sz * (1 + (__SB.smoke.grow - 1) * v)); p.smoke.material.rotation -= p.spin * 0.008;
+        p.smoke.position.set(x, y, w); p.smoke.scale.setScalar(sz * (1 + (__SB.smoke.grow - 1) * v)); p.smoke.material.rotation = p.smokeAngle - p.spin * tt * 0.5;
         p.smoke.material.opacity = t < p.delay ? 0 : __SB.smoke.alpha * sm;
         p.fire.renderOrder = 2; p.smoke.renderOrder = 1;
         continue;

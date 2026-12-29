@@ -1,0 +1,128 @@
+<!DOCTYPE html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>The Inheritance of Motion · Mojulo</title>
+<style>
+*{box-sizing:border-box}body{margin:0;overflow:hidden;color:#f9f6ee;background:#050b13;font:14px system-ui}canvas{display:block;cursor:grab;touch-action:none;width:100vw;height:100dvh}canvas:active{cursor:grabbing}#msg{position:absolute;left:0;right:0;top:47%;text-align:center;pointer-events:none}
+button,input,select{font:inherit;color:inherit;cursor:pointer;accent-color:#f7d293}button,select{background:#071019d4;border:1px solid #ffffff42;border-radius:6px;padding:9px 13px;white-space:nowrap}button:hover{border-color:#e1c599}button.sel{color:#0d151e;background:#f8dbab;border-color:transparent}option{background:#0a1219}
+header,footer{position:absolute;left:0;right:0;pointer-events:none;padding:22px 2.5% 48px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;background:linear-gradient(#030910eb,transparent)}
+header{top:0}nav,section{pointer-events:auto;display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}
+h1{font:normal 27px Georgia,serif;letter-spacing:.15px;margin:6px 0;text-shadow:0 2px 10px black}
+b{font:600 11px monospace;letter-spacing:1.7px;color:#f7d399}
+footer{bottom:0;padding:50px 2.5% 21px;justify-content:center;flex-direction:column;align-items:center;background:linear-gradient(transparent,#030811c7 38%,#02060bed);gap:11px}
+#readout{font:12px monospace;color:#ecf2f7;text-align:center;text-shadow:0 1px 5px black;background:#07111abf;padding:5px 10px;border-radius:6px}
+#clock{display:flex;gap:9px;align-items:center;width:min(95vw,815px);font:13px monospace;pointer-events:auto}
+#stamp,#duration{min-width:50px;text-align:center;color:#ffe0ae}
+#track{flex:auto;position:relative}
+#tm{width:100%;height:16px;margin:0;position:relative;z-index:1;display:block;background:none}
+#ticks{position:absolute;inset:0 8px}
+#ticks i{position:absolute;height:4px;top:-3px;width:1px;background:#d3e1eecc}
+#ticks i.contact{height:7px;width:2px;top:-6px;background:#ffcc76}
+#show{position:fixed;bottom:12px;right:12px;opacity:.39}
+[hidden]{display:none!important}
+#go{min-width:76px}
+#choices button{font-weight:500}
+@media(max-width:1080px),(max-height:610px){button,select{font-size:12px;padding:7px 9px}h1{font-size:21px}b{font-size:9px}header,footer{padding:13px 17px}footer{gap:9px}#clock{max-width:680px}#readout{font-size:11px}nav,section{gap:4px}}
+body{font-size:13px;color-scheme:dark}
+header{background:linear-gradient(#040c16ed,#03081070,transparent)}
+header nav{justify-content:flex-end}
+#edit,#go{background:#f9d49e;color:#211707;border-color:transparent}
+#study{color:#a8ffdf}#study.sel{color:#09161a;background:#a8ffdf}
+#lab{line-height:1.55}#panel #effectCount{font:normal 28px Georgia;color:#ffda9f}
+#lab .row button{flex:1}
+#panel #signal{color:#a8ffdf}
+#panel{position:fixed;right:18px;width:304px;top:76px;bottom:16px;max-height:672px;overflow:auto;background:#050d16ed;backdrop-filter:blur(15px);border:1px solid #a1b6c944;border-radius:12px;padding:17px;scrollbar-width:thin}
+#panel label,#panel .row{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px;gap:8px}
+#panel label select{width:62%;min-width:0;text-overflow:ellipsis}
+#panel :is(select,button){padding:7px 9px}
+#panel input[type=range]{width:42%;min-width:55px}
+#panel output{font:12px monospace;color:#ffdba4}
+#panel p{font:12px/1.6 monospace;white-space:pre-line;color:#d9e6f3;margin:8px 0}
+hr{border:0;border-top:1px solid #a4c5e42b;margin:14px 0}
+#footnote{color:#e8e5db;font:12px/1.5 system-ui}
+#panel #probe{color:#94f5db}
+body.editing footer{right:332px}
+body.studying #choices{display:none}
+@media(max-width:600px){body.studying #lab p{margin:5px 0}body.studying #panel{top:49%}#studyHint{font-size:11px}}
+@media(max-width:850px) and (min-width:601px){body.editing #c{transform:translateX(-105px)!important}body.editing footer{right:304px!important}body.editing #clock{max-width:100%}}
+
+body.editing #clock{width:min(100%,670px)}
+body.editing #c{transform:translateX(-145px)}
+body.editing{background:#030812}
+#choices button{background:#04111bbb;color:#fcfcfb;border:1px solid transparent}
+#choices button.sel{border-color:#f9d49e9c;color:#f9d49e;background:#171414df}
+#choices button:hover{border-color:#ffffff77}
+#status{color:#ebddc8;text-shadow:0 1px 3px black;font:12px monospace}
+#title{max-width:36vw;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+@media(max-width:850px){
+ header{padding:10px;gap:5px}header nav{max-width:54vw}
+ body.editing #c{transform:none}body.editing footer{right:0}
+ #panel{right:6px;top:86px;bottom:6px}
+ #clock{width:96vw}footer{gap:7px;padding:12px 4px}
+ #status{font-size:10px}#title{font-size:20px;max-width:40vw}
+ button,select{font-size:11px;padding:7px}
+ header b{font-size:8px;letter-spacing:1px}
+}
+@media(max-width:600px){
+ #panel{top:53%;width:calc(100% - 12px);bottom:4px;padding:12px}
+ body.editing #c{transform:translateY(-21%)}body.editing footer{visibility:hidden}
+ #readout{display:none}#title{font-size:19px}
+ #choices{gap:2px}#choices button{padding:7px 5px;font-size:10px}
+ #hide{display:none}
+}
+@media(max-height:510px){#status,#readout{display:none}footer{gap:4px;padding-bottom:6px}header{padding:7px 10px}#panel{top:59px}h1{font-size:17px}}
+</style>
+<body><canvas id=c tabindex=0 aria-label="Storm Foundry. Drag to orbit, scroll to zoom."></canvas>
+<div id=msg>Preparing the Foundry…</div>
+<div id=hud hidden>
+<header>
+<div><b>MOJULO　/　PHENOMENA</b><h1 id=title></h1><div id=status>Drag to orbit · Scroll to zoom</div></div>
+<nav>
+<select id=viewpoint aria-label="Camera"><option>Gallery</option><option>Balcony</option><option>Waterline</option><option>Inside</option></select>
+<button id=mono>Mono</button><button id=spill title="Keep the light and surface responses">Hide source</button>
+<button id=study>Carry study</button><button id=hide title="H to restore">Hide UI</button><button id=edit>Compose</button></nav>
+</header>
+<footer>
+<section id=choices></section>
+<div id=clock><span id=stamp></span><div id=track><input id=tm type=range min=0 step=.001 aria-label="Time in seconds"><div id=ticks></div></div><span id=duration></span></div>
+<section>
+<button id=go>Play</button><button id=restart>Replay</button><button id=hold>Key pose</button><button id=break>Release</button><button id=land>Contact</button>
+<select id=rate aria-label="Playback speed"><option value=".25">¼×</option><option value=".5">½×</option><option value="1" selected>1×</option></select>
+<span id=readout></span></section>
+</footer>
+<aside id=panel hidden>
+<div id=lab hidden>
+<div class=row><b>SUNDIAL　/　CARRY</b><button id=return>Back</button></div>
+<div>How far does the spin travel?</div>
+<p>Keep the same 320 fragments, camera and clock. Change how much velocity survives release.</p>
+<div class=row><button id=none>0% carry</button><button id=full>100% carry</button></div>
+<p id=effectCount></p><p id=remaining></p>
+<hr>
+<b>FOLLOW FRAGMENT 280</b>
+<p id=signal></p>
+<div class=row><button id=slow>Watch at ½×</button><button id=freeze>Landing</button></div>
+<div class=row><button id=before>Before release</button><button id=after>Mid-flight</button></div>
+<div id=studyHint>The mint line traces the predicted path. Switch carry at any time. The basin approximates the stone steps and metal ledges with horizontal discs.</div>
+</div>
+<div id=builder>
+<div class=row><b>COMPOSE A CAST</b><button id=close>Done</button></div>
+<div id=selectors></div>
+<label>Wind <input id=wind type=range min=-3 max=3 step=.01><output id=speed></output></label>
+<label>Carry <input id=carry type=range min=0 max=1 step=.01><output id=percent></output></label>
+<div class=row><button id=preview>Play from start</button><button id=reset>Reset cast</button></div>
+<p id=stats></p>
+<hr>
+<div class=row><b>FOLLOW A FRAGMENT</b><button id=inspect>Trace</button></div>
+<label>Sample <input id=sample type=range min=0 step=1><output id=number></output></label>
+<p id=probe></p>
+<div class=row><button id=takeoff>Release</button><button id=arrive>Contact</button><button id=pose>Key pose</button></div>
+<hr>
+<div class=row><button id=save>Save JSON</button><button id=open>Open JSON</button><input id=file type=file accept=".json,application/json" hidden></div>
+<div id=footnote role=status>Carry transfers the parent’s velocity. Wind adds a sideways impulse at release. The dots predict a flight over the stepped basin.</div>
+</div></aside>
+</div>
+<button id=show hidden>Controls</button>
+<script>
+'use strict';
+const $=s=>document.getElementById(s),{sin,cos,sqrt,hypot,abs,atan2,PI,min,max,floor,exp,pow}=Math,T=PI*2,clamp=(x,a=0,b=1)=>max(a,min(b,x));
+let seed=8,rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
+const gl=$('c').getContext('webgl2',{alpha:false,antialias:false,preserveDrawingBuffer:true})
+function fail(s){$('msg').hidden=false;$('msg').innerText=s;throw Error(s)}
+if(!gl)fail("WebGL 2 is required. Enable hardware acceleration to view this scene.")

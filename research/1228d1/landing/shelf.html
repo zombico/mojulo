@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mojulo · 1228d1</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0c141a;color:#eaf1ee;font:14px system-ui;display:flex;flex-direction:column;height:100dvh}
+header,footer,button{display:flex;align-items:center}header{height:56px;padding:0 18px;gap:14px;border-bottom:1px solid #35414a}
+strong{font-size:20px;letter-spacing:-.9px}i{color:#77e0cf;font:24px serif;vertical-align:middle}small,#count{font:11px monospace;text-transform:uppercase;letter-spacing:1.2px;color:#91c9c4}
+button{border:1px solid #394750;background:#17242c;color:inherit;font:inherit;padding:8px 12px;border-radius:6px;cursor:pointer;gap:10px;text-align:left}button:hover{background:#29404a}button:focus-visible{outline:2px solid #fcd28d}#menu{margin-right:auto;margin-left:14px;max-width:52%;white-space:nowrap}#name{overflow:hidden;text-overflow:ellipsis}#menu b{color:#7ce4cd;font-weight:400}
+main{flex:1;position:relative;background:#0a1014}iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#101a20}
+footer{border-top:1px solid #344149;min-height:46px;gap:14px;padding:7px 18px;color:#c5d3d6;font-size:13px}#next{margin-left:auto;white-space:nowrap}#count{white-space:nowrap}
+dialog{width:min(1020px,94vw);padding:22px;background:#101b22;color:#eff7f6;border:1px solid #43545f;border-radius:10px}dialog::backdrop{background:#030a10c7}
+#close{float:right}h2{margin:3px 0 8px;font-size:25px;font-weight:500}p{color:#b6c6cc;margin:0 0 14px}#list{display:grid;gap:18px;grid-template-columns:repeat(3,1fr)}h3{font:12px monospace;color:#83dad0;text-transform:uppercase;letter-spacing:1px}section button{width:100%;margin-bottom:6px;min-height:50px}section span{color:#83aaa9;font:11px monospace}button[aria-current=true]{border-color:#59c9b8;background:#193b40}
+@media(max-width:740px){#list{grid-template-columns:1fr;gap:3px}header{gap:6px;padding:0 8px;height:48px}header small,.long,#count{display:none}#menu{max-width:50%;margin-left:4px}button{padding:6px 9px}strong{font-size:16px}footer{font-size:12px;padding:5px 9px;gap:6px}dialog{padding:14px}section button{min-height:38px}}
+</style>
+<header><strong><i>∿</i> mojulo</strong><small>1228d1</small><button id="menu" aria-haspopup="dialog" aria-label="Choose study"><b>☰</b><span id="name">Studies</span>⌄</button><button id="save" aria-label="Save current study as HTML"><span class="long">Save study</span>↓</button><button id="expand" aria-label="Full screen">⛶</button></header>
+<main><iframe title="Current study" allowfullscreen></iframe></main>
+<footer><span id="count"></span><span id="guide" aria-live="polite"></span><button id="next">Next →</button></footer>
+<dialog id="catalog"><button id="close">Close</button><h2>1228d1 studies</h2><p>Switching studies resets the current view. Save study extracts its original offline page.</p><div id="list"></div></dialog>
+<script>
+const studies=/*PACK*/
+const $=id=>document.getElementById(id)
+let frame=document.querySelector('iframe')
+let index=-1,current,token=0
+const buttons=[]
+for(const group of new Set(studies.map(s=>s.group))){
+ const section=document.createElement('section'),h=document.createElement('h3')
+ h.textContent=group;section.append(h);$('list').append(section)
+ studies.forEach(({title,group:g},i)=>{
+  if(group!==g)return
+  const b=document.createElement('button'),number=document.createElement('span')
+  number.textContent=String(i+1).padStart(2,'0')
+  b.append(number,title);buttons.push(b);section.append(b)
+  b.onclick=()=>{select(i);$('catalog').close()}
+ })
+}
+async function select(i){
+ if(index===i)return
+ index=i
+ const target=++token,s=studies[i]
+ $('name').textContent=s.title
+ $('count').textContent=String(i+1).padStart(2,'0')+' / '+studies.length
+ $('guide').textContent=s.text
+ buttons.forEach((b,j)=>b.setAttribute('aria-current',String(i===j)))
+ $('save').disabled=true
+ try{
+  // Retire the previous execution context and its GPU resources before building the next.
+  for(const canvas of frame.contentDocument?.querySelectorAll('canvas')||[]){
+   if(canvas.getContext('2d'))continue
+   const gl=canvas.getContext('webgl2')||canvas.getContext('webgl')
+   gl?.getExtension('WEBGL_lose_context')?.loseContext()
+  }
+  const fresh=document.createElement('iframe')
+  fresh.allowFullscreen=true
+  frame.replaceWith(fresh);frame=fresh;current=''
+  const raw=atob(s.content),packed=new Uint8Array(raw.length)
+  for(let n=0;n<raw.length;n++)packed[n]=raw.charCodeAt(n)
+  const html=await new Response(new Blob([packed]).stream().pipeThrough(new DecompressionStream('gzip'))).text()
+  if(target!==token)return
+  current=html;frame.title=s.title;frame.srcdoc=html;$('save').disabled=false
+ }catch(e){$('guide').textContent='Could not load this study. Use a current browser with gzip decompression. '+e.message}
+}
+$('menu').onclick=()=>{$('catalog').showModal();buttons[index].focus()}
+$('close').onclick=()=>$('catalog').close()
+$('expand').onclick=()=>frame.requestFullscreen().catch(()=>{$('guide').textContent='Full screen unavailable. Save the study for a separate window.'})
+$('expand').hidden=!document.fullscreenEnabled
+$('next').onclick=()=>select((index+1)%studies.length)
+$('save').onclick=()=>{
+ const a=document.createElement('a')
+ a.download=studies[index].file
+ a.href=URL.createObjectURL(new Blob([current],{type:'text/html;charset=utf-8'}));a.click()
+ setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+}
+select(0)
+</script></html>

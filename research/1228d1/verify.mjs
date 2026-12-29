@@ -78,14 +78,17 @@ for (const [dir, files] of [
   new AsyncFunction('T', '"use strict";\n' + body)
 }
 for (const [dir,script] of [
+  ['science/', 'landing-check.mjs'], ['landing/', 'crossing.mjs'], ['landing/', 'verify.mjs'],
+  ['relay/', 'relay.mjs'], ['door/', 'replay.mjs'], ['glassworks/', 'check.mjs'],
+  ['aqueduct/', 'check.mjs'], ['phenomena/', 'check.mjs'],
   ['science/', 'check.mjs'], ['science/water/', 'check.mjs'], ['science/rulers/', 'check.mjs'], ['science/precision/', 'check.mjs'], ['science/unasked/', 'check.mjs'], ['science/math/', 'check.mjs'], ['robotics/01/', 'check.mjs'], ['product/01/', 'check.mjs'], ['roundness/','test.mjs'],
   ['../town-harvest/','check.mjs'], ['../town-harvest/','example.mjs']
 ]) execFileSync(process.execPath,[script],{cwd:new URL(dir,import.meta.url),stdio:'inherit'})
-for (const example of ['dam','light','step']) {
+for (const example of ['dam','light','step','carry','bridge','relay','door','vault']) {
   const run = (name,input) => execFileSync(process.execPath,['compare.mjs',name],{
     cwd:new URL('science/',import.meta.url),input,encoding:'utf8'
   })
   const saved = run(example)
   assert.deepEqual(JSON.parse(run('replay',saved)),JSON.parse(saved))
 }
-console.log('1228d1: six legacy views and three independent comparison round trips passed.')
+console.log('1228d1: six legacy views and eight independent comparison round trips passed.')

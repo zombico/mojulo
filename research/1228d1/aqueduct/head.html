@@ -1,0 +1,103 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>The Hanging Aqueduct · Mojulo</title>
+<style>*{box-sizing:border-box}body{background:#0b1419;color:white;font:14px system-ui;margin:0;overflow:hidden}canvas{display:block;width:100vw;height:100dvh;touch-action:none;cursor:grab}#msg{position:absolute;top:40%;text-align:center;width:100%}[hidden]{display:none!important}</style>
+<body><canvas id=c tabindex=0></canvas><div id=msg>Raising the aqueduct…</div>
+<style>
+:root{--sand:#ffdaa2;--mint:#91f5db;--ink:#0b161bed}body{color:#fffaf3;font-size:13px;color-scheme:dark}
+#c:active{cursor:grabbing}#c:focus{outline:0}
+header,footer{position:absolute;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;pointer-events:none}
+header{top:0;padding:24px 2.6% 72px;background:linear-gradient(#081116fa,#0b161b78,transparent)}
+h1{font:normal 32px Georgia,serif;letter-spacing:-.6px;text-shadow:0 2px 10px #0009;margin:6px 0}
+b{font:600 11px monospace;letter-spacing:1.7px;color:var(--sand)}
+small{font:12px monospace;color:#eae9df;text-shadow:0 1px 3px #000}
+nav,section,.row{display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap;pointer-events:auto}
+button,input,select{font:inherit;accent-color:var(--sand);color:inherit;cursor:pointer}
+button,select{border:1px solid #d7eee439;background:#071319d9;border-radius:6px;padding:9px 13px;white-space:nowrap}
+button:hover,select:hover{border-color:var(--sand)}
+button.sel{color:var(--sand);border-color:var(--sand);background:#2d241cf5}
+button:disabled{cursor:default;opacity:.42}
+button#play,button#open{background:var(--sand);color:#261c11;border-color:transparent}
+button#play{min-width:78px}button#inspect.sel{color:var(--mint);border-color:var(--mint)}
+footer{bottom:0;align-items:center;flex-direction:column;gap:10px;padding:68px 1% 22px;background:linear-gradient(transparent,#030c13cb 37%,#040d13f7)}
+#timeline{display:flex;align-items:center;gap:10px;width:min(810px,94vw);font:13px monospace;color:var(--sand);pointer-events:auto}
+#timebar{position:relative;flex:auto}#timebar input{width:100%;display:block;margin:0}
+#ticks{position:absolute;inset:0 7px;pointer-events:none}
+#ticks i{position:absolute;top:-6px;height:6px;width:1px;background:var(--mint)}
+#ticks i:first-child{background:var(--sand)}
+#caption{background:#091317c4;border:1px solid #f3e1c538;border-radius:6px;color:#fcf3de;text-shadow:0 1px 4px #000;padding:5px 10px;text-align:center;font:12px monospace}
+#panel{position:absolute;width:326px;right:16px;top:81px;max-height:min(745px,calc(100dvh - 96px));overflow:auto;background:var(--ink);backdrop-filter:blur(15px);border:1px solid #eef4f343;border-radius:12px;padding:18px;scrollbar-width:thin}
+#panel p{line-height:1.5;color:#cfdcd9;margin:9px 0;font-size:12px}
+#panel .row,#panel label{display:flex;justify-content:space-between;align-items:center;gap:7px;margin:7px 0}
+#panel .row:first-child{margin-top:0}
+#panel button{padding:7px 9px}
+#panel label input[type=range]{width:47%}output{font:12px monospace;color:var(--sand)}
+#works{display:grid;grid-template-columns:1fr 1fr;gap:5px}#works button{display:flex;justify-content:space-between;gap:4px}
+#works button span{opacity:.74}
+hr{border:0;border-top:1px solid #ffffff2d;margin:14px 0}
+#panel #report{font:12px/1.64 monospace;white-space:pre-line;color:var(--mint)}
+#studyHint{font:12px/1.52 system-ui}
+#labels{pointer-events:none;position:absolute;inset:0;overflow:hidden}
+#labels div{position:absolute;transform:translate(-50%,-100%);text-align:center;background:#040e14e8;border:1px solid currentColor;color:var(--mint);font:12px/1.5 monospace;border-radius:5px;padding:6px 11px;white-space:pre}
+#labels div:after{content:"";height:34px;position:absolute;left:50%;width:1px;background:currentColor;top:100%}
+#show{position:absolute;right:12px;bottom:12px;opacity:.48}
+body.open footer{right:352px}body.open #timeline{max-width:98%}
+body.open #c,body.open #labels{transform:translateX(-158px)}
+@media(max-width:1150px),(max-height:670px){
+ header{padding:14px 16px 48px}h1{font-size:24px}b{font-size:10px}body{font-size:12px}
+ button,select{padding:7px 9px}footer{padding-bottom:12px;gap:8px}
+ #panel{top:62px;max-height:calc(100dvh - 70px)}#caption{font-size:11px}
+}
+@media(max-width:850px){
+ header{padding:10px;gap:6px}h1{font-size:21px}header nav{max-width:45vw}
+ #hide,header small{display:none}#panel{right:5px;top:89px;max-height:calc(100dvh - 96px);width:286px;padding:12px}
+ body.open #c,body.open #labels{transform:translateX(-118px)}body.open footer{right:292px}
+ button,select{font-size:11px;padding:7px}#labels div{padding:4px 5px;font-size:10px}
+}
+@media(max-width:650px){
+ header h1{max-width:42vw;font-size:22px}header b{font-size:8px;letter-spacing:1px}
+ header nav{max-width:52vw}nav,section{gap:4px}#panel{width:calc(100% - 10px);top:51%;max-height:48dvh}
+ body.open #c,body.open #labels{transform:translateY(-19%)}body.open footer{visibility:hidden}
+ #caption{font-size:10px;max-width:98vw}#orders button{font-size:10px;padding:7px 6px}
+ #labels div{font-size:9px;padding:4px}#labels div:after{height:20px}
+}
+@media(max-height:500px){#caption,header small{display:none}header{padding:7px 10px}footer{padding-bottom:6px;gap:4px}#panel{top:54px;max-height:calc(100dvh - 60px)}}
+</style>
+<div id=hud hidden>
+<div id=labels hidden></div>
+<header><div><b>MOJULO　/　RŪPA　01</b><h1>The Hanging Aqueduct</h1><small>Drag to orbit　·　Scroll to zoom</small></div>
+<nav>
+<select id=camera aria-label="Viewpoint"><option>Gallery</option><option>East bank</option><option>Waterline</option><option>Overhead</option></select>
+<button id=inspect>Show loads</button><button id=hide>Hide UI</button><button id=open>Work orders</button></nav>
+</header>
+<footer>
+<div id=caption></div>
+<section id=orders></section>
+<div id=timeline><span id=now></span><div id=timebar><input id=tm aria-label="Time in seconds" type=range min=0 step=.001><div id=ticks></div></div><span id=end></span></div>
+<section><button id=play>Play</button><button id=again>Replay</button><button id=before>Before</button><button id=first>Impact</button><button id=rest>Settled</button><select id=rate aria-label="Playback speed"><option value=".25">¼×</option><option value=".5">½×</option><option value="1" selected>1×</option></select></section>
+</footer>
+<aside id=panel hidden>
+<div class=row><b>WORK ORDERS</b><button id=done>Done</button></div>
+<p>Spend up to five units. The east joint weakens at 1.25 s. Your orders take effect together.</p>
+<div id=works></div>
+<div class=row><output id=cost></output><button id=clear>Reset</button><button id=preview>Replay</button></div>
+<label>Travel<input type=range min=-2.4 max=2.4 step=.05 value=2.4 id=travel><output id=distance></output></label>
+<label><span>Clear broken masonry</span><input type=checkbox id=sweep></label>
+<hr>
+<b>LOAD PATH　/　kN</b>
+<p id=report></p>
+<div id=studyHint></div>
+<hr>
+<b>TEST THE LANDING</b>
+<p>Add a central load to the final span. This checks static capacity without triggering another fall.</p>
+<label>Ballast<input id=extra type=range min=0 max=6000 step=100 value=0><output id=kg>0 kg</output></label>
+<p id=restLoad></p>
+<div class=row><button id=release>At release</button><button id=final>At rest</button><button id=guide>Guide</button></div>
+<p id=help hidden>Lock keeps the carriage at the centre. Shore adds temporary timber. Sleeve reinforces the east pier. Lift removes the carriage. Recover removes a pier intact. Clearing masonry leaves only the low beds. Mint ticks mark impacts. Loads shown during motion are snapshots at the nearest preceding load check. The model uses a rigid cross section with vertical reactions. It excludes impact strength checks, sliding and water pressure.</p>
+</aside></div>
+<button id=show hidden>Controls</button>
+<script>
+'use strict';
+const $=s=>document.getElementById(s),{sin,cos,sqrt,hypot,abs,atan2,PI,min,max,floor,exp,pow}=Math,T=PI*2,clamp=(x,a=0,b=1)=>max(a,min(b,x));
+let seed=8,rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
+const gl=$('c').getContext('webgl2',{alpha:false,antialias:true,preserveDrawingBuffer:true})
+function fail(s){$('msg').hidden=false;$('msg').innerText=s;throw Error(s)}
+if(!gl)fail("WebGL 2 is required to view this scene.")

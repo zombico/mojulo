@@ -1,0 +1,44 @@
+{
+  "format": "investigation/1",
+  "revision": "aqueduct/1",
+  "source": "research/1228d1/aqueduct/section.mjs",
+  "frame": "At rest. Deck centre is zero, east positive.",
+  "units": {
+    "mass": "kg",
+    "x": "m",
+    "eastReserve": "N",
+    "cost": "work units",
+    "cart": "m"
+  },
+  "assumptions": [
+    "Static game inspection after default travel of 2.4 m unless locked.",
+    "Only Lock and Shore. Equal stiffness for three supports. No impact or safety allowance."
+  ],
+  "prediction": "At the same inspection load, shoring will leave more reserve at the east pier.",
+  "reference": {
+    "input": {
+      "plan": "lock",
+      "mass": 200,
+      "x": -0.22
+    },
+    "result": {
+      "cost": 2,
+      "cart": 0,
+      "mode": "hold",
+      "eastReserve": 2.9400000000023283
+    }
+  },
+  "trial": {
+    "input": {
+      "plan": "shore",
+      "mass": 200,
+      "x": -0.22
+    },
+    "result": {
+      "cost": 2,
+      "cart": 2.4,
+      "mode": "hold",
+      "eastReserve": 13342.671428571433
+    }
+  }
+}

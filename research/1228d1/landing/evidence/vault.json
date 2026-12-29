@@ -1,0 +1,438 @@
+{
+  "width": 768,
+  "height": 432,
+  "hdr": true,
+  "triangles": 86578,
+  "styles": {
+    "Graphic": {
+      "hash": "d03e395",
+      "diff": 0,
+      "cached": {
+        "airUpload": 0,
+        "lighting": 0,
+        "rebuilds": 0,
+        "uploads": 0,
+        "shadowFaces": 0,
+        "parts": 1416,
+        "triangles": 2818,
+        "counts": {
+          "attached": 0,
+          "moving": 62,
+          "settled": 98
+        },
+        "steps": 29
+      },
+      "forced": {
+        "airUpload": 147456,
+        "lighting": 2,
+        "rebuilds": 2,
+        "uploads": 501912,
+        "shadowFaces": 6,
+        "parts": 1416,
+        "triangles": 2818,
+        "counts": {
+          "attached": 0,
+          "moving": 62,
+          "settled": 98
+        },
+        "steps": 29
+      }
+    },
+    "Anime": {
+      "hash": "4e1f0ea0",
+      "diff": 0,
+      "cached": {
+        "airUpload": 0,
+        "lighting": 0,
+        "rebuilds": 0,
+        "uploads": 0,
+        "shadowFaces": 0,
+        "parts": 1416,
+        "triangles": 2818,
+        "counts": {
+          "attached": 0,
+          "moving": 62,
+          "settled": 98
+        },
+        "steps": 29
+      },
+      "forced": {
+        "airUpload": 147456,
+        "lighting": 2,
+        "rebuilds": 2,
+        "uploads": 501912,
+        "shadowFaces": 6,
+        "parts": 1416,
+        "triangles": 2818,
+        "counts": {
+          "attached": 0,
+          "moving": 62,
+          "settled": 98
+        },
+        "steps": 29
+      }
+    },
+    "Gen VII": {
+      "hash": "d92a188c",
+      "diff": 0,
+      "cached": {
+        "airUpload": 0,
+        "lighting": 0,
+        "rebuilds": 0,
+        "uploads": 0,
+        "shadowFaces": 0,
+        "parts": 1416,
+        "triangles": 2818,
+        "counts": {
+          "attached": 0,
+          "moving": 62,
+          "settled": 98
+        },
+        "steps": 29
+      },
+      "forced": {
+        "airUpload": 147456,
+        "lighting": 2,
+        "rebuilds": 2,
+        "uploads": 501912,
+        "shadowFaces": 6,
+        "parts": 1416,
+        "triangles": 2818,
+        "counts": {
+          "attached": 0,
+          "moving": 62,
+          "settled": 98
+        },
+        "steps": 29
+      }
+    },
+    "Modern AA": {
+      "hash": "81f28582",
+      "diff": 0,
+      "cached": {
+        "airUpload": 0,
+        "lighting": 0,
+        "rebuilds": 0,
+        "uploads": 0,
+        "shadowFaces": 0,
+        "parts": 1416,
+        "triangles": 2818,
+        "counts": {
+          "attached": 0,
+          "moving": 62,
+          "settled": 98
+        },
+        "steps": 29
+      },
+      "forced": {
+        "airUpload": 147456,
+        "lighting": 2,
+        "rebuilds": 2,
+        "uploads": 501912,
+        "shadowFaces": 6,
+        "parts": 1416,
+        "triangles": 2818,
+        "counts": {
+          "attached": 0,
+          "moving": 62,
+          "settled": 98
+        },
+        "steps": 29
+      }
+    },
+    "Film": {
+      "hash": "faf29e4",
+      "diff": 0,
+      "cached": {
+        "airUpload": 0,
+        "lighting": 0,
+        "rebuilds": 0,
+        "uploads": 0,
+        "shadowFaces": 0,
+        "parts": 1416,
+        "triangles": 2818,
+        "counts": {
+          "attached": 0,
+          "moving": 62,
+          "settled": 98
+        },
+        "steps": 29
+      },
+      "forced": {
+        "airUpload": 147456,
+        "lighting": 2,
+        "rebuilds": 2,
+        "uploads": 501912,
+        "shadowFaces": 6,
+        "parts": 1416,
+        "triangles": 2818,
+        "counts": {
+          "attached": 0,
+          "moving": 62,
+          "settled": 98
+        },
+        "steps": 29
+      }
+    },
+    "Inspect": {
+      "hash": "f350e14b",
+      "diff": 0,
+      "cached": {
+        "airUpload": 0,
+        "lighting": 0,
+        "rebuilds": 0,
+        "uploads": 0,
+        "shadowFaces": 0,
+        "parts": 1416,
+        "triangles": 2818,
+        "counts": {
+          "attached": 0,
+          "moving": 62,
+          "settled": 98
+        },
+        "steps": 29
+      },
+      "forced": {
+        "airUpload": 147456,
+        "lighting": 2,
+        "rebuilds": 2,
+        "uploads": 501912,
+        "shadowFaces": 6,
+        "parts": 1416,
+        "triangles": 2818,
+        "counts": {
+          "attached": 0,
+          "moving": 62,
+          "settled": 98
+        },
+        "steps": 29
+      }
+    }
+  },
+  "budgets": [
+    {
+      "hash": "a2c67111",
+      "airUpload": 0,
+      "lighting": 2,
+      "rebuilds": 0,
+      "uploads": 50424,
+      "shadowFaces": 0,
+      "parts": 1146,
+      "triangles": 2818,
+      "counts": {
+        "attached": 0,
+        "moving": 62,
+        "settled": 98
+      },
+      "steps": 14
+    },
+    {
+      "hash": "faf29e4",
+      "airUpload": 0,
+      "lighting": 2,
+      "rebuilds": 0,
+      "uploads": 62304,
+      "shadowFaces": 0,
+      "parts": 1416,
+      "triangles": 2818,
+      "counts": {
+        "attached": 0,
+        "moving": 62,
+        "settled": 98
+      },
+      "steps": 29
+    },
+    {
+      "hash": "a5e5aad6",
+      "airUpload": 0,
+      "lighting": 2,
+      "rebuilds": 0,
+      "uploads": 83820,
+      "shadowFaces": 0,
+      "parts": 1905,
+      "triangles": 2818,
+      "counts": {
+        "attached": 0,
+        "moving": 62,
+        "settled": 98
+      },
+      "steps": 56
+    }
+  ],
+  "cameras": [
+    {
+      "t": 0.01,
+      "view": 0,
+      "hash": "4cc3de85"
+    },
+    {
+      "t": 0.15,
+      "view": 1,
+      "hash": "b5548e8e"
+    },
+    {
+      "t": 0.91,
+      "view": 2,
+      "hash": "ae6b738d"
+    },
+    {
+      "t": 1.36,
+      "view": 3,
+      "hash": "f0b98d6a"
+    },
+    {
+      "t": 2.9,
+      "view": 4,
+      "hash": "2fde1d8"
+    },
+    {
+      "t": 4.8,
+      "view": 5,
+      "hash": "f2949af1"
+    },
+    {
+      "t": 6,
+      "view": 6,
+      "hash": "2ef696f9"
+    },
+    {
+      "t": 7.8,
+      "view": 7,
+      "hash": "34e9b1b4"
+    },
+    {
+      "t": 8.87,
+      "view": 8,
+      "hash": "d9d465f0"
+    }
+  ],
+  "shadeChannelsOverFive": 114986,
+  "receivers": [
+    {
+      "age": 3.4,
+      "v": 0,
+      "dark": {
+        "luma": 104.42384038461675,
+        "hash": "29107855",
+        "transmission": 0.27379084967320266
+      },
+      "lit": {
+        "luma": 157.3861524193522,
+        "hash": "5c4bd0c0",
+        "transmission": 0.27379084967320266
+      }
+    },
+    {
+      "age": 3.4,
+      "v": 1,
+      "dark": {
+        "luma": 104.42384038461675,
+        "hash": "29107855",
+        "transmission": 0.27379084967320266
+      },
+      "lit": {
+        "luma": 157.3861524193522,
+        "hash": "5c4bd0c0",
+        "transmission": 0.27379084967320266
+      }
+    },
+    {
+      "age": 3.4,
+      "v": 3,
+      "dark": {
+        "luma": 104.42384038461675,
+        "hash": "29107855",
+        "transmission": 0.27379084967320266
+      },
+      "lit": {
+        "luma": 157.3861524193522,
+        "hash": "5c4bd0c0",
+        "transmission": 0.27379084967320266
+      }
+    },
+    {
+      "age": 4.5,
+      "v": 0,
+      "dark": {
+        "luma": 98.91412326302877,
+        "hash": "5d4c9ec5",
+        "transmission": 0.2321895424836601
+      },
+      "lit": {
+        "luma": 157.3507839950345,
+        "hash": "6eb83507",
+        "transmission": 0.2321895424836601
+      }
+    },
+    {
+      "age": 4.5,
+      "v": 1,
+      "dark": {
+        "luma": 73.36787357320134,
+        "hash": "af3efb8",
+        "transmission": 0.1573529411764705
+      },
+      "lit": {
+        "luma": 157.3507839950345,
+        "hash": "6eb83507",
+        "transmission": 0.1573529411764705
+      }
+    },
+    {
+      "age": 4.5,
+      "v": 3,
+      "dark": {
+        "luma": 145.36372177419142,
+        "hash": "34d2b69b",
+        "transmission": 0.6575816993464053
+      },
+      "lit": {
+        "luma": 157.3507839950345,
+        "hash": "6eb83507",
+        "transmission": 0.6575816993464053
+      }
+    },
+    {
+      "age": 6.5,
+      "v": 0,
+      "dark": {
+        "luma": 108.0079133374705,
+        "hash": "ccde59e0",
+        "transmission": 0.3278758169934639
+      },
+      "lit": {
+        "luma": 157.25549540942686,
+        "hash": "a2192528",
+        "transmission": 0.3278758169934639
+      }
+    },
+    {
+      "age": 6.5,
+      "v": 1,
+      "dark": {
+        "luma": 133.12046184863505,
+        "hash": "6ae6fa8e",
+        "transmission": 0.6053267973856209
+      },
+      "lit": {
+        "luma": 157.25549540942686,
+        "hash": "a2192528",
+        "transmission": 0.6053267973856209
+      }
+    },
+    {
+      "age": 6.5,
+      "v": 3,
+      "dark": {
+        "luma": 157.1682084367221,
+        "hash": "71ab6b6f",
+        "transmission": 0.9791176470588234
+      },
+      "lit": {
+        "luma": 157.25549540942686,
+        "hash": "a2192528",
+        "transmission": 0.9791176470588234
+      }
+    }
+  ]
+}

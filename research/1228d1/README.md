@@ -2,6 +2,10 @@
 
 [Science Studio is the experimental instrument of the World Engine](../../docs/4.0/1228d1.md). Start with one comparison. Save it, change a condition and ask whether the measurement still supports the conclusion.
 
+[Open the 16-study collection and handoff](landing/README.md) · Build one offline HTML file with `node research/1228d1/landing/build.mjs Mojulo-1228d1.html`.
+
+[Aphelion](relay/README.md), [The Door Between Two Lights](door/README.md), [The Inheritance of Motion](phenomena/README.md), [The Hanging Aqueduct](aqueduct/README.md) and [The Breathing Vault](glassworks/README.md) connect light, motion and support changes to the comparison command.
+
 Run from the repository root on Node 24. No npm install is needed for these commands.
 
 ```sh

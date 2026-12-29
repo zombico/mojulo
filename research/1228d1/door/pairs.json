@@ -1,0 +1,898 @@
+[
+  {
+    "format": "investigation/1",
+    "revision": "door-1",
+    "source": "audit.js / bay0..3.json",
+    "frame": "352 by 198 before film. Initial frame plus 19 changes or holds.",
+    "units": {
+      "tiles": "64 by 64 shadow texels",
+      "n": "receiver pixel observations",
+      "over": "any channel differs by 8 or more",
+      "mae": "absolute levels per RGB channel"
+    },
+    "assumptions": [
+      "The same light and depth proxy are used by the reference.",
+      "Four variants share one aperture.",
+      "Costs count shadow-map area only."
+    ],
+    "prediction": "The selected policy stays within 96 tiles after startup and agrees with full refresh.",
+    "reference": {
+      "input": {
+        "space": 0,
+        "method": 0
+      },
+      "result": {
+        "n": 1107597,
+        "over": 351068,
+        "different": 520086,
+        "mae": 4.353013,
+        "cold": 0,
+        "tiles": 0,
+        "updates": 0,
+        "peak": 0,
+        "staleFrames": 11,
+        "closed": 0,
+        "restored": true
+      }
+    },
+    "trial": {
+      "input": {
+        "space": 0,
+        "method": 2
+      },
+      "result": {
+        "n": 1107597,
+        "over": 0,
+        "different": 0,
+        "mae": 0,
+        "cold": 256,
+        "tiles": 318,
+        "updates": 7,
+        "peak": 70,
+        "staleFrames": 0,
+        "closed": 0,
+        "restored": true
+      }
+    }
+  },
+  {
+    "format": "investigation/1",
+    "revision": "door-1",
+    "source": "audit.js / bay0..3.json",
+    "frame": "352 by 198 before film. Initial frame plus 19 changes or holds.",
+    "units": {
+      "tiles": "64 by 64 shadow texels",
+      "n": "receiver pixel observations",
+      "over": "any channel differs by 8 or more",
+      "mae": "absolute levels per RGB channel"
+    },
+    "assumptions": [
+      "The same light and depth proxy are used by the reference.",
+      "Four variants share one aperture.",
+      "Costs count shadow-map area only."
+    ],
+    "prediction": "The selected policy stays within 96 tiles after startup and agrees with full refresh.",
+    "reference": {
+      "input": {
+        "space": 0,
+        "method": 1
+      },
+      "result": {
+        "n": 1107597,
+        "over": 745914,
+        "different": 852376,
+        "mae": 11.811753,
+        "cold": 0,
+        "tiles": 0,
+        "updates": 0,
+        "peak": 0,
+        "staleFrames": 15,
+        "closed": 56031,
+        "restored": true
+      }
+    },
+    "trial": {
+      "input": {
+        "space": 0,
+        "method": 2
+      },
+      "result": {
+        "n": 1107597,
+        "over": 0,
+        "different": 0,
+        "mae": 0,
+        "cold": 256,
+        "tiles": 318,
+        "updates": 7,
+        "peak": 70,
+        "staleFrames": 0,
+        "closed": 0,
+        "restored": true
+      }
+    }
+  },
+  {
+    "format": "investigation/1",
+    "revision": "door-1",
+    "source": "audit.js / bay0..3.json",
+    "frame": "352 by 198 before film. Initial frame plus 19 changes or holds.",
+    "units": {
+      "tiles": "64 by 64 shadow texels",
+      "n": "receiver pixel observations",
+      "over": "any channel differs by 8 or more",
+      "mae": "absolute levels per RGB channel"
+    },
+    "assumptions": [
+      "The same light and depth proxy are used by the reference.",
+      "Four variants share one aperture.",
+      "Costs count shadow-map area only."
+    ],
+    "prediction": "The selected policy stays within 96 tiles after startup and agrees with full refresh.",
+    "reference": {
+      "input": {
+        "space": 0,
+        "method": 4
+      },
+      "result": {
+        "n": 1107597,
+        "over": 79129,
+        "different": 182069,
+        "mae": 1.110728,
+        "cold": 256,
+        "tiles": 1280,
+        "updates": 15,
+        "peak": 96,
+        "staleFrames": 9,
+        "closed": 0,
+        "restored": false
+      }
+    },
+    "trial": {
+      "input": {
+        "space": 0,
+        "method": 2
+      },
+      "result": {
+        "n": 1107597,
+        "over": 0,
+        "different": 0,
+        "mae": 0,
+        "cold": 256,
+        "tiles": 318,
+        "updates": 7,
+        "peak": 70,
+        "staleFrames": 0,
+        "closed": 0,
+        "restored": true
+      }
+    }
+  },
+  {
+    "format": "investigation/1",
+    "revision": "door-1",
+    "source": "audit.js / bay0..3.json",
+    "frame": "352 by 198 before film. Initial frame plus 19 changes or holds.",
+    "units": {
+      "tiles": "64 by 64 shadow texels",
+      "n": "receiver pixel observations",
+      "over": "any channel differs by 8 or more",
+      "mae": "absolute levels per RGB channel"
+    },
+    "assumptions": [
+      "The same light and depth proxy are used by the reference.",
+      "Four variants share one aperture.",
+      "Costs count shadow-map area only."
+    ],
+    "prediction": "The selected policy stays within 96 tiles after startup and agrees with full refresh.",
+    "reference": {
+      "input": {
+        "space": 0,
+        "method": 3
+      },
+      "result": {
+        "n": 1107597,
+        "over": 0,
+        "different": 0,
+        "mae": 0,
+        "cold": 256,
+        "tiles": 4864,
+        "updates": 19,
+        "peak": 256,
+        "staleFrames": 0,
+        "closed": 0,
+        "restored": true
+      }
+    },
+    "trial": {
+      "input": {
+        "space": 0,
+        "method": 2
+      },
+      "result": {
+        "n": 1107597,
+        "over": 0,
+        "different": 0,
+        "mae": 0,
+        "cold": 256,
+        "tiles": 318,
+        "updates": 7,
+        "peak": 70,
+        "staleFrames": 0,
+        "closed": 0,
+        "restored": true
+      }
+    }
+  },
+  {
+    "format": "investigation/1",
+    "revision": "door-1",
+    "source": "audit.js / bay0..3.json",
+    "frame": "352 by 198 before film. Initial frame plus 19 changes or holds.",
+    "units": {
+      "tiles": "64 by 64 shadow texels",
+      "n": "receiver pixel observations",
+      "over": "any channel differs by 8 or more",
+      "mae": "absolute levels per RGB channel"
+    },
+    "assumptions": [
+      "The same light and depth proxy are used by the reference.",
+      "Four variants share one aperture.",
+      "Costs count shadow-map area only."
+    ],
+    "prediction": "The selected policy stays within 96 tiles after startup and agrees with full refresh.",
+    "reference": {
+      "input": {
+        "space": 1,
+        "method": 0
+      },
+      "result": {
+        "n": 1107581,
+        "over": 321472,
+        "different": 594761,
+        "mae": 4.578558,
+        "cold": 0,
+        "tiles": 0,
+        "updates": 0,
+        "peak": 0,
+        "staleFrames": 11,
+        "closed": 0,
+        "restored": true
+      }
+    },
+    "trial": {
+      "input": {
+        "space": 1,
+        "method": 2
+      },
+      "result": {
+        "n": 1107581,
+        "over": 0,
+        "different": 0,
+        "mae": 0,
+        "cold": 256,
+        "tiles": 280,
+        "updates": 7,
+        "peak": 63,
+        "staleFrames": 0,
+        "closed": 0,
+        "restored": true
+      }
+    }
+  },
+  {
+    "format": "investigation/1",
+    "revision": "door-1",
+    "source": "audit.js / bay0..3.json",
+    "frame": "352 by 198 before film. Initial frame plus 19 changes or holds.",
+    "units": {
+      "tiles": "64 by 64 shadow texels",
+      "n": "receiver pixel observations",
+      "over": "any channel differs by 8 or more",
+      "mae": "absolute levels per RGB channel"
+    },
+    "assumptions": [
+      "The same light and depth proxy are used by the reference.",
+      "Four variants share one aperture.",
+      "Costs count shadow-map area only."
+    ],
+    "prediction": "The selected policy stays within 96 tiles after startup and agrees with full refresh.",
+    "reference": {
+      "input": {
+        "space": 1,
+        "method": 1
+      },
+      "result": {
+        "n": 1107581,
+        "over": 763426,
+        "different": 851920,
+        "mae": 14.472149,
+        "cold": 0,
+        "tiles": 0,
+        "updates": 0,
+        "peak": 0,
+        "staleFrames": 15,
+        "closed": 56071,
+        "restored": true
+      }
+    },
+    "trial": {
+      "input": {
+        "space": 1,
+        "method": 2
+      },
+      "result": {
+        "n": 1107581,
+        "over": 0,
+        "different": 0,
+        "mae": 0,
+        "cold": 256,
+        "tiles": 280,
+        "updates": 7,
+        "peak": 63,
+        "staleFrames": 0,
+        "closed": 0,
+        "restored": true
+      }
+    }
+  },
+  {
+    "format": "investigation/1",
+    "revision": "door-1",
+    "source": "audit.js / bay0..3.json",
+    "frame": "352 by 198 before film. Initial frame plus 19 changes or holds.",
+    "units": {
+      "tiles": "64 by 64 shadow texels",
+      "n": "receiver pixel observations",
+      "over": "any channel differs by 8 or more",
+      "mae": "absolute levels per RGB channel"
+    },
+    "assumptions": [
+      "The same light and depth proxy are used by the reference.",
+      "Four variants share one aperture.",
+      "Costs count shadow-map area only."
+    ],
+    "prediction": "The selected policy stays within 96 tiles after startup and agrees with full refresh.",
+    "reference": {
+      "input": {
+        "space": 1,
+        "method": 4
+      },
+      "result": {
+        "n": 1107581,
+        "over": 54610,
+        "different": 183290,
+        "mae": 1.171314,
+        "cold": 256,
+        "tiles": 1280,
+        "updates": 15,
+        "peak": 96,
+        "staleFrames": 9,
+        "closed": 0,
+        "restored": false
+      }
+    },
+    "trial": {
+      "input": {
+        "space": 1,
+        "method": 2
+      },
+      "result": {
+        "n": 1107581,
+        "over": 0,
+        "different": 0,
+        "mae": 0,
+        "cold": 256,
+        "tiles": 280,
+        "updates": 7,
+        "peak": 63,
+        "staleFrames": 0,
+        "closed": 0,
+        "restored": true
+      }
+    }
+  },
+  {
+    "format": "investigation/1",
+    "revision": "door-1",
+    "source": "audit.js / bay0..3.json",
+    "frame": "352 by 198 before film. Initial frame plus 19 changes or holds.",
+    "units": {
+      "tiles": "64 by 64 shadow texels",
+      "n": "receiver pixel observations",
+      "over": "any channel differs by 8 or more",
+      "mae": "absolute levels per RGB channel"
+    },
+    "assumptions": [
+      "The same light and depth proxy are used by the reference.",
+      "Four variants share one aperture.",
+      "Costs count shadow-map area only."
+    ],
+    "prediction": "The selected policy stays within 96 tiles after startup and agrees with full refresh.",
+    "reference": {
+      "input": {
+        "space": 1,
+        "method": 3
+      },
+      "result": {
+        "n": 1107581,
+        "over": 0,
+        "different": 0,
+        "mae": 0,
+        "cold": 256,
+        "tiles": 4864,
+        "updates": 19,
+        "peak": 256,
+        "staleFrames": 0,
+        "closed": 0,
+        "restored": true
+      }
+    },
+    "trial": {
+      "input": {
+        "space": 1,
+        "method": 2
+      },
+      "result": {
+        "n": 1107581,
+        "over": 0,
+        "different": 0,
+        "mae": 0,
+        "cold": 256,
+        "tiles": 280,
+        "updates": 7,
+        "peak": 63,
+        "staleFrames": 0,
+        "closed": 0,
+        "restored": true
+      }
+    }
+  },
+  {
+    "format": "investigation/1",
+    "revision": "door-1",
+    "source": "audit.js / bay0..3.json",
+    "frame": "352 by 198 before film. Initial frame plus 19 changes or holds.",
+    "units": {
+      "tiles": "64 by 64 shadow texels",
+      "n": "receiver pixel observations",
+      "over": "any channel differs by 8 or more",
+      "mae": "absolute levels per RGB channel"
+    },
+    "assumptions": [
+      "The same light and depth proxy are used by the reference.",
+      "Four variants share one aperture.",
+      "Costs count shadow-map area only."
+    ],
+    "prediction": "The selected policy stays within 96 tiles after startup and agrees with full refresh.",
+    "reference": {
+      "input": {
+        "space": 2,
+        "method": 0
+      },
+      "result": {
+        "n": 1110931,
+        "over": 220770,
+        "different": 386072,
+        "mae": 2.883501,
+        "cold": 0,
+        "tiles": 0,
+        "updates": 0,
+        "peak": 0,
+        "staleFrames": 11,
+        "closed": 0,
+        "restored": true
+      }
+    },
+    "trial": {
+      "input": {
+        "space": 2,
+        "method": 2
+      },
+      "result": {
+        "n": 1110931,
+        "over": 0,
+        "different": 0,
+        "mae": 0,
+        "cold": 256,
+        "tiles": 225,
+        "updates": 7,
+        "peak": 49,
+        "staleFrames": 0,
+        "closed": 0,
+        "restored": true
+      }
+    }
+  },
+  {
+    "format": "investigation/1",
+    "revision": "door-1",
+    "source": "audit.js / bay0..3.json",
+    "frame": "352 by 198 before film. Initial frame plus 19 changes or holds.",
+    "units": {
+      "tiles": "64 by 64 shadow texels",
+      "n": "receiver pixel observations",
+      "over": "any channel differs by 8 or more",
+      "mae": "absolute levels per RGB channel"
+    },
+    "assumptions": [
+      "The same light and depth proxy are used by the reference.",
+      "Four variants share one aperture.",
+      "Costs count shadow-map area only."
+    ],
+    "prediction": "The selected policy stays within 96 tiles after startup and agrees with full refresh.",
+    "reference": {
+      "input": {
+        "space": 2,
+        "method": 1
+      },
+      "result": {
+        "n": 1110931,
+        "over": 754411,
+        "different": 871105,
+        "mae": 13.604696,
+        "cold": 0,
+        "tiles": 0,
+        "updates": 0,
+        "peak": 0,
+        "staleFrames": 15,
+        "closed": 56243,
+        "restored": true
+      }
+    },
+    "trial": {
+      "input": {
+        "space": 2,
+        "method": 2
+      },
+      "result": {
+        "n": 1110931,
+        "over": 0,
+        "different": 0,
+        "mae": 0,
+        "cold": 256,
+        "tiles": 225,
+        "updates": 7,
+        "peak": 49,
+        "staleFrames": 0,
+        "closed": 0,
+        "restored": true
+      }
+    }
+  },
+  {
+    "format": "investigation/1",
+    "revision": "door-1",
+    "source": "audit.js / bay0..3.json",
+    "frame": "352 by 198 before film. Initial frame plus 19 changes or holds.",
+    "units": {
+      "tiles": "64 by 64 shadow texels",
+      "n": "receiver pixel observations",
+      "over": "any channel differs by 8 or more",
+      "mae": "absolute levels per RGB channel"
+    },
+    "assumptions": [
+      "The same light and depth proxy are used by the reference.",
+      "Four variants share one aperture.",
+      "Costs count shadow-map area only."
+    ],
+    "prediction": "The selected policy stays within 96 tiles after startup and agrees with full refresh.",
+    "reference": {
+      "input": {
+        "space": 2,
+        "method": 4
+      },
+      "result": {
+        "n": 1110931,
+        "over": 48270,
+        "different": 135253,
+        "mae": 0.695945,
+        "cold": 256,
+        "tiles": 1280,
+        "updates": 15,
+        "peak": 96,
+        "staleFrames": 9,
+        "closed": 0,
+        "restored": false
+      }
+    },
+    "trial": {
+      "input": {
+        "space": 2,
+        "method": 2
+      },
+      "result": {
+        "n": 1110931,
+        "over": 0,
+        "different": 0,
+        "mae": 0,
+        "cold": 256,
+        "tiles": 225,
+        "updates": 7,
+        "peak": 49,
+        "staleFrames": 0,
+        "closed": 0,
+        "restored": true
+      }
+    }
+  },
+  {
+    "format": "investigation/1",
+    "revision": "door-1",
+    "source": "audit.js / bay0..3.json",
+    "frame": "352 by 198 before film. Initial frame plus 19 changes or holds.",
+    "units": {
+      "tiles": "64 by 64 shadow texels",
+      "n": "receiver pixel observations",
+      "over": "any channel differs by 8 or more",
+      "mae": "absolute levels per RGB channel"
+    },
+    "assumptions": [
+      "The same light and depth proxy are used by the reference.",
+      "Four variants share one aperture.",
+      "Costs count shadow-map area only."
+    ],
+    "prediction": "The selected policy stays within 96 tiles after startup and agrees with full refresh.",
+    "reference": {
+      "input": {
+        "space": 2,
+        "method": 3
+      },
+      "result": {
+        "n": 1110931,
+        "over": 0,
+        "different": 0,
+        "mae": 0,
+        "cold": 256,
+        "tiles": 4864,
+        "updates": 19,
+        "peak": 256,
+        "staleFrames": 0,
+        "closed": 0,
+        "restored": true
+      }
+    },
+    "trial": {
+      "input": {
+        "space": 2,
+        "method": 2
+      },
+      "result": {
+        "n": 1110931,
+        "over": 0,
+        "different": 0,
+        "mae": 0,
+        "cold": 256,
+        "tiles": 225,
+        "updates": 7,
+        "peak": 49,
+        "staleFrames": 0,
+        "closed": 0,
+        "restored": true
+      }
+    }
+  },
+  {
+    "format": "investigation/1",
+    "revision": "door-1",
+    "source": "audit.js / bay0..3.json",
+    "frame": "352 by 198 before film. Initial frame plus 19 changes or holds.",
+    "units": {
+      "tiles": "64 by 64 shadow texels",
+      "n": "receiver pixel observations",
+      "over": "any channel differs by 8 or more",
+      "mae": "absolute levels per RGB channel"
+    },
+    "assumptions": [
+      "The same light and depth proxy are used by the reference.",
+      "Four variants share one aperture.",
+      "Costs count shadow-map area only."
+    ],
+    "prediction": "The selected policy stays within 96 tiles after startup and agrees with full refresh.",
+    "reference": {
+      "input": {
+        "space": 3,
+        "method": 0
+      },
+      "result": {
+        "n": 1107597,
+        "over": 354461,
+        "different": 574845,
+        "mae": 5.471031,
+        "cold": 0,
+        "tiles": 0,
+        "updates": 0,
+        "peak": 0,
+        "staleFrames": 11,
+        "closed": 0,
+        "restored": true
+      }
+    },
+    "trial": {
+      "input": {
+        "space": 3,
+        "method": 2
+      },
+      "result": {
+        "n": 1107597,
+        "over": 0,
+        "different": 0,
+        "mae": 0,
+        "cold": 256,
+        "tiles": 271,
+        "updates": 7,
+        "peak": 63,
+        "staleFrames": 0,
+        "closed": 0,
+        "restored": true
+      }
+    }
+  },
+  {
+    "format": "investigation/1",
+    "revision": "door-1",
+    "source": "audit.js / bay0..3.json",
+    "frame": "352 by 198 before film. Initial frame plus 19 changes or holds.",
+    "units": {
+      "tiles": "64 by 64 shadow texels",
+      "n": "receiver pixel observations",
+      "over": "any channel differs by 8 or more",
+      "mae": "absolute levels per RGB channel"
+    },
+    "assumptions": [
+      "The same light and depth proxy are used by the reference.",
+      "Four variants share one aperture.",
+      "Costs count shadow-map area only."
+    ],
+    "prediction": "The selected policy stays within 96 tiles after startup and agrees with full refresh.",
+    "reference": {
+      "input": {
+        "space": 3,
+        "method": 1
+      },
+      "result": {
+        "n": 1107597,
+        "over": 750887,
+        "different": 849473,
+        "mae": 16.220963,
+        "cold": 0,
+        "tiles": 0,
+        "updates": 0,
+        "peak": 0,
+        "staleFrames": 15,
+        "closed": 56115,
+        "restored": true
+      }
+    },
+    "trial": {
+      "input": {
+        "space": 3,
+        "method": 2
+      },
+      "result": {
+        "n": 1107597,
+        "over": 0,
+        "different": 0,
+        "mae": 0,
+        "cold": 256,
+        "tiles": 271,
+        "updates": 7,
+        "peak": 63,
+        "staleFrames": 0,
+        "closed": 0,
+        "restored": true
+      }
+    }
+  },
+  {
+    "format": "investigation/1",
+    "revision": "door-1",
+    "source": "audit.js / bay0..3.json",
+    "frame": "352 by 198 before film. Initial frame plus 19 changes or holds.",
+    "units": {
+      "tiles": "64 by 64 shadow texels",
+      "n": "receiver pixel observations",
+      "over": "any channel differs by 8 or more",
+      "mae": "absolute levels per RGB channel"
+    },
+    "assumptions": [
+      "The same light and depth proxy are used by the reference.",
+      "Four variants share one aperture.",
+      "Costs count shadow-map area only."
+    ],
+    "prediction": "The selected policy stays within 96 tiles after startup and agrees with full refresh.",
+    "reference": {
+      "input": {
+        "space": 3,
+        "method": 4
+      },
+      "result": {
+        "n": 1107597,
+        "over": 70807,
+        "different": 178718,
+        "mae": 1.391021,
+        "cold": 256,
+        "tiles": 1280,
+        "updates": 15,
+        "peak": 96,
+        "staleFrames": 9,
+        "closed": 0,
+        "restored": false
+      }
+    },
+    "trial": {
+      "input": {
+        "space": 3,
+        "method": 2
+      },
+      "result": {
+        "n": 1107597,
+        "over": 0,
+        "different": 0,
+        "mae": 0,
+        "cold": 256,
+        "tiles": 271,
+        "updates": 7,
+        "peak": 63,
+        "staleFrames": 0,
+        "closed": 0,
+        "restored": true
+      }
+    }
+  },
+  {
+    "format": "investigation/1",
+    "revision": "door-1",
+    "source": "audit.js / bay0..3.json",
+    "frame": "352 by 198 before film. Initial frame plus 19 changes or holds.",
+    "units": {
+      "tiles": "64 by 64 shadow texels",
+      "n": "receiver pixel observations",
+      "over": "any channel differs by 8 or more",
+      "mae": "absolute levels per RGB channel"
+    },
+    "assumptions": [
+      "The same light and depth proxy are used by the reference.",
+      "Four variants share one aperture.",
+      "Costs count shadow-map area only."
+    ],
+    "prediction": "The selected policy stays within 96 tiles after startup and agrees with full refresh.",
+    "reference": {
+      "input": {
+        "space": 3,
+        "method": 3
+      },
+      "result": {
+        "n": 1107597,
+        "over": 0,
+        "different": 0,
+        "mae": 0,
+        "cold": 256,
+        "tiles": 4864,
+        "updates": 19,
+        "peak": 256,
+        "staleFrames": 0,
+        "closed": 0,
+        "restored": true
+      }
+    },
+    "trial": {
+      "input": {
+        "space": 3,
+        "method": 2
+      },
+      "result": {
+        "n": 1107597,
+        "over": 0,
+        "different": 0,
+        "mae": 0,
+        "cold": 256,
+        "tiles": 271,
+        "updates": 7,
+        "peak": 63,
+        "staleFrames": 0,
+        "closed": 0,
+        "restored": true
+      }
+    }
+  }
+]

@@ -19,6 +19,18 @@ bash cc.sh resolve
 node preview.mjs smoke
 ```
 
+## Light that follows an event
+
+| Study | What to preserve |
+| --- | --- |
+| [Aphelion](relay/README.md) | Keep the source, visible indicator and nearby receiver distinguishable. A signal can change without illuminating anything. |
+| [The Door Between Two Lights](door/Results.md) | A lamp outside the frame can still illuminate a sleeve. Repair projected door and body changes. Preserve the last written pose while dormant. |
+| [Foundry](phenomena/README.md) | Follow the inherited motion to the material it actually reaches. |
+| [Aqueduct](aqueduct/README.md) | Apply the support change before drawing the collapse. Keep the contact and carriage receipts. |
+| [Glassworks and The Breathing Vault](glassworks/README.md) | Give the same scatter and smoke state to multiple visual treatments. Measure the receiver with visible effects hidden and attenuation switched independently. |
+
+[Reproduction instructions and saved evidence](landing/README.md) cover all five studies. The shared space-blast sprite rotation now follows elapsed simulation time, including pause and rewind.
+
 ## City and interiors
 
 - **Urban 03.** Run `python3 -B check.py` inside [urban](urban/check.py). The four canal states have the same height grid. Switches and boats change the geometry supplied separately to the lighting encoders. This fixture reproduces all 25 packed maps and the five routing choices. It includes the shader variants and [original measurements](urban/report.json). The full teacher images and live WebGPU host are outside the fixture.
