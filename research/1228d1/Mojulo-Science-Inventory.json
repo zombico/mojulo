@@ -1,0 +1,3618 @@
+{
+  "schema": "mojulo-science-inventory/1",
+  "asOf": "2026-12-28",
+  "counts": {
+    "cards": 64,
+    "kinds": 58,
+    "kindScenarios": 163,
+    "cardScenarios": 185,
+    "public": 16,
+    "sourceTraced": 10,
+    "standalone": 64,
+    "webgpu": 9,
+    "standardBytes": 91299918,
+    "webgpuBytes": 136528
+  },
+  "source": {
+    "package": "mojulo@3.3.0",
+    "register": "Science-Register.json",
+    "registerSha256": "faedcb7c46f85169555d8ab3fba6a7075246a27f7a22a757fbf7ef5ef8de3762",
+    "renderer": "07943f7d25fa1f183daa6960a9a5f33573866535",
+    "history": [
+      "https://github.com/zombico/mojulo/pull/84",
+      "https://github.com/zombico/mojulo/pull/222",
+      "https://github.com/zombico/mojulo/pull/224",
+      "https://github.com/zombico/mojulo/pull/228"
+    ],
+    "test": "Chromium 158.0.8127.0, SwiftShader, 720×405. A layer toggle or a center probe per WebGPU page. No hardware performance claim.",
+    "standardCheck": "50 page captures and 14 low-resolution WebGL buffer checks on retry. Nonuniform output is a smoke test only. It does not verify all interactions, legibility or sustained speed."
+  },
+  "policy": {
+    "identity": [
+      "id",
+      "manifest",
+      "create.params"
+    ],
+    "unknown": "Retain the original example and controls until reviewed. Never infer a measurement from an image.",
+    "fallback": "Use the matching 3.3 HTML if available. For an unverified site association keep the original public route.",
+    "comparison": "Match recipe, seed, camera, field of view, time, resolution and controls. Compare computed signals before comparing images. Record GPU passes, dispatches, samples, texture memory and frame time independently. The previous four-study triangle caps do not bound ray costs."
+  },
+  "publicPage": {
+    "site": "https://mojulo.ai/science/",
+    "readyMade": [
+      {
+        "name": "Black Hole",
+        "slug": "black-hole",
+        "url": "https://mojulo.ai/science/black-hole.html",
+        "mapping": "related only",
+        "candidates": [
+          "science/eht-shadow",
+          "science/relativistic"
+        ],
+        "note": "Pin the public recipe before choosing an illustrative disk or a solved light world."
+      },
+      {
+        "name": "Galaxy",
+        "slug": "galaxy",
+        "url": "https://mojulo.ai/science/galaxy.html",
+        "mapping": "kind match",
+        "candidates": [
+          "space/galaxy"
+        ]
+      },
+      {
+        "name": "Gravitational Waves",
+        "slug": "gravity-wave",
+        "url": "https://mojulo.ai/science/gravity-wave.html",
+        "mapping": "kind match",
+        "candidates": [
+          "space/gravity-wave"
+        ]
+      },
+      {
+        "name": "Atmospheric Scattering",
+        "slug": "atmosphere",
+        "url": "https://mojulo.ai/science/atmosphere.html",
+        "mapping": "kind match",
+        "candidates": [
+          "earth/atmosphere"
+        ]
+      },
+      {
+        "name": "Lightning Storm",
+        "slug": "lightning-storm",
+        "url": "https://mojulo.ai/science/lightning-storm.html",
+        "mapping": "kind match",
+        "candidates": [
+          "earth/lightning-storm"
+        ]
+      },
+      {
+        "name": "Cell Structure",
+        "slug": "cellular",
+        "url": "https://mojulo.ai/science/cellular.html",
+        "mapping": "kind match",
+        "candidates": [
+          "life/cellular"
+        ]
+      },
+      {
+        "name": "DNA Double Helix",
+        "slug": "dna",
+        "url": "https://mojulo.ai/science/dna.html",
+        "mapping": "kind match",
+        "candidates": [
+          "life/dna"
+        ]
+      },
+      {
+        "name": "Complex Functions",
+        "slug": "complex",
+        "url": "https://mojulo.ai/science/complex.html",
+        "mapping": "kind match",
+        "candidates": [
+          "math/complex"
+        ]
+      },
+      {
+        "name": "Parallel Transport",
+        "slug": "parallel-transport",
+        "url": "https://mojulo.ai/science/parallel-transport.html",
+        "mapping": "kind match",
+        "candidates": [
+          "math/parallel-transport"
+        ]
+      },
+      {
+        "name": "3D Surface Plot",
+        "slug": "surface",
+        "url": "https://mojulo.ai/science/surface.html",
+        "mapping": "kind match",
+        "candidates": [
+          "math/surface"
+        ]
+      },
+      {
+        "name": "Conic Sections",
+        "slug": "conics",
+        "url": "https://mojulo.ai/science/conics.html",
+        "mapping": "kind match",
+        "candidates": [
+          "math/conics"
+        ]
+      },
+      {
+        "name": "Galton Board",
+        "slug": "probability",
+        "url": "https://mojulo.ai/science/probability.html",
+        "mapping": "kind match",
+        "candidates": [
+          "math/probability"
+        ],
+        "variants": [
+          "classic",
+          "few",
+          "tall",
+          "skew"
+        ]
+      },
+      {
+        "name": "Atom",
+        "slug": "atom",
+        "url": "https://mojulo.ai/science/atom.html",
+        "mapping": "kind match",
+        "candidates": [
+          "science/atom"
+        ]
+      },
+      {
+        "name": "Quantum Wavepacket",
+        "slug": "wavepacket",
+        "url": "https://mojulo.ai/science/wavepacket.html",
+        "mapping": "related only",
+        "candidates": [
+          "science/quantum"
+        ],
+        "note": "The saved example solves a hydrogen orbital. Preserve the wavepacket page until its packet and barrier are recovered."
+      },
+      {
+        "name": "Nuclear Reactor",
+        "slug": "reactor",
+        "url": "https://mojulo.ai/science/reactor.html",
+        "mapping": "kind match",
+        "candidates": [
+          "science/reactor"
+        ]
+      },
+      {
+        "name": "Engines and Motors",
+        "slug": "mechanics",
+        "url": "https://mojulo.ai/science/mechanics.html",
+        "mapping": "scenario subset",
+        "candidates": [
+          "science/mechanics"
+        ],
+        "variants": [
+          "four-stroke",
+          "inline-four",
+          "steam-engine",
+          "dc-motor",
+          "ac-motor"
+        ]
+      }
+    ],
+    "custom": [
+      {
+        "name": "Pendulum",
+        "url": "https://mojulo.ai/science/worlds/pendulum.html"
+      },
+      {
+        "name": "Newton’s cannon",
+        "url": "https://mojulo.ai/science/exhibits/newtons-cannon/index.html"
+      },
+      {
+        "name": "Falling rock",
+        "url": "https://mojulo.ai/science/exhibits/falling-rock/index.html"
+      }
+    ],
+    "otherLinks": [
+      "Pendulum lesson",
+      "Unit circle",
+      "Gradient descent",
+      "Solar system",
+      "Cell",
+      "Wind turbine",
+      "Moon phases",
+      "Into the deep",
+      "Grounds"
+    ],
+    "beyondClassroom": [
+      "Desk hook",
+      "V8",
+      "Chariot",
+      "Spider-tank",
+      "Facade and city",
+      "Hydroelectric dam"
+    ],
+    "retain": [
+      "read more",
+      "open live",
+      "close",
+      "full screen",
+      "scenario selection",
+      "agent setup",
+      "tour stops",
+      "captions",
+      "sources",
+      "model limits",
+      "teacher and student separation",
+      "offline pages"
+    ]
+  },
+  "folded": [
+    "black-hole",
+    "double-slit",
+    "orbit",
+    "wavepacket"
+  ],
+  "cards": [
+    {
+      "id": "earth/atmosphere",
+      "label": "Atmospheric Scattering",
+      "originalName": "Atmospheric Scattering",
+      "hall": "earth",
+      "source": "core",
+      "kind": "atmosphere",
+      "manifest": "atmosphere-view",
+      "create": {
+        "id": "earth/atmosphere",
+        "title": "Atmospheric scattering",
+        "ref": "sk_sky_air",
+        "params": {
+          "scenario": "sunset"
+        }
+      },
+      "declared": [
+        "day",
+        "sunset",
+        "limb"
+      ],
+      "site": [
+        "atmosphere"
+      ],
+      "review": "source-traced",
+      "capability": {
+        "id": "single-scattering",
+        "field": "Radiative transfer",
+        "principle": "Attenuation and single scattering along solar and camera paths",
+        "selector": "atmosphere, sunset",
+        "change": {
+          "quantity": "air",
+          "unit": "toggle",
+          "values": [
+            "off",
+            "on"
+          ]
+        },
+        "fixed": [
+          "camera",
+          "field of view",
+          "resolution",
+          "exposure",
+          "time",
+          "sun direction",
+          "sun intensity",
+          "ground"
+        ],
+        "outputs": [
+          {
+            "quantity": "optical-depth",
+            "unit": "dimensionless",
+            "frame": "scaled atmosphere radii",
+            "provenance": "computed",
+            "access": "internal shader"
+          },
+          {
+            "quantity": "sky-color",
+            "unit": "relative RGB",
+            "frame": "scaled atmosphere radii",
+            "provenance": "illustrative",
+            "access": "display"
+          }
+        ],
+        "compare": "Remove the atmosphere while holding the sun fixed. Compare the limb with the interior.",
+        "technique": "Integrate scaled Rayleigh and Mie terms along viewing and solar paths.",
+        "limit": "No ring input. Scaled coefficients do not yield calibrated terrestrial radiance.",
+        "art": "Illustrative surface texture without baked haze.",
+        "next": "Share a solar ray, scale and visibility function with ring occlusion.",
+        "sources": [
+          "lib/graph/landscape/atmosphere-view.js#planAtmosphereScene",
+          "lib/graph/science-worlds/stellar/page.js#stellarPage",
+          "lib/graph/science-worlds/stellar/sky.js#air"
+        ]
+      },
+      "standard": {
+        "path": "standard/earth-atmosphere.html",
+        "bytes": 1063846,
+        "sha256": "fdb2993ebc934735cdb4b0e06247e455d13723359457e1690b877ac6f7fe9f28",
+        "created": true,
+        "manifestMatched": true,
+        "dryBytes": 1063846,
+        "smoke": {
+          "method": "whole-page screenshot sampled at 72 by 45",
+          "uniqueColors": 1717
+        }
+      },
+      "webgpu": {
+        "path": "webgpu/earth-atmosphere.html",
+        "bytes": 13698,
+        "sha256": "dab18dadc1721cc088f0646537039805f2fd00ba9ae79b4a7bfe1e4105b2b1f2",
+        "frame": "evidence/earth-atmosphere.jpg",
+        "interaction": "layer toggled",
+        "presets": [
+          "day",
+          "sunset",
+          "limb"
+        ],
+        "toggle": "Air",
+        "manifest": {
+          "kind": "atmosphere-view",
+          "scenario": "sunset",
+          "title": "Atmospheric scattering"
+        },
+        "budget": {
+          "movingPixels": 150000,
+          "playingPixels": 560000,
+          "settledPixels": 2100000
+        }
+      }
+    },
+    {
+      "id": "earth/aurora",
+      "label": "Aurora borealis",
+      "originalName": "Aurora borealis",
+      "hall": "earth",
+      "source": "bundled",
+      "kind": "aurora",
+      "manifest": "aurora-view",
+      "create": {
+        "id": "earth/aurora",
+        "params": {}
+      },
+      "declared": [],
+      "site": [],
+      "review": "unreviewed",
+      "capability": null,
+      "standard": {
+        "path": "standard/earth-aurora.html",
+        "bytes": 1063882,
+        "sha256": "987c7396831ef8a38b969dc7001faa7ad6067200b7c43b6827ddf55cf27abb9d",
+        "created": true,
+        "manifestMatched": true,
+        "dryBytes": 1063882,
+        "smoke": {
+          "method": "small WebGL buffer readback",
+          "uniqueColors": 11173
+        }
+      },
+      "webgpu": null
+    },
+    {
+      "id": "earth/beach",
+      "label": "Beach",
+      "originalName": "Beach",
+      "hall": "earth",
+      "source": "core",
+      "kind": "beach",
+      "manifest": "beach-view",
+      "create": {
+        "id": "earth/beach",
+        "params": {}
+      },
+      "declared": [
+        "calm",
+        "swell",
+        "surf"
+      ],
+      "site": [],
+      "review": "unreviewed",
+      "capability": null,
+      "standard": {
+        "path": "standard/earth-beach.html",
+        "bytes": 1578254,
+        "sha256": "1d4589fdc1632ab31574520b73417ec07ef1eb20577b76767664eedbd8423180",
+        "created": true,
+        "manifestMatched": true,
+        "dryBytes": 1578254,
+        "smoke": {
+          "method": "whole-page screenshot sampled at 72 by 45",
+          "uniqueColors": 1525
+        }
+      },
+      "webgpu": null
+    },
+    {
+      "id": "earth/hydro",
+      "label": "Hydroelectric power (multi-arc)",
+      "originalName": "Hydroelectric power (multi-arc)",
+      "hall": "earth",
+      "source": "core",
+      "kind": "hydro",
+      "manifest": "hydro-view",
+      "create": {
+        "id": "earth/hydro",
+        "params": {}
+      },
+      "declared": [
+        "dam",
+        "penstock",
+        "turbine",
+        "generator",
+        "plant",
+        "spillway"
+      ],
+      "site": [],
+      "review": "unreviewed",
+      "capability": null,
+      "standard": {
+        "path": "standard/earth-hydro.html",
+        "bytes": 1104159,
+        "sha256": "3d49dbf30a17b94c3cd80b3a75e4427b0891d1c15dd9cce983c611958ee83004",
+        "created": true,
+        "manifestMatched": true,
+        "dryBytes": 1104159,
+        "smoke": {
+          "method": "whole-page screenshot sampled at 72 by 45",
+          "uniqueColors": 176
+        }
+      },
+      "webgpu": null
+    },
+    {
+      "id": "earth/lightning-storm",
+      "label": "Lightning Storm",
+      "originalName": "Lightning Storm",
+      "hall": "earth",
+      "source": "core",
+      "kind": "lightning-storm",
+      "manifest": "lightning-storm-view",
+      "create": {
+        "id": "earth/lightning-storm",
+        "title": "Lightning",
+        "ref": "sk_sky_lightning",
+        "params": {
+          "scenario": "cloud-to-ground"
+        }
+      },
+      "declared": [
+        "cloud-to-ground",
+        "cloud-to-cloud"
+      ],
+      "site": [
+        "lightning-storm"
+      ],
+      "review": "source-traced",
+      "capability": {
+        "id": "storm-channels",
+        "field": "Electrical discharge",
+        "principle": "Branch topology and cloud illumination",
+        "selector": "lightning-storm, cloud-to-ground",
+        "change": {
+          "quantity": "bolt-branches",
+          "unit": "toggle",
+          "values": [
+            "off",
+            "on"
+          ]
+        },
+        "fixed": [
+          "camera",
+          "field of view",
+          "resolution",
+          "exposure",
+          "time",
+          "strike mode",
+          "primary channel"
+        ],
+        "outputs": [
+          {
+            "quantity": "bolt-glow",
+            "unit": "relative RGB",
+            "frame": "storm Y up",
+            "provenance": "illustrative",
+            "access": "display"
+          }
+        ],
+        "compare": "Remove branches from the same flash and follow the primary path to the ground.",
+        "technique": "Compute procedural vertices once and reuse them for camera rays and glow.",
+        "limit": "No electrical transport or radiometric calibration. Pixel brightness cannot yield amperes.",
+        "art": "Decorative terrain behind the strike.",
+        "next": "Supply measured current data or a validated discharge model.",
+        "sources": [
+          "lib/graph/views/science/lightning-storm-view.js#planLightningStormScene",
+          "lib/graph/science-worlds/stellar/page.js#stellarPage",
+          "lib/graph/science-worlds/stellar/sky.js#storm"
+        ]
+      },
+      "standard": {
+        "path": "standard/earth-lightning-storm.html",
+        "bytes": 1065322,
+        "sha256": "b7c93a361123d86845a37e542086494a1a26613c08ab7aa29f6397e43d0f74f4",
+        "created": true,
+        "manifestMatched": true,
+        "dryBytes": 1065322,
+        "smoke": {
+          "method": "small WebGL buffer readback",
+          "uniqueColors": 101
+        }
+      },
+      "webgpu": {
+        "path": "webgpu/earth-lightning-storm.html",
+        "bytes": 14667,
+        "sha256": "1d27f932daac42d03397e15a7dc1ceaec8b4c211c87a43de83645035cfccffb1",
+        "frame": "evidence/earth-lightning-storm.jpg",
+        "interaction": "layer toggled",
+        "presets": [
+          "cloud-to-ground",
+          "cloud-to-cloud"
+        ],
+        "toggle": "Branches",
+        "manifest": {
+          "kind": "lightning-storm-view",
+          "scenario": "cloud-to-ground",
+          "title": "Lightning"
+        },
+        "budget": {
+          "movingPixels": 150000,
+          "playingPixels": 560000,
+          "settledPixels": 2100000
+        }
+      }
+    },
+    {
+      "id": "earth/ocean",
+      "label": "Ocean",
+      "originalName": "Ocean",
+      "hall": "earth",
+      "source": "core",
+      "kind": "ocean",
+      "manifest": "ocean-view",
+      "create": {
+        "id": "earth/ocean",
+        "params": {}
+      },
+      "declared": [
+        "swell",
+        "chop",
+        "storm"
+      ],
+      "site": [],
+      "review": "unreviewed",
+      "capability": null,
+      "standard": {
+        "path": "standard/earth-ocean.html",
+        "bytes": 1128927,
+        "sha256": "c38f69b6eb1c8f8d84d1c3f5e6472abe0692fab010972a381545bbc56f724fb6",
+        "created": true,
+        "manifestMatched": true,
+        "dryBytes": 1128927,
+        "smoke": {
+          "method": "whole-page screenshot sampled at 72 by 45",
+          "uniqueColors": 264
+        }
+      },
+      "webgpu": null
+    },
+    {
+      "id": "earth/river",
+      "label": "River",
+      "originalName": "River",
+      "hall": "earth",
+      "source": "core",
+      "kind": "river",
+      "manifest": "river-view",
+      "create": {
+        "id": "earth/river",
+        "params": {}
+      },
+      "declared": [
+        "creek",
+        "river",
+        "gorge",
+        "canal",
+        "lazy",
+        "lava"
+      ],
+      "site": [],
+      "review": "unreviewed",
+      "capability": null,
+      "standard": {
+        "path": "standard/earth-river.html",
+        "bytes": 2325794,
+        "sha256": "75e597db774c4138bdf5fa2f42f4b226503100d54a3170c49673e07bdb28b9d1",
+        "created": true,
+        "manifestMatched": true,
+        "dryBytes": 2325794,
+        "smoke": {
+          "method": "whole-page screenshot sampled at 72 by 45",
+          "uniqueColors": 1572
+        }
+      },
+      "webgpu": null
+    },
+    {
+      "id": "earth/waterfall",
+      "label": "Waterfall",
+      "originalName": "Waterfall",
+      "hall": "earth",
+      "source": "core",
+      "kind": "waterfall",
+      "manifest": "waterfall-view",
+      "create": {
+        "id": "earth/waterfall",
+        "params": {}
+      },
+      "declared": [
+        "veil",
+        "curtain",
+        "horsetail"
+      ],
+      "site": [],
+      "review": "unreviewed",
+      "capability": null,
+      "standard": {
+        "path": "standard/earth-waterfall.html",
+        "bytes": 2349397,
+        "sha256": "71cfb7bfe5a9f0f989c82c29794fef6393b20fd4bc3a27144f9e9e47277135af",
+        "created": true,
+        "manifestMatched": true,
+        "dryBytes": 2349397,
+        "smoke": {
+          "method": "small WebGL buffer readback",
+          "uniqueColors": 4101
+        }
+      },
+      "webgpu": null
+    },
+    {
+      "id": "life/cellular",
+      "label": "Cell Structure",
+      "originalName": "Cell Structure",
+      "hall": "life",
+      "source": "core",
+      "kind": "cellular",
+      "manifest": "cellular-view",
+      "create": {
+        "id": "life/cellular",
+        "params": {}
+      },
+      "declared": [],
+      "site": [
+        "cellular"
+      ],
+      "review": "unreviewed",
+      "capability": null,
+      "standard": {
+        "path": "standard/life-cellular.html",
+        "bytes": 5862866,
+        "sha256": "0c7c240aa28f2d1a63e814c8c63a882715600cd2ebc58cd6874fd1ed2be2bbca",
+        "created": true,
+        "manifestMatched": true,
+        "dryBytes": 5862866,
+        "smoke": {
+          "method": "whole-page screenshot sampled at 72 by 45",
+          "uniqueColors": 777
+        }
+      },
+      "webgpu": null
+    },
+    {
+      "id": "life/dna",
+      "label": "DNA Double Helix",
+      "originalName": "DNA Double Helix",
+      "hall": "life",
+      "source": "core",
+      "kind": "dna",
+      "manifest": "dna-view",
+      "create": {
+        "id": "life/dna",
+        "params": {}
+      },
+      "declared": [],
+      "site": [
+        "dna"
+      ],
+      "review": "unreviewed",
+      "capability": null,
+      "standard": {
+        "path": "standard/life-dna.html",
+        "bytes": 1511192,
+        "sha256": "18c5853dd8fb44f7104f27b5b801f032c5ed30338f675961fcaea20c6487e4f6",
+        "created": true,
+        "manifestMatched": true,
+        "dryBytes": 1511192,
+        "smoke": {
+          "method": "whole-page screenshot sampled at 72 by 45",
+          "uniqueColors": 346
+        }
+      },
+      "webgpu": null
+    },
+    {
+      "id": "life/dna-process",
+      "label": "DNA process (animated)",
+      "originalName": "DNA process (animated)",
+      "hall": "life",
+      "source": "core",
+      "kind": "dna-process",
+      "manifest": "dna-process",
+      "create": {
+        "id": "life/dna-process",
+        "params": {}
+      },
+      "declared": [],
+      "site": [],
+      "review": "unreviewed",
+      "capability": null,
+      "standard": {
+        "path": "standard/life-dna-process.html",
+        "bytes": 1932437,
+        "sha256": "54db04bdeb9a5a898e762e24490c0ced0aae96a103b2f5403c1705b278eae03d",
+        "created": true,
+        "manifestMatched": true,
+        "dryBytes": 1932437,
+        "smoke": {
+          "method": "whole-page screenshot sampled at 72 by 45",
+          "uniqueColors": 363
+        }
+      },
+      "webgpu": null
+    },
+    {
+      "id": "life/energy-cycle",
+      "label": "Energy cycle (photosynthesis ⇄ respiration)",
+      "originalName": "Energy cycle (photosynthesis ⇄ respiration)",
+      "hall": "life",
+      "source": "core",
+      "kind": "energy-cycle",
+      "manifest": "energy-cycle",
+      "create": {
+        "id": "life/energy-cycle",
+        "params": {}
+      },
+      "declared": [],
+      "site": [],
+      "review": "unreviewed",
+      "capability": null,
+      "standard": {
+        "path": "standard/life-energy-cycle.html",
+        "bytes": 1782101,
+        "sha256": "19ff056eebf09beafe86cbf1c483fbfb26f867dabd78f65ad5bc01758e6f845f",
+        "created": true,
+        "manifestMatched": true,
+        "dryBytes": 1782101,
+        "smoke": {
+          "method": "whole-page screenshot sampled at 72 by 45",
+          "uniqueColors": 393
+        }
+      },
+      "webgpu": null
+    },
+    {
+      "id": "life/molecule",
+      "label": "Molecule",
+      "originalName": "Molecule",
+      "hall": "life",
+      "source": "core",
+      "kind": "molecule",
+      "manifest": "molecule-view",
+      "create": {
+        "id": "life/molecule",
+        "params": {
+          "library": "water"
+        }
+      },
+      "declared": [],
+      "site": [],
+      "review": "unreviewed",
+      "capability": null,
+      "standard": {
+        "path": "standard/life-molecule.html",
+        "bytes": 1221695,
+        "sha256": "451e30c0e8f2b1fbfe6ada982ab040ada365be77e860c8a62eb8db366e6a48bc",
+        "created": true,
+        "manifestMatched": true,
+        "dryBytes": 1221695,
+        "smoke": {
+          "method": "whole-page screenshot sampled at 72 by 45",
+          "uniqueColors": 230
+        }
+      },
+      "webgpu": null
+    },
+    {
+      "id": "math/area-remembers",
+      "label": "The area remembers the curve",
+      "originalName": "The area remembers the curve",
+      "hall": "math",
+      "source": "bundled",
+      "kind": "ftc",
+      "manifest": "ftc-view",
+      "create": {
+        "id": "math/area-remembers",
+        "params": {
+          "scenario": "sine",
+          "at": 3.14
+        }
+      },
+      "declared": [
+        "constant",
+        "linear",
+        "sine",
+        "square"
+      ],
+      "site": [],
+      "review": "unreviewed",
+      "capability": null,
+      "standard": {
+        "path": "standard/math-area-remembers.html",
+        "bytes": 1196450,
+        "sha256": "419e20054745304c68373ebe18f58914b370652cd78e2f84ee2624da2c0d5f2b",
+        "created": true,
+        "manifestMatched": true,
+        "dryBytes": 1196450,
+        "smoke": {
+          "method": "whole-page screenshot sampled at 72 by 45",
+          "uniqueColors": 260
+        }
+      },
+      "webgpu": null
+    },
+    {
+      "id": "math/complete-square",
+      "label": "Completing the Square",
+      "originalName": "Completing the Square",
+      "hall": "math",
+      "source": "core",
+      "kind": "complete-square",
+      "manifest": "complete-square-view",
+      "create": {
+        "id": "math/complete-square",
+        "params": {}
+      },
+      "declared": [
+        "narrow",
+        "square",
+        "wide"
+      ],
+      "site": [],
+      "review": "unreviewed",
+      "capability": null,
+      "standard": {
+        "path": "standard/math-complete-square.html",
+        "bytes": 1094993,
+        "sha256": "7b5fa84583d6e1249f519e00f7356162f71bad4fe8a5434f3738c13c8f2344a3",
+        "created": true,
+        "manifestMatched": true,
+        "dryBytes": 1094993,
+        "smoke": {
+          "method": "whole-page screenshot sampled at 72 by 45",
+          "uniqueColors": 124
+        }
+      },
+      "webgpu": null
+    },
+    {
+      "id": "math/complex",
+      "label": "Complex Functions",
+      "originalName": "Complex Functions",
+      "hall": "math",
+      "source": "core",
+      "kind": "complex",
+      "manifest": "complex-view",
+      "create": {
+        "id": "math/complex",
+        "params": {}
+      },
+      "declared": [
+        "square",
+        "reciprocal",
+        "rational",
+        "exp",
+        "mobius"
+      ],
+      "site": [
+        "complex"
+      ],
+      "review": "unreviewed",
+      "capability": null,
+      "standard": {
+        "path": "standard/math-complex.html",
+        "bytes": 1783722,
+        "sha256": "1d62b2da5b2337264a3ed2e87edbec47c6eb00f43cba5538ec104e1f783025e1",
+        "created": true,
+        "manifestMatched": true,
+        "dryBytes": 1783722,
+        "smoke": {
+          "method": "whole-page screenshot sampled at 72 by 45",
+          "uniqueColors": 2364
+        }
+      },
+      "webgpu": null
+    },
+    {
+      "id": "math/conics",
+      "label": "Conic Sections",
+      "originalName": "Conic Sections",
+      "hall": "math",
+      "source": "core",
+      "kind": "conics",
+      "manifest": "conics-view",
+      "create": {
+        "id": "math/conics",
+        "params": {}
+      },
+      "declared": [
+        "circle",
+        "ellipse",
+        "parabola",
+        "hyperbola"
+      ],
+      "site": [
+        "conics"
+      ],
+      "review": "unreviewed",
+      "capability": null,
+      "standard": {
+        "path": "standard/math-conics.html",
+        "bytes": 1484847,
+        "sha256": "cccec61a2adf4acd79c29d960acfd545f2c50a12e1ff1325574ded8c7072eb7c",
+        "created": true,
+        "manifestMatched": true,
+        "dryBytes": 1484847,
+        "smoke": {
+          "method": "whole-page screenshot sampled at 72 by 45",
+          "uniqueColors": 689
+        }
+      },
+      "webgpu": null
+    },
+    {
+      "id": "math/derivative",
+      "label": "Derivative",
+      "originalName": "Derivative",
+      "hall": "math",
+      "source": "core",
+      "kind": "derivative",
+      "manifest": "derivative-view",
+      "create": {
+        "id": "math/derivative",
+        "params": {}
+      },
+      "declared": [
+        "parabola",
+        "cubic",
+        "sine",
+        "exp"
+      ],
+      "site": [],
+      "review": "unreviewed",
+      "capability": null,
+      "standard": {
+        "path": "standard/math-derivative.html",
+        "bytes": 1155077,
+        "sha256": "22956a7b561c62a88e8a9ea4f9317b30421ca06bcf163ff5fda5fab145bc4d67",
+        "created": true,
+        "manifestMatched": true,
+        "dryBytes": 1155077,
+        "smoke": {
+          "method": "whole-page screenshot sampled at 72 by 45",
+          "uniqueColors": 222
+        }
+      },
+      "webgpu": null
+    },
+    {
+      "id": "math/field-flow",
+      "label": "Vector Field Flow",
+      "originalName": "Vector Field Flow",
+      "hall": "math",
+      "source": "core",
+      "kind": "field-flow",
+      "manifest": "field-flow-view",
+      "create": {
+        "id": "math/field-flow",
+        "params": {}
+      },
+      "declared": [
+        "source",
+        "sink",
+        "vortex",
+        "saddle",
+        "spiral"
+      ],
+      "site": [],
+      "review": "unreviewed",
+      "capability": null,
+      "standard": {
+        "path": "standard/math-field-flow.html",
+        "bytes": 1183417,
+        "sha256": "ca265da4965fff103ff6f4af9f2b77c9ad311c1afb6dfbf8ff7dfbcdd5ea3479",
+        "created": true,
+        "manifestMatched": true,
+        "dryBytes": 1183417,
+        "smoke": {
+          "method": "whole-page screenshot sampled at 72 by 45",
+          "uniqueColors": 516
+        }
+      },
+      "webgpu": null
+    },
+    {
+      "id": "math/ftc",
+      "label": "Fundamental Theorem of Calculus",
+      "originalName": "Fundamental Theorem of Calculus",
+      "hall": "math",
+      "source": "core",
+      "kind": "ftc",
+      "manifest": "ftc-view",
+      "create": {
+        "id": "math/ftc",
+        "params": {}
+      },
+      "declared": [
+        "constant",
+        "linear",
+        "sine",
+        "square"
+      ],
+      "site": [],
+      "review": "unreviewed",
+      "capability": null,
+      "standard": {
+        "path": "standard/math-ftc.html",
+        "bytes": 1196391,
+        "sha256": "a1b131109f93f1a1a7c379c8a6a1b5ca1d7949d0c22ddbd28051abb123cc57e5",
+        "created": true,
+        "manifestMatched": true,
+        "dryBytes": 1196391,
+        "smoke": {
+          "method": "whole-page screenshot sampled at 72 by 45",
+          "uniqueColors": 280
+        }
+      },
+      "webgpu": null
+    },
+    {
+      "id": "math/heat-sphere",
+      "label": "Heat Equation on a Sphere",
+      "originalName": "Heat Equation on a Sphere",
+      "hall": "math",
+      "source": "core",
+      "kind": "heat-sphere",
+      "manifest": "heat-sphere-view",
+      "create": {
+        "id": "math/heat-sphere",
+        "params": {}
+      },
+      "declared": [
+        "poles",
+        "cap",
+        "dipole",
+        "banded"
+      ],
+      "site": [],
+      "review": "unreviewed",
+      "capability": null,
+      "standard": {
+        "path": "standard/math-heat-sphere.html",
+        "bytes": 1096019,
+        "sha256": "fc0ac9c33fd075a6a84c430dd2367fdbc5d814f742848898f8beb3dedf6a66fd",
+        "created": true,
+        "manifestMatched": true,
+        "dryBytes": 1096019,
+        "smoke": {
+          "method": "whole-page screenshot sampled at 72 by 45",
+          "uniqueColors": 424
+        }
+      },
+      "webgpu": null
+    },
+    {
+      "id": "math/parallel-transport",
+      "label": "Parallel Transport",
+      "originalName": "Parallel Transport",
+      "hall": "math",
+      "source": "core",
+      "kind": "parallel-transport",
+      "manifest": "parallel-transport-view",
+      "create": {
+        "id": "math/parallel-transport",
+        "params": {}
+      },
+      "declared": [
+        "sphere-triangle",
+        "foucault",
+        "berry",
+        "flat-plane"
+      ],
+      "site": [
+        "parallel-transport"
+      ],
+      "review": "unreviewed",
+      "capability": null,
+      "standard": {
+        "path": "standard/math-parallel-transport.html",
+        "bytes": 1113769,
+        "sha256": "bd74f4587d63a477ec0eabb216f5498b767bba6721b8a81b7544806fc839a87c",
+        "created": true,
+        "manifestMatched": true,
+        "dryBytes": 1113769,
+        "smoke": {
+          "method": "whole-page screenshot sampled at 72 by 45",
+          "uniqueColors": 616
+        }
+      },
+      "webgpu": null
+    },
+    {
+      "id": "math/probability",
+      "label": "Galton Board",
+      "originalName": "Galton Board",
+      "hall": "math",
+      "source": "core",
+      "kind": "probability",
+      "manifest": "probability-view",
+      "create": {
+        "id": "math/probability",
+        "params": {}
+      },
+      "declared": [
+        "few",
+        "classic",
+        "tall",
+        "skew"
+      ],
+      "site": [
+        "probability"
+      ],
+      "review": "unreviewed",
+      "capability": null,
+      "standard": {
+        "path": "standard/math-probability.html",
+        "bytes": 1141098,
+        "sha256": "310141ee1c26adacb4cc0fb65da76ee55f90a431ea55e532987f139ab34315c4",
+        "created": true,
+        "manifestMatched": true,
+        "dryBytes": 1141098,
+        "smoke": {
+          "method": "whole-page screenshot sampled at 72 by 45",
+          "uniqueColors": 280
+        }
+      },
+      "webgpu": null
+    },
+    {
+      "id": "math/pythagoras",
+      "label": "Pythagorean Theorem",
+      "originalName": "Pythagorean Theorem",
+      "hall": "math",
+      "source": "core",
+      "kind": "pythagoras",
+      "manifest": "pythagoras-view",
+      "create": {
+        "id": "math/pythagoras",
+        "params": {}
+      },
+      "declared": [
+        "squares",
+        "dissection"
+      ],
+      "site": [],
+      "review": "unreviewed",
+      "capability": null,
+      "standard": {
+        "path": "standard/math-pythagoras.html",
+        "bytes": 1094309,
+        "sha256": "dfee3e9694a310ac962e8b64b98589656e03fd94945159433e4cf8836650acb4",
+        "created": true,
+        "manifestMatched": true,
+        "dryBytes": 1094309,
+        "smoke": {
+          "method": "whole-page screenshot sampled at 72 by 45",
+          "uniqueColors": 260
+        }
+      },
+      "webgpu": null
+    },
+    {
+      "id": "math/quadratic",
+      "label": "Quadratic Function",
+      "originalName": "Quadratic Function",
+      "hall": "math",
+      "source": "core",
+      "kind": "quadratic",
+      "manifest": "quadratic-view",
+      "create": {
+        "id": "math/quadratic",
+        "params": {}
+      },
+      "declared": [
+        "two",
+        "double",
+        "none",
+        "down"
+      ],
+      "site": [],
+      "review": "unreviewed",
+      "capability": null,
+      "standard": {
+        "path": "standard/math-quadratic.html",
+        "bytes": 1142457,
+        "sha256": "e1a58bd791af228b39111518f144494dc5e8bcc1d4473c0c103bee01a2531d83",
+        "created": true,
+        "manifestMatched": true,
+        "dryBytes": 1142457,
+        "smoke": {
+          "method": "whole-page screenshot sampled at 72 by 45",
+          "uniqueColors": 154
+        }
+      },
+      "webgpu": null
+    },
+    {
+      "id": "math/series",
+      "label": "Series Approximation",
+      "originalName": "Series Approximation",
+      "hall": "math",
+      "source": "core",
+      "kind": "series",
+      "manifest": "series-view",
+      "create": {
+        "id": "math/series",
+        "params": {}
+      },
+      "declared": [
+        "taylor-sin",
+        "taylor-exp",
+        "geometric",
+        "fourier-square",
+        "fourier-saw"
+      ],
+      "site": [],
+      "review": "unreviewed",
+      "capability": null,
+      "standard": {
+        "path": "standard/math-series.html",
+        "bytes": 1334469,
+        "sha256": "5e8c237a31276f2c5452f8966b423c97402fdbc156d3f20f69c676b70c8c89f4",
+        "created": true,
+        "manifestMatched": true,
+        "dryBytes": 1334469,
+        "smoke": {
+          "method": "whole-page screenshot sampled at 72 by 45",
+          "uniqueColors": 245
+        }
+      },
+      "webgpu": null
+    },
+    {
+      "id": "math/slope-equals-height",
+      "label": "The curve that is its own slope",
+      "originalName": "The curve that is its own slope",
+      "hall": "math",
+      "source": "bundled",
+      "kind": "derivative",
+      "manifest": "derivative-view",
+      "create": {
+        "id": "math/slope-equals-height",
+        "params": {
+          "scenario": "exp",
+          "at": 1
+        }
+      },
+      "declared": [
+        "parabola",
+        "cubic",
+        "sine",
+        "exp"
+      ],
+      "site": [],
+      "review": "unreviewed",
+      "capability": null,
+      "standard": {
+        "path": "standard/math-slope-equals-height.html",
+        "bytes": 1155094,
+        "sha256": "5fef001d630a9979e5cf0e26bec8f9a398d566855b96a33e6a811d4e1ae5bd6a",
+        "created": true,
+        "manifestMatched": true,
+        "dryBytes": 1155094,
+        "smoke": {
+          "method": "whole-page screenshot sampled at 72 by 45",
+          "uniqueColors": 243
+        }
+      },
+      "webgpu": null
+    },
+    {
+      "id": "math/surface",
+      "label": "3D Surface Plot",
+      "originalName": "3D Surface Plot",
+      "hall": "math",
+      "source": "core",
+      "kind": "surface",
+      "manifest": "surface-view",
+      "create": {
+        "id": "math/surface",
+        "params": {}
+      },
+      "declared": [
+        "bowl",
+        "saddle",
+        "monkey",
+        "wells",
+        "ripple"
+      ],
+      "site": [
+        "surface"
+      ],
+      "review": "unreviewed",
+      "capability": null,
+      "standard": {
+        "path": "standard/math-surface.html",
+        "bytes": 1408170,
+        "sha256": "ff5259ca74f9a7fce5de4a17e3fe1f010a7c50080ea94575fc1c2fe40cea440d",
+        "created": true,
+        "manifestMatched": true,
+        "dryBytes": 1408170,
+        "smoke": {
+          "method": "whole-page screenshot sampled at 72 by 45",
+          "uniqueColors": 1716
+        }
+      },
+      "webgpu": null
+    },
+    {
+      "id": "math/tangent-blowup",
+      "label": "Tangent, escaping to infinity",
+      "originalName": "Tangent, escaping to infinity",
+      "hall": "math",
+      "source": "bundled",
+      "kind": "trig-circle",
+      "manifest": "trig-circle-view",
+      "create": {
+        "id": "math/tangent-blowup",
+        "params": {
+          "scenario": "tangent",
+          "angle": 1.37
+        }
+      },
+      "declared": [],
+      "site": [],
+      "review": "unreviewed",
+      "capability": null,
+      "standard": {
+        "path": "standard/math-tangent-blowup.html",
+        "bytes": 1156764,
+        "sha256": "a865e6b4d3ade28e87d3ee187c418de84b8529c15936a2366efb7a66066f6253",
+        "created": true,
+        "manifestMatched": true,
+        "dryBytes": 1156764,
+        "smoke": {
+          "method": "whole-page screenshot sampled at 72 by 45",
+          "uniqueColors": 173
+        }
+      },
+      "webgpu": null
+    },
+    {
+      "id": "math/transform",
+      "label": "Linear Transformation",
+      "originalName": "Linear Transformation",
+      "hall": "math",
+      "source": "core",
+      "kind": "transform",
+      "manifest": "transform-view",
+      "create": {
+        "id": "math/transform",
+        "params": {}
+      },
+      "declared": [
+        "eigenbasis",
+        "scale",
+        "shear",
+        "rotation",
+        "projection"
+      ],
+      "site": [],
+      "review": "unreviewed",
+      "capability": null,
+      "standard": {
+        "path": "standard/math-transform.html",
+        "bytes": 1140408,
+        "sha256": "7a1e6b8e77e7bf4998a2735dde2a70dc9887d9aba311e7b43f22ae9e01b7b019",
+        "created": true,
+        "manifestMatched": true,
+        "dryBytes": 1140408,
+        "smoke": {
+          "method": "whole-page screenshot sampled at 72 by 45",
+          "uniqueColors": 650
+        }
+      },
+      "webgpu": null
+    },
+    {
+      "id": "math/transformer",
+      "label": "Transformer Attention",
+      "originalName": "Transformer Attention",
+      "hall": "math",
+      "source": "core",
+      "kind": "transformer",
+      "manifest": "transformer-view",
+      "create": {
+        "id": "math/transformer",
+        "params": {}
+      },
+      "declared": [
+        "attention",
+        "stack"
+      ],
+      "site": [],
+      "review": "unreviewed",
+      "capability": null,
+      "standard": {
+        "path": "standard/math-transformer.html",
+        "bytes": 1128795,
+        "sha256": "40a99b6b0a558001bfa928a080abd93c56846fbde4a5267f53c60bf82bb74940",
+        "created": true,
+        "manifestMatched": true,
+        "dryBytes": 1128795,
+        "smoke": {
+          "method": "whole-page screenshot sampled at 72 by 45",
+          "uniqueColors": 950
+        }
+      },
+      "webgpu": null
+    },
+    {
+      "id": "math/trig-circle",
+      "label": "Unit Circle",
+      "originalName": "Unit Circle",
+      "hall": "math",
+      "source": "core",
+      "kind": "trig-circle",
+      "manifest": "trig-circle-view",
+      "create": {
+        "id": "math/trig-circle",
+        "params": {}
+      },
+      "declared": [],
+      "site": [],
+      "review": "unreviewed",
+      "capability": null,
+      "standard": {
+        "path": "standard/math-trig-circle.html",
+        "bytes": 1170284,
+        "sha256": "4b9e69b488979bdba9b4753839e642d8e006a394313123e2c46f4dd7bdfe8f7f",
+        "created": true,
+        "manifestMatched": true,
+        "dryBytes": 1170284,
+        "smoke": {
+          "method": "whole-page screenshot sampled at 72 by 45",
+          "uniqueColors": 187
+        }
+      },
+      "webgpu": null
+    },
+    {
+      "id": "math/two-branches",
+      "label": "The slice that catches both cones",
+      "originalName": "The slice that catches both cones",
+      "hall": "math",
+      "source": "bundled",
+      "kind": "conics",
+      "manifest": "conics-view",
+      "create": {
+        "id": "math/two-branches",
+        "params": {
+          "scenario": "hyperbola"
+        }
+      },
+      "declared": [
+        "circle",
+        "ellipse",
+        "parabola",
+        "hyperbola"
+      ],
+      "site": [],
+      "review": "unreviewed",
+      "capability": null,
+      "standard": {
+        "path": "standard/math-two-branches.html",
+        "bytes": 1478716,
+        "sha256": "924749f6c54ab486ce46959a53c8e932789f48537336b245c60b7e98b7520ab9",
+        "created": true,
+        "manifestMatched": true,
+        "dryBytes": 1478716,
+        "smoke": {
+          "method": "whole-page screenshot sampled at 72 by 45",
+          "uniqueColors": 399
+        }
+      },
+      "webgpu": null
+    },
+    {
+      "id": "math/vector-match",
+      "label": "Vector Search",
+      "originalName": "Vector Search",
+      "hall": "math",
+      "source": "core",
+      "kind": "vector-match",
+      "manifest": "vector-match-view",
+      "create": {
+        "id": "math/vector-match",
+        "params": {}
+      },
+      "declared": [],
+      "site": [],
+      "review": "unreviewed",
+      "capability": null,
+      "standard": {
+        "path": "standard/math-vector-match.html",
+        "bytes": 1172849,
+        "sha256": "9e9e4a082ee0113cb0e436566ac91879d3a9de7da0da2b997a3fdf26e2b52471",
+        "created": true,
+        "manifestMatched": true,
+        "dryBytes": 1172849,
+        "smoke": {
+          "method": "whole-page screenshot sampled at 72 by 45",
+          "uniqueColors": 424
+        }
+      },
+      "webgpu": null
+    },
+    {
+      "id": "science/airplane",
+      "label": "Airplane flight",
+      "originalName": "Airplane flight",
+      "hall": "science",
+      "source": "core",
+      "kind": "airplane",
+      "manifest": "airplane-view",
+      "create": {
+        "id": "science/airplane",
+        "params": {}
+      },
+      "declared": [],
+      "site": [],
+      "review": "unreviewed",
+      "capability": null,
+      "standard": {
+        "path": "standard/science-airplane.html",
+        "bytes": 2155989,
+        "sha256": "250e55d248261502ca81299bdf8a6e9e294a7330993b7fad26c6c5ce3045c436",
+        "created": true,
+        "manifestMatched": true,
+        "dryBytes": 2155989,
+        "smoke": {
+          "method": "whole-page screenshot sampled at 72 by 45",
+          "uniqueColors": 174
+        }
+      },
+      "webgpu": null
+    },
+    {
+      "id": "science/atom",
+      "label": "Atom",
+      "originalName": "Atom",
+      "hall": "science",
+      "source": "core",
+      "kind": "atom",
+      "manifest": "atom-view",
+      "create": {
+        "id": "science/atom",
+        "params": {}
+      },
+      "declared": [],
+      "site": [
+        "atom"
+      ],
+      "review": "unreviewed",
+      "capability": null,
+      "standard": {
+        "path": "standard/science-atom.html",
+        "bytes": 4499568,
+        "sha256": "36df86c342b22da51494c274f6f5375616b6b715e68e35ea6098b995f0aea997",
+        "created": true,
+        "manifestMatched": true,
+        "dryBytes": 4499568,
+        "smoke": {
+          "method": "whole-page screenshot sampled at 72 by 45",
+          "uniqueColors": 1669
+        }
+      },
+      "webgpu": null
+    },
+    {
+      "id": "science/cascade",
+      "label": "Nuclear Chain Reaction",
+      "originalName": "Nuclear Chain Reaction",
+      "hall": "science",
+      "source": "core",
+      "kind": "cascade",
+      "manifest": "cascade-view",
+      "create": {
+        "id": "science/cascade",
+        "params": {}
+      },
+      "declared": [],
+      "site": [],
+      "review": "unreviewed",
+      "capability": null,
+      "standard": {
+        "path": "standard/science-cascade.html",
+        "bytes": 1274822,
+        "sha256": "742ef71c9034ff12bc28da4fc66655b521c6b80906aeada159aad244bc69269c",
+        "created": true,
+        "manifestMatched": true,
+        "dryBytes": 1274822,
+        "smoke": {
+          "method": "whole-page screenshot sampled at 72 by 45",
+          "uniqueColors": 940
+        }
+      },
+      "webgpu": null
+    },
+    {
+      "id": "science/cherenkov",
+      "label": "Cherenkov Radiation",
+      "originalName": "Cherenkov Radiation",
+      "hall": "science",
+      "source": "core",
+      "kind": "cherenkov",
+      "manifest": "cherenkov-view",
+      "create": {
+        "id": "science/cherenkov",
+        "params": {}
+      },
+      "declared": [
+        "pool",
+        "cone"
+      ],
+      "site": [],
+      "review": "unreviewed",
+      "capability": null,
+      "standard": {
+        "path": "standard/science-cherenkov.html",
+        "bytes": 1062874,
+        "sha256": "29910f53d163af1c2adb2ba5b6e2c5d6eca9a0eee6f494c874b6b7eb87ab4ae2",
+        "created": true,
+        "manifestMatched": true,
+        "dryBytes": 1062874,
+        "smoke": {
+          "method": "small WebGL buffer readback",
+          "uniqueColors": 789
+        }
+      },
+      "webgpu": null
+    },
+    {
+      "id": "science/classical",
+      "label": "Classical pendulum",
+      "originalName": "Classical science world (composed from Newton's laws)",
+      "hall": "science",
+      "source": "core",
+      "kind": "classical",
+      "manifest": "classical-view",
+      "create": {
+        "id": "science/classical",
+        "params": {
+          "model": {
+            "bodies": [
+              {
+                "id": "bob",
+                "mass": 1,
+                "radius": 0.05,
+                "at": [
+                  0.866,
+                  0,
+                  0.5
+                ]
+              }
+            ],
+            "laws": [
+              {
+                "law": "gravity-uniform"
+              },
+              {
+                "law": "rod",
+                "between": [
+                  "bob",
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              }
+            ],
+            "duration": 6
+          }
+        }
+      },
+      "declared": [],
+      "site": [],
+      "review": "source-traced",
+      "capability": {
+        "id": "rod-period",
+        "field": "Classical mechanics",
+        "principle": "Uniform gravity with a rigid rod and a single bob",
+        "selector": "classical, gravity-uniform and rod, period observation added to the register example",
+        "change": {
+          "quantity": "bob-mass",
+          "unit": "kg",
+          "values": [
+            1,
+            4
+          ]
+        },
+        "fixed": [
+          "rod length",
+          "release position",
+          "initial velocity",
+          "gravity",
+          "duration",
+          "sampling"
+        ],
+        "outputs": [
+          {
+            "quantity": "period",
+            "unit": "s",
+            "frame": "bob horizontal position",
+            "provenance": "computed",
+            "access": "solver observation"
+          }
+        ],
+        "compare": "Estimate the period for each mass over the same run. Check for a difference at the reported precision.",
+        "technique": "Mean spacing between upward midline crossings of the same position component.",
+        "limit": "A short run can return no period. This comparison excludes drag and moving pivots.",
+        "art": "Decorative classroom background with a separate scale overlay.",
+        "next": "Use the classroom catalyst for a prediction and the notebook for a sweep.",
+        "sources": [
+          "lib/graph/science-worlds/classical/solve.js#solveClassical",
+          "lib/graph/science-worlds/classical/measure.js#period",
+          "lib/mcp/tools/classical-view.test.js"
+        ]
+      },
+      "standard": {
+        "path": "standard/science-classical.html",
+        "bytes": 1178366,
+        "sha256": "6a4b9d53dcd15234830af684c22acb5d42a829307913378db4ccd51cf65c56f1",
+        "created": true,
+        "manifestMatched": true,
+        "dryBytes": 1178366,
+        "smoke": {
+          "method": "whole-page screenshot sampled at 72 by 45",
+          "uniqueColors": 102
+        }
+      },
+      "webgpu": null
+    },
+    {
+      "id": "science/eht-shadow",
+      "label": "Black hole · EHT illustration",
+      "originalName": "The photon-ring shadow (EHT)",
+      "hall": "science",
+      "source": "bundled",
+      "kind": "black-hole",
+      "manifest": "black-hole-view",
+      "create": {
+        "id": "science/eht-shadow",
+        "params": {
+          "scenario": "eht",
+          "beta": 0.6
+        }
+      },
+      "declared": [
+        "interstellar",
+        "eht"
+      ],
+      "site": [
+        "black-hole"
+      ],
+      "review": "source-traced",
+      "capability": {
+        "id": "legacy-disk",
+        "field": "Gravitational optics",
+        "principle": "Approximate orbital speed controls the apparent disk shift",
+        "selector": "legacy black-hole-view, eht preset",
+        "change": {
+          "quantity": "speed-factor",
+          "unit": "dimensionless",
+          "values": [
+            0.4,
+            0.6
+          ]
+        },
+        "fixed": [
+          "camera",
+          "field of view",
+          "resolution",
+          "exposure",
+          "time",
+          "disk boundaries"
+        ],
+        "outputs": [
+          {
+            "quantity": "apparent-shift",
+            "unit": "dimensionless",
+            "frame": "legacy disk",
+            "provenance": "illustrative",
+            "access": "probe"
+          }
+        ],
+        "compare": "Compare opposite disk edges as the speed factor changes.",
+        "technique": "Use the shared ray map with the legacy beta branch.",
+        "limit": "This preset is an illustration. Its apparent shift is neither a measured EHT spectrum nor the solved light-world ratio.",
+        "art": "Decorative stars outside the disk.",
+        "next": "Compare the two shift prescriptions with matched disk radii and viewing angle.",
+        "sources": [
+          "lib/graph/views/science/black-hole-view.js#planBlackHoleScene",
+          "lib/graph/science-worlds/relativistic/black-hole-page.js#lightSettings",
+          "lib/graph/science-worlds/relativistic/black-hole-wgsl.js#trace"
+        ]
+      },
+      "standard": {
+        "path": "standard/science-eht-shadow.html",
+        "bytes": 1062136,
+        "sha256": "21ba43900196119fbc367fdaeed2d5f39a3ea3f57e1c8849d381b7c1ae24796e",
+        "created": true,
+        "manifestMatched": true,
+        "dryBytes": 1062136,
+        "smoke": {
+          "method": "small WebGL buffer readback",
+          "uniqueColors": 9642
+        }
+      },
+      "webgpu": {
+        "path": "webgpu/science-eht-shadow.html",
+        "bytes": 17586,
+        "sha256": "f8074b4449613314ccab6350ff8471b700771b7a4a3ed8dddb3fe52a5ee61cfe",
+        "frame": "evidence/science-eht-shadow.jpg",
+        "interaction": "Captured · inside the shadow",
+        "presets": [],
+        "toggle": "Frequency shift",
+        "manifest": {
+          "kind": "black-hole-view",
+          "scenario": "eht",
+          "beta": 0.6,
+          "title": "The photon-ring shadow (EHT)"
+        },
+        "budget": {
+          "movingPixels": 170000,
+          "settledPixels": 2200000
+        }
+      }
+    },
+    {
+      "id": "science/field",
+      "label": "Electromagnetic Field",
+      "originalName": "Electromagnetic Field",
+      "hall": "science",
+      "source": "core",
+      "kind": "field",
+      "manifest": "field-view",
+      "create": {
+        "id": "science/field",
+        "params": {}
+      },
+      "declared": [
+        "em-wave",
+        "bar-magnet",
+        "wire",
+        "solenoid"
+      ],
+      "site": [],
+      "review": "unreviewed",
+      "capability": null,
+      "standard": {
+        "path": "standard/science-field.html",
+        "bytes": 1094707,
+        "sha256": "e7265ab95ea2d333f9e6946629d01762e411bc671c411b4b2eb2b878f7c3915b",
+        "created": true,
+        "manifestMatched": true,
+        "dryBytes": 1094707,
+        "smoke": {
+          "method": "whole-page screenshot sampled at 72 by 45",
+          "uniqueColors": 543
+        }
+      },
+      "webgpu": null
+    },
+    {
+      "id": "science/fission",
+      "label": "Nuclear Fission",
+      "originalName": "Nuclear Fission",
+      "hall": "science",
+      "source": "core",
+      "kind": "fission",
+      "manifest": "fission-view",
+      "create": {
+        "id": "science/fission",
+        "params": {}
+      },
+      "declared": [],
+      "site": [],
+      "review": "unreviewed",
+      "capability": null,
+      "standard": {
+        "path": "standard/science-fission.html",
+        "bytes": 1066931,
+        "sha256": "32505d451992bbe6934af19d541147ea2f709d771f4d3a3d12b3feb8a625a4f4",
+        "created": true,
+        "manifestMatched": true,
+        "dryBytes": 1066931,
+        "smoke": {
+          "method": "small WebGL buffer readback",
+          "uniqueColors": 374
+        }
+      },
+      "webgpu": null
+    },
+    {
+      "id": "science/fluid",
+      "label": "Fluid Dynamics",
+      "originalName": "Fluid Dynamics",
+      "hall": "science",
+      "source": "core",
+      "kind": "fluid",
+      "manifest": "fluid-view",
+      "create": {
+        "id": "science/fluid",
+        "params": {}
+      },
+      "declared": [
+        "airfoil",
+        "sail",
+        "spin-sail",
+        "rotor-sail",
+        "buoyancy",
+        "water-pressure",
+        "falling-sphere",
+        "shear"
+      ],
+      "site": [],
+      "review": "unreviewed",
+      "capability": null,
+      "standard": {
+        "path": "standard/science-fluid.html",
+        "bytes": 1401012,
+        "sha256": "929be863c0f6823d4db593e21df5358937c97b732e478c258f4ffb4913053a47",
+        "created": true,
+        "manifestMatched": true,
+        "dryBytes": 1401012,
+        "smoke": {
+          "method": "whole-page screenshot sampled at 72 by 45",
+          "uniqueColors": 506
+        }
+      },
+      "webgpu": null
+    },
+    {
+      "id": "science/foucault-pendulum",
+      "label": "Foucault pendulum",
+      "originalName": "Foucault pendulum",
+      "hall": "science",
+      "source": "bundled",
+      "kind": "foucault-pendulum",
+      "manifest": "foucault-pendulum-view",
+      "create": {
+        "id": "science/foucault-pendulum",
+        "params": {}
+      },
+      "declared": [],
+      "site": [],
+      "review": "unreviewed",
+      "capability": null,
+      "standard": {
+        "path": "standard/science-foucault-pendulum.html",
+        "bytes": 1224234,
+        "sha256": "c7f1728c4bb32072d8d1e4f7debad9c8d3d31c535975a7aaecc2af7984c0f3ad",
+        "created": true,
+        "manifestMatched": true,
+        "dryBytes": 1224234,
+        "smoke": {
+          "method": "whole-page screenshot sampled at 72 by 45",
+          "uniqueColors": 160
+        }
+      },
+      "webgpu": null
+    },
+    {
+      "id": "science/fusion",
+      "label": "Nuclear Fusion",
+      "originalName": "Nuclear Fusion",
+      "hall": "science",
+      "source": "core",
+      "kind": "fusion",
+      "manifest": "fusion-view",
+      "create": {
+        "id": "science/fusion",
+        "params": {}
+      },
+      "declared": [],
+      "site": [],
+      "review": "unreviewed",
+      "capability": null,
+      "standard": {
+        "path": "standard/science-fusion.html",
+        "bytes": 1066478,
+        "sha256": "935272d57ff1fa6362af89a35cfae77108702fb53d7fbe02e34ce7d8adca973a",
+        "created": true,
+        "manifestMatched": true,
+        "dryBytes": 1066478,
+        "smoke": {
+          "method": "small WebGL buffer readback",
+          "uniqueColors": 316
+        }
+      },
+      "webgpu": null
+    },
+    {
+      "id": "science/ladder",
+      "label": "A ladder of scales (one page, from a thing down to its atoms)",
+      "originalName": "A ladder of scales (one page, from a thing down to its atoms)",
+      "hall": "science",
+      "source": "core",
+      "kind": "ladder",
+      "manifest": "ladder-view",
+      "create": {
+        "id": "science/ladder",
+        "params": {
+          "rungs": [
+            {
+              "id": "drop",
+              "label": "Dropped steel ball",
+              "simulated": {
+                "kind": "classical",
+                "model": {
+                  "bodies": [
+                    {
+                      "id": "ball",
+                      "matter": "steel",
+                      "radius": "5 cm",
+                      "at": [
+                        0,
+                        0,
+                        1
+                      ]
+                    }
+                  ],
+                  "laws": [
+                    {
+                      "law": "gravity-uniform"
+                    },
+                    {
+                      "law": "plane"
+                    }
+                  ],
+                  "duration": 1
+                }
+              }
+            },
+            {
+              "below": {
+                "rung": "drop",
+                "body": "ball"
+              }
+            }
+          ]
+        }
+      },
+      "declared": [],
+      "site": [],
+      "review": "unreviewed",
+      "capability": null,
+      "standard": {
+        "path": "standard/science-ladder.html",
+        "bytes": 1243470,
+        "sha256": "67f9c601baa3ffbdc2820c4e6ed7dbe117f4ef85b8e0bde284bbb96c2f125888",
+        "created": true,
+        "manifestMatched": true,
+        "dryBytes": 1243470,
+        "smoke": {
+          "method": "whole-page screenshot sampled at 72 by 45",
+          "uniqueColors": 532
+        }
+      },
+      "webgpu": null
+    },
+    {
+      "id": "science/mechanics",
+      "label": "Newtonian Mechanics",
+      "originalName": "Newtonian Mechanics",
+      "hall": "science",
+      "source": "core",
+      "kind": "mechanics",
+      "manifest": "mechanics-view",
+      "create": {
+        "id": "science/mechanics",
+        "params": {}
+      },
+      "declared": [
+        "projectile",
+        "free-fall",
+        "inclined-plane",
+        "pendulum",
+        "spring",
+        "circular",
+        "collision",
+        "flight",
+        "lever",
+        "wheel-axle",
+        "pulley",
+        "incline",
+        "wedge",
+        "screw",
+        "gear-train",
+        "screw-jack",
+        "crane",
+        "steam-engine",
+        "combustion",
+        "inline-four",
+        "dc-motor",
+        "ac-motor",
+        "drone",
+        "drone-flight",
+        "submarine"
+      ],
+      "site": [
+        "mechanics"
+      ],
+      "review": "unreviewed",
+      "capability": null,
+      "standard": {
+        "path": "standard/science-mechanics.html",
+        "bytes": 1996907,
+        "sha256": "bc533767222d3e64e5a5c095bb17e5b2fbe6a88376fedba85696c630820e2863",
+        "created": true,
+        "manifestMatched": true,
+        "dryBytes": 1996907,
+        "smoke": {
+          "method": "whole-page screenshot sampled at 72 by 45",
+          "uniqueColors": 272
+        }
+      },
+      "webgpu": null
+    },
+    {
+      "id": "science/microscopic",
+      "label": "Microscopic science world (molecules and cells, composed from laws)",
+      "originalName": "Microscopic science world (molecules and cells, composed from laws)",
+      "hall": "science",
+      "source": "core",
+      "kind": "microscopic",
+      "manifest": "microscopic-view",
+      "create": {
+        "id": "science/microscopic",
+        "params": {
+          "model": {
+            "box": {
+              "size": [
+                "20 µm",
+                "10 µm",
+                "10 µm"
+              ]
+            },
+            "species": [
+              {
+                "id": "water",
+                "radius": "0.14 nm",
+                "count": 60,
+                "where": "left"
+              },
+              {
+                "id": "sugar",
+                "radius": "0.5 nm",
+                "count": 60,
+                "where": "left"
+              }
+            ],
+            "laws": [
+              {
+                "law": "brownian"
+              },
+              {
+                "law": "membrane",
+                "permeability": {
+                  "water": "100 µm/s"
+                }
+              }
+            ],
+            "duration": "0.3 s"
+          }
+        }
+      },
+      "declared": [],
+      "site": [],
+      "review": "unreviewed",
+      "capability": null,
+      "standard": {
+        "path": "standard/science-microscopic.html",
+        "bytes": 2321596,
+        "sha256": "bf3e1bbf27201c91f5fafb61ae152ba2876b793bee9c89b2637394e8b36693f2",
+        "created": true,
+        "manifestMatched": true,
+        "dryBytes": 2321596,
+        "smoke": {
+          "method": "whole-page screenshot sampled at 72 by 45",
+          "uniqueColors": 671
+        }
+      },
+      "webgpu": null
+    },
+    {
+      "id": "science/plasma-globe",
+      "label": "Plasma Globe",
+      "originalName": "Plasma Globe",
+      "hall": "science",
+      "source": "core",
+      "kind": "plasma-globe",
+      "manifest": "plasma-globe-view",
+      "create": {
+        "id": "science/plasma-globe",
+        "title": "Plasma globe",
+        "ref": "sk_stellar_globe",
+        "params": {
+          "scenario": "neon-argon",
+          "inclination": 32,
+          "exposure": 1.9
+        }
+      },
+      "declared": [
+        "neon-argon",
+        "argon",
+        "xenon"
+      ],
+      "site": [],
+      "review": "source-traced",
+      "capability": {
+        "id": "streamers",
+        "field": "Electrical discharge",
+        "principle": "Distinguish primary streamers from forks",
+        "selector": "plasma-globe, neon-argon",
+        "change": {
+          "quantity": "streamer-forks",
+          "unit": "toggle",
+          "values": [
+            "off",
+            "on"
+          ]
+        },
+        "fixed": [
+          "camera",
+          "field of view",
+          "resolution",
+          "exposure",
+          "time",
+          "gas preset"
+        ],
+        "outputs": [
+          {
+            "quantity": "streamer-pattern",
+            "unit": "relative RGB",
+            "frame": "globe Y up",
+            "provenance": "illustrative",
+            "access": "display"
+          }
+        ],
+        "compare": "Count primary paths with and without the secondary forks.",
+        "technique": "Closest approach to animated segments with a glass reflection.",
+        "limit": "The color palette is illustrative. No spectral or current calibration.",
+        "art": "Decorative laboratory reflections.",
+        "next": "A physical spectrum needs emission data and a calibrated color transform.",
+        "sources": [
+          "lib/graph/views/science/plasma-globe-view.js#planPlasmaGlobeScene",
+          "lib/graph/science-worlds/stellar/page.js#stellarPage",
+          "lib/graph/science-worlds/stellar/shaders.js#globe"
+        ]
+      },
+      "standard": {
+        "path": "standard/science-plasma-globe.html",
+        "bytes": 1063259,
+        "sha256": "d0a46e2e51d909df6b2263b737a0ed51599458a416393b834362e9e8182e30f0",
+        "created": true,
+        "manifestMatched": true,
+        "dryBytes": 1063259,
+        "smoke": {
+          "method": "small WebGL buffer readback",
+          "uniqueColors": 8753
+        }
+      },
+      "webgpu": {
+        "path": "webgpu/science-plasma-globe.html",
+        "bytes": 14342,
+        "sha256": "3f7c0f1b8f47ed0548ed203295d2d69fd4977f83c6d353d4ebd4f8516796ef8b",
+        "frame": "evidence/science-plasma-globe.jpg",
+        "interaction": "layer toggled",
+        "presets": [
+          "neon-argon",
+          "argon",
+          "xenon"
+        ],
+        "toggle": "Branches",
+        "manifest": {
+          "kind": "plasma-globe-view",
+          "scenario": "neon-argon",
+          "inclination": 32,
+          "exposure": 1.9,
+          "title": "Plasma globe"
+        },
+        "budget": {
+          "movingPixels": 150000,
+          "playingPixels": 560000,
+          "settledPixels": 2100000
+        }
+      }
+    },
+    {
+      "id": "science/quantum",
+      "label": "Quantum science world (states and their rules, composed from laws)",
+      "originalName": "Quantum science world (states and their rules, composed from laws)",
+      "hall": "science",
+      "source": "core",
+      "kind": "quantum",
+      "manifest": "quantum-view",
+      "create": {
+        "id": "science/quantum",
+        "params": {
+          "model": {
+            "system": "atom",
+            "laws": [
+              {
+                "law": "hydrogen"
+              }
+            ],
+            "state": {
+              "orbitals": [
+                {
+                  "n": 2,
+                  "l": 0,
+                  "m": 0
+                }
+              ]
+            },
+            "samples": 400
+          }
+        }
+      },
+      "declared": [],
+      "site": [
+        "wavepacket"
+      ],
+      "review": "unreviewed",
+      "capability": null,
+      "standard": {
+        "path": "standard/science-quantum.html",
+        "bytes": 1258791,
+        "sha256": "e2ab679bd8facd29acc268892233813afac7d297447a5b689bb2ecd0402cbdfb",
+        "created": true,
+        "manifestMatched": true,
+        "dryBytes": 1258791,
+        "smoke": {
+          "method": "whole-page screenshot sampled at 72 by 45",
+          "uniqueColors": 222
+        }
+      },
+      "webgpu": null
+    },
+    {
+      "id": "science/quantum-buildup",
+      "label": "Quantum buildup — one particle at a time",
+      "originalName": "Quantum buildup — one particle at a time",
+      "hall": "science",
+      "source": "bundled",
+      "kind": "double-slit",
+      "manifest": "double-slit-view",
+      "create": {
+        "id": "science/quantum-buildup",
+        "params": {
+          "scenario": "particles"
+        }
+      },
+      "declared": [
+        "double",
+        "single",
+        "particles"
+      ],
+      "site": [],
+      "review": "unreviewed",
+      "capability": null,
+      "standard": {
+        "path": "standard/science-quantum-buildup.html",
+        "bytes": 1115655,
+        "sha256": "3d64f1dcffd8776c1d9135f72b849071703541209ed5ecd17cdae86554a32e92",
+        "created": true,
+        "manifestMatched": true,
+        "dryBytes": 1115655,
+        "smoke": {
+          "method": "whole-page screenshot sampled at 72 by 45",
+          "uniqueColors": 222
+        }
+      },
+      "webgpu": null
+    },
+    {
+      "id": "science/reactor",
+      "label": "Nuclear Reactor",
+      "originalName": "Nuclear Reactor",
+      "hall": "science",
+      "source": "core",
+      "kind": "reactor",
+      "manifest": "reactor-view",
+      "create": {
+        "id": "science/reactor",
+        "params": {}
+      },
+      "declared": [
+        "scram",
+        "runaway"
+      ],
+      "site": [
+        "reactor"
+      ],
+      "review": "unreviewed",
+      "capability": null,
+      "standard": {
+        "path": "standard/science-reactor.html",
+        "bytes": 1423349,
+        "sha256": "165a6ca149b6455060bca73878070594d511385ba7fe3746e6a11f055506ff56",
+        "created": true,
+        "manifestMatched": true,
+        "dryBytes": 1423349,
+        "smoke": {
+          "method": "small WebGL buffer readback",
+          "uniqueColors": 771
+        }
+      },
+      "webgpu": null
+    },
+    {
+      "id": "science/relativistic",
+      "label": "Black hole · solved light",
+      "originalName": "Relativistic science world (spacetime round one mass, composed from laws)",
+      "hall": "science",
+      "source": "core",
+      "kind": "relativistic",
+      "manifest": "relativistic-view",
+      "create": {
+        "id": "science/relativistic",
+        "title": "Black hole",
+        "ref": "sk_horizon",
+        "params": {
+          "model": {
+            "system": "light",
+            "laws": [
+              {
+                "law": "schwarzschild",
+                "mass": "10 M☉"
+              },
+              {
+                "law": "observer",
+                "distance": "30 Rs",
+                "inclination": "80°"
+              },
+              {
+                "law": "disk",
+                "inner": "3 Rs",
+                "outer": "12 Rs"
+              }
+            ]
+          },
+          "dress": {
+            "sky": "stars",
+            "hottest": 7600,
+            "exposure": 1.45
+          }
+        }
+      },
+      "declared": [],
+      "site": [
+        "black-hole"
+      ],
+      "review": "source-traced",
+      "capability": {
+        "id": "null-rays",
+        "field": "Gravitational optics",
+        "principle": "Static observer in a Schwarzschild light world",
+        "selector": "model.system = light, with Schwarzschild and observer laws",
+        "change": {
+          "quantity": "observer-direction",
+          "unit": "unit vector",
+          "values": [
+            "central",
+            "off-axis"
+          ]
+        },
+        "fixed": [
+          "mass",
+          "observer distance in Rs",
+          "disk boundaries",
+          "sky orientation"
+        ],
+        "outputs": [
+          {
+            "quantity": "ray-fate",
+            "unit": "category",
+            "frame": "observer",
+            "provenance": "computed",
+            "access": "probe"
+          },
+          {
+            "quantity": "escape-direction",
+            "unit": "unit vector",
+            "frame": "world Z up",
+            "provenance": "computed",
+            "access": "ray buffer"
+          },
+          {
+            "quantity": "frequency-ratio",
+            "unit": "dimensionless",
+            "frame": "disk to observer",
+            "provenance": "computed",
+            "access": "first disk hit"
+          }
+        ],
+        "compare": "Inspect the center and an off-axis ray. Only escaped rays supply a sky direction.",
+        "technique": "Cache the first crossing or escape per pixel. Reuse it for a grid and a star field.",
+        "limit": "No spin. The opaque disk stops the visible path. Unfinished rays are a separate outcome.",
+        "art": "Illustrative panorama sampled after escape. Keep the angular grid for calibration.",
+        "next": "Replace the procedural sky while preserving the ray map.",
+        "sources": [
+          "lib/graph/science-worlds/relativistic/world.js#planRelativisticWorld",
+          "lib/graph/science-worlds/relativistic/geodesic.js#traceRay",
+          "lib/graph/science-worlds/relativistic/black-hole-page.js#lightSettings",
+          "lib/graph/science-worlds/relativistic/black-hole-wgsl.js#trace",
+          "lib/graph/science-worlds/relativistic/sky-comparison.js#projection",
+          "scripts/webgpu-geocube/check-black-hole.mjs"
+        ]
+      },
+      "standard": {
+        "path": "standard/science-relativistic.html",
+        "bytes": 1106091,
+        "sha256": "56aa4040a4c59bf4687221243fdac27a3f5aa29a65b9da0af86baef1e0bc96ac",
+        "created": true,
+        "manifestMatched": true,
+        "dryBytes": 1106091,
+        "smoke": {
+          "method": "small WebGL buffer readback",
+          "uniqueColors": 547
+        }
+      },
+      "webgpu": {
+        "path": "webgpu/science-relativistic.html",
+        "bytes": 17714,
+        "sha256": "af745d01ce61e6a55e9e8c488a501ff1093e97247165750118dcbeec681a0c60",
+        "frame": "evidence/science-relativistic.jpg",
+        "interaction": "Captured · inside the shadow",
+        "presets": [],
+        "toggle": "Frequency shift",
+        "manifest": {
+          "kind": "relativistic-view",
+          "model": {
+            "system": "light",
+            "laws": [
+              {
+                "law": "schwarzschild",
+                "mass": "10 M☉"
+              },
+              {
+                "law": "observer",
+                "distance": "30 Rs",
+                "inclination": "80°"
+              },
+              {
+                "law": "disk",
+                "inner": "3 Rs",
+                "outer": "12 Rs"
+              }
+            ]
+          },
+          "dress": {
+            "sky": "stars",
+            "hottest": 7600,
+            "exposure": 1.45
+          },
+          "title": "Black hole"
+        },
+        "budget": {
+          "movingPixels": 170000,
+          "settledPixels": 2200000
+        }
+      }
+    },
+    {
+      "id": "science/rocket",
+      "label": "Rocket mission",
+      "originalName": "Rocket mission",
+      "hall": "science",
+      "source": "core",
+      "kind": "rocket",
+      "manifest": "rocket-view",
+      "create": {
+        "id": "science/rocket",
+        "params": {}
+      },
+      "declared": [
+        "rtls",
+        "asds"
+      ],
+      "site": [],
+      "review": "unreviewed",
+      "capability": null,
+      "standard": {
+        "path": "standard/science-rocket.html",
+        "bytes": 1935981,
+        "sha256": "394e692d1eae247d4ba3a0bdcd221a865a66c98ed28fb2344de76c1b65d3467a",
+        "created": true,
+        "manifestMatched": true,
+        "dryBytes": 1935981,
+        "smoke": {
+          "method": "whole-page screenshot sampled at 72 by 45",
+          "uniqueColors": 161
+        }
+      },
+      "webgpu": null
+    },
+    {
+      "id": "science/windmill",
+      "label": "Windmill",
+      "originalName": "Windmill",
+      "hall": "science",
+      "source": "core",
+      "kind": "windmill",
+      "manifest": "windmill-view",
+      "create": {
+        "id": "science/windmill",
+        "params": {}
+      },
+      "declared": [],
+      "site": [],
+      "review": "unreviewed",
+      "capability": null,
+      "standard": {
+        "path": "standard/science-windmill.html",
+        "bytes": 1151196,
+        "sha256": "155cde17c0a65f64826ff58f6a30a4f3dc75a6edef4b4eb38b44ba7436483d4b",
+        "created": true,
+        "manifestMatched": true,
+        "dryBytes": 1151196,
+        "smoke": {
+          "method": "whole-page screenshot sampled at 72 by 45",
+          "uniqueColors": 603
+        }
+      },
+      "webgpu": null
+    },
+    {
+      "id": "space/comet",
+      "label": "Comet",
+      "originalName": "Comet",
+      "hall": "space",
+      "source": "core",
+      "kind": "comet",
+      "manifest": "comet-view",
+      "create": {
+        "id": "space/comet",
+        "params": {}
+      },
+      "declared": [
+        "classic",
+        "halley",
+        "sungrazer"
+      ],
+      "site": [],
+      "review": "unreviewed",
+      "capability": null,
+      "standard": {
+        "path": "standard/space-comet.html",
+        "bytes": 1128159,
+        "sha256": "0c8acf72197bf53bf1224f0ba6df837984d3f75a815c1f753b62b1c81b343e6a",
+        "created": true,
+        "manifestMatched": true,
+        "dryBytes": 1128159,
+        "smoke": {
+          "method": "whole-page screenshot sampled at 72 by 45",
+          "uniqueColors": 79
+        }
+      },
+      "webgpu": null
+    },
+    {
+      "id": "space/galaxy",
+      "label": "Galaxy",
+      "originalName": "Galaxy",
+      "hall": "space",
+      "source": "core",
+      "kind": "galaxy",
+      "manifest": "galaxy-view",
+      "create": {
+        "id": "space/galaxy",
+        "title": "Spiral galaxy",
+        "ref": "sk_stellar_galaxy",
+        "params": {
+          "scenario": "oblique",
+          "inclination": 60,
+          "exposure": 1.5
+        }
+      },
+      "declared": [
+        "oblique",
+        "face-on",
+        "edge-on"
+      ],
+      "site": [
+        "galaxy"
+      ],
+      "review": "source-traced",
+      "capability": {
+        "id": "spiral-dust",
+        "field": "Radiative transfer",
+        "principle": "A foreground dust layer attenuates light behind it",
+        "selector": "galaxy, oblique",
+        "change": {
+          "quantity": "dust-absorption",
+          "unit": "toggle",
+          "values": [
+            "off",
+            "on"
+          ]
+        },
+        "fixed": [
+          "camera",
+          "field of view",
+          "resolution",
+          "exposure",
+          "time",
+          "arm pitch",
+          "density field"
+        ],
+        "outputs": [
+          {
+            "quantity": "disk-intensity",
+            "unit": "relative RGB",
+            "frame": "galaxy Y up",
+            "provenance": "illustrative",
+            "access": "display"
+          }
+        ],
+        "compare": "Keep the angle fixed. Look for lanes that darken against the central bulge.",
+        "technique": "Accumulate emissivity and transmittance through a spiral density field.",
+        "limit": "Prescribed rotation and density cannot predict gravitational evolution.",
+        "art": "Illustrative star clusters, separate from extinction.",
+        "next": "Expose transmittance before tone mapping for a quantitative comparison.",
+        "sources": [
+          "lib/graph/views/science/galaxy-view.js#planGalaxyScene",
+          "lib/graph/science-worlds/stellar/page.js#stellarPage",
+          "lib/graph/science-worlds/stellar/shaders.js#spiral"
+        ]
+      },
+      "standard": {
+        "path": "standard/space-galaxy.html",
+        "bytes": 1065207,
+        "sha256": "55e72a4d49ad6514585e7e2774e9826276090e882362cd69864d75a09c07cad5",
+        "created": true,
+        "manifestMatched": true,
+        "dryBytes": 1065207,
+        "smoke": {
+          "method": "small WebGL buffer readback",
+          "uniqueColors": 9562
+        }
+      },
+      "webgpu": {
+        "path": "webgpu/space-galaxy.html",
+        "bytes": 14109,
+        "sha256": "1abceda1ed607749b4e327e85792e9d8ca0641d437745732c927427d168a4e8c",
+        "frame": "evidence/space-galaxy.jpg",
+        "interaction": "layer toggled",
+        "presets": [
+          "oblique",
+          "face-on",
+          "edge-on"
+        ],
+        "toggle": "Dust lanes",
+        "manifest": {
+          "kind": "galaxy-view",
+          "scenario": "oblique",
+          "inclination": 60,
+          "exposure": 1.5,
+          "title": "Spiral galaxy"
+        },
+        "budget": {
+          "movingPixels": 150000,
+          "playingPixels": 560000,
+          "settledPixels": 2100000
+        }
+      }
+    },
+    {
+      "id": "space/gravity-wave",
+      "label": "Gravitational Waves",
+      "originalName": "Gravitational Waves",
+      "hall": "space",
+      "source": "core",
+      "kind": "gravity-wave",
+      "manifest": "gravity-wave-view",
+      "create": {
+        "id": "space/gravity-wave",
+        "params": {}
+      },
+      "declared": [
+        "inspiral",
+        "merger",
+        "neutron-stars",
+        "extreme-mass-ratio",
+        "ring"
+      ],
+      "site": [
+        "gravity-wave"
+      ],
+      "review": "unreviewed",
+      "capability": null,
+      "standard": {
+        "path": "standard/space-gravity-wave.html",
+        "bytes": 1109193,
+        "sha256": "0d83a6ec0eef72255a9b1f96fcae7ce0ccd9eb0ee77aeac039f2d9d1e240badd",
+        "created": true,
+        "manifestMatched": true,
+        "dryBytes": 1109193,
+        "smoke": {
+          "method": "whole-page screenshot sampled at 72 by 45",
+          "uniqueColors": 449
+        }
+      },
+      "webgpu": null
+    },
+    {
+      "id": "space/gw150914",
+      "label": "GW150914 — the first detection",
+      "originalName": "GW150914 — the first detection",
+      "hall": "space",
+      "source": "bundled",
+      "kind": "gravity-wave",
+      "manifest": "gravity-wave-view",
+      "create": {
+        "id": "space/gw150914",
+        "params": {
+          "scenario": "merger",
+          "amplitude": 1.4
+        }
+      },
+      "declared": [
+        "inspiral",
+        "merger",
+        "neutron-stars",
+        "extreme-mass-ratio",
+        "ring"
+      ],
+      "site": [],
+      "review": "unreviewed",
+      "capability": null,
+      "standard": {
+        "path": "standard/space-gw150914.html",
+        "bytes": 1109241,
+        "sha256": "c75a4a78da25887440b937b5934f107d3bb2381166fa222ffbc445ed28bd181d",
+        "created": true,
+        "manifestMatched": true,
+        "dryBytes": 1109241,
+        "smoke": {
+          "method": "whole-page screenshot sampled at 72 by 45",
+          "uniqueColors": 367
+        }
+      },
+      "webgpu": null
+    },
+    {
+      "id": "space/pulsar",
+      "label": "Pulsar",
+      "originalName": "Pulsar",
+      "hall": "space",
+      "source": "core",
+      "kind": "pulsar",
+      "manifest": "pulsar-view",
+      "create": {
+        "id": "space/pulsar",
+        "title": "Pulsar",
+        "ref": "sk_sky_pulsar",
+        "params": {
+          "scenario": "oblique"
+        }
+      },
+      "declared": [
+        "oblique",
+        "orthogonal",
+        "aligned"
+      ],
+      "site": [],
+      "review": "source-traced",
+      "capability": {
+        "id": "rotating-beam",
+        "field": "Rotating radiation",
+        "principle": "Magnetic alignment varies with rotation and viewing angle",
+        "selector": "pulsar, oblique",
+        "change": {
+          "quantity": "inclination",
+          "unit": "deg",
+          "values": [
+            35,
+            74
+          ]
+        },
+        "fixed": [
+          "obliquity",
+          "spin",
+          "phase interval",
+          "exposure",
+          "beam width"
+        ],
+        "outputs": [
+          {
+            "quantity": "alignment",
+            "unit": "dimensionless",
+            "frame": "spin axis Y",
+            "provenance": "computed",
+            "access": "WebGPU phase plot and get_exhibit"
+          },
+          {
+            "quantity": "pulse-appearance",
+            "unit": "relative RGB",
+            "frame": "spin axis Y",
+            "provenance": "illustrative",
+            "access": "display"
+          }
+        ],
+        "compare": "Compare peakAlignment over a rotation using run_experiment_sweep with base.kind pulsar-view and param inclination.",
+        "technique": "Rotating direction, line-of-sight dot product and a stylized beam integral.",
+        "limit": "Display time and brightness have no physical calibration. Presets change multiple inputs.",
+        "art": "Decorative remnant background.",
+        "next": "Use a calibrated beam profile before comparing with observed flux.",
+        "sources": [
+          "lib/graph/views/science/pulsar-view.js#planPulsarScene",
+          "lib/graph/science-worlds/stellar/page.js#stellarPage",
+          "lib/graph/science-worlds/stellar/sky.js#pulsar",
+          "lib/graph/science-worlds/stellar/pulse.js#alignment",
+          "lib/graph/science-worlds/stellar/pulse-samples.js#samplePulsar"
+        ]
+      },
+      "standard": {
+        "path": "standard/space-pulsar.html",
+        "bytes": 1063295,
+        "sha256": "89748e6658a7d0e4b627ff12e56878d793d18758bb0907c90d10ffc2403856c5",
+        "created": true,
+        "manifestMatched": true,
+        "dryBytes": 1063295,
+        "smoke": {
+          "method": "small WebGL buffer readback",
+          "uniqueColors": 1502
+        }
+      },
+      "webgpu": {
+        "path": "webgpu/space-pulsar.html",
+        "bytes": 16423,
+        "sha256": "0aa9bf071742cd0e82918753f766840e6cfe96accf3a118987c5acb11e9e4ec4",
+        "frame": "evidence/space-pulsar.jpg",
+        "interaction": "layer toggled",
+        "presets": [
+          "oblique",
+          "orthogonal",
+          "aligned"
+        ],
+        "toggle": "Beams",
+        "manifest": {
+          "kind": "pulsar-view",
+          "scenario": "oblique",
+          "title": "Pulsar"
+        },
+        "budget": {
+          "movingPixels": 150000,
+          "playingPixels": 560000,
+          "settledPixels": 2100000
+        }
+      }
+    },
+    {
+      "id": "space/saturn",
+      "label": "Saturn",
+      "originalName": "Planets of the Solar System",
+      "hall": "space",
+      "source": "core",
+      "kind": "saturn",
+      "manifest": "saturn-view",
+      "create": {
+        "id": "space/saturn",
+        "title": "Saturn",
+        "ref": "sk_sky_saturn",
+        "params": {
+          "planet": "saturn",
+          "scenario": "classic"
+        }
+      },
+      "declared": [
+        "classic",
+        "backlit",
+        "polar",
+        "close",
+        "rings"
+      ],
+      "site": [],
+      "review": "source-traced",
+      "capability": {
+        "id": "ring-occlusion",
+        "field": "Planetary illumination",
+        "principle": "Occlusion between an oblate globe and its rings",
+        "selector": "saturn, single Saturn only, classic",
+        "change": {
+          "quantity": "rings",
+          "unit": "toggle",
+          "values": [
+            "off",
+            "on"
+          ]
+        },
+        "fixed": [
+          "camera",
+          "field of view",
+          "resolution",
+          "exposure",
+          "time",
+          "sun vector",
+          "ring radii in equatorial radii"
+        ],
+        "outputs": [
+          {
+            "quantity": "ring-opacity",
+            "unit": "dimensionless",
+            "frame": "Saturn equatorial radii",
+            "provenance": "computed",
+            "access": "internal shader"
+          },
+          {
+            "quantity": "ring-shadow",
+            "unit": "relative RGB",
+            "frame": "Saturn equatorial radii",
+            "provenance": "illustrative",
+            "access": "display"
+          }
+        ],
+        "compare": "Toggle the rings at a fixed solar direction and inspect the cloud tops.",
+        "technique": "Intersect a plane and an ellipsoid and evaluate ring opacity along the solar ray.",
+        "limit": "Procedural ringlets. No local ground observer, other planets or gallery in this export.",
+        "art": "Illustrative cloud map without baked shadows.",
+        "next": "Pass a per-sample solar visibility field into the atmosphere.",
+        "sources": [
+          "lib/graph/views/science/saturn-view.js#planSaturnScene",
+          "lib/graph/science-worlds/stellar/page.js#stellarPage",
+          "lib/graph/science-worlds/stellar/sky.js#rings"
+        ]
+      },
+      "standard": {
+        "path": "standard/space-saturn.html",
+        "bytes": 1069234,
+        "sha256": "fdac12c584f6186bd36f508350720619ad48142a26f06b07357673514aab5cd3",
+        "created": true,
+        "manifestMatched": true,
+        "dryBytes": 1069234,
+        "smoke": {
+          "method": "whole-page screenshot sampled at 72 by 45",
+          "uniqueColors": 707
+        }
+      },
+      "webgpu": {
+        "path": "webgpu/space-saturn.html",
+        "bytes": 13934,
+        "sha256": "3552349d3104ee1af41bf9fd3a734ed106a39e61726c20b70373db5fa5bbb340",
+        "frame": "evidence/space-saturn.jpg",
+        "interaction": "layer toggled",
+        "presets": [
+          "classic",
+          "backlit",
+          "polar",
+          "close",
+          "rings"
+        ],
+        "toggle": "Rings",
+        "manifest": {
+          "kind": "saturn-view",
+          "planet": "saturn",
+          "scenario": "classic",
+          "title": "Saturn"
+        },
+        "budget": {
+          "movingPixels": 150000,
+          "playingPixels": 560000,
+          "settledPixels": 2100000
+        }
+      }
+    },
+    {
+      "id": "space/saturn-grand-tour",
+      "label": "Grand tour — the ringed planets",
+      "originalName": "Grand tour — the ringed planets",
+      "hall": "space",
+      "source": "bundled",
+      "kind": "saturn",
+      "manifest": "saturn-view",
+      "create": {
+        "id": "space/saturn-grand-tour",
+        "params": {
+          "gallery": true
+        }
+      },
+      "declared": [
+        "classic",
+        "backlit",
+        "polar",
+        "close",
+        "rings"
+      ],
+      "site": [],
+      "review": "unreviewed",
+      "capability": null,
+      "standard": {
+        "path": "standard/space-saturn-grand-tour.html",
+        "bytes": 1073283,
+        "sha256": "d6e1250fc8ac0e24df4eb66f8eb9cd753d2c6c752952bd2ab9f75dcd80049825",
+        "created": true,
+        "manifestMatched": true,
+        "dryBytes": 1073283,
+        "smoke": {
+          "method": "whole-page screenshot sampled at 72 by 45",
+          "uniqueColors": 335
+        }
+      },
+      "webgpu": null
+    },
+    {
+      "id": "space/star-birth",
+      "label": "Star Birth",
+      "originalName": "Star Birth",
+      "hall": "space",
+      "source": "core",
+      "kind": "star-birth",
+      "manifest": "star-birth-view",
+      "create": {
+        "id": "space/star-birth",
+        "title": "Star birth",
+        "ref": "sk_stellar_birth",
+        "params": {
+          "scenario": "protostar",
+          "inclination": 80,
+          "exposure": 1.7
+        }
+      },
+      "declared": [
+        "collapse",
+        "protostar",
+        "outflow"
+      ],
+      "site": [],
+      "review": "source-traced",
+      "capability": {
+        "id": "polar-jets",
+        "field": "Stellar formation",
+        "principle": "Polar outflows and illuminated cavity walls occupy different regions",
+        "selector": "star-birth, protostar",
+        "change": {
+          "quantity": "polar-jets",
+          "unit": "toggle",
+          "values": [
+            "off",
+            "on"
+          ]
+        },
+        "fixed": [
+          "camera",
+          "field of view",
+          "resolution",
+          "exposure",
+          "time",
+          "stage",
+          "cavity",
+          "disk"
+        ],
+        "outputs": [
+          {
+            "quantity": "outflow-appearance",
+            "unit": "relative RGB",
+            "frame": "star Y up",
+            "provenance": "illustrative",
+            "access": "display"
+          }
+        ],
+        "compare": "Hide the jets. Check which illuminated cavity walls remain.",
+        "technique": "Integrate cloud density and extinction, then resolve the narrow jet near the axis.",
+        "limit": "Separate stage presets do not integrate collapse over time.",
+        "art": "Illustrative cloud texture outside the jet mask.",
+        "next": "Add a time-dependent gas model before predicting evolution.",
+        "sources": [
+          "lib/graph/views/science/star-birth-view.js#planStarBirthScene",
+          "lib/graph/science-worlds/stellar/page.js#stellarPage",
+          "lib/graph/science-worlds/stellar/shaders.js#birth"
+        ]
+      },
+      "standard": {
+        "path": "standard/space-star-birth.html",
+        "bytes": 1063539,
+        "sha256": "193f986cac3784e2d3f7858f4f5a64f2199fe5e927afdce7e7966241d2a203ac",
+        "created": true,
+        "manifestMatched": true,
+        "dryBytes": 1063539,
+        "smoke": {
+          "method": "small WebGL buffer readback",
+          "uniqueColors": 33664
+        }
+      },
+      "webgpu": {
+        "path": "webgpu/space-star-birth.html",
+        "bytes": 14055,
+        "sha256": "588a0f841ae46521df57a181a2f2776d8ad3774f840cfc2256eebc9ba3fc3114",
+        "frame": "evidence/space-star-birth.jpg",
+        "interaction": "layer toggled",
+        "presets": [
+          "collapse",
+          "protostar",
+          "outflow"
+        ],
+        "toggle": "Polar jets",
+        "manifest": {
+          "kind": "star-birth-view",
+          "scenario": "protostar",
+          "inclination": 80,
+          "exposure": 1.7,
+          "title": "Star birth"
+        },
+        "budget": {
+          "movingPixels": 150000,
+          "playingPixels": 560000,
+          "settledPixels": 2100000
+        }
+      }
+    },
+    {
+      "id": "space/star-surface",
+      "label": "Star Surface",
+      "originalName": "Star Surface",
+      "hall": "space",
+      "source": "core",
+      "kind": "star-surface",
+      "manifest": "star-surface-view",
+      "create": {
+        "id": "space/star-surface",
+        "params": {}
+      },
+      "declared": [
+        "sun",
+        "red-dwarf",
+        "blue-giant",
+        "spotted"
+      ],
+      "site": [],
+      "review": "unreviewed",
+      "capability": null,
+      "standard": {
+        "path": "standard/space-star-surface.html",
+        "bytes": 1097385,
+        "sha256": "4e36f7ecd846332bfce8b8e8318fe4adfce5ae8175a81c926c9e41521cb6447d",
+        "created": true,
+        "manifestMatched": true,
+        "dryBytes": 1097385,
+        "smoke": {
+          "method": "small WebGL buffer readback",
+          "uniqueColors": 1394
+        }
+      },
+      "webgpu": null
+    }
+  ],
+  "routes": [
+    {
+      "question": {
+        "change": "light-bending",
+        "observe": "sky-separation",
+        "unit": "deg"
+      },
+      "resolution": {
+        "change": "light-bending",
+        "observe": "sky-separation",
+        "unit": "deg",
+        "needs": [
+          [
+            "escape-direction",
+            "unit vector",
+            "world Z up",
+            "computed"
+          ],
+          [
+            "ray-fate",
+            "category",
+            "observer",
+            "computed"
+          ]
+        ],
+        "outcome": "computed",
+        "recipe": "scripts/webgpu-geocube/sky-comparison.json",
+        "output": {
+          "quantity": "sky-separation",
+          "unit": "deg",
+          "frame": "world Z up",
+          "provenance": "computed",
+          "access": "WebGPU ray probe"
+        },
+        "limit": "Principal angle only. Captured and unfinished rays have no sky reading.",
+        "fixed": [
+          "observer position",
+          "projection",
+          "source sky",
+          "pixel center",
+          "disk disabled"
+        ],
+        "compare": "Match the same pixel in a straight reference and a bent view. Measure angular separation only for escaped rays.",
+        "adapters": [],
+        "unresolved": [],
+        "assets": [
+          "One deterministic angular grid and a movable gold beacon shared by both views"
+        ],
+        "candidates": [
+          "null-rays"
+        ]
+      }
+    },
+    {
+      "question": {
+        "change": "rings",
+        "observe": "ground-sky-color",
+        "unit": "relative RGB"
+      },
+      "resolution": {
+        "change": "rings",
+        "observe": "ground-sky-color",
+        "unit": "relative RGB",
+        "needs": [
+          [
+            "ring-opacity",
+            "dimensionless",
+            "Saturn equatorial radii",
+            "computed"
+          ],
+          [
+            "optical-depth",
+            "dimensionless",
+            "scaled atmosphere radii",
+            "computed"
+          ]
+        ],
+        "outcome": "model-gap",
+        "fixed": [
+          "surface location",
+          "local sky direction",
+          "sun vector",
+          "air profile",
+          "exposure"
+        ],
+        "compare": "Compare the same surface sightline with and without ring occlusion.",
+        "adapters": [
+          "Equatorial radii to scaled atmosphere radii",
+          "Common orientation and sun vector",
+          "Surface camera and horizon clipping"
+        ],
+        "unresolved": [
+          "The atmosphere needs ring visibility along each solar ray. A displayed shadow cannot supply this field.",
+          "A surface viewpoint and shared path scale have not been validated."
+        ],
+        "assets": [
+          "Neutral surface without baked shadows"
+        ],
+        "candidates": [
+          "ring-occlusion",
+          "single-scattering"
+        ]
+      }
+    },
+    {
+      "question": {
+        "change": "bolt-glow",
+        "observe": "current",
+        "unit": "A"
+      },
+      "resolution": {
+        "change": "bolt-glow",
+        "observe": "current",
+        "unit": "A",
+        "needs": [
+          [
+            "bolt-glow",
+            "relative RGB",
+            "storm Y up",
+            "illustrative"
+          ]
+        ],
+        "outcome": "unsupported",
+        "fixed": [
+          "channel geometry",
+          "camera",
+          "exposure"
+        ],
+        "compare": "Compare visible branches only. Do not assign amperes to screen brightness.",
+        "adapters": [],
+        "unresolved": [
+          "The glow is illustrative. Supply synchronized current measurements or a validated electrical model."
+        ],
+        "assets": [],
+        "candidates": [
+          "storm-channels"
+        ]
+      }
+    },
+    {
+      "question": {
+        "change": "bob-mass",
+        "observe": "period",
+        "unit": "s"
+      },
+      "resolution": {
+        "change": "bob-mass",
+        "observe": "period",
+        "unit": "s",
+        "candidates": [
+          "rod-period"
+        ],
+        "output": {
+          "quantity": "period",
+          "unit": "s",
+          "frame": "bob horizontal position",
+          "provenance": "computed",
+          "access": "solver observation"
+        },
+        "fixed": [
+          "rod length",
+          "release position",
+          "initial velocity",
+          "gravity",
+          "duration",
+          "sampling"
+        ],
+        "values": [
+          1,
+          4
+        ],
+        "compare": "Estimate the period for each mass over the same run. Check for a difference at the reported precision.",
+        "assets": [
+          "Decorative classroom background with a separate scale overlay."
+        ],
+        "limit": "A short run can return no period. This comparison excludes drag and moving pivots.",
+        "outcome": "computed",
+        "adapters": [],
+        "unresolved": []
+      }
+    },
+    {
+      "question": {
+        "change": "inclination",
+        "observe": "alignment",
+        "unit": "dimensionless"
+      },
+      "resolution": {
+        "change": "inclination",
+        "observe": "alignment",
+        "unit": "dimensionless",
+        "candidates": [
+          "rotating-beam"
+        ],
+        "output": {
+          "quantity": "alignment",
+          "unit": "dimensionless",
+          "frame": "spin axis Y",
+          "provenance": "computed",
+          "access": "WebGPU phase plot and get_exhibit"
+        },
+        "fixed": [
+          "obliquity",
+          "spin",
+          "phase interval",
+          "exposure",
+          "beam width"
+        ],
+        "values": [
+          35,
+          74
+        ],
+        "compare": "Compare peakAlignment over a rotation using run_experiment_sweep with base.kind pulsar-view and param inclination.",
+        "assets": [
+          "Decorative remnant background."
+        ],
+        "limit": "Display time and brightness have no physical calibration. Presets change multiple inputs.",
+        "outcome": "computed",
+        "adapters": [],
+        "unresolved": []
+      }
+    },
+    {
+      "question": {
+        "change": "dust-absorption",
+        "observe": "disk-intensity",
+        "unit": "relative RGB"
+      },
+      "resolution": {
+        "change": "dust-absorption",
+        "observe": "disk-intensity",
+        "unit": "relative RGB",
+        "candidates": [
+          "spiral-dust"
+        ],
+        "output": {
+          "quantity": "disk-intensity",
+          "unit": "relative RGB",
+          "frame": "galaxy Y up",
+          "provenance": "illustrative",
+          "access": "display"
+        },
+        "fixed": [
+          "camera",
+          "field of view",
+          "resolution",
+          "exposure",
+          "time",
+          "arm pitch",
+          "density field"
+        ],
+        "values": [
+          "off",
+          "on"
+        ],
+        "compare": "Keep the angle fixed. Look for lanes that darken against the central bulge.",
+        "assets": [
+          "Illustrative star clusters, separate from extinction."
+        ],
+        "limit": "Prescribed rotation and density cannot predict gravitational evolution.",
+        "outcome": "visual-only",
+        "adapters": [],
+        "unresolved": []
+      }
+    }
+  ],
+  "rays": [
+    {
+      "degrees": 80,
+      "counts": {
+        "disk": 59,
+        "captured": 6,
+        "escaped": 70
+      },
+      "maxRadiusError": 0.000005848939807373554,
+      "maxShiftError": 9.485740595227554e-7,
+      "maxDirectionError": 0.00002594390848747572
+    },
+    {
+      "degrees": 0,
+      "counts": {
+        "disk": 116,
+        "captured": 9,
+        "escaped": 10
+      },
+      "maxRadiusError": 0.000005878642042489446,
+      "maxShiftError": 0.0000013541584835685683,
+      "maxDirectionError": 0.000006122217685157312
+    },
+    {
+      "degrees": 143,
+      "counts": {
+        "disk": 117,
+        "captured": 9,
+        "escaped": 9
+      },
+      "maxRadiusError": 0.000001897886204971222,
+      "maxShiftError": 6.95238544290433e-7,
+      "maxDirectionError": 0.0000784579726901225
+    }
+  ]
+}
