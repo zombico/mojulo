@@ -69,6 +69,10 @@ To check a multi-take screening and import its checkpoint, run `node world/perfo
 
 [Check what crosses into the runtime](PRESERVATION.md). The installed guide, Studio and offline player explain the decisions in ordinary language. Run `node packages/world-runtime/preservation.test.mjs` to trace the archived inputs and exercise the guide against an extracted package.
 
+## E09 · Installed Candidate and Adapters
+
+[Review installed capabilities and the release handoff](INSTALLED.md). The matching core, UI and runtime kit includes a local connection description and disposable checks for the Studio, agent and private recovery. See [installation and recovery](../../packages/recovery-candidate/README.md).
+
 ## Run the checks
 
 From the repository root with Node 24 and Python 3, no package install required.

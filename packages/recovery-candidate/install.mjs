@@ -1,10 +1,10 @@
 import fs from 'node:fs'
+import {version} from './version.mjs'
 import path from 'node:path'
 import {fileURLToPath} from 'node:url'
 import {execFileSync} from 'node:child_process'
 const here=path.dirname(fileURLToPath(import.meta.url))
 const target=path.join(here,'studio')
-const version='4.0.0-rc.2'
 const registry=process.argv[2]==='--registry'
 if(process.argv.length!==(registry?3:2)) throw Error('Usage: node install.mjs [--registry]')
 if(process.versions.node.split('.')[0]!=='24') throw Error('Use Node.js 24 for this candidate.')

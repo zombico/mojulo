@@ -33,5 +33,5 @@ for(const [rel,info] of Object.entries(lock.packages)){
  info.resolved='file:../'+name
 }
 write('offline-lock.json',lock)
-for(const name of ['install.mjs','world.test.mjs','README.md'])fs.copyFileSync(path.join(here,name),path.join(destination,name))
+for(const name of ['version.mjs','connect.mjs','install.mjs','world.test.mjs','adapters.test.mjs','recovery-tests.py','README.md'])fs.copyFileSync(path.join(here,name),path.join(destination,name))
 for(const name of ['LICENSE','NOTICE'])fs.copyFileSync(path.resolve(here,'../..',name),path.join(destination,name))

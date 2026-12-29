@@ -21,18 +21,18 @@ A host can use its own language for those operations. The guide, Studio and the 
 
 The release has no obligation to reproduce the research programme. Personal offerings, invocations, ceremonial exchanges, reflections and speculative interpretations have no place in shipped instructions, examples, agent prompts or an optional heritage bundle. There is no replacement ceremony or translated edition. Existing development history is left alone.
 
-The [maintainer reference](../../packages/world-runtime/README.md) stays in the checkout. The archive's README is the task guide. The renderer dependency hook stays available to the source viewport and renderer tests. The package no longer includes that hook. Reproducible measurements, saved fixtures and tests can remain in source even when a user never needs them.
+The [maintainer reference](../../packages/world-runtime/README.md) stays in the checkout. The archive's README is the task guide. E09 found that the installed Studio viewport also preloads the renderer dependency hook. The runtime includes that hook and the installed check fetches both viewport entries. Reproducible measurements, saved fixtures and tests can remain in source even when a user never needs them.
 
 This is a rule for what we distribute. Users may author their own worlds. The duty transfer command and the Ember Pass chest are ordinary game content. Changing the chest label would invalidate recorded captions and obstacle descriptions. No save is scanned, rewritten or filtered.
 
 ## Why these files still ship
 
-The [review list](../../packages/world-runtime/preservation.mjs) covers 50 runtime inputs under research. The standalone player embeds 27 of them. The other 23 support native operations, checking earlier observations or building the player.
+The [review list](../../packages/world-runtime/preservation.mjs) covers 51 runtime inputs under research. The standalone player embeds 27 of them. The other 24 support native operations, checking earlier observations or building the player.
 
 | Inputs | Count | Consumer |
 | --- | ---: | --- |
 | Cascade and PCB integration | 3 | The turn evaluator imports the settlement, regional transition and site evaluation. |
-| Rendering | 5 | Frame projection and layout use four modules. The Stillwater builder also launches the field bake as a child process. |
+| Rendering | 6 | Frame projection and layout use four modules. The Stillwater builder launches the field bake. The separate Studio dashboard preloads the dependency guard. |
 | Character | 12 | Identity, appearance, practiced movement, performance and project import. |
 | Ground contact | 10 | Character motion and the instrument that measures a step. |
 | Science, aqueduct and town measurements | 7 | Four investigation modules, the bridge section and two files read for the light model. |

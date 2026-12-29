@@ -100,5 +100,5 @@ export const areas = [
   area('E09','Candidate and adapters','Release staging and host adapters',
     'The recovery kit stages core, UI and runtime together. Plugin listings and host profiles have independent entry points.',
     'Use the same candidate versions for installation and recovery. Hand F only the capabilities a recipient can exercise.',
-    'forward_context get_adapter','packages/recovery-candidate/build.sh packages/recovery-candidate/README.md control/ui-package/package.json plugins/mojulo/README.md plugins/mojulo-chatgpt/README.md docs/4.0/1228f.md')
+    'forward_context get_adapter','research/1228e/INSTALLED.md packages/recovery-candidate/build.sh packages/recovery-candidate/verify.sh packages/recovery-candidate/adapters.test.mjs packages/recovery-candidate/README.md control/ui-package/package.json plugins/mojulo/README.md plugins/mojulo-chatgpt/README.md docs/4.0/1228f.md')
 ]

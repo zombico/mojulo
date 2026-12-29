@@ -3,9 +3,9 @@ import {execFileSync} from 'node:child_process'
 import {mkdtempSync,readFileSync,readdirSync,rmSync,writeFileSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {dirname,join,normalize} from 'node:path'
-import {fileURLToPath} from 'node:url'
+import {fileURLToPath,pathToFileURL} from 'node:url'
 import vm from 'node:vm'
-import {checkInputs,checkText,checkRelease,reads,reviewed} from './preservation.mjs'
+import {checkInputs,checkText,checkRelease,reads,reviewed,studioPreload} from './preservation.mjs'
 
 const here=dirname(fileURLToPath(import.meta.url))
 const read=p=>readFileSync(p,'utf8')
@@ -30,7 +30,9 @@ function trace(dir){
     for(const specifier of mod.dependencySpecifiers)if(specifier.startsWith('.'))
       pending.push(join(dirname(file),specifier))
   }
-  checkInputs([...seen])
+  const host=read(join(here,'../../control/app/prime-world/native.mjs'))
+  assert(host.includes(studioPreload),'Review the installed Studio viewport preload')
+  checkInputs([...seen,studioPreload])
 }
 
 function verify(cwd){
@@ -48,7 +50,7 @@ function verify(cwd){
     checkText(p,read(join(here,'../../control',p)),true)
   }
   const player=join(cwd,'player')
-  run(join(dir,'world/browser/build.mjs'),player,'--no-bell')
+  run('--import',pathToFileURL(join(dir,studioPreload)).href,join(dir,'world/browser/build.mjs'),player,'--no-bell')
   const {shell,modules}=json(join(player,'player.json'))
   checkText('player shell',shell,true)
   for(const label of ['Suggested route','Preview next turn','Edit the layout'])assert(shell.includes(label),label)

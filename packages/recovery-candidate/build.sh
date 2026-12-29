@@ -13,8 +13,10 @@ node packages/recovery-candidate/stage.mjs --staging-copy
 node packages/world-runtime/pack.mjs "$out/packages"
 (cd control && node scripts/stage-ui-package.mjs --check && npm pack --pack-destination "$out/packages" --foreground-scripts --loglevel=warn)
 bash packages/recovery-candidate/build-ui.sh
-mv mojulo-ui-4.0.0-rc.2.tgz "$out/packages/"
+version=$(node --input-type=module -e "import {version} from './packages/recovery-candidate/version.mjs';process.stdout.write(version)")
+mv "mojulo-ui-$version.tgz" "$out/packages/"
 (cd "$out/check" && npm install --ignore-scripts --no-audit --no-fund ../packages/*.tgz)
 node packages/recovery-candidate/assemble.mjs "$out/check" "$out/kit" "$(npm config get cache)"
 (cd "$out/kit" && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
-echo "Candidate media in $out/kit"
+bash packages/recovery-candidate/verify.sh "$out/kit"
+echo "Verified candidate media in $out/kit"

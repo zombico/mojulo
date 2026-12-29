@@ -1,4 +1,4 @@
-# Mojulo 4.0.0-rc.2 · Local Studio
+# Mojulo 4.0.0-rc.3 · Local Studio
 
 Install, restore and continue a named world. This release candidate contains matching core, dashboard and world runtime packages. It runs locally and does not require an account. It is for evaluation on copies of your work. A private backup can contain confidential Studio data and private host files. Restore only trusted files. Keep them off public sites.
 
@@ -22,9 +22,29 @@ The installer checks the runtime with an empty save root before it creates the f
 
 ```sh
 node world.test.mjs studio
+node adapters.test.mjs studio
+python3 recovery-tests.py studio
 ```
 
-The test creates a world in Studio, edits it with the CLI, teaches Iva through the agent, walks to the Tower in Studio and reopens the same turn. It checks refusal of stale writes and leaves a preview uncommitted.
+The first check creates a world in Studio, edits it with the CLI, teaches Iva through the agent, walks to the Tower in Studio and reopens the same turn. It checks refusal of stale writes and leaves a preview uncommitted.
+
+The adapter check uses the installed CLI and local MCP server. It reads the available tools, requests each adapter and rechecks a route in a disposable save. The recovery check uses independent temporary homes. Neither test connects to an external AI service or changes your projects.
+
+## Choose an agent connection
+
+For a shell connection, put the installed commands on PATH as above and run `mojulo orient`. Use `mojulo call get_adapter --json '{"list":true}'` to see the cards. Use `mojulo call prime_world --json '{"op":"list"}'` to check the runtime and the saves in this home.
+
+For a client that can start a local MCP process, run the command below from the kit after setting MOJULO_HOME.
+
+```sh
+node connect.mjs studio
+```
+
+Use its command, arguments and environment in your client. The command points to your installed Node and the bundled server. Keep those paths local. Regenerate them if you move the kit. This candidate prints manual setup instructions and leaves existing registrations alone. A marketplace plugin or remote server keeps its own version and files.
+
+Ask for the tool list and call `forward_context`. With direct tools, use `get_adapter` and `prime_world`. With grouped tools, use `pack_catalysts` with `{"tool":"get_adapter","args":{}}` and `pack_game` with `{"tool":"prime_world","args":{"op":"list"}}`. Verify that the runtime source is `package` and its version matches this guide before continuing.
+
+The shell host IDs are `chatgpt`, `claude-code`, `codex`, `grok`, `hermes` and `muse`. For Grok Build set `MOJULO_HOST=grok` or explicitly request the `grok-build` adapter. For ChatGPT Work with a local shell use `MOJULO_HOST=chatgpt` and `MOJULO_SURFACE=box`. An unidentified client gets the generic card. A card describes a workflow. Check the actual host for file delivery, previews, permissions and scheduling.
 
 ## Recover from a backup
 

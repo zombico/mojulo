@@ -28,7 +28,7 @@ const files = [
   ...['engine','contracts','rill'].map(n=>'research/rendering-24a/kit/'+n+'.mjs'),
   'research/rendering-24a/bake.mjs','control/lib/graph/city/plan/dice.js','control/lib/graph/color-theorist/oklab.js',
   ...['sand','form','raster'].map(n=>'control/lib/graph/paint-2d/'+n+'.js'),
-  'LICENSE', 'NOTICE', 'world/studio.mjs', 'world/studio-session.mjs', 'river.mjs', 'world/harbour-recipe.json','world/harbour.json','world/inheritance.json','world/workshop.json','world/market.json','world/commons.json','world/ferry.json','world/wharf.json','world/school.json','world/settlement.json', 'world/resident.py',
+  'LICENSE', 'NOTICE', 'world/studio.mjs', 'world/studio-session.mjs', 'research/rendering-24a/guard.mjs', 'river.mjs', 'world/harbour-recipe.json','world/harbour.json','world/inheritance.json','world/workshop.json','world/market.json','world/commons.json','world/ferry.json','world/wharf.json','world/school.json','world/settlement.json', 'world/resident.py',
   ...['build.mjs','portable.mjs','runtime.mjs','bell.mjs','client.mjs','index.html','README.md'].map(n=>'world/browser/'+n),
   ...'index cli shrine eyes agency spatial recipes recipe-node templates production cosmos attention stand humanji sati time checkpoint restore standalone snapshot pixels turn river-rules bifrost constitution earth host indra manifest scene sky store virtual-gpu'.split(' ').map(n=>'world/'+n+'.mjs'),
   'world/detailed-harbour.json','control/lib/graph/level/greybox-scene.js','control/lib/world/catalogue.mjs','control/lib/world/named.mjs','control/lib/world/shrine-editor.mjs','control/lib/world/contracts.js', 'control/lib/world/session-memory.js',

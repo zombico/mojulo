@@ -12,7 +12,7 @@ if(process.argv.length!==3)throw Error('Pass the installed studio directory')
 const bin=resolve(process.argv[2],'node_modules/.bin')
 const cwd=mkdtempSync(join(tmpdir(),'one world '))
 const env={HOME:cwd,MOJULO_HOME:'operator home',PATH:process.env.PATH,
-  MOJULO_SEMANTIC_INDEX_DISABLED:'1',NEXT_TELEMETRY_DISABLED:'1',npm_config_offline:'true'}
+  MOJULO_SEMANTIC_INDEX_DISABLED:'1',MOJULO_UI_NO_FETCH:'1',NEXT_TELEMETRY_DISABLED:'1',npm_config_offline:'true'}
 const config={cwd,env,encoding:'utf8',timeout:90000}
 const run=(name,args,input)=>execFileSync(join(bin,name),args,{...config,input:JSON.stringify(input)})
 const agent=body=>JSON.parse(run('mojulo',['call','prime_world','--json',JSON.stringify(body)]))
@@ -32,7 +32,7 @@ try {
   assert.ok(!JSON.stringify(list).includes(cwd))
   console.log('PASS installed agent discovery',version)
 
-  server=spawn(join(bin,'mojulo-dashboard'),['--no-open'],{cwd,env,stdio:['ignore','pipe','pipe']})
+  server=spawn(join(bin,'mojulo-ui'),['--no-open'],{cwd,env,stdio:['ignore','pipe','pipe']})
   for(const stream of [server.stdout,server.stderr])stream.on('data',data=>{log=(log+data).slice(-12000)})
   let origin
   for(let i=0;i<600 && server.exitCode===null;i++){
@@ -44,6 +44,15 @@ try {
     await delay(100)
   }
   assert.ok(origin,log)
+  // HTML and world actions can work even if the installed viewport cannot
+  // preload its renderer dependencies. Fetch both entry modules over HTTP.
+  for(const entry of ['world/browser/display.mjs','world/render/frame.mjs']){
+    const response=await fetch(origin+'/prime-world?native='+entry,{signal:AbortSignal.timeout(95000)})
+    assert.equal(response.status,200,'Installed viewport unavailable for '+entry+' '+log)
+    assert.match(response.headers.get('content-type'),/javascript/)
+    assert.match(await response.text(),/export /)
+  }
+  console.log('PASS installed Studio viewport and renderer entries')
   async function studio(body,status=200) {
     const reply=await fetch(origin+'/prime-world',{method:'POST',
       headers:{origin,'x-prime-world':'studio','content-type':'application/json'},

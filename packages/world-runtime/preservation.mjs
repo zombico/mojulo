@@ -27,7 +27,10 @@ export const reads={
     ...['before','after'].flatMap(phase=>['a','b','c'].map(id=>lab+phase+'/'+id+'/design.js'))
   ]
 }
-export const reviewed=[...modules,...Object.values(reads).flat()]
+// The dashboard lives in a separate archive. Its viewport process preloads
+// this file from the runtime before launching the browser builder.
+export const studioPreload='research/rendering-24a/guard.mjs'
+export const reviewed=[...modules,...Object.values(reads).flat(),studioPreload]
 
 export function checkInputs(paths){
   const actual=new Set(paths.filter(p=>p.startsWith('research/')))

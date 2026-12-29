@@ -86,6 +86,10 @@ function parseArgs(argv) {
 }
 
 function usage(code = 0) {
+  if (manualSetupOnly()) {
+    process.stdout.write('Usage: mojulo init [--host <id>] [--print]\nShow local connection instructions without editing host settings.\n');
+    process.exit(code);
+  }
   process.stdout.write(
     [
       'Usage: npx mojulo init [options]',
@@ -150,6 +154,12 @@ async function confirm(question, def = true) {
 // When the Claude Code plugin is installed (findClaudePlugin, below) PROFILES is re-pinned to the
 // plugin's version before any host is wired.
 const BASE_PROFILES = listHostProfiles();
+// A local evaluation kit can supply only manual profiles. It has no registry
+// release to install and no registration to report as successful.
+function manualSetupOnly() {
+  return BASE_PROFILES.length > 0 && BASE_PROFILES.every((p) => p.wire.format === 'manual');
+}
+
 let PROFILES = BASE_PROFILES;
 const HOST_IDS = PROFILES.map((p) => p.id);
 let MANUAL = Object.fromEntries(PROFILES.map((p) => [p.id, p.manual]));
@@ -661,6 +671,15 @@ function skippedForPlugin(host) {
 
 // ── main ──────────────────────────────────────────────────────────────────────
 const args = parseArgs(process.argv.slice(3)); // argv: node mcp-stdio.mjs init [...]
+
+if (manualSetupOnly()) {
+  const profiles = args.host ? BASE_PROFILES.filter((p) => p.id === args.host) : BASE_PROFILES;
+  if (!profiles.length) usage(2);
+  const instructions = [...new Set(profiles.map((p) => p.manual))];
+  process.stdout.write(['Local setup instructions. No host settings were changed.', ...instructions,
+    'Open the installed dashboard with mojulo-ui --no-open.', ''].join('\n'));
+  process.exit(0);
+}
 
 process.stdout.write('\nmojulo init — wiring mojulo into your agent.\n\n');
 

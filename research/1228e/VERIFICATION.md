@@ -2,6 +2,8 @@
 
 A successor should be able to tell what ran on this tree, what an earlier observer recorded and what still needs a device or a person. Use a clean checkout for a handoff. Keep reports outside the checkout.
 
+The combined distribution has a separate [installed verification pass](INSTALLED.md). Run `bash packages/recovery-candidate/verify.sh /path/to/kit` against an uninstalled Linux kit. The source suite alone cannot exercise the dashboard from an installed tarball.
+
 ## Choose a check
 
 Run from the repository root with Node 24 and Python 3. The first command keeps the existing dependency-free engineering path.
