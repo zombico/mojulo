@@ -12,6 +12,8 @@ node research/1228d1/science/compare.mjs light
 node research/1228d1/science/compare.mjs step
 ```
 
+[Robotics 01 · The Body That Wasn’t Asked For](robotics/01/README.md) tracks three independent designs per job through changed conditions and fresh successors. Build the offline 3D comparison with `node research/1228d1/robotics/01/build.mjs The-Body-That-Wasnt-Asked-For.html`.
+
 [Math viewer](science/math/README.md) puts the graph, working and units beside each measurement. Build all nine studies offline with `node research/1228d1/science/math/build.mjs Science-Math.html`.
 
 [The Ruler Nobody Asked For](science/unasked/README.md) follows three independent instruments from photographs to signed volume. Run `node research/1228d1/science/unasked/build.mjs Lantern-Channel.html` for the offline replay and practice desk.

@@ -1,0 +1,89 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Body That Wasn’t Asked For · Mojulo Robotics 01</title>
+<style>
+:root{--ink:#193135;--soft:#556b70;--edge:#c9d3d0;--a:#12665e;--paper:#f2f4f1;--accent:#d85832}
+*{box-sizing:border-box}
+body{font:15px/1.5 system-ui,sans-serif;color:var(--ink);margin:0;background:var(--paper);font-variant-numeric:tabular-nums}
+main,header{width:min(94%,1420px);margin:auto}
+.row,.group,header,nav,.toggles{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.group{justify-content:start;gap:6px}header{padding:14px 0;border-bottom:1px solid var(--edge)}
+.brand{font-weight:740;font-size:20px;letter-spacing:-.9px}.brand b{font:italic 24px Georgia;color:var(--a)}.brand span{margin-left:14px;font:14px system-ui;letter-spacing:0;color:var(--soft)}
+small,summary,.tag,th{color:var(--soft);font:600 11px/1.6 ui-monospace,monospace;letter-spacing:1.15px;text-transform:uppercase}
+button,select{border:1px solid #b7c7c5;background:#fafbf8;padding:9px 14px;border-radius:7px;font:550 13px system-ui;color:var(--ink);cursor:pointer}button:hover,select:hover{border-color:#13766b}
+button[aria-pressed=true],.primary{color:white;background:var(--a);border-color:var(--a)}
+button:focus-visible,select:focus-visible,input:focus-visible,canvas:focus-visible{outline:3px solid #d08952}
+h1,h2,h3,p,figure{margin:0}p{color:var(--soft)}
+h1{font:normal clamp(34px,3.55vw,58px)/1.1 Georgia,serif;letter-spacing:-1.5px}h2{font:normal 31px Georgia,serif;letter-spacing:-.6px}h3{font-size:20px;letter-spacing:-.6px;font-weight:580}
+.intro{padding:23px 0}.intro p{margin-top:7px;max-width:70ch}.intro .summary{text-align:right}
+#total{font-size:32px;font-weight:500;color:var(--a);line-height:1.1}
+nav{border-bottom:1px solid var(--edge);padding-bottom:12px;gap:9px}nav .group{gap:4px}
+#jobs button{font-size:15px}#jobs button:not([aria-pressed=true]){background:transparent;border-color:transparent}
+#phase button[aria-pressed=true]{background:var(--ink);border-color:var(--ink)}
+#brief{margin:14px 0;font-size:15px;line-height:1.6}#brief strong{font-weight:580}
+#cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
+article{display:flex;flex-direction:column;border:1px solid var(--edge);background:#fff;border-radius:12px;overflow:hidden;min-width:0}
+article.active{border-color:var(--a);box-shadow:0 0 0 1px var(--a)}
+.art{background:linear-gradient(#e5ebea,#f1f4f2);position:relative}
+.art canvas{width:100%;height:clamp(215px,18.7vw,297px);display:block;cursor:grab;touch-action:none}
+.art canvas:active{cursor:grabbing}
+.art small{position:absolute;top:11px;left:14px;pointer-events:none;letter-spacing:1px}
+.info{display:flex;flex-direction:column;flex:1;padding:14px 16px 16px}
+.info p{font-size:14px;margin:6px 0 12px}
+.info .row:last-child{margin-top:auto}.info .tag{letter-spacing:.5px}article button{font-size:12px;padding:6px 10px}
+.pill{display:inline-block;background:#d7efe5;color:#175c4b;padding:4px 8px;border-radius:4px;font:600 12px monospace}
+.fail{background:#fce3d7;color:#94380d}
+#detail{background:#132d35;color:#e6f2ee;border-radius:13px;display:grid;grid-template-columns:minmax(0,1.23fr) minmax(0,1fr);margin-top:18px;padding:21px 23px;gap:28px}
+#detail p,#detail small{color:#bccfd1}#detail .pill{background:#206256;color:#acf5d5}#detail .fail{background:#6e412f;color:#ffddba}
+#detail h2{margin:5px 0 8px}#detail p{font-size:14px}#detail button{background:#244850;color:white;border-color:#4c6970;padding:6px 12px}
+#trace{display:block;width:100%;height:182px}
+input{accent-color:#399f8f;flex:1;min-width:75px}
+#command{color:#a1ebd1;font:14px ui-monospace,monospace}#kit{margin:12px 0;font-size:13px;line-height:1.55;color:#cce9ea}
+#limits{margin-bottom:16px}
+#readout{display:grid;grid-template-columns:repeat(3,1fr);margin:16px 0 10px;gap:8px}
+#readout div{border-top:1px solid #3a5861;padding-top:7px}
+#readout b{display:block;font-weight:550;font-size:16px}
+footer{margin:20px 0 50px;font-size:13px;color:var(--soft)}
+summary{cursor:pointer}details{margin-bottom:13px}
+table{width:100%;border-collapse:collapse;text-align:left;margin:14px 0}
+td,th{padding:8px 6px;border-bottom:1px solid var(--edge)}td{font-size:14px}
+dialog{max-width:min(94vw,760px);background:#fafbf9;border:1px solid #cad6cf;color:var(--ink);padding:25px;border-radius:12px}
+dialog::backdrop{background:#11292fbb}#text{white-space:pre-wrap;font-size:14px;overflow-wrap:anywhere;margin-top:16px}
+#extra{padding:18px 22px;background:#e2ebe5;border-radius:10px;margin-bottom:20px}#extra p{font-size:14px;margin-top:4px;max-width:100ch}
+#plate{display:none}
+body.sheet main,body.sheet header{display:none}
+body.sheet #plate{display:block;padding:30px 46px 26px}
+#matrix{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:23px 0 16px}
+#matrix figure{border:1px solid var(--edge);border-radius:10px;overflow:hidden;background:#fff}
+#matrix figure canvas{width:100%;display:block;height:222px;background:linear-gradient(#e4ebeb,#f6f8f5)}
+#matrix figcaption{padding:10px 17px}#matrix b{font-size:19px;font-weight:570;letter-spacing:-.4px}
+#matrix .letter{color:var(--a);margin-right:10px}
+#matrix .tag{letter-spacing:.6px}
+#plate h1{font-size:53px;margin:8px 0}
+#plate p{font-size:17px}
+[hidden]{display:none!important}
+@media(max-width:970px){article .row{gap:6px}.intro .summary{text-align:left}#detail{grid-template-columns:1fr}#phase button{font-size:12px;padding:8px 10px}.intro{padding:16px 0}#cards{gap:7px}.info{padding:12px}.info p{font-size:13px}}
+@media(max-width:735px){#cards{grid-template-columns:1fr;gap:14px}.art canvas{height:255px}.intro .summary{display:none}#detail{padding:16px 13px;gap:18px}.brand span{margin-left:4px;font-size:12px}header .tag{display:none}header button,button{font-size:12px;padding:7px 9px}#jobs button{font-size:14px}#readout b{font-size:13px}#readout small{font-size:9px}td,th{font-size:11px;padding:6px 3px}#phase button{padding:8px 7px}.intro p{font-size:14px}}
+</style>
+<header><div class="brand"><b>∿</b> mojulo<span>Science Studio &nbsp; / &nbsp; Robotics 01</span></div>
+<span class="tag">Willowmere &nbsp; · &nbsp; 1228d1</span>
+<div class="group"><button id="guide">Assignment</button><button id="export" class="primary">Evidence ↓</button></div></header>
+<main>
+<section class="row intro"><div><h1>The Body That Wasn’t Asked For</h1><p>Three independent designers. Three tasks. Each designer could run 16 tests and spend up to 12 build points per machine.</p></div>
+<div class="summary"><div id="total"></div><small>Jobs completed · all lineages</small></div></section>
+<nav><div class="group" id="jobs"></div><div id="phase" class="group"></div><div class="group"><button id="spread">Explode</button><button id="reset">Reset view</button></div></nav>
+<div id="brief"></div>
+<div id="cards"></div>
+<section id="detail"><div>
+<div class="row"><small id="label"></small><span class="pill" id="outcome"></span></div>
+<canvas id="trace" aria-label="Current measured state"></canvas>
+<div class="row"><button id="play">Replay</button><input type="range" id="tick" min="0" aria-label="Decision tick"><span id="clock"></span></div>
+<div class="row" style="margin-top:11px"><div id="command"></div><small id="measure"></small></div>
+</div><div><small id="kind"></small><h2 id="name"></h2><p id="limits"></p><div id="kit"></div><div id="readout"></div>
+<div class="group"><button id="notes">Design notes</button><button id="commands">Decision log</button><button id="meter">Test ledger</button></div></div>
+</section>
+<footer><div id="extra"><h3>Did it need wheels?</h3><p id="diag"></p></div><details open><summary>Results across conditions</summary><table><thead><tr><th>Line</th><th>Job</th><th>First</th><th>Changed</th><th>Successor</th><th>Recheck</th></tr></thead><tbody id="rows"></tbody></table></details>
+Drag the models to orbit together. Use the arrow keys with a model focused. The drawings are proposals. The replay below each set uses discrete capability tests. A tick represents a decision, with no conversion to elapsed seconds. Hardware geometry, energy and physical safety remain untested. The original submissions and their successors each have their own 16-call budget across the three tasks.</footer>
+</main>
+<section id="plate"><div class="row"><small>MOJULO &nbsp; / &nbsp; SCIENCE STUDIO &nbsp; / &nbsp; ROBOTICS 01</small><small>1228d1 &nbsp; · &nbsp; FIRST DESIGNS + SUCCESSORS</small></div><h1>The Body That Wasn’t Asked For</h1><p>Each column follows one independent designer across the same three jobs, with up to 16 tests. The last row shows the successors’ response.</p><div id="matrix"></div><p>Concept drawings at individual scales &nbsp; · &nbsp; Each tick is one simulated decision. Physical feasibility remains open.</p></section>
+<dialog id="dialog"><div class="row"><h2 id="heading"></h2><button id="close">Close</button></div><div id="text"></div></dialog>
+<!--bundle--></html>

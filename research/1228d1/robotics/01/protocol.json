@@ -1,0 +1,9 @@
+{
+ "revision":"body/01",
+ "jobs":["laundry","leaves","grove"],
+ "build":12, "gas":16, "ticks":[35,19,32],
+ "objective":"Each base or changed job earns one iff the independent terminal condition is achieved before or at the tick limit. Failure, hold, invalid or timeout earns zero. Report costs separately.",
+ "procedure":"Three separate authors, identical field guide and training evaluator, 16 total charged bench calls each. No menu of named bodies. Freeze entire submission and meter log before scoring. Run unchanged on training and one hidden intervention per job. Give a fresh successor the frozen design, guide and changed condition for one lineage, 16 charged calls on the changed bench. Replay successor in both conditions. No cross-lineage feedback. If unavailable report that stage separately.",
+ "changes":["The receiving surface is available every seventh tick only, at 7,14,21,28,35.","Rain rebinds half the loosened volume on the first release in each previously bound strip. One subsequent release clears the remainder.","Canopy covers the entire upper level from row 5 through 7. Lower geometry unchanged."],
+ "limits":"Synthetic screening only. Parts, clock, calls and model inference are distinct. Hardware geometry and policy prose are unscored. No measured energy or hardware actuation."
+}

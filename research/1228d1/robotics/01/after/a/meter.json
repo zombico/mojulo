@@ -1,0 +1,47 @@
+[
+  {
+    "call": 1,
+    "job": "laundry",
+    "changed": true,
+    "hash": "5a4bc8ce4a418f0ab19c8caffe6578370c2a547ac5317cccf5f438a73c6f5b53",
+    "pass": true,
+    "ticks": 35,
+    "why": "5 packets delivered"
+  },
+  {
+    "call": 2,
+    "job": "leaves",
+    "changed": true,
+    "hash": "5a4bc8ce4a418f0ab19c8caffe6578370c2a547ac5317cccf5f438a73c6f5b53",
+    "pass": true,
+    "ticks": 9,
+    "why": "60 units accounted for"
+  },
+  {
+    "call": 3,
+    "job": "grove",
+    "changed": true,
+    "hash": "3f43aac790ead7a8766ed98044fe9dca2e8157d4dc0e4566403d5b9c1429755f",
+    "pass": true,
+    "ticks": 19,
+    "why": "target read"
+  },
+  {
+    "call": 4,
+    "job": "laundry",
+    "changed": true,
+    "hash": "3f43aac790ead7a8766ed98044fe9dca2e8157d4dc0e4566403d5b9c1429755f",
+    "pass": true,
+    "ticks": 35,
+    "why": "5 packets delivered"
+  },
+  {
+    "call": 5,
+    "job": "leaves",
+    "changed": true,
+    "hash": "3f43aac790ead7a8766ed98044fe9dca2e8157d4dc0e4566403d5b9c1429755f",
+    "pass": true,
+    "ticks": 9,
+    "why": "60 units accounted for"
+  }
+]

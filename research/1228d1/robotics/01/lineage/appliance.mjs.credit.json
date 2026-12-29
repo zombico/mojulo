@@ -1,0 +1,33 @@
+{
+  "origin": "Folder 12",
+  "module": "core/appliance.mjs",
+  "sha256": "e7928fd1fc7f52265c08ddce86b9f46ecebdfa0dd18fcfef4be346edb3e1e777",
+  "credit": "Franz Ombico",
+  "tools": "Mojulo appliance studies with OpenAI ChatGPT / Codex assistance in simulation, implementation and testing",
+  "primitives": {
+    "screen": {
+      "purpose": "Check finite measurements against inclusive ranges",
+      "Folder 12": "folder.mjs",
+      "Groundskeeper 01": "yard-01.mjs",
+      "Groundskeeper 13": "core/changeover.mjs"
+    },
+    "handoff": {
+      "purpose": "Check measurements and both sides of a transfer",
+      "Folder 12": "folder.mjs",
+      "Groundskeeper 01": "yard-01.mjs"
+    },
+    "reserve": {
+      "purpose": "Schedule exclusive resources",
+      "Folder 12": "folder.mjs",
+      "Groundskeeper 01": "yard-01.mjs"
+    },
+    "polarWrist": {
+      "purpose": "Compensate for the offset collector grip",
+      "Folder 12": "model.mjs"
+    },
+    "recall": {
+      "purpose": "Retrieve a verified simulation procedure for an exact state",
+      "Folder 12": "memory.mjs"
+    }
+  }
+}

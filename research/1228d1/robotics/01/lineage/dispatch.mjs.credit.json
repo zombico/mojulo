@@ -1,0 +1,18 @@
+{
+  "project": "Groundskeeper 13",
+  "stage": "Kinematic simulation",
+  "credit": "Franz Ombico",
+  "tools": "Mojulo appliance studies with OpenAI ChatGPT / Codex assistance in simulation, implementation and testing",
+  "scope": "Simulation review only",
+  "parts": [
+    {
+      "id": "dispatch",
+      "parent": "Groundskeeper 13",
+      "role": "Standalone material state policy",
+      "files": [
+        "core/dispatch.mjs"
+      ]
+    }
+  ],
+  "sha256": "3dc0e6ebd4583ff6f5c2a8e5daa91700a103db3e73c1a4e55af032ca305acc7d"
+}
