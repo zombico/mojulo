@@ -14,6 +14,8 @@ A fresh checkout can answer a new wish in Moonseed, restore a Rock Hydra dischar
 
 [Harmony 02 · The Highest Rung](harmony-02/README.md) gives three fresh artists the same geometry allowance for the loose stone and quarry walls. Toggle the chosen treatment with G in the WebGPU Survey and inspect it from the cockpit.
 
+[Game Studio 01 · The Architecture of Adventure](game-studio-01/README.md) recovers 3.3 level design at campaign, district, route and body scale. Run `node research/1228d/game-studio-01/verify.mjs Last-Train-North.html` separately to explore how cover changes the journey.
+
 ## Start here
 
 Run from the repository root with Node 24. No package installation is needed.

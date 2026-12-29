@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Last Train North · The Architecture of Adventure</title>
+<style>
+*{box-sizing:border-box}html{background:#0a1219;color:#eef1e9;font:16px/1.4 system-ui,sans-serif;--line:#30424c;--mint:#9ee7c5;--sand:#ffd39a;--dim:#abc0cb}
+body{margin:0 auto;max-width:1250px;padding:28px 4vw}header,footer,.row,.line{display:flex;align-items:center;justify-content:space-between;gap:8px}header,footer{border-bottom:1px solid var(--line);padding:0 0 15px;color:var(--dim)}header strong{color:#fff}
+small,header,footer,.cap{font:600 11px/1.4 ui-monospace,monospace;letter-spacing:1.4px;text-transform:uppercase}h1{font:normal clamp(40px,5vw,74px)/1 Georgia,serif;letter-spacing:-.045em;margin:26px 0 10px}p{margin:0 0 15px;color:#c3d0d4}main{display:grid;grid-template-columns:1.6fr 1fr;gap:30px;margin:25px 0 20px}figure{margin:0}#city{display:block;width:100%;background:#0c1c26;border:1px solid #344854;border-radius:5px}figcaption{margin-top:11px;color:var(--dim);font-size:13px}svg text{font-family:ui-monospace,monospace}aside{min-width:0}h2{font-size:22px;letter-spacing:-.6px;margin:0 0 6px}button{color:inherit;background:#17252f;border:1px solid #415663;border-radius:5px;padding:10px 2px;font-weight:600;cursor:pointer;min-height:42px}button:hover{border-color:white}button[aria-pressed=true]{background:var(--mint);color:#0b241e;border-color:var(--mint)}button:focus-visible,input:focus-visible{outline:3px solid #fbb86b;outline-offset:3px}#walls{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:9px 0 13px}.cap,small{color:var(--dim)}#lane{width:100%;display:block;margin:0 auto 10px}#hint{font-size:14px;min-height:41px}#clock{font:600 25px ui-monospace,monospace;color:var(--sand)}input{accent-color:var(--sand);width:100%;margin:13px 0 18px;cursor:pointer}.line{border-top:1px solid var(--line);padding:9px 0;font-size:14px}.line strong{flex:1}.line span{color:var(--dim);font-size:13px}.line b{font:600 15px ui-monospace,monospace}.dot{width:9px;height:9px;border-radius:100%}#result{font-size:16px;padding:14px;background:#122c2c;border-left:3px solid var(--mint);color:var(--mint);margin:9px 0 0}details{padding:15px 0;border-top:1px solid var(--line);color:var(--dim);font-size:14px}summary{cursor:pointer;font-weight:600;color:white}details p{margin:11px 0 0;max-width:90ch}footer{border:0;font-size:10px;letter-spacing:1px}#reset{padding:5px 10px;min-height:30px;font-size:12px;background:transparent}#times{margin:-10px 0 12px}#times button{min-height:30px;padding:6px 8px;flex:1;font-size:12px}#mission{max-width:80ch} @media(max-width:840px){body{padding:18px 5vw}main{grid-template-columns:1fr;gap:22px}#lane{max-width:475px}header,footer{font-size:9px;letter-spacing:1px}}
+</style>
+<header><strong>MOJULO &nbsp; / &nbsp; GAME STUDIO 01</strong><span>1228d &nbsp; · &nbsp; LEVEL DESIGN</span></header>
+<h1>Last Train North</h1>
+<p id="mission">Get from the waterfront to the station unseen. The city has 112 simple paths. How many independent ways can you get there before the train leaves?</p>
+<main><figure><svg id="city" role="img" aria-label="Lakeshore city plan, north up. Three corridors from B1 to B4." viewBox="-35 -70 1870 1610"></svg>
+<figcaption>Solid lines make the train. Dashed lines miss it or cross the guard’s sight. Independent routes share only the start and station districts.</figcaption></figure>
+<aside>
+<div class="row"><h2>The checkpoint</h2><button id="reset">Reset</button></div>
+<label class="cap">Wall height &nbsp; / &nbsp; B2 to B3</label><div id="walls" role="group" aria-label="Wall height"></div>
+<svg id="lane" role="img" aria-label="Guard lane with the street-level path" viewBox="0 0 360 104"></svg>
+<p id="hint"></p>
+<div class="row"><label class="cap" for="limit">Time to departure</label><output id="clock" for="limit"></output></div>
+<input type="range" id="limit" min="240" max="510" step="1" value="420">
+<div id="times" class="row"><button data-sec="270">4:30</button><button data-sec="420">7:00</button><button data-sec="490">8:10</button></div>
+<div id="routes"></div><p id="result" aria-live="polite"></p>
+</aside></main>
+<details><summary>What comes from the studio, and what is assumed?</summary>
+<p>The 3.3 Lakeshore generator supplied 16 districts, 176 blocks, 24 portals and a skyline landmark. Its six open-world checks pass in every view. The guard lane is a separate 3.3 stealth search, replayed on 1228d. The red cone shows the direction of watch schematically. The path samples come from the search.</p>
+<p>This design study adds a station, a deadline and a checkpoint. Travel follows straight segments between district centres through portals at 4 m/s. Crossing B2–B3 adds a 30 m lane with a 60 s search horizon. There is no other traffic, street collision or acceleration in this model. Times round up to the next whole second. The city view is a route diagram, not a street-level navigation mesh.</p>
+<p>For each wall setting and every whole second on the slider, the 4.0 replay checked all simple paths and found the largest set with no shared intermediate district. The three illustrated corridors achieve that count. Try 4:30 with the two highest walls, then 7:00 with the two lowest.</p>
+</details><footer><span>The Architecture of Adventure</span><span>3.3 Lakeshore &nbsp; × &nbsp; 4.0</span></footer>
+<script>
+const data=__DATA__
+const el=id=>document.getElementById(id)
+const colors=['#a0efc6','#ffc482','#adbcff'],names=['Checkpoint','East loop','West loop']
+const xy=([x,y])=>[x,1500-y], mid=id=>xy(data.city.regions.find(r=>r.id===id).mid)
+const path=(ps,c,w,other='')=>'<polyline points="'+ps.join(' ')+'" fill="none" stroke="'+c+'" stroke-linejoin="round" stroke-linecap="round" stroke-width="'+w+'" '+other+'/>'
+const label=(x,y,text,size=34,c='#afc4d2',weight='normal')=>'<text x="'+x+'" y="'+y+'" text-anchor="middle" dominant-baseline="central" font-weight="'+weight+'" font-size="'+size+'" fill="'+c+'">'+text+'</text>'
+const rect=(x,y,w,h,c,r=0)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+c+'" rx="'+r+'"/>'
+const dot=(x,y,r,c)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'"/>'
+const clock=t=>Math.floor(t/60)+':'+String(t%60).padStart(2,'0')
+const map=data.blocks.map(([x,y,X,Y],i)=>rect(x+3,1503-Y,X-x-6,Y-y-6,['#243940','#223540','#283e46','#20333e'][i%4],4)).join('')
+ +rect(0,1300,1800,200,'#12334a')+Array.from({length:6},(_,i)=>path([[0,1320+i*32],[1800,1320+i*32]],'#1e4157',2)).join('')
+ +label(1380,1410,'L A K E S H O R E',34,'#85b3cf')+label(1530,34,'N ↑',36)
+ +data.city.edges.map(e=>path([mid(e.a),xy(e.portal),mid(e.b)],'#48606a',9)).join('')
+let idx=3
+const buttons=data.options.map((o,i)=>{
+ const b=document.createElement('button');b.textContent=i?o.h.toFixed(2)+' m':'None'
+ b.onclick=()=>{idx=i;draw()};el('walls').append(b);return b
+})
+function draw(){
+ const o=data.options[idx],t=+el('limit').value
+ const ok=o.opens.map(v=>v!==null&&t>=v),n=ok.filter(Boolean).length
+ buttons.forEach((b,i)=>b.setAttribute('aria-pressed',i===idx))
+ el('clock').textContent=clock(t)
+ let routes='',lines=''
+ data.routes.forEach((r,i)=>{
+  const pts=r.ids.map(mid),c=colors[i],v=o.opens[i]
+  routes+=path(pts,'#0b151e',32)+path(pts,c,17,ok[i]?'':'stroke-dasharray="26 28" opacity=".5"')
+  lines+='<div class="line"><i class="dot" style="background:'+c+'"></i><strong>'+names[i]+'</strong><span>'+(v===null?'Exposed':ok[i]?'In time':'Too late')+'</span><b>'+(v===null?'—':clock(v))+'</b></div>'
+ })
+ const nodes=data.city.regions.map(({id})=>{
+  const [x,y]=mid(id),flag=id==='B1'||id==='B4'
+  return dot(x,y,46,'#0c1c26')+dot(x,y,40,flag?'#f6ebd5':'#384e5a')+label(x,y,id,36,flag?'#0c1c26':'#edf3f4','bold')
+ }).join('')
+ const x=mid('B1')[0],y=(mid('B2')[1]+mid('B3')[1])/2
+ el('city').innerHTML=map+routes+nodes+rect(x-142,26,284,60,'#0c1c26',12)+label(x,56,'STATION',37,'#faf2de','bold')+label(x,1372,'WATERFRONT',36,'#faf2de','bold')
+ +rect(x-26,y-26,52,52,o.seconds?'#a0efc6':'#ff8c78',7)+rect(x-331,y-34,293,68,'#0c1c26',9)+label(x-185,y,'CHECKPOINT',36,'#edf3f4')
+ const lane=([a,b])=>[15+b*11,2+a*11]
+ el('lane').innerHTML=rect(0,0,360,104,'#172731',6)
+ +'<path d="M235 62.5L102 10Q61 59 102 101Z" fill="#cb6755" opacity=".22"/>'
+ +path([[15,51.5],[345,51.5]],'#a9b4bb',1.3,'stroke-dasharray="3 5"')
+ +(o.h?rect(70,30.8-o.h*3,209,o.h*6,'#f1ddba',1):'')+dot(235,62.5,5,'#ff9079')+label(235,83,'GUARD',10,'#ffaba2','bold')
+ +(o.seconds?path(o.path.map(lane),colors[0],3):path([lane([4.5,1.5]),lane(o.seen.at)],'#ff947f',3)+label(...lane(o.seen.at),'×',24,'#ff947f'))
+ el('hint').textContent=o.seconds?(idx===3?'Crouch':'Crawl')+' behind the wall. The unseen crossing takes '+o.seconds+' s.':'The guard sees the direct approach after '+o.seen.t+' s. No unseen route was found in 60 s.'
+ el('routes').innerHTML=lines
+ el('result').textContent=n+' independent route'+(n===1?'':'s')+' in time. '+['The last train leaves without you.','The city funnels you into one approach.','You have a fallback if one route fails.','All three approaches are available.'][n]
+}
+for(const b of document.querySelectorAll('[data-sec]'))b.onclick=()=>{el('limit').value=b.dataset.sec;draw()}
+el('limit').oninput=draw
+el('reset').onclick=()=>{idx=3;el('limit').value=420;draw()}
+draw()
+</script></html>
