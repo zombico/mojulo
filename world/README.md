@@ -1,5 +1,7 @@
 # Prime World runtime
 
+[One Instrument, Many Observations](INSTRUMENTS.md) covers source checks, matched trials and transferring a controller between simulated bodies.
+
 [One Game, Many Entrances](GAMES.md) explains how to identify a release and return a Visit to the same game.
 
 [One Object, Many Forms](OBJECTS.md) covers mounting a parts graph, comparing revisions and exporting a drawing or a print bed.

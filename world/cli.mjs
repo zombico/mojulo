@@ -21,6 +21,11 @@ const metadata=new URL('../package.json',import.meta.url)
 const read=file=>JSON.parse(readFileSync(file==='-'?0:file,'utf8'))
 const version=read(existsSync(metadata)?metadata:new URL('../packages/world-runtime/package.template.json',import.meta.url)).version
 const help=`mojulo-world SAVE COMMAND
+mojulo-world --instrument list
+mojulo-world --instrument measure NAME [REQUEST.json] NEW.json
+mojulo-world --instrument replay RECORD.json [NEW.json]
+mojulo-world --instrument compare LEFT.json RIGHT.json
+mojulo-world --instrument notebook NEW.html [RECORD.json ...]
 mojulo-world --game inspect FILE.html
 mojulo-world --game resume RELEASE.html VISIT.html NEW.html
 mojulo-world --studio NAME COMMAND    Open a named Studio save in the active MOJULO_HOME
@@ -83,6 +88,32 @@ async function main(){
  if(!save||save==='--help')return console.log(help)
  const [op,file,extra]=args
  if(!op)throw Error(help)
+ if(save==='--instrument'){
+   const {instrumentList,measure,replayObservation,compareObservations}=await import('./instruments.mjs')
+   if(op==='list'&&args.length===1)return print(instrumentList())
+   if(op==='compare'&&args.length===3)return print(compareObservations(read(file),read(extra)))
+   if(op==='notebook'&&file){
+     const {instrumentPage}=await import('./instrument-page.mjs')
+     const records=args.slice(2).map(read)
+     write(file,instrumentPage(records))
+     return print({file})
+   }
+   let record,dest,basis
+   if(op==='measure'&&[3,4].includes(args.length)){
+     record=measure(file,args.length===4?read(extra):undefined)
+     dest=args.at(-1)
+   }else if(op==='replay'&&[2,3].includes(args.length)){
+     const source=read(file)
+     record=replayObservation(source)
+     basis=source.format??'inputs only'
+     dest=extra
+   }else throw Error('Use --instrument list, measure, replay, compare or notebook. See --help.')
+   if(dest)write(dest,JSON.stringify(record,null,2)+'\n')
+   const result=({result:r})=>record.machine?{pass:r.pass,why:r.why,ticks:r.ticks,points:r.points}:r
+   return print({instrument:record.instrument,revision:record.revision,changed:record.changed,
+     operation:op,basis,units:record.machine?.units??record.pair.units,frame:record.pair.frame,
+     reference:result(record.pair.reference),trial:result(record.pair.trial),file:dest})
+ }
  if(save==='--game'){
    const page=path=>readFileSync(path,'utf8')
    if(op==='inspect'&&args.length===2)return print(inspectGame(page(file)))

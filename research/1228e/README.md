@@ -45,6 +45,10 @@ To check a multi-take screening and import its checkpoint, run `node world/perfo
 
 [Publish a release and return a Visit](../../world/GAMES.md). Live play and export resolve a stored game's levels together with their maps. Survey uses its verified project archive. Each Kurotani release keeps its own decisions and clock. Run `node research/1228e/games.test.mjs` for the transfer checks.
 
+## E03E · One Instrument, Many Observations
+
+[Build the field notebook](../../world/INSTRUMENTS.md) with `node world/cli.mjs --instrument notebook Notebook.html`. Use **Save record** to export a pair and `node world/cli.mjs --instrument replay FILE.json` to recompute it. The original D1 comparisons remain readable. The runtime supports nine instruments, including the independent Willowmere evaluator. The [checks](../../world/instruments.test.mjs) match 36 archived runs and reject a load change disguised as a support comparison.
+
 ## Run the checks
 
 From the repository root with Node 24 and Python 3, no package install required.

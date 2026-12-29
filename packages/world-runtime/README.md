@@ -1,5 +1,7 @@
 # Mojulo World Runtime
 
+See [One Instrument, Many Observations](world/INSTRUMENTS.md) for the offline field notebook, the `--instrument` commands and the `@mojulo/world-runtime/instruments` library.
+
 See [One Game, Many Entrances](world/GAMES.md) for `--game inspect` and `--game resume`.
 
 See [One Object, Many Forms](world/OBJECTS.md) for the assembly editor, measurements, SVG drawings and scaled STL plates.

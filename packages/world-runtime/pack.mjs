@@ -15,6 +15,7 @@ const fixtures = geometry+'fixtures/'
 // Never walk the working tree for publication. Geometry identity includes fixture code.
 import {objectFiles} from '../../world/object-files.mjs'
 import {characterFiles} from '../../world/character-files.mjs'
+import {instrumentFiles} from '../../world/instrument-files.mjs'
 const files = [
   'world/level/entrance.mjs','world/GAMES.md','control/lib/world/game-tag.mjs',
   ...objectFiles,...characterFiles,'world/object-files.mjs','world/CHARACTERS.md','world/PERFORMANCES.md','world/OBJECTS.md','world/screening.mjs','world/character-files.mjs','world/character-project.mjs','research/1228e/character/identity/project.mjs',
@@ -34,6 +35,7 @@ const files = [
   ...['engine.mjs','loom.mjs','rays.json','base/LICENSE','base/world.mjs','base/three.core.min.js',
     ...['open','shelter','sound'].flatMap(n=>[n+'/test.mjs',n+'/ideal.mjs'])].map(n=>fixtures+n)
 ]
+for (const name of instrumentFiles) if (!files.includes(name)) files.push(name)
 try {
   mkdirSync(dest,{recursive:true})
   for (const name of files) {

@@ -17,6 +17,7 @@ try {
   console.log('Hydro, unsupported inference, preview grants and planted feet passed.')
   for (const script of ['check.mjs','guard-test.mjs'])
     execFileSync(process.execPath,[script],{cwd:source('adapt/'),stdio:'inherit'})
+  node('../../world/instruments.test.mjs')
   node('games.test.mjs')
   node('crossing/check.mjs')
   node('survey/calibrate.mjs')

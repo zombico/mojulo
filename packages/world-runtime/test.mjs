@@ -19,6 +19,7 @@ try {
     exec(process.execPath,['--input-type=module','-e',`
       import assert from 'node:assert/strict'
       import {createWorld,openWorld,primeWorld,harbourWorld,constitute,version} from '@mojulo/world-runtime'
+      import {measure,replayObservation} from '@mojulo/world-runtime/instruments'
       import {createProjection,version as frameVersion} from '@mojulo/world-runtime/render'
       import {runCrossover} from '@mojulo/world-runtime/crossover'
       assert.equal(typeof runCrossover,'function')
@@ -26,6 +27,9 @@ try {
       assert.equal(typeof openGPU,'function')
       assert.equal(typeof createProjection(),'function')
       assert.equal(frameVersion,'mojulo.resident/1')
+      const water=measure('hydro')
+      assert.deepEqual(replayObservation(JSON.parse(JSON.stringify(water))),water)
+      assert.equal(water.pair.trial.result.delta_m3,-1200)
       assert.equal(version,${JSON.stringify(meta.version)})
       assert.ok(import.meta.resolve('@mojulo/world-runtime').includes('/node_modules/'))
       assert.throws(()=>import.meta.resolve('@mojulo/world-runtime/world/store.mjs'))

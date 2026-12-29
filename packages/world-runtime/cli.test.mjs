@@ -18,6 +18,23 @@ try {
     return fail?JSON.parse(p.stderr).error:JSON.parse(p.stdout)
   }
   assert.equal(execFileSync(bin,['--version'],{cwd,encoding:'utf8'}).trim(),pack.version)
+  const instruments=run(['--instrument','list'])
+  assert.equal(instruments.length,9)
+  for(const {name} of instruments){
+    const file=name+'.json'
+    const measured=run(['--instrument','measure',name,file])
+    const replayed=run(['--instrument','replay',file])
+    assert.equal(replayed.basis,'mojulo.observation/1')
+    assert.deepEqual(replayed.trial,measured.trial)
+    assert.equal(replayed.revision,measured.revision)
+  }
+  assert.match(run(['--instrument','measure','bridge','hydro.json'],null,true),/EEXIST/)
+  const mixed=run(['--instrument','measure','grove','-','transfer.json'],{body:'after/a',controller:'before/a'})
+  assert.equal(mixed.trial.ticks,19)
+  assert.deepEqual(run(['--instrument','compare','grove.json','transfer.json']).changed,['body'])
+  assert.match(run(['--instrument','compare','arm.json','hydro.json'],null,true),/instruments/)
+  run(['--instrument','notebook','Grove.html','grove.json','transfer.json'])
+  assert.ok(readFileSync(join(cwd,'Grove.html'),'utf8').includes('Willowmere grove'))
   const game=await release('ward')
   writeFileSync(join(cwd,'game.html'),game)
   const info=run(['--game','inspect','game.html'])
