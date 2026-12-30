@@ -1,0 +1,47 @@
+{
+  "create": {
+    "as": "hero",
+    "ref": "g7_test",
+    "spec": {
+      "cast": "female",
+      "form": "realistic",
+      "emote": "listening",
+      "outfit": {
+        "type": "outfit",
+        "style": "casual",
+        "language": {
+          "head": false
+        }
+      },
+      "sandSurface": {
+        "plate": "leela",
+        "seed": 287,
+        "age": 36,
+        "hair": "bob",
+        "tint": "#301f1a"
+      }
+    }
+  },
+  "export": {
+    "ref": "g7_test",
+    "format": "html",
+    "sand": {
+      "portrait": "fitted"
+    }
+  },
+  "result": {
+    "portrait": "fitted",
+    "take": "listening",
+    "source": "emote",
+    "seconds": 12,
+    "fps": 60,
+    "frames": 721,
+    "captions": 0,
+    "silent": true,
+    "plate": "leela",
+    "restKey": "0bec237f8746d25d22606b2d40c959cb6fd1619b58ba3c592b6848a30cfa85a5",
+    "tattooBytes": 389544,
+    "body": false
+  },
+  "htmlSHA256": "c3832d8b15ecba0ea344cfe1cb2dbfe937088f8a84fc1accd7c1544981151f31"
+}

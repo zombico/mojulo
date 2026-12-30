@@ -142,7 +142,11 @@ export function cliInstructionsAddendum({ hostIds, cmd = 'mojulo' } = {}) {
 
 For a shared repair, tandem has a keeper and heavy freight. In a timed save, \`mojulo-world --studio NAME wait N\` spends N turns and reports each turn. Inspect work and actual team movement. For block handling see reciprocal. Export progress with \`mojulo-world --studio NAME export FILE.html\`.
 
-For a custom walkable blockout use create_sketch with manifest {kind:"greybox",walk:true,blocks:[{at:[0,0,-0.2],size:[8,6,0.2],tone:"floor",paint:"#c9aa85"}]}. Each block starts at its base centre in metres, size is width/depth/height. Add wall, prop or edge blocks, leaving openings and a clear start at mid-x, min-y + 1. Export html. For a furnished house use mint_building. Composed furniture overrides are keyed by role.
+For a finished outdoor scene, start with create_sketch and manifest {kind:"geocube",words:"<the creator's description>"}. Check the stored brief.read and brief.unread before claiming details. Use get_catalyst({id:"vexar",stage:"start"}) for visual direction. For a real-scale landscape use compose_world with terrain. Export html first. For a GeoCube path, also offer format "webgpu" on the same ref for a capable browser. Check the opening view in each file.
+
+For a realistic adult close-up, get_catalyst({id:"fit-sand-surface",stage:"start"}) gives a create_character hero spec. Add a suitable emote (e.g. "listening") to spec. For a single emote export_model with format "html" and sand:{portrait:"fitted"}. A clothed hero with a built-in plate can also use format "webgpu" for a skin study.
+
+For precise custom layouts, a walkable blockout uses 1–400 boxes. Use create_sketch with manifest {kind:"greybox",walk:true,blocks:[{at:[0,0,-0.2],size:[8,6,0.2],tone:"floor",paint:"#c9aa85"}]}. Each block starts at its base centre in metres, size is width/depth/height. Add wall, prop or edge blocks, leaving openings and a clear start at mid-x, min-y + 1. Export html. For a furnished house use mint_building. Composed furniture overrides are keyed by role.
 
 For a file, use \`${cmd} call export_model --json '{"ref":"REF","format":"glb"}'\` (pack_world). Choose glb for a static model, html for a supported 3D world, svg for a diagram, stl or 3mf for solids. A skinned GLB also requires clips. Use export_game for a playable game folder. Check the returned file and keep its recipe.
 

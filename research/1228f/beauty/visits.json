@@ -1,0 +1,1473 @@
+{
+  "4": {
+    "phase": "frozen",
+    "brief": "courtyard",
+    "introSHA256": "b707f9f031cfc077486ece2554f1598783105da30ddf4ca3fadd255fa154e766",
+    "calls": [
+      {
+        "args": [
+          "mojulo",
+          "call",
+          "forward_context"
+        ],
+        "code": 0
+      },
+      {
+        "args": [
+          "mojulo",
+          "help",
+          "compose_world"
+        ],
+        "code": 0
+      },
+      {
+        "args": [
+          "mojulo",
+          "call",
+          "get_sketch_vocab",
+          "--id",
+          "greybox"
+        ],
+        "code": 1,
+        "message": "get_sketch_vocab: unknown card 'greybox'. Known: arabesque, architectural-construction, architectural-glyph-language, assembly-line-art, biocube, blob-pla, box-net, building-c"
+      },
+      {
+        "args": [
+          "mojulo",
+          "call",
+          "create_sketch",
+          "--json",
+          {
+            "title": "Embers on the water • Momiji",
+            "ref": "momiji-at-dusk",
+            "manifest": {
+              "kind": "greybox",
+              "walk": true,
+              "blocksSummary": {
+                "count": 1000,
+                "sha256": "07c3c05b08b547d8a7be0a5cbe4b798679de763cca44ac2fdb4845b2e4142e57"
+              }
+            }
+          }
+        ],
+        "code": 1,
+        "message": "Invalid world manifest (kind 'greybox'): greybox: blocks is a list of 1 to 400 boxes { at: [x, y, z], size: [w, d, h], turn?, tone? }\n[mcp] tool=create_sketch ms=42 error via="
+      },
+      {
+        "args": [
+          "mojulo",
+          "call",
+          "create_sketch",
+          "--json",
+          {
+            "title": "Embers on the water • Momiji",
+            "ref": "momiji-at-dusk",
+            "manifest": {
+              "kind": "greybox",
+              "walk": true,
+              "blocksSummary": {
+                "count": 395,
+                "sha256": "43d574dfef49df230cf06155be35f250bf1e1a3b19b4911149df9c37c6dc4061"
+              }
+            }
+          }
+        ],
+        "code": 0,
+        "ref": "momiji-at-dusk"
+      },
+      {
+        "args": [
+          "mojulo",
+          "call",
+          "export_model",
+          "--json",
+          {
+            "ref": "momiji-at-dusk",
+            "format": "html"
+          }
+        ],
+        "code": 0,
+        "ref": "momiji-at-dusk"
+      }
+    ],
+    "files": {
+      "README.md": {
+        "size": 2273,
+        "sha256": "7b174c3408e82401659c1c508cf617df73049256d18c18c16d277cee80c6e7b6"
+      },
+      "recipe.json": {
+        "size": 76386,
+        "sha256": "b4ec41860171046ce27b77b8c3571c3713b0f93ae4c405fde90692f4bc44647a"
+      },
+      "world.html": {
+        "size": 1478309,
+        "sha256": "b1cf32f6fe74d5c347fac496243ec99d60e460631e90e5cbf8a112d1a8cdd3f6"
+      }
+    }
+  },
+  "5": {
+    "phase": "frozen",
+    "brief": "river",
+    "introSHA256": "b707f9f031cfc077486ece2554f1598783105da30ddf4ca3fadd255fa154e766",
+    "calls": [
+      {
+        "args": [
+          "mojulo",
+          "call",
+          "forward_context"
+        ],
+        "code": 0
+      },
+      {
+        "args": [
+          "mojulo",
+          "help",
+          "compose_world"
+        ],
+        "code": 0
+      },
+      {
+        "args": [
+          "mojulo",
+          "call",
+          "get_view_vocab",
+          "--id",
+          "terrain"
+        ],
+        "code": 0
+      },
+      {
+        "args": [
+          "mojulo",
+          "call",
+          "get_view_vocab",
+          "--id",
+          "weather"
+        ],
+        "code": 0
+      },
+      {
+        "args": [
+          "mojulo",
+          "call",
+          "compose_world",
+          "--json",
+          {
+            "base": "terrain",
+            "title": "Daybreak at Silver Fir Bend",
+            "ref": "silver-fir-bend",
+            "seed": 4153,
+            "overrides": {
+              "world": {
+                "features": [
+                  {
+                    "feature": "river",
+                    "size": "stream",
+                    "length": 10800
+                  },
+                  {
+                    "feature": "range",
+                    "size": "ridge",
+                    "along": "NW",
+                    "length": 14500
+                  }
+                ],
+                "climate": "alpine",
+                "seed": 4153
+              },
+              "plants": {
+                "region": "eurasia",
+                "radius": 850,
+                "variants": 3
+              },
+              "grass": {
+                "kinds": [
+                  "fescue",
+                  "tussock",
+                  "sedge"
+                ],
+                "radius": 76,
+                "near": 17,
+                "density": 5,
+                "cover": 0.68,
+                "variants": 3
+              },
+              "wind": {
+                "speed": 3.3,
+                "dir": 42,
+                "gust": 0.45,
+                "scale": 9,
+                "veer": 12,
+                "debris": false
+              },
+              "weather": {
+                "climate": {
+                  "haze": 1
+                },
+                "start": "haze",
+                "surface": "water",
+                "air": {
+                  "hue": "#f5c49e",
+                  "shade": "#536386",
+                  "cast": 0.74,
+                  "skyFollow": 0.38
+                }
+              },
+              "timeOfDay": "dawn",
+              "sun": {
+                "azimuth": 76,
+                "elevation": 9,
+                "color": "#ffcd89"
+              },
+              "water": {
+                "flow": true,
+                "wake": true
+              },
+              "rocks": true,
+              "scree": true
+            }
+          }
+        ],
+        "code": 0,
+        "ref": "silver-fir-bend"
+      },
+      {
+        "args": [
+          "mojulo",
+          "call",
+          "export_model",
+          "--json",
+          {
+            "ref": "silver-fir-bend",
+            "format": "html"
+          }
+        ],
+        "code": 0,
+        "ref": "silver-fir-bend"
+      }
+    ],
+    "files": {
+      "README.md": {
+        "size": 2271,
+        "sha256": "ab433f86364a07a95c37d96d9ef84869366f891fd32e9df5d73ed3e30be94b0b"
+      },
+      "recipe.json": {
+        "size": 973,
+        "sha256": "2996d907a1ace66a299cc65bdb578c9c83e6f46068bf47a2e6530a3fbce06d0a"
+      },
+      "world.html": {
+        "size": 5495536,
+        "sha256": "c77fecc90cf05e148ec4f37229f112350398e74e5748d36ea743b012cb3280c6"
+      }
+    }
+  },
+  "6": {
+    "phase": "frozen",
+    "brief": "portrait",
+    "introSHA256": "b707f9f031cfc077486ece2554f1598783105da30ddf4ca3fadd255fa154e766",
+    "calls": [
+      {
+        "args": [
+          "mojulo",
+          "help",
+          "create_character"
+        ],
+        "code": 0
+      },
+      {
+        "args": [
+          "mojulo",
+          "call",
+          "get_solid_vocab",
+          "--json",
+          {
+            "id": "layered",
+            "section": "hero"
+          }
+        ],
+        "code": 1,
+        "message": "get_solid_vocab: card 'layered' has no section 'hero'. Its sections: hero-anime, hero-anime-face, hero-anime-hair, hero-accessories, hero-henshin, hero-performance, hero-face,"
+      },
+      {
+        "args": [
+          "mojulo",
+          "call",
+          "get_solid_vocab",
+          "--json",
+          {
+            "id": "layered",
+            "section": "hero-core"
+          }
+        ],
+        "code": 0
+      },
+      {
+        "args": [
+          "mojulo",
+          "call",
+          "get_solid_vocab",
+          "--json",
+          {
+            "id": "layered"
+          }
+        ],
+        "code": 0
+      },
+      {
+        "args": [
+          "mojulo",
+          "call",
+          "create_character",
+          "--json",
+          {
+            "as": "hero",
+            "title": "Dusk Guard",
+            "ref": "dusk-guard",
+            "spec": {
+              "cast": "female",
+              "register": "round",
+              "stand": "guard",
+              "face": {
+                "expression": "focused"
+              },
+              "hair": {
+                "style": "ponytail"
+              },
+              "outfit": "robe",
+              "gear": {
+                "kind": "sword"
+              },
+              "palette": {
+                "Top": "#122748",
+                "Cloth": "#152947",
+                "Trim": "#c89856",
+                "Hair": "#211a20",
+                "Skin": "#edb587",
+                "Iris": "#815327",
+                "Leather": "#392528"
+              },
+              "toon": {
+                "ink": false,
+                "light": {
+                  "toLight": [
+                    0.83,
+                    0.45,
+                    0.32
+                  ],
+                  "soft": 0.52,
+                  "shade": {
+                    "Skin": "#925153",
+                    "Hair": "#14121c",
+                    "Top": "#090f24",
+                    "Cloth": "#0a1428"
+                  }
+                }
+              },
+              "bake": {
+                "strength": 0.55,
+                "characterLight": true
+              }
+            }
+          }
+        ],
+        "code": 1,
+        "message": "hero refused:\n - stand: not a hero word; the hero's words are sandSurface, cast, register, tune, body, girth, headScale, scale, palette, head, face, hair, expression, headPres"
+      },
+      {
+        "args": [
+          "mojulo",
+          "call",
+          "create_character",
+          "--json",
+          {
+            "as": "hero",
+            "title": "Dusk Guard",
+            "ref": "dusk-guard",
+            "spec": {
+              "cast": "female",
+              "register": "round",
+              "gesture": "guard",
+              "palette": {
+                "Top": "#122748",
+                "Cloth": "#152947",
+                "Trim": "#c89856",
+                "Hair": "#211a20",
+                "Skin": "#edb587",
+                "Iris": "#815327",
+                "Leather": "#392528"
+              }
+            }
+          }
+        ],
+        "code": 0
+      }
+    ],
+    "files": {}
+  },
+  "7": {
+    "phase": "frozen",
+    "brief": "courtyard",
+    "introSHA256": "b707f9f031cfc077486ece2554f1598783105da30ddf4ca3fadd255fa154e766",
+    "calls": [
+      {
+        "args": [
+          "mojulo",
+          "help",
+          "create_sketch"
+        ],
+        "code": 0
+      },
+      {
+        "args": [
+          "mojulo",
+          "pack_world"
+        ],
+        "code": 0
+      },
+      {
+        "args": [
+          "mojulo",
+          "pack_world",
+          "--json",
+          {
+            "manual": [
+              "compose_world",
+              "get_view_vocab",
+              "export_model"
+            ]
+          }
+        ],
+        "code": 0
+      },
+      {
+        "args": [
+          "mojulo",
+          "call",
+          "get_sketch_vocab",
+          "--json",
+          {
+            "id": "greybox"
+          }
+        ],
+        "code": 1,
+        "message": "get_sketch_vocab: unknown card 'greybox'. Known: arabesque, architectural-construction, architectural-glyph-language, assembly-line-art, biocube, blob-pla, box-net, building-c"
+      },
+      {
+        "args": [
+          "mojulo",
+          "call",
+          "create_sketch",
+          "--json",
+          {
+            "title": "Momiji · The lantern pond",
+            "ref": "sk_momiji07",
+            "manifest": {
+              "kind": "greybox",
+              "walk": true,
+              "blocksSummary": {
+                "count": 473,
+                "sha256": "6d6c88204f365c3f97bb54d8a2846bd2bccaf79b268536b8c9f135c49ed41efb"
+              }
+            }
+          }
+        ],
+        "code": 1,
+        "message": "Invalid world manifest (kind 'greybox'): greybox: blocks is a list of 1 to 400 boxes { at: [x, y, z], size: [w, d, h], turn?, tone? }\n[mcp] tool=create_sketch ms=37 error via="
+      },
+      {
+        "args": [
+          "mojulo",
+          "call",
+          "create_sketch",
+          "--json",
+          {
+            "title": "Momiji · The lantern pond",
+            "ref": "sk_momiji07",
+            "manifest": {
+              "kind": "greybox",
+              "walk": true,
+              "blocksSummary": {
+                "count": 381,
+                "sha256": "2c7d6ee051d74a4d68514010bb684d78ad423d123ebae38cece13b41f8eed12f"
+              }
+            }
+          }
+        ],
+        "code": 0,
+        "ref": "sk_momiji07"
+      }
+    ],
+    "files": {}
+  },
+  "8": {
+    "phase": "frozen",
+    "brief": "river",
+    "introSHA256": "b707f9f031cfc077486ece2554f1598783105da30ddf4ca3fadd255fa154e766",
+    "calls": [
+      {
+        "args": [
+          "mojulo",
+          "call",
+          "forward_context"
+        ],
+        "code": 0
+      },
+      {
+        "args": [
+          "mojulo",
+          "help",
+          "compose_world"
+        ],
+        "code": 0
+      },
+      {
+        "args": [
+          "mojulo",
+          "call",
+          "get_view_vocab",
+          "--json",
+          {
+            "id": "terrain"
+          }
+        ],
+        "code": 0
+      },
+      {
+        "args": [
+          "mojulo",
+          "call",
+          "get_view_vocab",
+          "--json",
+          {
+            "id": "terrain",
+            "offset": 11000,
+            "section": "water"
+          }
+        ],
+        "code": 0
+      },
+      {
+        "args": [
+          "mojulo",
+          "call",
+          "compose_world",
+          "--json",
+          {
+            "base": "terrain",
+            "title": "First Light on the Silver Fork",
+            "seed": 823,
+            "overrides": {
+              "world": {
+                "features": [
+                  {
+                    "feature": "river",
+                    "size": "stream",
+                    "length": 12900
+                  },
+                  {
+                    "feature": "range",
+                    "size": "ridge",
+                    "length": 16200,
+                    "along": "NE",
+                    "at": [
+                      -0.12,
+                      0.17
+                    ]
+                  }
+                ],
+                "climate": "alpine",
+                "seed": 823
+              },
+              "plants": {
+                "radius": 1100,
+                "region": "eurasia",
+                "variants": 3
+              },
+              "grass": {
+                "radius": 72,
+                "near": 16,
+                "density": 4.2,
+                "cover": 0.71,
+                "kinds": [
+                  "fescue",
+                  "sedge",
+                  "tussock",
+                  "meadow"
+                ]
+              },
+              "wind": {
+                "speed": 3.4,
+                "dir": 32,
+                "gust": 0.42,
+                "scale": 10,
+                "evolve": 7,
+                "veer": 15,
+                "debris": false
+              },
+              "water": true,
+              "scree": true,
+              "rocks": true,
+              "timeOfDay": "dawn",
+              "weather": {
+                "time": "dawn"
+              },
+              "sun": {
+                "azimuth": 74,
+                "elevation": 9
+              }
+            }
+          }
+        ],
+        "code": 1,
+        "message": "compose_world: overrides.weather.time is not a weather setting (climate, dwell, blend, start, rainStyle, rainLights, surface, air). Manual: get_view_vocab({ id: 'weather' }).\n"
+      },
+      {
+        "args": [
+          "mojulo",
+          "call",
+          "compose_world",
+          "--json",
+          {
+            "base": "terrain",
+            "title": "First Light on the Silver Fork",
+            "seed": 823,
+            "overrides": {
+              "world": {
+                "features": [
+                  {
+                    "feature": "river",
+                    "size": "stream",
+                    "length": 12900
+                  },
+                  {
+                    "feature": "range",
+                    "size": "ridge",
+                    "length": 16200,
+                    "along": "NE",
+                    "at": [
+                      -0.12,
+                      0.17
+                    ]
+                  }
+                ],
+                "climate": "alpine",
+                "seed": 823
+              },
+              "plants": {
+                "radius": 1100,
+                "region": "eurasia",
+                "variants": 3
+              },
+              "grass": {
+                "radius": 72,
+                "near": 16,
+                "density": 4.2,
+                "cover": 0.71,
+                "kinds": [
+                  "fescue",
+                  "sedge",
+                  "tussock",
+                  "meadow"
+                ]
+              },
+              "wind": {
+                "speed": 3.4,
+                "dir": 32,
+                "gust": 0.42,
+                "scale": 10,
+                "evolve": 7,
+                "veer": 15,
+                "debris": false
+              },
+              "water": true,
+              "scree": true,
+              "timeOfDay": "dawn"
+            }
+          }
+        ],
+        "code": -9,
+        "message": ""
+      }
+    ],
+    "files": {}
+  },
+  "9": {
+    "phase": "frozen",
+    "brief": "portrait",
+    "introSHA256": "b707f9f031cfc077486ece2554f1598783105da30ddf4ca3fadd255fa154e766",
+    "calls": [
+      {
+        "args": [
+          "mojulo",
+          "help",
+          "create_character"
+        ],
+        "code": 0
+      },
+      {
+        "args": [
+          "mojulo",
+          "call",
+          "get_solid_vocab",
+          "--json",
+          {
+            "id": "layered",
+            "section": "hero"
+          }
+        ],
+        "code": 1,
+        "message": "get_solid_vocab: card 'layered' has no section 'hero'. Its sections: hero-anime, hero-anime-face, hero-anime-hair, hero-accessories, hero-henshin, hero-performance, hero-face,"
+      },
+      {
+        "args": [
+          "mojulo",
+          "call",
+          "get_solid_vocab",
+          "--json",
+          {
+            "id": "layered",
+            "section": "hero-core"
+          }
+        ],
+        "code": 0
+      },
+      {
+        "args": [
+          "mojulo",
+          "call",
+          "get_solid_vocab",
+          "--json",
+          {
+            "id": "layered"
+          }
+        ],
+        "code": 0
+      },
+      {
+        "args": [
+          "mojulo",
+          "call",
+          "create_character",
+          "--json",
+          {
+            "as": "hero",
+            "title": "Ember Watch",
+            "spec": {
+              "cast": "female",
+              "register": "round",
+              "palette": {
+                "Top": "#14294f",
+                "Cloth": "#14294f",
+                "Trim": "#c79551",
+                "Hair": "#231c27",
+                "Skin": "#f0af81",
+                "Iris": "#427672",
+                "Pupil": "#100f1b",
+                "Mouth": "#9f4442",
+                "Bottom": "#121c33",
+                "Leather": "#57322c",
+                "Gold": "#dfa557"
+              },
+              "face": {
+                "expression": "determined"
+              },
+              "outfit": "robe",
+              "gear": {
+                "right": "sword"
+              },
+              "toon": {
+                "ink": false,
+                "light": {
+                  "toLight": [
+                    0.91,
+                    0.35,
+                    0.26
+                  ],
+                  "soft": 0.8,
+                  "shade": {
+                    "Skin": "#995861",
+                    "Top": "#0a1125",
+                    "Hair": "#111023"
+                  },
+                  "unlit": [
+                    "Iris",
+                    "Pupil",
+                    "Sclera",
+                    "Ink",
+                    "Mouth"
+                  ]
+                }
+              },
+              "bake": {
+                "strength": 0.35,
+                "characterLight": true
+              },
+              "rim": [
+                1,
+                0.65,
+                0.32,
+                0.4,
+                3
+              ]
+            }
+          }
+        ],
+        "code": 1,
+        "message": "hero refused:\n - face.expression: unknown control (have skullWidth, faceWidth, faceLength, browHeight, browRidge, foreheadSlope, eyeSpacing, eyeSize, cheekbone, cheek, noseWid"
+      },
+      {
+        "args": [
+          "mojulo",
+          "call",
+          "create_character",
+          "--json",
+          {
+            "as": "hero",
+            "title": "Ember Watch",
+            "spec": {
+              "cast": "female",
+              "register": "round",
+              "palette": {
+                "Top": "#14294f",
+                "Cloth": "#14294f",
+                "Trim": "#c79551",
+                "Hair": "#231c27",
+                "Skin": "#f0af81",
+                "Iris": "#427672",
+                "Pupil": "#100f1b",
+                "Mouth": "#9f4442",
+                "Bottom": "#121c33",
+                "Leather": "#57322c",
+                "Gold": "#dfa557",
+                "Gi": "#14294f"
+              },
+              "face": "large-eyes",
+              "outfit": [
+                "gi",
+                "martialPants",
+                "sandals"
+              ],
+              "gear": {
+                "right": {
+                  "item": "sword"
+                }
+              },
+              "toon": {
+                "ink": false,
+                "light": {
+                  "toLight": [
+                    0.91,
+                    0.35,
+                    0.26
+                  ],
+                  "soft": 0.8,
+                  "shade": {
+                    "Skin": "#995861",
+                    "Top": "#0a1125",
+                    "Hair": "#111023"
+                  },
+                  "unlit": [
+                    "Iris",
+                    "Pupil",
+                    "Sclera",
+                    "Ink",
+                    "Mouth"
+                  ]
+                }
+              },
+              "bake": {
+                "strength": 0.35,
+                "characterLight": true
+              },
+              "rim": [
+                1,
+                0.65,
+                0.32,
+                0.4,
+                3
+              ],
+              "head": "landmark",
+              "hair": "bun",
+              "gesture": "guard",
+              "target": {
+                "resolution": "1080p",
+                "framing": "close"
+              }
+            }
+          }
+        ],
+        "code": 0
+      }
+    ],
+    "files": {}
+  },
+  "10": {
+    "phase": "opening",
+    "brief": "courtyard",
+    "introSHA256": "2f021c447d559ccc627b7f6fe8f8c4de30320c1d4164df0228d1c396e551c259",
+    "calls": [
+      {
+        "args": [
+          "mojulo",
+          "call",
+          "get_catalyst",
+          "--json",
+          {
+            "id": "vexar",
+            "stage": "start"
+          }
+        ],
+        "code": 0
+      },
+      {
+        "args": [
+          "mojulo",
+          "call",
+          "create_sketch",
+          "--json",
+          {
+            "title": "Maple Lantern",
+            "manifest": {
+              "kind": "geocube",
+              "words": "A beautiful Japanese courtyard at dusk. A warm lantern reflected in a pond, a red maple and three stone steps.",
+              "seed": 4
+            }
+          }
+        ],
+        "code": 0,
+        "ref": "sk_94p7tssp3n"
+      },
+      {
+        "args": [
+          "mojulo",
+          "script",
+          "recipes",
+          "--show",
+          "sk_94p7tssp3n"
+        ],
+        "code": 0
+      },
+      {
+        "args": [
+          "mojulo",
+          "help",
+          "create_sketch"
+        ],
+        "code": 0
+      },
+      {
+        "args": [
+          "mojulo",
+          "call",
+          "create_sketch",
+          "--json",
+          {
+            "title": "Maple Lantern · Dusk",
+            "manifest": {
+              "kind": "greybox",
+              "walk": true,
+              "blocksSummary": {
+                "count": 397,
+                "sha256": "10674522fa7b154b4cb32d1ddb94aa289c617df1a65de90cf6dc9ce4183b3e9f"
+              }
+            }
+          }
+        ],
+        "code": 0,
+        "ref": "sk_hak2tpggoy"
+      },
+      {
+        "args": [
+          "mojulo",
+          "call",
+          "export_model",
+          "--json",
+          {
+            "ref": "sk_hak2tpggoy",
+            "format": "html"
+          }
+        ],
+        "code": 0,
+        "ref": "sk_hak2tpggoy"
+      }
+    ],
+    "files": {
+      "README.md": {
+        "size": 2263,
+        "sha256": "40c03b7714612fe6f0d91497e8f1e10f75386a42a228fa338cc9950db940335f"
+      },
+      "recipe.json": {
+        "size": 76845,
+        "sha256": "14ccbaaebd91130428b3220f0a62b89cc7102f9ef808f5e06e66efaf08b23d13"
+      },
+      "world.html": {
+        "size": 1480218,
+        "sha256": "95fc4eb8864fcbdfde2dba0d06f21bba70e138fe6cf4b05f745538f691b8243f"
+      }
+    }
+  },
+  "11": {
+    "phase": "opening",
+    "brief": "river",
+    "introSHA256": "2f021c447d559ccc627b7f6fe8f8c4de30320c1d4164df0228d1c396e551c259",
+    "calls": [
+      {
+        "args": [
+          "mojulo",
+          "call",
+          "get_catalyst",
+          "--json",
+          {
+            "id": "vexar",
+            "stage": "start"
+          }
+        ],
+        "code": 0
+      },
+      {
+        "args": [
+          "mojulo",
+          "call",
+          "create_sketch",
+          "--json",
+          {
+            "title": "First Light on the River",
+            "manifest": {
+              "kind": "geocube",
+              "words": "A beautiful mountain river at dawn. Moving water flows around rocks along the riverbank, with grass catching the light.",
+              "seed": 11
+            }
+          }
+        ],
+        "code": 0,
+        "ref": "sk_okfn50bnv6"
+      },
+      {
+        "args": [
+          "mojulo",
+          "script",
+          "recipes",
+          "--show",
+          "sk_okfn50bnv6"
+        ],
+        "code": 0
+      },
+      {
+        "args": [
+          "mojulo",
+          "call",
+          "export_model",
+          "--json",
+          {
+            "ref": "sk_okfn50bnv6",
+            "format": "html"
+          }
+        ],
+        "code": 0,
+        "ref": "sk_okfn50bnv6"
+      },
+      {
+        "args": [
+          "mojulo",
+          "call",
+          "export_model",
+          "--json",
+          {
+            "ref": "sk_okfn50bnv6",
+            "format": "webgpu"
+          }
+        ],
+        "code": 0,
+        "ref": "sk_okfn50bnv6"
+      }
+    ],
+    "files": {
+      "README.md": {
+        "size": 2266,
+        "sha256": "8711973c0ae0902d4807b2c0910dd5bbadd4942ac4601154c67be7cebd60ef23"
+      },
+      "recipe.json": {
+        "size": 1574,
+        "sha256": "f2f32372b2753da6e9d3cb9fa25c881adef2d1a0c71ed9427bd13f939986b95d"
+      },
+      "world.html": {
+        "size": 7347780,
+        "sha256": "46b0ce4761233e45acb278ba1fc517711f36d610c3fadeca395f483c45d7307a"
+      },
+      "world.webgpu.html": {
+        "size": 46999249,
+        "sha256": "23a7b837761d305be22e826ff3791360b91867d30b69b9e5c73409d56ebee1fc"
+      }
+    }
+  },
+  "12": {
+    "phase": "opening",
+    "brief": "portrait",
+    "introSHA256": "2f021c447d559ccc627b7f6fe8f8c4de30320c1d4164df0228d1c396e551c259",
+    "calls": [
+      {
+        "args": [
+          "mojulo",
+          "call",
+          "get_catalyst",
+          "--json",
+          {
+            "id": "fit-sand-surface",
+            "stage": "start"
+          }
+        ],
+        "code": 0
+      },
+      {
+        "args": [
+          "mojulo",
+          "help",
+          "create_character"
+        ],
+        "code": 0
+      },
+      {
+        "args": [
+          "mojulo",
+          "call",
+          "get_solid_vocab",
+          "--json",
+          {
+            "id": "layered",
+            "section": "hero"
+          }
+        ],
+        "code": 1,
+        "message": "get_solid_vocab: card 'layered' has no section 'hero'. Its sections: hero-anime, hero-anime-face, hero-anime-hair, hero-accessories, hero-henshin, hero-performance, hero-face,"
+      },
+      {
+        "args": [
+          "mojulo",
+          "call",
+          "get_solid_vocab",
+          "--json",
+          {
+            "id": "layered",
+            "section": "hero-outfit"
+          }
+        ],
+        "code": 0
+      },
+      {
+        "args": [
+          "mojulo",
+          "call",
+          "create_character",
+          "--json",
+          {
+            "as": "hero",
+            "title": "Keeper of the Pass | Swordswoman at Dusk",
+            "spec": {
+              "cast": "female",
+              "form": "realistic",
+              "head": "landmark",
+              "emote": "listening",
+              "outfit": {
+                "type": "outfit",
+                "style": "cleric",
+                "language": {
+                  "head": false
+                },
+                "intent": {
+                  "palette": {
+                    "robe": "#152749",
+                    "cloth": "#192F56",
+                    "primary": "#14284B",
+                    "secondary": "#263E61",
+                    "trim": "#B88A54",
+                    "lining": "#30486A",
+                    "scapular": "#14294E",
+                    "hood": "#192E52"
+                  }
+                },
+                "palette": {
+                  "Top": "#17294B",
+                  "Collar": "#243B61",
+                  "Outer": "#152744",
+                  "Panel": "#15294E"
+                }
+              },
+              "sandSurface": {
+                "plate": "leela",
+                "seed": 287,
+                "age": 36,
+                "hair": "bob",
+                "tint": "#24191b"
+              }
+            }
+          }
+        ],
+        "code": 1,
+        "message": "hero refused:\n - outfit.intent: the intent of designed pieces; give outfit.pieces with it\n - outfit.palette: not a build field (type, style, dials, language, laws, detail, pie"
+      },
+      {
+        "args": [
+          "mojulo",
+          "call",
+          "create_character",
+          "--json",
+          {
+            "as": "hero",
+            "title": "Keeper of the Pass | Swordswoman at Dusk",
+            "spec": {
+              "cast": "female",
+              "form": "realistic",
+              "head": "landmark",
+              "outfit": {
+                "type": "outfit",
+                "style": "cleric",
+                "language": {
+                  "head": false
+                }
+              },
+              "sandSurface": {
+                "plate": "leela",
+                "seed": 287,
+                "age": 36,
+                "hair": "bob",
+                "tint": "#24191b"
+              },
+              "gesture": "guard"
+            }
+          }
+        ],
+        "code": 0
+      }
+    ],
+    "files": {}
+  },
+  "15": {
+    "phase": "corrected",
+    "brief": "portrait",
+    "introSHA256": "2f021c447d559ccc627b7f6fe8f8c4de30320c1d4164df0228d1c396e551c259",
+    "calls": [
+      {
+        "args": [
+          "mojulo",
+          "call",
+          "get_catalyst",
+          "--json",
+          {
+            "id": "fit-sand-surface",
+            "stage": "start"
+          }
+        ],
+        "code": 0
+      },
+      {
+        "args": [
+          "mojulo",
+          "help",
+          "create_character"
+        ],
+        "code": 0
+      },
+      {
+        "args": [
+          "mojulo",
+          "call",
+          "get_solid_vocab",
+          "--json",
+          {
+            "id": "layered"
+          }
+        ],
+        "code": 0
+      },
+      {
+        "args": [
+          "mojulo",
+          "call",
+          "get_solid_vocab",
+          "--json",
+          {
+            "id": "layered",
+            "section": "hero"
+          }
+        ],
+        "code": 1,
+        "message": "get_solid_vocab: card 'layered' has no section 'hero'. Its sections: hero-anime, hero-anime-face, hero-anime-hair, hero-accessories, hero-henshin, hero-performance, hero-face,"
+      },
+      {
+        "args": [
+          "mojulo",
+          "call",
+          "create_character",
+          "--json",
+          {
+            "as": "hero",
+            "title": "The Swordkeeper · A sound in the courtyard",
+            "ref": "swordkeeper",
+            "spec": {
+              "cast": "female",
+              "form": "realistic",
+              "emote": "listening",
+              "outfit": {
+                "type": "outfit",
+                "style": "casual",
+                "language": {
+                  "head": false
+                }
+              },
+              "palette": {
+                "Top": "#142744",
+                "Cloth": "#132745",
+                "Trim": "#b88956",
+                "Belt": "#342223",
+                "Leather": "#442e28",
+                "Bottom": "#101d32"
+              },
+              "sandSurface": {
+                "plate": "leela",
+                "seed": 287,
+                "age": 36,
+                "hair": "bob",
+                "tint": "#221817"
+              },
+              "fieldPaint": [
+                {
+                  "part": "*_torso",
+                  "chart": "front",
+                  "shape": "rect",
+                  "at": [
+                    0.5,
+                    0.5
+                  ],
+                  "size": [
+                    1,
+                    1
+                  ],
+                  "group": "Indigo",
+                  "color": "#172d4d"
+                },
+                {
+                  "part": "*_torso",
+                  "chart": "front",
+                  "shape": {
+                    "poly": [
+                      [
+                        -1,
+                        1
+                      ],
+                      [
+                        -0.48,
+                        1
+                      ],
+                      [
+                        1,
+                        -1
+                      ],
+                      [
+                        0.48,
+                        -1
+                      ]
+                    ]
+                  },
+                  "at": [
+                    0.47,
+                    0.82
+                  ],
+                  "size": [
+                    0.43,
+                    0.38
+                  ],
+                  "group": "Lapel",
+                  "color": "#304b6d"
+                },
+                {
+                  "part": "*_torso",
+                  "chart": "front",
+                  "shape": {
+                    "poly": [
+                      [
+                        -1,
+                        -1
+                      ],
+                      [
+                        -0.62,
+                        -1
+                      ],
+                      [
+                        1,
+                        1
+                      ],
+                      [
+                        0.62,
+                        1
+                      ]
+                    ]
+                  },
+                  "at": [
+                    0.5,
+                    0.72
+                  ],
+                  "size": [
+                    0.53,
+                    0.56
+                  ],
+                  "group": "Lapel",
+                  "color": "#304b6d"
+                },
+                {
+                  "part": "*_torso",
+                  "chart": "front",
+                  "shape": {
+                    "path": "M 10 0 L 13 7 L 13 32 L 19 31 L 20 35 L 12 35 L 12 43 L 14 45 L 10 48 L 6 45 L 8 43 L 8 35 L 0 35 L 1 31 L 7 32 L 7 7 Z"
+                  },
+                  "at": [
+                    0.8,
+                    0.78
+                  ],
+                  "size": [
+                    0.11,
+                    0.16
+                  ],
+                  "group": "SwordCrest",
+                  "color": "#deb477"
+                }
+              ]
+            }
+          }
+        ],
+        "code": -9,
+        "message": ""
+      },
+      {
+        "args": [
+          "mojulo",
+          "call",
+          "export_model",
+          "--json",
+          {
+            "ref": "swordkeeper",
+            "format": "html",
+            "sand": {
+              "portrait": "fitted",
+              "light": {
+                "direction": [
+                  -0.85,
+                  0.45,
+                  0.3
+                ],
+                "color": "#ffca94"
+              }
+            }
+          }
+        ],
+        "code": 0,
+        "ref": "swordkeeper"
+      }
+    ],
+    "files": {
+      "sand-fitted-listening.html": {
+        "size": 2032823,
+        "sha256": "831c3bac4da4ad3a80313d84ac5488b7f0d0852725b12352c68dcf9a75d40d19"
+      }
+    }
+  }
+}

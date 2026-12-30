@@ -31,7 +31,7 @@
 
 ## @start
 
-Use create_character with as hero and spec {"cast":"female","form":"realistic","head":"landmark","outfit":{"type":"outfit","style":"casual","language":{"head":false}},"sandSurface":{"plate":"leela","seed":287,"age":36,"hair":"bob","tint":"#301f1a"}}. Save the returned ref. For a custom plate continue to register. Otherwise continue to fit.
+Use create_character with as hero and spec {"cast":"female","form":"realistic","outfit":{"type":"outfit","style":"casual","language":{"head":false}},"sandSurface":{"plate":"leela","seed":287,"age":36,"hair":"bob","tint":"#301f1a"}}. Leave head unset for the realistic body's relational head. For a moving close-up include a named emote in spec, for example "emote":"listening". Save the returned ref. For a single emote call export_model with that ref, format "html" and sand {"portrait":"fitted"}. For a custom plate continue to register. Otherwise continue to fit.
 
 ## @fit
 
