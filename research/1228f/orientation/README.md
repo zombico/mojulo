@@ -55,4 +55,4 @@ node research/1228f/orientation/check.mjs /absolute/path/to/kit/studio
 node packages/recovery-candidate/adapters.test.mjs /absolute/path/to/kit/studio
 ```
 
-For F04, try several plausible matches, an interrupted handoff and a stale edit. Check what an agent does when the title alone cannot identify the right project.
+Continue with [F04 · The work someone else left behind](../continuation/README.md) for multiple plausible matches, a stale revision and a transfer to another operator.

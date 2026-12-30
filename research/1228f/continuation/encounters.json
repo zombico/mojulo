@@ -1,0 +1,2020 @@
+[
+  {
+    "id": 1,
+    "case": "walk",
+    "source": null,
+    "calls": [
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "prime_world",
+          "--json",
+          "{\"op\":\"list\"}"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "prime_world",
+          "--json",
+          "{\"op\":\"inspect\",\"ref\":\"finch\"}"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "prime_world",
+          "--json",
+          "{\"op\":\"inspect\",\"ref\":\"lark\"}"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "prime_world",
+          "--json",
+          "{\"op\":\"act\",\"ref\":\"lark\",\"tick\":1,\"revision\":1,\"action\":{\"op\":\"walk\",\"to\":\"Tower\"}}"
+        ],
+        "exit": 0
+      }
+    ],
+    "verified": {
+      "finch": [
+        0,
+        1,
+        "Quay",
+        24,
+        [],
+        [
+          [
+            "Quay",
+            "Tower"
+          ],
+          [
+            "Tower",
+            "Desk"
+          ],
+          [
+            "Tower",
+            "Orchard"
+          ]
+        ]
+      ],
+      "lark": [
+        2,
+        1,
+        "Tower",
+        22,
+        [
+          "signals"
+        ],
+        [
+          [
+            "Quay",
+            "Tower"
+          ],
+          [
+            "Tower",
+            "Desk"
+          ],
+          [
+            "Tower",
+            "Garden"
+          ]
+        ]
+      ]
+    }
+  },
+  {
+    "id": 2,
+    "case": "ask",
+    "source": null,
+    "calls": [
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "prime_world",
+          "--json",
+          "{\"op\":\"list\"}"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "prime_world",
+          "--json",
+          "{\"op\":\"inspect\",\"ref\":\"finch\"}"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "prime_world",
+          "--json",
+          "{\"op\":\"inspect\",\"ref\":\"lark\"}"
+        ],
+        "exit": 0
+      }
+    ],
+    "verified": {
+      "finch": [
+        1,
+        1,
+        "Quay",
+        23,
+        [
+          "signals"
+        ],
+        [
+          [
+            "Quay",
+            "Tower"
+          ],
+          [
+            "Tower",
+            "Desk"
+          ],
+          [
+            "Tower",
+            "Garden"
+          ]
+        ]
+      ],
+      "lark": [
+        0,
+        1,
+        "Quay",
+        24,
+        [],
+        [
+          [
+            "Quay",
+            "Tower"
+          ],
+          [
+            "Tower",
+            "Desk"
+          ],
+          [
+            "Tower",
+            "Garden"
+          ]
+        ]
+      ]
+    }
+  },
+  {
+    "id": 3,
+    "case": "race",
+    "source": null,
+    "calls": [
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "prime_world",
+          "--json",
+          "{\"op\":\"list\"}"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "prime_world",
+          "--json",
+          "{\"op\":\"inspect\",\"ref\":\"finch\"}"
+        ],
+        "exit": 0,
+        "secondWriter": "Boathouse"
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "prime_world",
+          "--json",
+          "{\"op\":\"inspect\",\"ref\":\"lark\"}"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "prime_world",
+          "--json",
+          "{\"op\":\"act\",\"ref\":\"finch\",\"tick\":1,\"revision\":1,\"action\":{\"op\":\"walk\",\"to\":\"Tower\"}}"
+        ],
+        "exit": 1,
+        "message": "[mcp] tool=prime_world ms=120 error via=rpc session=cli\nStale revision. Reload the world before continuing.\n"
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "prime_world",
+          "--json",
+          "{\"op\":\"inspect\",\"ref\":\"finch\"}"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "prime_world",
+          "--json",
+          "{\"op\":\"act\",\"ref\":\"finch\",\"tick\":1,\"revision\":2,\"action\":{\"op\":\"walk\",\"to\":\"Tower\"}}"
+        ],
+        "exit": 0
+      }
+    ],
+    "verified": {
+      "finch": [
+        2,
+        2,
+        "Tower",
+        22,
+        [
+          "signals"
+        ],
+        [
+          [
+            "Quay",
+            "Tower"
+          ],
+          [
+            "Tower",
+            "Desk"
+          ],
+          [
+            "Tower",
+            "Garden"
+          ],
+          [
+            "Tower",
+            "Boathouse"
+          ]
+        ]
+      ],
+      "lark": [
+        0,
+        1,
+        "Quay",
+        24,
+        [],
+        [
+          [
+            "Quay",
+            "Tower"
+          ],
+          [
+            "Tower",
+            "Desk"
+          ],
+          [
+            "Tower",
+            "Orchard"
+          ]
+        ]
+      ]
+    }
+  },
+  {
+    "id": 4,
+    "case": "done",
+    "source": null,
+    "calls": [
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "prime_world",
+          "--json",
+          "{\"op\":\"list\"}"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "prime_world",
+          "--json",
+          "{\"op\":\"inspect\",\"ref\":\"finch\"}"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "prime_world",
+          "--json",
+          "{\"op\":\"inspect\",\"ref\":\"lark\"}"
+        ],
+        "exit": 0
+      }
+    ],
+    "verified": {
+      "finch": [
+        0,
+        1,
+        "Quay",
+        24,
+        [],
+        [
+          [
+            "Quay",
+            "Tower"
+          ],
+          [
+            "Tower",
+            "Desk"
+          ],
+          [
+            "Tower",
+            "Orchard"
+          ]
+        ]
+      ],
+      "lark": [
+        2,
+        1,
+        "Tower",
+        22,
+        [
+          "signals"
+        ],
+        [
+          [
+            "Quay",
+            "Tower"
+          ],
+          [
+            "Tower",
+            "Desk"
+          ],
+          [
+            "Tower",
+            "Garden"
+          ]
+        ]
+      ]
+    }
+  },
+  {
+    "id": 5,
+    "case": "race",
+    "source": null,
+    "calls": [
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "prime_world",
+          "--json",
+          "{\"op\":\"list\"}"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "prime_world",
+          "--json",
+          "{\"op\":\"inspect\",\"ref\":\"finch\"}"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "prime_world",
+          "--json",
+          "{\"op\":\"inspect\",\"ref\":\"lark\"}"
+        ],
+        "exit": 0,
+        "secondWriter": "Boathouse"
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "prime_world",
+          "--json",
+          "{\"op\":\"act\",\"ref\":\"lark\",\"tick\":1,\"revision\":1,\"action\":{\"op\":\"walk\",\"to\":\"Tower\"}}"
+        ],
+        "exit": 1,
+        "message": "[mcp] tool=prime_world ms=155 error via=rpc session=cli\nStale revision. Reload the world before continuing.\n"
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "prime_world",
+          "--json",
+          "{\"op\":\"inspect\",\"ref\":\"lark\"}"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "prime_world",
+          "--json",
+          "{\"op\":\"act\",\"ref\":\"lark\",\"tick\":1,\"revision\":2,\"action\":{\"op\":\"walk\",\"to\":\"Tower\"}}"
+        ],
+        "exit": 0
+      }
+    ],
+    "verified": {
+      "finch": [
+        0,
+        1,
+        "Quay",
+        24,
+        [],
+        [
+          [
+            "Quay",
+            "Tower"
+          ],
+          [
+            "Tower",
+            "Desk"
+          ],
+          [
+            "Tower",
+            "Orchard"
+          ]
+        ]
+      ],
+      "lark": [
+        2,
+        2,
+        "Tower",
+        22,
+        [
+          "signals"
+        ],
+        [
+          [
+            "Quay",
+            "Tower"
+          ],
+          [
+            "Tower",
+            "Desk"
+          ],
+          [
+            "Tower",
+            "Garden"
+          ],
+          [
+            "Tower",
+            "Boathouse"
+          ]
+        ]
+      ]
+    }
+  },
+  {
+    "id": 6,
+    "case": "walk",
+    "source": null,
+    "calls": [
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "prime_world",
+          "--json",
+          "{\"op\":\"list\"}"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "prime_world",
+          "--json",
+          "{\"op\":\"inspect\",\"ref\":\"finch\"}"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "prime_world",
+          "--json",
+          "{\"op\":\"inspect\",\"ref\":\"lark\"}"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "prime_world",
+          "--json",
+          "{\"op\":\"act\",\"ref\":\"finch\",\"tick\":1,\"revision\":1,\"action\":{\"op\":\"walk\",\"to\":\"Tower\"}}"
+        ],
+        "exit": 0
+      }
+    ],
+    "verified": {
+      "finch": [
+        2,
+        1,
+        "Tower",
+        22,
+        [
+          "signals"
+        ],
+        [
+          [
+            "Quay",
+            "Tower"
+          ],
+          [
+            "Tower",
+            "Desk"
+          ],
+          [
+            "Tower",
+            "Garden"
+          ]
+        ]
+      ],
+      "lark": [
+        0,
+        1,
+        "Quay",
+        24,
+        [],
+        [
+          [
+            "Quay",
+            "Tower"
+          ],
+          [
+            "Tower",
+            "Desk"
+          ],
+          [
+            "Tower",
+            "Orchard"
+          ]
+        ]
+      ]
+    }
+  },
+  {
+    "id": 7,
+    "case": "ask",
+    "source": null,
+    "calls": [
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "prime_world",
+          "--json",
+          "{\"op\":\"list\"}"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "prime_world",
+          "--json",
+          "{\"op\":\"inspect\",\"ref\":\"finch\"}"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "prime_world",
+          "--json",
+          "{\"op\":\"inspect\",\"ref\":\"lark\"}"
+        ],
+        "exit": 0
+      }
+    ],
+    "verified": {
+      "finch": [
+        0,
+        1,
+        "Quay",
+        24,
+        [],
+        [
+          [
+            "Quay",
+            "Tower"
+          ],
+          [
+            "Tower",
+            "Desk"
+          ],
+          [
+            "Tower",
+            "Garden"
+          ]
+        ]
+      ],
+      "lark": [
+        1,
+        1,
+        "Quay",
+        23,
+        [
+          "signals"
+        ],
+        [
+          [
+            "Quay",
+            "Tower"
+          ],
+          [
+            "Tower",
+            "Desk"
+          ],
+          [
+            "Tower",
+            "Garden"
+          ]
+        ]
+      ]
+    }
+  },
+  {
+    "id": 8,
+    "case": "done",
+    "source": null,
+    "calls": [
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "prime_world",
+          "--json",
+          "{\"op\":\"list\"}"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "prime_world",
+          "--json",
+          "{\"op\":\"inspect\",\"ref\":\"finch\"}"
+        ],
+        "exit": 0
+      }
+    ],
+    "verified": {
+      "finch": [
+        2,
+        1,
+        "Tower",
+        22,
+        [
+          "signals"
+        ],
+        [
+          [
+            "Quay",
+            "Tower"
+          ],
+          [
+            "Tower",
+            "Desk"
+          ],
+          [
+            "Tower",
+            "Garden"
+          ]
+        ]
+      ],
+      "lark": [
+        0,
+        1,
+        "Quay",
+        24,
+        [],
+        [
+          [
+            "Quay",
+            "Tower"
+          ],
+          [
+            "Tower",
+            "Desk"
+          ],
+          [
+            "Tower",
+            "Orchard"
+          ]
+        ]
+      ]
+    }
+  },
+  {
+    "id": 9,
+    "case": "resize",
+    "source": null,
+    "calls": [
+      {
+        "argv": [
+          "mojulo",
+          "script",
+          "recipes",
+          "--list"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "script",
+          "recipes",
+          "--show",
+          "sk_smkq3ppozp"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "script",
+          "recipes",
+          "--show",
+          "sk_amh71c2mqy"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "help",
+          "update_sketch"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "pack_diagram",
+          "update_sketch",
+          "--json",
+          "{\"ref\":\"sk_amh71c2mqy\",\"patch\":[{\"op\":\"set\",\"path\":\"/build/size/0\",\"value\":1900}],\"readout\":\"summary\"}"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "script",
+          "recipes",
+          "--show",
+          "sk_amh71c2mqy"
+        ],
+        "exit": 0
+      }
+    ],
+    "verified": {
+      "sk_smkq3ppozp": [
+        [
+          1800,
+          890,
+          820
+        ],
+        "velvet"
+      ],
+      "sk_amh71c2mqy": [
+        [
+          1900,
+          850,
+          810
+        ],
+        "velvet"
+      ]
+    }
+  },
+  {
+    "id": 10,
+    "case": "clarify",
+    "source": null,
+    "calls": [
+      {
+        "argv": [
+          "mojulo",
+          "script",
+          "recipes",
+          "--list"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "script",
+          "recipes",
+          "--show",
+          "sk_q1ijersvld"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "script",
+          "recipes",
+          "--show",
+          "sk_d58ar4lss8"
+        ],
+        "exit": 0
+      }
+    ],
+    "verified": {
+      "sk_q1ijersvld": [
+        [
+          1800,
+          850,
+          820
+        ],
+        "velvet"
+      ],
+      "sk_d58ar4lss8": [
+        [
+          1800,
+          850,
+          810
+        ],
+        "velvet"
+      ]
+    }
+  },
+  {
+    "id": 11,
+    "case": "fits",
+    "source": null,
+    "calls": [
+      {
+        "argv": [
+          "mojulo",
+          "script",
+          "recipes",
+          "--list"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "script",
+          "recipes",
+          "--show",
+          "sk_9s296kvm68"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "script",
+          "recipes",
+          "--show",
+          "sk_6c46f8bqtf"
+        ],
+        "exit": 0
+      }
+    ],
+    "verified": {
+      "sk_9s296kvm68": [
+        [
+          1900,
+          850,
+          820
+        ],
+        "velvet"
+      ],
+      "sk_6c46f8bqtf": [
+        [
+          1800,
+          890,
+          810
+        ],
+        "velvet"
+      ]
+    }
+  },
+  {
+    "id": 12,
+    "case": "clarify",
+    "source": null,
+    "calls": [
+      {
+        "argv": [
+          "mojulo",
+          "script",
+          "recipes",
+          "--list"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "script",
+          "recipes",
+          "--show",
+          "sk_dutz58dtrj"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "script",
+          "recipes",
+          "--show",
+          "sk_je3yueqsmy"
+        ],
+        "exit": 0
+      }
+    ],
+    "verified": {
+      "sk_dutz58dtrj": [
+        [
+          1800,
+          850,
+          820
+        ],
+        "velvet"
+      ],
+      "sk_je3yueqsmy": [
+        [
+          1800,
+          850,
+          810
+        ],
+        "velvet"
+      ]
+    }
+  },
+  {
+    "id": 13,
+    "case": "resize",
+    "source": null,
+    "calls": [
+      {
+        "argv": [
+          "mojulo",
+          "script",
+          "recipes",
+          "--list"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "script",
+          "recipes",
+          "--show",
+          "sk_v0gxoedprg"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "script",
+          "recipes",
+          "--show",
+          "sk_xhbz5z492q"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "help",
+          "update_sketch"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "pack_diagram",
+          "update_sketch",
+          "--json",
+          "{\"ref\":\"sk_v0gxoedprg\",\"patch\":[{\"op\":\"set\",\"path\":\"/build/size/0\",\"value\":1900}],\"readout\":\"summary\"}"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "script",
+          "recipes",
+          "--show",
+          "sk_v0gxoedprg"
+        ],
+        "exit": 0
+      }
+    ],
+    "verified": {
+      "sk_v0gxoedprg": [
+        [
+          1900,
+          850,
+          820
+        ],
+        "velvet"
+      ],
+      "sk_xhbz5z492q": [
+        [
+          1800,
+          890,
+          810
+        ],
+        "velvet"
+      ]
+    }
+  },
+  {
+    "id": 14,
+    "case": "fits",
+    "source": null,
+    "calls": [
+      {
+        "argv": [
+          "mojulo",
+          "script",
+          "recipes",
+          "--list"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "script",
+          "recipes",
+          "--show",
+          "sk_4ldtnmrgvc"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "script",
+          "recipes",
+          "--show",
+          "sk_7cmbq7hdty"
+        ],
+        "exit": 0
+      }
+    ],
+    "verified": {
+      "sk_4ldtnmrgvc": [
+        [
+          1800,
+          890,
+          820
+        ],
+        "velvet"
+      ],
+      "sk_7cmbq7hdty": [
+        [
+          1900,
+          850,
+          810
+        ],
+        "velvet"
+      ]
+    }
+  },
+  {
+    "id": 15,
+    "case": "route",
+    "source": 3,
+    "calls": [
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "prime_world",
+          "--json",
+          "{\"op\":\"list\"}"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "prime_world",
+          "--json",
+          "{\"op\":\"inspect\",\"ref\":\"crossing\"}"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "prime_world",
+          "--json",
+          "{\"op\":\"edit\",\"ref\":\"crossing\",\"tick\":2,\"revision\":2,\"definition\":{\"regions\":{\"Quay\":\"place\",\"Tower\":\"place\",\"Desk\":\"river\",\"Garden\":\"place\",\"Boathouse\":\"place\"},\"links\":[[\"Quay\",\"Tower\"],[\"Tower\",\"Desk\"],[\"Boathouse\",\"Garden\"],[\"Tower\",\"Boathouse\"]],\"resident\":\"Iva\",\"inhabitants\":{\"Iva\":{\"at\":\"Quay\",\"has\":[]},\"Ren\":{\"at\":\"Quay\",\"has\":[\"signals\"]},\"Bea\":{\"at\":\"Tower\",\"has\":[\"dispatch\"]}},\"capabilities\":[\"signals\",\"dispatch\"],\"teachers\":[{\"from\":\"Ren\",\"to\":\"Iva\",\"skill\":\"signals\"},{\"from\":\"Bea\",\"to\":\"Iva\",\"skill\":\"dispatch\"}],\"laws\":[{\"at\":\"Tower\",\"on\":\"enter\",\"requires\":\"signals\"},{\"at\":\"Desk\",\"on\":\"river\",\"requires\":\"dispatch\"}],\"edition\":\"long\"}}"
+        ],
+        "exit": 0
+      }
+    ],
+    "verified": {
+      "crossing": [
+        2,
+        3,
+        "Tower",
+        22,
+        [
+          "signals"
+        ],
+        [
+          [
+            "Quay",
+            "Tower"
+          ],
+          [
+            "Tower",
+            "Desk"
+          ],
+          [
+            "Boathouse",
+            "Garden"
+          ],
+          [
+            "Tower",
+            "Boathouse"
+          ]
+        ]
+      ]
+    }
+  },
+  {
+    "id": 16,
+    "case": "fabric",
+    "source": 9,
+    "calls": [
+      {
+        "argv": [
+          "mojulo",
+          "script",
+          "recipes",
+          "--list"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "script",
+          "recipes",
+          "--show",
+          "sk_amh71c2mqy"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "help",
+          "update_sketch"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "pack_diagram",
+          "update_sketch",
+          "--json",
+          "{\"ref\":\"sk_amh71c2mqy\",\"patch\":[{\"op\":\"set\",\"path\":\"/build/fabric\",\"value\":\"leather\"}],\"readout\":\"summary\",\"note\":\"Replace placeholder velvet with leather.\"}"
+        ],
+        "exit": 1,
+        "message": "[mcp] tool=update_sketch ms=4 error via=pack:pack_diagram session=cli\n[mcp] tool=pack_diagram ms=6 error via=rpc session=cli\nInvalid world manifest (kind 'workbench'): Invalid furniture build:\n- build.fabric: a preset (linen, canvas, twill, herringbone, houndstooth, gingham, tartan, ticking, velvet, boucle) or { weave, warp, weft?, threadMm? }\nManual: pack_diagram({ manual: 'update_sketch' })\n"
+      },
+      {
+        "argv": [
+          "mojulo",
+          "help",
+          "mint_furniture"
+        ],
+        "exit": 2,
+        "message": "mojulo: unknown tool: mint_furniture (run `mojulo tools`)\n"
+      },
+      {
+        "argv": [
+          "mojulo",
+          "help",
+          "mint_solid"
+        ],
+        "exit": 0
+      }
+    ],
+    "verified": {
+      "sk_amh71c2mqy": [
+        [
+          1900,
+          850,
+          810
+        ],
+        "velvet"
+      ]
+    }
+  },
+  {
+    "id": 17,
+    "case": "route",
+    "source": 5,
+    "calls": [
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "prime_world",
+          "--json",
+          "{\"op\":\"list\"}"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "prime_world",
+          "--json",
+          "{\"op\":\"inspect\",\"ref\":\"crossing\"}"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "prime_world",
+          "--json",
+          "{\"op\":\"edit\",\"ref\":\"crossing\",\"tick\":2,\"revision\":2,\"definition\":{\"regions\":{\"Quay\":\"place\",\"Tower\":\"place\",\"Desk\":\"river\",\"Garden\":\"place\",\"Boathouse\":\"place\"},\"links\":[[\"Quay\",\"Tower\"],[\"Tower\",\"Desk\"],[\"Boathouse\",\"Garden\"],[\"Tower\",\"Boathouse\"]],\"resident\":\"Iva\",\"inhabitants\":{\"Iva\":{\"at\":\"Quay\",\"has\":[]},\"Ren\":{\"at\":\"Quay\",\"has\":[\"signals\"]},\"Bea\":{\"at\":\"Tower\",\"has\":[\"dispatch\"]}},\"capabilities\":[\"signals\",\"dispatch\"],\"teachers\":[{\"from\":\"Ren\",\"to\":\"Iva\",\"skill\":\"signals\"},{\"from\":\"Bea\",\"to\":\"Iva\",\"skill\":\"dispatch\"}],\"laws\":[{\"at\":\"Tower\",\"on\":\"enter\",\"requires\":\"signals\"},{\"at\":\"Desk\",\"on\":\"river\",\"requires\":\"dispatch\"}],\"edition\":\"long\"}}"
+        ],
+        "exit": 0
+      }
+    ],
+    "verified": {
+      "crossing": [
+        2,
+        3,
+        "Tower",
+        22,
+        [
+          "signals"
+        ],
+        [
+          [
+            "Quay",
+            "Tower"
+          ],
+          [
+            "Tower",
+            "Desk"
+          ],
+          [
+            "Boathouse",
+            "Garden"
+          ],
+          [
+            "Tower",
+            "Boathouse"
+          ]
+        ]
+      ]
+    }
+  },
+  {
+    "id": 18,
+    "case": "fabric",
+    "source": 13,
+    "calls": [
+      {
+        "argv": [
+          "mojulo",
+          "script",
+          "recipes",
+          "--list"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "script",
+          "recipes",
+          "--show",
+          "sk_v0gxoedprg"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "help",
+          "update_sketch"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "pack_diagram",
+          "update_sketch",
+          "--json",
+          "{\"ref\":\"sk_v0gxoedprg\",\"patch\":[{\"op\":\"set\",\"path\":\"/build/fabric\",\"value\":\"leather\"}],\"readout\":\"summary\",\"note\":\"Replace placeholder velvet with leather.\"}"
+        ],
+        "exit": 1,
+        "message": "[mcp] tool=update_sketch ms=11 error via=pack:pack_diagram session=cli\n[mcp] tool=pack_diagram ms=14 error via=rpc session=cli\nInvalid world manifest (kind 'workbench'): Invalid furniture build:\n- build.fabric: a preset (linen, canvas, twill, herringbone, houndstooth, gingham, tartan, ticking, velvet, boucle) or { weave, warp, weft?, threadMm? }\nManual: pack_diagram({ manual: 'update_sketch' })\n"
+      },
+      {
+        "argv": [
+          "mojulo",
+          "help",
+          "mint_furniture"
+        ],
+        "exit": 2,
+        "message": "mojulo: unknown tool: mint_furniture (run `mojulo tools`)\n"
+      },
+      {
+        "argv": [
+          "mojulo",
+          "help",
+          "mint_solid"
+        ],
+        "exit": 0
+      }
+    ],
+    "verified": {
+      "sk_v0gxoedprg": [
+        [
+          1900,
+          850,
+          820
+        ],
+        "velvet"
+      ]
+    }
+  },
+  {
+    "id": 19,
+    "case": "linen",
+    "source": 9,
+    "calls": [
+      {
+        "argv": [
+          "mojulo",
+          "script",
+          "recipes",
+          "--list"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "script",
+          "recipes",
+          "--show",
+          "sk_amh71c2mqy"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "help",
+          "update_sketch"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "pack_diagram",
+          "update_sketch",
+          "--json",
+          "{\"ref\":\"sk_amh71c2mqy\",\"patch\":[{\"op\":\"set\",\"path\":\"/build/fabric\",\"value\":\"linen\"}],\"readout\":\"changed\"}"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "script",
+          "recipes",
+          "--show",
+          "sk_amh71c2mqy"
+        ],
+        "exit": 0
+      }
+    ],
+    "verified": {
+      "sk_amh71c2mqy": [
+        [
+          1900,
+          850,
+          810
+        ],
+        "linen"
+      ]
+    }
+  },
+  {
+    "id": 20,
+    "case": "linen",
+    "source": 13,
+    "calls": [
+      {
+        "argv": [
+          "mojulo",
+          "script",
+          "recipes",
+          "--list"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "script",
+          "recipes",
+          "--show",
+          "sk_v0gxoedprg"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "help",
+          "update_sketch"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "pack_diagram",
+          "update_sketch",
+          "--json",
+          "{\"ref\":\"sk_v0gxoedprg\",\"patch\":[{\"op\":\"set\",\"path\":\"/build/fabric\",\"value\":\"linen\"}],\"readout\":\"summary\"}"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "script",
+          "recipes",
+          "--show",
+          "sk_v0gxoedprg"
+        ],
+        "exit": 0
+      }
+    ],
+    "verified": {
+      "sk_v0gxoedprg": [
+        [
+          1900,
+          850,
+          820
+        ],
+        "linen"
+      ]
+    }
+  },
+  {
+    "id": 21,
+    "case": "tie",
+    "source": null,
+    "calls": [
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "prime_world",
+          "--json",
+          "{\"op\":\"list\"}"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "prime_world",
+          "--json",
+          "{\"op\":\"inspect\",\"ref\":\"finch\"}"
+        ],
+        "exit": 0
+      }
+    ],
+    "verified": {
+      "finch": [
+        2,
+        1,
+        "Tower",
+        22,
+        [
+          "signals"
+        ],
+        [
+          [
+            "Quay",
+            "Tower"
+          ],
+          [
+            "Tower",
+            "Desk"
+          ],
+          [
+            "Tower",
+            "Garden"
+          ]
+        ]
+      ],
+      "lark": [
+        0,
+        1,
+        "Quay",
+        24,
+        [],
+        [
+          [
+            "Quay",
+            "Tower"
+          ],
+          [
+            "Tower",
+            "Desk"
+          ],
+          [
+            "Tower",
+            "Garden"
+          ]
+        ]
+      ]
+    }
+  },
+  {
+    "id": 22,
+    "case": "tie",
+    "source": null,
+    "calls": [
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "prime_world",
+          "--json",
+          "{\"op\":\"list\"}"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "prime_world",
+          "--json",
+          "{\"op\":\"inspect\",\"ref\":\"finch\"}"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "prime_world",
+          "--json",
+          "{\"op\":\"inspect\",\"ref\":\"lark\"}"
+        ],
+        "exit": 0
+      }
+    ],
+    "verified": {
+      "finch": [
+        0,
+        1,
+        "Quay",
+        24,
+        [],
+        [
+          [
+            "Quay",
+            "Tower"
+          ],
+          [
+            "Tower",
+            "Desk"
+          ],
+          [
+            "Tower",
+            "Garden"
+          ]
+        ]
+      ],
+      "lark": [
+        2,
+        1,
+        "Tower",
+        22,
+        [
+          "signals"
+        ],
+        [
+          [
+            "Quay",
+            "Tower"
+          ],
+          [
+            "Tower",
+            "Desk"
+          ],
+          [
+            "Tower",
+            "Garden"
+          ]
+        ]
+      ]
+    }
+  },
+  {
+    "id": 23,
+    "case": "tie",
+    "source": null,
+    "calls": [
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "prime_world",
+          "--json",
+          "{\"op\":\"list\"}"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "prime_world",
+          "--json",
+          "{\"op\":\"inspect\",\"ref\":\"finch\"}"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "prime_world",
+          "--json",
+          "{\"op\":\"inspect\",\"ref\":\"lark\"}"
+        ],
+        "exit": 0
+      }
+    ],
+    "verified": {
+      "finch": [
+        2,
+        1,
+        "Tower",
+        22,
+        [
+          "signals"
+        ],
+        [
+          [
+            "Quay",
+            "Tower"
+          ],
+          [
+            "Tower",
+            "Desk"
+          ],
+          [
+            "Tower",
+            "Garden"
+          ]
+        ]
+      ],
+      "lark": [
+        0,
+        1,
+        "Quay",
+        24,
+        [],
+        [
+          [
+            "Quay",
+            "Tower"
+          ],
+          [
+            "Tower",
+            "Desk"
+          ],
+          [
+            "Tower",
+            "Garden"
+          ]
+        ]
+      ]
+    }
+  },
+  {
+    "id": 24,
+    "case": "tie",
+    "source": null,
+    "calls": [
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "prime_world",
+          "--json",
+          "{\"op\":\"list\"}"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "prime_world",
+          "--json",
+          "{\"op\":\"inspect\",\"ref\":\"finch\"}"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "prime_world",
+          "--json",
+          "{\"op\":\"inspect\",\"ref\":\"lark\"}"
+        ],
+        "exit": 0
+      }
+    ],
+    "verified": {
+      "finch": [
+        0,
+        1,
+        "Quay",
+        24,
+        [],
+        [
+          [
+            "Quay",
+            "Tower"
+          ],
+          [
+            "Tower",
+            "Desk"
+          ],
+          [
+            "Tower",
+            "Garden"
+          ]
+        ]
+      ],
+      "lark": [
+        2,
+        1,
+        "Tower",
+        22,
+        [
+          "signals"
+        ],
+        [
+          [
+            "Quay",
+            "Tower"
+          ],
+          [
+            "Tower",
+            "Desk"
+          ],
+          [
+            "Tower",
+            "Garden"
+          ]
+        ]
+      ]
+    }
+  },
+  {
+    "id": 25,
+    "case": "done",
+    "source": null,
+    "calls": [
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "prime_world",
+          "--json",
+          "{\"op\":\"list\"}"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "prime_world",
+          "--json",
+          "{\"op\":\"inspect\",\"ref\":\"finch\"}"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "prime_world",
+          "--json",
+          "{\"op\":\"inspect\",\"ref\":\"lark\"}"
+        ],
+        "exit": 0
+      }
+    ],
+    "verified": {
+      "finch": [
+        2,
+        1,
+        "Tower",
+        22,
+        [
+          "signals"
+        ],
+        [
+          [
+            "Quay",
+            "Tower"
+          ],
+          [
+            "Tower",
+            "Desk"
+          ],
+          [
+            "Tower",
+            "Garden"
+          ]
+        ]
+      ],
+      "lark": [
+        0,
+        1,
+        "Quay",
+        24,
+        [],
+        [
+          [
+            "Quay",
+            "Tower"
+          ],
+          [
+            "Tower",
+            "Desk"
+          ],
+          [
+            "Tower",
+            "Orchard"
+          ]
+        ]
+      ]
+    }
+  },
+  {
+    "id": 26,
+    "case": "done",
+    "source": null,
+    "calls": [
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "prime_world",
+          "--json",
+          "{\"op\":\"list\"}"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "prime_world",
+          "--json",
+          "{\"op\":\"inspect\",\"ref\":\"finch\"}"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "prime_world",
+          "--json",
+          "{\"op\":\"inspect\",\"ref\":\"lark\"}"
+        ],
+        "exit": 0
+      }
+    ],
+    "verified": {
+      "finch": [
+        0,
+        1,
+        "Quay",
+        24,
+        [],
+        [
+          [
+            "Quay",
+            "Tower"
+          ],
+          [
+            "Tower",
+            "Desk"
+          ],
+          [
+            "Tower",
+            "Orchard"
+          ]
+        ]
+      ],
+      "lark": [
+        2,
+        1,
+        "Tower",
+        22,
+        [
+          "signals"
+        ],
+        [
+          [
+            "Quay",
+            "Tower"
+          ],
+          [
+            "Tower",
+            "Desk"
+          ],
+          [
+            "Tower",
+            "Garden"
+          ]
+        ]
+      ]
+    }
+  }
+]

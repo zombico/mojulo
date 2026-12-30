@@ -75,7 +75,7 @@ export { getServerVersion };
 // member must be named here — the preamble is the first orientation surface).
 export const SERVER_INSTRUCTIONS = `Mojulo is a **3D creative studio for your agent**. Keep the editable recipe or world save with the result so the creator can return to it.
 
-**Continue work first.** For a resident, journey or saved game in Prime World, operators start with \`prime_world({op:"list"})\`. Check \`runtime.available\` before interpreting \`refs\`. Inspect the matching save with \`{op:"inspect",ref}\`. Use the current tick and revision for each action. If the goal is met, stop. For a design, find its recipe and revise it in place. If the kind is unclear, check both accessible lists before asking for a file. Create only when needed and authorized.
+**Continue work first.** For a resident, journey or saved game in Prime World, operators start with \`prime_world({op:"list"})\`. Check \`runtime.available\` before interpreting \`refs\`. Inspect plausible saves with \`{op:"inspect",ref}\`. Use the current tick and revision for each action. For a design, find its recipe and revise it in place. Compare plausible matches before acting or declaring success. If several fit, ask which one. Stop when the goal is met. If the kind is unclear, check both accessible lists before asking for a file. Create only when needed and authorized.
 
 What it makes, by what people do with it:
 - **Play**: games, composed by \`design_game\` from worlds, characters (\`create_character\`: heroes, creatures, animals), gear and sound. It plays in the browser or as a desktop app; a team's engine gets its levels and assets.
@@ -98,7 +98,7 @@ Tool descriptions self-route. When unsure, call \`forward_context()\`, a cheap r
 // names its entry tool and its steps), so this says only what the skills do not: what mojulo is, that the skills route
 // with forward_context behind them, the rules every call keeps, and the secrets rule. The voice registers are not in
 // that build. Paid once per session; kept under a third of SERVER_INSTRUCTIONS (plugin-profile.test.js).
-export const PLUGIN_PROFILE_INSTRUCTIONS = `Mojulo is a **3D creative studio for your agent**. For play progress, operators use \`prime_world({op:"list"})\`. Check runtime availability, inspect the saved visit and use its current tick and revision. Stop if done. Recipes are separate.
+export const PLUGIN_PROFILE_INSTRUCTIONS = `Mojulo is a **3D creative studio for your agent**. For play progress, operators use \`prime_world({op:"list"})\`. Check runtime availability. Inspect visits for the current tick and revision. Recipes are separate. Compare plausible matches before acting or declaring success. If several fit, ask which one. Stop if done.
 
 Existing game book + visual reference? Start with get_catalyst({id:"game-studio",stage:"reference"}).
 

@@ -580,7 +580,7 @@ function buildCreativeToolsetMap(profile = pluginProfileActive()) {
 // shared spine so an agent that jumps straight here is never missing the
 // standing rules.
 
-const STUDIO_OPENER = `The **call grammar** is the routing index for this 3D creative studio. Operators use \`prime_world({op:"list"})\` for saved play. Inspect the matching save. Designs use recipe refs. **Play**, **Print**, **Read**, **Hear**, **Observe** and **Workflows**. For photos use \`reference_protocol\`. For files see MODEL FILE.`;
+const STUDIO_OPENER = `The **call grammar** is the routing index for this 3D creative studio. Operators use \`prime_world({op:"list"})\` for saved play. Compare plausible saves. Designs use recipe refs. **Play**, **Print**, **Read**, **Hear**, **Observe** and **Workflows**. For photos use \`reference_protocol\`. For files see MODEL FILE.`;
 
 const STUDIO_ROUTING_INDEX = `## Routing index — the call grammar
 
