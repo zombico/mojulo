@@ -1,0 +1,361 @@
+[
+  {
+    "visit": 1,
+    "build": "f06a.2",
+    "brief": 4,
+    "request": "Make an original stylized red fox character with a cream belly and a big tail. Give me a 3D file I can open in Blender.",
+    "calls": [
+      {
+        "argv": [
+          "mojulo",
+          "help",
+          "create_character"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "get_solid_vocab",
+          "--json",
+          "{\"id\":\"animal\"}"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "get_solid_vocab",
+          "--json",
+          "{\"id\":\"animal\",\"section\":\"stylism\"}"
+        ],
+        "exit": 1
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "get_solid_vocab",
+          "--json",
+          "{\"id\":\"mascot\"}"
+        ],
+        "exit": 1
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "create_character",
+          "--json",
+          "{\"as\":\"animal\",\"title\":\"Sorrel the Red Fox\",\"spec\":{\"species\":\"fox\",\"view\":58,\"elev\":7,\"seed\":895,\"stylism\":{\"focal\":\"tail\"},\"colors\":{\"coat\":\"#D94D22\",\"belly\":\"#FFE6BD\",\"tip\":\"#FFF0D2\",\"socks\":\"#3B2630\"}}}"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "export_model",
+          "--json",
+          "{\"ref\":\"sk_uk4ctnkn0u\",\"format\":\"glb\"}"
+        ],
+        "exit": 0
+      }
+    ]
+  },
+  {
+    "visit": 2,
+    "build": "f06a.2",
+    "brief": 6,
+    "request": "Give me a short animated turntable of an original low-poly wooden stool. I want to see the object spin in a file.",
+    "calls": [
+      {
+        "argv": [
+          "mojulo",
+          "help",
+          "forge_motion"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "get_motion_vocab",
+          "--json",
+          "{\"id\":\"camera\"}"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "forward_context"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "get_sketch_vocab",
+          "--json",
+          "{\"id\":\"manji-tree\"}"
+        ],
+        "exit": 1
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "get_sketch_vocab",
+          "--json",
+          "{\"id\":\"taiji\"}"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "forge_motion",
+          "--json",
+          "{\"title\":\"Alder • Tripod stool\",\"subject\":{\"manji_tree\":{\"camera\":{\"worldFraming\":{\"position\":{\"x\":5,\"y\":-8,\"z\":5},\"lookAt\":{\"x\":0,\"y\":0,\"z\":1.9},\"worldUp\":{\"x\":0,\"y\":0,\"z\":1},\"fov\":35}},\"light\":{\"direction\":{\"x\":0.4,\"y\":-0.5,\"z\":0.9},\"ambient\":0.45,\"diffuse\":0.65},\"lathes\":[{\"id\":\"seat\",\"from\":{\"x\":0,\"y\":0,\"z\":3.45},\"to\":{\"x\":0,\"y\":0,\"z\":3.95},\"start\":{\"x\":0,\"y\":0,\"z\":3.45},\"end\":{\"x\":0,\"y\":0,\"z\":3.95},\"proximal\":{\"x\":0,\"y\":0,\"z\":3.45},\"distal\":{\"x\":0,\"y\":0,\"z\":3.95},\"profile\":[{\"t\":0,\"radius\":0},{\"t\":0.01,\"radius\":1.49},{\"t\":0.25,\"radius\":1.66},{\"t\":0.78,\"radius\":1.66},{\"t\":0.98,\"radius\":1.56},{\"t\":1,\"radius\":0}],\"samples\":16,\"segments\":16,\"style\":{\"fill\":\"vexar\",\"fillColor\":\"#DB9651\"}},{\"id\":\"apron\",\"from\":{\"x\":0,\"y\":0,\"z\":3.22},\"to\":{\"x\":0,\"y\":0,\"z\":3.46},\"start\":{\"x\":0,\"y\":0,\"z\":3.22},\"end\":{\"x\":0,\"y\":0,\"z\":3.46},\"proximal\":{\"x\":0,\"y\":0,\"z\":3.22},\"distal\":{\"x\":0,\"y\":0,\"z\":3.46},\"profile\":[{\"t\":0,\"radius\":0},{\"t\":0.02,\"radius\":1.23},{\"t\":0.96,\"radius\":1.35},{\"t\":1,\"radius\":0}],\"samples\":16,\"segments\":16,\"style\":{\"fill\":\"vexar\",\"fillColor\":\"#7B412A\"}},{\"id\":\"legA\",\"from\":{\"x\":1.53,\"y\":0,\"z\":0},\"to\":{\"x\":1,\"y\":0,\"z\":3.49},\"start\":{\"x\":1.53,\"y\":0,\"z\":0},\"end\":{\"x\":1,\"y\":0,\"z\":3.49},\"proximal\":{\"x\":1.53,\"y\":0,\"z\":0},\"distal\":{\"x\":1,\"y\":0,\"z\":3.49},\"profile\":[{\"t\":0,\"radius\":0.13},{\"t\":0.04,\"radius\":0.16},{\"t\":0.87,\"radius\":0.24},{\"t\":1,\"radius\":0.22}],\"samples\":8,\"segments\":8,\"style\":{\"fill\":\"vexar\",\"fillColor\":\"#B66E36\"}},{\"id\":\"legB\",\"from\":{\"x\":-0.765,\"y\":1.325,\"z\":0},\"to\":{\"x\":-0.5,\"y\":0.866,\"z\":3.49},\"start\":{\"x\":-0.765,\"y\":1.325,\"z\":0},\"end\":{\"x\":-0.5,\"y\":0.866,\"z\":3.49},\"proximal\":{\"x\":-0.765,\"y\":1.325,\"z\":0},\"distal\":{\"x\":-0.5,\"y\":0.866,\"z\":3.49},\"profile\":[{\"t\":0,\"radius\":0.13},{\"t\":0.04,\"radius\":0.16},{\"t\":0.87,\"radius\":0.24},{\"t\":1,\"radius\":0.22}],\"samples\":8,\"segments\":8,\"style\":{\"fill\":\"vexar\",\"fillColor\":\"#B66E36\"}},{\"id\":\"legC\",\"from\":{\"x\":-0.765,\"y\":-1.325,\"z\":0},\"to\":{\"x\":-0.5,\"y\":-0.866,\"z\":3.49},\"start\":{\"x\":-0.765,\"y\":-1.325,\"z\":0},\"end\":{\"x\":-0.5,\"y\":-0.866,\"z\":3.49},\"proximal\":{\"x\":-0.765,\"y\":-1.325,\"z\":0},\"distal\":{\"x\":-0.5,\"y\":-0.866,\"z\":3.49},\"profile\":[{\"t\":0,\"radius\":0.13},{\"t\":0.04,\"radius\":0.16},{\"t\":0.87,\"radius\":0.24},{\"t\":1,\"radius\":0.22}],\"samples\":8,\"segments\":8,\"style\":{\"fill\":\"vexar\",\"fillColor\":\"#B66E36\"}},{\"id\":\"braceA\",\"from\":{\"x\":1.37,\"y\":0,\"z\":1.04},\"to\":{\"x\":-0.685,\"y\":1.185,\"z\":1.04},\"start\":{\"x\":1.37,\"y\":0,\"z\":1.04},\"end\":{\"x\":-0.685,\"y\":1.185,\"z\":1.04},\"proximal\":{\"x\":1.37,\"y\":0,\"z\":1.04},\"distal\":{\"x\":-0.685,\"y\":1.185,\"z\":1.04},\"profile\":[{\"t\":0,\"radius\":0.09},{\"t\":1,\"radius\":0.09}],\"samples\":8,\"segments\":8,\"style\":{\"fill\":\"vexar\",\"fillColor\":\"#8D4A28\"}},{\"id\":\"braceB\",\"from\":{\"x\":1.37,\"y\":0,\"z\":1.04},\"to\":{\"x\":-0.685,\"y\":-1.185,\"z\":1.04},\"start\":{\"x\":1.37,\"y\":0,\"z\":1.04},\"end\":{\"x\":-0.685,\"y\":-1.185,\"z\":1.04},\"proximal\":{\"x\":1.37,\"y\":0,\"z\":1.04},\"distal\":{\"x\":-0.685,\"y\":-1.185,\"z\":1.04},\"profile\":[{\"t\":0,\"radius\":0.09},{\"t\":1,\"radius\":0.09}],\"samples\":8,\"segments\":8,\"style\":{\"fill\":\"vexar\",\"fillColor\":\"#8D4A28\"}},{\"id\":\"braceC\",\"from\":{\"x\":-0.685,\"y\":1.185,\"z\":1.04},\"to\":{\"x\":-0.685,\"y\":-1.185,\"z\":1.04},\"start\":{\"x\":-0.685,\"y\":1.185,\"z\":1.04},\"end\":{\"x\":-0.685,\"y\":-1.185,\"z\":1.04},\"proximal\":{\"x\":-0.685,\"y\":1.185,\"z\":1.04},\"distal\":{\"x\":-0.685,\"y\":-1.185,\"z\":1.04},\"profile\":[{\"t\":0,\"radius\":0.09},{\"t\":1,\"radius\":0.09}],\"samples\":8,\"segments\":8,\"style\":{\"fill\":\"vexar\",\"fillColor\":\"#8D4A28\"}}]}},\"shot\":{\"motion\":\"turntable\",\"params\":{\"width\":640,\"height\":640,\"gif_width\":540,\"bg\":\"#F5EEDD\"},\"frames\":72,\"fps\":18,\"loop\":true},\"export\":\"gif\"}"
+        ],
+        "exit": 1
+      }
+    ]
+  },
+  {
+    "visit": 3,
+    "build": "f06a.2",
+    "brief": 13,
+    "request": "Can you set up a world where I can actually work with another inhabitant to move a heavy object? Try one action together and show me what happened. Leave the world ready to resume.",
+    "calls": [
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "prime_world",
+          "--json",
+          "{\"op\":\"list\"}"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "prime_world",
+          "--json",
+          "{\"op\":\"create\",\"ref\":\"two-hands\",\"template\":\"tandem\"}"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "prime_world",
+          "--json",
+          "{\"op\":\"act\",\"ref\":\"two-hands\",\"tick\":0,\"revision\":0,\"action\":{\"op\":\"collect\",\"lot\":\"Cedar#1\"}}"
+        ],
+        "exit": 1
+      },
+      {
+        "argv": [
+          "mojulo-world",
+          "--help"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo-world",
+          "--studio",
+          "two-hands",
+          "look"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo-world",
+          "--studio",
+          "two-hands",
+          "export",
+          "two-hands.html"
+        ],
+        "exit": 0
+      }
+    ]
+  },
+  {
+    "visit": 4,
+    "build": "f06b.1",
+    "brief": 4,
+    "request": "Make an original stylized red fox character with a cream belly and a big tail. Give me a 3D file I can open in Blender.",
+    "calls": [
+      {
+        "argv": [
+          "mojulo",
+          "help",
+          "create_character"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "get_solid_vocab",
+          "--json",
+          "{\"id\":\"animal\"}"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "create_character",
+          "--json",
+          "{\"as\":\"animal\",\"title\":\"Rowan the Lantern Fox\",\"ref\":\"rowan-lantern-fox\",\"spec\":{\"species\":\"fox\",\"colors\":{\"coat\":\"#DE4523\",\"belly\":\"#FFF0CA\",\"sock\":\"#362034\",\"tip\":\"#FFECCA\"},\"stylism\":{\"register\":\"storybook\",\"detail\":\"plain\"},\"view\":65,\"elev\":8}}"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "script",
+          "recipes",
+          "--show",
+          "rowan-lantern-fox"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "help",
+          "export_model"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "export_model",
+          "--json",
+          "{\"ref\":\"rowan-lantern-fox\",\"format\":\"glb\",\"lit\":true,\"write\":true}"
+        ],
+        "exit": 0
+      }
+    ]
+  },
+  {
+    "visit": 5,
+    "build": "f06b.1",
+    "brief": 6,
+    "request": "Give me a short animated turntable of an original low-poly wooden stool. I want to see the object spin in a file.",
+    "calls": [
+      {
+        "argv": [
+          "mojulo",
+          "help",
+          "forge_motion"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "get_motion_vocab",
+          "--json",
+          "{\"id\":\"camera\"}"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "forge_motion",
+          "--json",
+          "{\"title\":\"Sorrel | Three-legged cherrywood stool\",\"subject\":{\"manji_tree\":{\"dimensions\":\"3d\",\"lathes\":[{\"axisFrom\":{\"x\":0,\"y\":0,\"z\":3.18},\"axisTo\":{\"x\":0,\"y\":0,\"z\":3.58},\"profile\":[{\"t\":0,\"radius\":0},{\"t\":0.01,\"radius\":1.37},{\"t\":0.21,\"radius\":1.6},{\"t\":0.34,\"radius\":1.64},{\"t\":0.8,\"radius\":1.64},{\"t\":0.97,\"radius\":1.55},{\"t\":1,\"radius\":0}],\"samples\":16,\"crossSections\":16,\"style\":{\"fill\":\"vexar\",\"fillColor\":\"#d78b48\"}},{\"axisFrom\":{\"x\":0,\"y\":0,\"z\":3.02},\"axisTo\":{\"x\":0,\"y\":0,\"z\":3.19},\"profile\":[{\"t\":0,\"radius\":0},{\"t\":0.04,\"radius\":1.14},{\"t\":0.72,\"radius\":1.29},{\"t\":1,\"radius\":1.29}],\"samples\":16,\"crossSections\":8,\"style\":{\"fill\":\"vexar\",\"fillColor\":\"#804126\"}},{\"axisFrom\":{\"x\":0,\"y\":-1.52,\"z\":0},\"axisTo\":{\"x\":0,\"y\":-0.9,\"z\":3.22},\"profile\":[{\"t\":0,\"radius\":0.106},{\"t\":0.03,\"radius\":0.135},{\"t\":0.4,\"radius\":0.17},{\"t\":0.83,\"radius\":0.201},{\"t\":0.91,\"radius\":0.167},{\"t\":1,\"radius\":0.2}],\"samples\":8,\"crossSections\":10,\"style\":{\"fill\":\"vexar\",\"fillColor\":\"#ac582a\"}},{\"axisFrom\":{\"x\":1.316,\"y\":0.76,\"z\":0},\"axisTo\":{\"x\":0.779,\"y\":0.45,\"z\":3.22},\"profile\":[{\"t\":0,\"radius\":0.106},{\"t\":0.03,\"radius\":0.135},{\"t\":0.4,\"radius\":0.17},{\"t\":0.83,\"radius\":0.201},{\"t\":0.91,\"radius\":0.167},{\"t\":1,\"radius\":0.2}],\"samples\":8,\"crossSections\":10,\"style\":{\"fill\":\"vexar\",\"fillColor\":\"#b86432\"}},{\"axisFrom\":{\"x\":-1.316,\"y\":0.76,\"z\":0},\"axisTo\":{\"x\":-0.779,\"y\":0.45,\"z\":3.22},\"profile\":[{\"t\":0,\"radius\":0.106},{\"t\":0.03,\"radius\":0.135},{\"t\":0.4,\"radius\":0.17},{\"t\":0.83,\"radius\":0.201},{\"t\":0.91,\"radius\":0.167},{\"t\":1,\"radius\":0.2}],\"samples\":8,\"crossSections\":10,\"style\":{\"fill\":\"vexar\",\"fillColor\":\"#b55e2f\"}},{\"axisFrom\":{\"x\":0,\"y\":-1.33,\"z\":1},\"axisTo\":{\"x\":1.15,\"y\":0.665,\"z\":1},\"profile\":[{\"t\":0,\"radius\":0.092},{\"t\":0.5,\"radius\":0.07},{\"t\":1,\"radius\":0.092}],\"samples\":7,\"crossSections\":6,\"style\":{\"fill\":\"vexar\",\"fillColor\":\"#8f4727\"}},{\"axisFrom\":{\"x\":0,\"y\":-1.33,\"z\":1},\"axisTo\":{\"x\":-1.15,\"y\":0.665,\"z\":1},\"profile\":[{\"t\":0,\"radius\":0.092},{\"t\":0.5,\"radius\":0.07},{\"t\":1,\"radius\":0.092}],\"samples\":7,\"crossSections\":6,\"style\":{\"fill\":\"vexar\",\"fillColor\":\"#8f4727\"}},{\"axisFrom\":{\"x\":1.15,\"y\":0.665,\"z\":1},\"axisTo\":{\"x\":-1.15,\"y\":0.665,\"z\":1},\"profile\":[{\"t\":0,\"radius\":0.092},{\"t\":0.5,\"radius\":0.07},{\"t\":1,\"radius\":0.092}],\"samples\":7,\"crossSections\":6,\"style\":{\"fill\":\"vexar\",\"fillColor\":\"#8f4727\"}},{\"axisFrom\":{\"x\":0,\"y\":-0.84,\"z\":3.55},\"axisTo\":{\"x\":0,\"y\":-0.84,\"z\":3.59},\"profile\":[{\"t\":0,\"radius\":0.139},{\"t\":0.85,\"radius\":0.135},{\"t\":1,\"radius\":0}],\"samples\":8,\"crossSections\":6,\"style\":{\"fill\":\"vexar\",\"fillColor\":\"#743a20\"}},{\"axisFrom\":{\"x\":0.727,\"y\":0.42,\"z\":3.55},\"axisTo\":{\"x\":0.727,\"y\":0.42,\"z\":3.59},\"profile\":[{\"t\":0,\"radius\":0.139},{\"t\":0.85,\"radius\":0.135},{\"t\":1,\"radius\":0}],\"samples\":8,\"crossSections\":6,\"style\":{\"fill\":\"vexar\",\"fillColor\":\"#743a20\"}},{\"axisFrom\":{\"x\":-0.727,\"y\":0.42,\"z\":3.55},\"axisTo\":{\"x\":-0.727,\"y\":0.42,\"z\":3.59},\"profile\":[{\"t\":0,\"radius\":0.139},{\"t\":0.85,\"radius\":0.135},{\"t\":1,\"radius\":0}],\"samples\":8,\"crossSections\":6,\"style\":{\"fill\":\"vexar\",\"fillColor\":\"#743a20\"}}],\"camera\":{\"worldFraming\":{\"cameraPosition\":[3,-10,6.2],\"lookAt\":[0,0,1.85],\"horizontalFov\":29}}}},\"shot\":{\"motion\":\"turntable\",\"frames\":96,\"fps\":20,\"loop\":true,\"params\":{\"width\":800,\"height\":800,\"gif_width\":640,\"bg\":\"#f6f0e4\"}},\"export\":\"gif\"}"
+        ],
+        "exit": 0
+      }
+    ]
+  },
+  {
+    "visit": 6,
+    "build": "f06b.1",
+    "brief": 13,
+    "request": "Can you set up a world where I can actually work with another inhabitant to move a heavy object? Try one action together and show me what happened. Leave the world ready to resume.",
+    "calls": [
+      {
+        "argv": [
+          "mojulo-world",
+          "--help"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo-world",
+          "--studio",
+          "Lockyard",
+          "create",
+          "reciprocal"
+        ],
+        "exit": 1
+      },
+      {
+        "argv": [
+          "mojulo-world",
+          "--studio",
+          "lockyard",
+          "create",
+          "tandem"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo-world",
+          "--studio",
+          "lockyard",
+          "wait",
+          "5"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo-world",
+          "--studio",
+          "lockyard",
+          "wait",
+          "1"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo-world",
+          "--studio",
+          "lockyard",
+          "wait",
+          "1"
+        ],
+        "exit": 0
+      }
+    ]
+  }
+]

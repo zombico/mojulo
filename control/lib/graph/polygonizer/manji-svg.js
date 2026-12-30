@@ -170,7 +170,10 @@ function renderTree3D(manifest, options = {}) {
   const composedResolve = options.resolveProgramRef
     ? (ref) => options.resolveProgramRef(ref) || resolveManjiProgramRef(ref)
     : resolver;
-  const emitted = walkManjiTree3D(manifest.tree || {}, composedResolve, {
+  // Literal-axis lathes have no joints. A fabricated root would draw
+  // an extra mark at the origin. Keep validation for authored trees.
+  const standalone = manifest.tree == null && Array.isArray(manifest.lathes) && manifest.lathes.length > 0;
+  const emitted = standalone ? [] : walkManjiTree3D(manifest.tree || {}, composedResolve, {
     fields: manifest.fields || null,
   });
   const camera = manifest.camera || {};

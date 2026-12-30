@@ -53,7 +53,8 @@ export async function encodeGif(frameSvgs, outPath, opts = {}) {
     .toFile(outPath);
 
   const { size } = await fs.stat(outPath);
-  return { outPath, frames: frameSvgs.length, width: W, height: H, fps, bytes: size };
+  const { pages = 1 } = await sharp(outPath, { animated: true }).metadata();
+  return { outPath, pages, frames: frameSvgs.length, width: W, height: H, fps, bytes: size };
 }
 
 /**
@@ -93,5 +94,6 @@ export async function encodeGifBuffers(pngBuffers, outPath, opts = {}) {
     .toFile(outPath);
 
   const { size } = await fs.stat(outPath);
-  return { outPath, frames: frames.length, width: W, height: H, fps: fps / step, bytes: size };
+  const { pages = 1 } = await sharp(outPath, { animated: true }).metadata();
+  return { outPath, pages, frames: frames.length, width: W, height: H, fps: fps / step, bytes: size };
 }

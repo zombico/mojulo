@@ -18,6 +18,12 @@ are assembled from shared parts, not taken from a species list.
 
 For a stylized, invented, non-anatomical creature (a part-graph of bars and lathes), reach for the `manji-tree` kind instead. This kind is for animals with a real skeleton's proportions.
 
+## Colour and silhouette
+
+For a named species choose `as:"animal"`. On a fauna ring plan, `spec.colors` accepts optional #RRGGBB palette entries like coat, belly, sock and tip. Belly adds a painted underside on a loft torso. Choose only slots used by the species. Leave out statue and world coat when supplying colours.
+
+For stylism choose register grounded, storybook, heroic or mythic and detail plain, considered, rich or ornate. Focal adds ornaments. It does not enlarge a body part. For a static Blender model use export_model with format glb and the returned ref. Omit skinned unless selecting animation clips.
+
 ## The two doors
 
 The difference is the BODY MODEL.

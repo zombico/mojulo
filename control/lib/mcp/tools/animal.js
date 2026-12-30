@@ -159,6 +159,28 @@ function mergeOpts(base, over) {
   return out;
 }
 
+// Apply explicit colours to a fresh plan, including surface paint where
+// a species has a Belly palette entry but no corresponding faces yet.
+function paintSpecies(plan, colors) {
+  if (!colors || typeof colors !== 'object' || Array.isArray(colors) || !Object.keys(colors).length)
+    throw Error('animal: colors must name palette slots with #RRGGBB values');
+  const slots = new Map(Object.keys(plan.palette).map(k => [k.toLowerCase(), k]));
+  const palette = { ...plan.palette };
+  let paint = plan.paint;
+  for (const [name, hex] of Object.entries(colors)) {
+    const slot = slots.get(name.toLowerCase() === 'socks' ? 'sock' : name.toLowerCase());
+    if (!slot || typeof hex !== 'string' || !/^#[a-f0-9]{6}$/i.test(hex))
+      throw Error('animal: use #RRGGBB for ' + [...slots.keys()].join(', '));
+    palette[slot] = hex;
+    if (slot === 'Belly') {
+      if (!plan.segments.some(s => s.name === 'torso' && s.kind === 'loft'))
+        throw Error('animal: belly paint requires a loft torso');
+      paint = [...(paint || []), { part: 'torso', run: [0, 1], t: [0.6, 1], group: slot }];
+    }
+  }
+  return { ...plan, palette, ...(paint ? { paint } : {}) };
+}
+
 export async function createAnimalHandler(input) {
   if (!input || typeof input !== 'object') throw new Error('the animal kind requires { title }');
   const { archetype, view, elev, crop, background, statue, ref, folder_ref: folderRef, maker } = input;
@@ -206,6 +228,8 @@ export async function createAnimalHandler(input) {
   if (coatWorld && input.coat !== 'world') throw new Error('animal: `coat` is \'world\' (the animal\'s own colours taken to its game\'s ramps) or left out');
   if (coatWorld && !(setting && Array.isArray(setting.ramps) && setting.ramps.length)) throw new Error('animal: `coat: \'world\'` dresses the coat from a `setting`\'s ramps: pass the game\'s setting (its kit\'s ramps)');
   if (coatWorld && (maker || archetype || bug)) throw new Error('`coat` dresses a `species`\' own colours; a maker body, an archetype or a bug takes none yet');
+  if (input.colors !== undefined && (!species || archetype || maker || bug || statue || coatWorld))
+    throw Error('animal: colors requires a species without statue or world coat');
   if (maker !== undefined && maker !== null) {
     if (species || archetype || bug) throw new Error('pass `maker` (+ `params`) OR `species` OR `archetype` OR `bug`, not several');
     if (typeof params === 'string' && /^\s*[{[]/.test(params)) { try { params = JSON.parse(params); } catch { /* rejected below */ } }
@@ -251,6 +275,7 @@ export async function createAnimalHandler(input) {
   if (folderRef !== undefined && folderRef !== null) {
     if (!SketchFolderRepository.getByRef(folderRef)) throw new Error(`Folder '${folderRef}' not found`);
   }
+  if (input.colors !== undefined && !FAUNA[species]) throw Error('animal: colors requires a fauna ring plan');
   if (oozed && !FAUNA[species]) throw new Error(`\`ooze\` and \`stylism\` mutate a ring-plan species; '${species}' is ${BUG_SPECIES[species] ? 'a bug' : 'a figure-body recipe'} and takes none yet`);
 
   // An ARTHROPOD (lib/graph/bugs): a worked bug by `species` (or the name people say, resolved above), or one nobody
@@ -293,7 +318,8 @@ export async function createAnimalHandler(input) {
     const B = oozed ? oozeBody(species, { ooze, seed, stylism, ...(setting ? { setting } : {}), ...(colors ? { colors } : {}) }) : null, M = B?.mutagen ?? null, rid = B?.rid ?? species;
     const toon = settingToon(setting);
     const motion = motionSpec(rid, input.motion);
-    const seat = B?.report ?? {}, plan = M ? B.plan : colors ? buildFauna({ ...speciesParams(species), colors }) : speciesPlan(species);
+    const seat = B?.report ?? {}, basePlan = M ? B.plan : colors ? buildFauna({ ...speciesParams(species), colors }) : speciesPlan(species);
+    const plan = input.colors === undefined ? basePlan : paintSpecies(basePlan, input.colors);
     const moved = motion ? withMotion(plan, rid, motion.gaits, motion.keys, motion) : plan;
     if (motion && M) moved.motion = oozeMotion(moved.motion, species, { oozes: M.oozes, seed: M.seed, stylism });
     const res = await createLayeredPlanHandler({

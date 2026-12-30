@@ -62,7 +62,9 @@ mojulo-world --studio NAME COMMAND    Open a named Studio save in the active MOJ
   export --desktop NEW_DIRECTORY    Electron source and current checkpoint
   export --handoff NEW_DIRECTORY    Both targets from one public checkpoint
   export --private NEW_DIRECTORY    Resumable copy including private host files
-  wait | start CLOCK | preview [CLOCK]  Advance, activate or forecast a timed world
+  wait [N]                          Spend N turns (default 1). With N, report work and partner movement each turn
+  start CLOCK | preview [CLOCK]     Activate or forecast a timed world
+  tandem is a timed repair. Wait through weather and the keeper's work. Reach and recruit apply to blocks.
   fit WHO BODY | ring WHO | train WHO FROM SKILL
   split LOT                         Recover the two ingredients of a live product
   spin LIMIT                        Let the commons act for up to 1–24 turns
@@ -274,6 +276,21 @@ async function main(){
   if(words.length>4)throw Error(help)
   if(words.length===1&&words[0]==='look')s=world.look()
   else s=world.act(command(words,s))
+ }
+ if(op==='wait'&&args.length===2){
+  const count=Number(file)
+  if(!/^[1-9]\d*$/.test(file)||!Number.isSafeInteger(count)||count>s.gas)
+    throw Error('Wait for 1 to '+s.gas+' remaining turns')
+  // Each step commits through the same world clock as interactive wait.
+  // Count only work done now. Planned routes are not witnessed moves.
+  const turns=[]
+  for(let i=0;i<count;i++){
+   act(['wait'])
+   const work=(s.context.cosmos?.history??[]).filter(e=>e.turn===s.tick)
+   turns.push({tick:s.tick,position:s.context.space?.position,work,
+    grounds:s.context.space?.grounds?.map(g=>g.message)})
+  }
+  return print({tick:s.tick,revision:world.revision,gas:s.gas,turns,state:s})
  }
  if(args[0]!=='play'){
   if(args.length!==1||op!=='look')act(args)

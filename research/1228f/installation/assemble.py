@@ -22,7 +22,7 @@ CHANGES = {
     'mojulo-world-runtime': {p:p for p in WORLD}
 }
 
-def package(data, edits):
+def package(data, edits, old=OLD, new=NEW):
     sink = BytesIO()
     pending = dict(edits)
     with tarfile.open(fileobj=BytesIO(data), mode='r:gz') as src, gzip.GzipFile(fileobj=sink, mode='wb', mtime=0, compresslevel=6) as gz, tarfile.open(fileobj=gz,mode='w|') as out:
@@ -35,20 +35,21 @@ def package(data, edits):
             if name in pending:
                 raw = (ROOT/pending.pop(name)).read_bytes()
             if name in ('package.json','standalone/package.json','README.md'):
-                raw = raw.replace(OLD.encode(),NEW.encode())
+                raw = raw.replace(old.encode(),new.encode())
             m.size = len(raw)
             out.addfile(m, BytesIO(raw))
     if pending:
         raise ValueError(pending)
     return sink.getvalue()
 
-def build(source, dest):
+SUMS = '3720acfe10d58e8f815d626d03f06d48afe6d8e69efcc9b76145a9d0b9c6b944'
+def build(source, dest, old=OLD, new=NEW, changes=CHANGES, expected=SUMS, note=None):
     with zipfile.ZipFile(source) as z:
-        prefix = 'Mojulo-'+OLD+'/'
+        prefix = 'Mojulo-'+old+'/'
         files = {p[len(prefix):]:z.read(p) for p in z.namelist() if p.startswith(prefix) and not p.endswith('/')}
     sums = files.pop('SHA256SUMS')
-    if sha256(sums).hexdigest() != '3720acfe10d58e8f815d626d03f06d48afe6d8e69efcc9b76145a9d0b9c6b944':
-        raise ValueError('Use the E09 RC.3 archive')
+    if sha256(sums).hexdigest() != expected:
+        raise ValueError('Expected the pinned '+old+' archive')
     for line in sums.decode().splitlines():
         digest, name = line.split('  ./')
         if sha256(files[name]).hexdigest() != digest:
@@ -56,11 +57,14 @@ def build(source, dest):
     if len(sums.splitlines()) != len(files):
         raise ValueError('Unexpected kit contents')
     for name in ('README.md','project.json','version.mjs','registry-lock.json','offline-lock.json'):
-        files[name] = files[name].replace(OLD.encode(), NEW.encode())
-    files['README.md'] = files['README.md'].replace(b'## Install\n',b'Mojulo is a 3D creative studio for your agent. Start with `mojulo orient` after installation to find model, world, game, exhibit, motion and sound tools. This local F06A build includes the Form updates to RC.3. No registry release.\n\n## Install\n')
-    for name, edits in CHANGES.items():
-        path = 'packages/'+name+'-'+NEW+'.tgz'
-        files[path] = package(files.pop(path.replace(NEW,OLD)), edits)
+        files[name] = files[name].replace(old.encode(), new.encode())
+    if note is not None:
+        files['README.md'] = files['README.md'].replace(*note)
+    else:
+        files['README.md'] = files['README.md'].replace(b'## Install\n',b'Mojulo is a 3D creative studio for your agent. Start with `mojulo orient` after installation to find model, world, game, exhibit, motion and sound tools. This local F06A build includes the Form updates to RC.3. No registry release.\n\n## Install\n')
+    for name, edits in changes.items():
+        path = 'packages/'+name+'-'+new+'.tgz'
+        files[path] = package(files.pop(path.replace(new,old)), edits, old, new)
     for filename in ('registry-lock.json','offline-lock.json'):
         lock = json.loads(files[filename])
         for item in lock['packages'].values():
@@ -71,7 +75,7 @@ def build(source, dest):
     files['SHA256SUMS'] = ''.join(f'{sha256(files[k]).hexdigest()}  ./{k}\n' for k in sorted(files)).encode()
     with zipfile.ZipFile(dest,'x') as z:
         for name,body in sorted(files.items()):
-            z.writestr(zipfile.ZipInfo('Mojulo-'+NEW+'/'+name),body)
+            z.writestr(zipfile.ZipInfo('Mojulo-'+new+'/'+name),body)
     print(sha256(dest.read_bytes()).hexdigest(),dest)
 
 if __name__ == '__main__':

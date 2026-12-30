@@ -194,6 +194,13 @@ function resolveSubject(subject) {
   }
   if (subject.manji_tree) {
     const manifest = { kind: 'manji-tree', ...subject.manji_tree };
+    if (manifest.lathes?.length && manifest.dimensions == null) manifest.dimensions = '3d';
+    const framing = manifest.camera?.worldFraming;
+    if (framing) {
+      const point = v => Array.isArray(v) && v.length === 3 && v.every(Number.isFinite);
+      if (framing.position !== undefined || [framing.cameraPosition, framing.lookAt].some(v => v !== undefined && !point(v)))
+        throw Error('camera.worldFraming uses cameraPosition and lookAt as [x,y,z] arrays. Use horizontalFov for degrees.');
+    }
     return { kind: 'camera', manifest, subjectRef: null, recipeSubject: { manji_tree: manifest } };
   }
 
@@ -723,6 +730,7 @@ async function forgeMotionCore(input) {
     stash_ref: stash.stashRef,
     url,
     svg_path: isRaster ? null : `${url}motion.svg`,
+    ...(gifInfo ? { gif_frames: gifInfo.pages } : {}),
     gif_path: gifInfo ? `${url}motion.gif` : null,
     mp4_path: mp4Info ? `${url}motion.mp4` : null,
     frames: result.meta.frames,
@@ -744,6 +752,7 @@ async function forgeMotionCore(input) {
     ...(browserFetch ? { browser_download: browserFetch.notice } : {}),
     message:
       `Motion '${motion}' rendered (${result.meta.frames} frames${isWorld ? ', three.js world via headless WebGL' : ''}) at ${url}. `
+      + (gifInfo ? (gifInfo.pages === 1 ? 'GIF contains one still image. Check the subject and camera. ' : `GIF contains ${gifInfo.pages} frames. `) : '')
       + `Filed under ops tag ${tag.tagRef} with subject/recipe stash ${stash.stashRef}.`
       + (motion === 'traversal' ? ' Final probe (entity positions / HUD vars) is in final_probe; the per-tick stream is at probes_path.' : '')
       + (film ? ` Blender film pack at ${film.dir} (FILM.md; one command: blender.command).` : ''),
@@ -975,7 +984,7 @@ export function registerMotionTools() {
     // May fetch Chrome for Testing or ffmpeg first, then bake frames: past the 120 s default.
     timeoutMs: RENDER_TOOL_TIMEOUT_MS,
     description:
-      `Render MOTION from subject + shot to SVG/GIF or MP4. Use direct for seeded coverage or timed moments. Read get_motion_vocab({ id }) for schemas (cinematography, dramaturgy) or subject families: 'camera' (turntable/orbit/push_in/dolly_zoom/flythrough over a manji-tree, figure rig, or terrain subject); 'deck' (a slideshow over charts/sketches, reveals, themes); 'effect' (materialize/transfigure over a carved solid); 'world' (camera moves or a 'traversal' input script over a three.js world, to gif/mp4); 'scene-film' (a SCREENPLAY acted by its cast, shot by its coverage: boarded, filmed in Blender); 'film-studio' (a FILM of scenes: film: { write | ref, run }); its cameras as a SHOOT PLAN (After Effects terms): shoot: { plan } writes, { ops } edits, shot.motion 'plan' renders. Pass the family's subject field (sketch_ref/manji_tree | deck/stash_ref | carved_solid/from/to | world_ref | screenplay) plus shot ({ motion, params, frames, fps }) and export. RE-FORGE (the iterate surface): pass recipe_ref (an existing motion ref) or its edited recipe.json as recipe — subject+shot come from the recipe. Returns { motion_ref, tag_ref, stash_ref, url, ... }. (Contrast: draw me X → create_sketch / mint_solid; write up / publish X → cook.)`,
+      `Render MOTION from subject + shot to SVG/GIF or MP4. For an object turntable offline, see get_motion_vocab({id:'camera'}) for literal 3D lathes with no tree or browser. Use direct for seeded coverage or timed moments. Read get_motion_vocab({ id }) for schemas (cinematography, dramaturgy) or subject families: 'camera' (turntable/orbit/push_in/dolly_zoom/flythrough over a manji-tree, figure rig, or terrain subject); 'deck' (a slideshow over charts/sketches, reveals, themes); 'effect' (materialize/transfigure over a carved solid); 'world' (camera moves or a 'traversal' input script over a three.js world, to gif/mp4); 'scene-film' (a SCREENPLAY acted by its cast, shot by its coverage: boarded, filmed in Blender); 'film-studio' (a FILM of scenes: film: { write | ref, run }); its cameras as a SHOOT PLAN (After Effects terms): shoot: { plan } writes, { ops } edits, shot.motion 'plan' renders. Pass the family's subject field (sketch_ref/manji_tree | deck/stash_ref | carved_solid/from/to | world_ref | screenplay) plus shot ({ motion, params, frames, fps }) and export. RE-FORGE (the iterate surface): pass recipe_ref (an existing motion ref) or its edited recipe.json as recipe — subject+shot come from the recipe. Returns { motion_ref, tag_ref, stash_ref, url, ... }. (Contrast: draw me X → create_sketch / mint_solid; write up / publish X → cook.)`,
     inputSchema: {
       type: 'object',
       required: [],
@@ -1003,7 +1012,7 @@ export function registerMotionTools() {
           description: 'What moves. CAMERA family: a single manji-tree (sketch_ref or inline manji_tree). WORLD family: a traversable three.js world (world_ref). DECK family: an ordered set of charts/sketches (deck or stash_ref) played as a slideshow. EFFECT family: a carved solid (carved_solid) for materialize, or a from→to pair for transfigure.',
           properties: {
             sketch_ref: { type: 'string', description: 'CAMERA: a stored sketch ref (sk_…) whose manifest.kind is manji-tree.' },
-            manji_tree: { type: 'object', description: 'CAMERA: an inline manji-tree manifest (tree/waveFields/camera/…). The kind field is added if missing.' },
+            manji_tree: { type: 'object', description: 'CAMERA: {dimensions:"3d",lathes:[{axisFrom:{x,y,z},axisTo:{x,y,z},profile:[{t,radius}],samples:12,crossSections:6,style:{fill:"vexar",fillColor:"#b98754"}}],camera:{worldFraming:{cameraPosition:[5,-8,5],lookAt:[0,0,2]}}}. Z up. Omit tree for literal lathes.' },
             world_ref: { type: 'string', description: 'WORLD: a stored sketch ref (sk_…) whose kind has a traversable three.js World form (fractal-city, transportation-hub, subway-station, painted-landscape, planetary, floorplan, workbench, room). Animated by the same camera motions, baked via headless WebGL → .gif/.mp4 (no .svg).' },
             carved_solid: { type: ['string', 'object'], description: 'EFFECT (materialize): a carved-solid ref (sk_…) or an inline { shape, style?, material? } — the subject that comes into being.' },
             from: { type: ['string', 'object'], description: 'EFFECT (transfigure): the START carved solid (ref or inline { shape, … }). Requires `to`.' },

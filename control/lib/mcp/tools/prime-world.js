@@ -75,6 +75,7 @@ export async function primeWorldHandler(input, context={}) {
     return {refs:result.refs,runtime:{...runtime,operations:Object.keys(fields)},
       guide:{
         fields,actionFields,
+        cooperation:'For shared freight repair use tandem. Weather creates work. Wait as the keeper prepares, braces and installs. Look for a witnessed team move in cosmos.history. For pushing a block use reciprocal. A helper may decline.',
         create:'Use a new lowercase ref. Choose a template or a full definition. The default is harbour.',
         inspect:'Use the returned tick and revision for act, edit, character and bindRecipe. Inspect again after a conflict.',
         character:'Use change {op:"create",role:"Iva",base:"brann",ref:"person-1"} with the resident role and sola, iri or brann. Or bind {op:"bind",role,record}. Edit state.character.record via {op:"edit",ref,revision,edit:{op:"dress",fit:1}} using the character revision inside change. Adopt or refresh a saved hero name with {op:"hero",ref,revision,recipeRef}.',

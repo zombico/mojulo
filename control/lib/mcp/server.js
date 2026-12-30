@@ -140,6 +140,8 @@ export function cliInstructionsAddendum({ hostIds, cmd = 'mojulo' } = {}) {
   \`pack_x()\` (open a pack)                 → \`${cmd} pack_x\`
 \`${cmd} help <tool>\` shows the schema. If the entry tool is clear, go straight to its help. Otherwise use \`${cmd} call forward_context\` to choose. For saved play use \`${cmd} call prime_world --json '{"op":"list"}'\`. For designs use \`${cmd} script recipes --list\` (--offset N for nextOffset), then \`${cmd} script recipes --show REF\`. Inspect the manifest before \`update_sketch\`. An empty recipe list says nothing about world saves.
 
+For a shared repair, tandem has a keeper and heavy freight. In a timed save, \`mojulo-world --studio NAME wait N\` spends N turns and reports each turn. Inspect work and actual team movement. For block handling see reciprocal. Export progress with \`mojulo-world --studio NAME export FILE.html\`.
+
 For a file, use \`${cmd} call export_model --json '{"ref":"REF","format":"glb"}'\` (pack_world). Choose glb for a static model, html for a supported 3D world, svg for a diagram, stl or 3mf for solids. A skinned GLB also requires clips. Use export_game for a playable game folder. Check the returned file and keep its recipe.
 
 Set \`MOJULO_HOST=<profile>\` (${ids}) for host-specific exports and \`get_adapter\` guidance. Set \`MOJULO_SURFACE=box\` inside the host's workspace. Open the reported image files to see them. Each \`${cmd}\` call starts a fresh process. Long polls need \`--timeout <ms>\`.`;
