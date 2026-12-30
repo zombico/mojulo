@@ -1,0 +1,1341 @@
+{
+  "visits": [
+    {
+      "id": 17,
+      "client": "original",
+      "weather": "original",
+      "steps": [
+        {
+          "screen": 0
+        },
+        {
+          "n": 2,
+          "prediction": "I expect to reach Bellreef and find a way to learn soundings",
+          "chosen": "Walk to Bellreef",
+          "screen": 1
+        },
+        {
+          "n": 1,
+          "prediction": "I expect soundings to unlock the Tower walk",
+          "chosen": "Learn soundings from Sol",
+          "screen": 2
+        },
+        {
+          "n": 3,
+          "prediction": "I expect to see a green signal pointing toward Tower without traveling",
+          "chosen": "Look toward Tower",
+          "screen": 3
+        },
+        {
+          "n": 2,
+          "prediction": "I expect to reach Tower and meet another person",
+          "chosen": "Walk to Tower",
+          "screen": 4
+        },
+        {
+          "n": 1,
+          "prediction": "I expect to learn dispatch for use at Desk",
+          "chosen": "Learn dispatch from Bea",
+          "screen": 5
+        },
+        {
+          "n": 3,
+          "prediction": "I expect an option to send a message at Desk",
+          "chosen": "Walk to Desk",
+          "screen": 6
+        }
+      ]
+    },
+    {
+      "id": 53,
+      "client": "original",
+      "weather": "original",
+      "steps": [
+        {
+          "screen": 0
+        },
+        {
+          "n": 2,
+          "prediction": "I expect to reach Bellreef and find a way to learn soundings",
+          "chosen": "Walk to Bellreef",
+          "screen": 1
+        },
+        {
+          "n": 1,
+          "prediction": "I expect soundings to unlock the walk to Tower",
+          "chosen": "Learn soundings from Sol",
+          "screen": 2
+        },
+        {
+          "n": 3,
+          "prediction": "I expect to see the Tower without leaving Bellreef",
+          "chosen": "Look toward Tower",
+          "screen": 3
+        },
+        {
+          "n": 2,
+          "prediction": "I expect to arrive at Tower and see a new structure",
+          "chosen": "Walk to Tower",
+          "screen": 4
+        },
+        {
+          "n": 1,
+          "prediction": "I expect to gain dispatch to use at the Desk",
+          "chosen": "Learn dispatch from Bea",
+          "screen": 5
+        },
+        {
+          "n": 3,
+          "prediction": "I expect a menu for sending a message at the Desk",
+          "chosen": "Walk to Desk",
+          "screen": 6
+        }
+      ]
+    },
+    {
+      "id": 31,
+      "client": "original",
+      "weather": "original",
+      "steps": [
+        {
+          "screen": 0
+        },
+        {
+          "n": 2,
+          "prediction": "I expect to arrive at Bellreef using signals",
+          "chosen": "Walk to Bellreef",
+          "screen": 1
+        },
+        {
+          "n": 1,
+          "prediction": "I expect soundings to unlock the Tower route",
+          "chosen": "Learn soundings from Sol",
+          "screen": 2
+        },
+        {
+          "n": 3,
+          "prediction": "I expect to see the Tower from Bellreef without walking",
+          "chosen": "Look toward Tower",
+          "screen": 3
+        },
+        {
+          "n": 2,
+          "prediction": "I expect to reach the Tower and spend one turn",
+          "chosen": "Walk to Tower",
+          "screen": 4
+        },
+        {
+          "n": 1,
+          "prediction": "I expect to gain dispatch for use at the Desk",
+          "chosen": "Learn dispatch from Bea",
+          "screen": 5
+        },
+        {
+          "n": 3,
+          "prediction": "I expect to find an opportunity to use dispatch at the Desk",
+          "chosen": "Walk to Desk",
+          "screen": 6
+        }
+      ]
+    },
+    {
+      "id": 46,
+      "client": "original",
+      "weather": "later",
+      "steps": [
+        {
+          "screen": 0
+        },
+        {
+          "n": 3,
+          "prediction": "I expect a preview of the passable reef",
+          "chosen": "Look toward Bellreef",
+          "screen": 7
+        },
+        {
+          "n": 2,
+          "prediction": "I expect to reach Bellreef and find a way to learn soundings",
+          "chosen": "Walk to Bellreef",
+          "screen": 1
+        },
+        {
+          "n": 4,
+          "prediction": "I expect a red light for the locked Tower route",
+          "chosen": "Look toward Tower",
+          "screen": 8
+        },
+        {
+          "n": 1,
+          "prediction": "I expect soundings to turn the light green and enable the Tower walk",
+          "chosen": "Learn soundings from Sol",
+          "screen": 9
+        },
+        {
+          "n": 3,
+          "prediction": "I expect the light to stay green when looking toward Tower now",
+          "chosen": "Look toward Tower",
+          "screen": 10
+        },
+        {
+          "n": 2,
+          "prediction": "I expect to arrive at Tower with both skills and twenty turns left",
+          "chosen": "Walk to Tower",
+          "screen": 11
+        }
+      ]
+    },
+    {
+      "id": 28,
+      "client": "original",
+      "weather": "later",
+      "steps": [
+        {
+          "screen": 0
+        },
+        {
+          "n": 3,
+          "prediction": "I expect to see Bellreef without moving Iva",
+          "chosen": "Look toward Bellreef",
+          "screen": 7
+        },
+        {
+          "n": 2,
+          "prediction": "I expect to arrive at Bellreef and spend a turn",
+          "chosen": "Walk to Bellreef",
+          "screen": 1
+        },
+        {
+          "n": 4,
+          "prediction": "I expect the green lamp to turn red because Tower is blocked",
+          "chosen": "Look toward Tower",
+          "screen": 8
+        },
+        {
+          "n": 1,
+          "prediction": "I expect soundings to unlock Tower and change the red lamp to green",
+          "chosen": "Learn soundings from Sol",
+          "screen": 9
+        },
+        {
+          "n": 3,
+          "prediction": "I expect the lamp to stay green when looking toward Tower now",
+          "chosen": "Look toward Tower",
+          "screen": 10
+        },
+        {
+          "n": 2,
+          "prediction": "I expect to reach Tower with twenty turns left",
+          "chosen": "Walk to Tower",
+          "screen": 11
+        }
+      ]
+    },
+    {
+      "id": 62,
+      "client": "original",
+      "weather": "later",
+      "steps": [
+        {
+          "screen": 0
+        },
+        {
+          "n": 2,
+          "prediction": "I expect to reach Bellreef and see what else connects to it",
+          "chosen": "Walk to Bellreef",
+          "screen": 1
+        },
+        {
+          "n": 1,
+          "prediction": "I expect soundings to appear in my skills and open the route to Tower",
+          "chosen": "Learn soundings from Sol",
+          "screen": 9
+        },
+        {
+          "n": 3,
+          "prediction": "I expect to stay on Bellreef and see a preview of Tower",
+          "chosen": "Look toward Tower",
+          "screen": 10
+        },
+        {
+          "n": 2,
+          "prediction": "I expect to arrive at Tower and keep both skills",
+          "chosen": "Walk to Tower",
+          "screen": 11
+        },
+        {
+          "n": 1,
+          "prediction": "I expect to learn dispatch and use it later at Desk",
+          "chosen": "Learn dispatch from Bea",
+          "screen": 5
+        },
+        {
+          "n": 3,
+          "prediction": "I expect to reach Desk and find an action involving dispatch",
+          "chosen": "Walk to Desk",
+          "screen": 6
+        }
+      ]
+    },
+    {
+      "id": 36,
+      "client": "interim",
+      "weather": "original",
+      "steps": [
+        {
+          "screen": 12
+        },
+        {
+          "n": 3,
+          "prediction": "I expect a response from Bellreef while I stay at Quay",
+          "chosen": "Signal to Bellreef",
+          "screen": 13
+        },
+        {
+          "n": 2,
+          "prediction": "I expect to reach Bellreef and use a turn",
+          "chosen": "Walk to Bellreef",
+          "screen": 14
+        },
+        {
+          "n": 1,
+          "prediction": "I expect soundings to unlock the Tower route",
+          "chosen": "Learn soundings from Sol",
+          "screen": 15
+        },
+        {
+          "n": 3,
+          "prediction": "I expect the lamp to stay green since Tower is now passable",
+          "chosen": "Signal to Tower",
+          "screen": 16
+        },
+        {
+          "n": 2,
+          "prediction": "I expect to arrive at Tower in clear weather",
+          "chosen": "Walk to Tower",
+          "screen": 17
+        },
+        {
+          "n": 1,
+          "prediction": "I expect dispatch to offer a new action at Desk",
+          "chosen": "Learn dispatch from Bea",
+          "screen": 18
+        }
+      ]
+    },
+    {
+      "id": 25,
+      "client": "interim",
+      "weather": "original",
+      "steps": [
+        {
+          "screen": 12
+        },
+        {
+          "n": 3,
+          "prediction": "I expect to signal Bellreef from the Quay and use a turn",
+          "chosen": "Signal to Bellreef",
+          "screen": 13
+        },
+        {
+          "n": 2,
+          "prediction": "I expect to arrive at Bellreef and use one turn",
+          "chosen": "Walk to Bellreef",
+          "screen": 14
+        },
+        {
+          "n": 4,
+          "prediction": "I expect a red light for the blocked Tower route and no turn cost",
+          "chosen": "Signal to Tower",
+          "screen": 19
+        },
+        {
+          "n": 1,
+          "prediction": "I expect soundings to turn the signal green and unlock walking to Tower",
+          "chosen": "Learn soundings from Sol",
+          "screen": 20
+        },
+        {
+          "n": 2,
+          "prediction": "I expect to reach Tower with 20 turns left and clear skies",
+          "chosen": "Walk to Tower",
+          "screen": 17
+        },
+        {
+          "n": 1,
+          "prediction": "I expect to learn dispatch and gain an action for use at Desk",
+          "chosen": "Learn dispatch from Bea",
+          "screen": 18
+        }
+      ]
+    },
+    {
+      "id": 19,
+      "client": "interim",
+      "weather": "original",
+      "steps": [
+        {
+          "screen": 12
+        },
+        {
+          "n": 3,
+          "prediction": "I expect Bellreef to reply while I stay at Quay",
+          "chosen": "Signal to Bellreef",
+          "screen": 13
+        },
+        {
+          "n": 2,
+          "prediction": "I expect to spend a turn walking to Bellreef",
+          "chosen": "Walk to Bellreef",
+          "screen": 14
+        },
+        {
+          "n": 4,
+          "prediction": "I expect the lamp to turn red for the blocked Tower route without spending a turn",
+          "chosen": "Signal to Tower",
+          "screen": 19
+        },
+        {
+          "n": 1,
+          "prediction": "I expect soundings to unlock Tower and turn its lamp green",
+          "chosen": "Learn soundings from Sol",
+          "screen": 20
+        },
+        {
+          "n": 2,
+          "prediction": "I expect to reach Tower in clear weather with 20 turns left",
+          "chosen": "Walk to Tower",
+          "screen": 17
+        },
+        {
+          "n": 1,
+          "prediction": "I expect to gain dispatch and a new action for sending messages",
+          "chosen": "Learn dispatch from Bea",
+          "screen": 18
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "client": "revised",
+      "weather": "original",
+      "steps": [
+        {
+          "screen": 21
+        },
+        {
+          "n": 3,
+          "prediction": "The dock light should turn green for Bellreef",
+          "chosen": "Check route light for Bellreef",
+          "screen": 22
+        },
+        {
+          "n": 2,
+          "prediction": "I will arrive at Bellreef and spend one turn",
+          "chosen": "Walk to Bellreef",
+          "screen": 23
+        },
+        {
+          "n": 4,
+          "prediction": "The lamp will turn red for the blocked route to Tower",
+          "chosen": "Check route light for Tower",
+          "screen": 24
+        },
+        {
+          "n": 1,
+          "prediction": "Learning soundings will turn the lamp green and enable the Tower walk",
+          "chosen": "Learn soundings from Sol",
+          "screen": 25
+        },
+        {
+          "n": 2,
+          "prediction": "I will reach Tower in clear weather and find a new local action",
+          "chosen": "Walk to Tower",
+          "screen": 26
+        },
+        {
+          "n": 1,
+          "prediction": "I expect to gain dispatch and see how to use it at Desk",
+          "chosen": "Learn dispatch from Bea",
+          "screen": 27
+        }
+      ]
+    },
+    {
+      "id": 33,
+      "client": "revised",
+      "weather": "original",
+      "steps": [
+        {
+          "screen": 21
+        },
+        {
+          "n": 3,
+          "prediction": "I expect the route light to turn green for Bellreef",
+          "chosen": "Check route light for Bellreef",
+          "screen": 22
+        },
+        {
+          "n": 2,
+          "prediction": "I expect to reach Bellreef and spend one turn",
+          "chosen": "Walk to Bellreef",
+          "screen": 23
+        },
+        {
+          "n": 4,
+          "prediction": "I expect a red light for Tower without spending a turn",
+          "chosen": "Check route light for Tower",
+          "screen": 24
+        },
+        {
+          "n": 1,
+          "prediction": "I expect the Tower light to turn green and the walk to unlock",
+          "chosen": "Learn soundings from Sol",
+          "screen": 25
+        },
+        {
+          "n": 2,
+          "prediction": "I expect to reach Tower with clear skies and 20 turns left",
+          "chosen": "Walk to Tower",
+          "screen": 26
+        },
+        {
+          "n": 1,
+          "prediction": "I expect to gain dispatch and spend one turn at Tower",
+          "chosen": "Learn dispatch from Bea",
+          "screen": 27
+        }
+      ]
+    },
+    {
+      "id": 50,
+      "client": "revised",
+      "weather": "original",
+      "steps": [
+        {
+          "screen": 21
+        },
+        {
+          "n": 3,
+          "prediction": "I expect the light to turn green for Bellreef",
+          "chosen": "Check route light for Bellreef",
+          "screen": 22
+        },
+        {
+          "n": 2,
+          "prediction": "I expect to reach Bellreef and spend one turn",
+          "chosen": "Walk to Bellreef",
+          "screen": 23
+        },
+        {
+          "n": 4,
+          "prediction": "I expect the light to turn red because I lack soundings",
+          "chosen": "Check route light for Tower",
+          "screen": 24
+        },
+        {
+          "n": 1,
+          "prediction": "I expect to gain soundings and see the Tower light turn green",
+          "chosen": "Learn soundings from Sol",
+          "screen": 25
+        },
+        {
+          "n": 2,
+          "prediction": "I expect to reach the Tower in clear weather",
+          "chosen": "Walk to Tower",
+          "screen": 26
+        },
+        {
+          "n": 1,
+          "prediction": "I expect to gain dispatch for use at the Desk",
+          "chosen": "Learn dispatch from Bea",
+          "screen": 27
+        }
+      ]
+    },
+    {
+      "id": 58,
+      "client": "revised",
+      "weather": "later",
+      "steps": [
+        {
+          "screen": 21
+        },
+        {
+          "n": 3,
+          "prediction": "The red lamp should turn green because Bellreef is passable",
+          "chosen": "Check route light for Bellreef",
+          "screen": 22
+        },
+        {
+          "n": 2,
+          "prediction": "Iva arrives at Bellreef and spends one turn",
+          "chosen": "Walk to Bellreef",
+          "screen": 23
+        },
+        {
+          "n": 4,
+          "prediction": "The lamp turns red for Tower without spending a turn",
+          "chosen": "Check route light for Tower",
+          "screen": 24
+        },
+        {
+          "n": 1,
+          "prediction": "Learning soundings enables the Tower walk and lights green",
+          "chosen": "Learn soundings from Sol",
+          "screen": 28
+        },
+        {
+          "n": 2,
+          "prediction": "Iva reaches Tower with both skills and 20 turns left",
+          "chosen": "Walk to Tower",
+          "screen": 29
+        },
+        {
+          "n": 1,
+          "prediction": "Iva learns dispatch and all three routes remain open",
+          "chosen": "Learn dispatch from Bea",
+          "screen": 30
+        }
+      ]
+    },
+    {
+      "id": 78,
+      "client": "revised",
+      "weather": "later",
+      "steps": [
+        {
+          "screen": 21
+        },
+        {
+          "n": 3,
+          "prediction": "I expect the red route light to turn green for Bellreef",
+          "chosen": "Check route light for Bellreef",
+          "screen": 22
+        },
+        {
+          "n": 2,
+          "prediction": "I expect to reach Bellreef and spend one turn",
+          "chosen": "Walk to Bellreef",
+          "screen": 23
+        },
+        {
+          "n": 4,
+          "prediction": "I expect a red light for Tower without spending a turn",
+          "chosen": "Check route light for Tower",
+          "screen": 24
+        },
+        {
+          "n": 1,
+          "prediction": "I expect to learn soundings and see the Tower light turn green",
+          "chosen": "Learn soundings from Sol",
+          "screen": 28
+        },
+        {
+          "n": 2,
+          "prediction": "I expect to reach Tower with both skills and 20 turns left",
+          "chosen": "Walk to Tower",
+          "screen": 29
+        },
+        {
+          "n": 1,
+          "prediction": "I expect Bea to teach dispatch and leave me 19 turns",
+          "chosen": "Learn dispatch from Bea",
+          "screen": 30
+        }
+      ]
+    },
+    {
+      "id": 41,
+      "client": "revised",
+      "weather": "later",
+      "steps": [
+        {
+          "screen": 21
+        },
+        {
+          "n": 3,
+          "prediction": "I expect a green light showing Bellreef is passable",
+          "chosen": "Check route light for Bellreef",
+          "screen": 22
+        },
+        {
+          "n": 2,
+          "prediction": "I expect to reach Bellreef and find a way to learn soundings",
+          "chosen": "Walk to Bellreef",
+          "screen": 23
+        },
+        {
+          "n": 4,
+          "prediction": "I expect the light to turn red because I lack soundings",
+          "chosen": "Check route light for Tower",
+          "screen": 24
+        },
+        {
+          "n": 1,
+          "prediction": "I expect to gain soundings and see the Tower light turn green",
+          "chosen": "Learn soundings from Sol",
+          "screen": 28
+        },
+        {
+          "n": 2,
+          "prediction": "I expect to enter the Tower and find a signal to operate",
+          "chosen": "Walk to Tower",
+          "screen": 29
+        },
+        {
+          "n": 4,
+          "prediction": "I expect to reach the Desk and see a task requiring dispatch",
+          "chosen": "Walk to Desk",
+          "screen": 31
+        }
+      ]
+    }
+  ],
+  "screens": [
+    {
+      "lines": [
+        "Quay",
+        "TURN 1 / 23 TURNS LEFT",
+        "Iva · place",
+        "Skills · signals",
+        "Nearby  Ren",
+        "Bellreef   /   Passable  ·  Skill   /   signals",
+        "Iva  /  Revision 3  /  Offline"
+      ],
+      "looking": "Look toward Tower",
+      "choices": [
+        "1. Walk to Tower · Requires soundings [disabled]",
+        "2. Walk to Bellreef",
+        "3. Look toward Bellreef",
+        "4. Rotate 45°"
+      ],
+      "image": "accaf82467335a0185fb78a1ee1e70a3dfd27109361e2d62b9dac313eb809bed"
+    },
+    {
+      "lines": [
+        "Bellreef",
+        "TURN 2 / 22 TURNS LEFT",
+        "Iva · place",
+        "Skills · signals",
+        "Nearby  Sol",
+        "Tower   /   Requires soundings  ·  Skill   /   signals  ·  Sol teaches soundings",
+        "Iva  /  Revision 3  /  Walk to Bellreef"
+      ],
+      "looking": "Look toward Quay",
+      "choices": [
+        "1. Learn soundings from Sol",
+        "2. Walk to Quay",
+        "3. Walk to Tower · Requires soundings [disabled]",
+        "4. Look toward Tower",
+        "5. Rotate 45°"
+      ],
+      "image": "081a8c97dd1c62d108db7906af527d69dc17d4c817976fb08f57b0b58364e527"
+    },
+    {
+      "lines": [
+        "Bellreef",
+        "TURN 3 / 21 TURNS LEFT",
+        "Iva · place",
+        "Skills · signals, soundings",
+        "Nearby  Sol",
+        "Tower   /   Passable  ·  Skill   /   signals  ·  Skill   /   soundings",
+        "Iva  /  Revision 3  /  Learn soundings from Sol"
+      ],
+      "looking": "Look toward Quay",
+      "choices": [
+        "1. Walk to Quay",
+        "2. Walk to Tower",
+        "3. Look toward Tower",
+        "4. Rotate 45°"
+      ],
+      "image": "58a923b17556d1cb765ad0026928942efb70f611d289c912c303491d676e5a91"
+    },
+    {
+      "lines": [
+        "Bellreef",
+        "TURN 3 / 21 TURNS LEFT",
+        "Iva · place",
+        "Skills · signals, soundings",
+        "Nearby  Sol",
+        "Quay   /   Passable  ·  Skill   /   signals  ·  Skill   /   soundings",
+        "Iva  /  Revision 3  /  Camera updated"
+      ],
+      "looking": "Look toward Tower",
+      "choices": [
+        "1. Walk to Quay",
+        "2. Walk to Tower",
+        "3. Look toward Quay",
+        "4. Rotate 45°"
+      ],
+      "image": "58a923b17556d1cb765ad0026928942efb70f611d289c912c303491d676e5a91"
+    },
+    {
+      "lines": [
+        "Tower",
+        "TURN 4 / 20 TURNS LEFT",
+        "Iva · place",
+        "Skills · signals, soundings",
+        "Nearby  Bea",
+        "Bellreef   /   Passable  ·  Desk   /   Passable  ·  Skill   /   signals  ·  Skill   /   soundings  ·  Bea teaches dispatch",
+        "Iva  /  Revision 3  /  Walk to Tower"
+      ],
+      "looking": "Look toward Quay",
+      "choices": [
+        "1. Learn dispatch from Bea",
+        "2. Walk to Quay",
+        "3. Walk to Bellreef",
+        "4. Walk to Desk",
+        "5. Look toward Bellreef",
+        "6. Look toward Desk",
+        "7. Rotate 45°"
+      ],
+      "image": "4867445ae843101ac9f603cf682a936a0f19bc69e126c58de3915a77d8b27549"
+    },
+    {
+      "lines": [
+        "Tower",
+        "TURN 5 / 19 TURNS LEFT",
+        "Iva · place",
+        "Skills · signals, soundings, dispatch",
+        "Nearby  Bea",
+        "Bellreef   /   Passable  ·  Desk   /   Passable  ·  Skill   /   signals  ·  Skill   /   soundings  ·  Skill   /   dispatch",
+        "Iva  /  Revision 3  /  Learn dispatch from Bea"
+      ],
+      "looking": "Look toward Quay",
+      "choices": [
+        "1. Walk to Quay",
+        "2. Walk to Bellreef",
+        "3. Walk to Desk",
+        "4. Look toward Bellreef",
+        "5. Look toward Desk",
+        "6. Rotate 45°"
+      ],
+      "image": "4867445ae843101ac9f603cf682a936a0f19bc69e126c58de3915a77d8b27549"
+    },
+    {
+      "lines": [
+        "Desk",
+        "TURN 6 / 18 TURNS LEFT",
+        "Iva · river",
+        "Skills · signals, soundings, dispatch",
+        "Water E  /  Keeper E  /  Revision 0",
+        "river   /   Skill held  ·  Skill   /   signals  ·  Skill   /   soundings  ·  Skill   /   dispatch",
+        "Iva  /  Revision 3  /  Walk to Desk"
+      ],
+      "looking": "Look toward Tower",
+      "choices": [
+        "1. Offer to W",
+        "2. Turn water to W",
+        "3. Bea reports yes",
+        "4. Bea reports no",
+        "5. Ren reports yes",
+        "6. Ren reports no",
+        "7. Walk to Tower",
+        "8. Rotate 45°"
+      ],
+      "image": "288ffbf7f42417a8c94f42aa12294766c0f810099da275a7a562c06f08b77612"
+    },
+    {
+      "lines": [
+        "Quay",
+        "TURN 1 / 23 TURNS LEFT",
+        "Iva · place",
+        "Skills · signals",
+        "Nearby  Ren",
+        "Tower   /   Requires soundings  ·  Skill   /   signals",
+        "Iva  /  Revision 3  /  Camera updated"
+      ],
+      "looking": "Look toward Bellreef",
+      "choices": [
+        "1. Walk to Tower · Requires soundings [disabled]",
+        "2. Walk to Bellreef",
+        "3. Look toward Tower",
+        "4. Rotate 45°"
+      ],
+      "image": "9256ae5bbb6161f55e3392c4e1a003b340e1d42dc2b361781d00c5edcabc41a8"
+    },
+    {
+      "lines": [
+        "Bellreef",
+        "TURN 2 / 22 TURNS LEFT",
+        "Iva · place",
+        "Skills · signals",
+        "Nearby  Sol",
+        "Quay   /   Passable  ·  Skill   /   signals  ·  Sol teaches soundings",
+        "Iva  /  Revision 3  /  Camera updated"
+      ],
+      "looking": "Look toward Tower",
+      "choices": [
+        "1. Learn soundings from Sol",
+        "2. Walk to Quay",
+        "3. Walk to Tower · Requires soundings [disabled]",
+        "4. Look toward Quay",
+        "5. Rotate 45°"
+      ],
+      "image": "8a14dc0abed906066029240cc2c16d2084c4f98963f4b741d9dd889768b8b0db"
+    },
+    {
+      "lines": [
+        "Bellreef",
+        "TURN 3 / 21 TURNS LEFT",
+        "Iva · place",
+        "Skills · signals, soundings",
+        "Nearby  Sol",
+        "Tower   /   Passable  ·  Skill   /   signals  ·  Skill   /   soundings",
+        "Iva  /  Revision 3  /  Learn soundings from Sol"
+      ],
+      "looking": "Look toward Quay",
+      "choices": [
+        "1. Walk to Quay",
+        "2. Walk to Tower",
+        "3. Look toward Tower",
+        "4. Rotate 45°"
+      ],
+      "image": "081a8c97dd1c62d108db7906af527d69dc17d4c817976fb08f57b0b58364e527"
+    },
+    {
+      "lines": [
+        "Bellreef",
+        "TURN 3 / 21 TURNS LEFT",
+        "Iva · place",
+        "Skills · signals, soundings",
+        "Nearby  Sol",
+        "Quay   /   Passable  ·  Skill   /   signals  ·  Skill   /   soundings",
+        "Iva  /  Revision 3  /  Camera updated"
+      ],
+      "looking": "Look toward Tower",
+      "choices": [
+        "1. Walk to Quay",
+        "2. Walk to Tower",
+        "3. Look toward Quay",
+        "4. Rotate 45°"
+      ],
+      "image": "081a8c97dd1c62d108db7906af527d69dc17d4c817976fb08f57b0b58364e527"
+    },
+    {
+      "lines": [
+        "Tower",
+        "TURN 4 / 20 TURNS LEFT",
+        "Iva · place",
+        "Skills · signals, soundings",
+        "Nearby  Bea",
+        "Bellreef   /   Passable  ·  Desk   /   Passable  ·  Skill   /   signals  ·  Skill   /   soundings  ·  Bea teaches dispatch",
+        "Iva  /  Revision 3  /  Walk to Tower"
+      ],
+      "looking": "Look toward Quay",
+      "choices": [
+        "1. Learn dispatch from Bea",
+        "2. Walk to Quay",
+        "3. Walk to Bellreef",
+        "4. Walk to Desk",
+        "5. Look toward Bellreef",
+        "6. Look toward Desk",
+        "7. Rotate 45°"
+      ],
+      "image": "1f758e2642c81e98431cb2d88c906cd105b7179ddf84df392c8904edafdd63b3"
+    },
+    {
+      "lines": [
+        "Quay",
+        "TURN 1 / 23 TURNS LEFT",
+        "Iva · place",
+        "Skills · signals",
+        "Nearby  Ren",
+        "Tower   /   Requires soundings  ·  Bellreef   /   Passable  ·  Skill   /   signals",
+        "Iva  /  Revision 3  /  Offline"
+      ],
+      "looking": "Signal to Tower",
+      "choices": [
+        "1. Walk to Tower · Requires soundings [disabled]",
+        "2. Walk to Bellreef",
+        "3. Signal to Bellreef",
+        "4. Rotate 45°"
+      ],
+      "image": "accaf82467335a0185fb78a1ee1e70a3dfd27109361e2d62b9dac313eb809bed"
+    },
+    {
+      "lines": [
+        "Quay",
+        "TURN 1 / 23 TURNS LEFT",
+        "Iva · place",
+        "Skills · signals",
+        "Nearby  Ren",
+        "Bellreef   /   Passable  ·  Tower   /   Requires soundings  ·  Skill   /   signals",
+        "Iva  /  Revision 3  /  Camera updated"
+      ],
+      "looking": "Signal to Bellreef",
+      "choices": [
+        "1. Walk to Tower · Requires soundings [disabled]",
+        "2. Walk to Bellreef",
+        "3. Signal to Tower",
+        "4. Rotate 45°"
+      ],
+      "image": "9256ae5bbb6161f55e3392c4e1a003b340e1d42dc2b361781d00c5edcabc41a8"
+    },
+    {
+      "lines": [
+        "Bellreef",
+        "TURN 2 / 22 TURNS LEFT",
+        "Iva · place",
+        "Skills · signals",
+        "Nearby  Sol",
+        "Quay   /   Passable  ·  Tower   /   Requires soundings  ·  Skill   /   signals  ·  Sol teaches soundings",
+        "Iva  /  Revision 3  /  Walk to Bellreef"
+      ],
+      "looking": "Signal to Quay",
+      "choices": [
+        "1. Learn soundings from Sol",
+        "2. Walk to Quay",
+        "3. Walk to Tower · Requires soundings [disabled]",
+        "4. Signal to Tower",
+        "5. Rotate 45°"
+      ],
+      "image": "081a8c97dd1c62d108db7906af527d69dc17d4c817976fb08f57b0b58364e527"
+    },
+    {
+      "lines": [
+        "Bellreef",
+        "TURN 3 / 21 TURNS LEFT",
+        "Iva · place",
+        "Skills · signals, soundings (clears fog)",
+        "Nearby  Sol",
+        "Quay   /   Passable  ·  Tower   /   Passable  ·  Skill   /   signals  ·  Skill   /   soundings",
+        "Iva  /  Revision 3  /  Learn soundings from Sol"
+      ],
+      "looking": "Signal to Quay",
+      "choices": [
+        "1. Walk to Quay",
+        "2. Walk to Tower",
+        "3. Signal to Tower",
+        "4. Rotate 45°"
+      ],
+      "image": "58a923b17556d1cb765ad0026928942efb70f611d289c912c303491d676e5a91"
+    },
+    {
+      "lines": [
+        "Bellreef",
+        "TURN 3 / 21 TURNS LEFT",
+        "Iva · place",
+        "Skills · signals, soundings (clears fog)",
+        "Nearby  Sol",
+        "Tower   /   Passable  ·  Quay   /   Passable  ·  Skill   /   signals  ·  Skill   /   soundings",
+        "Iva  /  Revision 3  /  Camera updated"
+      ],
+      "looking": "Signal to Tower",
+      "choices": [
+        "1. Walk to Quay",
+        "2. Walk to Tower",
+        "3. Signal to Quay",
+        "4. Rotate 45°"
+      ],
+      "image": "58a923b17556d1cb765ad0026928942efb70f611d289c912c303491d676e5a91"
+    },
+    {
+      "lines": [
+        "Tower",
+        "TURN 4 / 20 TURNS LEFT",
+        "Iva · place",
+        "Skills · signals, soundings (clears fog)",
+        "Nearby  Bea",
+        "Quay   /   Passable  ·  Bellreef   /   Passable  ·  Desk   /   Passable  ·  Skill   /   signals  ·  Skill   /   soundings  ·  Bea teaches dispatch",
+        "Iva  /  Revision 3  /  Walk to Tower"
+      ],
+      "looking": "Signal to Quay",
+      "choices": [
+        "1. Learn dispatch from Bea",
+        "2. Walk to Quay",
+        "3. Walk to Bellreef",
+        "4. Walk to Desk",
+        "5. Signal to Bellreef",
+        "6. Signal to Desk",
+        "7. Rotate 45°"
+      ],
+      "image": "4867445ae843101ac9f603cf682a936a0f19bc69e126c58de3915a77d8b27549"
+    },
+    {
+      "lines": [
+        "Tower",
+        "TURN 5 / 19 TURNS LEFT",
+        "Iva · place",
+        "Skills · signals, soundings (clears fog), dispatch",
+        "Nearby  Bea",
+        "Quay   /   Passable  ·  Bellreef   /   Passable  ·  Desk   /   Passable  ·  Skill   /   signals  ·  Skill   /   soundings  ·  Skill   /   dispatch",
+        "Iva  /  Revision 3  /  Learn dispatch from Bea"
+      ],
+      "looking": "Signal to Quay",
+      "choices": [
+        "1. Walk to Quay",
+        "2. Walk to Bellreef",
+        "3. Walk to Desk",
+        "4. Signal to Bellreef",
+        "5. Signal to Desk",
+        "6. Rotate 45°"
+      ],
+      "image": "4867445ae843101ac9f603cf682a936a0f19bc69e126c58de3915a77d8b27549"
+    },
+    {
+      "lines": [
+        "Bellreef",
+        "TURN 2 / 22 TURNS LEFT",
+        "Iva · place",
+        "Skills · signals",
+        "Nearby  Sol",
+        "Tower   /   Requires soundings  ·  Quay   /   Passable  ·  Skill   /   signals  ·  Sol teaches soundings",
+        "Iva  /  Revision 3  /  Camera updated"
+      ],
+      "looking": "Signal to Tower",
+      "choices": [
+        "1. Learn soundings from Sol",
+        "2. Walk to Quay",
+        "3. Walk to Tower · Requires soundings [disabled]",
+        "4. Signal to Quay",
+        "5. Rotate 45°"
+      ],
+      "image": "8a14dc0abed906066029240cc2c16d2084c4f98963f4b741d9dd889768b8b0db"
+    },
+    {
+      "lines": [
+        "Bellreef",
+        "TURN 3 / 21 TURNS LEFT",
+        "Iva · place",
+        "Skills · signals, soundings (clears fog)",
+        "Nearby  Sol",
+        "Tower   /   Passable  ·  Quay   /   Passable  ·  Skill   /   signals  ·  Skill   /   soundings",
+        "Iva  /  Revision 3  /  Learn soundings from Sol"
+      ],
+      "looking": "Signal to Tower",
+      "choices": [
+        "1. Walk to Quay",
+        "2. Walk to Tower",
+        "3. Signal to Quay",
+        "4. Rotate 45°"
+      ],
+      "image": "58a923b17556d1cb765ad0026928942efb70f611d289c912c303491d676e5a91"
+    },
+    {
+      "lines": [
+        "Quay",
+        "TURN 1 / 23 TURNS LEFT",
+        "Iva · place",
+        "Skills · signals",
+        "Nearby  Ren",
+        "Tower   /   Requires soundings  ·  Bellreef   /   Passable  ·  Skill   /   signals",
+        "Iva  /  Revision 3  /  Offline"
+      ],
+      "looking": "Check route light for Tower",
+      "choices": [
+        "1. Walk to Tower · Requires soundings [disabled]",
+        "2. Walk to Bellreef",
+        "3. Check route light for Bellreef",
+        "4. Rotate 45°"
+      ],
+      "image": "accaf82467335a0185fb78a1ee1e70a3dfd27109361e2d62b9dac313eb809bed"
+    },
+    {
+      "lines": [
+        "Quay",
+        "TURN 1 / 23 TURNS LEFT",
+        "Iva · place",
+        "Skills · signals",
+        "Nearby  Ren",
+        "Bellreef   /   Passable  ·  Tower   /   Requires soundings  ·  Skill   /   signals",
+        "Iva  /  Revision 3  /  Camera updated"
+      ],
+      "looking": "Check route light for Bellreef",
+      "choices": [
+        "1. Walk to Tower · Requires soundings [disabled]",
+        "2. Walk to Bellreef",
+        "3. Check route light for Tower",
+        "4. Rotate 45°"
+      ],
+      "image": "9256ae5bbb6161f55e3392c4e1a003b340e1d42dc2b361781d00c5edcabc41a8"
+    },
+    {
+      "lines": [
+        "Bellreef",
+        "TURN 2 / 22 TURNS LEFT",
+        "Iva · place",
+        "Skills · signals",
+        "Nearby  Sol",
+        "Quay   /   Passable  ·  Tower   /   Requires soundings  ·  Skill   /   signals  ·  Sol teaches soundings",
+        "Iva  /  Revision 3  /  Walk to Bellreef"
+      ],
+      "looking": "Check route light for Quay",
+      "choices": [
+        "1. Learn soundings from Sol",
+        "2. Walk to Quay",
+        "3. Walk to Tower · Requires soundings [disabled]",
+        "4. Check route light for Tower",
+        "5. Rotate 45°"
+      ],
+      "image": "081a8c97dd1c62d108db7906af527d69dc17d4c817976fb08f57b0b58364e527"
+    },
+    {
+      "lines": [
+        "Bellreef",
+        "TURN 2 / 22 TURNS LEFT",
+        "Iva · place",
+        "Skills · signals",
+        "Nearby  Sol",
+        "Tower   /   Requires soundings  ·  Quay   /   Passable  ·  Skill   /   signals  ·  Sol teaches soundings",
+        "Iva  /  Revision 3  /  Camera updated"
+      ],
+      "looking": "Check route light for Tower",
+      "choices": [
+        "1. Learn soundings from Sol",
+        "2. Walk to Quay",
+        "3. Walk to Tower · Requires soundings [disabled]",
+        "4. Check route light for Quay",
+        "5. Rotate 45°"
+      ],
+      "image": "8a14dc0abed906066029240cc2c16d2084c4f98963f4b741d9dd889768b8b0db"
+    },
+    {
+      "lines": [
+        "Bellreef",
+        "TURN 3 / 21 TURNS LEFT",
+        "Iva · place",
+        "Skills · signals, soundings (clears fog)",
+        "Nearby  Sol",
+        "Tower   /   Passable  ·  Quay   /   Passable  ·  Skill   /   signals  ·  Skill   /   soundings",
+        "Iva  /  Revision 3  /  Learn soundings from Sol"
+      ],
+      "looking": "Check route light for Tower",
+      "choices": [
+        "1. Walk to Quay",
+        "2. Walk to Tower",
+        "3. Check route light for Quay",
+        "4. Rotate 45°"
+      ],
+      "image": "58a923b17556d1cb765ad0026928942efb70f611d289c912c303491d676e5a91"
+    },
+    {
+      "lines": [
+        "Tower",
+        "TURN 4 / 20 TURNS LEFT",
+        "Iva · place",
+        "Skills · signals, soundings (clears fog)",
+        "Nearby  Bea",
+        "Quay   /   Passable  ·  Bellreef   /   Passable  ·  Desk   /   Passable  ·  Skill   /   signals  ·  Skill   /   soundings  ·  Bea teaches dispatch",
+        "Iva  /  Revision 3  /  Walk to Tower"
+      ],
+      "looking": "Check route light for Quay",
+      "choices": [
+        "1. Learn dispatch from Bea",
+        "2. Walk to Quay",
+        "3. Walk to Bellreef",
+        "4. Walk to Desk",
+        "5. Check route light for Bellreef",
+        "6. Check route light for Desk",
+        "7. Rotate 45°"
+      ],
+      "image": "4867445ae843101ac9f603cf682a936a0f19bc69e126c58de3915a77d8b27549"
+    },
+    {
+      "lines": [
+        "Tower",
+        "TURN 5 / 19 TURNS LEFT",
+        "Iva · place",
+        "Skills · signals, soundings (clears fog), dispatch",
+        "Nearby  Bea",
+        "Quay   /   Passable  ·  Bellreef   /   Passable  ·  Desk   /   Passable  ·  Skill   /   signals  ·  Skill   /   soundings  ·  Skill   /   dispatch",
+        "Iva  /  Revision 3  /  Learn dispatch from Bea"
+      ],
+      "looking": "Check route light for Quay",
+      "choices": [
+        "1. Walk to Quay",
+        "2. Walk to Bellreef",
+        "3. Walk to Desk",
+        "4. Check route light for Bellreef",
+        "5. Check route light for Desk",
+        "6. Rotate 45°"
+      ],
+      "image": "4867445ae843101ac9f603cf682a936a0f19bc69e126c58de3915a77d8b27549"
+    },
+    {
+      "lines": [
+        "Bellreef",
+        "TURN 3 / 21 TURNS LEFT",
+        "Iva · place",
+        "Skills · signals, soundings",
+        "Nearby  Sol",
+        "Tower   /   Passable  ·  Quay   /   Passable  ·  Skill   /   signals  ·  Skill   /   soundings",
+        "Iva  /  Revision 3  /  Learn soundings from Sol"
+      ],
+      "looking": "Check route light for Tower",
+      "choices": [
+        "1. Walk to Quay",
+        "2. Walk to Tower",
+        "3. Check route light for Quay",
+        "4. Rotate 45°"
+      ],
+      "image": "081a8c97dd1c62d108db7906af527d69dc17d4c817976fb08f57b0b58364e527"
+    },
+    {
+      "lines": [
+        "Tower",
+        "TURN 4 / 20 TURNS LEFT",
+        "Iva · place",
+        "Skills · signals, soundings",
+        "Nearby  Bea",
+        "Quay   /   Passable  ·  Bellreef   /   Passable  ·  Desk   /   Passable  ·  Skill   /   signals  ·  Skill   /   soundings  ·  Bea teaches dispatch",
+        "Iva  /  Revision 3  /  Walk to Tower"
+      ],
+      "looking": "Check route light for Quay",
+      "choices": [
+        "1. Learn dispatch from Bea",
+        "2. Walk to Quay",
+        "3. Walk to Bellreef",
+        "4. Walk to Desk",
+        "5. Check route light for Bellreef",
+        "6. Check route light for Desk",
+        "7. Rotate 45°"
+      ],
+      "image": "1f758e2642c81e98431cb2d88c906cd105b7179ddf84df392c8904edafdd63b3"
+    },
+    {
+      "lines": [
+        "Tower",
+        "TURN 5 / 19 TURNS LEFT",
+        "Iva · place",
+        "Skills · signals, soundings, dispatch (clears fog)",
+        "Nearby  Bea",
+        "Quay   /   Passable  ·  Bellreef   /   Passable  ·  Desk   /   Passable  ·  Skill   /   signals  ·  Skill   /   soundings  ·  Skill   /   dispatch",
+        "Iva  /  Revision 3  /  Learn dispatch from Bea"
+      ],
+      "looking": "Check route light for Quay",
+      "choices": [
+        "1. Walk to Quay",
+        "2. Walk to Bellreef",
+        "3. Walk to Desk",
+        "4. Check route light for Bellreef",
+        "5. Check route light for Desk",
+        "6. Rotate 45°"
+      ],
+      "image": "4867445ae843101ac9f603cf682a936a0f19bc69e126c58de3915a77d8b27549"
+    },
+    {
+      "lines": [
+        "Desk",
+        "TURN 5 / 19 TURNS LEFT",
+        "Iva · river",
+        "Skills · signals, soundings",
+        "Water E  /  Keeper E  /  Revision 0",
+        "river   /   Requires dispatch  ·  Skill   /   signals  ·  Skill   /   soundings",
+        "Iva  /  Revision 3  /  Walk to Desk"
+      ],
+      "looking": "Look toward Tower",
+      "choices": [
+        "1. Offer to W · Requires dispatch [disabled]",
+        "2. Turn water to W · Requires dispatch [disabled]",
+        "3. Bea reports yes · Requires dispatch [disabled]",
+        "4. Bea reports no · Requires dispatch [disabled]",
+        "5. Ren reports yes · Requires dispatch [disabled]",
+        "6. Ren reports no · Requires dispatch [disabled]",
+        "7. Walk to Tower",
+        "8. Rotate 45°"
+      ],
+      "image": "288ffbf7f42417a8c94f42aa12294766c0f810099da275a7a562c06f08b77612"
+    }
+  ]
+}

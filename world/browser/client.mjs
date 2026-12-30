@@ -57,7 +57,10 @@ function saves(){
 async function afterStep({action,label}){
   if(['reach','recruit'].includes(action.op)){angle=undefined;pitch=undefined}
   if(action.op==='walk'){angle=undefined;pitch=undefined;mode='eyes'}
-  await draw(label)
+  // Keep the same signal in view across a local lesson. Walking still
+  // chooses a new exit at the destination.
+  const focus=action.op==='learn'&&shown?.world.illustration?shown.view.exit?.to:undefined
+  await draw(label,focus)
 }
 const syncGuide=routeGuide(el,run,()=>w,afterStep,downloadJSON)
 function actions({space,embodiment,time,resident,kind,teachers,exits,local,gas,terrain,actions:rules}){
@@ -241,7 +244,11 @@ async function draw(message,focus){
   show('time','TURN '+world.tick+' / '+world.gas+' TURNS LEFT')
   workshop.sync(world.at)
   show('resident',showCharacter(w.current)+' · '+world.kind)
-  show('skills','Skills · '+(world.skills.join(', ')||'None yet'))
+  // Label a skill's effect only once the resident has acquired it.
+  const definition=w.constitution
+  const clears=world.illustration?.fog===false?definition.presentation?.fog?.until.skill:undefined
+  const skills=world.skills.map(skill=>skill===clears?skill+' (clears fog)':skill)
+  show('skills','Skills · '+(skills.join(', ')||'None yet'))
   const pass=world.recipe?.parts?.[0]==='pass-v1/court'
   const hint=world.at==='Garden'&&world.recipe?.environment?
     (world.skills.includes('greeting')?'Walk to the teahouse.':'Learn the greeting from Ren.'):pass&&(!world.skills.includes('signal')?'Learn the signal from Ren.':
@@ -266,13 +273,17 @@ async function draw(message,focus){
   const status=counts?'Water '+counts[0]+' · Timber exposure '+counts[1]+' · Growth '+counts[2]+' · Wear '+counts[3]+'. ':''
   const care=world.space?.grounds?.map(g=>g.message).join(' · ')
   show('detail',carrying+guide+status+(care?care+'. '+(lesson||world.space.paths.find(p=>p.blocked)?.blocked||hint||''):hint||(world.local.won?'Channel complete':view.detail)))
-  show('captions',view.captions.join('  ·  '))
+  const signal=world.illustration&&view.exit
+  const captions=signal?[signal.to+'   /   '+(signal.blocked??'Passable'),...view.captions]:view.captions
+  show('captions',captions.join('  ·  '))
   show('state',pretty({state:w.current,propagation:w.propagation}))
-  el('focus').replaceChildren(...world.exits.map(({to})=>new Option('Look toward '+to,to)))
+  const direction=signal?'Check route light for ':'Look toward '
+  el('focus').setAttribute('aria-label',signal?'Route light':'Look toward')
+  el('focus').replaceChildren(...world.exits.map(({to})=>new Option(direction+to,to)))
   el('focus').hidden=!view.exit
   if(view.exit)el('focus').value=view.exit.to
   actions(world)
-  syncGuide(w,world,w.revision,w.constitution)
+  syncGuide(w,world,w.revision,definition)
   show('status',ref+'  /  Revision '+w.revision+'  /  '+message)
   el('play').hidden=false
 }

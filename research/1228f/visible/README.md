@@ -8,7 +8,7 @@ F05 made the crossing depend on a lesson. At the same angle with an open exit in
 
 ## Play the crossing
 
-Open the generated Bellwater.html. Iva is at the Quay on turn 1 with signals and 23 gas. Try the Tower. Walk to Bellreef and select **Look toward Tower**. Stay there and learn soundings from Sol. Watch the distant coast come into view and the exit signal change from red to green. Now walk to the Tower.
+Open the generated Bellwater.html. Iva is at the Quay on turn 1 with signals and 23 gas. Try the Tower. Walk to Bellreef and select **Look toward Tower** (now **Check route light for Tower** in [F05C](../consequence/README.md)). Stay there and learn soundings from Sol. Watch the distant coast come into view and the exit signal change from red to green. Now walk to the Tower.
 
 The signal describes the selected exit. Looking back toward the Quay can show green even in fog. The cliff, stairs and lighthouse belong to the destination. The bell and low reef stay put across the lesson.
 
