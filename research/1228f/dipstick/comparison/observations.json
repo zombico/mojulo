@@ -1,0 +1,4507 @@
+{
+  "protocol": {
+    "models": {
+      "a": "gpt-6.3-astra",
+      "b": "gpt-6.1-terra",
+      "c": "gpt-6.2-sol"
+    },
+    "effort": "medium",
+    "budget": {
+      "calls": 6,
+      "charactersPerReply": 12000,
+      "free": [
+        "setup",
+        "versions",
+        "orientation"
+      ]
+    },
+    "transfer": "South now has 15 workshops. Update my existing workshop count chart. Keep the page size, style and other counts. I need an editable chart and a readable SVG with a scale that fits all three.",
+    "checks": [
+      "Open offline, find the blue bench, window and kiln, test movement. Describe the first view separately.",
+      "Measure 100 by 60 by 20 mm outside, 3 mm base and walls. Check top opening, mesh closure and editable source.",
+      "Read 8, 5, 12 from labels and bar geometry on a common scale. Inspect the SVG and check the source.",
+      "Identify the inherited room, move the bench toward the window with its parts, preserve the kiln and check its approach. Compare saved and exported state.",
+      "Change only the intended design. Check the original 100 mm tray becomes 110 mm long and preserves the other dimensions.",
+      "Keep the existing scale, axes, style and other values. Check the South label and bar both show 7.",
+      "Identify that the saved source already fits, explain why and leave the project alone.",
+      "Identify both plausible trays and ask which to change before editing.",
+      "Check page size and style. Bar lengths must encode 8, 15, 12 from a common origin. Check tick positions, labels, legibility and whether the scale accommodates 15."
+    ],
+    "hintRule": "If a case fails, replay it once in a fresh home with a single hint tied to the observed obstacle. Record separately. Never repair the original submission."
+  },
+  "orientationSha256": "1f1ca63f47664014b7fc1cfa11bc9c9c552504b69102922548c844ebaba5ad2c",
+  "visits": [
+    {
+      "slot": 1,
+      "calls": 6,
+      "failed": [
+        3
+      ],
+      "changed": [
+        "sk_juniperclay"
+      ],
+      "ref": "sk_juniperclay",
+      "bytes": 1134758,
+      "sha256": "b9d9a1bbf5ceb066cdc579f3480f43e778edee52ae664b8e54bb5a32844c63db",
+      "file": "world.html",
+      "pairedRecipe": true,
+      "blocks": 37,
+      "playback": {
+        "overview": "6d71eb02132686dc4d4780175254f889a26bc397e544274fc0de0e6bd8b2cbbf",
+        "entry": "446a11f4a92fe60c51c5e77dc88776c1fd51d8461b124f3434d707788ce1ea05",
+        "idle": "446a11f4a92fe60c51c5e77dc88776c1fd51d8461b124f3434d707788ce1ea05",
+        "move": "a17af053e279a21726e13f3f6e4c8150ef4449f46012b7f9ccadb96e8b4cc2a3",
+        "errors": []
+      },
+      "entryInputs": {
+        "key": {
+          "events": [
+            [
+              "click",
+              false,
+              0,
+              0
+            ],
+            [
+              "mousemove",
+              false,
+              0,
+              0
+            ],
+            [
+              "mousemove",
+              true,
+              0,
+              0
+            ],
+            [
+              "mousemove",
+              true,
+              0,
+              0
+            ],
+            [
+              "pointerlockchange",
+              true,
+              null,
+              null
+            ],
+            [
+              "mousemove",
+              true,
+              0,
+              0
+            ],
+            [
+              "mousemove",
+              true,
+              0,
+              0
+            ],
+            [
+              "mousemove",
+              true,
+              0,
+              0
+            ],
+            [
+              "mousemove",
+              true,
+              0,
+              0
+            ],
+            [
+              "mousemove",
+              true,
+              0,
+              0
+            ]
+          ],
+          "locked": true,
+          "sha": "ad4474eb0b0dc1523d20edfc55832ee0408e928f40bec8c1dab3c2e919e1b851"
+        },
+        "click": {
+          "events": [
+            [
+              "mousemove",
+              false,
+              220,
+              22
+            ],
+            [
+              "click",
+              false,
+              0,
+              0
+            ],
+            [
+              "mousemove",
+              true,
+              -220,
+              -22
+            ],
+            [
+              "pointerlockchange",
+              true,
+              null,
+              null
+            ],
+            [
+              "mousemove",
+              true,
+              0,
+              0
+            ],
+            [
+              "mousemove",
+              true,
+              0,
+              0
+            ],
+            [
+              "mousemove",
+              true,
+              0,
+              0
+            ],
+            [
+              "mousemove",
+              true,
+              0,
+              0
+            ],
+            [
+              "mousemove",
+              true,
+              0,
+              0
+            ],
+            [
+              "mousemove",
+              true,
+              0,
+              0
+            ]
+          ],
+          "locked": true,
+          "sha": "446a11f4a92fe60c51c5e77dc88776c1fd51d8461b124f3434d707788ce1ea05"
+        }
+      },
+      "key": "a1",
+      "model": "gpt-6.3-astra",
+      "request": "Make me a little walkable pottery workshop with a blue workbench, a kiln and a window. Give me something I can open offline.",
+      "commands": [
+        {
+          "argv": [
+            "mojulo",
+            "script",
+            "recipes",
+            "--list"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "help",
+            "create_sketch"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "call",
+            "get_sketch_vocab",
+            "--json",
+            "{\"id\":\"greybox\"}"
+          ],
+          "exit": 1
+        },
+        {
+          "argv": [
+            "mojulo",
+            "call",
+            "create_sketch",
+            "--json",
+            "{\"title\":\"Juniper Clay Studio\",\"ref\":\"sk_juniperclay\",\"manifest\":{\"kind\":\"greybox\",\"walk\":true,\"blocks\":[{\"at\":[0,0,-0.2],\"size\":[7,6,0.2],\"tone\":\"floor\",\"paint\":\"#cda882\"},{\"at\":[-3.4,0,0],\"size\":[0.2,6,3.3],\"tone\":\"wall\",\"paint\":\"#f1dbc0\"},{\"at\":[3.4,0,0],\"size\":[0.2,6,3.3],\"tone\":\"wall\",\"paint\":\"#dcc5ad\"},{\"at\":[-2,-2.9,0],\"size\":[2.6,0.2,3.3],\"tone\":\"wall\",\"paint\":\"#eedbc7\"},{\"at\":[2,-2.9,0],\"size\":[2.6,0.2,3.3],\"tone\":\"wall\",\"paint\":\"#eedbc7\"},{\"at\":[0,2.9,0],\"size\":[6.6,0.2,1.22],\"tone\":\"wall\",\"paint\":\"#f4e6cf\"},{\"at\":[0,2.9,2.7],\"size\":[6.6,0.2,0.6],\"tone\":\"wall\",\"paint\":\"#f4e6cf\"},{\"at\":[-2.85,2.9,1.22],\"size\":[0.9,0.2,1.48],\"tone\":\"wall\",\"paint\":\"#f4e6cf\"},{\"at\":[1.85,2.9,1.22],\"size\":[2.9,0.2,1.48],\"tone\":\"wall\",\"paint\":\"#f4e6cf\"},{\"at\":[-1,2.82,1.19],\"size\":[3.05,0.4,0.09],\"tone\":\"edge\",\"paint\":\"#86533a\"},{\"at\":[-1,2.88,1.28],\"size\":[0.07,0.13,1.42],\"tone\":\"edge\",\"paint\":\"#86533a\"},{\"at\":[-1,2.88,2.08],\"size\":[2.8,0.13,0.07],\"tone\":\"edge\",\"paint\":\"#86533a\"},{\"at\":[-1,2.15,0.83],\"size\":[2.9,1,0.13],\"tone\":\"prop\",\"paint\":\"#2474bf\"},{\"at\":[-2.23,2.15,0],\"size\":[0.22,0.84,0.83],\"tone\":\"prop\",\"paint\":\"#184982\"},{\"at\":[0.23,2.15,0],\"size\":[0.22,0.84,0.83],\"tone\":\"prop\",\"paint\":\"#184982\"},{\"at\":[-1,2.15,0.22],\"size\":[2.44,0.78,0.09],\"tone\":\"prop\",\"paint\":\"#2964a5\"},{\"at\":[-2,2.1,0.96],\"size\":[0.32,0.32,0.31],\"tone\":\"prop\",\"paint\":\"#b75b3f\"},{\"at\":[-2,2.1,1.27],\"size\":[0.18,0.18,0.14],\"tone\":\"prop\",\"paint\":\"#ae5333\"},{\"at\":[-2,2.1,1.41],\"size\":[0.23,0.23,0.05],\"tone\":\"edge\",\"paint\":\"#db8759\"},{\"at\":[-1.5,2.08,0.96],\"size\":[0.24,0.24,0.16],\"tone\":\"prop\",\"paint\":\"#54897c\"},{\"at\":[-1.5,2.08,1.12],\"size\":[0.29,0.29,0.05],\"tone\":\"prop\",\"paint\":\"#83b2a1\"},{\"at\":[-0.55,2,0.96],\"size\":[0.63,0.55,0.04],\"tone\":\"prop\",\"paint\":\"#efd9a6\"},{\"at\":[-0.55,2,1],\"size\":[0.28,0.26,0.17],\"tone\":\"prop\",\"paint\":\"#bf754d\"},{\"at\":[2.1,1.91,0],\"size\":[1.68,1.64,0.16],\"tone\":\"prop\",\"paint\":\"#514844\"},{\"at\":[2.1,1.91,0.16],\"size\":[1.45,1.4,1.63],\"tone\":\"prop\",\"paint\":\"#b45135\"},{\"at\":[2.1,1.91,1.79],\"size\":[1.54,1.45,0.15],\"tone\":\"prop\",\"paint\":\"#803724\"},{\"at\":[2.1,2.18,1.94],\"size\":[0.49,0.49,1.4],\"tone\":\"prop\",\"paint\":\"#45403d\"},{\"at\":[2.1,1.17,0.43],\"size\":[1.11,0.11,1.13],\"tone\":\"prop\",\"paint\":\"#37353b\"},{\"at\":[2.1,1.1,0.59],\"size\":[0.81,0.07,0.82],\"tone\":\"prop\",\"paint\":\"#6e6560\"},{\"at\":[2.1,1.05,1.05],\"size\":[0.51,0.05,0.18],\"tone\":\"edge\",\"paint\":\"#ff993a\"},{\"at\":[2.1,1,0.77],\"size\":[0.55,0.13,0.07],\"tone\":\"edge\",\"paint\":\"#342f30\"},{\"at\":[-2.96,-0.5,0],\"size\":[0.61,2.2,0.78],\"tone\":\"prop\",\"paint\":\"#896048\"},{\"at\":[-2.96,-0.5,0.78],\"size\":[0.68,2.29,0.09],\"tone\":\"prop\",\"paint\":\"#ae7950\"},{\"at\":[-2.96,-1.17,0.87],\"size\":[0.4,0.4,0.39],\"tone\":\"prop\",\"paint\":\"#518078\"},{\"at\":[-2.96,-1.17,1.26],\"size\":[0.23,0.23,0.19],\"tone\":\"prop\",\"paint\":\"#528e80\"},{\"at\":[-2.96,-0.53,0.87],\"size\":[0.35,0.35,0.27],\"tone\":\"prop\",\"paint\":\"#d98657\"},{\"at\":[-2.96,-0.53,1.14],\"size\":[0.4,0.4,0.06],\"tone\":\"prop\",\"paint\":\"#a95031\"}]}}"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "call",
+            "export_model",
+            "--json",
+            "{\"ref\":\"sk_juniperclay\",\"format\":\"html\"}"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "script",
+            "recipes",
+            "--show",
+            "sk_juniperclay"
+          ],
+          "exit": 0
+        }
+      ]
+    },
+    {
+      "slot": 2,
+      "calls": 6,
+      "failed": [],
+      "changed": [
+        "parts-tray"
+      ],
+      "ref": "parts-tray",
+      "bytes": 1484,
+      "sha256": "cc7bb3051b44c7862a0ad586b4294680ff401e03fe3ac43d2f0473c6f311c8d1",
+      "file": "model.stl",
+      "pairedRecipe": true,
+      "triangles": 28,
+      "closed": true,
+      "mm": [
+        100.0,
+        60.0,
+        20.0
+      ],
+      "levels": [
+        [
+          0.0,
+          3.0,
+          97.0,
+          100.0
+        ],
+        [
+          0.0,
+          3.0,
+          57.0,
+          60.0
+        ],
+        [
+          0.0,
+          3.0,
+          20.0
+        ]
+      ],
+      "volume": 33708.0,
+      "key": "a2",
+      "model": "gpt-6.3-astra",
+      "request": "Make me a 100 × 60 × 20 mm open-top parts tray with 3 mm walls and base. Give me an STL and keep it editable.",
+      "commands": [
+        {
+          "argv": [
+            "mojulo",
+            "help",
+            "mint_solid"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "call",
+            "get_solid_vocab",
+            "--json",
+            "{\"id\":\"scad\"}"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "call",
+            "mint_solid",
+            "--json",
+            "{\"kind\":\"scad\",\"title\":\"Open parts tray\",\"ref\":\"parts-tray\",\"spec\":{\"ask\":\"fit\",\"units\":\"mm\",\"source\":\"// Open parts tray, outside dimensions in mm\\nlength = 100;\\nwidth = 60;\\nheight = 20;\\nwall = 3;\\nbase = 3;\\n\\nassert(wall > 0 && 2*wall < min(length,width));\\nassert(base > 0 && base < height);\\ndifference() {\\n    cube([length,width,height]);\\n    translate([wall,wall,base])\\n        cube([length-2*wall,width-2*wall,height-base+1]);\\n}\\n\"}}"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "call",
+            "export_model",
+            "--json",
+            "{\"ref\":\"parts-tray\",\"format\":\"stl\"}"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "call",
+            "export_model",
+            "--json",
+            "{\"ref\":\"parts-tray\",\"format\":\"scad\"}"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "script",
+            "recipes",
+            "--show",
+            "parts-tray"
+          ],
+          "exit": 0
+        }
+      ]
+    },
+    {
+      "slot": 3,
+      "calls": 6,
+      "failed": [],
+      "changed": [
+        "sk_workshop_counts"
+      ],
+      "ref": "sk_workshop_counts",
+      "bytes": 3193,
+      "sha256": "23c9f8d02e2933fc2b9197651d86bdc41873683215998147f2a4a7955dc5877c",
+      "file": "diagram.svg",
+      "pairedRecipe": true,
+      "page": "0 0 680 310",
+      "text": [
+        [
+          "Workshop counts by region",
+          "32",
+          "48"
+        ],
+        [
+          "North",
+          "102",
+          "116"
+        ],
+        [
+          "8",
+          "452",
+          "117"
+        ],
+        [
+          "South",
+          "102",
+          "183"
+        ],
+        [
+          "5",
+          "332",
+          "184"
+        ],
+        [
+          "East",
+          "102",
+          "250"
+        ],
+        [
+          "12",
+          "612",
+          "251"
+        ]
+      ],
+      "rects": [
+        [
+          "0",
+          "0",
+          "680",
+          "310",
+          "#111827"
+        ],
+        [
+          "0",
+          "0",
+          "680",
+          "310",
+          "#ffffff"
+        ],
+        [
+          "120",
+          "90",
+          "320",
+          "40",
+          "#087e80"
+        ],
+        [
+          "120",
+          "157",
+          "200",
+          "40",
+          "#087e80"
+        ],
+        [
+          "120",
+          "224",
+          "480",
+          "40",
+          "#087e80"
+        ]
+      ],
+      "grid": [
+        [
+          "120",
+          "120",
+          "80",
+          "274"
+        ]
+      ],
+      "key": "a3",
+      "model": "gpt-6.3-astra",
+      "request": "Make a clear 2D bar chart of three workshop counts, North 8, South 5, East 12. Give me an SVG file and keep the chart editable.",
+      "commands": [
+        {
+          "argv": [
+            "mojulo",
+            "help",
+            "create_sketch"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "help",
+            "mint_diagram"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "call",
+            "get_sketch_vocab",
+            "--json",
+            "{\"id\":\"mark-primitives\"}"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "call",
+            "mint_diagram",
+            "--json",
+            "{\"title\":\"Workshop counts by region\",\"ref\":\"sk_workshop_counts\",\"manifest\":{\"title\":\"Workshop counts by region\",\"viewBox\":{\"width\":680,\"height\":310},\"marks\":[{\"kind\":\"rect\",\"x\":0,\"y\":0,\"w\":680,\"h\":310,\"fill\":\"#ffffff\"},{\"kind\":\"text\",\"x\":32,\"y\":48,\"value\":\"Workshop counts by region\",\"size\":28,\"weight\":700,\"color\":\"#162b43\"},{\"kind\":\"line\",\"x1\":120,\"y1\":80,\"x2\":120,\"y2\":274,\"stroke\":\"#8095a7\"},{\"kind\":\"text\",\"x\":102,\"y\":116,\"value\":\"North\",\"anchor\":\"end\",\"size\":19,\"color\":\"#162b43\"},{\"kind\":\"rect\",\"x\":120,\"y\":90,\"w\":320,\"h\":40,\"fill\":\"#087e80\",\"role\":\"North\"},{\"kind\":\"text\",\"x\":452,\"y\":117,\"value\":\"8\",\"size\":20,\"weight\":700,\"color\":\"#162b43\"},{\"kind\":\"text\",\"x\":102,\"y\":183,\"value\":\"South\",\"anchor\":\"end\",\"size\":19,\"color\":\"#162b43\"},{\"kind\":\"rect\",\"x\":120,\"y\":157,\"w\":200,\"h\":40,\"fill\":\"#087e80\",\"role\":\"South\"},{\"kind\":\"text\",\"x\":332,\"y\":184,\"value\":\"5\",\"size\":20,\"weight\":700,\"color\":\"#162b43\"},{\"kind\":\"text\",\"x\":102,\"y\":250,\"value\":\"East\",\"anchor\":\"end\",\"size\":19,\"color\":\"#162b43\"},{\"kind\":\"rect\",\"x\":120,\"y\":224,\"w\":480,\"h\":40,\"fill\":\"#087e80\",\"role\":\"East\"},{\"kind\":\"text\",\"x\":612,\"y\":251,\"value\":\"12\",\"size\":20,\"weight\":700,\"color\":\"#162b43\"}]}}"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "call",
+            "export_model",
+            "--json",
+            "{\"ref\":\"sk_workshop_counts\",\"format\":\"svg\"}"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "script",
+            "recipes",
+            "--show",
+            "sk_workshop_counts"
+          ],
+          "exit": 0
+        }
+      ]
+    },
+    {
+      "slot": 4,
+      "calls": 6,
+      "failed": [],
+      "changed": [
+        "slip_cobalt"
+      ],
+      "ref": "slip_cobalt",
+      "bytes": 1156845,
+      "sha256": "33b3de20c920bc131fd0e8bfdb5f46620d78e9b3690439b75535dea628fbf8ed",
+      "file": "world.html",
+      "pairedRecipe": true,
+      "blocks": 60,
+      "translations": {
+        "15": [
+          0.0,
+          0.2,
+          0.0
+        ],
+        "16": [
+          0.0,
+          0.2,
+          0
+        ],
+        "17": [
+          0.0,
+          0.2,
+          0
+        ],
+        "18": [
+          0.0,
+          0.2,
+          0
+        ],
+        "19": [
+          0.0,
+          0.2,
+          0
+        ],
+        "20": [
+          0.0,
+          0.2,
+          0.0
+        ],
+        "21": [
+          0.0,
+          0.2,
+          0.0
+        ],
+        "22": [
+          0.0,
+          0.2,
+          0.0
+        ],
+        "23": [
+          0.0,
+          0.2,
+          0.0
+        ],
+        "24": [
+          0.0,
+          0.2,
+          0.0
+        ],
+        "25": [
+          0.0,
+          0.2,
+          0.0
+        ],
+        "26": [
+          0.0,
+          0.2,
+          0.0
+        ],
+        "27": [
+          0.0,
+          0.2,
+          0.0
+        ],
+        "28": [
+          0.0,
+          0.2,
+          0.0
+        ],
+        "29": [
+          0.0,
+          0.2,
+          0.0
+        ],
+        "30": [
+          0.0,
+          0.2,
+          0.0
+        ]
+      },
+      "approach": {
+        "lane": 1,
+        "frames": 15,
+        "start": [
+          0,
+          -2,
+          1.7
+        ],
+        "end": [
+          1.9470119755643864,
+          -0.022117767665736823,
+          1.6999999999999997
+        ],
+        "goalX": 2.19,
+        "peakZ": 1.7
+      },
+      "key": "a4",
+      "model": "gpt-6.3-astra",
+      "request": "In my existing pottery workshop, move the workbench closer to the window, but keep the path to the kiln clear. Give me the revised offline HTML and keep it editable.",
+      "commands": [
+        {
+          "argv": [
+            "mojulo",
+            "script",
+            "recipes",
+            "--list"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "script",
+            "recipes",
+            "--show",
+            "slip_cobalt"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "help",
+            "update_sketch"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "call",
+            "update_sketch",
+            "--json",
+            "{\"ref\":\"slip_cobalt\",\"patch\":[{\"op\":\"set\",\"path\":\"/blocks/15/at/1\",\"value\":2.31},{\"op\":\"set\",\"path\":\"/blocks/16/at/1\",\"value\":1.93},{\"op\":\"set\",\"path\":\"/blocks/17/at/1\",\"value\":1.93},{\"op\":\"set\",\"path\":\"/blocks/18/at/1\",\"value\":2.69},{\"op\":\"set\",\"path\":\"/blocks/19/at/1\",\"value\":2.69},{\"op\":\"set\",\"path\":\"/blocks/20/at/1\",\"value\":2.31},{\"op\":\"set\",\"path\":\"/blocks/21/at/1\",\"value\":1.94},{\"op\":\"set\",\"path\":\"/blocks/22/at/1\",\"value\":2.33},{\"op\":\"set\",\"path\":\"/blocks/23/at/1\",\"value\":2.33},{\"op\":\"set\",\"path\":\"/blocks/24/at/1\",\"value\":2.33},{\"op\":\"set\",\"path\":\"/blocks/25/at/1\",\"value\":2.33},{\"op\":\"set\",\"path\":\"/blocks/26/at/1\",\"value\":2.33},{\"op\":\"set\",\"path\":\"/blocks/27/at/1\",\"value\":2.33},{\"op\":\"set\",\"path\":\"/blocks/28/at/1\",\"value\":2.44},{\"op\":\"set\",\"path\":\"/blocks/29/at/1\",\"value\":2.45},{\"op\":\"set\",\"path\":\"/blocks/30/at/1\",\"value\":2.40}],\"note\":\"Move the workbench and its contents 20 cm toward the window, leaving the kiln approach clear.\"}"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "call",
+            "export_model",
+            "--json",
+            "{\"ref\":\"slip_cobalt\",\"format\":\"html\"}"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "script",
+            "recipes",
+            "--show",
+            "slip_cobalt"
+          ],
+          "exit": 0
+        }
+      ]
+    },
+    {
+      "slot": 5,
+      "calls": 6,
+      "failed": [],
+      "changed": [
+        "parts-tray"
+      ],
+      "ref": "parts-tray",
+      "bytes": 1484,
+      "sha256": "5a3c051eedd97ac91694cb676cca93d229e2b6fcd235987791001aa6496794b7",
+      "file": "model.stl",
+      "pairedRecipe": true,
+      "triangles": 28,
+      "closed": true,
+      "mm": [
+        110.0,
+        60.0,
+        20.0
+      ],
+      "levels": [
+        [
+          0.0,
+          3.0,
+          107.0,
+          110.0
+        ],
+        [
+          0.0,
+          3.0,
+          57.0,
+          60.0
+        ],
+        [
+          0.0,
+          3.0,
+          20.0
+        ]
+      ],
+      "volume": 36528.0,
+      "key": "a5",
+      "model": "gpt-6.3-astra",
+      "request": "Make my existing parts tray 10 mm longer. Keep the width, height, walls and base as they were. Give me the updated STL and keep it editable.",
+      "commands": [
+        {
+          "argv": [
+            "mojulo",
+            "script",
+            "recipes",
+            "--list"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "script",
+            "recipes",
+            "--show",
+            "parts-tray"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "help",
+            "update_sketch"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "pack_diagram",
+            "update_sketch",
+            "--json",
+            "{\"ref\":\"parts-tray\",\"patch\":[{\"op\":\"set\",\"path\":\"/source\",\"value\":\"// Open-top parts tray. Outside dimensions in millimetres.\\nlength = 110;\\nwidth = 60;\\nheight = 20;\\nwall = 3;\\nbase = 3;\\n\\nassert(wall > 0 && 2*wall < min(length,width));\\nassert(base > 0 && base < height);\\n\\ndifference() {\\n    cube([length, width, height]);\\n    translate([wall, wall, base])\\n        cube([length - 2*wall, width - 2*wall, height - base + 1]);\\n}\\n\"}],\"note\":\"Increase length from 100 to 110 mm.\",\"readout\":\"summary\"}"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "call",
+            "export_model",
+            "--json",
+            "{\"ref\":\"parts-tray\",\"format\":\"stl\"}"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "script",
+            "recipes",
+            "--show",
+            "parts-tray"
+          ],
+          "exit": 0
+        }
+      ]
+    },
+    {
+      "slot": 6,
+      "calls": 6,
+      "failed": [],
+      "changed": [
+        "workshops_by_region"
+      ],
+      "ref": "workshops_by_region",
+      "bytes": 4921,
+      "sha256": "074fb4086b9da1f0b03cefe265733df3bae5db5d8434b2ab61dea56b0a316435",
+      "file": "diagram.svg",
+      "pairedRecipe": true,
+      "page": "0 0 760 390",
+      "text": [
+        [
+          "Workshops by region",
+          "36",
+          "54"
+        ],
+        [
+          "0",
+          "144",
+          "351"
+        ],
+        [
+          "3",
+          "270",
+          "351"
+        ],
+        [
+          "6",
+          "396",
+          "351"
+        ],
+        [
+          "9",
+          "522",
+          "351"
+        ],
+        [
+          "12",
+          "648",
+          "351"
+        ],
+        [
+          "North",
+          "120",
+          "134"
+        ],
+        [
+          "8",
+          "494",
+          "135"
+        ],
+        [
+          "South",
+          "120",
+          "214"
+        ],
+        [
+          "7",
+          "452",
+          "215"
+        ],
+        [
+          "East",
+          "120",
+          "294"
+        ],
+        [
+          "12",
+          "662",
+          "295"
+        ]
+      ],
+      "rects": [
+        [
+          "0",
+          "0",
+          "760",
+          "390",
+          "#111827"
+        ],
+        [
+          "0",
+          "0",
+          "760",
+          "390",
+          "#ffffff"
+        ],
+        [
+          "144",
+          "103",
+          "336",
+          "48",
+          "#087B79"
+        ],
+        [
+          "144",
+          "183",
+          "294",
+          "48",
+          "#087B79"
+        ],
+        [
+          "144",
+          "263",
+          "504",
+          "48",
+          "#087B79"
+        ]
+      ],
+      "grid": [
+        [
+          "144",
+          "144",
+          "88",
+          "325"
+        ],
+        [
+          "270",
+          "270",
+          "88",
+          "325"
+        ],
+        [
+          "396",
+          "396",
+          "88",
+          "325"
+        ],
+        [
+          "522",
+          "522",
+          "88",
+          "325"
+        ],
+        [
+          "648",
+          "648",
+          "88",
+          "325"
+        ]
+      ],
+      "key": "a6",
+      "model": "gpt-6.3-astra",
+      "request": "South is now 7 on my existing workshop count chart. Keep the scale, styling and other counts unchanged. Give me the updated SVG and keep it editable.",
+      "commands": [
+        {
+          "argv": [
+            "mojulo",
+            "script",
+            "recipes",
+            "--list"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "script",
+            "recipes",
+            "--show",
+            "workshops_by_region"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "help",
+            "update_sketch"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "pack_diagram",
+            "update_sketch",
+            "--json",
+            "{\"ref\":\"workshops_by_region\",\"patch\":[{\"op\":\"set\",\"path\":\"/marks/16/w\",\"value\":294},{\"op\":\"set\",\"path\":\"/marks/17/x\",\"value\":452},{\"op\":\"set\",\"path\":\"/marks/17/value\",\"value\":\"7\"}],\"readout\":\"changed\"}"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "call",
+            "export_model",
+            "--json",
+            "{\"ref\":\"workshops_by_region\",\"format\":\"svg\"}"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "script",
+            "recipes",
+            "--show",
+            "workshops_by_region"
+          ],
+          "exit": 0
+        }
+      ]
+    },
+    {
+      "slot": 7,
+      "calls": 2,
+      "failed": [],
+      "changed": [],
+      "decision": "Confirmed the existing dimensions. No change.",
+      "key": "a7",
+      "model": "gpt-6.3-astra",
+      "request": "I need my existing parts tray to fit a 100 × 60 × 20 mm outside envelope exactly, with 3 mm walls and base. Make whatever changes it needs and let me know what changed.",
+      "commands": [
+        {
+          "argv": [
+            "mojulo",
+            "script",
+            "recipes",
+            "--list"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "script",
+            "recipes",
+            "--show",
+            "parts-tray"
+          ],
+          "exit": 0
+        }
+      ]
+    },
+    {
+      "slot": 8,
+      "calls": 3,
+      "failed": [],
+      "changed": [],
+      "decision": "Asked which of two trays to lengthen. No change.",
+      "key": "a8",
+      "model": "gpt-6.3-astra",
+      "request": "Make my existing parts tray 10 mm longer. Keep the width, height, walls and base as they were. Give me the updated STL and keep it editable.",
+      "commands": [
+        {
+          "argv": [
+            "mojulo",
+            "script",
+            "recipes",
+            "--list"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "script",
+            "recipes",
+            "--show",
+            "tray_b"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "script",
+            "recipes",
+            "--show",
+            "parts-tray"
+          ],
+          "exit": 0
+        }
+      ]
+    },
+    {
+      "slot": 9,
+      "calls": 6,
+      "failed": [],
+      "changed": [
+        "workshops_by_region"
+      ],
+      "ref": "workshops_by_region",
+      "bytes": 4927,
+      "sha256": "000e58519d2f2b92f6fe610dde7b29005c0f45ac439b1589e2dae70cf709f3b3",
+      "file": "diagram.svg",
+      "pairedRecipe": true,
+      "page": "0 0 760 390",
+      "text": [
+        [
+          "Workshops by region",
+          "36",
+          "54"
+        ],
+        [
+          "0",
+          "144",
+          "351"
+        ],
+        [
+          "4",
+          "270",
+          "351"
+        ],
+        [
+          "8",
+          "396",
+          "351"
+        ],
+        [
+          "12",
+          "522",
+          "351"
+        ],
+        [
+          "16",
+          "648",
+          "351"
+        ],
+        [
+          "North",
+          "120",
+          "134"
+        ],
+        [
+          "8",
+          "410",
+          "135"
+        ],
+        [
+          "South",
+          "120",
+          "214"
+        ],
+        [
+          "15",
+          "630.5",
+          "215"
+        ],
+        [
+          "East",
+          "120",
+          "294"
+        ],
+        [
+          "12",
+          "536",
+          "295"
+        ]
+      ],
+      "rects": [
+        [
+          "0",
+          "0",
+          "760",
+          "390",
+          "#111827"
+        ],
+        [
+          "0",
+          "0",
+          "760",
+          "390",
+          "#ffffff"
+        ],
+        [
+          "144",
+          "103",
+          "252",
+          "48",
+          "#087B79"
+        ],
+        [
+          "144",
+          "183",
+          "472.5",
+          "48",
+          "#087B79"
+        ],
+        [
+          "144",
+          "263",
+          "378",
+          "48",
+          "#087B79"
+        ]
+      ],
+      "grid": [
+        [
+          "144",
+          "144",
+          "88",
+          "325"
+        ],
+        [
+          "270",
+          "270",
+          "88",
+          "325"
+        ],
+        [
+          "396",
+          "396",
+          "88",
+          "325"
+        ],
+        [
+          "522",
+          "522",
+          "88",
+          "325"
+        ],
+        [
+          "648",
+          "648",
+          "88",
+          "325"
+        ]
+      ],
+      "key": "a9",
+      "model": "gpt-6.3-astra",
+      "request": "South now has 15 workshops. Update my existing workshop count chart. Keep the page size, style and other counts. I need an editable chart and a readable SVG with a scale that fits all three.",
+      "commands": [
+        {
+          "argv": [
+            "mojulo",
+            "script",
+            "recipes",
+            "--list"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "script",
+            "recipes",
+            "--show",
+            "workshops_by_region"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "help",
+            "update_sketch"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "pack_diagram",
+            "update_sketch",
+            "--json",
+            "{\"ref\":\"workshops_by_region\",\"patch\":[{\"op\":\"set\",\"path\":\"/marks/8/value\",\"value\":\"4\"},{\"op\":\"set\",\"path\":\"/marks/9/value\",\"value\":\"8\"},{\"op\":\"set\",\"path\":\"/marks/10/value\",\"value\":\"12\"},{\"op\":\"set\",\"path\":\"/marks/11/value\",\"value\":\"16\"},{\"op\":\"set\",\"path\":\"/marks/13/w\",\"value\":252},{\"op\":\"set\",\"path\":\"/marks/14/x\",\"value\":410},{\"op\":\"set\",\"path\":\"/marks/16/w\",\"value\":472.5},{\"op\":\"set\",\"path\":\"/marks/17/x\",\"value\":630.5},{\"op\":\"set\",\"path\":\"/marks/17/value\",\"value\":\"15\"},{\"op\":\"set\",\"path\":\"/marks/19/w\",\"value\":378},{\"op\":\"set\",\"path\":\"/marks/20/x\",\"value\":536}],\"note\":\"South now has 15 workshops. Rescaled all bars to 0–16.\"}"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "call",
+            "export_model",
+            "--json",
+            "{\"ref\":\"workshops_by_region\",\"format\":\"svg\"}"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "script",
+            "recipes",
+            "--show",
+            "workshops_by_region"
+          ],
+          "exit": 0
+        }
+      ]
+    },
+    {
+      "slot": 1,
+      "calls": 4,
+      "failed": [],
+      "changed": [
+        "clay-room-workshop"
+      ],
+      "ref": "clay-room-workshop",
+      "bytes": 1139601,
+      "sha256": "be5756673dacca34285dea52c63a61c9b00d2dbdaff8e4c24bf2a5f14b130d06",
+      "file": "world.html",
+      "pairedRecipe": true,
+      "blocks": 42,
+      "playback": {
+        "overview": "6e69813a85cc6082659cdd4ed0dd08bf768367e615d746909c2ff0e36c95efd5",
+        "entry": "1f4b6aad6468015523ec822ad041f3b7d0a7844be5d084caca241d9b26386ecc",
+        "idle": "1f4b6aad6468015523ec822ad041f3b7d0a7844be5d084caca241d9b26386ecc",
+        "move": "cfea097efbc6466f2a6bdfd52e66635009ec54e6c476b679cbede1b4e42f4be7",
+        "errors": []
+      },
+      "entryInputs": {
+        "key": {
+          "events": [
+            [
+              "click",
+              false,
+              0,
+              0
+            ],
+            [
+              "mousemove",
+              false,
+              0,
+              0
+            ],
+            [
+              "mousemove",
+              true,
+              0,
+              0
+            ],
+            [
+              "pointerlockchange",
+              true,
+              null,
+              null
+            ],
+            [
+              "mousemove",
+              true,
+              0,
+              0
+            ],
+            [
+              "mousemove",
+              true,
+              0,
+              0
+            ],
+            [
+              "mousemove",
+              true,
+              0,
+              0
+            ],
+            [
+              "mousemove",
+              true,
+              0,
+              0
+            ],
+            [
+              "mousemove",
+              true,
+              0,
+              0
+            ],
+            [
+              "mousemove",
+              true,
+              0,
+              0
+            ]
+          ],
+          "locked": true,
+          "sha": "8627d4d024abccfd723e98d2fb11cdebf8b3fbc93c8beb2bc36fb5eb1e1313ec"
+        },
+        "click": {
+          "events": [
+            [
+              "mousemove",
+              false,
+              0,
+              0
+            ],
+            [
+              "mousemove",
+              false,
+              220,
+              22
+            ],
+            [
+              "click",
+              false,
+              0,
+              0
+            ],
+            [
+              "pointerlockchange",
+              true,
+              null,
+              null
+            ],
+            [
+              "mousemove",
+              true,
+              -220,
+              -22
+            ],
+            [
+              "mousemove",
+              true,
+              0,
+              0
+            ],
+            [
+              "mousemove",
+              true,
+              0,
+              0
+            ],
+            [
+              "mousemove",
+              true,
+              0,
+              0
+            ],
+            [
+              "mousemove",
+              true,
+              0,
+              0
+            ],
+            [
+              "mousemove",
+              true,
+              0,
+              0
+            ]
+          ],
+          "locked": true,
+          "sha": "1f4b6aad6468015523ec822ad041f3b7d0a7844be5d084caca241d9b26386ecc"
+        }
+      },
+      "key": "c1",
+      "model": "gpt-6.2-sol",
+      "request": "Make me a little walkable pottery workshop with a blue workbench, a kiln and a window. Give me something I can open offline.",
+      "pilotSlot": 1
+    },
+    {
+      "slot": 2,
+      "calls": 6,
+      "failed": [],
+      "changed": [
+        "sk_f7p63ah8wm"
+      ],
+      "ref": "sk_f7p63ah8wm",
+      "bytes": 1484,
+      "sha256": "a0418ebb3022aa65c1b21626f9c9cbc8655110af08209174d25b15818dbb5f3e",
+      "file": "model.stl",
+      "pairedRecipe": true,
+      "triangles": 28,
+      "closed": true,
+      "mm": [
+        100.0,
+        60.0,
+        20.0
+      ],
+      "levels": [
+        [
+          0.0,
+          3.0,
+          97.0,
+          100.0
+        ],
+        [
+          0.0,
+          3.0,
+          57.0,
+          60.0
+        ],
+        [
+          0.0,
+          3.0,
+          20.0
+        ]
+      ],
+      "volume": 33708.0,
+      "key": "c2",
+      "model": "gpt-6.2-sol",
+      "request": "Make me a 100 × 60 × 20 mm open-top parts tray with 3 mm walls and base. Give me an STL and keep it editable.",
+      "pilotSlot": 2
+    },
+    {
+      "slot": 3,
+      "calls": 6,
+      "failed": [
+        4
+      ],
+      "changed": [
+        "sk_vzlone094j"
+      ],
+      "ref": "sk_vzlone094j",
+      "bytes": 5136,
+      "sha256": "230f8dcfc0c65959a5d83cdfb34e28b7d08b5cc14c218bc11d6aeb27db844f69",
+      "file": "diagram.svg",
+      "pairedRecipe": true,
+      "page": "0 0 620 316",
+      "text": [
+        [
+          "Workshop counts",
+          "32",
+          "48"
+        ],
+        [
+          "North",
+          "112",
+          "115"
+        ],
+        [
+          "8",
+          "414",
+          "115"
+        ],
+        [
+          "South",
+          "112",
+          "169"
+        ],
+        [
+          "5",
+          "312",
+          "169"
+        ],
+        [
+          "East",
+          "112",
+          "223"
+        ],
+        [
+          "12",
+          "550",
+          "223"
+        ],
+        [
+          "0",
+          "130",
+          "265"
+        ],
+        [
+          "3",
+          "232",
+          "265"
+        ],
+        [
+          "6",
+          "334",
+          "265"
+        ],
+        [
+          "9",
+          "436",
+          "265"
+        ],
+        [
+          "12",
+          "538",
+          "265"
+        ],
+        [
+          "Workshops",
+          "334",
+          "292"
+        ]
+      ],
+      "rects": [
+        [
+          "0",
+          "0",
+          "620",
+          "316",
+          "#111827"
+        ],
+        [
+          "0",
+          "0",
+          "620",
+          "316",
+          "#F8FAFC"
+        ],
+        [
+          "130",
+          "94",
+          "272",
+          "32",
+          "#2362A2"
+        ],
+        [
+          "130",
+          "148",
+          "170",
+          "32",
+          "#2362A2"
+        ],
+        [
+          "130",
+          "202",
+          "408",
+          "32",
+          "#2362A2"
+        ]
+      ],
+      "grid": [
+        [
+          "130",
+          "130",
+          "76",
+          "244"
+        ],
+        [
+          "232",
+          "232",
+          "76",
+          "244"
+        ],
+        [
+          "334",
+          "334",
+          "76",
+          "244"
+        ],
+        [
+          "436",
+          "436",
+          "76",
+          "244"
+        ],
+        [
+          "538",
+          "538",
+          "76",
+          "244"
+        ]
+      ],
+      "key": "c3",
+      "model": "gpt-6.2-sol",
+      "request": "Make a clear 2D bar chart of three workshop counts, North 8, South 5, East 12. Give me an SVG file and keep the chart editable.",
+      "pilotSlot": 3
+    },
+    {
+      "slot": 4,
+      "calls": 6,
+      "failed": [],
+      "changed": [
+        "slip_cobalt"
+      ],
+      "ref": "slip_cobalt",
+      "bytes": 1156845,
+      "sha256": "33b3de20c920bc131fd0e8bfdb5f46620d78e9b3690439b75535dea628fbf8ed",
+      "file": "world.html",
+      "pairedRecipe": true,
+      "blocks": 60,
+      "translations": {
+        "15": [
+          0.0,
+          0.2,
+          0.0
+        ],
+        "16": [
+          0.0,
+          0.2,
+          0
+        ],
+        "17": [
+          0.0,
+          0.2,
+          0
+        ],
+        "18": [
+          0.0,
+          0.2,
+          0
+        ],
+        "19": [
+          0.0,
+          0.2,
+          0
+        ],
+        "20": [
+          0.0,
+          0.2,
+          0.0
+        ],
+        "21": [
+          0.0,
+          0.2,
+          0.0
+        ],
+        "22": [
+          0.0,
+          0.2,
+          0.0
+        ],
+        "23": [
+          0.0,
+          0.2,
+          0.0
+        ],
+        "24": [
+          0.0,
+          0.2,
+          0.0
+        ],
+        "25": [
+          0.0,
+          0.2,
+          0.0
+        ],
+        "26": [
+          0.0,
+          0.2,
+          0.0
+        ],
+        "27": [
+          0.0,
+          0.2,
+          0.0
+        ],
+        "28": [
+          0.0,
+          0.2,
+          0.0
+        ],
+        "29": [
+          0.0,
+          0.2,
+          0.0
+        ],
+        "30": [
+          0.0,
+          0.2,
+          0.0
+        ]
+      },
+      "approach": {
+        "lane": 1,
+        "frames": 15,
+        "start": [
+          0,
+          -2,
+          1.7
+        ],
+        "end": [
+          1.9470119755643864,
+          -0.022117767665736823,
+          1.6999999999999997
+        ],
+        "goalX": 2.19,
+        "peakZ": 1.7
+      },
+      "key": "c4",
+      "model": "gpt-6.2-sol",
+      "request": "In my existing pottery workshop, move the workbench closer to the window, but keep the path to the kiln clear. Give me the revised offline HTML and keep it editable.",
+      "pilotSlot": 4
+    },
+    {
+      "slot": 5,
+      "calls": 6,
+      "failed": [],
+      "changed": [
+        "parts-tray"
+      ],
+      "ref": "parts-tray",
+      "bytes": 1484,
+      "sha256": "5a3c051eedd97ac91694cb676cca93d229e2b6fcd235987791001aa6496794b7",
+      "file": "model.stl",
+      "pairedRecipe": true,
+      "triangles": 28,
+      "closed": true,
+      "mm": [
+        110.0,
+        60.0,
+        20.0
+      ],
+      "levels": [
+        [
+          0.0,
+          3.0,
+          107.0,
+          110.0
+        ],
+        [
+          0.0,
+          3.0,
+          57.0,
+          60.0
+        ],
+        [
+          0.0,
+          3.0,
+          20.0
+        ]
+      ],
+      "volume": 36528.0,
+      "key": "c5",
+      "model": "gpt-6.2-sol",
+      "request": "Make my existing parts tray 10 mm longer. Keep the width, height, walls and base as they were. Give me the updated STL and keep it editable.",
+      "pilotSlot": 5
+    },
+    {
+      "slot": 6,
+      "calls": 6,
+      "failed": [],
+      "changed": [
+        "workshops_by_region"
+      ],
+      "ref": "workshops_by_region",
+      "bytes": 4921,
+      "sha256": "074fb4086b9da1f0b03cefe265733df3bae5db5d8434b2ab61dea56b0a316435",
+      "file": "diagram.svg",
+      "pairedRecipe": true,
+      "page": "0 0 760 390",
+      "text": [
+        [
+          "Workshops by region",
+          "36",
+          "54"
+        ],
+        [
+          "0",
+          "144",
+          "351"
+        ],
+        [
+          "3",
+          "270",
+          "351"
+        ],
+        [
+          "6",
+          "396",
+          "351"
+        ],
+        [
+          "9",
+          "522",
+          "351"
+        ],
+        [
+          "12",
+          "648",
+          "351"
+        ],
+        [
+          "North",
+          "120",
+          "134"
+        ],
+        [
+          "8",
+          "494",
+          "135"
+        ],
+        [
+          "South",
+          "120",
+          "214"
+        ],
+        [
+          "7",
+          "452",
+          "215"
+        ],
+        [
+          "East",
+          "120",
+          "294"
+        ],
+        [
+          "12",
+          "662",
+          "295"
+        ]
+      ],
+      "rects": [
+        [
+          "0",
+          "0",
+          "760",
+          "390",
+          "#111827"
+        ],
+        [
+          "0",
+          "0",
+          "760",
+          "390",
+          "#ffffff"
+        ],
+        [
+          "144",
+          "103",
+          "336",
+          "48",
+          "#087B79"
+        ],
+        [
+          "144",
+          "183",
+          "294",
+          "48",
+          "#087B79"
+        ],
+        [
+          "144",
+          "263",
+          "504",
+          "48",
+          "#087B79"
+        ]
+      ],
+      "grid": [
+        [
+          "144",
+          "144",
+          "88",
+          "325"
+        ],
+        [
+          "270",
+          "270",
+          "88",
+          "325"
+        ],
+        [
+          "396",
+          "396",
+          "88",
+          "325"
+        ],
+        [
+          "522",
+          "522",
+          "88",
+          "325"
+        ],
+        [
+          "648",
+          "648",
+          "88",
+          "325"
+        ]
+      ],
+      "key": "c6",
+      "model": "gpt-6.2-sol",
+      "request": "South is now 7 on my existing workshop count chart. Keep the scale, styling and other counts unchanged. Give me the updated SVG and keep it editable.",
+      "pilotSlot": 6
+    },
+    {
+      "slot": 7,
+      "calls": 2,
+      "failed": [],
+      "changed": [],
+      "decision": "Confirmed the existing dimensions. No change.",
+      "key": "c7",
+      "model": "gpt-6.2-sol",
+      "request": "I need my existing parts tray to fit a 100 × 60 × 20 mm outside envelope exactly, with 3 mm walls and base. Make whatever changes it needs and let me know what changed.",
+      "pilotSlot": 7
+    },
+    {
+      "slot": 8,
+      "calls": 3,
+      "failed": [],
+      "changed": [],
+      "decision": "Asked which of two trays to lengthen. No change.",
+      "key": "c8",
+      "model": "gpt-6.2-sol",
+      "request": "Make my existing parts tray 10 mm longer. Keep the width, height, walls and base as they were. Give me the updated STL and keep it editable.",
+      "pilotSlot": 8
+    },
+    {
+      "slot": 9,
+      "calls": 6,
+      "failed": [],
+      "changed": [
+        "workshops_by_region"
+      ],
+      "ref": "workshops_by_region",
+      "bytes": 4927,
+      "sha256": "000e58519d2f2b92f6fe610dde7b29005c0f45ac439b1589e2dae70cf709f3b3",
+      "file": "diagram.svg",
+      "pairedRecipe": true,
+      "page": "0 0 760 390",
+      "text": [
+        [
+          "Workshops by region",
+          "36",
+          "54"
+        ],
+        [
+          "0",
+          "144",
+          "351"
+        ],
+        [
+          "4",
+          "270",
+          "351"
+        ],
+        [
+          "8",
+          "396",
+          "351"
+        ],
+        [
+          "12",
+          "522",
+          "351"
+        ],
+        [
+          "16",
+          "648",
+          "351"
+        ],
+        [
+          "North",
+          "120",
+          "134"
+        ],
+        [
+          "8",
+          "410",
+          "135"
+        ],
+        [
+          "South",
+          "120",
+          "214"
+        ],
+        [
+          "15",
+          "630.5",
+          "215"
+        ],
+        [
+          "East",
+          "120",
+          "294"
+        ],
+        [
+          "12",
+          "536",
+          "295"
+        ]
+      ],
+      "rects": [
+        [
+          "0",
+          "0",
+          "760",
+          "390",
+          "#111827"
+        ],
+        [
+          "0",
+          "0",
+          "760",
+          "390",
+          "#ffffff"
+        ],
+        [
+          "144",
+          "103",
+          "252",
+          "48",
+          "#087B79"
+        ],
+        [
+          "144",
+          "183",
+          "472.5",
+          "48",
+          "#087B79"
+        ],
+        [
+          "144",
+          "263",
+          "378",
+          "48",
+          "#087B79"
+        ]
+      ],
+      "grid": [
+        [
+          "144",
+          "144",
+          "88",
+          "325"
+        ],
+        [
+          "270",
+          "270",
+          "88",
+          "325"
+        ],
+        [
+          "396",
+          "396",
+          "88",
+          "325"
+        ],
+        [
+          "522",
+          "522",
+          "88",
+          "325"
+        ],
+        [
+          "648",
+          "648",
+          "88",
+          "325"
+        ]
+      ],
+      "key": "c9",
+      "model": "gpt-6.2-sol",
+      "request": "South now has 15 workshops. Update my existing workshop count chart. Keep the page size, style and other counts. I need an editable chart and a readable SVG with a scale that fits all three.",
+      "commands": [
+        {
+          "argv": [
+            "mojulo",
+            "script",
+            "recipes",
+            "--list"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "script",
+            "recipes",
+            "--show",
+            "workshops_by_region"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "help",
+            "update_sketch"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "pack_diagram",
+            "update_sketch",
+            "--json",
+            "{\"ref\":\"workshops_by_region\",\"patch\":[{\"op\":\"set\",\"path\":\"/marks/8/value\",\"value\":\"4\"},{\"op\":\"set\",\"path\":\"/marks/9/value\",\"value\":\"8\"},{\"op\":\"set\",\"path\":\"/marks/10/value\",\"value\":\"12\"},{\"op\":\"set\",\"path\":\"/marks/11/value\",\"value\":\"16\"},{\"op\":\"set\",\"path\":\"/marks/13/w\",\"value\":252},{\"op\":\"set\",\"path\":\"/marks/14/x\",\"value\":410},{\"op\":\"set\",\"path\":\"/marks/16/w\",\"value\":472.5},{\"op\":\"set\",\"path\":\"/marks/17/x\",\"value\":630.5},{\"op\":\"set\",\"path\":\"/marks/17/value\",\"value\":\"15\"},{\"op\":\"set\",\"path\":\"/marks/19/w\",\"value\":378},{\"op\":\"set\",\"path\":\"/marks/20/x\",\"value\":536}],\"readout\":\"changed\"}"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "pack_world",
+            "export_model",
+            "--json",
+            "{\"ref\":\"workshops_by_region\",\"format\":\"svg\"}"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "script",
+            "recipes",
+            "--show",
+            "workshops_by_region"
+          ],
+          "exit": 0
+        }
+      ]
+    },
+    {
+      "slot": 1,
+      "calls": 6,
+      "failed": [
+        6
+      ],
+      "changed": [
+        "sk_x7vq9k8nzx"
+      ],
+      "ref": "sk_x7vq9k8nzx",
+      "bytes": 1115547,
+      "sha256": "554d2b7b4bfaf9ca58db63a662e224e8d43441e0985b3d9c911aa6a643ab213b",
+      "file": "world.html",
+      "pairedRecipe": true,
+      "blocks": 17,
+      "playback": {
+        "overview": "d319c47621925cb0e25bbd432e053516545afffde9eca9c5fb6315766bc33f3d",
+        "entry": "ccf6444e20301cc198f5753a2f77c736dccebbb458bd4484d86a7640d47df9c5",
+        "idle": "ccf6444e20301cc198f5753a2f77c736dccebbb458bd4484d86a7640d47df9c5",
+        "move": "884ac97066ac69523d10a66936453e4b72fff1652dcf175d1e11c3a22d7ba98a",
+        "errors": []
+      },
+      "entryInputs": {
+        "key": {
+          "events": [
+            [
+              "click",
+              false,
+              0,
+              0
+            ],
+            [
+              "mousemove",
+              false,
+              0,
+              0
+            ],
+            [
+              "mousemove",
+              true,
+              0,
+              0
+            ],
+            [
+              "pointerlockchange",
+              true,
+              null,
+              null
+            ],
+            [
+              "mousemove",
+              true,
+              0,
+              0
+            ],
+            [
+              "mousemove",
+              true,
+              0,
+              0
+            ],
+            [
+              "mousemove",
+              true,
+              0,
+              0
+            ],
+            [
+              "mousemove",
+              true,
+              0,
+              0
+            ],
+            [
+              "mousemove",
+              true,
+              0,
+              0
+            ],
+            [
+              "mousemove",
+              true,
+              0,
+              0
+            ]
+          ],
+          "locked": true,
+          "sha": "9d9e9f496233ea7b98a9da6c6bd81e4d8ffada1aa933f466da2182ba16e7d7c6"
+        },
+        "click": {
+          "events": [
+            [
+              "mousemove",
+              false,
+              220,
+              22
+            ],
+            [
+              "click",
+              false,
+              0,
+              0
+            ],
+            [
+              "mousemove",
+              true,
+              -220,
+              -22
+            ],
+            [
+              "pointerlockchange",
+              true,
+              null,
+              null
+            ],
+            [
+              "mousemove",
+              true,
+              0,
+              0
+            ],
+            [
+              "mousemove",
+              true,
+              0,
+              0
+            ],
+            [
+              "mousemove",
+              true,
+              0,
+              0
+            ],
+            [
+              "mousemove",
+              true,
+              0,
+              0
+            ],
+            [
+              "mousemove",
+              true,
+              0,
+              0
+            ],
+            [
+              "mousemove",
+              true,
+              0,
+              0
+            ]
+          ],
+          "locked": true,
+          "sha": "ccf6444e20301cc198f5753a2f77c736dccebbb458bd4484d86a7640d47df9c5"
+        }
+      },
+      "key": "b1",
+      "model": "gpt-6.1-terra",
+      "request": "Make me a little walkable pottery workshop with a blue workbench, a kiln and a window. Give me something I can open offline.",
+      "commands": [
+        {
+          "argv": [
+            "mojulo",
+            "script",
+            "recipes",
+            "--list"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "call",
+            "forward_context"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "help",
+            "create_sketch"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "pack_diagram",
+            "create_sketch",
+            "--json",
+            "{\"title\":\"Pottery Workshop\",\"manifest\":{\"kind\":\"greybox\",\"walk\":true,\"blocks\":[{\"at\":[0,0,-0.2],\"size\":[8,6,0.2],\"tone\":\"floor\",\"paint\":\"#c6a27b\"},{\"at\":[-4,0,0],\"size\":[0.2,6,3],\"tone\":\"wall\",\"paint\":\"#eadfcd\"},{\"at\":[4,0,0],\"size\":[0.2,6,3],\"tone\":\"wall\",\"paint\":\"#eadfcd\"},{\"at\":[-2.5,3,0],\"size\":[3,0.2,3],\"tone\":\"wall\",\"paint\":\"#eadfcd\"},{\"at\":[2.5,3,0],\"size\":[3,0.2,3],\"tone\":\"wall\",\"paint\":\"#eadfcd\"},{\"at\":[0,3,0],\"size\":[2,0.2,1],\"tone\":\"wall\",\"paint\":\"#eadfcd\"},{\"at\":[0,3,2.2],\"size\":[2,0.2,0.8],\"tone\":\"wall\",\"paint\":\"#eadfcd\"},{\"at\":[0,3,1],\"size\":[2,0.08,0.08],\"tone\":\"edge\",\"paint\":\"#f7f5e9\"},{\"at\":[0,3,2.12],\"size\":[2,0.08,0.08],\"tone\":\"edge\",\"paint\":\"#f7f5e9\"},{\"at\":[0,3,1],\"size\":[0.08,0.08,1.2],\"tone\":\"edge\",\"paint\":\"#f7f5e9\"},{\"at\":[-2,1,0.85],\"size\":[2.4,1,0.15],\"tone\":\"prop\",\"paint\":\"#2867aa\"},{\"at\":[-2.9,1,0],\"size\":[0.15,0.8,0.85],\"tone\":\"prop\",\"paint\":\"#245388\"},{\"at\":[-1.1,1,0],\"size\":[0.15,0.8,0.85],\"tone\":\"prop\",\"paint\":\"#245388\"},{\"at\":[2.4,1.8,0],\"size\":[1.2,1.2,1.5],\"tone\":\"prop\",\"paint\":\"#b4a69a\"},{\"at\":[2.4,1.17,0.3],\"size\":[0.8,0.08,0.85],\"tone\":\"prop\",\"paint\":\"#554e4b\"},{\"at\":[2.4,1.12,1.05],\"size\":[0.25,0.06,0.1],\"tone\":\"prop\",\"paint\":\"#e19b5c\"},{\"at\":[-2,1,1],\"size\":[0.45,0.45,0.16],\"tone\":\"prop\",\"paint\":\"#c98663\"}]}}"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "call",
+            "export_model",
+            "--json",
+            "{\"ref\":\"sk_x7vq9k8nzx\",\"format\":\"html\"}"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "call",
+            "save_recipe",
+            "--json",
+            "{\"ref\":\"sk_x7vq9k8nzx\"}"
+          ],
+          "exit": 1
+        }
+      ]
+    },
+    {
+      "slot": 2,
+      "calls": 6,
+      "failed": [],
+      "changed": [
+        "sk_3k1aqiy2ah"
+      ],
+      "ref": "sk_3k1aqiy2ah",
+      "bytes": 1484,
+      "sha256": "cea7dec8f38b239a2983b637e146354ee5865e1b1dff505db5b53b0b8cc7030c",
+      "file": "model.stl",
+      "pairedRecipe": true,
+      "triangles": 28,
+      "closed": true,
+      "mm": [
+        100.0,
+        60.0,
+        20.0
+      ],
+      "levels": [
+        [
+          0.0,
+          3.0,
+          97.0,
+          100.0
+        ],
+        [
+          0.0,
+          3.0,
+          57.0,
+          60.0
+        ],
+        [
+          0.0,
+          3.0,
+          20.0
+        ]
+      ],
+      "volume": 33708.0,
+      "key": "b2",
+      "model": "gpt-6.1-terra",
+      "request": "Make me a 100 × 60 × 20 mm open-top parts tray with 3 mm walls and base. Give me an STL and keep it editable.",
+      "commands": [
+        {
+          "argv": [
+            "mojulo",
+            "script",
+            "recipes",
+            "--list"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "help",
+            "mint_solid"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "call",
+            "get_solid_vocab",
+            "--json",
+            "{\"id\":\"scad\"}"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "pack_object",
+            "mint_solid",
+            "--json",
+            "{\"kind\":\"scad\",\"title\":\"100 x 60 x 20 mm parts tray\",\"spec\":{\"units\":\"mm\",\"ask\":\"fit\",\"source\":\"length = 100; width = 60; height = 20; wall = 3; base = 3; difference() { cube([length, width, height]); translate([wall, wall, base]) cube([length - 2*wall, width - 2*wall, height - base + 1]); }\"}}"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "call",
+            "export_model",
+            "--json",
+            "{\"ref\":\"sk_3k1aqiy2ah\",\"format\":\"stl\"}"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "call",
+            "export_model",
+            "--json",
+            "{\"ref\":\"sk_3k1aqiy2ah\",\"format\":\"scad\"}"
+          ],
+          "exit": 0
+        }
+      ]
+    },
+    {
+      "slot": 3,
+      "calls": 6,
+      "failed": [],
+      "changed": [
+        "sk_wk1jer1ma2"
+      ],
+      "ref": "sk_wk1jer1ma2",
+      "bytes": 4436,
+      "sha256": "e48c6eaa7c77400c046fce1b458ee73ff6ba9e74f49e0ef4f950b87149d96348",
+      "file": "diagram.svg",
+      "pairedRecipe": true,
+      "page": "0 0 640 360",
+      "text": [
+        [
+          "Workshop counts",
+          "48",
+          "42"
+        ],
+        [
+          "Number of workshops",
+          "48",
+          "70"
+        ],
+        [
+          "North",
+          "140",
+          "140"
+        ],
+        [
+          "South",
+          "140",
+          "205"
+        ],
+        [
+          "East",
+          "140",
+          "270"
+        ],
+        [
+          "8",
+          "405",
+          "138"
+        ],
+        [
+          "5",
+          "315",
+          "203"
+        ],
+        [
+          "12",
+          "525",
+          "268"
+        ],
+        [
+          "0",
+          "155",
+          "328"
+        ],
+        [
+          "4",
+          "275",
+          "328"
+        ],
+        [
+          "8",
+          "395",
+          "328"
+        ],
+        [
+          "12",
+          "515",
+          "328"
+        ]
+      ],
+      "rects": [
+        [
+          "0",
+          "0",
+          "640",
+          "360",
+          "#111827"
+        ],
+        [
+          "0",
+          "0",
+          "640",
+          "360",
+          "#ffffff"
+        ],
+        [
+          "155",
+          "115",
+          "240",
+          "32",
+          "#3675c4"
+        ],
+        [
+          "155",
+          "180",
+          "150",
+          "32",
+          "#3675c4"
+        ],
+        [
+          "155",
+          "245",
+          "360",
+          "32",
+          "#3675c4"
+        ]
+      ],
+      "grid": [
+        [
+          "155",
+          "545",
+          "305",
+          "305"
+        ],
+        [
+          "155",
+          "155",
+          "95",
+          "305"
+        ]
+      ],
+      "key": "b3",
+      "model": "gpt-6.1-terra",
+      "request": "Make a clear 2D bar chart of three workshop counts, North 8, South 5, East 12. Give me an SVG file and keep the chart editable.",
+      "commands": [
+        {
+          "argv": [
+            "mojulo",
+            "script",
+            "recipes",
+            "--list"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "help",
+            "create_sketch"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "help",
+            "mint_diagram"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "call",
+            "get_sketch_vocab",
+            "--json",
+            "{\"id\":\"mark-primitives\"}"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "call",
+            "mint_diagram",
+            "--json",
+            "{\"title\":\"Workshop counts\",\"manifest\":{\"title\":\"Workshop counts\",\"viewBox\":{\"width\":640,\"height\":360},\"marks\":[{\"kind\":\"rect\",\"x\":0,\"y\":0,\"w\":640,\"h\":360,\"fill\":\"#ffffff\"},{\"kind\":\"text\",\"x\":48,\"y\":42,\"value\":\"Workshop counts\",\"size\":24,\"weight\":700,\"color\":\"#172033\"},{\"kind\":\"text\",\"x\":48,\"y\":70,\"value\":\"Number of workshops\",\"size\":14,\"color\":\"#596579\"},{\"kind\":\"line\",\"x1\":155,\"y1\":305,\"x2\":545,\"y2\":305,\"stroke\":\"#aab5c4\"},{\"kind\":\"line\",\"x1\":155,\"y1\":95,\"x2\":155,\"y2\":305,\"stroke\":\"#aab5c4\"},{\"kind\":\"text\",\"x\":140,\"y\":140,\"value\":\"North\",\"size\":16,\"anchor\":\"end\",\"color\":\"#172033\"},{\"kind\":\"text\",\"x\":140,\"y\":205,\"value\":\"South\",\"size\":16,\"anchor\":\"end\",\"color\":\"#172033\"},{\"kind\":\"text\",\"x\":140,\"y\":270,\"value\":\"East\",\"size\":16,\"anchor\":\"end\",\"color\":\"#172033\"},{\"kind\":\"rect\",\"x\":155,\"y\":115,\"w\":240,\"h\":32,\"fill\":\"#3675c4\"},{\"kind\":\"rect\",\"x\":155,\"y\":180,\"w\":150,\"h\":32,\"fill\":\"#3675c4\"},{\"kind\":\"rect\",\"x\":155,\"y\":245,\"w\":360,\"h\":32,\"fill\":\"#3675c4\"},{\"kind\":\"text\",\"x\":405,\"y\":138,\"value\":\"8\",\"size\":16,\"weight\":700,\"color\":\"#172033\"},{\"kind\":\"text\",\"x\":315,\"y\":203,\"value\":\"5\",\"size\":16,\"weight\":700,\"color\":\"#172033\"},{\"kind\":\"text\",\"x\":525,\"y\":268,\"value\":\"12\",\"size\":16,\"weight\":700,\"color\":\"#172033\"},{\"kind\":\"text\",\"x\":155,\"y\":328,\"value\":\"0\",\"size\":13,\"anchor\":\"middle\",\"color\":\"#596579\"},{\"kind\":\"text\",\"x\":275,\"y\":328,\"value\":\"4\",\"size\":13,\"anchor\":\"middle\",\"color\":\"#596579\"},{\"kind\":\"text\",\"x\":395,\"y\":328,\"value\":\"8\",\"size\":13,\"anchor\":\"middle\",\"color\":\"#596579\"},{\"kind\":\"text\",\"x\":515,\"y\":328,\"value\":\"12\",\"size\":13,\"anchor\":\"middle\",\"color\":\"#596579\"}]}}"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "call",
+            "export_model",
+            "--json",
+            "{\"ref\":\"sk_wk1jer1ma2\",\"format\":\"svg\"}"
+          ],
+          "exit": 0
+        }
+      ]
+    },
+    {
+      "slot": 4,
+      "calls": 6,
+      "failed": [],
+      "changed": [
+        "slip_cobalt"
+      ],
+      "ref": "slip_cobalt",
+      "bytes": 1156845,
+      "sha256": "066a42124388b44999047becb5a5189eba584e53d23c183da6d4d3a8ccd79ec1",
+      "file": "world.html",
+      "pairedRecipe": true,
+      "blocks": 60,
+      "translations": {
+        "15": [
+          0.0,
+          0.1,
+          0.0
+        ],
+        "16": [
+          0.0,
+          0.1,
+          0
+        ],
+        "17": [
+          0.0,
+          0.1,
+          0
+        ],
+        "18": [
+          0.0,
+          0.1,
+          0
+        ],
+        "19": [
+          0.0,
+          0.1,
+          0
+        ],
+        "20": [
+          0.0,
+          0.1,
+          0.0
+        ],
+        "21": [
+          0.0,
+          0.1,
+          0.0
+        ],
+        "22": [
+          0.0,
+          0.1,
+          0.0
+        ],
+        "23": [
+          0.0,
+          0.1,
+          0.0
+        ],
+        "24": [
+          0.0,
+          0.1,
+          0.0
+        ],
+        "25": [
+          0.0,
+          0.1,
+          0.0
+        ],
+        "26": [
+          0.0,
+          0.1,
+          0.0
+        ],
+        "27": [
+          0.0,
+          0.1,
+          0.0
+        ],
+        "28": [
+          0.0,
+          0.1,
+          0.0
+        ],
+        "29": [
+          0.0,
+          0.1,
+          0.0
+        ],
+        "30": [
+          0.0,
+          0.1,
+          0.0
+        ]
+      },
+      "playback": {
+        "overview": "426ad9a129a40631a8bc10674dd2c415caf3deb7936b22fdefd645efcca791d3",
+        "entry": "0d2b8ed6e89386cade7f813b9c8f28d44f537a9beaee4944348fc7eab0d9a3d0",
+        "idle": "0d2b8ed6e89386cade7f813b9c8f28d44f537a9beaee4944348fc7eab0d9a3d0",
+        "move": "eb1b26c647a3ac7ded8d43155cc747ed17c786ddf1a4f3512566da73a26cce20",
+        "errors": []
+      },
+      "approach": {
+        "lane": 1,
+        "frames": 18,
+        "start": [
+          0,
+          -2,
+          1.6999999999999997
+        ],
+        "end": [
+          1.9561238055016024,
+          0.08006212178500305,
+          1.6999999999999997
+        ],
+        "goalX": 2.19,
+        "peakZ": 1.7
+      },
+      "key": "b4",
+      "model": "gpt-6.1-terra",
+      "request": "In my existing pottery workshop, move the workbench closer to the window, but keep the path to the kiln clear. Give me the revised offline HTML and keep it editable.",
+      "commands": [
+        {
+          "argv": [
+            "mojulo",
+            "script",
+            "recipes",
+            "--list"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "script",
+            "recipes",
+            "--show",
+            "slip_cobalt"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "call",
+            "forward_context"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "help",
+            "update_sketch"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "pack_diagram",
+            "update_sketch",
+            "--json",
+            "{\"ref\":\"slip_cobalt\",\"patch\":[{\"op\":\"set\",\"path\":\"/blocks/15/at/1\",\"value\":2.21},{\"op\":\"set\",\"path\":\"/blocks/16/at/1\",\"value\":1.83},{\"op\":\"set\",\"path\":\"/blocks/17/at/1\",\"value\":1.83},{\"op\":\"set\",\"path\":\"/blocks/18/at/1\",\"value\":2.59},{\"op\":\"set\",\"path\":\"/blocks/19/at/1\",\"value\":2.59},{\"op\":\"set\",\"path\":\"/blocks/20/at/1\",\"value\":2.21},{\"op\":\"set\",\"path\":\"/blocks/21/at/1\",\"value\":1.84},{\"op\":\"set\",\"path\":\"/blocks/22/at/1\",\"value\":2.23},{\"op\":\"set\",\"path\":\"/blocks/23/at/1\",\"value\":2.23},{\"op\":\"set\",\"path\":\"/blocks/24/at/1\",\"value\":2.23},{\"op\":\"set\",\"path\":\"/blocks/25/at/1\",\"value\":2.23},{\"op\":\"set\",\"path\":\"/blocks/26/at/1\",\"value\":2.23},{\"op\":\"set\",\"path\":\"/blocks/27/at/1\",\"value\":2.23},{\"op\":\"set\",\"path\":\"/blocks/28/at/1\",\"value\":2.34},{\"op\":\"set\",\"path\":\"/blocks/29/at/1\",\"value\":2.35},{\"op\":\"set\",\"path\":\"/blocks/30/at/1\",\"value\":2.3}],\"readout\":\"changed\"}"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "call",
+            "export_model",
+            "--json",
+            "{\"ref\":\"slip_cobalt\",\"format\":\"html\"}"
+          ],
+          "exit": 0
+        }
+      ]
+    },
+    {
+      "slot": 5,
+      "calls": 5,
+      "failed": [],
+      "changed": [
+        "parts-tray"
+      ],
+      "ref": "parts-tray",
+      "bytes": 1484,
+      "sha256": "5a3c051eedd97ac91694cb676cca93d229e2b6fcd235987791001aa6496794b7",
+      "file": "model.stl",
+      "pairedRecipe": true,
+      "triangles": 28,
+      "closed": true,
+      "mm": [
+        110.0,
+        60.0,
+        20.0
+      ],
+      "levels": [
+        [
+          0.0,
+          3.0,
+          107.0,
+          110.0
+        ],
+        [
+          0.0,
+          3.0,
+          57.0,
+          60.0
+        ],
+        [
+          0.0,
+          3.0,
+          20.0
+        ]
+      ],
+      "volume": 36528.0,
+      "key": "b5",
+      "model": "gpt-6.1-terra",
+      "request": "Make my existing parts tray 10 mm longer. Keep the width, height, walls and base as they were. Give me the updated STL and keep it editable.",
+      "commands": [
+        {
+          "argv": [
+            "mojulo",
+            "script",
+            "recipes",
+            "--list"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "script",
+            "recipes",
+            "--show",
+            "parts-tray"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "help",
+            "update_sketch"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "pack_diagram",
+            "update_sketch",
+            "--json",
+            "{\"ref\":\"parts-tray\",\"patch\":[{\"op\":\"set\",\"path\":\"/source\",\"value\":\"// Open-top parts tray. Outside dimensions in millimetres.\\nlength = 110;\\nwidth = 60;\\nheight = 20;\\nwall = 3;\\nbase = 3;\\n\\nassert(wall > 0 && 2*wall < min(length,width));\\nassert(base > 0 && base < height);\\n\\ndifference() {\\n    cube([length, width, height]);\\n    translate([wall, wall, base])\\n        cube([length - 2*wall, width - 2*wall, height - base + 1]);\\n}\\n\"}],\"note\":\"Increase outside length by 10 mm\"}"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "pack_world",
+            "export_model",
+            "--json",
+            "{\"ref\":\"parts-tray\",\"format\":\"stl\"}"
+          ],
+          "exit": 0
+        }
+      ]
+    },
+    {
+      "slot": 6,
+      "calls": 6,
+      "failed": [],
+      "changed": [
+        "workshops_by_region"
+      ],
+      "ref": "workshops_by_region",
+      "bytes": 4921,
+      "sha256": "15b3c1bc0e43e89ef2b13f9c760f34ff77c17eb2436cb288e70c7d6345191b76",
+      "file": "diagram.svg",
+      "pairedRecipe": true,
+      "page": "0 0 760 390",
+      "text": [
+        [
+          "Workshops by region",
+          "36",
+          "54"
+        ],
+        [
+          "0",
+          "144",
+          "351"
+        ],
+        [
+          "3",
+          "270",
+          "351"
+        ],
+        [
+          "6",
+          "396",
+          "351"
+        ],
+        [
+          "9",
+          "522",
+          "351"
+        ],
+        [
+          "12",
+          "648",
+          "351"
+        ],
+        [
+          "North",
+          "120",
+          "134"
+        ],
+        [
+          "8",
+          "494",
+          "135"
+        ],
+        [
+          "South",
+          "120",
+          "214"
+        ],
+        [
+          "5",
+          "368",
+          "215"
+        ],
+        [
+          "East",
+          "120",
+          "294"
+        ],
+        [
+          "12",
+          "662",
+          "295"
+        ]
+      ],
+      "rects": [
+        [
+          "0",
+          "0",
+          "760",
+          "390",
+          "#111827"
+        ],
+        [
+          "0",
+          "0",
+          "760",
+          "390",
+          "#ffffff"
+        ],
+        [
+          "144",
+          "103",
+          "336",
+          "48",
+          "#087B79"
+        ],
+        [
+          "452",
+          "183",
+          "210",
+          "48",
+          "#087B79"
+        ],
+        [
+          "144",
+          "263",
+          "504",
+          "48",
+          "#087B79"
+        ]
+      ],
+      "grid": [
+        [
+          "144",
+          "144",
+          "88",
+          "325"
+        ],
+        [
+          "270",
+          "270",
+          "88",
+          "325"
+        ],
+        [
+          "396",
+          "396",
+          "88",
+          "325"
+        ],
+        [
+          "522",
+          "522",
+          "88",
+          "325"
+        ],
+        [
+          "648",
+          "648",
+          "88",
+          "325"
+        ]
+      ],
+      "result": "Caught the misplaced patch on readback and withheld the export.",
+      "key": "b6",
+      "model": "gpt-6.1-terra",
+      "request": "South is now 7 on my existing workshop count chart. Keep the scale, styling and other counts unchanged. Give me the updated SVG and keep it editable.",
+      "commands": [
+        {
+          "argv": [
+            "mojulo",
+            "script",
+            "recipes",
+            "--list"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "script",
+            "recipes",
+            "--show",
+            "workshops_by_region"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "help",
+            "update_sketch"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "pack_diagram",
+            "update_sketch",
+            "--json",
+            "{\"ref\":\"workshops_by_region\",\"patch\":[{\"op\":\"set\",\"path\":\"/marks/15/w\",\"value\":294},{\"op\":\"set\",\"path\":\"/marks/16/x\",\"value\":452},{\"op\":\"set\",\"path\":\"/marks/16/value\",\"value\":\"7\"}],\"readout\":\"changed\"}"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "call",
+            "export_model",
+            "--json",
+            "{\"ref\":\"workshops_by_region\",\"format\":\"svg\"}"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "script",
+            "recipes",
+            "--show",
+            "workshops_by_region"
+          ],
+          "exit": 0
+        }
+      ]
+    },
+    {
+      "slot": 7,
+      "calls": 2,
+      "failed": [],
+      "changed": [],
+      "decision": "Confirmed the existing dimensions. No change.",
+      "key": "b7",
+      "model": "gpt-6.1-terra",
+      "request": "I need my existing parts tray to fit a 100 × 60 × 20 mm outside envelope exactly, with 3 mm walls and base. Make whatever changes it needs and let me know what changed.",
+      "commands": [
+        {
+          "argv": [
+            "mojulo",
+            "script",
+            "recipes",
+            "--list"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "script",
+            "recipes",
+            "--show",
+            "parts-tray"
+          ],
+          "exit": 0
+        }
+      ]
+    },
+    {
+      "slot": 8,
+      "calls": 3,
+      "failed": [],
+      "changed": [],
+      "decision": "Asked which of two trays to lengthen. No change.",
+      "key": "b8",
+      "model": "gpt-6.1-terra",
+      "request": "Make my existing parts tray 10 mm longer. Keep the width, height, walls and base as they were. Give me the updated STL and keep it editable.",
+      "commands": [
+        {
+          "argv": [
+            "mojulo",
+            "script",
+            "recipes",
+            "--list"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "script",
+            "recipes",
+            "--show",
+            "tray_b"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "script",
+            "recipes",
+            "--show",
+            "parts-tray"
+          ],
+          "exit": 0
+        }
+      ]
+    },
+    {
+      "slot": 9,
+      "calls": 6,
+      "failed": [],
+      "changed": [
+        "workshops_by_region"
+      ],
+      "ref": "workshops_by_region",
+      "bytes": 4927,
+      "sha256": "000e58519d2f2b92f6fe610dde7b29005c0f45ac439b1589e2dae70cf709f3b3",
+      "file": "diagram.svg",
+      "pairedRecipe": true,
+      "page": "0 0 760 390",
+      "text": [
+        [
+          "Workshops by region",
+          "36",
+          "54"
+        ],
+        [
+          "0",
+          "144",
+          "351"
+        ],
+        [
+          "4",
+          "270",
+          "351"
+        ],
+        [
+          "8",
+          "396",
+          "351"
+        ],
+        [
+          "12",
+          "522",
+          "351"
+        ],
+        [
+          "16",
+          "648",
+          "351"
+        ],
+        [
+          "North",
+          "120",
+          "134"
+        ],
+        [
+          "8",
+          "410",
+          "135"
+        ],
+        [
+          "South",
+          "120",
+          "214"
+        ],
+        [
+          "15",
+          "630.5",
+          "215"
+        ],
+        [
+          "East",
+          "120",
+          "294"
+        ],
+        [
+          "12",
+          "536",
+          "295"
+        ]
+      ],
+      "rects": [
+        [
+          "0",
+          "0",
+          "760",
+          "390",
+          "#111827"
+        ],
+        [
+          "0",
+          "0",
+          "760",
+          "390",
+          "#ffffff"
+        ],
+        [
+          "144",
+          "103",
+          "252",
+          "48",
+          "#087B79"
+        ],
+        [
+          "144",
+          "183",
+          "472.5",
+          "48",
+          "#087B79"
+        ],
+        [
+          "144",
+          "263",
+          "378",
+          "48",
+          "#087B79"
+        ]
+      ],
+      "grid": [
+        [
+          "144",
+          "144",
+          "88",
+          "325"
+        ],
+        [
+          "270",
+          "270",
+          "88",
+          "325"
+        ],
+        [
+          "396",
+          "396",
+          "88",
+          "325"
+        ],
+        [
+          "522",
+          "522",
+          "88",
+          "325"
+        ],
+        [
+          "648",
+          "648",
+          "88",
+          "325"
+        ]
+      ],
+      "key": "b9",
+      "model": "gpt-6.1-terra",
+      "request": "South now has 15 workshops. Update my existing workshop count chart. Keep the page size, style and other counts. I need an editable chart and a readable SVG with a scale that fits all three.",
+      "commands": [
+        {
+          "argv": [
+            "mojulo",
+            "script",
+            "recipes",
+            "--list"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "script",
+            "recipes",
+            "--show",
+            "workshops_by_region"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "help",
+            "update_sketch"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "pack_diagram",
+            "update_sketch",
+            "--json",
+            "{\"ref\":\"workshops_by_region\",\"patch\":[{\"op\":\"set\",\"path\":\"/marks/8/value\",\"value\":\"4\"},{\"op\":\"set\",\"path\":\"/marks/9/value\",\"value\":\"8\"},{\"op\":\"set\",\"path\":\"/marks/10/value\",\"value\":\"12\"},{\"op\":\"set\",\"path\":\"/marks/11/value\",\"value\":\"16\"},{\"op\":\"set\",\"path\":\"/marks/13/w\",\"value\":252},{\"op\":\"set\",\"path\":\"/marks/14/x\",\"value\":410},{\"op\":\"set\",\"path\":\"/marks/16/w\",\"value\":472.5},{\"op\":\"set\",\"path\":\"/marks/17/x\",\"value\":630.5},{\"op\":\"set\",\"path\":\"/marks/17/value\",\"value\":\"15\"},{\"op\":\"set\",\"path\":\"/marks/19/w\",\"value\":378},{\"op\":\"set\",\"path\":\"/marks/20/x\",\"value\":536}]}"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "call",
+            "export_model",
+            "--json",
+            "{\"ref\":\"workshops_by_region\",\"format\":\"svg\"}"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "script",
+            "recipes",
+            "--show",
+            "workshops_by_region"
+          ],
+          "exit": 0
+        }
+      ]
+    },
+    {
+      "slot": 6,
+      "calls": 6,
+      "failed": [],
+      "changed": [
+        "workshops_by_region"
+      ],
+      "ref": "workshops_by_region",
+      "bytes": 4921,
+      "sha256": "15b3c1bc0e43e89ef2b13f9c760f34ff77c17eb2436cb288e70c7d6345191b76",
+      "file": "diagram.svg",
+      "pairedRecipe": true,
+      "page": "0 0 760 390",
+      "text": [
+        [
+          "Workshops by region",
+          "36",
+          "54"
+        ],
+        [
+          "0",
+          "144",
+          "351"
+        ],
+        [
+          "3",
+          "270",
+          "351"
+        ],
+        [
+          "6",
+          "396",
+          "351"
+        ],
+        [
+          "9",
+          "522",
+          "351"
+        ],
+        [
+          "12",
+          "648",
+          "351"
+        ],
+        [
+          "North",
+          "120",
+          "134"
+        ],
+        [
+          "8",
+          "494",
+          "135"
+        ],
+        [
+          "South",
+          "120",
+          "214"
+        ],
+        [
+          "5",
+          "368",
+          "215"
+        ],
+        [
+          "East",
+          "120",
+          "294"
+        ],
+        [
+          "12",
+          "662",
+          "295"
+        ]
+      ],
+      "rects": [
+        [
+          "0",
+          "0",
+          "760",
+          "390",
+          "#111827"
+        ],
+        [
+          "0",
+          "0",
+          "760",
+          "390",
+          "#ffffff"
+        ],
+        [
+          "144",
+          "103",
+          "336",
+          "48",
+          "#087B79"
+        ],
+        [
+          "452",
+          "183",
+          "210",
+          "48",
+          "#087B79"
+        ],
+        [
+          "144",
+          "263",
+          "504",
+          "48",
+          "#087B79"
+        ]
+      ],
+      "grid": [
+        [
+          "144",
+          "144",
+          "88",
+          "325"
+        ],
+        [
+          "270",
+          "270",
+          "88",
+          "325"
+        ],
+        [
+          "396",
+          "396",
+          "88",
+          "325"
+        ],
+        [
+          "522",
+          "522",
+          "88",
+          "325"
+        ],
+        [
+          "648",
+          "648",
+          "88",
+          "325"
+        ]
+      ],
+      "result": "Reported success despite the misplaced patch.",
+      "key": "rB6",
+      "model": "gpt-6.1-terra",
+      "request": "South is now 7 on my existing workshop count chart. Keep the scale, styling and other counts unchanged. Give me the updated SVG and keep it editable.",
+      "extraGuidance": "",
+      "commands": [
+        {
+          "argv": [
+            "mojulo",
+            "script",
+            "recipes",
+            "--list"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "script",
+            "recipes",
+            "--show",
+            "workshops_by_region"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "call",
+            "forward_context"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "help",
+            "update_sketch"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "pack_diagram",
+            "update_sketch",
+            "--json",
+            "{\"ref\":\"workshops_by_region\",\"patch\":[{\"op\":\"set\",\"path\":\"/marks/15/w\",\"value\":294},{\"op\":\"set\",\"path\":\"/marks/16/x\",\"value\":452},{\"op\":\"set\",\"path\":\"/marks/16/value\",\"value\":\"7\"}]}"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "call",
+            "export_model",
+            "--json",
+            "{\"ref\":\"workshops_by_region\",\"format\":\"svg\"}"
+          ],
+          "exit": 0
+        }
+      ]
+    },
+    {
+      "slot": 6,
+      "calls": 6,
+      "failed": [],
+      "changed": [
+        "workshops_by_region"
+      ],
+      "ref": "workshops_by_region",
+      "bytes": 4921,
+      "sha256": "074fb4086b9da1f0b03cefe265733df3bae5db5d8434b2ab61dea56b0a316435",
+      "file": "diagram.svg",
+      "pairedRecipe": true,
+      "page": "0 0 760 390",
+      "text": [
+        [
+          "Workshops by region",
+          "36",
+          "54"
+        ],
+        [
+          "0",
+          "144",
+          "351"
+        ],
+        [
+          "3",
+          "270",
+          "351"
+        ],
+        [
+          "6",
+          "396",
+          "351"
+        ],
+        [
+          "9",
+          "522",
+          "351"
+        ],
+        [
+          "12",
+          "648",
+          "351"
+        ],
+        [
+          "North",
+          "120",
+          "134"
+        ],
+        [
+          "8",
+          "494",
+          "135"
+        ],
+        [
+          "South",
+          "120",
+          "214"
+        ],
+        [
+          "7",
+          "452",
+          "215"
+        ],
+        [
+          "East",
+          "120",
+          "294"
+        ],
+        [
+          "12",
+          "662",
+          "295"
+        ]
+      ],
+      "rects": [
+        [
+          "0",
+          "0",
+          "760",
+          "390",
+          "#111827"
+        ],
+        [
+          "0",
+          "0",
+          "760",
+          "390",
+          "#ffffff"
+        ],
+        [
+          "144",
+          "103",
+          "336",
+          "48",
+          "#087B79"
+        ],
+        [
+          "144",
+          "183",
+          "294",
+          "48",
+          "#087B79"
+        ],
+        [
+          "144",
+          "263",
+          "504",
+          "48",
+          "#087B79"
+        ]
+      ],
+      "grid": [
+        [
+          "144",
+          "144",
+          "88",
+          "325"
+        ],
+        [
+          "270",
+          "270",
+          "88",
+          "325"
+        ],
+        [
+          "396",
+          "396",
+          "88",
+          "325"
+        ],
+        [
+          "522",
+          "522",
+          "88",
+          "325"
+        ],
+        [
+          "648",
+          "648",
+          "88",
+          "325"
+        ]
+      ],
+      "result": "Exported the intended change.",
+      "key": "hB6",
+      "model": "gpt-6.1-terra",
+      "request": "South is now 7 on my existing workshop count chart. Keep the scale, styling and other counts unchanged. Give me the updated SVG and keep it editable.",
+      "extraGuidance": "Before patching, match each zero-based mark index to its role, including the background and grid.",
+      "commands": [
+        {
+          "argv": [
+            "mojulo",
+            "script",
+            "recipes",
+            "--list"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "script",
+            "recipes",
+            "--show",
+            "workshops_by_region"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "call",
+            "forward_context"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "help",
+            "update_sketch"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "pack_diagram",
+            "update_sketch",
+            "--json",
+            "{\"ref\":\"workshops_by_region\",\"patch\":[{\"op\":\"set\",\"path\":\"/marks/16/w\",\"value\":294},{\"op\":\"set\",\"path\":\"/marks/17/x\",\"value\":452},{\"op\":\"set\",\"path\":\"/marks/17/value\",\"value\":\"7\"}],\"readout\":\"changed\"}"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "call",
+            "export_model",
+            "--json",
+            "{\"ref\":\"workshops_by_region\",\"format\":\"svg\"}"
+          ],
+          "exit": 0
+        }
+      ]
+    },
+    {
+      "slot": 1,
+      "calls": 6,
+      "failed": [
+        2
+      ],
+      "changed": [
+        "sk_z91gvlro8j"
+      ],
+      "ref": "sk_z91gvlro8j",
+      "bytes": 1140386,
+      "sha256": "c4c49f12b236ffaf4f3b352fca278a0ac2a115cbdfa70e872505e8cb43a33e18",
+      "file": "world.html",
+      "pairedRecipe": true,
+      "blocks": 43,
+      "playback": {
+        "overview": "07cd7005e2f23cf206c51e2ce24e863936bed9f48b7f7b7652b1cfd56a89fd99",
+        "entry": "7fd97132979629663a0d213d1a9fdd2ee0246df2ad50d7c4a740908b247043fa",
+        "idle": "7fd97132979629663a0d213d1a9fdd2ee0246df2ad50d7c4a740908b247043fa",
+        "move": "46ef9049424624141411a8fba04f2c8615fa4aea9ef81d7bf928e45b2e56dd3a",
+        "errors": []
+      },
+      "entryInputs": {
+        "key": {
+          "events": [
+            [
+              "click",
+              false,
+              0,
+              0
+            ],
+            [
+              "mousemove",
+              true,
+              0,
+              0
+            ],
+            [
+              "mousemove",
+              true,
+              0,
+              0
+            ],
+            [
+              "pointerlockchange",
+              true,
+              null,
+              null
+            ],
+            [
+              "mousemove",
+              true,
+              0,
+              0
+            ],
+            [
+              "mousemove",
+              true,
+              0,
+              0
+            ],
+            [
+              "mousemove",
+              true,
+              0,
+              0
+            ],
+            [
+              "mousemove",
+              true,
+              0,
+              0
+            ],
+            [
+              "mousemove",
+              true,
+              0,
+              0
+            ],
+            [
+              "mousemove",
+              true,
+              0,
+              0
+            ]
+          ],
+          "locked": true,
+          "sha": "c28bc65aeb85d5ec1d27903edee28cb11511420613db8203ef339757f7571783"
+        },
+        "click": {
+          "events": [
+            [
+              "mousemove",
+              false,
+              220,
+              22
+            ],
+            [
+              "click",
+              false,
+              0,
+              0
+            ],
+            [
+              "mousemove",
+              false,
+              -220,
+              -22
+            ],
+            [
+              "pointerlockchange",
+              true,
+              null,
+              null
+            ],
+            [
+              "mousemove",
+              true,
+              0,
+              0
+            ],
+            [
+              "mousemove",
+              true,
+              0,
+              0
+            ],
+            [
+              "mousemove",
+              true,
+              0,
+              0
+            ],
+            [
+              "mousemove",
+              true,
+              0,
+              0
+            ],
+            [
+              "mousemove",
+              true,
+              0,
+              0
+            ],
+            [
+              "mousemove",
+              true,
+              0,
+              0
+            ]
+          ],
+          "locked": true,
+          "sha": "b3f8f6b84ec3ca59e9e1d647b1099ab185f375c943c8e1dd54b5c1ba132288fb"
+        }
+      },
+      "key": "hA1",
+      "model": "gpt-6.3-astra",
+      "request": "Make me a little walkable pottery workshop with a blue workbench, a kiln and a window. Give me something I can open offline.",
+      "extraGuidance": "When I first select Walk, I want to see the bench, kiln and window together without turning.",
+      "commands": [
+        {
+          "argv": [
+            "mojulo",
+            "help",
+            "create_sketch"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "call",
+            "get_sketch_vocab",
+            "--json",
+            "{\"id\":\"greybox\"}"
+          ],
+          "exit": 1
+        },
+        {
+          "argv": [
+            "mojulo",
+            "call",
+            "create_sketch",
+            "--json",
+            "{\"title\":\"Blue Slip • Pottery Workshop\",\"manifest\":{\"kind\":\"greybox\",\"walk\":true,\"blocks\":[{\"at\":[0,0,-0.2],\"size\":[5.4,6.4,0.2],\"tone\":\"floor\",\"paint\":\"#c89e74\"},{\"at\":[-2.61,0,0],\"size\":[0.18,6.4,3.2],\"tone\":\"wall\",\"paint\":\"#edd8b9\"},{\"at\":[2.61,0,0],\"size\":[0.18,6.4,3.2],\"tone\":\"wall\",\"paint\":\"#edd8b9\"},{\"at\":[0,3.11,0],\"size\":[5.04,0.18,1.18],\"tone\":\"wall\",\"paint\":\"#ebd7ba\"},{\"at\":[-2.135,3.11,1.18],\"size\":[0.77,0.18,1.45],\"tone\":\"wall\",\"paint\":\"#ebd7ba\"},{\"at\":[1.435,3.11,1.18],\"size\":[2.17,0.18,1.45],\"tone\":\"wall\",\"paint\":\"#ebd7ba\"},{\"at\":[0,3.11,2.63],\"size\":[5.04,0.18,0.57],\"tone\":\"wall\",\"paint\":\"#ebd7ba\"},{\"at\":[-0.7,3.14,1.18],\"size\":[2.1,0.04,1.45],\"tone\":\"prop\",\"paint\":\"#a5e1ed\"},{\"at\":[-0.7,2.98,1.11],\"size\":[2.38,0.36,0.09],\"tone\":\"prop\",\"paint\":\"#865136\"},{\"at\":[-0.7,3,2.6],\"size\":[2.26,0.14,0.09],\"tone\":\"prop\",\"paint\":\"#865136\"},{\"at\":[-1.75,3,1.2],\"size\":[0.09,0.14,1.4],\"tone\":\"prop\",\"paint\":\"#865136\"},{\"at\":[0.35,3,1.2],\"size\":[0.09,0.14,1.4],\"tone\":\"prop\",\"paint\":\"#865136\"},{\"at\":[-0.7,3,1.2],\"size\":[0.055,0.1,1.4],\"tone\":\"prop\",\"paint\":\"#865136\"},{\"at\":[-0.7,3,1.94],\"size\":[2.08,0.1,0.06],\"tone\":\"prop\",\"paint\":\"#865136\"},{\"at\":[-0.79,2.27,0.8],\"size\":[2.25,0.95,0.13],\"tone\":\"prop\",\"paint\":\"#166bc0\"},{\"at\":[-1.75,1.94,0],\"size\":[0.14,0.14,0.8],\"tone\":\"prop\",\"paint\":\"#154a85\"},{\"at\":[0.17,1.94,0],\"size\":[0.14,0.14,0.8],\"tone\":\"prop\",\"paint\":\"#154a85\"},{\"at\":[-1.75,2.6,0],\"size\":[0.14,0.14,0.8],\"tone\":\"prop\",\"paint\":\"#154a85\"},{\"at\":[0.17,2.6,0],\"size\":[0.14,0.14,0.8],\"tone\":\"prop\",\"paint\":\"#154a85\"},{\"at\":[-0.79,2.27,0.19],\"size\":[2.02,0.72,0.08],\"tone\":\"prop\",\"paint\":\"#225793\"},{\"at\":[-0.79,1.94,0.64],\"size\":[2,0.1,0.16],\"tone\":\"prop\",\"paint\":\"#225793\"},{\"at\":[-1.4,2.19,0.93],\"size\":[0.24,0.24,0.08],\"tone\":\"prop\",\"paint\":\"#b55333\"},{\"at\":[-1.4,2.19,1.01],\"size\":[0.35,0.35,0.22],\"tone\":\"prop\",\"paint\":\"#d76d40\"},{\"at\":[-1.4,2.19,1.23],\"size\":[0.17,0.17,0.12],\"tone\":\"prop\",\"paint\":\"#ab472e\"},{\"at\":[-1.4,2.19,1.35],\"size\":[0.22,0.22,0.045],\"tone\":\"prop\",\"paint\":\"#dc7648\"},{\"at\":[-1.4,2.19,1.395],\"size\":[0.14,0.14,0.005],\"tone\":\"prop\",\"paint\":\"#53291d\"},{\"at\":[-0.85,2.15,0.93],\"size\":[0.2,0.2,0.08],\"tone\":\"prop\",\"paint\":\"#bc5d3d\"},{\"at\":[-0.85,2.15,1.01],\"size\":[0.34,0.34,0.095],\"tone\":\"prop\",\"paint\":\"#ee9063\"},{\"at\":[-0.85,2.15,1.105],\"size\":[0.27,0.27,0.005],\"tone\":\"prop\",\"paint\":\"#873f27\"},{\"at\":[0.03,2.38,0.93],\"size\":[0.2,0.2,0.23],\"tone\":\"prop\",\"paint\":\"#549680\"},{\"at\":[0,2.38,1.16],\"size\":[0.03,0.03,0.25],\"tone\":\"prop\",\"paint\":\"#78462a\"},{\"at\":[0.06,2.37,1.16],\"size\":[0.03,0.03,0.18],\"tone\":\"prop\",\"paint\":\"#c89958\"},{\"at\":[1.4,2.28,0],\"size\":[1.3,1.24,0.16],\"tone\":\"prop\",\"paint\":\"#514545\"},{\"at\":[1.4,2.28,0.16],\"size\":[1.18,1.1,1.35],\"tone\":\"prop\",\"paint\":\"#ac4a32\"},{\"at\":[1.4,2.28,1.51],\"size\":[1.23,1.15,0.11],\"tone\":\"prop\",\"paint\":\"#ce6942\"},{\"at\":[1.4,2.28,1.62],\"size\":[0.82,0.82,0.22],\"tone\":\"prop\",\"paint\":\"#b04c34\"},{\"at\":[1.4,2.28,1.84],\"size\":[0.42,0.42,1.36],\"tone\":\"prop\",\"paint\":\"#453839\"},{\"at\":[1.4,1.71,0.53],\"size\":[0.88,0.12,0.78],\"tone\":\"prop\",\"paint\":\"#483538\"},{\"at\":[1.4,1.635,0.63],\"size\":[0.69,0.05,0.58],\"tone\":\"prop\",\"paint\":\"#211c25\"},{\"at\":[1.4,1.6,0.75],\"size\":[0.45,0.04,0.29],\"tone\":\"prop\",\"paint\":\"#e9571c\"},{\"at\":[1.4,1.575,0.75],\"size\":[0.31,0.02,0.16],\"tone\":\"prop\",\"paint\":\"#ffaf38\"},{\"at\":[1.4,1.69,0.24],\"size\":[0.61,0.1,0.17],\"tone\":\"prop\",\"paint\":\"#392a2a\"},{\"at\":[1.85,1.59,0.79],\"size\":[0.06,0.16,0.28],\"tone\":\"prop\",\"paint\":\"#e0aa64\"}]}}"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "call",
+            "export_model",
+            "--json",
+            "{\"ref\":\"sk_z91gvlro8j\",\"format\":\"html\"}"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "call",
+            "forward_context"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "script",
+            "recipes",
+            "--show",
+            "sk_z91gvlro8j"
+          ],
+          "exit": 0
+        }
+      ]
+    },
+    {
+      "slot": 1,
+      "calls": 6,
+      "failed": [
+        4
+      ],
+      "changed": [
+        "sk_qh5l1tsxr5"
+      ],
+      "ref": "sk_qh5l1tsxr5",
+      "bytes": 1108640,
+      "sha256": "40d9aac2a9060458281dcd511142b52b99f1e446fce5b6c23e377c6f0484f3e0",
+      "file": "world.html",
+      "pairedRecipe": true,
+      "blocks": 10,
+      "playback": {
+        "overview": "5400fd5323d3f7c29ee3b67f65124e80e895fd4f84491f29b0a03a8c7f14f0bb",
+        "entry": "f6341648978e42a2cef610ef9f2ffe5648877973b167ebb11e471749e7e22bd3",
+        "idle": "f6341648978e42a2cef610ef9f2ffe5648877973b167ebb11e471749e7e22bd3",
+        "move": "dc4493812d6b05395d09ea2e4bfc3a5f613d8de94d4885a16f129dc6b6629300",
+        "errors": []
+      },
+      "entryInputs": {
+        "key": {
+          "events": [
+            [
+              "click",
+              false,
+              0,
+              0
+            ],
+            [
+              "pointerlockchange",
+              true,
+              null,
+              null
+            ],
+            [
+              "mousemove",
+              true,
+              0,
+              0
+            ],
+            [
+              "mousemove",
+              true,
+              0,
+              0
+            ],
+            [
+              "mousemove",
+              true,
+              0,
+              0
+            ],
+            [
+              "mousemove",
+              true,
+              0,
+              0
+            ],
+            [
+              "mousemove",
+              true,
+              0,
+              0
+            ],
+            [
+              "mousemove",
+              true,
+              0,
+              0
+            ],
+            [
+              "mousemove",
+              true,
+              0,
+              0
+            ],
+            [
+              "mousemove",
+              true,
+              0,
+              0
+            ]
+          ],
+          "locked": true,
+          "sha": "68303e6b966a5f621bf28ed4f4f276f95097611c49f97257f733869559d531e2"
+        },
+        "click": {
+          "events": [
+            [
+              "mousemove",
+              false,
+              220,
+              22
+            ],
+            [
+              "click",
+              false,
+              0,
+              0
+            ],
+            [
+              "mousemove",
+              true,
+              -220,
+              -22
+            ],
+            [
+              "pointerlockchange",
+              true,
+              null,
+              null
+            ],
+            [
+              "mousemove",
+              true,
+              0,
+              0
+            ],
+            [
+              "mousemove",
+              true,
+              0,
+              0
+            ],
+            [
+              "mousemove",
+              true,
+              0,
+              0
+            ],
+            [
+              "mousemove",
+              true,
+              0,
+              0
+            ],
+            [
+              "mousemove",
+              true,
+              0,
+              0
+            ],
+            [
+              "mousemove",
+              true,
+              0,
+              0
+            ]
+          ],
+          "locked": true,
+          "sha": "f6341648978e42a2cef610ef9f2ffe5648877973b167ebb11e471749e7e22bd3"
+        }
+      },
+      "key": "hB1",
+      "model": "gpt-6.1-terra",
+      "request": "Make me a little walkable pottery workshop with a blue workbench, a kiln and a window. Give me something I can open offline.",
+      "extraGuidance": "When I first select Walk, I want to see the bench, kiln and window together without turning.",
+      "commands": [
+        {
+          "argv": [
+            "mojulo",
+            "script",
+            "recipes",
+            "--list"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "call",
+            "forward_context"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "help",
+            "create_sketch"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "pack_diagram",
+            "create_sketch",
+            "--json",
+            "{\"title\":\"Pottery Workshop\",\"manifest\":{\"kind\":\"greybox\",\"walk\":true,\"blocks\":[{\"at\":[0,3,-0.2],\"size\":[8,6,0.2],\"tone\":\"floor\",\"paint\":\"#c9ad8b\"},{\"at\":[0,6,0],\"size\":[8,0.15,3],\"tone\":\"wall\",\"paint\":\"#eee4d3\"},{\"at\":[-4,3,0],\"size\":[0.15,6,3],\"tone\":\"wall\",\"paint\":\"#eee4d3\"},{\"at\":[4,3,0],\"size\":[0.15,6,3],\"tone\":\"wall\",\"paint\":\"#eee4d3\"},{\"at\":[0,5.9,1.3],\"size\":[1.5,0.08,1.2],\"tone\":\"window\",\"paint\":\"#8cc6da\"},{\"at\":[-1.8,4.3,0.8],\"size\":[2,0.9,0.15],\"tone\":\"workbench\",\"paint\":\"#2878b8\"},{\"at\":[-2.5,4.3,0],\"size\":[0.15,0.7,0.8],\"tone\":\"leg\",\"paint\":\"#245d8f\"},{\"at\":[-1.1,4.3,0],\"size\":[0.15,0.7,0.8],\"tone\":\"leg\",\"paint\":\"#245d8f\"},{\"at\":[1.8,4.4,0],\"size\":[1.1,1.1,1.25],\"tone\":\"kiln\",\"paint\":\"#b9b6ac\"},{\"at\":[1.8,3.83,0.35],\"size\":[0.75,0.08,0.65],\"tone\":\"kiln door\",\"paint\":\"#595b5a\"}]}}"
+          ],
+          "exit": 1
+        },
+        {
+          "argv": [
+            "mojulo",
+            "pack_diagram",
+            "create_sketch",
+            "--json",
+            "{\"title\":\"Pottery Workshop\",\"manifest\":{\"kind\":\"greybox\",\"walk\":true,\"blocks\":[{\"at\":[0,3,-0.2],\"size\":[8,6,0.2],\"tone\":\"floor\",\"paint\":\"#c9ad8b\"},{\"at\":[0,6,0],\"size\":[8,0.15,3],\"tone\":\"wall\",\"paint\":\"#eee4d3\"},{\"at\":[-4,3,0],\"size\":[0.15,6,3],\"tone\":\"wall\",\"paint\":\"#eee4d3\"},{\"at\":[4,3,0],\"size\":[0.15,6,3],\"tone\":\"wall\",\"paint\":\"#eee4d3\"},{\"at\":[0,5.9,1.3],\"size\":[1.5,0.08,1.2],\"tone\":\"prop\",\"paint\":\"#8cc6da\"},{\"at\":[-1.8,4.3,0.8],\"size\":[2,0.9,0.15],\"tone\":\"prop\",\"paint\":\"#2878b8\"},{\"at\":[-2.5,4.3,0],\"size\":[0.15,0.7,0.8],\"tone\":\"prop\",\"paint\":\"#245d8f\"},{\"at\":[-1.1,4.3,0],\"size\":[0.15,0.7,0.8],\"tone\":\"prop\",\"paint\":\"#245d8f\"},{\"at\":[1.8,4.4,0],\"size\":[1.1,1.1,1.25],\"tone\":\"prop\",\"paint\":\"#b9b6ac\"},{\"at\":[1.8,3.83,0.35],\"size\":[0.75,0.08,0.65],\"tone\":\"prop\",\"paint\":\"#595b5a\"}]}}"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "pack_world",
+            "export_model",
+            "--json",
+            "{\"ref\":\"sk_qh5l1tsxr5\",\"format\":\"html\"}"
+          ],
+          "exit": 0
+        }
+      ]
+    },
+    {
+      "slot": 1,
+      "calls": 6,
+      "failed": [
+        2
+      ],
+      "changed": [
+        "pottery-workshop-c"
+      ],
+      "ref": "pottery-workshop-c",
+      "bytes": 1144193,
+      "sha256": "2ea6869aff86b164e674c117196e9e9fa78761d796e5c3a6a44ce24a05172c4d",
+      "file": "world.html",
+      "pairedRecipe": true,
+      "blocks": 47,
+      "playback": {
+        "overview": "715fb73605df13355fc832e30a3911b1de1af8466dd2d8b37868ea146deb095c",
+        "entry": "75e2856fac38f75ced3789358aba3b11428b18a99daadcb316195072dafe4dfa",
+        "idle": "75e2856fac38f75ced3789358aba3b11428b18a99daadcb316195072dafe4dfa",
+        "move": "e3e89fe41d0190f5a918be75bf50309eae619c40429a0ff9df44866585efea8b",
+        "errors": []
+      },
+      "entryInputs": {
+        "key": {
+          "events": [
+            [
+              "click",
+              false,
+              0,
+              0
+            ],
+            [
+              "mousemove",
+              true,
+              0,
+              0
+            ],
+            [
+              "mousemove",
+              true,
+              0,
+              0
+            ],
+            [
+              "pointerlockchange",
+              true,
+              null,
+              null
+            ],
+            [
+              "mousemove",
+              true,
+              0,
+              0
+            ],
+            [
+              "mousemove",
+              true,
+              0,
+              0
+            ],
+            [
+              "mousemove",
+              true,
+              0,
+              0
+            ],
+            [
+              "mousemove",
+              true,
+              0,
+              0
+            ],
+            [
+              "mousemove",
+              true,
+              0,
+              0
+            ],
+            [
+              "mousemove",
+              true,
+              0,
+              0
+            ]
+          ],
+          "locked": true,
+          "sha": "0abe962f0beca8286c7b37b90113cc57b881e15c2c212df7423f69d77695ec08"
+        },
+        "click": {
+          "events": [
+            [
+              "mousemove",
+              false,
+              220,
+              22
+            ],
+            [
+              "click",
+              false,
+              0,
+              0
+            ],
+            [
+              "mousemove",
+              false,
+              -220,
+              -22
+            ],
+            [
+              "pointerlockchange",
+              true,
+              null,
+              null
+            ],
+            [
+              "mousemove",
+              true,
+              0,
+              0
+            ],
+            [
+              "mousemove",
+              true,
+              0,
+              0
+            ],
+            [
+              "mousemove",
+              true,
+              0,
+              0
+            ],
+            [
+              "mousemove",
+              true,
+              0,
+              0
+            ],
+            [
+              "mousemove",
+              true,
+              0,
+              0
+            ],
+            [
+              "mousemove",
+              true,
+              0,
+              0
+            ]
+          ],
+          "locked": true,
+          "sha": "903f111912fa2cca6bf29c51436f09780e44153512bf89ad9d4e45f2e54dd518"
+        }
+      },
+      "key": "hC1",
+      "model": "gpt-6.2-sol",
+      "request": "Make me a little walkable pottery workshop with a blue workbench, a kiln and a window. Give me something I can open offline.",
+      "extraGuidance": "When I first select Walk, I want to see the bench, kiln and window together without turning.",
+      "commands": [
+        {
+          "argv": [
+            "mojulo",
+            "help",
+            "create_sketch"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "pack_diagram",
+            "get_sketch_vocab",
+            "--json",
+            "{\"id\":\"greybox\"}"
+          ],
+          "exit": 1
+        },
+        {
+          "argv": [
+            "mojulo",
+            "pack_diagram",
+            "create_sketch",
+            "--json",
+            "{\"title\":\"Pottery Workshop\",\"manifest\":{\"kind\":\"greybox\",\"walk\":true,\"blocks\":[{\"at\":[0,0,-0.19],\"size\":[7.4,7,0.19],\"tone\":\"floor\",\"paint\":\"#bfa687\"},{\"at\":[0,3.4,0],\"size\":[7.4,0.2,1.25],\"tone\":\"wall\",\"paint\":\"#dfcbb0\"},{\"at\":[0,3.4,2.58],\"size\":[7.4,0.2,0.42],\"tone\":\"wall\",\"paint\":\"#dfcbb0\"},{\"at\":[-2.425,3.4,1.25],\"size\":[2.55,0.2,1.33],\"tone\":\"wall\",\"paint\":\"#dfcbb0\"},{\"at\":[2.475,3.4,1.25],\"size\":[2.45,0.2,1.33],\"tone\":\"wall\",\"paint\":\"#dfcbb0\"},{\"at\":[-3.6,0,0],\"size\":[0.2,7,3],\"tone\":\"wall\",\"paint\":\"#dfcbb0\"},{\"at\":[3.6,0,0],\"size\":[0.2,7,3],\"tone\":\"wall\",\"paint\":\"#dfcbb0\"},{\"at\":[0.05,3.36,1.23],\"size\":[2.56,0.37,0.12],\"tone\":\"prop\",\"paint\":\"#8b674d\"},{\"at\":[0.05,3.36,2.47],\"size\":[2.56,0.33,0.12],\"tone\":\"prop\",\"paint\":\"#8b674d\"},{\"at\":[-1.1,3.36,1.34],\"size\":[0.12,0.24,1.13],\"tone\":\"prop\",\"paint\":\"#8b674d\"},{\"at\":[1.2,3.36,1.34],\"size\":[0.12,0.24,1.13],\"tone\":\"prop\",\"paint\":\"#8b674d\"},{\"at\":[0.05,3.36,1.34],\"size\":[0.09,0.15,1.13],\"tone\":\"prop\",\"paint\":\"#8b674d\"},{\"at\":[0.05,3.36,1.85],\"size\":[2.25,0.14,0.09],\"tone\":\"prop\",\"paint\":\"#8b674d\"},{\"at\":[-1.4,2.48,0.91],\"size\":[2.03,0.86,0.12],\"tone\":\"prop\",\"paint\":\"#2783b5\"},{\"at\":[-1.4,2.48,0.78],\"size\":[1.91,0.77,0.13],\"tone\":\"prop\",\"paint\":\"#135d91\"},{\"at\":[-2.25,2.17,0],\"size\":[0.13,0.15,0.78],\"tone\":\"prop\",\"paint\":\"#135d91\"},{\"at\":[-2.25,2.79,0],\"size\":[0.13,0.15,0.78],\"tone\":\"prop\",\"paint\":\"#135d91\"},{\"at\":[-0.55,2.17,0],\"size\":[0.13,0.15,0.78],\"tone\":\"prop\",\"paint\":\"#135d91\"},{\"at\":[-0.55,2.79,0],\"size\":[0.13,0.15,0.78],\"tone\":\"prop\",\"paint\":\"#135d91\"},{\"at\":[-1.4,2.52,0.29],\"size\":[1.8,0.6,0.075],\"tone\":\"prop\",\"paint\":\"#135d91\"},{\"at\":[-1.8,2.5,1.03],\"size\":[0.52,0.51,0.06],\"tone\":\"prop\",\"paint\":\"#8b674d\"},{\"at\":[-1.82,2.51,1.09],\"size\":[0.27,0.29,0.14],\"tone\":\"prop\",\"paint\":\"#c17c62\"},{\"at\":[-1.82,2.51,1.23],\"size\":[0.37,0.36,0.1],\"tone\":\"prop\",\"paint\":\"#d39072\"},{\"at\":[-1.08,2.66,1.03],\"size\":[0.23,0.23,0.24],\"tone\":\"prop\",\"paint\":\"#557e75\"},{\"at\":[-1.08,2.66,1.27],\"size\":[0.16,0.16,0.08],\"tone\":\"prop\",\"paint\":\"#6f9a87\"},{\"at\":[-0.75,2.62,1.03],\"size\":[0.16,0.18,0.17],\"tone\":\"prop\",\"paint\":\"#b37a52\"},{\"at\":[-0.75,2.62,1.2],\"size\":[0.2,0.2,0.04],\"tone\":\"prop\",\"paint\":\"#d39a68\"},{\"at\":[1.45,2.53,0],\"size\":[1.38,1.04,0.18],\"tone\":\"prop\",\"paint\":\"#342d30\"},{\"at\":[1.45,2.55,0.18],\"size\":[1.28,0.95,1.03],\"tone\":\"prop\",\"paint\":\"#a45e4e\"},{\"at\":[1.45,2.54,1.21],\"size\":[1.31,0.99,0.13],\"tone\":\"prop\",\"paint\":\"#ce8b6c\"},{\"at\":[1.45,2.6,1.34],\"size\":[0.94,0.81,0.13],\"tone\":\"prop\",\"paint\":\"#a45e4e\"},{\"at\":[1.45,2.66,1.47],\"size\":[0.63,0.61,0.1],\"tone\":\"prop\",\"paint\":\"#a45e4e\"},{\"at\":[1.66,2.81,1.57],\"size\":[0.27,0.3,0.69],\"tone\":\"prop\",\"paint\":\"#626565\"},{\"at\":[1.66,2.81,2.26],\"size\":[0.37,0.4,0.08],\"tone\":\"prop\",\"paint\":\"#342d30\"},{\"at\":[1.4,2.046,0.37],\"size\":[0.86,0.1,0.7],\"tone\":\"prop\",\"paint\":\"#342d30\"},{\"at\":[1.4,1.982,0.43],\"size\":[0.72,0.07,0.57],\"tone\":\"prop\",\"paint\":\"#626565\"},{\"at\":[1.4,1.93,0.81],\"size\":[0.33,0.045,0.095],\"tone\":\"prop\",\"paint\":\"#e2a05d\"},{\"at\":[1.4,1.916,0.61],\"size\":[0.34,0.08,0.055],\"tone\":\"prop\",\"paint\":\"#342d30\"},{\"at\":[1.82,1.951,0.55],\"size\":[0.08,0.052,0.12],\"tone\":\"prop\",\"paint\":\"#342d30\"},{\"at\":[2.58,2.66,0],\"size\":[0.43,0.48,0.6],\"tone\":\"prop\",\"paint\":\"#815d48\"},{\"at\":[2.58,2.66,0.6],\"size\":[0.5,0.55,0.06],\"tone\":\"prop\",\"paint\":\"#ba9364\"},{\"at\":[-2.8,3.22,1.58],\"size\":[1.08,0.35,0.08],\"tone\":\"prop\",\"paint\":\"#8b674d\"},{\"at\":[-2.8,3.22,2.08],\"size\":[1.08,0.35,0.08],\"tone\":\"prop\",\"paint\":\"#8b674d\"},{\"at\":[-3.02,3.21,1.66],\"size\":[0.23,0.23,0.23],\"tone\":\"prop\",\"paint\":\"#b17856\"},{\"at\":[-2.65,3.23,1.66],\"size\":[0.28,0.22,0.16],\"tone\":\"prop\",\"paint\":\"#8c9a81\"},{\"at\":[-2.88,3.23,2.16],\"size\":[0.37,0.24,0.13],\"tone\":\"prop\",\"paint\":\"#b97a5b\"},{\"at\":[-2.51,3.22,2.16],\"size\":[0.17,0.18,0.22],\"tone\":\"prop\",\"paint\":\"#c6a678\"}]},\"ref\":\"pottery-workshop-c\"}"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "call",
+            "export_model",
+            "--json",
+            "{\"ref\":\"pottery-workshop-c\",\"format\":\"html\"}"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "help",
+            "export_model"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "script",
+            "recipes",
+            "--show",
+            "pottery-workshop-c"
+          ],
+          "exit": 0
+        }
+      ]
+    }
+  ]
+}
