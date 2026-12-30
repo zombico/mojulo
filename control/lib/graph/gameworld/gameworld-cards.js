@@ -100,6 +100,7 @@ import { LOOK_TABLES } from '../polygonizer/anime-looks.js';
 import { HAIR_STYLE_NAMES } from '../polygonizer/humanoid-hair.js';
 import { METAL_NAMES, FINISHES, FINISH_NAMES } from '../materials/metal-surface.js';
 import { CRAFT } from '../skyscape/eye.js';
+import { ASTEROIDS } from '../skyscape/space.js';
 import { MAP_FORMS } from '../skyscape/map.js';
 import { PACKS, JOINER_CLASSES, BATTLE_CLASSES } from './battles.js';
 import { STALLS as MINIGAME_IDS } from '../playscape/ui/minigames.js';
@@ -1033,7 +1034,7 @@ const QUICK_LEVERS = {
   fly: () => [
     `  craft: ${Object.entries(CRAFT).map(([k, v]) => `${k} (${v.label})`).join(', ')}`,
     '  assist: arcade (never stalls, the wings level quickly) | sim (the bank holds where it is put); laps: n (not a glider)',
-    `  airspace: { map: { form: ${Object.keys(MAP_FORMS).join(' | ')} }, ground?, space?, course? }   space: { asteroids, backdrop? } for a space craft (backdrop: its sky's nebula, planets and far sun, seeded; false for stars alone; { planets? 0-3, worlds?: [kinds of world, the first the large one: earthlike, ocean, desert, jungle, arctic, volcanic, toxic, barren, rust, crimson, city, molten, jovian, ice-giant, hot-jupiter, saturnian, black-hole, random], proximity?: distant | near | high-orbit | low-orbit (how close the large world is: in orbit the fight is over it, a horizon round it), nebula?, suns? 0-1, seed? })`,
+    `  airspace: { map: { form: ${Object.keys(MAP_FORMS).join(' | ')} }, ground?, space?, course? }   space: { asteroids: ${Object.keys(ASTEROIDS.densities).join(' | ')}, backdrop? } for a space craft (backdrop: its sky's nebula, planets and far sun, seeded; false for stars alone; { planets? 0-3, worlds?: [kinds of world, the first the large one: earthlike, ocean, desert, jungle, arctic, volcanic, toxic, barren, rust, crimson, city, molten, jovian, ice-giant, hot-jupiter, saturnian, black-hole, random], proximity?: distant | near | high-orbit | low-orbit (how close the large world is: in orbit the fight is over it, a horizon round it), nebula?, suns? 0-1, seed? })`,
     '  world: { style: { palette } }: pick_palette\'s spec, or { preset: \'coastal-noon\' }; paints the land, sky, haze and sea',
     '  followed from behind; no hero, ride, climb, building or run',
   ],

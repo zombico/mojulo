@@ -374,6 +374,28 @@ async function scad2dExport(input, context) {
   if (!sketch) throw new Error(`No sketch exists at ref '${ref}'`);
   if (!sketch.manifest) throw new Error(`Sketch '${ref}' has no manifest`);
   const kind = sketch.manifest.kind;
+  // Charts use the same SVG emitter as the dashboard download. Keep
+  // section cuts, part selection and units exclusive to the CAD path.
+  const diagram = (kind == null || ['diagram', 'sequence', 'gantt', 'swimlanes'].includes(kind))
+    && (Array.isArray(sketch.manifest.stations) || Array.isArray(sketch.manifest.marks));
+  if (diagram && format === 'svg') {
+    if (sliceZ != null || part != null) throw new Error('slice_z and part require a scad row');
+    const { renderStoredSketchSvg } = await import('@/lib/graph/sketch/stored-sketch-svg');
+    const svg = await renderStoredSketchSvg(sketch, { backdrop: true });
+    const bytes = Buffer.byteLength(svg);
+    const result = { ok: true, eligible: true, ref, kind: kind ?? 'diagram', format, bytes };
+    if (write) {
+      const dir = outcomeDirFor(ref), name = 'diagram.svg';
+      await fs.mkdir(dir, { recursive: true });
+      result.dir = dir;
+      result.path = path.join(dir, name);
+      result.download_url = outcomeUrlFor(ref) + name;
+      await fs.writeFile(result.path, svg);
+      await fs.writeFile(path.join(dir, 'recipe.json'), JSON.stringify(sketch.manifest, null, 2) + '\n');
+      attachHandoff(result, context, { kind: 'file', name, path: result.path, dir, bytes, download_url: result.download_url, recipe: 'recipe.json' });
+    }
+    return result;
+  }
   if (kind !== 'scad') {
     return {
       ok: false, eligible: false, ref, kind: kind ?? null, format,

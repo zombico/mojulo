@@ -108,7 +108,7 @@ export function registerDiagramTools() {
   registerTool({
     name: 'mint_diagram',
     description:
-      "Mint a flow chart, data chart or standard diagram → { ok, ref, url }. Kernel diagram maker (no creative pack). Flow: stations[] { id, kind, label, items? } + edges[] { from, to, label? }; leave out x/y/w/h and viewBox and the boxes are auto-placed in ranks (layout: { direction: 'LR' | 'TB' }), arrows routed around boxes. Charts: marks[] (rect/circle/wedge/line/text/…) in a viewBox { width, height }. Kinds that lower to marks: kind 'sequence' {actors,messages}, kind 'gantt' {scale,tasks}, lanes[], boundaries[]. Typed arrowheads, self-loops, ERD: card edge-notation. Vocab: semantic_search({kinds:['sketch_vocab']}). Illustration / worlds → create_sketch.",
+      "Mint a flow chart, data chart or standard diagram → { ok, ref, url }. Save SVG with export_model({ref,format:'svg'}). Flow: stations[] { id, kind, label, items? } + edges[] { from, to, label? }; leave out x/y/w/h and viewBox and the boxes are auto-placed in ranks (layout: { direction: 'LR' | 'TB' }), arrows routed around boxes. Charts: marks[] (rect/circle/wedge/line/text/…) in a viewBox { width, height }. Kinds that lower to marks: kind 'sequence' {actors,messages}, kind 'gantt' {scale,tasks}, lanes[], boundaries[]. Typed arrowheads, self-loops, ERD: card edge-notation. Vocab: semantic_search({kinds:['sketch_vocab']}). Illustration / worlds → create_sketch.",
     inputSchema: {
       type: 'object',
       properties: {

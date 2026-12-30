@@ -309,8 +309,8 @@ const DASHBOARD_PATH = /"(\/(?:outcomes|api\/sketches|sketches)\/[^"\s]+)"/g;
 
 /**
  * Over MCP an agent opens a result's links on the dashboard; a CLI caller may have none running. The lines that say
- * where those links live without it (stderr), or [] when the text names none. Pure. An outcome is a file on disk; a
- * game, level or sketch is served by `script view` (or written as pages with `--out`, for a box).
+ * where those links live without it (stderr), or [] when the text names none. Pure. An outcome is a file on disk; the
+ * static game viewer only covers games and levels.
  */
 export function dashboardLinkNote(text, { outcomesDir, cmd = 'mojulo', limit = 4 } = {}) {
   const found = [...new Set([...String(text).matchAll(DASHBOARD_PATH)].map((m) => m[1]))];
@@ -323,7 +323,7 @@ export function dashboardLinkNote(text, { outcomesDir, cmd = 'mojulo', limit = 4
     if (outcomes.length > limit) lines.push(`  (and ${outcomes.length - limit} more under ${outcomesDir})`);
   }
   if (views.length) {
-    lines.push(`  ${views.slice(0, 2).join(', ')}${views.length > 2 ? ', …' : ''}: \`${cmd} script view\` serves games and levels at http://127.0.0.1:3002 (\`--out <dir>\` writes them as pages, for a box)`);
+    lines.push(`  ${views.slice(0, 2).join(', ')}${views.length > 2 ? ', …' : ''}: open in mojulo-ui. For games and levels only, use \`${cmd} script view\` at http://127.0.0.1:3002 or \`--out <dir>\`. For a supported 3D world use export_model with format "html".`);
   }
   return lines;
 }

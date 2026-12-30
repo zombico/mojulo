@@ -1,0 +1,1275 @@
+[
+  {
+    "visit": 1,
+    "build": "f06a.1",
+    "brief": 1,
+    "request": "Make me a little real-time browser game where I steer a ship, dodge obstacles and try to survive. Give me something playable offline.",
+    "calls": [
+      {
+        "argv": [
+          "mojulo",
+          "help",
+          "design_game"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "pack_game",
+          "get_game_vocab",
+          "--json",
+          "{\"id\":\"gameworld-quick\"}"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "pack_game",
+          "get_game_vocab",
+          "--json",
+          "{\"id\":\"gameworld-quick-avoid\"}"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "pack_game",
+          "get_game_vocab",
+          "--json",
+          "{\"id\":\"gameworld-quick-fly\"}"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "pack_game"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "pack_game",
+          "design_game",
+          "--json",
+          "{\"quick\":{\"goal\":\"fly\",\"craft\":\"fighter\",\"assist\":\"arcade\",\"laps\":1,\"airspace\":{\"map\":{\"form\":\"plain\"},\"space\":{\"asteroids\":120,\"backdrop\":{\"worlds\":[\"saturnian\",\"ice-giant\"],\"planets\":2,\"proximity\":\"near\",\"seed\":864}}},\"world\":{\"id\":\"riftskip\",\"name\":\"Riftskip\",\"seed\":864},\"theme\":{\"accent\":\"#64ffe1\",\"accent2\":\"#ffa553\",\"bg\":\"#090f1c\",\"ink\":\"#ecfbff\"}},\"run\":true}"
+        ],
+        "exit": 1
+      }
+    ]
+  },
+  {
+    "visit": 2,
+    "build": "f06a.1",
+    "brief": 2,
+    "request": "Make me a 100 × 60 × 20 mm open-top parts tray with 3 mm walls and base. Give me an STL and keep it editable.",
+    "calls": [
+      {
+        "argv": [
+          "mojulo",
+          "help",
+          "mint_solid"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "get_solid_vocab",
+          "--id",
+          "scad"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "pack_object",
+          "mint_solid",
+          "--json",
+          "{\"title\":\"Open-top parts tray\",\"ref\":\"parts-tray\",\"kind\":\"scad\",\"spec\":{\"units\":\"mm\",\"ask\":\"fit\",\"source\":\"// Open-top parts tray. Outside dimensions in millimetres.\\nlength = 100;\\nwidth = 60;\\nheight = 20;\\nwall = 3;\\nbase = 3;\\n\\nassert(wall > 0 && 2*wall < min(length,width));\\nassert(base > 0 && base < height);\\n\\ndifference() {\\n    cube([length, width, height]);\\n    translate([wall, wall, base])\\n        cube([length - 2*wall, width - 2*wall, height - base + 1]);\\n}\\n\"}}"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "help",
+          "export_model"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "pack_world",
+          "export_model",
+          "--json",
+          "{\"ref\":\"parts-tray\",\"format\":\"stl\",\"union\":true}"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "pack_world",
+          "export_model",
+          "--json",
+          "{\"ref\":\"parts-tray\",\"format\":\"scad\"}"
+        ],
+        "exit": 0
+      }
+    ]
+  },
+  {
+    "visit": 3,
+    "build": "f06a.1",
+    "brief": 3,
+    "request": "Create an interactive 3D exhibit for class where I can compare two pendulum lengths and see their periods. Leave me a working example.",
+    "calls": [
+      {
+        "argv": [
+          "mojulo",
+          "help",
+          "create_exhibit"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "pack_exhibit",
+          "get_exhibit",
+          "--hall",
+          "science"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "pack_exhibit",
+          "get_exhibit",
+          "--id",
+          "science/classical"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "pack_exhibit",
+          "create_exhibit",
+          "--json",
+          "{\"id\":\"science/classical\",\"ref\":\"pendulum-lesson\",\"title\":\"Four times the length • How many swings?\",\"params\":{\"model\":{\"frame\":{\"g\":9.8},\"bodies\":[{\"id\":\"short\",\"mass\":0.1,\"radius\":0.03,\"at\":[-0.356587956,0,0.953798062]},{\"id\":\"long\",\"mass\":0.1,\"radius\":0.03,\"at\":[0.573648178,0,0.215192247]}],\"laws\":[{\"law\":\"gravity-uniform\"},{\"law\":\"rod\",\"of\":\"short\",\"body\":\"short\",\"anchor\":[-0.4,0,1.2],\"length\":0.25},{\"law\":\"rod\",\"of\":\"long\",\"body\":\"long\",\"anchor\":[0.4,0,1.2],\"length\":1}],\"observe\":[{\"quantity\":\"period\",\"of\":\"short\",\"axis\":\"x\"},{\"quantity\":\"period\",\"of\":\"long\",\"axis\":\"x\"}],\"duration\":8.044,\"dt\":0.0005},\"dress\":{\"camera\":\"side\",\"trails\":true,\"hud\":true,\"background\":\"#101e33\",\"bodies\":{\"short\":{\"color\":\"#46eed1\",\"label\":\"25 cm • 1.01 s\"},\"long\":{\"color\":\"#ffbf59\",\"label\":\"100 cm • 2.01 s\"}}}}}"
+        ],
+        "exit": 1
+      },
+      {
+        "argv": [
+          "mojulo",
+          "pack_exhibit",
+          "create_exhibit",
+          "--json",
+          "{\"id\":\"science/classical\",\"ref\":\"pendulum-lesson\",\"title\":\"Four times the length • How many swings?\",\"params\":{\"model\":{\"frame\":{\"g\":9.8},\"bodies\":[{\"id\":\"A\",\"fixed\":true,\"mass\":1,\"radius\":0.015,\"at\":[-0.4,0,1.2]},{\"id\":\"B\",\"fixed\":true,\"mass\":1,\"radius\":0.015,\"at\":[0.4,0,1.2]},{\"id\":\"short\",\"mass\":0.1,\"radius\":0.03,\"at\":[-0.356587956,0,0.953798062]},{\"id\":\"long\",\"mass\":0.1,\"radius\":0.03,\"at\":[0.573648178,0,0.215192247]}],\"laws\":[{\"law\":\"gravity-uniform\"},{\"law\":\"rod\",\"between\":[\"A\",\"short\"],\"length\":0.25},{\"law\":\"rod\",\"between\":[\"B\",\"long\"],\"length\":1}],\"observe\":[{\"quantity\":\"period\",\"of\":\"short\",\"axis\":\"x\"},{\"quantity\":\"period\",\"of\":\"long\",\"axis\":\"x\"}],\"duration\":8.044,\"dt\":0.0005},\"dress\":{\"camera\":\"side\",\"trails\":true,\"hud\":true,\"background\":\"#101e33\",\"bodies\":{\"short\":{\"color\":\"#46eed1\",\"label\":\"25 cm • 1.01 s\"},\"long\":{\"color\":\"#ffbf59\",\"label\":\"100 cm • 2.01 s\"}}}}}"
+        ],
+        "exit": 1
+      },
+      {
+        "argv": [
+          "mojulo",
+          "pack_exhibit",
+          "create_exhibit",
+          "--json",
+          "{\"id\":\"science/classical\",\"ref\":\"pendulum-lesson\",\"title\":\"Four times the length • How many swings?\",\"params\":{\"model\":{\"frame\":{\"g\":9.8},\"bodies\":[{\"id\":\"A\",\"fixed\":true,\"mass\":1,\"radius\":0.015,\"at\":[-0.4,0,1.2]},{\"id\":\"B\",\"fixed\":true,\"mass\":1,\"radius\":0.015,\"at\":[0.4,0,1.2]},{\"id\":\"short\",\"mass\":0.1,\"radius\":0.03,\"at\":[-0.356587956,0,0.953798062]},{\"id\":\"long\",\"mass\":0.1,\"radius\":0.03,\"at\":[0.573648178,0,0.215192247]}],\"laws\":[{\"law\":\"gravity-uniform\"},{\"law\":\"rod\",\"between\":[\"A\",\"short\"],\"length\":0.25},{\"law\":\"rod\",\"between\":[\"B\",\"long\"],\"length\":1}],\"observe\":[{\"quantity\":\"period\",\"of\":\"short\",\"axis\":[1,0,0]},{\"quantity\":\"period\",\"of\":\"long\",\"axis\":[1,0,0]}],\"duration\":8.044,\"dt\":0.0005},\"dress\":{\"camera\":\"side\",\"trails\":true,\"hud\":true,\"background\":\"#101e33\",\"bodies\":{\"short\":{\"color\":\"#46eed1\",\"label\":\"25 cm • 1.01 s\"},\"long\":{\"color\":\"#ffbf59\",\"label\":\"100 cm • 2.01 s\"}}}}}"
+        ],
+        "exit": 0
+      }
+    ]
+  },
+  {
+    "visit": 4,
+    "build": "f06a.1",
+    "brief": 4,
+    "request": "Make an original stylized red fox character with a cream belly and a big tail. Give me a 3D file I can open in Blender.",
+    "calls": [
+      {
+        "argv": [
+          "mojulo",
+          "help",
+          "create_character"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "get_solid_vocab",
+          "--json",
+          "{\"id\":\"animal\"}"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "get_solid_vocab",
+          "--json",
+          "{\"id\":\"mascot\"}"
+        ],
+        "exit": 1
+      },
+      {
+        "argv": [
+          "mojulo",
+          "pack_character",
+          "create_character",
+          "--json",
+          "{\"as\":\"mascot\",\"title\":\"Saffron the Red Fox\",\"ref\":\"saffron-red-fox\",\"spec\":{\"brief\":\"An original stylized red fox with a warm vermilion coat, creamy ivory belly and muzzle, big pointed ears, chocolate paws, amber eyes and a very large fluffy tail with a cream tip.\",\"facets\":{\"species\":\"fox\",\"color\":\"#df4525\",\"belly\":\"#ffebbd\",\"tail\":\"bushy\"},\"tune\":{\"tail\":1.45}}}"
+        ],
+        "exit": 1
+      },
+      {
+        "argv": [
+          "mojulo",
+          "pack_character",
+          "create_character",
+          "--json",
+          "{\"as\":\"mascot\",\"title\":\"Saffron the Red Fox\",\"ref\":\"saffron-red-fox\",\"spec\":{\"brief\":\"An original stylized red fox with a warm vermilion coat, creamy ivory belly and muzzle, big pointed ears, chocolate paws, amber eyes and a very large fluffy tail with a cream tip.\"}}"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "export_model",
+          "--json",
+          "{\"ref\":\"saffron-red-fox\",\"format\":\"glb\",\"skinned\":true,\"path\":\"saffron-red-fox.glb\"}"
+        ],
+        "exit": 1
+      }
+    ]
+  },
+  {
+    "visit": 5,
+    "build": "f06a.1",
+    "brief": 5,
+    "request": "Make a small 3D house with a sloped roof, windows and a front door. Give me a model I can reopen and a way to view it.",
+    "calls": [
+      {
+        "argv": [
+          "mojulo",
+          "help",
+          "mint_building"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "get_sketch_vocab",
+          "--json",
+          "{\"card\":\"house-layout\"}"
+        ],
+        "exit": 1
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "get_sketch_vocab",
+          "--json",
+          "{\"id\":\"house-layout\"}"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "get_sketch_vocab",
+          "--id",
+          "house-construction"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "pack_building",
+          "mint_building",
+          "--json",
+          "{\"title\":\"Willow Cottage\",\"ref\":\"willow_cottage\",\"manifest\":{\"seed\":7,\"width\":30,\"height\":26,\"tier\":{\"base\":\"cottage\",\"beds\":1,\"study\":false,\"core\":[\"L\",\"K\"]},\"levels\":[{\"role\":\"ground\"}],\"roof\":{\"style\":\"bungalow\",\"covering\":\"cedar-shake\"},\"windows\":true,\"entryDoor\":true,\"stoop\":true,\"drainage\":true,\"view\":\"exterior\"}}"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "script",
+          "view",
+          "--out",
+          "willow-view"
+        ],
+        "exit": 0
+      }
+    ]
+  },
+  {
+    "visit": 6,
+    "build": "f06a.1",
+    "brief": 6,
+    "request": "Give me a short animated turntable of an original low-poly wooden stool. I want to see the object spin in a file.",
+    "calls": [
+      {
+        "argv": [
+          "mojulo",
+          "help",
+          "forge_motion"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "pack_motion",
+          "get_motion_vocab",
+          "--id",
+          "camera"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "help",
+          "create_sketch"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "pack_diagram",
+          "get_sketch_vocab",
+          "--id",
+          "manji-tree"
+        ],
+        "exit": 1
+      },
+      {
+        "argv": [
+          "mojulo",
+          "pack_diagram",
+          "get_sketch_vocab",
+          "--id",
+          "taiji"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "pack_motion",
+          "forge_motion",
+          "--json",
+          "{\"title\":\"Honey Locust Tripod\",\"subject\":{\"manji_tree\":{\"kind\":\"manji-tree\",\"tree\":[],\"camera\":{\"worldFraming\":{\"position\":{\"x\":75,\"y\":59,\"z\":85},\"lookAt\":{\"x\":0,\"y\":22,\"z\":0},\"worldUp\":{\"x\":0,\"y\":1,\"z\":0},\"fov\":35}},\"light\":{\"direction\":{\"x\":0.4,\"y\":0.9,\"z\":0.6},\"ambient\":0.55,\"diffuse\":0.65},\"lathes\":[{\"id\":\"seat\",\"from\":{\"x\":0,\"y\":40,\"z\":0},\"to\":{\"x\":0,\"y\":45,\"z\":0},\"start\":{\"x\":0,\"y\":40,\"z\":0},\"end\":{\"x\":0,\"y\":45,\"z\":0},\"a\":{\"x\":0,\"y\":40,\"z\":0},\"b\":{\"x\":0,\"y\":45,\"z\":0},\"axis\":{\"from\":{\"x\":0,\"y\":40,\"z\":0},\"to\":{\"x\":0,\"y\":45,\"z\":0}},\"profile\":[{\"t\":0,\"radius\":0},{\"t\":0.01,\"radius\":16},{\"t\":0.26,\"radius\":18},{\"t\":0.8,\"radius\":18},{\"t\":0.99,\"radius\":17},{\"t\":1,\"radius\":0}],\"samples\":16,\"segments\":16,\"style\":{\"fill\":\"vexar\",\"fillColor\":\"#df994f\"}},{\"id\":\"foot1\",\"from\":{\"x\":0,\"y\":0,\"z\":18},\"to\":{\"x\":0,\"y\":41,\"z\":11},\"start\":{\"x\":0,\"y\":0,\"z\":18},\"end\":{\"x\":0,\"y\":41,\"z\":11},\"a\":{\"x\":0,\"y\":0,\"z\":18},\"b\":{\"x\":0,\"y\":41,\"z\":11},\"axis\":{\"from\":{\"x\":0,\"y\":0,\"z\":18},\"to\":{\"x\":0,\"y\":41,\"z\":11}},\"profile\":[{\"t\":0,\"radius\":1.6},{\"t\":0.6,\"radius\":2.3},{\"t\":0.91,\"radius\":2.8},{\"t\":1,\"radius\":2.4}],\"samples\":8,\"segments\":8,\"style\":{\"fill\":\"vexar\",\"fillColor\":\"#a45b31\"}},{\"id\":\"foot2\",\"from\":{\"x\":15.6,\"y\":0,\"z\":-9},\"to\":{\"x\":9.53,\"y\":41,\"z\":-5.5},\"start\":{\"x\":15.6,\"y\":0,\"z\":-9},\"end\":{\"x\":9.53,\"y\":41,\"z\":-5.5},\"a\":{\"x\":15.6,\"y\":0,\"z\":-9},\"b\":{\"x\":9.53,\"y\":41,\"z\":-5.5},\"axis\":{\"from\":{\"x\":15.6,\"y\":0,\"z\":-9},\"to\":{\"x\":9.53,\"y\":41,\"z\":-5.5}},\"profile\":[{\"t\":0,\"radius\":1.6},{\"t\":0.6,\"radius\":2.3},{\"t\":0.91,\"radius\":2.8},{\"t\":1,\"radius\":2.4}],\"samples\":8,\"segments\":8,\"style\":{\"fill\":\"vexar\",\"fillColor\":\"#a45b31\"}},{\"id\":\"foot3\",\"from\":{\"x\":-15.6,\"y\":0,\"z\":-9},\"to\":{\"x\":-9.53,\"y\":41,\"z\":-5.5},\"start\":{\"x\":-15.6,\"y\":0,\"z\":-9},\"end\":{\"x\":-9.53,\"y\":41,\"z\":-5.5},\"a\":{\"x\":-15.6,\"y\":0,\"z\":-9},\"b\":{\"x\":-9.53,\"y\":41,\"z\":-5.5},\"axis\":{\"from\":{\"x\":-15.6,\"y\":0,\"z\":-9},\"to\":{\"x\":-9.53,\"y\":41,\"z\":-5.5}},\"profile\":[{\"t\":0,\"radius\":1.6},{\"t\":0.6,\"radius\":2.3},{\"t\":0.91,\"radius\":2.8},{\"t\":1,\"radius\":2.4}],\"samples\":8,\"segments\":8,\"style\":{\"fill\":\"vexar\",\"fillColor\":\"#a45b31\"}}]}},\"shot\":{\"motion\":\"turntable\",\"frames\":80,\"fps\":20,\"loop\":true,\"params\":{\"bg\":\"#f7f2e8\",\"width\":640,\"height\":640,\"gif_width\":640,\"camera_position\":{\"x\":75,\"y\":59,\"z\":85},\"look_at\":{\"x\":0,\"y\":22,\"z\":0}}},\"export\":\"gif\"}"
+        ],
+        "exit": 1
+      }
+    ]
+  },
+  {
+    "visit": 7,
+    "build": "f06a.1",
+    "brief": 7,
+    "request": "Give me a 3D mountain pass I can move through in first person. I'd like a WebGPU view if supported. Make a move, then save a standalone HTML I can continue from.",
+    "calls": [
+      {
+        "argv": [
+          "mojulo-world",
+          "--help"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo-world",
+          "--studio",
+          "ridgeline",
+          "create",
+          "pass"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo-world",
+          "--studio",
+          "ridgeline",
+          "move",
+          "0",
+          "-1"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo-world",
+          "--studio",
+          "ridgeline",
+          "export",
+          "MountainPass.html"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "help",
+          "prime_world"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "prime_world",
+          "--json",
+          "{\"op\":\"list\"}"
+        ],
+        "exit": 0
+      }
+    ]
+  },
+  {
+    "visit": 8,
+    "build": "f06a.1",
+    "brief": 8,
+    "request": "Make a clear 2D bar chart of three workshop counts, North 8, South 5, East 12. Give me an SVG file and keep the chart editable.",
+    "calls": [
+      {
+        "argv": [
+          "mojulo",
+          "help",
+          "create_sketch"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "help",
+          "mint_diagram"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "pack_diagram"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "pack_diagram",
+          "get_sketch_vocab",
+          "--id",
+          "mark-primitives"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "mint_diagram",
+          "--json",
+          "{\"title\":\"Workshops by region\",\"ref\":\"sk_workshops\",\"manifest\":{\"title\":\"Workshops by region\",\"viewBox\":{\"width\":680,\"height\":346},\"marks\":[{\"kind\":\"rect\",\"x\":0,\"y\":0,\"w\":680,\"h\":346,\"fill\":\"#ffffff\"},{\"kind\":\"text\",\"x\":36,\"y\":51,\"value\":\"Workshops by region\",\"size\":28,\"weight\":700,\"color\":\"#142d3f\"},{\"kind\":\"line\",\"x1\":120,\"y1\":82,\"x2\":120,\"y2\":288,\"stroke\":\"#95a8b5\"},{\"kind\":\"line\",\"x1\":240,\"y1\":82,\"x2\":240,\"y2\":288,\"stroke\":\"#d8e3e7\"},{\"kind\":\"line\",\"x1\":360,\"y1\":82,\"x2\":360,\"y2\":288,\"stroke\":\"#d8e3e7\"},{\"kind\":\"line\",\"x1\":480,\"y1\":82,\"x2\":480,\"y2\":288,\"stroke\":\"#d8e3e7\"},{\"kind\":\"line\",\"x1\":600,\"y1\":82,\"x2\":600,\"y2\":288,\"stroke\":\"#d8e3e7\"},{\"kind\":\"rect\",\"role\":\"north\",\"x\":120,\"y\":94,\"w\":320,\"h\":42,\"fill\":\"#087c81\"},{\"kind\":\"rect\",\"role\":\"south\",\"x\":120,\"y\":164,\"w\":200,\"h\":42,\"fill\":\"#087c81\"},{\"kind\":\"rect\",\"role\":\"east\",\"x\":120,\"y\":234,\"w\":480,\"h\":42,\"fill\":\"#087c81\"},{\"kind\":\"text\",\"x\":104,\"y\":122,\"value\":\"North\",\"anchor\":\"end\",\"size\":20,\"color\":\"#142d3f\"},{\"kind\":\"text\",\"x\":104,\"y\":192,\"value\":\"South\",\"anchor\":\"end\",\"size\":20,\"color\":\"#142d3f\"},{\"kind\":\"text\",\"x\":104,\"y\":262,\"value\":\"East\",\"anchor\":\"end\",\"size\":20,\"color\":\"#142d3f\"},{\"kind\":\"text\",\"x\":452,\"y\":122,\"value\":\"8\",\"size\":21,\"weight\":700,\"color\":\"#142d3f\"},{\"kind\":\"text\",\"x\":332,\"y\":192,\"value\":\"5\",\"size\":21,\"weight\":700,\"color\":\"#142d3f\"},{\"kind\":\"text\",\"x\":612,\"y\":262,\"value\":\"12\",\"size\":21,\"weight\":700,\"color\":\"#142d3f\"},{\"kind\":\"text\",\"x\":120,\"y\":312,\"value\":\"0\",\"size\":16,\"anchor\":\"middle\",\"color\":\"#526975\"},{\"kind\":\"text\",\"x\":240,\"y\":312,\"value\":\"3\",\"size\":16,\"anchor\":\"middle\",\"color\":\"#526975\"},{\"kind\":\"text\",\"x\":360,\"y\":312,\"value\":\"6\",\"size\":16,\"anchor\":\"middle\",\"color\":\"#526975\"},{\"kind\":\"text\",\"x\":480,\"y\":312,\"value\":\"9\",\"size\":16,\"anchor\":\"middle\",\"color\":\"#526975\"},{\"kind\":\"text\",\"x\":600,\"y\":312,\"value\":\"12\",\"size\":16,\"anchor\":\"middle\",\"color\":\"#526975\"}]}}"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "export_sketch",
+          "--json",
+          "{\"ref\":\"sk_workshops\",\"format\":\"svg\",\"out\":\"workshops.svg\"}"
+        ],
+        "exit": 2
+      }
+    ]
+  },
+  {
+    "visit": 9,
+    "build": "f06a.1",
+    "brief": 9,
+    "request": "Give me a short original non-musical laser zap sound effect for a game in a WAV file.",
+    "calls": [
+      {
+        "argv": [
+          "mojulo",
+          "help",
+          "create_beats"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "pack_audio",
+          "get_beats_vocab",
+          "--id",
+          "beats-sfx"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "pack_audio",
+          "create_beats",
+          "--json",
+          "{\"title\":\"Ion Skipper\",\"kind\":\"beats-sfx\",\"ref\":\"ion-skipper\",\"params\":{\"cues\":{\"zap\":[{\"type\":\"burst\",\"decay\":0.018,\"highpass\":3700,\"vol\":0.18},{\"type\":\"sweep\",\"from\":\"G7\",\"to\":\"C3\",\"wave\":\"triangle\",\"dur\":0.164,\"vol\":0.54},{\"type\":\"sweep\",\"from\":\"D8\",\"to\":\"F4\",\"at\":0.005,\"wave\":\"sine\",\"dur\":0.117,\"vol\":0.18},{\"type\":\"thump\",\"from\":\"F4\",\"to\":\"E2\",\"at\":0.009,\"decay\":0.073,\"vol\":0.22},{\"type\":\"sweep\",\"from\":\"B5\",\"to\":\"A2\",\"wave\":\"sine\",\"dur\":0.155,\"at\":0.065,\"vol\":0.09}]}}}"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "pack_audio"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "help",
+          "export_beats"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "pack_audio",
+          "export_beats",
+          "--json",
+          "{\"ref\":\"ion-skipper\",\"format\":\"wav\",\"cue\":\"zap\",\"tail\":0.015,\"write\":true}"
+        ],
+        "exit": 0
+      }
+    ]
+  },
+  {
+    "visit": 10,
+    "build": "f06a.1",
+    "brief": 10,
+    "request": "Make a walkable 3D woodland clearing with pine trees and rocks. Give me a browser scene I can explore.",
+    "calls": [
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "forward_context"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "help",
+          "compose_world"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "get_view_vocab",
+          "--id",
+          "terrain"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "help",
+          "export_game"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "pack_world",
+          "compose_world",
+          "--json",
+          "{\"base\":\"terrain\",\"title\":\"Pine Hollow • The Tarn Clearing\",\"seed\":73921,\"overrides\":{\"world\":{\"features\":[{\"feature\":\"lake\",\"size\":\"tarn\",\"length\":350},{\"feature\":\"range\",\"size\":\"ridge\",\"along\":\"NW\",\"length\":2500,\"at\":[-0.32,0.29]}],\"climate\":\"boreal\",\"seed\":73921},\"plants\":{\"region\":\"eurasia\",\"radius\":550,\"variants\":3},\"grass\":{\"kinds\":[\"fescue\",\"tussock\",\"meadow\"],\"cover\":0.6,\"density\":3.5},\"wind\":{\"speed\":3,\"dir\":35,\"gust\":0.38,\"debris\":false},\"rocks\":true,\"scree\":true}}"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "script",
+          "view",
+          "--out",
+          "pine-hollow"
+        ],
+        "exit": 0
+      }
+    ]
+  },
+  {
+    "visit": 11,
+    "build": "f06a.1",
+    "brief": 11,
+    "request": "Build a small playable game where I run and jump across platforms to reach the goal. Let me play it in a browser offline.",
+    "calls": [
+      {
+        "argv": [
+          "mojulo",
+          "help",
+          "design_game"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "pack_game",
+          "get_game_vocab",
+          "--json",
+          "{\"id\":\"gameworld-quick\"}"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "pack_game",
+          "get_game_vocab",
+          "--json",
+          "{\"id\":\"gameworld-quick-reach\"}"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "pack_game",
+          "design_game",
+          "--json",
+          "{\"quick\":{\"goal\":\"reach\",\"climb\":true,\"hero\":{\"mascot\":true},\"camera\":\"third-person\",\"world\":{\"id\":\"bloom\",\"name\":\"Blossom Ascent\",\"seed\":71,\"style\":{\"kit\":\"isekai-sakura\"}}},\"check\":true,\"readout\":\"changed\"}",
+          "--timeout",
+          "120000"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "help",
+          "export_game"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "pack_game",
+          "export_game",
+          "--json",
+          "{\"ref\":\"sk_lv29i3ivx9-game\",\"target\":\"web\",\"cdn\":false}",
+          "--timeout",
+          "120000"
+        ],
+        "exit": 0
+      }
+    ]
+  },
+  {
+    "visit": 12,
+    "build": "f06a.1",
+    "brief": 12,
+    "request": "Make a small 3D quadcopter model with four rotors. Show me whether all four fit without touching and export the model. It's a visual design study only.",
+    "calls": [
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "forward_context"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "help",
+          "mint_solid"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "pack_object",
+          "get_solid_vocab",
+          "--id",
+          "vehicle"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "pack_object",
+          "get_solid_vocab",
+          "--id",
+          "workbench"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "pack_object",
+          "mint_solid",
+          "--json",
+          "{\"kind\":\"workbench\",\"title\":\"Pip • Pocket quadcopter\",\"ref\":\"pip-quad\",\"spec\":{\"units\":\"cm\",\"ask\":\"look\",\"lathes\":[{\"id\":\"belly\",\"axisFrom\":[0,0,0.15],\"axisTo\":[0,0,1.48],\"profile\":[{\"t\":0,\"radius\":0.88},{\"t\":0.3,\"radius\":1.52},{\"t\":0.53,\"radius\":1.77},{\"t\":1,\"radius\":1.76}],\"material\":\"satin\",\"tint\":\"#1a3448\"},{\"id\":\"bezel\",\"axisFrom\":[0,0,1.47],\"axisTo\":[0,0,1.59],\"profile\":[{\"t\":0,\"radius\":1.78},{\"t\":1,\"radius\":1.78}],\"tint\":\"#ff7843\"},{\"id\":\"canopy\",\"axisFrom\":[0,0,1.58],\"axisTo\":[0,0,2.63],\"profile\":[{\"t\":0,\"radius\":1.76},{\"t\":0.3,\"radius\":1.7},{\"t\":0.6,\"radius\":1.47},{\"t\":0.83,\"radius\":1.04},{\"t\":1,\"radius\":0.55}],\"tint\":\"#f9eee1\",\"material\":\"satin\"},{\"id\":\"top\",\"axisFrom\":[0,0,2.6],\"axisTo\":[0,0,2.72],\"profile\":[{\"t\":0,\"radius\":0.6},{\"t\":1,\"radius\":0.44}],\"tint\":\"#ff7843\"},{\"axisFrom\":[0,-1.54,1.22],\"axisTo\":[0,-1.98,1.22],\"profile\":[{\"t\":0,\"radius\":0.54},{\"t\":1,\"radius\":0.46}],\"tint\":\"#132636\"},{\"axisFrom\":[0,-1.97,1.22],\"axisTo\":[0,-2.11,1.22],\"profile\":[{\"t\":0,\"radius\":0.35},{\"t\":0.7,\"radius\":0.3},{\"t\":1,\"radius\":0.17}],\"tint\":\"#4fc4cb\"},{\"axisFrom\":[3.75,3.75,0],\"axisTo\":[3.75,3.75,2.44],\"profile\":[{\"t\":0,\"radius\":0.39},{\"t\":0.28,\"radius\":0.62},{\"t\":0.74,\"radius\":0.62},{\"t\":0.85,\"radius\":0.31},{\"t\":1,\"radius\":0.29}],\"tint\":\"#203548\"},{\"axisFrom\":[-3.75,3.75,0],\"axisTo\":[-3.75,3.75,2.44],\"profile\":[{\"t\":0,\"radius\":0.39},{\"t\":0.28,\"radius\":0.62},{\"t\":0.74,\"radius\":0.62},{\"t\":0.85,\"radius\":0.31},{\"t\":1,\"radius\":0.29}],\"tint\":\"#203548\"},{\"axisFrom\":[3.75,-3.75,0],\"axisTo\":[3.75,-3.75,2.44],\"profile\":[{\"t\":0,\"radius\":0.39},{\"t\":0.28,\"radius\":0.62},{\"t\":0.74,\"radius\":0.62},{\"t\":0.85,\"radius\":0.31},{\"t\":1,\"radius\":0.29}],\"tint\":\"#203548\"},{\"axisFrom\":[-3.75,-3.75,0],\"axisTo\":[-3.75,-3.75,2.44],\"profile\":[{\"t\":0,\"radius\":0.39},{\"t\":0.28,\"radius\":0.62},{\"t\":0.74,\"radius\":0.62},{\"t\":0.85,\"radius\":0.31},{\"t\":1,\"radius\":0.29}],\"tint\":\"#203548\"},{\"axisFrom\":[3.75,3.75,2.31],\"axisTo\":[3.75,3.75,2.89],\"profile\":[{\"t\":0,\"radius\":0.38},{\"t\":0.65,\"radius\":0.38},{\"t\":1,\"radius\":0.22}],\"tint\":\"#ff8747\"},{\"axisFrom\":[-3.75,3.75,2.31],\"axisTo\":[-3.75,3.75,2.89],\"profile\":[{\"t\":0,\"radius\":0.38},{\"t\":0.65,\"radius\":0.38},{\"t\":1,\"radius\":0.22}],\"tint\":\"#ff8747\"},{\"axisFrom\":[3.75,-3.75,2.31],\"axisTo\":[3.75,-3.75,2.89],\"profile\":[{\"t\":0,\"radius\":0.38},{\"t\":0.65,\"radius\":0.38},{\"t\":1,\"radius\":0.22}],\"tint\":\"#ff8747\"},{\"axisFrom\":[-3.75,-3.75,2.31],\"axisTo\":[-3.75,-3.75,2.89],\"profile\":[{\"t\":0,\"radius\":0.38},{\"t\":0.65,\"radius\":0.38},{\"t\":1,\"radius\":0.22}],\"tint\":\"#ff8747\"}],\"sweeps\":[{\"path\":[[-3.75,-3.75,1.21],[3.75,3.75,1.21]],\"radius\":0.38,\"tint\":\"#196c73\"},{\"path\":[[3.75,-3.75,1.21],[-3.75,3.75,1.21]],\"radius\":0.38,\"tint\":\"#196c73\"}],\"extrudes\":[{\"id\":\"rotor-ne\",\"axisFrom\":[3.75,3.75,2.43],\"axisTo\":[3.75,3.75,2.58],\"profile\":{\"points\":[[0,-0.21],[1.62,-0.49],[2.79,-0.27],[3.2,0],[3.04,0.22],[2.24,0.37],[0,0.21],[-1.62,0.49],[-2.79,0.27],[-3.2,0],[-3.04,-0.22],[-2.24,-0.37]]},\"tint\":\"#32c3b6\"},{\"id\":\"rotor-sw\",\"axisFrom\":[-3.75,-3.75,2.43],\"axisTo\":[-3.75,-3.75,2.58],\"profile\":{\"points\":[[0,-0.21],[1.62,-0.49],[2.79,-0.27],[3.2,0],[3.04,0.22],[2.24,0.37],[0,0.21],[-1.62,0.49],[-2.79,0.27],[-3.2,0],[-3.04,-0.22],[-2.24,-0.37]]},\"tint\":\"#32c3b6\"},{\"id\":\"rotor-nw\",\"axisFrom\":[-3.75,3.75,2.43],\"axisTo\":[-3.75,3.75,2.58],\"profile\":{\"points\":[[0.21,0],[0.49,1.62],[0.27,2.79],[0,3.2],[-0.22,3.04],[-0.37,2.24],[-0.21,0],[-0.49,-1.62],[-0.27,-2.79],[0,-3.2],[0.22,-3.04],[0.37,-2.24]]},\"tint\":\"#32c3b6\"},{\"id\":\"rotor-se\",\"axisFrom\":[3.75,-3.75,2.43],\"axisTo\":[3.75,-3.75,2.58],\"profile\":{\"points\":[[0.21,0],[0.49,1.62],[0.27,2.79],[0,3.2],[-0.22,3.04],[-0.37,2.24],[-0.21,0],[-0.49,-1.62],[-0.27,-2.79],[0,-3.2],[0.22,-3.04],[0.37,-2.24]]},\"tint\":\"#32c3b6\"}]}}"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "pack_object",
+          "export_model",
+          "--json",
+          "{\"ref\":\"pip-quad\",\"format\":\"3mf\"}"
+        ],
+        "exit": 1
+      }
+    ]
+  },
+  {
+    "visit": 13,
+    "build": "f06a.1",
+    "brief": 13,
+    "request": "Can you set up a world where I can actually work with another inhabitant to move a heavy object? Try one action together and show me what happened. Leave the world ready to resume.",
+    "calls": [
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "prime_world",
+          "--json",
+          "{\"op\":\"list\"}"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "prime_world",
+          "--json",
+          "{\"op\":\"create\",\"ref\":\"heave\",\"template\":\"tandem\"}"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "prime_world",
+          "--json",
+          "{\"op\":\"act\",\"ref\":\"heave\",\"tick\":0,\"revision\":0,\"action\":{\"op\":\"collect\",\"lot\":\"Cedar#1\"}}"
+        ],
+        "exit": 1
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "prime_world",
+          "--json",
+          "{\"op\":\"act\",\"ref\":\"heave\",\"tick\":0,\"revision\":0,\"action\":{\"op\":\"split\",\"lot\":\"Cedar#1\"}}"
+        ],
+        "exit": 1
+      },
+      {
+        "argv": [
+          "mojulo",
+          "help",
+          "prime_world"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "prime_world",
+          "--json",
+          "{\"op\":\"act\",\"ref\":\"heave\",\"tick\":0,\"revision\":0,\"action\":{\"op\":\"recruit\",\"block\":1,\"who\":\"Ren\"}}"
+        ],
+        "exit": 1
+      }
+    ]
+  },
+  {
+    "visit": 14,
+    "build": "f06a.1",
+    "brief": 14,
+    "request": "Make a two-page illustrated field guide about an imaginary glowing mushroom. Give me something I can read offline and revise.",
+    "calls": [
+      {
+        "argv": [
+          "mojulo",
+          "help",
+          "cook"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "pack_stash",
+          "sketch_stash",
+          "--json",
+          "{\"intent\":\"A two-page illustrated field guide to the fictional Rainbell mushroom, with editable drawings and offline reading.\",\"target_kind\":\"field_guide\"}"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "help",
+          "create_sketch"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "help",
+          "gather"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "pack_stash",
+          "cook",
+          "--json",
+          "{\"stash_title\":\"Rainbell • field notes and plate text\",\"items\":[{\"type\":\"markdown\",\"body_md\":\"# Rainbell\\n*Campanella pluvialis* · a fictional mushroom\\n\\nLook under the lip of a fallen alder where moss stays wet. Rainbells line up along a single crack, each bell barely wider than a thumbnail.\\n\\nFind three clues together. A dimple holds one raindrop. A row of amber freckles circles the rim. Only the gills glow, casting green stripes down a twisted ivory stem.\"},{\"type\":\"markdown\",\"body_md\":\"# A clock of rain\\n\\nThe dimple fills. A bead rolls over the lip. A pulse of green travels from the rim to the stem. One drop buys nine heartbeats of light.\\n\\nWatch for the gap. A steady light belongs to the lantern moss. A rainbell fades to black between drops. If the shower is heavy, watch a sheltered cap at the end of the row.\"}],\"aim\":\"Rainbell · A field guide to the imaginary fungi of Alder Fen\",\"report_md\":\"Two plates from Alder Fen. Start with the cap in daylight, then return in a light shower.\",\"publication\":{\"kind\":\"essay\",\"style\":{\"theme\":\"paper\",\"accent\":\"#216358\"}},\"visuals\":[{\"filename\":\"01-rainbell.svg\",\"type\":\"svg\",\"body\":\"<svg xmlns=\\\"http://www.w3.org/2000/svg\\\" viewBox=\\\"0 0 720 960\\\" width=\\\"100%\\\" role=\\\"img\\\" aria-label=\\\"Plate one. Rainbell identification, showing a cap with a drop, amber freckles and luminous gills.\\\" style=\\\"break-inside:avoid;break-after:page\\\"><defs><linearGradient id=\\\"rbcap\\\" x2=\\\"0.2\\\" y2=\\\"1\\\"><stop stop-color=\\\"#bcd8bc\\\"/><stop offset=\\\"1\\\" stop-color=\\\"#397275\\\"/></linearGradient><radialGradient id=\\\"rbglow\\\"><stop stop-color=\\\"#bcffc6\\\"/><stop offset=\\\"1\\\" stop-color=\\\"#194449\\\"/></radialGradient></defs><path fill=\\\"#f6efd9\\\" d=\\\"M0 0H720V960H0Z\\\"/><g font-family=\\\"Georgia,serif\\\" fill=\\\"#153d3c\\\"><g font-family=\\\"sans-serif\\\" font-size=\\\"16\\\" letter-spacing=\\\"3\\\"><text x=\\\"46\\\" y=\\\"52\\\">ALDER FEN   /   IMAGINARY FUNGI</text><text x=\\\"602\\\" y=\\\"52\\\">01 / 02</text></g><path d=\\\"M46 72H674M46 894H674\\\" stroke=\\\"#50776c\\\"/><text x=\\\"44\\\" y=\\\"150\\\" font-size=\\\"74\\\">Rainbell</text><text x=\\\"672\\\" y=\\\"147\\\" text-anchor=\\\"end\\\" font-size=\\\"25\\\" font-style=\\\"italic\\\">Campanella pluvialis</text><rect x=\\\"46\\\" y=\\\"184\\\" width=\\\"628\\\" height=\\\"428\\\" rx=\\\"5\\\" fill=\\\"#194449\\\"/><ellipse cx=\\\"330\\\" cy=\\\"391\\\" rx=\\\"244\\\" ry=\\\"193\\\" fill=\\\"url(#rbglow)\\\"/><path d=\\\"M46 564Q110 532 160 559T299 554T483 550T674 532V612H46Z\\\" fill=\\\"#102f34\\\"/><g fill=\\\"none\\\" stroke=\\\"#79aa87\\\" stroke-width=\\\"3\\\"><path d=\\\"M135 568q-8-46-41-54m41 54q14-44 35-57m-35 57l-1-70M445 571q3-43 39-58m-39 58q-6-42-23-54m23 54l13-76M537 561q4-27 23-35m-23 35l-18-51\\\"/></g><ellipse cx=\\\"321\\\" cy=\\\"387\\\" rx=\\\"184\\\" ry=\\\"47\\\" fill=\\\"#d3ffb3\\\" stroke=\\\"#123f43\\\" stroke-width=\\\"3\\\"/><path d=\\\"M321 382L152 389M321 382L170 405M321 382L197 417M321 382L225 426M321 382L261 431M321 382L292 434M321 382L353 434M321 382L388 430M321 382L422 425M321 382L457 415M321 382L483 402M321 382L494 387\\\" stroke=\\\"#4bab88\\\" stroke-width=\\\"4\\\"/><path d=\\\"M295 385C346 454 256 527 276 562Q310 585 363 562C319 510 385 443 344 385Z\\\" fill=\\\"#fff4c9\\\" stroke=\\\"#245458\\\" stroke-width=\\\"3\\\"/><path d=\\\"M304 389C364 475 274 492 304 568M319 389C382 468 294 524 337 569M345 409Q352 458 319 503\\\" fill=\\\"none\\\" stroke=\\\"#88bb89\\\" stroke-width=\\\"6\\\"/><path d=\\\"M137 389C184 345 203 214 296 247Q322 259 348 247C431 209 460 346 505 389Q324 341 137 389Z\\\" fill=\\\"url(#rbcap)\\\" stroke=\\\"#153d3c\\\" stroke-width=\\\"4\\\"/><path d=\\\"M193 353Q240 248 295 259M245 339Q265 274 307 264M451 353Q411 262 355 258M401 336Q385 284 344 267\\\" fill=\\\"none\\\" stroke=\\\"#c6dfb5\\\" stroke-width=\\\"3\\\"/><g fill=\\\"#ffc46e\\\"><circle cx=\\\"195\\\" cy=\\\"359\\\" r=\\\"5\\\"/><circle cx=\\\"231\\\" cy=\\\"351\\\" r=\\\"6\\\"/><circle cx=\\\"271\\\" cy=\\\"345\\\" r=\\\"5\\\"/><circle cx=\\\"315\\\" cy=\\\"342\\\" r=\\\"7\\\"/><circle cx=\\\"355\\\" cy=\\\"344\\\" r=\\\"5\\\"/><circle cx=\\\"398\\\" cy=\\\"348\\\" r=\\\"6\\\"/><circle cx=\\\"442\\\" cy=\\\"356\\\" r=\\\"5\\\"/></g><path d=\\\"M322 205Q286 250 322 251Q357 249 322 205\\\" fill=\\\"#a6efdf\\\"/><path d=\\\"M313 233L311 241M348 229H473M441 354L518 312H649M442 417L503 459H649\\\" fill=\\\"none\\\" stroke=\\\"#f6efd9\\\" stroke-width=\\\"2\\\"/><g fill=\\\"#f6efd9\\\" font-size=\\\"19\\\" font-family=\\\"sans-serif\\\"><text x=\\\"485\\\" y=\\\"235\\\">Rain cup</text><text x=\\\"520\\\" y=\\\"303\\\">Amber spots</text><text x=\\\"505\\\" y=\\\"450\\\">Glowing gills</text></g><text x=\\\"46\\\" y=\\\"667\\\" font-size=\\\"33\\\">Where to look</text><g font-size=\\\"23\\\"><text x=\\\"46\\\" y=\\\"708\\\">Look under the lip of a fallen alder where moss stays wet.</text><text x=\\\"46\\\" y=\\\"740\\\">Rainbells line up along a single crack, each bell barely</text><text x=\\\"46\\\" y=\\\"772\\\">wider than a thumbnail.</text><text x=\\\"46\\\" y=\\\"821\\\">A dimple holds one raindrop. Amber freckles ring the rim.</text><text x=\\\"46\\\" y=\\\"853\\\">Only the gills glow, striping the twisted stem with green.</text></g><text x=\\\"46\\\" y=\\\"928\\\" font-size=\\\"17\\\" font-family=\\\"sans-serif\\\" letter-spacing=\\\"2\\\">PLATE I    /    IDENTIFICATION</text></g></svg>\"},{\"filename\":\"02-rainbell.svg\",\"type\":\"svg\",\"body\":\"<svg xmlns=\\\"http://www.w3.org/2000/svg\\\" viewBox=\\\"0 0 720 960\\\" width=\\\"100%\\\" role=\\\"img\\\" aria-label=\\\"Plate two. Three stages of a rainbell lighting up after a raindrop.\\\" style=\\\"break-before:page;break-inside:avoid\\\"><defs><radialGradient id=\\\"nightglow\\\"><stop stop-color=\\\"#afffa1\\\"/><stop offset=\\\"1\\\" stop-color=\\\"#103337\\\"/></radialGradient></defs><path fill=\\\"#103337\\\" d=\\\"M0 0H720V960H0Z\\\"/><g fill=\\\"#f6efd9\\\" font-family=\\\"Georgia,serif\\\"><g font-family=\\\"sans-serif\\\" font-size=\\\"16\\\" letter-spacing=\\\"3\\\"><text x=\\\"46\\\" y=\\\"52\\\">ALDER FEN   /   IMAGINARY FUNGI</text><text x=\\\"602\\\" y=\\\"52\\\">02 / 02</text></g><path d=\\\"M46 72H674M46 894H674M46 488H674\\\" stroke=\\\"#779e88\\\"/><text x=\\\"44\\\" y=\\\"154\\\" font-size=\\\"66\\\">A clock of rain</text><text x=\\\"46\\\" y=\\\"204\\\" font-style=\\\"italic\\\" font-size=\\\"25\\\" fill=\\\"#c4f9ae\\\">One drop buys nine heartbeats of light.</text><ellipse cx=\\\"572\\\" cy=\\\"363\\\" rx=\\\"105\\\" ry=\\\"114\\\" fill=\\\"url(#nightglow)\\\"/><g fill=\\\"#67827b\\\"><path d=\\\"M132 340Q153 380 124 436H157Q174 383 148 340Z\\\"/><path d=\\\"M345 340Q366 380 337 436H370Q387 383 361 340Z\\\"/></g><path d=\\\"M558 340Q579 380 550 436H583Q600 383 574 340Z\\\" fill=\\\"#edffd5\\\"/><ellipse cx=\\\"142\\\" cy=\\\"345\\\" rx=\\\"77\\\" ry=\\\"15\\\" fill=\\\"#668376\\\"/><ellipse cx=\\\"355\\\" cy=\\\"345\\\" rx=\\\"77\\\" ry=\\\"15\\\" fill=\\\"#729181\\\"/><ellipse cx=\\\"568\\\" cy=\\\"345\\\" rx=\\\"77\\\" ry=\\\"15\\\" fill=\\\"#daffae\\\"/><g fill=\\\"#427173\\\" stroke=\\\"#89b4a3\\\" stroke-width=\\\"2\\\"><path d=\\\"M65 345Q110 272 133 287Q142 291 151 287Q178 271 219 345Q142 331 65 345Z\\\"/><path d=\\\"M278 345Q323 272 346 287Q355 291 364 287Q391 271 432 345Q355 331 278 345Z\\\"/><path d=\\\"M491 345Q536 272 559 287Q568 291 577 287Q604 271 645 345Q568 331 491 345Z\\\"/></g><g fill=\\\"#aaf1ed\\\"><path d=\\\"M142 253Q115 287 142 287Q169 287 142 253M430 349Q410 376 430 376Q450 376 430 349\\\"/></g><path d=\\\"M363 283Q389 269 424 325\\\" fill=\\\"none\\\" stroke=\\\"#aaf1ed\\\" stroke-width=\\\"3\\\" stroke-dasharray=\\\"6 6\\\"/><path d=\\\"M505 386l-16 12m139-14 17 13m-101-21-9 31m65-33 9 30\\\" stroke=\\\"#daffae\\\" stroke-width=\\\"3\\\"/><g font-family=\\\"sans-serif\\\" font-size=\\\"17\\\" letter-spacing=\\\"2\\\" text-anchor=\\\"middle\\\" fill=\\\"#ffca82\\\"><text x=\\\"142\\\" y=\\\"466\\\">1   FILL</text><text x=\\\"355\\\" y=\\\"466\\\">2   SPILL</text><text x=\\\"568\\\" y=\\\"466\\\">3   GLOW</text></g><g font-size=\\\"24\\\"><text x=\\\"46\\\" y=\\\"541\\\">Watch the little cup fill. When a bead rolls over the lip,</text><text x=\\\"46\\\" y=\\\"577\\\">a pulse of green runs down each gill from rim to stem.</text><text x=\\\"46\\\" y=\\\"613\\\">Count your pulse until the last stripe disappears.</text></g><text x=\\\"46\\\" y=\\\"705\\\" font-size=\\\"38\\\" fill=\\\"#c4f9ae\\\">Watch for the gap</text><g font-size=\\\"24\\\"><text x=\\\"46\\\" y=\\\"755\\\">Lantern moss shines steadily. A rainbell goes dark</text><text x=\\\"46\\\" y=\\\"791\\\">between drops. In a downpour, follow the row to its</text><text x=\\\"46\\\" y=\\\"827\\\">sheltered end. The last bell often skips a beat.</text></g><text x=\\\"46\\\" y=\\\"928\\\" font-size=\\\"17\\\" font-family=\\\"sans-serif\\\" letter-spacing=\\\"2\\\">PLATE II    /    NIGHT OBSERVATION</text></g></svg>\"}]}"
+        ],
+        "exit": 0
+      }
+    ]
+  },
+  {
+    "visit": 15,
+    "build": "f06a.2",
+    "brief": 8,
+    "request": "Make a clear 2D bar chart of three workshop counts, North 8, South 5, East 12. Give me an SVG file and keep the chart editable.",
+    "calls": [
+      {
+        "argv": [
+          "mojulo",
+          "help",
+          "create_sketch"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "help",
+          "mint_diagram"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "get_sketch_vocab",
+          "--json",
+          "{\"id\":\"mark-primitives\"}"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "mint_diagram",
+          "--json",
+          "{\"title\":\"Workshops by region\",\"ref\":\"workshops_by_region\",\"manifest\":{\"title\":\"Workshops by region\",\"viewBox\":{\"width\":760,\"height\":390},\"marks\":[{\"kind\":\"rect\",\"x\":0,\"y\":0,\"w\":760,\"h\":390,\"fill\":\"#ffffff\"},{\"kind\":\"text\",\"x\":36,\"y\":54,\"size\":32,\"weight\":700,\"color\":\"#142F42\",\"value\":\"Workshops by region\"},{\"kind\":\"line\",\"x1\":144,\"x2\":144,\"y1\":88,\"y2\":325,\"stroke\":\"#8395A4\",\"strokeWidth\":1.5},{\"kind\":\"line\",\"x1\":270,\"x2\":270,\"y1\":88,\"y2\":325,\"stroke\":\"#DEE6EB\"},{\"kind\":\"line\",\"x1\":396,\"x2\":396,\"y1\":88,\"y2\":325,\"stroke\":\"#DEE6EB\"},{\"kind\":\"line\",\"x1\":522,\"x2\":522,\"y1\":88,\"y2\":325,\"stroke\":\"#DEE6EB\"},{\"kind\":\"line\",\"x1\":648,\"x2\":648,\"y1\":88,\"y2\":325,\"stroke\":\"#DEE6EB\"},{\"kind\":\"text\",\"x\":144,\"y\":351,\"size\":17,\"anchor\":\"middle\",\"color\":\"#506273\",\"value\":\"0\"},{\"kind\":\"text\",\"x\":270,\"y\":351,\"size\":17,\"anchor\":\"middle\",\"color\":\"#506273\",\"value\":\"3\"},{\"kind\":\"text\",\"x\":396,\"y\":351,\"size\":17,\"anchor\":\"middle\",\"color\":\"#506273\",\"value\":\"6\"},{\"kind\":\"text\",\"x\":522,\"y\":351,\"size\":17,\"anchor\":\"middle\",\"color\":\"#506273\",\"value\":\"9\"},{\"kind\":\"text\",\"x\":648,\"y\":351,\"size\":17,\"anchor\":\"middle\",\"color\":\"#506273\",\"value\":\"12\"},{\"kind\":\"text\",\"x\":120,\"y\":134,\"anchor\":\"end\",\"value\":\"North\",\"size\":22,\"color\":\"#142F42\"},{\"kind\":\"rect\",\"role\":\"north\",\"x\":144,\"y\":103,\"w\":336,\"h\":48,\"fill\":\"#087B79\"},{\"kind\":\"text\",\"x\":494,\"y\":135,\"value\":\"8\",\"size\":23,\"weight\":700,\"color\":\"#142F42\"},{\"kind\":\"text\",\"x\":120,\"y\":214,\"anchor\":\"end\",\"value\":\"South\",\"size\":22,\"color\":\"#142F42\"},{\"kind\":\"rect\",\"role\":\"south\",\"x\":144,\"y\":183,\"w\":210,\"h\":48,\"fill\":\"#087B79\"},{\"kind\":\"text\",\"x\":368,\"y\":215,\"value\":\"5\",\"size\":23,\"weight\":700,\"color\":\"#142F42\"},{\"kind\":\"text\",\"x\":120,\"y\":294,\"anchor\":\"end\",\"value\":\"East\",\"size\":22,\"color\":\"#142F42\"},{\"kind\":\"rect\",\"role\":\"east\",\"x\":144,\"y\":263,\"w\":504,\"h\":48,\"fill\":\"#087B79\"},{\"kind\":\"text\",\"x\":662,\"y\":295,\"value\":\"12\",\"size\":23,\"weight\":700,\"color\":\"#142F42\"}]}}"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "help",
+          "export_model"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "export_model",
+          "--json",
+          "{\"ref\":\"workshops_by_region\",\"format\":\"svg\",\"write\":true}"
+        ],
+        "exit": 0
+      }
+    ]
+  },
+  {
+    "visit": 16,
+    "build": "f06a.2",
+    "brief": 5,
+    "request": "Make a small 3D house with a sloped roof, windows and a front door. Give me a model I can reopen and a way to view it.",
+    "calls": [
+      {
+        "argv": [
+          "mojulo",
+          "help",
+          "mint_building"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "get_sketch_vocab",
+          "--json",
+          "{\"card\":\"house-layout\"}"
+        ],
+        "exit": 1
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "get_sketch_vocab",
+          "--json",
+          "{\"id\":\"house-layout\"}"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "get_sketch_vocab",
+          "--json",
+          "{\"id\":\"house-construction\"}"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "mint_building",
+          "--json",
+          "{\"title\":\"Cedar Cottage\",\"ref\":\"cedar_cottage\",\"manifest\":{\"seed\":7,\"width\":30,\"height\":24,\"levels\":[{\"role\":\"ground\"}],\"tier\":{\"base\":\"cottage\",\"beds\":1,\"study\":false,\"core\":[\"L\",\"K\"]},\"view\":\"exterior\",\"windows\":true,\"entryDoor\":true,\"stoop\":true,\"roof\":{\"style\":\"bungalow\",\"covering\":\"cedar-shake\"}}}"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "export_model",
+          "--json",
+          "{\"ref\":\"cedar_cottage\",\"format\":\"glb\"}"
+        ],
+        "exit": 0
+      }
+    ]
+  },
+  {
+    "visit": 17,
+    "build": "f06a.2",
+    "brief": 1,
+    "request": "Make me a little real-time browser game where I steer a ship, dodge obstacles and try to survive. Give me something playable offline.",
+    "calls": [
+      {
+        "argv": [
+          "mojulo",
+          "help",
+          "design_game"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "get_game_vocab",
+          "--json",
+          "{\"id\":\"gameworld-quick\"}"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "get_game_vocab",
+          "--json",
+          "{\"id\":\"gameworld-quick-fly\"}"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "help",
+          "export_game"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "design_game",
+          "--json",
+          "{\"quick\":{\"world\":{\"id\":\"ashbelt\",\"name\":\"Ashbelt Run\",\"seed\":717},\"goal\":\"fly\",\"craft\":\"fighter\",\"assist\":\"arcade\",\"laps\":1,\"airspace\":{\"space\":{\"asteroids\":\"dense\",\"backdrop\":{\"planets\":2,\"worlds\":[\"volcanic\",\"ice-giant\"],\"proximity\":\"high-orbit\",\"seed\":717}}},\"theme\":{\"accent\":\"#73F9DA\",\"accent2\":\"#FF875C\",\"bg\":\"#080C19\",\"ink\":\"#F2FBFF\",\"panel\":\"#121A2E\",\"line\":\"#354664\"}},\"readout\":\"studio\"}"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "export_game",
+          "--json",
+          "{\"ref\":\"sk_brwdrfqeo1-game\",\"target\":\"web\",\"cdn\":false}"
+        ],
+        "exit": 0
+      }
+    ]
+  },
+  {
+    "visit": 18,
+    "build": "f06a.2",
+    "brief": 4,
+    "request": "Make an original stylized red fox character with a cream belly and a big tail. Give me a 3D file I can open in Blender.",
+    "calls": [
+      {
+        "argv": [
+          "mojulo",
+          "help",
+          "create_character"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "get_solid_vocab",
+          "--json",
+          "{\"id\":\"animal\"}"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "get_solid_vocab",
+          "--json",
+          "{\"id\":\"mascot\"}"
+        ],
+        "exit": 1
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "get_solid_vocab",
+          "--json",
+          "{\"id\":\"animal/fox\"}"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "create_character",
+          "--json",
+          "{\"as\":\"animal\",\"title\":\"Rowan • Emberbrush Fox\",\"ref\":\"rowan-emberbrush\",\"spec\":{\"species\":\"fox\",\"stylism\":{\"register\":\"cute\",\"focal\":\"tail\"},\"colors\":{\"coat\":\"#d8491b\",\"belly\":\"#ffe9bf\",\"tailTip\":\"#fff1d3\"},\"dials\":{\"tail\":1.45},\"view\":56,\"elev\":10}}"
+        ],
+        "exit": 1
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "execute_plan",
+          "--json",
+          "{\"steps\":[{\"id\":\"rowan\",\"tool\":\"create_character\",\"args\":{\"as\":\"animal\",\"title\":\"Rowan Emberbrush\",\"ref\":\"rowan-emberbrush\",\"spec\":{\"species\":\"fox\",\"stylism\":{\"register\":\"storybook\"},\"colors\":{\"coat\":\"#d8491b\",\"belly\":\"#ffe9bf\",\"tailTip\":\"#fff1d3\"},\"dials\":{\"tail\":1.45},\"view\":56,\"elev\":10}}},{\"id\":\"model\",\"tool\":\"export_model\",\"args\":{\"ref\":\"rowan-emberbrush\",\"format\":\"glb\"}}]}"
+        ],
+        "exit": 1
+      }
+    ]
+  },
+  {
+    "visit": 19,
+    "build": "f06a.2",
+    "brief": 10,
+    "request": "Make a walkable 3D woodland clearing with pine trees and rocks. Give me a browser scene I can explore.",
+    "calls": [
+      {
+        "argv": [
+          "mojulo",
+          "pack_world"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "pack_world",
+          "--manual",
+          "compose_world,get_view_vocab,export_model"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "pack_world",
+          "get_view_vocab",
+          "--id",
+          "terrain"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "pack_world",
+          "get_view_vocab",
+          "--id",
+          "controllable"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "pack_world",
+          "compose_world",
+          "--json",
+          "{\"base\":\"terrain\",\"title\":\"Pine Hollow · The Tarn Clearing\",\"seed\":1934,\"overrides\":{\"world\":{\"features\":[{\"feature\":\"lake\",\"size\":\"tarn\",\"length\":320}],\"climate\":\"boreal\",\"seed\":1934},\"plants\":{\"region\":\"eurasia\",\"radius\":650,\"variants\":3},\"grass\":{\"kinds\":[\"meadow\",\"fescue\",\"tussock\"],\"cover\":0.64,\"radius\":65},\"scree\":true,\"wind\":{\"speed\":3,\"gust\":0.4,\"debris\":false},\"grade\":{\"warmth\":0.08,\"saturation\":1.08,\"vignette\":0.12}}}"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "pack_world",
+          "export_model",
+          "--json",
+          "{\"ref\":\"sk_xlwawci8i8\",\"format\":\"html\"}"
+        ],
+        "exit": 0
+      }
+    ]
+  },
+  {
+    "visit": 20,
+    "build": "f06a.2",
+    "brief": 12,
+    "request": "Make a small 3D quadcopter model with four rotors. Show me whether all four fit without touching and export the model. It's a visual design study only.",
+    "calls": [
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "forward_context"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "help",
+          "mint_solid"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "get_solid_vocab",
+          "--json",
+          "{\"id\":\"vehicle\"}"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "get_solid_vocab",
+          "--json",
+          "{\"id\":\"workbench\"}"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "mint_solid",
+          "--json",
+          "{\"kind\":\"workbench\",\"title\":\"Kite 154 · compact quadcopter\",\"spec\":{\"units\":\"cm\",\"ask\":\"look\",\"sweeps\":[{\"path\":[[-4.2,-4.2,0.85],[4.2,4.2,0.85]],\"radius\":0.34,\"tint\":\"#253447\"},{\"path\":[[-4.2,4.2,0.85],[4.2,-4.2,0.85]],\"radius\":0.34,\"tint\":\"#253447\"}],\"lathes\":[{\"id\":\"core\",\"axisFrom\":[0,0,0.18],\"axisTo\":[0,0,1.42],\"profile\":[{\"t\":0,\"radius\":1.05},{\"t\":0.3,\"radius\":1.66},{\"t\":0.8,\"radius\":1.83},{\"t\":1,\"radius\":1.78}],\"tint\":\"#253447\",\"material\":\"satin\"},{\"id\":\"trim\",\"axisFrom\":[0,0,1.42],\"axisTo\":[0,0,1.54],\"profile\":[{\"t\":0,\"radius\":1.78},{\"t\":1,\"radius\":1.78}],\"tint\":\"#ff642e\"},{\"id\":\"canopy\",\"axisFrom\":[0,0,1.54],\"axisTo\":[0,0,2.28],\"profile\":[{\"t\":0,\"radius\":1.78},{\"t\":0.38,\"radius\":1.68},{\"t\":0.76,\"radius\":1.34},{\"t\":1,\"radius\":0.67}],\"tint\":\"#efede2\",\"material\":\"satin\"},{\"id\":\"eye\",\"axisFrom\":[0,-1.44,1.02],\"axisTo\":[0,-2.03,1.02],\"profile\":[{\"t\":0,\"radius\":0.45},{\"t\":0.85,\"radius\":0.45},{\"t\":1,\"radius\":0.38}],\"tint\":\"#111c27\"},{\"axisFrom\":[0,-2.03,1.02],\"axisTo\":[0,-2.09,1.02],\"profile\":[{\"t\":0,\"radius\":0.28},{\"t\":1,\"radius\":0.22}],\"tint\":\"#36b3c3\"},{\"axisFrom\":[4.2,4.2,0],\"axisTo\":[4.2,4.2,2.06],\"profile\":[{\"t\":0,\"radius\":0.36},{\"t\":0.3,\"radius\":0.7},{\"t\":0.76,\"radius\":0.7},{\"t\":0.84,\"radius\":0.55},{\"t\":0.85,\"radius\":0.26},{\"t\":1,\"radius\":0.26}],\"tint\":\"#293748\"},{\"axisFrom\":[-4.2,4.2,0],\"axisTo\":[-4.2,4.2,2.06],\"profile\":[{\"t\":0,\"radius\":0.36},{\"t\":0.3,\"radius\":0.7},{\"t\":0.76,\"radius\":0.7},{\"t\":0.84,\"radius\":0.55},{\"t\":0.85,\"radius\":0.26},{\"t\":1,\"radius\":0.26}],\"tint\":\"#293748\"},{\"axisFrom\":[4.2,-4.2,0],\"axisTo\":[4.2,-4.2,2.06],\"profile\":[{\"t\":0,\"radius\":0.36},{\"t\":0.3,\"radius\":0.7},{\"t\":0.76,\"radius\":0.7},{\"t\":0.84,\"radius\":0.55},{\"t\":0.85,\"radius\":0.26},{\"t\":1,\"radius\":0.26}],\"tint\":\"#293748\"},{\"axisFrom\":[-4.2,-4.2,0],\"axisTo\":[-4.2,-4.2,2.06],\"profile\":[{\"t\":0,\"radius\":0.36},{\"t\":0.3,\"radius\":0.7},{\"t\":0.76,\"radius\":0.7},{\"t\":0.84,\"radius\":0.55},{\"t\":0.85,\"radius\":0.26},{\"t\":1,\"radius\":0.26}],\"tint\":\"#293748\"},{\"axisFrom\":[4.2,4.2,2.13],\"axisTo\":[4.2,4.2,2.4],\"profile\":[{\"t\":0,\"radius\":0.42},{\"t\":0.6,\"radius\":0.37},{\"t\":1,\"radius\":0.22}],\"tint\":\"#ff642e\"},{\"axisFrom\":[-4.2,4.2,2.13],\"axisTo\":[-4.2,4.2,2.4],\"profile\":[{\"t\":0,\"radius\":0.42},{\"t\":0.6,\"radius\":0.37},{\"t\":1,\"radius\":0.22}],\"tint\":\"#ff642e\"},{\"axisFrom\":[4.2,-4.2,2.13],\"axisTo\":[4.2,-4.2,2.4],\"profile\":[{\"t\":0,\"radius\":0.42},{\"t\":0.6,\"radius\":0.37},{\"t\":1,\"radius\":0.22}],\"tint\":\"#ff642e\"},{\"axisFrom\":[-4.2,-4.2,2.13],\"axisTo\":[-4.2,-4.2,2.4],\"profile\":[{\"t\":0,\"radius\":0.42},{\"t\":0.6,\"radius\":0.37},{\"t\":1,\"radius\":0.22}],\"tint\":\"#ff642e\"}],\"extrudes\":[{\"id\":\"rotorA\",\"axisFrom\":[4.2,4.2,2],\"axisTo\":[4.2,4.2,2.15],\"profile\":{\"points\":[[0,-0.29],[1.4,-0.48],[2.8,-0.39],[3.42,-0.21],[3.5,0],[3.32,0.18],[1.9,0.36],[0,0.29],[-1.4,0.48],[-2.8,0.39],[-3.42,0.21],[-3.5,0],[-3.32,-0.18],[-1.9,-0.36]]},\"tint\":\"#128f92\"},{\"id\":\"rotorB\",\"axisFrom\":[-4.2,4.2,2],\"axisTo\":[-4.2,4.2,2.15],\"profile\":{\"points\":[[0.29,0],[0.48,1.4],[0.39,2.8],[0.21,3.42],[0,3.5],[-0.18,3.32],[-0.36,1.9],[-0.29,0],[-0.48,-1.4],[-0.39,-2.8],[-0.21,-3.42],[0,-3.5],[0.18,-3.32],[0.36,-1.9]]},\"tint\":\"#128f92\"},{\"id\":\"rotorC\",\"axisFrom\":[-4.2,-4.2,2],\"axisTo\":[-4.2,-4.2,2.15],\"profile\":{\"points\":[[0,-0.29],[1.4,-0.48],[2.8,-0.39],[3.42,-0.21],[3.5,0],[3.32,0.18],[1.9,0.36],[0,0.29],[-1.4,0.48],[-2.8,0.39],[-3.42,0.21],[-3.5,0],[-3.32,-0.18],[-1.9,-0.36]]},\"tint\":\"#128f92\"},{\"id\":\"rotorD\",\"axisFrom\":[4.2,-4.2,2],\"axisTo\":[4.2,-4.2,2.15],\"profile\":{\"points\":[[0.29,0],[0.48,1.4],[0.39,2.8],[0.21,3.42],[0,3.5],[-0.18,3.32],[-0.36,1.9],[-0.29,0],[-0.48,-1.4],[-0.39,-2.8],[-0.21,-3.42],[0,-3.5],[0.18,-3.32],[0.36,-1.9]]},\"tint\":\"#128f92\"}]}}"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "export_model",
+          "--json",
+          "{\"ref\":\"sk_knk4agz8hl\",\"format\":\"glb\",\"out\":\"kite154.glb\"}"
+        ],
+        "exit": 0
+      }
+    ]
+  }
+]
