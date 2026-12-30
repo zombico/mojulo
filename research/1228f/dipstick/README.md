@@ -1,5 +1,7 @@
 # Conceptual dipstick · Sol pilot
 
+[Reusable evaluator and field notes](evaluator.md) · [Three-model comparison](comparison/README.md) · [Reliability](reliability/README.md)
+
 29 December 2026 · [Trial inputs, calls and outputs](visits.json) · [Local runner](visit.py) · [3.3 workspace](../returning/README.md)
 
 **Give Sol an identifiable project and describe the relationship that must survive the change.** In this sample it revised related parts together. A six-call edit left room for a recipe readback, with actual inspection of the delivered result left to the operator.
