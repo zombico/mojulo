@@ -724,7 +724,8 @@ export const WORLD_KINDS = {
   // laid on one by its lane (versus/versus-levels.js) as on any level.
   greybox: {
     title: 'mojulo greybox',
-    walk: true,
+    // The resolver always supplies a seat or an explicit opt-out. A WALK_KINDS fallback would re-enable false.
+    ownsWalk: true,   // walk:true keeps the entry computed from the block bounds
     resolve: (m, ctx) => assembleGreyboxScene(m, { title: ctx.title === 'mojulo greybox' ? undefined : ctx.title }),
   },
   // a culture at its period (historic/historic-kind.js): the town, its land, a farmstead or the works, on the

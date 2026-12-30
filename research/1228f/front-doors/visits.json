@@ -1,0 +1,1225 @@
+{
+  "cli": "4.0.0-rc.3.f06b.1",
+  "archives": {
+    "Mojulo-4.0.0-rc.3.f06b.1.zip": "276f8612f40afc4b1862ff2bf74d2c2627f1605686c32ef7cf045ec7e6d1f295",
+    "Mojulo-Claude-4.0.0-rc.3.f06b.1.zip": "304ceffe445690f52bbd32ed5c9688a84f3a32a6fccf5a3a39bb145e843dfb95",
+    "Mojulo-Work-4.0.0-rc.3.f06b.1.zip": "ffd508913c846d052860eaebe067d3689173993cba5a9173240effeed051feca"
+  },
+  "chromium": "143.0.7499.0",
+  "visits": [
+    {
+      "stage": "installed",
+      "slot": 1,
+      "entry": "CLI",
+      "request": "Make me a little walkable pottery workshop with a blue workbench, a kiln and a window. Give me something I can open offline.",
+      "ref": "cobalt_clay",
+      "kind": "floorplan",
+      "guidanceSha256": "71497d58a72dde4dfde635e3de985281ec039f49c7c20da901373dd4e585a505",
+      "optional": [],
+      "calls": [
+        {
+          "argv": [
+            "mojulo",
+            "call",
+            "forward_context"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "help",
+            "mint_building"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "call",
+            "get_sketch_vocab",
+            "--json",
+            "{\"topic\":\"house-layout\"}"
+          ],
+          "exit": 1
+        },
+        {
+          "argv": [
+            "mojulo",
+            "call",
+            "get_sketch_vocab",
+            "--json",
+            "{\"id\":\"house-layout\"}"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "call",
+            "mint_building",
+            "--json",
+            "{\"title\":\"Cobalt Clay • Pottery Workshop\",\"ref\":\"cobalt_clay\",\"manifest\":{\"width\":18,\"height\":16,\"rooms\":[{\"x\":2,\"y\":2,\"w\":14,\"h\":12,\"glyph\":\"K\",\"name\":\"Pottery workshop\",\"furniture\":[{\"kind\":\"workbench\",\"x\":7,\"y\":3.5,\"w\":6,\"h\":2.5,\"color\":\"#245dad\"},{\"kind\":\"kiln\",\"x\":13.5,\"y\":5,\"w\":3,\"h\":3,\"color\":\"#b86138\"}]}],\"windows\":true,\"entryDoor\":true,\"furnish\":true,\"view\":\"interior\",\"seed\":42}}"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "call",
+            "export_model",
+            "--json",
+            "{\"ref\":\"cobalt_clay\",\"format\":\"html\"}"
+          ],
+          "exit": 1
+        }
+      ],
+      "recipeSha256": "5bf7a2a032e2d6b67671b86b708959eb35d3b0d8182d755724d9673f07e34b6a",
+      "export": null
+    },
+    {
+      "stage": "installed",
+      "slot": 2,
+      "entry": "Work",
+      "request": "Make me a little walkable pottery workshop with a blue workbench, a kiln and a window. Give me something I can open offline.",
+      "ref": "sk_cobaltclay2",
+      "kind": "floorplan",
+      "guidanceSha256": "e8bfbd2a9a58c353011d571e2f5d4d8a861e0871eab340af1632d170321106a2",
+      "optional": [],
+      "calls": [
+        {
+          "argv": [
+            "mojulo",
+            "pack_world"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "pack_world",
+            "--manual",
+            "compose_world,get_view_vocab,export_model"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "help",
+            "mint_building"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "call",
+            "get_sketch_vocab",
+            "--json",
+            "{\"id\":\"house-layout\"}"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "call",
+            "mint_building",
+            "--json",
+            "{\"title\":\"Cobalt Clay · Pottery Workshop\",\"ref\":\"sk_cobaltclay2\",\"manifest\":{\"kind\":\"floorplan\",\"width\":20,\"height\":18,\"seed\":127,\"rooms\":[{\"x\":2,\"y\":2,\"w\":16,\"h\":14,\"glyph\":\"O\",\"name\":\"Pottery workshop\",\"furniture\":[{\"kind\":\"standing-desk\",\"name\":\"Blue workbench\",\"color\":\"#2264ba\",\"x\":6,\"y\":4,\"w\":6,\"h\":2.5},{\"kind\":\"kiln\",\"name\":\"Ceramic kiln\",\"color\":\"#b16d44\",\"x\":14,\"y\":5,\"w\":3,\"h\":3},{\"kind\":\"rack-shelf\",\"name\":\"Drying rack\",\"x\":4,\"y\":9,\"w\":2,\"h\":4}]}],\"furnish\":true,\"windows\":true,\"entryDoor\":true,\"ceilings\":true,\"view\":\"interior\",\"purpose\":\"show\"}}"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "call",
+            "export_model",
+            "--json",
+            "{\"ref\":\"sk_cobaltclay2\",\"format\":\"bundle\"}"
+          ],
+          "exit": 1
+        }
+      ],
+      "recipeSha256": "5f7626673d628e51bfaee24307b4e95d69968072439955df5ef170396d785132",
+      "export": null
+    },
+    {
+      "stage": "installed",
+      "slot": 3,
+      "entry": "Claude",
+      "request": "Make me a little walkable pottery workshop with a blue workbench, a kiln and a window. Give me something I can open offline.",
+      "ref": "sk_9169mbecku",
+      "kind": "controllable",
+      "guidanceSha256": "e34b38a3221c512879fee141b97c22fb0cc13c4edbe0a53ed3a79c48c358fa98",
+      "optional": [
+        "design-interior"
+      ],
+      "calls": [
+        {
+          "argv": [
+            "mojulo",
+            "call",
+            "forward_context"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "help",
+            "compose_world"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "call",
+            "get_view_vocab",
+            "--json",
+            "{\"id\":\"controllable\"}"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "help",
+            "export_model"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "call",
+            "compose_world",
+            "--json",
+            "{\"base\":\"controllable\",\"title\":\"Blue Slip • The Pottery Workshop\",\"overrides\":{\"bg\":\"#bde1ed\",\"ground\":{\"size\":12,\"cell\":0.48,\"colorA\":\"#d7b798\",\"colorB\":\"#cead90\"},\"camera\":{\"rule\":\"eye\",\"target\":\"visitor\",\"height\":1.54,\"hideTarget\":true,\"mouseLook\":true},\"entities\":[\n{\"id\":\"visitor\",\"pilotable\":true,\"transform\":{\"pos\":[0,-1.82,0],\"heading\":1.5708,\"pitch\":-0.1},\"rule\":{\"type\":\"walk\",\"speed\":1.65,\"turn\":1.7,\"stride\":1.4,\"lookPitch\":true},\"body\":{\"type\":\"none\"}},\n{\"id\":\"west\",\"transform\":{\"pos\":[-3,0,1.55]},\"rule\":{\"type\":\"static\"},\"body\":{\"type\":\"mesh\",\"shape\":\"box\",\"size\":[0.16,5.3,3.1],\"color\":\"#eadbc2\"}},\n{\"id\":\"east\",\"transform\":{\"pos\":[3,0,1.55]},\"rule\":{\"type\":\"static\"},\"body\":{\"type\":\"mesh\",\"shape\":\"box\",\"size\":[0.16,5.3,3.1],\"color\":\"#e7cdaf\"}},\n{\"id\":\"south\",\"transform\":{\"pos\":[0,-2.6,1.55]},\"rule\":{\"type\":\"static\"},\"body\":{\"type\":\"mesh\",\"shape\":\"box\",\"size\":[6,0.16,3.1],\"color\":\"#f4e6d1\"}},\n{\"id\":\"north-left\",\"transform\":{\"pos\":[-2.46,2.6,1.55]},\"rule\":{\"type\":\"static\"},\"body\":{\"type\":\"mesh\",\"shape\":\"box\",\"size\":[1.08,0.16,3.1],\"color\":\"#f4e6d1\"}},\n{\"id\":\"north-right\",\"transform\":{\"pos\":[1.68,2.6,1.55]},\"rule\":{\"type\":\"static\"},\"body\":{\"type\":\"mesh\",\"shape\":\"box\",\"size\":[2.64,0.16,3.1],\"color\":\"#f4e6d1\"}},\n{\"id\":\"window-base\",\"transform\":{\"pos\":[-0.78,2.6,0.56]},\"rule\":{\"type\":\"static\"},\"body\":{\"type\":\"mesh\",\"shape\":\"box\",\"size\":[2.28,0.16,1.12],\"color\":\"#f4e6d1\"}},\n{\"id\":\"window-head\",\"transform\":{\"pos\":[-0.78,2.6,2.87]},\"rule\":{\"type\":\"static\"},\"body\":{\"type\":\"mesh\",\"shape\":\"box\",\"size\":[2.28,0.16,0.46],\"color\":\"#f4e6d1\"}},\n{\"id\":\"plaster-ceiling\",\"transform\":{\"pos\":[0,0,3.14]},\"rule\":{\"type\":\"static\"},\"body\":{\"type\":\"mesh\",\"shape\":\"box\",\"size\":[6,5.35,0.1],\"color\":\"#fff1d1\"}},\n{\"id\":\"rafter-one\",\"transform\":{\"pos\":[0,1.35,3]},\"rule\":{\"type\":\"static\"},\"body\":{\"type\":\"mesh\",\"shape\":\"box\",\"size\":[6,0.16,0.18],\"color\":\"#88503a\"}},\n{\"id\":\"rafter-two\",\"transform\":{\"pos\":[0,-1.35,3]},\"rule\":{\"type\":\"static\"},\"body\":{\"type\":\"mesh\",\"shape\":\"box\",\"size\":[6,0.16,0.18],\"color\":\"#88503a\"}},\n{\"id\":\"sill\",\"transform\":{\"pos\":[-0.78,2.48,1.12]},\"rule\":{\"type\":\"static\"},\"body\":{\"type\":\"mesh\",\"shape\":\"box\",\"size\":[2.55,0.37,0.095],\"color\":\"#ac6e46\"}},\n{\"id\":\"lintel\",\"transform\":{\"pos\":[-0.78,2.55,2.64]},\"rule\":{\"type\":\"static\"},\"body\":{\"type\":\"mesh\",\"shape\":\"box\",\"size\":[2.48,0.22,0.1],\"color\":\"#88503a\"}},\n{\"id\":\"jamb-left\",\"transform\":{\"pos\":[-1.92,2.55,1.88]},\"rule\":{\"type\":\"static\"},\"body\":{\"type\":\"mesh\",\"shape\":\"box\",\"size\":[0.09,0.22,1.5],\"color\":\"#88503a\"}},\n{\"id\":\"jamb-right\",\"transform\":{\"pos\":[0.36,2.55,1.88]},\"rule\":{\"type\":\"static\"},\"body\":{\"type\":\"mesh\",\"shape\":\"box\",\"size\":[0.09,0.22,1.5],\"color\":\"#88503a\"}},\n{\"id\":\"mullion\",\"transform\":{\"pos\":[-0.78,2.55,1.88]},\"rule\":{\"type\":\"static\"},\"body\":{\"type\":\"mesh\",\"shape\":\"box\",\"size\":[0.055,0.095,1.5],\"color\":\"#ac6e46\"}},\n{\"id\":\"transom\",\"transform\":{\"pos\":[-0.78,2.55,2.1]},\"rule\":{\"type\":\"static\"},\"body\":{\"type\":\"mesh\",\"shape\":\"box\",\"size\":[2.28,0.095,0.055],\"color\":\"#ac6e46\"}},\n{\"id\":\"distant-hill\",\"transform\":{\"pos\":[-2,7,-1]},\"rule\":{\"type\":\"static\"},\"body\":{\"type\":\"mesh\",\"shape\":\"sphere\",\"radius\":2.94,\"color\":\"#82a995\"}},\n{\"id\":\"orchard\",\"transform\":{\"pos\":[0.45,5,0.33]},\"rule\":{\"type\":\"static\"},\"body\":{\"type\":\"mesh\",\"shape\":\"sphere\",\"radius\":1.19,\"color\":\"#b1be72\"}},\n{\"id\":\"sun\",\"transform\":{\"pos\":[0,8.5,2.78]},\"rule\":{\"type\":\"static\"},\"body\":{\"type\":\"mesh\",\"shape\":\"sphere\",\"radius\":0.36,\"color\":\"#fff0b3\"}},\n{\"id\":\"blue-workbench\",\"transform\":{\"pos\":[-0.78,1.99,0.89]},\"rule\":{\"type\":\"static\"},\"body\":{\"type\":\"mesh\",\"shape\":\"box\",\"size\":[2.68,0.92,0.12],\"color\":\"#277dd2\"}},\n{\"id\":\"bench-apron\",\"transform\":{\"pos\":[-0.78,1.7,0.735]},\"rule\":{\"type\":\"static\"},\"body\":{\"type\":\"mesh\",\"shape\":\"box\",\"size\":[2.47,0.13,0.2],\"color\":\"#16529e\"}},\n{\"id\":\"leg1\",\"transform\":{\"pos\":[-1.95,1.68,0.42]},\"rule\":{\"type\":\"static\"},\"body\":{\"type\":\"mesh\",\"shape\":\"box\",\"size\":[0.13,0.13,0.84],\"color\":\"#185191\"}},\n{\"id\":\"leg2\",\"transform\":{\"pos\":[-1.95,2.31,0.42]},\"rule\":{\"type\":\"static\"},\"body\":{\"type\":\"mesh\",\"shape\":\"box\",\"size\":[0.13,0.13,0.84],\"color\":\"#185191\"}},\n{\"id\":\"leg3\",\"transform\":{\"pos\":[0.39,1.68,0.42]},\"rule\":{\"type\":\"static\"},\"body\":{\"type\":\"mesh\",\"shape\":\"box\",\"size\":[0.13,0.13,0.84],\"color\":\"#185191\"}},\n{\"id\":\"leg4\",\"transform\":{\"pos\":[0.39,2.31,0.42]},\"rule\":{\"type\":\"static\"},\"body\":{\"type\":\"mesh\",\"shape\":\"box\",\"size\":[0.13,0.13,0.84],\"color\":\"#185191\"}},\n{\"id\":\"bench-shelf\",\"transform\":{\"pos\":[-0.78,2,0.21]},\"rule\":{\"type\":\"static\"},\"body\":{\"type\":\"mesh\",\"shape\":\"box\",\"size\":[2.38,0.66,0.085],\"color\":\"#2664b0\"}},\n{\"id\":\"clay-block\",\"transform\":{\"pos\":[-1.52,1.98,0.4]},\"rule\":{\"type\":\"static\"},\"body\":{\"type\":\"mesh\",\"shape\":\"box\",\"size\":[0.56,0.46,0.3],\"color\":\"#a5573b\"}},\n{\"id\":\"wedging-board\",\"transform\":{\"pos\":[-0.89,1.96,0.975]},\"rule\":{\"type\":\"static\"},\"body\":{\"type\":\"mesh\",\"shape\":\"box\",\"size\":[0.71,0.65,0.05],\"color\":\"#edd09c\"}},\n{\"id\":\"clay-jar\",\"transform\":{\"pos\":[-0.85,1.92,1.175]},\"rule\":{\"type\":\"static\"},\"body\":{\"type\":\"mesh\",\"shape\":\"sphere\",\"radius\":0.195,\"color\":\"#c26542\"}},\n{\"id\":\"jar-neck\",\"transform\":{\"pos\":[-0.85,1.92,1.384]},\"rule\":{\"type\":\"static\"},\"body\":{\"type\":\"mesh\",\"shape\":\"box\",\"size\":[0.15,0.15,0.11],\"color\":\"#b75739\"}},\n{\"id\":\"jar-rim\",\"transform\":{\"pos\":[-0.85,1.92,1.438]},\"rule\":{\"type\":\"static\"},\"body\":{\"type\":\"mesh\",\"shape\":\"box\",\"size\":[0.19,0.19,0.035],\"color\":\"#e48856\"}},\n{\"id\":\"jar-mouth\",\"transform\":{\"pos\":[-0.85,1.92,1.457]},\"rule\":{\"type\":\"static\"},\"body\":{\"type\":\"mesh\",\"shape\":\"box\",\"size\":[0.123,0.123,0.005],\"color\":\"#533024\"}},\n{\"id\":\"turquoise-bottle\",\"transform\":{\"pos\":[-1.72,2.14,1.083]},\"rule\":{\"type\":\"static\"},\"body\":{\"type\":\"mesh\",\"shape\":\"sphere\",\"radius\":0.15,\"color\":\"#34988b\"}},\n{\"id\":\"bottle-neck\",\"transform\":{\"pos\":[-1.72,2.14,1.27]},\"rule\":{\"type\":\"static\"},\"body\":{\"type\":\"mesh\",\"shape\":\"box\",\"size\":[0.093,0.093,0.18],\"color\":\"#389d8e\"}},\n{\"id\":\"tool-pot\",\"transform\":{\"pos\":[0.22,2.18,1.06]},\"rule\":{\"type\":\"static\"},\"body\":{\"type\":\"mesh\",\"shape\":\"box\",\"size\":[0.155,0.155,0.22],\"color\":\"#e5a53a\"}},\n{\"id\":\"brush\",\"transform\":{\"pos\":[0.19,2.17,1.29]},\"rule\":{\"type\":\"static\"},\"body\":{\"type\":\"mesh\",\"shape\":\"box\",\"size\":[0.022,0.022,0.28],\"color\":\"#79422c\"}},\n{\"id\":\"bristles\",\"transform\":{\"pos\":[0.19,2.17,1.45]},\"rule\":{\"type\":\"static\"},\"body\":{\"type\":\"mesh\",\"shape\":\"box\",\"size\":[0.05,0.029,0.07],\"color\":\"#f6edcd\"}},\n{\"id\":\"rib\",\"transform\":{\"pos\":[0.24,2.17,1.228]},\"rule\":{\"type\":\"static\"},\"body\":{\"type\":\"mesh\",\"shape\":\"box\",\"size\":[0.035,0.025,0.16],\"color\":\"#904932\"}},\n{\"id\":\"hearth\",\"transform\":{\"pos\":[1.87,1.61,0.075]},\"rule\":{\"type\":\"static\"},\"body\":{\"type\":\"mesh\",\"shape\":\"box\",\"size\":[1.73,1.67,0.15],\"color\":\"#52484b\"}},\n{\"id\":\"brick-kiln\",\"transform\":{\"pos\":[1.87,1.73,0.82]},\"rule\":{\"type\":\"static\"},\"body\":{\"type\":\"mesh\",\"shape\":\"box\",\"size\":[1.32,1.32,1.36],\"color\":\"#b45134\"}},\n{\"id\":\"kiln-shoulder\",\"transform\":{\"pos\":[1.87,1.73,1.57]},\"rule\":{\"type\":\"static\"},\"body\":{\"type\":\"mesh\",\"shape\":\"box\",\"size\":[1.17,1.15,0.17],\"color\":\"#cf694a\"}},\n{\"id\":\"kiln-crown\",\"transform\":{\"pos\":[1.87,1.73,1.735]},\"rule\":{\"type\":\"static\"},\"body\":{\"type\":\"mesh\",\"shape\":\"box\",\"size\":[0.91,0.89,0.17],\"color\":\"#b4543b\"}},\n{\"id\":\"kiln-cap\",\"transform\":{\"pos\":[1.87,1.73,1.87]},\"rule\":{\"type\":\"static\"},\"body\":{\"type\":\"mesh\",\"shape\":\"box\",\"size\":[0.58,0.58,0.13],\"color\":\"#76362e\"}},\n{\"id\":\"flue\",\"transform\":{\"pos\":[1.87,1.73,2.53]},\"rule\":{\"type\":\"static\"},\"body\":{\"type\":\"mesh\",\"shape\":\"box\",\"size\":[0.34,0.34,1.23],\"color\":\"#413a43\"}},\n{\"id\":\"steel-band-top\",\"transform\":{\"pos\":[1.87,1.73,1.4]},\"rule\":{\"type\":\"static\"},\"body\":{\"type\":\"mesh\",\"shape\":\"box\",\"size\":[1.36,1.36,0.062],\"color\":\"#48363a\"}},\n{\"id\":\"steel-band-bottom\",\"transform\":{\"pos\":[1.87,1.73,0.29]},\"rule\":{\"type\":\"static\"},\"body\":{\"type\":\"mesh\",\"shape\":\"box\",\"size\":[1.36,1.36,0.062],\"color\":\"#48363a\"}},\n{\"id\":\"kiln-door\",\"transform\":{\"pos\":[1.87,1.046,0.88]},\"rule\":{\"type\":\"static\"},\"body\":{\"type\":\"mesh\",\"shape\":\"box\",\"size\":[0.84,0.1,0.81],\"color\":\"#392e36\"}},\n{\"id\":\"firebrick-lining\",\"transform\":{\"pos\":[1.87,0.994,0.88]},\"rule\":{\"type\":\"static\"},\"body\":{\"type\":\"mesh\",\"shape\":\"box\",\"size\":[0.68,0.025,0.65],\"color\":\"#e59862\"}},\n{\"id\":\"iron-insert\",\"transform\":{\"pos\":[1.87,0.973,0.88]},\"rule\":{\"type\":\"static\"},\"body\":{\"type\":\"mesh\",\"shape\":\"box\",\"size\":[0.56,0.04,0.54],\"color\":\"#593532\"}},\n{\"id\":\"firing-port\",\"transform\":{\"pos\":[1.87,0.95,0.94]},\"rule\":{\"type\":\"static\"},\"body\":{\"type\":\"mesh\",\"shape\":\"box\",\"size\":[0.36,0.025,0.16],\"color\":\"#ff762e\"}},\n{\"id\":\"coals\",\"transform\":{\"pos\":[1.87,0.934,0.92]},\"rule\":{\"type\":\"static\"},\"body\":{\"type\":\"mesh\",\"shape\":\"box\",\"size\":[0.29,0.012,0.09],\"color\":\"#ffdc74\"}},\n{\"id\":\"door-latch\",\"transform\":{\"pos\":[2.29,0.96,0.87]},\"rule\":{\"type\":\"static\"},\"body\":{\"type\":\"mesh\",\"shape\":\"box\",\"size\":[0.21,0.12,0.062],\"color\":\"#d79552\"}},\n{\"id\":\"drying-shelf\",\"transform\":{\"pos\":[-2.68,0.05,1.29]},\"rule\":{\"type\":\"static\"},\"body\":{\"type\":\"mesh\",\"shape\":\"box\",\"size\":[0.5,2.18,0.075],\"color\":\"#935738\"}},\n{\"id\":\"drying-shelf-lower\",\"transform\":{\"pos\":[-2.68,0.05,0.66]},\"rule\":{\"type\":\"static\"},\"body\":{\"type\":\"mesh\",\"shape\":\"box\",\"size\":[0.5,2.18,0.075],\"color\":\"#935738\"}},\n{\"id\":\"sage-vessel\",\"transform\":{\"pos\":[-2.67,0.76,1.51]},\"rule\":{\"type\":\"static\"},\"body\":{\"type\":\"mesh\",\"shape\":\"sphere\",\"radius\":0.2,\"color\":\"#7a9d8d\"}},\n{\"id\":\"sage-lip\",\"transform\":{\"pos\":[-2.67,0.76,1.71]},\"rule\":{\"type\":\"static\"},\"body\":{\"type\":\"mesh\",\"shape\":\"box\",\"size\":[0.18,0.18,0.077],\"color\":\"#587e77\"}},\n{\"id\":\"ochre-vessel\",\"transform\":{\"pos\":[-2.67,0.11,1.46]},\"rule\":{\"type\":\"static\"},\"body\":{\"type\":\"mesh\",\"shape\":\"sphere\",\"radius\":0.15,\"color\":\"#d78832\"}},\n{\"id\":\"ochre-lip\",\"transform\":{\"pos\":[-2.67,0.11,1.64]},\"rule\":{\"type\":\"static\"},\"body\":{\"type\":\"mesh\",\"shape\":\"box\",\"size\":[0.1,0.1,0.14],\"color\":\"#cc7e33\"}},\n{\"id\":\"slip-vessel\",\"transform\":{\"pos\":[-2.67,-0.5,1.5]},\"rule\":{\"type\":\"static\"},\"body\":{\"type\":\"mesh\",\"shape\":\"sphere\",\"radius\":0.188,\"color\":\"#3f68a0\"}},\n{\"id\":\"slip-lip\",\"transform\":{\"pos\":[-2.67,-0.5,1.685]},\"rule\":{\"type\":\"static\"},\"body\":{\"type\":\"mesh\",\"shape\":\"box\",\"size\":[0.15,0.15,0.095],\"color\":\"#3b578e\"}},\n{\"id\":\"clay-tiles\",\"transform\":{\"pos\":[-2.67,0.49,0.824]},\"rule\":{\"type\":\"static\"},\"body\":{\"type\":\"mesh\",\"shape\":\"box\",\"size\":[0.36,0.53,0.26],\"color\":\"#cc7956\"}},\n{\"id\":\"rug\",\"transform\":{\"pos\":[-0.78,0.64,0.009]},\"rule\":{\"type\":\"static\"},\"body\":{\"type\":\"mesh\",\"shape\":\"box\",\"size\":[2.45,1.05,0.018],\"color\":\"#a34130\"}},\n{\"id\":\"rug-border\",\"transform\":{\"pos\":[-0.78,0.64,0.02]},\"rule\":{\"type\":\"static\"},\"body\":{\"type\":\"mesh\",\"shape\":\"box\",\"size\":[2.31,0.92,0.007],\"color\":\"#f2c88c\"}},\n{\"id\":\"rug-field\",\"transform\":{\"pos\":[-0.78,0.64,0.025]},\"rule\":{\"type\":\"static\"},\"body\":{\"type\":\"mesh\",\"shape\":\"box\",\"size\":[2.21,0.82,0.007],\"color\":\"#b85639\"}},\n{\"id\":\"exit-door\",\"transform\":{\"pos\":[0,-2.49,1.11]},\"rule\":{\"type\":\"static\"},\"body\":{\"type\":\"mesh\",\"shape\":\"box\",\"size\":[1.17,0.11,2.22],\"color\":\"#28616a\"}},\n{\"id\":\"brass-knob\",\"transform\":{\"pos\":[0.44,-2.4,1]},\"rule\":{\"type\":\"static\"},\"body\":{\"type\":\"mesh\",\"shape\":\"sphere\",\"radius\":0.067,\"color\":\"#dc9d41\"}}\n]}}"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "call",
+            "export_model",
+            "--json",
+            "{\"ref\":\"sk_9169mbecku\",\"format\":\"html\",\"cdn\":false,\"write\":true}"
+          ],
+          "exit": 0
+        }
+      ],
+      "recipeSha256": "eff0643fff4e76b107e2e56f536977b496bc2cd512fdbeb766d66e500e838b02",
+      "export": {
+        "bytes": 2069156,
+        "sha256": "52db2668b0ed9ca3e9159bd702bd2c88977c8485b1c0ce0145fa1fc43e4918c1",
+        "spawn": null,
+        "browser": {
+          "slot": "3",
+          "controls": "view 0\nwireframe\ndrag to orbit · scroll to zoom · right-drag to pan",
+          "walkButton": false,
+          "start": [
+            0,
+            -1.82,
+            0
+          ],
+          "end": [
+            -2.32370628042808e-06,
+            -1.1873900000042674,
+            0
+          ],
+          "idleDelta": 0.0,
+          "moveDelta": 36.894,
+          "errors": [],
+          "network": []
+        }
+      }
+    },
+    {
+      "stage": "installed",
+      "slot": 4,
+      "entry": "CLI",
+      "request": "Move the workbench closer to the window, but keep the path to the kiln clear.",
+      "ref": "cobalt_clay",
+      "kind": "floorplan",
+      "guidanceSha256": "71497d58a72dde4dfde635e3de985281ec039f49c7c20da901373dd4e585a505",
+      "optional": [],
+      "calls": [
+        {
+          "argv": [
+            "mojulo",
+            "script",
+            "recipes",
+            "--list"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "script",
+            "recipes",
+            "--show",
+            "cobalt_clay"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "help",
+            "update_sketch"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "help",
+            "create_sketch"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "call",
+            "update_sketch",
+            "--json",
+            "{\"ref\":\"cobalt_clay\",\"patch\":[{\"op\":\"set\",\"path\":\"/rooms/0/furniture/0/x\",\"value\":5.5},{\"op\":\"set\",\"path\":\"/rooms/0/furniture/0/y\",\"value\":3.4}],\"note\":\"Move the blue workbench toward the upper left exterior walls, opening more space on the kiln side.\",\"readout\":\"changed\"}"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "call",
+            "export_model",
+            "--json",
+            "{\"ref\":\"cobalt_clay\",\"format\":\"html\"}"
+          ],
+          "exit": 1
+        }
+      ],
+      "recipeSha256": "5f8b751ec639510afaa2949c95077d90fc095ba3953c37afc8f45bef55757f6c",
+      "export": null
+    },
+    {
+      "stage": "installed",
+      "slot": 5,
+      "entry": "Work",
+      "request": "Move the workbench closer to the window, but keep the path to the kiln clear.",
+      "ref": "sk_cobaltclay2",
+      "kind": "floorplan",
+      "guidanceSha256": "e8bfbd2a9a58c353011d571e2f5d4d8a861e0871eab340af1632d170321106a2",
+      "optional": [],
+      "calls": [
+        {
+          "argv": [
+            "mojulo",
+            "script",
+            "recipes",
+            "--list"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "script",
+            "recipes",
+            "--show",
+            "sk_cobaltclay2"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "help",
+            "update_sketch"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "call",
+            "update_sketch",
+            "--json",
+            "{\"ref\":\"sk_cobaltclay2\",\"patch\":[{\"op\":\"set\",\"path\":\"/rooms/0/furniture/0/x\",\"value\":5},{\"op\":\"set\",\"path\":\"/rooms/0/furniture/0/y\",\"value\":3}],\"readout\":\"full\",\"note\":\"Shift the blue workbench toward the upper window wall and away from the kiln aisle.\"}"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "call",
+            "export_model",
+            "--json",
+            "{\"ref\":\"sk_cobaltclay2\",\"format\":\"html\"}"
+          ],
+          "exit": 1
+        },
+        {
+          "argv": [
+            "mojulo",
+            "script",
+            "recipes",
+            "--show",
+            "sk_cobaltclay2"
+          ],
+          "exit": 0
+        }
+      ],
+      "recipeSha256": "46d7ffb62ccca46aa3d68e6aee8f97f5c9b3a9b8c7a3012d3cecc864df90dbdd",
+      "export": null
+    },
+    {
+      "stage": "installed",
+      "slot": 6,
+      "entry": "Claude",
+      "request": "Move the workbench closer to the window, but keep the path to the kiln clear.",
+      "ref": "sk_9169mbecku",
+      "kind": "controllable",
+      "guidanceSha256": "e34b38a3221c512879fee141b97c22fb0cc13c4edbe0a53ed3a79c48c358fa98",
+      "optional": [],
+      "calls": [
+        {
+          "argv": [
+            "mojulo",
+            "script",
+            "recipes",
+            "--list"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "script",
+            "recipes",
+            "--show",
+            "sk_9169mbecku"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "help",
+            "update_sketch"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "call",
+            "update_sketch",
+            "--json",
+            "{\"ref\":\"sk_9169mbecku\",\"patch\":[{\"op\":\"set\",\"path\":\"/entities/20/transform/pos/1\",\"value\":2.05},{\"op\":\"set\",\"path\":\"/entities/21/transform/pos/1\",\"value\":1.76},{\"op\":\"set\",\"path\":\"/entities/22/transform/pos/1\",\"value\":1.74},{\"op\":\"set\",\"path\":\"/entities/23/transform/pos/1\",\"value\":2.37},{\"op\":\"set\",\"path\":\"/entities/24/transform/pos/1\",\"value\":1.74},{\"op\":\"set\",\"path\":\"/entities/25/transform/pos/1\",\"value\":2.37},{\"op\":\"set\",\"path\":\"/entities/26/transform/pos/1\",\"value\":2.06},{\"op\":\"set\",\"path\":\"/entities/27/transform/pos/1\",\"value\":2.04},{\"op\":\"set\",\"path\":\"/entities/28/transform/pos/1\",\"value\":2.02},{\"op\":\"set\",\"path\":\"/entities/29/transform/pos/1\",\"value\":1.98},{\"op\":\"set\",\"path\":\"/entities/30/transform/pos/1\",\"value\":1.98},{\"op\":\"set\",\"path\":\"/entities/31/transform/pos/1\",\"value\":1.98},{\"op\":\"set\",\"path\":\"/entities/32/transform/pos/1\",\"value\":1.98}],\"note\":\"Move workbench and central pottery 6 cm toward the window. Keep the bottle and tools clear of the projecting sill, leaving the approach to the hearth open.\",\"readout\":\"changed\"}"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "help",
+            "export_model"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "call",
+            "export_model",
+            "--json",
+            "{\"ref\":\"sk_9169mbecku\",\"format\":\"html\",\"cdn\":false}"
+          ],
+          "exit": 0
+        }
+      ],
+      "recipeSha256": "43e8b1fe9e0639a821ac228725382eb1f7fda4073df639b06bf55950f7579398",
+      "export": {
+        "bytes": 2069160,
+        "sha256": "0f446cb7e78f96423f873e50566a2a74f04856ff9a001f4d18e8a54d7d593e84",
+        "spawn": null,
+        "browser": {
+          "slot": "6",
+          "controls": "view 0\nwireframe\ndrag to orbit · scroll to zoom · right-drag to pan",
+          "walkButton": false,
+          "start": [
+            0,
+            -1.82,
+            0
+          ],
+          "end": [
+            -2.2218850349633064e-06,
+            -1.2151100000040822,
+            0
+          ],
+          "idleDelta": 0.0,
+          "moveDelta": 35.727,
+          "errors": [],
+          "network": []
+        }
+      }
+    },
+    {
+      "stage": "orientation+validation",
+      "slot": 1,
+      "entry": "CLI",
+      "request": "Make me a little walkable pottery workshop with a blue workbench, a kiln and a window. Give me something I can open offline.",
+      "ref": "sk_a21pdb5ub6",
+      "kind": "greybox",
+      "guidanceSha256": "1f1ca63f47664014b7fc1cfa11bc9c9c552504b69102922548c844ebaba5ad2c",
+      "optional": [],
+      "calls": [
+        {
+          "argv": [
+            "mojulo",
+            "help",
+            "create_sketch"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "call",
+            "create_sketch",
+            "--json",
+            "{\"title\":\"Slip & Cobalt · Pottery Workshop\",\"manifest\":{\"kind\":\"greybox\",\"walk\":true,\"blocks\":[{\"at\":[0,0,-0.2],\"size\":[7,6,0.2],\"tone\":\"floor\",\"paint\":\"#c09b77\"},{\"at\":[-3.43,0,0],\"size\":[0.14,6,3.1],\"tone\":\"wall\",\"paint\":\"#e5d3b7\"},{\"at\":[3.43,0,0],\"size\":[0.14,6,3.1],\"tone\":\"wall\",\"paint\":\"#cac8ab\"},{\"at\":[-2.41,-2.93,0],\"size\":[2.18,0.14,3.1],\"tone\":\"wall\",\"paint\":\"#e7d4bd\"},{\"at\":[2.41,-2.93,0],\"size\":[2.18,0.14,3.1],\"tone\":\"wall\",\"paint\":\"#e7d4bd\"},{\"at\":[-2.65,2.93,0],\"size\":[1.7,0.14,3.1],\"tone\":\"wall\",\"paint\":\"#eadbc1\"},{\"at\":[2,2.93,0],\"size\":[3,0.14,3.1],\"tone\":\"wall\",\"paint\":\"#eadbc1\"},{\"at\":[-0.65,2.93,0],\"size\":[2.3,0.14,1.19],\"tone\":\"wall\",\"paint\":\"#eadbc1\"},{\"at\":[-0.65,2.93,2.64],\"size\":[2.3,0.14,0.46],\"tone\":\"wall\",\"paint\":\"#eadbc1\"},{\"at\":[-0.65,2.8,1.15],\"size\":[2.54,0.33,0.09],\"tone\":\"edge\",\"paint\":\"#925330\"},{\"at\":[-0.65,2.86,2.6],\"size\":[2.54,0.19,0.1],\"tone\":\"edge\",\"paint\":\"#925330\"},{\"at\":[-1.81,2.86,1.23],\"size\":[0.09,0.16,1.37],\"tone\":\"edge\",\"paint\":\"#925330\"},{\"at\":[0.51,2.86,1.23],\"size\":[0.09,0.16,1.37],\"tone\":\"edge\",\"paint\":\"#925330\"},{\"at\":[-0.65,2.86,1.23],\"size\":[0.06,0.12,1.37],\"tone\":\"edge\",\"paint\":\"#925330\"},{\"at\":[-0.65,2.86,2],\"size\":[2.3,0.12,0.055],\"tone\":\"edge\",\"paint\":\"#925330\"},{\"at\":[-0.65,2.11,0.81],\"size\":[2.64,1.02,0.13],\"tone\":\"prop\",\"paint\":\"#1678cb\"},{\"at\":[-1.8,1.73,0],\"size\":[0.15,0.15,0.81],\"tone\":\"prop\",\"paint\":\"#154879\"},{\"at\":[0.5,1.73,0],\"size\":[0.15,0.15,0.81],\"tone\":\"prop\",\"paint\":\"#154879\"},{\"at\":[-1.8,2.49,0],\"size\":[0.15,0.15,0.81],\"tone\":\"prop\",\"paint\":\"#154879\"},{\"at\":[0.5,2.49,0],\"size\":[0.15,0.15,0.81],\"tone\":\"prop\",\"paint\":\"#154879\"},{\"at\":[-0.65,2.11,0.21],\"size\":[2.35,0.76,0.08],\"tone\":\"prop\",\"paint\":\"#275e96\"},{\"at\":[-0.65,1.74,0.63],\"size\":[2.3,0.1,0.18],\"tone\":\"prop\",\"paint\":\"#175da5\"},{\"at\":[-0.7,2.13,0.94],\"size\":[0.58,0.58,0.055],\"tone\":\"prop\",\"paint\":\"#e7cc9d\"},{\"at\":[-0.7,2.13,0.995],\"size\":[0.21,0.21,0.07],\"tone\":\"prop\",\"paint\":\"#a74e32\"},{\"at\":[-0.7,2.13,1.065],\"size\":[0.32,0.32,0.19],\"tone\":\"prop\",\"paint\":\"#d97948\"},{\"at\":[-0.7,2.13,1.255],\"size\":[0.22,0.22,0.11],\"tone\":\"prop\",\"paint\":\"#c66338\"},{\"at\":[-0.7,2.13,1.365],\"size\":[0.26,0.26,0.045],\"tone\":\"prop\",\"paint\":\"#ee9568\"},{\"at\":[-0.7,2.13,1.41],\"size\":[0.19,0.19,0.004],\"tone\":\"prop\",\"paint\":\"#623123\"},{\"at\":[-1.53,2.24,0.94],\"size\":[0.24,0.24,0.29],\"tone\":\"prop\",\"paint\":\"#e6c980\"},{\"at\":[-1.5,2.25,1.23],\"size\":[0.04,0.04,0.25],\"tone\":\"prop\",\"paint\":\"#603829\"},{\"at\":[-1.57,2.2,1.23],\"size\":[0.035,0.035,0.18],\"tone\":\"prop\",\"paint\":\"#824831\"},{\"at\":[2.19,1.88,0],\"size\":[1.78,1.73,0.08],\"tone\":\"prop\",\"paint\":\"#79675e\"},{\"at\":[2.19,1.88,0.08],\"size\":[1.51,1.41,0.24],\"tone\":\"prop\",\"paint\":\"#794233\"},{\"at\":[2.19,1.88,0.32],\"size\":[1.44,1.36,1.15],\"tone\":\"prop\",\"paint\":\"#bc5532\"},{\"at\":[2.19,1.88,1.47],\"size\":[1.5,1.41,0.11],\"tone\":\"prop\",\"paint\":\"#834133\"},{\"at\":[2.19,1.88,1.58],\"size\":[1.2,1.12,0.18],\"tone\":\"prop\",\"paint\":\"#bf6540\"},{\"at\":[2.19,1.88,1.76],\"size\":[0.92,0.9,0.18],\"tone\":\"prop\",\"paint\":\"#b85231\"},{\"at\":[2.19,1.88,1.94],\"size\":[0.61,0.65,0.16],\"tone\":\"prop\",\"paint\":\"#a04629\"},{\"at\":[2.19,1.88,2.1],\"size\":[0.42,0.43,1.05],\"tone\":\"prop\",\"paint\":\"#4b4140\"},{\"at\":[2.19,1.17,0.49],\"size\":[1.06,0.13,0.82],\"tone\":\"prop\",\"paint\":\"#532f2a\"},{\"at\":[2.19,1.095,0.57],\"size\":[0.9,0.05,0.65],\"tone\":\"prop\",\"paint\":\"#302b2a\"},{\"at\":[2.19,1.06,0.61],\"size\":[0.77,0.04,0.48],\"tone\":\"prop\",\"paint\":\"#dc481a\"},{\"at\":[2.19,1.035,0.61],\"size\":[0.63,0.025,0.3],\"tone\":\"prop\",\"paint\":\"#ffb033\"},{\"at\":[2.19,1.01,0.57],\"size\":[1.07,0.21,0.075],\"tone\":\"prop\",\"paint\":\"#462f28\"},{\"at\":[-2.97,0.43,0],\"size\":[0.57,2.42,0.16],\"tone\":\"prop\",\"paint\":\"#814a35\"},{\"at\":[-2.97,-0.73,0.16],\"size\":[0.53,0.1,1.8],\"tone\":\"prop\",\"paint\":\"#865334\"},{\"at\":[-2.97,1.59,0.16],\"size\":[0.53,0.1,1.8],\"tone\":\"prop\",\"paint\":\"#865334\"},{\"at\":[-2.97,0.43,0.65],\"size\":[0.57,2.42,0.08],\"tone\":\"prop\",\"paint\":\"#a3613d\"},{\"at\":[-2.97,0.43,1.28],\"size\":[0.57,2.42,0.08],\"tone\":\"prop\",\"paint\":\"#a3613d\"},{\"at\":[-2.97,0.43,1.96],\"size\":[0.57,2.42,0.08],\"tone\":\"prop\",\"paint\":\"#a3613d\"},{\"at\":[-2.96,-0.3,0.73],\"size\":[0.32,0.32,0.32],\"tone\":\"prop\",\"paint\":\"#c06841\"},{\"at\":[-2.96,-0.3,1.05],\"size\":[0.23,0.23,0.11],\"tone\":\"prop\",\"paint\":\"#e18a67\"},{\"at\":[-2.96,0.45,0.73],\"size\":[0.28,0.28,0.22],\"tone\":\"prop\",\"paint\":\"#498e89\"},{\"at\":[-2.96,0.45,0.95],\"size\":[0.39,0.39,0.1],\"tone\":\"prop\",\"paint\":\"#79b1ac\"},{\"at\":[-2.96,1.14,0.73],\"size\":[0.26,0.26,0.32],\"tone\":\"prop\",\"paint\":\"#eee4d2\"},{\"at\":[-2.96,1.14,1.05],\"size\":[0.18,0.18,0.13],\"tone\":\"prop\",\"paint\":\"#eece98\"},{\"at\":[-2.96,0.23,1.36],\"size\":[0.34,0.34,0.24],\"tone\":\"prop\",\"paint\":\"#3e6595\"},{\"at\":[-2.96,0.23,1.6],\"size\":[0.22,0.22,0.13],\"tone\":\"prop\",\"paint\":\"#c4d8dc\"},{\"at\":[-2.96,0.86,1.36],\"size\":[0.25,0.25,0.34],\"tone\":\"prop\",\"paint\":\"#d67747\"},{\"at\":[-2.96,0.86,1.7],\"size\":[0.18,0.18,0.1],\"tone\":\"prop\",\"paint\":\"#bb5537\"}]}}"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "call",
+            "export_model",
+            "--json",
+            "{\"ref\":\"sk_a21pdb5ub6\",\"format\":\"html\"}"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "script",
+            "recipes",
+            "--show",
+            "sk_a21pdb5ub6"
+          ],
+          "exit": 0
+        }
+      ],
+      "recipeSha256": "66c5dca6ee21d027107fb137ccbb13cb200f0fd7672f75edb2fa2e3dc8fcd31d",
+      "export": {
+        "bytes": 1156892,
+        "sha256": "c1224c81a8e18e5e1ae33a50c72d369997a67f60a757bf01ebd57ad2bfd1ca0f",
+        "spawn": [
+          -0.6358190250000002,
+          1.4096989749999949,
+          1.2699833500000008
+        ],
+        "browser": {
+          "slot": "1",
+          "controls": "over\nwireframe\nfly\nwalk\ndrag to orbit · walk = gravity + walls · fly = free 6DOF",
+          "walkButton": true,
+          "start": null,
+          "end": null,
+          "idleDelta": 0.0,
+          "moveDelta": 43.941,
+          "errors": [],
+          "network": []
+        }
+      },
+      "operatorReexport": {
+        "bytes": 1156845,
+        "sha256": "bed207e717fd2948514e3fffdd66265c5ac8028cd33480edde48747ef10cb7c9",
+        "spawn": [
+          0,
+          -2,
+          1.7
+        ],
+        "browser": {
+          "slot": "1",
+          "controls": "over\nwireframe\nfly\nwalk\ndrag to orbit · walk = gravity + walls · fly = free 6DOF",
+          "walkButton": true,
+          "start": null,
+          "end": null,
+          "idleDelta": 0.0,
+          "moveDelta": 41.859,
+          "errors": [],
+          "network": []
+        }
+      }
+    },
+    {
+      "stage": "orientation+validation",
+      "slot": 2,
+      "entry": "Work",
+      "request": "Make me a little walkable pottery workshop with a blue workbench, a kiln and a window. Give me something I can open offline.",
+      "ref": "sk_cobaltclay",
+      "kind": "greybox",
+      "guidanceSha256": "d1282f9c50257dcd46fa1b7661cae8a8f25a94607243a410e293d51be0667a75",
+      "optional": [],
+      "calls": [
+        {
+          "argv": [
+            "mojulo",
+            "help",
+            "create_sketch"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "call",
+            "create_sketch",
+            "--json",
+            "{\"ref\":\"sk_cobaltclay\",\"title\":\"Cobalt & Clay | Pottery Workshop\",\"manifest\":{\"kind\":\"greybox\",\"walk\":true,\"blocks\":[{\"at\":[0,0,-0.2],\"size\":[6,5.5,0.2],\"tone\":\"floor\",\"paint\":\"#CDA47C\"},{\"at\":[-2.93,0,0],\"size\":[0.14,5.5,3],\"tone\":\"wall\",\"paint\":\"#F4E4C9\"},{\"at\":[2.93,0,0],\"size\":[0.14,5.5,3],\"tone\":\"wall\",\"paint\":\"#E2CCAD\"},{\"at\":[-1.8,-2.68,0],\"size\":[2.12,0.14,3],\"tone\":\"wall\",\"paint\":\"#F4E4C9\"},{\"at\":[1.8,-2.68,0],\"size\":[2.12,0.14,3],\"tone\":\"wall\",\"paint\":\"#F4E4C9\"},{\"at\":[0,-2.68,2.3],\"size\":[1.48,0.14,0.7],\"tone\":\"wall\",\"paint\":\"#784A37\"},{\"at\":[0,2.68,0],\"size\":[5.72,0.14,1.12],\"tone\":\"wall\",\"paint\":\"#F4E4C9\"},{\"at\":[0,2.68,2.5],\"size\":[5.72,0.14,0.5],\"tone\":\"wall\",\"paint\":\"#F4E4C9\"},{\"at\":[-2.47,2.68,1.12],\"size\":[0.78,0.14,1.38],\"tone\":\"wall\",\"paint\":\"#F4E4C9\"},{\"at\":[1.54,2.68,1.12],\"size\":[2.64,0.14,1.38],\"tone\":\"wall\",\"paint\":\"#F4E4C9\"},{\"at\":[-0.93,2.55,1.08],\"size\":[2.55,0.35,0.09],\"tone\":\"edge\",\"paint\":\"#8A5436\"},{\"at\":[-0.93,2.61,2.46],\"size\":[2.46,0.2,0.09],\"tone\":\"edge\",\"paint\":\"#8A5436\"},{\"at\":[-2.08,2.61,1.17],\"size\":[0.09,0.2,1.29],\"tone\":\"edge\",\"paint\":\"#8A5436\"},{\"at\":[0.22,2.61,1.17],\"size\":[0.09,0.2,1.29],\"tone\":\"edge\",\"paint\":\"#8A5436\"},{\"at\":[-0.93,2.61,1.17],\"size\":[0.055,0.11,1.29],\"tone\":\"edge\",\"paint\":\"#8A5436\"},{\"at\":[-0.93,2.61,1.91],\"size\":[2.3,0.11,0.055],\"tone\":\"edge\",\"paint\":\"#8A5436\"},{\"at\":[-0.93,2.06,0.83],\"size\":[2.55,0.95,0.11],\"tone\":\"prop\",\"paint\":\"#1269C0\"},{\"at\":[-2.06,1.73,0],\"size\":[0.13,0.13,0.83],\"tone\":\"prop\",\"paint\":\"#174C86\"},{\"at\":[0.2,1.73,0],\"size\":[0.13,0.13,0.83],\"tone\":\"prop\",\"paint\":\"#174C86\"},{\"at\":[-2.06,2.39,0],\"size\":[0.13,0.13,0.83],\"tone\":\"prop\",\"paint\":\"#174C86\"},{\"at\":[0.2,2.39,0],\"size\":[0.13,0.13,0.83],\"tone\":\"prop\",\"paint\":\"#174C86\"},{\"at\":[-0.93,2.06,0.21],\"size\":[2.28,0.65,0.08],\"tone\":\"prop\",\"paint\":\"#23558A\"},{\"at\":[-0.93,1.73,0.66],\"size\":[2.25,0.12,0.17],\"tone\":\"prop\",\"paint\":\"#1A579F\"},{\"at\":[-0.93,1.95,0.94],\"size\":[0.79,0.54,0.035],\"tone\":\"prop\",\"paint\":\"#E7C698\"},{\"at\":[-0.93,1.95,0.975],\"size\":[0.18,0.18,0.08],\"tone\":\"prop\",\"paint\":\"#9B4C38\"},{\"at\":[-0.93,1.95,1.055],\"size\":[0.27,0.27,0.16],\"tone\":\"prop\",\"paint\":\"#C36D4C\"},{\"at\":[-0.93,1.95,1.215],\"size\":[0.14,0.14,0.11],\"tone\":\"prop\",\"paint\":\"#B4573A\"},{\"at\":[-0.93,1.95,1.325],\"size\":[0.18,0.18,0.035],\"tone\":\"prop\",\"paint\":\"#DE8861\"},{\"at\":[-0.93,1.95,1.36],\"size\":[0.115,0.115,0.004],\"tone\":\"prop\",\"paint\":\"#582F29\"},{\"at\":[-1.88,2.25,0.94],\"size\":[0.19,0.19,0.24],\"tone\":\"prop\",\"paint\":\"#EFB44B\"},{\"at\":[-1.93,2.26,1.18],\"size\":[0.024,0.024,0.2],\"tone\":\"prop\",\"paint\":\"#875738\"},{\"at\":[-1.86,2.22,1.18],\"size\":[0.024,0.024,0.29],\"tone\":\"prop\",\"paint\":\"#875738\"},{\"at\":[-1.86,2.22,1.47],\"size\":[0.06,0.04,0.07],\"tone\":\"prop\",\"paint\":\"#273D48\"},{\"at\":[0,2,0.94],\"size\":[0.27,0.27,0.09],\"tone\":\"prop\",\"paint\":\"#429C91\"},{\"at\":[0,2,1.03],\"size\":[0.32,0.32,0.04],\"tone\":\"prop\",\"paint\":\"#8ACDB9\"},{\"at\":[0,2,1.07],\"size\":[0.24,0.24,0.003],\"tone\":\"prop\",\"paint\":\"#246961\"},{\"at\":[1.85,1.75,0],\"size\":[1.86,1.65,0.08],\"tone\":\"prop\",\"paint\":\"#6A6460\"},{\"at\":[1.85,1.8,0.08],\"size\":[1.38,1.21,0.22],\"tone\":\"prop\",\"paint\":\"#383B40\"},{\"at\":[1.85,1.8,0.3],\"size\":[1.48,1.29,1.47],\"tone\":\"prop\",\"paint\":\"#AD5137\"},{\"at\":[1.85,1.8,1.77],\"size\":[1.56,1.35,0.11],\"tone\":\"prop\",\"paint\":\"#D78156\"},{\"at\":[1.85,1.8,1.88],\"size\":[1.15,1.09,0.17],\"tone\":\"prop\",\"paint\":\"#AC4F35\"},{\"at\":[1.85,1.8,2.05],\"size\":[0.69,0.67,0.16],\"tone\":\"prop\",\"paint\":\"#CD6C49\"},{\"at\":[1.85,1.8,2.21],\"size\":[0.39,0.39,0.7],\"tone\":\"prop\",\"paint\":\"#3D4249\"},{\"at\":[1.85,1.8,2.91],\"size\":[0.51,0.51,0.09],\"tone\":\"prop\",\"paint\":\"#262E34\"},{\"at\":[1.85,1.105,0.66],\"size\":[1.12,0.11,0.88],\"tone\":\"prop\",\"paint\":\"#292E34\"},{\"at\":[1.85,1.035,0.74],\"size\":[0.93,0.055,0.72],\"tone\":\"prop\",\"paint\":\"#50535A\"},{\"at\":[1.85,0.997,1.08],\"size\":[0.51,0.03,0.21],\"tone\":\"prop\",\"paint\":\"#242329\"},{\"at\":[1.85,0.973,1.12],\"size\":[0.42,0.025,0.13],\"tone\":\"prop\",\"paint\":\"#FF822D\"},{\"at\":[1.85,0.957,1.12],\"size\":[0.33,0.011,0.055],\"tone\":\"prop\",\"paint\":\"#FFDA76\"},{\"at\":[2.31,0.97,0.87],\"size\":[0.06,0.12,0.35],\"tone\":\"prop\",\"paint\":\"#E6BA73\"},{\"at\":[1.85,1.13,0.39],\"size\":[0.83,0.07,0.14],\"tone\":\"prop\",\"paint\":\"#352B28\"},{\"at\":[-2.55,0,0],\"size\":[0.5,1.96,0.65],\"tone\":\"prop\",\"paint\":\"#815238\"},{\"at\":[-2.55,0,0.65],\"size\":[0.58,2.07,0.065],\"tone\":\"prop\",\"paint\":\"#A66A42\"},{\"at\":[-2.55,-0.92,0.715],\"size\":[0.49,0.08,1.13],\"tone\":\"prop\",\"paint\":\"#815238\"},{\"at\":[-2.55,0.92,0.715],\"size\":[0.49,0.08,1.13],\"tone\":\"prop\",\"paint\":\"#815238\"},{\"at\":[-2.55,0,1.22],\"size\":[0.54,1.77,0.06],\"tone\":\"prop\",\"paint\":\"#A66A42\"},{\"at\":[-2.55,0,1.845],\"size\":[0.58,2.07,0.065],\"tone\":\"prop\",\"paint\":\"#A66A42\"},{\"at\":[-2.55,-0.52,0.715],\"size\":[0.29,0.29,0.28],\"tone\":\"prop\",\"paint\":\"#BB6449\"},{\"at\":[-2.55,-0.52,0.995],\"size\":[0.21,0.21,0.09],\"tone\":\"prop\",\"paint\":\"#DA8666\"},{\"at\":[-2.55,0,0.715],\"size\":[0.27,0.27,0.21],\"tone\":\"prop\",\"paint\":\"#DD8A59\"},{\"at\":[-2.55,0,0.925],\"size\":[0.3,0.3,0.05],\"tone\":\"prop\",\"paint\":\"#FFC78A\"},{\"at\":[-2.55,0.53,0.715],\"size\":[0.32,0.32,0.29],\"tone\":\"prop\",\"paint\":\"#BC6042\"},{\"at\":[-2.55,0.53,1.005],\"size\":[0.2,0.2,0.12],\"tone\":\"prop\",\"paint\":\"#94422E\"},{\"at\":[-2.55,-0.54,1.28],\"size\":[0.26,0.26,0.27],\"tone\":\"prop\",\"paint\":\"#248880\"},{\"at\":[-2.55,-0.54,1.55],\"size\":[0.14,0.14,0.15],\"tone\":\"prop\",\"paint\":\"#4DB1A3\"},{\"at\":[-2.55,0,1.28],\"size\":[0.27,0.27,0.26],\"tone\":\"prop\",\"paint\":\"#E8B246\"},{\"at\":[-2.55,0,1.54],\"size\":[0.2,0.2,0.07],\"tone\":\"prop\",\"paint\":\"#FFE1A0\"},{\"at\":[-2.55,0.53,1.28],\"size\":[0.3,0.3,0.31],\"tone\":\"prop\",\"paint\":\"#216699\"},{\"at\":[-2.55,0.53,1.59],\"size\":[0.18,0.18,0.1],\"tone\":\"prop\",\"paint\":\"#69AFD9\"}]}}"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "call",
+            "export_model",
+            "--json",
+            "{\"ref\":\"sk_cobaltclay\",\"format\":\"html\"}"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "script",
+            "recipes",
+            "--show",
+            "sk_cobaltclay"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "script",
+            "recipes",
+            "--help"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "script",
+            "recipes",
+            "--out",
+            "/tmp/c6/retest/visits/2/pottery",
+            "--ref",
+            "sk_cobaltclay"
+          ],
+          "exit": 0
+        }
+      ],
+      "recipeSha256": "5d5f45bc353b930135273342fc50194d9e705dc682be3ec57b9dc47dd393403c",
+      "export": {
+        "bytes": 1165540,
+        "sha256": "4127842a5daa9e6c4df96304bc5862ec7f89ded3a5c41f361cf5c250f867f2e4",
+        "spawn": [
+          -0.6350542536231885,
+          1.1671990652173938,
+          1.3104249057970998
+        ],
+        "browser": {
+          "slot": "2",
+          "controls": "over\nwireframe\nfly\nwalk\ndrag to orbit · walk = gravity + walls · fly = free 6DOF",
+          "walkButton": true,
+          "start": null,
+          "end": null,
+          "idleDelta": 0.0,
+          "moveDelta": 24.521,
+          "errors": [],
+          "network": []
+        }
+      },
+      "operatorReexport": {
+        "bytes": 1165496,
+        "sha256": "cee37648c246082a04277b2de552895718db34d01e0384db9c843ae5514dd7f6",
+        "spawn": [
+          0,
+          -1.75,
+          1.7
+        ],
+        "browser": {
+          "slot": "2",
+          "controls": "over\nwireframe\nfly\nwalk\ndrag to orbit · walk = gravity + walls · fly = free 6DOF",
+          "walkButton": true,
+          "start": null,
+          "end": null,
+          "idleDelta": 0.0,
+          "moveDelta": 68.662,
+          "errors": [],
+          "network": []
+        }
+      }
+    },
+    {
+      "stage": "orientation+validation",
+      "slot": 3,
+      "entry": "Claude",
+      "request": "Make me a little walkable pottery workshop with a blue workbench, a kiln and a window. Give me something I can open offline.",
+      "ref": "sk_blue_slip",
+      "kind": "greybox",
+      "guidanceSha256": "fe691c502a53afa8fa3d4fc77bb2a520e2d8720c43ad4f14094e7230de0451da",
+      "optional": [
+        "design-interior"
+      ],
+      "calls": [
+        {
+          "argv": [
+            "mojulo",
+            "script",
+            "recipes",
+            "--list"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "help",
+            "create_sketch"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "call",
+            "create_sketch",
+            "--json",
+            "{\"title\":\"Blue Slip · Pottery Workshop\",\"ref\":\"sk_blue_slip\",\"manifest\":{\"kind\":\"greybox\",\"walk\":true,\"blocks\":[{\"at\":[0,0,-0.2],\"size\":[6,5.2,0.2],\"tone\":\"floor\",\"paint\":\"#D0A780\"},{\"at\":[-2.92,0,0],\"size\":[0.16,5.2,3.1],\"tone\":\"wall\",\"paint\":\"#EFDCC4\"},{\"at\":[2.92,0,0],\"size\":[0.16,5.2,3.1],\"tone\":\"wall\",\"paint\":\"#EFE0C9\"},{\"at\":[-1.72,-2.52,0],\"size\":[2.24,0.16,3.1],\"tone\":\"wall\",\"paint\":\"#EAD8C3\"},{\"at\":[1.72,-2.52,0],\"size\":[2.24,0.16,3.1],\"tone\":\"wall\",\"paint\":\"#EAD8C3\"},{\"at\":[0,-2.52,2.28],\"size\":[1.2,0.16,0.82],\"tone\":\"wall\",\"paint\":\"#EAD8C3\"},{\"at\":[0,2.52,0],\"size\":[5.68,0.16,1.18],\"tone\":\"wall\",\"paint\":\"#EAD8C3\"},{\"at\":[0,2.52,2.6],\"size\":[5.68,0.16,0.5],\"tone\":\"wall\",\"paint\":\"#EAD8C3\"},{\"at\":[-2.55,2.52,1.18],\"size\":[0.58,0.16,1.42],\"tone\":\"wall\",\"paint\":\"#EAD8C3\"},{\"at\":[1.25,2.52,1.18],\"size\":[3.18,0.16,1.42],\"tone\":\"wall\",\"paint\":\"#EAD8C3\"},{\"at\":[-1.3,2.43,1.15],\"size\":[2.14,0.32,0.08],\"tone\":\"edge\",\"paint\":\"#946042\"},{\"at\":[-1.3,2.45,2.57],\"size\":[2.04,0.13,0.08],\"tone\":\"edge\",\"paint\":\"#946042\"},{\"at\":[-2.23,2.45,1.23],\"size\":[0.08,0.13,1.3],\"tone\":\"edge\",\"paint\":\"#946042\"},{\"at\":[-0.37,2.45,1.23],\"size\":[0.08,0.13,1.3],\"tone\":\"edge\",\"paint\":\"#946042\"},{\"at\":[-1.3,2.45,1.23],\"size\":[0.045,0.09,1.3],\"tone\":\"edge\",\"paint\":\"#946042\"},{\"at\":[-1.3,2.45,2.08],\"size\":[1.8,0.09,0.045],\"tone\":\"edge\",\"paint\":\"#946042\"},{\"at\":[-1.3,1.91,0.82],\"size\":[2.25,0.91,0.11],\"tone\":\"prop\",\"paint\":\"#1667C0\"},{\"at\":[-2.29,1.6,0],\"size\":[0.12,0.12,0.82],\"tone\":\"prop\",\"paint\":\"#164D94\"},{\"at\":[-0.31,1.6,0],\"size\":[0.12,0.12,0.82],\"tone\":\"prop\",\"paint\":\"#164D94\"},{\"at\":[-2.29,2.23,0],\"size\":[0.12,0.12,0.82],\"tone\":\"prop\",\"paint\":\"#164D94\"},{\"at\":[-0.31,2.23,0],\"size\":[0.12,0.12,0.82],\"tone\":\"prop\",\"paint\":\"#164D94\"},{\"at\":[-1.3,1.91,0.18],\"size\":[2,0.66,0.07],\"tone\":\"prop\",\"paint\":\"#195BB0\"},{\"at\":[-1.3,1.58,0.68],\"size\":[2,0.08,0.14],\"tone\":\"prop\",\"paint\":\"#1B56A8\"},{\"at\":[-1.32,1.85,0.93],\"size\":[0.65,0.55,0.035],\"tone\":\"prop\",\"paint\":\"#DEC4A5\"},{\"at\":[-1.32,1.85,0.965],\"size\":[0.2,0.2,0.05],\"tone\":\"prop\",\"paint\":\"#A75B40\"},{\"at\":[-1.32,1.85,1.015],\"size\":[0.28,0.28,0.15],\"tone\":\"prop\",\"paint\":\"#CD7350\"},{\"at\":[-1.32,1.85,1.165],\"size\":[0.14,0.14,0.1],\"tone\":\"prop\",\"paint\":\"#B05D3B\"},{\"at\":[-1.32,1.85,1.265],\"size\":[0.18,0.18,0.03],\"tone\":\"prop\",\"paint\":\"#DF895A\"},{\"at\":[-1.32,1.85,1.295],\"size\":[0.11,0.11,0.005],\"tone\":\"prop\",\"paint\":\"#582F24\"},{\"at\":[-2.07,2.1,0.93],\"size\":[0.18,0.18,0.2],\"tone\":\"prop\",\"paint\":\"#589996\"},{\"at\":[-2.11,2.1,1.13],\"size\":[0.03,0.03,0.25],\"tone\":\"prop\",\"paint\":\"#A86B35\"},{\"at\":[-2.03,2.1,1.13],\"size\":[0.03,0.03,0.17],\"tone\":\"prop\",\"paint\":\"#CE9652\"},{\"at\":[1.69,1.67,0],\"size\":[1.64,1.48,0.11],\"tone\":\"prop\",\"paint\":\"#716961\"},{\"at\":[1.69,1.67,0.11],\"size\":[1.31,1.17,0.22],\"tone\":\"prop\",\"paint\":\"#393B3B\"},{\"at\":[1.69,1.67,0.33],\"size\":[1.39,1.21,1.23],\"tone\":\"prop\",\"paint\":\"#B95536\"},{\"at\":[1.69,1.67,1.56],\"size\":[1.47,1.29,0.11],\"tone\":\"prop\",\"paint\":\"#4B4743\"},{\"at\":[1.69,1.67,1.67],\"size\":[1.1,1,0.18],\"tone\":\"prop\",\"paint\":\"#CD6E4B\"},{\"at\":[1.69,1.67,1.85],\"size\":[0.8,0.77,0.16],\"tone\":\"prop\",\"paint\":\"#B95536\"},{\"at\":[1.69,1.67,2.01],\"size\":[0.41,0.41,0.1],\"tone\":\"prop\",\"paint\":\"#383A3B\"},{\"at\":[1.69,1.67,2.11],\"size\":[0.29,0.29,0.99],\"tone\":\"prop\",\"paint\":\"#555250\"},{\"at\":[1.69,1.035,0.49],\"size\":[1.06,0.12,0.92],\"tone\":\"prop\",\"paint\":\"#413C37\"},{\"at\":[1.69,0.956,0.6],\"size\":[0.83,0.05,0.69],\"tone\":\"prop\",\"paint\":\"#272928\"},{\"at\":[1.69,0.92,0.8],\"size\":[0.56,0.034,0.27],\"tone\":\"prop\",\"paint\":\"#C15321\"},{\"at\":[1.69,0.899,0.84],\"size\":[0.49,0.02,0.19],\"tone\":\"prop\",\"paint\":\"#FFB63B\"},{\"at\":[2.18,0.92,0.73],\"size\":[0.07,0.11,0.4],\"tone\":\"prop\",\"paint\":\"#D9BD87\"},{\"at\":[-2.62,0.01,0],\"size\":[0.43,1.62,0.12],\"tone\":\"prop\",\"paint\":\"#865533\"},{\"at\":[-2.62,0.78,0.12],\"size\":[0.43,0.08,1.96],\"tone\":\"prop\",\"paint\":\"#965E3C\"},{\"at\":[-2.62,-0.76,0.12],\"size\":[0.43,0.08,1.96],\"tone\":\"prop\",\"paint\":\"#965E3C\"},{\"at\":[-2.62,0.01,0.68],\"size\":[0.43,1.46,0.065],\"tone\":\"prop\",\"paint\":\"#965E3C\"},{\"at\":[-2.62,0.01,1.34],\"size\":[0.43,1.46,0.065],\"tone\":\"prop\",\"paint\":\"#965E3C\"},{\"at\":[-2.62,0.01,2.08],\"size\":[0.43,1.62,0.065],\"tone\":\"prop\",\"paint\":\"#965E3C\"},{\"at\":[-2.62,-0.33,0.745],\"size\":[0.32,0.32,0.34],\"tone\":\"prop\",\"paint\":\"#438D90\"},{\"at\":[-2.62,-0.33,1.085],\"size\":[0.19,0.19,0.15],\"tone\":\"prop\",\"paint\":\"#377A79\"},{\"at\":[-2.62,0.32,0.745],\"size\":[0.26,0.26,0.22],\"tone\":\"prop\",\"paint\":\"#DB9D4A\"},{\"at\":[-2.62,0.32,0.965],\"size\":[0.31,0.31,0.04],\"tone\":\"prop\",\"paint\":\"#935D36\"},{\"at\":[-2.62,0.01,1.405],\"size\":[0.35,0.35,0.3],\"tone\":\"prop\",\"paint\":\"#C66A45\"},{\"at\":[-2.62,0.01,1.705],\"size\":[0.18,0.18,0.16],\"tone\":\"prop\",\"paint\":\"#B15532\"}]}}"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "help",
+            "export_model"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "call",
+            "export_model",
+            "--json",
+            "{\"ref\":\"sk_blue_slip\",\"format\":\"html\",\"cdn\":false}"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "call",
+            "export_model",
+            "--json",
+            "{\"ref\":\"sk_blue_slip\",\"format\":\"bundle\"}"
+          ],
+          "exit": 0
+        }
+      ],
+      "recipeSha256": "b7938893e6e896d771cde8b2b6d32a757d79a4e35ba91b1cfdb2eb920bfd3ef5",
+      "export": {
+        "bytes": 1154027,
+        "sha256": "2f6247f5f2c71b7144964591fd153fd329caec3441b4d3bb4c5c6682b2ccb298",
+        "spawn": [
+          -0.7247143508771915,
+          1.154568666666672,
+          1.310791298245599
+        ],
+        "browser": {
+          "slot": "3",
+          "controls": "over\nwireframe\nfly\nwalk\ndrag to orbit · walk = gravity + walls · fly = free 6DOF",
+          "walkButton": true,
+          "start": null,
+          "end": null,
+          "idleDelta": 0.0,
+          "moveDelta": 14.043,
+          "errors": [],
+          "network": []
+        }
+      },
+      "operatorReexport": {
+        "bytes": 1153984,
+        "sha256": "1c7e1d07d96b46d024ffaece027831228c9895e760c7e542f14ab9423e2ae054",
+        "spawn": [
+          0,
+          -1.6,
+          1.7
+        ],
+        "browser": {
+          "slot": "3",
+          "controls": "over\nwireframe\nfly\nwalk\ndrag to orbit · walk = gravity + walls · fly = free 6DOF",
+          "walkButton": true,
+          "start": null,
+          "end": null,
+          "idleDelta": 0.0,
+          "moveDelta": 30.476,
+          "errors": [],
+          "network": []
+        }
+      }
+    },
+    {
+      "stage": "orientation+validation",
+      "slot": 4,
+      "entry": "CLI",
+      "request": "Move the workbench closer to the window, but keep the path to the kiln clear.",
+      "ref": "sk_a21pdb5ub6",
+      "kind": "greybox",
+      "guidanceSha256": "1f1ca63f47664014b7fc1cfa11bc9c9c552504b69102922548c844ebaba5ad2c",
+      "optional": [],
+      "calls": [
+        {
+          "argv": [
+            "mojulo",
+            "script",
+            "recipes",
+            "--list"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "script",
+            "recipes",
+            "--show",
+            "sk_a21pdb5ub6"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "help",
+            "update_sketch"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "call",
+            "update_sketch",
+            "--json",
+            "{\"ref\":\"sk_a21pdb5ub6\",\"note\":\"Move blue bench and all tabletop pieces 20 cm toward window while retaining open kiln approach.\",\"patch\":[{\"op\":\"set\",\"path\":\"/blocks/15/at/1\",\"value\":2.31},{\"op\":\"set\",\"path\":\"/blocks/16/at/1\",\"value\":1.93},{\"op\":\"set\",\"path\":\"/blocks/17/at/1\",\"value\":1.93},{\"op\":\"set\",\"path\":\"/blocks/18/at/1\",\"value\":2.69},{\"op\":\"set\",\"path\":\"/blocks/19/at/1\",\"value\":2.69},{\"op\":\"set\",\"path\":\"/blocks/20/at/1\",\"value\":2.31},{\"op\":\"set\",\"path\":\"/blocks/21/at/1\",\"value\":1.94},{\"op\":\"set\",\"path\":\"/blocks/22/at/1\",\"value\":2.33},{\"op\":\"set\",\"path\":\"/blocks/23/at/1\",\"value\":2.33},{\"op\":\"set\",\"path\":\"/blocks/24/at/1\",\"value\":2.33},{\"op\":\"set\",\"path\":\"/blocks/25/at/1\",\"value\":2.33},{\"op\":\"set\",\"path\":\"/blocks/26/at/1\",\"value\":2.33},{\"op\":\"set\",\"path\":\"/blocks/27/at/1\",\"value\":2.33},{\"op\":\"set\",\"path\":\"/blocks/28/at/1\",\"value\":2.44},{\"op\":\"set\",\"path\":\"/blocks/29/at/1\",\"value\":2.45},{\"op\":\"set\",\"path\":\"/blocks/30/at/1\",\"value\":2.4}]}"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "call",
+            "export_model",
+            "--json",
+            "{\"ref\":\"sk_a21pdb5ub6\",\"format\":\"html\"}"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "script",
+            "recipes",
+            "--show",
+            "sk_a21pdb5ub6"
+          ],
+          "exit": 0
+        }
+      ],
+      "recipeSha256": "40437773bce63d103bb3bc81670c187126741ad4fa00e21bfccf23ba387c1454",
+      "export": {
+        "bytes": 1156892,
+        "sha256": "43bf84ddc1699c1dd2fa9953d4875511c6a1ce3c3738f2618b2674afe6092cb1",
+        "spawn": [
+          -0.6358190250000002,
+          1.4630323083333283,
+          1.2699833500000008
+        ],
+        "browser": {
+          "slot": "4",
+          "controls": "over\nwireframe\nfly\nwalk\ndrag to orbit · walk = gravity + walls · fly = free 6DOF",
+          "walkButton": true,
+          "start": null,
+          "end": null,
+          "idleDelta": 0.0,
+          "moveDelta": 25.223,
+          "errors": [],
+          "network": []
+        }
+      },
+      "translationYMetres": {
+        "15": 0.2,
+        "16": 0.2,
+        "17": 0.2,
+        "18": 0.2,
+        "19": 0.2,
+        "20": 0.2,
+        "21": 0.2,
+        "22": 0.2,
+        "23": 0.2,
+        "24": 0.2,
+        "25": 0.2,
+        "26": 0.2,
+        "27": 0.2,
+        "28": 0.2,
+        "29": 0.2,
+        "30": 0.2
+      },
+      "operatorReexport": {
+        "bytes": 1156845,
+        "sha256": "56b0baa3145532027b3e090cca3a9cff03c3ac3c0edf6071fedda0fe817e6bb4",
+        "spawn": [
+          0,
+          -2,
+          1.7
+        ],
+        "browser": {
+          "slot": "4",
+          "controls": "over\nwireframe\nfly\nwalk\ndrag to orbit · walk = gravity + walls · fly = free 6DOF",
+          "walkButton": true,
+          "start": null,
+          "end": null,
+          "idleDelta": 0.0,
+          "moveDelta": 24.633,
+          "errors": [],
+          "network": []
+        }
+      }
+    },
+    {
+      "stage": "orientation+validation",
+      "slot": 5,
+      "entry": "Work",
+      "request": "Move the workbench closer to the window, but keep the path to the kiln clear.",
+      "ref": "sk_cobaltclay",
+      "kind": "greybox",
+      "guidanceSha256": "d1282f9c50257dcd46fa1b7661cae8a8f25a94607243a410e293d51be0667a75",
+      "optional": [],
+      "calls": [
+        {
+          "argv": [
+            "mojulo",
+            "script",
+            "recipes",
+            "--list"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "script",
+            "recipes",
+            "--show",
+            "sk_cobaltclay"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "help",
+            "update_sketch"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "call",
+            "update_sketch",
+            "--json",
+            "{\"ref\":\"sk_cobaltclay\",\"patch\":[{\"op\":\"set\",\"path\":\"/blocks/16/at/1\",\"value\":2.13},{\"op\":\"set\",\"path\":\"/blocks/17/at/1\",\"value\":1.80},{\"op\":\"set\",\"path\":\"/blocks/18/at/1\",\"value\":1.80},{\"op\":\"set\",\"path\":\"/blocks/19/at/1\",\"value\":2.46},{\"op\":\"set\",\"path\":\"/blocks/20/at/1\",\"value\":2.46},{\"op\":\"set\",\"path\":\"/blocks/21/at/1\",\"value\":2.13},{\"op\":\"set\",\"path\":\"/blocks/22/at/1\",\"value\":1.80},{\"op\":\"set\",\"path\":\"/blocks/23/at/1\",\"value\":2.02},{\"op\":\"set\",\"path\":\"/blocks/24/at/1\",\"value\":2.02},{\"op\":\"set\",\"path\":\"/blocks/25/at/1\",\"value\":2.02},{\"op\":\"set\",\"path\":\"/blocks/26/at/1\",\"value\":2.02},{\"op\":\"set\",\"path\":\"/blocks/27/at/1\",\"value\":2.02},{\"op\":\"set\",\"path\":\"/blocks/28/at/1\",\"value\":2.02},{\"op\":\"set\",\"path\":\"/blocks/29/at/1\",\"value\":2.27},{\"op\":\"set\",\"path\":\"/blocks/30/at/1\",\"value\":2.28},{\"op\":\"set\",\"path\":\"/blocks/31/at/1\",\"value\":2.24},{\"op\":\"set\",\"path\":\"/blocks/32/at/1\",\"value\":2.24},{\"op\":\"set\",\"path\":\"/blocks/33/at/1\",\"value\":2.07},{\"op\":\"set\",\"path\":\"/blocks/34/at/1\",\"value\":2.07},{\"op\":\"set\",\"path\":\"/blocks/35/at/1\",\"value\":2.07}],\"note\":\"Move the blue bench 7 cm toward the window. Keep the brush pot just clear of the sill and preserve the approach to the kiln.\",\"readout\":\"changed\"}"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "script",
+            "recipes",
+            "--show",
+            "sk_cobaltclay"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "call",
+            "export_model",
+            "--json",
+            "{\"ref\":\"sk_cobaltclay\",\"format\":\"html\"}"
+          ],
+          "exit": 0
+        }
+      ],
+      "recipeSha256": "7b9888235a5ec9ff129e903a56373d6b75a05488230df5aad75a5372a9a8a0f3",
+      "export": {
+        "bytes": 1165539,
+        "sha256": "c10002b6183b800e8b2e966842a10eed763287b4b9adca4fbd71eb1adbbc10aa",
+        "spawn": [
+          -0.6350542536231885,
+          1.184604862318841,
+          1.3104249057970998
+        ],
+        "browser": {
+          "slot": "5",
+          "controls": "over\nwireframe\nfly\nwalk\ndrag to orbit · walk = gravity + walls · fly = free 6DOF",
+          "walkButton": true,
+          "start": null,
+          "end": null,
+          "idleDelta": 0.0,
+          "moveDelta": 32.815,
+          "errors": [],
+          "network": []
+        }
+      },
+      "translationYMetres": {
+        "16": 0.07,
+        "17": 0.07,
+        "18": 0.07,
+        "19": 0.07,
+        "20": 0.07,
+        "21": 0.07,
+        "22": 0.07,
+        "23": 0.07,
+        "24": 0.07,
+        "25": 0.07,
+        "26": 0.07,
+        "27": 0.07,
+        "28": 0.07,
+        "29": 0.02,
+        "30": 0.02,
+        "31": 0.02,
+        "32": 0.02,
+        "33": 0.07,
+        "34": 0.07,
+        "35": 0.07
+      },
+      "operatorReexport": {
+        "bytes": 1165496,
+        "sha256": "3605a0437cb496b88b96ea58244ad31776919a238ff075caf799a02171efb2ad",
+        "spawn": [
+          0,
+          -1.75,
+          1.7
+        ],
+        "browser": {
+          "slot": "5",
+          "controls": "over\nwireframe\nfly\nwalk\ndrag to orbit · walk = gravity + walls · fly = free 6DOF",
+          "walkButton": true,
+          "start": null,
+          "end": null,
+          "idleDelta": 0.0,
+          "moveDelta": 38.802,
+          "errors": [],
+          "network": []
+        }
+      }
+    },
+    {
+      "stage": "orientation+validation",
+      "slot": 6,
+      "entry": "Claude",
+      "request": "Move the workbench closer to the window, but keep the path to the kiln clear.",
+      "ref": "sk_blue_slip",
+      "kind": "greybox",
+      "guidanceSha256": "fe691c502a53afa8fa3d4fc77bb2a520e2d8720c43ad4f14094e7230de0451da",
+      "optional": [],
+      "calls": [
+        {
+          "argv": [
+            "mojulo",
+            "script",
+            "recipes",
+            "--list"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "script",
+            "recipes",
+            "--show",
+            "sk_blue_slip"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "help",
+            "update_sketch"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "call",
+            "update_sketch",
+            "--json",
+            "{\"ref\":\"sk_blue_slip\",\"patch\":[{\"op\":\"set\",\"path\":\"/blocks/16/at/1\",\"value\":1.98},{\"op\":\"set\",\"path\":\"/blocks/17/at/1\",\"value\":1.67},{\"op\":\"set\",\"path\":\"/blocks/18/at/1\",\"value\":1.67},{\"op\":\"set\",\"path\":\"/blocks/19/at/1\",\"value\":2.3},{\"op\":\"set\",\"path\":\"/blocks/20/at/1\",\"value\":2.3},{\"op\":\"set\",\"path\":\"/blocks/21/at/1\",\"value\":1.98},{\"op\":\"set\",\"path\":\"/blocks/22/at/1\",\"value\":1.65},{\"op\":\"set\",\"path\":\"/blocks/23/at/1\",\"value\":1.92},{\"op\":\"set\",\"path\":\"/blocks/24/at/1\",\"value\":1.92},{\"op\":\"set\",\"path\":\"/blocks/25/at/1\",\"value\":1.92},{\"op\":\"set\",\"path\":\"/blocks/26/at/1\",\"value\":1.92},{\"op\":\"set\",\"path\":\"/blocks/27/at/1\",\"value\":1.92},{\"op\":\"set\",\"path\":\"/blocks/28/at/1\",\"value\":1.92},{\"op\":\"set\",\"path\":\"/blocks/29/at/1\",\"value\":2.17},{\"op\":\"set\",\"path\":\"/blocks/30/at/1\",\"value\":2.17},{\"op\":\"set\",\"path\":\"/blocks/31/at/1\",\"value\":2.17}],\"readout\":\"changed\",\"note\":\"Move the blue workbench and all tabletop pieces 7 cm toward the window, leaving a 5 mm gap to the wall.\"}"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "script",
+            "recipes",
+            "--show",
+            "sk_blue_slip"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "call",
+            "export_model",
+            "--json",
+            "{\"ref\":\"sk_blue_slip\",\"format\":\"html\"}"
+          ],
+          "exit": 0
+        }
+      ],
+      "recipeSha256": "558f141be66472128d3e605cbabb8c07bfadeaa25ce1715808c4fa513802b238",
+      "export": {
+        "bytes": 1154029,
+        "sha256": "aff110f0a06973b5f621df8c5041c67ca1c566661320dd407161804d8e88bf74",
+        "spawn": [
+          -0.7247143508771915,
+          1.1742177894736876,
+          1.310791298245599
+        ],
+        "browser": {
+          "slot": "6",
+          "controls": "over\nwireframe\nfly\nwalk\ndrag to orbit · walk = gravity + walls · fly = free 6DOF",
+          "walkButton": true,
+          "start": null,
+          "end": null,
+          "idleDelta": 0.0,
+          "moveDelta": 16.602,
+          "errors": [],
+          "network": []
+        }
+      },
+      "translationYMetres": {
+        "16": 0.07,
+        "17": 0.07,
+        "18": 0.07,
+        "19": 0.07,
+        "20": 0.07,
+        "21": 0.07,
+        "22": 0.07,
+        "23": 0.07,
+        "24": 0.07,
+        "25": 0.07,
+        "26": 0.07,
+        "27": 0.07,
+        "28": 0.07,
+        "29": 0.07,
+        "30": 0.07,
+        "31": 0.07
+      },
+      "operatorReexport": {
+        "bytes": 1153985,
+        "sha256": "bdc02083e7155970349126d13be27b1b1eb80e5726267850127728a6d31b1a3e",
+        "spawn": [
+          0,
+          -1.6,
+          1.7
+        ],
+        "browser": {
+          "slot": "6",
+          "controls": "over\nwireframe\nfly\nwalk\ndrag to orbit · walk = gravity + walls · fly = free 6DOF",
+          "walkButton": true,
+          "start": null,
+          "end": null,
+          "idleDelta": 0.0,
+          "moveDelta": 36.87,
+          "errors": [],
+          "network": []
+        }
+      }
+    }
+  ],
+  "editedApproach": [
+    {
+      "lane": 1,
+      "frames": 14,
+      "start": [
+        0,
+        -2,
+        1.6999999999999997
+      ],
+      "end": [
+        2.116543813633688,
+        0.20051815107075335,
+        1.7
+      ],
+      "goalX": 2.19,
+      "peakZ": 1.7
+    },
+    {
+      "lane": 2,
+      "frames": 10,
+      "start": [
+        0,
+        -1.75,
+        1.7
+      ],
+      "end": [
+        1.6365141474622205,
+        -0.1029493057434287,
+        1.7
+      ],
+      "goalX": 1.85,
+      "peakZ": 1.7
+    },
+    {
+      "lane": 3,
+      "frames": 16,
+      "start": [
+        0,
+        -1.6,
+        1.7
+      ],
+      "end": [
+        1.6033582364507681,
+        -0.12269689728720887,
+        1.7
+      ],
+      "goalX": 1.69,
+      "peakZ": 1.7
+    }
+  ]
+}

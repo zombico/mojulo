@@ -142,6 +142,8 @@ export function cliInstructionsAddendum({ hostIds, cmd = 'mojulo' } = {}) {
 
 For a shared repair, tandem has a keeper and heavy freight. In a timed save, \`mojulo-world --studio NAME wait N\` spends N turns and reports each turn. Inspect work and actual team movement. For block handling see reciprocal. Export progress with \`mojulo-world --studio NAME export FILE.html\`.
 
+For a custom walkable blockout use create_sketch with manifest {kind:"greybox",walk:true,blocks:[{at:[0,0,-0.2],size:[8,6,0.2],tone:"floor",paint:"#c9aa85"}]}. Each block starts at its base centre in metres, size is width/depth/height. Add wall, prop or edge blocks, leaving openings and a clear start at mid-x, min-y + 1. Export html. For a furnished house use mint_building. Composed furniture overrides are keyed by role.
+
 For a file, use \`${cmd} call export_model --json '{"ref":"REF","format":"glb"}'\` (pack_world). Choose glb for a static model, html for a supported 3D world, svg for a diagram, stl or 3mf for solids. A skinned GLB also requires clips. Use export_game for a playable game folder. Check the returned file and keep its recipe.
 
 Set \`MOJULO_HOST=<profile>\` (${ids}) for host-specific exports and \`get_adapter\` guidance. Set \`MOJULO_SURFACE=box\` inside the host's workspace. Open the reported image files to see them. Each \`${cmd}\` call starts a fresh process. Long polls need \`--timeout <ms>\`.`;

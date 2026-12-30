@@ -110,7 +110,9 @@ export function assembleGreyboxScene(manifest, ctx = {}) {
     faces,
     cameras: [{ name: 'over', worldFraming: { cameraPosition: [r3(mid[0] - span * 0.45), r3(y0 - span * 0.75), r3(z1 + span * 0.55)], lookAt: [r3(mid[0]), r3(mid[1]), r3(zf)], horizontalFov: 60 } }],
     viewBox: { width: 1280, height: 720 }, bg: manifest.background ?? '#16171b',
-    walk: manifest.walk === false ? false : { speed: 6, spawn, minEye: 1.7, gravity: 22, radius: 0.4 },
+    walk: manifest.walk === false ? false : manifest.walk && typeof manifest.walk === 'object'
+      ? manifest.walk
+      : { speed: 6, spawn, minEye: 1.7, gravity: 22, radius: 0.4 },
     greybox: { blocks: blocks.length, extent: [[r3(x0), r3(y0)], [r3(x1), r3(y1)]], floor: r3(zf) },
     // (piloted: the blocks are what the hero is stopped by and stands on; absent, nothing is added)
     ...(Array.isArray(manifest.entities) && manifest.entities.length ? { colliders: greyboxColliders(blocks) } : {}),

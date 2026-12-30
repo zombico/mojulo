@@ -12,6 +12,7 @@
 
 import { purposeAtMint, allowanceOf } from '@/lib/graph/era/compose-purpose';
 import { compassOf } from '@/lib/graph/polygonizer/home-windows';
+import { composedFurnishingErrors } from '@/lib/graph/polygonizer/floorplan-structure';
 import { readForm, formErrors, stairWidthOf, FORM_FOOTPRINT, FORM_MAX_RISE } from '@/lib/graph/polygonizer/house-forms';
 import { stampSolid } from '@/lib/graph/era/solid';
 import { stampSceneEra, stampMapEra } from '@/lib/graph/era/geocube';
@@ -417,6 +418,15 @@ function houseGate(m0, was = null) {
     if (errs.length) throw new Error(`Invalid manifest: form: ${errs.join('; ')}`);
   }
   if (m.furnishing === undefined && stamps('furnishing')) m = { ...m, furnishing: 'composed' };
+  // A composed room takes role overrides. Check them before either write, as the renderer does.
+  if (m.furnishing === 'composed' || m.furnishing === 'fitted') {
+    const rooms = Array.isArray(m.rooms) ? m.rooms : [];
+    if (m.furnitureLanguage != null || m.furniture != null || rooms.some(r => r?.furniture != null)) {
+      const style = houseStyleOpts(m.style, houseStyleKey(m), m.view, homeLook(m));
+      const errors = composedFurnishingErrors({ ...style, ...m }, rooms);
+      if (errors.length) throw new Error(`Invalid manifest: composed furnishing:\n- ${errors.join('\n- ')}\nFor freely placed blocks use create_sketch with kind "greybox".`);
+    }
+  }
   // and finished: its doors, windows, floors and walls drawn by the style's roll with its other picks
   // (`finishes: 'auto'`, floorplan-styles.js); `finishes: null` opts out
   if (m.finishes === undefined && stamps('finishes') && m.style != null && m.style !== false) m = { ...m, finishes: 'auto' };
