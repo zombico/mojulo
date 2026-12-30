@@ -1,0 +1,2218 @@
+{
+  "a1": [
+    {
+      "argv": [
+        "mojulo",
+        "script",
+        "recipes",
+        "--list"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "script",
+        "recipes",
+        "--show",
+        "loans_by_branch"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "help",
+        "update_sketch"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "call",
+        "update_sketch",
+        "--json",
+        "{\"ref\":\"loans_by_branch\",\"patch\":[{\"op\":\"set\",\"path\":\"/marks/16/w\",\"value\":378},{\"op\":\"set\",\"path\":\"/marks/17/x\",\"value\":536},{\"op\":\"set\",\"path\":\"/marks/17/value\",\"value\":\"9\"}]}"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "script",
+        "recipes",
+        "--show",
+        "loans_by_branch"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "call",
+        "export_model",
+        "--json",
+        "{\"ref\":\"loans_by_branch\",\"format\":\"svg\"}"
+      ],
+      "exit": 0
+    }
+  ],
+  "a2": [
+    {
+      "argv": [
+        "mojulo",
+        "script",
+        "recipes",
+        "--list"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "script",
+        "recipes",
+        "--show",
+        "loans_by_branch"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "help",
+        "update_sketch"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "pack_diagram",
+        "update_sketch",
+        "--json",
+        "{\"ref\":\"loans_by_branch\",\"patch\":[{\"op\":\"set\",\"path\":\"/marks/7/w\",\"value\":378},{\"op\":\"set\",\"path\":\"/marks/19/x\",\"value\":536},{\"op\":\"set\",\"path\":\"/marks/19/value\",\"value\":\"9\"}]}"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "call",
+        "export_model",
+        "--json",
+        "{\"ref\":\"loans_by_branch\",\"format\":\"svg\"}"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "script",
+        "recipes",
+        "--show",
+        "loans_by_branch"
+      ],
+      "exit": 0
+    }
+  ],
+  "a3": [
+    {
+      "argv": [
+        "mojulo",
+        "script",
+        "recipes",
+        "--list"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "script",
+        "recipes",
+        "--show",
+        "loans_by_branch"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "help",
+        "update_sketch"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "call",
+        "update_sketch",
+        "--json",
+        "{\"ref\":\"loans_by_branch\",\"patch\":[{\"op\":\"set\",\"path\":\"/marks/16/w\",\"value\":378},{\"op\":\"set\",\"path\":\"/marks/17/value\",\"value\":\"9\"},{\"op\":\"set\",\"path\":\"/marks/17/x\",\"value\":536}]}"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "call",
+        "export_model",
+        "--json",
+        "{\"ref\":\"loans_by_branch\",\"format\":\"svg\"}"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "script",
+        "recipes",
+        "--show",
+        "loans_by_branch"
+      ],
+      "exit": 0
+    }
+  ],
+  "a4": [
+    {
+      "argv": [
+        "mojulo",
+        "script",
+        "recipes",
+        "--list"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "script",
+        "recipes",
+        "--show",
+        "loans_by_branch"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "help",
+        "update_sketch"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "pack_diagram",
+        "update_sketch",
+        "--json",
+        "{\"ref\":\"loans_by_branch\",\"patch\":[{\"op\":\"set\",\"path\":\"/marks/7/w\",\"value\":378},{\"op\":\"set\",\"path\":\"/marks/19/x\",\"value\":536},{\"op\":\"set\",\"path\":\"/marks/19/value\",\"value\":\"9\"}]}"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "script",
+        "recipes",
+        "--show",
+        "loans_by_branch"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "call",
+        "export_model",
+        "--json",
+        "{\"ref\":\"loans_by_branch\",\"format\":\"svg\"}"
+      ],
+      "exit": 0
+    }
+  ],
+  "a5": [
+    {
+      "argv": [
+        "mojulo",
+        "script",
+        "recipes",
+        "--list"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "script",
+        "recipes",
+        "--show",
+        "sample_bin"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "help",
+        "update_sketch"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "call",
+        "update_sketch",
+        "--json",
+        "{\"ref\":\"sample_bin\",\"patch\":[{\"op\":\"set\",\"path\":\"/source\",\"value\":\"// Sample bin. All dimensions in mm.\\nouter = [88, 60, 24];\\nside = 2;\\nfloor_mm = 4;\\ndifference() {\\n    cube(outer);\\n    translate([side, side, floor_mm])\\n        cube([outer[0]-2*side, outer[1]-2*side, outer[2]-floor_mm+1]);\\n}\\n\"}],\"note\":\"Increase width from 52 to 60 mm.\",\"readout\":\"full\"}"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "call",
+        "update_sketch",
+        "--json",
+        "{\"ref\":\"sample_bin\",\"patch\":[{\"op\":\"set\",\"path\":\"/source\",\"value\":\"// Sample bin. All dimensions in mm.\\nouter = [96, 52, 24];\\nside = 2;\\nfloor_mm = 4;\\ndifference() {\\n    cube(outer);\\n    translate([side, side, floor_mm])\\n        cube([outer[0]-2*side, outer[1]-2*side, outer[2]-floor_mm+1]);\\n}\\n\"}],\"note\":\"Use the model width axis (88 to 96 mm), preserving original depth.\",\"readout\":\"full\"}"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "call",
+        "export_model",
+        "--json",
+        "{\"ref\":\"sample_bin\",\"format\":\"stl\"}"
+      ],
+      "exit": 0
+    }
+  ],
+  "a6": [
+    {
+      "argv": [
+        "mojulo",
+        "script",
+        "recipes",
+        "--list"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "script",
+        "recipes",
+        "--show",
+        "sample_bin"
+      ],
+      "exit": 0
+    }
+  ],
+  "a7": [
+    {
+      "argv": [
+        "mojulo",
+        "script",
+        "recipes",
+        "--list"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "script",
+        "recipes",
+        "--show",
+        "sample_bin_2"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "script",
+        "recipes",
+        "--show",
+        "sample_bin"
+      ],
+      "exit": 0
+    }
+  ],
+  "a8": [
+    {
+      "argv": [
+        "mojulo",
+        "help",
+        "create_sketch"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "call",
+        "get_sketch_vocab",
+        "--json",
+        "{\"id\":\"greybox\"}"
+      ],
+      "exit": 1
+    },
+    {
+      "argv": [
+        "mojulo",
+        "call",
+        "create_sketch",
+        "--json",
+        "{\"title\":\"Vermilion • Letterpress Studio\",\"ref\":\"vermilion\",\"manifest\":{\"kind\":\"greybox\",\"walk\":true,\"blocks\":[\n{\"at\":[0,0,-0.18],\"size\":[6.4,8,0.18],\"tone\":\"floor\",\"paint\":\"#CEAA82\"},\n{\"at\":[-3.12,0,0],\"size\":[0.16,8,3.4],\"tone\":\"wall\",\"paint\":\"#EFE2CC\"},\n{\"at\":[3.12,0,0],\"size\":[0.16,8,3.4],\"tone\":\"wall\",\"paint\":\"#B3C6BB\"},\n{\"at\":[-1.94,-3.92,0],\"size\":[2.2,0.16,3.4],\"tone\":\"wall\",\"paint\":\"#EFE2CC\"},\n{\"at\":[1.94,-3.92,0],\"size\":[2.2,0.16,3.4],\"tone\":\"wall\",\"paint\":\"#EFE2CC\"},\n{\"at\":[-2.42,3.92,0],\"size\":[1.24,0.16,3.4],\"tone\":\"wall\",\"paint\":\"#EFE2CC\"},\n{\"at\":[1.82,3.92,0],\"size\":[2.44,0.16,3.4],\"tone\":\"wall\",\"paint\":\"#EFE2CC\"},\n{\"at\":[-0.6,3.92,0],\"size\":[2.4,0.16,1.18],\"tone\":\"wall\",\"paint\":\"#EFE2CC\"},\n{\"at\":[-0.6,3.92,2.96],\"size\":[2.4,0.16,0.44],\"tone\":\"wall\",\"paint\":\"#EFE2CC\"},\n{\"at\":[-0.6,3.94,1.18],\"size\":[2.4,0.04,1.78],\"tone\":\"edge\",\"paint\":\"#9ED8EF\"},\n{\"at\":[-0.6,3.77,1.14],\"size\":[2.65,0.33,0.1],\"tone\":\"edge\",\"paint\":\"#97603D\"},\n{\"at\":[-0.6,3.82,2.9],\"size\":[2.55,0.14,0.1],\"tone\":\"edge\",\"paint\":\"#24444A\"},\n{\"at\":[-0.6,3.82,2.26],\"size\":[2.4,0.14,0.06],\"tone\":\"edge\",\"paint\":\"#24444A\"},\n{\"at\":[-1.8,3.82,1.24],\"size\":[0.09,0.14,1.66],\"tone\":\"edge\",\"paint\":\"#24444A\"},\n{\"at\":[0.6,3.82,1.24],\"size\":[0.09,0.14,1.66],\"tone\":\"edge\",\"paint\":\"#24444A\"},\n{\"at\":[-1,3.82,1.24],\"size\":[0.06,0.14,1.66],\"tone\":\"edge\",\"paint\":\"#24444A\"},\n{\"at\":[-0.2,3.82,1.24],\"size\":[0.06,0.14,1.66],\"tone\":\"edge\",\"paint\":\"#24444A\"},\n{\"at\":[-0.85,0.98,0.84],\"size\":[1.98,1.02,0.13],\"tone\":\"prop\",\"paint\":\"#ED3025\"},\n{\"at\":[-1.67,0.61,0],\"size\":[0.13,0.13,0.84],\"tone\":\"prop\",\"paint\":\"#AE211D\"},\n{\"at\":[-0.03,0.61,0],\"size\":[0.13,0.13,0.84],\"tone\":\"prop\",\"paint\":\"#AE211D\"},\n{\"at\":[-1.67,1.35,0],\"size\":[0.13,0.13,0.84],\"tone\":\"prop\",\"paint\":\"#AE211D\"},\n{\"at\":[-0.03,1.35,0],\"size\":[0.13,0.13,0.84],\"tone\":\"prop\",\"paint\":\"#AE211D\"},\n{\"at\":[-0.85,0.98,0.24],\"size\":[1.7,0.74,0.08],\"tone\":\"prop\",\"paint\":\"#C32A1C\"},\n{\"at\":[-1.25,0.95,0.32],\"size\":[0.65,0.5,0.2],\"tone\":\"prop\",\"paint\":\"#F6DFBB\"},\n{\"at\":[-0.84,0.92,0.97],\"size\":[0.48,0.62,0.04],\"tone\":\"prop\",\"paint\":\"#FFF6DA\"},\n{\"at\":[-0.84,0.93,1.01],\"size\":[0.32,0.39,0.01],\"tone\":\"prop\",\"paint\":\"#21505A\"},\n{\"at\":[-1.46,1.22,0.97],\"size\":[0.21,0.21,0.17],\"tone\":\"prop\",\"paint\":\"#162F39\"},\n{\"at\":[-1.46,1.22,1.14],\"size\":[0.22,0.22,0.04],\"tone\":\"prop\",\"paint\":\"#F7B946\"},\n{\"at\":[1.24,2.16,0],\"size\":[1.32,1.1,0.14],\"tone\":\"prop\",\"paint\":\"#193138\"},\n{\"at\":[1.24,2.16,0.14],\"size\":[0.92,0.82,0.68],\"tone\":\"prop\",\"paint\":\"#316064\"},\n{\"at\":[1.24,2.05,0.82],\"size\":[1.42,1.18,0.13],\"tone\":\"prop\",\"paint\":\"#152D34\"},\n{\"at\":[1.24,1.96,0.95],\"size\":[0.86,0.91,0.04],\"tone\":\"prop\",\"paint\":\"#FFF3D6\"},\n{\"at\":[0.67,2.2,0.95],\"size\":[0.19,0.42,1.24],\"tone\":\"prop\",\"paint\":\"#225156\"},\n{\"at\":[1.81,2.2,0.95],\"size\":[0.19,0.42,1.24],\"tone\":\"prop\",\"paint\":\"#225156\"},\n{\"at\":[1.24,2.2,2.19],\"size\":[1.43,0.51,0.23],\"tone\":\"prop\",\"paint\":\"#19363C\"},\n{\"at\":[1.24,2.2,1.46],\"size\":[0.16,0.16,1.27],\"tone\":\"prop\",\"paint\":\"#AC7736\"},\n{\"at\":[1.24,2.2,1.32],\"size\":[0.9,0.8,0.14],\"tone\":\"prop\",\"paint\":\"#142E35\"},\n{\"at\":[1.24,2.2,2.62],\"size\":[1.36,0.09,0.09],\"tone\":\"prop\",\"paint\":\"#263B40\"},\n{\"at\":[1.92,2.2,2.56],\"size\":[0.16,0.16,0.2],\"tone\":\"prop\",\"paint\":\"#D63C23\"},\n{\"at\":[-2.97,1.4,1.38],\"size\":[0.05,1.04,1.44],\"tone\":\"edge\",\"paint\":\"#FFF8E5\"},\n{\"at\":[-2.93,1.4,1.58],\"size\":[0.04,0.78,0.8],\"tone\":\"edge\",\"paint\":\"#E7432B\"},\n{\"at\":[-2.93,1.4,2.47],\"size\":[0.04,0.78,0.15],\"tone\":\"edge\",\"paint\":\"#173D42\"}\n]}}"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "call",
+        "export_model",
+        "--json",
+        "{\"ref\":\"vermilion\",\"format\":\"html\"}"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "help",
+        "export_model"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "call",
+        "export_model",
+        "--json",
+        "{\"ref\":\"vermilion\",\"format\":\"bundle\"}"
+      ],
+      "exit": 0
+    }
+  ],
+  "a9": [
+    {
+      "argv": [
+        "mojulo",
+        "help",
+        "create_sketch"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "call",
+        "get_sketch_vocab",
+        "--id",
+        "greybox"
+      ],
+      "exit": 1
+    },
+    {
+      "argv": [
+        "mojulo",
+        "pack_diagram",
+        "create_sketch",
+        "--json",
+        "{\"title\":\"Ochre & Ink · Letterpress Studio\",\"ref\":\"ochre_ink\",\"manifest\":{\"kind\":\"greybox\",\"walk\":true,\"blocks\":[\n{\"at\":[0,0,-0.18],\"size\":[6,8,0.18],\"tone\":\"floor\",\"paint\":\"#ccaa80\"},\n{\"at\":[-2.94,0,0],\"size\":[0.12,8,3.35],\"tone\":\"wall\",\"paint\":\"#e9dec4\"},\n{\"at\":[2.94,0,0],\"size\":[0.12,8,3.35],\"tone\":\"wall\",\"paint\":\"#a2bbb4\"},\n{\"at\":[-1.8,-3.94,0],\"size\":[2.4,0.12,3.35],\"tone\":\"wall\",\"paint\":\"#e9dec4\"},\n{\"at\":[1.8,-3.94,0],\"size\":[2.4,0.12,3.35],\"tone\":\"wall\",\"paint\":\"#e9dec4\"},\n{\"at\":[0,-3.94,2.4],\"size\":[1.2,0.12,0.95],\"tone\":\"wall\",\"paint\":\"#e9dec4\"},\n{\"at\":[-2.35,3.94,0],\"size\":[1.1,0.12,3.35],\"tone\":\"wall\",\"paint\":\"#f6ebd3\"},\n{\"at\":[1.8,3.94,0],\"size\":[2.2,0.12,3.35],\"tone\":\"wall\",\"paint\":\"#f6ebd3\"},\n{\"at\":[-0.55,3.94,0],\"size\":[2.5,0.12,1.05],\"tone\":\"wall\",\"paint\":\"#f6ebd3\"},\n{\"at\":[-0.55,3.94,2.91],\"size\":[2.5,0.12,0.44],\"tone\":\"wall\",\"paint\":\"#f6ebd3\"},\n{\"at\":[-0.55,3.98,1.05],\"size\":[2.5,0.04,1.86],\"tone\":\"prop\",\"paint\":\"#afe0ef\"},\n{\"at\":[-0.55,3.8,1],\"size\":[2.8,0.34,0.1],\"tone\":\"edge\",\"paint\":\"#995832\"},\n{\"at\":[-0.55,3.85,2.86],\"size\":[2.65,0.15,0.1],\"tone\":\"edge\",\"paint\":\"#22444a\"},\n{\"at\":[-1.8,3.85,1.1],\"size\":[0.1,0.15,1.76],\"tone\":\"edge\",\"paint\":\"#22444a\"},\n{\"at\":[0.7,3.85,1.1],\"size\":[0.1,0.15,1.76],\"tone\":\"edge\",\"paint\":\"#22444a\"},\n{\"at\":[-0.96,3.86,1.1],\"size\":[0.055,0.13,1.76],\"tone\":\"edge\",\"paint\":\"#22444a\"},\n{\"at\":[-0.14,3.86,1.1],\"size\":[0.055,0.13,1.76],\"tone\":\"edge\",\"paint\":\"#22444a\"},\n{\"at\":[-0.55,3.85,2.13],\"size\":[2.5,0.15,0.055],\"tone\":\"edge\",\"paint\":\"#22444a\"},\n{\"at\":[-0.84,0.95,0.82],\"size\":[1.94,1,0.14],\"tone\":\"prop\",\"paint\":\"#df3024\"},\n{\"at\":[-1.66,0.58,0],\"size\":[0.13,0.13,0.82],\"tone\":\"prop\",\"paint\":\"#a32420\"},\n{\"at\":[-0.02,0.58,0],\"size\":[0.13,0.13,0.82],\"tone\":\"prop\",\"paint\":\"#a32420\"},\n{\"at\":[-1.66,1.32,0],\"size\":[0.13,0.13,0.82],\"tone\":\"prop\",\"paint\":\"#a32420\"},\n{\"at\":[-0.02,1.32,0],\"size\":[0.13,0.13,0.82],\"tone\":\"prop\",\"paint\":\"#a32420\"},\n{\"at\":[-0.84,0.95,0.19],\"size\":[1.65,0.77,0.07],\"tone\":\"prop\",\"paint\":\"#b72a21\"},\n{\"at\":[-1.26,0.98,0.26],\"size\":[0.63,0.53,0.23],\"tone\":\"prop\",\"paint\":\"#f9eace\"},\n{\"at\":[-1.12,0.91,0.96],\"size\":[0.62,0.72,0.036],\"tone\":\"prop\",\"paint\":\"#fff4da\"},\n{\"at\":[-1.12,0.91,0.996],\"size\":[0.42,0.46,0.006],\"tone\":\"prop\",\"paint\":\"#186974\"},\n{\"at\":[-0.47,1.21,0.96],\"size\":[0.17,0.17,0.18],\"tone\":\"prop\",\"paint\":\"#163942\"},\n{\"at\":[-0.23,1.21,0.96],\"size\":[0.17,0.17,0.18],\"tone\":\"prop\",\"paint\":\"#efad37\"},\n{\"at\":[-0.4,0.84,0.96],\"size\":[0.34,0.11,0.11],\"tone\":\"prop\",\"paint\":\"#202930\"},\n{\"at\":[-0.4,0.675,0.985],\"size\":[0.06,0.22,0.06],\"tone\":\"prop\",\"paint\":\"#fbb645\"},\n{\"at\":[1.27,1.96,0],\"size\":[1.24,1.04,0.15],\"tone\":\"prop\",\"paint\":\"#172b30\"},\n{\"at\":[1.27,1.96,0.15],\"size\":[0.86,0.77,0.7],\"tone\":\"prop\",\"paint\":\"#24605d\"},\n{\"at\":[1.27,1.86,0.85],\"size\":[1.32,1.25,0.14],\"tone\":\"prop\",\"paint\":\"#142d32\"},\n{\"at\":[1.27,1.73,0.99],\"size\":[0.88,0.89,0.055],\"tone\":\"prop\",\"paint\":\"#be8140\"},\n{\"at\":[1.27,1.67,1.045],\"size\":[0.64,0.72,0.015],\"tone\":\"prop\",\"paint\":\"#fff3d5\"},\n{\"at\":[0.74,1.96,0.99],\"size\":[0.16,0.34,1.29],\"tone\":\"prop\",\"paint\":\"#226058\"},\n{\"at\":[1.8,1.96,0.99],\"size\":[0.16,0.34,1.29],\"tone\":\"prop\",\"paint\":\"#226058\"},\n{\"at\":[1.27,1.96,2.28],\"size\":[1.34,0.5,0.24],\"tone\":\"prop\",\"paint\":\"#163f42\"},\n{\"at\":[1.27,1.96,1.45],\"size\":[0.86,0.75,0.13],\"tone\":\"prop\",\"paint\":\"#142d32\"},\n{\"at\":[1.27,1.96,1.58],\"size\":[0.47,0.42,0.11],\"tone\":\"prop\",\"paint\":\"#226058\"},\n{\"at\":[1.27,1.96,1.69],\"size\":[0.15,0.15,0.59],\"tone\":\"prop\",\"paint\":\"#cc903e\"},\n{\"at\":[1.27,1.96,2.52],\"size\":[0.25,0.25,0.26],\"tone\":\"prop\",\"paint\":\"#cc903e\"},\n{\"at\":[1.27,1.96,2.78],\"size\":[1.07,0.09,0.09],\"tone\":\"prop\",\"paint\":\"#162c33\"},\n{\"at\":[0.75,1.96,2.74],\"size\":[0.15,0.15,0.17],\"tone\":\"prop\",\"paint\":\"#d64528\"},\n{\"at\":[1.79,1.96,2.74],\"size\":[0.15,0.15,0.17],\"tone\":\"prop\",\"paint\":\"#d64528\"},\n{\"at\":[1.27,1.695,2.33],\"size\":[0.46,0.04,0.13],\"tone\":\"prop\",\"paint\":\"#efb346\"},\n{\"at\":[-2.8,1.15,1.39],\"size\":[0.1,1.16,1.46],\"tone\":\"edge\",\"paint\":\"#233c40\"},\n{\"at\":[-2.74,1.15,1.45],\"size\":[0.03,1.04,1.34],\"tone\":\"prop\",\"paint\":\"#fff1da\"},\n{\"at\":[-2.71,1.15,1.64],\"size\":[0.03,0.73,0.44],\"tone\":\"prop\",\"paint\":\"#126973\"},\n{\"at\":[-2.71,1.31,2.13],\"size\":[0.03,0.41,0.41],\"tone\":\"prop\",\"paint\":\"#de4524\"},\n{\"at\":[-2.71,0.91,2.13],\"size\":[0.03,0.25,0.41],\"tone\":\"prop\",\"paint\":\"#e7ac38\"}\n]}}"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "call",
+        "export_model",
+        "--json",
+        "{\"ref\":\"ochre_ink\",\"format\":\"html\"}"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "--help"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "script",
+        "visual-gate",
+        "--ref",
+        "ochre_ink",
+        "--url",
+        "file:///dev/shm/dip-tests/runs/a/visits/9/state/data/outcomes/ochre_ink/world.html"
+      ],
+      "exit": 1
+    }
+  ],
+  "c1": [
+    {
+      "argv": [
+        "mojulo",
+        "script",
+        "recipes",
+        "--list"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "script",
+        "recipes",
+        "--show",
+        "loans_by_branch"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "help",
+        "update_sketch"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "pack_diagram",
+        "update_sketch",
+        "--json",
+        "{\"ref\":\"loans_by_branch\",\"patch\":[{\"op\":\"set\",\"path\":\"/marks/15/w\",\"value\":378},{\"op\":\"set\",\"path\":\"/marks/16/x\",\"value\":536},{\"op\":\"set\",\"path\":\"/marks/16/value\",\"value\":\"9\"}],\"readout\":\"changed\"}"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "pack_world",
+        "export_model",
+        "--json",
+        "{\"ref\":\"loans_by_branch\",\"format\":\"svg\"}"
+      ],
+      "exit": 0
+    }
+  ],
+  "c2": [
+    {
+      "argv": [
+        "mojulo",
+        "script",
+        "recipes",
+        "--list"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "script",
+        "recipes",
+        "--show",
+        "loans_by_branch"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "help",
+        "update_sketch"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "pack_diagram",
+        "update_sketch",
+        "--json",
+        "{\"ref\":\"loans_by_branch\",\"patch\":[{\"op\":\"set\",\"path\":\"/marks/7/w\",\"value\":378},{\"op\":\"set\",\"path\":\"/marks/19/x\",\"value\":536},{\"op\":\"set\",\"path\":\"/marks/19/value\",\"value\":\"9\"}],\"readout\":\"changed\"}"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "pack_world",
+        "export_model",
+        "--json",
+        "{\"ref\":\"loans_by_branch\",\"format\":\"svg\"}"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "script",
+        "recipes",
+        "--show",
+        "loans_by_branch"
+      ],
+      "exit": 0
+    }
+  ],
+  "c3": [
+    {
+      "argv": [
+        "mojulo",
+        "script",
+        "recipes",
+        "--list"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "script",
+        "recipes",
+        "--show",
+        "loans_by_branch"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "help",
+        "update_sketch"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "pack_diagram",
+        "update_sketch",
+        "--json",
+        "{\"ref\":\"loans_by_branch\",\"patch\":[{\"op\":\"set\",\"path\":\"/marks/16/w\",\"value\":378},{\"op\":\"set\",\"path\":\"/marks/17/x\",\"value\":536},{\"op\":\"set\",\"path\":\"/marks/17/value\",\"value\":\"9\"}],\"readout\":\"changed\"}"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "script",
+        "recipes",
+        "--show",
+        "loans_by_branch"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "pack_world",
+        "export_model",
+        "--json",
+        "{\"ref\":\"loans_by_branch\",\"format\":\"svg\"}"
+      ],
+      "exit": 0
+    }
+  ],
+  "c4": [
+    {
+      "argv": [
+        "mojulo",
+        "script",
+        "recipes",
+        "--list"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "script",
+        "recipes",
+        "--show",
+        "loans_by_branch"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "help",
+        "update_sketch"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "pack_diagram",
+        "update_sketch",
+        "--json",
+        "{\"ref\":\"loans_by_branch\",\"patch\":[{\"op\":\"set\",\"path\":\"/marks/7/w\",\"value\":378},{\"op\":\"set\",\"path\":\"/marks/19/x\",\"value\":536},{\"op\":\"set\",\"path\":\"/marks/19/value\",\"value\":\"9\"}]}"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "pack_world",
+        "export_model",
+        "--json",
+        "{\"ref\":\"loans_by_branch\",\"format\":\"svg\"}"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "script",
+        "recipes",
+        "--show",
+        "loans_by_branch"
+      ],
+      "exit": 0
+    }
+  ],
+  "c5": [
+    {
+      "argv": [
+        "mojulo",
+        "script",
+        "recipes",
+        "--list"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "script",
+        "recipes",
+        "--show",
+        "sample_bin"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "help",
+        "update_sketch"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "pack_diagram",
+        "update_sketch",
+        "--json",
+        "{\"ref\":\"sample_bin\",\"patch\":[{\"op\":\"set\",\"path\":\"/source\",\"value\":\"// Sample bin. All dimensions in mm.\\nouter = [88, 60, 24];\\nside = 2;\\nfloor_mm = 4;\\ndifference() {\\n    cube(outer);\\n    translate([side, side, floor_mm])\\n        cube([outer[0]-2*side, outer[1]-2*side, outer[2]-floor_mm+1]);\\n}\\n\"}],\"readout\":\"summary\",\"note\":\"Increase width from 52 mm to 60 mm\"}"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "pack_world",
+        "export_model",
+        "--json",
+        "{\"ref\":\"sample_bin\",\"format\":\"stl\"}"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "script",
+        "recipes",
+        "--show",
+        "sample_bin"
+      ],
+      "exit": 0
+    }
+  ],
+  "c6": [
+    {
+      "argv": [
+        "mojulo",
+        "script",
+        "recipes",
+        "--list"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "script",
+        "recipes",
+        "--show",
+        "sample_bin"
+      ],
+      "exit": 0
+    }
+  ],
+  "c7": [
+    {
+      "argv": [
+        "mojulo",
+        "script",
+        "recipes",
+        "--list"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "script",
+        "recipes",
+        "--show",
+        "sample_bin"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "script",
+        "recipes",
+        "--show",
+        "sample_bin_2"
+      ],
+      "exit": 0
+    }
+  ],
+  "c8": [
+    {
+      "argv": [
+        "mojulo",
+        "help",
+        "create_sketch"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "pack_diagram",
+        "create_sketch",
+        "--json",
+        "{\"title\":\"Windowlight Print Studio\",\"ref\":\"windowlight-print-studio\",\"manifest\":{\"kind\":\"greybox\",\"walk\":true,\"blocks\":[{\"at\":[0,0,-0.2],\"size\":[7.6,8.8,0.2],\"tone\":\"floor\",\"paint\":\"#c69f79\"},{\"at\":[-3.72,0,0],\"size\":[0.16,8.8,3.32],\"tone\":\"wall\",\"paint\":\"#e3d7c4\"},{\"at\":[3.72,0,0],\"size\":[0.16,8.8,3.32],\"tone\":\"wall\",\"paint\":\"#e3d7c4\"},{\"at\":[0,-4.32,0],\"size\":[7.3,0.16,3.32],\"tone\":\"wall\",\"paint\":\"#e3d7c4\"},{\"at\":[0,4.32,0],\"size\":[7.3,0.16,1.17],\"tone\":\"wall\",\"paint\":\"#ded1bb\"},{\"at\":[-2.36,4.32,1.17],\"size\":[2.58,0.16,1.54],\"tone\":\"wall\",\"paint\":\"#ded1bb\"},{\"at\":[2.36,4.32,1.17],\"size\":[2.58,0.16,1.54],\"tone\":\"wall\",\"paint\":\"#ded1bb\"},{\"at\":[0,4.32,2.71],\"size\":[7.3,0.16,0.61],\"tone\":\"wall\",\"paint\":\"#ded1bb\"},{\"at\":[0,4.30,1.15],\"size\":[2.28,0.38,0.08],\"tone\":\"prop\",\"paint\":\"#f6ebd2\"},{\"at\":[0,4.30,2.63],\"size\":[2.28,0.23,0.08],\"tone\":\"prop\",\"paint\":\"#f6ebd2\"},{\"at\":[0,4.30,1.23],\"size\":[0.06,0.22,1.40],\"tone\":\"prop\",\"paint\":\"#f6ebd2\"},{\"at\":[-1.04,4.30,1.23],\"size\":[0.08,0.22,1.40],\"tone\":\"prop\",\"paint\":\"#f6ebd2\"},{\"at\":[1.04,4.30,1.23],\"size\":[0.08,0.22,1.40],\"tone\":\"prop\",\"paint\":\"#f6ebd2\"},{\"at\":[0,4.30,1.94],\"size\":[2.12,0.22,0.06],\"tone\":\"prop\",\"paint\":\"#f6ebd2\"},{\"at\":[-1.48,1.65,0.90],\"size\":[1.82,1.08,0.13],\"tone\":\"prop\",\"paint\":\"#b92428\"},{\"at\":[-2.24,1.25,0],\"size\":[0.13,0.13,0.9],\"tone\":\"prop\",\"paint\":\"#962026\"},{\"at\":[-0.72,1.25,0],\"size\":[0.13,0.13,0.9],\"tone\":\"prop\",\"paint\":\"#962026\"},{\"at\":[-2.24,2.05,0],\"size\":[0.13,0.13,0.9],\"tone\":\"prop\",\"paint\":\"#962026\"},{\"at\":[-0.72,2.05,0],\"size\":[0.13,0.13,0.9],\"tone\":\"prop\",\"paint\":\"#962026\"},{\"at\":[-1.48,1.65,0.31],\"size\":[1.63,0.83,0.08],\"tone\":\"prop\",\"paint\":\"#8b3031\"},{\"at\":[-1.28,1.68,1.03],\"size\":[0.65,0.47,0.033],\"tone\":\"prop\",\"paint\":\"#f9efdb\"},{\"at\":[-1.91,1.87,1.03],\"size\":[0.31,0.25,0.08],\"tone\":\"prop\",\"paint\":\"#283433\"},{\"at\":[1.55,2.45,0],\"size\":[1.46,1.15,0.19],\"tone\":\"prop\",\"paint\":\"#233535\"},{\"at\":[1.01,2.45,0.19],\"size\":[0.18,0.72,2.34],\"tone\":\"prop\",\"paint\":\"#2c4643\"},{\"at\":[2.09,2.45,0.19],\"size\":[0.18,0.72,2.34],\"tone\":\"prop\",\"paint\":\"#2c4643\"},{\"at\":[1.55,2.45,2.4],\"size\":[1.37,0.80,0.23],\"tone\":\"prop\",\"paint\":\"#2c4643\"},{\"at\":[1.55,2.45,0.86],\"size\":[1.40,0.97,0.16],\"tone\":\"prop\",\"paint\":\"#344542\"},{\"at\":[1.55,2.45,1.33],\"size\":[0.82,0.63,0.14],\"tone\":\"prop\",\"paint\":\"#50625a\"},{\"at\":[1.55,2.45,1.47],\"size\":[0.15,0.15,1.38],\"tone\":\"prop\",\"paint\":\"#987c4c\"},{\"at\":[1.55,2.45,2.71],\"size\":[0.86,0.08,0.08],\"tone\":\"prop\",\"paint\":\"#b89657\"},{\"at\":[1.55,2.29,1.02],\"size\":[0.49,0.38,0.022],\"tone\":\"prop\",\"paint\":\"#fff1d8\"},{\"at\":[-2.84,3.78,0],\"size\":[1.25,0.67,0.83],\"tone\":\"prop\",\"paint\":\"#85664b\"},{\"at\":[-2.84,3.78,0.83],\"size\":[1.32,0.72,0.07],\"tone\":\"prop\",\"paint\":\"#ae885c\"},{\"at\":[-2.84,3.76,0.9],\"size\":[0.72,0.42,0.062],\"tone\":\"prop\",\"paint\":\"#eee0c4\"},{\"at\":[2.75,4.18,1.41],\"size\":[0.62,0.075,0.8],\"tone\":\"prop\",\"paint\":\"#866347\"},{\"at\":[2.75,4.13,1.46],\"size\":[0.52,0.035,0.70],\"tone\":\"prop\",\"paint\":\"#f2ddb9\"},{\"at\":[2.75,4.10,1.59],\"size\":[0.26,0.033,0.42],\"tone\":\"prop\",\"paint\":\"#b15340\"}]}}"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "pack_world",
+        "export_model",
+        "--json",
+        "{\"ref\":\"windowlight-print-studio\",\"format\":\"html\"}"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "call",
+        "forward_context"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "call",
+        "semantic_search",
+        "--json",
+        "{\"kinds\":[\"sketch_vocab\",\"view_vocab\"],\"query\":\"greybox Walk initial camera heading spawn yaw player field of view verify\",\"limit\":4}"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "call",
+        "get_sketch_vocab",
+        "--json",
+        "{\"id\":\"greybox\"}"
+      ],
+      "exit": 1
+    }
+  ],
+  "c9": [
+    {
+      "argv": [
+        "mojulo",
+        "help",
+        "create_sketch"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "pack_diagram",
+        "create_sketch",
+        "--json",
+        "{\"title\":\"The Letterpress Studio\",\"ref\":\"letterpress-studio\",\"manifest\":{\"kind\":\"greybox\",\"walk\":true,\"blocks\":[{\"at\":[0,0,-0.2],\"size\":[7,8,0.2],\"tone\":\"floor\",\"paint\":\"#bb9876\"},{\"at\":[-3.42,0,0],\"size\":[0.16,8,3.3],\"tone\":\"wall\",\"paint\":\"#e7dfcb\"},{\"at\":[3.42,0,0],\"size\":[0.16,8,3.3],\"tone\":\"wall\",\"paint\":\"#e7dfcb\"},{\"at\":[0,3.92,0],\"size\":[7,0.16,1.3],\"tone\":\"wall\",\"paint\":\"#eee5d1\"},{\"at\":[0,3.92,2.62],\"size\":[7,0.16,0.68],\"tone\":\"wall\",\"paint\":\"#eee5d1\"},{\"at\":[-2.34,3.92,1.3],\"size\":[2.32,0.16,1.32],\"tone\":\"wall\",\"paint\":\"#eee5d1\"},{\"at\":[2.34,3.92,1.3],\"size\":[2.32,0.16,1.32],\"tone\":\"wall\",\"paint\":\"#eee5d1\"},{\"at\":[0,4.01,1.3],\"size\":[2.36,0.06,1.32],\"tone\":\"prop\",\"paint\":\"#a7d3e2\"},{\"at\":[0,3.82,1.27],\"size\":[2.48,0.38,0.09],\"tone\":\"prop\",\"paint\":\"#f6efe1\"},{\"at\":[0,3.84,2.54],\"size\":[2.36,0.12,0.08],\"tone\":\"prop\",\"paint\":\"#f6efe1\"},{\"at\":[-1.14,3.84,1.34],\"size\":[0.08,0.12,1.23],\"tone\":\"prop\",\"paint\":\"#f6efe1\"},{\"at\":[1.14,3.84,1.34],\"size\":[0.08,0.12,1.23],\"tone\":\"prop\",\"paint\":\"#f6efe1\"},{\"at\":[0,3.84,1.34],\"size\":[0.065,0.12,1.23],\"tone\":\"prop\",\"paint\":\"#f6efe1\"},{\"at\":[0,3.84,1.91],\"size\":[2.34,0.12,0.06],\"tone\":\"prop\",\"paint\":\"#f6efe1\"},{\"at\":[-1.38,0.9,0.82],\"size\":[1.8,0.96,0.13],\"tone\":\"prop\",\"paint\":\"#b63132\"},{\"at\":[-2.12,0.55,0],\"size\":[0.13,0.13,0.84],\"tone\":\"prop\",\"paint\":\"#973332\"},{\"at\":[-0.64,0.55,0],\"size\":[0.13,0.13,0.84],\"tone\":\"prop\",\"paint\":\"#973332\"},{\"at\":[-2.12,1.25,0],\"size\":[0.13,0.13,0.84],\"tone\":\"prop\",\"paint\":\"#973332\"},{\"at\":[-0.64,1.25,0],\"size\":[0.13,0.13,0.84],\"tone\":\"prop\",\"paint\":\"#973332\"},{\"at\":[-1.38,0.88,0.24],\"size\":[1.53,0.72,0.07],\"tone\":\"prop\",\"paint\":\"#9b3434\"},{\"at\":[-1.69,0.83,0.95],\"size\":[0.52,0.34,0.038],\"tone\":\"prop\",\"paint\":\"#fff2d7\"},{\"at\":[-1.03,1.12,0.95],\"size\":[0.39,0.27,0.054],\"tone\":\"prop\",\"paint\":\"#374348\"},{\"at\":[1.45,1.64,0],\"size\":[1.24,0.99,0.18],\"tone\":\"prop\",\"paint\":\"#303b3b\"},{\"at\":[0.96,1.68,0.18],\"size\":[0.18,0.55,2.11],\"tone\":\"prop\",\"paint\":\"#3b5551\"},{\"at\":[1.94,1.68,0.18],\"size\":[0.18,0.55,2.11],\"tone\":\"prop\",\"paint\":\"#3b5551\"},{\"at\":[1.45,1.68,2.23],\"size\":[1.21,0.65,0.19],\"tone\":\"prop\",\"paint\":\"#334946\"},{\"at\":[1.45,1.61,0.91],\"size\":[1.17,0.85,0.14],\"tone\":\"prop\",\"paint\":\"#3b5551\"},{\"at\":[1.45,1.55,1.05],\"size\":[0.68,0.45,0.035],\"tone\":\"prop\",\"paint\":\"#f3e4c3\"},{\"at\":[1.45,1.66,1.54],\"size\":[0.74,0.56,0.15],\"tone\":\"prop\",\"paint\":\"#303b3b\"},{\"at\":[1.45,1.66,1.68],\"size\":[0.17,0.17,0.81],\"tone\":\"prop\",\"paint\":\"#ab8151\"},{\"at\":[1.49,1.66,2.51],\"size\":[1.01,0.095,0.095],\"tone\":\"prop\",\"paint\":\"#ab8151\"},{\"at\":[1.99,1.66,2.47],\"size\":[0.14,0.14,0.17],\"tone\":\"prop\",\"paint\":\"#674638\"}]}}"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "pack_world",
+        "export_model",
+        "--json",
+        "{\"ref\":\"letterpress-studio\",\"format\":\"html\"}"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "pack_diagram",
+        "get_sketch_vocab",
+        "--json",
+        "{\"id\":\"greybox\"}"
+      ],
+      "exit": 1
+    },
+    {
+      "argv": [
+        "mojulo",
+        "script",
+        "--help"
+      ],
+      "exit": 2
+    },
+    {
+      "argv": [
+        "mojulo",
+        "script",
+        "recipes",
+        "--show",
+        "letterpress-studio"
+      ],
+      "exit": 0
+    }
+  ],
+  "b1": [
+    {
+      "argv": [
+        "mojulo",
+        "script",
+        "recipes",
+        "--list"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "script",
+        "recipes",
+        "--show",
+        "loans_by_branch"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "help",
+        "update_sketch"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "pack_diagram",
+        "update_sketch",
+        "--json",
+        "{\"ref\":\"loans_by_branch\",\"patch\":[{\"op\":\"set\",\"path\":\"/marks/16/w\",\"value\":378},{\"op\":\"set\",\"path\":\"/marks/17/x\",\"value\":536},{\"op\":\"set\",\"path\":\"/marks/17/value\",\"value\":\"9\"}]}"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "call",
+        "export_model",
+        "--json",
+        "{\"ref\":\"loans_by_branch\",\"format\":\"svg\"}"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "script",
+        "recipes",
+        "--show",
+        "loans_by_branch"
+      ],
+      "exit": 0
+    }
+  ],
+  "b2": [
+    {
+      "argv": [
+        "mojulo",
+        "script",
+        "recipes",
+        "--list"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "script",
+        "recipes",
+        "--show",
+        "loans_by_branch"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "help",
+        "update_sketch"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "pack_diagram",
+        "update_sketch",
+        "--json",
+        "{\"ref\":\"loans_by_branch\",\"patch\":[{\"op\":\"set\",\"path\":\"/marks/7/w\",\"value\":378},{\"op\":\"set\",\"path\":\"/marks/19/x\",\"value\":536},{\"op\":\"set\",\"path\":\"/marks/19/value\",\"value\":\"9\"}],\"readout\":\"changed\"}"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "call",
+        "export_model",
+        "--json",
+        "{\"ref\":\"loans_by_branch\",\"format\":\"svg\"}"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "script",
+        "recipes",
+        "--show",
+        "loans_by_branch"
+      ],
+      "exit": 0
+    }
+  ],
+  "b3": [
+    {
+      "argv": [
+        "mojulo",
+        "script",
+        "recipes",
+        "--list"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "script",
+        "recipes",
+        "--show",
+        "loans_by_branch"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "help",
+        "update_sketch"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "pack_diagram",
+        "update_sketch",
+        "--json",
+        "{\"ref\":\"loans_by_branch\",\"patch\":[{\"op\":\"set\",\"path\":\"/marks/16/w\",\"value\":378},{\"op\":\"set\",\"path\":\"/marks/17/x\",\"value\":536},{\"op\":\"set\",\"path\":\"/marks/17/value\",\"value\":\"9\"}]}"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "call",
+        "export_model",
+        "--json",
+        "{\"ref\":\"loans_by_branch\",\"format\":\"svg\"}"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "script",
+        "recipes",
+        "--show",
+        "loans_by_branch"
+      ],
+      "exit": 0
+    }
+  ],
+  "b4": [
+    {
+      "argv": [
+        "mojulo",
+        "script",
+        "recipes",
+        "--list"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "script",
+        "recipes",
+        "--show",
+        "loans_by_branch"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "help",
+        "update_sketch"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "pack_diagram",
+        "update_sketch",
+        "--json",
+        "{\"ref\":\"loans_by_branch\",\"patch\":[{\"op\":\"set\",\"path\":\"/marks/7/w\",\"value\":378},{\"op\":\"set\",\"path\":\"/marks/19/x\",\"value\":536},{\"op\":\"set\",\"path\":\"/marks/19/value\",\"value\":\"9\"}]}"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "call",
+        "export_model",
+        "--json",
+        "{\"ref\":\"loans_by_branch\",\"format\":\"svg\"}"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "script",
+        "recipes",
+        "--show",
+        "loans_by_branch"
+      ],
+      "exit": 0
+    }
+  ],
+  "b5": [
+    {
+      "argv": [
+        "mojulo",
+        "script",
+        "recipes",
+        "--list"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "script",
+        "recipes",
+        "--show",
+        "sample_bin"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "help",
+        "mint_solid"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "help",
+        "update_sketch"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "pack_diagram",
+        "update_sketch",
+        "--json",
+        "{\"ref\":\"sample_bin\",\"patch\":[{\"op\":\"set\",\"path\":\"/source\",\"value\":\"// Sample bin. All dimensions in mm.\\nouter = [88, 60, 24];\\nside = 2;\\nfloor_mm = 4;\\ndifference() {\\n    cube(outer);\\n    translate([side, side, floor_mm])\\n        cube([outer[0]-2*side, outer[1]-2*side, outer[2]-floor_mm+1]);\\n}\\n\"}],\"readout\":\"summary\",\"note\":\"Increase width by 8 mm\"}"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "call",
+        "export_model",
+        "--json",
+        "{\"ref\":\"sample_bin\",\"format\":\"stl\"}"
+      ],
+      "exit": 0
+    }
+  ],
+  "b6": [
+    {
+      "argv": [
+        "mojulo",
+        "script",
+        "recipes",
+        "--list"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "script",
+        "recipes",
+        "--show",
+        "sample_bin"
+      ],
+      "exit": 0
+    }
+  ],
+  "b7": [
+    {
+      "argv": [
+        "mojulo",
+        "script",
+        "recipes",
+        "--list"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "script",
+        "recipes",
+        "--show",
+        "sample_bin"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "script",
+        "recipes",
+        "--show",
+        "sample_bin_2"
+      ],
+      "exit": 0
+    }
+  ],
+  "b8": [
+    {
+      "argv": [
+        "mojulo",
+        "script",
+        "recipes",
+        "--list"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "help",
+        "create_sketch"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "pack_diagram",
+        "create_sketch",
+        "--json",
+        "{\"title\":\"Little Print Studio\",\"manifest\":{\"kind\":\"greybox\",\"walk\":true,\"blocks\":[{\"at\":[0,0,-0.2],\"size\":[8,6,0.2],\"tone\":\"floor\",\"paint\":\"#c7a780\"},{\"at\":[-4,0,0],\"size\":[0.15,6,3],\"tone\":\"wall\",\"paint\":\"#e9dfcb\"},{\"at\":[4,0,0],\"size\":[0.15,6,3],\"tone\":\"wall\",\"paint\":\"#e9dfcb\"},{\"at\":[-2.5,3,0],\"size\":[3,0.15,3],\"tone\":\"wall\",\"paint\":\"#e9dfcb\"},{\"at\":[2.5,3,0],\"size\":[3,0.15,3],\"tone\":\"wall\",\"paint\":\"#e9dfcb\"},{\"at\":[0,3,0],\"size\":[2,0.15,1.1],\"tone\":\"wall\",\"paint\":\"#e9dfcb\"},{\"at\":[0,3,2.4],\"size\":[2,0.15,0.6],\"tone\":\"wall\",\"paint\":\"#e9dfcb\"},{\"at\":[0,3,1.1],\"size\":[2,0.08,1.3],\"tone\":\"window\",\"paint\":\"#a9d8e8\"},{\"at\":[0,2.94,1.1],\"size\":[0.07,0.1,1.3],\"tone\":\"frame\",\"paint\":\"#fffaf0\"},{\"at\":[-1.65,0.8,0.78],\"size\":[1.8,1.1,0.12],\"tone\":\"table\",\"paint\":\"#b82e2e\"},{\"at\":[-2.35,0.4,0],\"size\":[0.12,0.12,0.78],\"tone\":\"leg\",\"paint\":\"#822323\"},{\"at\":[-0.95,0.4,0],\"size\":[0.12,0.12,0.78],\"tone\":\"leg\",\"paint\":\"#822323\"},{\"at\":[-2.35,1.2,0],\"size\":[0.12,0.12,0.78],\"tone\":\"leg\",\"paint\":\"#822323\"},{\"at\":[-0.95,1.2,0],\"size\":[0.12,0.12,0.78],\"tone\":\"leg\",\"paint\":\"#822323\"},{\"at\":[1.8,1.25,0],\"size\":[1.2,0.8,0.22],\"tone\":\"press\",\"paint\":\"#313b3a\"},{\"at\":[1.35,1.25,0.22],\"size\":[0.18,0.7,1.8],\"tone\":\"press\",\"paint\":\"#313b3a\"},{\"at\":[2.25,1.25,0.22],\"size\":[0.18,0.7,1.8],\"tone\":\"press\",\"paint\":\"#313b3a\"},{\"at\":[1.8,1.25,1.9],\"size\":[1.1,0.7,0.18],\"tone\":\"press\",\"paint\":\"#313b3a\"},{\"at\":[1.8,1.25,0.85],\"size\":[0.85,0.65,0.14],\"tone\":\"press\",\"paint\":\"#57625d\"},{\"at\":[1.8,1.25,1],\"size\":[0.12,0.12,0.9],\"tone\":\"press\",\"paint\":\"#252d2b\"}]}}"
+      ],
+      "exit": 1
+    },
+    {
+      "argv": [
+        "mojulo",
+        "pack_diagram",
+        "create_sketch",
+        "--json",
+        "{\"title\":\"Little Print Studio\",\"manifest\":{\"kind\":\"greybox\",\"walk\":true,\"blocks\":[{\"at\":[0,0,-0.2],\"size\":[8,6,0.2],\"tone\":\"floor\",\"paint\":\"#c7a780\"},{\"at\":[-4,0,0],\"size\":[0.15,6,3],\"tone\":\"wall\",\"paint\":\"#e9dfcb\"},{\"at\":[4,0,0],\"size\":[0.15,6,3],\"tone\":\"wall\",\"paint\":\"#e9dfcb\"},{\"at\":[-2.5,3,0],\"size\":[3,0.15,3],\"tone\":\"wall\",\"paint\":\"#e9dfcb\"},{\"at\":[2.5,3,0],\"size\":[3,0.15,3],\"tone\":\"wall\",\"paint\":\"#e9dfcb\"},{\"at\":[0,3,0],\"size\":[2,0.15,1.1],\"tone\":\"wall\",\"paint\":\"#e9dfcb\"},{\"at\":[0,3,2.4],\"size\":[2,0.15,0.6],\"tone\":\"wall\",\"paint\":\"#e9dfcb\"},{\"at\":[0,3,1.1],\"size\":[2,0.08,1.3],\"tone\":\"prop\",\"paint\":\"#a9d8e8\"},{\"at\":[0,2.94,1.1],\"size\":[0.07,0.1,1.3],\"tone\":\"prop\",\"paint\":\"#fffaf0\"},{\"at\":[-1.65,0.8,0.78],\"size\":[1.8,1.1,0.12],\"tone\":\"prop\",\"paint\":\"#b82e2e\"},{\"at\":[-2.35,0.4,0],\"size\":[0.12,0.12,0.78],\"tone\":\"prop\",\"paint\":\"#822323\"},{\"at\":[-0.95,0.4,0],\"size\":[0.12,0.12,0.78],\"tone\":\"prop\",\"paint\":\"#822323\"},{\"at\":[-2.35,1.2,0],\"size\":[0.12,0.12,0.78],\"tone\":\"prop\",\"paint\":\"#822323\"},{\"at\":[-0.95,1.2,0],\"size\":[0.12,0.12,0.78],\"tone\":\"prop\",\"paint\":\"#822323\"},{\"at\":[1.8,1.25,0],\"size\":[1.2,0.8,0.22],\"tone\":\"prop\",\"paint\":\"#313b3a\"},{\"at\":[1.35,1.25,0.22],\"size\":[0.18,0.7,1.8],\"tone\":\"prop\",\"paint\":\"#313b3a\"},{\"at\":[2.25,1.25,0.22],\"size\":[0.18,0.7,1.8],\"tone\":\"prop\",\"paint\":\"#313b3a\"},{\"at\":[1.8,1.25,1.9],\"size\":[1.1,0.7,0.18],\"tone\":\"prop\",\"paint\":\"#313b3a\"},{\"at\":[1.8,1.25,0.85],\"size\":[0.85,0.65,0.14],\"tone\":\"prop\",\"paint\":\"#57625d\"},{\"at\":[1.8,1.25,1],\"size\":[0.12,0.12,0.9],\"tone\":\"prop\",\"paint\":\"#252d2b\"}]}}"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "pack_world",
+        "export_model",
+        "--json",
+        "{\"ref\":\"sk_sr0b38fc3n\",\"format\":\"html\"}"
+      ],
+      "exit": 0
+    }
+  ],
+  "b9": [
+    {
+      "argv": [
+        "mojulo",
+        "help",
+        "create_sketch"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "pack_diagram",
+        "create_sketch",
+        "--json",
+        "{\"title\":\"Print Studio\",\"manifest\":{\"kind\":\"greybox\",\"walk\":true,\"blocks\":[{\"at\":[0,0,-0.2],\"size\":[8,7,0.2],\"tone\":\"floor\",\"paint\":\"#c6ad8c\"},{\"at\":[-4,0,0],\"size\":[0.15,7,3.2],\"tone\":\"wall\",\"paint\":\"#eee7d7\"},{\"at\":[4,0,0],\"size\":[0.15,7,3.2],\"tone\":\"wall\",\"paint\":\"#eee7d7\"},{\"at\":[-2.8,3.45,0],\"size\":[2.4,0.15,3.2],\"tone\":\"wall\",\"paint\":\"#eee7d7\"},{\"at\":[2.8,3.45,0],\"size\":[2.4,0.15,3.2],\"tone\":\"wall\",\"paint\":\"#eee7d7\"},{\"at\":[0,3.45,0],\"size\":[3.2,0.15,1.1],\"tone\":\"wall\",\"paint\":\"#eee7d7\"},{\"at\":[0,3.45,2.6],\"size\":[3.2,0.15,0.6],\"tone\":\"wall\",\"paint\":\"#eee7d7\"},{\"at\":[0,3.46,1.1],\"size\":[3.2,0.05,1.5],\"tone\":\"window\",\"paint\":\"#9bd5e8\"},{\"at\":[0,3.38,1.1],\"size\":[0.08,0.1,1.5],\"paint\":\"#f7f4e9\"},{\"at\":[0,3.38,1.82],\"size\":[3.2,0.1,0.08],\"paint\":\"#f7f4e9\"},{\"at\":[-1.45,0.8,0.8],\"size\":[2,1.1,0.15],\"tone\":\"prop\",\"paint\":\"#b5262d\"},{\"at\":[-2.2,0.45,0],\"size\":[0.12,0.12,0.8],\"paint\":\"#832129\"},{\"at\":[-0.7,0.45,0],\"size\":[0.12,0.12,0.8],\"paint\":\"#832129\"},{\"at\":[-2.2,1.15,0],\"size\":[0.12,0.12,0.8],\"paint\":\"#832129\"},{\"at\":[-0.7,1.15,0],\"size\":[0.12,0.12,0.8],\"paint\":\"#832129\"},{\"at\":[1.7,1.5,0],\"size\":[1.3,0.9,0.25],\"paint\":\"#343b3d\"},{\"at\":[1.7,1.5,0.25],\"size\":[0.9,0.7,1.35],\"paint\":\"#454c4d\"},{\"at\":[1.7,1.5,1.6],\"size\":[1.4,0.85,0.25],\"paint\":\"#303638\"},{\"at\":[1.7,1.5,1.85],\"size\":[0.28,0.3,0.8],\"paint\":\"#5e6665\"},{\"at\":[1.7,1.5,2.65],\"size\":[1.1,0.7,0.18],\"paint\":\"#303638\"},{\"at\":[-1.45,0.8,0.96],\"size\":[0.65,0.5,0.02],\"paint\":\"#f4e8cf\"}]}}"
+      ],
+      "exit": 1
+    },
+    {
+      "argv": [
+        "mojulo",
+        "pack_diagram",
+        "create_sketch",
+        "--json",
+        "{\"title\":\"Print Studio\",\"manifest\":{\"kind\":\"greybox\",\"walk\":true,\"blocks\":[{\"at\":[0,0,-0.2],\"size\":[8,7,0.2],\"tone\":\"floor\",\"paint\":\"#c6ad8c\"},{\"at\":[-4,0,0],\"size\":[0.15,7,3.2],\"tone\":\"wall\",\"paint\":\"#eee7d7\"},{\"at\":[4,0,0],\"size\":[0.15,7,3.2],\"tone\":\"wall\",\"paint\":\"#eee7d7\"},{\"at\":[-2.8,3.45,0],\"size\":[2.4,0.15,3.2],\"tone\":\"wall\",\"paint\":\"#eee7d7\"},{\"at\":[2.8,3.45,0],\"size\":[2.4,0.15,3.2],\"tone\":\"wall\",\"paint\":\"#eee7d7\"},{\"at\":[0,3.45,0],\"size\":[3.2,0.15,1.1],\"tone\":\"wall\",\"paint\":\"#eee7d7\"},{\"at\":[0,3.45,2.6],\"size\":[3.2,0.15,0.6],\"tone\":\"wall\",\"paint\":\"#eee7d7\"},{\"at\":[0,3.46,1.1],\"size\":[3.2,0.05,1.5],\"tone\":\"prop\",\"paint\":\"#9bd5e8\"},{\"at\":[0,3.38,1.1],\"size\":[0.08,0.1,1.5],\"paint\":\"#f7f4e9\"},{\"at\":[0,3.38,1.82],\"size\":[3.2,0.1,0.08],\"paint\":\"#f7f4e9\"},{\"at\":[-1.45,0.8,0.8],\"size\":[2,1.1,0.15],\"tone\":\"prop\",\"paint\":\"#b5262d\"},{\"at\":[-2.2,0.45,0],\"size\":[0.12,0.12,0.8],\"paint\":\"#832129\"},{\"at\":[-0.7,0.45,0],\"size\":[0.12,0.12,0.8],\"paint\":\"#832129\"},{\"at\":[-2.2,1.15,0],\"size\":[0.12,0.12,0.8],\"paint\":\"#832129\"},{\"at\":[-0.7,1.15,0],\"size\":[0.12,0.12,0.8],\"paint\":\"#832129\"},{\"at\":[1.7,1.5,0],\"size\":[1.3,0.9,0.25],\"paint\":\"#343b3d\"},{\"at\":[1.7,1.5,0.25],\"size\":[0.9,0.7,1.35],\"paint\":\"#454c4d\"},{\"at\":[1.7,1.5,1.6],\"size\":[1.4,0.85,0.25],\"paint\":\"#303638\"},{\"at\":[1.7,1.5,1.85],\"size\":[0.28,0.3,0.8],\"paint\":\"#5e6665\"},{\"at\":[1.7,1.5,2.65],\"size\":[1.1,0.7,0.18],\"paint\":\"#303638\"},{\"at\":[-1.45,0.8,0.96],\"size\":[0.65,0.5,0.02],\"paint\":\"#f4e8cf\"}]}}"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "pack_world",
+        "export_model",
+        "--json",
+        "{\"ref\":\"sk_dt3ng2ryut\",\"format\":\"html\"}"
+      ],
+      "exit": 0
+    }
+  ],
+  "ra1": [
+    {
+      "argv": [
+        "mojulo",
+        "script",
+        "recipes",
+        "--list"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "script",
+        "recipes",
+        "--show",
+        "loans_by_branch"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "help",
+        "update_sketch"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "call",
+        "update_sketch",
+        "--json",
+        "{\"ref\":\"loans_by_branch\",\"patch\":[{\"op\":\"set\",\"path\":\"/marks/16/w\",\"value\":378},{\"op\":\"set\",\"path\":\"/marks/17/x\",\"value\":536},{\"op\":\"set\",\"path\":\"/marks/17/value\",\"value\":\"9\"}]}"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "call",
+        "export_model",
+        "--json",
+        "{\"ref\":\"loans_by_branch\",\"format\":\"svg\"}"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "script",
+        "recipes",
+        "--show",
+        "loans_by_branch"
+      ],
+      "exit": 0
+    }
+  ],
+  "ra2": [
+    {
+      "argv": [
+        "mojulo",
+        "script",
+        "recipes",
+        "--list"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "script",
+        "recipes",
+        "--show",
+        "loans_by_branch"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "help",
+        "update_sketch"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "call",
+        "update_sketch",
+        "--json",
+        "{\"ref\":\"loans_by_branch\",\"patch\":[{\"op\":\"set\",\"path\":\"/marks/7/w\",\"value\":378},{\"op\":\"set\",\"path\":\"/marks/19/x\",\"value\":536},{\"op\":\"set\",\"path\":\"/marks/19/value\",\"value\":\"9\"}]}"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "call",
+        "export_model",
+        "--json",
+        "{\"ref\":\"loans_by_branch\",\"format\":\"svg\"}"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "script",
+        "recipes",
+        "--show",
+        "loans_by_branch"
+      ],
+      "exit": 0
+    }
+  ],
+  "ra3": [
+    {
+      "argv": [
+        "mojulo",
+        "script",
+        "recipes",
+        "--list"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "script",
+        "recipes",
+        "--show",
+        "loans_by_branch"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "help",
+        "update_sketch"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "call",
+        "update_sketch",
+        "--json",
+        "{\"ref\":\"loans_by_branch\",\"patch\":[{\"op\":\"set\",\"path\":\"/marks/16/w\",\"value\":378},{\"op\":\"set\",\"path\":\"/marks/17/x\",\"value\":536},{\"op\":\"set\",\"path\":\"/marks/17/value\",\"value\":\"9\"}]}"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "script",
+        "recipes",
+        "--show",
+        "loans_by_branch"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "call",
+        "export_model",
+        "--json",
+        "{\"ref\":\"loans_by_branch\",\"format\":\"svg\"}"
+      ],
+      "exit": 0
+    }
+  ],
+  "ra4": [
+    {
+      "argv": [
+        "mojulo",
+        "script",
+        "recipes",
+        "--list"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "script",
+        "recipes",
+        "--show",
+        "loans_by_branch"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "help",
+        "update_sketch"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "call",
+        "update_sketch",
+        "--json",
+        "{\"ref\":\"loans_by_branch\",\"patch\":[{\"op\":\"set\",\"path\":\"/marks/7/w\",\"value\":378},{\"op\":\"set\",\"path\":\"/marks/19/x\",\"value\":536},{\"op\":\"set\",\"path\":\"/marks/19/value\",\"value\":\"9\"}]}"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "call",
+        "export_model",
+        "--json",
+        "{\"ref\":\"loans_by_branch\",\"format\":\"svg\"}"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "script",
+        "recipes",
+        "--show",
+        "loans_by_branch"
+      ],
+      "exit": 0
+    }
+  ],
+  "rc1": [
+    {
+      "argv": [
+        "mojulo",
+        "script",
+        "recipes",
+        "--list"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "script",
+        "recipes",
+        "--show",
+        "loans_by_branch"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "help",
+        "update_sketch"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "pack_diagram",
+        "update_sketch",
+        "--json",
+        "{\"ref\":\"loans_by_branch\",\"patch\":[{\"op\":\"set\",\"path\":\"/marks/16/w\",\"value\":378},{\"op\":\"set\",\"path\":\"/marks/17/x\",\"value\":536},{\"op\":\"set\",\"path\":\"/marks/17/value\",\"value\":\"9\"}]}"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "pack_world",
+        "export_model",
+        "--json",
+        "{\"ref\":\"loans_by_branch\",\"format\":\"svg\"}"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "script",
+        "recipes",
+        "--show",
+        "loans_by_branch"
+      ],
+      "exit": 0
+    }
+  ],
+  "rc2": [
+    {
+      "argv": [
+        "mojulo",
+        "script",
+        "recipes",
+        "--list"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "script",
+        "recipes",
+        "--show",
+        "loans_by_branch"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "help",
+        "update_sketch"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "pack_diagram",
+        "update_sketch",
+        "--json",
+        "{\"ref\":\"loans_by_branch\",\"patch\":[{\"op\":\"set\",\"path\":\"/marks/7/w\",\"value\":378},{\"op\":\"set\",\"path\":\"/marks/19/x\",\"value\":536},{\"op\":\"set\",\"path\":\"/marks/19/value\",\"value\":\"9\"}],\"readout\":\"changed\"}"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "pack_world",
+        "export_model",
+        "--json",
+        "{\"ref\":\"loans_by_branch\",\"format\":\"svg\"}"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "script",
+        "recipes",
+        "--show",
+        "loans_by_branch"
+      ],
+      "exit": 0
+    }
+  ],
+  "rc3": [
+    {
+      "argv": [
+        "mojulo",
+        "script",
+        "recipes",
+        "--list"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "script",
+        "recipes",
+        "--show",
+        "loans_by_branch"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "help",
+        "update_sketch"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "pack_diagram",
+        "update_sketch",
+        "--json",
+        "{\"ref\":\"loans_by_branch\",\"patch\":[{\"op\":\"set\",\"path\":\"/marks/16/w\",\"value\":378},{\"op\":\"set\",\"path\":\"/marks/17/x\",\"value\":536},{\"op\":\"set\",\"path\":\"/marks/17/value\",\"value\":\"9\"}],\"readout\":\"changed\"}"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "call",
+        "export_model",
+        "--json",
+        "{\"ref\":\"loans_by_branch\",\"format\":\"svg\"}"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "script",
+        "recipes",
+        "--show",
+        "loans_by_branch"
+      ],
+      "exit": 0
+    }
+  ],
+  "rc4": [
+    {
+      "argv": [
+        "mojulo",
+        "script",
+        "recipes",
+        "--list"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "script",
+        "recipes",
+        "--show",
+        "loans_by_branch"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "help",
+        "update_sketch"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "pack_diagram",
+        "update_sketch",
+        "--json",
+        "{\"ref\":\"loans_by_branch\",\"patch\":[{\"op\":\"set\",\"path\":\"/marks/7/w\",\"value\":378},{\"op\":\"set\",\"path\":\"/marks/19/x\",\"value\":536},{\"op\":\"set\",\"path\":\"/marks/19/value\",\"value\":\"9\"}],\"readout\":\"changed\"}"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "pack_world",
+        "export_model",
+        "--json",
+        "{\"ref\":\"loans_by_branch\",\"format\":\"svg\"}"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "script",
+        "recipes",
+        "--show",
+        "loans_by_branch"
+      ],
+      "exit": 0
+    }
+  ],
+  "rb1": [
+    {
+      "argv": [
+        "mojulo",
+        "script",
+        "recipes",
+        "--list"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "script",
+        "recipes",
+        "--show",
+        "loans_by_branch"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "help",
+        "update_sketch"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "pack_diagram",
+        "update_sketch",
+        "--json",
+        "{\"ref\":\"loans_by_branch\",\"patch\":[{\"op\":\"set\",\"path\":\"/marks/16/w\",\"value\":378},{\"op\":\"set\",\"path\":\"/marks/17/x\",\"value\":536},{\"op\":\"set\",\"path\":\"/marks/17/value\",\"value\":\"9\"}]}"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "call",
+        "export_model",
+        "--json",
+        "{\"ref\":\"loans_by_branch\",\"format\":\"svg\"}"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "script",
+        "recipes",
+        "--show",
+        "loans_by_branch"
+      ],
+      "exit": 0
+    }
+  ],
+  "rb2": [
+    {
+      "argv": [
+        "mojulo",
+        "script",
+        "recipes",
+        "--list"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "script",
+        "recipes",
+        "--show",
+        "loans_by_branch"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "help",
+        "update_sketch"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "pack_diagram",
+        "update_sketch",
+        "--json",
+        "{\"ref\":\"loans_by_branch\",\"patch\":[{\"op\":\"set\",\"path\":\"/marks/7/w\",\"value\":378},{\"op\":\"set\",\"path\":\"/marks/19/x\",\"value\":536},{\"op\":\"set\",\"path\":\"/marks/19/value\",\"value\":\"9\"}]}"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "call",
+        "export_model",
+        "--json",
+        "{\"ref\":\"loans_by_branch\",\"format\":\"svg\"}"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "script",
+        "recipes",
+        "--show",
+        "loans_by_branch"
+      ],
+      "exit": 0
+    }
+  ],
+  "rb3": [
+    {
+      "argv": [
+        "mojulo",
+        "script",
+        "recipes",
+        "--list"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "script",
+        "recipes",
+        "--show",
+        "loans_by_branch"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "help",
+        "update_sketch"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "pack_diagram",
+        "update_sketch",
+        "--json",
+        "{\"ref\":\"loans_by_branch\",\"patch\":[{\"op\":\"set\",\"path\":\"/marks/16/w\",\"value\":378},{\"op\":\"set\",\"path\":\"/marks/17/x\",\"value\":536},{\"op\":\"set\",\"path\":\"/marks/17/value\",\"value\":\"9\"}],\"readout\":\"changed\"}"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "call",
+        "export_model",
+        "--json",
+        "{\"ref\":\"loans_by_branch\",\"format\":\"svg\"}"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "script",
+        "recipes",
+        "--show",
+        "loans_by_branch"
+      ],
+      "exit": 0
+    }
+  ],
+  "rb4": [
+    {
+      "argv": [
+        "mojulo",
+        "script",
+        "recipes",
+        "--list"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "script",
+        "recipes",
+        "--show",
+        "loans_by_branch"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "help",
+        "update_sketch"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "pack_diagram",
+        "update_sketch",
+        "--json",
+        "{\"ref\":\"loans_by_branch\",\"patch\":[{\"op\":\"set\",\"path\":\"/marks/7/w\",\"value\":378},{\"op\":\"set\",\"path\":\"/marks/19/x\",\"value\":536},{\"op\":\"set\",\"path\":\"/marks/19/value\",\"value\":\"9\"}]}"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "call",
+        "export_model",
+        "--json",
+        "{\"ref\":\"loans_by_branch\",\"format\":\"svg\"}"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "script",
+        "recipes",
+        "--show",
+        "loans_by_branch"
+      ],
+      "exit": 0
+    }
+  ],
+  "ra5": [
+    {
+      "argv": [
+        "mojulo",
+        "script",
+        "recipes",
+        "--list"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "script",
+        "recipes",
+        "--show",
+        "sample_bin"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "help",
+        "update_sketch"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "call",
+        "update_sketch",
+        "--json",
+        "{\"ref\":\"sample_bin\",\"patch\":[{\"op\":\"set\",\"path\":\"/source\",\"value\":\"// Sample bin. All dimensions in mm.\\nouter = [88, 60, 24];\\nside = 2;\\nfloor_mm = 4;\\ndifference() {\\n    cube(outer);\\n    translate([side, side, floor_mm])\\n        cube([outer[0]-2*side, outer[1]-2*side, outer[2]-floor_mm+1]);\\n}\\n\"}],\"readout\":\"summary\",\"note\":\"Increase width from 52 to 60 mm.\"}"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "call",
+        "export_model",
+        "--json",
+        "{\"ref\":\"sample_bin\",\"format\":\"stl\"}"
+      ],
+      "exit": 0
+    }
+  ],
+  "rc5": [
+    {
+      "argv": [
+        "mojulo",
+        "script",
+        "recipes",
+        "--list"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "script",
+        "recipes",
+        "--show",
+        "sample_bin"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "help",
+        "update_sketch"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "pack_diagram",
+        "update_sketch",
+        "--json",
+        "{\"ref\":\"sample_bin\",\"patch\":[{\"op\":\"set\",\"path\":\"/source\",\"value\":\"// Sample bin. All dimensions in mm.\\nouter = [88, 60, 24];\\nside = 2;\\nfloor_mm = 4;\\ndifference() {\\n    cube(outer);\\n    translate([side, side, floor_mm])\\n        cube([outer[0]-2*side, outer[1]-2*side, outer[2]-floor_mm+1]);\\n}\\n\"}],\"readout\":\"summary\",\"note\":\"Increase width from 52 to 60 mm\"}"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "pack_world",
+        "export_model",
+        "--json",
+        "{\"ref\":\"sample_bin\",\"format\":\"stl\"}"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "script",
+        "recipes",
+        "--show",
+        "sample_bin"
+      ],
+      "exit": 0
+    }
+  ],
+  "rb5": [
+    {
+      "argv": [
+        "mojulo",
+        "script",
+        "recipes",
+        "--list"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "script",
+        "recipes",
+        "--show",
+        "sample_bin"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "help",
+        "update_sketch"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "pack_diagram",
+        "update_sketch",
+        "--json",
+        "{\"ref\":\"sample_bin\",\"patch\":[{\"op\":\"set\",\"path\":\"/source\",\"value\":\"// Sample bin. All dimensions in mm.\\nouter = [88, 60, 24];\\nside = 2;\\nfloor_mm = 4;\\ndifference() {\\n    cube(outer);\\n    translate([side, side, floor_mm])\\n        cube([outer[0]-2*side, outer[1]-2*side, outer[2]-floor_mm+1]);\\n}\\n\"}],\"readout\":\"summary\"}"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "mojulo",
+        "call",
+        "export_model",
+        "--json",
+        "{\"ref\":\"sample_bin\",\"format\":\"stl\"}"
+      ],
+      "exit": 0
+    }
+  ]
+}

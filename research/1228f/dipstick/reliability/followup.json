@@ -1,0 +1,5 @@
+{
+  "trigger": "In a5, the second update changed from Y to X after the first tool reply. The input vector lacked named dimensions.",
+  "brief": "Make my existing sample bin 8 mm wider. Keep its length, height, walls and base as they were. Give me the updated STL and keep it editable. By width I mean the side currently measuring 52 mm.",
+  "check": "Fresh S copies, one per model at the original budget. Check outside 88 × 60 × 24, 2 mm walls, 4 mm floor, paired source, closed STL. Report separately."
+}

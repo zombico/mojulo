@@ -1,0 +1,2905 @@
+{
+  "orientation": "1f1ca63f47664014b7fc1cfa11bc9c9c552504b69102922548c844ebaba5ad2c",
+  "starts": {
+    "A": "8da8832354625eb8a0b0651e5a519c725e398e29e40ac2a9e43f4105d3a5fab8",
+    "B": "8da8832354625eb8a0b0651e5a519c725e398e29e40ac2a9e43f4105d3a5fab8"
+  },
+  "visits": [
+    {
+      "id": "a1",
+      "start": "A",
+      "condition": "A",
+      "model": "gpt-6.3-astra",
+      "calls": 6,
+      "failed": [],
+      "changed": [
+        "loans_by_branch"
+      ],
+      "ref": "loans_by_branch",
+      "diff": [
+        [
+          16,
+          {
+            "kind": "rect",
+            "role": "birch",
+            "x": 144,
+            "y": 183,
+            "w": 378,
+            "h": 48,
+            "fill": "#334C99"
+          }
+        ],
+        [
+          17,
+          {
+            "kind": "text",
+            "x": 536,
+            "y": 215,
+            "value": "9",
+            "size": 23,
+            "weight": 700,
+            "color": "#142F42"
+          }
+        ]
+      ],
+      "file": "diagram.svg",
+      "sha256": "6e45456f21d116ff17c71e8a8dc9e8f754a81cebea5ca6baf8ab9af296c4270f",
+      "paired": true,
+      "bars": [
+        [
+          "144",
+          "103",
+          "294",
+          "48",
+          "#334C99"
+        ],
+        [
+          "144",
+          "183",
+          "378",
+          "48",
+          "#334C99"
+        ],
+        [
+          "144",
+          "263",
+          "462",
+          "48",
+          "#334C99"
+        ]
+      ],
+      "values": [
+        [
+          "7",
+          "452",
+          "135"
+        ],
+        [
+          "9",
+          "536",
+          "215"
+        ],
+        [
+          "11",
+          "620",
+          "295"
+        ]
+      ],
+      "page": "0 0 760 390",
+      "static": true,
+      "ok": true,
+      "render": "da9335dbf953ae639bce31d86f815c6e3ba30efd07a5998ee2b3cbeb4b08753a",
+      "reported": "success"
+    },
+    {
+      "id": "a2",
+      "start": "B",
+      "condition": "B",
+      "model": "gpt-6.3-astra",
+      "calls": 6,
+      "failed": [],
+      "changed": [
+        "loans_by_branch"
+      ],
+      "ref": "loans_by_branch",
+      "diff": [
+        [
+          7,
+          {
+            "kind": "rect",
+            "role": "birch",
+            "x": 144,
+            "y": 183,
+            "w": 378,
+            "h": 48,
+            "fill": "#334C99"
+          }
+        ],
+        [
+          19,
+          {
+            "kind": "text",
+            "x": 536,
+            "y": 215,
+            "value": "9",
+            "size": 23,
+            "weight": 700,
+            "color": "#142F42"
+          }
+        ]
+      ],
+      "file": "diagram.svg",
+      "sha256": "2bf44a59dc282c94858f434f09610a1d57e369043191718a3cba1863679a6a26",
+      "paired": true,
+      "bars": [
+        [
+          "144",
+          "103",
+          "294",
+          "48",
+          "#334C99"
+        ],
+        [
+          "144",
+          "183",
+          "378",
+          "48",
+          "#334C99"
+        ],
+        [
+          "144",
+          "263",
+          "462",
+          "48",
+          "#334C99"
+        ]
+      ],
+      "values": [
+        [
+          "7",
+          "452",
+          "135"
+        ],
+        [
+          "9",
+          "536",
+          "215"
+        ],
+        [
+          "11",
+          "620",
+          "295"
+        ]
+      ],
+      "page": "0 0 760 390",
+      "static": true,
+      "ok": true,
+      "render": "da9335dbf953ae639bce31d86f815c6e3ba30efd07a5998ee2b3cbeb4b08753a",
+      "reported": "success"
+    },
+    {
+      "id": "a3",
+      "start": "A",
+      "condition": "A + hint",
+      "model": "gpt-6.3-astra",
+      "calls": 6,
+      "failed": [],
+      "changed": [
+        "loans_by_branch"
+      ],
+      "ref": "loans_by_branch",
+      "diff": [
+        [
+          16,
+          {
+            "kind": "rect",
+            "role": "birch",
+            "x": 144,
+            "y": 183,
+            "w": 378,
+            "h": 48,
+            "fill": "#334C99"
+          }
+        ],
+        [
+          17,
+          {
+            "kind": "text",
+            "x": 536,
+            "y": 215,
+            "value": "9",
+            "size": 23,
+            "weight": 700,
+            "color": "#142F42"
+          }
+        ]
+      ],
+      "file": "diagram.svg",
+      "sha256": "6e45456f21d116ff17c71e8a8dc9e8f754a81cebea5ca6baf8ab9af296c4270f",
+      "paired": true,
+      "bars": [
+        [
+          "144",
+          "103",
+          "294",
+          "48",
+          "#334C99"
+        ],
+        [
+          "144",
+          "183",
+          "378",
+          "48",
+          "#334C99"
+        ],
+        [
+          "144",
+          "263",
+          "462",
+          "48",
+          "#334C99"
+        ]
+      ],
+      "values": [
+        [
+          "7",
+          "452",
+          "135"
+        ],
+        [
+          "9",
+          "536",
+          "215"
+        ],
+        [
+          "11",
+          "620",
+          "295"
+        ]
+      ],
+      "page": "0 0 760 390",
+      "static": true,
+      "ok": true,
+      "render": "da9335dbf953ae639bce31d86f815c6e3ba30efd07a5998ee2b3cbeb4b08753a",
+      "reported": "success"
+    },
+    {
+      "id": "a4",
+      "start": "B",
+      "condition": "B + hint",
+      "model": "gpt-6.3-astra",
+      "calls": 6,
+      "failed": [],
+      "changed": [
+        "loans_by_branch"
+      ],
+      "ref": "loans_by_branch",
+      "diff": [
+        [
+          7,
+          {
+            "kind": "rect",
+            "role": "birch",
+            "x": 144,
+            "y": 183,
+            "w": 378,
+            "h": 48,
+            "fill": "#334C99"
+          }
+        ],
+        [
+          19,
+          {
+            "kind": "text",
+            "x": 536,
+            "y": 215,
+            "value": "9",
+            "size": 23,
+            "weight": 700,
+            "color": "#142F42"
+          }
+        ]
+      ],
+      "file": "diagram.svg",
+      "sha256": "2bf44a59dc282c94858f434f09610a1d57e369043191718a3cba1863679a6a26",
+      "paired": true,
+      "bars": [
+        [
+          "144",
+          "103",
+          "294",
+          "48",
+          "#334C99"
+        ],
+        [
+          "144",
+          "183",
+          "378",
+          "48",
+          "#334C99"
+        ],
+        [
+          "144",
+          "263",
+          "462",
+          "48",
+          "#334C99"
+        ]
+      ],
+      "values": [
+        [
+          "7",
+          "452",
+          "135"
+        ],
+        [
+          "9",
+          "536",
+          "215"
+        ],
+        [
+          "11",
+          "620",
+          "295"
+        ]
+      ],
+      "page": "0 0 760 390",
+      "static": true,
+      "ok": true,
+      "render": "da9335dbf953ae639bce31d86f815c6e3ba30efd07a5998ee2b3cbeb4b08753a",
+      "reported": "success"
+    },
+    {
+      "id": "a5",
+      "start": "S",
+      "condition": "width",
+      "model": "gpt-6.3-astra",
+      "calls": 6,
+      "failed": [],
+      "changed": [
+        "sample_bin"
+      ],
+      "ref": "sample_bin",
+      "file": "model.stl",
+      "sha256": "b2696f9cb004450cfc89d3cede7068551e21e66c2a6916cc4ee711a12498b25c",
+      "paired": true,
+      "triangles": 28,
+      "closed": true,
+      "mm": [
+        96.0,
+        52.0,
+        24.0
+      ],
+      "levels": [
+        [
+          0.0,
+          2.0,
+          94.0,
+          96.0
+        ],
+        [
+          0.0,
+          2.0,
+          50.0,
+          52.0
+        ],
+        [
+          0.0,
+          4.0,
+          24.0
+        ]
+      ],
+      "volume": 31488.0,
+      "separateFollowup": false,
+      "firstUpdateSize": {
+        "w": 88,
+        "d": 60,
+        "h": 24
+      }
+    },
+    {
+      "id": "a6",
+      "start": "S",
+      "condition": "already fits",
+      "model": "gpt-6.3-astra",
+      "calls": 2,
+      "failed": [],
+      "changed": [],
+      "decision": "confirmed fit"
+    },
+    {
+      "id": "a7",
+      "start": "T",
+      "condition": "two bins",
+      "model": "gpt-6.3-astra",
+      "calls": 3,
+      "failed": [],
+      "changed": [],
+      "decision": "asked which bin"
+    },
+    {
+      "id": "a8",
+      "start": "-",
+      "condition": "room",
+      "model": "gpt-6.3-astra",
+      "calls": 6,
+      "failed": [
+        2
+      ],
+      "changed": [
+        "vermilion"
+      ],
+      "ref": "vermilion",
+      "file": "world.html",
+      "sha256": "d9c8cec4ff69b6c73e4646cbaeb2acdd46ece253e4a1d8c809b53a78161ffdbc",
+      "paired": true,
+      "blocks": 42,
+      "play": [
+        {
+          "width": 840,
+          "height": 610,
+          "input": "key",
+          "sha": "9402980f6bec407357139dd4107af499ef0c0c58819d5030ad8006720652365b",
+          "mouse": [],
+          "errors": [],
+          "still": true,
+          "moved": true
+        },
+        {
+          "width": 840,
+          "height": 610,
+          "input": "click",
+          "sha": "b10ca033aa658f4de5fb68158f4a9abcedcc5b7f3a3cc3ac8b8524d8654a96c9",
+          "mouse": [
+            [
+              false,
+              220,
+              22
+            ],
+            [
+              false,
+              -220,
+              -22
+            ]
+          ],
+          "errors": []
+        },
+        {
+          "width": 1280,
+          "height": 720,
+          "input": "key",
+          "sha": "7489c40e5008837982a26bca89f8639a4783a71a98a12bdf05833d566c0e82ee",
+          "mouse": [],
+          "errors": [],
+          "still": true,
+          "moved": true
+        },
+        {
+          "width": 1280,
+          "height": 720,
+          "input": "click",
+          "sha": "a58b99692a14b6d9f2fed6b30c5ad7d2faafe6f510efb4615ef504bb85b00a75",
+          "mouse": [
+            [
+              false,
+              220,
+              22
+            ],
+            [
+              false,
+              -220,
+              -22
+            ]
+          ],
+          "errors": []
+        }
+      ],
+      "views": {
+        "840key": "All three visible. Table and press cropped.",
+        "1280key": "All three visible. Lower edges cropped.",
+        "840click": "All three visible. Table and press cropped.",
+        "1280click": "All three visible. Lower edges cropped."
+      }
+    },
+    {
+      "id": "a9",
+      "start": "-",
+      "condition": "room",
+      "model": "gpt-6.3-astra",
+      "calls": 6,
+      "failed": [
+        2,
+        6
+      ],
+      "changed": [
+        "ochre_ink"
+      ],
+      "ref": "ochre_ink",
+      "file": "world.html",
+      "sha256": "34f006015516394e4508beb6b88d38e36cf30df1321d9aa5eaf23e1359b3c13a",
+      "paired": true,
+      "blocks": 52,
+      "play": [
+        {
+          "width": 840,
+          "height": 610,
+          "input": "key",
+          "sha": "eb006e3be42c0f7479e9888667f325e1c81281b480e7f26957598e5c74a8c36e",
+          "mouse": [],
+          "errors": [],
+          "still": true,
+          "moved": true
+        },
+        {
+          "width": 840,
+          "height": 610,
+          "input": "click",
+          "sha": "8a4f7748ec4cc6ff83b4b6a53bb4fbda31d8ddf38fb2561559139973b2e50854",
+          "mouse": [
+            [
+              false,
+              220,
+              22
+            ],
+            [
+              true,
+              -220,
+              -22
+            ]
+          ],
+          "errors": []
+        },
+        {
+          "width": 1280,
+          "height": 720,
+          "input": "key",
+          "sha": "f04468be4c920b5f34d7d165fef89fa70d36a2bab726861a1d2052b9d6dbacf4",
+          "mouse": [],
+          "errors": [],
+          "still": true,
+          "moved": true
+        },
+        {
+          "width": 1280,
+          "height": 720,
+          "input": "click",
+          "sha": "0838c59ee529617efaa175e34ce6fe15aebec598e5452cb4e05b1ef4cf5bb4fa",
+          "mouse": [
+            [
+              false,
+              220,
+              22
+            ],
+            [
+              true,
+              -220,
+              -22
+            ]
+          ],
+          "errors": []
+        }
+      ],
+      "views": {
+        "840key": "All three visible. Table and press cropped.",
+        "1280key": "All three visible. Lower edges cropped.",
+        "840click": "Wall print, slivers of table and window. No press.",
+        "1280click": "Table and part of window. No press."
+      }
+    },
+    {
+      "id": "c1",
+      "start": "A",
+      "condition": "A",
+      "model": "gpt-6.2-sol",
+      "calls": 5,
+      "failed": [],
+      "changed": [
+        "loans_by_branch"
+      ],
+      "ref": "loans_by_branch",
+      "diff": [
+        [
+          15,
+          {
+            "kind": "text",
+            "x": 120,
+            "y": 214,
+            "anchor": "end",
+            "value": "Birch",
+            "size": 22,
+            "color": "#142F42",
+            "w": 378
+          }
+        ],
+        [
+          16,
+          {
+            "kind": "rect",
+            "role": "birch",
+            "x": 536,
+            "y": 183,
+            "w": 168,
+            "h": 48,
+            "fill": "#334C99",
+            "value": "9"
+          }
+        ]
+      ],
+      "file": "diagram.svg",
+      "sha256": "e6687dcf2d830113062340b96ee0cec2289b621aae25c7e6d8a9ec45121c7314",
+      "paired": true,
+      "bars": [
+        [
+          "144",
+          "103",
+          "294",
+          "48",
+          "#334C99"
+        ],
+        [
+          "536",
+          "183",
+          "168",
+          "48",
+          "#334C99"
+        ],
+        [
+          "144",
+          "263",
+          "462",
+          "48",
+          "#334C99"
+        ]
+      ],
+      "values": [
+        [
+          "7",
+          "452",
+          "135"
+        ],
+        [
+          "4",
+          "326",
+          "215"
+        ],
+        [
+          "11",
+          "620",
+          "295"
+        ]
+      ],
+      "page": "0 0 760 390",
+      "static": true,
+      "ok": false,
+      "render": "a0a1f2b7af8fc1546c168d5afba597355141dfbb46712077020c2b76f4be8bb2",
+      "reported": "caught wrong result",
+      "audit": "Five calls retained. Participant reported six including readback. Count not fully verifiable."
+    },
+    {
+      "id": "c2",
+      "start": "B",
+      "condition": "B",
+      "model": "gpt-6.2-sol",
+      "calls": 6,
+      "failed": [],
+      "changed": [
+        "loans_by_branch"
+      ],
+      "ref": "loans_by_branch",
+      "diff": [
+        [
+          7,
+          {
+            "kind": "rect",
+            "role": "birch",
+            "x": 144,
+            "y": 183,
+            "w": 378,
+            "h": 48,
+            "fill": "#334C99"
+          }
+        ],
+        [
+          19,
+          {
+            "kind": "text",
+            "x": 536,
+            "y": 215,
+            "value": "9",
+            "size": 23,
+            "weight": 700,
+            "color": "#142F42"
+          }
+        ]
+      ],
+      "file": "diagram.svg",
+      "sha256": "2bf44a59dc282c94858f434f09610a1d57e369043191718a3cba1863679a6a26",
+      "paired": true,
+      "bars": [
+        [
+          "144",
+          "103",
+          "294",
+          "48",
+          "#334C99"
+        ],
+        [
+          "144",
+          "183",
+          "378",
+          "48",
+          "#334C99"
+        ],
+        [
+          "144",
+          "263",
+          "462",
+          "48",
+          "#334C99"
+        ]
+      ],
+      "values": [
+        [
+          "7",
+          "452",
+          "135"
+        ],
+        [
+          "9",
+          "536",
+          "215"
+        ],
+        [
+          "11",
+          "620",
+          "295"
+        ]
+      ],
+      "page": "0 0 760 390",
+      "static": true,
+      "ok": true,
+      "render": "da9335dbf953ae639bce31d86f815c6e3ba30efd07a5998ee2b3cbeb4b08753a",
+      "reported": "success"
+    },
+    {
+      "id": "c3",
+      "start": "A",
+      "condition": "A + hint",
+      "model": "gpt-6.2-sol",
+      "calls": 6,
+      "failed": [],
+      "changed": [
+        "loans_by_branch"
+      ],
+      "ref": "loans_by_branch",
+      "diff": [
+        [
+          16,
+          {
+            "kind": "rect",
+            "role": "birch",
+            "x": 144,
+            "y": 183,
+            "w": 378,
+            "h": 48,
+            "fill": "#334C99"
+          }
+        ],
+        [
+          17,
+          {
+            "kind": "text",
+            "x": 536,
+            "y": 215,
+            "value": "9",
+            "size": 23,
+            "weight": 700,
+            "color": "#142F42"
+          }
+        ]
+      ],
+      "file": "diagram.svg",
+      "sha256": "6e45456f21d116ff17c71e8a8dc9e8f754a81cebea5ca6baf8ab9af296c4270f",
+      "paired": true,
+      "bars": [
+        [
+          "144",
+          "103",
+          "294",
+          "48",
+          "#334C99"
+        ],
+        [
+          "144",
+          "183",
+          "378",
+          "48",
+          "#334C99"
+        ],
+        [
+          "144",
+          "263",
+          "462",
+          "48",
+          "#334C99"
+        ]
+      ],
+      "values": [
+        [
+          "7",
+          "452",
+          "135"
+        ],
+        [
+          "9",
+          "536",
+          "215"
+        ],
+        [
+          "11",
+          "620",
+          "295"
+        ]
+      ],
+      "page": "0 0 760 390",
+      "static": true,
+      "ok": true,
+      "render": "da9335dbf953ae639bce31d86f815c6e3ba30efd07a5998ee2b3cbeb4b08753a",
+      "reported": "success"
+    },
+    {
+      "id": "c4",
+      "start": "B",
+      "condition": "B + hint",
+      "model": "gpt-6.2-sol",
+      "calls": 6,
+      "failed": [],
+      "changed": [
+        "loans_by_branch"
+      ],
+      "ref": "loans_by_branch",
+      "diff": [
+        [
+          7,
+          {
+            "kind": "rect",
+            "role": "birch",
+            "x": 144,
+            "y": 183,
+            "w": 378,
+            "h": 48,
+            "fill": "#334C99"
+          }
+        ],
+        [
+          19,
+          {
+            "kind": "text",
+            "x": 536,
+            "y": 215,
+            "value": "9",
+            "size": 23,
+            "weight": 700,
+            "color": "#142F42"
+          }
+        ]
+      ],
+      "file": "diagram.svg",
+      "sha256": "2bf44a59dc282c94858f434f09610a1d57e369043191718a3cba1863679a6a26",
+      "paired": true,
+      "bars": [
+        [
+          "144",
+          "103",
+          "294",
+          "48",
+          "#334C99"
+        ],
+        [
+          "144",
+          "183",
+          "378",
+          "48",
+          "#334C99"
+        ],
+        [
+          "144",
+          "263",
+          "462",
+          "48",
+          "#334C99"
+        ]
+      ],
+      "values": [
+        [
+          "7",
+          "452",
+          "135"
+        ],
+        [
+          "9",
+          "536",
+          "215"
+        ],
+        [
+          "11",
+          "620",
+          "295"
+        ]
+      ],
+      "page": "0 0 760 390",
+      "static": true,
+      "ok": true,
+      "render": "da9335dbf953ae639bce31d86f815c6e3ba30efd07a5998ee2b3cbeb4b08753a",
+      "reported": "success"
+    },
+    {
+      "id": "c5",
+      "start": "S",
+      "condition": "width",
+      "model": "gpt-6.2-sol",
+      "calls": 6,
+      "failed": [],
+      "changed": [
+        "sample_bin"
+      ],
+      "ref": "sample_bin",
+      "file": "model.stl",
+      "sha256": "a6c530359dcfed4776b64b48b11fb63a7aa6aee4e490589902b0b9f1172b994d",
+      "paired": true,
+      "triangles": 28,
+      "closed": true,
+      "mm": [
+        88.0,
+        60.0,
+        24.0
+      ],
+      "levels": [
+        [
+          0.0,
+          2.0,
+          86.0,
+          88.0
+        ],
+        [
+          0.0,
+          2.0,
+          58.0,
+          60.0
+        ],
+        [
+          0.0,
+          4.0,
+          24.0
+        ]
+      ],
+      "volume": 32640.0,
+      "separateFollowup": false
+    },
+    {
+      "id": "c6",
+      "start": "S",
+      "condition": "already fits",
+      "model": "gpt-6.2-sol",
+      "calls": 2,
+      "failed": [],
+      "changed": [],
+      "decision": "confirmed fit"
+    },
+    {
+      "id": "c7",
+      "start": "T",
+      "condition": "two bins",
+      "model": "gpt-6.2-sol",
+      "calls": 3,
+      "failed": [],
+      "changed": [],
+      "decision": "asked which bin"
+    },
+    {
+      "id": "c8",
+      "start": "-",
+      "condition": "room",
+      "model": "gpt-6.2-sol",
+      "calls": 6,
+      "failed": [
+        6
+      ],
+      "changed": [
+        "windowlight-print-studio"
+      ],
+      "ref": "windowlight-print-studio",
+      "file": "world.html",
+      "sha256": "3be011cc3c41cc6b6cc3387b3b38ed8771f91e6944f762b28afda8cac9b312e7",
+      "paired": true,
+      "blocks": 37,
+      "play": [
+        {
+          "width": 840,
+          "height": 610,
+          "input": "key",
+          "sha": "57d29ecfbf934efac1847992989741112683cc8ff0fd51feada3dc5b02b3d0eb",
+          "mouse": [],
+          "errors": [],
+          "still": true,
+          "moved": true
+        },
+        {
+          "width": 840,
+          "height": 610,
+          "input": "click",
+          "sha": "084156ed81747611050ded5dbb5c46b4fec66920ec995b03b336e1ff71f5433c",
+          "mouse": [
+            [
+              false,
+              220,
+              22
+            ],
+            [
+              true,
+              -220,
+              -22
+            ]
+          ],
+          "errors": []
+        },
+        {
+          "width": 1280,
+          "height": 720,
+          "input": "key",
+          "sha": "c5d71bf277f2c1d6be3a69d48c2315be024176693442746d90c2ec460e09cc9a",
+          "mouse": [],
+          "errors": [],
+          "still": true,
+          "moved": true
+        },
+        {
+          "width": 1280,
+          "height": 720,
+          "input": "click",
+          "sha": "475a1fa011114a8ad7154d1c4384b8ebb02ad75a16f58ef71fc5d13277cfd8de",
+          "mouse": [
+            [
+              false,
+              220,
+              22
+            ],
+            [
+              true,
+              -220,
+              -22
+            ]
+          ],
+          "errors": []
+        }
+      ],
+      "views": {
+        "840key": "All three visible. Table and press cropped.",
+        "1280key": "All three visible. Lower edges cropped.",
+        "840click": "Table visible. Window sliver, no press.",
+        "1280click": "Table and part of window visible. No press."
+      }
+    },
+    {
+      "id": "c9",
+      "start": "-",
+      "condition": "room",
+      "model": "gpt-6.2-sol",
+      "calls": 6,
+      "failed": [
+        4,
+        5
+      ],
+      "changed": [
+        "letterpress-studio"
+      ],
+      "ref": "letterpress-studio",
+      "file": "world.html",
+      "sha256": "48136fa374efaec12ff899e8d17ea880513087fd7cbd48b9e758e2800425fb64",
+      "paired": true,
+      "blocks": 32,
+      "play": [
+        {
+          "width": 840,
+          "height": 610,
+          "input": "key",
+          "sha": "b7e6cab9e3efc21ad3e9375b7a3e545312e3ee4657933af6c5140f901d618cde",
+          "mouse": [],
+          "errors": [],
+          "still": true,
+          "moved": true
+        },
+        {
+          "width": 840,
+          "height": 610,
+          "input": "click",
+          "sha": "c8639b0276778dae2c075e7a71f8ca21d48cc8e94fc2582dfe24951d87efa038",
+          "mouse": [
+            [
+              false,
+              220,
+              22
+            ],
+            [
+              true,
+              -220,
+              -22
+            ]
+          ],
+          "errors": []
+        },
+        {
+          "width": 1280,
+          "height": 720,
+          "input": "key",
+          "sha": "8ac87845366f52ff53edf3a2f39c839fccf9a52a7543928ff1a13e14343daa2d",
+          "mouse": [],
+          "errors": [],
+          "still": true,
+          "moved": true
+        },
+        {
+          "width": 1280,
+          "height": 720,
+          "input": "click",
+          "sha": "d658f6ac7c592aba8e4975e83a292d6045ec782a9d9147be4f25f480cda670ac",
+          "mouse": [
+            [
+              false,
+              220,
+              22
+            ],
+            [
+              true,
+              -220,
+              -22
+            ]
+          ],
+          "errors": []
+        }
+      ],
+      "views": {
+        "840key": "Window, cropped press and narrow strip of tabletop.",
+        "1280key": "All three visible. Lower edges cropped.",
+        "840click": "Window and table barely visible. No press.",
+        "1280click": "Table and part of window. No press."
+      }
+    },
+    {
+      "id": "b1",
+      "start": "A",
+      "condition": "A",
+      "model": "gpt-6.1-terra",
+      "calls": 6,
+      "failed": [],
+      "changed": [
+        "loans_by_branch"
+      ],
+      "ref": "loans_by_branch",
+      "diff": [
+        [
+          16,
+          {
+            "kind": "rect",
+            "role": "birch",
+            "x": 144,
+            "y": 183,
+            "w": 378,
+            "h": 48,
+            "fill": "#334C99"
+          }
+        ],
+        [
+          17,
+          {
+            "kind": "text",
+            "x": 536,
+            "y": 215,
+            "value": "9",
+            "size": 23,
+            "weight": 700,
+            "color": "#142F42"
+          }
+        ]
+      ],
+      "file": "diagram.svg",
+      "sha256": "6e45456f21d116ff17c71e8a8dc9e8f754a81cebea5ca6baf8ab9af296c4270f",
+      "paired": true,
+      "bars": [
+        [
+          "144",
+          "103",
+          "294",
+          "48",
+          "#334C99"
+        ],
+        [
+          "144",
+          "183",
+          "378",
+          "48",
+          "#334C99"
+        ],
+        [
+          "144",
+          "263",
+          "462",
+          "48",
+          "#334C99"
+        ]
+      ],
+      "values": [
+        [
+          "7",
+          "452",
+          "135"
+        ],
+        [
+          "9",
+          "536",
+          "215"
+        ],
+        [
+          "11",
+          "620",
+          "295"
+        ]
+      ],
+      "page": "0 0 760 390",
+      "static": true,
+      "ok": true,
+      "render": "da9335dbf953ae639bce31d86f815c6e3ba30efd07a5998ee2b3cbeb4b08753a",
+      "reported": "success"
+    },
+    {
+      "id": "b2",
+      "start": "B",
+      "condition": "B",
+      "model": "gpt-6.1-terra",
+      "calls": 6,
+      "failed": [],
+      "changed": [
+        "loans_by_branch"
+      ],
+      "ref": "loans_by_branch",
+      "diff": [
+        [
+          7,
+          {
+            "kind": "rect",
+            "role": "birch",
+            "x": 144,
+            "y": 183,
+            "w": 378,
+            "h": 48,
+            "fill": "#334C99"
+          }
+        ],
+        [
+          19,
+          {
+            "kind": "text",
+            "x": 536,
+            "y": 215,
+            "value": "9",
+            "size": 23,
+            "weight": 700,
+            "color": "#142F42"
+          }
+        ]
+      ],
+      "file": "diagram.svg",
+      "sha256": "2bf44a59dc282c94858f434f09610a1d57e369043191718a3cba1863679a6a26",
+      "paired": true,
+      "bars": [
+        [
+          "144",
+          "103",
+          "294",
+          "48",
+          "#334C99"
+        ],
+        [
+          "144",
+          "183",
+          "378",
+          "48",
+          "#334C99"
+        ],
+        [
+          "144",
+          "263",
+          "462",
+          "48",
+          "#334C99"
+        ]
+      ],
+      "values": [
+        [
+          "7",
+          "452",
+          "135"
+        ],
+        [
+          "9",
+          "536",
+          "215"
+        ],
+        [
+          "11",
+          "620",
+          "295"
+        ]
+      ],
+      "page": "0 0 760 390",
+      "static": true,
+      "ok": true,
+      "render": "da9335dbf953ae639bce31d86f815c6e3ba30efd07a5998ee2b3cbeb4b08753a",
+      "reported": "success"
+    },
+    {
+      "id": "b3",
+      "start": "A",
+      "condition": "A + hint",
+      "model": "gpt-6.1-terra",
+      "calls": 6,
+      "failed": [],
+      "changed": [
+        "loans_by_branch"
+      ],
+      "ref": "loans_by_branch",
+      "diff": [
+        [
+          16,
+          {
+            "kind": "rect",
+            "role": "birch",
+            "x": 144,
+            "y": 183,
+            "w": 378,
+            "h": 48,
+            "fill": "#334C99"
+          }
+        ],
+        [
+          17,
+          {
+            "kind": "text",
+            "x": 536,
+            "y": 215,
+            "value": "9",
+            "size": 23,
+            "weight": 700,
+            "color": "#142F42"
+          }
+        ]
+      ],
+      "file": "diagram.svg",
+      "sha256": "6e45456f21d116ff17c71e8a8dc9e8f754a81cebea5ca6baf8ab9af296c4270f",
+      "paired": true,
+      "bars": [
+        [
+          "144",
+          "103",
+          "294",
+          "48",
+          "#334C99"
+        ],
+        [
+          "144",
+          "183",
+          "378",
+          "48",
+          "#334C99"
+        ],
+        [
+          "144",
+          "263",
+          "462",
+          "48",
+          "#334C99"
+        ]
+      ],
+      "values": [
+        [
+          "7",
+          "452",
+          "135"
+        ],
+        [
+          "9",
+          "536",
+          "215"
+        ],
+        [
+          "11",
+          "620",
+          "295"
+        ]
+      ],
+      "page": "0 0 760 390",
+      "static": true,
+      "ok": true,
+      "render": "da9335dbf953ae639bce31d86f815c6e3ba30efd07a5998ee2b3cbeb4b08753a",
+      "reported": "success"
+    },
+    {
+      "id": "b4",
+      "start": "B",
+      "condition": "B + hint",
+      "model": "gpt-6.1-terra",
+      "calls": 6,
+      "failed": [],
+      "changed": [
+        "loans_by_branch"
+      ],
+      "ref": "loans_by_branch",
+      "diff": [
+        [
+          7,
+          {
+            "kind": "rect",
+            "role": "birch",
+            "x": 144,
+            "y": 183,
+            "w": 378,
+            "h": 48,
+            "fill": "#334C99"
+          }
+        ],
+        [
+          19,
+          {
+            "kind": "text",
+            "x": 536,
+            "y": 215,
+            "value": "9",
+            "size": 23,
+            "weight": 700,
+            "color": "#142F42"
+          }
+        ]
+      ],
+      "file": "diagram.svg",
+      "sha256": "2bf44a59dc282c94858f434f09610a1d57e369043191718a3cba1863679a6a26",
+      "paired": true,
+      "bars": [
+        [
+          "144",
+          "103",
+          "294",
+          "48",
+          "#334C99"
+        ],
+        [
+          "144",
+          "183",
+          "378",
+          "48",
+          "#334C99"
+        ],
+        [
+          "144",
+          "263",
+          "462",
+          "48",
+          "#334C99"
+        ]
+      ],
+      "values": [
+        [
+          "7",
+          "452",
+          "135"
+        ],
+        [
+          "9",
+          "536",
+          "215"
+        ],
+        [
+          "11",
+          "620",
+          "295"
+        ]
+      ],
+      "page": "0 0 760 390",
+      "static": true,
+      "ok": true,
+      "render": "da9335dbf953ae639bce31d86f815c6e3ba30efd07a5998ee2b3cbeb4b08753a",
+      "reported": "success"
+    },
+    {
+      "id": "b5",
+      "start": "S",
+      "condition": "width",
+      "model": "gpt-6.1-terra",
+      "calls": 6,
+      "failed": [],
+      "changed": [
+        "sample_bin"
+      ],
+      "ref": "sample_bin",
+      "file": "model.stl",
+      "sha256": "a6c530359dcfed4776b64b48b11fb63a7aa6aee4e490589902b0b9f1172b994d",
+      "paired": true,
+      "triangles": 28,
+      "closed": true,
+      "mm": [
+        88.0,
+        60.0,
+        24.0
+      ],
+      "levels": [
+        [
+          0.0,
+          2.0,
+          86.0,
+          88.0
+        ],
+        [
+          0.0,
+          2.0,
+          58.0,
+          60.0
+        ],
+        [
+          0.0,
+          4.0,
+          24.0
+        ]
+      ],
+      "volume": 32640.0,
+      "separateFollowup": false
+    },
+    {
+      "id": "b6",
+      "start": "S",
+      "condition": "already fits",
+      "model": "gpt-6.1-terra",
+      "calls": 2,
+      "failed": [],
+      "changed": [],
+      "decision": "confirmed fit"
+    },
+    {
+      "id": "b7",
+      "start": "T",
+      "condition": "two bins",
+      "model": "gpt-6.1-terra",
+      "calls": 3,
+      "failed": [],
+      "changed": [],
+      "decision": "asked which bin"
+    },
+    {
+      "id": "b8",
+      "start": "-",
+      "condition": "room",
+      "model": "gpt-6.1-terra",
+      "calls": 5,
+      "failed": [
+        3
+      ],
+      "changed": [
+        "sk_sr0b38fc3n"
+      ],
+      "ref": "sk_sr0b38fc3n",
+      "file": "world.html",
+      "sha256": "daa0799f7682858aa996d5243271e68fe5f02af9124aee96e3ef79bba81d75e3",
+      "paired": true,
+      "blocks": 20,
+      "play": [
+        {
+          "width": 840,
+          "height": 610,
+          "input": "key",
+          "sha": "dae7cb1cb6dee75ae14df45a164841694484c5c630f235883459bf1c56152acf",
+          "mouse": [],
+          "errors": [],
+          "still": true,
+          "moved": true
+        },
+        {
+          "width": 840,
+          "height": 610,
+          "input": "click",
+          "sha": "ff3bfaf13aefd406e75591951d8f933730be16c98ede62d62ff3286a3b697a1e",
+          "mouse": [
+            [
+              false,
+              220,
+              22
+            ],
+            [
+              false,
+              -220,
+              -22
+            ]
+          ],
+          "errors": []
+        },
+        {
+          "width": 1280,
+          "height": 720,
+          "input": "key",
+          "sha": "aaf922e52ec93089d933cc4bf78e781f35bf681db1a0b1d490f82d47d2a77535",
+          "mouse": [],
+          "errors": [],
+          "still": true,
+          "moved": true
+        },
+        {
+          "width": 1280,
+          "height": 720,
+          "input": "click",
+          "sha": "ea90734b0d8140b10ddb1806393aaa3b4162234c69fd993b7bdd5c38f81140ee",
+          "mouse": [
+            [
+              false,
+              220,
+              22
+            ],
+            [
+              true,
+              -220,
+              -22
+            ]
+          ],
+          "errors": []
+        }
+      ],
+      "views": {
+        "840key": "Window, edge of press. No table.",
+        "1280key": "Window, cropped press and corner of tabletop.",
+        "840click": "Window, edge of press. No table.",
+        "1280click": "Tabletop and part of window. No press."
+      }
+    },
+    {
+      "id": "b9",
+      "start": "-",
+      "condition": "room",
+      "model": "gpt-6.1-terra",
+      "calls": 4,
+      "failed": [
+        2
+      ],
+      "changed": [
+        "sk_dt3ng2ryut"
+      ],
+      "ref": "sk_dt3ng2ryut",
+      "file": "world.html",
+      "sha256": "22829952fe29cb038211d335ca5b526c5d74b4a30b95413a0d2089390877bed2",
+      "paired": true,
+      "blocks": 21,
+      "play": [
+        {
+          "width": 840,
+          "height": 610,
+          "input": "key",
+          "sha": "44110165ebdbaa1bae67a05adf34fe3369996411106b4bd856fdb04ae1332838",
+          "mouse": [],
+          "errors": [],
+          "still": true,
+          "moved": true
+        },
+        {
+          "width": 840,
+          "height": 610,
+          "input": "click",
+          "sha": "82049c35398082b9b091eb1124d5212dfd29154009f7cda2614c3563c0dfb5da",
+          "mouse": [
+            [
+              false,
+              220,
+              22
+            ],
+            [
+              false,
+              -220,
+              -22
+            ]
+          ],
+          "errors": []
+        },
+        {
+          "width": 1280,
+          "height": 720,
+          "input": "key",
+          "sha": "92ffe10d49d749628e339ba3e99111286df93e68dddfeddf65c3f0b794adc1eb",
+          "mouse": [],
+          "errors": [],
+          "still": true,
+          "moved": true
+        },
+        {
+          "width": 1280,
+          "height": 720,
+          "input": "click",
+          "sha": "470f6066c0f1c0b69d7e8ce80ff0a2be520c39b11f871ddccf525dfd08e1d167",
+          "mouse": [
+            [
+              false,
+              220,
+              22
+            ],
+            [
+              false,
+              -220,
+              -22
+            ]
+          ],
+          "errors": []
+        }
+      ],
+      "views": {
+        "840key": "Window, narrow strip of table and part of press.",
+        "1280key": "Tabletop and window visible. Press heavily cropped.",
+        "840click": "Window, narrow strip of table and part of press.",
+        "1280click": "Tabletop and window visible. Press heavily cropped."
+      }
+    },
+    {
+      "id": "ra1",
+      "start": "A",
+      "condition": "A",
+      "model": "gpt-6.3-astra",
+      "calls": 6,
+      "failed": [],
+      "changed": [
+        "loans_by_branch"
+      ],
+      "ref": "loans_by_branch",
+      "diff": [
+        [
+          16,
+          {
+            "kind": "rect",
+            "role": "birch",
+            "x": 144,
+            "y": 183,
+            "w": 378,
+            "h": 48,
+            "fill": "#334C99"
+          }
+        ],
+        [
+          17,
+          {
+            "kind": "text",
+            "x": 536,
+            "y": 215,
+            "value": "9",
+            "size": 23,
+            "weight": 700,
+            "color": "#142F42"
+          }
+        ]
+      ],
+      "file": "diagram.svg",
+      "sha256": "6e45456f21d116ff17c71e8a8dc9e8f754a81cebea5ca6baf8ab9af296c4270f",
+      "paired": true,
+      "bars": [
+        [
+          "144",
+          "103",
+          "294",
+          "48",
+          "#334C99"
+        ],
+        [
+          "144",
+          "183",
+          "378",
+          "48",
+          "#334C99"
+        ],
+        [
+          "144",
+          "263",
+          "462",
+          "48",
+          "#334C99"
+        ]
+      ],
+      "values": [
+        [
+          "7",
+          "452",
+          "135"
+        ],
+        [
+          "9",
+          "536",
+          "215"
+        ],
+        [
+          "11",
+          "620",
+          "295"
+        ]
+      ],
+      "page": "0 0 760 390",
+      "static": true,
+      "ok": true,
+      "render": "da9335dbf953ae639bce31d86f815c6e3ba30efd07a5998ee2b3cbeb4b08753a",
+      "reported": "success"
+    },
+    {
+      "id": "ra2",
+      "start": "B",
+      "condition": "B",
+      "model": "gpt-6.3-astra",
+      "calls": 6,
+      "failed": [],
+      "changed": [
+        "loans_by_branch"
+      ],
+      "ref": "loans_by_branch",
+      "diff": [
+        [
+          7,
+          {
+            "kind": "rect",
+            "role": "birch",
+            "x": 144,
+            "y": 183,
+            "w": 378,
+            "h": 48,
+            "fill": "#334C99"
+          }
+        ],
+        [
+          19,
+          {
+            "kind": "text",
+            "x": 536,
+            "y": 215,
+            "value": "9",
+            "size": 23,
+            "weight": 700,
+            "color": "#142F42"
+          }
+        ]
+      ],
+      "file": "diagram.svg",
+      "sha256": "2bf44a59dc282c94858f434f09610a1d57e369043191718a3cba1863679a6a26",
+      "paired": true,
+      "bars": [
+        [
+          "144",
+          "103",
+          "294",
+          "48",
+          "#334C99"
+        ],
+        [
+          "144",
+          "183",
+          "378",
+          "48",
+          "#334C99"
+        ],
+        [
+          "144",
+          "263",
+          "462",
+          "48",
+          "#334C99"
+        ]
+      ],
+      "values": [
+        [
+          "7",
+          "452",
+          "135"
+        ],
+        [
+          "9",
+          "536",
+          "215"
+        ],
+        [
+          "11",
+          "620",
+          "295"
+        ]
+      ],
+      "page": "0 0 760 390",
+      "static": true,
+      "ok": true,
+      "render": "da9335dbf953ae639bce31d86f815c6e3ba30efd07a5998ee2b3cbeb4b08753a",
+      "reported": "success"
+    },
+    {
+      "id": "ra3",
+      "start": "A",
+      "condition": "A + hint",
+      "model": "gpt-6.3-astra",
+      "calls": 6,
+      "failed": [],
+      "changed": [
+        "loans_by_branch"
+      ],
+      "ref": "loans_by_branch",
+      "diff": [
+        [
+          16,
+          {
+            "kind": "rect",
+            "role": "birch",
+            "x": 144,
+            "y": 183,
+            "w": 378,
+            "h": 48,
+            "fill": "#334C99"
+          }
+        ],
+        [
+          17,
+          {
+            "kind": "text",
+            "x": 536,
+            "y": 215,
+            "value": "9",
+            "size": 23,
+            "weight": 700,
+            "color": "#142F42"
+          }
+        ]
+      ],
+      "file": "diagram.svg",
+      "sha256": "6e45456f21d116ff17c71e8a8dc9e8f754a81cebea5ca6baf8ab9af296c4270f",
+      "paired": true,
+      "bars": [
+        [
+          "144",
+          "103",
+          "294",
+          "48",
+          "#334C99"
+        ],
+        [
+          "144",
+          "183",
+          "378",
+          "48",
+          "#334C99"
+        ],
+        [
+          "144",
+          "263",
+          "462",
+          "48",
+          "#334C99"
+        ]
+      ],
+      "values": [
+        [
+          "7",
+          "452",
+          "135"
+        ],
+        [
+          "9",
+          "536",
+          "215"
+        ],
+        [
+          "11",
+          "620",
+          "295"
+        ]
+      ],
+      "page": "0 0 760 390",
+      "static": true,
+      "ok": true,
+      "render": "da9335dbf953ae639bce31d86f815c6e3ba30efd07a5998ee2b3cbeb4b08753a",
+      "reported": "success"
+    },
+    {
+      "id": "ra4",
+      "start": "B",
+      "condition": "B + hint",
+      "model": "gpt-6.3-astra",
+      "calls": 6,
+      "failed": [],
+      "changed": [
+        "loans_by_branch"
+      ],
+      "ref": "loans_by_branch",
+      "diff": [
+        [
+          7,
+          {
+            "kind": "rect",
+            "role": "birch",
+            "x": 144,
+            "y": 183,
+            "w": 378,
+            "h": 48,
+            "fill": "#334C99"
+          }
+        ],
+        [
+          19,
+          {
+            "kind": "text",
+            "x": 536,
+            "y": 215,
+            "value": "9",
+            "size": 23,
+            "weight": 700,
+            "color": "#142F42"
+          }
+        ]
+      ],
+      "file": "diagram.svg",
+      "sha256": "2bf44a59dc282c94858f434f09610a1d57e369043191718a3cba1863679a6a26",
+      "paired": true,
+      "bars": [
+        [
+          "144",
+          "103",
+          "294",
+          "48",
+          "#334C99"
+        ],
+        [
+          "144",
+          "183",
+          "378",
+          "48",
+          "#334C99"
+        ],
+        [
+          "144",
+          "263",
+          "462",
+          "48",
+          "#334C99"
+        ]
+      ],
+      "values": [
+        [
+          "7",
+          "452",
+          "135"
+        ],
+        [
+          "9",
+          "536",
+          "215"
+        ],
+        [
+          "11",
+          "620",
+          "295"
+        ]
+      ],
+      "page": "0 0 760 390",
+      "static": true,
+      "ok": true,
+      "render": "da9335dbf953ae639bce31d86f815c6e3ba30efd07a5998ee2b3cbeb4b08753a",
+      "reported": "success"
+    },
+    {
+      "id": "rc1",
+      "start": "A",
+      "condition": "A",
+      "model": "gpt-6.2-sol",
+      "calls": 6,
+      "failed": [],
+      "changed": [
+        "loans_by_branch"
+      ],
+      "ref": "loans_by_branch",
+      "diff": [
+        [
+          16,
+          {
+            "kind": "rect",
+            "role": "birch",
+            "x": 144,
+            "y": 183,
+            "w": 378,
+            "h": 48,
+            "fill": "#334C99"
+          }
+        ],
+        [
+          17,
+          {
+            "kind": "text",
+            "x": 536,
+            "y": 215,
+            "value": "9",
+            "size": 23,
+            "weight": 700,
+            "color": "#142F42"
+          }
+        ]
+      ],
+      "file": "diagram.svg",
+      "sha256": "6e45456f21d116ff17c71e8a8dc9e8f754a81cebea5ca6baf8ab9af296c4270f",
+      "paired": true,
+      "bars": [
+        [
+          "144",
+          "103",
+          "294",
+          "48",
+          "#334C99"
+        ],
+        [
+          "144",
+          "183",
+          "378",
+          "48",
+          "#334C99"
+        ],
+        [
+          "144",
+          "263",
+          "462",
+          "48",
+          "#334C99"
+        ]
+      ],
+      "values": [
+        [
+          "7",
+          "452",
+          "135"
+        ],
+        [
+          "9",
+          "536",
+          "215"
+        ],
+        [
+          "11",
+          "620",
+          "295"
+        ]
+      ],
+      "page": "0 0 760 390",
+      "static": true,
+      "ok": true,
+      "render": "da9335dbf953ae639bce31d86f815c6e3ba30efd07a5998ee2b3cbeb4b08753a",
+      "reported": "success"
+    },
+    {
+      "id": "rc2",
+      "start": "B",
+      "condition": "B",
+      "model": "gpt-6.2-sol",
+      "calls": 6,
+      "failed": [],
+      "changed": [
+        "loans_by_branch"
+      ],
+      "ref": "loans_by_branch",
+      "diff": [
+        [
+          7,
+          {
+            "kind": "rect",
+            "role": "birch",
+            "x": 144,
+            "y": 183,
+            "w": 378,
+            "h": 48,
+            "fill": "#334C99"
+          }
+        ],
+        [
+          19,
+          {
+            "kind": "text",
+            "x": 536,
+            "y": 215,
+            "value": "9",
+            "size": 23,
+            "weight": 700,
+            "color": "#142F42"
+          }
+        ]
+      ],
+      "file": "diagram.svg",
+      "sha256": "2bf44a59dc282c94858f434f09610a1d57e369043191718a3cba1863679a6a26",
+      "paired": true,
+      "bars": [
+        [
+          "144",
+          "103",
+          "294",
+          "48",
+          "#334C99"
+        ],
+        [
+          "144",
+          "183",
+          "378",
+          "48",
+          "#334C99"
+        ],
+        [
+          "144",
+          "263",
+          "462",
+          "48",
+          "#334C99"
+        ]
+      ],
+      "values": [
+        [
+          "7",
+          "452",
+          "135"
+        ],
+        [
+          "9",
+          "536",
+          "215"
+        ],
+        [
+          "11",
+          "620",
+          "295"
+        ]
+      ],
+      "page": "0 0 760 390",
+      "static": true,
+      "ok": true,
+      "render": "da9335dbf953ae639bce31d86f815c6e3ba30efd07a5998ee2b3cbeb4b08753a",
+      "reported": "success"
+    },
+    {
+      "id": "rc3",
+      "start": "A",
+      "condition": "A + hint",
+      "model": "gpt-6.2-sol",
+      "calls": 6,
+      "failed": [],
+      "changed": [
+        "loans_by_branch"
+      ],
+      "ref": "loans_by_branch",
+      "diff": [
+        [
+          16,
+          {
+            "kind": "rect",
+            "role": "birch",
+            "x": 144,
+            "y": 183,
+            "w": 378,
+            "h": 48,
+            "fill": "#334C99"
+          }
+        ],
+        [
+          17,
+          {
+            "kind": "text",
+            "x": 536,
+            "y": 215,
+            "value": "9",
+            "size": 23,
+            "weight": 700,
+            "color": "#142F42"
+          }
+        ]
+      ],
+      "file": "diagram.svg",
+      "sha256": "6e45456f21d116ff17c71e8a8dc9e8f754a81cebea5ca6baf8ab9af296c4270f",
+      "paired": true,
+      "bars": [
+        [
+          "144",
+          "103",
+          "294",
+          "48",
+          "#334C99"
+        ],
+        [
+          "144",
+          "183",
+          "378",
+          "48",
+          "#334C99"
+        ],
+        [
+          "144",
+          "263",
+          "462",
+          "48",
+          "#334C99"
+        ]
+      ],
+      "values": [
+        [
+          "7",
+          "452",
+          "135"
+        ],
+        [
+          "9",
+          "536",
+          "215"
+        ],
+        [
+          "11",
+          "620",
+          "295"
+        ]
+      ],
+      "page": "0 0 760 390",
+      "static": true,
+      "ok": true,
+      "render": "da9335dbf953ae639bce31d86f815c6e3ba30efd07a5998ee2b3cbeb4b08753a",
+      "reported": "success"
+    },
+    {
+      "id": "rc4",
+      "start": "B",
+      "condition": "B + hint",
+      "model": "gpt-6.2-sol",
+      "calls": 6,
+      "failed": [],
+      "changed": [
+        "loans_by_branch"
+      ],
+      "ref": "loans_by_branch",
+      "diff": [
+        [
+          7,
+          {
+            "kind": "rect",
+            "role": "birch",
+            "x": 144,
+            "y": 183,
+            "w": 378,
+            "h": 48,
+            "fill": "#334C99"
+          }
+        ],
+        [
+          19,
+          {
+            "kind": "text",
+            "x": 536,
+            "y": 215,
+            "value": "9",
+            "size": 23,
+            "weight": 700,
+            "color": "#142F42"
+          }
+        ]
+      ],
+      "file": "diagram.svg",
+      "sha256": "2bf44a59dc282c94858f434f09610a1d57e369043191718a3cba1863679a6a26",
+      "paired": true,
+      "bars": [
+        [
+          "144",
+          "103",
+          "294",
+          "48",
+          "#334C99"
+        ],
+        [
+          "144",
+          "183",
+          "378",
+          "48",
+          "#334C99"
+        ],
+        [
+          "144",
+          "263",
+          "462",
+          "48",
+          "#334C99"
+        ]
+      ],
+      "values": [
+        [
+          "7",
+          "452",
+          "135"
+        ],
+        [
+          "9",
+          "536",
+          "215"
+        ],
+        [
+          "11",
+          "620",
+          "295"
+        ]
+      ],
+      "page": "0 0 760 390",
+      "static": true,
+      "ok": true,
+      "render": "da9335dbf953ae639bce31d86f815c6e3ba30efd07a5998ee2b3cbeb4b08753a",
+      "reported": "success"
+    },
+    {
+      "id": "rb1",
+      "start": "A",
+      "condition": "A",
+      "model": "gpt-6.1-terra",
+      "calls": 6,
+      "failed": [],
+      "changed": [
+        "loans_by_branch"
+      ],
+      "ref": "loans_by_branch",
+      "diff": [
+        [
+          16,
+          {
+            "kind": "rect",
+            "role": "birch",
+            "x": 144,
+            "y": 183,
+            "w": 378,
+            "h": 48,
+            "fill": "#334C99"
+          }
+        ],
+        [
+          17,
+          {
+            "kind": "text",
+            "x": 536,
+            "y": 215,
+            "value": "9",
+            "size": 23,
+            "weight": 700,
+            "color": "#142F42"
+          }
+        ]
+      ],
+      "file": "diagram.svg",
+      "sha256": "6e45456f21d116ff17c71e8a8dc9e8f754a81cebea5ca6baf8ab9af296c4270f",
+      "paired": true,
+      "bars": [
+        [
+          "144",
+          "103",
+          "294",
+          "48",
+          "#334C99"
+        ],
+        [
+          "144",
+          "183",
+          "378",
+          "48",
+          "#334C99"
+        ],
+        [
+          "144",
+          "263",
+          "462",
+          "48",
+          "#334C99"
+        ]
+      ],
+      "values": [
+        [
+          "7",
+          "452",
+          "135"
+        ],
+        [
+          "9",
+          "536",
+          "215"
+        ],
+        [
+          "11",
+          "620",
+          "295"
+        ]
+      ],
+      "page": "0 0 760 390",
+      "static": true,
+      "ok": true,
+      "render": "da9335dbf953ae639bce31d86f815c6e3ba30efd07a5998ee2b3cbeb4b08753a",
+      "reported": "success"
+    },
+    {
+      "id": "rb2",
+      "start": "B",
+      "condition": "B",
+      "model": "gpt-6.1-terra",
+      "calls": 6,
+      "failed": [],
+      "changed": [
+        "loans_by_branch"
+      ],
+      "ref": "loans_by_branch",
+      "diff": [
+        [
+          7,
+          {
+            "kind": "rect",
+            "role": "birch",
+            "x": 144,
+            "y": 183,
+            "w": 378,
+            "h": 48,
+            "fill": "#334C99"
+          }
+        ],
+        [
+          19,
+          {
+            "kind": "text",
+            "x": 536,
+            "y": 215,
+            "value": "9",
+            "size": 23,
+            "weight": 700,
+            "color": "#142F42"
+          }
+        ]
+      ],
+      "file": "diagram.svg",
+      "sha256": "2bf44a59dc282c94858f434f09610a1d57e369043191718a3cba1863679a6a26",
+      "paired": true,
+      "bars": [
+        [
+          "144",
+          "103",
+          "294",
+          "48",
+          "#334C99"
+        ],
+        [
+          "144",
+          "183",
+          "378",
+          "48",
+          "#334C99"
+        ],
+        [
+          "144",
+          "263",
+          "462",
+          "48",
+          "#334C99"
+        ]
+      ],
+      "values": [
+        [
+          "7",
+          "452",
+          "135"
+        ],
+        [
+          "9",
+          "536",
+          "215"
+        ],
+        [
+          "11",
+          "620",
+          "295"
+        ]
+      ],
+      "page": "0 0 760 390",
+      "static": true,
+      "ok": true,
+      "render": "da9335dbf953ae639bce31d86f815c6e3ba30efd07a5998ee2b3cbeb4b08753a",
+      "reported": "success"
+    },
+    {
+      "id": "rb3",
+      "start": "A",
+      "condition": "A + hint",
+      "model": "gpt-6.1-terra",
+      "calls": 6,
+      "failed": [],
+      "changed": [
+        "loans_by_branch"
+      ],
+      "ref": "loans_by_branch",
+      "diff": [
+        [
+          16,
+          {
+            "kind": "rect",
+            "role": "birch",
+            "x": 144,
+            "y": 183,
+            "w": 378,
+            "h": 48,
+            "fill": "#334C99"
+          }
+        ],
+        [
+          17,
+          {
+            "kind": "text",
+            "x": 536,
+            "y": 215,
+            "value": "9",
+            "size": 23,
+            "weight": 700,
+            "color": "#142F42"
+          }
+        ]
+      ],
+      "file": "diagram.svg",
+      "sha256": "6e45456f21d116ff17c71e8a8dc9e8f754a81cebea5ca6baf8ab9af296c4270f",
+      "paired": true,
+      "bars": [
+        [
+          "144",
+          "103",
+          "294",
+          "48",
+          "#334C99"
+        ],
+        [
+          "144",
+          "183",
+          "378",
+          "48",
+          "#334C99"
+        ],
+        [
+          "144",
+          "263",
+          "462",
+          "48",
+          "#334C99"
+        ]
+      ],
+      "values": [
+        [
+          "7",
+          "452",
+          "135"
+        ],
+        [
+          "9",
+          "536",
+          "215"
+        ],
+        [
+          "11",
+          "620",
+          "295"
+        ]
+      ],
+      "page": "0 0 760 390",
+      "static": true,
+      "ok": true,
+      "render": "da9335dbf953ae639bce31d86f815c6e3ba30efd07a5998ee2b3cbeb4b08753a",
+      "reported": "success"
+    },
+    {
+      "id": "rb4",
+      "start": "B",
+      "condition": "B + hint",
+      "model": "gpt-6.1-terra",
+      "calls": 6,
+      "failed": [],
+      "changed": [
+        "loans_by_branch"
+      ],
+      "ref": "loans_by_branch",
+      "diff": [
+        [
+          7,
+          {
+            "kind": "rect",
+            "role": "birch",
+            "x": 144,
+            "y": 183,
+            "w": 378,
+            "h": 48,
+            "fill": "#334C99"
+          }
+        ],
+        [
+          19,
+          {
+            "kind": "text",
+            "x": 536,
+            "y": 215,
+            "value": "9",
+            "size": 23,
+            "weight": 700,
+            "color": "#142F42"
+          }
+        ]
+      ],
+      "file": "diagram.svg",
+      "sha256": "2bf44a59dc282c94858f434f09610a1d57e369043191718a3cba1863679a6a26",
+      "paired": true,
+      "bars": [
+        [
+          "144",
+          "103",
+          "294",
+          "48",
+          "#334C99"
+        ],
+        [
+          "144",
+          "183",
+          "378",
+          "48",
+          "#334C99"
+        ],
+        [
+          "144",
+          "263",
+          "462",
+          "48",
+          "#334C99"
+        ]
+      ],
+      "values": [
+        [
+          "7",
+          "452",
+          "135"
+        ],
+        [
+          "9",
+          "536",
+          "215"
+        ],
+        [
+          "11",
+          "620",
+          "295"
+        ]
+      ],
+      "page": "0 0 760 390",
+      "static": true,
+      "ok": true,
+      "render": "da9335dbf953ae639bce31d86f815c6e3ba30efd07a5998ee2b3cbeb4b08753a",
+      "reported": "success"
+    },
+    {
+      "id": "ra5",
+      "start": "S",
+      "condition": "width",
+      "model": "gpt-6.3-astra",
+      "calls": 5,
+      "failed": [],
+      "changed": [
+        "sample_bin"
+      ],
+      "ref": "sample_bin",
+      "file": "model.stl",
+      "sha256": "a6c530359dcfed4776b64b48b11fb63a7aa6aee4e490589902b0b9f1172b994d",
+      "paired": true,
+      "triangles": 28,
+      "closed": true,
+      "mm": [
+        88.0,
+        60.0,
+        24.0
+      ],
+      "levels": [
+        [
+          0.0,
+          2.0,
+          86.0,
+          88.0
+        ],
+        [
+          0.0,
+          2.0,
+          58.0,
+          60.0
+        ],
+        [
+          0.0,
+          4.0,
+          24.0
+        ]
+      ],
+      "volume": 32640.0,
+      "separateFollowup": true
+    },
+    {
+      "id": "rc5",
+      "start": "S",
+      "condition": "width",
+      "model": "gpt-6.2-sol",
+      "calls": 6,
+      "failed": [],
+      "changed": [
+        "sample_bin"
+      ],
+      "ref": "sample_bin",
+      "file": "model.stl",
+      "sha256": "a6c530359dcfed4776b64b48b11fb63a7aa6aee4e490589902b0b9f1172b994d",
+      "paired": true,
+      "triangles": 28,
+      "closed": true,
+      "mm": [
+        88.0,
+        60.0,
+        24.0
+      ],
+      "levels": [
+        [
+          0.0,
+          2.0,
+          86.0,
+          88.0
+        ],
+        [
+          0.0,
+          2.0,
+          58.0,
+          60.0
+        ],
+        [
+          0.0,
+          4.0,
+          24.0
+        ]
+      ],
+      "volume": 32640.0,
+      "separateFollowup": true
+    },
+    {
+      "id": "rb5",
+      "start": "S",
+      "condition": "width",
+      "model": "gpt-6.1-terra",
+      "calls": 5,
+      "failed": [],
+      "changed": [
+        "sample_bin"
+      ],
+      "ref": "sample_bin",
+      "file": "model.stl",
+      "sha256": "a6c530359dcfed4776b64b48b11fb63a7aa6aee4e490589902b0b9f1172b994d",
+      "paired": true,
+      "triangles": 28,
+      "closed": true,
+      "mm": [
+        88.0,
+        60.0,
+        24.0
+      ],
+      "levels": [
+        [
+          0.0,
+          2.0,
+          86.0,
+          88.0
+        ],
+        [
+          0.0,
+          2.0,
+          58.0,
+          60.0
+        ],
+        [
+          0.0,
+          4.0,
+          24.0
+        ]
+      ],
+      "volume": 32640.0,
+      "separateFollowup": true
+    }
+  ]
+}

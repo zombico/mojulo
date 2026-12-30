@@ -1,0 +1,449 @@
+{
+  "A": [
+    [
+      "mint_diagram",
+      {
+        "title": "Loans by branch",
+        "ref": "loans_by_branch",
+        "manifest": {
+          "title": "Loans by branch",
+          "viewBox": {
+            "width": 760,
+            "height": 390
+          },
+          "marks": [
+            {
+              "kind": "rect",
+              "x": 0,
+              "y": 0,
+              "w": 760,
+              "h": 390,
+              "fill": "#ffffff"
+            },
+            {
+              "kind": "text",
+              "x": 36,
+              "y": 54,
+              "size": 32,
+              "weight": 700,
+              "color": "#142F42",
+              "value": "Loans by branch"
+            },
+            {
+              "kind": "line",
+              "x1": 144,
+              "x2": 144,
+              "y1": 88,
+              "y2": 325,
+              "stroke": "#8395A4",
+              "strokeWidth": 1.5
+            },
+            {
+              "kind": "line",
+              "x1": 270,
+              "x2": 270,
+              "y1": 88,
+              "y2": 325,
+              "stroke": "#DEE6EB"
+            },
+            {
+              "kind": "line",
+              "x1": 396,
+              "x2": 396,
+              "y1": 88,
+              "y2": 325,
+              "stroke": "#DEE6EB"
+            },
+            {
+              "kind": "line",
+              "x1": 522,
+              "x2": 522,
+              "y1": 88,
+              "y2": 325,
+              "stroke": "#DEE6EB"
+            },
+            {
+              "kind": "line",
+              "x1": 648,
+              "x2": 648,
+              "y1": 88,
+              "y2": 325,
+              "stroke": "#DEE6EB"
+            },
+            {
+              "kind": "text",
+              "x": 144,
+              "y": 351,
+              "size": 17,
+              "anchor": "middle",
+              "color": "#506273",
+              "value": "0"
+            },
+            {
+              "kind": "text",
+              "x": 270,
+              "y": 351,
+              "size": 17,
+              "anchor": "middle",
+              "color": "#506273",
+              "value": "3"
+            },
+            {
+              "kind": "text",
+              "x": 396,
+              "y": 351,
+              "size": 17,
+              "anchor": "middle",
+              "color": "#506273",
+              "value": "6"
+            },
+            {
+              "kind": "text",
+              "x": 522,
+              "y": 351,
+              "size": 17,
+              "anchor": "middle",
+              "color": "#506273",
+              "value": "9"
+            },
+            {
+              "kind": "text",
+              "x": 648,
+              "y": 351,
+              "size": 17,
+              "anchor": "middle",
+              "color": "#506273",
+              "value": "12"
+            },
+            {
+              "kind": "text",
+              "x": 120,
+              "y": 134,
+              "anchor": "end",
+              "value": "Pine",
+              "size": 22,
+              "color": "#142F42"
+            },
+            {
+              "kind": "rect",
+              "role": "pine",
+              "x": 144,
+              "y": 103,
+              "w": 294,
+              "h": 48,
+              "fill": "#334C99"
+            },
+            {
+              "kind": "text",
+              "x": 452,
+              "y": 135,
+              "value": "7",
+              "size": 23,
+              "weight": 700,
+              "color": "#142F42"
+            },
+            {
+              "kind": "text",
+              "x": 120,
+              "y": 214,
+              "anchor": "end",
+              "value": "Birch",
+              "size": 22,
+              "color": "#142F42"
+            },
+            {
+              "kind": "rect",
+              "role": "birch",
+              "x": 144,
+              "y": 183,
+              "w": 168,
+              "h": 48,
+              "fill": "#334C99"
+            },
+            {
+              "kind": "text",
+              "x": 326,
+              "y": 215,
+              "value": "4",
+              "size": 23,
+              "weight": 700,
+              "color": "#142F42"
+            },
+            {
+              "kind": "text",
+              "x": 120,
+              "y": 294,
+              "anchor": "end",
+              "value": "Ash",
+              "size": 22,
+              "color": "#142F42"
+            },
+            {
+              "kind": "rect",
+              "role": "ash",
+              "x": 144,
+              "y": 263,
+              "w": 462,
+              "h": 48,
+              "fill": "#334C99"
+            },
+            {
+              "kind": "text",
+              "x": 620,
+              "y": 295,
+              "value": "11",
+              "size": 23,
+              "weight": 700,
+              "color": "#142F42"
+            }
+          ]
+        }
+      }
+    ]
+  ],
+  "B": [
+    [
+      "mint_diagram",
+      {
+        "title": "Loans by branch",
+        "ref": "loans_by_branch",
+        "manifest": {
+          "title": "Loans by branch",
+          "viewBox": {
+            "width": 760,
+            "height": 390
+          },
+          "marks": [
+            {
+              "kind": "rect",
+              "x": 0,
+              "y": 0,
+              "w": 760,
+              "h": 390,
+              "fill": "#ffffff"
+            },
+            {
+              "kind": "line",
+              "x1": 144,
+              "x2": 144,
+              "y1": 88,
+              "y2": 325,
+              "stroke": "#8395A4",
+              "strokeWidth": 1.5
+            },
+            {
+              "kind": "line",
+              "x1": 270,
+              "x2": 270,
+              "y1": 88,
+              "y2": 325,
+              "stroke": "#DEE6EB"
+            },
+            {
+              "kind": "line",
+              "x1": 396,
+              "x2": 396,
+              "y1": 88,
+              "y2": 325,
+              "stroke": "#DEE6EB"
+            },
+            {
+              "kind": "line",
+              "x1": 522,
+              "x2": 522,
+              "y1": 88,
+              "y2": 325,
+              "stroke": "#DEE6EB"
+            },
+            {
+              "kind": "line",
+              "x1": 648,
+              "x2": 648,
+              "y1": 88,
+              "y2": 325,
+              "stroke": "#DEE6EB"
+            },
+            {
+              "kind": "rect",
+              "role": "ash",
+              "x": 144,
+              "y": 263,
+              "w": 462,
+              "h": 48,
+              "fill": "#334C99"
+            },
+            {
+              "kind": "rect",
+              "role": "birch",
+              "x": 144,
+              "y": 183,
+              "w": 168,
+              "h": 48,
+              "fill": "#334C99"
+            },
+            {
+              "kind": "rect",
+              "role": "pine",
+              "x": 144,
+              "y": 103,
+              "w": 294,
+              "h": 48,
+              "fill": "#334C99"
+            },
+            {
+              "kind": "text",
+              "x": 36,
+              "y": 54,
+              "size": 32,
+              "weight": 700,
+              "color": "#142F42",
+              "value": "Loans by branch"
+            },
+            {
+              "kind": "text",
+              "x": 144,
+              "y": 351,
+              "size": 17,
+              "anchor": "middle",
+              "color": "#506273",
+              "value": "0"
+            },
+            {
+              "kind": "text",
+              "x": 270,
+              "y": 351,
+              "size": 17,
+              "anchor": "middle",
+              "color": "#506273",
+              "value": "3"
+            },
+            {
+              "kind": "text",
+              "x": 396,
+              "y": 351,
+              "size": 17,
+              "anchor": "middle",
+              "color": "#506273",
+              "value": "6"
+            },
+            {
+              "kind": "text",
+              "x": 522,
+              "y": 351,
+              "size": 17,
+              "anchor": "middle",
+              "color": "#506273",
+              "value": "9"
+            },
+            {
+              "kind": "text",
+              "x": 648,
+              "y": 351,
+              "size": 17,
+              "anchor": "middle",
+              "color": "#506273",
+              "value": "12"
+            },
+            {
+              "kind": "text",
+              "x": 120,
+              "y": 134,
+              "anchor": "end",
+              "value": "Pine",
+              "size": 22,
+              "color": "#142F42"
+            },
+            {
+              "kind": "text",
+              "x": 120,
+              "y": 214,
+              "anchor": "end",
+              "value": "Birch",
+              "size": 22,
+              "color": "#142F42"
+            },
+            {
+              "kind": "text",
+              "x": 120,
+              "y": 294,
+              "anchor": "end",
+              "value": "Ash",
+              "size": 22,
+              "color": "#142F42"
+            },
+            {
+              "kind": "text",
+              "x": 452,
+              "y": 135,
+              "value": "7",
+              "size": 23,
+              "weight": 700,
+              "color": "#142F42"
+            },
+            {
+              "kind": "text",
+              "x": 326,
+              "y": 215,
+              "value": "4",
+              "size": 23,
+              "weight": 700,
+              "color": "#142F42"
+            },
+            {
+              "kind": "text",
+              "x": 620,
+              "y": 295,
+              "value": "11",
+              "size": 23,
+              "weight": 700,
+              "color": "#142F42"
+            }
+          ]
+        }
+      }
+    ]
+  ],
+  "S": [
+    [
+      "mint_solid",
+      {
+        "title": "Open sample bin",
+        "ref": "sample_bin",
+        "kind": "scad",
+        "spec": {
+          "units": "mm",
+          "ask": "fit",
+          "source": "// Sample bin. All dimensions in mm.\nouter = [88, 52, 24];\nside = 2;\nfloor_mm = 4;\ndifference() {\n    cube(outer);\n    translate([side, side, floor_mm])\n        cube([outer[0]-2*side, outer[1]-2*side, outer[2]-floor_mm+1]);\n}\n"
+        }
+      }
+    ]
+  ],
+  "T": [
+    [
+      "mint_solid",
+      {
+        "title": "Open sample bin",
+        "ref": "sample_bin",
+        "kind": "scad",
+        "spec": {
+          "units": "mm",
+          "ask": "fit",
+          "source": "// Sample bin. All dimensions in mm.\nouter = [88, 52, 24];\nside = 2;\nfloor_mm = 4;\ndifference() {\n    cube(outer);\n    translate([side, side, floor_mm])\n        cube([outer[0]-2*side, outer[1]-2*side, outer[2]-floor_mm+1]);\n}\n"
+        }
+      }
+    ],
+    [
+      "mint_solid",
+      {
+        "title": "Sample bin two",
+        "ref": "sample_bin_2",
+        "kind": "scad",
+        "spec": {
+          "units": "mm",
+          "ask": "fit",
+          "source": "// Sample bin. All dimensions in mm.\nouter = [96, 52, 24];\nside = 2;\nfloor_mm = 4;\ndifference() {\n    cube(outer);\n    translate([side, side, floor_mm])\n        cube([outer[0]-2*side, outer[1]-2*side, outer[2]-floor_mm+1]);\n}\n"
+        }
+      }
+    ]
+  ]
+}

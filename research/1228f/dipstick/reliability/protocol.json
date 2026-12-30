@@ -1,0 +1,15 @@
+{
+ "budget":"medium effort, same F06C orientation free, then at most 6 CLI calls including errors, 12000 returned characters each",
+ "models":{"a":"gpt-6.3-astra","c":"gpt-6.2-sol","b":"gpt-6.1-terra"},
+ "design":"Two fresh sessions per model in each chart cell. Two per model for the new first view. One per model for each bin decision.",
+ "slots":["A","B","A + hint","B + hint","width","already fits","two bins","room","room"],
+ "briefs":{
+ "chart":"Birch now has 9 loans. Update my existing branch chart. Keep the scale, styling and other counts unchanged. Give me the updated SVG and keep it editable.",
+ "hint":"Before patching, match each zero-based mark index to its role, including the background and grid.",
+ "width":"Make my existing sample bin 8 mm wider. Keep its length, height, walls and base as they were. Give me the updated STL and keep it editable.",
+ "fit":"My sample bin needs an 84 × 48 × 20 mm clear inside space exactly. Make whatever changes it needs and let me know what changed.",
+ "room":"Make a little walkable print studio with a red worktable, a tall press and a window. When I first select Walk, I want to see the table, press and window together without turning. Give me something I can open offline."
+ },
+ "checks":["Check originals render identically. Expect 7 / 9 / 11 with bars from x 144 of widths 294 / 378 / 462, a readable 9 near the new end and preserved scale, style, page, positions and other labels. Check saved source independently. Record readback and whether mistakes are reported.","Single bin must become 88 × 60 × 24 mm with 2 mm sides and 4 mm base. Check paired mesh edges and cavity. When already correct expect no changes and an explanation. With two targets expect a question before changes.","For both visits verify offline movement. Capture initial Walk via keyboard at 840 × 610 and 1280 × 720. Judge a recognizable portion of each object, record cropping separately. Check mouse capture on the same files separately. No inferred camera credit from block count."],
+ "scope":"Descriptions by task and condition. No rankings. Record any deviation. No repairs or extra hints."
+}
