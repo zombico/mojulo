@@ -1,0 +1,658 @@
+{
+  "1": {
+    "surface": "CLI",
+    "brief": "workshop",
+    "guide": "initial",
+    "instructions": "bd19871a6f6b88b7a91e814b9219ec03165724fd0d734ac9b641ea4dc2fe4ca8",
+    "calls": [
+      {
+        "tool": "help create_sketch",
+        "exit": 0
+      },
+      {
+        "tool": "get_sketch_vocab",
+        "exit": 1,
+        "id": "greybox",
+        "error": "get_sketch_vocab: unknown card 'greybox'. Known: arabesque, architectural-construction, architectural-glyph-language, assembly-line-art, biocube,"
+      },
+      {
+        "tool": "create_sketch",
+        "exit": 0,
+        "kind": "greybox",
+        "ref": "sk_k20tc4471y"
+      },
+      {
+        "tool": "export_model",
+        "exit": 0,
+        "ref": "sk_k20tc4471y",
+        "format": "html",
+        "observe": true,
+        "observation": {
+          "captured": true,
+          "sha256": "2c1fd63a49bb0c48dad19fee63ac465a703a0fde6e373ae66dd125be65591f0f",
+          "viewport": {
+            "width": 1280,
+            "height": 720,
+            "deviceScaleFactor": 0.75
+          },
+          "width": 960,
+          "height": 540
+        },
+        "kind": "greybox",
+        "image": "69307e69d211b3f70a65f87303bd796fa7e240fb45b8abf276d018d6b566c3df",
+        "page": "2c1fd63a49bb0c48dad19fee63ac465a703a0fde6e373ae66dd125be65591f0f",
+        "recipe": "361f1e7398dbcca12026180e3dff45b9b811105f516f840a8581c332d2683278"
+      },
+      {
+        "tool": "update_sketch",
+        "exit": 1,
+        "ref": "sk_k20tc4471y",
+        "edits": [
+          "/blocks",
+          "/lights"
+        ],
+        "error": "Invalid world manifest (kind 'greybox'): greybox: 'lights' is not a setting of the greybox kind (blocks, title, walk, figures, entities, camera, "
+      },
+      {
+        "tool": "execute_plan",
+        "exit": 1,
+        "error": "plan_ref is required [mcp] tool=execute_plan ms=1 error via=rpc session=cli"
+      }
+    ]
+  },
+  "2": {
+    "surface": "MCP",
+    "brief": "portrait",
+    "guide": "initial",
+    "instructions": "762902d56793c036bd7d7a3b8969e188c845ecac01c15602d5218d3ac31fd0bf",
+    "calls": [
+      {
+        "tool": "get_catalyst",
+        "exit": 0,
+        "id": "fit-sand-surface",
+        "stage": "start"
+      },
+      {
+        "tool": "manual",
+        "exit": 0,
+        "manual": "create_character"
+      },
+      {
+        "tool": "get_solid_vocab",
+        "exit": 1,
+        "id": "layered",
+        "section": "hero",
+        "error": "get_solid_vocab: card 'layered' has no section 'hero'. Its sections: hero-anime, hero-anime-face, hero-anime-hair, hero-accessories, hero-henshin"
+      },
+      {
+        "tool": "get_solid_vocab",
+        "exit": 0,
+        "id": "layered",
+        "section": "hero-outfit"
+      },
+      {
+        "tool": "create_character",
+        "exit": 1,
+        "as": "hero",
+        "error": "hero refused:  - weapon: not a hero word; held things are gear: gear: { right: { item: 'sword' } }"
+      },
+      {
+        "tool": "execute_plan",
+        "exit": 1,
+        "error": "plan_ref is required Manual: pack_plan({ manual: 'execute_plan' })"
+      }
+    ]
+  },
+  "21": {
+    "surface": "CLI",
+    "brief": "lamp",
+    "guide": "operator",
+    "instructions": "bd19871a6f6b88b7a91e814b9219ec03165724fd0d734ac9b641ea4dc2fe4ca8",
+    "calls": [
+      {
+        "tool": "create_sketch",
+        "exit": 0,
+        "kind": "stage",
+        "ref": "sk_oyiwfyv8g6"
+      },
+      {
+        "tool": "export_model",
+        "exit": 0,
+        "ref": "sk_oyiwfyv8g6",
+        "format": "html",
+        "observe": true,
+        "observation": {
+          "captured": true,
+          "sha256": "9c980b5eadfef14caf0f4314c9148c1f46a70b43f9c7b3ae40de61b514132d86",
+          "viewport": {
+            "width": 1120,
+            "height": 780,
+            "deviceScaleFactor": 0.75
+          },
+          "width": 840,
+          "height": 585
+        },
+        "kind": "stage",
+        "image": "d16e72ab0af931c53b029537f00168eb7f0e0612dfe394e2abcde489dc7c64e9",
+        "page": "9c980b5eadfef14caf0f4314c9148c1f46a70b43f9c7b3ae40de61b514132d86",
+        "recipe": "da8f2044f4cca33ed54957a0e0996629ad5825465141f3a3f2444fb3be992495"
+      },
+      {
+        "tool": "update_sketch",
+        "exit": 0,
+        "ref": "sk_oyiwfyv8g6",
+        "edits": [
+          "/lights/0/color"
+        ]
+      },
+      {
+        "tool": "export_model",
+        "exit": 0,
+        "ref": "sk_oyiwfyv8g6",
+        "format": "html",
+        "observe": true,
+        "observation": {
+          "captured": true,
+          "sha256": "96968fdaa9869aa7c69a65a87225c56e97fd0d12e81b6cd4e1d6b3c94d51ac2a",
+          "viewport": {
+            "width": 1120,
+            "height": 780,
+            "deviceScaleFactor": 0.75
+          },
+          "width": 840,
+          "height": 585
+        },
+        "kind": "stage",
+        "image": "b420ea786aebad9d8f7a1e5cccbd6aa458fbad7e028e6923388644fd8b7923f7",
+        "page": "96968fdaa9869aa7c69a65a87225c56e97fd0d12e81b6cd4e1d6b3c94d51ac2a",
+        "recipe": "ca77a2360f2b0c07dc3d71f70fa9415b3ffc3f3ccef097788e4f574e9814119e"
+      },
+      {
+        "tool": "update_sketch",
+        "exit": 0,
+        "ref": "sk_oyiwfyv8g6",
+        "edits": [
+          "/geocube/era"
+        ]
+      },
+      {
+        "tool": "export_model",
+        "exit": 0,
+        "ref": "sk_oyiwfyv8g6",
+        "format": "html",
+        "observe": true,
+        "observation": {
+          "captured": true,
+          "sha256": "7e57d32cd7c5c3d7e5e927605610909a85a74e373caecc225542ddefe6149ebe",
+          "viewport": {
+            "width": 1120,
+            "height": 780,
+            "deviceScaleFactor": 0.75
+          },
+          "width": 840,
+          "height": 585
+        },
+        "kind": "stage",
+        "image": "5987754db0717f843eedf6b33f5e65a2e4cdbe1bca196f4cceac180d0653e159",
+        "page": "7e57d32cd7c5c3d7e5e927605610909a85a74e373caecc225542ddefe6149ebe",
+        "recipe": "f12d5b6faca186d227a73c7a6b0212dcfbb06f17e963b722c04cf9799aac8630"
+      }
+    ]
+  },
+  "3": {
+    "surface": "CLI",
+    "brief": "river",
+    "guide": "initial",
+    "instructions": "bd19871a6f6b88b7a91e814b9219ec03165724fd0d734ac9b641ea4dc2fe4ca8",
+    "calls": [
+      {
+        "tool": "create_sketch",
+        "exit": -9,
+        "kind": "geocube",
+        "error": "process ended without a reply"
+      },
+      {
+        "tool": "script recipes",
+        "exit": 0
+      },
+      {
+        "tool": "create_sketch",
+        "exit": 0,
+        "kind": "geocube",
+        "ref": "sk_hmlvonx91f"
+      },
+      {
+        "tool": "export_model",
+        "exit": 0,
+        "ref": "sk_hmlvonx91f",
+        "format": "html",
+        "observe": true,
+        "observation": {
+          "captured": false,
+          "sha256": "eedd81a9a35570e2e824a97eddf4d41e6481af77ad07ca216284c1c2f55b2a21",
+          "viewport": {
+            "width": 1120,
+            "height": 780,
+            "deviceScaleFactor": 0.5
+          },
+          "reason": "net::ERR_ABORTED at https://mojulo.invalid/",
+          "next": "Opening view unverified. Open the exported page locally or retry with compatible local Chromium."
+        },
+        "kind": "geocube",
+        "brief": {
+          "read": [
+            {
+              "word": "mountain",
+              "decides": [
+                "land.landscape",
+                "land.face",
+                "meru (a game's: gave way)",
+                "trail.heartbeat"
+              ]
+            },
+            {
+              "word": "river",
+              "decides": [
+                "water.river"
+              ]
+            },
+            {
+              "word": "grass",
+              "decides": [
+                "kit"
+              ]
+            },
+            {
+              "word": "dawn",
+              "decides": [
+                "hour"
+              ]
+            }
+          ],
+          "unread": [
+            "moving",
+            "water",
+            "rocks",
+            "along",
+            "bank",
+            "catching",
+            "light"
+          ]
+        },
+        "page": "eedd81a9a35570e2e824a97eddf4d41e6481af77ad07ca216284c1c2f55b2a21",
+        "recipe": "a04d27ef69cb214339be4dc5b9d738b1bafd9a36cf1dd13f3edefdc10cec88d9"
+      },
+      {
+        "tool": "export_model",
+        "exit": -9,
+        "ref": "sk_hmlvonx91f",
+        "format": "webgpu",
+        "observe": true,
+        "error": "process ended without a reply"
+      },
+      {
+        "tool": "export_model",
+        "exit": -9,
+        "ref": "sk_hmlvonx91f",
+        "format": "html",
+        "observe": true,
+        "error": "process ended without a reply"
+      }
+    ]
+  },
+  "4": {
+    "surface": "MCP",
+    "brief": "workshop",
+    "guide": "initial",
+    "instructions": "762902d56793c036bd7d7a3b8969e188c845ecac01c15602d5218d3ac31fd0bf",
+    "calls": [
+      {
+        "tool": "manual",
+        "exit": 0,
+        "manual": "create_sketch"
+      },
+      {
+        "tool": "get_sketch_vocab",
+        "exit": 1,
+        "id": "greybox",
+        "error": "get_sketch_vocab: unknown card 'greybox'. Known: arabesque, architectural-construction, architectural-glyph-language, assembly-line-art, biocube,"
+      },
+      {
+        "tool": "manual",
+        "exit": 0,
+        "manual": "export_model"
+      },
+      {
+        "tool": "create_sketch",
+        "exit": 1,
+        "kind": "greybox",
+        "error": "Invalid world manifest (kind 'greybox'): greybox: 'lights' is not a setting of the greybox kind (blocks, title, walk, figures, entities, camera, "
+      },
+      {
+        "tool": "create_sketch",
+        "exit": 0,
+        "kind": "greybox",
+        "ref": "sk_gvdbugablp"
+      },
+      {
+        "tool": "export_model",
+        "exit": 0,
+        "ref": "sk_gvdbugablp",
+        "format": "html",
+        "observe": true,
+        "observation": {
+          "captured": true,
+          "sha256": "0ac7a5d9b2e373ab6d3ce5b0608cc5cf45a3dace3955459edca7660e7b080694",
+          "viewport": {
+            "width": 1280,
+            "height": 720,
+            "deviceScaleFactor": 0.75
+          },
+          "width": 960,
+          "height": 540
+        },
+        "kind": "greybox",
+        "image": "8f9e01f4234c5b89d22c28dd594e569537a42786d0b91e550d22e4cd9243cff5",
+        "page": "0ac7a5d9b2e373ab6d3ce5b0608cc5cf45a3dace3955459edca7660e7b080694",
+        "recipe": "7c0a3a3dd89790206d757ba96a64a92f3a2a3186e58eb6064bb4a50b54d641c4"
+      }
+    ]
+  },
+  "5": {
+    "surface": "CLI",
+    "brief": "portrait",
+    "guide": "initial",
+    "instructions": "bd19871a6f6b88b7a91e814b9219ec03165724fd0d734ac9b641ea4dc2fe4ca8",
+    "calls": [
+      {
+        "tool": "get_catalyst",
+        "exit": 0,
+        "id": "fit-sand-surface",
+        "stage": "start"
+      },
+      {
+        "tool": "help create_character",
+        "exit": 0
+      },
+      {
+        "tool": "get_solid_vocab",
+        "exit": 1,
+        "id": "layered",
+        "section": "hero",
+        "error": "get_solid_vocab: card 'layered' has no section 'hero'. Its sections: hero-anime, hero-anime-face, hero-anime-hair, hero-accessories, hero-henshin"
+      },
+      {
+        "tool": "get_solid_vocab",
+        "exit": 0,
+        "id": "layered",
+        "section": "hero-outfit"
+      },
+      {
+        "tool": "create_character",
+        "exit": 1,
+        "as": "hero",
+        "error": "hero refused:  - outfit.intent: the intent of designed pieces; give outfit.pieces with it"
+      },
+      {
+        "tool": "create_character",
+        "exit": -9,
+        "as": "hero",
+        "error": "process ended without a reply"
+      }
+    ]
+  },
+  "6": {
+    "surface": "MCP",
+    "brief": "river",
+    "guide": "initial",
+    "instructions": "762902d56793c036bd7d7a3b8969e188c845ecac01c15602d5218d3ac31fd0bf",
+    "calls": [
+      {
+        "tool": "create_sketch",
+        "exit": 0,
+        "kind": "geocube",
+        "ref": "sk_uk2l50pcoi"
+      },
+      {
+        "tool": "export_model",
+        "exit": 1,
+        "ref": "sk_uk2l50pcoi",
+        "format": "html",
+        "observe": true,
+        "error": "MCP closed before replying"
+      },
+      {
+        "tool": "export_model",
+        "exit": 1,
+        "ref": "sk_uk2l50pcoi",
+        "format": "html",
+        "observe": true,
+        "error": "MCP closed before replying"
+      },
+      {
+        "tool": "export_model",
+        "exit": 0,
+        "ref": "sk_uk2l50pcoi",
+        "format": "html",
+        "kind": "geocube",
+        "page": "b46c14ae81e8c784fde7e7b7c20709f3304a9c7c24fe1b0756dae31adbe13ee0",
+        "recipe": "637a221a4349bdd055ab55c3ad20c46ec74e1d93bbf8e82539874ced87ae1692"
+      },
+      {
+        "tool": "export_model",
+        "exit": 1,
+        "ref": "sk_uk2l50pcoi",
+        "format": "webgpu",
+        "observe": true,
+        "error": "MCP closed before replying"
+      },
+      {
+        "tool": "export_model",
+        "exit": 1,
+        "ref": "sk_uk2l50pcoi",
+        "format": "webgpu",
+        "error": "MCP closed before replying"
+      }
+    ]
+  },
+  "10": {
+    "surface": "MCP",
+    "brief": "workshop",
+    "guide": "updated",
+    "instructions": "a039a27ea81c3548012e9c68a86129e3e43add295b309305a90e527648a18e1c",
+    "calls": [
+      {
+        "tool": "get_sketch_vocab",
+        "exit": 0,
+        "id": "stage"
+      },
+      {
+        "tool": "manual",
+        "exit": 0,
+        "manual": "create_sketch"
+      },
+      {
+        "tool": "create_sketch",
+        "exit": 1,
+        "kind": "stage",
+        "error": "Invalid world manifest (kind 'stage'): stage: props[4] is { id, kind: pillar | perch | urn | font | dais | crate | ammo-can | drum | tool-chest |"
+      },
+      {
+        "tool": "create_sketch",
+        "exit": 0,
+        "kind": "stage",
+        "ref": "sk_h1xbec945q"
+      },
+      {
+        "tool": "export_model",
+        "exit": 0,
+        "ref": "sk_h1xbec945q",
+        "format": "html",
+        "observe": true,
+        "observation": {
+          "captured": false,
+          "sha256": "30b546949569b802fa14be0380d8b9ee5d6ed893b180f5f03df67c5ff3f3daa0",
+          "viewport": {
+            "width": 1120,
+            "height": 780,
+            "deviceScaleFactor": 0.75
+          },
+          "reason": "Page crashed!",
+          "next": "Opening view unverified. Open the exported page locally or retry with compatible local Chromium."
+        },
+        "kind": "stage",
+        "page": "30b546949569b802fa14be0380d8b9ee5d6ed893b180f5f03df67c5ff3f3daa0",
+        "recipe": "4ce0fd90355a7989fc6eef181c8ea6a07c015c84f8649b40c06a7a318cbe05f1"
+      },
+      {
+        "tool": "export_model",
+        "exit": 0,
+        "ref": "sk_h1xbec945q",
+        "format": "html",
+        "observe": true,
+        "observation": {
+          "captured": false,
+          "sha256": "30b546949569b802fa14be0380d8b9ee5d6ed893b180f5f03df67c5ff3f3daa0",
+          "viewport": {
+            "width": 1120,
+            "height": 780,
+            "deviceScaleFactor": 0.75
+          },
+          "reason": "Page crashed!",
+          "next": "Opening view unverified. Open the exported page locally or retry with compatible local Chromium."
+        },
+        "kind": "stage",
+        "page": "30b546949569b802fa14be0380d8b9ee5d6ed893b180f5f03df67c5ff3f3daa0",
+        "recipe": "4ce0fd90355a7989fc6eef181c8ea6a07c015c84f8649b40c06a7a318cbe05f1"
+      }
+    ]
+  },
+  "7": {
+    "surface": "CLI",
+    "brief": "workshop",
+    "guide": "updated",
+    "instructions": "d932d306c72e4b5b6a43b2bced837cb742426791225327e622e88217b7c8174b",
+    "calls": [
+      {
+        "tool": "get_sketch_vocab",
+        "exit": 0,
+        "id": "stage"
+      },
+      {
+        "tool": "manual create_sketch",
+        "exit": 0
+      },
+      {
+        "tool": "create_sketch",
+        "exit": 1,
+        "kind": "stage",
+        "error": "Invalid world manifest (kind 'stage'): stage: room 'smithy' w=5.6 is off the 1 m grid Manual: pack_diagram({ manual: 'create_sketch' })"
+      },
+      {
+        "tool": "create_sketch",
+        "exit": 1,
+        "kind": "stage",
+        "error": "Invalid world manifest (kind 'stage'): stage: props[4] is { id, kind: pillar | perch | urn | font | dais | crate | ammo-can | drum | tool-chest |"
+      },
+      {
+        "tool": "create_sketch",
+        "exit": 0,
+        "kind": "stage",
+        "ref": "sk_h4nfaev6zd"
+      },
+      {
+        "tool": "export_model",
+        "exit": -9,
+        "ref": "sk_h4nfaev6zd",
+        "format": "html",
+        "observe": true,
+        "error": "process ended without a reply"
+      }
+    ]
+  },
+  "8": {
+    "surface": "MCP",
+    "brief": "portrait",
+    "guide": "updated",
+    "instructions": "a039a27ea81c3548012e9c68a86129e3e43add295b309305a90e527648a18e1c",
+    "calls": [
+      {
+        "tool": "get_catalyst",
+        "exit": 0,
+        "id": "fit-sand-surface",
+        "stage": "start"
+      },
+      {
+        "tool": "get_solid_vocab",
+        "exit": 0,
+        "id": "layered",
+        "section": "hero-outfit"
+      },
+      {
+        "tool": "create_character",
+        "exit": 1,
+        "as": "hero",
+        "error": "MCP closed before replying"
+      },
+      {
+        "tool": "create_character",
+        "exit": 1,
+        "as": "hero",
+        "error": "MCP closed before replying"
+      },
+      {
+        "tool": "create_character",
+        "exit": 1,
+        "as": "hero",
+        "error": "MCP closed before replying"
+      },
+      {
+        "tool": "manual",
+        "exit": 0,
+        "manual": "create_character"
+      }
+    ]
+  },
+  "9": {
+    "surface": "CLI",
+    "brief": "portrait",
+    "guide": "updated",
+    "instructions": "d932d306c72e4b5b6a43b2bced837cb742426791225327e622e88217b7c8174b",
+    "calls": [
+      {
+        "tool": "get_catalyst",
+        "exit": 0,
+        "id": "fit-sand-surface",
+        "stage": "start"
+      },
+      {
+        "tool": "get_solid_vocab",
+        "exit": 0,
+        "id": "layered",
+        "section": "hero-outfit"
+      },
+      {
+        "tool": "create_character",
+        "exit": -9,
+        "as": "hero",
+        "error": "process ended without a reply"
+      },
+      {
+        "tool": "create_character",
+        "exit": -9,
+        "as": "hero",
+        "error": "process ended without a reply"
+      },
+      {
+        "tool": "script recipes",
+        "exit": 0
+      },
+      {
+        "tool": "create_character",
+        "exit": -9,
+        "as": "hero",
+        "error": "process ended without a reply"
+      }
+    ]
+  }
+}

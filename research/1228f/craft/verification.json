@@ -1,0 +1,193 @@
+{
+  "lamp": {
+    "inputs": [
+      {
+        "title": "The Lantern Chamber",
+        "manifest": {
+          "kind": "stage",
+          "geocube": {
+            "from": "gothic-night",
+            "era": "gen-7"
+          },
+          "rooms": [
+            {
+              "id": "vault",
+              "x": 0,
+              "y": 0,
+              "w": 8,
+              "d": 8,
+              "h": 5
+            }
+          ],
+          "links": [],
+          "lights": [
+            {
+              "at": [
+                3,
+                4.6,
+                2.4
+              ],
+              "color": "#ff9342",
+              "intensity": 3,
+              "radius": 7
+            }
+          ]
+        }
+      },
+      {
+        "ref": "sk_oyiwfyv8g6",
+        "format": "html",
+        "observe": true
+      },
+      {
+        "ref": "sk_oyiwfyv8g6",
+        "patch": [
+          {
+            "op": "set",
+            "path": "/lights/0/color",
+            "value": "#469bff"
+          }
+        ]
+      },
+      {
+        "ref": "sk_oyiwfyv8g6",
+        "format": "html",
+        "observe": true
+      },
+      {
+        "ref": "sk_oyiwfyv8g6",
+        "patch": [
+          {
+            "op": "set",
+            "path": "/geocube/era",
+            "value": "gen-6"
+          }
+        ]
+      },
+      {
+        "ref": "sk_oyiwfyv8g6",
+        "format": "html",
+        "observe": true
+      }
+    ],
+    "exports": [
+      {
+        "call": 2,
+        "normalMaps": 17,
+        "firstLight": {
+          "at": [
+            3,
+            4.6,
+            2.4
+          ],
+          "key": [
+            6.1791,
+            6.1791,
+            6.1791
+          ],
+          "radius": 7,
+          "live": true
+        }
+      },
+      {
+        "call": 4,
+        "normalMaps": 17,
+        "firstLight": {
+          "at": [
+            3,
+            4.6,
+            2.4
+          ],
+          "key": [
+            6.1791,
+            6.1791,
+            6.1791
+          ],
+          "radius": 7,
+          "live": true
+        }
+      },
+      {
+        "call": 6,
+        "normalMaps": 0,
+        "firstLight": null
+      }
+    ],
+    "hue": {
+      "size": [
+        840,
+        585
+      ],
+      "changed": 11018,
+      "box": [
+        173,
+        72,
+        278,
+        212
+      ]
+    },
+    "era": {
+      "size": [
+        840,
+        585
+      ],
+      "changed": 392578,
+      "box": [
+        0,
+        0,
+        840,
+        585
+      ]
+    }
+  },
+  "reopens": {
+    "7": {
+      "page": "84dd6ec33b222872817851c177bfdf1ec065caa641f0085e827933bfebb48dc6",
+      "viewport": {
+        "width": 1120,
+        "height": 780,
+        "deviceScaleFactor": 0.75
+      },
+      "errors": [],
+      "requests": [],
+      "frames": {
+        "open": "e7c158ad752a96c2958cd090d0e6e1ffb75a744a7776e8ca2ec2ca95794f8478"
+      },
+      "sun": {
+        "toLight": [
+          -0.402503,
+          -0.503129,
+          0.764756
+        ],
+        "from": "default",
+        "indoor": true
+      },
+      "recipe": "c344cdf63b24ba59433f8865df1e4d2b712dd2f4a32c3515538f09a8a5e6ddc4",
+      "ref": "sk_h4nfaev6zd"
+    },
+    "10": {
+      "page": "30b546949569b802fa14be0380d8b9ee5d6ed893b180f5f03df67c5ff3f3daa0",
+      "viewport": {
+        "width": 1120,
+        "height": 780,
+        "deviceScaleFactor": 0.75
+      },
+      "errors": [],
+      "requests": [],
+      "frames": {
+        "open": "6af6eb63dcfdc82c7652cae2387dab13bd41313bf80168f7a2a4836c33efbaac"
+      },
+      "sun": {
+        "toLight": [
+          -0.402503,
+          -0.503129,
+          0.764756
+        ],
+        "from": "default",
+        "indoor": true
+      },
+      "recipe": "4ce0fd90355a7989fc6eef181c8ea6a07c015c84f8649b40c06a7a318cbe05f1",
+      "ref": "sk_h1xbec945q"
+    }
+  }
+}

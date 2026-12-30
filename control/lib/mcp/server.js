@@ -83,7 +83,9 @@ For broad terrain and scenery, start with create_sketch({title:"…",manifest:{k
 
 For a realistic adult close-up, get_catalyst({id:"fit-sand-surface",stage:"start"}) gives a create_character hero spec. Add a suitable emote (e.g. "listening") to spec. For a single emote export_model with format "html" and sand:{portrait:"fitted"}. A clothed hero with a built-in plate can also use format "webgpu" for a skin study.
 
-For precisely placed objects, landmarks or miniature sets, build the shapes yourself in a greybox with 1–400 boxes. Use create_sketch with a title and manifest {kind:"greybox",walk:true,blocks:[{at:[0,0,-0.2],size:[8,6,0.2],tone:"floor",paint:"#c9aa85"}]}. Each block starts at its base centre in metres, size is width/depth/height. Add wall, prop or edge blocks, leaving openings and a clear start at mid-x, min-y + 1. Export html. For a furnished house use mint_building. Composed furniture overrides are keyed by role.`;
+For an interior where placed lights and textured surfaces matter, start with get_sketch_vocab({id:"stage"}) in pack_diagram. A stage takes rooms, props and lights. A greybox takes painted blocks under one fixed sun.
+
+For precisely placed objects, landmarks or miniature sets, build the shapes yourself in a greybox with 1–400 boxes. Use create_sketch with a title and manifest {kind:"greybox",walk:true,blocks:[{at:[0,0,-0.2],size:[8,6,0.2],tone:"floor",paint:"#c9aa85"}]}. Each block starts at its base centre in metres, size is width/depth/height. Use wall, prop or edge blocks. Keep the roof open for a cutaway and leave mid-x, min-y + 1 clear for walking. Export html. For a furnished house use mint_building. Composed furniture overrides are keyed by role.`;
 
 export const SERVER_INSTRUCTIONS = `Mojulo is a **3D creative studio for your agent**. Keep the editable recipe or world save with the result so the creator can return to it.
 
@@ -100,7 +102,7 @@ What it makes, by what people do with it:
 
 **No ask yet?** Offer five starts: make a character, design a game, design an object, make a 3D exhibit, design a home or a room. For a game of their own you are its producer first: \`design_game({ world: { name } })\` builds nothing and answers the one question to ask. Ask for the drawings, plans, documents or model files they have; never guess what one would have told you. Choose a rail and size (pixelizer, quick game or full design loop). Build a requested quick game at once only if its action, target and win condition match. Otherwise start with get_catalyst({id:"game-studio",stage:"start"}), even for one level. A first session takes a game from the idea to its first level (the readout's \`goalposts\`): the machine gate proves it, and the person approves it by playing, since it is the game they want to play. Most games are levels played in turns; an open world is laid differently. For their own home (a room to redo, the plan they moved into, a house to build) you are its producer too: \`mint_building({ start: {} })\` builds nothing and asks the one question; the plan or photo they send is read, never asked for.
 
-**Workflows** orchestrate the rest for batches and variations: a plan that chains calls once (\`execute_plan\`), sweeps, stash → cook, and catalysts that reach the other workers and MCPs on this host.
+**Workflows** orchestrate the rest for batches and variations: a saved plan (forge_plan, compile_plan, then \`execute_plan\` with plan_ref), sweeps, stash → cook, and catalysts that reach the other workers and MCPs on this host.
 
 **Secrets:** never \`cat\` or \`Read\` a \`.env\` under \`$MOJULO_HOME\` or in any directory mojulo generated.
 
