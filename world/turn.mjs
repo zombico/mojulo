@@ -85,6 +85,14 @@ function view(s,bridge,river,local){
   const context=s.project(s)
   spatialView(s,context)
   const pin=s.definition.recipes?.[at]
+  const art=s.definition.presentation
+  if(art && !pin && context.kind==='place'){
+    const landmark=art.regions?.[at]?.landmark
+    if(landmark||art.fog)context.illustration={
+      landmark:landmark??'quay',
+      fog:!!art.fog && !context.skills.includes(art.fog.until.skill)
+    }
+  }
   if(pin)context.recipe={ref:pin.ref,kind:pin.kind,digest:pin.digest}
   if(context.kind==='place'){
     local={}

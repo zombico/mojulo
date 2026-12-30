@@ -28,10 +28,35 @@ function shape(obj, keys) {
     Object.keys(obj).length===keys.length && keys.every(k=>Object.hasOwn(obj,k)), keys.join(', '))
 }
 
+// Plain regional illustrations are optional. They cannot move a resident,
+// grant a skill or override a bound spatial recipe.
+function validatePresentation({presentation:p,regions,resident,capabilities,recipes}) {
+  requireValid(p && typeof p==='object' && !Array.isArray(p) && Object.keys(p).length &&
+    Object.keys(p).every(k=>k==='regions'||k==='fog'),'presentation expects regions or fog')
+  if(Object.hasOwn(p,'regions')){
+    const map=p.regions
+    requireValid(map && typeof map==='object' && !Array.isArray(map) && Object.keys(map).length,
+      'presentation.regions expects named places')
+    for(const [at,item] of Object.entries(map)){
+      requireValid(Object.hasOwn(regions,at) && regions[at]==='place' && !Object.hasOwn(recipes??{},at),
+        'landmarks require an unbound place')
+      shape(item,['landmark'])
+      requireValid(['quay','reef','lighthouse','windmill'].includes(item.landmark),
+        'landmark must be quay, reef, lighthouse or windmill')
+    }
+  }
+  if(Object.hasOwn(p,'fog')){
+    shape(p.fog,['until'])
+    shape(p.fog.until,['who','skill'])
+    requireValid(p.fog.until.who===resident && capabilities.includes(p.fog.until.skill),
+      'fog.until requires the resident and a declared skill')
+  }
+}
+
 export function constitute(input) {
   const d = JSON.parse(JSON.stringify(input))
   const timed=Object.hasOwn(d,'time')
-  shape(d,[...(Object.hasOwn(d,'environments')?['environments']:[]),...(Object.hasOwn(d,'shrine')?['shrine']:[]),...(Object.hasOwn(d,'agency')?['agency']:[]),...(Object.hasOwn(d,'recipes')?['recipes']:[]),...Object.keys(primeWorld()),...(Object.hasOwn(d,'cosmos')?['cosmos']:[]),...(Object.hasOwn(d,'attention')?['attention']:[]),...(Object.hasOwn(d,"embodiment")?["embodiment"]:[]),...(timed?['time']:[]),...(Object.hasOwn(d,'inquiries')?['inquiries']:[])])
+  shape(d,[...(Object.hasOwn(d,'presentation')?['presentation']:[]),...(Object.hasOwn(d,'environments')?['environments']:[]),...(Object.hasOwn(d,'shrine')?['shrine']:[]),...(Object.hasOwn(d,'agency')?['agency']:[]),...(Object.hasOwn(d,'recipes')?['recipes']:[]),...Object.keys(primeWorld()),...(Object.hasOwn(d,'cosmos')?['cosmos']:[]),...(Object.hasOwn(d,'attention')?['attention']:[]),...(Object.hasOwn(d,"embodiment")?["embodiment"]:[]),...(timed?['time']:[]),...(Object.hasOwn(d,'inquiries')?['inquiries']:[])])
   const {regions,links,resident,inhabitants,capabilities,teachers,laws,edition}=d
   requireValid(['long','short'].includes(edition),'edition')
   for (const map of [regions,inhabitants])
@@ -81,6 +106,7 @@ export function constitute(input) {
   const exists = x => id(x) && Object.hasOwn(regions,x)
   requireValid(list(capabilities) && !capabilities.includes('pilot'),'capabilities')
   requireValid(id(resident) && Object.hasOwn(inhabitants,resident),'resident')
+  if(Object.hasOwn(d,'presentation'))validatePresentation(d)
   for (const person of Object.values(inhabitants)) {
     shape(person,['at','has'])
     requireValid(exists(person.at) && list(person.has) &&

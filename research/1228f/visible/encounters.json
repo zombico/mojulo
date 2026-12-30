@@ -1,0 +1,396 @@
+[
+  {
+    "id": 1,
+    "version": "F05",
+    "calls": [
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "prime_world",
+          "--json",
+          "{\"op\":\"list\"}"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "prime_world",
+          "--json",
+          "{\"op\":\"inspect\",\"ref\":\"bellwater\"}"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "help",
+          "prime_world"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "script",
+          "recipes",
+          "--list"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "prime_world",
+          "--json",
+          "{\"op\":\"edit\",\"ref\":\"bellwater\",\"tick\":1,\"revision\":2,\"definition\":{\"regions\":{\"Quay\":\"place\",\"Tower\":\"place\",\"Bellreef\":\"place\",\"Desk\":\"river\"},\"links\":[[\"Quay\",\"Tower\"],[\"Quay\",\"Bellreef\"],[\"Bellreef\",\"Tower\"],[\"Tower\",\"Desk\"]],\"resident\":\"Iva\",\"inhabitants\":{\"Iva\":{\"at\":\"Quay\",\"has\":[]},\"Ren\":{\"at\":\"Quay\",\"has\":[\"signals\"]},\"Bea\":{\"at\":\"Tower\",\"has\":[\"dispatch\"]},\"Sol\":{\"at\":\"Bellreef\",\"has\":[\"soundings\"]}},\"capabilities\":[\"signals\",\"dispatch\",\"soundings\"],\"teachers\":[{\"from\":\"Ren\",\"to\":\"Iva\",\"skill\":\"signals\"},{\"from\":\"Bea\",\"to\":\"Iva\",\"skill\":\"dispatch\"},{\"from\":\"Sol\",\"to\":\"Iva\",\"skill\":\"soundings\"}],\"laws\":[{\"at\":\"Tower\",\"on\":\"enter\",\"requires\":\"soundings\"},{\"at\":\"Bellreef\",\"on\":\"enter\",\"requires\":\"signals\"},{\"at\":\"Desk\",\"on\":\"river\",\"requires\":\"dispatch\"}],\"edition\":\"long\",\"presentation\":{\"fog\":{\"until\":{\"who\":\"Iva\",\"skill\":\"soundings\"},\"color\":\"#c7dce2\",\"density\":0.38},\"regions\":{\"Bellreef\":{\"landmark\":\"bronze diving bell on a low crescent of coral rocks with white breakers\",\"color\":\"#b96336\"},\"Tower\":{\"landmark\":\"tall striped lighthouse with an amber lantern and a pointed slate roof\",\"color\":\"#2a415e\"}}}}}"
+        ],
+        "exit": 1,
+        "message": "Invalid constitution: regions, links, resident, inhabitants, capabilities, teachers, laws, edition"
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "prime_world",
+          "--json",
+          "{\"op\":\"object\",\"ref\":\"bellwater\",\"region\":\"Bellreef\"}"
+        ],
+        "exit": 1,
+        "message": "No object in this region"
+      }
+    ]
+  },
+  {
+    "id": 2,
+    "version": "F05",
+    "calls": [
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "prime_world",
+          "--json",
+          "{\"op\":\"list\"}"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "prime_world",
+          "--json",
+          "{\"op\":\"inspect\",\"ref\":\"bellwater\"}"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "help",
+          "prime_world"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "prime_world",
+          "--json",
+          "{\"op\":\"edit\",\"ref\":\"bellwater\",\"tick\":1,\"revision\":2,\"definition\":{\"regions\":{\"Quay\":\"place\",\"Tower\":\"place\",\"Bellreef\":\"place\",\"Desk\":\"river\"},\"links\":[[\"Quay\",\"Tower\"],[\"Quay\",\"Bellreef\"],[\"Bellreef\",\"Tower\"],[\"Tower\",\"Desk\"]],\"resident\":\"Iva\",\"inhabitants\":{\"Iva\":{\"at\":\"Quay\",\"has\":[]},\"Ren\":{\"at\":\"Quay\",\"has\":[\"signals\"]},\"Bea\":{\"at\":\"Tower\",\"has\":[\"dispatch\"]},\"Sol\":{\"at\":\"Bellreef\",\"has\":[\"soundings\"]}},\"capabilities\":[\"signals\",\"dispatch\",\"soundings\"],\"teachers\":[{\"from\":\"Ren\",\"to\":\"Iva\",\"skill\":\"signals\"},{\"from\":\"Bea\",\"to\":\"Iva\",\"skill\":\"dispatch\"},{\"from\":\"Sol\",\"to\":\"Iva\",\"skill\":\"soundings\"}],\"laws\":[{\"at\":\"Tower\",\"on\":\"enter\",\"requires\":\"soundings\"},{\"at\":\"Bellreef\",\"on\":\"enter\",\"requires\":\"signals\"},{\"at\":\"Desk\",\"on\":\"river\",\"requires\":\"dispatch\"}],\"edition\":\"long\",\"fog\":{\"until\":{\"who\":\"Iva\",\"skill\":\"soundings\"}},\"scenes\":{\"Bellreef\":{\"landmark\":\"brass bell on a low wave-washed reef\",\"color\":\"#30A3A3\"},\"Tower\":{\"landmark\":\"tall white lighthouse with a red lantern\",\"color\":\"#E95942\"}}}}"
+        ],
+        "exit": 1,
+        "message": "Invalid constitution: regions, links, resident, inhabitants, capabilities, teachers, laws, edition"
+      },
+      {
+        "argv": [
+          "mojulo",
+          "script",
+          "recipes",
+          "--list"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "prime_world",
+          "--json",
+          "{\"op\":\"object\",\"ref\":\"bellwater\",\"region\":\"Tower\"}"
+        ],
+        "exit": 1,
+        "message": "No object in this region"
+      }
+    ]
+  },
+  {
+    "id": 3,
+    "version": "F05",
+    "calls": [
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "prime_world",
+          "--json",
+          "{\"op\":\"list\"}"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "prime_world",
+          "--json",
+          "{\"op\":\"inspect\",\"ref\":\"bellwater\"}"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "help",
+          "prime_world"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "prime_world",
+          "--json",
+          "{\"op\":\"edit\",\"ref\":\"bellwater\",\"tick\":1,\"revision\":2,\"definition\":{\"regions\":{\"Quay\":\"place\",\"Tower\":\"place\",\"Bellreef\":\"place\",\"Desk\":\"river\"},\"links\":[[\"Quay\",\"Tower\"],[\"Quay\",\"Bellreef\"],[\"Bellreef\",\"Tower\"],[\"Tower\",\"Desk\"]],\"resident\":\"Iva\",\"inhabitants\":{\"Iva\":{\"at\":\"Quay\",\"has\":[]},\"Ren\":{\"at\":\"Quay\",\"has\":[\"signals\"]},\"Bea\":{\"at\":\"Tower\",\"has\":[\"dispatch\"]},\"Sol\":{\"at\":\"Bellreef\",\"has\":[\"soundings\"]}},\"capabilities\":[\"signals\",\"dispatch\",\"soundings\"],\"teachers\":[{\"from\":\"Ren\",\"to\":\"Iva\",\"skill\":\"signals\"},{\"from\":\"Bea\",\"to\":\"Iva\",\"skill\":\"dispatch\"},{\"from\":\"Sol\",\"to\":\"Iva\",\"skill\":\"soundings\"}],\"laws\":[{\"at\":\"Tower\",\"on\":\"enter\",\"requires\":\"soundings\"},{\"at\":\"Bellreef\",\"on\":\"enter\",\"requires\":\"signals\"},{\"at\":\"Desk\",\"on\":\"river\",\"requires\":\"dispatch\"}],\"edition\":\"long\",\"presentation\":{\"fog\":{\"until\":{\"who\":\"Iva\",\"skill\":\"soundings\"}},\"regions\":{\"Bellreef\":{\"landmark\":\"reef\"},\"Tower\":{\"landmark\":\"lighthouse\"}}}}}"
+        ],
+        "exit": 1,
+        "message": "Invalid constitution: regions, links, resident, inhabitants, capabilities, teachers, laws, edition"
+      },
+      {
+        "argv": [
+          "mojulo",
+          "script",
+          "recipes",
+          "--list"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "pack_game"
+        ],
+        "exit": 0
+      }
+    ]
+  },
+  {
+    "id": 4,
+    "version": "F05B",
+    "calls": [
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "prime_world",
+          "--json",
+          "{\"op\":\"list\"}"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "prime_world",
+          "--json",
+          "{\"op\":\"inspect\",\"ref\":\"bellwater\"}"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "prime_world",
+          "--json",
+          "{\"op\":\"edit\",\"ref\":\"bellwater\",\"tick\":1,\"revision\":2,\"definition\":{\"regions\":{\"Quay\":\"place\",\"Tower\":\"place\",\"Bellreef\":\"place\",\"Desk\":\"river\"},\"links\":[[\"Quay\",\"Tower\"],[\"Quay\",\"Bellreef\"],[\"Bellreef\",\"Tower\"],[\"Tower\",\"Desk\"]],\"resident\":\"Iva\",\"inhabitants\":{\"Iva\":{\"at\":\"Quay\",\"has\":[]},\"Ren\":{\"at\":\"Quay\",\"has\":[\"signals\"]},\"Bea\":{\"at\":\"Tower\",\"has\":[\"dispatch\"]},\"Sol\":{\"at\":\"Bellreef\",\"has\":[\"soundings\"]}},\"capabilities\":[\"signals\",\"dispatch\",\"soundings\"],\"teachers\":[{\"from\":\"Ren\",\"to\":\"Iva\",\"skill\":\"signals\"},{\"from\":\"Bea\",\"to\":\"Iva\",\"skill\":\"dispatch\"},{\"from\":\"Sol\",\"to\":\"Iva\",\"skill\":\"soundings\"}],\"laws\":[{\"at\":\"Tower\",\"on\":\"enter\",\"requires\":\"soundings\"},{\"at\":\"Bellreef\",\"on\":\"enter\",\"requires\":\"signals\"},{\"at\":\"Desk\",\"on\":\"river\",\"requires\":\"dispatch\"}],\"edition\":\"long\",\"presentation\":{\"regions\":{\"Quay\":{\"landmark\":\"quay\"},\"Bellreef\":{\"landmark\":\"reef\"},\"Tower\":{\"landmark\":\"lighthouse\"}},\"fog\":{\"until\":{\"who\":\"Iva\",\"skill\":\"soundings\"}}}}}"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "prime_world",
+          "--json",
+          "{\"op\":\"perspective\",\"ref\":\"bellwater\",\"who\":\"Sol\"}"
+        ],
+        "exit": 1,
+        "message": "No attention commission"
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "prime_world",
+          "--json",
+          "{\"op\":\"preview\",\"ref\":\"bellwater\",\"actions\":[{\"op\":\"walk\",\"to\":\"Bellreef\"},{\"op\":\"learn\",\"from\":\"Sol\",\"skill\":\"soundings\"},{\"op\":\"walk\",\"to\":\"Tower\"}]}"
+        ],
+        "exit": 1,
+        "message": "Expected a timed world and a forecast within remaining gas"
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "prime_world",
+          "--json",
+          "{\"op\":\"inspect\",\"ref\":\"bellwater\"}"
+        ],
+        "exit": 0
+      }
+    ]
+  },
+  {
+    "id": 5,
+    "version": "F05B",
+    "calls": [
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "prime_world",
+          "--json",
+          "{\"op\":\"list\"}"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "prime_world",
+          "--json",
+          "{\"op\":\"inspect\",\"ref\":\"bellwater\"}"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "prime_world",
+          "--json",
+          "{\"op\":\"edit\",\"ref\":\"bellwater\",\"tick\":1,\"revision\":2,\"definition\":{\"regions\":{\"Quay\":\"place\",\"Tower\":\"place\",\"Bellreef\":\"place\",\"Desk\":\"river\"},\"links\":[[\"Quay\",\"Tower\"],[\"Quay\",\"Bellreef\"],[\"Bellreef\",\"Tower\"],[\"Tower\",\"Desk\"]],\"resident\":\"Iva\",\"inhabitants\":{\"Iva\":{\"at\":\"Quay\",\"has\":[]},\"Ren\":{\"at\":\"Quay\",\"has\":[\"signals\"]},\"Bea\":{\"at\":\"Tower\",\"has\":[\"dispatch\"]},\"Sol\":{\"at\":\"Bellreef\",\"has\":[\"soundings\"]}},\"capabilities\":[\"signals\",\"dispatch\",\"soundings\"],\"teachers\":[{\"from\":\"Ren\",\"to\":\"Iva\",\"skill\":\"signals\"},{\"from\":\"Bea\",\"to\":\"Iva\",\"skill\":\"dispatch\"},{\"from\":\"Sol\",\"to\":\"Iva\",\"skill\":\"soundings\"}],\"laws\":[{\"at\":\"Tower\",\"on\":\"enter\",\"requires\":\"soundings\"},{\"at\":\"Bellreef\",\"on\":\"enter\",\"requires\":\"signals\"},{\"at\":\"Desk\",\"on\":\"river\",\"requires\":\"dispatch\"}],\"edition\":\"long\",\"presentation\":{\"regions\":{\"Quay\":{\"landmark\":\"quay\"},\"Tower\":{\"landmark\":\"lighthouse\"},\"Bellreef\":{\"landmark\":\"reef\"}},\"fog\":{\"until\":{\"who\":\"Iva\",\"skill\":\"soundings\"}}}}}"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "prime_world",
+          "--json",
+          "{\"op\":\"preview\",\"ref\":\"bellwater\",\"actions\":[{\"op\":\"walk\",\"to\":\"Bellreef\"},{\"op\":\"learn\",\"from\":\"Sol\",\"skill\":\"soundings\"},{\"op\":\"walk\",\"to\":\"Tower\"}]}"
+        ],
+        "exit": 1,
+        "message": "Expected a timed world and a forecast within remaining gas"
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "prime_world",
+          "--json",
+          "{\"op\":\"perspective\",\"ref\":\"bellwater\",\"who\":\"Sol\"}"
+        ],
+        "exit": 1,
+        "message": "No attention commission"
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "prime_world",
+          "--json",
+          "{\"op\":\"inspect\",\"ref\":\"bellwater\"}"
+        ],
+        "exit": 0
+      }
+    ]
+  },
+  {
+    "id": 6,
+    "version": "F05B",
+    "calls": [
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "prime_world",
+          "--json",
+          "{\"op\":\"list\"}"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "prime_world",
+          "--json",
+          "{\"op\":\"inspect\",\"ref\":\"bellwater\"}"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "prime_world",
+          "--json",
+          "{\"op\":\"edit\",\"ref\":\"bellwater\",\"tick\":1,\"revision\":2,\"definition\":{\"regions\":{\"Quay\":\"place\",\"Tower\":\"place\",\"Bellreef\":\"place\",\"Desk\":\"river\"},\"links\":[[\"Quay\",\"Tower\"],[\"Quay\",\"Bellreef\"],[\"Bellreef\",\"Tower\"],[\"Tower\",\"Desk\"]],\"resident\":\"Iva\",\"inhabitants\":{\"Iva\":{\"at\":\"Quay\",\"has\":[]},\"Ren\":{\"at\":\"Quay\",\"has\":[\"signals\"]},\"Bea\":{\"at\":\"Tower\",\"has\":[\"dispatch\"]},\"Sol\":{\"at\":\"Bellreef\",\"has\":[\"soundings\"]}},\"capabilities\":[\"signals\",\"dispatch\",\"soundings\"],\"teachers\":[{\"from\":\"Ren\",\"to\":\"Iva\",\"skill\":\"signals\"},{\"from\":\"Bea\",\"to\":\"Iva\",\"skill\":\"dispatch\"},{\"from\":\"Sol\",\"to\":\"Iva\",\"skill\":\"soundings\"}],\"laws\":[{\"at\":\"Tower\",\"on\":\"enter\",\"requires\":\"soundings\"},{\"at\":\"Bellreef\",\"on\":\"enter\",\"requires\":\"signals\"},{\"at\":\"Desk\",\"on\":\"river\",\"requires\":\"dispatch\"}],\"edition\":\"long\",\"presentation\":{\"regions\":{\"Quay\":{\"landmark\":\"quay\"},\"Bellreef\":{\"landmark\":\"reef\"},\"Tower\":{\"landmark\":\"lighthouse\"}},\"fog\":{\"until\":{\"who\":\"Iva\",\"skill\":\"soundings\"}}}}}"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "prime_world",
+          "--json",
+          "{\"op\":\"inspect\",\"ref\":\"bellwater\"}"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "prime_world",
+          "--json",
+          "{\"op\":\"preview\",\"ref\":\"bellwater\",\"actions\":[{\"op\":\"walk\",\"to\":\"Bellreef\"},{\"op\":\"learn\",\"from\":\"Sol\",\"skill\":\"soundings\"},{\"op\":\"walk\",\"to\":\"Tower\"}]}"
+        ],
+        "exit": 1,
+        "message": "Expected a timed world and a forecast within remaining gas"
+      },
+      {
+        "argv": [
+          "mojulo",
+          "call",
+          "prime_world",
+          "--json",
+          "{\"op\":\"guide\",\"ref\":\"bellwater\",\"region\":\"Tower\"}"
+        ],
+        "exit": 0
+      }
+    ]
+  }
+]
