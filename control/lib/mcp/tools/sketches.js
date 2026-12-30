@@ -352,13 +352,18 @@ export function registerSketchTools() {
     name: 'export_model',
     timeoutMs: RENDER_TOOL_TIMEOUT_MS,
     description:
-      "Export a stored sketch's traversable 3D World as a binary glTF (.glb) for Blender, three.js or Quick Look. Pass the sketch `ref`. Works for the World kinds (cities, hubs, rooms, terrain, workbench/assembler studies, `manji-tree` polygomers, vehicles, science views, posed figures, carved wordmarks, turntable solids); flat diagrams and charts have no exportable geometry and return `{ ok:false, eligible:false }` with pointers to /scene and /svg. Fidelity: light BAKED into the geometry, the mesh UNLIT (KHR_materials_unlit + vertex colours): it looks like the live World from any camera, no lighting setup downstream. Glow billboards and the sky drop; gradients collapse to one colour; animation exports at its static pose. `format: 'stl'` is the 3D-PRINTING handoff: a binary STL for slicers — shape only (colour/textures dropped; water/decals/studio grid omitted; repeats expanded; z-up). Sizing: literal kinds (workbench/assembler/carved-solid/turntable/vehicle) derive mm from `units`; worlds, views, and figures print as MINIATURES fit to `target_mm` (default 120). Honest triangle soup, not guaranteed-manifold — results report an advisory `closure` audit + printed size. Returns `{ ok, ref, kind, format, url, bytes, vertices, triangles }` (+ `nodes` for glb), plus an on-disk `path` when `write` is true (the default). The `url` (`/api/sketches/<ref>/model.glb` or `.stl`) regenerates deterministically on each request — hand it to the operator to download. Rig worlds: pass `clips` (names array or '_all') to bake figure/unit/vehicle rig clips into glTF animations (own clip lengths). `format: 'html'` writes `world.html`, the live page, self-contained (opens from file://, contacts no server); `cdn: true` writes `world.cdn.html` with three.js off the pinned jsdelivr CDN, the form a page door running a CSP executes. `format: 'bundle'` zips page + mesh (+ STL for literal kinds) + recipe + README into `<ref>.zip`, the one file every host's handoff door accepts. Every written result carries `handoff` (this host's next move: artifact, PR, file card, or the dashboard) and `fits` (against the host's byte limit). `engine` hands a world to a team's engine (Godot, Unity, Unreal, Blender): its assets, materials and level, re-handed under their scene.",
+      "Export a saved 3D World by `ref`. Inspect the opening view with format 'html' or 'webgpu' and observe:true. Flat diagrams and charts return {ok:false, eligible:false} with /scene and /svg pointers. Default binary glTF (.glb) bakes light into unlit vertex colours (KHR_materials_unlit), drops sky and glow and flattens gradients. For rig animation pass `clips` (names or '_all'), otherwise static. `format: 'stl'` for 3D printing gives z-up binary shape only, omitting water, decals and studio grid. Literal kinds use `units` for mm, miniatures fit target_mm (120 default). Check closure and printed size. Mesh results include url, bytes, vertices, triangles and path if written. `format: 'html'` writes self-contained `world.html` for file://; `cdn: true` writes `world.cdn.html` with three.js off the pinned jsdelivr CDN, the form a page door running a CSP executes. `format: 'bundle'` zips page, mesh, recipe, README and literal STL. Written results include `handoff` and `fits` for host delivery. `engine` delivers assets, materials and level to Godot, Unity, Unreal or Blender.",
     inputSchema: {
       type: 'object',
       properties: {
         ref: {
           type: 'string',
           description: 'Existing sketch ref (`sk_…`) to export. Errors if no sketch with this ref exists.',
+        },
+        observe: {
+          type: 'boolean',
+          default: false,
+          description: 'Return a PNG of the offline html/webgpu opening view via local Chromium or explain why unavailable. Inspect, revise the same ref and check again.',
         },
         clips: {
           anyOf: [{ type: 'array', items: { type: 'string' } }, { type: 'string', enum: ['_all'] }],
@@ -449,7 +454,7 @@ export function registerSketchTools() {
           type: 'boolean',
           default: true,
           description:
-            'When true (default), write the export into data/outcomes/<ref>/ (beside recipe.json + a provenance README) and return its `path`. False: metadata + download URL only.',
+            'When true (default), write the export into data/outcomes/<ref>/ (beside recipe.json + a provenance README) and return its `path`. False: skip file writes. An optional observation still uses the generated page.',
         },
       },
       required: ['ref'],

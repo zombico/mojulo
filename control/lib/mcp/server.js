@@ -73,6 +73,18 @@ export { getServerVersion };
 // Budget ~230–260 words; paid once per session by every connecting agent.
 // Exported for the paradigm-coverage sweep in context.test.js (every PARADIGMS
 // member must be named here — the preamble is the first orientation surface).
+const VISUAL_LOOP = `
+
+For visual work, budget two looks. Supply both title and manifest to create_sketch. Use export_model({ref,format:"html",observe:true}) for an offline page with an opening image. Inspect the image against the brief. An absent image leaves the view unverified. Revise the same recipe with update_sketch({ref,patch:[{op:"set",path:"/blocks/0/paint",value:"#995522"}]}) for example on a greybox, then export with observe again and check the change. In packs use pack_diagram for create_sketch and update_sketch, pack_world for export_model.`;
+
+const VISUAL_STARTS = `
+
+For broad terrain and scenery, start with create_sketch({title:"…",manifest:{kind:"geocube",words:"<the creator's description>"}}). Check brief.read and brief.unread in an observed export before claiming details. Unread words do not place objects. Use get_catalyst({id:"vexar",stage:"start"}) for visual direction. For a real-scale landscape use compose_world with terrain. Export html first. For a GeoCube path, also offer format "webgpu" on the same ref for a capable browser. Check the opening view in each file.
+
+For a realistic adult close-up, get_catalyst({id:"fit-sand-surface",stage:"start"}) gives a create_character hero spec. Add a suitable emote (e.g. "listening") to spec. For a single emote export_model with format "html" and sand:{portrait:"fitted"}. A clothed hero with a built-in plate can also use format "webgpu" for a skin study.
+
+For precisely placed objects, landmarks or miniature sets, build the shapes yourself in a greybox with 1–400 boxes. Use create_sketch with a title and manifest {kind:"greybox",walk:true,blocks:[{at:[0,0,-0.2],size:[8,6,0.2],tone:"floor",paint:"#c9aa85"}]}. Each block starts at its base centre in metres, size is width/depth/height. Add wall, prop or edge blocks, leaving openings and a clear start at mid-x, min-y + 1. Export html. For a furnished house use mint_building. Composed furniture overrides are keyed by role.`;
+
 export const SERVER_INSTRUCTIONS = `Mojulo is a **3D creative studio for your agent**. Keep the editable recipe or world save with the result so the creator can return to it.
 
 **Continue work first.** For a resident, journey or saved game in Prime World, operators start with \`prime_world({op:"list"})\`. Check \`runtime.available\` before interpreting \`refs\`. Inspect plausible saves with \`{op:"inspect",ref}\`. Use the current tick and revision for each action. For a design, find its recipe and revise it in place. Compare plausible matches before acting or declaring success. If several fit, ask which one. Stop when the goal is met. If the kind is unclear, check both accessible lists before asking for a file. Create only when needed and authorized.
@@ -92,7 +104,7 @@ What it makes, by what people do with it:
 
 **Secrets:** never \`cat\` or \`Read\` a \`.env\` under \`$MOJULO_HOME\` or in any directory mojulo generated.
 
-Tool descriptions self-route. When unsure, call \`forward_context()\`, a cheap routing index rather than a briefing. Pull a drawer only when a task needs depth: \`get_tool_index\` (every tool), \`get_register_kit\` (the glossary), \`get_ui_map\` (dashboard pages), \`get_substrate\` (what mojulo is, posture, costs).`;
+Tool descriptions self-route. When unsure, call \`forward_context()\`, a cheap routing index rather than a briefing. Pull a drawer only when a task needs depth: \`get_tool_index\` (every tool), \`get_register_kit\` (the glossary), \`get_ui_map\` (dashboard pages), \`get_substrate\` (what mojulo is, posture, costs).` + VISUAL_STARTS + VISUAL_LOOP;
 
 // The preamble under the Claude plugin profile. The plugin's skills route there (plugins/mojulo/skills: a start skill
 // names its entry tool and its steps), so this says only what the skills do not: what mojulo is, that the skills route
@@ -101,6 +113,8 @@ Tool descriptions self-route. When unsure, call \`forward_context()\`, a cheap r
 export const PLUGIN_PROFILE_INSTRUCTIONS = `Mojulo is a **3D creative studio for your agent**. For play progress, operators use \`prime_world({op:"list"})\`. Check runtime availability. Inspect visits for the current tick and revision. Recipes are separate. Compare plausible matches before acting or declaring success. If several fit, ask which one. Stop if done.
 
 Existing game book + visual reference? Start with get_catalyst({id:"game-studio",stage:"reference"}).
+
+For a visual check use export_model({ref,format:"html",observe:true}), inspect the returned frame, edit and check again.
 
 **The plugin's skills route.** A start skill (a character, a game, an object, a 3D exhibit, a home or a room) names its entry tool and its steps. When none covers the ask, call \`forward_context()\`, the routing index, and the tool on its row.
 
@@ -141,12 +155,6 @@ export function cliInstructionsAddendum({ hostIds, cmd = 'mojulo' } = {}) {
 \`${cmd} help <tool>\` shows the schema. If the entry tool is clear, go straight to its help. Otherwise use \`${cmd} call forward_context\` to choose. For saved play use \`${cmd} call prime_world --json '{"op":"list"}'\`. For designs use \`${cmd} script recipes --list\` (--offset N for nextOffset), then \`${cmd} script recipes --show REF\`. Inspect the manifest before \`update_sketch\`. An empty recipe list says nothing about world saves.
 
 For a shared repair, tandem has a keeper and heavy freight. In a timed save, \`mojulo-world --studio NAME wait N\` spends N turns and reports each turn. Inspect work and actual team movement. For block handling see reciprocal. Export progress with \`mojulo-world --studio NAME export FILE.html\`.
-
-For a finished outdoor scene, start with create_sketch and manifest {kind:"geocube",words:"<the creator's description>"}. Check the stored brief.read and brief.unread before claiming details. Use get_catalyst({id:"vexar",stage:"start"}) for visual direction. For a real-scale landscape use compose_world with terrain. Export html first. For a GeoCube path, also offer format "webgpu" on the same ref for a capable browser. Check the opening view in each file.
-
-For a realistic adult close-up, get_catalyst({id:"fit-sand-surface",stage:"start"}) gives a create_character hero spec. Add a suitable emote (e.g. "listening") to spec. For a single emote export_model with format "html" and sand:{portrait:"fitted"}. A clothed hero with a built-in plate can also use format "webgpu" for a skin study.
-
-For precise custom layouts, a walkable blockout uses 1–400 boxes. Use create_sketch with manifest {kind:"greybox",walk:true,blocks:[{at:[0,0,-0.2],size:[8,6,0.2],tone:"floor",paint:"#c9aa85"}]}. Each block starts at its base centre in metres, size is width/depth/height. Add wall, prop or edge blocks, leaving openings and a clear start at mid-x, min-y + 1. Export html. For a furnished house use mint_building. Composed furniture overrides are keyed by role.
 
 For a file, use \`${cmd} call export_model --json '{"ref":"REF","format":"glb"}'\` (pack_world). Choose glb for a static model, html for a supported 3D world, svg for a diagram, stl or 3mf for solids. A skinned GLB also requires clips. Use export_game for a playable game folder. Check the returned file and keep its recipe.
 

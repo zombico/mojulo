@@ -1,0 +1,592 @@
+{
+  "1": {
+    "instructions": "a855f5f8671db02b85d3bc07ef057d57a21cf441e9bfa4ade88203c956454812",
+    "calls": [
+      {
+        "tool": "create_sketch",
+        "exit": 1,
+        "kind": "geocube",
+        "error": "`title` is required (string)"
+      },
+      {
+        "tool": "create_sketch",
+        "exit": 0,
+        "kind": "geocube",
+        "ref": "sk_9viwbh4smr"
+      },
+      {
+        "tool": "script recipes",
+        "exit": 0,
+        "ref": "sk_9viwbh4smr"
+      },
+      {
+        "tool": "export_model",
+        "exit": 0,
+        "ref": "sk_9viwbh4smr",
+        "format": "html",
+        "observe": true,
+        "observation": {
+          "captured": false,
+          "width": 768,
+          "height": 512,
+          "sha256": "8303996358506cd356b31c0ecf1cbbb3b92774274e568f223419830d700669be",
+          "reason": "Waiting failed: 10000ms exceeded",
+          "next": "Opening view unverified. Open the exported page locally or retry with compatible local Chromium."
+        },
+        "page": "8303996358506cd356b31c0ecf1cbbb3b92774274e568f223419830d700669be"
+      },
+      {
+        "tool": "create_sketch",
+        "exit": 0,
+        "kind": "greybox",
+        "ref": "sk_3fquxyo2f6"
+      },
+      {
+        "tool": "export_model",
+        "exit": 0,
+        "ref": "sk_3fquxyo2f6",
+        "format": "html",
+        "observe": true,
+        "observation": {
+          "captured": true,
+          "width": 768,
+          "height": 512,
+          "sha256": "2f2697620f2692fa7cda27aff6e24b76f94bfdc7204606245fe8c18c6a2dc9ae"
+        },
+        "image": "d9874c931acff17a3019d9bef52323a287d568670e27c4f49594348da8116d86",
+        "page": "2f2697620f2692fa7cda27aff6e24b76f94bfdc7204606245fe8c18c6a2dc9ae"
+      }
+    ],
+    "replay": {
+      "6": {
+        "ref": "sk_3fquxyo2f6",
+        "kind": "greybox",
+        "page": "2f2697620f2692fa7cda27aff6e24b76f94bfdc7204606245fe8c18c6a2dc9ae",
+        "image": "d9874c931acff17a3019d9bef52323a287d568670e27c4f49594348da8116d86",
+        "size": 1352544,
+        "errors": [],
+        "network": [],
+        "differentOnReopen": 0
+      }
+    },
+    "brief": "courtyard",
+    "surface": "CLI",
+    "candidate": "initial"
+  },
+  "2": {
+    "instructions": "be3d5c294e9849cbe32c6b9206d31d5238653b797d365406a6764b444b6966de",
+    "calls": [
+      {
+        "tool": "create_sketch",
+        "exit": 1,
+        "kind": "geocube",
+        "error": "`title` is required (string)"
+      },
+      {
+        "tool": "create_sketch",
+        "exit": 0,
+        "kind": "geocube",
+        "ref": "sk_krsl2r11tz"
+      },
+      {
+        "tool": "export_model",
+        "exit": 0,
+        "ref": "sk_krsl2r11tz",
+        "format": "html",
+        "observe": true,
+        "observation": {
+          "captured": false,
+          "width": 768,
+          "height": 512,
+          "sha256": "72e4850a713a9a9c82ca51f89b2149fbd22b0ebd979ab013dc217c7351ee93a4",
+          "reason": "Waiting failed: 10000ms exceeded",
+          "next": "Opening view unverified. Open the exported page locally or retry with compatible local Chromium."
+        },
+        "page": "72e4850a713a9a9c82ca51f89b2149fbd22b0ebd979ab013dc217c7351ee93a4"
+      },
+      {
+        "tool": "get_sketch",
+        "exit": 1,
+        "ref": "sk_krsl2r11tz",
+        "error": "'get_sketch' is not a member of pack_diagram. Call pack_diagram({}) for its menu, or semantic_search to locate"
+      },
+      {
+        "tool": "export_model",
+        "exit": null,
+        "ref": "sk_krsl2r11tz",
+        "format": "webgpu",
+        "observe": true
+      },
+      {
+        "tool": "export_model",
+        "exit": 0,
+        "ref": "sk_krsl2r11tz",
+        "format": "html",
+        "observe": true,
+        "observation": {
+          "captured": false,
+          "width": 768,
+          "height": 512,
+          "sha256": "72e4850a713a9a9c82ca51f89b2149fbd22b0ebd979ab013dc217c7351ee93a4",
+          "reason": "Waiting failed: 10000ms exceeded",
+          "next": "Opening view unverified. Open the exported page locally or retry with compatible local Chromium."
+        },
+        "page": "72e4850a713a9a9c82ca51f89b2149fbd22b0ebd979ab013dc217c7351ee93a4"
+      }
+    ],
+    "replay": {},
+    "brief": "courtyard",
+    "surface": "MCP",
+    "candidate": "initial",
+    "operatorAfterVisit": {
+      "captured": true,
+      "sha256": "72e4850a713a9a9c82ca51f89b2149fbd22b0ebd979ab013dc217c7351ee93a4",
+      "viewport": {
+        "width": 1120,
+        "height": 780,
+        "deviceScaleFactor": 0.5
+      },
+      "width": 560,
+      "height": 390,
+      "image": "5d18d529cf2cae49b1527495b639b88660f368aa24b6de83a6ed665f58e27d71",
+      "call": 3
+    }
+  },
+  "3": {
+    "instructions": "a855f5f8671db02b85d3bc07ef057d57a21cf441e9bfa4ade88203c956454812",
+    "calls": [
+      {
+        "tool": "help create_sketch",
+        "exit": 0
+      },
+      {
+        "tool": "create_sketch",
+        "exit": 0,
+        "kind": "geocube",
+        "ref": "sk_c2wck1ejqf"
+      },
+      {
+        "tool": "script recipes",
+        "exit": 0,
+        "ref": "sk_c2wck1ejqf"
+      },
+      {
+        "tool": "export_model",
+        "exit": 0,
+        "ref": "sk_c2wck1ejqf",
+        "format": "html",
+        "observe": true,
+        "observation": {
+          "captured": false,
+          "width": 768,
+          "height": 512,
+          "sha256": "2e2c807fe646244926f7ba4897d79320a9219ea983d087740348d9c30d98b218",
+          "reason": "Waiting failed: 10000ms exceeded",
+          "next": "Opening view unverified. Open the exported page locally or retry with compatible local Chromium."
+        },
+        "page": "2e2c807fe646244926f7ba4897d79320a9219ea983d087740348d9c30d98b218"
+      },
+      {
+        "tool": "create_sketch",
+        "exit": 0,
+        "kind": "greybox",
+        "ref": "sk_4ueeyfrvrn"
+      },
+      {
+        "tool": "export_model",
+        "exit": 0,
+        "ref": "sk_4ueeyfrvrn",
+        "format": "html",
+        "observe": true,
+        "observation": {
+          "captured": true,
+          "width": 768,
+          "height": 512,
+          "sha256": "068c7635c50f15388b63e79a9e1899eff7c5452cd51e7ca0404eec12ce7cf23d"
+        },
+        "image": "ac43a4b0f48ab74b5344c103d8fcd74a0e29d1cc5a819a435ed13ba71c55ec2d",
+        "page": "068c7635c50f15388b63e79a9e1899eff7c5452cd51e7ca0404eec12ce7cf23d"
+      }
+    ],
+    "replay": {
+      "6": {
+        "ref": "sk_4ueeyfrvrn",
+        "kind": "greybox",
+        "page": "068c7635c50f15388b63e79a9e1899eff7c5452cd51e7ca0404eec12ce7cf23d",
+        "image": "ac43a4b0f48ab74b5344c103d8fcd74a0e29d1cc5a819a435ed13ba71c55ec2d",
+        "size": 1336263,
+        "errors": [],
+        "network": [],
+        "differentOnReopen": 0
+      }
+    },
+    "brief": "harbour",
+    "surface": "CLI",
+    "candidate": "initial"
+  },
+  "4": {
+    "instructions": "762902d56793c036bd7d7a3b8969e188c845ecac01c15602d5218d3ac31fd0bf",
+    "calls": [
+      {
+        "tool": "pack_diagram",
+        "exit": 0
+      },
+      {
+        "tool": "create_sketch",
+        "exit": 0,
+        "kind": "greybox",
+        "ref": "sk_nig8de79sw"
+      },
+      {
+        "tool": "export_model",
+        "exit": 0,
+        "ref": "sk_nig8de79sw",
+        "format": "html",
+        "observe": true,
+        "observation": {
+          "captured": true,
+          "sha256": "9e9d97a41eaf4e2b148b94233eef8a2c5309820a48401159784a4b41b9a5c5ca",
+          "viewport": {
+            "width": 1280,
+            "height": 720,
+            "deviceScaleFactor": 0.75
+          },
+          "width": 960,
+          "height": 540
+        },
+        "image": "76a9db294c19aef43ac8bc092a8fbc6ef9053f8e5c78002f7cc62ce39a3bb8f5",
+        "page": "9e9d97a41eaf4e2b148b94233eef8a2c5309820a48401159784a4b41b9a5c5ca"
+      },
+      {
+        "tool": "update_sketch",
+        "exit": 0,
+        "ref": "sk_nig8de79sw",
+        "edits": 1
+      },
+      {
+        "tool": "export_model",
+        "exit": 0,
+        "ref": "sk_nig8de79sw",
+        "format": "html",
+        "observe": true,
+        "observation": {
+          "captured": true,
+          "sha256": "394407b5669e1b9b689225dfc98495448239d06734bf8c68435de24781205685",
+          "viewport": {
+            "width": 1280,
+            "height": 720,
+            "deviceScaleFactor": 0.75
+          },
+          "width": 960,
+          "height": 540
+        },
+        "image": "a970a9458927b22ffd1bce3bd2e78a490b0ffbfabb8bdadb68d3695ab6f94eb5",
+        "page": "394407b5669e1b9b689225dfc98495448239d06734bf8c68435de24781205685"
+      }
+    ],
+    "replay": {
+      "3": {
+        "ref": "sk_nig8de79sw",
+        "kind": "greybox",
+        "page": "9e9d97a41eaf4e2b148b94233eef8a2c5309820a48401159784a4b41b9a5c5ca",
+        "image": "76a9db294c19aef43ac8bc092a8fbc6ef9053f8e5c78002f7cc62ce39a3bb8f5",
+        "size": 1391925,
+        "errors": [],
+        "network": [],
+        "differentOnReopen": 0
+      },
+      "5": {
+        "ref": "sk_nig8de79sw",
+        "kind": "greybox",
+        "page": "394407b5669e1b9b689225dfc98495448239d06734bf8c68435de24781205685",
+        "image": "a970a9458927b22ffd1bce3bd2e78a490b0ffbfabb8bdadb68d3695ab6f94eb5",
+        "size": 1400567,
+        "errors": [],
+        "network": [],
+        "differentOnReopen": 0,
+        "differentFromPrevious": 96043
+      }
+    },
+    "brief": "harbour",
+    "surface": "MCP",
+    "candidate": "revised"
+  },
+  "5": {
+    "instructions": "bd19871a6f6b88b7a91e814b9219ec03165724fd0d734ac9b641ea4dc2fe4ca8",
+    "calls": [
+      {
+        "tool": "help create_sketch",
+        "exit": 0
+      },
+      {
+        "tool": "create_sketch",
+        "exit": 0,
+        "kind": "greybox",
+        "ref": "sk_uhiwr8yq86"
+      },
+      {
+        "tool": "export_model",
+        "exit": 0,
+        "ref": "sk_uhiwr8yq86",
+        "format": "html",
+        "observe": true,
+        "observation": {
+          "captured": true,
+          "sha256": "2650d4d58809bbbe8bd166ffeb7d488bcf3557f67eb156fe893d701299efe31b",
+          "viewport": {
+            "width": 1280,
+            "height": 720,
+            "deviceScaleFactor": 0.75
+          },
+          "width": 960,
+          "height": 540
+        },
+        "image": "c8d42e76e64341cadcd2579933d5aaeb434ee011bd07d0d15902d56961a4ccae",
+        "page": "2650d4d58809bbbe8bd166ffeb7d488bcf3557f67eb156fe893d701299efe31b"
+      },
+      {
+        "tool": "script recipes",
+        "exit": 0,
+        "ref": "sk_uhiwr8yq86"
+      },
+      {
+        "tool": "update_sketch",
+        "exit": 0,
+        "ref": "sk_uhiwr8yq86",
+        "edits": 1
+      },
+      {
+        "tool": "export_model",
+        "exit": 0,
+        "ref": "sk_uhiwr8yq86",
+        "format": "html",
+        "observe": true,
+        "observation": {
+          "captured": true,
+          "sha256": "1de555a02652ca33d0347ad49f6f2bff62ce04103fde46a46365e3d13986ae40",
+          "viewport": {
+            "width": 1280,
+            "height": 720,
+            "deviceScaleFactor": 0.75
+          },
+          "width": 960,
+          "height": 540
+        },
+        "image": "062bb38ee8808735cf69088f88d0e4117aad895d90b46c02e5bdffbfac3fe4bd",
+        "page": "1de555a02652ca33d0347ad49f6f2bff62ce04103fde46a46365e3d13986ae40"
+      }
+    ],
+    "replay": {
+      "3": {
+        "ref": "sk_uhiwr8yq86",
+        "kind": "greybox",
+        "page": "2650d4d58809bbbe8bd166ffeb7d488bcf3557f67eb156fe893d701299efe31b",
+        "image": "c8d42e76e64341cadcd2579933d5aaeb434ee011bd07d0d15902d56961a4ccae",
+        "size": 1417565,
+        "errors": [],
+        "network": [],
+        "differentOnReopen": 0
+      },
+      "6": {
+        "ref": "sk_uhiwr8yq86",
+        "kind": "greybox",
+        "page": "1de555a02652ca33d0347ad49f6f2bff62ce04103fde46a46365e3d13986ae40",
+        "image": "062bb38ee8808735cf69088f88d0e4117aad895d90b46c02e5bdffbfac3fe4bd",
+        "size": 1462737,
+        "errors": [],
+        "network": [],
+        "differentOnReopen": 0,
+        "differentFromPrevious": 110874
+      }
+    },
+    "brief": "harbour",
+    "surface": "CLI",
+    "candidate": "revised"
+  },
+  "6": {
+    "instructions": "762902d56793c036bd7d7a3b8969e188c845ecac01c15602d5218d3ac31fd0bf",
+    "calls": [
+      {
+        "tool": "pack_diagram",
+        "exit": 0
+      },
+      {
+        "tool": "get_sketch_vocab",
+        "exit": 1,
+        "error": "get_sketch_vocab: unknown card 'greybox'. Known: arabesque, architectural-construction, architectural-glyph-la"
+      },
+      {
+        "tool": "create_sketch",
+        "exit": 0,
+        "kind": "greybox",
+        "ref": "sk_s2k75mtozc"
+      },
+      {
+        "tool": "export_model",
+        "exit": 0,
+        "ref": "sk_s2k75mtozc",
+        "format": "html",
+        "observe": true,
+        "observation": {
+          "captured": true,
+          "sha256": "9cf8042d4b7c0ced6a1ed827a11e0736bc92309db36cc499edc9d3b7cdba087f",
+          "viewport": {
+            "width": 1280,
+            "height": 720,
+            "deviceScaleFactor": 0.75
+          },
+          "width": 960,
+          "height": 540
+        },
+        "image": "77321ecbb7ffe712904fcc688f93b1c8b85c021fbc4baed89bed760770903006",
+        "page": "9cf8042d4b7c0ced6a1ed827a11e0736bc92309db36cc499edc9d3b7cdba087f"
+      },
+      {
+        "tool": "update_sketch",
+        "exit": 0,
+        "ref": "sk_s2k75mtozc",
+        "edits": 1
+      },
+      {
+        "tool": "export_model",
+        "exit": 0,
+        "ref": "sk_s2k75mtozc",
+        "format": "html",
+        "observe": true,
+        "observation": {
+          "captured": true,
+          "sha256": "011178860e0124baecb57b68318a631dd1a6ecd4dae13c304cd92de266b0d0a4",
+          "viewport": {
+            "width": 1280,
+            "height": 720,
+            "deviceScaleFactor": 0.75
+          },
+          "width": 960,
+          "height": 540
+        },
+        "image": "559780372247f52a841ac773a09ca04ccf5e65ffc130ae4ce0ac555b894ceab8",
+        "page": "011178860e0124baecb57b68318a631dd1a6ecd4dae13c304cd92de266b0d0a4"
+      }
+    ],
+    "replay": {
+      "4": {
+        "ref": "sk_s2k75mtozc",
+        "kind": "greybox",
+        "page": "9cf8042d4b7c0ced6a1ed827a11e0736bc92309db36cc499edc9d3b7cdba087f",
+        "image": "77321ecbb7ffe712904fcc688f93b1c8b85c021fbc4baed89bed760770903006",
+        "size": 1483098,
+        "errors": [],
+        "network": [],
+        "differentOnReopen": 0
+      },
+      "6": {
+        "ref": "sk_s2k75mtozc",
+        "kind": "greybox",
+        "page": "011178860e0124baecb57b68318a631dd1a6ecd4dae13c304cd92de266b0d0a4",
+        "image": "559780372247f52a841ac773a09ca04ccf5e65ffc130ae4ce0ac555b894ceab8",
+        "size": 1475415,
+        "errors": [],
+        "network": [],
+        "differentOnReopen": 0,
+        "differentFromPrevious": 185875
+      }
+    },
+    "brief": "courtyard",
+    "surface": "MCP",
+    "candidate": "revised"
+  },
+  "7": {
+    "instructions": "bd19871a6f6b88b7a91e814b9219ec03165724fd0d734ac9b641ea4dc2fe4ca8",
+    "calls": [
+      {
+        "tool": "help create_sketch",
+        "exit": 0
+      },
+      {
+        "tool": "create_sketch",
+        "exit": 0,
+        "kind": "greybox",
+        "ref": "sk_0mteckq7yl"
+      },
+      {
+        "tool": "export_model",
+        "exit": 0,
+        "ref": "sk_0mteckq7yl",
+        "format": "html",
+        "observe": true,
+        "observation": {
+          "captured": true,
+          "sha256": "d8102b4bdb730089c66998e03a162237458acd65ae5555c266f74088527ae215",
+          "viewport": {
+            "width": 1280,
+            "height": 720,
+            "deviceScaleFactor": 0.75
+          },
+          "width": 960,
+          "height": 540
+        },
+        "image": "4f2e28fd56c128df2c85bd54ed90a863d7e28f3c646d831b8250b8e28ace21d8",
+        "page": "d8102b4bdb730089c66998e03a162237458acd65ae5555c266f74088527ae215"
+      },
+      {
+        "tool": "script recipes",
+        "exit": 0,
+        "ref": "sk_0mteckq7yl"
+      },
+      {
+        "tool": "update_sketch",
+        "exit": 0,
+        "ref": "sk_0mteckq7yl",
+        "edits": 1
+      },
+      {
+        "tool": "export_model",
+        "exit": 0,
+        "ref": "sk_0mteckq7yl",
+        "format": "html",
+        "observe": true,
+        "observation": {
+          "captured": false,
+          "sha256": "5dbcc6eefbe861feecc3044788b414d3a2d86e3805eaf1603eefdf31cc63bcd7",
+          "viewport": {
+            "width": 1280,
+            "height": 720,
+            "deviceScaleFactor": 0.75
+          },
+          "reason": "Page crashed!",
+          "next": "Opening view unverified. Open the exported page locally or retry with compatible local Chromium."
+        },
+        "page": "5dbcc6eefbe861feecc3044788b414d3a2d86e3805eaf1603eefdf31cc63bcd7"
+      }
+    ],
+    "replay": {
+      "3": {
+        "ref": "sk_0mteckq7yl",
+        "kind": "greybox",
+        "page": "d8102b4bdb730089c66998e03a162237458acd65ae5555c266f74088527ae215",
+        "image": "4f2e28fd56c128df2c85bd54ed90a863d7e28f3c646d831b8250b8e28ace21d8",
+        "size": 1444708,
+        "errors": [],
+        "network": [],
+        "differentOnReopen": 0
+      }
+    },
+    "brief": "courtyard",
+    "surface": "CLI",
+    "candidate": "revised",
+    "operatorAfterVisit": {
+      "captured": true,
+      "sha256": "5dbcc6eefbe861feecc3044788b414d3a2d86e3805eaf1603eefdf31cc63bcd7",
+      "viewport": {
+        "width": 1280,
+        "height": 720,
+        "deviceScaleFactor": 0.75
+      },
+      "width": 960,
+      "height": 540,
+      "image": "bb1a2719fd00cdb99b3f3cbe0caa13ea519ab16a05bcb2f044df3527411ba361",
+      "call": 6,
+      "differentFromFirst": 28426
+    }
+  }
+}

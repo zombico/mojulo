@@ -1167,12 +1167,21 @@ export function recipeVersions(sketch) {
 }
 
 export async function exportModelHandler(input, context = {}) {
-  const result = await exportModel(input, context);
+  if (input?.observe !== undefined && typeof input.observe !== 'boolean') throw new Error('observe must be a boolean');
+  if (input?.observe && (!['html', 'webgpu'].includes(input.format) || input.cdn || 'engine' in input))
+    throw new Error('observe requires standalone html or webgpu without CDN or engine options');
+  let page;
+  const result = await exportModel(input, context, input?.observe ? bytes => { page = bytes; } : undefined);
   if (!result || typeof result !== 'object' || result.ok !== true || typeof input?.ref !== 'string') return result;
-  return { ...result, versions: recipeVersions(SketchRepository.getByRef(input.ref)) };
+  const sketch = SketchRepository.getByRef(input.ref);
+  const receipt = { ...result, versions: recipeVersions(sketch) };
+  if (!input.observe) return receipt;
+  if (sketch?.manifest?.kind === 'geocube' && sketch.manifest.brief) receipt.brief = sketch.manifest.brief;
+  const { withObservation } = await import('./visual-observation.js');
+  return withObservation(receipt, page);
 }
 
-async function exportModel(input, context = {}) {
+async function exportModel(input, context = {}, collectPage) {
   if (!input || typeof input !== 'object') {
     throw new Error('export_model requires { ref }');
   }
@@ -1207,6 +1216,7 @@ async function exportModel(input, context = {}) {
     const { html, sand } = fitted
       ? await (await import('../../graph/face-acting/sand/export.js')).exportFitted(sketch.manifest, input.sand, id => SketchRepository.getByRef(id)?.manifest)
       : sandPage(sketch.manifest, input.sand);
+    collectPage?.(html);
     const bytes = Buffer.byteLength(html);
     const result = { ok: true, eligible: true, ref, kind: sketch.manifest.kind, format, bytes, sand };
     if (write) {
@@ -1230,6 +1240,7 @@ async function exportModel(input, context = {}) {
     if (!sketch?.manifest) throw new Error('A saved scene recipe is required for WebGPU export');
     const { webgpuPage } = await import('../../graph/scene/webgpu-page.js');
     const { bytes, kind, stats } = await webgpuPage(sketch);
+    collectPage?.(bytes);
     const result = { ok: true, ref, kind, format, bytes: bytes.length, stats };
     if (write) {
       const dir = outcomeDirFor(ref), name = 'world.webgpu.html', file = path.join(dir, name);
@@ -1779,6 +1790,7 @@ async function exportModel(input, context = {}) {
         + 'or set MOJULO_DATA_DIR (or MOJULO_OUTCOMES_DIR) so exports land under your mojulo home.';
     }
   }
+  if (isHtml) collectPage?.(exported.bytes);
   // the measure the session already read is named, not repeated (the README carries it whole)
   if (printSeen) result.print_measure = { same_as: { tool: printSeen.tool, at: printSeen.at } };
   // The world contract (world-contract-tiers W1): a walkable world's export echoes the tier its
