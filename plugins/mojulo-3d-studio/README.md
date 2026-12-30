@@ -1,36 +1,25 @@
-# Mojulo 3D Studio
+# Mojulo 3D Studio · 4.0 RC for Claude
 
-Turn Claude into a 3D creative studio: 3D objects, characters, environments, interactive worlds and even playable
-games, made by asking and kept on your machine. Play them in the browser or on your desktop, print them as STL or
-3MF, or open them in Godot, Unity, Unreal or Blender. No account, no external telemetry.
+This is a skills-only evaluation package for a terminal-enabled host. It retains the existing plugin identity. Use a separate test session with the production copy disabled. There is no installation step for the agent and no MCP dependency.
 
-## How it runs
+## Creator setup
 
-This plugin is skills only. When you ask for something, Claude runs mojulo, an open-source command-line tool you
-set up once on your computer (version 3.3.0 or later; the README at the top of this repository says how), and
-asks you before each command. Your work is kept in `~/.mojulo/` on your computer. It needs Claude Code (or a
-Cowork session); in a chat with no terminal, Claude will tell you it cannot run.
+Use the matching [F06B kit](https://github.com/zombico/mojulo/tree/5551997ba1e06695fc2b4670eaec024ed29cc924/research/1228f/last-mile) supplied separately. Verify `Mojulo-4.0.0-rc.3.f06b.1.zip` against SHA-256 `276f8612f40afc4b1862ff2bf74d2c2627f1605686c32ef7cf045ec7e6d1f295` and extract it into a fresh directory. Use Node 24, npm and Python 3.12. In the extracted kit directory on Linux x64 with glibc run `node install.mjs` once. On other supported POSIX systems the kit's documented `node install.mjs --registry` option needs npm access for dependencies. Only the offline Linux path was checked locally.
 
-Start by asking for a character, a game, an object, a 3D exhibit, or a home or a room.
+In the kit directory, prepare the shell that launches the test session.
 
-## What it sends
+```bash
+unset SQLITE_PATH MOJULO_DATA_DIR
+export PATH="$PWD/studio/node_modules/.bin:$PATH"
+export MOJULO_HOME="$PWD/my-rc-work"
+export MOJULO_HOST=claude-code
+mojulo --version
+mojulo-world --version
+mojulo orient
+```
 
-Nothing is sent to the maintainer, to any analytics service or to any LLM provider, and there is no account.
-What you ask goes through Claude as any request does; mojulo itself runs on your computer. Setting it up fetches
-its published package once; after that it reaches the network only when you ask for something that needs it: an
-update check, the dashboard, or the search runtime. The README at the top of this repository lists each one and
-where it goes.
+Both versions must be `4.0.0-rc.3.f06b.1`. Use the same exports when returning to the project. Normal CLI installations and the default home remain separate. The CLI runs on the creator's computer. Keep private saves and logs in the test home. Check network requirements before requesting optional downloads.
 
-Your recipes, renders and exports, and a log of each command (its name and timing, never its arguments), stay in
-`~/.mojulo/` on your computer. Renders use the browser you already have, and MP4s your ffmpeg; mojulo fetches
-neither.
+## Test and continue
 
-## Mojulo as tools
-
-Mojulo's other plugin, `mojulo`, gives Claude the same studio as tools, with no command per step and a
-dashboard to see your work. The mojulo repository's README says how to add it. Both keep your work in the same
-place, `~/.mojulo/`.
-
-## More
-
-Source, license (Apache-2.0) and the full guide: the mojulo repository on GitHub, by Franz Ombico.
+Ask for a walkable courtyard, a lamp and three steps. In another session move the lamp while keeping the steps visible. Inspect the same recipe ref before and after. Check the actual exported file. For a named playable save, export its current progress as HTML and verify it in a new home. Record the host, plugin and CLI versions separately.

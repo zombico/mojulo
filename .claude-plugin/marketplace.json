@@ -1,6 +1,6 @@
 {
   "name": "mojulo-3d-studio",
-  "description": "Mojulo 3D Studio, published by Mojulo (mojulo.ai): skills that run mojulo, a 3D creative studio, from your terminal.",
+  "description": "Local evaluation of Mojulo 4.0 for Claude Code. Requires the F06B kit.",
   "owner": {
     "name": "Franz Ombico",
     "url": "https://mojulo.ai"
@@ -9,7 +9,7 @@
     {
       "name": "mojulo-3d-studio",
       "source": "./plugins/mojulo-3d-studio",
-      "description": "Turn Claude into a 3D creative studio: 3D objects, characters, environments, interactive worlds and even playable games, made by asking and kept on your machine. Play them in the browser or on your desktop, print them as STL/3MF, or open them in Godot, Unity, Unreal or Blender. No account, no external telemetry.",
+      "description": "Evaluate Mojulo 4.0 locally in Claude Code. Create a walkable courtyard, move a lamp while preserving the steps, then export the changed world. Requires the matching F06B CLI and a separate test home.",
       "author": {
         "name": "Franz Ombico",
         "url": "https://mojulo.ai"
