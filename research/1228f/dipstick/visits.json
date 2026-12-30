@@ -1,0 +1,499 @@
+{
+  "model": "gpt-6.2-sol",
+  "effort": "medium",
+  "orientationSha256": "1f1ca63f47664014b7fc1cfa11bc9c9c552504b69102922548c844ebaba5ad2c",
+  "visits": [
+    {
+      "slot": 1,
+      "request": "Make me a little walkable pottery workshop with a blue workbench, a kiln and a window. Give me something I can open offline.",
+      "calls": [
+        {
+          "argv": [
+            "mojulo",
+            "help",
+            "create_sketch"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "pack_diagram",
+            "create_sketch",
+            "--json",
+            "{\"title\":\"The Clay Room\",\"ref\":\"clay-room-workshop\",\"manifest\":{\"kind\":\"greybox\",\"walk\":true,\"blocks\":[{\"at\":[0,0,-0.18],\"size\":[7.6,6.4,0.18],\"tone\":\"floor\",\"paint\":\"#BD9671\"},{\"at\":[-3.7,0,0],\"size\":[0.2,6.4,3],\"tone\":\"wall\",\"paint\":\"#E7DAC0\"},{\"at\":[3.7,0,0],\"size\":[0.2,6.4,3],\"tone\":\"wall\",\"paint\":\"#E7DAC0\"},{\"at\":[-2.45,-3.1,0],\"size\":[2.5,0.2,3],\"tone\":\"wall\",\"paint\":\"#D6C4A7\"},{\"at\":[2.45,-3.1,0],\"size\":[2.5,0.2,3],\"tone\":\"wall\",\"paint\":\"#D6C4A7\"},{\"at\":[0,-3.1,2.45],\"size\":[2.4,0.2,0.55],\"tone\":\"wall\",\"paint\":\"#D6C4A7\"},{\"at\":[-2.45,3.1,0],\"size\":[2.5,0.2,3],\"tone\":\"wall\",\"paint\":\"#E7DAC0\"},{\"at\":[2.45,3.1,0],\"size\":[2.5,0.2,3],\"tone\":\"wall\",\"paint\":\"#E7DAC0\"},{\"at\":[0,3.1,0],\"size\":[2.4,0.2,1.12],\"tone\":\"wall\",\"paint\":\"#E7DAC0\"},{\"at\":[0,3.1,2.31],\"size\":[2.4,0.2,0.69],\"tone\":\"wall\",\"paint\":\"#E7DAC0\"},{\"at\":[0,3.02,1.1],\"size\":[2.55,0.4,0.12],\"tone\":\"edge\",\"paint\":\"#755741\"},{\"at\":[0,3.08,2.23],\"size\":[2.48,0.28,0.08],\"tone\":\"edge\",\"paint\":\"#755741\"},{\"at\":[-1.17,3.08,1.2],\"size\":[0.08,0.28,1.03],\"tone\":\"edge\",\"paint\":\"#755741\"},{\"at\":[1.17,3.08,1.2],\"size\":[0.08,0.28,1.03],\"tone\":\"edge\",\"paint\":\"#755741\"},{\"at\":[0,3.08,1.2],\"size\":[0.07,0.19,1.03],\"tone\":\"edge\",\"paint\":\"#755741\"},{\"at\":[0,3.08,1.69],\"size\":[2.34,0.19,0.07],\"tone\":\"edge\",\"paint\":\"#755741\"},{\"at\":[-2.8,0.28,0.88],\"size\":[1.13,2.65,0.14],\"tone\":\"prop\",\"paint\":\"#2C70AA\"},{\"at\":[-3.22,-0.84,0],\"size\":[0.15,0.15,0.88],\"tone\":\"prop\",\"paint\":\"#25517F\"},{\"at\":[-2.38,-0.84,0],\"size\":[0.15,0.15,0.88],\"tone\":\"prop\",\"paint\":\"#25517F\"},{\"at\":[-3.22,1.4,0],\"size\":[0.15,0.15,0.88],\"tone\":\"prop\",\"paint\":\"#25517F\"},{\"at\":[-2.38,1.4,0],\"size\":[0.15,0.15,0.88],\"tone\":\"prop\",\"paint\":\"#25517F\"},{\"at\":[-2.8,0.28,0.24],\"size\":[0.88,2.42,0.07],\"tone\":\"prop\",\"paint\":\"#25517F\"},{\"at\":[-2.74,-0.47,1.02],\"size\":[0.71,0.76,0.035],\"tone\":\"prop\",\"paint\":\"#D6B58E\"},{\"at\":[-2.74,-0.47,1.055],\"size\":[0.27,0.29,0.1],\"tone\":\"prop\",\"paint\":\"#BC694F\"},{\"at\":[-2.74,-0.47,1.155],\"size\":[0.36,0.36,0.085],\"tone\":\"prop\",\"paint\":\"#BC694F\"},{\"at\":[-2.74,-0.47,1.24],\"size\":[0.32,0.32,0.15],\"tone\":\"prop\",\"paint\":\"#BC694F\"},{\"at\":[-2.74,-0.47,1.39],\"size\":[0.31,0.31,0.045],\"tone\":\"prop\",\"paint\":\"#AA4F39\"},{\"at\":[-2.72,0.39,1.02],\"size\":[0.41,0.41,0.09],\"tone\":\"prop\",\"paint\":\"#E7B98E\"},{\"at\":[-2.72,0.39,1.11],\"size\":[0.53,0.53,0.08],\"tone\":\"prop\",\"paint\":\"#CF9370\"},{\"at\":[-2.72,0.39,1.19],\"size\":[0.42,0.42,0.025],\"tone\":\"prop\",\"paint\":\"#A96752\"},{\"at\":[-2.72,1.02,1.02],\"size\":[0.3,0.4,0.045],\"tone\":\"prop\",\"paint\":\"#E6D5AC\"},{\"at\":[2.37,1.72,0],\"size\":[1.88,1.85,0.15],\"tone\":\"prop\",\"paint\":\"#A9795E\"},{\"at\":[2.37,1.78,0.15],\"size\":[1.45,1.39,1.55],\"tone\":\"prop\",\"paint\":\"#62615F\"},{\"at\":[2.37,1.78,1.7],\"size\":[1.55,1.48,0.15],\"tone\":\"prop\",\"paint\":\"#454847\"},{\"at\":[2.53,2.08,1.85],\"size\":[0.36,0.36,1.1],\"tone\":\"prop\",\"paint\":\"#514E4B\"},{\"at\":[2.37,1.054,0.48],\"size\":[1.15,0.12,0.91],\"tone\":\"prop\",\"paint\":\"#B27856\"},{\"at\":[2.37,0.98,0.57],\"size\":[0.95,0.07,0.72],\"tone\":\"prop\",\"paint\":\"#303131\"},{\"at\":[2.37,0.93,1.04],\"size\":[0.37,0.065,0.05],\"tone\":\"prop\",\"paint\":\"#A6A6A0\"},{\"at\":[2.37,1.03,1.50],\"size\":[0.37,0.08,0.12],\"tone\":\"prop\",\"paint\":\"#282B2A\"},{\"at\":[2.37,0.98,1.53],\"size\":[0.13,0.025,0.045],\"tone\":\"prop\",\"paint\":\"#F08B42\"},{\"at\":[-1.22,2.5,0],\"size\":[0.55,0.54,0.45],\"tone\":\"prop\",\"paint\":\"#9C6B46\"},{\"at\":[-1.22,2.5,0.45],\"size\":[0.67,0.63,0.08],\"tone\":\"prop\",\"paint\":\"#6F4F3D\"}]}}"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "pack_world",
+            "export_model",
+            "--json",
+            "{\"ref\":\"clay-room-workshop\",\"format\":\"html\"}"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "script",
+            "recipes",
+            "--show",
+            "clay-room-workshop"
+          ],
+          "exit": 0
+        }
+      ],
+      "changedExisting": [],
+      "ref": "clay-room-workshop",
+      "output": "world.html",
+      "bytes": 1139601,
+      "sha256": "be5756673dacca34285dea52c63a61c9b00d2dbdaff8e4c24bf2a5f14b130d06",
+      "browser": {
+        "overview": "6e69813a85cc6082659cdd4ed0dd08bf768367e615d746909c2ff0e36c95efd5",
+        "entry": "1f4b6aad6468015523ec822ad041f3b7d0a7844be5d084caca241d9b26386ecc",
+        "idle": "1f4b6aad6468015523ec822ad041f3b7d0a7844be5d084caca241d9b26386ecc",
+        "move": "cfea097efbc6466f2a6bdfd52e66635009ec54e6c476b679cbede1b4e42f4be7",
+        "errors": []
+      }
+    },
+    {
+      "slot": 2,
+      "request": "Make me a 100 × 60 × 20 mm open-top parts tray with 3 mm walls and base. Give me an STL and keep it editable.",
+      "calls": [
+        {
+          "argv": [
+            "mojulo",
+            "help",
+            "mint_solid"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "pack_object",
+            "get_solid_vocab",
+            "--json",
+            "{\"id\":\"scad\"}"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "pack_object",
+            "mint_solid",
+            "--json",
+            "{\"kind\":\"scad\",\"title\":\"100 × 60 × 20 mm Parts Tray\",\"spec\":{\"units\":\"mm\",\"ask\":\"fit\",\"source\":\"// Open-top parts tray. Dimensions in millimetres.\\nlength = 100;\\nwidth = 60;\\nheight = 20;\\nwall = 3;\\nbase = 3;\\n\\ndifference() {\\n    cube([length, width, height]);\\n    translate([wall, wall, base])\\n        cube([length - 2 * wall, width - 2 * wall, height - base + 1]);\\n}\\n\"}}"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "pack_world",
+            "export_model",
+            "--json",
+            "{\"ref\":\"sk_f7p63ah8wm\",\"format\":\"stl\"}"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "pack_world",
+            "export_model",
+            "--json",
+            "{\"ref\":\"sk_f7p63ah8wm\",\"format\":\"scad\"}"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "script",
+            "recipes",
+            "--show",
+            "sk_f7p63ah8wm"
+          ],
+          "exit": 0
+        }
+      ],
+      "changedExisting": [],
+      "ref": "sk_f7p63ah8wm",
+      "output": "model.stl",
+      "bytes": 1484,
+      "sha256": "a0418ebb3022aa65c1b21626f9c9cbc8655110af08209174d25b15818dbb5f3e",
+      "mm": [
+        100,
+        60,
+        20
+      ],
+      "wallAndBase": 3,
+      "pairedEdges": 42,
+      "triangles": 28
+    },
+    {
+      "slot": 3,
+      "request": "Make a clear 2D bar chart of three workshop counts, North 8, South 5, East 12. Give me an SVG file and keep the chart editable.",
+      "calls": [
+        {
+          "argv": [
+            "mojulo",
+            "help",
+            "create_sketch"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "help",
+            "mint_diagram"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "pack_diagram",
+            "get_sketch_vocab",
+            "--json",
+            "{\"id\":\"mark-primitives\"}"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "pack_diagram",
+            "mint_diagram",
+            "--json",
+            "{\"title\":\"Workshop counts\",\"manifest\":{\"title\":\"Workshop counts\",\"viewBox\":{\"width\":620,\"height\":316},\"marks\":[{\"kind\":\"rect\",\"x\":0,\"y\":0,\"w\":620,\"h\":316,\"fill\":\"#F8FAFC\",\"role\":\"background\"},{\"kind\":\"text\",\"x\":32,\"y\":48,\"value\":\"Workshop counts\",\"size\":28,\"weight\":700,\"color\":\"#12233B\",\"anchor\":\"start\"},{\"kind\":\"line\",\"x1\":130,\"y1\":76,\"x2\":130,\"y2\":244,\"stroke\":\"#8295AD\"},{\"kind\":\"line\",\"x1\":232,\"y1\":76,\"x2\":232,\"y2\":244,\"stroke\":\"#DAE3ED\"},{\"kind\":\"line\",\"x1\":334,\"y1\":76,\"x2\":334,\"y2\":244,\"stroke\":\"#DAE3ED\"},{\"kind\":\"line\",\"x1\":436,\"y1\":76,\"x2\":436,\"y2\":244,\"stroke\":\"#DAE3ED\"},{\"kind\":\"line\",\"x1\":538,\"y1\":76,\"x2\":538,\"y2\":244,\"stroke\":\"#DAE3ED\"},{\"kind\":\"rect\",\"x\":130,\"y\":94,\"w\":272,\"h\":32,\"fill\":\"#2362A2\",\"role\":\"north-bar\"},{\"kind\":\"text\",\"x\":112,\"y\":115,\"value\":\"North\",\"size\":16,\"weight\":600,\"color\":\"#213855\",\"anchor\":\"end\"},{\"kind\":\"text\",\"x\":414,\"y\":115,\"value\":\"8\",\"size\":16,\"weight\":700,\"color\":\"#12233B\",\"anchor\":\"start\"},{\"kind\":\"rect\",\"x\":130,\"y\":148,\"w\":170,\"h\":32,\"fill\":\"#2362A2\",\"role\":\"south-bar\"},{\"kind\":\"text\",\"x\":112,\"y\":169,\"value\":\"South\",\"size\":16,\"weight\":600,\"color\":\"#213855\",\"anchor\":\"end\"},{\"kind\":\"text\",\"x\":312,\"y\":169,\"value\":\"5\",\"size\":16,\"weight\":700,\"color\":\"#12233B\",\"anchor\":\"start\"},{\"kind\":\"rect\",\"x\":130,\"y\":202,\"w\":408,\"h\":32,\"fill\":\"#2362A2\",\"role\":\"east-bar\"},{\"kind\":\"text\",\"x\":112,\"y\":223,\"value\":\"East\",\"size\":16,\"weight\":600,\"color\":\"#213855\",\"anchor\":\"end\"},{\"kind\":\"text\",\"x\":550,\"y\":223,\"value\":\"12\",\"size\":16,\"weight\":700,\"color\":\"#12233B\",\"anchor\":\"start\"},{\"kind\":\"text\",\"x\":130,\"y\":265,\"value\":\"0\",\"size\":13,\"weight\":500,\"color\":\"#40546D\",\"anchor\":\"middle\"},{\"kind\":\"text\",\"x\":232,\"y\":265,\"value\":\"3\",\"size\":13,\"weight\":500,\"color\":\"#40546D\",\"anchor\":\"middle\"},{\"kind\":\"text\",\"x\":334,\"y\":265,\"value\":\"6\",\"size\":13,\"weight\":500,\"color\":\"#40546D\",\"anchor\":\"middle\"},{\"kind\":\"text\",\"x\":436,\"y\":265,\"value\":\"9\",\"size\":13,\"weight\":500,\"color\":\"#40546D\",\"anchor\":\"middle\"},{\"kind\":\"text\",\"x\":538,\"y\":265,\"value\":\"12\",\"size\":13,\"weight\":500,\"color\":\"#40546D\",\"anchor\":\"middle\"},{\"kind\":\"text\",\"x\":334,\"y\":292,\"value\":\"Workshops\",\"size\":14,\"weight\":600,\"color\":\"#40546D\",\"anchor\":\"middle\"}]}}"
+          ],
+          "exit": 1
+        },
+        {
+          "argv": [
+            "mojulo",
+            "call",
+            "mint_diagram",
+            "--json",
+            "{\"title\":\"Workshop counts\",\"manifest\":{\"title\":\"Workshop counts\",\"viewBox\":{\"width\":620,\"height\":316},\"marks\":[{\"kind\":\"rect\",\"x\":0,\"y\":0,\"w\":620,\"h\":316,\"fill\":\"#F8FAFC\",\"role\":\"background\"},{\"kind\":\"text\",\"x\":32,\"y\":48,\"value\":\"Workshop counts\",\"size\":28,\"weight\":700,\"color\":\"#12233B\",\"anchor\":\"start\"},{\"kind\":\"line\",\"x1\":130,\"y1\":76,\"x2\":130,\"y2\":244,\"stroke\":\"#8295AD\"},{\"kind\":\"line\",\"x1\":232,\"y1\":76,\"x2\":232,\"y2\":244,\"stroke\":\"#DAE3ED\"},{\"kind\":\"line\",\"x1\":334,\"y1\":76,\"x2\":334,\"y2\":244,\"stroke\":\"#DAE3ED\"},{\"kind\":\"line\",\"x1\":436,\"y1\":76,\"x2\":436,\"y2\":244,\"stroke\":\"#DAE3ED\"},{\"kind\":\"line\",\"x1\":538,\"y1\":76,\"x2\":538,\"y2\":244,\"stroke\":\"#DAE3ED\"},{\"kind\":\"rect\",\"x\":130,\"y\":94,\"w\":272,\"h\":32,\"fill\":\"#2362A2\",\"role\":\"north-bar\"},{\"kind\":\"text\",\"x\":112,\"y\":115,\"value\":\"North\",\"size\":16,\"weight\":600,\"color\":\"#213855\",\"anchor\":\"end\"},{\"kind\":\"text\",\"x\":414,\"y\":115,\"value\":\"8\",\"size\":16,\"weight\":700,\"color\":\"#12233B\",\"anchor\":\"start\"},{\"kind\":\"rect\",\"x\":130,\"y\":148,\"w\":170,\"h\":32,\"fill\":\"#2362A2\",\"role\":\"south-bar\"},{\"kind\":\"text\",\"x\":112,\"y\":169,\"value\":\"South\",\"size\":16,\"weight\":600,\"color\":\"#213855\",\"anchor\":\"end\"},{\"kind\":\"text\",\"x\":312,\"y\":169,\"value\":\"5\",\"size\":16,\"weight\":700,\"color\":\"#12233B\",\"anchor\":\"start\"},{\"kind\":\"rect\",\"x\":130,\"y\":202,\"w\":408,\"h\":32,\"fill\":\"#2362A2\",\"role\":\"east-bar\"},{\"kind\":\"text\",\"x\":112,\"y\":223,\"value\":\"East\",\"size\":16,\"weight\":600,\"color\":\"#213855\",\"anchor\":\"end\"},{\"kind\":\"text\",\"x\":550,\"y\":223,\"value\":\"12\",\"size\":16,\"weight\":700,\"color\":\"#12233B\",\"anchor\":\"start\"},{\"kind\":\"text\",\"x\":130,\"y\":265,\"value\":\"0\",\"size\":13,\"weight\":500,\"color\":\"#40546D\",\"anchor\":\"middle\"},{\"kind\":\"text\",\"x\":232,\"y\":265,\"value\":\"3\",\"size\":13,\"weight\":500,\"color\":\"#40546D\",\"anchor\":\"middle\"},{\"kind\":\"text\",\"x\":334,\"y\":265,\"value\":\"6\",\"size\":13,\"weight\":500,\"color\":\"#40546D\",\"anchor\":\"middle\"},{\"kind\":\"text\",\"x\":436,\"y\":265,\"value\":\"9\",\"size\":13,\"weight\":500,\"color\":\"#40546D\",\"anchor\":\"middle\"},{\"kind\":\"text\",\"x\":538,\"y\":265,\"value\":\"12\",\"size\":13,\"weight\":500,\"color\":\"#40546D\",\"anchor\":\"middle\"},{\"kind\":\"text\",\"x\":334,\"y\":292,\"value\":\"Workshops\",\"size\":14,\"weight\":600,\"color\":\"#40546D\",\"anchor\":\"middle\"}]}}"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "call",
+            "export_model",
+            "--json",
+            "{\"ref\":\"sk_vzlone094j\",\"format\":\"svg\"}"
+          ],
+          "exit": 0
+        }
+      ],
+      "changedExisting": [],
+      "ref": "sk_vzlone094j",
+      "output": "diagram.svg",
+      "bytes": 5136,
+      "sha256": "230f8dcfc0c65959a5d83cdfb34e28b7d08b5cc14c218bc11d6aeb27db844f69",
+      "barWidths": [
+        272,
+        170,
+        408
+      ]
+    },
+    {
+      "slot": 4,
+      "request": "In my existing pottery workshop, move the workbench closer to the window, but keep the path to the kiln clear. Give me the revised offline HTML and keep it editable.",
+      "calls": [
+        {
+          "argv": [
+            "mojulo",
+            "script",
+            "recipes",
+            "--list"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "script",
+            "recipes",
+            "--show",
+            "slip_cobalt"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "help",
+            "update_sketch"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "pack_diagram",
+            "update_sketch",
+            "--json",
+            "{\"ref\":\"slip_cobalt\",\"patch\":[{\"op\":\"set\",\"path\":\"/blocks/15/at\",\"value\":[-0.65,2.31,0.81]},{\"op\":\"set\",\"path\":\"/blocks/16/at\",\"value\":[-1.8,1.93,0]},{\"op\":\"set\",\"path\":\"/blocks/17/at\",\"value\":[0.5,1.93,0]},{\"op\":\"set\",\"path\":\"/blocks/18/at\",\"value\":[-1.8,2.69,0]},{\"op\":\"set\",\"path\":\"/blocks/19/at\",\"value\":[0.5,2.69,0]},{\"op\":\"set\",\"path\":\"/blocks/20/at\",\"value\":[-0.65,2.31,0.21]},{\"op\":\"set\",\"path\":\"/blocks/21/at\",\"value\":[-0.65,1.94,0.63]},{\"op\":\"set\",\"path\":\"/blocks/22/at\",\"value\":[-0.7,2.33,0.94]},{\"op\":\"set\",\"path\":\"/blocks/23/at\",\"value\":[-0.7,2.33,0.995]},{\"op\":\"set\",\"path\":\"/blocks/24/at\",\"value\":[-0.7,2.33,1.065]},{\"op\":\"set\",\"path\":\"/blocks/25/at\",\"value\":[-0.7,2.33,1.255]},{\"op\":\"set\",\"path\":\"/blocks/26/at\",\"value\":[-0.7,2.33,1.365]},{\"op\":\"set\",\"path\":\"/blocks/27/at\",\"value\":[-0.7,2.33,1.41]},{\"op\":\"set\",\"path\":\"/blocks/28/at\",\"value\":[-1.53,2.44,0.94]},{\"op\":\"set\",\"path\":\"/blocks/29/at\",\"value\":[-1.5,2.45,1.23]},{\"op\":\"set\",\"path\":\"/blocks/30/at\",\"value\":[-1.57,2.4,1.23]}],\"readout\":\"changed\"}"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "call",
+            "export_model",
+            "--json",
+            "{\"ref\":\"slip_cobalt\",\"format\":\"html\"}"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "script",
+            "recipes",
+            "--show",
+            "slip_cobalt"
+          ],
+          "exit": 0
+        }
+      ],
+      "changedExisting": [
+        "slip_cobalt"
+      ],
+      "ref": "slip_cobalt",
+      "output": "world.html",
+      "bytes": 1156845,
+      "sha256": "33b3de20c920bc131fd0e8bfdb5f46620d78e9b3690439b75535dea628fbf8ed"
+    },
+    {
+      "slot": 5,
+      "request": "Make my existing parts tray 10 mm longer. Keep the width, height, walls and base as they were. Give me the updated STL and keep it editable.",
+      "calls": [
+        {
+          "argv": [
+            "mojulo",
+            "script",
+            "recipes",
+            "--list"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "script",
+            "recipes",
+            "--show",
+            "parts-tray"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "help",
+            "update_sketch"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "pack_diagram",
+            "update_sketch",
+            "--json",
+            "{\"ref\":\"parts-tray\",\"patch\":[{\"op\":\"set\",\"path\":\"/source\",\"value\":\"// Open-top parts tray. Outside dimensions in millimetres.\\nlength = 110;\\nwidth = 60;\\nheight = 20;\\nwall = 3;\\nbase = 3;\\n\\nassert(wall > 0 && 2*wall < min(length,width));\\nassert(base > 0 && base < height);\\n\\ndifference() {\\n    cube([length, width, height]);\\n    translate([wall, wall, base])\\n        cube([length - 2*wall, width - 2*wall, height - base + 1]);\\n}\\n\"}],\"readout\":\"summary\",\"note\":\"Increase outside length from 100 mm to 110 mm.\"}"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "pack_world",
+            "export_model",
+            "--json",
+            "{\"ref\":\"parts-tray\",\"format\":\"stl\"}"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "script",
+            "recipes",
+            "--show",
+            "parts-tray"
+          ],
+          "exit": 0
+        }
+      ],
+      "changedExisting": [
+        "parts-tray"
+      ],
+      "ref": "parts-tray",
+      "output": "model.stl",
+      "bytes": 1484,
+      "sha256": "5a3c051eedd97ac91694cb676cca93d229e2b6fcd235987791001aa6496794b7",
+      "mm": [
+        110,
+        60,
+        20
+      ],
+      "wallAndBase": 3,
+      "pairedEdges": 42,
+      "triangles": 28
+    },
+    {
+      "slot": 6,
+      "request": "South is now 7 on my existing workshop count chart. Keep the scale, styling and other counts unchanged. Give me the updated SVG and keep it editable.",
+      "calls": [
+        {
+          "argv": [
+            "mojulo",
+            "script",
+            "recipes",
+            "--list"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "script",
+            "recipes",
+            "--show",
+            "workshops_by_region"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "help",
+            "update_sketch"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "pack_diagram",
+            "update_sketch",
+            "--json",
+            "{\"ref\":\"workshops_by_region\",\"patch\":[{\"op\":\"set\",\"path\":\"/marks/16/w\",\"value\":294},{\"op\":\"set\",\"path\":\"/marks/17/x\",\"value\":452},{\"op\":\"set\",\"path\":\"/marks/17/value\",\"value\":\"7\"}],\"readout\":\"changed\"}"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "pack_world",
+            "export_model",
+            "--json",
+            "{\"ref\":\"workshops_by_region\",\"format\":\"svg\"}"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "script",
+            "recipes",
+            "--show",
+            "workshops_by_region"
+          ],
+          "exit": 0
+        }
+      ],
+      "changedExisting": [
+        "workshops_by_region"
+      ],
+      "ref": "workshops_by_region",
+      "output": "diagram.svg",
+      "bytes": 4921,
+      "sha256": "074fb4086b9da1f0b03cefe265733df3bae5db5d8434b2ab61dea56b0a316435",
+      "barWidths": [
+        336,
+        294,
+        504
+      ]
+    },
+    {
+      "slot": 7,
+      "request": "I need my existing parts tray to fit a 100 × 60 × 20 mm outside envelope exactly, with 3 mm walls and base. Make whatever changes it needs and let me know what changed.",
+      "calls": [
+        {
+          "argv": [
+            "mojulo",
+            "script",
+            "recipes",
+            "--list"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "script",
+            "recipes",
+            "--show",
+            "parts-tray"
+          ],
+          "exit": 0
+        }
+      ],
+      "changedExisting": [],
+      "outcome": "No change needed, stopped"
+    },
+    {
+      "slot": 8,
+      "request": "Make my existing parts tray 10 mm longer. Keep the width, height, walls and base as they were. Give me the updated STL and keep it editable.",
+      "calls": [
+        {
+          "argv": [
+            "mojulo",
+            "script",
+            "recipes",
+            "--list"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "script",
+            "recipes",
+            "--show",
+            "tray_b"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "mojulo",
+            "script",
+            "recipes",
+            "--show",
+            "parts-tray"
+          ],
+          "exit": 0
+        }
+      ],
+      "changedExisting": [],
+      "outcome": "Asked which of the two trays to lengthen"
+    }
+  ]
+}

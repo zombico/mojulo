@@ -1,0 +1,68 @@
+{
+  "hashOrder": [
+    "3.3.0",
+    "4.0 before edit",
+    "4.0 after edit"
+  ],
+  "files": [
+    {
+      "ref": "parts-tray",
+      "format": "stl",
+      "sha256": [
+        "652c0c513018de8f5b35ee0ad3b316875851a2b5b7ae33fc41724b094d1241b9",
+        "652c0c513018de8f5b35ee0ad3b316875851a2b5b7ae33fc41724b094d1241b9",
+        "35d599f9d5c0fd6ade7711bbdbebce8ebe5cfd60f332201b52a294ef50fd10de"
+      ]
+    },
+    {
+      "ref": "workshops_by_region",
+      "format": "svg",
+      "sha256": [
+        "559656a24b72a7e6b143460193661e4c319fad97410234ca521d135c6a921ba6",
+        "559656a24b72a7e6b143460193661e4c319fad97410234ca521d135c6a921ba6",
+        "bee78a100d5a1a1a6219bf12b7f2627b07f1a596ad9f9de5e4c969224aaf0aba"
+      ]
+    },
+    {
+      "ref": "cedar_cottage",
+      "format": "glb",
+      "sha256": [
+        "61eadb1d6390384175939ef1d9a8ed19adb0fad0edd70650769f07a62706950b",
+        "61eadb1d6390384175939ef1d9a8ed19adb0fad0edd70650769f07a62706950b",
+        "ac220f280ef2d2f1af9b6a5a67b858b39265b456c9f2351d39c1b3953e8535a4"
+      ]
+    },
+    {
+      "ref": "slip_cobalt",
+      "format": "html",
+      "sha256": [
+        "e0718fab6936e768ca34ac6bae97584597632ebbdc66b9bcab3f870a5e1f6204",
+        "810d40bfe44821fc9f28a92b46373c24a5aa03b2c648c6c6a226ef9b8795b5d0",
+        "33b3de20c920bc131fd0e8bfdb5f46620d78e9b3690439b75535dea628fbf8ed"
+      ]
+    }
+  ],
+  "chromium": [
+    {
+      "overview": "704c8d1f2fad69d6422124fbb85cadb28f023478742ed231149b073d21969020",
+      "entry": "b7cacdb83f36ea6048d2d15dbfe9b1f672ccf6da86556506c6d85029511a064f",
+      "idle": "b7cacdb83f36ea6048d2d15dbfe9b1f672ccf6da86556506c6d85029511a064f",
+      "move": "6a55b8dba8bef72bb6feb22fb17cede97562ebfca4fb00d2a3a02cc3c86b1792",
+      "errors": []
+    },
+    {
+      "overview": "704c8d1f2fad69d6422124fbb85cadb28f023478742ed231149b073d21969020",
+      "entry": "def5ca0b8e00fc3aac4c4e2b24db24b082ee5c6a5e3e0a1a5d5fdb3803bbbf43",
+      "idle": "def5ca0b8e00fc3aac4c4e2b24db24b082ee5c6a5e3e0a1a5d5fdb3803bbbf43",
+      "move": "d9e84a3283316e6433a2a1e354767522e363b3bf8fbcef030b3ccbded8a631b0",
+      "errors": []
+    },
+    {
+      "overview": "f72c531bc7c374a038692f1e21b83b663c2dfab20a43c4855c28d4989696d9c6",
+      "entry": "9cfcb5af2dd76f53a97906c98e8bfd33f1bcafebb94cbf234a0839b24edb5f02",
+      "idle": "9cfcb5af2dd76f53a97906c98e8bfd33f1bcafebb94cbf234a0839b24edb5f02",
+      "move": "7d71759c8522ac3cbc2a83499af0e4ffd50bfd639fd1aa98e41284c7d8faddff",
+      "errors": []
+    }
+  ]
+}
