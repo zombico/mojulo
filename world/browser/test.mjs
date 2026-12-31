@@ -109,6 +109,7 @@ if(!root){
   // Exercise the distributed page bindings with a minimal DOM and canvas.
   const html=readFileSync(join(root,'static/index.html'),'utf8')
   const nodes=Object.fromEntries([...html.matchAll(/id="([^"]+)"/g)].map(([,id])=>[id,{
+    attributes:{},setAttribute(key,value){this.attributes[key]=String(value)},
     children:[],replaceChildren(...items){this.children=items},append(item){this.children.push(item)}
   }]))
   globalThis.document={body:{classList:{add(){},remove(){}}},getElementById:id=>nodes[id],createElement:()=>({children:[],replaceChildren(...items){this.children=items},append(...items){this.children.push(...items)},})}
@@ -118,6 +119,7 @@ if(!root){
   await import(pathToFileURL(join(root,'static/world/browser/client.mjs')))
   await nodes.create.onclick()
   assert.equal(nodes.place.textContent,'Quay',nodes.status.textContent)
+  assert.equal(nodes.focus.attributes['aria-label'],'Look toward',nodes.status.textContent)
   assert.ok(nodes.actions.children[1].disabled)
   await nodes.actions.children[0].onclick()
   assert.equal(nodes.actions.children[0].disabled,false)

@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mojulo • The Inventory of Faculties</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f2eb;color:#1d292c;font:15px/1.48 system-ui,sans-serif}
+main{max-width:1280px;margin:auto;padding:30px clamp(14px,4vw,52px) 75px}
+header,.split,nav,.bar,.stats{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header,.cap{font:600 12px/1.6 ui-monospace,monospace;letter-spacing:.075em;text-transform:uppercase;color:#176152}
+header{border-bottom:1px solid #b9c3ba;padding-bottom:14px}
+h1,h2,h3{font:normal 26px/1.08 Georgia,serif;margin:13px 0}
+h1{font-size:clamp(36px,5.6vw,70px);letter-spacing:-.045em;margin-top:29px}
+p{max-width:82ch;margin:8px 0 15px}a{color:#155e56;text-underline-offset:3px;overflow-wrap:anywhere}
+nav{justify-content:flex-start;gap:4px;border-bottom:1px solid #c8cdc6;padding:18px 0 8px}button,input,select{font:inherit;color:inherit;border:1px solid #acb8b1;background:transparent;padding:8px 12px;border-radius:6px;cursor:pointer}input{cursor:text;min-width:120px;flex:1;background:#fffefa}nav button{border-color:transparent}button:hover{background:#e2e7e1}button[aria-pressed=true]{background:#144e45;color:white}
+.bar{padding:14px 0}select{max-width:100%}.stats{gap:22px;border-bottom:1px solid #b9c3ba;padding:15px 0 20px;justify-content:flex-start}
+.stats span{flex:1;min-width:110px;font-size:13px;color:#536666}strong{display:block;font:normal 33px/1.28 Georgia,serif;color:#183735}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin:24px 0}.panel{background:#fffefa;padding:20px;border-radius:8px;border:1px solid #deded4;min-width:0}.dark{background:#142f30;color:#f9f5e9;border:none}.dark .cap{color:#add5c4}
+img{display:block;width:100%;border-radius:4px;margin:15px auto;object-fit:contain}
+small,.note{color:#536666;font-size:13px}.dark small{color:#bad0c4}h2{font-size:30px}h3{font-size:24px}
+.badge{display:inline-block;color:#265d4f;background:#e1ede5;border-radius:4px;font:600 12px/1.6 ui-monospace,monospace;padding:2px 7px}
+.warn{color:#964a20;background:#fbebd5}.muted{color:#5f6271;background:#e9e9eb}
+.row{border-bottom:1px solid #cad1c8;padding:14px 2px;overflow-wrap:anywhere}summary{cursor:pointer;list-style:none;display:flex;gap:10px;align-items:baseline}summary:before{content:'+';color:#37685c}details[open] summary:before{content:'−'}summary b{flex:1}details p{margin-left:20px}
+code{font:13px/1.5 ui-monospace,monospace;overflow-wrap:anywhere}.scroll{overflow:auto}table{border-collapse:collapse;width:100%;text-align:left;font-size:14px}
+th,td{padding:10px 8px;border-bottom:1px solid #d2d7cf}td.hit{color:#11584f;background:#deece3;font-weight:650;text-align:center}td.zero{text-align:center;color:#82908d}
+[hidden]{display:none!important}footer{border-top:1px solid #b9c3ba;margin-top:32px;padding-top:15px}.links{font-size:13px;display:grid;gap:5px;margin:9px 20px}
+@media(max-width:750px){.grid{grid-template-columns:1fr}.stats{gap:8px}.stats span{min-width:30%}nav button{font-size:13px;padding:7px}main{padding-top:16px}.panel{padding:15px}summary{flex-wrap:wrap}summary b{min-width:55%}h2{font-size:26px}}
+</style>
+<main>
+<header><span>Mojulo 4.0 &nbsp; / &nbsp; 1231</span><span>02 of 09 &nbsp; · &nbsp; 31 Dec 2026</span></header>
+<h1>The Inventory of Faculties</h1>
+<p>Can the player see what the creator made? Two copies of the same world each saved a room. Only the simple block room came back through the resident camera.</p>
+<nav aria-label="Inventory"></nav>
+<section id="home">
+<div class="stats" id="stats"></div>
+<div class="grid">
+<div class="panel dark"><div class="cap">01 / Working path</div><h2>Light follows a learned skill</h2>
+<img id="frame" alt="Bellwater crossing before learning signals">
+<div class="split"><button id="swap" aria-pressed="true">Learn signals</button><small id="turn">Turn 0 · Quay</small></div>
+<p>Bellwater updates a lighting uniform. The player saves and reopens on turn one with the skill intact. All seven comparison views matched full rebuilds.</p>
+<small>Actual offline Chromium captures using software WebGPU. This toggle compares two saved frames.</small></div>
+<div class="panel"><div class="cap">02 / Missing connection</div><h2>The room survives the trip</h2>
+<p>The workshop is visible in its own HTML. Reopening its recipe in a world preserves the exact manifest and digest. The resident renderer still expects blocks.</p>
+<table><thead><tr><th>Quay test</th><th>Blocks</th><th>Lit stage</th></tr></thead><tbody>
+<tr><td>Bind and save</td><td>Yes</td><td>Yes</td></tr><tr><td>Restore exactly</td><td>Yes</td><td>Yes</td></tr><tr><td>Placed blocks</td><td>2</td><td>0</td></tr><tr><td>Resident frame</td><td>Yes</td><td><span class="badge warn">Missing</span></td></tr></tbody></table>
+<p><code>A resident greybox view is required</code></p>
+<h3>What to recover first</h3><p>Open this exact lamp and room through the resident camera. Preserve its surfaces, animate one change, inspect its cause, then reopen the result. Compare every step to the full stage renderer.</p></div></div>
+<div class="grid"><div class="panel"><div class="cap">03 / Motion</div><h3>Which C17 code actually ships?</h3><p>The bundled core shares 2,344 of 2,351 files. Of the 43 source modules used to build the player, 14 have byte-identical counterparts in this branch. Inspect the other 29 before merging.</p><div id="hands"></div><p class="note">Maximum coordinate error in the hand translation test, in mm. Both actors pass with joint reconstruction off. The original threshold is 0.001 mm. This measures rig behavior, not perceptual loss.</p></div>
+<div class="panel"><div class="cap">04 / Discernment</div><h3>When the picture tells only half the story</h3><p>A deliberately stale CCA cell changed zero sampled pixels. The internal check caught the error. Repair restored agreement in both the world and its image.</p><p>The shader transfer harness matched 12 reference views across six scenes or models. It runs as a separate study. Normal workshop export still calls the room solver on creation and again during export.</p><p class="note">The tests establish behavior on these inputs. They provide no Mac GPU timing or general speedup.</p></div></div>
+</section>
+<section id="list" hidden><h2 id="heading"></h2><p id="intro"></p><div class="bar"><input id="q" type="search" aria-label="Filter records" placeholder="Search names, paths and notes"><select id="filter" aria-label="Filter group"></select><small id="count"></small></div><div id="rows"></div><button id="more" hidden>Show more</button></section>
+<section id="trace" hidden><h2>Which functions actually ran?</h2>
+<p>The table counts named JavaScript function entries in the installed packages. Zero means the function was not seen in that specific Node process. GPU work, browser scripts and other scenarios are outside this trace.</p><div class="scroll" id="matrix"></div>
+<p class="note">Create and export use the workshop CLI. Start, learn and reopen use the installed Prime World worker. Draw calls the packaged crossing directly and renders a Shrine three times. Its decisions were initiate, preserve and view. These are deliberately separate probes.</p></section>
+<footer class="note">Measured against <a id="commit">5521a123</a>. Open the source links online. All comparisons, filters and search work offline. A registered value, an import and a measured call answer different questions.</footer>
+</main>
+<script id="data" type="application/json">DATA_JSON</script>
+<script>
+const d=JSON.parse(document.getElementById('data').textContent);
+const $=id=>document.getElementById(id),html=(tag,body)=>{const el=document.createElement(tag);el.textContent=body;return el};
+const byPath=new Map(d.entries.map(e=>[e.path,e])),link=p=>'https://github.com/zombico/mojulo/blob/'+d.revision+'/'+p;
+$('commit').href='https://github.com/zombico/mojulo/commit/'+d.revision;
+function links(paths){const box=html('div','');box.className='links';for(const p of paths){const a=html('a',p);a.href=link(p);a.target='_blank';a.rel='noopener';box.append(a)}return box}
+function table(head,rows){const t=html('table','');for(const [i,r] of [head,...rows].entries()){const tr=html('tr','');for(const v of r){const x=html(i?'td':'th',v);if(typeof v==='number')x.className=v?'hit':'zero';tr.append(x)}t.append(tr)}return t}
+for(const [n,k] of [[24,'faculties'],[103,'registered tools'],[907,'COSMOS values'],[17267,'tracked files'],[33949,'file links']]){let v=html('span',k);v.prepend(html('strong',n.toLocaleString('en')));$('stats').append(v)}
+let lit=false;function flip(){ $('frame').src=d.images[+lit];$('frame').alt='Bellwater '+(lit?'after':'before')+' learning signals';$('turn').textContent=lit?'Turn 1 · Signals learned':'Turn 0 · Quay';$('swap').textContent=lit?'Show before':'Learn signals' }
+$('swap').onclick=()=>{lit=!lit;flip()};flip()
+$('hands').append(table(['Actor','Off','On'],['ira','tavi'].map(a=>[a,...d.cast.handTests.filter(x=>x.actor===a).map(x=>x.err.toFixed(5))])))
+const cols=['create','export','start','learn','reopen','draw']
+$('matrix').append(table(['Function',...cols],Object.entries(d.observed).map(([f,row])=>[f.split('/').pop(),...cols.map(k=>row[k])])))
+const tabs=['Overview','Faculties','Recovery','Calls','Tools','COSMOS','Files','Checks']
+const desc={
+ Faculties:'The original 24 areas with current evidence. Tests cover selected cases. Source means indexed without an end-to-end run. Expand a row for its tools and implementation.',
+ Recovery:'Work ordered by the original phase numbers. A study needs a deliberate transfer and a reference test before it can be counted as a default.',
+ Tools:'All 103 tools in the normal registry. The Claude profile exposes 91. A listed entry is not a usage count.',
+ COSMOS:'The registry labels 867 values built, 27 partial, 7 local and 6 absent. Of 907 values, 873 name a source file. Source presence does not establish use.',
+ Files:'Tracked sources at the baseline. Readers are literal local JS imports, including test and dynamic imports with a fixed string. Text embedding, computed imports and runtime selection can create other paths.',
+ Checks:'Each entry represents a test file or a separate investigation. See the evidence and limits for each run.'
+}
+const records={}
+const row=(title,group,detail,paths=[])=>({title,group,detail,paths})
+records.Faculties=d.areas.map(a=>row(a.name,a.evidence,[a.observation,'Owner · '+a.owner,'Tools · '+(a.tools.join(', ')||'Internal'),'Follow up · '+a.followup],a.paths))
+records.Recovery=d.recovery.map(r=>row(r.faculty,'Phase '+r.phase,[r.state+' · '+r.decision],r.implementation.split(' ')))
+records.Tools=d.registry.tools.map(t=>row(t.name,t.home,[t.line,t.plugin?'Also in the Claude profile':'Outside the Claude profile',t.tier],t.sources))
+records.COSMOS=d.registry.facets.map(f=>row(f.facet+' / '+f.setting+' / '+f.value,f.status,[f.note,f.lowers],f.source?[f.source]:[]))
+records.Files=d.entries.map(f=>row(f.path,f.targets.join(' + ')||'Outside these builds',['Literal readers · '+f.readers.length,'Node trace · '+(f.traces.join(', ')||'no named call observed'),f.check?'Check or audit':'',...Object.entries(d.traces).filter(([k,v])=>v[f.path]).map(([k,v])=>k+' · '+v[f.path].join(', '))],[f.path,...f.readers]))
+records.Checks=d.checks.map(c=>row(c.name,c.result,[c.note],c.paths))
+let active='',limit=60
+function render(){
+ const q=$('q').value.toLowerCase(),group=$('filter').value
+ const list=records[active].filter(x=>(!group||x.group===group)&&(!q||[x.title,...x.detail,...x.paths].join(' ').toLowerCase().includes(q)))
+ $('count').textContent=list.length.toLocaleString('en')+' matches';$('rows').replaceChildren()
+ for(const x of list.slice(0,limit)){
+ const el=html('details','');el.className='row';const summary=html('summary',''),badge=html('span',x.group)
+ badge.className='badge '+(/Gap|absent|partial|Fail|Open/.test(x.group)?'warn':/Source|Study|Outside/.test(x.group)?'muted':'')
+ summary.append(html('b',x.title),badge);el.append(summary)
+ el.ontoggle=()=>{if(el.open&&!el.dataset.done){for(const t of x.detail.filter(Boolean))el.append(html('p',t));el.append(links(x.paths));el.dataset.done=1}}
+ $('rows').append(el)
+ }
+ $('more').hidden=limit>=list.length
+}
+function show(k){
+ active=k;document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',String(b.textContent===k)))
+ $('home').hidden=k!=='Overview';$('trace').hidden=k!=='Calls';$('list').hidden=!records[k]
+ if(!records[k])return
+ $('heading').textContent=k;$('intro').textContent=desc[k];$('q').value='';limit=60
+ $('filter').replaceChildren(new Option('All groups',''),...[...new Set(records[k].map(r=>r.group))].sort().map(x=>new Option(x,x)));render()
+}
+for(const k of tabs){const b=html('button',k);b.onclick=()=>show(k);document.querySelector('nav').append(b)}
+$('q').oninput=$('filter').onchange=()=>{limit=60;render()};$('more').onclick=()=>{limit+=80;render()};show('Overview')
+</script></html>

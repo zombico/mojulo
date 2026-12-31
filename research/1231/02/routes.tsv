@@ -1,0 +1,25 @@
+id	evidence	followup	observation
+0	Package	09	The packed core correctly reports a missing world runtime when alone. Adding the tested alpha runtime makes the list operation ready. Keep the release versions paired.
+1	Executed	03	The installed worker created a Quay, accepted one action and recovered its state on reopen. Studio and MCP also share a reference in checkout tests.
+2	Gap	03	Both recipes survive binding. Only the block room produces a resident frame. Connect the stage to the same turn, camera and identity.
+3	Executed	03	Learning signals changes a saved fact. Propagation runs before the crossing updates, and the learned fact survives a player save.
+4	Tests	05	The agent test covers a saved hero and explicit refresh. F07C portrait quality and cost remain unverified.
+5	External	05	C17 rebuilds its player, but only 14 of its 43 source modules match the checkout byte for byte. Verify each difference before porting.
+6	Tests	05	Identity, custody, traversal and character edits have return tests. Recheck once an articulated actor can move in the resident scene.
+7	Tests	05	Body, reach and authority have checks. The C17 joint surface still needs its hand invariant.
+8	Tests	05	World performance has replay tests. Keep film composition and interactive body control separate in testing.
+9	Source	05	Animation studio and rig tracks have source and consumers. No fresh creation-to-film run in this audit.
+10	Source	09	Audio and voice tools are registered. No audio was generated or evaluated here.
+11	Source	04	Fabrication tools and solids have explicit entry points. Verify geometric units and identity when mapping them into a resident scene.
+12	Source	04	Authoring routes exist for environments and terrain. A stage is the first failed handoff. The river is a separate moving-water test.
+13	Source	09	The illustration and publication paths are indexed. No new end-to-end publication was attempted.
+14	Tests	05	Game checks compare live and emitted behavior. The existing Pixelizer game tool does not establish support for the later display studies.
+15	Tests	04	D1 checks the 64-card inventory and eight comparison round trips. Carry the measurable quantities when changing the visual representation.
+16	Tests	05	Instrument tests and the D1 studies provide reference machines. Transfer of each design into a live game remains unproven.
+17	Executed	03	Resident view reuse and the special crossing run. The ordinary workshop still builds and solves its room on both create and export.
+18	Tests	06	Guide and authority checks cover actions. The Action KAR duel observations are a separate research hypothesis.
+19	Tests	07	The browser fixture lacked setAttribute. The corrected fixture now checks the accessible label and the existing action sequence.
+20	Tests	07	Checkpoint and handoff tests exercise transfer. Reopening an arbitrary successful export after capture failure remains a separate requirement.
+21	Executed	09	An ordinary standalone room opens. An exported Bellwater player saves and resumes. No claim about every engine target.
+22	Tests	09	Package preservation is checked separately from archival experiments. Keep experiments out of the player unless they have an explicit consumer.
+23	Package	09	Local source builds and package probes only. The full 4.0 candidate and native host adoption remain open.
