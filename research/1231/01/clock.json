@@ -1,0 +1,32 @@
+{
+  "size": [
+    840,
+    585
+  ],
+  "shaderTimeMs": 500,
+  "repeat": {
+    "over12": 0,
+    "bounds": null,
+    "max": 0
+  },
+  "edit": {
+    "over12": 10654,
+    "bounds": [
+      172,
+      64,
+      282,
+      208
+    ],
+    "max": 68
+  },
+  "oneSecondLater": {
+    "over12": 10472,
+    "bounds": [
+      177,
+      66,
+      293,
+      203
+    ],
+    "max": 166
+  }
+}

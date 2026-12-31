@@ -1,0 +1,108 @@
+{
+  "historical": {
+    "briefsSHA256": "c6551b423d3e8531415addf50736cb326551ef9c05ffeb24194a3f7677b60068",
+    "visits": 10,
+    "callsPerVisit": 6,
+    "first": 2,
+    "observedRevisions": 0,
+    "operatorReopens": 2
+  },
+  "archivedTriples": 7,
+  "simpleCLIandMCP": {
+    "page-2.html": "64f652b84652087ca4c3febf998773c82d4d7c81e610b05f307201c3a88ede40",
+    "page-5.html": "d2ec43afe46b8762b4c4415fcf01e23506a1ff1abbadf1570187cc1feae330c9",
+    "frame-3.png": "69aba76832220d9fd3c57421dd9909d1edb7c323694b887fffe28c7110b9b3fa",
+    "frame-5.png": "6b13689a8f4b4e027aa618a9ef5aff59b13681c85c57cd644430bf8bbc96728c"
+  },
+  "fresh": {
+    "seed": 2090804166,
+    "exports": [
+      {
+        "call": 2,
+        "page": "c522326e25f06297ce577fa25cded45f48e1a71faac08e12de20ed083c4b5112",
+        "normalMaps": 17,
+        "key": [
+          6.2091,
+          6.2091,
+          6.2091
+        ]
+      },
+      {
+        "call": 4,
+        "page": "deda59110490793144004d271d2f9b106838c04cf3829d9f4c4bac81a60dfa3b",
+        "normalMaps": 17,
+        "key": [
+          6.2091,
+          6.2091,
+          6.2091
+        ]
+      },
+      {
+        "call": 6,
+        "page": "3180ab62ab3e7f54b11b5c0e8e4887c9fde25ebdb57efb2c6dfc950d19f8abb9",
+        "normalMaps": 0,
+        "key": null
+      }
+    ],
+    "colourEdit": {
+      "size": [
+        840,
+        585
+      ],
+      "changed": 11301,
+      "box": [
+        171,
+        65,
+        291,
+        210
+      ]
+    }
+  },
+  "pinned": {
+    "seed": 575247646,
+    "exports": [
+      {
+        "call": 2,
+        "page": "9c980b5eadfef14caf0f4314c9148c1f46a70b43f9c7b3ae40de61b514132d86",
+        "normalMaps": 17,
+        "key": [
+          6.1791,
+          6.1791,
+          6.1791
+        ],
+        "screenshotPixelsOver12": 8840
+      },
+      {
+        "call": 4,
+        "page": "96968fdaa9869aa7c69a65a87225c56e97fd0d12e81b6cd4e1d6b3c94d51ac2a",
+        "normalMaps": 17,
+        "key": [
+          6.1791,
+          6.1791,
+          6.1791
+        ],
+        "screenshotPixelsOver12": 8884
+      },
+      {
+        "call": 6,
+        "page": "7e57d32cd7c5c3d7e5e927605610909a85a74e373caecc225542ddefe6149ebe",
+        "normalMaps": 0,
+        "key": null,
+        "screenshotPixelsOver12": 0
+      }
+    ],
+    "colourEdit": {
+      "size": [
+        840,
+        585
+      ],
+      "changed": 11899,
+      "box": [
+        175,
+        65,
+        290,
+        216
+      ]
+    }
+  }
+}
