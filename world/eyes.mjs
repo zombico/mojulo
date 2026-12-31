@@ -78,7 +78,7 @@ export function perspective({faces,cameras,bg,sampleSurface,deferred,visibilityO
   const owners=deferred?new Uint16Array(w*h):null
   const exact=deferred?new Float64Array(w*h):null
   let ordinal=0
-  const mask=repair?.mask
+  const mask=repair?.mask,probe=repair?.probe
   function put(i,color){
     const k=3*i+1+Math.floor(i/w)
     rgb[k]=color>>16;rgb[k+1]=color>>8;rgb[k+2]=color
@@ -115,7 +115,9 @@ export function perspective({faces,cameras,bg,sampleSurface,deferred,visibilityO
     if(Math.abs(D)<1e-9)return
     const left=Math.max(0,Math.floor(Math.min(x,u,l))),right=Math.min(w-1,Math.ceil(Math.max(x,u,l)))
     const top=Math.max(0,Math.floor(Math.min(y,v,m))),bottom=Math.min(h-1,Math.ceil(Math.max(y,v,m)))
-    for(let j=top;j<=bottom;j++)for(let i=left;i<=right;i++){
+    const x0=probe?Math.max(left,probe[0]):left,x1=probe?Math.min(right,probe[0]):right
+    const y0=probe?Math.max(top,probe[1]):top,y1=probe?Math.min(bottom,probe[1]):bottom
+    for(let j=y0;j<=y1;j++)for(let i=x0;i<=x1;i++){
       if(mask&&!mask[j*w+i])continue
       const dx=i+.5-x,dy=j+.5-y
       const r=(dx*V-dy*U)/D,s=(dy*X-dx*Y)/D

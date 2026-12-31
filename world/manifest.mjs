@@ -4,10 +4,13 @@ import { scene } from './scene.mjs'
 import { raster } from './virtual-gpu.mjs'
 
 const escape=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
-export async function manifest(snapshot,options,revision) {
+export async function manifest(snapshot,options,revision,display={}) {
   if(options?.format==='view'||options?.format==='png'){
     const {resolveView}=await import('./render/view.mjs')
-    const projection=await resolveView(snapshot,revision,options)
+    // Captures remain cold even if this session has an open interactive view.
+    const {createProjection}=await import('./render/frame.mjs')
+    const project=options.format==='view'?(display.project??=createProjection()):undefined
+    const projection=await resolveView(snapshot,revision,options,project)
     if(options.format==='view')return projection
     const {capture}=await import('./render/capture.mjs')
     return {...projection,...capture(projection.frame,options)}

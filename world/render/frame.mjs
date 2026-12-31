@@ -6,31 +6,66 @@ import {changes,describe,snapshot} from './changes.mjs'
 export {changes,describe} from './changes.mjs'
 // Mojulo resident frame v1. No device objects, commands or save handles.
 import {readGreybox} from '../../control/lib/graph/level/greybox-scene.js'
-import {projector,surfaceProjector,materialize} from '../../research/rendering-24a/harbour.mjs'
+export {residentGem} from '../light.mjs'
+import {residentGem,bindLight} from '../light.mjs'
+import {earth} from '../earth.mjs'
+import {sky} from '../sky.mjs'
+import {surfaceProjector,materialize,axis,occluded} from '../../research/rendering-24a/harbour.mjs'
 import {createRill,season} from '../../research/rendering-24a/kit/rill.mjs'
 import {perspective} from '../eyes.mjs'
 export const version='mojulo.resident/1'
-// Each projection instance belongs to one open world. The report describes
-// the producer's observations. The backend compares its own applied history.
-function reporter(){
-  const light=illumination(),environmentCache={}
-  let prior
-  return frame=>{
-    light(frame)
-    reconstructPass(frame.packet,environmentCache)
-    frame.illumination.lightSolves=frame.evaluated
-    delete frame.evaluated
+// Per projection, keep only the last complete packet. A backend may skip a
+// producer frame, so its own applied snapshot still controls actual redraw.
+function reporter(gems=[]){
+  const light=illumination(),environmentCache={},project=surfaceProjector()
+  let prior,inputs,board,stats
+  return ({tick,region,scope,...view})=>{
+    const {camera,sun='#ffdda2',assist,...recipe}=view
+    const id=JSON.stringify(['resident/1',region,recipe.digest,scope??''])
+    if(board?.identity!==id){
+      const expected=residentGem(region,recipe.digest,scope??'')
+      const baked=Array.isArray(gems)&&gems.find(g=>g?.identity===id)
+      // Saved annotations cannot authorize a missing dependency.
+      const verified=baked&&JSON.stringify(baked)===JSON.stringify(expected)
+      board=bindLight(verified?baked:expected)
+      board.baked=!!verified
+    }
+    // Compare resolved facts too. Digest alone misses slides and live edits.
+    const facts={recipe:JSON.stringify(recipe),assist:JSON.stringify(assist??null),sun,camera:JSON.stringify(camera)}
+    const cold=!prior||inputs.id!==id
+    const keys=Object.keys(facts).filter(k=>cold||facts[k]!==inputs[k])
+    const route=board.route(keys)
+    const inherit=!cold&&!route.full&&!route.jobs.includes('reconstruction')
+    const frame={version,tick,region,...(scope===undefined?{}:{scope})}
+    if(inherit){
+      frame.packet=structuredClone(prior.packet)
+      frame.packet.cameras[0].worldFraming=structuredClone(camera)
+      frame.ran=keys.length?['view','frame']:[]
+      frame.illumination={...stats,reused:stats.tested+stats.reused,tested:0,lightSolves:0}
+    }else{
+      const {packet,ran,evaluated}=project({...view,region})
+      Object.assign(frame,{packet,ran})
+      light(frame)
+      reconstructPass(packet,environmentCache)
+      frame.illumination.lightSolves=evaluated
+    }
     frame.changes=describe(changes(prior,frame))
-    prior=snapshot(frame)
+    frame.light={identity:id,baked:board.baked,keys,jobs:route.jobs,mode:cold?'initiate':inherit?
+      (keys.length?'view':'preserve'):frame.changes.reason==='topology'?'rebind':'modify'}
+    // No consumer receives a mutable alias to our history.
+    if(!inherit)prior={region,scope,packet:structuredClone(frame.packet)}
+    else prior.packet.cameras=structuredClone(frame.packet.cameras)
+    inputs={...facts,id}
+    stats={...frame.illumination}
     return frame
   }
 }
-export function createProjection(){
-  const report=reporter()
-  const project=projector()
+export function createProjection(gems){
+  const report=reporter(gems)
   return (state,options={})=>{
-    const {packet,ran,evaluated}=project(state,options)
-    return report({version,packet,tick:state.tick,region:state.at,evaluated,ran})
+    const world=earth(state),{camera}=sky(world,options)
+    if(!camera)throw Error('A resident greybox view is required')
+    return report({...world.recipe,tick:state.tick,region:state.at,camera,assist:world.space.assist,sun:options.sun})
   }
 }
 export function createMaterials(field){
@@ -118,7 +153,7 @@ export function draftLens(manifest,{block,angle=0,zoom=1}={}){
   return {cameraPosition,lookAt:cameraPosition.map((v,i)=>v+direction[i]),horizontalFov:72}
 }
 export function studioProjection(){
-  const project=surfaceProjector(),report=reporter()
+  const report=reporter()
   return ({manifest,lens,digest,region,tick,...view})=>{
     if(manifest){
       view.camera=draftLens(manifest,lens)
@@ -126,7 +161,7 @@ export function studioProjection(){
       view.background=manifest.background
       digest='draft'
     }
-    return report({version,tick,region,scope:view.scope??'',...project({...view,digest,region})})
+    return report({...view,tick,region,scope:view.scope??'',digest})
   }
 }
 
@@ -385,4 +420,26 @@ export function inspectPass(before,after,materials){
   const view=packet(after,current,yaw,pitch,600)
   return {decision:accepted?winner:'unresolved',views:8,best,runner,nearTie,checks,
     image:perspective(materialize(view,materials.field,materials.rill))}
+}
+
+// Replay a single virtual sample through the same clipping, coverage, depth and
+// material rules as the full CPU reference. No persistent per-pixel object map.
+export function inspectPixel(frame,x,y,{field,rill,work}){
+  const packet=validateFrame(frame),{width,height}=packet.viewBox
+  if(!Number.isInteger(x)||!Number.isInteger(y)||x<0||y<0||x>=width||y>=height)
+    throw Error('Pixel outside the virtual display')
+  const scene=materialize(packet,field,rill,undefined,work)
+  const result={region:frame.region,tick:frame.tick,x,y,rgb:parseInt(packet.bg.slice(1),16),part:null}
+  perspective({...scene,visibilityOnly:true,sampleSurface(face,a,b,c,footprint,color,pixel){
+    const slot=packet.slots?.find(s=>s.key===face.part)
+    const [o,right,,up]=face.corners
+    const u=axis(o,right)(a,b,c),v=axis(o,up)(a,b,c)
+    const casters=(face.shadows??[]).filter(s=>occluded([s],u,v)).map(s=>s.caster)
+    const faceIndex=packet.faces.indexOf(face)
+    Object.assign(result,{part:face.part,address:face.address,slot:slot?structuredClone(slot):null,
+      vertexByteOffset:faceIndex*54*4,point:[a,b,c],uv:[u,v],footprint,casters,
+      rgb:scene.sampleSurface(face,a,b,c,footprint,color,pixel)})
+    return result.rgb
+  }},{probe:[x,y]})
+  return result
 }

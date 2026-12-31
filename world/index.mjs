@@ -1,3 +1,5 @@
+export {crossing,crossingGem,bakeLight} from './crossing.mjs'
+export {compileLight,bindLight,clipCandidate,permitClip,qualifyLight,materialLight} from './light.mjs'
 import {guideRoute,takeStep} from './guidance.mjs'
 export {guideRoute}
 import {objectDraft,measureObject} from './object.mjs'
@@ -24,7 +26,7 @@ import { checkpoint,dispatch } from './host.mjs'
 
 function session(directory, op, definition) {
   const root = resolve(directory)
-  const projection = bifrost()
+  const projection = bifrost(), display = {}
   // Compare exact saved bytes before reusing a validated definition.
   let previous, validated
   function decode(raw) {
@@ -76,7 +78,7 @@ function session(directory, op, definition) {
         expectedRevision:result.revision})
       return structuredClone(result.state)
     },
-    render(options) { return manifest(structuredClone(result.state),options,result.revision) },
+    render(options) { return manifest(structuredClone(result.state),options,result.revision,display) },
     get propagation() { return structuredClone(result.trace) },
     get current() { return structuredClone(result.state) }
   }

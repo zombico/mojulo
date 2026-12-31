@@ -87,6 +87,9 @@ function view(s,bridge,river,local){
   const pin=s.definition.recipes?.[at]
   const art=s.definition.presentation
   if(art && !pin && context.kind==='place'){
+    const crossing=art.crossing
+    if(crossing?.at===at)context.crossing={span:crossing.span,shift:crossing.shift,
+      mute:crossing.until!==null&&!context.skills.includes(crossing.until)}
     const landmark=art.regions?.[at]?.landmark
     if(landmark||art.fog)context.illustration={
       landmark:landmark??'quay',

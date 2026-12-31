@@ -20,7 +20,7 @@ async function play(html,storage=localStorage){
   assert.equal(html.split('</script>').length,3)
   assert.ok(!html.includes('<script src='))
   const nodes=Object.fromEntries([...html.split('id="payload"')[0].matchAll(/id="([^"]+)"/g)].map(([,id])=>[id,{
-    children:[],replaceChildren(...items){this.children=items},append(item){this.children.push(item)}
+    children:[],setAttribute(key,value){this[key]=value},replaceChildren(...items){this.children=items},append(item){this.children.push(item)}
   }]))
   nodes.payload={textContent:html.split('id="payload">')[1].split('</script>')[0]}
   let saved

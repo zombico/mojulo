@@ -1,7 +1,8 @@
+import {indexLight} from './light.mjs'
 // Per-definition index. IDs cannot contain ":".
 // Keep every prerequisite, even those hidden by an earlier failure.
 export function indra(d) {
-  const gates = new Map(), readers = new Map(), places = new Map()
+  const gates = new Map(), edges = [], places = new Map()
   for (const [at,kind] of Object.entries(d.regions)) {
     places.set(at,{kind,resident:d.resident,nearby:[],exits:[],lessons:[],checks:[]})
   }
@@ -20,8 +21,7 @@ export function indra(d) {
     const key = at+':'+on
     if (!gates.has(key)) gates.set(key,[])
     gates.get(key).push(requires)
-    if (!readers.has(requires)) readers.set(requires,new Set())
-    readers.get(requires).add(key)
+    edges.push([requires,key])
   }
   for (const [at,place] of places) {
     for (const to of place.exits) {
@@ -35,5 +35,5 @@ export function indra(d) {
   // the exposure graph until a new definition or placement replaces it.
   const exposures=new Map(Object.entries(d.environments??{}).filter(([,e])=>e.weather)
     .map(([at])=>[at,{}]))
-  return {gates,readers,places,exposures}
+  return {gates,readers:indexLight(edges),places,exposures}
 }

@@ -39,7 +39,7 @@ export async function viewRecord({world,view,revision,lens,frame}){
 
 // Only the lens may be requested. Always derive geometry, light and player
 // information from the current session, even for a locally produced file.
-export async function resolveView(state,revision,{record,...options}={}){
+export async function resolveView(state,revision,{record,...options}={},project){
   if(record!==undefined){
     if(record?.format!==format||typeof record.lens!=='object'||!record.lens)throw Error('Invalid resident view')
     if(record.tick!==state.tick||record.revision!==revision||record.at!==state.at)
@@ -47,7 +47,7 @@ export async function resolveView(state,revision,{record,...options}={}){
     const {focus,angle,pitch,sun}=record.lens
     options={focus,angle,pitch,sun}
   }
-  const projection=projectView(state,revision,options)
+  const projection=projectView(state,revision,options,project)
   const current=await viewRecord(projection)
   if(record!==undefined&&canonical(record)!==canonical(current))throw Error('Resident view does not match this scene')
   return {...projection,record:current}

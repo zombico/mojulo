@@ -272,7 +272,7 @@ async function draw(message,focus){
   const guide=directions?'Nearest supply · '+directions.id+' at '+directions.point.join(', ')+'. ':''
   const status=counts?'Water '+counts[0]+' · Timber exposure '+counts[1]+' · Growth '+counts[2]+' · Wear '+counts[3]+'. ':''
   const care=world.space?.grounds?.map(g=>g.message).join(' · ')
-  show('detail',carrying+guide+status+(care?care+'. '+(lesson||world.space.paths.find(p=>p.blocked)?.blocked||hint||''):hint||(world.local.won?'Channel complete':view.detail)))
+  show('detail',world.crossing?(world.crossing.mute?'The middle lanterns await '+definition.presentation.crossing.until+'.':'The middle lanterns are lit. The crossing is visible from the quay.'):carrying+guide+status+(care?care+'. '+(lesson||world.space.paths.find(p=>p.blocked)?.blocked||hint||''):hint||(world.local.won?'Channel complete':view.detail)))
   const signal=world.illustration&&view.exit
   const captions=signal?[signal.to+'   /   '+(signal.blocked??'Passable'),...view.captions]:view.captions
   show('captions',captions.join('  ·  '))

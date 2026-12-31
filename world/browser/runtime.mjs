@@ -121,7 +121,9 @@ async function session(ref,initial,store=localStorage,locks=navigator.locks){
       const projection=projectView(state,result.revision,options,project)
       if(projection.frame)return projection
       const {world,view}=projection
-      return {world,view,...pixels(await scene(world,view,bellMesh),view.angle)}
+      const overview=async()=>pixels(await scene(world,view,bellMesh),view.angle)
+      if(world.crossing&&options?.deferCrossing)return {world,view,overview}
+      return {world,view,...await overview()}
     }
   }
 }

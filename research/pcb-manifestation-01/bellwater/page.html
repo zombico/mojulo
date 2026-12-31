@@ -1,0 +1,48 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Inheritance of Light · Bellwater</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#091315;color:#fff5d9;font:14px system-ui;overflow:hidden;--gold:#ffd697;--mint:#8de2c8;--ink:#071719dc;--line:#dfe6c532;--mono:11px ui-monospace,Menlo,monospace}
+main{height:100dvh;display:grid;place-items:center;background:#071114}canvas{width:min(100vw,177.7778dvh);height:auto;display:block;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}nav,header{position:fixed;left:0;width:100%;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:22px 3vw;pointer-events:none}
+header{top:0;align-items:start;background:linear-gradient(#020e13c9,transparent);padding-bottom:58px}
+nav{bottom:0;background:linear-gradient(transparent,#020e13ed);align-items:flex-end;padding-top:70px}
+h1,h2{font:normal 36px/1.15 Georgia,serif;letter-spacing:-1px;margin:3px 0;text-shadow:0 2px 14px #081620}h2{font-size:26px}small,label,.mono{font:var(--mono);letter-spacing:1.5px;text-transform:uppercase;color:var(--gold)}
+.row,.box,.strip{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.row{justify-content:space-between}.box{padding:4px;border:1px solid var(--line);background:var(--ink);border-radius:9px;gap:3px}.strip{gap:9px;pointer-events:auto}
+button,select{appearance:none;border:1px solid var(--line);font:500 13px system-ui;color:#fffae9;cursor:pointer;padding:10px 13px;background:var(--ink);border-radius:7px;pointer-events:auto}select{background:#1a3031}button:hover,select:hover{background:#304748}button:focus-visible{outline:2px solid var(--gold)}button[aria-pressed=true]{color:var(--mint);background:#20413d;border-color:#598976}.box button{padding:7px 11px;border:0;background:transparent}.box button:hover{color:#ffd697}.box button[aria-pressed=true]{background:#38514d;color:#fff4ca}.cta{color:#2b200c;background:var(--gold);border-color:#ffe4ac}.cta:hover{background:#ffe5ac}
+aside{position:fixed;right:3vw;top:83px;max-height:calc(100dvh - 176px);width:min(330px,93vw);overflow:auto;background:#07191bee;border-radius:11px;border:1px solid var(--line);padding:20px;box-shadow:0 10px 40px #030a1138}
+p{color:#c5d7d3;font-size:13px;line-height:1.55;margin:9px 0}hr{border:0;border-top:1px solid var(--line);margin:17px 0}#chart{display:flex;align-items:flex-end;gap:1px;height:62px;position:relative;margin:12px 0}#chart i{flex:1;background:var(--mint);border-radius:1px}#chart:after{content:'';position:absolute;left:0;top:72%;width:100%;border-bottom:1px dashed #fff9}#score{font:20px Georgia;color:var(--mint)}#wait{position:fixed;inset:0;display:grid;place-items:center;background:#0a1a1e;color:var(--gold);font:15px Georgia;padding:28px}[hidden]{display:none!important}
+#travel{position:fixed;bottom:88px;left:50%;transform:translateX(-50%);padding:10px;background:#081d22cc;color:var(--mint);border-radius:8px;max-width:84vw;text-align:center}#travel input{width:min(46vw,470px);accent-color:var(--gold);vertical-align:middle}#notice{position:fixed;top:16%;left:50%;transform:translateX(-50%);background:var(--ink);padding:9px 14px;border-radius:6px;pointer-events:none}
+#sig{display:flex;align-items:center;gap:14px}#sig svg{width:46px}.muted{font-size:12px;color:#b7cfc9}
+@media(max-width:980px){header,nav{padding:12px 16px;flex-wrap:wrap;gap:6px}nav{justify-content:center}header{align-items:center}h1{font-size:27px}#sig svg{display:none}small{font-size:9px}button,select{padding:8px 9px;font-size:12px}.box button{padding:6px 8px}.strip{gap:5px}aside{top:68px;max-height:calc(100dvh - 180px)}#travel{bottom:105px}}
+@media(max-width:600px){header{justify-content:center;text-align:center}aside{top:114px;max-height:calc(100dvh - 228px)}.strip{justify-content:center}#travel{bottom:125px}.box{gap:1px}.box button{font-size:11px;padding:6px}.extra{display:none}#notice{top:28%}nav{padding:10px 4px}}
+aside{width:min(337px,94vw);top:84px;max-height:calc(100dvh - 175px);padding:15px 19px;scrollbar-width:thin;scrollbar-color:#537272 #13272b}
+aside button{padding:6px 9px;font-size:12px}aside .box button{font-size:12px;padding:5px 10px}aside>.row{margin:4px 0}aside .box{border:0;padding:0}aside h2{font-size:25px}aside hr{margin:11px 0}#close{padding:0 6px;font:18px Georgia}.metrics{display:grid;grid-template-columns:1fr 1fr;gap:12px 6px;margin:14px 0 9px;border-block:1px solid var(--line);padding:12px 0;font-size:12px;color:#bbccc8}.metrics strong{display:block;font:22px Georgia;color:#fff1cd;margin:0 0 2px}.metrics #kept,#checkResult{color:var(--mint)}
+#rail{height:3px;border-block:1px solid #647875;margin:21px 8px 14px;position:relative}
+#rail i{position:absolute;top:-5px;transform:translate(-50%,0);border-radius:2px;width:6px;height:11px;background:#ffd28b;box-shadow:0 0 6px #ffd28b80}#rail i.on,#rail i.off{height:19px;top:-9px;width:10px;background:var(--mint)}#rail i.off{background:#466369;box-shadow:none}#rail i.ghost{box-shadow:none;border:1px solid #7a9791;background:transparent}#upnext{color:var(--gold)}#chart{height:38px;margin:7px 0}summary{cursor:pointer;font-size:12px;color:var(--gold);padding:9px 0}#trace{font:12px/1.6 ui-monospace,monospace;color:var(--mint)}#which,#gap{min-height:34px}#notice{pointer-events:none}aside p{line-height:1.4;margin:6px 0;font-size:12px}
+@media(max-width:1050px){aside{max-height:calc(100dvh - 189px);top:74px}nav{gap:8px;justify-content:center}}
+@media(max-width:660px){aside{top:100px;max-height:calc(100dvh - 230px)}#travel{bottom:120px}h1{font-size:23px}}
+</style></head><body>
+<main><canvas id="scene" aria-label="Bellwater. Drag to look around, scroll to zoom, H hides the controls."></canvas></main>
+<div id="ui">
+<header><div id="sig"><svg viewBox="0 0 48 52" fill="none" stroke="#ffdc9b" stroke-width="1.4"><path d="M24 1 45 13v26L24 51 3 39V13Z M7 19q17 4 34 0M12 23h24m-21 0-1 14m19-14 1 14M10 38q14-7 28 0M24 8v6"/><circle cx="24" cy="13" r="4" fill="#ffdc9b"/></svg><div><small>Virtual PCB × Manifestation &nbsp; 01</small><h1>The Inheritance of Light</h1></div></div>
+<div class="strip"><div class="box"><button id="light" aria-pressed="true">Light</button><button id="cca" aria-pressed="false">CCA field</button></div><button id="inspect">Turn log</button><button id="hide" title="Hide controls · H">Hide</button></div></header>
+<nav><div class="strip"><div class="box" id="views"><button>Approach</button><button>River</button><button>Bank</button><button>Bell</button><button>Above</button></div><button id="walk">Walk across</button></div>
+<div class="strip"><select aria-label="Render size" id="size" class="extra"><option value="640">360p</option><option value="960">540p</option><option value="1280">720p</option><option value="1920" selected>1080p</option><option value="2560">1440p</option></select><button id="freeze">Pause</button><button id="out">Dim one pair</button><button id="pulse">Pulse</button><button id="step" class="cta" title="Next change · N">Turn wheel ↻</button></div></nav>
+<aside id="panel"><div class="row"><small id="turn">Bellwater</small><button id="close" aria-label="Close">×</button></div>
+<h2 id="what"></h2><div id="rail"></div>
+<div class="row muted"><span>Near bank</span><span id="fixture"></span><span>Bell</span></div>
+<div class="metrics"><div><strong id="kept"></strong>Mesh retained</div><div><strong id="cells"></strong>CCA cells written</div><div><strong id="newtri"></strong>Triangles built</div><div><strong id="bytes"></strong>Scene upload</div></div>
+<p id="which"></p><p id="upnext">Next &nbsp; / &nbsp;<span id="next"></span></p>
+<hr><div class="row"><small>Lit sections</small><span id="score"></span></div>
+<div id="chart"></div><p id="gap"></p>
+<div class="row"><label>Pair</label><div id="offset" class="box"><button>Near</button><button>Centre</button><button>Far</button></div></div>
+<div class="row"><label>Span</label><div class="box" id="spans"><button>8 m</button><button>11.875 m</button><button>16 m</button></div></div>
+<details><summary>INDRA &amp; BIFROST</summary>
+<p id="trace"></p>
+<p>Detection, preparation and submission took <b id="time"></b> on the CPU. Scene uploads exclude camera and time uniforms. A change to geometry refreshes the whole shadow map. Visible turns still draw both views.</p>
+<p id="explanation"></p><p>CCA field shows estimated direct coverage on the deck. Red falls below the dotted target. The chart checks three points per section before shading. It excludes flicker, shadows and reflections.</p></details>
+<div class="strip"><button id="test">Verify turn</button><button id="history">Save log</button><button id="save">Save CCA</button></div><p id="checkResult" role="status"></p>
+<p class="muted">N steps through six edits. Drag to look, scroll to zoom, H to hide the log and controls. Starts paused.</p>
+</aside>
+<div id="travel" hidden><input id="path" aria-label="Position on crossing" type="range" min="0" max="1000" value="0"></div></div>
+<div id="notice" role="status" hidden></div><div id="wait">Printing Bellwater…</div>
+<script>/*CODE*/</script></body></html>

@@ -32,7 +32,14 @@ function shape(obj, keys) {
 // grant a skill or override a bound spatial recipe.
 function validatePresentation({presentation:p,regions,resident,capabilities,recipes}) {
   requireValid(p && typeof p==='object' && !Array.isArray(p) && Object.keys(p).length &&
-    Object.keys(p).every(k=>k==='regions'||k==='fog'),'presentation expects regions or fog')
+    Object.keys(p).every(k=>k==='regions'||k==='fog'||k==='crossing'),'presentation expects regions, fog or crossing')
+  if(Object.hasOwn(p,'crossing')){
+    const c=p.crossing
+    shape(c,['at','span','shift','until'])
+    requireValid(Object.hasOwn(regions,c.at)&&regions[c.at]==='place'&&!Object.hasOwn(recipes??{},c.at)&&
+      !Object.hasOwn(p.regions??{},c.at)&&!p.fog&&[8,11.875,16].includes(c.span)&&
+      [-1,0,1].includes(c.shift)&&(c.until===null||capabilities.includes(c.until)),'crossing binding')
+  }
   if(Object.hasOwn(p,'regions')){
     const map=p.regions
     requireValid(map && typeof map==='object' && !Array.isArray(map) && Object.keys(map).length,

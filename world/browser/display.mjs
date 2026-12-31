@@ -320,12 +320,20 @@ export function display(el){
       status(false,'Mojulo CPU · '+reason+cause(parts)+' · '+reuse+' pixels reused')
     }
   }
+  let crossing,screen,failed,latest
+  function leaveCrossing(){
+    crossing?.close()
+    crossing=null
+    screen?.remove()
+    screen=null
+  }
   async function show(session,options){
     interrupt()
     const token=++revision
+    if(owner!==session){leaveCrossing();failed=false}
     const previousOwner=owner
-    if(owner!==session){gpu?.invalidate();owner=session;cpu.invalidate('cold');project=createProjection()}
-    const projection=await session.render({...options,project})
+    if(owner!==session){gpu?.invalidate();owner=session;cpu.invalidate('cold');project=createProjection(globalThis.mojuloFile?.gems)}
+    const projection=await session.render({...options,project,deferCrossing:true})
     if(token!==revision)return projection
     if(pinned&&(previousOwner!==session||pinned.region!==projection.frame?.region||
       pinned.scope!==projection.frame?.scope)){
@@ -351,9 +359,47 @@ export function display(el){
       inspect(null)
       gpu?.invalidate()
       cpu.invalidate('overview')
-      paint(canvas,projection)
-      status(false,'Mojulo CPU · Overview')
+      const overview=async()=>{
+        const data=projection.overview?await projection.overview():projection
+        if(owner!==session||token!==revision)return
+        paint(canvas,data)
+        status(false,'Mojulo CPU · Overview')
+      }
+      latest=overview
+      const facts=projection.world.crossing
+      if(facts&&navigator.gpu&&!failed){
+        const fallbackCrossing=()=>{
+          if(owner!==session||!screen)return
+          failed=true
+          leaveCrossing()
+          latest().catch(console.error)
+        }
+        try{
+          if(!crossing){
+            const {crossingView}=await import('./crossing-view.mjs')
+            if(token!==revision)return projection
+            screen?.remove()
+            screen=document.createElement('canvas')
+            screen.setAttribute('aria-label','Bellwater crossing')
+            canvas.after(screen)
+            const next=await crossingView(screen,globalThis.mojuloFile?.gems,fallbackCrossing)
+            if(token!==revision||failed){next.close();return projection}
+            crossing=next
+          }
+          const mode=crossing.show(facts,projection.world.tick,projection.view.angle)
+          status(false,'WebGPU · Bellwater · '+mode)
+          canvas.hidden=true
+          return projection
+        }catch(error){
+          if(token!==revision)return projection
+          console.warn('Crossing unavailable',error)
+          failed=true
+          leaveCrossing()
+        }
+      }else leaveCrossing()
+      await overview()
     }else{
+      leaveCrossing()
       materials??=createMaterials(Uint8Array.from(atob(data),c=>c.charCodeAt(0)))
       materials.work=selectedWork()
       if(!disabled){

@@ -1,3 +1,4 @@
+import {propagateLight} from './light.mjs'
 import {embodiment} from './stand.mjs'
 import {knowledge,facts} from './sati.mjs'
 import {moment,signals,transitions} from './time.mjs'
@@ -28,14 +29,14 @@ export function bifrost() {
     }
     const dirty = new Set(cold ? index.gates.keys() : [])
     if (!cold) {
+      const start=trace.inputs.length
       for (const skill of new Set([...held,...next])) {
         if (held.has(skill)===next.has(skill)) continue
         trace.inputs.push(skill)
-        for (const key of index.readers.get(skill) ?? []) {
-          trace.deliveries++
-          dirty.add(key)
-        }
       }
+      const spread=propagateLight(index.readers,trace.inputs.slice(start),false)
+      trace.deliveries+=spread.deliveries
+      for(const key of spread.targets)dirty.add(key)
     }
     held = next
     const changed = new Set()

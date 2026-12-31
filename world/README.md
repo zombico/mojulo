@@ -1,5 +1,7 @@
 # Prime World runtime
 
+[The Inheritance of Light](../research/pcb-manifestation-01/README.md) covers camera reuse, skill-bound lighting, exact pixel queries and the offline crossing.
+
 [Exports and Recovery](EXPORTS.md) covers web and desktop exports, checkpoint inspection and independent recovery of a private save.
 
 [Route planning and review](GUIDANCE.md) covers optional route guidance, rechecking a saved remedy and taking a single step.

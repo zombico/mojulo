@@ -14,6 +14,6 @@ export function earth(state) {
   // The map needs the visible outfit, never the person's private event history.
   const outfit=r?.appearance.kit.clad?{outfit:r.appearance.kit.fabric.map(rgb=>
     rgb.reduce((color,n)=>color*256+Math.round(255*n),0))}:{}
-  return {...outfit,...(context.illustration?{illustration:context.illustration}:{}),...(context.space?{space:context.space}:{}),...(context.recipe?{recipe:context.recipe}:{}),...(context.embodiment?{embodiment:context.embodiment}:{}),...(context.time?{time:context.time}:{}),at,who,tick,gas,kind,resident,nearby,skills,teachers,exits,actions,local,
+  return {...outfit,...(context.crossing?{crossing:context.crossing}:{}),...(context.illustration?{illustration:context.illustration}:{}),...(context.space?{space:context.space}:{}),...(context.recipe?{recipe:context.recipe}:{}),...(context.embodiment?{embodiment:context.embodiment}:{}),...(context.time?{time:context.time}:{}),at,who,tick,gas,kind,resident,nearby,skills,teachers,exits,actions,local,
     terrain:kind==='violet'?violetTerrain():null}
 }
