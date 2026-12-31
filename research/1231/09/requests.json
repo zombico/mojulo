@@ -1,0 +1,102 @@
+{
+  "10": [
+    [
+      "call",
+      "pack_diagram",
+      "{\"tool\":\"get_sketch_vocab\",\"args\":{\"id\":\"stage\"}}"
+    ],
+    [
+      "call",
+      "pack_diagram",
+      "{\"manual\":\"create_sketch\"}"
+    ],
+    [
+      "call",
+      "pack_diagram",
+      "{\"tool\":\"create_sketch\",\"args\":{\"title\":\"The Midnight Machinist\",\"manifest\":{\"kind\":\"stage\",\"geocube\":{\"from\":\"gothic-night\",\"era\":\"gen-7\"},\"rooms\":[{\"id\":\"shop\",\"x\":0,\"y\":0,\"w\":6,\"d\":6,\"h\":3.5}],\"links\":[],\"dress\":false,\"props\":[{\"id\":\"joinery\",\"kind\":\"workbench\",\"room\":\"shop\",\"at\":[3,4.85],\"facing\":\"-y\"},{\"id\":\"machinist\",\"kind\":\"press\",\"room\":\"shop\",\"at\":[4.65,4.95],\"facing\":\"-y\"},{\"id\":\"drawers\",\"kind\":\"tool-chest\",\"room\":\"shop\",\"at\":[1.35,4.85],\"facing\":\"-y\"},{\"id\":\"supplies\",\"kind\":\"shelves\",\"room\":\"shop\",\"at\":[0.55,3],\"facing\":\"+x\"},{\"id\":\"spares\",\"kind\":\"crate\",\"room\":\"shop\",\"at\":[5.4,3.4],\"facing\":\"-x\"}],\"lights\":[{\"at\":[3.48,4.72,1.88],\"color\":\"#ffad55\",\"intensity\":3.5,\"radius\":5},{\"at\":[0.85,1.65,2.55],\"color\":\"#7398ee\",\"intensity\":0.65,\"radius\":5}]}}}"
+    ],
+    [
+      "call",
+      "pack_world",
+      "{\"tool\":\"export_model\",\"args\":{\"ref\":\"sk_x6on3bmnca\",\"format\":\"html\",\"observe\":true}}"
+    ],
+    [
+      "call",
+      "pack_diagram",
+      "{\"tool\":\"update_sketch\",\"args\":{\"ref\":\"sk_x6on3bmnca\",\"patch\":[{\"op\":\"set\",\"path\":\"/lights\",\"value\":[{\"at\":[2.73,4.42,1.55],\"color\":\"#ff8528\",\"intensity\":5.5,\"radius\":4.5}]},{\"op\":\"set\",\"path\":\"/props\",\"value\":[{\"id\":\"joinery\",\"kind\":\"workbench\",\"room\":\"shop\",\"at\":[3,4.58],\"facing\":\"-y\"},{\"id\":\"machinist\",\"kind\":\"press\",\"room\":\"shop\",\"at\":[5.18,3.25],\"facing\":\"-x\"},{\"id\":\"drawers\",\"kind\":\"tool-chest\",\"room\":\"shop\",\"at\":[1.32,5.12],\"facing\":\"-y\"},{\"id\":\"supplies\",\"kind\":\"shelves\",\"room\":\"shop\",\"at\":[0.55,3.55],\"facing\":\"+x\"},{\"id\":\"spares\",\"kind\":\"crate\",\"room\":\"shop\",\"at\":[4.95,5.1],\"facing\":\"-y\"}]}]}}"
+    ],
+    [
+      "call",
+      "pack_world",
+      "{\"tool\":\"export_model\",\"args\":{\"ref\":\"sk_x6on3bmnca\",\"format\":\"html\",\"observe\":true}}"
+    ]
+  ],
+  "7": [
+    [
+      "mojulo",
+      "pack_diagram",
+      "get_sketch_vocab",
+      "--json",
+      "{\"id\":\"stage\"}"
+    ],
+    [
+      "mojulo",
+      "pack_diagram",
+      "--manual",
+      "create_sketch"
+    ],
+    [
+      "mojulo",
+      "pack_diagram",
+      "create_sketch",
+      "--json",
+      "{\"title\":\"The Midnight Press\",\"manifest\":{\"kind\":\"stage\",\"geocube\":{\"from\":\"gothic-night\",\"era\":\"gen-7\"},\"rooms\":[{\"id\":\"workshop\",\"x\":0,\"y\":0,\"w\":6,\"d\":6,\"h\":3.5}],\"dress\":false,\"links\":[],\"props\":[{\"id\":\"oak\",\"kind\":\"workbench\",\"room\":\"workshop\",\"at\":[2.85,4.95],\"facing\":\"-y\"},{\"id\":\"steel\",\"kind\":\"press\",\"room\":\"workshop\",\"at\":[4.48,4.75],\"facing\":\"-y\"},{\"id\":\"drawers\",\"kind\":\"tool-chest\",\"room\":\"workshop\",\"at\":[1.22,4.8],\"facing\":\"-y\"},{\"id\":\"supplies\",\"kind\":\"shelves\",\"room\":\"workshop\",\"at\":[0.48,3.08],\"facing\":\"+x\"},{\"id\":\"stock\",\"kind\":\"crate\",\"room\":\"workshop\",\"at\":[5.38,3.27],\"facing\":\"-x\"}],\"lights\":[{\"at\":[3.46,4.68,1.72],\"color\":\"#ffab50\",\"intensity\":3.9,\"radius\":4.6},{\"at\":[5.45,2.35,2.56],\"color\":\"#7398ff\",\"intensity\":1.4,\"radius\":5.4}]}}"
+    ],
+    [
+      "mojulo",
+      "pack_world",
+      "export_model",
+      "--json",
+      "{\"ref\":\"sk_n9j6eb7bnu\",\"format\":\"html\",\"observe\":true}"
+    ],
+    [
+      "mojulo",
+      "pack_diagram",
+      "update_sketch",
+      "--json",
+      "{\"ref\":\"sk_n9j6eb7bnu\",\"patch\":[{\"op\":\"set\",\"path\":\"/props\",\"value\":[{\"id\":\"oak\",\"kind\":\"workbench\",\"room\":\"workshop\",\"at\":[3,4.65],\"facing\":\"-y\"},{\"id\":\"steel\",\"kind\":\"press\",\"room\":\"workshop\",\"at\":[5.48,4.7],\"facing\":\"-x\"},{\"id\":\"drawers\",\"kind\":\"tool-chest\",\"room\":\"workshop\",\"at\":[1.1,4.8],\"facing\":\"-y\"}]},{\"op\":\"set\",\"path\":\"/lights\",\"value\":[{\"at\":[2.58,4.32,1.48],\"color\":\"#ff7b20\",\"intensity\":5.5,\"radius\":4.8},{\"at\":[4.8,1,2.8],\"color\":\"#7183d8\",\"intensity\":0.7,\"radius\":4.3}]}]}"
+    ],
+    [
+      "mojulo",
+      "pack_world",
+      "export_model",
+      "--json",
+      "{\"ref\":\"sk_n9j6eb7bnu\",\"format\":\"html\",\"observe\":true}"
+    ]
+  ],
+  "9": [
+    [
+      "mojulo",
+      "call",
+      "create_character",
+      "--json",
+      "{\"title\":\"The Indigo Guard\",\"as\":\"hero\",\"spec\":{\"cast\":\"female\",\"form\":\"realistic\",\"emote\":\"listening\",\"outfit\":{\"type\":\"outfit\",\"style\":\"mage\",\"language\":{\"head\":false}},\"palette\":{\"Top\":\"#132744\",\"Robe\":\"#112344\",\"Outer\":\"#102445\",\"Trim\":\"#BE914F\",\"Belt\":\"#352320\",\"Bottom\":\"#0D1932\"},\"gear\":{\"right\":{\"item\":\"sword\"}},\"sandSurface\":{\"plate\":\"leela\",\"seed\":287,\"age\":36,\"hair\":\"bob\",\"tint\":\"#301f1a\"}}}"
+    ]
+  ],
+  "3": [
+    [
+      "mojulo",
+      "pack_diagram",
+      "create_sketch",
+      "--json",
+      "{\"title\":\"Daybreak on the Silver River\",\"manifest\":{\"kind\":\"geocube\",\"words\":\"A beautiful mountain river at dawn. Flowing water with ripples, rocks along the bank and grass catching the golden light.\"}}"
+    ],
+    [
+      "mojulo",
+      "pack_world",
+      "export_model",
+      "--json",
+      "{\"ref\":\"sk_izf8jqic7n\",\"format\":\"html\",\"observe\":true}"
+    ]
+  ]
+}

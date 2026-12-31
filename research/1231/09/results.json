@@ -1,0 +1,351 @@
+{
+  "install": {
+    "version": "4.0.0-rc.4.1231.1",
+    "checkedKitFiles": 146,
+    "files": {
+      "mojulo": 5432,
+      "mojulo-ui": 4324,
+      "@mojulo/world-runtime": 256
+    },
+    "coreInputs": 9,
+    "archives": {
+      "Mojulo-4.0.0-rc.4.1231.1.zip": "9db0ac924278edef89c70e448e2739260f4d7be5a350348d1e042cd0c4337a69",
+      "Mojulo-Claude-4.0.0-rc.4.1231.1.zip": "8f8c3f0a30fc3ebd92dd171ae84f4c1e2bb9b7c10b1549d22c624229dbceec37",
+      "Mojulo-Work-4.0.0-rc.4.1231.1.zip": "82a7d0170fe9b2c11f30e086cd31bc0ff86e1990016607f82c08296ec3d275c3"
+    }
+  },
+  "outerArchive": "7a7b5bdc352b5b68aa48a7ad4a0f5455e6fd975e229759e110c50195babdb18d",
+  "routes": {
+    "version": "4.0.0-rc.4.1231.1",
+    "chamber": {
+      "revision": 1,
+      "kind": "stage",
+      "preserved": true,
+      "prepared": 1,
+      "groups": 19,
+      "sameRenderer": true
+    },
+    "workshop": {
+      "revision": 1,
+      "kind": "stage",
+      "preserved": true,
+      "prepared": 0,
+      "groups": 0
+    },
+    "player": {
+      "motion": "0244f40375fbc315ba142673ef6e5c510d3b1fa4850cb0da24be72754246e6cb",
+      "choices": 4,
+      "bodies": 1,
+      "shared": true,
+      "renderer": "981c78d5beb6fb196abd1492468df91f5fd84007bec128e70c1ee23170d630bc",
+      "sha": "2cded954223f768d6a45bc9d24141de3f07b5e3c92f2cd268808cec130d05789"
+    }
+  },
+  "fit": [
+    {
+      "slot": "10",
+      "call": 4,
+      "seed": 935767031,
+      "scale": 1,
+      "cast": "kit",
+      "wallMm": -150,
+      "ceilingMm": -100,
+      "benchMm": -850
+    },
+    {
+      "slot": "10",
+      "call": 6,
+      "seed": 935767031,
+      "scale": 1,
+      "cast": "kit",
+      "wallMm": -280,
+      "ceilingMm": -100,
+      "benchMm": 80
+    },
+    {
+      "slot": "7",
+      "call": 4,
+      "seed": 1291523666,
+      "scale": 1,
+      "cast": "kit",
+      "wallMm": 20,
+      "ceilingMm": -100,
+      "benchMm": -870
+    },
+    {
+      "slot": "7",
+      "call": 6,
+      "seed": 1291523666,
+      "scale": 0.45,
+      "cast": "authored",
+      "wallMm": 25,
+      "ceilingMm": 1880,
+      "benchMm": 985
+    }
+  ],
+  "visits": {
+    "7": [
+      {
+        "tool": "get_sketch_vocab",
+        "seconds": 7.45,
+        "exit": 0
+      },
+      {
+        "tool": "help create_sketch",
+        "seconds": 5.88,
+        "exit": 0
+      },
+      {
+        "tool": "create_sketch",
+        "seconds": 11.37,
+        "exit": 0,
+        "ref": "sk_9jqmxmp62e"
+      },
+      {
+        "tool": "export_model",
+        "seconds": 46.53,
+        "exit": 0,
+        "ref": "sk_9jqmxmp62e",
+        "frame": "58deb737a9ad54b96c4aa0afa2bdec08a75c36d5d8626bd5d24fe56137b13d8d",
+        "page": "4868bc205c9887dfc7d820ab3e638e282895dc7d95b3dcd5bacc53b372357134",
+        "recipe": "345aa97edcc9ebf803af551c7e234c05ad5bbaf7631b5806091dd28459e85d87"
+      },
+      {
+        "tool": "update_sketch",
+        "seconds": 10.91,
+        "exit": 0,
+        "ref": "sk_9jqmxmp62e"
+      },
+      {
+        "tool": "export_model",
+        "seconds": 39.14,
+        "exit": 0,
+        "ref": "sk_9jqmxmp62e",
+        "frame": "4e9f8dc8e6fe8c1182385bdb90ea298e92533b4d25e5e53416d28335614c1ce0",
+        "page": "0162173abcd29c0d0499c4de2de352dda2e1042aa76b81e0ea60a0d40fa94770",
+        "recipe": "aa6a17999fe93839231b2e79ddd7ca7cfb36c362161585f9d238f905e615cac3",
+        "over12": 486970
+      }
+    ],
+    "10": [
+      {
+        "tool": "get_sketch_vocab",
+        "seconds": 7.02,
+        "exit": 0
+      },
+      {
+        "tool": "help create_sketch",
+        "seconds": 9.29,
+        "exit": 0
+      },
+      {
+        "tool": "create_sketch",
+        "seconds": 14.13,
+        "exit": 0,
+        "ref": "sk_7bgnslnyfx"
+      },
+      {
+        "tool": "export_model",
+        "seconds": 55.81,
+        "exit": 0,
+        "ref": "sk_7bgnslnyfx",
+        "frame": "e1fb0801f2420f2db166bc0f0e01f20ef9f35205482afc4ced3efe73890b3c3d",
+        "page": "de1fd68d348090905c928125fb20ad0e5f64bdbc0bec39c56869e834b1b243b4",
+        "recipe": "bc0cb8829f3fa25e4e49f96c0bc04cc5cea86963195d3270772f220b53eff00a"
+      },
+      {
+        "tool": "update_sketch",
+        "seconds": 12.49,
+        "exit": 0,
+        "ref": "sk_7bgnslnyfx"
+      },
+      {
+        "tool": "export_model",
+        "seconds": 48.57,
+        "exit": 0,
+        "ref": "sk_7bgnslnyfx",
+        "frame": "85a6221c5568543f28b063044543c0067bdf3ce51cd135fb91a6b553bf93824f",
+        "page": "59d14ff21bcabaf12bad4e94d3706de019599265bda7dc7b98de691b7cfe7d5d",
+        "recipe": "727d3063a69615bb9aed79e5b275d4156013fc011b6dd4fe502bf1b022111abb",
+        "over12": 390989
+      }
+    ],
+    "9": [
+      {
+        "tool": "create_character",
+        "seconds": 150.59,
+        "exit": 124
+      }
+    ],
+    "3": [
+      {
+        "tool": "create_sketch",
+        "seconds": 75.43,
+        "exit": 0,
+        "ref": "sk_2bpqg9wvhx"
+      },
+      {
+        "tool": "export_model",
+        "seconds": 150.43,
+        "exit": 124
+      }
+    ]
+  },
+  "riverOnDisk": {
+    "bytes": 21085212,
+    "sha": "18a3b7ed7a8084c4d96e96ba3871798af1ee9bbb1f880880edf7922c505b6864"
+  },
+  "adapters": {
+    "version": "4.0.0-rc.4.1231.1",
+    "adapters": [
+      "chatgpt",
+      "claude-code",
+      "codex",
+      "generic",
+      "grok-build",
+      "hermes",
+      "muse"
+    ],
+    "sessions": [
+      {
+        "profile": "standard",
+        "client": "unknown-local-client",
+        "adapter": "generic",
+        "mode": "grouped",
+        "listed": 27
+      },
+      {
+        "profile": "standard",
+        "client": "chatgpt",
+        "adapter": "chatgpt",
+        "mode": "grouped",
+        "listed": 27
+      },
+      {
+        "profile": "standard",
+        "client": "codex-cli",
+        "adapter": "codex",
+        "mode": "grouped",
+        "listed": 27
+      },
+      {
+        "profile": "standard",
+        "client": "grok-build",
+        "adapter": "grok-build",
+        "mode": "grouped",
+        "listed": 27
+      },
+      {
+        "profile": "standard",
+        "client": "hermes",
+        "adapter": "hermes",
+        "mode": "grouped",
+        "listed": 27
+      },
+      {
+        "profile": "standard",
+        "client": "claude-code",
+        "adapter": "claude-code",
+        "mode": "direct",
+        "listed": 103
+      },
+      {
+        "profile": "claude-plugin",
+        "client": "claude-code",
+        "adapter": "claude-code",
+        "mode": "direct",
+        "listed": 91
+      },
+      {
+        "profile": "claude-plugin",
+        "client": "claude-code",
+        "adapter": "claude-code",
+        "mode": "grouped",
+        "listed": 25
+      }
+    ],
+    "operations": 15,
+    "templates": 20,
+    "actions": 23,
+    "tick": 1,
+    "remaining": 4
+  },
+  "recovery": [
+    "World-only home packs even before the dashboard has initialized the control DB",
+    "Private backup file has no group or other permissions",
+    "Successful restore exactly matches public progress",
+    "Temporary backup catalog removed from live control database",
+    "Independent operator continued the restored visit",
+    "Truncated gzip leaves original home intact",
+    "Changed native payload refused with current home intact",
+    "Omitted resident file refused with current home intact",
+    "Missing recovery table refused with current home intact",
+    "Unsupported catalog version refused with current home intact",
+    "Mismatched turn refused with current home intact",
+    "Invalid saved world name refused with current home intact",
+    "Unexpected world file refused with current home intact",
+    "Legacy database cannot silently mask current worlds",
+    "Legacy database-only backup restores in empty home",
+    "Restoring over an existing visit sets aside both DB and world directory",
+    "Superseded progress can be reopened",
+    "Failed packing does not replace an existing archive",
+    "Named world command rejects invalid refs",
+    "Prime native regional files and host state recover after source removal",
+    "Prime continues after restoring native regions"
+  ],
+  "workLauncher": true,
+  "worldChecks": [
+    "installed agent discovery 4.0.0-rc.4.1231.1",
+    "installed Studio viewport and renderer entries",
+    "Studio create → CLI edit → agent learn → Studio walk → reopen, stale revision and tick refused",
+    "preview left the saved turn and revision unchanged"
+  ],
+  "offline": {
+    "7": {
+      "offline": true,
+      "viewport": {
+        "width": 1120,
+        "height": 780,
+        "deviceScaleFactor": 0.75
+      },
+      "over12": 5337
+    },
+    "10": {
+      "offline": true,
+      "viewport": {
+        "width": 1120,
+        "height": 780,
+        "deviceScaleFactor": 0.75
+      },
+      "over12": 10105
+    },
+    "errors": [],
+    "player": {
+      "actors": [
+        "Ira",
+        "Tavi"
+      ],
+      "tick": 1,
+      "samples": 6,
+      "shared": 5,
+      "blueReopened": true,
+      "moveBytes": 10561536,
+      "relightBytes": 0
+    }
+  },
+  "smallViewport": {
+    "7": {
+      "offline": true,
+      "over12": 360316
+    },
+    "10": {
+      "offline": true,
+      "over12": 340294
+    },
+    "errors": []
+  },
+  "findings": {
+    "runtime": "The chamber exported 19 surface groups. The installed runtime prepared four lighting choices on one shared model with two actors. The furnished workshop preserved its recipe but had no prepared 3D stage in the world export. Use its studio HTML to see the furniture. In the chamber, five of six motion samples shared camera draws. Switching to blue light kept the actors in place without another upload of actor data. The saved page reopened on turn one.",
+    "limits": "The portrait build and river preview both hit 150 seconds. The river had already written a file. Neither returned a picture. The dashboard uses the earlier compiled UI. The workshop can crop in a small window. Allow 1120 × 780 browser pixels. Mac installation and live plugin hosts remain untested."
+  }
+}

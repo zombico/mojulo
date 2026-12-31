@@ -34,12 +34,16 @@ try {
 
   server=spawn(join(bin,'mojulo-ui'),['--no-open'],{cwd,env,stdio:['ignore','pipe','pipe']})
   for(const stream of [server.stdout,server.stderr])stream.on('data',data=>{log=(log+data).slice(-12000)})
+  // Synchronous CLI work can block this test past the dashboard's idle
+  // timeout. Do not reuse a stale socket or retry a mutating request.
+  const fresh = {connection:'close'}
   let origin
   for(let i=0;i<600 && server.exitCode===null;i++){
     const url=log.match(/starting on (http:\/\/127\.0\.0\.1:\d+)/)?.[1]
     if(url){
-      const page=await fetch(url+'/prime-world',{signal:AbortSignal.timeout(10000)}).catch(()=>null)
-      if(page?.ok && (await page.text()).includes('World workshop')){origin=url;break}
+      const page=await fetch(url+'/prime-world',{headers:fresh,signal:AbortSignal.timeout(10000)})
+        .then(response=>response.ok?response.text():'').catch(()=>'')
+      if(page.includes('World workshop')){origin=url;break}
     }
     await delay(100)
   }
@@ -47,7 +51,7 @@ try {
   // HTML and world actions can work even if the installed viewport cannot
   // preload its renderer dependencies. Fetch both entry modules over HTTP.
   for(const entry of ['world/browser/display.mjs','world/render/frame.mjs']){
-    const response=await fetch(origin+'/prime-world?native='+entry,{signal:AbortSignal.timeout(95000)})
+    const response=await fetch(origin+'/prime-world?native='+entry,{headers:fresh,signal:AbortSignal.timeout(95000)})
     assert.equal(response.status,200,'Installed viewport unavailable for '+entry+' '+log)
     assert.match(response.headers.get('content-type'),/javascript/)
     assert.match(await response.text(),/export /)
@@ -55,7 +59,7 @@ try {
   console.log('PASS installed Studio viewport and renderer entries')
   async function studio(body,status=200) {
     const reply=await fetch(origin+'/prime-world',{method:'POST',
-      headers:{origin,'x-prime-world':'studio','content-type':'application/json'},
+      headers:{...fresh,origin,'x-prime-world':'studio','content-type':'application/json'},
       body:JSON.stringify(body),signal:AbortSignal.timeout(40000)})
     const data=await reply.json()
     assert.equal(reply.status,status,data.error||log)
