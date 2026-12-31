@@ -88,3 +88,9 @@ With sharing enabled, export checks the native outputs for a single region. Comp
 The optional `stageMotion` field of the second argument to `exportHTML` accepts a trusted compiled take for a single stage with one lamp. A family of light choices must support surface sharing. The take has a region, camera, stride (1–12) and one to four actors with distinct inhabitant IDs, one compiled C17 body view each, and 24 × stride + 1 samples each. A sample carries the root position in metres, yaw in radians, local joints in millimetres and left and right foot anchors in metres. The initial sample belongs to turn zero.
 
 Use a world with a temporal constitution to enable **Wait one turn** and **Play 4 turns**. These spend real world turns. The saved playable HTML carries the prepared take and the current world turn. A bare world checkpoint requires the same take at re-export. Camera changes and switching lights spend no motion turns. The player can replay this take offline. Creating a new trajectory requires the separate authoring controller.
+
+### Share a camera draw with a prepared take
+
+Pass `goldenDefaults: true` to `exportHTML` alongside `stageMotion` and any `stageMoves`. The exporter tries the existing surface checks for light variants and recognizes one reviewed gen-7 camera loop. The first pose draws immediately. When the camera is about to draw, it can include the next pose. If it does not draw in time, the pose keeps its own scheduled draw. The turn readout reports actual sharing. The saved stage's `defaults` records why sharing was selected or declined.
+
+Use `goldenDefaults: {minShared: 2, shareLights: true}` to require at least two potential shared draws per turn. The default threshold is one. Explicit `stageMatter` wins over `shareLights`. A take spanning several light choices still requires compatible shared matter. Omitting Golden Defaults or setting it to false keeps the original scheduling. Other renderers are unchanged.

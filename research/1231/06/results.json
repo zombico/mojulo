@@ -1,0 +1,285 @@
+{
+  "order": [
+    "baseline",
+    "golden"
+  ],
+  "exports": [
+    {
+      "bytes": 8760348,
+      "stage": "f283963cadeeb47d18d21b12d7e6ddf48fee6c30fadc664068d08398654b77be",
+      "matterMs": 526.76
+    },
+    {
+      "bytes": 8762515,
+      "stage": "981c78d5beb6fb196abd1492468df91f5fd84007bec128e70c1ee23170d630bc",
+      "matterMs": 526.76
+    }
+  ],
+  "controlled": {
+    "renders": [
+      11,
+      6
+    ],
+    "draws": [
+      627,
+      342
+    ],
+    "bytes": [
+      10561536,
+      10561536
+    ],
+    "resolution": [
+      448,
+      312
+    ],
+    "frames": [
+      {
+        "t": 566.667,
+        "rgba": "e78a2217819ad11f7fd482962b47a2da82a068d762c4ab5a751188e48adc095f",
+        "mesh": "90ce3d9b424ce851b2cc9c78ec22bc61982c8dd7442d240975013c121f5e7838"
+      },
+      {
+        "t": 583.333,
+        "rgba": "f4e02a7ae566c5507374877bb5ac5e353046e04360de7559e51d1866f8ed727b",
+        "mesh": "f9d62dd2adefdd14378f18ebea18028fbe61c376fd78abeb5e1473f1afb1922e"
+      },
+      {
+        "t": 600.0,
+        "rgba": "c91bebce3927e07505728a1f2652358d432d73b2c30bae43c0541efcf2f2a157",
+        "mesh": "286363344fcbaee02f819ecc820361da11dc448ad4e2dcab45c1cd02b94e629e"
+      },
+      {
+        "t": 616.667,
+        "rgba": "2707d6b4dc93225d2ea4fd7596ab5c468afa547498173b9f496e9a9f439b5a1e",
+        "mesh": "fff2673e0f6dec47e090cdbd68de17ed8b34dd70c0ac35f15414467d76b07ec0"
+      },
+      {
+        "t": 633.333,
+        "rgba": "1ac4b9a114b28390d7eab9df7f477f09c67fdc4987727ff2903edb641bd423fc",
+        "mesh": "c77cadda4810620b285c46145a35bae9d481b3fdeddb841636053f874f6c620f"
+      },
+      {
+        "t": 650.0,
+        "rgba": "3f47cbefaf76d1e1b4c7483db86720f1237e343ce67cc8363e26b0ffaac25615",
+        "mesh": "32b3998fb358349c112ca0ca23232d9bc683af1fa44bea9c86b39dbf5a146ede"
+      }
+    ],
+    "pixelsCompared": 838656,
+    "changed": 0,
+    "repeatChanged": 0,
+    "additionalTurns": [
+      {
+        "renders": [
+          11,
+          6
+        ],
+        "draws": [
+          627,
+          342
+        ],
+        "bytes": [
+          10561536,
+          10561536
+        ],
+        "sceneSyncMs": [
+          22529.4,
+          18109.9
+        ]
+      },
+      {
+        "renders": [
+          11,
+          6
+        ],
+        "draws": [
+          627,
+          342
+        ],
+        "bytes": [
+          10561536,
+          10561536
+        ],
+        "sceneSyncMs": [
+          13347.0,
+          9893.9
+        ]
+      },
+      {
+        "renders": [
+          11,
+          6
+        ],
+        "draws": [
+          627,
+          342
+        ],
+        "bytes": [
+          10561536,
+          10561536
+        ],
+        "sceneSyncMs": [
+          14381.4,
+          9585.8
+        ]
+      }
+    ]
+  },
+  "frozen": {
+    "resolution": [
+      840,
+      585
+    ],
+    "unchangedReopen": {
+      "changed": 436,
+      "maxChannel": 1
+    },
+    "afterSave": {
+      "changed": 791,
+      "maxChannel": 1
+    },
+    "followingTurn": {
+      "changed": 745,
+      "maxChannel": 1
+    },
+    "shared": 0,
+    "strictReopenPass": false
+  },
+  "contacts": [
+    {
+      "id": "Ira",
+      "frames": 145,
+      "rigidPoints": 2560,
+      "rigidErrorMM": 0,
+      "down": 163,
+      "gapMM": 4.547473508864641e-13,
+      "anchorDriftMM": 0
+    },
+    {
+      "id": "Tavi",
+      "frames": 145,
+      "rigidPoints": 2608,
+      "rigidErrorMM": 0,
+      "down": 197,
+      "gapMM": 4.547473508864641e-13,
+      "anchorDriftMM": 0
+    }
+  ],
+  "nativeClock": [
+    [
+      {
+        "path": "base",
+        "tick": 1,
+        "shared": 0,
+        "renders": 11,
+        "draws": 627,
+        "bytes": 10561536,
+        "ms": 14317.7
+      },
+      {
+        "path": "base",
+        "tick": 2,
+        "shared": 0,
+        "renders": 11,
+        "draws": 627,
+        "bytes": 10561536,
+        "ms": 16190.5
+      },
+      {
+        "path": "base",
+        "tick": 3,
+        "shared": 0,
+        "renders": 11,
+        "draws": 627,
+        "bytes": 10561536,
+        "ms": 13293.8
+      }
+    ],
+    [
+      {
+        "path": "final",
+        "tick": 1,
+        "shared": 5,
+        "renders": 6,
+        "draws": 342,
+        "bytes": 10561536,
+        "ms": 5568.4
+      },
+      {
+        "path": "final",
+        "tick": 2,
+        "shared": 5,
+        "renders": 6,
+        "draws": 342,
+        "bytes": 10561536,
+        "ms": 6853.0
+      },
+      {
+        "path": "final",
+        "tick": 3,
+        "shared": 5,
+        "renders": 6,
+        "draws": 342,
+        "bytes": 10561536,
+        "ms": 7228.7
+      }
+    ],
+    [
+      {
+        "path": "final",
+        "tick": 1,
+        "shared": 5,
+        "renders": 6,
+        "draws": 342,
+        "bytes": 10561536,
+        "ms": 43512.4
+      },
+      {
+        "path": "final",
+        "tick": 2,
+        "shared": 5,
+        "renders": 6,
+        "draws": 342,
+        "bytes": 10561536,
+        "ms": 8074.1
+      },
+      {
+        "path": "final",
+        "tick": 3,
+        "shared": 5,
+        "renders": 6,
+        "draws": 342,
+        "bytes": 10561536,
+        "ms": 7009.0
+      }
+    ],
+    [
+      {
+        "path": "base",
+        "tick": 1,
+        "shared": 0,
+        "renders": 11,
+        "draws": 627,
+        "bytes": 10561536,
+        "ms": 17725.5
+      },
+      {
+        "path": "base",
+        "tick": 2,
+        "shared": 0,
+        "renders": 11,
+        "draws": 627,
+        "bytes": 10561536,
+        "ms": 10316.1
+      },
+      {
+        "path": "base",
+        "tick": 3,
+        "shared": 0,
+        "renders": 11,
+        "draws": 627,
+        "bytes": 10561536,
+        "ms": 15326.5
+      }
+    ]
+  ]
+}

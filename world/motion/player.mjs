@@ -4,7 +4,7 @@ import {geometry,pose} from './mesh.mjs'
 import {skin,ornaments} from './wardrobe.mjs'
 import {mesh} from './trim.mjs'
 
-export function mount(THREE,scene,actors){
+export function mount(THREE,scene,actors,gate){
   const lamp={value:new THREE.Vector3()},color={value:new THREE.Color()}
   const material=new THREE.ShaderMaterial({
     uniforms:{lamp,lampTint:color},side:THREE.DoubleSide,vertexColors:true,
@@ -107,14 +107,23 @@ export function mount(THREE,scene,actors){
     lamp.value.fromArray(light.at)
     color.value.set(light.cast==='authored'?light.color:'#ffca91')
     const start=previous!==undefined&&index>previous?previous+1:index
-    let current,bytes=0
-    for(let i=start;i<=index;i++){
-      if(i!==start)await new Promise(requestAnimationFrame)
+    let current,bytes=0,shared=0
+    const advance=i=>{
       current=cast.map((show,j)=>show(i,visible.includes(actors[j].id))).filter(Boolean)
       for(const a of current)bytes+=a.bytes
-      if(i===index||current.length)draw()
+    }
+    for(let i=start;i<=index;i++){
+      // The first pose is immediate. Each later one has the same display
+      // deadline as before. The live camera may already owe that draw.
+      if(i!==start&&gate&&visible.length){
+        if(await gate.next(()=>advance(i),draw))shared++
+      }else{
+        if(i!==start)await new Promise(requestAnimationFrame)
+        advance(i)
+        if(i===index||current.length)draw()
+      }
     }
     previous=index
-    return {actors:current,bytes,index}
+    return {actors:current,bytes,index,...(gate?{shared,samples:index-start+1}:{})}
   }
 }

@@ -167,6 +167,7 @@ export function stageScreen(canvas){
             root.dataset.motion=JSON.stringify(result)
             readout.textContent=region+' · Turn '+record.tick+' · '+result.actors.map(a=>
               a.id+' · '+['L','R'].filter(s=>a.feet[s].down).join('+')+' support').join('　')
+            if(result.samples>1)readout.textContent+=' · '+result.samples+' poses · '+result.shared+' draws shared'
           }
           if(switchLayer){switchLayer=false;send({layer:matter.index});return}
           if(data.stage.work){

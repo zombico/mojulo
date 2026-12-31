@@ -20,7 +20,7 @@ import {instrumentFiles} from '../../world/instrument-files.mjs'
 import {playerFiles} from '../../world/motion/bake.mjs'
 const files = [
   ...[...playerFiles,'bake','common','proportions'].map(n=>'world/motion/'+n+'.mjs'),
-  'world/stage-compiler.mjs','world/stage-node.mjs','world/stage-matter.mjs','world/render/stage.mjs','world/browser/stage-view.mjs',
+  'world/golden.mjs','world/stage-compiler.mjs','world/stage-node.mjs','world/stage-matter.mjs','world/render/stage.mjs','world/browser/stage-view.mjs',
   'world/destinations.mjs','world/handoff.mjs','world/EXPORTS.md','control/lib/graph/game/desktop-shell.js',
   'control/lib/graph/game/screen.js','control/lib/graph/scene/engines/registry.js',
   'world/level/entrance.mjs','world/GAMES.md','control/lib/world/game-tag.mjs',

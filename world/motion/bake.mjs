@@ -1,6 +1,7 @@
 import {readFileSync} from 'node:fs'
 import {hash} from 'node:crypto'
 import {gzipSync,gunzipSync} from 'node:zlib'
+import {planMotion} from '../golden.mjs'
 import {stageGem} from '../render/stage.mjs'
 
 // A closed set of trusted modules. Actor input is always JSON data.
@@ -19,7 +20,7 @@ function source(){
 }
 const point=(v,n=3)=>Array.isArray(v)&&v.length===n&&v.every(Number.isFinite)
 const valid=ok=>{if(!ok)throw Error('Invalid stage motion')}
-export function addMotion(stages,definition,{region,actors,stride,camera}){
+export function addMotion(stages,definition,{region,actors,stride,camera},policy){
   const values=Object.values(stages??{}),base=values.find(a=>a.body)??values[0]
   valid(base&&values.every(a=>a.choices?.[region]&&a.choices[region].every(c=>c.lights.length===1))&&
     (values.length===1||values.every(a=>a.matter?.base===base.id)))
@@ -44,16 +45,19 @@ export function addMotion(stages,definition,{region,actors,stride,camera}){
   const {pos,target:look,vfov}=camera
   cameras[0]={name:'spawn',pos,target:look,vfov}
   page=page.replace(line,()=> 'const CAMS = '+JSON.stringify(cameras)+';')
+  const plan=policy&&planMotion(page,stride,policy)
+  if(plan)page=plan.page
   const end=page.lastIndexOf('</script>')
   valid(end>0)
   const json=JSON.stringify(actors).replaceAll('<','\\u003c')
-  const js="\nimport {mount as __mount} from '"+source()+"';\nconst __motion=__mount(THREE,scene,JSON.parse("+JSON.stringify(json)+"));\n"
+  const js="\nimport {mount as __mount} from '"+source()+"';\n"+(plan?.setup??'')+"const __motion=__mount(THREE,scene,JSON.parse("+JSON.stringify(json)+")"+(plan?.rule.share?",__turnGate":"")+");\n"
   page=page.slice(0,end)+js+page.slice(end)
   target.sha=hash('sha256',page)
   target.gzip=gzipSync(page,{level:5}).toString('base64')
   for(const a of values){
     if(a.matter)a.matter.sha=target.sha
     a.motion={ids,stride,sha:target.sha}
+    if(plan)a.defaults={...plan.rule,source:target.sha,room:a.matter?'shared':'single'}
     a.camera=camera
     a.gem=stageGem(a.id,!!a.matter,true)
   }
