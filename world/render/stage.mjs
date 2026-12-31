@@ -56,7 +56,7 @@ export function stageView(state,revision,options,asset,cache){
   cache.body=body
   cache.key=key
   cache.look=look
-  const frame={version,region:world.at,scope:id,light:{mode,jobs:route.jobs},packet:{groups:[...asset.groups,...(visible??[]).map(s=>'actor:'+s)],camera,...(sample?{sample}:{})},
+  const frame={version,region:world.at,scope:id,light:{mode,jobs:route.jobs},packet:{...(asset.props?{props:asset.props}:{}),groups:[...asset.groups,...(visible??[]).map(s=>'actor:'+s)],camera,...(sample?{sample}:{})},
     stage:asset.matter?{matter:asset.matter}:{gzip:asset.gzip,sha:asset.sha}}
   return {frame,world,view:{...view,pitch,camera},lens,record:current,revision}
 }

@@ -22,7 +22,7 @@ const point=(v,n=3)=>Array.isArray(v)&&v.length===n&&v.every(Number.isFinite)
 const valid=ok=>{if(!ok)throw Error('Invalid stage motion')}
 export function addMotion(stages,definition,{region,actors,stride,camera},policy){
   const values=Object.values(stages??{}),base=values.find(a=>a.body)??values[0]
-  valid(base&&values.every(a=>a.choices?.[region]&&a.choices[region].every(c=>c.lights.length===1))&&
+  valid(base&&values.every(a=>a.choices?.[region]&&a.choices[region].every(c=>c.lights.length>=1&&c.lights.length<=2))&&
     (values.length===1||values.every(a=>a.matter?.base===base.id)))
   valid(Array.isArray(actors)&&actors.length>0&&actors.length<=4&&Number.isInteger(stride)&&stride>=1&&stride<=12)
   valid(point(camera?.pos)&&point(camera?.target)&&camera.vfov>=15&&camera.vfov<=100&&Number.isFinite(camera.vfov))

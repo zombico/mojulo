@@ -6,8 +6,9 @@ import {mesh} from './trim.mjs'
 
 export function mount(THREE,scene,actors,gate){
   const lamp={value:new THREE.Vector3()},color={value:new THREE.Color()}
+  const second={value:new THREE.Vector3()},accent={value:new THREE.Color(0)}
   const material=new THREE.ShaderMaterial({
-    uniforms:{lamp,lampTint:color},side:THREE.DoubleSide,vertexColors:true,
+    uniforms:{lamp,lampTint:color,second,accent},side:THREE.DoubleSide,vertexColors:true,
     vertexShader:`
       #include <common>
       #include <logdepthbuf_pars_vertex>
@@ -22,7 +23,7 @@ export function mount(THREE,scene,actors,gate){
     fragmentShader:`
       #include <common>
       #include <logdepthbuf_pars_fragment>
-      uniform vec3 lamp,lampTint;
+      uniform vec3 lamp,lampTint,second,accent;
       varying vec3 surface,tint,n;
       void main(){
         #include <logdepthbuf_fragment>
@@ -32,6 +33,10 @@ export function mount(THREE,scene,actors,gate){
         float rim=pow(1.-max(dot(N,V),0.),3.);
         vec3 sky=vec3(.42,.52,.70)*(.8+.2*N.z);
         vec3 key=lampTint*(.1+max(0.,dot(N,normalize(L))))*6./(2.+dot(L,L));
+        if(dot(accent,accent)>0.){
+          vec3 A=second-surface;
+          key+=accent*(.1+max(0.,dot(N,normalize(A))))*6./(2.+dot(A,A));
+        }
         vec3 fill=vec3(.9,.78,.69)*max(0.,dot(N,normalize(vec3(1.,-.4,.6))));
         gl_FragColor=vec4(pow(tint,vec3(2.))*(sky+key+fill)+.14*rim,1.);
         #include <tonemapping_fragment>
@@ -103,7 +108,14 @@ export function mount(THREE,scene,actors,gate){
     }
   })
   let previous
-  return async({index,visible,light},draw)=>{
+  return async({index,visible,light,lights=[light]},draw)=>{
+    light=lights[0]
+    const other=lights[1]
+    if(other){
+      second.value.fromArray(other.at)
+      accent.value.set(other.cast==='authored'?other.color:'#ffca91')
+        .multiplyScalar((other.intensity??1)/Math.max(1,light.intensity??1))
+    }else accent.value.set(0)
     lamp.value.fromArray(light.at)
     color.value.set(light.cast==='authored'?light.color:'#ffca91')
     const start=previous!==undefined&&index>previous?previous+1:index

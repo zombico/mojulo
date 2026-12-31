@@ -176,7 +176,7 @@ export function stageScreen(canvas){
             readout.textContent=title+' · '+w.retained+' surface buffers kept · '+(w.bytes/1024).toFixed(1)+' KiB marked for upload'
           }
           if(adjust){adjust=false;send({camera:packet.camera});return}
-          if(animate){animate=false;send({motion:{...packet.sample,light:lights[0]}});return}
+          if(animate){animate=false;send({motion:{...packet.sample,lights}});return}
           cancel()
           body=matter?.sha
           key=scope
@@ -186,13 +186,15 @@ export function stageScreen(canvas){
         if(!p)return
         const hit=packet.groups.includes(p.group)?p.group+' · face '+p.face+' · ('+p.point.map(v=>v.toFixed(3)).join(', ')+')':'No named surface'
         p.cca=locateStageHit(region,p,lights)
+        const prop=packet.props?.find(v=>'stage:prop:'+v.id===p.group)
+        if(prop&&p.cca&&packet.groups.includes(p.group))p.cca.prop={...prop,ref:record.ref,recipe:scope}
         root.dataset.pixel=JSON.stringify(p)
-        readout.textContent=title+' · Pixel '+p.x+', '+p.y+' · RGBA '+p.rgba.join(' ')+' · '+hit+(p.cca?' · CCA '+p.cca.cell.join(', '):'')
+        readout.textContent=title+' · Pixel '+p.x+', '+p.y+' · RGBA '+p.rgba.join(' ')+' · '+hit+(p.cca?.prop?' · '+prop.kind+' / '+prop.finish:'')+(p.cca?' · CCA '+p.cca.cell.join(', '):'')
       }
       window.addEventListener('message',receive)
       if(fresh)iframe.src=url
       else if(relight)send({layer:matter.index})
-      else if(animate){animate=false;send({motion:{...packet.sample,light:lights[0]}})}
+      else if(animate){animate=false;send({motion:{...packet.sample,lights}})}
       else send({camera:packet.camera})
     })
   }

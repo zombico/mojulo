@@ -1,0 +1,149 @@
+{
+  "version": "4.0.0-rc.4.1231.2",
+  "fit": {
+    "bounds": [
+      {
+        "id": "oak",
+        "min": [
+          2,
+          4.25,
+          0
+        ],
+        "max": [
+          4,
+          5.05,
+          1.05
+        ]
+      },
+      {
+        "id": "steel",
+        "min": [
+          4.985,
+          4.025,
+          0
+        ],
+        "max": [
+          5.975,
+          5.375,
+          1.62
+        ]
+      },
+      {
+        "id": "drawers",
+        "min": [
+          0.7,
+          4.53,
+          0
+        ],
+        "max": [
+          1.5,
+          5.05,
+          1
+        ]
+      }
+    ],
+    "issues": []
+  },
+  "rejected": [
+    {
+      "id": "steel",
+      "against": "wall",
+      "overlapMm": 200
+    },
+    {
+      "id": "steel",
+      "against": "ceiling",
+      "overlapMm": 100
+    },
+    {
+      "id": "steel",
+      "against": "oak",
+      "overlapMm": 150
+    }
+  ],
+  "original": {
+    "digest": "sha256:3c476ae50ee1740fba22a2391fe97286db6385310b688861fe269b7af41a47a3",
+    "ref": "sk_9jqmxmp62e",
+    "groups": 11,
+    "props": [
+      {
+        "id": "oak",
+        "kind": "workbench",
+        "room": "workshop",
+        "finish": "kit"
+      },
+      {
+        "id": "steel",
+        "kind": "press",
+        "room": "workshop",
+        "finish": "kit"
+      },
+      {
+        "id": "drawers",
+        "kind": "tool-chest",
+        "room": "workshop",
+        "finish": "kit"
+      }
+    ],
+    "choices": 1,
+    "bodies": 1,
+    "bytes": 4018002
+  },
+  "finished": {
+    "digest": "sha256:332a11e5833723eaeac3d6e6967a3be068072203bcc09d594b0a654d90c77101",
+    "ref": "sk_9jqmxmp62e",
+    "groups": 11,
+    "props": [
+      {
+        "id": "oak",
+        "kind": "workbench",
+        "room": "workshop",
+        "finish": "oak"
+      },
+      {
+        "id": "steel",
+        "kind": "press",
+        "room": "workshop",
+        "finish": "steel"
+      },
+      {
+        "id": "drawers",
+        "kind": "tool-chest",
+        "room": "workshop",
+        "finish": "kit"
+      }
+    ],
+    "choices": 1,
+    "bodies": 1,
+    "bytes": 4198260
+  },
+  "player": {
+    "digest": "sha256:332a11e5833723eaeac3d6e6967a3be068072203bcc09d594b0a654d90c77101",
+    "ref": "sk_9jqmxmp62e",
+    "groups": 11,
+    "props": [
+      {
+        "id": "oak",
+        "kind": "workbench",
+        "room": "workshop",
+        "finish": "oak"
+      },
+      {
+        "id": "steel",
+        "kind": "press",
+        "room": "workshop",
+        "finish": "steel"
+      },
+      {
+        "id": "drawers",
+        "kind": "tool-chest",
+        "room": "workshop",
+        "finish": "kit"
+      }
+    ],
+    "choices": 3,
+    "bodies": 1,
+    "bytes": 6721947
+  },
+  "motion": "0244f40375fbc315ba142673ef6e5c510d3b1fa4850cb0da24be72754246e6cb"
+}

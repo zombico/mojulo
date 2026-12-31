@@ -1,0 +1,441 @@
+{
+  "preservation": {
+    "changed": 0,
+    "maxChannel": 0
+  },
+  "finishes": {
+    "changed": 78217,
+    "maxChannel": 73
+  },
+  "turn": {
+    "changed": 41358,
+    "maxChannel": 247
+  },
+  "key": {
+    "changed": 488896,
+    "maxChannel": 219
+  },
+  "restored": {
+    "changed": 0,
+    "maxChannel": 0
+  },
+  "fill": {
+    "changed": 126279,
+    "maxChannel": 9
+  },
+  "work": {
+    "index": 1,
+    "writes": 15,
+    "bytes": 51624,
+    "retained": 13,
+    "applyMs": 8.400000000372529
+  },
+  "poseBytes": 10561536,
+  "relightPoseBytes": 0,
+  "pixels": {
+    "oak": {
+      "x": 420,
+      "y": 329,
+      "light": [
+        [
+          0.2797999978065491,
+          0.12200000137090683,
+          0.08590000122785568
+        ],
+        [
+          0.22990000247955322,
+          0.11259999871253967,
+          0.08579999953508377
+        ],
+        [
+          0.2797999978065491,
+          0.12200000137090683,
+          0.08590000122785568
+        ]
+      ],
+      "material": "value:wood-oak",
+      "rgba": [
+        83,
+        51,
+        29,
+        255
+      ],
+      "group": "stage:prop:oak",
+      "face": 1,
+      "point": [
+        3.0041163469056094,
+        4.25,
+        0.8732366114705445
+      ],
+      "cca": {
+        "region": "Quay",
+        "cell": [
+          76,
+          15,
+          79
+        ],
+        "address": 649164,
+        "group": "stage:prop:oak",
+        "material": "value:wood-oak",
+        "triangle": 1,
+        "candidates": [
+          0,
+          1
+        ],
+        "prop": {
+          "id": "oak",
+          "kind": "workbench",
+          "room": "workshop",
+          "finish": "oak",
+          "ref": "sk_9jqmxmp62e",
+          "recipe": "sha256:332a11e5833723eaeac3d6e6967a3be068072203bcc09d594b0a654d90c77101"
+        }
+      }
+    },
+    "steel": {
+      "x": 699,
+      "y": 268,
+      "light": [
+        [
+          0.04714500159025192,
+          0.032760001718997955,
+          0.02943499945104122
+        ],
+        [
+          0.10888906568288803,
+          0.08634375035762787,
+          0.08116312325000763
+        ],
+        [
+          0.15880000591278076,
+          0.09969999641180038,
+          0.08619999885559082
+        ]
+      ],
+      "rgba": [
+        54,
+        40,
+        29,
+        255
+      ],
+      "group": "stage:prop:steel",
+      "face": 1,
+      "point": [
+        5.135932091255215,
+        4.025000095367432,
+        1.3899928630572718
+      ],
+      "cca": {
+        "region": "Quay",
+        "cell": [
+          84,
+          17,
+          79
+        ],
+        "address": 649428,
+        "group": "stage:prop:steel",
+        "material": null,
+        "triangle": 1,
+        "candidates": [
+          0,
+          1
+        ],
+        "prop": {
+          "id": "steel",
+          "kind": "press",
+          "room": "workshop",
+          "finish": "steel",
+          "ref": "sk_9jqmxmp62e",
+          "recipe": "sha256:332a11e5833723eaeac3d6e6967a3be068072203bcc09d594b0a654d90c77101"
+        }
+      }
+    },
+    "drawers": {
+      "x": 177,
+      "y": 366,
+      "light": [
+        [
+          0.18582376837730408,
+          0.10015425086021423,
+          0.08061893284320831
+        ],
+        [
+          0.4357999861240387,
+          0.15289999544620514,
+          0.08810000121593475
+        ],
+        [
+          0.2395000010728836,
+          0.11400000005960464,
+          0.0851999968290329
+        ]
+      ],
+      "material": "value:slate",
+      "rgba": [
+        107,
+        59,
+        46,
+        255
+      ],
+      "group": "stage:prop:drawers",
+      "face": 13,
+      "point": [
+        0.8399121701125152,
+        4.53000020980835,
+        0.48455092492747376
+      ],
+      "cca": {
+        "region": "Quay",
+        "cell": [
+          67,
+          13,
+          77
+        ],
+        "address": 632515,
+        "group": "stage:prop:drawers",
+        "material": "value:slate",
+        "triangle": 13,
+        "candidates": [
+          0
+        ],
+        "prop": {
+          "id": "drawers",
+          "kind": "tool-chest",
+          "room": "workshop",
+          "finish": "kit",
+          "ref": "sk_9jqmxmp62e",
+          "recipe": "sha256:332a11e5833723eaeac3d6e6967a3be068072203bcc09d594b0a654d90c77101"
+        }
+      }
+    },
+    "wall": {
+      "x": 438,
+      "y": 142,
+      "light": [
+        [
+          0.5860000252723694,
+          0.1826000064611435,
+          0.09030000120401382
+        ],
+        [
+          0.4431000053882599,
+          0.1543000042438507,
+          0.08820000290870667
+        ],
+        [
+          0.3921999931335449,
+          0.14429999887943268,
+          0.08749999850988388
+        ]
+      ],
+      "material": "value:gen:stone-brick-1570cbb6-c",
+      "rgba": [
+        105,
+        54,
+        20,
+        255
+      ],
+      "group": "stage:wall",
+      "face": 81,
+      "point": [
+        3.2022451178793805,
+        5.75,
+        2.659593298795448
+      ],
+      "cca": {
+        "region": "Quay",
+        "cell": [
+          76,
+          22,
+          73
+        ],
+        "address": 600908,
+        "group": "stage:wall",
+        "material": "value:gen:stone-brick-1570cbb6-c",
+        "triangle": 81,
+        "candidates": [
+          0
+        ]
+      }
+    }
+  },
+  "bench": [
+    {
+      "x": 420,
+      "y": 329,
+      "light": [
+        [
+          0.2797999978065491,
+          0.12200000137090683,
+          0.08590000122785568
+        ],
+        [
+          0.22990000247955322,
+          0.11259999871253967,
+          0.08579999953508377
+        ],
+        [
+          0.2797999978065491,
+          0.12200000137090683,
+          0.08590000122785568
+        ]
+      ],
+      "material": "value:wood-oak",
+      "rgba": [
+        83,
+        51,
+        29,
+        255
+      ],
+      "group": "stage:prop:oak",
+      "face": 1,
+      "point": [
+        3.0041163469056094,
+        4.25,
+        0.8732366114705445
+      ],
+      "cca": {
+        "region": "Quay",
+        "cell": [
+          76,
+          15,
+          79
+        ],
+        "address": 649164,
+        "group": "stage:prop:oak",
+        "material": "value:wood-oak",
+        "triangle": 1,
+        "candidates": [
+          0,
+          1
+        ],
+        "prop": {
+          "id": "oak",
+          "kind": "workbench",
+          "room": "workshop",
+          "finish": "oak",
+          "ref": "sk_9jqmxmp62e",
+          "recipe": "sha256:332a11e5833723eaeac3d6e6967a3be068072203bcc09d594b0a654d90c77101"
+        }
+      }
+    },
+    {
+      "x": 420,
+      "y": 329,
+      "light": [
+        [
+          0.09669999778270721,
+          0.15160000324249268,
+          0.33250001072883606
+        ],
+        [
+          0.09380000084638596,
+          0.13459999859333038,
+          0.26910001039505005
+        ],
+        [
+          0.09669999778270721,
+          0.15160000324249268,
+          0.33250001072883606
+        ]
+      ],
+      "material": "value:wood-oak",
+      "rgba": [
+        31,
+        61,
+        97,
+        255
+      ],
+      "group": "stage:prop:oak",
+      "face": 1,
+      "point": [
+        3.0041163469056094,
+        4.25,
+        0.8732366114705445
+      ],
+      "cca": {
+        "region": "Quay",
+        "cell": [
+          76,
+          15,
+          79
+        ],
+        "address": 649164,
+        "group": "stage:prop:oak",
+        "material": "value:wood-oak",
+        "triangle": 1,
+        "candidates": [
+          0,
+          1
+        ],
+        "prop": {
+          "id": "oak",
+          "kind": "workbench",
+          "room": "workshop",
+          "finish": "oak",
+          "ref": "sk_9jqmxmp62e",
+          "recipe": "sha256:b8de9ff51e9dc40be118411f896630ed86571cc323c7c9754da2ff27edae90ec"
+        }
+      }
+    },
+    {
+      "x": 420,
+      "y": 329,
+      "light": [
+        [
+          0.09669999778270721,
+          0.15160000324249268,
+          0.33250001072883606
+        ],
+        [
+          0.09380000084638596,
+          0.13459999859333038,
+          0.26910001039505005
+        ],
+        [
+          0.09669999778270721,
+          0.15160000324249268,
+          0.33250001072883606
+        ]
+      ],
+      "material": "value:wood-oak",
+      "rgba": [
+        31,
+        61,
+        97,
+        255
+      ],
+      "group": "stage:prop:oak",
+      "face": 1,
+      "point": [
+        3.0041163469056094,
+        4.25,
+        0.8732366114705445
+      ],
+      "cca": {
+        "region": "Quay",
+        "cell": [
+          76,
+          15,
+          79
+        ],
+        "address": 649164,
+        "group": "stage:prop:oak",
+        "material": "value:wood-oak",
+        "triangle": 1,
+        "candidates": [
+          0,
+          1
+        ],
+        "prop": {
+          "id": "oak",
+          "kind": "workbench",
+          "room": "workshop",
+          "finish": "oak",
+          "ref": "sk_9jqmxmp62e",
+          "recipe": "sha256:b8de9ff51e9dc40be118411f896630ed86571cc323c7c9754da2ff27edae90ec"
+        }
+      }
+    }
+  ]
+}

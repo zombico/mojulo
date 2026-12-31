@@ -1,0 +1,90 @@
+{
+  "kind": "stage",
+  "geocube": {
+    "from": "gothic-night",
+    "era": "gen-7",
+    "palette": {
+      "intent": "a cold stone night lit by fire",
+      "key": "low",
+      "heat": -0.7,
+      "weight": 0.6,
+      "activity": -0.4,
+      "scheme": "mono-accent",
+      "hues": {
+        "rock": 255
+      },
+      "lock": {
+        "accent": "#8a1c1c"
+      },
+      "seed": 1291523666
+    }
+  },
+  "rooms": [
+    {
+      "id": "workshop",
+      "x": 0,
+      "y": 0,
+      "w": 6,
+      "d": 6,
+      "h": 3.5
+    }
+  ],
+  "dress": false,
+  "links": [],
+  "props": [
+    {
+      "id": "oak",
+      "kind": "workbench",
+      "room": "workshop",
+      "at": [
+        3,
+        4.65
+      ],
+      "facing": "-y"
+    },
+    {
+      "id": "steel",
+      "kind": "press",
+      "room": "workshop",
+      "at": [
+        5.48,
+        4.7
+      ],
+      "facing": "-x",
+      "scale": 0.45
+    },
+    {
+      "id": "drawers",
+      "kind": "tool-chest",
+      "room": "workshop",
+      "at": [
+        1.1,
+        4.8
+      ],
+      "facing": "-y"
+    }
+  ],
+  "lights": [
+    {
+      "at": [
+        2.58,
+        4.32,
+        1.48
+      ],
+      "color": "#ff7b20",
+      "intensity": 5.5,
+      "radius": 4.8,
+      "cast": "authored"
+    },
+    {
+      "at": [
+        4.8,
+        1,
+        2.8
+      ],
+      "color": "#7183d8",
+      "intensity": 0.7,
+      "radius": 4.3
+    }
+  ]
+}

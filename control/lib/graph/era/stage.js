@@ -643,6 +643,29 @@ const onGrid = (v, g) => Math.abs(v / g - Math.round(v / g)) < 1e-9;
  *  drawn as every liquid is, from its own look (rupa/liquid-look.js: its thickness and smoothness from its physics, its
  *  colour, clearness and film beside); a METAL a cube: `tint` its colour under no light, `rough` 0 a mirror to 1 chalk,
  *  `metal` 1 a bare metal (the form render's, channels/form.js). */
+// The bounded resident catalog consists of solid box parts. Ask the same
+// builder as the drawing for its extrema, including the tools and handles.
+export function stagePropFit({ rooms, props }) {
+  const { x, y, w, d, h } = rooms[0];
+  const bounds = props.map((item) => {
+    const points = propFaces({ rooms }, [item], () => ({ scale: 1 })).faces.flatMap(f => f.corners);
+    const extreme = fn => [0, 1, 2].map(i => fn(...points.map(p => p[i])));
+    return { id: item.id, min: extreme(Math.min), max: extreme(Math.max) };
+  });
+  const issues = [];
+  const check = (id, against, gap) => {
+    if (gap < -1e-8) issues.push({ id, against, overlapMm: Math.ceil(-gap * 1000 - 1e-7) });
+  };
+  for (const [i, a] of bounds.entries()) {
+    check(a.id, 'wall', Math.min(a.min[0] - x, a.min[1] - y, x + w - a.max[0], y + d - a.max[1]));
+    check(a.id, 'ceiling', h - a.max[2]);
+    for (const b of bounds.slice(0, i)) {
+      check(a.id, b.id, Math.max(...a.min.map((v, k) => Math.max(v - b.max[k], b.min[k] - a.max[k]))));
+    }
+  }
+  return { bounds, issues };
+}
+
 const METAL_SAMPLES = Object.freeze({
   chrome: Object.freeze({ tint: [0.9, 0.9, 0.92], rough: 0.1, metal: 1 }),
   steel: Object.freeze({ tint: [0.56, 0.57, 0.6], rough: 0.34, metal: 1 }),
@@ -987,6 +1010,8 @@ export function planStage(m = {}) {
       if (!it || typeof it.id !== 'string' || !PIECES[it.kind]) throw new Error(`stage: props[${i}] is { id, kind: ${Object.keys(PIECES).join(' | ')}, room, at: [x, y], facing }`);
       if (!m._storey && !mine.has(it.room)) throw new Error(`stage: props[${i}] (${it.id}) stands in '${it.room}', no room of this stage`);
       if (!Array.isArray(it.at) || it.at.length !== 2 || !['+x', '-x', '+y', '-y'].includes(it.facing)) throw new Error(`stage: props[${i}] (${it.id}) needs at: [x, y] and facing: +x | -x | +y | -y`);
+      if (it.finish !== undefined && (!['workbench', 'press', 'tool-chest'].includes(it.kind) ||
+          !['kit', 'oak', 'steel'].includes(it.finish) || !/^[\w-]{1,48}$/.test(it.id))) throw new Error('stage: expected a named workshop prop with kit, oak or steel finish');
       if (it.scale !== undefined && !(typeof it.scale === 'number' && it.scale >= 0.25 && it.scale <= 4)) throw new Error(`stage: props[${i}] (${it.id}).scale is 0.25 to 4`);
     }
     planned.props = list.filter((it) => mine.has(it.room));
@@ -1427,7 +1452,26 @@ export function buildStageGeometry(plan) {
   // a storey's stairs (storeys.js): its ground cut round its flights and holes, the flights, wells and rails laid in
   // a composed room's things (compose-dress.js): each named by its id on its faces, an anchor each
   const props = plan.props && plan.props.length ? propFaces(plan, plan.props, surf) : null;
-  if (props) out.push(...props.faces);
+  if (props) {
+    // Opt in per item. A legacy kit assignment keeps its own UVs and paint.
+    const finishes = new Map(plan.props.filter(it => it.finish !== undefined).map(it => [it.id, it.finish]));
+    for (const f of props.faces) {
+      if (finishes.has(f.node)) {
+        const finish = finishes.get(f.node);
+        // Kit surfaces must keep their original tone role through the light solve.
+        if (finish === 'kit') f.propGroup = 'stage:prop:' + f.node;
+        else f.group = 'stage:prop:' + f.node;
+        if (finish === 'oak') {
+          f.texture = 'wood-oak';
+          f.tint = [0.86, 0.53, 0.29];
+        } else if (finish === 'steel') {
+          f.texture = null;
+          f.tint = METAL_SAMPLES.steel.tint;
+        }
+      }
+      out.push(f);
+    }
+  }
   // the vents' ducts (vents.js): each front wall and lid a box of the services' finish
   for (const d of plan.vents?.ducts ?? []) for (const s of d.segments) for (const b of s.parts) box(out, b.min, b.max, { ...surf('services'), group: 'stage:vent' }, 2);
   // (and each hole's floor through the wall: the floor's own finish, a body crawls on it)
@@ -2236,6 +2280,12 @@ export function assembleStageScene(manifest = {}, ctx = {}) {
     ? raw.map(({ tint, top, ...f }) => (tint ? { ...f, fill: rgbHex(tint) } : f))
     : formLit ? formLit.faces
       : bakeStageLight(raw, paintLs, ambient, dirt(), sun);
+  if (plan.props?.some(it => it.finish === 'kit')) {
+    for (const f of lit0) if (f.propGroup) {
+      f.group = f.propGroup;
+      delete f.propGroup;
+    }
+  }
   // (a duct is dark: what lies inside one keeps a share of the room's light, more by its hatches: vents.js shadeDucts)
   const lit = plan.vents && !(ctx.unshaded && !formLit) ? shadeDucts(lit0, plan.vents) : lit0;
   // (the debris's stamps, each lit where it lies: in the paint, the bake's own light at each probe, on a face of no colour)
@@ -2323,7 +2373,9 @@ export function assembleStageScene(manifest = {}, ctx = {}) {
     ...(plan.compose ? { compose: { ...plan.compose, ...(plotted ? { plot: plotted.plot, report: composeReport(plan, formLit ? formLit.faces : null, { unreached: formLit?.light.unreached, plot: plotted.plot, tuned: tuner?.record }) } : {}) } } : {}),
     ...(geom.bayRooms ? { bay: { rooms: geom.bayRooms.map((R) => ({ id: R.r.id, roof: R.roof, surfaces: R.surfaces, walkways: R.walkways, ...(R.crane ? { crane: true } : {}) })), laws: bayLaws(geom.bayRooms, geom.faces, plan.kit) } } : {}),
     ...(formLit ? { form: { room: { ...(plan.shade !== undefined ? { figures: true } : {}), ...(floorLift(plan, raw) || {}), lights: [...readFormLight(formLamps, formLit.light.keys), ...(formLit.light.sun ? [{ at: formLit.light.sun.dir.map((v) => r5(v * 1e6)), key: formLit.light.sun.key, radius: 1e9, live: true }] : [])], ...(formLit.light.sun ? { sun: { ground: formLit.light.sun.ground, ...(liveDay ? { live: true } : {}) } } : {}), ...((formLit.light.sun && plan.samples) || (plan.wet && isRoomWet) ? { reflect: { env: { zenith: formLit.light.ambient.map((v) => r5(v * 0.3)), horizon: formLit.light.ambient.map((v) => r5(v * 0.7)), ground: formLit.light.ambient.map((v) => r5(v * 0.35)) }, ...(plan.wet && isRoomWet ? { wet: { ...plan.wet, pools: 0, rain: 0, seed: r5(((manifest.seed ?? 1) * 7.31) % 50), groups: [...WET_GROUPS, ...looseGroups()], damp: true } } : {}),   // (under a roof: no rain falls and no hollow fills; a spot may pool)
-      surfaces: Object.fromEntries([...(plan.wet && isRoomWet ? [...WET_GROUPS, ...looseGroups()].map((g) => [g, { rough: 0.82 }]) : []), ...[...new Set((plan.samples || []).map((q) => q.of))].map((of) => [`stage:sample-${of}`, { rough: SAMPLES[of].rough, metal: SAMPLES[of].metal, ...(SAMPLES[of].clear ? { clear: SAMPLES[of].clear } : {}), ...(SAMPLES[of].film ? { film: SAMPLES[of].film } : {}) }])]),
+      surfaces: Object.fromEntries([
+        ...(plan.props || []).filter(it => it.finish === 'steel').map(it => ['stage:prop:' + it.id, { rough: METAL_SAMPLES.steel.rough, metal: 1 }]),
+        ...(plan.wet && isRoomWet ? [...WET_GROUPS, ...looseGroups()].map((g) => [g, { rough: 0.82 }]) : []), ...[...new Set((plan.samples || []).map((q) => q.of))].map((of) => [`stage:sample-${of}`, { rough: SAMPLES[of].rough, metal: SAMPLES[of].metal, ...(SAMPLES[of].clear ? { clear: SAMPLES[of].clear } : {}), ...(SAMPLES[of].film ? { film: SAMPLES[of].film } : {}) }])]),
       // (its pools, for what a footfall does in one: where each lies, its outline's own waves, how its liquid answers)
       pools: (plan.samples || []).map((q, i) => ({ q, i })).filter(({ q }) => SAMPLES[q.of].pool).map(({ q, i }) => ({ group: `stage:sample-${q.of}`, at: q.at, r: r5((q.size ?? 3) / 2), ph: [1, 2, 3].map((j) => r5(hash3(i, j, 4441) * 2 * Math.PI)),
         z: SAMPLES[q.of].thick, tint: SAMPLES[q.of].tint, ripple: SAMPLES[q.of].ripple, print: SAMPLES[q.of].print })),

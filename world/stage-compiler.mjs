@@ -21,6 +21,14 @@ async function emit(manifest){
     const {AUTHORED_STAGE_CAST}=await load('lib/graph/era/stage.js')
     if(AUTHORED_STAGE_CAST!==1)throw Error('Authored lamp color needs a core with stage cast support.')
   }
+  if(manifest.props?.length){
+    const {stagePropFit}=await load('lib/graph/era/stage.js')
+    if(!stagePropFit)throw Error('Furnishing a resident stage needs a core with prop support.')
+    const {issues}=stagePropFit(manifest)
+    if(issues.length)throw Error('Stage fit: '+issues.map(p=>p.id+' overlaps '+p.against+' by '+p.overlapMm+' mm').join(', '))
+    // Name each prop on its faces without changing the saved recipe.
+    manifest={...manifest,props:manifest.props.map(p=>({finish:'kit',...p}))}
+  }
   const {payload,kind}=await resolveWorldScene({title:'Mojulo stage',manifest})
   if(!payload||kind!=='stage')throw Error('Expected an offline stage')
   const walk=payload.walk&&typeof payload.walk==='object'?payload.walk:Boolean(payload.walk||WALK_KINDS.has(kind))
