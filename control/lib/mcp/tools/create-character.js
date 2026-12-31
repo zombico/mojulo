@@ -299,13 +299,13 @@ export function registerCreateCharacterTools() {
     name: 'create_character',
     timeoutMs: RENDER_TOOL_TIMEOUT_MS,
     description:
-      "Make a rigged CHARACTER for play, print or animation. Choose `as` and `spec`. "
+      "Rig a CHARACTER with `as` and `spec`. "
       + "Hero ('hero') takes cast, register, tune, face, hair and adorn. For anime set spec.head to 'anime' "
       + "and read get_solid_vocab({ id: 'layered', section: 'hero-anime' }). "
       + "Use 'creature' for invented bodies (plan or layered recipe), 'animal' for species or archetype, "
       + "'mascot' for head-heavy cartoons (brief, facets, tune), 'persona' for a hero who reads scripts. "
-      + "For a named animal use as:'animal', spec:{species, colors:{coat,belly,tip}, stylism:{register:'storybook',detail:'plain'}}. Colors are optional #RRGGBB slots. Use export_model with format:'glb' for a still. "
-      + "Import a model with `from`. Render a still, play clips in a World or export skinned GLB. Revise with update_character.",
+      + "Example · as:'animal', spec:{species, colors:{coat,belly,tip}, stylism:{register:'storybook',detail:'plain'}}. Optional #RRGGBB colors. For a static GLB use export_model. "
+      + "Import with `from`. Play clips in a World or export skinned GLB. Revise with update_character.",
     inputSchema: {
       type: 'object',
       properties: {

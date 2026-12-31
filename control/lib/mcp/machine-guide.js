@@ -1,0 +1,77 @@
+// Shared orientation for CLI and MCP. The PCB describes responsibilities.
+// Only the selected route is expanded, using the current caller's tools.
+export const MACHINE_INTRO = `Mojulo is a **3D creative studio for your agent** built around simulation computing. Describe what should exist, change one condition, then check what happened. The machine is its own manual.`;
+
+export const MACHINE_MAP = `**Virtual PCB · how work travels**
+Sky sets the intended appearance. Save a design as a recipe or use Prime World for a resident and its history. Earth resolves physical consequences. The World Tree holds the world revision. INDRA indexes dependencies and Bifrost routes changes where connected. Benevolent Shrine builds supported scenes. The Virtual GPU draws a view. These are responsibilities, not tool names.
+A saved design, a world action and an observed frame prove different things. Check the result the creator cares about.`;
+
+const paths = {
+  scene: {
+    title: 'Scene · choose a representation, build, look, revise',
+    tools: ['get_sketch_vocab', 'create_sketch', 'export_model', 'update_sketch'],
+    guide: `For textured rooms and placed lights read get_sketch_vocab({"id":"stage"}). For exact painted blocks use id "greybox" with a fixed sun. Leave a cutaway open. For broad scenery use create_sketch with title and manifest {"kind":"geocube","words":"<brief>"}. Check brief.read and brief.unread on export. Verify requested details visually.
+Worked example · repaint one block. Only create for a new request. Substitute the returned ref for REF.
+create_sketch({"title":"Quay marker","manifest":{"kind":"greybox","walk":true,"blocks":[{"at":[0,0,-0.2],"size":[8,6,0.2],"tone":"floor","paint":"#c9aa85"},{"at":[0,0,0],"size":[2,1,1],"tone":"prop","paint":"#995522"}]}})
+export_model({"ref":"REF","format":"html","observe":true})
+Inspect the opening image. After an authorized change to blue, keep the floor and camera fixed.
+update_sketch({"ref":"REF","patch":[{"op":"set","path":"/blocks/1/paint","value":"#225599"}]})
+export_model({"ref":"REF","format":"html","observe":true})
+Compare the marker and unchanged floor. Missing capture leaves the appearance unverified. Keep the first page separately if both are needed.`,
+  },
+  world: {
+    title: 'Prime World · find a save, inspect, act, check',
+    tools: ['prime_world'],
+    guide: `Local operator, Node 24+. Start with prime_world({"op":"list"}). Read runtime.available before refs. If unavailable, report that limit. Use the returned guide.fields and actionFields for this installation.
+For a new harbour only, choose an unused name. Otherwise use the existing ref.
+prime_world({"op":"create","ref":"port","template":"harbour"})
+prime_world({"op":"inspect","ref":"port"})
+Example goal · learn signals from Ren. Confirm location, teacher and missing skill. Replace both example clocks with the inspected values before acting.
+prime_world({"op":"act","ref":"port","tick":0,"revision":0,"action":{"op":"learn","from":"Ren","skill":"signals"}})
+Inspect again. Check the skill and turn. On conflict re-read before deciding whether any action remains. A lesson changes lights only if the world binds them to that skill. For route forecasts use guide. Timed preview covers wait or start.`,
+  },
+  bind: {
+    title: 'Recipe into a world · preview, bind, verify',
+    tools: ['prime_world', 'export_model'],
+    guide: `Keep the named world ref and the design recipeRef distinct. Check prime_world({"op":"list"}) for runtime.available and the current operation guide. Inspect the world and region. Use previewRecipe with ref, region and recipeRef. Check the returned pin. Only on an authorized binding, send bindRecipe with those inputs, pin.digest as digest and the current tick and revision. Inspect again after reopening.
+Verify the resident view separately. A standalone stage export and a saved binding cannot establish what the resident sees. At the 1231-02 baseline the greybox control rendered there and the stage did not.`,
+  },
+  character: {
+    title: 'Character · choose a body, fit, observe',
+    tools: ['get_catalyst', 'get_solid_vocab', 'create_character', 'export_model'],
+    guide: `For a realistic adult close-up, get_catalyst({"id":"fit-sand-surface","stage":"start"}) gives a hero spec. Inspect get_solid_vocab for layered sections such as hero-outfit. Use create_character with as "hero" and an emote in spec. For one emote use export_model with the returned ref, format "html", sand {"portrait":"fitted"} and observe true. Check the face and clothing in frame before judging the result.`,
+  },
+  object: {
+    title: 'Object · choose a solid, measure, edit, export',
+    tools: ['get_solid_vocab', 'mint_solid', 'edit_solid', 'export_model'],
+    guide: `Use get_solid_vocab({}) to find a kind, then read that id for units and examples. Mint a new design with mint_solid. For a revision inspect the original, choose a supported edit_solid operation and keep its ref. Verify changed and preserved dimensions separately. Use export_model for STL or 3MF on true-scale solids. A preview cannot establish physical fit.`,
+  },
+  game: {
+    title: 'Game · define the goal, build a level, test play',
+    tools: ['get_catalyst', 'design_game', 'create_game', 'export_game'],
+    guide: `Start with get_catalyst({"id":"game-studio","stage":"start"}) or use stage "reference" for an existing game book and visual reference. For the creator’s own game design_game with world.name opens planning. Follow its goalposts. Use a quick game only when action, target and victory match. Check the playable level and controls before delivering the stored game via export_game. A machine check cannot approve the experience for the creator.`,
+  },
+};
+
+export const MACHINE_PATHS = ['pcb', ...Object.keys(paths)];
+
+// lookup returns an exposed tool's schema and dispatch address or null.
+// Reading the manual never invokes a builder, opens a save or advances time.
+export function machineGuide(path, lookup) {
+  if (!MACHINE_PATHS.includes(path)) throw Error('Choose a path from ' + MACHINE_PATHS.join(', '));
+  const available = route => route.tools.every(name => lookup(name));
+  if (path === 'pcb') {
+    const lines = Object.entries(paths).map(([id, route]) =>
+      id + ' · ' + (available(route) ? route.title : 'Full route unavailable here'));
+    return [MACHINE_MAP, '', 'Read one path with forward_context({"path":"scene"}) or substitute another id.', ...lines,
+      'Paths describe tool access. Check runtime readiness and each result as you work.'].join('\n');
+  }
+  const route = paths[path];
+  if (!available(route)) return 'Full route unavailable here. Read forward_context({"path":"pcb"}) for alternatives.';
+  const ports = route.tools.map(name => {
+    const { pack, schema } = lookup(name);
+    const required = schema?.required || [];
+    return name + (pack ? ' · ' + pack : '') + (required.length ? ' · requires ' + required.join(', ') : '');
+  });
+  return [route.title, ...ports, '', route.guide].join('\n');
+}

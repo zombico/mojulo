@@ -322,8 +322,13 @@ export function dashboardLinkNote(text, { outcomesDir, cmd = 'mojulo', limit = 4
     for (const p of outcomes.slice(0, limit)) lines.push(`  ${p} -> ${path.join(outcomesDir, p.slice('/outcomes/'.length))}`);
     if (outcomes.length > limit) lines.push(`  (and ${outcomes.length - limit} more under ${outcomesDir})`);
   }
-  if (views.length) {
-    lines.push(`  ${views.slice(0, 2).join(', ')}${views.length > 2 ? ', …' : ''}: open in mojulo-ui. For games and levels only, use \`${cmd} script view\` at http://127.0.0.1:3002 or \`--out <dir>\`. For a supported 3D world use export_model with format "html".`);
+  const games = views.filter(p => /^\/api\/sketches\/[^/]+\/game$/.test(p));
+  const other = views.filter(p => !games.includes(p));
+  if (games.length) {
+    lines.push(`  ${games.slice(0, 2).join(', ')}${games.length > 2 ? ', …' : ''}: \`${cmd} script view\` at http://127.0.0.1:3002 or \`--out <dir>\` for a static folder.`);
+  }
+  if (other.length) {
+    lines.push(`  ${other.slice(0, 2).join(', ')}${other.length > 2 ? ', …' : ''}: open in mojulo-ui. For games and levels only, use \`${cmd} script view\` at http://127.0.0.1:3002 or \`--out <dir>\`. For a supported 3D world use export_model with format "html".`);
   }
   return lines;
 }

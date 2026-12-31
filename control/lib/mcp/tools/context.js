@@ -28,7 +28,7 @@
  *   below the row lint makes body regrowth a conscious decision.
  */
 
-import { registerTool, LATEST_PROTOCOL_VERSION, SUPPORTED_PROTOCOL_VERSIONS, SERVER_NAME, getServerVersion } from '@/lib/mcp/server';
+import { getRegisteredTool, registerTool, LATEST_PROTOCOL_VERSION, SUPPORTED_PROTOCOL_VERSIONS, SERVER_NAME, getServerVersion } from '@/lib/mcp/server';
 import { getClientInfo } from '@/lib/mcp/client-bindings';
 import { resolveAdapterId } from '@/lib/mcp/adapters/loader';
 import { hostCapabilities } from '@/lib/mcp/hosts/registry';
@@ -48,7 +48,10 @@ import { MetaNodeRepository } from '@/lib/db/repositories/meta-context';
 import { McpToolCallRepository } from '@/lib/db/repositories/mcpToolCalls';
 import { getRoutingCardCatalog } from '@/lib/mcp/routing-cards/loader';
 import { TOOL_LINES, RING_TITLES } from '@/lib/mcp/tool-lines';
-import { homePackForTool } from '@/lib/mcp/packs';
+import { homePackForTool, isToolInstalled } from '@/lib/mcp/packs';
+import { toolListedForContext } from '@/lib/roles/enforce';
+import { hiddenInPluginProfile, toolFace } from '@/lib/mcp/plugin-profile';
+import { machineGuide, MACHINE_PATHS } from '@/lib/mcp/machine-guide';
 import {
   PLUGIN_PROFILE_HIDDEN_TOOLS,
   pluginProfileActive,
@@ -887,6 +890,15 @@ export async function forwardContextHandler(input, _ctx) {
     );
   }
   const { register, disclosure, source } = resolveRegisterPrefs(input);
+  if (input?.path !== undefined) {
+    const text = machineGuide(input.path, name => {
+      const tool = getRegisteredTool(name);
+      if (!tool || tool.listed === false || !isToolInstalled(name) ||
+          hiddenInPluginProfile(name) || !toolListedForContext(name, _ctx)) return null;
+      return { pack: homePackForTool(name)?.id, schema: toolFace(tool).inputSchema };
+    });
+    return { content: [{ type: 'text', text }] };
+  }
   const body = buildForwardContextBody({
     register,
     disclosure,
@@ -1239,10 +1251,11 @@ export function registerContextTools() {
   registerTool(withPluginProfile({
     name: 'forward_context',
     description:
-      "Forward the agent mojulo's routing index: what it makes, named by use (Play · Print · Read · Hear · Observe) as FORM recognizer rows → the tool to call, the export dispatch, the Workflows row (plans, sweeps, catalysts), the guards, and a drawer directory (`get_creative_toolset`, routing cards, `get_tool_index`, `get_register_kit`, `get_ui_map`, `get_substrate`). Call FIRST when unsure which tool fits. A thin map, not a manual. Optional per-call `register` / `disclosure` override the operator anchor for this read. Read-only, idempotent.",
+      "Studio routing index for Play, Print, Read, Hear, Observe and Workflows. Omit path for the full index with register and disclosure preferences. Use path 'pcb' for the simulation computer map or one path for its tools, required inputs and checks. Read-only.",
     inputSchema: {
       type: 'object',
       properties: {
+        path: { type: 'string', enum: MACHINE_PATHS },
         mode: {
           type: 'string',
           enum: FORWARD_CONTEXT_MODES,
