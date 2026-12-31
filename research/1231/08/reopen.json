@@ -1,0 +1,23 @@
+{
+  "page": "f3e4ace64b47d764440a96cfbb3c47531ca98dc18453db716f54e8ef12b048ab",
+  "viewport": {
+    "width": 1120,
+    "height": 780,
+    "deviceScaleFactor": 0.75
+  },
+  "errors": [],
+  "requests": [],
+  "frames": {
+    "open": "9ebd74f69f97ca0bd3c9ceaae3325afade627b0a60e0f90a77974ab5dff92d4d"
+  },
+  "openingDifference": 9553,
+  "sun": {
+    "toLight": [
+      -0.402503,
+      -0.503129,
+      0.764756
+    ],
+    "from": "default",
+    "indoor": true
+  }
+}

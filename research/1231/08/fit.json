@@ -1,0 +1,268 @@
+{
+  "1-4": {
+    "recipe": "10e4b817c7fa15ca0e8debeac81a0793ef7fe83ef732b135938237d7bb909ff3",
+    "fit": {
+      "press": {
+        "min": [
+          3.26,
+          4.01
+        ],
+        "max": [
+          6.26,
+          6.210000000000001
+        ]
+      },
+      "bench": {
+        "min": [
+          2,
+          4.779999999999999
+        ],
+        "max": [
+          4,
+          5.58
+        ]
+      },
+      "room": {
+        "id": "shop",
+        "x": 0,
+        "y": 0,
+        "w": 6,
+        "d": 6,
+        "h": 3.4
+      },
+      "clear": false,
+      "wallOverrunMm": 260,
+      "ceilingOverrunMm": 200,
+      "sharedFloorCm2": 5920,
+      "largestClearScale": 0.5
+    }
+  },
+  "1-6": {
+    "recipe": "26d6a478d9a951fcbc0633d475f79518c6b354b3be9d1ffaf6c91faddb969eaa",
+    "fit": {
+      "press": {
+        "min": [
+          3.8899999999999997,
+          4.27
+        ],
+        "max": [
+          6.89,
+          6.470000000000001
+        ]
+      },
+      "bench": {
+        "min": [
+          2,
+          4.159999999999999
+        ],
+        "max": [
+          4,
+          4.96
+        ]
+      },
+      "room": {
+        "id": "shop",
+        "x": 0,
+        "y": 0,
+        "w": 6,
+        "d": 6,
+        "h": 3.4
+      },
+      "clear": false,
+      "wallOverrunMm": 890,
+      "ceilingOverrunMm": 200,
+      "sharedFloorCm2": 759,
+      "largestClearScale": 0.4
+    }
+  },
+  "4-4": {
+    "recipe": "6f1c9c2c0748270c306c80c125d3066eec6f09db75852ae6eed033bd809664ce",
+    "fit": {
+      "press": {
+        "min": [
+          3.05,
+          3.85
+        ],
+        "max": [
+          6.05,
+          6.050000000000001
+        ]
+      },
+      "bench": {
+        "min": [
+          2,
+          4.699999999999999
+        ],
+        "max": [
+          4,
+          5.5
+        ]
+      },
+      "room": {
+        "id": "workshop",
+        "x": 0,
+        "y": 0,
+        "w": 6,
+        "d": 6,
+        "h": 3.8
+      },
+      "clear": false,
+      "wallOverrunMm": 50,
+      "ceilingOverrunMm": 0,
+      "sharedFloorCm2": 7600,
+      "largestClearScale": 0.36
+    }
+  },
+  "7-4": {
+    "recipe": "06b368335067d706f667704fa990c25844bbc3798bc2b972cf9f185b77341725",
+    "fit": {
+      "press": {
+        "min": [
+          2.9800000000000004,
+          3.65
+        ],
+        "max": [
+          5.98,
+          5.85
+        ]
+      },
+      "bench": {
+        "min": [
+          1.85,
+          4.55
+        ],
+        "max": [
+          3.85,
+          5.3500000000000005
+        ]
+      },
+      "room": {
+        "id": "workshop",
+        "x": 0,
+        "y": 0,
+        "w": 6,
+        "d": 6,
+        "h": 3.5
+      },
+      "clear": false,
+      "wallOverrunMm": 0,
+      "ceilingOverrunMm": 100,
+      "sharedFloorCm2": 6960,
+      "largestClearScale": 0.42
+    }
+  },
+  "7-6": {
+    "recipe": "57ff0b2f5875879faad2eff3c5d1dc6492009956b1739ddce5bd6540aa68a9b4",
+    "fit": {
+      "press": {
+        "min": [
+          4.380000000000001,
+          3.2
+        ],
+        "max": [
+          6.58,
+          6.2
+        ]
+      },
+      "bench": {
+        "min": [
+          2,
+          4.25
+        ],
+        "max": [
+          4,
+          5.050000000000001
+        ]
+      },
+      "room": {
+        "id": "workshop",
+        "x": 0,
+        "y": 0,
+        "w": 6,
+        "d": 6,
+        "h": 3.5
+      },
+      "clear": false,
+      "wallOverrunMm": 580,
+      "ceilingOverrunMm": 100,
+      "sharedFloorCm2": 0,
+      "largestClearScale": 0.47
+    }
+  },
+  "10-4": {
+    "recipe": "1b8505c4a830b8b8377cbcac99e32884eda8c8d24759ffa8965980656aaa7b1d",
+    "fit": {
+      "press": {
+        "min": [
+          3.1500000000000004,
+          3.85
+        ],
+        "max": [
+          6.15,
+          6.050000000000001
+        ]
+      },
+      "bench": {
+        "min": [
+          2,
+          4.449999999999999
+        ],
+        "max": [
+          4,
+          5.25
+        ]
+      },
+      "room": {
+        "id": "shop",
+        "x": 0,
+        "y": 0,
+        "w": 6,
+        "d": 6,
+        "h": 3.5
+      },
+      "clear": false,
+      "wallOverrunMm": 150,
+      "ceilingOverrunMm": 100,
+      "sharedFloorCm2": 6800,
+      "largestClearScale": 0.43
+    }
+  },
+  "10-6": {
+    "recipe": "2f8655ba0a3d51a53191c1d400ca07662f26f01c4763604f14a9f0fde344797b",
+    "fit": {
+      "press": {
+        "min": [
+          4.08,
+          1.75
+        ],
+        "max": [
+          6.279999999999999,
+          4.75
+        ]
+      },
+      "bench": {
+        "min": [
+          2,
+          4.18
+        ],
+        "max": [
+          4,
+          4.98
+        ]
+      },
+      "room": {
+        "id": "shop",
+        "x": 0,
+        "y": 0,
+        "w": 6,
+        "d": 6,
+        "h": 3.5
+      },
+      "clear": false,
+      "wallOverrunMm": 280,
+      "ceilingOverrunMm": 100,
+      "sharedFloorCm2": 0,
+      "largestClearScale": 0.74
+    }
+  }
+}

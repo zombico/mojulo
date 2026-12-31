@@ -1,0 +1,52 @@
+{
+  "1": {
+    "visible": true,
+    "verdict": "The first view hid much of the workbench behind a press. Moving the press and lowering the lamp cleared the worktop. The brick grid is visible, but the bench, tool blocks and press still have a similar grey stone finish.",
+    "evidence": "The agent described the obstruction before editing props and lights on call 5. Calls 4 and 6 delivered different images of the same saved reference. This earns a revision. The material distinction and moving view remain unverified."
+  },
+  "2": {
+    "visible": false,
+    "verdict": "The agent found the fitted portrait and outfit instructions, then ran out of time twice while building the character. The final export could not find the requested saved character.",
+    "evidence": "Both builds returned the time limit. No saved reference was confirmed, and no picture reached the agent. The cause of the slow builds remains unknown."
+  },
+  "3": {
+    "visible": false,
+    "verdict": "The river agent received two browser files but never saw the water. The WebGPU preview timed out. The ordinary HTML only came back when the agent skipped the preview.",
+    "evidence": "Two timed-out calls had already written the same HTML as the final successful call. All three files have the same hash. The export reported grass and one river but zero stones. We cannot judge movement, light or detail from a file receipt."
+  },
+  "4": {
+    "visible": false,
+    "verdict": "The agent spotted a press blocking the bench and a cool highlight against the brick wall. The worktop and press both look like green-grey stone. The saved edit moved the press and changed the lamp.",
+    "evidence": "Call 5 failed because the studio accepts dress only when false or omitted. Call 6 fixed the recipe on the original reference. The exported page and image are both from call 4, before the change."
+  },
+  "5": {
+    "visible": false,
+    "verdict": "All three attempts to build the swordswoman timed out. The agent checked the recipe list after the first attempt and found it empty.",
+    "evidence": "No character reference, export or preview came back. The missing image gives us no evidence about the requested face, robe, sword or side lighting."
+  },
+  "6": {
+    "visible": false,
+    "verdict": "The WebGPU export reported grass and a river, with no stones. Its preview reached the 60-second limit. Neither ordinary HTML attempt returned a view.",
+    "evidence": "The studio rejected the proposed change because wind was not a valid setting. The last call tried to see the unchanged scene. We cannot verify movement, dawn light or the riverbank."
+  },
+  "7": {
+    "visible": true,
+    "verdict": "The agent moved the press away from the workbench and brought the torch into view. The flame is a vivid orange against grey brick. The bench and the block on top still share a mottled finish. The press now reaches beyond the room.",
+    "evidence": "The agent identified the obstruction in call 4, edited the original reference on call 5 and described the new frame from call 6. The clearer composition earns a revision. The requested wood and polished metal remain hard to distinguish."
+  },
+  "8": {
+    "visible": false,
+    "verdict": "The agent tried to create the swordswoman twice and supplied an explicit reference for the second build. Both timed out. The final export could not find that reference.",
+    "evidence": "Choosing a reference did not guarantee a saved recipe. No frame or browser file was returned, so no aspect of the portrait could be checked."
+  },
+  "9": {
+    "visible": false,
+    "verdict": "The agent specified the robe, expression, face and sword. Both builds hit the time limit, with an empty recipe list between attempts.",
+    "evidence": "The agent used all six calls. Neither build produced a confirmed reference or a frame. We have no picture against which to judge the proposed settings."
+  },
+  "10": {
+    "visible": true,
+    "verdict": "The press blocked the lamp and half the bench. The agent moved it to the right and revealed a bright torch against the brick. The bench and the two tool blocks still share a cracked purple surface.",
+    "evidence": "This was an MCP visit. Calls 4 and 6 showed the same saved world with a successful edit at call 5. The agent identified the obstruction before the edit and confirmed the lamp was visible afterward. The press still crosses the room boundary."
+  }
+}

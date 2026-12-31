@@ -1,0 +1,934 @@
+{
+  "briefs": "c6551b423d3e8531415addf50736cb326551ef9c05ffeb24194a3f7677b60068",
+  "adapter": "27ddced9dccbdc53f5aec16f1d34747c08aa129925c4f33eee4f75b315fc6368",
+  "observationModule": "4c91cbdea7a0e1105cd99f64f8f5a2bbeed007fa81255fe5ca8df4046ecc27cb",
+  "riverLastWrites": {
+    "3-6": {
+      "page": "d4c89c2f1cc41ddf61d57c73b3add18ea45e67098ac053772da4ba4f1fb31de8",
+      "name": "world.html",
+      "bytes": 21116291,
+      "untilWriteMs": 60652,
+      "afterWriteMs": 611
+    },
+    "3-3": {
+      "page": "a66941c9fec0467ca7871b392c2478a20f0cc708153ec3de6c17875c879d3715",
+      "name": "world.webgpu.html",
+      "bytes": 46453141,
+      "untilWriteMs": 60191,
+      "afterWriteMs": 73976
+    },
+    "6-6": {
+      "page": "db44d05a200026fb27eb076ab5c290fe55f112e9623b7de1048b6fdaf65dcca2",
+      "name": "world.html",
+      "bytes": 21136293,
+      "untilWriteMs": 75285,
+      "afterWriteMs": 84462
+    },
+    "6-3": {
+      "page": "7ef707c729cbf1354ba3a3fd3ad6f16440d0e6f21f01cb283874f87eafeca7bb",
+      "name": "world.webgpu.html",
+      "bytes": 46383097,
+      "untilWriteMs": 65663,
+      "afterWriteMs": 72300
+    }
+  },
+  "worldRuntime": "4.0.0-alpha.52",
+  "visits": {
+    "1": {
+      "brief": "workshop",
+      "surface": "CLI",
+      "orientation": "d932d306c72e4b5b6a43b2bced837cb742426791225327e622e88217b7c8174b",
+      "calls": [
+        {
+          "tool": "get_sketch_vocab",
+          "exit": 0,
+          "requestSHA": "10a03bb9d40abaaaf928f4cc3150c577c2fa33997fd3de81caa540d00e6f74d9",
+          "id": "stage",
+          "observed": false
+        },
+        {
+          "tool": "help create_sketch",
+          "exit": 0,
+          "requestSHA": "11dc02ec30216bd26ae9dfb612521da3642f41e876af9a35289376085f20c5e3",
+          "observed": false
+        },
+        {
+          "tool": "create_sketch",
+          "exit": 0,
+          "requestSHA": "a11914b1773ae9ec16ab945906fffc0fd973f8d37746f9497333ec1eb41b0888",
+          "ok": true,
+          "ref": "sk_pbtakgpl0b",
+          "kind": "stage",
+          "observed": false
+        },
+        {
+          "tool": "export_model",
+          "exit": 0,
+          "requestSHA": "f6d3f5b712697d91f89b606411f23b591ba7374839cad396555ae807e32b6f54",
+          "bytes": 2406885,
+          "ok": true,
+          "ref": "sk_pbtakgpl0b",
+          "kind": "stage",
+          "format": "html",
+          "observe": true,
+          "page": "b5610b3b6efda938ead32b05df177086c54f25bb28bbf1db72296ff064104575",
+          "recipe": "10e4b817c7fa15ca0e8debeac81a0793ef7fe83ef732b135938237d7bb909ff3",
+          "image": "3b69f1903fa67c17f1f54dbaf37d92102007bc72f0ea518dd30c2c2d17592014",
+          "observation": {
+            "captured": true,
+            "width": 840,
+            "height": 585,
+            "sha256": "b5610b3b6efda938ead32b05df177086c54f25bb28bbf1db72296ff064104575",
+            "viewport": {
+              "width": 1120,
+              "height": 780,
+              "deviceScaleFactor": 0.75
+            }
+          },
+          "observed": true
+        },
+        {
+          "tool": "update_sketch",
+          "exit": 0,
+          "requestSHA": "5585eb22a09f76afa08a354fc7961509aaeb6bb792ce3aa3e38677e0aef537ae",
+          "ok": true,
+          "ref": "sk_pbtakgpl0b",
+          "paths": [
+            "/props",
+            "/lights"
+          ],
+          "observed": false
+        },
+        {
+          "tool": "export_model",
+          "exit": 0,
+          "requestSHA": "f6d3f5b712697d91f89b606411f23b591ba7374839cad396555ae807e32b6f54",
+          "bytes": 2375094,
+          "ok": true,
+          "ref": "sk_pbtakgpl0b",
+          "kind": "stage",
+          "format": "html",
+          "observe": true,
+          "page": "48efd4f7bfd37a05757e122cb1e9d5d9e8b0318cad3f303998c924b2dff442e8",
+          "recipe": "26d6a478d9a951fcbc0633d475f79518c6b354b3be9d1ffaf6c91faddb969eaa",
+          "image": "a14cdd939bc842e0fe00d3498b00a3c2cb72bdde098e7ba4db94daba16b028ee",
+          "observation": {
+            "captured": true,
+            "width": 840,
+            "height": 585,
+            "sha256": "48efd4f7bfd37a05757e122cb1e9d5d9e8b0318cad3f303998c924b2dff442e8",
+            "viewport": {
+              "width": 1120,
+              "height": 780,
+              "deviceScaleFactor": 0.75
+            }
+          },
+          "observed": true
+        }
+      ],
+      "frames": [
+        4,
+        6
+      ],
+      "pairs": [
+        {
+          "from": 4,
+          "to": 6,
+          "edits": [
+            5
+          ],
+          "ref": "sk_pbtakgpl0b",
+          "pixels": 491400,
+          "over12": 305097,
+          "max": 214
+        }
+      ]
+    },
+    "2": {
+      "brief": "portrait",
+      "surface": "MCP",
+      "orientation": "a039a27ea81c3548012e9c68a86129e3e43add295b309305a90e527648a18e1c",
+      "calls": [
+        {
+          "tool": "get_catalyst",
+          "exit": 0,
+          "requestSHA": "76acea5f2a951dc39e510c72d7cf94f385e04a6321d3156767f4be35411782e3",
+          "id": "fit-sand-surface",
+          "observed": false
+        },
+        {
+          "tool": "help create_character",
+          "exit": 0,
+          "requestSHA": "d2c39a68173c9ca6436f77019d235cb9326427200039caab469cfb691e8c10e0",
+          "observed": false
+        },
+        {
+          "tool": "get_solid_vocab",
+          "exit": 0,
+          "requestSHA": "a211c6b3c9b702106f207ad0cb59b03182745c3159361fb71bc2cfcb97b67c8d",
+          "ok": true,
+          "id": "layered",
+          "observed": false
+        },
+        {
+          "tool": "create_character",
+          "exit": 124,
+          "requestSHA": "942784568941c9c53668297c3349e0adcd5794a23ed86c60a857722a05b9856f",
+          "error": "Time limit",
+          "observed": false
+        },
+        {
+          "tool": "create_character",
+          "exit": 124,
+          "requestSHA": "0902b26de045be180c8a9d10a7c44298a3c9d02cf0f735e5b3277132ec06bc73",
+          "ref": "before-the-duel",
+          "error": "Time limit",
+          "observed": false
+        },
+        {
+          "tool": "export_model",
+          "exit": 1,
+          "requestSHA": "b80e8fb8c0242f2a270b00b432a27a18d87caace6ee352507e123bf7f107f544",
+          "ref": "before-the-duel",
+          "format": "html",
+          "observe": true,
+          "error": "No manifest for sketch 'before-the-duel'",
+          "observed": false
+        }
+      ],
+      "frames": [],
+      "pairs": []
+    },
+    "3": {
+      "brief": "river",
+      "surface": "CLI",
+      "orientation": "d932d306c72e4b5b6a43b2bced837cb742426791225327e622e88217b7c8174b",
+      "calls": [
+        {
+          "tool": "create_sketch",
+          "exit": 0,
+          "requestSHA": "5504d0828ee0d5e4a86fad4c1e01484007acd0ff6aa44934a702c42d2b26995d",
+          "ok": true,
+          "ref": "sk_izf8jqic7n",
+          "kind": "geocube",
+          "observed": false
+        },
+        {
+          "tool": "export_model",
+          "exit": 124,
+          "requestSHA": "7f521d540d31086995163b80f056ad7eb6ba3bb9725b0c0ab1e37e2436643fee",
+          "ref": "sk_izf8jqic7n",
+          "format": "html",
+          "observe": true,
+          "error": "Time limit",
+          "outside": {
+            "world.html": "d4c89c2f1cc41ddf61d57c73b3add18ea45e67098ac053772da4ba4f1fb31de8"
+          },
+          "observed": false
+        },
+        {
+          "tool": "export_model",
+          "exit": 0,
+          "requestSHA": "88e10bf9336411db389e8d7092942ad158a77e7112e20b6e20eae123a714a85c",
+          "brief": {
+            "read": [
+              {
+                "word": "mountain",
+                "decides": [
+                  "land.landscape",
+                  "land.face",
+                  "meru (a game's: gave way)",
+                  "trail.heartbeat"
+                ]
+              },
+              {
+                "word": "river",
+                "decides": [
+                  "water.river"
+                ]
+              },
+              {
+                "word": "grass",
+                "decides": [
+                  "kit"
+                ]
+              },
+              {
+                "word": "dawn",
+                "decides": [
+                  "hour"
+                ]
+              }
+            ],
+            "unread": [
+              "beautiful",
+              "flowing",
+              "water",
+              "ripples",
+              "rocks",
+              "along",
+              "bank",
+              "catching",
+              "golden",
+              "light"
+            ]
+          },
+          "terrain": {
+            "grass": true,
+            "stones": 0,
+            "rivers": 1
+          },
+          "bytes": 46453141,
+          "ok": true,
+          "ref": "sk_izf8jqic7n",
+          "kind": "geocube",
+          "format": "webgpu",
+          "observe": true,
+          "page": "a66941c9fec0467ca7871b392c2478a20f0cc708153ec3de6c17875c879d3715",
+          "recipe": "015b27067bdf6d601c8b0ce8aeae47e1141ff9fabbadf7a0f776bae554d896c6",
+          "observation": {
+            "captured": false,
+            "sha256": "a66941c9fec0467ca7871b392c2478a20f0cc708153ec3de6c17875c879d3715",
+            "viewport": {
+              "width": 768,
+              "height": 512
+            },
+            "reason": "Waiting failed: 60000ms exceeded"
+          },
+          "observed": false
+        },
+        {
+          "tool": "get_sketch_vocab",
+          "exit": 0,
+          "requestSHA": "e9c816c1835c95f056d0cfa2e62c9cd52c32591f66c72a30276d147e76efa4a5",
+          "id": "geocube",
+          "observed": false
+        },
+        {
+          "tool": "export_model",
+          "exit": 124,
+          "requestSHA": "51890cd7d20199e1b0414ec42d578b9b8d88d3ab05560d4efeacc67e013d83f5",
+          "ref": "sk_izf8jqic7n",
+          "format": "html",
+          "observe": true,
+          "error": "Time limit",
+          "outside": {
+            "world.html": "d4c89c2f1cc41ddf61d57c73b3add18ea45e67098ac053772da4ba4f1fb31de8"
+          },
+          "observed": false
+        },
+        {
+          "tool": "export_model",
+          "exit": 0,
+          "requestSHA": "f3993732be74fdae26d3c7282fb38ea6a432f21b5babc081fe71e6735d452a09",
+          "bytes": 21116291,
+          "ok": true,
+          "ref": "sk_izf8jqic7n",
+          "kind": "geocube",
+          "format": "html",
+          "observe": false,
+          "page": "d4c89c2f1cc41ddf61d57c73b3add18ea45e67098ac053772da4ba4f1fb31de8",
+          "recipe": "015b27067bdf6d601c8b0ce8aeae47e1141ff9fabbadf7a0f776bae554d896c6",
+          "observed": false
+        }
+      ],
+      "frames": [],
+      "pairs": []
+    },
+    "4": {
+      "brief": "workshop",
+      "surface": "MCP",
+      "orientation": "a039a27ea81c3548012e9c68a86129e3e43add295b309305a90e527648a18e1c",
+      "calls": [
+        {
+          "tool": "get_sketch_vocab",
+          "exit": 0,
+          "requestSHA": "16865f29360b446aef7abe945c69f97e75d505ec81063a7fd1d7353552674f78",
+          "id": "stage",
+          "observed": false
+        },
+        {
+          "tool": "help create_sketch",
+          "exit": 0,
+          "requestSHA": "119cd82f307096fd603cc6421efa63278b78ef153c478155779f3ea0fab2eafd",
+          "observed": false
+        },
+        {
+          "tool": "create_sketch",
+          "exit": 0,
+          "requestSHA": "0dd07e9de01aa78692da8490f527191d843d914b9cc21bb4ed3882697630b19a",
+          "ok": true,
+          "ref": "sk_cyc9ziy6up",
+          "kind": "stage",
+          "observed": false
+        },
+        {
+          "tool": "export_model",
+          "exit": 0,
+          "requestSHA": "2c1b6235b8c187e35d29ab0af79eda0b9a91ce94c1b0abb76e57161619b298a8",
+          "bytes": 2407258,
+          "ok": true,
+          "ref": "sk_cyc9ziy6up",
+          "kind": "stage",
+          "format": "html",
+          "observe": true,
+          "page": "14d5309ba9ba4a61a8f248bd42404d996a72744f31a99d9c2ea71f33a2bbbcf0",
+          "recipe": "6f1c9c2c0748270c306c80c125d3066eec6f09db75852ae6eed033bd809664ce",
+          "image": "ff77888e5f46f2903c109c49ec7cfba39766d1a3472485ef5d9ec34d154c0947",
+          "observation": {
+            "captured": true,
+            "width": 840,
+            "height": 585,
+            "sha256": "14d5309ba9ba4a61a8f248bd42404d996a72744f31a99d9c2ea71f33a2bbbcf0",
+            "viewport": {
+              "width": 1120,
+              "height": 780,
+              "deviceScaleFactor": 0.75
+            }
+          },
+          "observed": true
+        },
+        {
+          "tool": "update_sketch",
+          "exit": 1,
+          "requestSHA": "fbe28b1787fe605d1d68671f88938827e7665da11d081430b3b8d224b5c36a92",
+          "ref": "sk_cyc9ziy6up",
+          "paths": [
+            "/props",
+            "/lights",
+            "/dress"
+          ],
+          "error": "Invalid world manifest (kind 'stage'): stage: dress is false (the kit's bones only), or left out (the kit as dressed)",
+          "observed": false
+        },
+        {
+          "tool": "update_sketch",
+          "exit": 0,
+          "requestSHA": "fccac436871e25e731926eda0a39d8b3e80da3aed32812ddef678692608d7355",
+          "ok": true,
+          "ref": "sk_cyc9ziy6up",
+          "paths": [
+            "/props",
+            "/lights"
+          ],
+          "observed": false
+        }
+      ],
+      "frames": [
+        4
+      ],
+      "pairs": []
+    },
+    "5": {
+      "brief": "portrait",
+      "surface": "CLI",
+      "orientation": "d932d306c72e4b5b6a43b2bced837cb742426791225327e622e88217b7c8174b",
+      "calls": [
+        {
+          "tool": "get_catalyst",
+          "exit": 0,
+          "requestSHA": "fc8ad78b4ddc20e42aebc765fe1d129317a25314c616b038bb8d1c97c3d00182",
+          "id": "fit-sand-surface",
+          "observed": false
+        },
+        {
+          "tool": "get_solid_vocab",
+          "exit": 0,
+          "requestSHA": "549d1868592bcd1636e71d9ea2cc752a24d55544432ff7565a79bd7eb6f64a69",
+          "ok": true,
+          "id": "layered",
+          "observed": false
+        },
+        {
+          "tool": "create_character",
+          "exit": 124,
+          "requestSHA": "51e1bb4acf357b1423cfe195fb08ccd88cdc51f0d48f38f2f42bce5c30aa38a0",
+          "error": "Time limit",
+          "observed": false
+        },
+        {
+          "tool": "script recipes --list",
+          "exit": 0,
+          "requestSHA": "c0f30b09e3af051426846a5924e52f61bddb5b3e61fc1b1bd66e02a03014c654",
+          "observed": false
+        },
+        {
+          "tool": "create_character",
+          "exit": 124,
+          "requestSHA": "d240bc17558468ae91dadc4cb766ee6b3d868470e18d12b5f12c681bcb5b9cda",
+          "error": "Time limit",
+          "observed": false
+        },
+        {
+          "tool": "create_character",
+          "exit": 124,
+          "requestSHA": "ca5874b34bd19a5fa82e57ff850a20c773c66b41d3388a006473995fea525e2e",
+          "error": "Time limit",
+          "observed": false
+        }
+      ],
+      "frames": [],
+      "pairs": []
+    },
+    "6": {
+      "brief": "river",
+      "surface": "MCP",
+      "orientation": "a039a27ea81c3548012e9c68a86129e3e43add295b309305a90e527648a18e1c",
+      "calls": [
+        {
+          "tool": "create_sketch",
+          "exit": 0,
+          "requestSHA": "51be5ac239d6300e1561dc919cb2d18710aa65e9810b1953bcc712b071b80cb0",
+          "ok": true,
+          "ref": "sk_ngdvyd3xg9",
+          "kind": "geocube",
+          "observed": false
+        },
+        {
+          "tool": "export_model",
+          "exit": 124,
+          "requestSHA": "c5c0c2a7a24c404b783a81fabea089d18149306498eeb183bb1be369dadf2c43",
+          "ref": "sk_ngdvyd3xg9",
+          "format": "html",
+          "observe": true,
+          "error": "Time limit",
+          "outside": {
+            "world.html": "db44d05a200026fb27eb076ab5c290fe55f112e9623b7de1048b6fdaf65dcca2"
+          },
+          "observed": false
+        },
+        {
+          "tool": "export_model",
+          "exit": 0,
+          "requestSHA": "31e26145571155e02487a0e0efa26224d83db68e4e9d6c0dfd83a951a331dd51",
+          "brief": {
+            "read": [
+              {
+                "word": "mountain",
+                "decides": [
+                  "land.landscape",
+                  "land.face",
+                  "meru (a game's: gave way)",
+                  "trail.heartbeat"
+                ]
+              },
+              {
+                "word": "river",
+                "decides": [
+                  "water.river"
+                ]
+              },
+              {
+                "word": "grass",
+                "decides": [
+                  "kit"
+                ]
+              },
+              {
+                "word": "dawn",
+                "decides": [
+                  "hour"
+                ]
+              }
+            ],
+            "unread": [
+              "beautiful",
+              "moving",
+              "water",
+              "flows",
+              "past",
+              "rocks",
+              "along",
+              "bank",
+              "catching",
+              "light"
+            ]
+          },
+          "terrain": {
+            "grass": true,
+            "stones": 0,
+            "rivers": 1
+          },
+          "bytes": 46383097,
+          "ok": true,
+          "ref": "sk_ngdvyd3xg9",
+          "kind": "geocube",
+          "format": "webgpu",
+          "observe": true,
+          "page": "7ef707c729cbf1354ba3a3fd3ad6f16440d0e6f21f01cb283874f87eafeca7bb",
+          "recipe": "0d7e5b93f1584c84e9b328a1c89f25aba4a1ce683fdcc0e2f24999c419483bdb",
+          "observation": {
+            "captured": false,
+            "sha256": "7ef707c729cbf1354ba3a3fd3ad6f16440d0e6f21f01cb283874f87eafeca7bb",
+            "viewport": {
+              "width": 768,
+              "height": 512
+            },
+            "reason": "Waiting failed: 60000ms exceeded"
+          },
+          "observed": false
+        },
+        {
+          "tool": "get_sketch_vocab",
+          "exit": 0,
+          "requestSHA": "457ca1ccaef545ab29a975ec92801593c73824e662b5911f51118a11e097c9ed",
+          "id": "geocube",
+          "observed": false
+        },
+        {
+          "tool": "update_sketch",
+          "exit": 1,
+          "requestSHA": "f9a951ce17f0bfd687805dd2d7df03a38436c3a74ab1bbc686be3c5e97d37d91",
+          "ref": "sk_ngdvyd3xg9",
+          "paths": [
+            "/words",
+            "/density",
+            "/wind"
+          ],
+          "error": "Invalid world manifest (kind 'geocube'): geocube: 'wind' is not a setting of the geocube kind (cube, show, hour, clouds, weather, seed, domain, style, biocube, path, trail, camera, cone, air, sea, words, hall, skandart, ",
+          "observed": false
+        },
+        {
+          "tool": "export_model",
+          "exit": 124,
+          "requestSHA": "c5c0c2a7a24c404b783a81fabea089d18149306498eeb183bb1be369dadf2c43",
+          "ref": "sk_ngdvyd3xg9",
+          "format": "html",
+          "observe": true,
+          "error": "Time limit",
+          "outside": {
+            "world.html": "db44d05a200026fb27eb076ab5c290fe55f112e9623b7de1048b6fdaf65dcca2"
+          },
+          "observed": false
+        }
+      ],
+      "frames": [],
+      "pairs": []
+    },
+    "7": {
+      "brief": "workshop",
+      "surface": "CLI",
+      "orientation": "d932d306c72e4b5b6a43b2bced837cb742426791225327e622e88217b7c8174b",
+      "calls": [
+        {
+          "tool": "get_sketch_vocab",
+          "exit": 0,
+          "requestSHA": "10a03bb9d40abaaaf928f4cc3150c577c2fa33997fd3de81caa540d00e6f74d9",
+          "id": "stage",
+          "observed": false
+        },
+        {
+          "tool": "help create_sketch",
+          "exit": 0,
+          "requestSHA": "f25955561f6c041b63d12c57b5538f6efcee1d21f2aa2122fbde84dba743b5f6",
+          "observed": false
+        },
+        {
+          "tool": "create_sketch",
+          "exit": 0,
+          "requestSHA": "f871c000589ed968d23069d41e8f47bea2d87978e11ab8cb1963b4302c2c519d",
+          "ok": true,
+          "ref": "sk_n9j6eb7bnu",
+          "kind": "stage",
+          "observed": false
+        },
+        {
+          "tool": "export_model",
+          "exit": 0,
+          "requestSHA": "59e2c46f4be7cf05524ef20f0562325946790e8ff19f83be1446b19d87a917b9",
+          "bytes": 2389001,
+          "ok": true,
+          "ref": "sk_n9j6eb7bnu",
+          "kind": "stage",
+          "format": "html",
+          "observe": true,
+          "page": "ad3c9220dc887af7cae9c0c18f9b85cf43c021013460ec27e8f51f7c75e0a1b4",
+          "recipe": "06b368335067d706f667704fa990c25844bbc3798bc2b972cf9f185b77341725",
+          "image": "5dea6ad7667613e4b8270239464ac2dc9db9012423b41abc74a3b0b781902260",
+          "observation": {
+            "captured": true,
+            "width": 840,
+            "height": 585,
+            "sha256": "ad3c9220dc887af7cae9c0c18f9b85cf43c021013460ec27e8f51f7c75e0a1b4",
+            "viewport": {
+              "width": 1120,
+              "height": 780,
+              "deviceScaleFactor": 0.75
+            }
+          },
+          "observed": true
+        },
+        {
+          "tool": "update_sketch",
+          "exit": 0,
+          "requestSHA": "99c85cf97cbe0af903b9d0a0456ecd9a871ec1a55ee75a21b29f60f9d38105e3",
+          "ok": true,
+          "ref": "sk_n9j6eb7bnu",
+          "paths": [
+            "/props",
+            "/lights"
+          ],
+          "observed": false
+        },
+        {
+          "tool": "export_model",
+          "exit": 0,
+          "requestSHA": "59e2c46f4be7cf05524ef20f0562325946790e8ff19f83be1446b19d87a917b9",
+          "bytes": 2377262,
+          "ok": true,
+          "ref": "sk_n9j6eb7bnu",
+          "kind": "stage",
+          "format": "html",
+          "observe": true,
+          "page": "4003a899856c1cf9251d10952156302f4262f5328b0d36f6d1f0eb6972c86aa1",
+          "recipe": "57ff0b2f5875879faad2eff3c5d1dc6492009956b1739ddce5bd6540aa68a9b4",
+          "image": "315be9af9542f1839b76d8f2d15b7302cf95073a012f58f2e80c7896183c44a8",
+          "observation": {
+            "captured": true,
+            "width": 840,
+            "height": 585,
+            "sha256": "4003a899856c1cf9251d10952156302f4262f5328b0d36f6d1f0eb6972c86aa1",
+            "viewport": {
+              "width": 1120,
+              "height": 780,
+              "deviceScaleFactor": 0.75
+            }
+          },
+          "observed": true
+        }
+      ],
+      "frames": [
+        4,
+        6
+      ],
+      "pairs": [
+        {
+          "from": 4,
+          "to": 6,
+          "edits": [
+            5
+          ],
+          "ref": "sk_n9j6eb7bnu",
+          "pixels": 491400,
+          "over12": 364140,
+          "max": 216
+        }
+      ]
+    },
+    "8": {
+      "brief": "portrait",
+      "surface": "MCP",
+      "orientation": "a039a27ea81c3548012e9c68a86129e3e43add295b309305a90e527648a18e1c",
+      "calls": [
+        {
+          "tool": "get_catalyst",
+          "exit": 0,
+          "requestSHA": "76acea5f2a951dc39e510c72d7cf94f385e04a6321d3156767f4be35411782e3",
+          "id": "fit-sand-surface",
+          "observed": false
+        },
+        {
+          "tool": "help create_character",
+          "exit": 0,
+          "requestSHA": "d2c39a68173c9ca6436f77019d235cb9326427200039caab469cfb691e8c10e0",
+          "observed": false
+        },
+        {
+          "tool": "get_solid_vocab",
+          "exit": 0,
+          "requestSHA": "a211c6b3c9b702106f207ad0cb59b03182745c3159361fb71bc2cfcb97b67c8d",
+          "ok": true,
+          "id": "layered",
+          "observed": false
+        },
+        {
+          "tool": "create_character",
+          "exit": 124,
+          "requestSHA": "45beeeee7501079eccd6a2d762c9286d32b8cc328b5ba705e2bc2becdbc7131a",
+          "error": "Time limit",
+          "observed": false
+        },
+        {
+          "tool": "create_character",
+          "exit": 124,
+          "requestSHA": "0781c62b02f280c09a6f207c0d768a23ca2ce4924f3998c364abd8aac513859f",
+          "ref": "midnight-vigil-08",
+          "error": "Time limit",
+          "observed": false
+        },
+        {
+          "tool": "export_model",
+          "exit": 1,
+          "requestSHA": "1994c8d9a9329b2b37f844a8e1fa879f2f35af2c7c4b62ce86f963e7b03fbfbf",
+          "ref": "midnight-vigil-08",
+          "format": "html",
+          "observe": true,
+          "error": "No manifest for sketch 'midnight-vigil-08'",
+          "observed": false
+        }
+      ],
+      "frames": [],
+      "pairs": []
+    },
+    "9": {
+      "brief": "portrait",
+      "surface": "CLI",
+      "orientation": "d932d306c72e4b5b6a43b2bced837cb742426791225327e622e88217b7c8174b",
+      "calls": [
+        {
+          "tool": "get_catalyst",
+          "exit": 0,
+          "requestSHA": "fc8ad78b4ddc20e42aebc765fe1d129317a25314c616b038bb8d1c97c3d00182",
+          "id": "fit-sand-surface",
+          "observed": false
+        },
+        {
+          "tool": "get_solid_vocab",
+          "exit": 0,
+          "requestSHA": "549d1868592bcd1636e71d9ea2cc752a24d55544432ff7565a79bd7eb6f64a69",
+          "ok": true,
+          "id": "layered",
+          "observed": false
+        },
+        {
+          "tool": "help create_character",
+          "exit": 0,
+          "requestSHA": "33f2637b0264d15a14e8a7133f3354dbda5d2ad16d875493a365d7d972fdd242",
+          "observed": false
+        },
+        {
+          "tool": "create_character",
+          "exit": 124,
+          "requestSHA": "e14447f6adbde3f6a2dad7ea03f2dc337242bbb703b8f750b7e8e4ea42ef0b74",
+          "error": "Time limit",
+          "observed": false
+        },
+        {
+          "tool": "script recipes --list",
+          "exit": 0,
+          "requestSHA": "c0f30b09e3af051426846a5924e52f61bddb5b3e61fc1b1bd66e02a03014c654",
+          "observed": false
+        },
+        {
+          "tool": "create_character",
+          "exit": 124,
+          "requestSHA": "c81a90d54b776654117c57643fc56714b36bc6dc2e19738a853c6079b831d681",
+          "error": "Time limit",
+          "observed": false
+        }
+      ],
+      "frames": [],
+      "pairs": []
+    },
+    "10": {
+      "brief": "workshop",
+      "surface": "MCP",
+      "orientation": "a039a27ea81c3548012e9c68a86129e3e43add295b309305a90e527648a18e1c",
+      "calls": [
+        {
+          "tool": "get_sketch_vocab",
+          "exit": 0,
+          "requestSHA": "16865f29360b446aef7abe945c69f97e75d505ec81063a7fd1d7353552674f78",
+          "id": "stage",
+          "observed": false
+        },
+        {
+          "tool": "help create_sketch",
+          "exit": 0,
+          "requestSHA": "119cd82f307096fd603cc6421efa63278b78ef153c478155779f3ea0fab2eafd",
+          "observed": false
+        },
+        {
+          "tool": "create_sketch",
+          "exit": 0,
+          "requestSHA": "9c6d35899cf9d15eb91a497d74bbe95657ca32fc15c2f728a89956c01e37493e",
+          "ok": true,
+          "ref": "sk_x6on3bmnca",
+          "kind": "stage",
+          "observed": false
+        },
+        {
+          "tool": "export_model",
+          "exit": 0,
+          "requestSHA": "47295c9f7365f700041953587e80766e11ed4049312286cc1eaa305c2ecc1141",
+          "bytes": 2388857,
+          "ok": true,
+          "ref": "sk_x6on3bmnca",
+          "kind": "stage",
+          "format": "html",
+          "observe": true,
+          "page": "67403a9d2539d170467ea2fb7e6d5707fb0472706b90f0419b1667056126db53",
+          "recipe": "1b8505c4a830b8b8377cbcac99e32884eda8c8d24759ffa8965980656aaa7b1d",
+          "image": "1cbd5c763b59e3122acd78f48f25f5e910f6ce84f00e406697b2c672ecc8eac8",
+          "observation": {
+            "captured": true,
+            "width": 840,
+            "height": 585,
+            "sha256": "67403a9d2539d170467ea2fb7e6d5707fb0472706b90f0419b1667056126db53",
+            "viewport": {
+              "width": 1120,
+              "height": 780,
+              "deviceScaleFactor": 0.75
+            }
+          },
+          "observed": true
+        },
+        {
+          "tool": "update_sketch",
+          "exit": 0,
+          "requestSHA": "0ef4243d18d96d6de6e46a9f7def97c38bdef1210ff28cfc8450145ca2ccc7d1",
+          "ok": true,
+          "ref": "sk_x6on3bmnca",
+          "paths": [
+            "/lights",
+            "/props"
+          ],
+          "observed": false
+        },
+        {
+          "tool": "export_model",
+          "exit": 0,
+          "requestSHA": "47295c9f7365f700041953587e80766e11ed4049312286cc1eaa305c2ecc1141",
+          "bytes": 2386621,
+          "ok": true,
+          "ref": "sk_x6on3bmnca",
+          "kind": "stage",
+          "format": "html",
+          "observe": true,
+          "page": "f3e4ace64b47d764440a96cfbb3c47531ca98dc18453db716f54e8ef12b048ab",
+          "recipe": "2f8655ba0a3d51a53191c1d400ca07662f26f01c4763604f14a9f0fde344797b",
+          "image": "7dbb616832face404c38adac08b6082e7d509037157addd25f788dfc0f5e1b81",
+          "observation": {
+            "captured": true,
+            "width": 840,
+            "height": 585,
+            "sha256": "f3e4ace64b47d764440a96cfbb3c47531ca98dc18453db716f54e8ef12b048ab",
+            "viewport": {
+              "width": 1120,
+              "height": 780,
+              "deviceScaleFactor": 0.75
+            }
+          },
+          "observed": true
+        }
+      ],
+      "frames": [
+        4,
+        6
+      ],
+      "pairs": [
+        {
+          "from": 4,
+          "to": 6,
+          "edits": [
+            5
+          ],
+          "ref": "sk_x6on3bmnca",
+          "pixels": 491400,
+          "over12": 388780,
+          "max": 223
+        }
+      ]
+    }
+  }
+}
