@@ -1,0 +1,20 @@
+[
+  {
+    "id": "Ira",
+    "frames": 145,
+    "rigidPoints": 2560,
+    "rigidErrorMM": 0,
+    "down": 163,
+    "gapMM": 4.547473508864641e-13,
+    "anchorDriftMM": 0
+  },
+  {
+    "id": "Tavi",
+    "frames": 145,
+    "rigidPoints": 2608,
+    "rigidErrorMM": 0,
+    "down": 197,
+    "gapMM": 4.547473508864641e-13,
+    "anchorDriftMM": 0
+  }
+]

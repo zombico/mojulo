@@ -1,0 +1,1 @@
+export const add=(a,b)=>a.map((x,i)=>x+b[i]), sub=(a,b)=>a.map((x,i)=>x-b[i]),mul=(v,t)=>v.map(x=>x*t),dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],cross=([a,b,c],[x,y,z])=>[b*z-c*y,c*x-a*z,a*y-b*x],len=a=>Math.hypot(...a),unit=v=>mul(v,1/(len(v)||1)),mix=(a,b,k)=>add(mul(a,1-k),mul(b,k)),clamp=(v,l,r)=>Math.min(r,Math.max(l,v))

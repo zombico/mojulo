@@ -1,0 +1,30 @@
+[
+  {
+    "actor": "ira",
+    "joints": false,
+    "passed": true,
+    "err": 8.578370238865318e-05,
+    "count": 142856
+  },
+  {
+    "actor": "ira",
+    "joints": true,
+    "passed": false,
+    "err": 1.536716167860277,
+    "count": 142856
+  },
+  {
+    "actor": "tavi",
+    "joints": false,
+    "passed": true,
+    "err": 8.68894554741928e-05,
+    "count": 145684
+  },
+  {
+    "actor": "tavi",
+    "joints": true,
+    "passed": false,
+    "err": 4.645579372919428,
+    "count": 145684
+  }
+]

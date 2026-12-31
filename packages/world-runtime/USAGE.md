@@ -82,3 +82,9 @@ const html = exportHTML(directory, {
 Each choice starts from the saved recipe. An omitted cast keeps the kit's lighting rules. An authored cast asks the room solver for the written hue at the solved luminance. An older core without authored cast support will reject this request. The original lamp counts towards the eight choices per region.
 
 With sharing enabled, export checks the native outputs for a single region. Compatible choices reuse a single scene. Incompatible sets keep their independent stages. Unsupported edits require a new export. In the player, **Next light** or the **Lighting** menu changes the recipe. A shared switch preserves the camera. **Inspect pixel** shows the nearest named surface and its quarter-unit grid cell in the region. A cell can contain several surfaces.
+
+### Play a prepared character take
+
+The optional `stageMotion` field of the second argument to `exportHTML` accepts a trusted compiled take for a single stage with one lamp. A family of light choices must support surface sharing. The take has a region, camera, stride (1–12) and one to four actors with distinct inhabitant IDs, one compiled C17 body view each, and 24 × stride + 1 samples each. A sample carries the root position in metres, yaw in radians, local joints in millimetres and left and right foot anchors in metres. The initial sample belongs to turn zero.
+
+Use a world with a temporal constitution to enable **Wait one turn** and **Play 4 turns**. These spend real world turns. The saved playable HTML carries the prepared take and the current world turn. A bare world checkpoint requires the same take at re-export. Camera changes and switching lights spend no motion turns. The player can replay this take offline. Creating a new trajectory requires the separate authoring controller.

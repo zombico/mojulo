@@ -65,7 +65,7 @@ async function afterStep({action,label}){
 const syncGuide=routeGuide(el,run,()=>w,afterStep,downloadJSON)
 function actions({space,embodiment,time,resident,kind,teachers,exits,local,gas,terrain,actions:rules}){
   el('actions').replaceChildren()
-  function add(label,action,blocked){
+  function add(label,action,blocked,count=1){
     const b=document.createElement('button')
     blocked=blocked||physicalBlock(embodiment,action)
     const missing=rules.find(r=>r.op===action.op)?.missing
@@ -73,8 +73,10 @@ function actions({space,embodiment,time,resident,kind,teachers,exits,local,gas,t
     b.textContent=label+(reason?' · '+reason:'')
     b.disabled=!!reason
     b.onclick=()=>run(async()=>{
-      await w.act(action)
-      await afterStep({action,label})
+      for(let n=0;n<count;n++){
+        await w.act(action)
+        await afterStep({action,label})
+      }
     })
     el('actions').append(b)
   }
@@ -124,6 +126,8 @@ function actions({space,embodiment,time,resident,kind,teachers,exits,local,gas,t
     const stage=team?.trade.split(' ')[0]
     const label={prepare:'Assemble on the ground',brace:'Brace together',install:'Carry together and install'}
     add(team?'Wait one turn · '+label[stage]:'Wait one turn',{op:'wait'})
+    if(shown.frame?.packet?.sample&&!team&&gas>=4)
+      add('Play 4 turns',{op:'wait'},null,4)
   }
   for(const {from,skill} of teachers)add('Learn '+skill+' from '+from,{op:'learn',from,skill})
   if(kind==='bellwater')add('Review screen',{op:'review'})

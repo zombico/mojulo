@@ -17,6 +17,11 @@ function bridge(){
       }catch{send({failed:true})}
       return
     }
+    if(data?.motion&&typeof __motion==='function'){
+      __motion(data.motion,()=>renderer.render(scene,camera))
+        .then(result=>send({ready:true,motion:result})).catch(()=>send({failed:true}))
+      return
+    }
     if(pose){
       if(walkOn)exitWalk()
       camera.position.fromArray(pose.pos)
@@ -38,7 +43,7 @@ function bridge(){
     const ray=new THREE.Raycaster()
     ray.setFromCamera(new THREE.Vector2((x+.5)*2/w-1,1-(y+.5)*2/h),camera)
     const hit=ray.intersectObjects(scene.children,true).find(({object:o})=>
-      o.visible&&o.userData.g&&o.material.visible&&o.material.opacity>0)
+      o.visible&&o.parent?.visible&&o.userData.g&&o.material.visible&&o.material.opacity>0)
     renderer.render(scene,camera)
     const gl=renderer.getContext(),rgba=new Uint8Array(4)
     gl.readPixels(x,h-y-1,1,1,gl.RGBA,gl.UNSIGNED_BYTE,rgba)
@@ -151,11 +156,18 @@ export function stageScreen(canvas){
       const timer=setTimeout(()=>{close();reject(Error('Stage did not start. Check WebGL 2 support.'))},90000)
       cancel=()=>clearTimeout(timer)
       let switchLayer=fresh&&matter?.index>0
-      let adjust=fresh&&!!(lens.angle||lens.pitch)
+      let adjust=fresh&&!!(packet.sample||lens.angle||lens.pitch)
+      let animate=packet.sample&&(fresh||relight||light.mode==='motion')
       receive=({source,data})=>{
         if(source!==iframe.contentWindow||!data?.stage)return
-        if(data.stage.failed){close();reject(Error('Stale lighting. Reopen the room.'));return}
+        if(data.stage.failed){close();reject(Error('Stage update failed. Reopen the room.'));return}
         if(data.stage.ready){
+          if(data.stage.motion){
+            const result=data.stage.motion
+            root.dataset.motion=JSON.stringify(result)
+            readout.textContent=region+' · Turn '+record.tick+' · '+result.actors.map(a=>
+              a.id+' · '+['L','R'].filter(s=>a.feet[s].down).join('+')+' support').join('　')
+          }
           if(switchLayer){switchLayer=false;send({layer:matter.index});return}
           if(data.stage.work){
             const w=data.stage.work
@@ -163,6 +175,7 @@ export function stageScreen(canvas){
             readout.textContent=title+' · '+w.retained+' surface buffers kept · '+(w.bytes/1024).toFixed(1)+' KiB marked for upload'
           }
           if(adjust){adjust=false;send({camera:packet.camera});return}
+          if(animate){animate=false;send({motion:{...packet.sample,light:lights[0]}});return}
           cancel()
           body=matter?.sha
           key=scope
@@ -178,6 +191,7 @@ export function stageScreen(canvas){
       window.addEventListener('message',receive)
       if(fresh)iframe.src=url
       else if(relight)send({layer:matter.index})
+      else if(animate){animate=false;send({motion:{...packet.sample,light:lights[0]}})}
       else send({camera:packet.camera})
     })
   }
