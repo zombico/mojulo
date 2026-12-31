@@ -55,3 +55,11 @@ Run `npx --no-install mojulo-world --help` for commands. In records, `tick` coun
 Use one writer per local save. Never open an untrusted directory as a save. Back up the entire idle directory including hidden files, or use `export --private` to a new private location. Keep a matching runtime with older saves, especially Bellwater, which checks its model identity. Older database versions 0 and 1 support play without rule edits. New saves use version 2.
 
 Public checkpoints and playable pages can include names, observations and history. Review them before sharing. Keep private backups and host credentials off public sites. See LICENSE, NOTICE and the [geometry library licence](docs/4.0/world-engine/geometry/fixtures/base/LICENSE).
+
+## Open a prepared room
+
+With the Mojulo core package installed beside the runtime, a saved single-room gen-7 stage with explicit lights can use the resident camera. Open a world containing a supported pin and call `await world.render({format:'view'})`. A `mojulo.stage/1` frame carries the native stage, named surfaces, camera and a light work list. Pass the returned `record` back to the same turn and revision to replay its lens. Other room types keep their existing formats.
+
+`exportHTML(directory)` prepares an offline WebGL 2 player for these rooms. To offer a second lamp position, export with `{stageMoves:[{region:'Quay',index:0,at:[5,4.6,2.4]}]}` as the second argument. Positions use the kit's coordinates. Each alternative adds another compressed stage. A runtime without core can still export the ordinary map. The player never recompiles a room. Make other edits in the authoring runtime and export again.
+
+Use **Inspect pixel** then click the drawing for its color and the nearest named surface. **Move lamp** changes the saved recipe. **Save playable HTML** keeps the revision. Orbit, walk and fly are local inspection controls. They spend no turns and the file reopens at the stage entrance.

@@ -4,7 +4,14 @@ import { scene } from './scene.mjs'
 import { raster } from './virtual-gpu.mjs'
 
 const escape=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
-export async function manifest(snapshot,options,revision,display={}) {
+export async function manifest(snapshot,options,revision,display={},pin) {
+  if(options?.format==='view'&&pin?.kind==='stage'){
+    const {prepareStage}=await import('./stage-node.mjs')
+    const {stageView}=await import('./render/stage.mjs')
+    const cache=display.stage??={}
+    return stageView(snapshot,revision,options,prepareStage(pin,cache),cache)
+  }
+  delete display.stage
   if(options?.format==='view'||options?.format==='png'){
     const {resolveView}=await import('./render/view.mjs')
     // Captures remain cold even if this session has an open interactive view.

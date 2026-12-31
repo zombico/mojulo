@@ -1,0 +1,80 @@
+{
+  "node": "v24.24.0",
+  "version": "4.0.0-alpha.52",
+  "projections": [
+    {
+      "mode": "initiate",
+      "ms": 13605.39,
+      "jobs": [
+        "pin",
+        "camera",
+        "geometry",
+        "illumination",
+        "image",
+        "surfaces"
+      ],
+      "revision": 1,
+      "scope": "sha256:cd54223b670786a74c4cbb08ecce4d1f960d1dc0ba9f2fd763a1dc32517288f3"
+    },
+    {
+      "mode": "preserve",
+      "ms": 1.898,
+      "jobs": [],
+      "revision": 1,
+      "scope": "sha256:cd54223b670786a74c4cbb08ecce4d1f960d1dc0ba9f2fd763a1dc32517288f3"
+    },
+    {
+      "mode": "view",
+      "ms": 1.053,
+      "jobs": [
+        "camera",
+        "image"
+      ],
+      "revision": 1,
+      "scope": "sha256:cd54223b670786a74c4cbb08ecce4d1f960d1dc0ba9f2fd763a1dc32517288f3"
+    },
+    {
+      "mode": "view",
+      "ms": 0.615,
+      "jobs": [
+        "camera",
+        "image"
+      ],
+      "revision": 1,
+      "scope": "sha256:cd54223b670786a74c4cbb08ecce4d1f960d1dc0ba9f2fd763a1dc32517288f3"
+    },
+    {
+      "mode": "rebuild",
+      "ms": 14207.303,
+      "jobs": [
+        "pin",
+        "camera",
+        "geometry",
+        "illumination",
+        "image",
+        "surfaces"
+      ],
+      "revision": 2,
+      "scope": "sha256:b9c2010d1ad33757694044a1f5d0763fedbff7e4ce89a50bae701f583dcb48e4"
+    },
+    {
+      "mode": "initiate",
+      "ms": 11811.564,
+      "jobs": [
+        "pin",
+        "camera",
+        "geometry",
+        "illumination",
+        "image",
+        "surfaces"
+      ],
+      "revision": 2,
+      "scope": "sha256:b9c2010d1ad33757694044a1f5d0763fedbff7e4ce89a50bae701f583dcb48e4"
+    }
+  ],
+  "exportMs": 34420.8,
+  "htmlBytes": 9132710,
+  "reference0": "9c980b5eadfef14caf0f4314c9148c1f46a70b43f9c7b3ae40de61b514132d86",
+  "reference1": "3f0ab52ed57274f3ba729a3fa185659448173d47e6670f1eca15ca159dfae3e5",
+  "greybox": true
+}

@@ -78,7 +78,10 @@ function session(directory, op, definition) {
         expectedRevision:result.revision})
       return structuredClone(result.state)
     },
-    render(options) { return manifest(structuredClone(result.state),options,result.revision,display) },
+    render(options) {
+      const state=structuredClone(result.state)
+      return manifest(state,options,result.revision,display,result.definition.recipes?.[state.at])
+    },
     get propagation() { return structuredClone(result.trace) },
     get current() { return structuredClone(result.state) }
   }

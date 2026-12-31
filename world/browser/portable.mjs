@@ -22,10 +22,12 @@ export function standalone(bundle,checkpoint){
       return url
     }
     const {standalone}=await import(moduleURL('world/browser/portable.mjs'))
-    globalThis.mojuloFile={id,checkpoint,gems,save:next=>standalone(bundle,next)}
+    globalThis.mojuloFile={id,checkpoint,gems,stages:bundle.stages,save:next=>standalone(bundle,next)}
     await import(moduleURL('world/browser/client.mjs'))
   }
-  const policy="default-src 'none'; script-src 'unsafe-inline' blob:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"
+  const policy=bundle.stages?
+    "default-src 'none'; script-src 'unsafe-inline' blob: data:; frame-src blob:; img-src data: blob:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'":
+    "default-src 'none'; script-src 'unsafe-inline' blob:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"
   return bundle.shell.replace('<meta charset="utf-8">',m=>m+'<meta http-equiv="Content-Security-Policy" content="'+policy+'">')
     .replace('<!--entry-->',()=>'<scr'+'ipt type="application/json" id="payload">'+payload+'</scr'+'ipt>'+
       '<scr'+'ipt type="module">await ('+boot.toString()+')().catch(e=>document.getElementById("status").textContent=e.message)</scr'+'ipt>')

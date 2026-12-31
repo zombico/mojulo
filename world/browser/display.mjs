@@ -1,3 +1,4 @@
+import {stageScreen} from './stage-view.mjs'
 import {shadowMaintenance} from '../render/crossover.mjs'
 import {surfaceWork} from '../render/manifestation.mjs'
 import {maintenanceEnabled,createShadowKnowledge,shadowContext} from '../render/shadow-knowledge.mjs'
@@ -20,7 +21,7 @@ function paint(canvas,{w,h,rgb}){
 
 export function display(el){
   const gpuCanvas=el('gpu'),canvas=el('frame'),label=el('backend')
-  const cpu=retainedCPU()
+  const cpu=retainedCPU(),stage=stageScreen(canvas)
   let lastLimited=false,gpu,materials,last,owner,project,preview,disabled=false
   const limit=el('gasLimit'),auto=el('autoDetail'),refine=el('refineDetail')
   // Apply a changed memory limit on the next draw without spending detail gas.
@@ -343,6 +344,17 @@ export function display(el){
       diagnostic.textContent=''
     }
     if(lookPreview)lookPreview.hidden=true
+    if(projection.frame?.stage){
+      leaveCrossing()
+      last=null
+      inspect(null)
+      el('play').hidden=false
+      status(false,'Resident stage · WebGL 2')
+      canvas.hidden=true
+      await stage.show(projection,options.onStageMove)
+      return projection
+    }
+    stage.close()
     last=projection.frame
     if(evidencePanel){
       const records=last?.packet.environmentEvidence??[]

@@ -1,0 +1,45 @@
+{
+  "kind": "stage",
+  "geocube": {
+    "from": "gothic-night",
+    "era": "gen-7",
+    "palette": {
+      "intent": "a cold stone night lit by fire",
+      "key": "low",
+      "heat": -0.7,
+      "weight": 0.6,
+      "activity": -0.4,
+      "scheme": "mono-accent",
+      "hues": {
+        "rock": 255
+      },
+      "lock": {
+        "accent": "#8a1c1c"
+      },
+      "seed": 575247646
+    }
+  },
+  "rooms": [
+    {
+      "id": "vault",
+      "x": 0,
+      "y": 0,
+      "w": 8,
+      "d": 8,
+      "h": 5
+    }
+  ],
+  "links": [],
+  "lights": [
+    {
+      "at": [
+        3,
+        4.6,
+        2.4
+      ],
+      "color": "#ff9342",
+      "intensity": 3,
+      "radius": 7
+    }
+  ]
+}

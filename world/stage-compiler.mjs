@@ -1,0 +1,23 @@
+// Creation only. Resolve the ordinary stage emitter in an isolated process.
+// No compiler or authoring service is needed in the exported player.
+import {readFileSync,existsSync} from 'node:fs'
+import {createRequire} from 'node:module'
+import {fileURLToPath,pathToFileURL} from 'node:url'
+import {dirname,join} from 'node:path'
+const local=fileURLToPath(new URL('../control',import.meta.url))
+function corePath(){
+  if(existsSync(join(local,'scripts/register-loader.mjs')))return local
+  try{return dirname(createRequire(import.meta.url).resolve('mojulo/package.json'))}
+  catch{throw Error('Preparing a stage requires the Mojulo core package next to the world runtime.')}
+}
+const core=corePath()
+const load=name=>import(pathToFileURL(join(core,name)))
+const {registerMojuloLoader}=await load('scripts/register-loader.mjs')
+await registerMojuloLoader()
+const {resolveWorldScene,WALK_KINDS}=await load('lib/graph/worlds/world-scene.js')
+const {emitThreeWorld}=await load('lib/graph/scene/scene-three.js')
+const manifest=JSON.parse(readFileSync(0,'utf8'))
+const {payload,kind}=await resolveWorldScene({title:'Mojulo stage',manifest})
+if(!payload||kind!=='stage')throw Error('Expected an offline stage')
+const walk=payload.walk&&typeof payload.walk==='object'?payload.walk:Boolean(payload.walk||WALK_KINDS.has(kind))
+process.stdout.write(emitThreeWorld({...payload,walk,inline:true,cdn:false}))

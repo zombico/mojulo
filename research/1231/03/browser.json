@@ -1,0 +1,90 @@
+{
+  "size": [
+    840,
+    585
+  ],
+  "fixedMs": 500,
+  "initial": {
+    "changed": 0,
+    "maxChannel": 0
+  },
+  "repeat": {
+    "changed": 0,
+    "maxChannel": 0
+  },
+  "turn": {
+    "changed": 488616,
+    "maxChannel": 197
+  },
+  "return": {
+    "changed": 0,
+    "maxChannel": 0
+  },
+  "lampChange": {
+    "changed": 481790,
+    "maxChannel": 214
+  },
+  "moved": {
+    "changed": 0,
+    "maxChannel": 0
+  },
+  "osDownload": "matched blob",
+  "reopened": {
+    "changed": 0,
+    "maxChannel": 0
+  },
+  "after": "sha256:b9c2010d1ad33757694044a1f5d0763fedbff7e4ce89a50bae701f583dcb48e4",
+  "beforePixel": {
+    "x": 148,
+    "y": 200,
+    "rgba": [
+      143,
+      152,
+      149,
+      255
+    ],
+    "group": "stage:wall",
+    "face": 271,
+    "point": [
+      1.0150923665648373,
+      7.75,
+      2.8116008843984712
+    ]
+  },
+  "afterPixel": {
+    "x": 148,
+    "y": 200,
+    "rgba": [
+      75,
+      83,
+      82,
+      255
+    ],
+    "group": "stage:wall",
+    "face": 271,
+    "point": [
+      1.0150923665648373,
+      7.75,
+      2.8116008843984712
+    ]
+  },
+  "clickThroughReadyAndCaptureMs": {
+    "repeat": [
+      57.5,
+      851.5
+    ],
+    "turn": [
+      480.8,
+      2512.0
+    ],
+    "return": [
+      124.9,
+      1862.1
+    ],
+    "moved": [
+      2059.9,
+      8037.8
+    ]
+  },
+  "errors": []
+}

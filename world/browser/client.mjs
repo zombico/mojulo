@@ -227,16 +227,28 @@ function showRoute(context){
 }
 const renderer=display(el)
 el('compare').onclick=()=>run(renderer.compare)
+function moveLamp(scope,next){
+  return run(async()=>{
+    if(el('draft').value!==intentText())throw Error('Save or reset the constitution draft first.')
+    const d=w.constitution,pin=d.recipes[w.current.at]
+    if(pin.digest!==scope)throw Error('The stage changed. Reopen the view.')
+    pin.manifest.lights=structuredClone(next.lights)
+    pin.digest=next.id
+    await w.edit(d)
+    resetIntent()
+    await draw('Lamp moved')
+  })
+}
 async function draw(message,focus){
-  shown=await renderer.show(w,{angle,focus,pitch,mode,sun})
+  shown=await renderer.show(w,{angle,focus,pitch,mode,sun,onStageMove:moveLamp})
   const {world,view}=shown
-  el('residentTools').hidden=!shown.frame
+  el('residentTools').hidden=!shown.frame||!!shown.frame.stage
   el('sunTint').value=sun
   el('daylight').disabled=sun===daylight
   showRoute({...w.current.context,at:w.current.at})
   angle=view.angle
   pitch=view.pitch
-  el('switchView').hidden=!world.space?.position
+  el('switchView').hidden=!world.space?.position&&!globalThis.mojuloFile?.stages?.[world.recipe?.digest]
   el('gaze').hidden=!view.camera
   show('switchView',view.camera?'Map':'Resident view')
   show('rotate',view.camera?'Right':'Rotate 45°')

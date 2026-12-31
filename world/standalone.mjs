@@ -6,20 +6,23 @@ import {tmpdir} from 'node:os'
 import {checkpoint} from './host.mjs'
 import {standalone} from './browser/portable.mjs'
 import {writeTargets} from './handoff.mjs'
+import {prepareStages} from './stage-node.mjs'
 
-function build(directory){
+function build(directory,{stageMoves=[]}={}){
   const data=checkpoint(directory)
   const root=mkdtempSync(join(tmpdir(),'mojulo-html-'))
   try{
     const dest=join(root,'static')
     execFileSync(process.execPath,[fileURLToPath(new URL('./browser/build.mjs',import.meta.url)),dest,...(data.bell?[]:['--no-bell'])])
     const bundle=JSON.parse(readFileSync(join(dest,'player.json'),'utf8'))
+    const stages=prepareStages(data.definition,stageMoves)
+    if(stages)bundle.stages=stages
     return {player:standalone(bundle,data),data,licenses:bundle.notices}
   }finally{rmSync(root,{recursive:true,force:true})}
 }
 
-export function exportHTML(directory){
-  return build(directory).player
+export function exportHTML(directory,options){
+  return build(directory,options).player
 }
 
 export function exportTargets(directory,dest,target='handoff'){

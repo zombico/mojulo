@@ -1,0 +1,35 @@
+{
+  "groups": 19,
+  "unchanged": [
+    "stage:candle"
+  ],
+  "packedPositionsChanged": [
+    "stage:ceiling",
+    "stage:trim",
+    "stage:motif",
+    "stage:prop-doodad"
+  ],
+  "trianglesOrUVChanged": [],
+  "bakedLightChanged": [
+    "stage:floor",
+    "stage:ceiling",
+    "stage:trim",
+    "stage:wall",
+    "stage:motif-band",
+    "stage:gutter",
+    "stage:rubble",
+    "stage:focus-dais",
+    "stage:focus",
+    "stage:focus-lid",
+    "stage:accent",
+    "stage:niche",
+    "stage:motif",
+    "stage:motif-urn",
+    "stage:cobweb",
+    "stage:prop-doodad",
+    "stage:prop"
+  ],
+  "movedCentres": [
+    "stage:fixture"
+  ]
+}

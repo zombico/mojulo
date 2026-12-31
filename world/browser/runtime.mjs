@@ -13,6 +13,7 @@ import {executeTurn,validateCommand} from '../turn.mjs'
 import {validateRiver,change,rules} from '../river-rules.mjs'
 import {machine} from '../../docs/pcb-04/engine.mjs'
 import {initialBell,bellService,bellMesh} from './bell.mjs'
+import {stageView} from '../render/stage.mjs'
 import {projectView,resolveView} from '../render/view.mjs'
 import {scene} from '../scene.mjs'
 import {pixels} from '../pixels.mjs'
@@ -42,6 +43,7 @@ export function listWorlds(){
 async function session(ref,initial,store=localStorage,locks=navigator.locks){
   if(!/^[a-z][a-z0-9-]{0,39}$/.test(ref))throw Error('Choose a lowercase save name starting with a letter')
   if(!locks)throw Error('Use localhost or HTTPS with Web Locks')
+  const stage={}
   const key=prefix+ref, projection=bifrost()
   let seen,result
   function run(c,seed){
@@ -60,6 +62,11 @@ async function session(ref,initial,store=localStorage,locks=navigator.locks){
       if(c.op==='edit'){
         validateEdit(s,c.definition)
         await verifyPortable(c.definition)
+        const stages=globalThis.mojuloFile?.stages
+        for(const [region,pin] of Object.entries(c.definition.recipes??{})){
+          if(stages&&pin.kind==='stage'&&!stages[pin.digest]?.choices?.[region])
+            throw Error('Unprepared stage. Export this recipe from the authoring runtime first.')
+        }
         const revision=JSON.stringify(c.definition)
         if(revision!==s.revision){
           s.definition=c.definition
@@ -116,6 +123,11 @@ async function session(ref,initial,store=localStorage,locks=navigator.locks){
     },
     async render(options){
       const state=structuredClone(result.state)
+      const recipe=state.context.recipe
+      if(recipe?.kind==='stage'&&options?.mode!=='map'&&globalThis.mojuloFile?.stages){
+        return stageView(state,result.revision,options??{},globalThis.mojuloFile.stages[recipe.digest],stage)
+      }
+      stage.key=null
       if(options?.format==='view')return resolveView(state,result.revision,options)
       const project=typeof options?.project==='function'?options.project:null
       const projection=projectView(state,result.revision,options,project)
