@@ -5,8 +5,9 @@ import {sky} from '../sky.mjs'
 import {compileLight,bindLight} from '../light.mjs'
 import {canonical} from '../recipes.mjs'
 
-export function stageGem(id){
+export function stageGem(id,matter=false){
   return compileLight('stage/1/'+id,{
+    ...(matter?{lamp:['illumination']}:{}),
     pin:['geometry','illumination'],geometry:['surfaces'],illumination:['surfaces'],
     surfaces:['image'],camera:['image']
   })
@@ -35,16 +36,19 @@ export function stageView(state,revision,options,asset,cache){
   const key=JSON.stringify([world.at,world.resident,world.recipe.ref,id])
   const changed=key!==cache.key
   if(changed){
-    if(canonical(asset.gem)!==canonical(stageGem(id)))throw Error('Stale stage binding')
+    if(canonical(asset.gem)!==canonical(stageGem(id,!!asset.matter)))throw Error('Stale stage binding')
     cache.board=bindLight(asset.gem)
   }
   const look=JSON.stringify(camera)
-  const inputs=changed?['pin','camera']:cache.look!==look?['camera']:[]
+  const body=asset.matter&&JSON.stringify([world.at,world.resident,world.recipe.ref,asset.matter.sha])
+  const relight=changed&&body&&body===cache.body
+  const inputs=relight?['lamp']:changed?['pin','camera']:cache.look!==look?['camera']:[]
   const route=cache.board.route(inputs)
-  const mode=route.jobs.includes('surfaces')?(cache.key?'rebuild':'initiate'):route.jobs.includes('image')?'view':'preserve'
+  const mode=relight?'relight':route.jobs.includes('surfaces')?(cache.key?'rebuild':'initiate'):route.jobs.includes('image')?'view':'preserve'
+  cache.body=body
   cache.key=key
   cache.look=look
   const frame={version,region:world.at,scope:id,light:{mode,jobs:route.jobs},packet:{groups:[...asset.groups],camera},
-    stage:{gzip:asset.gzip,sha:asset.sha}}
+    stage:asset.matter?{matter:asset.matter}:{gzip:asset.gzip,sha:asset.sha}}
   return {frame,world,view:{...view,pitch,camera},lens,record:current,revision}
 }

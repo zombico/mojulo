@@ -6,7 +6,7 @@
  *   { kind:'stage', reference:'dmc3', kit:'gothic-stone',
  *     rooms:[{ id, x, y, w, d, h }],                 // axis-aligned boxes on the kit grid; x,y = min corner
  *     links:[{ from, to, width?, height? }],         // a doorway where two rooms share a wall
- *     lights?: 'auto' | [{ at:[x,y,z], color?, intensity?, radius?, fixture? }],
+ *     lights?: 'auto' | [{ at:[x,y,z], color?, intensity?, radius?, fixture?, cast?: 'authored' }],
  *     dirt?: { age, damp, soot, traffic, seed } }    // scales the causes in dirt.js; absent ⇒ DIRT_DEFAULTS
  *   stands?: { room?, from?, rows?, fill?, seed? }    // an audience facing a room's one open side (stands.js)
  *
@@ -1708,13 +1708,15 @@ export function plotWindows(plan) {
   }
   return out;
 }
+export const AUTHORED_STAGE_CAST = 1;
 export function resolveStageLights(plan, seats) {
   const t = plan.kit.torch;
   const list = plan.lights === 'auto' ? seats : Array.isArray(plan.lights) ? plan.lights : [];
   return list.map((l, i) => {
     if (!Array.isArray(l.at) || l.at.length !== 3 || !l.at.every(Number.isFinite)) throw new Error(`stage: light ${i} needs at:[x,y,z]`);
     // the wall a light hangs on (its soot lands there): a seat knows it; an authored light takes the nearest wall
-    return { at: P(l.at), n: l.n || nearestWallNormal(plan, l.at), color: l.color || t.color, intensity: l.intensity ?? t.intensity, radius: l.radius ?? t.radius, fixture: l.fixture ?? 'torch' };
+    if (l.cast !== undefined && l.cast !== 'authored') throw new Error('stage: expected cast authored or an omitted cast');
+    return { ...(l.cast ? { cast: l.cast } : {}), at: P(l.at), n: l.n || nearestWallNormal(plan, l.at), color: l.color || t.color, intensity: l.intensity ?? t.intensity, radius: l.radius ?? t.radius, fixture: l.fixture ?? 'torch' };
   });
 }
 // the era's vertex colour had headroom (PS2 0x80 = 1.0, up to 2×) but a pool still rolled off before white:

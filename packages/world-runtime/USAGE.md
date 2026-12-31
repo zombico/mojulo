@@ -63,3 +63,22 @@ With the Mojulo core package installed beside the runtime, a saved single-room g
 `exportHTML(directory)` prepares an offline WebGL 2 player for these rooms. To offer a second lamp position, export with `{stageMoves:[{region:'Quay',index:0,at:[5,4.6,2.4]}]}` as the second argument. Positions use the kit's coordinates. Each alternative adds another compressed stage. A runtime without core can still export the ordinary map. The player never recompiles a room. Make other edits in the authoring runtime and export again.
 
 Use **Inspect pixel** then click the drawing for its color and the nearest named surface. **Move lamp** changes the saved recipe. **Save playable HTML** keeps the revision. Orbit, walk and fly are local inspection controls. They spend no turns and the file reopens at the stage entrance.
+
+### Share surfaces between prepared lights
+
+Use a matching core and runtime from this branch. The following example adds three choices to a room with a lamp at index zero.
+
+```js
+const html = exportHTML(directory, {
+  stageMatter: true,
+  stageMoves: [
+    {region:'Quay', index:0, at:[5,4.6,2.4]},
+    {region:'Quay', index:0, cast:'authored'},
+    {region:'Quay', index:0, cast:'authored', color:'#428fff'}
+  ]
+})
+```
+
+Each choice starts from the saved recipe. An omitted cast keeps the kit's lighting rules. An authored cast asks the room solver for the written hue at the solved luminance. An older core without authored cast support will reject this request. The original lamp counts towards the eight choices per region.
+
+With sharing enabled, export checks the native outputs for a single region. Compatible choices reuse a single scene. Incompatible sets keep their independent stages. Unsupported edits require a new export. In the player, **Next light** or the **Lighting** menu changes the recipe. A shared switch preserves the camera. **Inspect pixel** shows the nearest named surface and its quarter-unit grid cell in the region. A cell can contain several surfaces.

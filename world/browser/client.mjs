@@ -236,7 +236,7 @@ function moveLamp(scope,next){
     pin.digest=next.id
     await w.edit(d)
     resetIntent()
-    await draw('Lamp moved')
+    await draw('Lighting updated')
   })
 }
 async function draw(message,focus){

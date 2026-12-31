@@ -18,7 +18,7 @@ import {objectFiles} from '../../world/object-files.mjs'
 import {characterFiles} from '../../world/character-files.mjs'
 import {instrumentFiles} from '../../world/instrument-files.mjs'
 const files = [
-  'world/stage-compiler.mjs','world/stage-node.mjs','world/render/stage.mjs','world/browser/stage-view.mjs',
+  'world/stage-compiler.mjs','world/stage-node.mjs','world/stage-matter.mjs','world/render/stage.mjs','world/browser/stage-view.mjs',
   'world/destinations.mjs','world/handoff.mjs','world/EXPORTS.md','control/lib/graph/game/desktop-shell.js',
   'control/lib/graph/game/screen.js','control/lib/graph/scene/engines/registry.js',
   'world/level/entrance.mjs','world/GAMES.md','control/lib/world/game-tag.mjs',

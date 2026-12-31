@@ -1,0 +1,603 @@
+{
+  "fixedMs": 500,
+  "size": [
+    840,
+    585
+  ],
+  "cold": {
+    "allocations": 131,
+    "submissions": 0,
+    "bytes": 0,
+    "draws": 196
+  },
+  "steps": [
+    {
+      "label": "initial",
+      "choice": 0,
+      "error": {
+        "changed": 0,
+        "maxChannel": 0
+      },
+      "change": {
+        "changed": 0,
+        "maxChannel": 0
+      },
+      "pixel": {
+        "x": 148,
+        "y": 200,
+        "light": [
+          [
+            0.6118999719619751,
+            0.6118999719619751,
+            0.6118999719619751
+          ],
+          [
+            0.4537000060081482,
+            0.4537000060081482,
+            0.4537000060081482
+          ],
+          [
+            0.5821999907493591,
+            0.5821999907493591,
+            0.5821999907493591
+          ]
+        ],
+        "material": "value:gen:stone-brick-1570cbb6-c",
+        "rgba": [
+          143,
+          152,
+          149,
+          255
+        ],
+        "group": "stage:wall",
+        "face": 271,
+        "point": [
+          1.0150923665648373,
+          7.75,
+          2.8116008843984712
+        ],
+        "cca": {
+          "region": "Quay",
+          "cell": [
+            68,
+            23,
+            65
+          ],
+          "address": 535492,
+          "group": "stage:wall",
+          "material": "value:gen:stone-brick-1570cbb6-c",
+          "triangle": 271,
+          "candidates": [
+            0
+          ]
+        }
+      },
+      "work": null
+    },
+    {
+      "label": "moved",
+      "choice": 1,
+      "error": {
+        "changed": 0,
+        "maxChannel": 0
+      },
+      "change": {
+        "changed": 481790,
+        "maxChannel": 214
+      },
+      "pixel": {
+        "x": 148,
+        "y": 200,
+        "light": [
+          [
+            0.21299999952316284,
+            0.21299999952316284,
+            0.21299999952316284
+          ],
+          [
+            0.1639000028371811,
+            0.1639000028371811,
+            0.1639000028371811
+          ],
+          [
+            0.20600000023841858,
+            0.20600000023841858,
+            0.20600000023841858
+          ]
+        ],
+        "material": "value:gen:stone-brick-1570cbb6-c",
+        "rgba": [
+          75,
+          83,
+          82,
+          255
+        ],
+        "group": "stage:wall",
+        "face": 271,
+        "point": [
+          1.0150923665648373,
+          7.75,
+          2.8116008843984712
+        ],
+        "cca": {
+          "region": "Quay",
+          "cell": [
+            68,
+            23,
+            65
+          ],
+          "address": 535492,
+          "group": "stage:wall",
+          "material": "value:gen:stone-brick-1570cbb6-c",
+          "triangle": 271,
+          "candidates": [
+            0
+          ]
+        }
+      },
+      "work": {
+        "index": 1,
+        "writes": 30,
+        "bytes": 192684,
+        "retained": 25,
+        "applyMs": 3.099999997764826,
+        "readyMs": 48.41,
+        "captureMs": 1090.62,
+        "gl": {
+          "allocations": 0,
+          "submissions": 29,
+          "bytes": 192000,
+          "draws": 65
+        }
+      }
+    },
+    {
+      "label": "returned",
+      "choice": 0,
+      "error": {
+        "changed": 0,
+        "maxChannel": 0
+      },
+      "change": {
+        "changed": 0,
+        "maxChannel": 0
+      },
+      "pixel": {
+        "x": 148,
+        "y": 200,
+        "light": [
+          [
+            0.6118999719619751,
+            0.6118999719619751,
+            0.6118999719619751
+          ],
+          [
+            0.4537000060081482,
+            0.4537000060081482,
+            0.4537000060081482
+          ],
+          [
+            0.5821999907493591,
+            0.5821999907493591,
+            0.5821999907493591
+          ]
+        ],
+        "material": "value:gen:stone-brick-1570cbb6-c",
+        "rgba": [
+          143,
+          152,
+          149,
+          255
+        ],
+        "group": "stage:wall",
+        "face": 271,
+        "point": [
+          1.0150923665648373,
+          7.75,
+          2.8116008843984712
+        ],
+        "cca": {
+          "region": "Quay",
+          "cell": [
+            68,
+            23,
+            65
+          ],
+          "address": 535492,
+          "group": "stage:wall",
+          "material": "value:gen:stone-brick-1570cbb6-c",
+          "triangle": 271,
+          "candidates": [
+            0
+          ]
+        }
+      },
+      "work": {
+        "index": 0,
+        "writes": 30,
+        "bytes": 192684,
+        "retained": 25,
+        "applyMs": 2.199999999254942,
+        "readyMs": 54.43,
+        "captureMs": 1093.18,
+        "gl": {
+          "allocations": 0,
+          "submissions": 29,
+          "bytes": 192000,
+          "draws": 65
+        }
+      }
+    },
+    {
+      "label": "amber",
+      "choice": 2,
+      "error": {
+        "changed": 0,
+        "maxChannel": 0
+      },
+      "change": {
+        "changed": 486962,
+        "maxChannel": 111
+      },
+      "pixel": {
+        "x": 148,
+        "y": 200,
+        "light": [
+          [
+            1.3107999563217163,
+            0.4496999979019165,
+            0.16120000183582306
+          ],
+          [
+            0.944100022315979,
+            0.33980000019073486,
+            0.13729999959468842
+          ],
+          [
+            1.2440999746322632,
+            0.428600013256073,
+            0.15530000627040863
+          ]
+        ],
+        "material": "value:gen:stone-brick-1570cbb6-c",
+        "rgba": [
+          204,
+          131,
+          70,
+          255
+        ],
+        "group": "stage:wall",
+        "face": 271,
+        "point": [
+          1.0150923665648373,
+          7.75,
+          2.8116008843984712
+        ],
+        "cca": {
+          "region": "Quay",
+          "cell": [
+            68,
+            23,
+            65
+          ],
+          "address": 535492,
+          "group": "stage:wall",
+          "material": "value:gen:stone-brick-1570cbb6-c",
+          "triangle": 271,
+          "candidates": [
+            0
+          ]
+        }
+      },
+      "work": {
+        "index": 2,
+        "writes": 25,
+        "bytes": 159360,
+        "retained": 25,
+        "applyMs": 1.6000000014901161,
+        "readyMs": 37.4,
+        "captureMs": 1153.64,
+        "gl": {
+          "allocations": 0,
+          "submissions": 24,
+          "bytes": 158676,
+          "draws": 65
+        }
+      }
+    },
+    {
+      "label": "blue",
+      "choice": 3,
+      "error": {
+        "changed": 0,
+        "maxChannel": 0
+      },
+      "change": {
+        "changed": 486947,
+        "maxChannel": 143
+      },
+      "pixel": {
+        "x": 148,
+        "y": 200,
+        "light": [
+          [
+            0.19539999961853027,
+            0.6017000079154968,
+            1.9399000406265259
+          ],
+          [
+            0.16140000522136688,
+            0.4465000033378601,
+            1.385599970817566
+          ],
+          [
+            0.18780000507831573,
+            0.5724999904632568,
+            1.8396999835968018
+          ]
+        ],
+        "material": "value:gen:stone-brick-1570cbb6-c",
+        "rgba": [
+          83,
+          140,
+          228,
+          255
+        ],
+        "group": "stage:wall",
+        "face": 271,
+        "point": [
+          1.0150923665648373,
+          7.75,
+          2.8116008843984712
+        ],
+        "cca": {
+          "region": "Quay",
+          "cell": [
+            68,
+            23,
+            65
+          ],
+          "address": 535492,
+          "group": "stage:wall",
+          "material": "value:gen:stone-brick-1570cbb6-c",
+          "triangle": 271,
+          "candidates": [
+            0
+          ]
+        }
+      },
+      "work": {
+        "index": 3,
+        "writes": 27,
+        "bytes": 161172,
+        "retained": 25,
+        "applyMs": 1.699999999254942,
+        "readyMs": 56.81,
+        "captureMs": 1047.95,
+        "gl": {
+          "allocations": 0,
+          "submissions": 26,
+          "bytes": 160488,
+          "draws": 65
+        }
+      }
+    },
+    {
+      "label": "restored",
+      "choice": 0,
+      "error": {
+        "changed": 0,
+        "maxChannel": 0
+      },
+      "change": {
+        "changed": 0,
+        "maxChannel": 0
+      },
+      "pixel": {
+        "x": 148,
+        "y": 200,
+        "light": [
+          [
+            0.6118999719619751,
+            0.6118999719619751,
+            0.6118999719619751
+          ],
+          [
+            0.4537000060081482,
+            0.4537000060081482,
+            0.4537000060081482
+          ],
+          [
+            0.5821999907493591,
+            0.5821999907493591,
+            0.5821999907493591
+          ]
+        ],
+        "material": "value:gen:stone-brick-1570cbb6-c",
+        "rgba": [
+          143,
+          152,
+          149,
+          255
+        ],
+        "group": "stage:wall",
+        "face": 271,
+        "point": [
+          1.0150923665648373,
+          7.75,
+          2.8116008843984712
+        ],
+        "cca": {
+          "region": "Quay",
+          "cell": [
+            68,
+            23,
+            65
+          ],
+          "address": 535492,
+          "group": "stage:wall",
+          "material": "value:gen:stone-brick-1570cbb6-c",
+          "triangle": 271,
+          "candidates": [
+            0
+          ]
+        }
+      },
+      "work": {
+        "index": 0,
+        "writes": 27,
+        "bytes": 161172,
+        "retained": 25,
+        "applyMs": 0.8999999985098839,
+        "readyMs": 71.56,
+        "captureMs": 1047.02,
+        "gl": {
+          "allocations": 0,
+          "submissions": 26,
+          "bytes": 160488,
+          "draws": 65
+        }
+      }
+    },
+    {
+      "label": "blueAgain",
+      "choice": 3,
+      "error": {
+        "changed": 0,
+        "maxChannel": 0
+      },
+      "change": {
+        "changed": 486947,
+        "maxChannel": 143
+      },
+      "pixel": {
+        "x": 148,
+        "y": 200,
+        "light": [
+          [
+            0.19539999961853027,
+            0.6017000079154968,
+            1.9399000406265259
+          ],
+          [
+            0.16140000522136688,
+            0.4465000033378601,
+            1.385599970817566
+          ],
+          [
+            0.18780000507831573,
+            0.5724999904632568,
+            1.8396999835968018
+          ]
+        ],
+        "material": "value:gen:stone-brick-1570cbb6-c",
+        "rgba": [
+          83,
+          140,
+          228,
+          255
+        ],
+        "group": "stage:wall",
+        "face": 271,
+        "point": [
+          1.0150923665648373,
+          7.75,
+          2.8116008843984712
+        ],
+        "cca": {
+          "region": "Quay",
+          "cell": [
+            68,
+            23,
+            65
+          ],
+          "address": 535492,
+          "group": "stage:wall",
+          "material": "value:gen:stone-brick-1570cbb6-c",
+          "triangle": 271,
+          "candidates": [
+            0
+          ]
+        }
+      },
+      "work": {
+        "index": 3,
+        "writes": 27,
+        "bytes": 161172,
+        "retained": 25,
+        "applyMs": 1,
+        "readyMs": 108.62,
+        "captureMs": 1050.63,
+        "gl": {
+          "allocations": 0,
+          "submissions": 26,
+          "bytes": 160488,
+          "draws": 65
+        }
+      }
+    },
+    {
+      "label": "reopened",
+      "choice": 3,
+      "error": {
+        "changed": 0,
+        "maxChannel": 0
+      },
+      "change": {
+        "changed": 486947,
+        "maxChannel": 143
+      },
+      "pixel": {
+        "x": 148,
+        "y": 200,
+        "light": [
+          [
+            0.19539999961853027,
+            0.6017000079154968,
+            1.9399000406265259
+          ],
+          [
+            0.16140000522136688,
+            0.4465000033378601,
+            1.385599970817566
+          ],
+          [
+            0.18780000507831573,
+            0.5724999904632568,
+            1.8396999835968018
+          ]
+        ],
+        "material": "value:gen:stone-brick-1570cbb6-c",
+        "rgba": [
+          83,
+          140,
+          228,
+          255
+        ],
+        "group": "stage:wall",
+        "face": 271,
+        "point": [
+          1.0150923665648373,
+          7.75,
+          2.8116008843984712
+        ],
+        "cca": {
+          "region": "Quay",
+          "cell": [
+            68,
+            23,
+            65
+          ],
+          "address": 535492,
+          "group": "stage:wall",
+          "material": "value:gen:stone-brick-1570cbb6-c",
+          "triangle": 271,
+          "candidates": [
+            0
+          ]
+        }
+      },
+      "work": null
+    }
+  ]
+}

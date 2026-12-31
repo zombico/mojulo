@@ -17,6 +17,10 @@ await registerMojuloLoader()
 const {resolveWorldScene,WALK_KINDS}=await load('lib/graph/worlds/world-scene.js')
 const {emitThreeWorld}=await load('lib/graph/scene/scene-three.js')
 const manifest=JSON.parse(readFileSync(0,'utf8'))
+if(manifest.lights.some(l=>l.cast==='authored')){
+  const {AUTHORED_STAGE_CAST}=await load('lib/graph/era/stage.js')
+  if(AUTHORED_STAGE_CAST!==1)throw Error('Authored lamp color needs a core with stage cast support.')
+}
 const {payload,kind}=await resolveWorldScene({title:'Mojulo stage',manifest})
 if(!payload||kind!=='stage')throw Error('Expected an offline stage')
 const walk=payload.walk&&typeof payload.walk==='object'?payload.walk:Boolean(payload.walk||WALK_KINDS.has(kind))

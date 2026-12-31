@@ -1,3 +1,4 @@
+import {shareMatter} from './stage-matter.mjs'
 // Authoring side only. A recipe can select data, never an executable or a URL.
 import {existsSync} from 'node:fs'
 import {createRequire} from 'node:module'
@@ -21,7 +22,8 @@ export function stageEligible(m){
   return keys(r,['id','x','y','w','d','h'])&&typeof r.id==='string'&&/^[\w-]{1,48}$/.test(r.id)&&
     [r.x,r.y,r.w,r.d].every(Number.isInteger)&&Math.abs(r.x)<=128&&Math.abs(r.y)<=128&&
     r.w>=2&&r.w<=32&&r.d>=2&&r.d<=32&&Number.isFinite(r.h)&&r.h>=2.5&&r.h<=16&&
-    m.lights.every(l=>keys(l,['at','color','intensity','radius'])&&point(l.at)&&
+    m.lights.every(l=>keys(l,['at','color','intensity','radius','cast'])&&point(l.at)&&
+      (l.cast===undefined||l.cast==='authored')&&
       (l.color===undefined||typeof l.color==='string'&&/^#[0-9a-f]{6}$/i.test(l.color))&&
       [l.intensity??1,l.radius??1].every(n=>Number.isFinite(n)&&n>=0&&n<=128))
 }
@@ -57,7 +59,7 @@ export function prepareStage(pin,cache){
 
 // Additional lamp positions are explicitly authored, finite variants of the same
 // pin. A moved lamp affects baked surface attributes as well as the live lights.
-export function prepareStages(definition,moves=[]){
+export function prepareStages(definition,moves=[],share=false){
   if(!Array.isArray(moves)||moves.some(m=>!m||!stageEligible(definition.recipes?.[m.region]?.manifest)))
     throw Error('Expected light moves for prepared regions')
   const stages={}
@@ -67,9 +69,11 @@ export function prepareStages(definition,moves=[]){
     stages[pin.digest]??=prepareStage(pin,{})
     const family=[{id:pin.digest,lights:pin.manifest.lights}]
     for(const move of moves.filter(m=>m.region===region)){
-      if(family.length>=8||!Number.isInteger(move.index)||!pin.manifest.lights[move.index]||!point(move.at))throw Error('Invalid stage light move')
+      if(family.length>=8||!Number.isInteger(move.index)||!pin.manifest.lights[move.index]||
+        !keys(move,['region','index','at','color','cast'])||(move.at!==undefined&&!point(move.at)))throw Error('Invalid stage light move')
       const m=structuredClone(pin.manifest)
-      m.lights[move.index].at=move.at
+      const {region:at,index,...edits}=move
+      Object.assign(m.lights[index],edits)
       const id=digest(m)
       if(!family.some(x=>x.id===id)){
         stages[id]??=compile(m)
@@ -77,6 +81,16 @@ export function prepareStages(definition,moves=[]){
       }
     }
     for(const {id} of family)(stages[id].choices??={})[region]=family
+  }
+  // If a region shares pins with another region, keep the independent pages.
+  const assets=Object.values(stages)
+  if(share&&assets.length>1&&assets.every(a=>Object.keys(a.choices).length===1)&&
+    new Set(assets.map(a=>Object.keys(a.choices)[0])).size===1){
+    try{shareMatter(assets)}
+    catch(error){
+      if(!error.message.startsWith('Cannot share '))throw error
+      for(const a of assets)a.fallback=error.message
+    }
   }
   return Object.keys(stages).length?stages:undefined
 }

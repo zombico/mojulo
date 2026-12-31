@@ -1,0 +1,99 @@
+{
+  "full": [
+    {
+      "index": 1,
+      "readyMs": 1784.55,
+      "captureMs": 4595.92,
+      "gl": {
+        "allocations": 131,
+        "submissions": 0,
+        "bytes": 0,
+        "draws": 196,
+        "allocatedBytes": 724940
+      },
+      "decode": [
+        {
+          "bytes": 4482414,
+          "ms": 42.099999997764826
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "readyMs": 1168.34,
+      "captureMs": 4288.5,
+      "gl": {
+        "allocations": 131,
+        "submissions": 0,
+        "bytes": 0,
+        "draws": 196,
+        "allocatedBytes": 726040
+      },
+      "decode": [
+        {
+          "bytes": 4483561,
+          "ms": 25.900000002235174
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "readyMs": 1724.75,
+      "captureMs": 4726.67,
+      "gl": {
+        "allocations": 131,
+        "submissions": 0,
+        "bytes": 0,
+        "draws": 196,
+        "allocatedBytes": 726040
+      },
+      "decode": [
+        {
+          "bytes": 4483563,
+          "ms": 47.900000002235174
+        }
+      ]
+    }
+  ],
+  "demo": [
+    {
+      "index": 1,
+      "readyMs": 53.34,
+      "captureMs": 2917.44,
+      "gl": {
+        "allocations": 0,
+        "submissions": 29,
+        "bytes": 192000,
+        "draws": 196,
+        "allocatedBytes": 0
+      },
+      "decode": []
+    },
+    {
+      "index": 2,
+      "readyMs": 38.62,
+      "captureMs": 2908.95,
+      "gl": {
+        "allocations": 0,
+        "submissions": 29,
+        "bytes": 192000,
+        "draws": 196,
+        "allocatedBytes": 0
+      },
+      "decode": []
+    },
+    {
+      "index": 3,
+      "readyMs": 50.02,
+      "captureMs": 3133.86,
+      "gl": {
+        "allocations": 0,
+        "submissions": 26,
+        "bytes": 160488,
+        "draws": 196,
+        "allocatedBytes": 0
+      },
+      "decode": []
+    }
+  ]
+}

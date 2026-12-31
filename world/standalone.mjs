@@ -8,14 +8,14 @@ import {standalone} from './browser/portable.mjs'
 import {writeTargets} from './handoff.mjs'
 import {prepareStages} from './stage-node.mjs'
 
-function build(directory,{stageMoves=[]}={}){
+function build(directory,{stageMoves=[],stageMatter=false}={}){
   const data=checkpoint(directory)
   const root=mkdtempSync(join(tmpdir(),'mojulo-html-'))
   try{
     const dest=join(root,'static')
     execFileSync(process.execPath,[fileURLToPath(new URL('./browser/build.mjs',import.meta.url)),dest,...(data.bell?[]:['--no-bell'])])
     const bundle=JSON.parse(readFileSync(join(dest,'player.json'),'utf8'))
-    const stages=prepareStages(data.definition,stageMoves)
+    const stages=prepareStages(data.definition,stageMoves,stageMatter)
     if(stages)bundle.stages=stages
     return {player:standalone(bundle,data),data,licenses:bundle.notices}
   }finally{rmSync(root,{recursive:true,force:true})}

@@ -59,3 +59,14 @@ describe('a lamp that keeps its own hue', () => {
     expect(solve([...lamps.slice(0, 2), { ...lamps[2], ownHue: true }]).keys.slice(0, 2)).toEqual(solve(lamps).keys.slice(0, 2));
   });
 });
+
+it('keeps unasked lamps neutral and applies authored hue at the same solved luminance', () => {
+  const solve = (lights) => solveRoomLight({ targets: TARGETS, ambient: [0.28, 0.32, 0.43], lights, neutral: true });
+  const base = solve(LAMPS);
+  const edited = solve(LAMPS.map((lamp, i) => i === 1 ? lamp : { ...lamp, cast: 'authored' }));
+  expect(edited.keys[1]).toEqual(base.keys[1]);
+  expect(edited.keys[0][0]).toBeGreaterThan(edited.keys[0][2]);
+  expect(edited.keys[2][2]).toBeGreaterThan(edited.keys[2][0]);
+  expect(edited.bases).toEqual(base.bases);
+  edited.keys.forEach((k, i) => expect(luminance(k)).toBeCloseTo(luminance(base.keys[i]), 6));
+});
