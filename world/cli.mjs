@@ -6,7 +6,7 @@ import {screeningHTML} from './screening.mjs'
 import {characterCheckpoint} from './character-project.mjs'
 import {importWorld} from './restore.mjs'
 import {handoffOptions,inspectHandoff} from './handoff.mjs'
-import {exportHTML,exportTargets} from './standalone.mjs'
+import {exportHTMLFile,exportTargets} from './standalone.mjs'
 import {checkpoint} from './host.mjs'
 import {separateOutput} from './destinations.mjs'
 import {snapshot} from './snapshot.mjs'
@@ -232,8 +232,7 @@ async function main(){
    if(args.length===2)separateOutput(file)
    if(file==='--browser'&&extra)separateOutput(extra)
    if(args.length===2&&file.endsWith('.html')){
-     write(file,exportHTML(save))
-     return print({file,format:'html'})
+     return print(exportHTMLFile(save,file))
    }
    if(file==='--browser'&&args.length===3&&extra.endsWith('.json')){
      const data=checkpoint(save)

@@ -25,11 +25,15 @@ function viewportFor(receipt, bytes) {
   return { width: 768, height: 512 };
 }
 
-async function openingFrame(bytes, viewport, gpu) {
+// A renderer process crash is distinct from a script error in the scene.
+// Retry only early process crashes, once, after the old browser closes.
+const rendererCrash = Symbol('rendererCrash');
+async function openingFrame(bytes, viewport, gpu, retry) {
   await loadPuppeteer();
   const executablePath = await resolveChromium({ allowFetch: false });
   if (!executablePath) throw new Error('Local Chromium unavailable');
   const args = [...CHROMIUM_WEBGL_ARGS, '--disable-gpu-watchdog'];
+  if (retry) args.push('--num-raster-threads=1');
   if (gpu && process.platform === 'linux') {
     args.push('--enable-unsafe-webgpu', '--use-vulkan=swiftshader', '--enable-features=Vulkan', '--disable-vulkan-surface');
   }
@@ -39,7 +43,7 @@ async function openingFrame(bytes, viewport, gpu) {
     await page.setViewport(viewport);
     await page.setRequestInterception(true);
     const failure = new Promise((_, reject) => {
-      page.once('error', reject);
+      page.once('error', error => reject(Object.assign(new Error(error.message), { [rendererCrash]: true })));
       page.once('pageerror', reject);
     });
     let served = false;
@@ -83,7 +87,13 @@ export async function withObservation(receipt, page) {
     const bytes = Buffer.isBuffer(page) ? page : Buffer.from(page);
     observation.sha256 = createHash('sha256').update(bytes).digest('hex');
     observation.viewport = viewportFor(receipt, bytes);
-    const { png, width, height } = await openingFrame(bytes, observation.viewport, receipt.format === 'webgpu');
+    const start = performance.now();
+    const capture = retry => openingFrame(bytes, observation.viewport, receipt.format === 'webgpu', retry);
+    const { png, width, height } = await capture(false).catch(error => {
+      if (!error?.[rendererCrash] || performance.now() - start >= 15000) throw error;
+      observation.retried = 'renderer crash';
+      return capture(true);
+    });
     return { content: [
       { type: 'text', text: JSON.stringify({ ...receipt, observation: { ...observation, captured: true, width, height } }, null, 2) },
       { type: 'image', mimeType: 'image/png', data: png.toString('base64') },

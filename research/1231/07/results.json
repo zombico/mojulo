@@ -1,0 +1,460 @@
+{
+  "original": {
+    "ms": 401137,
+    "peakMiB": 754.5,
+    "sampledProcesses": 12
+  },
+  "candidate": {
+    "ms": 89374,
+    "peakMiB": 791.8,
+    "sampledProcesses": 4
+  },
+  "sha": {
+    "export": "981c78d5beb6fb196abd1492468df91f5fd84007bec128e70c1ee23170d630bc",
+    "repeatExport": "981c78d5beb6fb196abd1492468df91f5fd84007bec128e70c1ee23170d630bc",
+    "revisedExport": "7bfabf14224a5731b96697ed855f79b885834672a7f2d0d5e454e5a57fc610ca"
+  },
+  "control": [
+    {
+      "name": "create",
+      "ms": 215,
+      "revision": 1,
+      "sampledPeakMiB": 101.6,
+      "compilerProcesses": 0
+    },
+    {
+      "name": "view",
+      "ms": 19980,
+      "mode": "initiate",
+      "sha": "ebfce42a750d1e4b97691164c745053f3fd763e7f75aa587b7562f6ed0fe4609",
+      "sampledPeakMiB": 544.7,
+      "compilerProcesses": 1
+    },
+    {
+      "name": "repeatView",
+      "ms": 64,
+      "mode": "preserve",
+      "sha": "ebfce42a750d1e4b97691164c745053f3fd763e7f75aa587b7562f6ed0fe4609",
+      "sampledPeakMiB": 87.7,
+      "compilerProcesses": 0
+    },
+    {
+      "name": "export",
+      "ms": 118524,
+      "bytes": 8762515,
+      "sampledPeakMiB": 600.0,
+      "compilerProcesses": 3
+    },
+    {
+      "name": "exportWrite",
+      "ms": 27,
+      "sampledPeakMiB": 342.5,
+      "compilerProcesses": 0
+    },
+    {
+      "name": "repeatExport",
+      "ms": 113396,
+      "bytes": 8762516,
+      "sampledPeakMiB": 670.0,
+      "compilerProcesses": 4
+    },
+    {
+      "name": "repeatExportWrite",
+      "ms": 25,
+      "sampledPeakMiB": 302.0,
+      "compilerProcesses": 0
+    },
+    {
+      "name": "edit",
+      "ms": 36,
+      "revision": 2,
+      "sampledPeakMiB": 275.2,
+      "compilerProcesses": 0
+    },
+    {
+      "name": "revisedView",
+      "ms": 18613,
+      "mode": "rebuild",
+      "sha": "c9835e3ef6bce3e1d410e0f9ebb3df1de2cafc44257e79c66d2e3c2e2852e6ea",
+      "sampledPeakMiB": 748.8,
+      "compilerProcesses": 1
+    },
+    {
+      "name": "revisedExport",
+      "ms": 112722,
+      "bytes": 8756716,
+      "sampledPeakMiB": 754.5,
+      "compilerProcesses": 2
+    },
+    {
+      "name": "revisedExportWrite",
+      "ms": 24,
+      "sampledPeakMiB": 372.8,
+      "compilerProcesses": 0
+    },
+    {
+      "name": "reopen",
+      "ms": 17511,
+      "mode": "initiate",
+      "sha": "c9835e3ef6bce3e1d410e0f9ebb3df1de2cafc44257e79c66d2e3c2e2852e6ea",
+      "sampledPeakMiB": 717.5,
+      "compilerProcesses": 1
+    },
+    {
+      "original": "dc3c145dfe41b769a5ff1c9b927f10d5efaab033257994105987af9c7d695aa0",
+      "revision": "d73521f886a6025a31d3189b25cb861cbf1fd03565ae4d3c0ae1476a9c534ba2"
+    }
+  ],
+  "test": [
+    {
+      "name": "create",
+      "ms": 259,
+      "revision": 1,
+      "hits": 0,
+      "compiled": 0,
+      "retained": 0,
+      "entries": 0,
+      "sampledPeakMiB": 101.9,
+      "compilerProcesses": 0
+    },
+    {
+      "name": "view",
+      "ms": 15710,
+      "mode": "initiate",
+      "sha": "ebfce42a750d1e4b97691164c745053f3fd763e7f75aa587b7562f6ed0fe4609",
+      "hits": 0,
+      "compiled": 1,
+      "retained": 2519967,
+      "entries": 1,
+      "sampledPeakMiB": 545.7,
+      "compilerProcesses": 1
+    },
+    {
+      "name": "repeatView",
+      "ms": 49,
+      "mode": "preserve",
+      "sha": "ebfce42a750d1e4b97691164c745053f3fd763e7f75aa587b7562f6ed0fe4609",
+      "hits": 0,
+      "compiled": 1,
+      "retained": 2519967,
+      "entries": 1,
+      "sampledPeakMiB": 88.0,
+      "compilerProcesses": 0
+    },
+    {
+      "name": "export",
+      "ms": 35066,
+      "bytes": 8762515,
+      "hits": 1,
+      "compiled": 4,
+      "retained": 10079887,
+      "entries": 4,
+      "sampledPeakMiB": 604.2,
+      "compilerProcesses": 1
+    },
+    {
+      "name": "exportWrite",
+      "ms": 46,
+      "hits": 1,
+      "compiled": 4,
+      "retained": 10079887,
+      "entries": 4,
+      "sampledPeakMiB": 308.0,
+      "compilerProcesses": 0
+    },
+    {
+      "name": "repeatExport",
+      "ms": 1086,
+      "bytes": 8762515,
+      "hits": 5,
+      "compiled": 4,
+      "retained": 10079887,
+      "entries": 4,
+      "sampledPeakMiB": 321.1,
+      "compilerProcesses": 0
+    },
+    {
+      "name": "repeatExportWrite",
+      "ms": 55,
+      "hits": 5,
+      "compiled": 4,
+      "retained": 10079887,
+      "entries": 4,
+      "sampledPeakMiB": 346.7,
+      "compilerProcesses": 0
+    },
+    {
+      "name": "edit",
+      "ms": 18,
+      "revision": 2,
+      "hits": 5,
+      "compiled": 4,
+      "retained": 10079887,
+      "entries": 4,
+      "sampledPeakMiB": 315.7,
+      "compilerProcesses": 0
+    },
+    {
+      "name": "revisedView",
+      "ms": 16370,
+      "mode": "rebuild",
+      "sha": "c9835e3ef6bce3e1d410e0f9ebb3df1de2cafc44257e79c66d2e3c2e2852e6ea",
+      "hits": 5,
+      "compiled": 5,
+      "retained": 12598989,
+      "entries": 5,
+      "sampledPeakMiB": 791.8,
+      "compilerProcesses": 1
+    },
+    {
+      "name": "revisedExport",
+      "ms": 20633,
+      "bytes": 8756717,
+      "hits": 6,
+      "compiled": 8,
+      "retained": 20158125,
+      "entries": 8,
+      "sampledPeakMiB": 767.4,
+      "compilerProcesses": 1
+    },
+    {
+      "name": "revisedExportWrite",
+      "ms": 27,
+      "hits": 6,
+      "compiled": 8,
+      "retained": 20158125,
+      "entries": 8,
+      "sampledPeakMiB": 387.1,
+      "compilerProcesses": 0
+    },
+    {
+      "name": "reopen",
+      "ms": 55,
+      "mode": "initiate",
+      "sha": "c9835e3ef6bce3e1d410e0f9ebb3df1de2cafc44257e79c66d2e3c2e2852e6ea",
+      "hits": 7,
+      "compiled": 8,
+      "retained": 20158125,
+      "entries": 8,
+      "sampledPeakMiB": 318.0,
+      "compilerProcesses": 0
+    },
+    {
+      "original": "dc3c145dfe41b769a5ff1c9b927f10d5efaab033257994105987af9c7d695aa0",
+      "revision": "d73521f886a6025a31d3189b25cb861cbf1fd03565ae4d3c0ae1476a9c534ba2"
+    }
+  ],
+  "scheduledBatches": [
+    [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    [
+      1,
+      3,
+      1,
+      3
+    ]
+  ],
+  "recovery": {
+    "partial": 1208972,
+    "complete": 2417086,
+    "signal": "SIGKILL",
+    "visiblePartial": false,
+    "unchanged": true,
+    "restored": true,
+    "collisionRefused": true,
+    "privateTemps": 1
+  },
+  "observation": {
+    "size": [
+      840,
+      585
+    ],
+    "clock": 500,
+    "frames": [
+      {
+        "label": "before",
+        "ms": 19503,
+        "sha256": "f8201062584da60eb34ef2fc7722cef6444713fca168427eb8e20e86c5044c19"
+      },
+      {
+        "label": "again",
+        "ms": 16865,
+        "sha256": "f8201062584da60eb34ef2fc7722cef6444713fca168427eb8e20e86c5044c19"
+      },
+      {
+        "label": "after",
+        "ms": 23134,
+        "sha256": "47486ef1910dfc981addd80427b5c7b44c72b6fab40f8819241a137a78812151"
+      }
+    ],
+    "repeat": {
+      "changed": 305,
+      "max": 1,
+      "over12": 0
+    },
+    "edit": {
+      "changed": 450960,
+      "max": 23,
+      "over12": 188449
+    }
+  },
+  "constrained": {
+    "ms": 132322,
+    "peakMiB": 535.7,
+    "sampledProcesses": 4,
+    "rows": [
+      {
+        "name": "create",
+        "ms": 345,
+        "revision": 1,
+        "hits": 0,
+        "compiled": 0,
+        "retained": 0,
+        "entries": 0,
+        "sampledPeakMiB": 96.0,
+        "compilerProcesses": 0
+      },
+      {
+        "name": "view",
+        "ms": 20657,
+        "mode": "initiate",
+        "sha": "ebfce42a750d1e4b97691164c745053f3fd763e7f75aa587b7562f6ed0fe4609",
+        "hits": 0,
+        "compiled": 1,
+        "retained": 2519967,
+        "entries": 1,
+        "sampledPeakMiB": 392.0,
+        "compilerProcesses": 1
+      },
+      {
+        "name": "repeatView",
+        "ms": 135,
+        "mode": "preserve",
+        "sha": "ebfce42a750d1e4b97691164c745053f3fd763e7f75aa587b7562f6ed0fe4609",
+        "hits": 0,
+        "compiled": 1,
+        "retained": 2519967,
+        "entries": 1,
+        "sampledPeakMiB": 96.7,
+        "compilerProcesses": 0
+      },
+      {
+        "name": "export",
+        "ms": 58801,
+        "bytes": 8762515,
+        "hits": 1,
+        "compiled": 4,
+        "retained": 10079887,
+        "entries": 4,
+        "sampledPeakMiB": 502.4,
+        "compilerProcesses": 1
+      },
+      {
+        "name": "exportWrite",
+        "ms": 22,
+        "hits": 1,
+        "compiled": 4,
+        "retained": 10079887,
+        "entries": 4,
+        "sampledPeakMiB": 236.1,
+        "compilerProcesses": 0
+      },
+      {
+        "name": "repeatExport",
+        "ms": 2252,
+        "bytes": 8762514,
+        "hits": 5,
+        "compiled": 4,
+        "retained": 10079887,
+        "entries": 4,
+        "sampledPeakMiB": 257.9,
+        "compilerProcesses": 0
+      },
+      {
+        "name": "repeatExportWrite",
+        "ms": 52,
+        "hits": 5,
+        "compiled": 4,
+        "retained": 10079887,
+        "entries": 4,
+        "sampledPeakMiB": 197.9,
+        "compilerProcesses": 0
+      },
+      {
+        "name": "edit",
+        "ms": 121,
+        "revision": 2,
+        "hits": 5,
+        "compiled": 4,
+        "retained": 10079887,
+        "entries": 4,
+        "sampledPeakMiB": 180.9,
+        "compilerProcesses": 0
+      },
+      {
+        "name": "revisedView",
+        "ms": 21537,
+        "mode": "rebuild",
+        "sha": "c9835e3ef6bce3e1d410e0f9ebb3df1de2cafc44257e79c66d2e3c2e2852e6ea",
+        "hits": 5,
+        "compiled": 5,
+        "retained": 12598989,
+        "entries": 5,
+        "sampledPeakMiB": 518.9,
+        "compilerProcesses": 1
+      },
+      {
+        "name": "revisedExport",
+        "ms": 28325,
+        "bytes": 8756718,
+        "hits": 6,
+        "compiled": 8,
+        "retained": 20158125,
+        "entries": 8,
+        "sampledPeakMiB": 535.7,
+        "compilerProcesses": 1
+      },
+      {
+        "name": "revisedExportWrite",
+        "ms": 46,
+        "hits": 6,
+        "compiled": 8,
+        "retained": 20158125,
+        "entries": 8,
+        "sampledPeakMiB": 206.9,
+        "compilerProcesses": 0
+      },
+      {
+        "name": "reopen",
+        "ms": 29,
+        "mode": "initiate",
+        "sha": "c9835e3ef6bce3e1d410e0f9ebb3df1de2cafc44257e79c66d2e3c2e2852e6ea",
+        "hits": 7,
+        "compiled": 8,
+        "retained": 20158125,
+        "entries": 8,
+        "sampledPeakMiB": 197.1,
+        "compilerProcesses": 0
+      },
+      {
+        "original": "dc3c145dfe41b769a5ff1c9b927f10d5efaab033257994105987af9c7d695aa0",
+        "revision": "d73521f886a6025a31d3189b25cb861cbf1fd03565ae4d3c0ae1476a9c534ba2"
+      }
+    ]
+  }
+}

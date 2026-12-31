@@ -1,6 +1,8 @@
 import {shareMatter} from './stage-matter.mjs'
 // Authoring side only. A recipe can select data, never an executable or a URL.
-import {existsSync} from 'node:fs'
+import {existsSync,mkdtempSync,rmSync,readFileSync} from 'node:fs'
+import {join} from 'node:path'
+import {tmpdir} from 'node:os'
 import {createRequire} from 'node:module'
 import {execFileSync} from 'node:child_process'
 import {fileURLToPath} from 'node:url'
@@ -35,11 +37,22 @@ function hasCompiler(){
   catch{return false}
 }
 
-function compile(m){
-  if(!stageEligible(m))throw Error('Unsupported resident stage. Use the standalone stage exporter.')
-  const file=fileURLToPath(new URL('./stage-compiler.mjs',import.meta.url))
-  const page=execFileSync(process.execPath,[file],{input:JSON.stringify(m),encoding:'utf8',maxBuffer:48*1024*1024,
-    env:{...process.env,MOJULO_UI_NO_FETCH:'1',MOJULO_SEMANTIC_INDEX_DISABLED:'1'}})
+// Process-local, before family sharing or motion can mutate an asset.
+// Only seeded gen-7 inputs qualify. Never load executable pages from a save.
+const pages=new Map(),limit=24*1024*1024
+let retained=0,hits=0,compiled=0
+export const stageStats=()=>({hits,compiled,retained,entries:pages.size})
+function remember(id,bytes,ready){
+  if(bytes.length>limit)return
+  while(pages.size>=8||retained+bytes.length>limit){
+    const oldest=pages.keys().next().value
+    retained-=pages.get(oldest).bytes.length
+    pages.delete(oldest)
+  }
+  pages.set(id,{bytes,metadata:structuredClone(ready)})
+  retained+=bytes.length
+}
+function asset(id,page){
   const get=name=>{
     const line=page.split('\n').find(x=>x.startsWith('const '+name+' = '))
     if(!line?.endsWith(';'))throw Error('Stage renderer contract changed')
@@ -47,13 +60,48 @@ function compile(m){
   }
   const camera=get('CAMS')[0],groups=get('GROUPS').map(g=>g.name)
   if(!point(camera.pos)||!point(camera.target)||!Number.isFinite(camera.vfov))throw Error('Invalid spawn camera')
-  const id=digest(m)
-  return {id,camera,groups,gem:stageGem(id),sha:hash('sha256',page),gzip:gzipSync(page,{level:5}).toString('base64')}
+  return {id,camera,groups,gem:stageGem(id),sha:hash('sha256',page)}
+}
+
+function compile(rows){
+  const result={},missing=[]
+  for(const [id,m] of rows){
+    if(!stageEligible(m))throw Error('Unsupported resident stage. Use the standalone stage exporter.')
+    if(id!==digest(m))throw Error('Invalid stage binding')
+    const seeded=Number.isSafeInteger(m.geocube.palette?.seed)
+    const saved=seeded&&pages.get(id)
+    if(saved){
+      pages.delete(id)
+      pages.set(id,saved)
+      hits++
+      result[id]={...structuredClone(saved.metadata),gzip:saved.bytes.toString('base64')}
+    }else missing.push({id,m,seeded})
+  }
+  const file=fileURLToPath(new URL('./stage-compiler.mjs',import.meta.url))
+  while(missing.length){
+    const batch=missing.splice(0,missing.slice(0,4).every(x=>x.seeded)?4:1)
+    const manifests=batch.map(x=>x.m)
+    const dir=batch.length>1?mkdtempSync(join(tmpdir(),'mojulo-stage-')):null
+    try{
+      const output=execFileSync(process.execPath,dir?[file,dir]:[file],{
+        input:JSON.stringify(dir?manifests:manifests[0]),encoding:'utf8',maxBuffer:48*1024*1024,
+        env:{...process.env,MOJULO_UI_NO_FETCH:'1',MOJULO_SEMANTIC_INDEX_DISABLED:'1'}})
+      for(const [i,{id,seeded}] of batch.entries()){
+        const page=dir?readFileSync(join(dir,String(i)),'utf8'):output
+        const ready=asset(id,page)
+        const bytes=gzipSync(page,{level:5})
+        result[id]={...ready,gzip:bytes.toString('base64')}
+        if(seeded)remember(id,bytes,ready)
+        compiled++
+      }
+    }finally{if(dir)rmSync(dir,{recursive:true,force:true})}
+  }
+  return result
 }
 
 export function prepareStage(pin,cache){
   if(pin.kind!=='stage'||digest(pin.manifest)!==pin.digest)throw Error('Invalid stage binding')
-  if(cache.asset?.id!==pin.digest)cache.asset=compile(pin.manifest)
+  if(cache.asset?.id!==pin.digest)cache.asset=compile([[pin.digest,pin.manifest]])[pin.digest]
   return cache.asset
 }
 
@@ -62,11 +110,13 @@ export function prepareStage(pin,cache){
 export function prepareStages(definition,moves=[],share=false){
   if(!Array.isArray(moves)||moves.some(m=>!m||!stageEligible(definition.recipes?.[m.region]?.manifest)))
     throw Error('Expected light moves for prepared regions')
-  const stages={}
+  const stages={},inputs=new Map()
   for(const [region,pin] of Object.entries(definition.recipes??{})){
     if(pin.kind!=='stage'||!stageEligible(pin.manifest))continue
     if(!moves.length&&!hasCompiler())return
-    stages[pin.digest]??=prepareStage(pin,{})
+    if(pin.digest!==digest(pin.manifest))throw Error('Invalid stage binding')
+    inputs.set(pin.digest,pin.manifest)
+    stages[pin.digest]??={}
     const family=[{id:pin.digest,lights:pin.manifest.lights}]
     for(const move of moves.filter(m=>m.region===region)){
       if(family.length>=8||!Number.isInteger(move.index)||!pin.manifest.lights[move.index]||
@@ -76,12 +126,15 @@ export function prepareStages(definition,moves=[],share=false){
       Object.assign(m.lights[index],edits)
       const id=digest(m)
       if(!family.some(x=>x.id===id)){
-        stages[id]??=compile(m)
+        inputs.set(id,m)
+        stages[id]??={}
         family.push({id,lights:m.lights})
       }
     }
     for(const {id} of family)(stages[id].choices??={})[region]=family
   }
+  const prepared=compile(inputs)
+  for(const id of Object.keys(stages))stages[id]={...prepared[id],...stages[id]}
   // If a region shares pins with another region, keep the independent pages.
   const assets=Object.values(stages)
   if(share&&assets.length>1&&assets.every(a=>Object.keys(a.choices).length===1)&&

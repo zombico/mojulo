@@ -1,6 +1,6 @@
 // Creation only. Resolve the ordinary stage emitter in an isolated process.
 // No compiler or authoring service is needed in the exported player.
-import {readFileSync,existsSync} from 'node:fs'
+import {readFileSync,existsSync,writeFileSync} from 'node:fs'
 import {createRequire} from 'node:module'
 import {fileURLToPath,pathToFileURL} from 'node:url'
 import {dirname,join} from 'node:path'
@@ -16,12 +16,24 @@ const {registerMojuloLoader}=await load('scripts/register-loader.mjs')
 await registerMojuloLoader()
 const {resolveWorldScene,WALK_KINDS}=await load('lib/graph/worlds/world-scene.js')
 const {emitThreeWorld}=await load('lib/graph/scene/scene-three.js')
-const manifest=JSON.parse(readFileSync(0,'utf8'))
-if(manifest.lights.some(l=>l.cast==='authored')){
-  const {AUTHORED_STAGE_CAST}=await load('lib/graph/era/stage.js')
-  if(AUTHORED_STAGE_CAST!==1)throw Error('Authored lamp color needs a core with stage cast support.')
+async function emit(manifest){
+  if(manifest.lights.some(l=>l.cast==='authored')){
+    const {AUTHORED_STAGE_CAST}=await load('lib/graph/era/stage.js')
+    if(AUTHORED_STAGE_CAST!==1)throw Error('Authored lamp color needs a core with stage cast support.')
+  }
+  const {payload,kind}=await resolveWorldScene({title:'Mojulo stage',manifest})
+  if(!payload||kind!=='stage')throw Error('Expected an offline stage')
+  const walk=payload.walk&&typeof payload.walk==='object'?payload.walk:Boolean(payload.walk||WALK_KINDS.has(kind))
+  return emitThreeWorld({...payload,walk,inline:true,cdn:false})
 }
-const {payload,kind}=await resolveWorldScene({title:'Mojulo stage',manifest})
-if(!payload||kind!=='stage')throw Error('Expected an offline stage')
-const walk=payload.walk&&typeof payload.walk==='object'?payload.walk:Boolean(payload.walk||WALK_KINDS.has(kind))
-process.stdout.write(emitThreeWorld({...payload,walk,inline:true,cdn:false}))
+const input=JSON.parse(readFileSync(0,'utf8'))
+if(Array.isArray(input)){
+  // Only the parent supplies this private directory. Keep one page at a
+  // time in the compiler, with the same size limit as the single-page pipe.
+  if(!process.argv[2]||input.length>4)throw Error('Invalid stage batch')
+  for(const [i,manifest] of input.entries()){
+    const page=await emit(manifest)
+    if(Buffer.byteLength(page)>48*1024*1024)throw Error('Stage page exceeds 48 MiB')
+    writeFileSync(join(process.argv[2],String(i)),page,{flag:'wx',mode:0o600})
+  }
+}else process.stdout.write(await emit(input))

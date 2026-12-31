@@ -94,3 +94,17 @@ Use a world with a temporal constitution to enable **Wait one turn** and **Play 
 Pass `goldenDefaults: true` to `exportHTML` alongside `stageMotion` and any `stageMoves`. The exporter tries the existing surface checks for light variants and recognizes one reviewed gen-7 camera loop. The first pose draws immediately. When the camera is about to draw, it can include the next pose. If it does not draw in time, the pose keeps its own scheduled draw. The turn readout reports actual sharing. The saved stage's `defaults` records why sharing was selected or declined.
 
 Use `goldenDefaults: {minShared: 2, shareLights: true}` to require at least two potential shared draws per turn. The default threshold is one. Explicit `stageMatter` wins over `shareLights`. A take spanning several light choices still requires compatible shared matter. Omitting Golden Defaults or setting it to false keeps the original scheduling. Other renderers are unchanged.
+
+### Revise and publish in one authoring session
+
+Keep the same Node process open for repeated stage views and exports. A prepared gen-7 room with an explicit integer palette seed can reuse its compiled page by full recipe digest. A changed light or surface generates a different digest. Up to four new seeded variants can share a compiler process. All lighting and motion checks run again. Current game state and the player's save identity are always generated afresh.
+
+The process retains up to eight compressed pages within a 24 MiB page budget plus metadata and up to two static player templates. These limits apply to retained content, not to the compiler's working memory. A fresh process starts cold. Restart the authoring process after changing core or player code. No executable cache is loaded from a world save. Separate CLI invocations do not share memory.
+
+```js
+import {exportHTMLFile} from '@mojulo/world-runtime'
+
+exportHTMLFile('./pass', './first.html')
+```
+
+Like `mojulo-world ./pass export ./first.html`, this creates a new file and refuses an existing name. It accepts the same optional third argument as the options in `exportHTML`. The filesystem must support hard links. A stop during writing can leave a private `.mojulo-player-*` directory beside the destination. Retry an absent output using the same name. Keep a completed player to reopen it directly offline without rebuilding the world.

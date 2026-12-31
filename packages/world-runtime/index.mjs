@@ -5,5 +5,5 @@ const read = file => JSON.parse(readFileSync(new URL(file, import.meta.url), 'ut
 export const version = read('./package.json').version
 export {handoffOptions,inspectHandoff} from './world/handoff.mjs'
 export {snapshot} from './world/snapshot.mjs'
-export {exportHTML,exportTargets} from './world/standalone.mjs'
+export {exportHTML,exportHTMLFile,exportTargets} from './world/standalone.mjs'
 export {importWorld} from './world/restore.mjs'
