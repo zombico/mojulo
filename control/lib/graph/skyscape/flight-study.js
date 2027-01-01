@@ -1,6 +1,7 @@
 // A bounded JSON authoring path over the same rules as the 3D handling review.
 import { handlingCraft, rehearsal } from './flight-rehearsal.js';
 import { landingExample, rehearseLandings } from './landing-study.js';
+import { rehearseFormation } from './formation-study.js';
 export const worlds={
  earth:{pos:[0,0,180],speed:65,targets:[[850,70,220,95],[1810,-145,310,110],[3150,200,170,120]],craft:[
   {name:'Trainer',frame:'lightSingle',aircraft:'trainer'},{name:'Transport',frame:'tacticalTransport',aircraft:'transport'},{name:'Jet',frame:'jetFighter',aircraft:'jet'}]},
@@ -15,6 +16,9 @@ export function flightCard() {
     use:'Choose a route, speed and handling decision. Run run_experiment_sweep on example or compose your own gates. Compare the same pilot on two vehicles with replay of the first vehicle’s inputs.',
     units:'Metres, seconds, degrees. Start facing +X, +Y left, +Z up. Each gate is [x,y,z,radius]. Reach the spheres in order. Ground ends an Earth flight.',
     options:'For gates, flight takes realm, targets (1–12), pos, speed and seconds (1–180). Omit values to use defaults below. Use 1–8 trials. Each needs craft. Aim for cruise m/s, or supply speeds per gate. Earth accepts bank (limit in degrees) and corner (0–0.85 of radius toward next turn). Space accepts engines (2–4 pips) and arrival (desired final m/s). Instead of a pilot use replay:0 for exact controls from trial 0. Release controls after the tape, preserving lever position.',
+    formation:{play:{flight:{realm:'earth',formation:true},trials:[
+      {mode:'point'},{mode:'follow'},{mode:'pace'},{mode:'pace',loss:'none'},{shape:'column',mode:'pace'},{shape:'column',mode:'yield'}]}},
+    group:'Formation trials share a 40 second clock. Earth uses transport, trainer and jet. Space uses shuttle, interceptor and strike. Choose a Group shape (wedge, line, column), spacing 32–90 m (48), loss left/right/none (left), start 2–25 seconds (7) for a three-second throttle cut. Earth wind −15 to 15 m/s (6, positive from north). Modes echo lead inputs, point corrects position, follow adds station rotation, pace also lets the leader ease off, yield adds a lower lane for the third pilot when wings converge. Default pace. Rejoin requires both wings within 8 m for one second after release. Closest is swept clearance between gameplay buffers. Overlap is scored without impact response.',
     landing:landingExample(),
     fleet:{play:{flight:{realm:'earth',landing:true},trials:[
       {},{craft:'transport',replay:0},{craft:'transport',fit:false},{craft:'transport'},
@@ -67,6 +71,7 @@ function approach(space,plan,start) {
 export function rehearseFlight(input){
   allowed(input,['flight','trials']);
   const {flight,trials}=input;
+  if(flight?.formation===true)return rehearseFormation(input,worlds[flight.realm]?.craft);
   if(flight?.landing===true)return rehearseLandings(input);
   allowed(flight,['realm','targets','speed','pos','seconds']);
   requireValue(['earth','space'].includes(flight.realm),'realm');

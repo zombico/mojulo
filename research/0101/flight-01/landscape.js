@@ -22,29 +22,36 @@ function boxes(parent,items){
  })
  parent.add(m)
 }
-const noise=`
+// A small, repeatable noise tile keeps the shared formation view light on software WebGL.
+const samples=new Uint8Array(256*256)
+let noiseState=369
+for(let i=0;i<samples.length;i++){noiseState=noiseState*16807%2147483647;samples[i]=noiseState%256}
+const tile=new T.DataTexture(samples,256,256,T.RedFormat)
+tile.wrapS=tile.wrapT=T.RepeatWrapping
+tile.minFilter=tile.magFilter=T.LinearFilter
+tile.needsUpdate=true
+const grain={value:tile}
+const noise=`uniform sampler2D grain;
 float hash(vec2 xy) {
  vec3 p=fract(xy.xyx*vec3(.1031,.11369,.13787));
  p+=dot(p,p.yzx+19.19);return fract((p.x+p.y)*p.z);
 }
-float noise(vec2 p){
- vec2 q=floor(p),f=fract(p); f=f*f*(3.-2.*f);
- return mix(mix(hash(q),hash(q+vec2(1,0)),f.x),mix(hash(q+vec2(0,1)),hash(q+1.),f.x),f.y);
-}
+float noise(vec2 p){return texture2D(grain,(p+.5)/256.).r;}
 float fb(vec2 p) {
  float q=0.,a=.54;for(int i=0;i<5;i++){q+=a*noise(p);p=mat2(1.8,1.1,-1.1,1.8)*p+27.;a*=.49;}return q;
 }`
-const backdrop=new T.ShaderMaterial({depthWrite:false,side:T.BackSide,uniforms:{sector:{value:false}},vertexShader:`
+const airMotion={value:new T.Vector2()}
+const backdrop=new T.ShaderMaterial({depthWrite:false,side:T.BackSide,uniforms:{sector:{value:false},airMotion,grain},vertexShader:`
 varying vec3 dir;
 void main(){dir=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,fragmentShader:`
-uniform bool sector;varying vec3 dir;
+uniform bool sector;uniform vec2 airMotion;varying vec3 dir;
 ${noise}
 void main(){
  vec3 d=normalize(dir),col;
  if(!sector){
   float h=max(0.,d.z);
   col=mix(vec3(.94,.91,.77),vec3(.18,.48,.78),pow(min(h*1.8,1.),.44));
-  vec2 q=d.xy/(.08+h)*1.3;float clouds=smoothstep(.52,.78,fb(q*1.6)+.12*noise(q*9.))*smoothstep(.01,.18,h);
+  vec2 q=d.xy/(.08+h)*1.3-airMotion/840.;float clouds=smoothstep(.52,.78,fb(q*1.6)+.12*noise(q*9.))*smoothstep(.01,.18,h);
   col=mix(col,vec3(1.,.97,.91),clouds*.91);
   float light=max(0.,dot(d,normalize(vec3(.91,.33,.22))));
   col+=vec3(1.,.75,.4)*(.28*pow(light,18.)+.36*pow(light,150.)+1.2*pow(light,2100.));
@@ -67,14 +74,14 @@ void main(){
  gl_FragColor=vec4(col,1.);
 }`})
 const dome=mesh(scene,new T.SphereGeometry(38500,48,30),backdrop);dome.renderOrder=-5
-const water=new T.ShaderMaterial({side:T.DoubleSide,vertexShader:`
+const water=new T.ShaderMaterial({uniforms:{airMotion,grain},side:T.DoubleSide,vertexShader:`
  varying vec3 pt;void main(){pt=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
- fragmentShader:`varying vec3 pt;
+ fragmentShader:`varying vec3 pt;uniform vec2 airMotion;
  ${noise}
  void main(){
  vec3 v=normalize(pt-cameraPosition);vec2 p=pt.xy;
  float r=length(vec2((p.x-1440.)/1990.,(p.y+210.)/825.))+.14*fb(p/380.)+.05*noise(p/70.);
- float k=fb(p*vec2(.035,.17));float m=fb(p/110.);
+ float k=fb((p-.5*airMotion)*vec2(.035,.17));float m=fb(p/110.);
  vec3 c=mix(vec3(.055,.29,.46),vec3(.1,.72,.71),clamp(1.56-r*.62+.34*m-.46,0.,1.));
  c+=.1*(k-.45)+.12*smoothstep(.68,.83,k);
  c=mix(c,vec3(.89,.95,.83),1.-smoothstep(.005,.028,abs(r-1.007+.018*m)));
@@ -147,14 +154,14 @@ const brush=glow.getContext('2d'),gradient=brush.createRadialGradient(48,48,0,48
 for(const [t,c] of [[0,'#ffffff'],[.28,'#caffff'],[.42,'#63d9ffcb'],[.65,'#269aff42'],[1,'#166cff00']])gradient.addColorStop(t,c)
 brush.fillStyle=gradient;brush.fillRect(0,0,96,96)
 const halo=new T.CanvasTexture(glow)
-function mount(key){
+function mount(key,single=true){
  if(!hardware[key]){
   const a=art[key],g=new T.BufferGeometry()
   g.setAttribute('position',new T.BufferAttribute(Float32Array.from(new Int16Array(decode(a.pos).buffer),v=>v*a.scale),3))
   g.setAttribute('color',new T.BufferAttribute(Float32Array.from(decode(a.col),v=>(v/255)**2),3))
   g.translate(0,0,-a.height*.5);g.rotateZ(-Math.PI/2);g.computeVertexNormals()
   const group=hardware[key]=new T.Group()
-  const mat=new T.MeshStandardMaterial({vertexColors:true,roughness:.58,metalness:.13,side:T.DoubleSide})
+  const mat=single?new T.MeshStandardMaterial({vertexColors:true,roughness:.58,metalness:.13,side:T.DoubleSide}):new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide,flatShading:true})
   const keep=Array(g.attributes.position.count).fill(true)
   for(const m of a.moving){
     if(m.drive){
@@ -169,7 +176,8 @@ function mount(key){
   }
   g.setIndex(keep.map((_,i)=>i).filter(i=>keep[i]));mesh(group,g,mat)
  }
- plane.clear();plane.add(hardware[key])
+ if(single){plane.clear();plane.add(hardware[key])}
+ return hardware[key]
 }
 const gates=Array.from({length:3},()=>{
  const group=new T.Group();course.add(group)

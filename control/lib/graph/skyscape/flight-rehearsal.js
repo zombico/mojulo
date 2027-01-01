@@ -39,16 +39,16 @@ export function flightDesk(buildFly,buildSpace) {
     const [forward,a,b,roll]=c.map(v=>v/10000);
     return space?{forward,yaw:a,pitch:b,roll,power:powers[c[4]]}:{forward,turn:a,lift:b,lookDY:0};
   }
-  function open({craft,targets,pos,speed,lever=.66,seconds=78}){
+  function open({craft,targets=[],pos,speed,lever=.66,seconds=78,shared}){
     const e=structuredClone(craft),rule=e.rule,space=rule.type==='starfighter';
-    if(!['fly','starfighter'].includes(rule.type)||!targets?.length||
+    if(!['fly','starfighter'].includes(rule.type)||(!shared&&!targets?.length)||
       !targets.every(g=>g.length===4 && g.every(Number.isFinite) && g[3]>0)||
       pos.length!==3||!pos.every(Number.isFinite)||!(speed>=0&&Number.isFinite(speed))||
       !(seconds>0&&seconds<=600)||!(lever>=0&&lever<=1)) throw Error('Invalid flight exercise');
     e.transform={pos:pos.slice(),heading:0,pitch:0};
     Object.assign(e,{airspeed:speed,lever,bank:0,airborne:true});
     if(space){prepare(e,craft); e.sfF=[1,0,0]; e.sfU=[0,0,1];}
-    const world={ground:()=>0,entities:[e],byId:{player:e},time:0},memo={};
+    const world=shared||{ground:()=>0,entities:[e],byId:{player:e},time:0},memo={};
     const route=Object.freeze(targets.map(g=>Object.freeze(g.slice())));
     const r={finish:false,time:0,gates:0,maxBank:0,maxPitch:0,minSpeed:speed,maxSpeed:speed,endSpeed:speed,
       stalled:0,throttle:0,engineTime:0,errors:[],peakG:0,splits:[],end:null};
@@ -63,13 +63,19 @@ export function flightDesk(buildFly,buildSpace) {
       if(r.end)return;
       if(space) systems(e,dt,world);
       E.RULES[rule.type](e,unpack(pad,space),dt,world);
-      world.time=r.time=++tick*dt;
+      r.time=++tick*dt;
+      if(!shared)world.time=r.time;
       const {x,y,z,speed:v,pitch,bank,lever,gate,enginePips}=see();
       if(![x,y,z,v,pitch,bank].every(Number.isFinite))throw Error('Nonfinite flight');
       r.minSpeed=Math.min(r.minSpeed,v); r.maxSpeed=Math.max(r.maxSpeed,v); r.endSpeed=v;
       r.maxBank=Math.max(r.maxBank,Math.abs(bank)); r.maxPitch=Math.max(r.maxPitch,Math.abs(pitch));
       r.stalled+=e.stalled?dt:0; r.throttle+=lever*dt; r.engineTime+=enginePips*dt;
       if(!space)r.peakG=Math.max(r.peakG,Math.abs(Math.tan(bank)));
+      if(!route.length){
+        if(!space&&e.touchdown)r.end='ground';
+        if(!r.end&&tick>=Math.round(seconds/dt))r.end='timeout';
+        return;
+      }
       const [gx,gy,gz,radius]=route[gate],d=Math.hypot(gx-x,gy-y,gz-z);
       r.errors[gate]=Math.min(r.errors[gate]??Infinity,d);
       if(!space&&z<=0) r.end='ground';
