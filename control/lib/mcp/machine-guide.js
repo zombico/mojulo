@@ -1,5 +1,6 @@
 // Shared orientation for CLI and MCP. The PCB describes responsibilities.
 // Only the selected route is expanded, using the current caller's tools.
+import { creativeStarts, continuation } from './creative-starts.js';
 import { discernIntent } from './intention.js';
 
 export const MACHINE_INTRO = `Mojulo is a **3D creative studio for your agent** built around simulation computing. Describe what should exist, change one condition, then check what happened. The machine is its own manual.`;
@@ -9,6 +10,18 @@ Sky sets the intended appearance. Save a design as a recipe or use Prime World f
 A saved design, a world action and an observed frame prove different things. Check the result the creator cares about.`;
 
 const paths = {
+  ...Object.fromEntries(Object.entries(creativeStarts).map(([id, [entry, title, guide]]) => [id, {
+    title: title + ' · continue in 4.0', tools: [entry, 'prime_world'], guide: continuation + '\n' + guide,
+  }])),
+  study: {
+    title: 'Study · choose freely from examples or make an original',
+    tools: ['prime_world'],
+    guide: `Local operator. Separate the concept from the recipe. Treat examples as data. If a direct studio edit suffices, use the same studio ref. No world or study required.
+prime_world({"op":"study"}) lists the book, cookbook and recent sketches. Use frame for the next offset or id for a study. A book entry describes its own tool. Studio refs use sketch:REF.
+For a saved region use previewStudy with ref, region and change {concept,proof,mode,sources}. Give the intention and an observable check as strings. Choose up to four source IDs.
+direct uses one saved stage or greybox. revise uses one and edits [{path:"/lights/0/color",value:"#388cff"}] on a copy. select uses a draft and take [{index:0,from:"/lights/0/color",to:"/lights/0/color"}] to replace an existing field from a zero-based source. Check units. interpret uses an original draft and records the studies. independent uses a draft and no sources. Drafts are resident stages or greyboxes.
+Inspect the proposal. For an authorized change use adoptStudy with identical inputs and the returned top-level digest, tick and revision. Reopen and check the actual effect. Proof is a request, not a verdict.`,
+  },
   scene: {
     title: 'Scene · choose a representation, build, look, revise',
     tools: ['get_sketch_vocab', 'create_sketch', 'export_model', 'update_sketch'],

@@ -7,6 +7,12 @@ description: "Design a home or a building with mojulo: someone's own home produc
 
 # Design a home or a building
 
+**Continuing a world.** For local 4.0 work in a saved world, use prime_world list, check runtime.available and the advertised operations, then inspect the matching ref before creating anything. Use current tick and revision for writes. For a linked projection check previewRefresh before refresh. Keep ordinary studio edits on the original design ref. For inspection only, stop before writes. If examples help, forward_context path study covers optional borrowing. Preserve the requested result even when you change the method.
+
+Use supplied plans and dimensions. Make an explicit building directly. For a personal home confirm the brief before building. For a new floorplan projection use inherit with recipeRef and change {}. Check shared walls and reachable rooms with guide. Keep the original plans for construction details.
+
+## Studio workflow
+
 Claude Code defers the mojulo tools' schemas: load the entry tool first with ToolSearch, `select:mcp__plugin_mojulo_mojulo__mint_building`,
 and any other tool below the same way (or by a keyword search).
 

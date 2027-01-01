@@ -7,6 +7,12 @@ description: "Design a 3D object with mojulo at true size, to look at, 3D print 
 
 # Design an object
 
+**Continuing a world.** For local 4.0 work in a saved world, use prime_world list, check runtime.available and the advertised operations, then inspect the matching ref before creating anything. Use current tick and revision for writes. For a linked projection check previewRefresh before refresh. Keep ordinary studio edits on the original design ref. For inspection only, stop before writes. If examples help, forward_context path study covers optional borrowing. Preserve the requested result even when you change the method.
+
+Keep the intended use and units. Edit the same solid with edit_solid and check dimensions with measure_solid. For a mounted workbench object read object with region, then use reviseObject with its own revision and the world clocks. Check the anchor and unchanged dimensions as well as the edit.
+
+## Studio workflow
+
 Claude Code defers the mojulo tools' schemas: load the entry tool first with ToolSearch, `select:mcp__plugin_mojulo_mojulo__mint_solid`,
 and any other tool below the same way (or by a keyword search).
 

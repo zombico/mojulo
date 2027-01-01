@@ -5,6 +5,11 @@ description: Make things to play, print, read, hear and watch with the mojulo to
 
 # Mojulo
 
+**When continuing local 4.0 work.** Keep the creator’s goal separate from any example.
+For a saved world, check `prime_world` list for runtime availability and operations, inspect the matching save and use its current tick and revision.
+Keep ordinary edits on the same design ref. Where offered, use `forward_context` path `study` to borrow, adapt, combine or ignore examples.
+A study is optional. Check the requested change and what should stay the same. Leave final visual approval to the creator.
+
 **When the mojulo tools are available** (the mojulo MCP server's tools, such as `forward_context`):
 
 1. If one of the start skills below covers the ask, use it: it names the entry tool to load and the steps. Do not read

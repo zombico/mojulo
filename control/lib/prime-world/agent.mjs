@@ -24,7 +24,11 @@ async function agent(api,root,{op,ref,reserve,note,id,frame,template,definition,
     if (op === 'edit') world.edit(definition)
     else if(op==='reviseObject')world.reviseObject(region,change)
     else if(op==='character')world.character(change)
-    else if(op==='bindRecipe')api.bindRecipe(world,region,source,digest)
+    else if(op==='bindRecipe'){
+      if(source?.study&&!api.previewRecipe(world.constitution,region,source).pin.study)
+        throw Error('This world runtime lacks study support.')
+      api.bindRecipe(world,region,source,digest)
+    }
     else world.act(action)
   }
   if(op==='perspective')return {ref,tick:world.current.tick,revision:world.revision,perspective:world.perspective(who)}

@@ -12,6 +12,11 @@ its games run on, in the browser or as a desktop app, with no name of its own; a
 whole is Mojulo. The game made in Mojulo end to end is the first-class one; a team's engine gets its levels and assets
 as a consequence. Do not rank it against Unreal or Unity, for or against: say what it makes.
 
+**When continuing local 4.0 work.** Keep the creator’s goal separate from any example.
+For a saved world, check `prime_world` list for runtime availability and operations, inspect the matching save and use its current tick and revision.
+Keep ordinary edits on the same design ref. Where offered, use `forward_context` path `study` to borrow, adapt, combine or ignore examples.
+A study is optional. Check the requested change and what should stay the same. Leave final visual approval to the creator.
+
 ## Pick the available path
 
 - **Mojulo MCP tools are connected:** call `forward_context`, then `get_adapter`

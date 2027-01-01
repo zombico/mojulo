@@ -1,3 +1,4 @@
+import {stageEligible} from './stage-checks.mjs'
 import {reviewStage} from './stage-review.mjs'
 import {manifestHarbour} from './shrine.mjs'
 import {hash} from 'node:crypto'
@@ -15,6 +16,7 @@ export function verified(d){
   verifyShrine(d)
   validateRecipes(d)
   for(const pin of Object.values(d.recipes??{})){
+    if(pin.study&&pin.ref!=='study-'+digest({manifest:pin.manifest,study:pin.study}).slice(7))throw Error('Study digest mismatch')
     if(digest(pin.manifest)!==pin.digest)throw Error('Recipe digest mismatch')
     if(pin.object&&digest(pin.object)!==pin.objectDigest)throw Error('Object digest mismatch')
   }
@@ -25,6 +27,11 @@ function preparePin(d,region,row){
   if(!row?.manifest)throw Error('Missing library recipe')
   const manifest=JSON.parse(JSON.stringify(row.manifest))
   const pin={ref:row.ref,kind:kindOf(manifest),digest:digest(manifest),manifest}
+  if(row.study){
+    pin.study=structuredClone(row.study)
+    if(pin.kind!=='greybox'&&!stageEligible(manifest))throw Error('Unsupported resident study')
+    if(pin.ref!=='study-'+digest({manifest,study:pin.study}).slice(7))throw Error('Study digest mismatch')
+  }
   validateRecipes({...d,recipes:{...d.recipes,[region]:pin}})
   const old=d.recipes?.[region]
   const status=!old?'unbound':old.ref!==pin.ref?'replacement':old.digest===pin.digest?'current':'changed'
@@ -44,6 +51,8 @@ export function bindRecipe(world,region,row,expected){
   if(d.recipes?.[region]?.object)throw Error('Remove the mounted object before replacing its set')
   if(d.shrine?.at===region)delete d.shrine
   d.recipes??={}
-  d.recipes[region]={...d.recipes[region],...pin}
+  const previous={...d.recipes[region]}
+  delete previous.study
+  d.recipes[region]={...previous,...pin}
   return world.edit(d)
 }

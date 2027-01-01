@@ -7,6 +7,12 @@ description: "Decorate, furnish or restyle a room with mojulo: the room's jobs s
 
 # Design an interior
 
+**Continuing a world.** For local 4.0 work in a saved world, use prime_world list, check runtime.available and the advertised operations, then inspect the matching ref before creating anything. Use current tick and revision for writes. For a linked projection check previewRefresh before refresh. Keep ordinary studio edits on the original design ref. For inspection only, stop before writes. If examples help, forward_context path study covers optional borrowing. Preserve the requested result even when you change the method.
+
+Keep the named room, openings and piece IDs. Revise with design_interior and report refused placements. For a resident view use previewStudy with a supported stage or greybox interpretation. Check the actual view separately from physical fit. Keep the original room for further edits.
+
+## Studio workflow
+
 Claude Code defers the mojulo tools' schemas: load the entry tool first with ToolSearch, `select:mcp__plugin_mojulo_mojulo__design_interior`,
 and any other tool below the same way (or by a keyword search).
 

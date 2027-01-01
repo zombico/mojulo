@@ -63,13 +63,14 @@ export { getServerVersion };
 
 // CLI orient and MCP initialize share the same starting map. Details are
 // paid for on demand through forward_context rather than at every connect.
+import { creativeStarts } from '@/lib/mcp/creative-starts';
 import { MACHINE_INTRO, MACHINE_MAP } from '@/lib/mcp/machine-guide';
 
 export const SERVER_INSTRUCTIONS = `${MACHINE_INTRO}
 
 ${MACHINE_MAP}
 
-**Start with the intended change.** For a short English brief try forward_context({"intent":"<exact brief>"}) for relevant tools and checks. Or choose path "pcb", scene, world, bind, object, character or game. Go directly if clear. Use forward_context() for the wider index.
+**Start with the intended change.** For a short English brief try forward_context({"intent":"<exact brief>"}) for relevant tools and checks. Or choose path "pcb", study, scene, world, bind, object, character or game. 4.0 starts · ${Object.keys(creativeStarts).join(", ")}. Go directly if clear. Use forward_context() for the wider index.
 
 **Continue work first.** For a resident, journey or saved game, local operators start with prime_world({op:"list"}). Check runtime.available before refs. Inspect plausible saves with {op:"inspect",ref}. Use the current tick and revision for each write. For a design, find its recipe and revise in place. Compare matches, ask if several fit and stop if done. If unsure which kind, check both accessible lists before requesting a file. Create only when needed and authorized.
 
@@ -88,7 +89,7 @@ ${MACHINE_MAP}
 **Secrets** — never \`cat\` or \`Read\` a \`.env\` under \`$MOJULO_HOME\` or in any directory mojulo generated.`;
 
 export const PLUGIN_PROFILE_INSTRUCTIONS = `${MACHINE_INTRO}
-Read forward_context({"path":"pcb"}) for the Virtual PCB or choose scene, world, bind, object, character or game. The plugin's skills route matching requests. Without a start skill use \`forward_context()\`.
+Read forward_context({"path":"pcb"}) for the Virtual PCB or choose study, scene, world, bind, object, character or game. 4.0 starts · ${Object.keys(creativeStarts).join(", ")}. The plugin's skills route matching requests. Without a start skill use \`forward_context()\`.
 For play use prime_world({op:"list"}). Check runtime availability, inspect matches and use current tick and revision. Recipes are separate. Ask if ambiguous. Stop if done. Edit the same ref. Check export_model({ref,format:"html",observe:true}) before and after. Report missing images.
 Existing game book and visual reference? Use get_catalyst({id:"game-studio",stage:"reference"}).
 Report gates, never claim the eyes gate passed.

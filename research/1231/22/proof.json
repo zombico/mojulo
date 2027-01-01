@@ -1,0 +1,30 @@
+{
+  "cli": {
+    "calls": 6,
+    "gas": [
+      24,
+      24,
+      23
+    ],
+    "tick": 1,
+    "revision": 1,
+    "source": "sha256:7c9d4209aee9f96d10cdc8dbe851a47637fc89f15f57dc333032a144443d9533",
+    "study": "study-ebd6b601cb0bb1c58586c3c84e5196df91eb3e5d6c6ee36636875616d63ee702",
+    "manifest": "sha256:3420fb6d8eecda0863d8379fa6be58b9e07841d96df1792f6aac84ea8add6154",
+    "state": "a3264d49a8fb04c56fbc1de90272971920a89b0d2448bba684c5933bf363a4e4"
+  },
+  "packedMCP": {
+    "calls": 6,
+    "gas": [
+      24,
+      24,
+      23
+    ],
+    "tick": 1,
+    "revision": 1,
+    "source": "sha256:7c9d4209aee9f96d10cdc8dbe851a47637fc89f15f57dc333032a144443d9533",
+    "study": "study-ebd6b601cb0bb1c58586c3c84e5196df91eb3e5d6c6ee36636875616d63ee702",
+    "manifest": "sha256:3420fb6d8eecda0863d8379fa6be58b9e07841d96df1792f6aac84ea8add6154",
+    "state": "a3264d49a8fb04c56fbc1de90272971920a89b0d2448bba684c5933bf363a4e4"
+  }
+}

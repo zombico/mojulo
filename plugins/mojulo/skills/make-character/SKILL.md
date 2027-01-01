@@ -7,6 +7,12 @@ description: "Make a character with mojulo: a hero, an invented creature or a re
 
 # Make a character
 
+**Continuing a world.** For local 4.0 work in a saved world, use prime_world list, check runtime.available and the advertised operations, then inspect the matching ref before creating anything. Use current tick and revision for writes. For a linked projection check previewRefresh before refresh. Keep ordinary studio edits on the original design ref. For inspection only, stop before writes. If examples help, forward_context path study covers optional borrowing. Preserve the requested result even when you change the method.
+
+Keep the existing body and edit its design with update_character. For an existing resident use character with change {op:"hero",ref,revision,recipeRef} to adopt a saved hero name. Check identity separately from fit. Sample an approved take with performance before judging movement.
+
+## Studio workflow
+
 Claude Code defers the mojulo tools' schemas: load the entry tool first with ToolSearch, `select:mcp__plugin_mojulo_mojulo__create_character`,
 and any other tool below the same way (or by a keyword search).
 

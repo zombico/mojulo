@@ -4,6 +4,7 @@ import { currentSpaceId } from '../../roles/scope.js'
 import { invoke } from '../../prime-world/bridge.mjs'
 
 const fields = {
+  study:['id','frame'],previewStudy:['ref','region','change'],adoptStudy:['ref','region','change','tick','revision','digest'],
   faculties:['id','frame','digest'],witness:['ref','recipeRef','digest'],
   previewRefresh:['ref','recipeRef'],refresh:['ref','recipeRef','tick','revision','digest','compact'],
   inherit:['ref','recipeRef','change'],
@@ -45,10 +46,10 @@ export async function primeWorldHandler(input, context={}) {
     throw Error('Prime World is restricted to the local operator.')
   if (Number(process.versions.node.split('.')[0]) < 24) throw Error('Prime World requires Node 24 or later.')
   if (!record(input) || typeof input.op !== 'string' || !Object.hasOwn(fields,input.op))
-    throw Error('Choose list, faculties, witness, create, inherit, previewRefresh, refresh, inspect, guide, guideStep, perspective, preview, previewRecipe, bindRecipe, object, reviseObject, character, performance, edit or act.')
+    throw Error('Choose list, study, previewStudy, adoptStudy, faculties, witness, create, inherit, previewRefresh, refresh, inspect, guide, guideStep, perspective, preview, previewRecipe, bindRecipe, object, reviseObject, character, performance, edit or act.')
   const {op,ref,template,definition,tick,revision,action}=input
   if (Object.keys(input).some(key=>key!=='op' && !fields[op].includes(key))) throw Error('Unexpected field for '+op)
-  if (op!=='list' && op!=='faculties' && (typeof ref!=='string' || !/^[a-z][a-z0-9-]{0,39}$/.test(ref)))
+  if (op!=='list' && op!=='faculties' && op!=='study' && (typeof ref!=='string' || !/^[a-z][a-z0-9-]{0,39}$/.test(ref)))
     throw Error('Use a lowercase save name starting with a letter, up to 40 letters, digits or hyphens.')
   if (template!==undefined && (!templateNames.includes(template)||definition!==undefined))
     throw Error('Choose one template or a definition.')
@@ -63,10 +64,14 @@ export async function primeWorldHandler(input, context={}) {
     if(change!==undefined&&(!record(change)||Object.keys(change).some(k=>!['reserve','note'].includes(k))))throw Error('Use change {reserve,note}')
     if((op==='guideStep'||change?.note!==undefined)&&!record(change?.note))throw Error('Supply a route note')
   }
-  if ((op==='guideStep'||op==='reviseObject'||op==='character'||op==='act'||op==='edit'||op==='bindRecipe') && ![tick,revision].every(n=>Number.isSafeInteger(n)&&n>=0))
+  if ((op==='guideStep'||op==='reviseObject'||op==='character'||op==='act'||op==='edit'||op==='bindRecipe'||op==='adoptStudy') && ![tick,revision].every(n=>Number.isSafeInteger(n)&&n>=0))
     throw Error('Inspect first and supply tick and revision.')
   const raw=JSON.stringify(input)
   if (Buffer.byteLength(raw)>65536) throw Error('Prime World input exceeds 64 KiB.')
+  if(op==='study'){
+    const {study}=await import('../../prime-world/study.mjs')
+    return {...await study(input),_structured:true}
+  }
   if(op==='faculties'){
     const {faculties}=await import('../../prime-world/faculties.mjs')
     return {...await faculties(input,context,fields),_structured:true}
@@ -79,8 +84,14 @@ export async function primeWorldHandler(input, context={}) {
     const {refreshStudio}=await import('../../prime-world/refresh.mjs')
     return {...await refreshStudio(input,lookup,invoke),_structured:true}
   }
-  const resolved=op==='guide'||op==='guideStep'?
+  const studying=op==='previewStudy'||op==='adoptStudy'
+  const resolved=studying?await (await import('../../prime-world/study.mjs')).resolveStudy(input):
+    op==='guide'||op==='guideStep'?
     {...input,note:input.change?.note,reserve:input.change?.reserve}:await resolveRecipe(input)
+  if(studying&&op==='adoptStudy'){
+    const {reviewStamp}=await import('../../prime-world/study.mjs')
+    if(input.digest!==reviewStamp(resolved,tick,revision))throw Error('Stale study. Preview again.')
+  }
   let result
   try { result=await invoke(JSON.stringify(resolved),true) }
   catch { throw Error('World worker unavailable. Inspect the saved state before retrying.') }
@@ -90,6 +101,7 @@ export async function primeWorldHandler(input, context={}) {
     return {refs:result.refs,runtime:{...runtime,operations:Object.keys(fields)},
       guide:{
         fields,actionFields,
+        study:'Study the bundled book, cookbook or a sketch without editing. Read forward_context path study for the previewStudy and adoptStudy contract.',
         faculties:'Read the installed inventory. Use id for one tool, frame for the next offset and digest to check its stamp.',
         witness:'After editing one active pickup use witness with ref and recipeRef before refresh. It compares landings and pixels on copies. Use the returned digest, tick and revision for refresh with compact:true. Compare proposedState to stateDigest.',
         refresh:'For an inherited source use prime_world previewRefresh with ref and recipeRef. It shows supported editable paths and update_sketch syntax even when current. After a studio edit preview again. To adopt reviewed changes use refresh with both refs and the returned tick, revision and digest. Compare motionProof and progress.',
@@ -114,6 +126,11 @@ export async function primeWorldHandler(input, context={}) {
       },_structured:true}
   }
   if (result.error) throw Error(result.error)
+  if(op==='previewStudy'){
+    if(!result.pin?.study)throw Error('This world runtime lacks study support.')
+    const {reviewStamp}=await import('../../prime-world/study.mjs')
+    return {...result,digest:reviewStamp(resolved,result.tick,result.revision),_structured:true}
+  }
   // Orientation 05B. Describe available action forms at the current state.
   // The model still chooses the goal, parameters and order.
   const here=result.state?.context

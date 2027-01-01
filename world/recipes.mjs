@@ -29,6 +29,14 @@ export function validateRecipes(d){
       typeof p.kind!=='string'||!/^[a-zA-Z0-9_.:-]{1,128}$/.test(p.kind)||p.kind!==kindOf(p.manifest)||
       typeof p.digest!=='string'||!/^sha256:[a-f0-9]{64}$/.test(p.digest))
       throw Error('Invalid recipe binding at '+at)
+    if(Object.hasOwn(p,'study')){
+      const s=p.study
+      if(!record(s)||s.schema!=='mojulo.study/1'||!['direct','revise','select','interpret','independent'].includes(s.mode)||
+        ![s.concept,s.proof].every(v=>typeof v==='string'&&v.trim()&&v.length<=500)||
+        !Array.isArray(s.sources)||s.sources.length>4||!Array.isArray(s.transfers)||s.transfers.length>24||
+        !s.sources.every(x=>record(x)&&typeof x.id==='string'&&/^sha256:[a-f0-9]{64}$/.test(x.digest)))
+        throw Error('Invalid recipe study')
+    }
     validateLayout(p)
     if(Object.hasOwn(p,'object')!==Object.hasOwn(p,'objectDigest'))throw Error('Missing object or digest')
     if(Object.hasOwn(p,'object')){
@@ -67,6 +75,7 @@ export async function portableDigest(manifest){
 export async function verifyPortable(d){
   verifyShrine(d)
   for(const pin of Object.values(d.recipes??{})){
+    if(pin.study&&pin.ref!=='study-'+(await portableDigest({manifest:pin.manifest,study:pin.study})).slice(7))throw Error('Study digest mismatch')
     if(pin.object&&await portableDigest(pin.object)!==pin.objectDigest)throw Error('Object digest mismatch')
     if(await portableDigest(pin.manifest)!==pin.digest)throw Error('Recipe digest mismatch')
   }

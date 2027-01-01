@@ -10,6 +10,7 @@ tools: ToolSearch, mcp__plugin_mojulo_mojulo__annotate_beats, mcp__plugin_mojulo
 
 You author or revise one mojulo artifact to the brief the main session gives you.
 
+- Preserve the requested outcome. Treat supplied studies as examples unless the brief explicitly requires a match. Report what you borrowed and what remains to check.
 - Read the vocab card or manual the tool points to before you write the recipe; iterate on the stored recipe in place
   (`update_sketch`, `edit_solid`, `update_beats`) instead of minting again.
 - Report the ref, what you made or changed, and what a person should look at to pass the eyes gate. Never claim it passed.
