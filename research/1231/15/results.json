@@ -1,0 +1,832 @@
+{
+  "variants": {
+    "reference": {
+      "width": 4,
+      "renders": 11,
+      "draws": 462,
+      "uploads": 10561536,
+      "ranks": 9,
+      "movedRanks": 5,
+      "hashes": [
+        "4f4a71546a7842cd519edc1dc57db53634572c83b30460dbfefe017f4f76f1af",
+        "915e0a9657d3ef0bf50d65872a28bdfd1336489a350fcc46b2e3fe9fdf8381e7",
+        "54a561f980e5955967557d26702b41c58b7581d8a12021d6ddc9992d7f560926",
+        "021bcedd6416bb6e50d177d337ea9d4b7bca9b543df48ea81fbc30ba31b4cbdb",
+        "ef35110b22cedba5e5f4ad12fc8b09292f52dfda5c534a48345541495f3365d8",
+        "0e8389916702e72a557ec9d707892208b69bb0cf724ca01df1066e50f299b65b",
+        "d6afa612d1d520976cb2ef53bba56c1f42a835a9193a8c2bb75359cc09c6be2c",
+        "5517382252f0bb9b27c8d2c34e4f79a6bf69713dbb20c3cf30d5690cb0392722",
+        "cddf9b52b58ac8bc872ce5aee8b2938dd3ee5b61d7e750617a0bd8b3932800a3",
+        "b45bc87d9d954280848c032dfb2f22cba9e4172d70ff855fb6a8a0e26a70fa31",
+        "794dc290419e2df3f0d2d6cf24545531f2ed33486836f3e486fec134b46a1dde",
+        "d6afa612d1d520976cb2ef53bba56c1f42a835a9193a8c2bb75359cc09c6be2c",
+        "86502b796c74d65ac747649d94ee1d3ebc66dec5cad56a1d103936333f17408c",
+        "bdebf703b65aadcd09d423ae27e67ce66d0db3e3c850cc057fecc11ee7120abc",
+        "2b0b8afe9f12613863bd17749e7e61250aca9aac09cdbd9ea83027af0cde6484",
+        "48e8acd94c6715ed6321a183faea99172b404a8071d4c71ad896de8c6e60a0d4",
+        "94bb14b4a2b3cc3bf5cebab6ab661c403df51d8fd5474ecbf2b31d289b291b5e",
+        "83350723ca9dc71f30f5fb02643b802a691044e1bf1cd802e3792f607d80e05b",
+        "ab3f562a2a67ca77537d1269ee7aa0ad45751609c1d6b4b07f0a2beab23d22f9",
+        "2a68ff6e2fd5160009e8c554b47a46e1fdc22c83439f576d2fee552109f41921",
+        "1e0faebcbaf0b7899cdfd8958e262f33219b240d123df2264c1f537c6672d79c"
+      ]
+    },
+    "auto": {
+      "width": 2,
+      "renders": 6,
+      "draws": 252,
+      "uploads": 10561536,
+      "ranks": 4,
+      "movedRanks": 0,
+      "differences": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    "schedule": {
+      "width": 4,
+      "renders": 6,
+      "draws": 252,
+      "uploads": 10561536,
+      "ranks": 4,
+      "movedRanks": 0,
+      "differences": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    "retain": {
+      "width": 4,
+      "renders": 6,
+      "draws": 252,
+      "uploads": 10561536,
+      "ranks": 9,
+      "movedRanks": 5,
+      "differences": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ]
+    }
+  },
+  "intermediateVsPrevious": [
+    [
+      13141,
+      94
+    ],
+    [
+      13654,
+      111
+    ],
+    [
+      14329,
+      107
+    ],
+    [
+      14721,
+      133
+    ],
+    [
+      14739,
+      133
+    ]
+  ],
+  "price": {
+    "staticMs": 245.537,
+    "planMs": 3.661,
+    "reviewPlanMs": 3.63,
+    "overflowReviewMs": 3.11
+  },
+  "exports": {
+    "direct": {
+      "ms": 46898.74,
+      "stats": {
+        "hits": 0,
+        "compiled": 3,
+        "retained": 5104098,
+        "entries": 3
+      },
+      "bytes": 7303595,
+      "sha": "f400c1e0a6fbdd74916a9004fdaad74fad6d54c802ba37e8073c534d2ac0f1d6",
+      "share": false
+    },
+    "auto": {
+      "ms": 1585.99,
+      "stats": {
+        "hits": 3,
+        "compiled": 3,
+        "retained": 5104098,
+        "entries": 3
+      },
+      "bytes": 7305612,
+      "sha": "7d62dab125e860145d3e242788a0c7cf6f9de76ca11a4d2ad8dd391ce3ddf4ab",
+      "lighting": {
+        "mode": "auto",
+        "reason": "all lamps fit",
+        "selected": "compact",
+        "lamps": 2,
+        "capacity": 4,
+        "width": 2,
+        "relief": "b808fa31c357360b13891339d1e4643ba2d8d713e65b763d25dd2b9929d2b4f2"
+      },
+      "share": true
+    },
+    "schedule": {
+      "ms": 2041.17,
+      "stats": {
+        "hits": 6,
+        "compiled": 3,
+        "retained": 5104098,
+        "entries": 3
+      },
+      "bytes": 7305636,
+      "sha": "2352f7aaccaa4a5c04b6a67d83af26cdb15306365e4855c519a43eb7b0266537",
+      "lighting": {
+        "mode": "schedule",
+        "reason": "all lamps fit",
+        "selected": "schedule",
+        "lamps": 2,
+        "capacity": 4,
+        "width": 4,
+        "relief": "b808fa31c357360b13891339d1e4643ba2d8d713e65b763d25dd2b9929d2b4f2"
+      },
+      "share": true
+    },
+    "retain": {
+      "ms": 2734.82,
+      "stats": {
+        "hits": 9,
+        "compiled": 3,
+        "retained": 5104098,
+        "entries": 3
+      },
+      "bytes": 7305319,
+      "sha": "a9be5e17afb4794354d8109209b060fcf52ce4e5067d3e8e70d95afa77af8a5f",
+      "lighting": {
+        "mode": "retain",
+        "reason": "author preference",
+        "selected": "original"
+      },
+      "share": true
+    }
+  },
+  "static": {
+    "plain": {
+      "raw": "1fdfe2d2592c2a00df40afec8305b1cfa2672efb5938a65e281bf43e5c25b638",
+      "selected": "ecbae2d03b6314021fc0b0832a67b961c2bc0b7c8abac876626de96729434499",
+      "rule": {
+        "mode": "auto",
+        "reason": "all lamps fit",
+        "selected": "compact",
+        "lamps": 2,
+        "capacity": 4,
+        "width": 2,
+        "relief": "b808fa31c357360b13891339d1e4643ba2d8d713e65b763d25dd2b9929d2b4f2"
+      }
+    },
+    "one": {
+      "raw": "a8c80fc6744369c8bc6778fd0f94c5e8b73a783b9f2e709216d4567ee3b35a71",
+      "selected": "3d248ff927337e85957fe3436f21f356e2839473cb5d2a5dc93448712997ca5d",
+      "rule": {
+        "mode": "auto",
+        "reason": "all lamps fit",
+        "selected": "compact",
+        "lamps": 1,
+        "capacity": 4,
+        "width": 1,
+        "relief": "b808fa31c357360b13891339d1e4643ba2d8d713e65b763d25dd2b9929d2b4f2"
+      }
+    },
+    "overflow": {
+      "raw": "4ce812c760c2e4053328f8155e74641b700311d1380ab1b9eaaec872ecf17176",
+      "selected": "4ce812c760c2e4053328f8155e74641b700311d1380ab1b9eaaec872ecf17176",
+      "rule": {
+        "mode": "auto",
+        "reason": "camera chooses live lamps",
+        "selected": "original"
+      }
+    }
+  },
+  "views": {
+    "one": [
+      [
+        {
+          "slots": [
+            0
+          ],
+          "width": 4,
+          "sha": "88e4ac90f88a4786e70261fbd6f4da115414caa3c9347e3464ecc22a680d631d"
+        },
+        {
+          "slots": [
+            0
+          ],
+          "width": 4,
+          "sha": "2c9c9fdadadcdbc03c72e08608e4b76196e5b64ad9b2e34c0c6e7d3858356057"
+        },
+        {
+          "slots": [
+            0
+          ],
+          "width": 4,
+          "sha": "bd158281cbf0f66b4559ff380897399d2aae4fa8897b62216748bc81f10c65ff"
+        }
+      ],
+      [
+        {
+          "slots": [
+            0
+          ],
+          "width": 1,
+          "sha": "88e4ac90f88a4786e70261fbd6f4da115414caa3c9347e3464ecc22a680d631d",
+          "diff": 0,
+          "max": 0
+        },
+        {
+          "slots": [
+            0
+          ],
+          "width": 1,
+          "sha": "2c9c9fdadadcdbc03c72e08608e4b76196e5b64ad9b2e34c0c6e7d3858356057",
+          "diff": 0,
+          "max": 0
+        },
+        {
+          "slots": [
+            0
+          ],
+          "width": 1,
+          "sha": "bd158281cbf0f66b4559ff380897399d2aae4fa8897b62216748bc81f10c65ff",
+          "diff": 0,
+          "max": 0
+        }
+      ]
+    ],
+    "plain": [
+      [
+        {
+          "slots": [
+            1,
+            0
+          ],
+          "width": 4,
+          "sha": "96c5eae04643edc0b3bfd9cbb8f4e663c411b7ea72894c14286da0a4c5bd1dba"
+        },
+        {
+          "slots": [
+            1,
+            0
+          ],
+          "width": 4,
+          "sha": "ca0b5fb878ad780be56b2e00c0b5a268a26c2ff77a05319dff047deb45db7fca"
+        },
+        {
+          "slots": [
+            1,
+            0
+          ],
+          "width": 4,
+          "sha": "93b8fc3f37519a6c0973b1c150132c9494376c4d4b09a4cdb7838f83d497236a"
+        }
+      ],
+      [
+        {
+          "slots": [
+            1,
+            0
+          ],
+          "width": 2,
+          "sha": "96c5eae04643edc0b3bfd9cbb8f4e663c411b7ea72894c14286da0a4c5bd1dba",
+          "diff": 0,
+          "max": 0
+        },
+        {
+          "slots": [
+            1,
+            0
+          ],
+          "width": 2,
+          "sha": "ca0b5fb878ad780be56b2e00c0b5a268a26c2ff77a05319dff047deb45db7fca",
+          "diff": 0,
+          "max": 0
+        },
+        {
+          "slots": [
+            1,
+            0
+          ],
+          "width": 2,
+          "sha": "93b8fc3f37519a6c0973b1c150132c9494376c4d4b09a4cdb7838f83d497236a",
+          "diff": 0,
+          "max": 0
+        }
+      ]
+    ],
+    "overflow": [
+      [
+        {
+          "slots": [
+            4,
+            3,
+            5,
+            1
+          ],
+          "width": 4,
+          "sha": "c675722acf11ac4cbe4680eba12239023b72eb97e96ad63ccf111eed7ee0b1a2"
+        },
+        {
+          "slots": [
+            4,
+            3,
+            5,
+            2
+          ],
+          "width": 4,
+          "sha": "43198b39929f58f8bf7817dea7daf8de1684d478cb8f61e24aef0377e5ec12cf"
+        },
+        {
+          "slots": [
+            4,
+            3,
+            5,
+            1
+          ],
+          "width": 4,
+          "sha": "0522a694360f47c7dcce15068737e48fec116cd82df65cbd924c7c397b300f96"
+        }
+      ],
+      [
+        {
+          "slots": [
+            4,
+            3,
+            5,
+            1
+          ],
+          "width": 4,
+          "sha": "c675722acf11ac4cbe4680eba12239023b72eb97e96ad63ccf111eed7ee0b1a2",
+          "diff": 0,
+          "max": 0
+        },
+        {
+          "slots": [
+            4,
+            3,
+            5,
+            2
+          ],
+          "width": 4,
+          "sha": "43198b39929f58f8bf7817dea7daf8de1684d478cb8f61e24aef0377e5ec12cf",
+          "diff": 0,
+          "max": 0
+        },
+        {
+          "slots": [
+            4,
+            3,
+            5,
+            1
+          ],
+          "width": 4,
+          "sha": "0522a694360f47c7dcce15068737e48fec116cd82df65cbd924c7c397b300f96",
+          "diff": 0,
+          "max": 0
+        }
+      ]
+    ]
+  },
+  "room": {
+    "review": {
+      "format": "mojulo.stage-review/1",
+      "status": "reviewed",
+      "resident": true,
+      "camera": {
+        "width": 840,
+        "height": 585,
+        "pos": [
+          4,
+          0.48,
+          1.67
+        ],
+        "target": [
+          4,
+          5.57,
+          1.38
+        ],
+        "vfov": 60
+      },
+      "room": {
+        "id": "archive",
+        "insetMm": 250
+      },
+      "objects": [
+        {
+          "id": "ledger",
+          "kind": "workbench",
+          "finish": "oak",
+          "min": [
+            2.87,
+            4.968,
+            0
+          ],
+          "max": [
+            5.13,
+            5.872,
+            1.1865
+          ],
+          "outerMm": 1128,
+          "wallMm": 878,
+          "ceilingMm": 3314,
+          "sample": {
+            "x": 420,
+            "y": 404,
+            "hit": "ledger",
+            "status": "clear sample"
+          },
+          "candidates": [
+            0,
+            1
+          ]
+        },
+        {
+          "id": "tides",
+          "kind": "press",
+          "finish": "steel",
+          "min": [
+            0.771,
+            4.085,
+            0
+          ],
+          "max": [
+            2.069,
+            5.855,
+            2.124
+          ],
+          "outerMm": 771,
+          "wallMm": 521,
+          "ceilingMm": 2376,
+          "sample": {
+            "x": 57,
+            "y": 274,
+            "hit": "tides",
+            "status": "clear sample"
+          },
+          "candidates": [
+            0,
+            1
+          ]
+        },
+        {
+          "id": "vault",
+          "kind": "tool-chest",
+          "finish": "oak",
+          "min": [
+            5.922,
+            5.2466,
+            0
+          ],
+          "max": [
+            7.058,
+            5.985,
+            1.42
+          ],
+          "outerMm": 942,
+          "wallMm": 692,
+          "ceilingMm": 3080,
+          "sample": {
+            "x": 680,
+            "y": 360,
+            "hit": "vault",
+            "status": "clear sample"
+          },
+          "candidates": [
+            0,
+            1
+          ]
+        },
+        {
+          "id": "lock",
+          "kind": "tool-chest",
+          "finish": "steel",
+          "min": [
+            6.7,
+            3.22,
+            0
+          ],
+          "max": [
+            7.22,
+            4.02,
+            1
+          ],
+          "outerMm": 780,
+          "wallMm": 530,
+          "ceilingMm": 3500,
+          "sample": {
+            "x": 838,
+            "y": 425,
+            "hit": "lock",
+            "status": "clear sample"
+          },
+          "candidates": [
+            0,
+            1
+          ]
+        },
+        {
+          "id": "seal",
+          "kind": "tool-chest",
+          "finish": "oak",
+          "min": [
+            0.86,
+            2.678,
+            0
+          ],
+          "max": [
+            1.3176,
+            3.382,
+            0.88
+          ],
+          "outerMm": 860,
+          "wallMm": 610,
+          "ceilingMm": 3620,
+          "sample": {
+            "status": "no sampled face in view"
+          },
+          "candidates": [
+            0,
+            1
+          ]
+        }
+      ],
+      "findings": [
+        {
+          "code": "framing",
+          "object": "seal"
+        }
+      ],
+      "resources": {
+        "lamps": 2,
+        "capacity": 4,
+        "live": [
+          1,
+          0
+        ],
+        "outside": []
+      },
+      "limits": "Furniture bounds and one sightline per object. Lamp range ignores shadow and ambient. Live slots exclude baked light. A finish does not establish physical substance."
+    },
+    "ms": 36791.63925,
+    "stats": {
+      "hits": 0,
+      "compiled": 3,
+      "retained": 5104098,
+      "entries": 3
+    },
+    "pin": "sha256:44eee899b184361bfde228c0863aa363a71ceb7d5eb900465d311537079c6aa9"
+  }
+}

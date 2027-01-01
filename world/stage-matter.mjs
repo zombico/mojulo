@@ -183,7 +183,7 @@ function installMatter(layers,links){
   return apply
 }
 
-export function shareMatter(assets){
+export function shareMatter(assets,selectLighting){
   const start=performance.now()
   const pages=assets.map(a=>{
     const page=gunzipSync(bytes(a.gzip)).toString()
@@ -191,7 +191,10 @@ export function shareMatter(assets){
     return page
   })
   const {groups,layers,stats}=assemble(pages.map(split))
-  let page=pages[0]
+  // Assembly already verified the same renderer, settings and live set
+  // across every choice. Decide once, before compressing the shared body.
+  const plan=selectLighting?.(pages[0])
+  let page=plan?.page??pages[0]
   const line=page.split('\n').find(l=>l.startsWith('const GROUPS = '))
   page=once(page,line,'const __links={lit:[],glow:[]};\nconst GROUPS = '+JSON.stringify(groups)+';')
   page=once(page,'  const translucent = typeof grp.alpha',"  if(geo.attributes.aLit)__links.lit.push(geo); const translucent = typeof grp.alpha")
@@ -216,6 +219,7 @@ export function shareMatter(assets){
   stats.compileMs=performance.now()-start
   requireMatch(stats.sharedBytes<stats.fullBytes,'unprofitable family')
   assets.forEach((a,i)=>{
+    if(plan)a.lighting=plan.rule
     a.matter={base:assets[0].id,sha,index:i}
     a.gem=stageGem(a.id,true)
     delete a.gzip

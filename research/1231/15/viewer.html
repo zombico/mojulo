@@ -1,0 +1,104 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tide Archive · The Inheritance of Beauty</title>
+<style>
+*{box-sizing:border-box}body{--fg:#efeee6;--soft:#aebdc6;--orange:#ffc084;--mint:#8be0c8;--line:#2a3b47;margin:0;background:#0b1219;color:var(--fg);font:16px/1.48 system-ui,sans-serif}
+main{width:min(1240px,93%);margin:auto;padding:25px 0 40px}header,.strip,.labels,.range,nav,.buttons,footer{display:flex;align-items:center;gap:9px;flex-wrap:wrap;justify-content:space-between}
+header,footer{border-bottom:1px solid var(--line);padding-bottom:16px;font-size:13px;color:var(--soft)}b,.mono,small{font:600 12px/1.5 ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--orange)}small,.ok{color:var(--mint)}
+h1,h2,h3{font:400 clamp(36px,4.3vw,60px)/1.06 Georgia,serif;letter-spacing:-.035em;margin:24px 0 10px}h2{font-size:33px;margin:8px 0 12px}h3{font-size:27px;margin:0 0 9px}
+p{margin:0 0 15px;color:var(--soft)}nav,.buttons{justify-content:flex-start}nav{margin:20px 0 14px}
+button{border:1px solid #334957;border-radius:6px;color:#d2dddd;background:#15212b;padding:10px 16px;font:500 14px system-ui;cursor:pointer}button:hover,button:focus-visible{border-color:var(--orange)}button[aria-pressed=true]{background:var(--orange);color:#1c120b;border-color:transparent}
+.grid{display:grid;grid-template-columns:minmax(0,1.95fr) minmax(300px,1fr);gap:28px;align-items:start}
+figure{margin:0}img{display:block;width:100%;aspect-ratio:840/585;border-radius:8px}.strip{font:13px/1.4 monospace;margin:12px 0;color:#cedae0}
+.range{flex-wrap:nowrap;margin:11px 0 16px}input{flex:1;min-width:50px;accent-color:var(--orange);cursor:pointer}.range button{padding:5px 12px;font-size:18px}
+article{padding:14px 0 0}article p,.note{font-size:15px}strong{font-weight:600;color:var(--fg)}
+.panel{margin:20px 0 16px;padding:18px;border:1px solid var(--line);background:#111c26;border-radius:10px}
+.labels{font-size:14px;gap:4px}.labels span{font:14px monospace}.bars{background:#27384a;height:5px;border-radius:3px;margin:10px 0 18px;overflow:hidden}.bars div{background:var(--mint);height:100%}
+.labels em{font-style:normal;color:var(--mint)}.panel p{font-size:13px;margin:3px 0 0}aside{border-top:1px solid var(--line);margin-top:22px;padding:24px 0 8px;display:grid;grid-template-columns:1fr 1fr;gap:30px}aside p{font-size:15px}footer{border-top:1px solid var(--line);border-bottom:none;padding:18px 0 0}#stamp{overflow-wrap:anywhere;font:12px/1.5 monospace;color:var(--soft)}
+@media(max-width:850px){.grid,aside{grid-template-columns:1fr;gap:10px}main{padding-top:18px}button{padding:9px 11px}nav{gap:6px}article{padding:0}.panel{margin:14px 0}}
+</style>
+<main>
+<header><b>Mojulo &nbsp; / &nbsp; 1231 × 15</b><span>Virtual PCB &nbsp; · &nbsp; Golden Defaults</span></header>
+<h1>The Inheritance of Beauty</h1>
+<p>Two lamps in the Tide Archive. Four spaces in the shader. How much work can the room safely leave out?</p>
+<nav aria-label="Choose a test"></nav>
+<section class="grid">
+<figure>
+<img id="screen" alt="Tide Archive">
+<div class="strip"><span id="frame"></span><span id="match" class="ok">0 changed pixels vs reference</span></div>
+<div class="range"><button id="back" aria-label="Previous frame">←</button><input id="slider" type="range" min="0" max="23" value="0" aria-label="Recorded image"><button id="next" aria-label="Next frame">→</button></div>
+<div class="buttons" id="presets"></div>
+</figure>
+<article aria-live="polite">
+<small id="eyebrow"></small><h2 id="headline"></h2><p id="text"></p>
+<div class="panel" id="metrics"></div>
+<p class="note" id="why"></p><div id="stamp"></div>
+</article>
+</section>
+<aside><div><h3>What changed in the machine</h3><p>The existing motion rule combines poses with camera draws. The new rule asks whether moving the eye can change which lights are active. When every lamp fits, it ranks them once, then again after a lighting edit. Their positions still update in the camera’s coordinates.</p></div>
+<div><h3>What it costs</h3><p id="price"></p></div></aside>
+<footer><span>Matched 840 × 585 captures · Chromium WebGL 2 · SwiftShader · Controlled clock</span><span>One image shown for each identical pair</span></footer>
+</main>
+<script>
+const {frames,price,skipped}=/*DATA*/
+const $=id=>document.getElementById(id)
+const sets=[
+ ['One turn',0,6,'Six poses, six draws','The old path drew the room eleven times to present six poses. Five early draws could be replaced before the next display opportunity.','The motion rule saved all 210 draw calls. Both paths uploaded 10,561,536 character bytes. The new lamp rule gets separate credit.'],
+ ['Move the eye',7,11,'Both lamps still fit','Move between five viewpoints. The renderer still transforms both lights, but no other lamp can displace them. The order stays stable.','Each camera sample advances the ranking clock by 301 ms. Five searches disappear. The shader has room for both active lamps.'],
+ ['Relight',12,20,'A real change wakes the rule','The key becomes cyan, the fill becomes red, then the original lights return. Each edit resets the lamp choice. Geometry stays in place.','Three states, three draws per edit. The active list is rebuilt once per edit. The light shader runs a two-entry loop wherever surface relief applies.'],
+ ['Six-lamp control',21,23,'The eye decides again','In this second room, six lamps compete for four places. Compare the centre and left views. Lamp 2 replaces lamp 1 in the fourth slot.','Mojulo kept the original selector and shader. The compressed room is byte-identical to the original. The numbers are zero-based lamp indices.']]
+function choose(i){
+  i=(Number(i)+frames.length)%frames.length
+  $('match').textContent='0 changed pixels vs reference'
+  const shot=frames[i],s=sets.findIndex(a=>i>=a[1]&&i<=a[2]),[name,lo,hi,headline,text,why]=sets[s]
+  const label=s===0?(i?'Pose '+i:'Opening view'):s===1?'Eye '+(i-6):s===2?['Cyan key','Red fill','Return'][Math.floor((i-lo)/3)]+' · draw '+(1+(i-lo)%3):['Centre','Left','Right'][i-lo]
+  $('screen').src=shot.photo
+  $('screen').alt=(s===3?'Six-lamp workshop':'Tide Archive')+' · '+label
+  $('slider').value=i
+  $('frame').textContent=String(i+1).padStart(2,'0')+' / 24   ·   '+label
+  $('eyebrow').textContent=s===3?'Original path retained':'Tide Archive  /  '+name
+  $('headline').textContent=headline
+  $('text').textContent=text
+  $('why').textContent=why
+  $('stamp').textContent='RGBA digest  '+shot.sha.slice(0,20)+'…'
+  const rows=[
+    [['Scene renders',11,6],['WebGL draw calls',462,252],['Presented poses',6,6]],
+    [['Lamp rankings on move',5,0],['Active lamps',2,2],['Shader loop width',4,2]],
+    [['Relight rankings',3,3],['Active lamps',2,2],['Shader loop width',4,2]],
+    [['Room lamps',6,6],['Active lamps',4,4],['Shader loop width',4,4]]][s]
+  $('metrics').innerHTML=rows.map(([title,a,b])=>'<div class="labels">'+title+'<span>'+a+' → <em>'+b+'</em></span></div><div class="bars"><div style="width:'+100*b/a+'%"></div></div>').join('')+'<p>Reference → Golden Defaults</p><p>Live lamp slots &nbsp; <strong>'+shot.on.join(' · ')+'</strong></p>'
+  document.querySelectorAll('nav button').forEach((b,j)=>b.setAttribute('aria-pressed',s===j))
+  const presets=[[[0,'Start'],[5,'Pose 5'],[6,'Pose 6']],[[7,'Left'],[9,'Right'],[11,'Return']],[[14,'Cyan key'],[17,'Red fill'],[20,'Return']],[[21,'Centre'],[22,'Left'],[23,'Right']]][s]
+  $('presets').replaceChildren(...presets.map(([index,title])=>button(title,index)))
+  if(s===0){
+    const extra=button('See the skipped draw',6)
+    extra.id='skipped'
+    extra.onclick=()=>{
+      choose(6)
+      $('skipped').setAttribute('aria-pressed','true')
+      $('screen').src=skipped.photo
+      $('screen').alt='The last intermediate draw before pose six'
+      $('eyebrow').textContent='Reference only  /  intermediate'
+      $('headline').textContent='Changed, then replaced'
+      $('frame').textContent='Between pose 5 and pose 6'
+      $('match').textContent=skipped.changed.toLocaleString('en')+' pixels changed vs pose 5'
+      $('stamp').textContent='RGBA digest  '+skipped.sha.slice(0,20)+'…'
+      $('text').textContent='The room was already changing while the characters held pose 5. The old path drew this image, then redrew the room with pose 6 at the same display timestamp.'
+      $('why').textContent='Compare Pose 5, this skipped draw and Pose 6. The intermediate image has different pixels, yet omitting it leaves the final image unchanged.'
+    }
+    $('presets').insertBefore(extra,$('presets').lastChild)
+  }
+}
+function button(title,i){
+  const b=document.createElement('button')
+  b.textContent=title
+  b.onclick=()=>choose(i)
+  return b
+}
+sets.forEach(([name,i])=>document.querySelector('nav').append(button(name,i)))
+$('price').textContent='On a separate two-lamp room, the warm review and decision took '+price.reviewPlanMs.toFixed(2)+' ms on a decoded page. Repacking that single page brought the median to '+Math.round(price.staticMs)+' ms. Shared lighting variants already go through packing. These are authoring costs. Hardware frame time remains unmeasured.'
+$('back').onclick=()=>choose(+$('slider').value-1)
+$('next').onclick=()=>choose(+$('slider').value+1)
+$('slider').oninput=e=>choose(e.target.value)
+choose(0)
+</script></html>

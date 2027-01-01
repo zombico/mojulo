@@ -33,7 +33,7 @@ function build(directory,{stageMoves=[],stageMatter,stageMotion,goldenDefaults:s
   const share=stageMatter??(policy?.shareLights&&stageMoves.length>0)
   const data=checkpoint(directory)
   const bundle=template(!!data.bell)
-  const stages=prepareStages(data.definition,stageMoves,share)
+  const stages=prepareStages(data.definition,stageMoves,share,policy)
   if(stageMotion)addMotion(stages,data.definition,stageMotion,policy)
   if(stages)bundle.stages=stages
   return {player:standalone(bundle,data),data,licenses:bundle.notices}

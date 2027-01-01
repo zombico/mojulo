@@ -95,6 +95,18 @@ Pass `goldenDefaults: true` to `exportHTML` alongside `stageMotion` and any `sta
 
 Use `goldenDefaults: {minShared: 2, shareLights: true}` to require at least two potential shared draws per turn. The default threshold is one. Explicit `stageMatter` wins over `shareLights`. A take spanning several light choices still requires compatible shared matter. Omitting Golden Defaults or setting it to false keeps the original scheduling. Other renderers are unchanged.
 
+### Choose the live lamp rule at export
+
+For a single supported gen-7 Gothic night room or one compatible set of shared relights, the same `goldenDefaults: true` option also consults the room review. If the reviewed surface shader is present and all room lamps fit, camera motion can keep the live set. The first selection and every relight still rank lamps. Their positions still follow the camera. Any competition for slots, unsupported form code or inconsistent count preserves the original lamp path. The review never removes an object on the strength of one sightline.
+
+| Setting inside Golden Defaults | Lamp behaviour |
+| --- | --- |
+| `lamps: 'auto'` (default) | Keep the stable set when eligible and size the relief shader loop to the number of lamps. |
+| `lamps: 'schedule'` | Keep the stable set when eligible and leave the shader width alone. |
+| `lamps: 'retain'` | Keep the original lamp ranking and shader width. Other scheduling rules can still operate. |
+
+The stage's `lighting` record describes the choice when evaluated. The rule lives in the generated HTML. Omitting Golden Defaults leaves it off. Repacking a single compressed room has an authoring cost. Shared relights already unpack and repack during assembly. See [the comparison](../../research/1231/15/README.md).
+
 ### Revise and publish in one authoring session
 
 Keep the same Node process open for repeated stage views and exports. A prepared gen-7 room with an explicit integer palette seed can reuse its compiled page by full recipe digest. A changed light or surface generates a different digest. Up to four new seeded variants can share a compiler process. All lighting and motion checks run again. Current game state and the player's save identity are always generated afresh.

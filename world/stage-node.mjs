@@ -7,8 +7,10 @@ import {createRequire} from 'node:module'
 import {execFileSync} from 'node:child_process'
 import {fileURLToPath} from 'node:url'
 import {hash} from 'node:crypto'
-import {gzipSync} from 'node:zlib'
+import {gzipSync,gunzipSync} from 'node:zlib'
 import {digest} from './recipe-node.mjs'
+import {planLighting,lightingFallback} from './golden.mjs'
+import {reviewStage} from './stage-review.mjs'
 import {stageGem} from './render/stage.mjs'
 
 import {stageEligible,keys,point} from './stage-checks.mjs'
@@ -96,7 +98,7 @@ export function prepareStage(pin,cache){
 
 // Additional lamp positions are explicitly authored, finite variants of the same
 // pin. A moved lamp affects baked surface attributes as well as the live lights.
-export function prepareStages(definition,moves=[],share=false){
+export function prepareStages(definition,moves=[],share=false,policy=null){
   if(!Array.isArray(moves)||moves.some(m=>!m||!stageEligible(definition.recipes?.[m.region]?.manifest)))
     throw Error('Expected light moves for prepared regions')
   const stages={},inputs=new Map()
@@ -126,9 +128,32 @@ export function prepareStages(definition,moves=[],share=false){
   for(const id of Object.keys(stages))stages[id]={...prepared[id],...stages[id]}
   // If a region shares pins with another region, keep the independent pages.
   const assets=Object.values(stages)
-  if(share&&assets.length>1&&assets.every(a=>Object.keys(a.choices).length===1)&&
-    new Set(assets.map(a=>Object.keys(a.choices)[0])).size===1){
-    try{shareMatter(assets)}
+  const family=share&&assets.length>1&&assets.every(a=>Object.keys(a.choices).length===1)&&
+    new Set(assets.map(a=>Object.keys(a.choices)[0])).size===1
+  let select
+  if(policy&&(family||assets.length===1)){
+    const a=assets[0]
+    const review=policy.lamps==='retain'?null:reviewStage(inputs.get(a.id))
+    const fallback=lightingFallback(policy,review)
+    // Avoid even opening the compressed page when the room already rules
+    // out specialization. Keep the process cache in its original form.
+    if(fallback){
+      for(const asset of assets)asset.lighting=fallback
+    }else if(family){
+      select=page=>planLighting(page,policy,review)
+    }else{
+      const page=gunzipSync(Buffer.from(a.gzip,'base64')).toString()
+      if(hash('sha256',page)!==a.sha)throw Error('Invalid stage source')
+      const plan=planLighting(page,policy,review)
+      a.lighting=plan.rule
+      if(plan.page!==page){
+        a.gzip=gzipSync(plan.page,{level:5}).toString('base64')
+        a.sha=hash('sha256',plan.page)
+      }
+    }
+  }
+  if(family){
+    try{shareMatter(assets,select)}
     catch(error){
       if(!error.message.startsWith('Cannot share '))throw error
       for(const a of assets)a.fallback=error.message
