@@ -14,6 +14,7 @@ Use `4.0-prime-0101` for integration. Keep the recorded [0101 experiments](0101.
 | Integrated | [Simulation Inquiry](SIMULATION-INQUIRY.md) at [198b946a](https://github.com/zombico/mojulo/commit/198b946a3815a8ccef14f0ce2bc97134922df1bd) | Ask for a report comparison, inspect assumptions and replay a model. The caller supplies the data and verifies its meaning. |
 | Integrated | [Visual development · Shrine Lite 01–08](../../research/0101/visual-development/README.md) | Paint from a recipe, revise separate parts and project a saved crossing at a chosen tick. The artist supplies the gestures. |
 | Integrated | [EARTH ×24 and Digital Sand](../../research/0101/24/README.md) | Apply an ordered history to a local 4.2 m field, inspect contact and compare with untouched ground. Course collision, traction and jump rules stay the same. |
+| Integrated | [Prime 01 · Inventory](../../research/0101/prime-01/README.md) | Read the public handlers and their controls from the current installation. [Generated index](../../research/0101/prime-01/INVENTORY.md). |
 | Open studies | Flight and broader terrain integration | Existing modules remain available. Establish how a fresh author can reach them in the installed package and what they change in a saved world. |
 
 The first parent follows Prime. The other parents retain the published game and inquiry histories. The [×22B transfer](../../research/0101/22b/README.md) originally used local commits. The corresponding public Fighter 02 and B02 revisions in the transfer tally have matching source trees.
@@ -22,6 +23,7 @@ The first parent follows Prime. The other parents retain the published game and 
 
 | Intent | First action | Check |
 | --- | --- | --- |
+| Find a faculty | `forward_context({"manual":{}})` then `forward_context({"manual":{"query":"rain soil"}})` | Follow a field to its guide. Check the result separately. |
 | Understand or edit a built island course | `design_game` with the book ref and `readout:"changed"`. Follow `workingEdits.map` or `workingEdits.practice`. | Read the live level and replay the same controls with one press omitted. Export with the game ref. |
 | Draw the decision | `forward_context({"path":"scene"})`, then `get_sketch_vocab({"id":"word-painter"})` and `design_game` with `rehearse.study="painting"` | Keep the level revision, time, viewpoint, actor and landing. Verify placement and legibility separately. |
 | Study terrain | `get_game_vocab({"id":"earth"})`, then run its `design_game` example with `rehearse.study="matter"` | Compare with the same seed and empty history. Attaching conditions to a saved level is a separate edit. |

@@ -42,10 +42,28 @@ if (nodeMajor < 22 || (nodeMajor === 22 && nodeMinor < 14)) {
   process.exit(1);
 }
 
+const SCRIPT_COMMANDS = ['bake-world-gi', 'blender-bake', 'export-blender', 'visual-gate', 'pack-data', 'unpack-data', 'recipes', 'view', 'mould', 'print-bed', 'print-latch', 'gripper-study', 'cartesian-sort', 'arm-sort', 'sand-build'];
+const CREATIVE_SCRIPTS = ['paint-2d', 'publication', 'drawn-plate', 'table-rpg', 'export-wire-svg', 'publication-ink', 'publication-materials', 'publication-capillary', 'render-film', 'export-blender-film'];
+
 // Offline machine views need neither the world store nor MCP initialization.
 if (process.argv[2] === 'machine') {
   try {
-    if (process.argv[3] === 'run') {
+    if (process.argv[3] === 'manual') {
+      if (process.argv.length !== 4) throw Error('Use mojulo machine manual alone.');
+      const { readFileSync, existsSync } = await import('node:fs');
+      const root = new URL('../',import.meta.url);
+      const { bin } = JSON.parse(readFileSync(new URL('package.json',root),'utf8'));
+      const present = file => existsSync(new URL(file,root));
+      const scripts = [...SCRIPT_COMMANDS,...CREATIVE_SCRIPTS].map(name => ({
+        name, cwd:CREATIVE_SCRIPTS.includes(name) ? 'caller' : 'package', present:present('scripts/'+name+'.mjs')
+      }));
+      process.stdout.write(JSON.stringify({
+        scope:'Local entry files only. Dependencies and execution untested.',
+        tools:`mojulo call forward_context --json '{"manual":{}}'`,
+        bins:Object.entries(bin).map(([name,file])=>({name,present:present(file)})),
+        usage:'mojulo script NAME [arguments]',scripts
+      },null,2)+'\n');
+    } else if (process.argv[3] === 'run') {
       const { runMachine } = await import('../lib/machine/wake.mjs');
       await runMachine(process.argv.slice(4));
     } else {
@@ -165,8 +183,6 @@ console.info = console.error;
 // where scripts/ sits inside the npx cache (house-compose-language). Allowlisted to the
 // ones that ship in `files`; the child inherits stdio and the paths env resolved above.
 // `script` is one more reserved word on the bin.
-const SCRIPT_COMMANDS = ['bake-world-gi', 'blender-bake', 'export-blender', 'visual-gate', 'pack-data', 'unpack-data', 'recipes', 'view', 'mould', 'print-bed', 'print-latch', 'gripper-study', 'cartesian-sort', 'arm-sort', 'sand-build'];
-const CREATIVE_SCRIPTS = ['paint-2d', 'publication', 'drawn-plate', 'table-rpg', 'export-wire-svg', 'publication-ink', 'publication-materials', 'publication-capillary', 'render-film', 'export-blender-film'];
 if (process.argv[2] === 'script') {
   const name = process.argv[3];
   const commands = [...SCRIPT_COMMANDS, ...CREATIVE_SCRIPTS];

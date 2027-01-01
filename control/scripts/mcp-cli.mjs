@@ -36,6 +36,8 @@ export const USAGE = `Usage:
   mojulo tools <pack_id>       list one pack's members
   mojulo packs                 list pack ids with their recognizers
   mojulo machine               list architecture views, components and traces
+  mojulo machine manual        check local commands and allowed scripts
+  mojulo call forward_context --json '{"manual":{}}'   browse installed tools
   mojulo machine pcb governance --out board.html   inspect and export a linked offline view
   mojulo machine run [--memory-mib N]    run local sweep inputs, one JSON object per line on stdin
   mojulo machine execution 3 --out run.html   replay recorded Bellwater execution

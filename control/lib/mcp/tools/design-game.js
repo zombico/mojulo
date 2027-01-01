@@ -23,7 +23,7 @@ import { getClientInfo } from '@/lib/mcp/client-bindings';
 import { shareForContext, workshopForContext } from '@/lib/mcp/hosts/handoff';
 import { shareBrief } from '@/lib/graph/game/share-offer.js';
 import { RENDER_TOOL_TIMEOUT_MS } from '@/lib/mcp/telemetry';
-import { rehearse } from './rehearsal';
+import { rehearse, rehearseSchema } from './rehearsal';
 import { SketchRepository } from '@/lib/db/repositories/sketches';
 import { SketchRevisionRepository } from '@/lib/db/repositories/sketch-revisions';
 import { createSketchHandler, updateSketchHandler } from './sketches.js';
@@ -1806,6 +1806,7 @@ function changedOnly(full, prev) {
 export function registerDesignGameTools() {
   registerTool({
     name: 'design_game',
+    manual: { fields: { rehearse: rehearseSchema } },
     // a run mints the hero, the systems world and the gear in one call
     timeoutMs: RENDER_TOOL_TIMEOUT_MS,
     description:

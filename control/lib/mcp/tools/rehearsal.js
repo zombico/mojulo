@@ -6,16 +6,18 @@ import { outcomeDirFor, outcomeUrlFor } from '@/lib/outcomes-paths';
 import { directionSchema } from '@/lib/graph/shoot/direction';
 
 const rooms=['movement','traversal','camera','contact'];
+// These links are data so the manual can resolve the current pack for each card.
+const studyField=(description,tool,id)=>({type:'object',description,guide:{tool,args:{id}}});
 export const rehearseSchema={
   type:'object',additionalProperties:false,required:['study'],
   description:'Review without saving or building the campaign. Compare operative defaults on a hero, preview coverage of a world or inspect a scene clock.',
   properties:{
     study:{enum:[...rooms,'temple','cinematography','performance','cutscene','competition','interface','decision','observe','painting','matter']},
-    painting:{type:'object',description:'Brushes, ink, paired dots and movable parts. Read get_sketch_vocab id word-painter.'},
-    matter:{type:'object',description:'Local terrain and history. See get_game_vocab id earth.'},
-    decision:{type:'object',description:'Built island course. Give route and omit. See get_game_vocab with id game-decision.'},
-    interface:{type:'object',description:'A HUD, a menu or both. Read get_play_vocab with id game-interface.'},
-    competition:{type:'object',description:'Track plan or a public move sequence. Read get_game_vocab with id battle-city.'},
+    painting:studyField('Brushes, ink, paired dots and movable parts.','get_sketch_vocab','word-painter'),
+    matter:studyField('Local terrain, soil, rain, sand, footprints and history.','get_game_vocab','earth'),
+    decision:studyField('Built island course. Give route and omit.','get_game_vocab','game-decision'),
+    interface:studyField('A HUD, a menu or both.','get_play_vocab','game-interface'),
+    competition:studyField('Track plan or a public move sequence.','get_game_vocab','battle-city'),
     temple:{type:'object',additionalProperties:false,description:'Choose a discipline, a solo weapon or a three-cut rail. Rail takes no other settings. Solo weapons accept student and rank.',properties:{
       discipline:{enum:['hands','sword','spell','seal']},
       student:{enum:['Sentinel','Duelist','Conqueror','Dancer']},

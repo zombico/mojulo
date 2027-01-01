@@ -892,6 +892,11 @@ function resolveRegisterPrefs(input) {
 }
 
 export async function forwardContextHandler(input, _ctx) {
+  if (input?.manual !== undefined) {
+    if (Object.keys(input).some(key => key !== 'manual')) throw Error('Use manual on its own.');
+    const { operatingManual } = await import('../operating-manual.js');
+    return { content: [{ type: 'text', text: JSON.stringify(operatingManual(input.manual, _ctx)) }] };
+  }
   const mode = input?.mode;
   if (mode !== undefined && !FORWARD_CONTEXT_MODES.includes(mode) && !RETIRED_FORWARD_CONTEXT_MODES.includes(mode)) {
     throw new Error(
@@ -1286,6 +1291,7 @@ export function registerContextTools() {
       properties: {
         context: contextField,
         path: { type: 'string', enum: MACHINE_PATHS },
+        manual: { type: 'object', description: 'Live inventory. Use {} or {pack,query,offset,digest} or {tool,field}. Supply manual alone.' },
         intent: { type: 'string', minLength: 1, maxLength: 2000 },
         mode: {
           type: 'string',

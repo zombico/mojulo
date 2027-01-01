@@ -2,10 +2,9 @@
 // to find out if they work. Optional workers can still be unavailable.
 import {digest} from './inherit.mjs'
 import {loadRuntime} from './runtime.mjs'
-import {getRegisteredTool,listRegisteredToolNames} from '../mcp/server.js'
-import {homePackForTool,isToolInstalled} from '../mcp/packs.js'
-import {hiddenInPluginProfile,toolFace} from '../mcp/plugin-profile.js'
-import {toolListedForContext} from '../roles/enforce.js'
+import {publicFaculties} from '../mcp/operating-manual.js'
+import {homePackForTool} from '../mcp/packs.js'
+import {toolFace} from '../mcp/plugin-profile.js'
 
 export function discover(names,lookup,allowed,operations,runtime){
   const entries=[]
@@ -27,8 +26,9 @@ export function discover(names,lookup,allowed,operations,runtime){
 export async function faculties(input,context,fields){
   const {info}=await loadRuntime()
   const {available,version,status}=info
-  const {stamp,runtime,entries}=discover(listRegisteredToolNames(),getRegisteredTool,
-    name=>isToolInstalled(name)&&!hiddenInPluginProfile(name)&&toolListedForContext(name,context),
+  // Some opt-in surfaces are listed by the server only for this caller.
+  const visible=new Map(publicFaculties(context).map(({face,handler})=>[face.name,{...face,handler}]))
+  const {stamp,runtime,entries}=discover(visible.keys(),name=>visible.get(name),()=>true,
     fields,{available,version,status})
   const limit=24,start=input.frame??0
   if(!Number.isSafeInteger(start)||start<0||start>entries.length)throw Error('Invalid inventory offset')

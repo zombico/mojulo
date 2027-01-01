@@ -69,32 +69,32 @@ const manualPaths = MACHINE_PATHS.join(', ');
 
 export const SERVER_INSTRUCTIONS = `${MACHINE_INTRO}
 
-Use context from this conversation. When explaining, borrow the user's examples, units and level of detail. Keep the facts, uncertainties and approval boundaries fixed. No orientation call is required. Use path "pcb" for the machine map. Reserve get_register_kit({depth:"core"}) for explicit first-principles questions.
+Use the person's examples, units and level of detail. Preserve uncertainty and approval boundaries. Reserve get_register_kit({depth:"core"}) for first principles.
 
-**Start with intent.** Go directly if clear. Otherwise use forward_context({"intent":"<short English brief>"}) or choose a path. Use forward_context() for the full index.
+Go directly when clear. Otherwise use forward_context({"intent":"<short English brief>"}) or choose a path. For installed tools use forward_context({"manual":{}}), then manual with query or tool. Use path "pcb" for the machine map and forward_context() for the full index.
 Paths · ${manualPaths}
 
-**Continue work first.** For a saved game or resident use prime_world({op:"list"}). Check runtime.available before refs. Inspect plausible saves with {op:"inspect",ref}. Use the current tick and revision for each write. Revise designs on the original recipe ref. Compare matches, ask if several fit and stop if done. If unsure, check both lists before requesting a file. Create only when needed and authorized.
+**Continue work first.** For saved games and residents use prime_world({op:"list"}). Check runtime.available before refs. Inspect plausible saves with {op:"inspect",ref}. Use current tick and revision for writes. Revise the original recipe ref. Ask if several fit, stop if done and check both lists before requesting a file. Create only when needed and authorized.
 
-**Choose what must be observable.**
-- Simulation · run_experiment_sweep({model}) returns states. See forward_context({path:"simulation"}).
-- Model-driven paint · prime_world({op:"projection"}) gives the contract for a fixed snapshot or refreshable link on a greybox. When continuing, pass id for the source, all targets and revision instructions. Use recipeRef to find an unknown id.
-- Scene · placed lamps and textured rooms use get_sketch_vocab({id:"stage"}). Precise painted blocks use "greybox" under a fixed sun. Broad landscapes use "geocube". Check brief.unread. Binding a recipe does not prove a resident can see it.
-- Visual loop · create_sketch with title and manifest → export_model({ref,format:"html",observe:true}) → inspect the image → update_sketch on the same ref → export and check again. Keep the source. Report missing captures. In packs use pack_diagram for sketches and pack_world for export_model.
-- Material ground · get_game_vocab({id:"earth"}) → design_game rehearsal with soil, pressure and local history. No saved world needed. For platform games see game-map.
-- Play · design_game → playable level → export_game. For an existing game book read design_game({ref,readout:"changed"}) first. Read workingEdits.map for available operations, limits and a rehearsal on the built level. To retry a choice across revisions read get_game_vocab({id:"game-decision"}). For required platform jumps see get_game_vocab({id:"gameworld-quick-reach"}). For a game book and visual reference use get_catalyst({id:"game-studio",stage:"reference"}). For a character use create_character. For a fitted adult portrait see path "character".
-- Print · mint_solid → check dimensions → export_model as STL or 3MF for true-scale solids.
+**Choose the evidence.**
+- Simulation · run_experiment_sweep({model}) returns states. See path "simulation".
+- Model-driven paint · prime_world({op:"projection"}) gives the fixed snapshot or refreshable greybox link contract. Pass id for source, targets and revisions. Find unknown ids by recipeRef.
+- Scene · get_sketch_vocab({id:"stage"}) for lamps and textured rooms, "greybox" for precise painted blocks, "geocube" for landscapes, "word-painter" for paintings. Check brief.unread and verify resident visibility separately.
+- Visual loop · create_sketch with title and manifest → export_model({ref,format:"html",observe:true}) → inspect → update_sketch on the same ref → export and check. Keep the source. Report missing captures. Use pack_diagram for sketches and pack_world for export_model.
+- Ground · get_game_vocab({id:"earth"}) → design_game rehearsal for local soil and history. See game-map for platforms.
+- Play · design_game → playable level → export_game. First read existing books with design_game({ref,readout:"changed"}). See workingEdits.map for operations and limits. For replay use get_game_vocab({id:"game-decision"}), for jumps "gameworld-quick-reach". For visual references use get_catalyst({id:"game-studio",stage:"reference"}). Use create_character or path "character" for fitted adult portraits.
+- Print · mint_solid → check dimensions → export_model as STL or 3MF.
 - Read · create_sketch for diagrams or create_exhibit for exhibits.
 - Hear · create_beats for scores or create_voice for voices.
-- Observe · forge_motion for a turntable, flythrough or recorded run.
-- Workflows · forge_plan → compile_plan → execute_plan with plan_ref for batches.
+- Observe · forge_motion for a turntable, flythrough or run.
+- Batches · forge_plan → compile_plan → execute_plan with plan_ref.
 
-**No ask yet?** Offer a simulation, character, game, object, exhibit or home. For games or homes, design_game({world:{name}}) or mint_building({start:{}}) starts planning. Ask the returned question and use any supplied plans. A quick game requires matching action, target and victory. Otherwise follow get_catalyst({id:"game-studio",stage:"start"}) to a first playable level. Machine checks inform the creator’s judgment.
+Offer a simulation, character, game, object, exhibit or home if no ask yet. For games or homes start design_game({world:{name}}) or mint_building({start:{}}). Ask the returned question and use supplied plans. Match action, target and victory for quick games. Otherwise see get_catalyst({id:"game-studio",stage:"start"}). The creator judges the result.
 
 **Secrets** — never \`cat\` or \`Read\` a \`.env\` under \`$MOJULO_HOME\` or in any directory mojulo generated.`;
 
 export const PLUGIN_PROFILE_INSTRUCTIONS = `${MACHINE_INTRO}
-The plugin's skills route matching requests. Without a start skill use \`forward_context()\`.
+The plugin's skills route matching requests. For live tools use forward_context({manual:{}}). Without a start skill use \`forward_context()\`.
 Paths · ${manualPaths}
 Model-driven paint · prime_world({op:"projection"}) gives the snapshot and link contract.
 Play · prime_world({op:"list"}). Check runtime, inspect and use current clocks. Ask if ambiguous. Stop if done. Edit the same ref. For visuals check export_model({ref,format:"html",observe:true}) before and after. Report missing images.
@@ -198,7 +198,7 @@ export function clientTakesJobAgents(clientInfo) {
   return hostCapabilities(resolveAdapterId({ clientName: clientInfo.name })).jobAgents === true;
 }
 
-export function listTools({ clientInfo, context } = {}) {
+export function listTools({ clientInfo, context, expandPacks = false } = {}) {
   // The Claude plugin profile (plugin-profile.js) drops its hidden tools and packs and shows a
   // tool's profile face where it has one. Outside the profile both are no-ops.
   const profile = pluginProfileActive();
@@ -236,7 +236,7 @@ export function listTools({ clientInfo, context } = {}) {
   // callers that already know the name — it just stops riding tools/list. Flat
   // mode below is byte-identical to the pre-packs surface (pack tools register
   // listed:false). Default resolves per-host: packs unless the host defers.
-  if (packsModeEnabled(process.env, { clientDefers: clientDefersSchemas(clientInfo) })) {
+  if (!expandPacks && packsModeEnabled(process.env, { clientDefers: clientDefersSchemas(clientInfo) })) {
     const spine = SPINE.map((name) => registeredTools.get(name))
       .filter(Boolean)
       .filter((t) => !profile || !hiddenInPluginProfile(t.name))

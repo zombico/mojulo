@@ -19,6 +19,7 @@ const catalog = {
   groups: original.map(([name],i)=>[i+1,name]),
   usage: [
     'mojulo machine [pcb|atlas|links] [component|all]',
+    'mojulo machine manual  (local bins, scripts and the live tool index)',
     'mojulo machine execution [recording] [event]  (captured Bellwater run)',
     'mojulo machine trace <name> [step]',
     'mojulo machine signal <number>',

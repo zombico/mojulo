@@ -94,7 +94,7 @@ export function machineGuide(path, lookup, includeOptions = true) {
     const lines = Object.entries(paths).map(([id, route]) =>
       id + ' · ' + (available(route) ? route.title : 'Full route unavailable here'));
     return [MACHINE_MAP, '', 'Read one path with forward_context({"path":"scene"}) or substitute another id.', ...lines,
-      'Use prime_world op faculties for live tools. Check readiness and each result separately.'].join('\n');
+      'Read forward_context({"manual":{}}) for installed tools, or manual with query or tool. Check readiness separately.'].join('\n');
   }
   const route = paths[path];
   if (!available(route)) return 'Full route unavailable here. Read forward_context({"path":"pcb"}) for alternatives.';
