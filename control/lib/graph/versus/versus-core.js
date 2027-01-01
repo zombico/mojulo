@@ -71,6 +71,9 @@ export function readRules(r) {
     if (k in RULE_FLOORS) {
       if (!Number.isInteger(v) || v < RULE_FLOORS[k] || v > 99999) throw new Error(`versus: rules.${k} is a whole number from ${RULE_FLOORS[k]}`);
       out[k] = v;
+    } else if (k === 'finish') {
+      if (!['touch','throw','ring','ko'].includes(v)) throw Error('versus: unknown round finish');
+      if (v !== 'ko') out.finish = v;
     } else if (k === 'scaling') {
       if (!Array.isArray(v) || !v.length || v.length > 20 || !v.every((n) => Number.isInteger(n) && n >= 0 && n <= 200)) throw new Error('versus: rules.scaling is a list of percentages, one per hit of a combo');
       out[k] = v.slice();
@@ -117,6 +120,10 @@ function newPlayer(i, fighter, rules, meter = 0, scheme = 'modern') {
 /** A match's first state. opts: { schemes: ['modern', 'classic'], rules: {…overrides} } */
 export function newVersus(ctx, opts = {}) {
   const rules = { ...VERSUS_RULES, ...(opts.rules ?? {}) };
+  if (rules.finish === 'ring') {
+    rules.edge = Math.min(1800, rules.half - 350);
+    if (rules.start >= rules.edge) throw Error('versus: start both fighters inside the ring');
+  }
   const schemes = opts.schemes ?? ['modern', 'modern'];
   for (const s of schemes) if (!SCHEMES.includes(s)) throw new Error(`versus: scheme '${s}' is one of ${SCHEMES.join(', ')}`);
   return {
@@ -230,6 +237,10 @@ export function stepVersus(prev, pads, ctx) {
     for (const p of s.p) p.sf++;
     return s;
   }
+  if (s.verdict && s.phase !== 'fight') {
+    rounds(s, ctx);
+    return s;
+  }
   if (s.freeze > 0) { s.freeze--; return s; }
 
   const before = s.p.map((p) => p.x);
@@ -239,6 +250,7 @@ export function stepVersus(prev, pads, ctx) {
   separate(s, ctx, before);
   for (let i = 0; i < 2; i++) autoFace(s, i);
   resolve(s, ctx);
+  if (s.phase === 'fight' && R.finish) scoreFinish(s);
   rounds(s, ctx);
   return s;
 }
@@ -933,6 +945,30 @@ function ko(s, i, face) {
 
 // ── rounds ───────────────────────────────────────────────────────────────────────────────────────────────────
 
+// Resolve after both players and all contacts. Neither seat wins on processing order.
+// A grab must survive the escape window. An airborne fighter can recover over a line.
+function scoreFinish(s) {
+  const why = s.rules.finish;
+  const scored = [false, false];
+  if (why === 'ring') {
+    s.p.forEach((p,i) => {
+      if (p.y <= 0 && p.st !== 'air' && p.st !== 'thrown' && p.st !== 'locked' &&
+          Math.abs(p.x) >= s.rules.edge) scored[1-i] = true;
+    });
+  } else {
+    for (const e of s.events) {
+      if (e.t === 'throw' || (why === 'touch' && ['hit','counter','riposte'].includes(e.t))) scored[e.p] = true;
+    }
+  }
+  if (!scored[0] && !scored[1]) return;
+  const w = scored[0] === scored[1] ? -1 : scored[0] ? 0 : 1;
+  s.verdict = { why, w, frame:s.f };
+  s.roundWinner = w;
+  s.phase = 'ko';
+  s.pf = 0;
+  s.events.push({t:'verdict', ...s.verdict});
+}
+
 function rounds(s, ctx) {
   const R = s.rules;
   if (s.phase === 'fight') {
@@ -964,7 +1000,7 @@ function rounds(s, ctx) {
       s.phase = done ? 'matchEnd' : 'roundEnd';
       s.pf = 0;
       if (done) s.winner = s.wins[0] > s.wins[1] ? 0 : s.wins[1] > s.wins[0] ? 1 : -1;
-      s.events.push({ t: done ? 'match' : 'roundEnd', w });
+      s.events.push({ t: done ? 'match' : 'roundEnd', w: done ? s.winner : w });
     }
     return;
   }
@@ -983,6 +1019,7 @@ function nextRound(s, ctx) {
   s.p = [0, 1].map((i) => ({ ...newPlayer(i, ctx.fighters[i], s.rules, meters[i], schemes[i]), hist: hist[i] }));
   s.shots = [];
   delete s.lock;
+  delete s.verdict;
   s.round++;
   s.timer = s.rules.timer * 60;
   s.phase = 'intro';

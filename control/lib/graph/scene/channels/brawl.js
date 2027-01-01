@@ -26,7 +26,7 @@ export function brawlChannelScript(cfg0) {
 const BRAWL_YARD = ${safeJson(cfg)};
 const manaUi = ${manaUiSource()};${cfg.register && cfg.cast ? `
 const castKit = ${castKitSource()};` : ''}
-${brawlPageSource()}
+${brawlPageSource(!!cfg.contacts, !!cfg.contacts?.challengers)}
 stepBrawlPage = stepBrawlYard;
 }`;
 }

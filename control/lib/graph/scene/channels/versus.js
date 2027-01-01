@@ -37,6 +37,6 @@ const VERSUS_LAB = ${safeJson({ spec: lab.spec, css: lab.css })};
 const manaUi = ${manaUiSource()};` : ''}${cfg.register && cfg.cast ? `
 const castKit = ${castKitSource()};` : ''}
 ${lib}
-stepFight = stepArenaFight;${cfg.exchanges?.length ? '\n' + versusSource('versus-practice.client.js') : ''}
+stepFight = stepArenaFight;${cfg.exchanges?.length ? '\n' + versusSource('versus-practice.client.js') : ''}${cfg.formats ? '\n' + versusSource('versus-formats.client.js') : ''}
 }`;
 }

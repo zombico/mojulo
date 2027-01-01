@@ -545,6 +545,7 @@ function underWay(p, T, F, m, kind) {
 const startPad = (play, dir) => (play === 'run' ? { dash: 'run', x: dir } : play === 'kick' || play === 'dive' ? { jump: true, x: dir } : { mv: playSlot(play) });
 
 function think(s, ctx, M) {
+  const orders = ctx.direct?.(s, ctx, M);
   const R = M.rules, B = s.bodies, pads = [];
   const [n0, n1] = ctx.belt.depth.map((v) => Math.round(v * 1000));
   const lineUp = Math.round(s.rules.line / 3);
@@ -610,7 +611,12 @@ function think(s, ctx, M) {
     // ── a token, when one is free and its wait is over ──
     // (a SUMMONER keeps back while another of its wave stands: it calls, and fights only once it is alone)
     const hangs = kind.hangs && B.some((q) => q.side === 'crowd' && q.id !== p.id && q.wv === p.wv && !q.gone && !q.ko);
-    if (!hangs && m.mode !== 'approach' && m.cool === 0 && mine.length < R.tokens && !mine.includes(p.id)) { mine.push(p.id); m.mode = 'approach'; m.t = 0; m.swung = 0; m.play = pickPlay(kind, p, s); }
+    // Group controls new approaches only. A committed run, chain or grab keeps its native timing.
+    const order = orders?.[p.id];
+    if (order && !order.permit && m.mode === 'approach') {
+      giveBack(M, p.id); m.mode = 'circle'; m.t = 0;
+    }
+    if ((!order || order.permit) && !hangs && m.mode !== 'approach' && m.cool === 0 && mine.length < R.tokens && !mine.includes(p.id)) { mine.push(p.id); m.mode = 'approach'; m.t = 0; m.swung = 0; m.play = pickPlay(kind, p, s); }
     if (m.mode === 'approach') {
       const play = m.play ?? 'chain', front = F.idle.stand.push[2];
       const side = side0;
@@ -649,6 +655,11 @@ function think(s, ctx, M) {
         continue;
       }
       pads[p.id] = {};
+      continue;
+    }
+    if (order) {
+      if (m.mode === 'recover' && m.cool === 0) m.mode = 'circle';
+      pads[p.id] = toward(p, order.x, order.z, R.dead);
       continue;
     }
     // ── the ring: its place round the player, half the crowd on the player's back (the flank) ──

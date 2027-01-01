@@ -4,6 +4,8 @@ import { solveFighter, SIGNATURES } from './versus-solver.js';
 import { compileFighter } from './versus-compile.js';
 import { newVersus, stepVersus, pushBox, versusHash } from './versus-core.js';
 import { lawsFor } from './versus-laws.js';
+import { composeFight, FIGHT_FORMATS, FIGHT_AXES } from './versus-format.js';
+import { kindRecipe } from './versus-kinds.js';
 import { BTN } from './versus-input.js';
 import { TRADITIONS, FAMILIES } from './versus-traditions.js';
 import { SPECIALS, SUPERS } from './versus-library.js';
@@ -14,8 +16,8 @@ export function exchangeWords(){
     normals:Object.fromEntries(['stand','crouch','air'].map(k=>[k,Object.keys(FAMILIES).filter(f=>FAMILIES[f].stance===k)]))};
 }
 
-export function solveSeat(intent) {
-  const {recipe}=solveFighter(intent);
+export function solveSeat(intent,rules={}) {
+  const recipe=kindRecipe(solveFighter(intent).recipe,rules);
   const fighter=compileFighter(recipe);
   const moves={};
   for(const [slot,m] of Object.entries(fighter.moves)){
@@ -48,7 +50,8 @@ export function playExchange(fighters,trial,visit,rules={}){
      !Number.isInteger(frames)||frames>210||frames<Math.max(1,...pads.map(p=>p.length))) throw Error('Use 500–3000 mm gap, wall boolean and enough frames (1–210).');
   const ctx={fighters},rest={x:0,y:0,b:0};
   let s=stepVersus(newVersus(ctx,{rules:{...rules,intro:1}}),[rest,rest],ctx);
-  s.p[0].x=wall?-s.rules.half-fighters[0].idle.stand.push[0]:-Math.floor(gap/2);
+  const left=s.rules.edge ? 1-s.rules.edge : -s.rules.half-fighters[0].idle.stand.push[0];
+  s.p[0].x=wall?left:-Math.floor(gap/2);
   s.p[1].x=s.p[0].x+gap;
   const overlap=pushBox(s.p[0],fighters[0])[2]-pushBox(s.p[1],fighters[1])[0];
   if(overlap>0)throw Error('Starts overlapped. Use a gap of at least '+(gap+overlap)+' mm for these fighters.');
@@ -59,10 +62,10 @@ export function playExchange(fighters,trial,visit,rules={}){
     const prev=s;
     s=stepVersus(s,pads.map(p=>p[t-1]??rest),ctx);
     s.p.forEach((p,i)=>{if(p.mv && (p.mv!==prev.p[i].mv||p.mf<prev.p[i].mf))moves.push([t,i,p.mv,distance()]);});
-    for(const e of s.events)events.push([t,e.t,e.p,e.dmg??0,distance()]);
+    for(const e of s.events)events.push([t,e.t,e.p??e.w,e.dmg??0,distance()]);
     visit?.(s,t,ctx);
   }
-  return {moves,events,damage:s.p.map((p,i)=>hp[1-i]-s.p[1-i].hp),gap:distance(),positions:s.p.map(p=>p.x),frames,hash:versusHash(s)};
+  return {moves,events,...(s.verdict?{verdict:{...s.verdict,frame:s.verdict.frame-1}}:{}),damage:s.p.map((p,i)=>hp[1-i]-s.p[1-i].hp),gap:distance(),positions:s.p.map(p=>p.x),frames,hash:versusHash(s)};
 }
 
 export function exchangeCard(){
@@ -72,6 +75,7 @@ export function exchangeCard(){
     author:'Choose a decision, its tell and a reply that beats it. Give run_experiment_sweep the example shape. Add versus.opponent to replace the boxing coach. Use the same pads against a different body before revising.',
     arena:"A coach result describes those bodies. Before promising a tactic, repeat it with the resolved character roster and the stage limits. Keep old distances alongside any new ones. In the World renderer, withExchanges(versusArenaData(config), drills) attaches pairs of named inputs for practice.",
     fields:'Each seat has id, name, archetype (all-rounder, rushdown, grappler, zoner, charge), optional tradition, signature words, normals by slot, specials by direction (null removes), super and tune by slot. Example tune {"stand.M":{"push":250,"adv":{"block":-2}}}.',
+    formats:{presets:FIGHT_FORMATS,choices:FIGHT_AXES,usage:'Optional play.versus.format e.g. {"from":"rush","finish":"ring","defense":"parry"}. Pick by key. A clean touch, completed throw or grounded centre crossing the boundary can end a round early. Knockout and time still apply. Wall starts at the left scoring line in ring play. Limb controls use L M for hands, H S for feet. Check the verdict as well as damage.'},
     signature:SIGNATURES,...exchangeWords(),
     trials:'1–12 independent trials. Gap between roots in mm (500–3000). Wall puts A against the left edge. At 60 Hz each space-separated token lasts one frame, *N holds. Up to 180 frames per pad, idle after. Optional frames ends the trial by 210.',
     pads:'A left, B right. Relative to starting side. 5 neutral, 6 in, 4 retreat/guard, 1 crouch guard, 2 down, 9 jump in. LMH strengths, S special, T throw. Combine as 4S.',
@@ -82,7 +86,7 @@ function fields(obj,allowed){
   if(!obj||typeof obj!=='object'||Array.isArray(obj)||Object.keys(obj).some(k=>!allowed.includes(k)))
     throw Error('Expected an object with fields '+allowed.join(', '));
 }
-function practiceSeat(intent){
+function practiceSeat(intent,rules){
   fields(intent,['id','name','archetype','tradition','signature','normals','specials','super','tune']);
   for(const k of ['id','name','archetype','tradition','super']){
     if((k==='id'||intent[k]!==undefined)&&(typeof intent[k]!=='string'||!intent[k].trim()))throw Error('Supply text for '+k);
@@ -97,18 +101,20 @@ function practiceSeat(intent){
       else if(typeof v!=='string'&&!(k==='specials'&&v===null))throw Error('Use move names.');
     }
   }
-  return solveSeat(intent);
+  return solveSeat(intent,rules);
 }
 
 export function rehearseExchange(play){
   fields(play,['versus','trials']);
-  fields(play.versus,['fighter','opponent']);
+  fields(play.versus,['fighter','opponent','format']);
   if(!Array.isArray(play.trials)||!play.trials.length||play.trials.length>12||JSON.stringify(play).length>20000)
     throw Error('Use 1–12 trials in at most 20000 characters.');
   const {fighter,opponent=sparringPartner}=play.versus;
-  const roster=[fighter,opponent], seats=roster.map(practiceSeat);
-  const trials=play.trials.map(t=>playExchange(seats.map(s=>s.fighter),t));
-  return {ok:true,saved:false,roster,cards:seats.map(s=>s.card),trials};
+  const format=play.versus.format===undefined?null:composeFight(play.versus.format);
+  const rules=format?.rules??{};
+  const roster=[fighter,opponent], seats=roster.map(intent=>practiceSeat(intent,rules));
+  const trials=play.trials.map(t=>playExchange(seats.map(s=>s.fighter),t,null,rules));
+  return {ok:true,saved:false,...(format?{format}:{}),roster,cards:seats.map(s=>s.card),trials};
 }
 
 // Attach a drill only after the arena has measured its characters and fixed its walls.

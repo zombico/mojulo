@@ -1,0 +1,52 @@
+{
+  "title": "The open flank",
+  "intent": "Slip through the open side or hit two foes at once and watch the survivors spread out.",
+  "attackers": 2,
+  "spacing": 1.25,
+  "tokenEvery": 0.7,
+  "leader": 1,
+  "plan": [
+    {
+      "pattern": "fan-out",
+      "radius": 2.45,
+      "arc": 2.6
+    },
+    {
+      "pattern": "fan-out",
+      "radius": 1.7,
+      "arc": 2.6,
+      "when": {
+        "t": 2.2
+      }
+    },
+    {
+      "pattern": "pincer",
+      "angle": 0.7,
+      "radius": 1.45,
+      "when": {
+        "t": 2.4
+      }
+    }
+  ],
+  "members": [
+    {
+      "motivation": "hunt",
+      "aggressiveness": "bold"
+    },
+    {
+      "motivation": "hunt",
+      "aggressiveness": "relentless"
+    },
+    {
+      "motivation": "hunt",
+      "aggressiveness": "wary"
+    }
+  ],
+  "respond": {
+    "on": "double",
+    "pattern": "encircle",
+    "radius": 2.4,
+    "close": 0.35,
+    "min": 1.45
+  }
+}

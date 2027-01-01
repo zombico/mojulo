@@ -1,21 +1,24 @@
 # 0101 · Running transfer tally
 
-**Eight passes, twenty inherited principles and one test of transfer.** Continue the numbering when another pass yields something that can be tested in a second game. The links lead to the design notes, fixtures and reproduction steps.
+Continue the numbering when another pass yields something that can be tested in a second game. The links lead to the design notes, fixtures and reproduction steps.
 
-## Merge order
+## Sources in 4.0 Prime
 
 | Pass | Where it lives | What travels |
 | --- | --- | --- |
 | [01 · Six rails](12-rails/README.md) | [2a53610b](https://github.com/zombico/mojulo/commit/2a53610b64442a2158527c4c2c1574dfb7a9ca33) · inherited by ×14 | Six briefs, transcripts, trials and checks of what a player must observe. Already in the shared base. |
-| [02 · Tabletop strategy](board-strategy/README.md) | [c7b21b2b](https://github.com/zombico/mojulo/commit/c7b21b2b215948e1477b70f0efa9ddbf0c590556) | Independent authoring, playable rules, player help and rehearsal via run_experiment_sweep. |
-| [03 · Game books](game-books/README.md) | [64129f26](https://github.com/zombico/mojulo/commit/64129f26846955436fd726e4c54575bbe33a1853) | publish_game_book, linked blocks, offline editions and reissue. Uses the boards from 02. |
-| [04 · Battle City](battle-city/README.md) | [33d5fa83](https://github.com/zombico/mojulo/commit/33d5fa83463f8c7e35f50bcc18d78af7c77c6c2e) | design_game rehearsal, verified track results, board retry and full-game recipes. Shares the example resolver with 03. |
-| [05 · Game interface](game-interface/README.md) | [4f9aceff](https://github.com/zombico/mojulo/commit/4f9aceff7181d9262cc21b74369ad2c3615bc642) | get_play_vocab game-interface, read-only interface rehearsal, three repaired sample sources and a bilingual race review on 04. |
-| [06 · Mojulo Fighter](fighter-01/README.md) | [fa42b73f](https://github.com/zombico/mojulo/commit/fa42b73f1b082b63b39d3cc94266d16a3dc63f22) | fighter-exchange, versus practice in run_experiment_sweep, restored move descriptions and two editions of three independently authored fighters. |
-| [07 · Fighter in the arena](fighter-02/README.md) | [6040f5ea](https://github.com/zombico/mojulo/commit/6040f5ea276578d4bc82a9976ce815a9627ea6fc) | withExchanges, measured character practice, visible arena limits and live CPU handoff. |
-| [08 · The Inheritance of Decisions](22b/README.md) | 0101-consolidated × 22B | game-decision, island input recordings, matched replays and read-only reviews. |
+| [02 · Tabletop strategy](board-strategy/README.md) | [e1d1ccc9](https://github.com/zombico/mojulo/commit/e1d1ccc99093623a5a33a1f1e82aee9ae400b6db) | Independent authoring, playable rules, player help and rehearsal via run_experiment_sweep. |
+| [03 · Game books](game-books/README.md) | [174b09ca](https://github.com/zombico/mojulo/commit/174b09ca55b4f46572b9b06d73f346f02910b67e) | publish_game_book, linked blocks, offline editions and reissue. Uses the boards from 02. |
+| [04 · Battle City](battle-city/README.md) | [b2dab677](https://github.com/zombico/mojulo/commit/b2dab67789ba656fead037760eb0c8e99bc42328) | design_game rehearsal, verified track results, board retry and full-game recipes. Shares the example resolver with 03. |
+| [05 · Game interface](game-interface/README.md) | [e5c3c054](https://github.com/zombico/mojulo/commit/e5c3c054dc112c572a5b5d03a512c189f921f5ca) | get_play_vocab game-interface, read-only interface rehearsal, three repaired sample sources and a bilingual race review on 04. |
+| [06 · Mojulo Fighter](fighter-01/README.md) | [ea01bfe5](https://github.com/zombico/mojulo/commit/ea01bfe5f68213bf1765d1bfc367dd2542e51c9d) | fighter-exchange, versus practice in run_experiment_sweep, restored move descriptions and two editions of three independently authored fighters. |
+| [07 · Fighter in the arena](fighter-02/README.md) | [8ef82937](https://github.com/zombico/mojulo/commit/8ef82937e4c94ac51a6f0dd8504b984a35c7cc57) | withExchanges, measured character practice, visible arena limits and live CPU handoff. |
+| [08 · Fighting formats](fighter-03/README.md) | [ef4c23fb](https://github.com/zombico/mojulo/commit/ef4c23fbbeabc9900f29d42b3ec4bb4cd0c1cc41) | composeFight, withFightFormats, round scoring, visible boundaries, save and reopen, CLI and MCP rehearsal. |
+| [09 · B01 Street contact](brawl-01/README.md) | [477f85de](https://github.com/zombico/mojulo/commit/477f85de6df2b2b75756b209a67490c514882f6e) | withStreetContacts, three independent controllers, cross-fighter recordings, revised plans and live handoff at contact. |
+| [10 · B02 Street intelligence](brawl-02/README.md) | [86094a0e](https://github.com/zombico/mojulo/commit/86094a0ed0bb1f78ab0f73984471337c9de93eb4) | withStreetGroups, Mind Gem roles and Group formations on the B01 street. Three independent crowds, six player strategies and six modes. |
+| [11 · The Inheritance of Decisions](22b/README.md) | Prime · ×22B | game-decision, island input recordings, matched replays and read-only reviews. |
 
-Passes 02–07 were integrated together from 3407c2df through 6040f5ea on **0101-tabletop-strategy**. The destination at dd8b4c72 also carries local work through ×22. The shared guide, intention routing, creator and experiment sweep keep both lines. The hashes above identify the source lineage used for this transfer.
+Prime inherits the tabletop branch through Fighter 02 alongside the ×23 course work. Fighter 03 and both street studies follow as a separate merge. The numbers group related experiments.
 
 ## Principles to carry forward
 
@@ -39,11 +42,19 @@ Passes 02–07 were integrated together from 3407c2df through 6040f5ea on **0101
 18. **Measure again when the body changes.** Character reach and the distance between planted legs can change an opening even with identical pad inputs. Recheck the actual roster and lane.
 19. **Keep the old starting mark.** Show the player both spacings. At 800 mm Darya’s rush succeeds anywhere. At 1300 mm the wall matters. The new miss costs less than the old punishment.
 20. **Let practice use the game camera.** Make the arena edge visible. Verify recorded choices in the same stage the player can enter, then hand control back for a fresh round.
-
-21. **Give the next author the inputs as well as the outcome.** Carry a comparison across tools. Replay the same approach before changing the steering or timing. If the position cannot be reached, report where the evidence stops. A new approach answers a different question.
+21. **Give victory its own rule.** The same aerial dash can extend an attack or save a fighter outside the ring. Let the scoring rule supply the visible boundary.
+22. **Replay identical inputs under different rules.** The same light wins First touch, opens a chain in Sky rush and leaves Clinch undecided. Keep the cast and starting gap fixed.
+23. **Count how a match ended.** Of 54 ring matches, 43 ended at the line and 11 by knockout. A completed match alone cannot show whether the new objective mattered.
+24. **Carry the decision and its buttons separately.** Test the exact recording, let the same plan react to the new body, then allow revision. Two Serein revisions cleared after both earlier tests failed.
+25. **Keep every target of a blow.** Record who was reached, when and where. Vesper’s kick catches two opponents on frame 459 for different damage. Mark both contacts in the playable view.
+26. **Hand back the fight at the decision.** Preserve the crowd, movement, recovery and buffered input at the selected frame. Give the player room to see the exchange without moving its physical boundaries.
+27. **Decide who may approach separately from who can land a hit.** Group chooses positions and eligibility. The street checks readiness, distance, attack claims and recovery. Keep a committed move when eligibility rotates.
+28. **Remove one response and replay the decision.** Against Ash, Oak's Darya lost 79 HP after the pincer and none without it. Against Oak, Elm's Vesper only cleared with the response enabled. An enemy adjustment can give the player an opening.
+29. **Keep the individual matchups behind the total.** Changing everyone to the same temperament moved the count from 13 clears to 12. Five matchups changed outcomes. A single count hides the reversals.
+30. **Give the next author the inputs as well as the outcome.** Carry a comparison across tools. Replay the same approach before changing the steering or timing. If the position cannot be reached, report where the evidence stops. A new approach answers a different question.
 
 ## Evidence boundary
 
-Passes 01, 02 and 06 ran independent author trials. Pass 06 used a local author desk, native replays and isolated read-only transport checks. 03–05 used scripted checks with the installed CLI, packed MCP and browser. 07 replayed 22 lines in the 3D World channel and checked the keyboard handoff. No balance study, player study or general claim about every sport follows from these samples.
+Passes 01, 02, 06, 09 and 10 ran independent author trials. Pass 06 used a local author desk, native replays and isolated read-only transport checks. 03–05 used scripted checks with the installed CLI, packed MCP and browser. 07 replayed 22 lines in the 3D World channel and checked the keyboard handoff. 08 checked 108 formats in both seat orders, replayed all 216 matches and reopened a mixed format in the arena. 09 used 18 isolated move comparisons and 27 street recordings. Authors used state observations, then reviewed the 3D presentation before revising. 10 reused those controllers and gave each author a draft and six revisions on the enemy side. All 108 selectable browser results matched the native simulation. No balance study, player study or general claim about every sport follows from these samples.
 
-Pass 08 uses scripted visits on two copies of one save. It tests transfer between interfaces and revisions. It adds no independent author or player trial.
+Pass 11 uses scripted visits on two copies of one save. It tests transfer between interfaces and revisions. It adds no independent author or player trial.

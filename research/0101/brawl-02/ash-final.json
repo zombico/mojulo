@@ -1,0 +1,36 @@
+{
+  "title": "Closing triangle",
+  "intent": "Rush the nearest foe or slip through the narrowing triangle before the survivors close in from both sides.",
+  "attackers": 1,
+  "spacing": 1.2,
+  "tokenEvery": 0.4,
+  "leader": 1,
+  "plan": [
+    {
+      "pattern": "encircle",
+      "radius": 2.35,
+      "close": 0.55,
+      "min": 1.05
+    }
+  ],
+  "members": [
+    {
+      "motivation": "hunt",
+      "aggressiveness": "bold"
+    },
+    {
+      "motivation": "hunt",
+      "aggressiveness": "relentless"
+    },
+    {
+      "motivation": "hunt",
+      "aggressiveness": "opportunist"
+    }
+  ],
+  "respond": {
+    "on": "down",
+    "pattern": "pincer",
+    "radius": 1.15,
+    "angle": 1.48
+  }
+}

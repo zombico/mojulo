@@ -156,7 +156,7 @@ function build() {
   const range = RANGE ? { range: { guns: [RANGE.guns[g], ...RANGE.guns.filter((_, k) => k !== g)], grenades: RANGE.grenades, ...(RANGE.waves && SET.waves ? { waves: RANGE.waves, loop: RANGE.loop } : {}) } } : {};
   // (the brawler yard's own waves while the settings' Waves is on)
   const melee = !RANGE && BY.waves && SET.waves ? { waves: BY.waves, loop: BY.loop } : {};
-  SPARE = spareSeats();
+  SPARE = BY.contacts ? [] : spareSeats();
   const who = seatsOf().map((i, k) => ({ recipe: BY.roster[i].recipe, style: BY.roster[i].style, ...(STREET && BY.roster[i].power ? { power: BY.roster[i].power } : {}), ...(k >= picks.length ? { away: true } : {}) }));
   if (STREET) {
     // (how hard the street fights, by the game's turn: the tier's crowd rules over the street's, its bosses' minds)
@@ -167,6 +167,7 @@ function build() {
     const gunner = GUNPLAY ? { gunner: { guns: gk > 0 ? [GUNPLAY.guns[gk], ...GUNPLAY.guns.filter((_, k) => k !== gk)] : GUNPLAY.guns, grenades: GUNPLAY.grenades } } : {};
     tally = { fired: 0, landed: 0 };
     room = streetOf({ belt: BELT, players: who, waves, ...gunner, ...(STREET.lives ? { lives: STREET.lives } : {}), ...(STREET.tune ? { tune: STREET.tune } : {}), ...(BY.things.length ? { things: BY.things } : {}), ...(tier && Object.keys(tier.crowd).length ? { crowd: tier.crowd } : {}) });
+    if (BY.contacts) markOpening(room, BY.contacts.marks);
     readers = picks.map(() => (GUNPLAY ? newGunReader() : newReader()));
     hp0 = room.s.bodies.map((b) => b.hp);
     over = null; seenClear = 0; bossSaid = false; hudTarget = null; hudCombo = null; goUntil = -1; grTop = [];
@@ -180,7 +181,7 @@ function build() {
   // (or, where its waves say who each body is, that body: a game's own cast, STREET.castAt in the crowd's order)
   const castOf = (i) => { const at = STREET && STREET.castAt ? STREET.castAt[i - picks.length - SPARE.length] : null; if (Number.isInteger(at)) return BY.roster[at]; const C = STREET && STREET.cast, t = C && room.mind.type[i], L = C ? (C[t] ?? C['*']) : null; return L && L.length ? BY.roster[L[i % L.length]] : null; };
   const SEATED = seatsOf();
-  const entryOf = (i) => (i < SEATED.length ? BY.roster[SEATED[i]] : STREET ? castOf(i) : Number.isInteger(dummies[i - picks.length]?.roster) ? BY.roster[dummies[i - picks.length].roster] : null);
+  const entryOf = (i) => BY.contacts && i >= SEATED.length && BY.contacts.skins ? BY.contacts.skins[i - SEATED.length] : (i < SEATED.length ? BY.roster[SEATED[i]] : STREET ? castOf(i) : Number.isInteger(dummies[i - picks.length]?.roster) ? BY.roster[dummies[i - picks.length].roster] : null);
   bodies = room.s.bodies.map((b, i) => {
     const E = entryOf(i), skin = skinOf(E && E.character), player = i < SEATED.length;
     const B = skin ? (skin.pack.played ? makePlayed(skin) : makeCharacter(skin)) : makeBody(E ? E.color : '#9a8f86', room.ctx.fighters[b.fi], false);
@@ -471,7 +472,7 @@ function drawnOf(B, p, F) {
   const pose = brawlPoseOf(p, F, t + p.id * 40, { ...room.s.rules, pick: BRAWL_RULES.pick, kneeFrames: BRAWL_RULES.kneeFrames }), J = rigJoints(F.body, pose);
   const key = p.mv ? `mv:${p.mv}` : `st:${p.st}`;
   const d = B.drawn;
-  if (!d) { B.drawn = { key, from: J, k: 1, pose, J }; return B.drawn; }
+  if (!d || BY.contacts) { B.drawn = { key, from: J, k: 1, pose, J }; return B.drawn; }
   if (key !== d.key) { d.from = d.J; d.k = 0; d.key = key; }
   d.k = Math.min(1, d.k + 1 / (p.mv ? 2 : 4));
   const e = d.k * d.k * (3 - 2 * d.k);
@@ -998,6 +999,7 @@ const UI = (() => {
   // (inside the scene's frame, so the HUD's corners are the street's, never the page's margin)
   const el = document.createElement('div');
   (document.getElementById('wrap') || document.body).appendChild(el);
+  if (BY.contacts) el.hidden = true;
   const setPath = (path, to) => { const k = path.split('.'), last = k.pop(); k.reduce((o, x) => o[x], state)[last] = to; };
   const rt = manaUi.runtime(BY.yard.spec, {
     read: (p) => manaUi.readPath(state, p),
@@ -1037,8 +1039,15 @@ function menuEdges(b) {
 const vP = new THREE.Vector3();
 const project = (x, z, y) => { YARD.localToWorld(vP.set(x / 1000, z / 1000, y / 1000)).project(camera); return [(vP.x + 1) / 2, (1 - vP.y) / 2]; };
 function frameCamera() {
-  const C = beltCamera(BELT, CINE && CINE.state.cam !== null ? Math.max(viewHalf(BELT), Math.min(BELT.length - viewHalf(BELT), CINE.state.cam)) : room.s.cam / 1000);
-  const aspect = (innerWidth || 16) / (innerHeight || 9);
+  let centre = room.s.cam / 1000;
+  if (BY.contacts) {
+    // Give a flanking group room at either edge. The simulation keeps its original walls.
+    const xs = room.s.bodies.filter(p => !p.gone).map(p => p.x / 1000);
+    const bias = (Math.min(...xs) + Math.max(...xs)) / 2 - centre;
+    centre += Math.max(-1.8, Math.min(1.8, bias * 0.75));
+  }
+  const C = beltCamera(BELT, CINE && CINE.state.cam !== null ? Math.max(viewHalf(BELT), Math.min(BELT.length - viewHalf(BELT), CINE.state.cam)) : centre);
+  const aspect = BY.contacts ? wrap.clientWidth / wrap.clientHeight : (innerWidth || 16) / (innerHeight || 9);
   const v = (2 * Math.atan(Math.tan((C.horizontalFov * Math.PI) / 360) / aspect) * 180) / Math.PI;
   if (Math.abs(camera.fov - v) > 0.01) { camera.fov = v; camera.updateProjectionMatrix(); }
   camera.position.set(...C.cameraPosition);
@@ -1130,6 +1139,7 @@ function draw() {
   stepStreaks();
   stepFlashes();
   IMPACT.el.style.display = IMPACT.left > 0 ? 'block' : 'none';
+  if (BY.contacts) return;
   if (STREET) { streetScreen(); return; }
   const read = yardRead(room, 0);
   Object.assign(UI.state.brawl.practice, yardHud(read, room.ctx.fighters[room.s.bodies[0].fi], project, runs.map((x) => ({ text: x.text }))));
@@ -1197,7 +1207,9 @@ if (HOSTED) {
 build();
 // the page calls this from its frame step with its clock in MILLISECONDS; the yard steps at 60 a second
 let yardAcc = 0, yardLast = null;
+let stepContacts = null;
 function stepBrawlYard(ms) {
+  if (stepContacts) return stepContacts(ms);
   const s = ms / 1000;
   if (yardLast === null) yardLast = s;
   yardAcc += Math.min(0.1, Math.max(0, s - yardLast));

@@ -37,6 +37,7 @@ import { MSG_READY, MSG_INIT, MSG_OUTCOME, MSG_SCENE_END, MSG_SHOWN, CONTRACT_VE
 
 // the level wire a street hosted in a game's shell speaks (the shell's own handshake: ready → init → outcome)
 export const STREET_WIRE = Object.freeze({ ready: MSG_READY, init: MSG_INIT, outcome: MSG_OUTCOME, sceneEnd: MSG_SCENE_END, shown: MSG_SHOWN, version: CONTRACT_VERSION });
+import { buildGroup } from '../worlds/controllable/group.js';
 import { readWaves } from './brawl-crowd.js';
 import { powerLook } from './brawl-power-look.js';
 import { tuningOf, roomTune } from './brawl-tunings.js';
@@ -67,12 +68,15 @@ const __BR_BIND = __BR_CTL.resolve(${json(CONTROL_SCHEMES.brawl)}, __BR_DEV);
 const __BR_SEATK = (${buildSeatsKernel.toString()})();
 `;
 
-export function brawlPageSource() {
+export function brawlPageSource(contacts = false, groups = false) {
   const fight = BRAWL_VERSUS_MODULES.map((f) => `// ── ${f} ──\n${versusSource(f)}`).join('\n');
   const brawl = BRAWL_PAGE_MODULES.map(brawlSource).join('\n');
   // (the client in a scope of its own too: only its frame step reaches the block)
   const client = readFileSync(join(SRC, 'brawl-yard.client.js'), 'utf8').replace(/^import[^\n]*\n/gm, '').replace(/^export /gm, '');
-  return `${fight}\n${brawlControls()}${brawl}\n// ── brawl-yard.client.js ──\nconst stepBrawlYard = (() => {\n${client}\nreturn stepBrawlYard;\n})();`;
+  const extra = (contacts ? brawlSource('brawl-contact.js') : '') +
+    (groups ? '\n' + buildGroup.toString() + '\n' + brawlSource('brawl-group.js') : '');
+  const desk = contacts ? readFileSync(join(SRC, 'brawl-contact.client.js'), 'utf8') : '';
+  return `${fight}\n${brawlControls()}${brawl}${extra}\n// ── brawl-yard.client.js ──\nconst stepBrawlYard = (() => {\n${client}\n${desk}\nreturn stepBrawlYard;\n})();`;
 }
 
 /** The yard's fighters: one of each archetype the brawl has a style for (a fight's charge archetype has none: its

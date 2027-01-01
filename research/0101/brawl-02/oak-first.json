@@ -1,0 +1,19 @@
+{
+  "title": "The second wave",
+  "intent": "Let the knife and charger threaten opposite sides before the heavy steps in from another lane.",
+  "attackers": 2,
+  "spacing": 1.15,
+  "tokenEvery": 0.65,
+  "leader": 2,
+  "plan": [
+    {"pattern":"hold"},
+    {"pattern":"fan-out","radius":2.15,"arc":2.1,"when":{"t":0.75}},
+    {"pattern":"encircle","radius":2.3,"close":0.65,"min":1.15,"when":{"t":1.4}}
+  ],
+  "members": [
+    {"motivation":"hunt","aggressiveness":"bold"},
+    {"motivation":"hunt","aggressiveness":"opportunist"},
+    {"motivation":"hunt","aggressiveness":"bold"}
+  ],
+  "respond": {"on":"down","pattern":"encircle","radius":2.15,"close":0.7,"min":1.1}
+}

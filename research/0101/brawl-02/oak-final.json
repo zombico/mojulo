@@ -1,0 +1,50 @@
+{
+  "title": "The second wave",
+  "intent": "Choose which flank to clear first, then watch for the heavy as the survivors circle you.",
+  "attackers": 2,
+  "spacing": 1.15,
+  "tokenEvery": 0.65,
+  "leader": 2,
+  "plan": [
+    {
+      "pattern": "hold"
+    },
+    {
+      "pattern": "fan-out",
+      "radius": 2.15,
+      "arc": 2.1,
+      "when": {
+        "t": 0.7
+      }
+    },
+    {
+      "pattern": "close",
+      "radius": 1.4,
+      "min": 1.2,
+      "when": {
+        "t": 1.4
+      }
+    }
+  ],
+  "members": [
+    {
+      "motivation": "hunt",
+      "aggressiveness": "bold"
+    },
+    {
+      "motivation": "hunt",
+      "aggressiveness": "opportunist"
+    },
+    {
+      "motivation": "hunt",
+      "aggressiveness": "bold"
+    }
+  ],
+  "respond": {
+    "on": "down",
+    "pattern": "encircle",
+    "radius": 2.05,
+    "close": 0.6,
+    "min": 1.3
+  }
+}
