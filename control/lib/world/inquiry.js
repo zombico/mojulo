@@ -3,8 +3,11 @@ import { monthlyReview } from './monthly-review.js';
 
 const guide = {
   example: { inquiry: { study: 'monthly' } },
-  study: 'Use the synthetic example or supply {metric,unit,reported,inputs,model,actions}. Each inputs entry and reported is [before,after,source]. Inputs become fixed variables in the concept model. Use a numeric output as metric and 1–10000 steps. Actions are named overrides of model.initial controls.',
-  views: 'Set inquiry.view to summary (default), causes (optional input), actions, test (input + action), evidence (optional input), or source (full example). Start with summary. Keep explanations and remedies separate until test. Reuse local JSON via --json @file.',
+  study: 'Supply inquiry.study as {metric,unit,reported,inputs,model,actions}. Use [before,after,source] for reported and each fixed input. Choose a numeric model output and 1–10000 steps. Optional actions override model.initial controls.',
+  views: 'Start with summary (default). For inquiry.view choose evidence or causes (optional input), actions, test (input + action), or source (synthetic example only).',
+  review: 'Match units and periods. Report unexplained gaps. Sensitivity cannot establish cause. Compare actions with doing nothing. Use test if a decision hinges on one input.',
+  output: 'A direct answer can be complete. Use checked values for a requested spreadsheet, report, dashboard or simulation. Graphics are optional.',
+  replay: 'Keep dated inputs, rules and assumptions locally. Rerun via --json @file. On refresh, preserve earlier results and recheck figures, labels and conclusions.',
 };
 
 function fields(value, allowed, max = 32) {

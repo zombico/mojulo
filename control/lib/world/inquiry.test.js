@@ -5,6 +5,20 @@ const sample = (view, options) => inquire({ study: 'monthly', view, ...options }
 const source = () => sample('source').study;
 
 describe('selective concept inquiry', () => {
+  it('keeps analyst guidance in explicit help and out of every result', () => {
+    const help = inquire({});
+    expect(JSON.stringify(help).length).toBeLessThan(1000);
+    expect(help.review).toContain('Sensitivity cannot establish cause');
+    expect(help.output).toContain('Graphics are optional');
+    expect(help.replay).toContain('preserve earlier results');
+    for (const result of [
+      inquire(help.example.inquiry), sample('evidence'), sample('causes'), sample('actions'),
+      sample('test', { input: 'minutes', action: 'streamline' }), sample('source'),
+    ]) {
+      for (const key of ['review', 'output', 'replay']) expect(result).not.toHaveProperty(key);
+    }
+  });
+
   it('reconciles synthetic reports and returns only the requested evidence', () => {
     const summary = sample();
     expect(summary).toMatchObject({ synthetic: true, change: -2000, reportedMinusModel: [0, 0] });

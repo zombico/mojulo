@@ -50,4 +50,4 @@ Pass `model` alone. This is a deterministic discrete-time model. Specify a numer
 
 For an existing resident, action history or persistent game, use the `world` path and inspect the save. For a requested visualization, use the verified trace as the data source and check the view separately. State the assumptions behind any prediction.
 
-For a two-period comparison, [ask one question about the reports](SIMULATION-INQUIRY.md). Keep the study local and return just the requested result.
+For recurring reports, [start with the decision](SIMULATION-INQUIRY.md). Choose the form that serves the reader. A direct answer may suffice. Open the guidance on spreadsheets, reports, dashboards and replay only when needed.
