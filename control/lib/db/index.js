@@ -342,6 +342,25 @@ function init(db) {
     );
     CREATE INDEX IF NOT EXISTS idx_sketches_created_at ON sketches(created_at DESC);
 
+    -- Reviewed concept projections live beside the sketches they can update.
+    -- Keep the original and current model inputs. Deleting a sketch breaks
+    -- its link permanently, even if a later sketch reuses the same ref.
+    CREATE TABLE IF NOT EXISTS concept_projections (
+      id TEXT PRIMARY KEY,
+      revision INTEGER NOT NULL,
+      original_json TEXT NOT NULL,
+      source_json TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS concept_targets (
+      projection TEXT NOT NULL REFERENCES concept_projections(id) ON DELETE CASCADE,
+      original_ref TEXT NOT NULL,
+      recipe_ref TEXT REFERENCES sketches(ref) ON DELETE SET NULL,
+      binding_json TEXT NOT NULL,
+      linked INTEGER NOT NULL CHECK(linked IN (0,1)),
+      PRIMARY KEY(projection, original_ref)
+    );
+    CREATE UNIQUE INDEX IF NOT EXISTS idx_concept_owner ON concept_targets(recipe_ref) WHERE linked = 1;
+
     -- Optional folder grouping for sketches. NULL folder_ref on a sketch row =
     -- root; a non-null folder_ref points at a sketch_folders.ref. Folders are
     -- a flat list (no nesting) — the surface is a scratch space, not a

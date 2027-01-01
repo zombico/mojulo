@@ -3,7 +3,11 @@ import {templateNames,actionNames,actionFields} from '../../world/catalogue.mjs'
 import { currentSpaceId } from '../../roles/scope.js'
 import { invoke } from '../../prime-world/bridge.mjs'
 
+const projections = {
+  projection:['id','recipeRef'],previewProjection:['id','change'],applyProjection:['id','change','revision','digest'],
+}
 const fields = {
+  ...projections,
   study:['id','frame'],previewStudy:['ref','region','change'],adoptStudy:['ref','region','change','tick','revision','digest'],
   faculties:['id','frame','digest'],witness:['ref','recipeRef','digest'],
   previewRefresh:['ref','recipeRef'],refresh:['ref','recipeRef','tick','revision','digest','compact'],
@@ -46,10 +50,10 @@ export async function primeWorldHandler(input, context={}) {
     throw Error('Prime World is restricted to the local operator.')
   if (Number(process.versions.node.split('.')[0]) < 24) throw Error('Prime World requires Node 24 or later.')
   if (!record(input) || typeof input.op !== 'string' || !Object.hasOwn(fields,input.op))
-    throw Error('Choose list, study, previewStudy, adoptStudy, faculties, witness, create, inherit, previewRefresh, refresh, inspect, guide, guideStep, perspective, preview, previewRecipe, bindRecipe, object, reviseObject, character, performance, edit or act.')
+    throw Error('Choose projection, previewProjection, applyProjection, list, study, previewStudy, adoptStudy, faculties, witness, create, inherit, previewRefresh, refresh, inspect, guide, guideStep, perspective, preview, previewRecipe, bindRecipe, object, reviseObject, character, performance, edit or act.')
   const {op,ref,template,definition,tick,revision,action}=input
   if (Object.keys(input).some(key=>key!=='op' && !fields[op].includes(key))) throw Error('Unexpected field for '+op)
-  if (op!=='list' && op!=='faculties' && op!=='study' && (typeof ref!=='string' || !/^[a-z][a-z0-9-]{0,39}$/.test(ref)))
+  if (!Object.hasOwn(projections,op) && op!=='list' && op!=='faculties' && op!=='study' && (typeof ref!=='string' || !/^[a-z][a-z0-9-]{0,39}$/.test(ref)))
     throw Error('Use a lowercase save name starting with a letter, up to 40 letters, digits or hyphens.')
   if (template!==undefined && (!templateNames.includes(template)||definition!==undefined))
     throw Error('Choose one template or a definition.')
@@ -68,6 +72,10 @@ export async function primeWorldHandler(input, context={}) {
     throw Error('Inspect first and supply tick and revision.')
   const raw=JSON.stringify(input)
   if (Buffer.byteLength(raw)>65536) throw Error('Prime World input exceeds 64 KiB.')
+  if(Object.hasOwn(projections,op)){
+    const {projectConcept}=await import('../../prime-world/projection.mjs')
+    return {...projectConcept(input),_structured:true}
+  }
   if(op==='study'){
     const {study}=await import('../../prime-world/study.mjs')
     return {...await study(input),_structured:true}
@@ -101,6 +109,7 @@ export async function primeWorldHandler(input, context={}) {
     return {refs:result.refs,runtime:{...runtime,operations:Object.keys(fields)},
       guide:{
         fields,actionFields,
+        projection:'Local concept paint. Use projection without id for the index and contract. Preview before applying a reviewed change. Reopen and export each view separately.',
         study:'Study the bundled book, cookbook or a sketch without editing. Read forward_context path study for the previewStudy and adoptStudy contract.',
         faculties:'Read the installed inventory. Use id for one tool, frame for the next offset and digest to check its stamp.',
         witness:'After editing one active pickup use witness with ref and recipeRef before refresh. It compares landings and pixels on copies. Use the returned digest, tick and revision for refresh with compact:true. Compare proposedState to stateDigest.',

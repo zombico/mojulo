@@ -1,0 +1,162 @@
+{
+  "cliThenMCP": [
+    {
+      "calls": [
+        "create_sketch",
+        "create_sketch",
+        "previewProjection",
+        "applyProjection",
+        "export_model",
+        "export_model"
+      ],
+      "revision": 1,
+      "observed": {
+        "at": 10,
+        "name": "ren",
+        "value": false,
+        "reads": {
+          "ren": [
+            "age",
+            "span",
+            "ren"
+          ],
+          "age": [
+            "age",
+            "span"
+          ],
+          "span": []
+        }
+      },
+      "paintWrites": 2,
+      "frames": {
+        "snapshot": {
+          "who": "Bea",
+          "rgb": "f27f2b4e1982d26d8df2cf265ec8462bca9fc8249c3d8c3bd0bd54bd8125325b"
+        },
+        "linked": {
+          "who": "Bea",
+          "rgb": "f27f2b4e1982d26d8df2cf265ec8462bca9fc8249c3d8c3bd0bd54bd8125325b"
+        }
+      }
+    },
+    {
+      "calls": [
+        "projection",
+        "previewProjection",
+        "applyProjection",
+        "projection",
+        "export_model",
+        "export_model"
+      ],
+      "revision": 2,
+      "observed": {
+        "at": 10,
+        "name": "ren",
+        "value": true,
+        "reads": {
+          "ren": [
+            "age",
+            "span",
+            "ren"
+          ],
+          "age": [
+            "age",
+            "span"
+          ],
+          "span": []
+        }
+      },
+      "paintWrites": 1,
+      "frames": {
+        "snapshot": {
+          "who": "Bea",
+          "rgb": "f27f2b4e1982d26d8df2cf265ec8462bca9fc8249c3d8c3bd0bd54bd8125325b"
+        },
+        "linked": {
+          "who": "Ren",
+          "rgb": "bb8377457f5d81d3d57fae08b6fcbacc8bbf49475d8292723f6c52a22ce8db27"
+        }
+      }
+    }
+  ],
+  "mcpThenCLI": [
+    {
+      "calls": [
+        "create_sketch",
+        "create_sketch",
+        "previewProjection",
+        "applyProjection",
+        "export_model",
+        "export_model"
+      ],
+      "revision": 1,
+      "observed": {
+        "at": 10,
+        "name": "ren",
+        "value": false,
+        "reads": {
+          "ren": [
+            "age",
+            "span",
+            "ren"
+          ],
+          "age": [
+            "age",
+            "span"
+          ],
+          "span": []
+        }
+      },
+      "paintWrites": 2,
+      "frames": {
+        "snapshot": {
+          "who": "Bea",
+          "rgb": "f27f2b4e1982d26d8df2cf265ec8462bca9fc8249c3d8c3bd0bd54bd8125325b"
+        },
+        "linked": {
+          "who": "Bea",
+          "rgb": "f27f2b4e1982d26d8df2cf265ec8462bca9fc8249c3d8c3bd0bd54bd8125325b"
+        }
+      }
+    },
+    {
+      "calls": [
+        "projection",
+        "previewProjection",
+        "applyProjection",
+        "projection",
+        "export_model",
+        "export_model"
+      ],
+      "revision": 2,
+      "observed": {
+        "at": 10,
+        "name": "ren",
+        "value": true,
+        "reads": {
+          "ren": [
+            "age",
+            "span",
+            "ren"
+          ],
+          "age": [
+            "age",
+            "span"
+          ],
+          "span": []
+        }
+      },
+      "paintWrites": 1,
+      "frames": {
+        "snapshot": {
+          "who": "Bea",
+          "rgb": "f27f2b4e1982d26d8df2cf265ec8462bca9fc8249c3d8c3bd0bd54bd8125325b"
+        },
+        "linked": {
+          "who": "Ren",
+          "rgb": "bb8377457f5d81d3d57fae08b6fcbacc8bbf49475d8292723f6c52a22ce8db27"
+        }
+      }
+    }
+  ]
+}

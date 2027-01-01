@@ -82,3 +82,39 @@ Keep the returned `resume` object. Send `{"resume": …}` alone with that object
 - The sender runs the full original horizon to check for errors before handing on the selected slice. Keep the original model for a different question, a change that applies from the start, or an audit of earlier events. A handoff is editable data. Shape checks cannot establish the origin or correctness of a claim. No named save is created.
 
 See [The World Before Form](../../research/0101/03/README.md) for a comparison with a resident's clock.
+
+## Keep a picture fixed or let it follow a model
+
+A pure run remains stateless. For an explicitly requested local relationship, the operator can use `prime_world` with `{"op":"projection"}` for the contract and index, `{"op":"projection","id":"quay-watch"}` to reopen a rule, or `{"op":"projection","recipeRef":"sk_example"}` to find its sources. Use `pack_game` on packed MCP. These operations need Node 24 and the same local studio database. They use a projection id and revision, separate from the resident save and its clock.
+
+Start with one to eight different existing greybox sketches. Each target selects one already painted block by **one-based** number. Decide explicitly which sketches should follow future changes. For example, this preview reads a flag at step two, where all rules read the prior state. Replace both sketch refs and block numbers with those of the intended panels.
+
+```json
+{
+  "op":"previewProjection",
+  "id":"queue-light",
+  "change":{
+    "source":{
+      "model":{
+        "initial":{"jobs":2,"empty":false},
+        "next":{"jobs":["max",0,["-","jobs",1]],"empty":["<=","jobs",1]},
+        "steps":4
+      },
+      "at":2,"observe":["empty"],"stepUnit":"one service interval",
+      "units":{"jobs":"orders"},"assumptions":["One order completes per interval. No arrivals."]
+    },
+    "targets":[
+      {"recipeRef":"sk_still","block":2,"mode":"snapshot","whenTrue":"#1555ff","whenFalse":"#f33532"},
+      {"recipeRef":"sk_live","block":2,"mode":"linked","whenTrue":"#1555ff","whenFalse":"#f33532"}
+    ]
+  }
+}
+```
+
+Check the step, meaning, before and after colours and targeted sketch refs. For an authorized commit, preserve the same `id` and `change`, set `op` to `applyProjection` and supply the preview's `revision` and `digest`. Reopen and verify each requested view with `export_model` using `observe:true`.
+
+For three initial orders preview `{"op":"previewProjection","id":"queue-light","change":{"basis":"fromStart","initial":{"jobs":3}}}`. This reinterprets the initial conditions from step zero. Only the linked sketch is eligible for repainting. A fresh preview is required after a competing change. A manually changed panel stops automatic replacement. To leave all linked panels as they are and end their links, preview and review `change:{"detach":true}` through the same process.
+
+A reverse lookup reports the current source revision and the revision and boolean at which each binding was last evaluated. Inspect the projection for target status. The original and current inputs survive locally. The system keeps no complete intermediate history. A standalone HTML export contains the resulting view. It cannot refresh itself from the studio database.
+
+See [The Continuity of Knowledge](../../research/0101/05/README.md) for recorded handoffs.
