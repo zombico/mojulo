@@ -1,0 +1,19 @@
+{
+  "title": "The open flank",
+  "intent": "Leave one side open so the player can escape the arc or stay inside to line up a double hit.",
+  "attackers": 2,
+  "spacing": 1.25,
+  "tokenEvery": 0.7,
+  "leader": 1,
+  "plan": [
+    {"pattern": "fan-out", "radius": 2.45, "arc": 2.6},
+    {"pattern": "fan-out", "radius": 1.7, "arc": 2.6, "when": {"t": 2.2}},
+    {"pattern": "pincer", "angle": 0.95, "radius": 1.85, "when": {"t": 2.4}}
+  ],
+  "members": [
+    {"motivation": "hunt", "aggressiveness": "bold"},
+    {"motivation": "hunt", "aggressiveness": "relentless"},
+    {"motivation": "hunt", "aggressiveness": "wary"}
+  ],
+  "respond": {"on": "double", "pattern": "encircle", "radius": 2.4, "close": 0.35, "min": 1.45}
+}

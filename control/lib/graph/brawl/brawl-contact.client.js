@@ -1,6 +1,6 @@
 // Runs inside the regular yard. Only the player's buttons travel with the recording.
 if (BY.contacts) {
-  const { marks, frames, studies, title } = BY.contacts;
+  const { marks, frames, studies, title, challengers } = BY.contacts;
   const root=document.createElement('main');
   root.id='contact';
   root.innerHTML=`<style>
@@ -74,7 +74,23 @@ if (BY.contacts) {
   $('h1').textContent=title || document.title;
   const select=$('select'), scrub=$('input'), modes=[...root.querySelectorAll('[data-mode]')];
   scrub.max=frames;
-  BY.roster.forEach(r=>select.add(new Option(r.name)));
+  let choice=0;
+  const orders=document.createElement('div');
+  if(challengers){
+    $('header small').textContent='02  /  The Inheritance of Intelligence';
+    $('aside small').textContent='Player strategy';
+    select.setAttribute('aria-label','Player strategy');
+    ['Revised crowd','B01 crowd','B01 inputs','First draft'].forEach((label,i)=>modes[i].textContent=label);
+    for(const [id,label] of [['off','No response'],['same','Uniform minds']]){
+      const button=document.createElement('button');
+      button.textContent=label;button.dataset.mode=id;
+      $('.modes').append(button);modes.push(button);
+    }
+    orders.style.cssText='position:absolute;left:10px;top:10px;background:#121316ea;padding:7px 10px;color:#ffd652;font:bold 12px/1.5 monospace;pointer-events:none;white-space:pre-line';
+    wrap.append(orders);
+    Object.defineProperty(window.__mojBrawl,'replayHash',{get:()=>brawlHash(room.s)});
+  }
+  (challengers||BY.roster).forEach(r=>select.add(new Option(r.label||r.name)));
   const colors=['#ffd652','#4ad7bd','#ed984d','#cd8dff'];
   const names=['',...BY.street.waves[0].crowd.flatMap(c=>Array(c.n).fill(cap(c.type)))];
   const bars=names.map((name,i)=>{
@@ -93,7 +109,7 @@ if (BY.contacts) {
     const b=document.createElement('button'), name=document.createElement('b');
     name.textContent=s.name || String(i+1);
     b.append(name,document.createTextNode(s.title));
-    $('nav').append(b); b.onclick=()=>choose(s,s.fighter,'play');return b;
+    $('nav').append(b); b.onclick=()=>challengers?choose(s,choice,mode,Math.min(t,frames)):choose(s,s.fighter,'play');return b;
   });
   // Keep one body and initial state per seat. Scrubbing never rebuilds meshes.
   function cast(i){
@@ -125,14 +141,18 @@ if (BY.contacts) {
     for(let k=0;k<frame;k++)advance(contactButtons(line.inputs[k]));
   }
   function choose(s,i,branch,frame=0){
-    live=false; study=s; mode=branch; select.selectedIndex=i;cast(i);
+    live=false; study=s; mode=branch; choice=i;select.selectedIndex=i;
+    cast(challengers?challengers[i].fighter:i);
+    if(challengers)initial=directStreet(initial,s.plans[mode]);
     line=study.rows[i][mode];
     tabs.forEach((b,j)=>b.setAttribute('aria-pressed',s===studies[j]));
     modes.forEach(b=>b.setAttribute('aria-pressed',mode===b.dataset.mode));
-    modes[2].disabled=i===s.fighter;
-    const revised=s.rows.findIndex(r=>r.revision);
-    modes[3].disabled=revised<0;
-    modes[3].textContent=revised<0 || revised===i ? 'Revised plan' : BY.roster[revised].name+' revision';
+    if(!challengers){
+      modes[2].disabled=i===s.fighter;
+      const revised=s.rows.findIndex(r=>r.revision);
+      modes[3].disabled=revised<0;
+      modes[3].textContent=revised<0 || revised===i ? 'Revised plan' : BY.roster[revised].name+' revision';
+    }
     const mine=line.contacts.filter(c=>c.from===0);
     const double=mine.find((c,k)=>mine[k+1]?.frame===c.frame);
     const counter=mine.find(c=>c.type==='counter');
@@ -142,7 +162,17 @@ if (BY.contacts) {
       $('#impact').textContent=(double?'Double hit':counter?'Counter':'First contact')+'  ·  Jump to F'+key.frame;
       $('#impact').onclick=()=>seek(key.frame);
     }
-    $('.goal').textContent=mode==='revision'?line.intent:mode==='play'?(i===s.fighter?s.intent:'Use '+BY.roster[s.fighter].name+'’s decisions with '+names[0]+'. '+s.intent):mode==='control'?s.contrast:
+    if(challengers){
+      const plan=s.plans[mode];
+      $('.goal').textContent=mode==='fixed'?'Replay the exact B01 buttons against the revised crowd. Switch to Revised crowd to let the player react.':
+        plan?.intent || 'The original street. Compare the same player strategy against a coordinated crowd at this frame.';
+      const change=line.changes.find(c=>c[2]);
+      if(change){
+        $('#impact').hidden=false;
+        $('#impact').textContent=({double:'Double hit',down:'First KO',loss:'HP trade'})[plan.respond.on]+' → '+change[1]+'  ·  F'+change[2];
+        $('#impact').onclick=()=>seek(change[2]);
+      }
+    }else $('.goal').textContent=mode==='revision'?line.intent:mode==='play'?(i===s.fighter?s.intent:'Use '+BY.roster[s.fighter].name+'’s decisions with '+names[0]+'. '+s.intent):mode==='control'?s.contrast:
       'Repeat '+BY.roster[s.fighter].name+'’s original buttons without adjusting to the new fighter or the crowd.';
     const n=line.hp.slice(1).filter(h=>h<=0).length;
     $('.result').textContent=(line.clear?'Clear in '+(line.clear/60).toFixed(2)+' s':n+' of '+(names.length-1)+' down')+'  ·  '+line.loss[0]+' HP lost';
@@ -150,9 +180,9 @@ if (BY.contacts) {
     scrub.disabled=false;
     seek(frame);
   }
-  select.onchange=()=>choose(study,select.selectedIndex,'play');
+  select.onchange=()=>choose(study,select.selectedIndex,challengers?mode:'play',challengers?Math.min(t,frames):0);
   modes.forEach(b=>b.onclick=()=>{
-    const i=b.dataset.mode==='revision'?study.rows.findIndex(r=>r.revision):picks[0];
+    const i=challengers?choice:b.dataset.mode==='revision'?study.rows.findIndex(r=>r.revision):picks[0];
     choose(study,i,b.dataset.mode,Math.min(t,frames));
   });
   scrub.oninput=()=>seek(+scrub.value);
@@ -168,7 +198,7 @@ if (BY.contacts) {
   };
   $('#speed').onclick=()=>{speed=speed===1?.5:speed===.5?.25:1;$('#speed').textContent=speed+'×';};
   $('#take').onclick=()=>{
-    if(live){choose(study,picks[0],mode);return;}
+    if(live){choose(study,choice,mode);return;}
     if(t>=frames||room.s.bodies[0].ko||room.s.cleared.length)seek(0);
     live=true;active=true;last=null;acc=0;dirty=true;
     HELD.clear();LATCH.clear();scrub.disabled=true;
@@ -199,6 +229,14 @@ if (BY.contacts) {
     });
   }
   function report(){
+    if(challengers){
+      const plan=room.ctx.streetPlan, o=room.mind.order;
+      const ready=Object.entries(o?.orders||{}).filter(([id,r])=>r.permit&&!room.s.bodies[id].ko).map(([id])=>names[id]);
+      const pattern=Object.values(o?.orders||{})[0]?.pattern || plan?.group.plan[0].pattern;
+      orders.textContent=room.s.cleared.length?'STREET CLEAR':!plan?'B01  /  STREET CROWD':
+        (o?.switched?'RESPONSE  /  ':'FORMATION  /  ')+pattern.toUpperCase()+
+        '\nMay approach  '+(ready.join(' + ')||'—');
+    }
     scrub.value=Math.min(t,frames);
     $('output').textContent='F '+String(t).padStart(3,'0')+' · '+(t/60).toFixed(2)+' s';
     $('#play').textContent=active?'Pause':live?(room.s.cleared.length||room.s.bodies[0].ko?'Restart':'Resume'):t>=frames?'Replay':'Play';

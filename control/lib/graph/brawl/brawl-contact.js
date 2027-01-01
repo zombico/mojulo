@@ -48,10 +48,10 @@ function pack({ x = 0, z = 0, a, h, j, s }) {
 const seen = ({id,x,z,y,face,st,mv,hp,ko,gone}) => ({id,x,z,y,face,st,mv,hp,ko,gone});
 
 export function runOpening(yard, marks, fighter, policy, frames = 720) {
-  return rehearse(openingOf(yard, marks, fighter), fighter, policy, frames);
+  return rehearseStreet(openingOf(yard, marks, fighter), fighter, policy, frames);
 }
 
-function rehearse(initial, fighter, policy, frames) {
+export function rehearseStreet(initial, fighter, policy, frames, observe) {
   let room = initial, reader = newReader(), clear = null;
   const start = room.s.bodies.map(b => b.hp), memo = {}, inputs = [], contacts = [];
   for (let t = 0; t < frames; t++) {
@@ -61,6 +61,7 @@ function rehearse(initial, fighter, policy, frames) {
     const [pad,next] = readButtons(reader, contactButtons(code), room.s.bodies[0], room.ctx.fighters[room.s.bodies[0].fi]);
     reader = next;
     room = stepStreet(room, [pad]);
+    if (observe) observe(room);
     for (const e of room.s.events) {
       if (['counter','hit','throw'].includes(e.t)) {
         const actor = room.s.bodies[e.p], target = room.s.bodies[e.d];
@@ -81,7 +82,7 @@ export function withStreetContacts(yard, { marks, plans, frames = 720 }) {
   const starts = yard.roster.map((_,i) => openingOf(yard, marks, i));
   const studies = plans.map(({ name, title, intent, contrast, fighter, play, control, revision }) => {
     if (!Number.isInteger(fighter) || !yard.roster[fighter]) throw Error('Choose a roster entry.');
-    const run = (i, fn) => rehearse(starts[i], i, fn, frames);
+    const run = (i, fn) => rehearseStreet(starts[i], i, fn, frames);
     const original = run(fighter, play);
     const rows = yard.roster.map((_,i) => ({
       play: i === fighter ? original : run(i, play),

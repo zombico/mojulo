@@ -1,0 +1,17 @@
+{
+  "title": "Closing triangle",
+  "intent": "Take turns pressing from three sides so the hero can rush the nearest threat or slip through a gap before it closes.",
+  "attackers": 1,
+  "spacing": 1.2,
+  "tokenEvery": 0.4,
+  "leader": 1,
+  "plan": [
+    { "pattern": "encircle", "radius": 2.35, "close": 0.55, "min": 1.05 }
+  ],
+  "members": [
+    { "motivation": "hunt", "aggressiveness": "bold" },
+    { "motivation": "hunt", "aggressiveness": "relentless" },
+    { "motivation": "hunt", "aggressiveness": "opportunist" }
+  ],
+  "respond": { "on": "down", "pattern": "pincer", "radius": 1.45, "angle": 1.48 }
+}
