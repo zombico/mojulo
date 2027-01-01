@@ -1,0 +1,1 @@
+Create a samurai game in a mountain village at dusk. The player is an inexperienced swordsman facing a veteran. The combat should reward patience, and the player should feel that they could have prevented their defeat. Make the setting consequential to the fight.
