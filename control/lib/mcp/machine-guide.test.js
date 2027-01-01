@@ -238,3 +238,32 @@ describe('Optional game tools', () => {
     expect(basic).not.toContain('moment.sparks');
   });
 });
+
+describe('Virtual Cosmos Cube', () => {
+  it('offers a study and executable counterfactual for a player choice', async () => {
+    const intent = 'Design a game where the player faces a champion in single combat.';
+    const text = (await forwardContextHandler({ intent })).content[0].text;
+    expect(text).toContain('versus-fighter');
+    expect(text).toContain('without a card, intake or game book');
+    expect(text).toContain('run_experiment_sweep · pack_plan');
+    expect(text).not.toMatch(/get_motion_vocab|export_game|champion/);
+    const tool = getRegisteredTool('run_experiment_sweep');
+    const q = JSON.parse(text.match(/^run_experiment_sweep\((.*)\)$/m)[1]);
+    q.play.trials.push({ at: 'start', keys: 'BB' });
+    const { results } = await tool.handler(q, {});
+    expect(results.map(r => r.outcome)).toEqual(['open', 'win']);
+    await expect(tool.handler({ ...q, ref: 'keep' }, {})).rejects.toThrow('alone');
+    const bare = (await forwardContextHandler({ intent: intent + ' From scratch.' })).content[0].text;
+    expect(bare).not.toContain('versus-fighter');
+    expect(bare).toContain('run_experiment_sweep');
+  });
+  it('respects inspection, prohibited operations and mixed commissions', async () => {
+    for (const intent of ['Inspect the game rules.', 'Make a game with player choices. No simulation.',
+      'Build a game and create a portrait of the player.', 'Update the rules of the game.'])
+      expect((await forwardContextHandler({ intent })).content[0].text).not.toContain('run_experiment_sweep');
+    const text = (await forwardContextHandler({ intent: 'Build a racing game where the player chooses when to use VFX.' })).content[0].text;
+    expect(text).toContain('get_motion_vocab');
+    expect(text).toContain('run_experiment_sweep');
+    expect(text).not.toContain('versus-fighter');
+  });
+});

@@ -119,10 +119,17 @@ export function intentionGuide(brief, lookup) {
   return guideForIntent(discernIntent(brief), lookup);
 }
 
-export function guideForIntent({ path, mode, withEffects = false }, lookup) {
+export function guideForIntent({ path, mode, withEffects = false, rehearse = false }, lookup, cube) {
   if (!path) return 'PCB · clarify\nNo single supported outcome is clear. Ask which result matters if unclear (an answer from existing information, a new calculation, a view, or a view based on a new result). No changes. Use path "pcb" for alternatives.';
   const heading = 'PCB · ' + path + ' · ' + mode + '\nGuidance only. Preserve all stated constraints.';
   let tools, guide;
+  if (path === 'game' && mode === 'guide' && rehearse && cube && lookup('run_experiment_sweep')?.schema?.properties?.play) {
+    const lines = [heading, ...ports(['run_experiment_sweep'], lookup), cube];
+    if (lookup('get_catalyst')) lines.push(...ports(['get_catalyst'], lookup), 'For deeper design use get_catalyst({"id":"shape-game","stage":"start"}).');
+    if (lookup('design_game')) lines.push(...ports(['design_game'], lookup), 'For a level or full game book use design_game with world.name and follow its goalposts.');
+    if (withEffects && lookup('get_motion_vocab')) lines.push(...ports(['get_motion_vocab'], lookup), vfxGuide);
+    return lines.join('\n');
+  }
   if (path === 'answer') {
     return heading + '\nUse the supplied evidence and stop. Name any missing facts or assumptions. No run, rendering or changes.';
   } else if (path === 'character' && mode === 'jigsaw') {

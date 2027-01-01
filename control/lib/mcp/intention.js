@@ -88,6 +88,10 @@ export function discernIntent(brief) {
   const supplied = /\b(?:supplied|attached|provided|exported)\b.{0,40}\b(?:recipe|source|file|export)\b/.test(positive);
   if (readOnly) return { path, mode: 'inspect' };
   if (path === 'character' && jigsaw.test(positive)) return { path, mode: 'jigsaw' };
+  if (path === 'game' && !edit && subjects.game.test(positive) &&
+      /\b(?:player|play|choices?|mechanics?|rules?|duels?|gameplay|combat|win condition|prototype|conceptual)\b/.test(positive) &&
+      !/\b(?:no|without|avoid|never|do not|don't) (?:a |any |the )?(?:rehearsal|simulation|simulate|rehearse|trials?)\b/.test(text))
+    return { path, mode: 'guide', rehearse: true, withEffects: vfx.test(positive) };
   if (path === 'game' && vfx.test(positive)) {
     // Keep a whole-game request intact when effects are a supporting detail.
     if (subjects.game.test(positive) && !edit) return { path, mode: 'guide', withEffects: true };

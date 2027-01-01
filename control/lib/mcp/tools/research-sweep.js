@@ -352,6 +352,11 @@ export async function runExperimentSweepHandler(input, _ctx) {
   if (!input || typeof input !== 'object') {
     throw new Error('run_experiment_sweep requires { model } (simulation), { ref, concept, n } (variations in words), { ref, path, values } (one value swept) or { base, param, values } (a quantitative experiment)');
   }
+  if (input.play !== undefined) {
+    if (Object.keys(input).length !== 1) throw Error('Pass play alone.');
+    const { rehearseChoices } = await import('../../world/choices.js');
+    return rehearseChoices(input.play);
+  }
   if (input.inherit !== undefined || input.resume !== undefined) {
     if (Object.keys(input).length !== 1) throw Error('Pass inherit or resume alone.');
     const { inheritConcept, resumeConcept } = await import('../../world/concept.js');
@@ -476,6 +481,7 @@ export function registerResearchSweepTools() {
     inputSchema: {
       type: 'object',
       properties: {
+        play: { type: 'object', description: 'Rehearse choices. See forward_context with the game intent.' },
         model: concept,
         inherit: {
           type: 'object', required: Object.keys(handoff), additionalProperties: false, properties: handoff,

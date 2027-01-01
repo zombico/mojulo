@@ -909,7 +909,12 @@ export async function forwardContextHandler(input, _ctx) {
       return { pack: homePackForTool(name)?.id, schema: toolFace(tool).inputSchema };
     };
     const decision = input.intent === undefined ? null : discernIntent(input.intent);
-    const guide = decision ? guideForIntent(decision, lookup) : machineGuide(input.path, lookup);
+    let cube;
+    if (decision?.rehearse && lookup('run_experiment_sweep')?.schema?.properties?.play) {
+      const { cubeOrientation } = await import('../virtual-cube.js');
+      cube = cubeOrientation(input.intent);
+    }
+    const guide = decision ? guideForIntent(decision, lookup, cube) : machineGuide(input.path, lookup);
     // Keep context separate from the brief that chooses tools and permissions.
     const path = decision ? decision.path : input.path;
     const reply = explanation({ context: input.context, intent: input.intent, path }, { register, disclosure });

@@ -495,28 +495,12 @@ export function registerGameTools() {
     // May fetch Chrome for Testing first, then bake: past the 120 s default.
     timeoutMs: RENDER_TOOL_TIMEOUT_MS,
     description:
-      'Mint a GAME — a standalone playable artifact composed of levels you have already minted as '
-      + 'worlds (the fifth creatable paradigm — composition over Media: levels, music, art). A game '
-      + 'is a SHELL that owns a typed STORE plus a list of promoted LEVELS; the shell renders a '
-      + 'pre-level setup screen from each level\'s declared inputs, hosts the level, and applies its '
-      + 'one outcome to the store. Persistent state (a character\'s level, an inventory, a customizable '
-      + 'army, story flags, campaign unlocks) lives in the store and carries between levels; play data '
-      + 'never enters mojulo. `store.slices` declares the store from five slice kinds '
-      + '(character | inventory | party | progression | flags); `levels` lists refs of worlds minted '
-      + 'WITH a `game:` contract channel (compose_world … { game: { levelRef, consumes, produces } }), '
-      + 'in play order, each optionally `gate`d on a flag or a completed level. A level need not hand-wire '
-      + 'its contract: declare `game.mechanics` (reusable verbs — reach-exit / survive / collect / '
-      + "hazard-damage / fail-on-death + a `fall` policy; find them via semantic_search({ kinds: ['game_mechanic'] }) "
-      + '+ get_game_vocab) and the world behavior + contract are SYNTHESIZED. Design the store first: '
-      + "find slice kinds by intent via semantic_search({ kinds: ['game_vocab'] }) and read manuals via "
-      + 'get_game_vocab; a game KIT (dungeon-crawler / collectathon / survival-arena) shows how a type is wired: '
-      + 'machinery, not a design. A game with a hero, powers and systems is designed on the rail first '
-      + '(design_game). VERIFICATION GATE: every level must pass a contract dry-run (always) and be '
-      + 'shown COMPLETABLE — pass `audits: { <levelRef>: { motion_ref } }`, where motion_ref is a '
-      + 'forge_motion traversal of that level whose run reached the win condition; a level with no '
-      + 'audit is refused unless `allow_unaudited: true`. Played at /sketches/<ref>. Reach for '
-      + '"make a game", "a tactics game with a persistent army", "a dungeon crawler where loot carries '
-      + 'between levels", "a campaign with level unlocks".',
+      'Mint a standalone game from existing world levels. Start with design_game for a new design. '
+      + 'Define persistent store.slices first. See get_game_vocab for slices, kits and mechanics. '
+      + 'List levels in play order with optional gates. Each requires a compose_world game contract '
+      + '(levelRef, consumes, produces) or game.mechanics. Every level must pass a contract dry run. '
+      + 'Supply audits by levelRef with a winning forge_motion motion_ref or use auto_audit where supported. Skips require allow_unaudited. '
+      + 'Play locally at /sketches/<ref>. For board games or text RPGs see tabletop or table_rpg.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -591,14 +575,9 @@ export function registerGameTools() {
   registerTool({
     name: 'get_game_vocab',
     description:
-      'The GAME drawer, led by the game book\'s rail. No argument → the rail first (gameworld-guide: the loop and the '
-      + 'principles for designing a game top down, then a card per page: world, direction, looks, motion, actions, adornment, '
-      + 'equipment, systems), then the machinery rows. `id` → one card in full. `samples` (direction | actions | motion | '
-      + 'gear, with `n` and `seed`) → random fragments of that page drawn without the brief, each with what the book derives '
-      + 'from it: browse to learn how a choice propagates, never to copy. The machinery, read when going past the rail: store '
-      + 'slices (slice-<kind>, typed-events), level mechanics (reach-exit … mechanics-guide), kits (dungeon-crawler / '
-      + 'collectathon / survival-arena: what a game type compiles from), glyph forms, sfx verbs, hud cards (hud-guide …), '
-      + 'idiom rules (idiom-guide). `scope` filters the rows. Read-only.',
+      'Read game design cards. Omit arguments for the gameworld-guide, book pages and machinery index. '
+      + 'Use scope to filter or id for a full card. Study how a choice propagates with samples, n and seed. '
+      + 'For a new player decision use forward_context with the game intent.',
     inputSchema: {
       type: 'object',
       properties: {

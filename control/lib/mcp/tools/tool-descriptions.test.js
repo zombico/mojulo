@@ -76,7 +76,6 @@ const DESCRIPTION_ALLOWLIST = {
   // create_figure re-pinned 2026-07-14: inline wardrobe-piece specs (the
   // unlock — garment as data, mugen = looseness) +
   // the figure skin seam pointer (get_skin_packet/skin_polygomer). Shrink-only.
-  create_game: 2012,
   // create_manji_tree / export_model re-pinned + skin_polygomer /
   // sketch_polygomer allowlisted 2026-07-17 to bless the "dream, borrow,
   // keep" batch growth (drapes channel + detail dial on manji trees, the
@@ -111,12 +110,6 @@ const DESCRIPTION_ALLOWLIST = {
   // Shrink-only from here.
   forge_motion: 1560,
   gather: 1181,
-  // get_game_vocab re-pinned 2026-09-14 to bless the sixth family clause (hud cards —
-  // the screen-space UI language of hud-widgets.js: readouts / banners / legends in
-  // slots + the style tokens), then again the same day for the toast (damage numbers)
-  // naming in that clause. Shrink-only from here. Shrunk 2026-10-09 (1650 -> 858) when the game book's rail took
-  // the lead: the families became one clause of machinery, and the rail's guide, page cards and samples are off-payload.
-  get_game_vocab: 858,
   get_image_render_packet: 708,
   list_catalysts: 805,
   mint_catalyst: 850,

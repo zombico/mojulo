@@ -1,0 +1,16 @@
+PCB · game · guide
+Guidance only. Preserve all stated constraints.
+run_experiment_sweep · pack_plan
+Virtual Cosmos Cube · Name the player’s choice, the evidence available before it and what changes afterwards.
+reality how does it look, and how are its assets made? / space where? / power what can be done? / soul who? / mind how do the others decide? / time when, and what moves it on?
+Optional study · versus-fighter (possible one-on-one contest). a side view needs one line through the land: what matters stands on it, what is behind it is backdrop. Adapt or ignore it.
+Rehearse your own rules without graphics. Compare choices from the same start and vary one condition. Keep the JSON to revise or replay. No save or export.
+run_experiment_sweep({"play":{"rules":{"actions":"AB","initial":{"x":0},"next":{"x":["+","x","action"]},"see":["x"],"win":[">=","x",2],"lose":false},"locations":{"start":{}},"trials":[{"at":"start","keys":"AB"}]}})
+Pass play alone. Use 2–8 distinct letters or dots. action is the key index from 0, turn starts at 1. Declare up to 28 numbers or booleans in initial. Reserve action, turn, victory, defeat. Locations override initial values. All next rules read the old state and current input together. Omitted fields hold. Boolean win and lose read the updated state. Both true is invalid.
+Expressions use variable names, constants, ["if",test,yes,no], ["not",test] or [op,a,b]. Numeric + - * / min max pow, comparisons < <= > >=, logic and or. No equality or modulo. Limit next to 256 nodes, depth 16.
+Give 1–8 locations and 1–12 independent trials of 1–24 keys. Trace shows see fields initially and after each turn until win or loss. Short unfinished runs stay open, turn 24 times out. Check a failure and a recovery. Human experience needs playtesting.
+get_catalyst · pack_catalysts · requires id
+For deeper design use get_catalyst({"id":"shape-game","stage":"start"}).
+design_game · pack_game
+For a level or full game book use design_game with world.name and follow its goalposts.
+Reply · Start with what the player can do or notice. Give the outcome. Define new terms, mark decisions.
