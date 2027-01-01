@@ -28,8 +28,15 @@ export function discernIntent(brief) {
     if (!verb) continue;
     const read = observe.test(verb);
     let hits = Object.keys(subjects).filter(k => subjects[k].test(s));
-    if (/\b(?:analy[sz]e|review|compare|model|simulate)\b/.test(verb) &&
-        /\b(?:monthly|quarterly|financial|operational|period|variance)\b.*\breports?\b/.test(s)) {
+    // A request for a view can contain the analytical task implicitly.
+    // Keep this local to the positive clause. A game HUD or a car dashboard
+    // alone is no reason to open the report guide.
+    const reports = /^(?:analy[sz]e|review|compare|model|simulate)$/.test(verb) &&
+      /\b(?:monthly|quarterly|financial|operational|period|variance)\b.*\breports?\b/.test(s);
+    const dashboard = /^(?:make|build|design|create|give)$/.test(verb) &&
+      /\bdashboards?\b/.test(s) &&
+      /\b(?:business|financial|operations?|operational|sales|revenue|expenses?|reports?|kpis?|data|metrics)\b/.test(s);
+    if (reports || dashboard) {
       inquiry = true;
       hits = hits.filter(key => key !== 'world' || /\b(?:resident|save|saved game)\b/.test(s));
       if (!hits.includes('simulation')) hits.push('simulation');

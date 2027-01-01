@@ -1,0 +1,125 @@
+{
+  "metric": "contribution",
+  "unit": "CAD",
+  "model": {
+    "initial": {
+      "station": 0,
+      "temp": 0,
+      "bundles": 0,
+      "hours": 0,
+      "overtime": 0,
+      "contribution": 0
+    },
+    "next": {
+      "bundles": [
+        "*",
+        "orders",
+        "bundleShare"
+      ],
+      "hours": [
+        "/",
+        [
+          "+",
+          [
+            "*",
+            "orders",
+            8
+          ],
+          [
+            "*",
+            "bundles",
+            [
+              "-",
+              24,
+              [
+                "*",
+                6,
+                "station"
+              ]
+            ]
+          ]
+        ],
+        60
+      ],
+      "overtime": [
+        "max",
+        0,
+        [
+          "-",
+          [
+            "-",
+            "hours",
+            1300
+          ],
+          [
+            "*",
+            "temp",
+            240
+          ]
+        ]
+      ],
+      "contribution": [
+        "-",
+        [
+          "+",
+          [
+            "*",
+            "orders",
+            21
+          ],
+          [
+            "*",
+            "bundles",
+            5
+          ]
+        ],
+        [
+          "+",
+          [
+            "+",
+            [
+              "+",
+              "lateCredits",
+              "hardwareCredits"
+            ],
+            "otherCredits"
+          ],
+          [
+            "+",
+            [
+              "*",
+              "overtime",
+              42
+            ],
+            [
+              "+",
+              [
+                "*",
+                5400,
+                "station"
+              ],
+              [
+                "*",
+                7200,
+                "temp"
+              ]
+            ]
+          ]
+        ]
+      ]
+    },
+    "steps": 4
+  },
+  "actions": {
+    "prep": {
+      "station": 1
+    },
+    "coverage": {
+      "temp": 1
+    },
+    "both": {
+      "station": 1,
+      "temp": 1
+    }
+  }
+}

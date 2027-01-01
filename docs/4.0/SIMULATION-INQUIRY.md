@@ -52,3 +52,5 @@ Extract comparable figures into JSON locally, preserving units, time windows and
 ```
 
 Set the optional `synthetic` flag to preserve the origin of a study. An omitted flag means unknown. Each observation is `[before,after,source]`. The model runs independently for the two periods and reads the final numeric `metric`. Supply `initial`, `next` and 1–10000 steps following the [concept model rules](CONCEPT-WORLDS.md). Inputs become fixed variables, separate from `initial`. Together they must fit the model's 32 variables. Each action sets existing controls in `initial` that have no update rule. Omit actions if there are none. A study can offer up to 12 actions. No action changes a source report or performs an external operation.
+
+For a worked example, see [The Shape of Understanding](../../research/0101/inquiry-02/README.md). It follows one agent from monthly reports to an offline dashboard, then tests what happens when a new month changes the main finding.

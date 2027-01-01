@@ -2,7 +2,7 @@ import { describe, expect, it, beforeAll, afterEach, vi } from 'vitest';
 import { ensureToolsRegistered, getRegisteredTool, SERVER_INSTRUCTIONS, PLUGIN_PROFILE_INSTRUCTIONS } from './server';
 import { forwardContextHandler } from './tools/context';
 import { homePackForTool } from './packs';
-import { MACHINE_PATHS, machineGuide } from './machine-guide';
+import { MACHINE_PATHS, intentionGuide, machineGuide } from './machine-guide';
 
 const read = async path => (await forwardContextHandler({ path })).content[0].text;
 beforeAll(async () => {
@@ -71,6 +71,56 @@ describe('Intention on the public routing surface', () => {
   });
 });
 
+describe('on-demand report comparisons', () => {
+  it('keeps the monthly study out of startup and unrelated requests', async () => {
+    for (const text of [SERVER_INSTRUCTIONS, PLUGIN_PROFILE_INSTRUCTIONS, await read('pcb'), await read('scene')])
+      expect(text).not.toMatch(/inquiry|monthly|addShift|streamline/);
+    const ask = async intent => (await forwardContextHandler({ intent })).content[0].text;
+    const route = await ask('Analyze my monthly financial and operational reports.');
+    expect(route).toContain('simulation · inquiry');
+    expect(route).toContain('run_experiment_sweep · pack_plan');
+    expect(route.length).toBeLessThan(400);
+    expect(route).not.toMatch(/monthly|trace|streamline|addShift/);
+    expect(await ask('Build a room. Do not review the monthly reports.')).toContain('scene · guide');
+    expect(await ask('Review monthly reports and build a game.')).toContain('clarify');
+    expect(await ask('Inspect my saved game inventory.')).toContain('world · inspect');
+    const tool = getRegisteredTool('run_experiment_sweep');
+    const help = await tool.handler({ inquiry: {} }, {});
+    const summary = await tool.handler(help.example, {});
+    expect(summary.change).toBe(-2000);
+    expect(JSON.stringify(summary).length).toBeLessThan(250);
+    await expect(tool.handler({ ...help.example, ref: 'design' }, {})).rejects.toThrow('inquiry alone');
+  });
+});
+
+describe('dashboard requests', () => {
+  const ask = async intent => (await forwardContextHandler({ intent })).content[0].text;
+  it('offers a compact comparison on a request to make a business dashboard', async () => {
+    for (const brief of [
+      'Make me a beautiful dashboard that helps me understand what happened to my business this month and what I should investigate next.',
+      'Create a sales dashboard from the attached CSVs.',
+      'Design a dashboard of operational metrics.',
+    ]) {
+      const text = await ask(brief);
+      expect(text).toContain('simulation · inquiry');
+      expect(text).toContain('run_experiment_sweep · pack_plan');
+      expect(text).toContain('Bind labels and findings to each checked period.');
+      expect(text).not.toMatch(/create_sketch|example|monthly|addShift/);
+      expect(text.length).toBeLessThan(400);
+    }
+  });
+  it('leaves ambiguous requests, prohibitions, inspection and unavailable tools alone', async () => {
+    for (const brief of [
+      'Make a car dashboard.', 'Build a dashboard for my game.',
+      'Inspect the current sales dashboard.', 'Build a room. Do not make a data dashboard.',
+      'Make a sales dashboard and build a game.',
+    ]) expect(await ask(brief)).not.toContain('run_experiment_sweep');
+    const hidden = intentionGuide('Make a business dashboard.', () => null);
+    expect(hidden).toContain('unavailable');
+    expect(hidden).not.toContain('run_experiment_sweep');
+  });
+});
+
 describe('pure concept worlds on the public surface', () => {
   it('executes the published example and its counterfactual through the registered handler', async () => {
     for (const intro of [SERVER_INSTRUCTIONS, PLUGIN_PROFILE_INSTRUCTIONS])
@@ -99,27 +149,5 @@ describe('pure concept worlds on the public surface', () => {
     expect(await route('Build a room and simulate a queue.')).toContain('clarify');
     expect(await route('Build a room. Do not run a simulation.')).toContain('scene · guide');
     expect(machineGuide('simulation', () => null)).not.toContain('run_experiment_sweep');
-  });
-});
-
-describe('on-demand report comparisons', () => {
-  it('keeps the monthly study out of startup and unrelated requests', async () => {
-    for (const text of [SERVER_INSTRUCTIONS, PLUGIN_PROFILE_INSTRUCTIONS, await read('pcb'), await read('scene')])
-      expect(text).not.toMatch(/inquiry|monthly|addShift|streamline/);
-    const ask = async intent => (await forwardContextHandler({ intent })).content[0].text;
-    const route = await ask('Analyze my monthly financial and operational reports.');
-    expect(route).toContain('simulation · inquiry');
-    expect(route).toContain('run_experiment_sweep · pack_plan');
-    expect(route.length).toBeLessThan(400);
-    expect(route).not.toMatch(/monthly|trace|streamline|addShift/);
-    expect(await ask('Build a room. Do not review the monthly reports.')).toContain('scene · guide');
-    expect(await ask('Review monthly reports and build a game.')).toContain('clarify');
-    expect(await ask('Inspect my saved game inventory.')).toContain('world · inspect');
-    const tool = getRegisteredTool('run_experiment_sweep');
-    const help = await tool.handler({ inquiry: {} }, {});
-    const summary = await tool.handler(help.example, {});
-    expect(summary.change).toBe(-2000);
-    expect(JSON.stringify(summary).length).toBeLessThan(250);
-    await expect(tool.handler({ ...help.example, ref: 'design' }, {})).rejects.toThrow('inquiry alone');
   });
 });

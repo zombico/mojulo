@@ -1,0 +1,15 @@
+orient
+call forward_context --json {"intent":"Make me a beautiful dashboard that helps me understand what happened to my business this month and what I should investigate next."}
+call forward_context --json {"path":"simulation"}
+help run_experiment_sweep
+call run_experiment_sweep --json {"inquiry":{}}
+call run_experiment_sweep --json @work/summary.input.json
+call run_experiment_sweep --json @work/summary.input.json
+call run_experiment_sweep --json {"inquiry":{"study":"monthly","view":"source"}}
+call run_experiment_sweep --json @work/summary.input.json
+call run_experiment_sweep --json @work/causes.input.json
+call run_experiment_sweep --json @work/actions.input.json
+call run_experiment_sweep --json @work/test.input.json
+call run_experiment_sweep --json @work/evidence.input.json
+call run_experiment_sweep --json @work/test_coverage.input.json
+call run_experiment_sweep --json @work/test_both.input.json

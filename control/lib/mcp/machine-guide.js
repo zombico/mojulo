@@ -113,7 +113,7 @@ export function intentionGuide(brief, lookup) {
   let tools, guide;
   if (path === 'simulation' && mode === 'inquiry') {
     tools = paths.simulation.tools;
-    guide = 'Keep the reports local. Match units and periods, then check the reported change. Use run_experiment_sweep({"inquiry":{}}) for the format. Open only the requested evidence, causes or actions. Never substitute sample data.';
+    guide = 'Keep the reports local. Match units and periods, then check the reported change. Use run_experiment_sweep({"inquiry":{}}) for the format. Open only the requested evidence, causes or actions. Bind labels and findings to each checked period. Never substitute sample data.';
   } else if (path === 'simulation' && mode === 'inspect') {
     tools = [];
     guide = 'Check the supplied model, assumptions and trace. Distinguish sampled rows from all steps. Report missing evidence.';
