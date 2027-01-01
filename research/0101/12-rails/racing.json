@@ -1,0 +1,3804 @@
+{
+ "brief": "Create a downhill racing game on a mountain road after a thaw. The player must finish a time trial in a battered car. Reward reading the bends. Make the ice matter and let the player recover from a mistake.",
+ "orientation": "PCB · game · guide\nGuidance only. Preserve all stated constraints.\nrun_experiment_sweep · pack_plan\nVirtual Cosmos Cube · Name the player’s choice, the evidence available before it and what changes afterwards.\nreality how does it look, and how are its assets made? / space where? / power what can be done? / soul who? / mind how do the others decide? / time when, and what moves it on?\nOptional study · racing (racing). racing needs a line: checkpoints spaced so each leg is a stretch worth taking (twelve metres or more), a way wide enough to take at speed, the finish in sight of the last bend. Adapt or ignore it.\nRehearse your own rules without graphics. You can start immediately without a card, intake or game book. Compare choices from the same start and vary one condition. Keep the JSON to revise or replay. No save or export.\nrun_experiment_sweep({\"play\":{\"rules\":{\"actions\":\"AB\",\"initial\":{\"x\":0},\"next\":{\"x\":[\"+\",\"x\",\"action\"]},\"see\":[\"x\"],\"win\":[\">=\",\"x\",2],\"lose\":false},\"locations\":{\"start\":{}},\"trials\":[{\"at\":\"start\",\"keys\":\"AB\"}]}})\nPass play alone. Use 2–8 distinct letters or dots. action is the key index from 0, turn starts at 1. Declare up to 28 numbers or booleans in initial. Reserve action, turn, victory, defeat. Locations override initial values. All next rules read the old state and current input together. Omitted fields hold. Boolean win and lose read the updated state. Both true is invalid.\nExpressions use variable names, constants, [\"if\",test,yes,no], [\"not\",test] or [op,a,b]. Numeric + - * / min max pow, comparisons < <= > >=, logic and or. No equality or modulo. Limit next to 256 nodes, depth 16.\nGive 1–8 locations and 1–12 independent trials of 1–24 keys. Trace shows see fields initially and after each turn until win or loss. Short unfinished runs stay open, turn 24 times out. Check a failure and a recovery. Human experience needs playtesting.\nget_catalyst · pack_catalysts · requires id\nFor deeper design use get_catalyst({\"id\":\"shape-game\",\"stage\":\"start\"}).\ndesign_game · pack_game\nFor a level or full game book use design_game with world.name and follow its goalposts.\nReply · Start with what the player can do or notice. Give the outcome. Define new terms, mark decisions.",
+ "timing": [
+  "forward_context -9 7.827",
+  "forward_context 0 6.957",
+  "run_experiment_sweep 0 5.206",
+  "run_experiment_sweep 0 9.394",
+  "run_experiment_sweep 0 8.543",
+  "run_experiment_sweep 0 6.315",
+  "run_experiment_sweep 0 8.482",
+  "run_experiment_sweep 0 14.464"
+ ],
+ "calls": [
+  {
+   "tool": "run_experiment_sweep",
+   "args": {
+    "play": {
+     "rules": {
+      "actions": "LRlr",
+      "initial": {
+       "speed": 3,
+       "seconds": 0,
+       "dents": 0,
+       "skid": 0,
+       "gate": 1,
+       "bend": 4,
+       "nextBend": -4,
+       "thenBend": 4,
+       "bend4": -4,
+       "bend5": -4,
+       "bend6": 4,
+       "bend7": -3,
+       "bend8": 2,
+       "bend9": -4,
+       "bend10": 4,
+       "ice": false,
+       "nextIce": false,
+       "thenIce": false,
+       "ice4": true,
+       "ice5": false,
+       "ice6": false,
+       "ice7": false,
+       "ice8": false,
+       "ice9": false,
+       "ice10": true,
+       "sliding": false
+      },
+      "next": {
+       "bend": [
+        "if",
+        "sliding",
+        "bend",
+        "nextBend"
+       ],
+       "nextBend": [
+        "if",
+        "sliding",
+        "nextBend",
+        "thenBend"
+       ],
+       "thenBend": [
+        "if",
+        "sliding",
+        "thenBend",
+        "bend4"
+       ],
+       "bend4": [
+        "if",
+        "sliding",
+        "bend4",
+        "bend5"
+       ],
+       "bend5": [
+        "if",
+        "sliding",
+        "bend5",
+        "bend6"
+       ],
+       "bend6": [
+        "if",
+        "sliding",
+        "bend6",
+        "bend7"
+       ],
+       "bend7": [
+        "if",
+        "sliding",
+        "bend7",
+        "bend8"
+       ],
+       "bend8": [
+        "if",
+        "sliding",
+        "bend8",
+        "bend9"
+       ],
+       "bend9": [
+        "if",
+        "sliding",
+        "bend9",
+        "bend10"
+       ],
+       "bend10": [
+        "if",
+        "sliding",
+        "bend10",
+        0
+       ],
+       "ice": [
+        "if",
+        "sliding",
+        "ice",
+        "nextIce"
+       ],
+       "nextIce": [
+        "if",
+        "sliding",
+        "nextIce",
+        "thenIce"
+       ],
+       "thenIce": [
+        "if",
+        "sliding",
+        "thenIce",
+        "ice4"
+       ],
+       "ice4": [
+        "if",
+        "sliding",
+        "ice4",
+        "ice5"
+       ],
+       "ice5": [
+        "if",
+        "sliding",
+        "ice5",
+        "ice6"
+       ],
+       "ice6": [
+        "if",
+        "sliding",
+        "ice6",
+        "ice7"
+       ],
+       "ice7": [
+        "if",
+        "sliding",
+        "ice7",
+        "ice8"
+       ],
+       "ice8": [
+        "if",
+        "sliding",
+        "ice8",
+        "ice9"
+       ],
+       "ice9": [
+        "if",
+        "sliding",
+        "ice9",
+        "ice10"
+       ],
+       "ice10": [
+        "if",
+        "sliding",
+        "ice10",
+        false
+       ],
+       "sliding": [
+        "and",
+        [
+         "not",
+         "sliding"
+        ],
+        [
+         "or",
+         [
+          "<",
+          [
+           "*",
+           [
+            "if",
+            [
+             "<",
+             "action",
+             2
+            ],
+            [
+             "-",
+             [
+              "*",
+              2,
+              "action"
+             ],
+             1
+            ],
+            [
+             "-",
+             [
+              "*",
+              2,
+              "action"
+             ],
+             5
+            ]
+           ],
+           "bend"
+          ],
+          0
+         ],
+         [
+          ">",
+          [
+           "+",
+           "speed",
+           [
+            "if",
+            "ice",
+            1,
+            0
+           ]
+          ],
+          [
+           "max",
+           "bend",
+           [
+            "-",
+            0,
+            "bend"
+           ]
+          ]
+         ]
+        ]
+       ],
+       "skid": [
+        "if",
+        [
+         ">",
+         [
+          "*",
+          "skid",
+          "skid"
+         ],
+         0
+        ],
+        0,
+        [
+         "if",
+         [
+          "or",
+          [
+           "<",
+           [
+            "*",
+            [
+             "if",
+             [
+              "<",
+              "action",
+              2
+             ],
+             [
+              "-",
+              [
+               "*",
+               2,
+               "action"
+              ],
+              1
+             ],
+             [
+              "-",
+              [
+               "*",
+               2,
+               "action"
+              ],
+              5
+             ]
+            ],
+            "bend"
+           ],
+           0
+          ],
+          [
+           ">",
+           [
+            "+",
+            "speed",
+            [
+             "if",
+             "ice",
+             1,
+             0
+            ]
+           ],
+           [
+            "max",
+            "bend",
+            [
+             "-",
+             0,
+             "bend"
+            ]
+           ]
+          ]
+         ],
+         "bend",
+         0
+        ]
+       ],
+       "dents": [
+        "+",
+        "dents",
+        [
+         "if",
+         [
+          "if",
+          [
+           ">",
+           [
+            "*",
+            "skid",
+            "skid"
+           ],
+           0
+          ],
+          [
+           ">",
+           [
+            "*",
+            [
+             "if",
+             [
+              "<",
+              "action",
+              2
+             ],
+             [
+              "-",
+              [
+               "*",
+               2,
+               "action"
+              ],
+              1
+             ],
+             [
+              "-",
+              [
+               "*",
+               2,
+               "action"
+              ],
+              5
+             ]
+            ],
+            "skid"
+           ],
+           0
+          ],
+          [
+           "or",
+           [
+            "<",
+            [
+             "*",
+             [
+              "if",
+              [
+               "<",
+               "action",
+               2
+              ],
+              [
+               "-",
+               [
+                "*",
+                2,
+                "action"
+               ],
+               1
+              ],
+              [
+               "-",
+               [
+                "*",
+                2,
+                "action"
+               ],
+               5
+              ]
+             ],
+             "bend"
+            ],
+            0
+           ],
+           [
+            ">",
+            [
+             "+",
+             "speed",
+             [
+              "if",
+              "ice",
+              1,
+              0
+             ]
+            ],
+            [
+             "max",
+             "bend",
+             [
+              "-",
+              0,
+              "bend"
+             ]
+            ]
+           ]
+          ]
+         ],
+         1,
+         0
+        ]
+       ],
+       "seconds": [
+        "+",
+        "seconds",
+        [
+         "if",
+         [
+          ">",
+          [
+           "*",
+           "skid",
+           "skid"
+          ],
+          0
+         ],
+         4,
+         [
+          "-",
+          8,
+          "speed"
+         ]
+        ]
+       ],
+       "gate": [
+        "+",
+        "gate",
+        [
+         "if",
+         [
+          ">",
+          [
+           "*",
+           "skid",
+           "skid"
+          ],
+          0
+         ],
+         0,
+         1
+        ]
+       ],
+       "speed": [
+        "if",
+        [
+         "<",
+         "action",
+         2
+        ],
+        [
+         "min",
+         4,
+         [
+          "+",
+          "speed",
+          1
+         ]
+        ],
+        [
+         "max",
+         1,
+         [
+          "-",
+          "speed",
+          1
+         ]
+        ]
+       ]
+      },
+      "see": [
+       "gate",
+       "bend",
+       "ice",
+       "nextBend",
+       "nextIce",
+       "thenBend",
+       "thenIce",
+       "speed",
+       "seconds",
+       "dents",
+       "skid"
+      ],
+      "win": [
+       "and",
+       [
+        "and",
+        [
+         ">",
+         "gate",
+         10
+        ],
+        [
+         "not",
+         [
+          ">",
+          [
+           "*",
+           "skid",
+           "skid"
+          ],
+          0
+         ]
+        ]
+       ],
+       [
+        "not",
+        [
+         "or",
+         [
+          ">",
+          "seconds",
+          54
+         ],
+         [
+          ">",
+          "dents",
+          1
+         ]
+        ]
+       ]
+      ],
+      "lose": [
+       "or",
+       [
+        ">",
+        "seconds",
+        54
+       ],
+       [
+        ">",
+        "dents",
+        1
+       ]
+      ]
+     },
+     "locations": {
+      "summit": {},
+      "gritted": {
+       "ice4": false
+      }
+     },
+     "trials": [
+      {
+       "at": "summit",
+       "keys": "RlrLLrlRLR"
+      },
+      {
+       "at": "summit",
+       "keys": "RlRL"
+      },
+      {
+       "at": "gritted",
+       "keys": "RlRL"
+      },
+      {
+       "at": "summit",
+       "keys": "RlRLL"
+      },
+      {
+       "at": "summit",
+       "keys": "RlRlRLrlRLR"
+      },
+      {
+       "at": "summit",
+       "keys": "rlrllrlrlr"
+      }
+     ]
+    }
+   },
+   "endings": [
+    [
+     10,
+     "open"
+    ],
+    [
+     4,
+     "open"
+    ],
+    [
+     4,
+     "open"
+    ],
+    [
+     5,
+     "loss"
+    ],
+    [
+     11,
+     "loss"
+    ],
+    [
+     9,
+     "loss"
+    ]
+   ],
+   "digest": "c4eef8226121d837c71eccfd36d14e4b8215fcc70f02b8af1ae27672763d39fc"
+  },
+  {
+   "tool": "run_experiment_sweep",
+   "args": {
+    "play": {
+     "rules": {
+      "actions": "LRlr",
+      "initial": {
+       "speed": 3,
+       "seconds": 0,
+       "dents": 0,
+       "skid": 0,
+       "gate": 1,
+       "bend": 4,
+       "nextBend": -4,
+       "thenBend": 4,
+       "bend4": -4,
+       "bend5": -4,
+       "bend6": 4,
+       "bend7": -3,
+       "bend8": 2,
+       "bend9": -4,
+       "bend10": 4,
+       "ice": false,
+       "nextIce": false,
+       "thenIce": false,
+       "ice4": true,
+       "ice5": false,
+       "ice6": false,
+       "ice7": false,
+       "ice8": false,
+       "ice9": false,
+       "ice10": true,
+       "sliding": false
+      },
+      "next": {
+       "bend": [
+        "if",
+        "sliding",
+        "bend",
+        "nextBend"
+       ],
+       "nextBend": [
+        "if",
+        "sliding",
+        "nextBend",
+        "thenBend"
+       ],
+       "thenBend": [
+        "if",
+        "sliding",
+        "thenBend",
+        "bend4"
+       ],
+       "bend4": [
+        "if",
+        "sliding",
+        "bend4",
+        "bend5"
+       ],
+       "bend5": [
+        "if",
+        "sliding",
+        "bend5",
+        "bend6"
+       ],
+       "bend6": [
+        "if",
+        "sliding",
+        "bend6",
+        "bend7"
+       ],
+       "bend7": [
+        "if",
+        "sliding",
+        "bend7",
+        "bend8"
+       ],
+       "bend8": [
+        "if",
+        "sliding",
+        "bend8",
+        "bend9"
+       ],
+       "bend9": [
+        "if",
+        "sliding",
+        "bend9",
+        "bend10"
+       ],
+       "bend10": [
+        "if",
+        "sliding",
+        "bend10",
+        0
+       ],
+       "ice": [
+        "if",
+        "sliding",
+        "ice",
+        "nextIce"
+       ],
+       "nextIce": [
+        "if",
+        "sliding",
+        "nextIce",
+        "thenIce"
+       ],
+       "thenIce": [
+        "if",
+        "sliding",
+        "thenIce",
+        "ice4"
+       ],
+       "ice4": [
+        "if",
+        "sliding",
+        "ice4",
+        "ice5"
+       ],
+       "ice5": [
+        "if",
+        "sliding",
+        "ice5",
+        "ice6"
+       ],
+       "ice6": [
+        "if",
+        "sliding",
+        "ice6",
+        "ice7"
+       ],
+       "ice7": [
+        "if",
+        "sliding",
+        "ice7",
+        "ice8"
+       ],
+       "ice8": [
+        "if",
+        "sliding",
+        "ice8",
+        "ice9"
+       ],
+       "ice9": [
+        "if",
+        "sliding",
+        "ice9",
+        "ice10"
+       ],
+       "ice10": [
+        "if",
+        "sliding",
+        "ice10",
+        false
+       ],
+       "sliding": [
+        "and",
+        [
+         "not",
+         "sliding"
+        ],
+        [
+         "or",
+         [
+          "<",
+          [
+           "*",
+           [
+            "if",
+            [
+             "<",
+             "action",
+             2
+            ],
+            [
+             "-",
+             [
+              "*",
+              2,
+              "action"
+             ],
+             1
+            ],
+            [
+             "-",
+             [
+              "*",
+              2,
+              "action"
+             ],
+             5
+            ]
+           ],
+           "bend"
+          ],
+          0
+         ],
+         [
+          ">",
+          [
+           "+",
+           "speed",
+           [
+            "if",
+            "ice",
+            1,
+            0
+           ]
+          ],
+          [
+           "max",
+           "bend",
+           [
+            "-",
+            0,
+            "bend"
+           ]
+          ]
+         ]
+        ]
+       ],
+       "skid": [
+        "if",
+        [
+         ">",
+         [
+          "*",
+          "skid",
+          "skid"
+         ],
+         0
+        ],
+        0,
+        [
+         "if",
+         [
+          "or",
+          [
+           "<",
+           [
+            "*",
+            [
+             "if",
+             [
+              "<",
+              "action",
+              2
+             ],
+             [
+              "-",
+              [
+               "*",
+               2,
+               "action"
+              ],
+              1
+             ],
+             [
+              "-",
+              [
+               "*",
+               2,
+               "action"
+              ],
+              5
+             ]
+            ],
+            "bend"
+           ],
+           0
+          ],
+          [
+           ">",
+           [
+            "+",
+            "speed",
+            [
+             "if",
+             "ice",
+             1,
+             0
+            ]
+           ],
+           [
+            "max",
+            "bend",
+            [
+             "-",
+             0,
+             "bend"
+            ]
+           ]
+          ]
+         ],
+         "bend",
+         0
+        ]
+       ],
+       "dents": [
+        "+",
+        "dents",
+        [
+         "if",
+         [
+          "if",
+          [
+           ">",
+           [
+            "*",
+            "skid",
+            "skid"
+           ],
+           0
+          ],
+          [
+           ">",
+           [
+            "*",
+            [
+             "if",
+             [
+              "<",
+              "action",
+              2
+             ],
+             [
+              "-",
+              [
+               "*",
+               2,
+               "action"
+              ],
+              1
+             ],
+             [
+              "-",
+              [
+               "*",
+               2,
+               "action"
+              ],
+              5
+             ]
+            ],
+            "skid"
+           ],
+           0
+          ],
+          [
+           "or",
+           [
+            "<",
+            [
+             "*",
+             [
+              "if",
+              [
+               "<",
+               "action",
+               2
+              ],
+              [
+               "-",
+               [
+                "*",
+                2,
+                "action"
+               ],
+               1
+              ],
+              [
+               "-",
+               [
+                "*",
+                2,
+                "action"
+               ],
+               5
+              ]
+             ],
+             "bend"
+            ],
+            0
+           ],
+           [
+            ">",
+            [
+             "+",
+             "speed",
+             [
+              "if",
+              "ice",
+              1,
+              0
+             ]
+            ],
+            [
+             "max",
+             "bend",
+             [
+              "-",
+              0,
+              "bend"
+             ]
+            ]
+           ]
+          ]
+         ],
+         1,
+         0
+        ]
+       ],
+       "seconds": [
+        "+",
+        "seconds",
+        [
+         "if",
+         [
+          ">",
+          [
+           "*",
+           "skid",
+           "skid"
+          ],
+          0
+         ],
+         4,
+         [
+          "-",
+          8,
+          "speed"
+         ]
+        ]
+       ],
+       "gate": [
+        "+",
+        "gate",
+        [
+         "if",
+         [
+          ">",
+          [
+           "*",
+           "skid",
+           "skid"
+          ],
+          0
+         ],
+         0,
+         1
+        ]
+       ],
+       "speed": [
+        "if",
+        [
+         "<",
+         "action",
+         2
+        ],
+        [
+         "min",
+         4,
+         [
+          "+",
+          "speed",
+          1
+         ]
+        ],
+        [
+         "max",
+         1,
+         [
+          "-",
+          "speed",
+          1
+         ]
+        ]
+       ]
+      },
+      "see": [
+       "gate",
+       "bend",
+       "ice",
+       "nextBend",
+       "nextIce",
+       "thenBend",
+       "thenIce",
+       "speed",
+       "seconds",
+       "dents",
+       "skid"
+      ],
+      "win": [
+       "and",
+       [
+        "and",
+        [
+         ">",
+         "gate",
+         10
+        ],
+        [
+         "not",
+         [
+          ">",
+          [
+           "*",
+           "skid",
+           "skid"
+          ],
+          0
+         ]
+        ]
+       ],
+       [
+        "not",
+        [
+         "or",
+         [
+          ">",
+          "seconds",
+          54
+         ],
+         [
+          ">",
+          "dents",
+          1
+         ]
+        ]
+       ]
+      ],
+      "lose": [
+       "or",
+       [
+        ">",
+        "seconds",
+        54
+       ],
+       [
+        ">",
+        "dents",
+        1
+       ]
+      ]
+     },
+     "locations": {
+      "summit": {},
+      "gritted": {
+       "ice4": false
+      }
+     },
+     "trials": [
+      {
+       "at": "summit",
+       "keys": "RlrLLrlRlR"
+      },
+      {
+       "at": "summit",
+       "keys": "RLrLLrlRlR"
+      },
+      {
+       "at": "summit",
+       "keys": "RLRLLrlRlR"
+      },
+      {
+       "at": "summit",
+       "keys": "RLRLLLrlRlR"
+      },
+      {
+       "at": "summit",
+       "keys": "RLRLRLrlRlR"
+      },
+      {
+       "at": "summit",
+       "keys": "RLrLLrlRLRl"
+      },
+      {
+       "at": "summit",
+       "keys": "RLrLLrlRLRR"
+      },
+      {
+       "at": "gritted",
+       "keys": "RLRLLrlRlR"
+      },
+      {
+       "at": "summit",
+       "keys": "RLrLLrlrLR"
+      },
+      {
+       "at": "summit",
+       "keys": "RLrLLrLR"
+      },
+      {
+       "at": "summit",
+       "keys": "RLrLLrLRlLR"
+      },
+      {
+       "at": "summit",
+       "keys": "RLrLLrLRLLR"
+      }
+     ]
+    }
+   },
+   "endings": [
+    [
+     10,
+     "win"
+    ],
+    [
+     10,
+     "win"
+    ],
+    [
+     5,
+     "loss"
+    ],
+    [
+     5,
+     "loss"
+    ],
+    [
+     11,
+     "win"
+    ],
+    [
+     11,
+     "win"
+    ],
+    [
+     11,
+     "loss"
+    ],
+    [
+     10,
+     "win"
+    ],
+    [
+     10,
+     "win"
+    ],
+    [
+     8,
+     "open"
+    ],
+    [
+     11,
+     "loss"
+    ],
+    [
+     11,
+     "loss"
+    ]
+   ],
+   "digest": "839bdabfee9ce9bbaaeb708f90645c731344f00606717bf364a9d1efa4393bd8"
+  },
+  {
+   "tool": "run_experiment_sweep",
+   "args": {
+    "play": {
+     "rules": {
+      "actions": "LRlr",
+      "initial": {
+       "speed": 3,
+       "seconds": 0,
+       "dents": 1,
+       "skid": 0,
+       "metres": 0,
+       "limit": 52,
+       "bend": 4,
+       "nextBend": -4,
+       "thenBend": 4,
+       "bend4": -4,
+       "bend5": -4,
+       "bend6": 4,
+       "bend7": -3,
+       "bend8": 2,
+       "bend9": -4,
+       "bend10": 4,
+       "ice": false,
+       "nextIce": false,
+       "thenIce": false,
+       "ice4": true,
+       "ice5": false,
+       "ice6": false,
+       "ice7": false,
+       "ice8": false,
+       "ice9": false,
+       "ice10": true,
+       "sliding": false
+      },
+      "next": {
+       "bend": [
+        "if",
+        "sliding",
+        "bend",
+        "nextBend"
+       ],
+       "nextBend": [
+        "if",
+        "sliding",
+        "nextBend",
+        "thenBend"
+       ],
+       "thenBend": [
+        "if",
+        "sliding",
+        "thenBend",
+        "bend4"
+       ],
+       "bend4": [
+        "if",
+        "sliding",
+        "bend4",
+        "bend5"
+       ],
+       "bend5": [
+        "if",
+        "sliding",
+        "bend5",
+        "bend6"
+       ],
+       "bend6": [
+        "if",
+        "sliding",
+        "bend6",
+        "bend7"
+       ],
+       "bend7": [
+        "if",
+        "sliding",
+        "bend7",
+        "bend8"
+       ],
+       "bend8": [
+        "if",
+        "sliding",
+        "bend8",
+        "bend9"
+       ],
+       "bend9": [
+        "if",
+        "sliding",
+        "bend9",
+        "bend10"
+       ],
+       "bend10": [
+        "if",
+        "sliding",
+        "bend10",
+        0
+       ],
+       "ice": [
+        "if",
+        "sliding",
+        "ice",
+        "nextIce"
+       ],
+       "nextIce": [
+        "if",
+        "sliding",
+        "nextIce",
+        "thenIce"
+       ],
+       "thenIce": [
+        "if",
+        "sliding",
+        "thenIce",
+        "ice4"
+       ],
+       "ice4": [
+        "if",
+        "sliding",
+        "ice4",
+        "ice5"
+       ],
+       "ice5": [
+        "if",
+        "sliding",
+        "ice5",
+        "ice6"
+       ],
+       "ice6": [
+        "if",
+        "sliding",
+        "ice6",
+        "ice7"
+       ],
+       "ice7": [
+        "if",
+        "sliding",
+        "ice7",
+        "ice8"
+       ],
+       "ice8": [
+        "if",
+        "sliding",
+        "ice8",
+        "ice9"
+       ],
+       "ice9": [
+        "if",
+        "sliding",
+        "ice9",
+        "ice10"
+       ],
+       "ice10": [
+        "if",
+        "sliding",
+        "ice10",
+        false
+       ],
+       "sliding": [
+        "and",
+        [
+         "not",
+         "sliding"
+        ],
+        [
+         "or",
+         [
+          "<",
+          [
+           "*",
+           [
+            "if",
+            [
+             "<",
+             "action",
+             2
+            ],
+            [
+             "-",
+             [
+              "*",
+              2,
+              "action"
+             ],
+             1
+            ],
+            [
+             "-",
+             [
+              "*",
+              2,
+              "action"
+             ],
+             5
+            ]
+           ],
+           "bend"
+          ],
+          0
+         ],
+         [
+          ">",
+          [
+           "+",
+           "speed",
+           [
+            "if",
+            "ice",
+            1,
+            0
+           ]
+          ],
+          [
+           "max",
+           "bend",
+           [
+            "-",
+            0,
+            "bend"
+           ]
+          ]
+         ]
+        ]
+       ],
+       "skid": [
+        "if",
+        [
+         ">",
+         [
+          "*",
+          "skid",
+          "skid"
+         ],
+         0
+        ],
+        0,
+        [
+         "if",
+         [
+          "or",
+          [
+           "<",
+           [
+            "*",
+            [
+             "if",
+             [
+              "<",
+              "action",
+              2
+             ],
+             [
+              "-",
+              [
+               "*",
+               2,
+               "action"
+              ],
+              1
+             ],
+             [
+              "-",
+              [
+               "*",
+               2,
+               "action"
+              ],
+              5
+             ]
+            ],
+            "bend"
+           ],
+           0
+          ],
+          [
+           ">",
+           [
+            "+",
+            "speed",
+            [
+             "if",
+             "ice",
+             1,
+             0
+            ]
+           ],
+           [
+            "max",
+            "bend",
+            [
+             "-",
+             0,
+             "bend"
+            ]
+           ]
+          ]
+         ],
+         "bend",
+         0
+        ]
+       ],
+       "dents": [
+        "+",
+        "dents",
+        [
+         "if",
+         [
+          "if",
+          [
+           ">",
+           [
+            "*",
+            "skid",
+            "skid"
+           ],
+           0
+          ],
+          [
+           ">",
+           [
+            "*",
+            [
+             "if",
+             [
+              "<",
+              "action",
+              2
+             ],
+             [
+              "-",
+              [
+               "*",
+               2,
+               "action"
+              ],
+              1
+             ],
+             [
+              "-",
+              [
+               "*",
+               2,
+               "action"
+              ],
+              5
+             ]
+            ],
+            "skid"
+           ],
+           0
+          ],
+          [
+           "or",
+           [
+            "<",
+            [
+             "*",
+             [
+              "if",
+              [
+               "<",
+               "action",
+               2
+              ],
+              [
+               "-",
+               [
+                "*",
+                2,
+                "action"
+               ],
+               1
+              ],
+              [
+               "-",
+               [
+                "*",
+                2,
+                "action"
+               ],
+               5
+              ]
+             ],
+             "bend"
+            ],
+            0
+           ],
+           [
+            ">",
+            [
+             "+",
+             "speed",
+             [
+              "if",
+              "ice",
+              1,
+              0
+             ]
+            ],
+            [
+             "max",
+             "bend",
+             [
+              "-",
+              0,
+              "bend"
+             ]
+            ]
+           ]
+          ]
+         ],
+         1,
+         0
+        ]
+       ],
+       "seconds": [
+        "+",
+        "seconds",
+        [
+         "if",
+         [
+          ">",
+          [
+           "*",
+           "skid",
+           "skid"
+          ],
+          0
+         ],
+         4,
+         [
+          "-",
+          8,
+          "speed"
+         ]
+        ]
+       ],
+       "metres": [
+        "+",
+        "metres",
+        [
+         "if",
+         [
+          ">",
+          [
+           "*",
+           "skid",
+           "skid"
+          ],
+          0
+         ],
+         0,
+         60
+        ]
+       ],
+       "speed": [
+        "if",
+        [
+         "<",
+         "action",
+         2
+        ],
+        [
+         "min",
+         4,
+         [
+          "+",
+          "speed",
+          1
+         ]
+        ],
+        [
+         "max",
+         1,
+         [
+          "-",
+          "speed",
+          1
+         ]
+        ]
+       ]
+      },
+      "see": [
+       "metres",
+       "limit",
+       "bend",
+       "ice",
+       "nextBend",
+       "nextIce",
+       "thenBend",
+       "thenIce",
+       "speed",
+       "seconds",
+       "dents",
+       "skid"
+      ],
+      "win": [
+       "and",
+       [
+        "and",
+        [
+         ">=",
+         "metres",
+         600
+        ],
+        [
+         "not",
+         [
+          ">",
+          [
+           "*",
+           "skid",
+           "skid"
+          ],
+          0
+         ]
+        ]
+       ],
+       [
+        "not",
+        [
+         "or",
+         [
+          ">",
+          "seconds",
+          "limit"
+         ],
+         [
+          ">",
+          "dents",
+          2
+         ]
+        ]
+       ]
+      ],
+      "lose": [
+       "or",
+       [
+        ">",
+        "seconds",
+        "limit"
+       ],
+       [
+        ">",
+        "dents",
+        2
+       ]
+      ]
+     },
+     "locations": {
+      "summit": {},
+      "gritted": {
+       "ice4": false
+      },
+      "refreeze": {
+       "ice8": true
+      }
+     },
+     "trials": [
+      {
+       "at": "summit",
+       "keys": "RLrLLrlRlR"
+      },
+      {
+       "at": "summit",
+       "keys": "RLrLLrLRLlR"
+      },
+      {
+       "at": "summit",
+       "keys": "RLrLLrLRllR"
+      },
+      {
+       "at": "summit",
+       "keys": "RLrLLrLRRlR"
+      },
+      {
+       "at": "summit",
+       "keys": "RLRLL"
+      },
+      {
+       "at": "summit",
+       "keys": "RLRLRLrlRlR"
+      },
+      {
+       "at": "gritted",
+       "keys": "RLRLLrlRlR"
+      },
+      {
+       "at": "refreeze",
+       "keys": "RLrLLrlRlR"
+      },
+      {
+       "at": "refreeze",
+       "keys": "RLrLLrlRLlR"
+      },
+      {
+       "at": "refreeze",
+       "keys": "RLrLlrlRLR"
+      },
+      {
+       "at": "refreeze",
+       "keys": "RLrllrlRLR"
+      },
+      {
+       "at": "summit",
+       "keys": "rlrllrlrlr"
+      }
+     ]
+    }
+   },
+   "endings": [
+    [
+     10,
+     "win"
+    ],
+    [
+     11,
+     "win"
+    ],
+    [
+     11,
+     "win"
+    ],
+    [
+     9,
+     "loss"
+    ],
+    [
+     5,
+     "loss"
+    ],
+    [
+     11,
+     "win"
+    ],
+    [
+     10,
+     "win"
+    ],
+    [
+     10,
+     "loss"
+    ],
+    [
+     11,
+     "win"
+    ],
+    [
+     10,
+     "win"
+    ],
+    [
+     10,
+     "loss"
+    ],
+    [
+     8,
+     "loss"
+    ]
+   ],
+   "digest": "5921d3d42d73f5ea3ffc482dbc3514b25314953516f51ff525b25fc69ca36d40"
+  },
+  {
+   "tool": "run_experiment_sweep",
+   "args": {
+    "play": {
+     "rules": {
+      "actions": "LRlr",
+      "initial": {
+       "speed": 3,
+       "seconds": 0,
+       "dents": 1,
+       "skid": 0,
+       "metres": 0,
+       "limit": 52,
+       "bend": 4,
+       "nextBend": -4,
+       "thenBend": 4,
+       "threeAheadBend": -4,
+       "bend5": -4,
+       "bend6": 4,
+       "bend7": -3,
+       "bend8": 2,
+       "bend9": -4,
+       "bend10": 4,
+       "ice": false,
+       "nextIce": false,
+       "thenIce": false,
+       "threeAheadIce": true,
+       "ice5": false,
+       "ice6": false,
+       "ice7": false,
+       "ice8": false,
+       "ice9": false,
+       "ice10": true,
+       "sliding": false
+      },
+      "next": {
+       "bend": [
+        "if",
+        "sliding",
+        "bend",
+        "nextBend"
+       ],
+       "nextBend": [
+        "if",
+        "sliding",
+        "nextBend",
+        "thenBend"
+       ],
+       "thenBend": [
+        "if",
+        "sliding",
+        "thenBend",
+        "threeAheadBend"
+       ],
+       "threeAheadBend": [
+        "if",
+        "sliding",
+        "threeAheadBend",
+        "bend5"
+       ],
+       "bend5": [
+        "if",
+        "sliding",
+        "bend5",
+        "bend6"
+       ],
+       "bend6": [
+        "if",
+        "sliding",
+        "bend6",
+        "bend7"
+       ],
+       "bend7": [
+        "if",
+        "sliding",
+        "bend7",
+        "bend8"
+       ],
+       "bend8": [
+        "if",
+        "sliding",
+        "bend8",
+        "bend9"
+       ],
+       "bend9": [
+        "if",
+        "sliding",
+        "bend9",
+        "bend10"
+       ],
+       "bend10": [
+        "if",
+        "sliding",
+        "bend10",
+        0
+       ],
+       "ice": [
+        "if",
+        "sliding",
+        "ice",
+        "nextIce"
+       ],
+       "nextIce": [
+        "if",
+        "sliding",
+        "nextIce",
+        "thenIce"
+       ],
+       "thenIce": [
+        "if",
+        "sliding",
+        "thenIce",
+        "threeAheadIce"
+       ],
+       "threeAheadIce": [
+        "if",
+        "sliding",
+        "threeAheadIce",
+        "ice5"
+       ],
+       "ice5": [
+        "if",
+        "sliding",
+        "ice5",
+        "ice6"
+       ],
+       "ice6": [
+        "if",
+        "sliding",
+        "ice6",
+        "ice7"
+       ],
+       "ice7": [
+        "if",
+        "sliding",
+        "ice7",
+        "ice8"
+       ],
+       "ice8": [
+        "if",
+        "sliding",
+        "ice8",
+        "ice9"
+       ],
+       "ice9": [
+        "if",
+        "sliding",
+        "ice9",
+        "ice10"
+       ],
+       "ice10": [
+        "if",
+        "sliding",
+        "ice10",
+        false
+       ],
+       "sliding": [
+        "and",
+        [
+         "not",
+         "sliding"
+        ],
+        [
+         "or",
+         [
+          "<",
+          [
+           "*",
+           [
+            "if",
+            [
+             "<",
+             "action",
+             2
+            ],
+            [
+             "-",
+             [
+              "*",
+              2,
+              "action"
+             ],
+             1
+            ],
+            [
+             "-",
+             [
+              "*",
+              2,
+              "action"
+             ],
+             5
+            ]
+           ],
+           "bend"
+          ],
+          0
+         ],
+         [
+          ">",
+          [
+           "+",
+           "speed",
+           [
+            "if",
+            "ice",
+            1,
+            0
+           ]
+          ],
+          [
+           "max",
+           "bend",
+           [
+            "-",
+            0,
+            "bend"
+           ]
+          ]
+         ]
+        ]
+       ],
+       "skid": [
+        "if",
+        "sliding",
+        0,
+        [
+         "if",
+         [
+          "or",
+          [
+           "<",
+           [
+            "*",
+            [
+             "if",
+             [
+              "<",
+              "action",
+              2
+             ],
+             [
+              "-",
+              [
+               "*",
+               2,
+               "action"
+              ],
+              1
+             ],
+             [
+              "-",
+              [
+               "*",
+               2,
+               "action"
+              ],
+              5
+             ]
+            ],
+            "bend"
+           ],
+           0
+          ],
+          [
+           ">",
+           [
+            "+",
+            "speed",
+            [
+             "if",
+             "ice",
+             1,
+             0
+            ]
+           ],
+           [
+            "max",
+            "bend",
+            [
+             "-",
+             0,
+             "bend"
+            ]
+           ]
+          ]
+         ],
+         "bend",
+         0
+        ]
+       ],
+       "dents": [
+        "+",
+        "dents",
+        [
+         "if",
+         [
+          "if",
+          "sliding",
+          [
+           ">",
+           [
+            "*",
+            [
+             "if",
+             [
+              "<",
+              "action",
+              2
+             ],
+             [
+              "-",
+              [
+               "*",
+               2,
+               "action"
+              ],
+              1
+             ],
+             [
+              "-",
+              [
+               "*",
+               2,
+               "action"
+              ],
+              5
+             ]
+            ],
+            "skid"
+           ],
+           0
+          ],
+          [
+           "or",
+           [
+            "<",
+            [
+             "*",
+             [
+              "if",
+              [
+               "<",
+               "action",
+               2
+              ],
+              [
+               "-",
+               [
+                "*",
+                2,
+                "action"
+               ],
+               1
+              ],
+              [
+               "-",
+               [
+                "*",
+                2,
+                "action"
+               ],
+               5
+              ]
+             ],
+             "bend"
+            ],
+            0
+           ],
+           [
+            ">",
+            [
+             "+",
+             "speed",
+             [
+              "if",
+              "ice",
+              1,
+              0
+             ]
+            ],
+            [
+             "max",
+             "bend",
+             [
+              "-",
+              0,
+              "bend"
+             ]
+            ]
+           ]
+          ]
+         ],
+         1,
+         0
+        ]
+       ],
+       "seconds": [
+        "+",
+        "seconds",
+        [
+         "if",
+         "sliding",
+         5,
+         [
+          "-",
+          8,
+          "speed"
+         ]
+        ]
+       ],
+       "metres": [
+        "+",
+        "metres",
+        [
+         "if",
+         "sliding",
+         0,
+         60
+        ]
+       ],
+       "speed": [
+        "if",
+        [
+         "<",
+         "action",
+         2
+        ],
+        [
+         "min",
+         4,
+         [
+          "+",
+          "speed",
+          1
+         ]
+        ],
+        [
+         "max",
+         1,
+         [
+          "-",
+          "speed",
+          1
+         ]
+        ]
+       ]
+      },
+      "see": [
+       "metres",
+       "seconds",
+       "limit",
+       "speed",
+       "dents",
+       "skid",
+       "bend",
+       "ice",
+       "nextBend",
+       "nextIce",
+       "thenBend",
+       "thenIce",
+       "threeAheadBend",
+       "threeAheadIce"
+      ],
+      "win": [
+       "and",
+       [
+        "and",
+        [
+         ">=",
+         "metres",
+         600
+        ],
+        [
+         "not",
+         "sliding"
+        ]
+       ],
+       [
+        "not",
+        [
+         "or",
+         [
+          ">",
+          "seconds",
+          "limit"
+         ],
+         [
+          ">",
+          "dents",
+          2
+         ]
+        ]
+       ]
+      ],
+      "lose": [
+       "or",
+       [
+        ">",
+        "seconds",
+        "limit"
+       ],
+       [
+        ">",
+        "dents",
+        2
+       ]
+      ]
+     },
+     "locations": {
+      "summit": {},
+      "gritted": {
+       "threeAheadIce": false
+      },
+      "refreeze": {
+       "ice8": true
+      }
+     },
+     "trials": [
+      {
+       "at": "summit",
+       "keys": "RLrLLrlRlR"
+      },
+      {
+       "at": "summit",
+       "keys": "RLrLLrLRLlR"
+      },
+      {
+       "at": "summit",
+       "keys": "RLrLLrLRllR"
+      },
+      {
+       "at": "summit",
+       "keys": "RLrLLrLRRlR"
+      },
+      {
+       "at": "summit",
+       "keys": "RLRLLrlRlR"
+      },
+      {
+       "at": "summit",
+       "keys": "RLRLRLrlRlR"
+      },
+      {
+       "at": "gritted",
+       "keys": "RLRLLrlRlR"
+      },
+      {
+       "at": "refreeze",
+       "keys": "RLrLLrlRlR"
+      },
+      {
+       "at": "refreeze",
+       "keys": "RLrLLrlRLlR"
+      },
+      {
+       "at": "refreeze",
+       "keys": "RLrLlrlRLR"
+      },
+      {
+       "at": "summit",
+       "keys": "RLrLLrlRLRl"
+      },
+      {
+       "at": "summit",
+       "keys": "RLrLLrlRLRR"
+      }
+     ]
+    }
+   },
+   "endings": [
+    [
+     10,
+     "win"
+    ],
+    [
+     11,
+     "win"
+    ],
+    [
+     11,
+     "win"
+    ],
+    [
+     9,
+     "loss"
+    ],
+    [
+     5,
+     "loss"
+    ],
+    [
+     11,
+     "win"
+    ],
+    [
+     10,
+     "win"
+    ],
+    [
+     10,
+     "loss"
+    ],
+    [
+     11,
+     "win"
+    ],
+    [
+     10,
+     "win"
+    ],
+    [
+     11,
+     "win"
+    ],
+    [
+     11,
+     "loss"
+    ]
+   ],
+   "digest": "ee774c9560ea6aa5d1a5c55ba505dabcb0e9ca6bd2781f64ea8976cc46445b3a"
+  },
+  {
+   "tool": "run_experiment_sweep",
+   "args": {
+    "play": {
+     "rules": {
+      "actions": "LRlr",
+      "initial": {
+       "speed": 3,
+       "seconds": 0,
+       "dents": 1,
+       "skid": 0,
+       "metres": 0,
+       "limit": 52,
+       "bend": 4,
+       "nextBend": -4,
+       "thenBend": 4,
+       "threeAheadBend": -4,
+       "bend5": -4,
+       "bend6": 4,
+       "bend7": -3,
+       "bend8": 2,
+       "bend9": -4,
+       "bend10": 4,
+       "ice": false,
+       "nextIce": false,
+       "thenIce": false,
+       "threeAheadIce": true,
+       "ice5": false,
+       "ice6": false,
+       "ice7": false,
+       "ice8": false,
+       "ice9": false,
+       "ice10": true,
+       "sliding": false
+      },
+      "next": {
+       "bend": [
+        "if",
+        "sliding",
+        "bend",
+        "nextBend"
+       ],
+       "nextBend": [
+        "if",
+        "sliding",
+        "nextBend",
+        "thenBend"
+       ],
+       "thenBend": [
+        "if",
+        "sliding",
+        "thenBend",
+        "threeAheadBend"
+       ],
+       "threeAheadBend": [
+        "if",
+        "sliding",
+        "threeAheadBend",
+        "bend5"
+       ],
+       "bend5": [
+        "if",
+        "sliding",
+        "bend5",
+        "bend6"
+       ],
+       "bend6": [
+        "if",
+        "sliding",
+        "bend6",
+        "bend7"
+       ],
+       "bend7": [
+        "if",
+        "sliding",
+        "bend7",
+        "bend8"
+       ],
+       "bend8": [
+        "if",
+        "sliding",
+        "bend8",
+        "bend9"
+       ],
+       "bend9": [
+        "if",
+        "sliding",
+        "bend9",
+        "bend10"
+       ],
+       "bend10": [
+        "if",
+        "sliding",
+        "bend10",
+        0
+       ],
+       "ice": [
+        "if",
+        "sliding",
+        "ice",
+        "nextIce"
+       ],
+       "nextIce": [
+        "if",
+        "sliding",
+        "nextIce",
+        "thenIce"
+       ],
+       "thenIce": [
+        "if",
+        "sliding",
+        "thenIce",
+        "threeAheadIce"
+       ],
+       "threeAheadIce": [
+        "if",
+        "sliding",
+        "threeAheadIce",
+        "ice5"
+       ],
+       "ice5": [
+        "if",
+        "sliding",
+        "ice5",
+        "ice6"
+       ],
+       "ice6": [
+        "if",
+        "sliding",
+        "ice6",
+        "ice7"
+       ],
+       "ice7": [
+        "if",
+        "sliding",
+        "ice7",
+        "ice8"
+       ],
+       "ice8": [
+        "if",
+        "sliding",
+        "ice8",
+        "ice9"
+       ],
+       "ice9": [
+        "if",
+        "sliding",
+        "ice9",
+        "ice10"
+       ],
+       "ice10": [
+        "if",
+        "sliding",
+        "ice10",
+        false
+       ],
+       "sliding": [
+        "and",
+        [
+         "not",
+         "sliding"
+        ],
+        [
+         "or",
+         [
+          "<",
+          [
+           "*",
+           [
+            "if",
+            [
+             "<",
+             "action",
+             2
+            ],
+            [
+             "-",
+             [
+              "*",
+              2,
+              "action"
+             ],
+             1
+            ],
+            [
+             "-",
+             [
+              "*",
+              2,
+              "action"
+             ],
+             5
+            ]
+           ],
+           "bend"
+          ],
+          0
+         ],
+         [
+          ">",
+          [
+           "+",
+           "speed",
+           [
+            "if",
+            "ice",
+            1,
+            0
+           ]
+          ],
+          [
+           "max",
+           "bend",
+           [
+            "-",
+            0,
+            "bend"
+           ]
+          ]
+         ]
+        ]
+       ],
+       "skid": [
+        "if",
+        "sliding",
+        0,
+        [
+         "if",
+         [
+          "or",
+          [
+           "<",
+           [
+            "*",
+            [
+             "if",
+             [
+              "<",
+              "action",
+              2
+             ],
+             [
+              "-",
+              [
+               "*",
+               2,
+               "action"
+              ],
+              1
+             ],
+             [
+              "-",
+              [
+               "*",
+               2,
+               "action"
+              ],
+              5
+             ]
+            ],
+            "bend"
+           ],
+           0
+          ],
+          [
+           ">",
+           [
+            "+",
+            "speed",
+            [
+             "if",
+             "ice",
+             1,
+             0
+            ]
+           ],
+           [
+            "max",
+            "bend",
+            [
+             "-",
+             0,
+             "bend"
+            ]
+           ]
+          ]
+         ],
+         "bend",
+         0
+        ]
+       ],
+       "dents": [
+        "+",
+        "dents",
+        [
+         "if",
+         [
+          "if",
+          "sliding",
+          [
+           ">",
+           [
+            "*",
+            [
+             "if",
+             [
+              "<",
+              "action",
+              2
+             ],
+             [
+              "-",
+              [
+               "*",
+               2,
+               "action"
+              ],
+              1
+             ],
+             [
+              "-",
+              [
+               "*",
+               2,
+               "action"
+              ],
+              5
+             ]
+            ],
+            "skid"
+           ],
+           0
+          ],
+          [
+           "or",
+           [
+            "<",
+            [
+             "*",
+             [
+              "if",
+              [
+               "<",
+               "action",
+               2
+              ],
+              [
+               "-",
+               [
+                "*",
+                2,
+                "action"
+               ],
+               1
+              ],
+              [
+               "-",
+               [
+                "*",
+                2,
+                "action"
+               ],
+               5
+              ]
+             ],
+             "bend"
+            ],
+            0
+           ],
+           [
+            ">",
+            [
+             "+",
+             "speed",
+             [
+              "if",
+              "ice",
+              1,
+              0
+             ]
+            ],
+            [
+             "max",
+             "bend",
+             [
+              "-",
+              0,
+              "bend"
+             ]
+            ]
+           ]
+          ]
+         ],
+         1,
+         0
+        ]
+       ],
+       "seconds": [
+        "+",
+        "seconds",
+        [
+         "if",
+         "sliding",
+         5,
+         [
+          "-",
+          8,
+          "speed"
+         ]
+        ]
+       ],
+       "metres": [
+        "+",
+        "metres",
+        [
+         "if",
+         "sliding",
+         0,
+         60
+        ]
+       ],
+       "speed": [
+        "if",
+        [
+         "<",
+         "action",
+         2
+        ],
+        [
+         "min",
+         4,
+         [
+          "+",
+          "speed",
+          1
+         ]
+        ],
+        [
+         "max",
+         1,
+         [
+          "-",
+          "speed",
+          1
+         ]
+        ]
+       ]
+      },
+      "see": [
+       "metres",
+       "seconds",
+       "limit",
+       "speed",
+       "dents",
+       "skid",
+       "bend",
+       "ice",
+       "nextBend",
+       "nextIce",
+       "thenBend",
+       "thenIce",
+       "threeAheadBend",
+       "threeAheadIce"
+      ],
+      "win": [
+       "and",
+       [
+        "and",
+        [
+         ">=",
+         "metres",
+         600
+        ],
+        [
+         "not",
+         "sliding"
+        ]
+       ],
+       [
+        "not",
+        [
+         "or",
+         [
+          ">",
+          "seconds",
+          "limit"
+         ],
+         [
+          ">",
+          "dents",
+          2
+         ]
+        ]
+       ]
+      ],
+      "lose": [
+       "or",
+       [
+        ">",
+        "seconds",
+        "limit"
+       ],
+       [
+        ">",
+        "dents",
+        2
+       ]
+      ]
+     },
+     "locations": {
+      "summit": {},
+      "gritted": {
+       "threeAheadIce": false
+      },
+      "refreeze": {
+       "ice8": true
+      }
+     },
+     "trials": [
+      {
+       "at": "summit",
+       "keys": "LLLrLLrlRlR"
+      },
+      {
+       "at": "summit",
+       "keys": "LRLrLLrlRlR"
+      },
+      {
+       "at": "summit",
+       "keys": "rlrllrlrlr"
+      },
+      {
+       "at": "summit",
+       "keys": "RLRLrLrlRlR"
+      },
+      {
+       "at": "summit",
+       "keys": "RLRLRLrlRlR"
+      },
+      {
+       "at": "summit",
+       "keys": "RLRLRLrlRLR"
+      },
+      {
+       "at": "summit",
+       "keys": "RLrLLrlRLR"
+      },
+      {
+       "at": "summit",
+       "keys": "RLRL"
+      },
+      {
+       "at": "summit",
+       "keys": "RLrL"
+      },
+      {
+       "at": "gritted",
+       "keys": "RLRL"
+      },
+      {
+       "at": "refreeze",
+       "keys": "RLrLlrlRLR"
+      },
+      {
+       "at": "refreeze",
+       "keys": "RLrLLrlRLlR"
+      }
+     ]
+    }
+   },
+   "endings": [
+    [
+     11,
+     "loss"
+    ],
+    [
+     2,
+     "loss"
+    ],
+    [
+     8,
+     "loss"
+    ],
+    [
+     11,
+     "loss"
+    ],
+    [
+     11,
+     "win"
+    ],
+    [
+     11,
+     "loss"
+    ],
+    [
+     10,
+     "open"
+    ],
+    [
+     4,
+     "open"
+    ],
+    [
+     4,
+     "open"
+    ],
+    [
+     4,
+     "open"
+    ],
+    [
+     10,
+     "win"
+    ],
+    [
+     11,
+     "win"
+    ]
+   ],
+   "digest": "7a497c7043e40dd8f612256557bb16fe87563aa84dd813a47d6460a357c2097d"
+  },
+  {
+   "tool": "run_experiment_sweep",
+   "args": {
+    "play": {
+     "rules": {
+      "actions": "LRlr",
+      "initial": {
+       "speed": 3,
+       "seconds": 0,
+       "dents": 1,
+       "skid": 0,
+       "metres": 0,
+       "limit": 52,
+       "bend": 4,
+       "nextBend": -4,
+       "thenBend": 4,
+       "threeAheadBend": -4,
+       "bend5": -4,
+       "bend6": 4,
+       "bend7": -3,
+       "bend8": 2,
+       "bend9": -4,
+       "bend10": 4,
+       "ice": false,
+       "nextIce": false,
+       "thenIce": false,
+       "threeAheadIce": true,
+       "ice5": false,
+       "ice6": false,
+       "ice7": false,
+       "ice8": false,
+       "ice9": false,
+       "ice10": true,
+       "sliding": false
+      },
+      "next": {
+       "bend": [
+        "if",
+        "sliding",
+        "bend",
+        "nextBend"
+       ],
+       "nextBend": [
+        "if",
+        "sliding",
+        "nextBend",
+        "thenBend"
+       ],
+       "thenBend": [
+        "if",
+        "sliding",
+        "thenBend",
+        "threeAheadBend"
+       ],
+       "threeAheadBend": [
+        "if",
+        "sliding",
+        "threeAheadBend",
+        "bend5"
+       ],
+       "bend5": [
+        "if",
+        "sliding",
+        "bend5",
+        "bend6"
+       ],
+       "bend6": [
+        "if",
+        "sliding",
+        "bend6",
+        "bend7"
+       ],
+       "bend7": [
+        "if",
+        "sliding",
+        "bend7",
+        "bend8"
+       ],
+       "bend8": [
+        "if",
+        "sliding",
+        "bend8",
+        "bend9"
+       ],
+       "bend9": [
+        "if",
+        "sliding",
+        "bend9",
+        "bend10"
+       ],
+       "bend10": [
+        "if",
+        "sliding",
+        "bend10",
+        0
+       ],
+       "ice": [
+        "if",
+        "sliding",
+        "ice",
+        "nextIce"
+       ],
+       "nextIce": [
+        "if",
+        "sliding",
+        "nextIce",
+        "thenIce"
+       ],
+       "thenIce": [
+        "if",
+        "sliding",
+        "thenIce",
+        "threeAheadIce"
+       ],
+       "threeAheadIce": [
+        "if",
+        "sliding",
+        "threeAheadIce",
+        "ice5"
+       ],
+       "ice5": [
+        "if",
+        "sliding",
+        "ice5",
+        "ice6"
+       ],
+       "ice6": [
+        "if",
+        "sliding",
+        "ice6",
+        "ice7"
+       ],
+       "ice7": [
+        "if",
+        "sliding",
+        "ice7",
+        "ice8"
+       ],
+       "ice8": [
+        "if",
+        "sliding",
+        "ice8",
+        "ice9"
+       ],
+       "ice9": [
+        "if",
+        "sliding",
+        "ice9",
+        "ice10"
+       ],
+       "ice10": [
+        "if",
+        "sliding",
+        "ice10",
+        false
+       ],
+       "sliding": [
+        "and",
+        [
+         "not",
+         "sliding"
+        ],
+        [
+         "or",
+         [
+          "<",
+          [
+           "*",
+           [
+            "if",
+            [
+             "<",
+             "action",
+             2
+            ],
+            [
+             "-",
+             [
+              "*",
+              2,
+              "action"
+             ],
+             1
+            ],
+            [
+             "-",
+             [
+              "*",
+              2,
+              "action"
+             ],
+             5
+            ]
+           ],
+           "bend"
+          ],
+          0
+         ],
+         [
+          ">",
+          [
+           "+",
+           "speed",
+           [
+            "if",
+            "ice",
+            1,
+            0
+           ]
+          ],
+          [
+           "max",
+           "bend",
+           [
+            "-",
+            0,
+            "bend"
+           ]
+          ]
+         ]
+        ]
+       ],
+       "skid": [
+        "if",
+        "sliding",
+        0,
+        [
+         "if",
+         [
+          "or",
+          [
+           "<",
+           [
+            "*",
+            [
+             "if",
+             [
+              "<",
+              "action",
+              2
+             ],
+             [
+              "-",
+              [
+               "*",
+               2,
+               "action"
+              ],
+              1
+             ],
+             [
+              "-",
+              [
+               "*",
+               2,
+               "action"
+              ],
+              5
+             ]
+            ],
+            "bend"
+           ],
+           0
+          ],
+          [
+           ">",
+           [
+            "+",
+            "speed",
+            [
+             "if",
+             "ice",
+             1,
+             0
+            ]
+           ],
+           [
+            "max",
+            "bend",
+            [
+             "-",
+             0,
+             "bend"
+            ]
+           ]
+          ]
+         ],
+         "bend",
+         0
+        ]
+       ],
+       "dents": [
+        "+",
+        "dents",
+        [
+         "if",
+         [
+          "if",
+          "sliding",
+          [
+           ">",
+           [
+            "*",
+            [
+             "if",
+             [
+              "<",
+              "action",
+              2
+             ],
+             [
+              "-",
+              [
+               "*",
+               2,
+               "action"
+              ],
+              1
+             ],
+             [
+              "-",
+              [
+               "*",
+               2,
+               "action"
+              ],
+              5
+             ]
+            ],
+            "skid"
+           ],
+           0
+          ],
+          [
+           "or",
+           [
+            "<",
+            [
+             "*",
+             [
+              "if",
+              [
+               "<",
+               "action",
+               2
+              ],
+              [
+               "-",
+               [
+                "*",
+                2,
+                "action"
+               ],
+               1
+              ],
+              [
+               "-",
+               [
+                "*",
+                2,
+                "action"
+               ],
+               5
+              ]
+             ],
+             "bend"
+            ],
+            0
+           ],
+           [
+            ">",
+            [
+             "+",
+             "speed",
+             [
+              "if",
+              "ice",
+              1,
+              0
+             ]
+            ],
+            [
+             "max",
+             "bend",
+             [
+              "-",
+              0,
+              "bend"
+             ]
+            ]
+           ]
+          ]
+         ],
+         1,
+         0
+        ]
+       ],
+       "seconds": [
+        "+",
+        "seconds",
+        [
+         "if",
+         "sliding",
+         5,
+         [
+          "-",
+          8,
+          "speed"
+         ]
+        ]
+       ],
+       "metres": [
+        "+",
+        "metres",
+        [
+         "if",
+         "sliding",
+         0,
+         60
+        ]
+       ],
+       "speed": [
+        "if",
+        [
+         "<",
+         "action",
+         2
+        ],
+        [
+         "min",
+         4,
+         [
+          "+",
+          "speed",
+          1
+         ]
+        ],
+        [
+         "max",
+         1,
+         [
+          "-",
+          "speed",
+          1
+         ]
+        ]
+       ]
+      },
+      "see": [
+       "metres",
+       "seconds",
+       "limit",
+       "speed",
+       "dents",
+       "skid",
+       "bend",
+       "ice",
+       "nextBend",
+       "nextIce",
+       "thenBend",
+       "thenIce",
+       "threeAheadBend",
+       "threeAheadIce"
+      ],
+      "win": [
+       "and",
+       [
+        "and",
+        [
+         ">=",
+         "metres",
+         600
+        ],
+        [
+         "not",
+         "sliding"
+        ]
+       ],
+       [
+        "not",
+        [
+         "or",
+         [
+          ">",
+          "seconds",
+          "limit"
+         ],
+         [
+          ">",
+          "dents",
+          2
+         ]
+        ]
+       ]
+      ],
+      "lose": [
+       "or",
+       [
+        ">",
+        "seconds",
+        "limit"
+       ],
+       [
+        ">",
+        "dents",
+        2
+       ]
+      ]
+     },
+     "locations": {
+      "summit": {},
+      "gritted": {
+       "threeAheadIce": false
+      },
+      "refreeze": {
+       "ice8": true
+      }
+     },
+     "trials": [
+      {
+       "at": "summit",
+       "keys": "RLrLLrlRlR"
+      },
+      {
+       "at": "summit",
+       "keys": "RLRLLrlRlR"
+      },
+      {
+       "at": "gritted",
+       "keys": "RLRLLrlRlR"
+      },
+      {
+       "at": "summit",
+       "keys": "RLRLRLrlRlR"
+      },
+      {
+       "at": "summit",
+       "keys": "RLRLrLrlRlR"
+      },
+      {
+       "at": "summit",
+       "keys": "RLRLRLrlRLR"
+      },
+      {
+       "at": "summit",
+       "keys": "rlrllrlrlr"
+      },
+      {
+       "at": "refreeze",
+       "keys": "RLrLLrlRlR"
+      },
+      {
+       "at": "refreeze",
+       "keys": "RLrLlrlRLR"
+      },
+      {
+       "at": "summit",
+       "keys": "RLrLLrlRLR"
+      },
+      {
+       "at": "summit",
+       "keys": "RLrLLrlRLRl"
+      },
+      {
+       "at": "summit",
+       "keys": "RLrLLrlRLRR"
+      }
+     ]
+    }
+   },
+   "endings": [
+    [
+     10,
+     "win"
+    ],
+    [
+     5,
+     "loss"
+    ],
+    [
+     10,
+     "win"
+    ],
+    [
+     11,
+     "win"
+    ],
+    [
+     11,
+     "loss"
+    ],
+    [
+     11,
+     "loss"
+    ],
+    [
+     8,
+     "loss"
+    ],
+    [
+     10,
+     "loss"
+    ],
+    [
+     10,
+     "win"
+    ],
+    [
+     10,
+     "open"
+    ],
+    [
+     11,
+     "win"
+    ],
+    [
+     11,
+     "loss"
+    ]
+   ],
+   "digest": "a41cc390a78db90a9c29ed350d97b07214e56965d6033f794c0eeedc60aba582"
+  }
+ ]
+}

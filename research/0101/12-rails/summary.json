@@ -1,0 +1,385 @@
+{
+  "stealth": {
+    "genre": "stealth",
+    "paid": 6,
+    "firstBatch": 2,
+    "batches": 5,
+    "errors": 0,
+    "trials": 60,
+    "steps": 362,
+    "distinctTapes": 26,
+    "ruleVersions": 3,
+    "outcomes": {
+      "loss": 5,
+      "win": 7
+    },
+    "example": {
+      "at": "yard",
+      "turn": 1,
+      "win": "HWGLG",
+      "loss": "LWGLG"
+    },
+    "individual": [
+      {
+        "places": [
+          "yard"
+        ],
+        "checked": 34,
+        "status": "found",
+        "tape": "WHGLG"
+      },
+      {
+        "places": [
+          "lateTide"
+        ],
+        "checked": 107,
+        "status": "found",
+        "tape": "WHGWHLG"
+      },
+      {
+        "places": [
+          "earlyPatrol"
+        ],
+        "checked": 40,
+        "status": "found",
+        "tape": "HLGLG"
+      },
+      {
+        "places": [
+          "quayShift"
+        ],
+        "checked": 57,
+        "status": "found",
+        "tape": "WHGWHG"
+      }
+    ],
+    "universal": {
+      "places": [
+        "yard",
+        "lateTide",
+        "earlyPatrol",
+        "quayShift"
+      ],
+      "checked": 305,
+      "status": "found",
+      "tape": "WLHGLLHG"
+    },
+    "repeats": []
+  },
+  "racing": {
+    "genre": "racing",
+    "paid": 6,
+    "firstBatch": 1,
+    "batches": 6,
+    "errors": 0,
+    "trials": 66,
+    "steps": 607,
+    "distinctTapes": 34,
+    "ruleVersions": 3,
+    "outcomes": {
+      "win": 5,
+      "loss": 6,
+      "open": 1
+    },
+    "example": {
+      "at": "summit",
+      "turn": 1,
+      "win": "RLrLLrlRlR",
+      "loss": "LLrLLrlRlR"
+    },
+    "individual": [
+      {
+        "places": [
+          "summit"
+        ],
+        "checked": 579,
+        "status": "found",
+        "tape": "RLrLLrlRlR"
+      },
+      {
+        "places": [
+          "gritted"
+        ],
+        "checked": 667,
+        "status": "found",
+        "tape": "RLRLLrlRlR"
+      },
+      {
+        "places": [
+          "refreeze"
+        ],
+        "checked": 555,
+        "status": "found",
+        "tape": "RLrLlrlRLR"
+      }
+    ],
+    "universal": {
+      "places": [
+        "summit",
+        "gritted",
+        "refreeze"
+      ],
+      "checked": 599,
+      "status": "found",
+      "tape": "RLrLlrlRLR"
+    },
+    "repeats": []
+  },
+  "farming": {
+    "genre": "farming",
+    "paid": 6,
+    "firstBatch": 2,
+    "batches": 5,
+    "errors": 0,
+    "trials": 54,
+    "steps": 684,
+    "distinctTapes": 32,
+    "ruleVersions": 2,
+    "outcomes": {
+      "win": 6,
+      "loss": 6
+    },
+    "example": {
+      "at": "calm",
+      "turn": 1,
+      "win": "G.B...B..S.S.",
+      "loss": "..B...B..S.S."
+    },
+    "individual": [
+      {
+        "places": [
+          "calm"
+        ],
+        "checked": 1914,
+        "status": "found",
+        "tape": "BBBBBSBBRSGB"
+      },
+      {
+        "places": [
+          "gale"
+        ],
+        "checked": 1673,
+        "status": "found",
+        "tape": "BGBBBBBBSBS"
+      },
+      {
+        "places": [
+          "flood"
+        ],
+        "checked": 1736,
+        "status": "found",
+        "tape": "BBBSBGRSBBGB"
+      }
+    ],
+    "universal": {
+      "places": [
+        "calm",
+        "gale",
+        "flood"
+      ],
+      "checked": 172066,
+      "status": "found",
+      "tape": "GRBBBBBBBSBS"
+    },
+    "repeats": []
+  },
+  "tactics": {
+    "genre": "tactics",
+    "paid": 4,
+    "firstBatch": 1,
+    "batches": 4,
+    "errors": 0,
+    "trials": 39,
+    "steps": 486,
+    "distinctTapes": 23,
+    "ruleVersions": 2,
+    "outcomes": {
+      "loss": 6,
+      "win": 6
+    },
+    "example": {
+      "at": "gate",
+      "turn": 1,
+      "win": "PPPPSDWPPPPKLIP",
+      "loss": "DPPPSDWPPPPKLIP"
+    },
+    "individual": [
+      {
+        "places": [
+          "gate"
+        ],
+        "checked": 1279,
+        "status": "found",
+        "tape": "PPPSDWPPPPDILL"
+      },
+      {
+        "places": [
+          "dusk"
+        ],
+        "checked": 1279,
+        "status": "found",
+        "tape": "PPPSDWPPPPDILL"
+      },
+      {
+        "places": [
+          "aftershock"
+        ],
+        "checked": 1425,
+        "status": "found",
+        "tape": "PPPPSDWPPPDILL"
+      },
+      {
+        "places": [
+          "last"
+        ],
+        "checked": 1,
+        "status": "found",
+        "tape": "P"
+      }
+    ],
+    "universal": {
+      "places": [
+        "gate",
+        "dusk",
+        "aftershock",
+        "last"
+      ],
+      "checked": 5003,
+      "status": "none"
+    },
+    "repeats": []
+  },
+  "rhythm": {
+    "genre": "rhythm",
+    "paid": 6,
+    "firstBatch": 2,
+    "batches": 5,
+    "errors": 0,
+    "trials": 24,
+    "steps": 407,
+    "distinctTapes": 16,
+    "ruleVersions": 2,
+    "outcomes": {
+      "win": 4,
+      "open": 2,
+      "loss": 3
+    },
+    "example": {
+      "at": "mouth",
+      "turn": 2,
+      "win": "DFLD.RD.RD.LD.RD.RD.L",
+      "loss": "D.LD.RD.RD.LD.RD.RD.L"
+    },
+    "individual": [
+      {
+        "places": [
+          "mouth"
+        ],
+        "checked": 223,
+        "status": "found",
+        "tape": "D.LD.RD.RD.LD.RD.L"
+      },
+      {
+        "places": [
+          "mirror"
+        ],
+        "checked": 223,
+        "status": "found",
+        "tape": "D.RD.LD.LD.RD.LD.R"
+      },
+      {
+        "places": [
+          "dim"
+        ],
+        "checked": 223,
+        "status": "found",
+        "tape": "D.LD.RD.RD.LD.RD.L"
+      }
+    ],
+    "universal": {
+      "places": [
+        "mouth",
+        "mirror",
+        "dim"
+      ],
+      "checked": 643,
+      "status": "none"
+    },
+    "repeats": []
+  },
+  "story": {
+    "genre": "story-adventure",
+    "paid": 3,
+    "firstBatch": 1,
+    "batches": 3,
+    "errors": 0,
+    "trials": 28,
+    "steps": 128,
+    "distinctTapes": 16,
+    "ruleVersions": 1,
+    "outcomes": {
+      "win": 7,
+      "loss": 5
+    },
+    "example": {
+      "at": "bank",
+      "turn": 1,
+      "win": "KRMS",
+      "loss": "MRMS"
+    },
+    "individual": [
+      {
+        "places": [
+          "haze"
+        ],
+        "checked": 21,
+        "status": "found",
+        "tape": "MSKR"
+      },
+      {
+        "places": [
+          "bank"
+        ],
+        "checked": 25,
+        "status": "found",
+        "tape": "MKRS"
+      },
+      {
+        "places": [
+          "winter"
+        ],
+        "checked": 25,
+        "status": "found",
+        "tape": "MKTL"
+      },
+      {
+        "places": [
+          "ebb"
+        ],
+        "checked": 23,
+        "status": "found",
+        "tape": "MLKR"
+      },
+      {
+        "places": [
+          "flood"
+        ],
+        "checked": 21,
+        "status": "found",
+        "tape": "MSKT"
+      }
+    ],
+    "universal": {
+      "places": [
+        "haze",
+        "bank",
+        "winter",
+        "ebb",
+        "flood"
+      ],
+      "checked": 47,
+      "status": "none"
+    },
+    "repeats": []
+  }
+}

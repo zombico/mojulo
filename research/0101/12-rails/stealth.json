@@ -1,0 +1,3175 @@
+{
+ "brief": "Create a stealth game in a tidal freight yard. The player must get a stranded dockhand past the guards unseen before the last ferry leaves. Reward watching the patrol. Make the tide matter and let the player recover from a mistake.",
+ "orientation": "PCB · game · guide\nGuidance only. Preserve all stated constraints.\nrun_experiment_sweep · pack_plan\nVirtual Cosmos Cube · Name the player’s choice, the evidence available before it and what changes afterwards.\nreality how does it look, and how are its assets made? / space where? / power what can be done? / soul who? / mind how do the others decide? / time when, and what moves it on?\nOptional study · stealth (stealth). watchers that see need sight to be broken: walls and crates between their posts and the way, blind spots behind them, a second way round each watcher, gazes that sweep so a crossing can be timed. Adapt or ignore it.\nRehearse your own rules without graphics. You can start immediately without a card, intake or game book. Compare choices from the same start and vary one condition. Keep the JSON to revise or replay. No save or export.\nrun_experiment_sweep({\"play\":{\"rules\":{\"actions\":\"AB\",\"initial\":{\"x\":0},\"next\":{\"x\":[\"+\",\"x\",\"action\"]},\"see\":[\"x\"],\"win\":[\">=\",\"x\",2],\"lose\":false},\"locations\":{\"start\":{}},\"trials\":[{\"at\":\"start\",\"keys\":\"AB\"}]}})\nPass play alone. Use 2–8 distinct letters or dots. action is the key index from 0, turn starts at 1. Declare up to 28 numbers or booleans in initial. Reserve action, turn, victory, defeat. Locations override initial values. All next rules read the old state and current input together. Omitted fields hold. Boolean win and lose read the updated state. Both true is invalid.\nExpressions use variable names, constants, [\"if\",test,yes,no], [\"not\",test] or [op,a,b]. Numeric + - * / min max pow, comparisons < <= > >=, logic and or. No equality or modulo. Limit next to 256 nodes, depth 16.\nGive 1–8 locations and 1–12 independent trials of 1–24 keys. Trace shows see fields initially and after each turn until win or loss. Short unfinished runs stay open, turn 24 times out. Check a failure and a recovery. Human experience needs playtesting.\nget_catalyst · pack_catalysts · requires id\nFor deeper design use get_catalyst({\"id\":\"shape-game\",\"stage\":\"start\"}).\ndesign_game · pack_game\nFor a level or full game book use design_game with world.name and follow its goalposts.\nReply · Start with what the player can do or notice. Give the outcome. Define new terms, mark decisions.",
+ "timing": [
+  "forward_context -9 11.046",
+  "forward_context 0 8.096",
+  "get_catalyst 0 8.969",
+  "run_experiment_sweep 0 7.661",
+  "run_experiment_sweep 0 11.364",
+  "run_experiment_sweep 0 7.993",
+  "run_experiment_sweep 0 8.069",
+  "run_experiment_sweep 0 12.672"
+ ],
+ "calls": [
+  {
+   "tool": "get_catalyst",
+   "args": {
+    "id": "shape-game",
+    "stage": "start"
+   },
+   "reply": {
+    "id": "shape-game",
+    "origin": "curated",
+    "version": 1,
+    "stage": "start",
+    "body": "Name the player's action, the choice it creates and a consequence they can see. Keep one signature detail from the creator. Resume design_game({ref,readout:\"studio\"}) or use {world:{name}} for intake. stored:false gives no ref. Follow producer questions. Read \"cube\" when the premise is clear."
+   }
+  },
+  {
+   "tool": "run_experiment_sweep",
+   "args": {
+    "play": {
+     "rules": {
+      "actions": "WHLG",
+      "initial": {
+       "bells": 8,
+       "posts": 0,
+       "rail": 1,
+       "quay": 2,
+       "tide": -3,
+       "line": 0,
+       "glint": false,
+       "spotted": false
+      },
+      "next": {
+       "rail": [
+        "if",
+        [
+         "and",
+         [
+          "<",
+          "posts",
+          1
+         ],
+         [
+          "if",
+          [
+           "if",
+           [
+            "<",
+            "posts",
+            1
+           ],
+           [
+            "<",
+            "rail",
+            2
+           ],
+           [
+            "<",
+            "quay",
+            3
+           ]
+          ],
+          [
+           "and",
+           [
+            ">=",
+            "action",
+            1
+           ],
+           [
+            "<=",
+            "action",
+            1
+           ]
+          ],
+          [
+           "and",
+           [
+            ">=",
+            "action",
+            2
+           ],
+           [
+            "<=",
+            "action",
+            2
+           ]
+          ]
+         ]
+        ],
+        "rail",
+        [
+         "if",
+         [
+          "<",
+          "rail",
+          3
+         ],
+         [
+          "+",
+          "rail",
+          1
+         ],
+         0
+        ]
+       ],
+       "quay": [
+        "if",
+        [
+         "and",
+         [
+          "not",
+          [
+           "<",
+           "posts",
+           1
+          ]
+         ],
+         [
+          "if",
+          [
+           "if",
+           [
+            "<",
+            "posts",
+            1
+           ],
+           [
+            "<",
+            "rail",
+            2
+           ],
+           [
+            "<",
+            "quay",
+            3
+           ]
+          ],
+          [
+           "and",
+           [
+            ">=",
+            "action",
+            1
+           ],
+           [
+            "<=",
+            "action",
+            1
+           ]
+          ],
+          [
+           "and",
+           [
+            ">=",
+            "action",
+            2
+           ],
+           [
+            "<=",
+            "action",
+            2
+           ]
+          ]
+         ]
+        ],
+        "quay",
+        [
+         "if",
+         [
+          "<",
+          "quay",
+          4
+         ],
+         [
+          "+",
+          "quay",
+          1
+         ],
+         0
+        ]
+       ],
+       "tide": [
+        "+",
+        "tide",
+        1
+       ],
+       "bells": [
+        "-",
+        "bells",
+        1
+       ],
+       "line": [
+        "if",
+        [
+         "and",
+         [
+          ">",
+          "action",
+          0
+         ],
+         [
+          "<",
+          "action",
+          3
+         ]
+        ],
+        "action",
+        [
+         "if",
+         [
+          "and",
+          [
+           ">",
+           "action",
+           2
+          ],
+          [
+           "and",
+           [
+            ">",
+            "line",
+            0
+           ],
+           [
+            "or",
+            [
+             "<",
+             "line",
+             2
+            ],
+            [
+             "and",
+             [
+              ">=",
+              "tide",
+              -1
+             ],
+             [
+              "<=",
+              "tide",
+              1
+             ]
+            ]
+           ]
+          ]
+         ],
+         0,
+         "line"
+        ]
+       ],
+       "spotted": [
+        "and",
+        [
+         "and",
+         [
+          ">",
+          "action",
+          2
+         ],
+         [
+          "and",
+          [
+           ">",
+           "line",
+           0
+          ],
+          [
+           "or",
+           [
+            "<",
+            "line",
+            2
+           ],
+           [
+            "and",
+            [
+             ">=",
+             "tide",
+             -1
+            ],
+            [
+             "<=",
+             "tide",
+             1
+            ]
+           ]
+          ]
+         ]
+        ],
+        [
+         "if",
+         [
+          "if",
+          [
+           "<",
+           "posts",
+           1
+          ],
+          [
+           "<",
+           "rail",
+           2
+          ],
+          [
+           "<",
+           "quay",
+           3
+          ]
+         ],
+         [
+          "<",
+          "line",
+          2
+         ],
+         [
+          ">",
+          "line",
+          1
+         ]
+        ]
+       ],
+       "posts": [
+        "if",
+        [
+         "and",
+         [
+          "and",
+          [
+           ">",
+           "action",
+           2
+          ],
+          [
+           "and",
+           [
+            ">",
+            "line",
+            0
+           ],
+           [
+            "or",
+            [
+             "<",
+             "line",
+             2
+            ],
+            [
+             "and",
+             [
+              ">=",
+              "tide",
+              -1
+             ],
+             [
+              "<=",
+              "tide",
+              1
+             ]
+            ]
+           ]
+          ]
+         ],
+         [
+          "not",
+          [
+           "and",
+           [
+            "and",
+            [
+             ">",
+             "action",
+             2
+            ],
+            [
+             "and",
+             [
+              ">",
+              "line",
+              0
+             ],
+             [
+              "or",
+              [
+               "<",
+               "line",
+               2
+              ],
+              [
+               "and",
+               [
+                ">=",
+                "tide",
+                -1
+               ],
+               [
+                "<=",
+                "tide",
+                1
+               ]
+              ]
+             ]
+            ]
+           ],
+           [
+            "if",
+            [
+             "if",
+             [
+              "<",
+              "posts",
+              1
+             ],
+             [
+              "<",
+              "rail",
+              2
+             ],
+             [
+              "<",
+              "quay",
+              3
+             ]
+            ],
+            [
+             "<",
+             "line",
+             2
+            ],
+            [
+             ">",
+             "line",
+             1
+            ]
+           ]
+          ]
+         ]
+        ],
+        [
+         "+",
+         "posts",
+         1
+        ],
+        "posts"
+       ],
+       "glint": [
+        "if",
+        [
+         "if",
+         [
+          "<",
+          "posts",
+          1
+         ],
+         [
+          "<",
+          "rail",
+          2
+         ],
+         [
+          "<",
+          "quay",
+          3
+         ]
+        ],
+        [
+         "and",
+         [
+          ">=",
+          "action",
+          1
+         ],
+         [
+          "<=",
+          "action",
+          1
+         ]
+        ],
+        [
+         "and",
+         [
+          ">=",
+          "action",
+          2
+         ],
+         [
+          "<=",
+          "action",
+          2
+         ]
+        ]
+       ]
+      },
+      "see": [
+       "bells",
+       "posts",
+       "rail",
+       "quay",
+       "tide",
+       "line",
+       "glint",
+       "spotted"
+      ],
+      "win": [
+       ">",
+       "posts",
+       1
+      ],
+      "lose": [
+       "or",
+       "spotted",
+       [
+        "and",
+        [
+         "<",
+         "bells",
+         1
+        ],
+        [
+         "not",
+         [
+          ">",
+          "posts",
+          1
+         ]
+        ]
+       ]
+      ]
+     },
+     "locations": {
+      "yard": {},
+      "lateTide": {
+       "tide": -7
+      },
+      "earlyPatrol": {
+       "rail": 0
+      },
+      "quayShift": {
+       "quay": 3
+      }
+     },
+     "trials": [
+      {
+       "at": "yard",
+       "keys": "HG"
+      },
+      {
+       "at": "yard",
+       "keys": "WHGLG"
+      },
+      {
+       "at": "yard",
+       "keys": "HWHGLG"
+      },
+      {
+       "at": "yard",
+       "keys": "WHGHG"
+      },
+      {
+       "at": "yard",
+       "keys": "WHGHWGG"
+      },
+      {
+       "at": "yard",
+       "keys": "WHGHWWG"
+      },
+      {
+       "at": "yard",
+       "keys": "WHGWWHG"
+      },
+      {
+       "at": "yard",
+       "keys": "WHGWWWHG"
+      },
+      {
+       "at": "yard",
+       "keys": "WWWWWWWW"
+      },
+      {
+       "at": "lateTide",
+       "keys": "WHGLG"
+      },
+      {
+       "at": "earlyPatrol",
+       "keys": "WHGLG"
+      },
+      {
+       "at": "quayShift",
+       "keys": "WHGLG"
+      }
+     ]
+    }
+   },
+   "endings": [
+    [
+     2,
+     "loss"
+    ],
+    [
+     5,
+     "win"
+    ],
+    [
+     6,
+     "open"
+    ],
+    [
+     5,
+     "loss"
+    ],
+    [
+     6,
+     "loss"
+    ],
+    [
+     7,
+     "loss"
+    ],
+    [
+     7,
+     "loss"
+    ],
+    [
+     8,
+     "win"
+    ],
+    [
+     8,
+     "loss"
+    ],
+    [
+     5,
+     "open"
+    ],
+    [
+     3,
+     "loss"
+    ],
+    [
+     5,
+     "win"
+    ]
+   ],
+   "digest": "e13fc1323b89f5c85b99e12b89583047372c7494d9da8d63e4ea095853d9eb48"
+  },
+  {
+   "tool": "run_experiment_sweep",
+   "args": {
+    "play": {
+     "rules": {
+      "actions": "WHLG",
+      "initial": {
+       "bells": 8,
+       "posts": 0,
+       "rail": 1,
+       "quay": 1,
+       "tide": -3,
+       "line": 0,
+       "glint": false,
+       "spotted": false
+      },
+      "next": {
+       "rail": [
+        "if",
+        [
+         "and",
+         [
+          "<",
+          "posts",
+          1
+         ],
+         [
+          "if",
+          [
+           ">",
+           "rail",
+           0
+          ],
+          [
+           "and",
+           [
+            ">=",
+            "action",
+            1
+           ],
+           [
+            "<=",
+            "action",
+            1
+           ]
+          ],
+          [
+           "and",
+           [
+            ">=",
+            "action",
+            2
+           ],
+           [
+            "<=",
+            "action",
+            2
+           ]
+          ]
+         ]
+        ],
+        "rail",
+        [
+         "if",
+         [
+          "<",
+          "rail",
+          0
+         ],
+         [
+          "if",
+          [
+           "<",
+           "rail",
+           -1
+          ],
+          [
+           "+",
+           "rail",
+           1
+          ],
+          2
+         ],
+         [
+          "if",
+          [
+           ">",
+           "rail",
+           1
+          ],
+          [
+           "-",
+           "rail",
+           1
+          ],
+          -2
+         ]
+        ]
+       ],
+       "quay": [
+        "if",
+        [
+         "and",
+         [
+          "not",
+          [
+           "<",
+           "posts",
+           1
+          ]
+         ],
+         [
+          "if",
+          [
+           ">",
+           "quay",
+           0
+          ],
+          [
+           "and",
+           [
+            ">=",
+            "action",
+            1
+           ],
+           [
+            "<=",
+            "action",
+            1
+           ]
+          ],
+          [
+           "and",
+           [
+            ">=",
+            "action",
+            2
+           ],
+           [
+            "<=",
+            "action",
+            2
+           ]
+          ]
+         ]
+        ],
+        "quay",
+        [
+         "if",
+         [
+          "<",
+          "quay",
+          0
+         ],
+         [
+          "if",
+          [
+           "<",
+           "quay",
+           -1
+          ],
+          [
+           "+",
+           "quay",
+           1
+          ],
+          3
+         ],
+         [
+          "if",
+          [
+           ">",
+           "quay",
+           1
+          ],
+          [
+           "-",
+           "quay",
+           1
+          ],
+          -2
+         ]
+        ]
+       ],
+       "tide": [
+        "+",
+        "tide",
+        1
+       ],
+       "bells": [
+        "-",
+        "bells",
+        1
+       ],
+       "line": [
+        "if",
+        [
+         "and",
+         [
+          ">",
+          "action",
+          0
+         ],
+         [
+          "<",
+          "action",
+          3
+         ]
+        ],
+        "action",
+        [
+         "if",
+         [
+          "and",
+          [
+           ">",
+           "action",
+           2
+          ],
+          [
+           "and",
+           [
+            ">",
+            "line",
+            0
+           ],
+           [
+            "or",
+            [
+             "<",
+             "line",
+             2
+            ],
+            [
+             "and",
+             [
+              ">=",
+              "tide",
+              -1
+             ],
+             [
+              "<=",
+              "tide",
+              1
+             ]
+            ]
+           ]
+          ]
+         ],
+         0,
+         "line"
+        ]
+       ],
+       "spotted": [
+        "and",
+        [
+         "and",
+         [
+          ">",
+          "action",
+          2
+         ],
+         [
+          "and",
+          [
+           ">",
+           "line",
+           0
+          ],
+          [
+           "or",
+           [
+            "<",
+            "line",
+            2
+           ],
+           [
+            "and",
+            [
+             ">=",
+             "tide",
+             -1
+            ],
+            [
+             "<=",
+             "tide",
+             1
+            ]
+           ]
+          ]
+         ]
+        ],
+        [
+         "if",
+         [
+          "if",
+          [
+           "<",
+           "posts",
+           1
+          ],
+          [
+           ">",
+           "rail",
+           0
+          ],
+          [
+           ">",
+           "quay",
+           0
+          ]
+         ],
+         [
+          "<",
+          "line",
+          2
+         ],
+         [
+          ">",
+          "line",
+          1
+         ]
+        ]
+       ],
+       "posts": [
+        "if",
+        [
+         "and",
+         [
+          "and",
+          [
+           ">",
+           "action",
+           2
+          ],
+          [
+           "and",
+           [
+            ">",
+            "line",
+            0
+           ],
+           [
+            "or",
+            [
+             "<",
+             "line",
+             2
+            ],
+            [
+             "and",
+             [
+              ">=",
+              "tide",
+              -1
+             ],
+             [
+              "<=",
+              "tide",
+              1
+             ]
+            ]
+           ]
+          ]
+         ],
+         [
+          "not",
+          [
+           "and",
+           [
+            "and",
+            [
+             ">",
+             "action",
+             2
+            ],
+            [
+             "and",
+             [
+              ">",
+              "line",
+              0
+             ],
+             [
+              "or",
+              [
+               "<",
+               "line",
+               2
+              ],
+              [
+               "and",
+               [
+                ">=",
+                "tide",
+                -1
+               ],
+               [
+                "<=",
+                "tide",
+                1
+               ]
+              ]
+             ]
+            ]
+           ],
+           [
+            "if",
+            [
+             "if",
+             [
+              "<",
+              "posts",
+              1
+             ],
+             [
+              ">",
+              "rail",
+              0
+             ],
+             [
+              ">",
+              "quay",
+              0
+             ]
+            ],
+            [
+             "<",
+             "line",
+             2
+            ],
+            [
+             ">",
+             "line",
+             1
+            ]
+           ]
+          ]
+         ]
+        ],
+        [
+         "+",
+         "posts",
+         1
+        ],
+        "posts"
+       ],
+       "glint": [
+        "if",
+        [
+         "if",
+         [
+          "<",
+          "posts",
+          1
+         ],
+         [
+          ">",
+          "rail",
+          0
+         ],
+         [
+          ">",
+          "quay",
+          0
+         ]
+        ],
+        [
+         "and",
+         [
+          ">=",
+          "action",
+          1
+         ],
+         [
+          "<=",
+          "action",
+          1
+         ]
+        ],
+        [
+         "and",
+         [
+          ">=",
+          "action",
+          2
+         ],
+         [
+          "<=",
+          "action",
+          2
+         ]
+        ]
+       ]
+      },
+      "see": [
+       "bells",
+       "posts",
+       "rail",
+       "quay",
+       "tide",
+       "line",
+       "glint",
+       "spotted"
+      ],
+      "win": [
+       ">",
+       "posts",
+       1
+      ],
+      "lose": [
+       "or",
+       "spotted",
+       [
+        "and",
+        [
+         "<",
+         "bells",
+         1
+        ],
+        [
+         "not",
+         [
+          ">",
+          "posts",
+          1
+         ]
+        ]
+       ]
+      ]
+     },
+     "locations": {
+      "yard": {},
+      "lateTide": {
+       "tide": -7
+      },
+      "earlyPatrol": {
+       "rail": 2
+      },
+      "quayShift": {
+       "quay": -1
+      }
+     },
+     "trials": [
+      {
+       "at": "yard",
+       "keys": "HG"
+      },
+      {
+       "at": "yard",
+       "keys": "HWGLG"
+      },
+      {
+       "at": "yard",
+       "keys": "WHGLG"
+      },
+      {
+       "at": "yard",
+       "keys": "WHGHG"
+      },
+      {
+       "at": "yard",
+       "keys": "WHGHWWWG"
+      },
+      {
+       "at": "yard",
+       "keys": "WHGWWWHG"
+      },
+      {
+       "at": "yard",
+       "keys": "WHGLWGGG"
+      },
+      {
+       "at": "yard",
+       "keys": "WWWWWWWW"
+      },
+      {
+       "at": "yard",
+       "keys": "HWHGLGHG"
+      },
+      {
+       "at": "lateTide",
+       "keys": "WHGLGWHG"
+      },
+      {
+       "at": "earlyPatrol",
+       "keys": "WHGLG"
+      },
+      {
+       "at": "quayShift",
+       "keys": "WHGLG"
+      }
+     ]
+    }
+   },
+   "endings": [
+    [
+     2,
+     "loss"
+    ],
+    [
+     5,
+     "win"
+    ],
+    [
+     5,
+     "win"
+    ],
+    [
+     5,
+     "loss"
+    ],
+    [
+     8,
+     "win"
+    ],
+    [
+     8,
+     "win"
+    ],
+    [
+     8,
+     "loss"
+    ],
+    [
+     8,
+     "loss"
+    ],
+    [
+     8,
+     "win"
+    ],
+    [
+     8,
+     "win"
+    ],
+    [
+     3,
+     "loss"
+    ],
+    [
+     5,
+     "loss"
+    ]
+   ],
+   "digest": "48d3fa3cd694ec2e2b00476ac44bd6f231364fd48aac2f53dc046f8723c847cc"
+  },
+  {
+   "tool": "run_experiment_sweep",
+   "args": {
+    "play": {
+     "rules": {
+      "actions": "WHLG",
+      "initial": {
+       "bells": 8,
+       "posts": 0,
+       "rail": 1,
+       "quay": 1,
+       "tide": -3,
+       "line": 0,
+       "glint": false,
+       "spotted": false,
+       "flooded": false
+      },
+      "next": {
+       "rail": [
+        "if",
+        [
+         "and",
+         [
+          "<",
+          "posts",
+          1
+         ],
+         [
+          "if",
+          [
+           ">",
+           "rail",
+           0
+          ],
+          [
+           "and",
+           [
+            ">=",
+            "action",
+            1
+           ],
+           [
+            "<=",
+            "action",
+            1
+           ]
+          ],
+          [
+           "and",
+           [
+            ">=",
+            "action",
+            2
+           ],
+           [
+            "<=",
+            "action",
+            2
+           ]
+          ]
+         ]
+        ],
+        "rail",
+        [
+         "if",
+         [
+          "<",
+          "rail",
+          0
+         ],
+         [
+          "if",
+          [
+           "<",
+           "rail",
+           -1
+          ],
+          [
+           "+",
+           "rail",
+           1
+          ],
+          2
+         ],
+         [
+          "if",
+          [
+           ">",
+           "rail",
+           1
+          ],
+          [
+           "-",
+           "rail",
+           1
+          ],
+          -2
+         ]
+        ]
+       ],
+       "quay": [
+        "if",
+        [
+         "and",
+         [
+          "not",
+          [
+           "<",
+           "posts",
+           1
+          ]
+         ],
+         [
+          "if",
+          [
+           ">",
+           "quay",
+           0
+          ],
+          [
+           "and",
+           [
+            ">=",
+            "action",
+            1
+           ],
+           [
+            "<=",
+            "action",
+            1
+           ]
+          ],
+          [
+           "and",
+           [
+            ">=",
+            "action",
+            2
+           ],
+           [
+            "<=",
+            "action",
+            2
+           ]
+          ]
+         ]
+        ],
+        "quay",
+        [
+         "if",
+         [
+          "<",
+          "quay",
+          0
+         ],
+         [
+          "if",
+          [
+           "<",
+           "quay",
+           -1
+          ],
+          [
+           "+",
+           "quay",
+           1
+          ],
+          3
+         ],
+         [
+          "if",
+          [
+           ">",
+           "quay",
+           1
+          ],
+          [
+           "-",
+           "quay",
+           1
+          ],
+          -2
+         ]
+        ]
+       ],
+       "tide": [
+        "+",
+        "tide",
+        1
+       ],
+       "bells": [
+        "-",
+        "bells",
+        1
+       ],
+       "line": [
+        "if",
+        [
+         "and",
+         [
+          ">",
+          "action",
+          0
+         ],
+         [
+          "<",
+          "action",
+          3
+         ]
+        ],
+        [
+         "-",
+         3,
+         [
+          "*",
+          2,
+          "action"
+         ]
+        ],
+        [
+         "if",
+         [
+          "and",
+          [
+           ">",
+           "action",
+           2
+          ],
+          [
+           "or",
+           [
+            ">",
+            "line",
+            0
+           ],
+           [
+            "and",
+            [
+             "<",
+             "line",
+             0
+            ],
+            [
+             "and",
+             [
+              ">=",
+              "tide",
+              -1
+             ],
+             [
+              "<=",
+              "tide",
+              1
+             ]
+            ]
+           ]
+          ]
+         ],
+         0,
+         "line"
+        ]
+       ],
+       "spotted": [
+        "and",
+        [
+         "and",
+         [
+          ">",
+          "action",
+          2
+         ],
+         [
+          "or",
+          [
+           ">",
+           "line",
+           0
+          ],
+          [
+           "and",
+           [
+            "<",
+            "line",
+            0
+           ],
+           [
+            "and",
+            [
+             ">=",
+             "tide",
+             -1
+            ],
+            [
+             "<=",
+             "tide",
+             1
+            ]
+           ]
+          ]
+         ]
+        ],
+        [
+         ">",
+         [
+          "*",
+          "line",
+          [
+           "if",
+           [
+            "<",
+            "posts",
+            1
+           ],
+           "rail",
+           "quay"
+          ]
+         ],
+         0
+        ]
+       ],
+       "posts": [
+        "if",
+        [
+         "and",
+         [
+          "and",
+          [
+           ">",
+           "action",
+           2
+          ],
+          [
+           "or",
+           [
+            ">",
+            "line",
+            0
+           ],
+           [
+            "and",
+            [
+             "<",
+             "line",
+             0
+            ],
+            [
+             "and",
+             [
+              ">=",
+              "tide",
+              -1
+             ],
+             [
+              "<=",
+              "tide",
+              1
+             ]
+            ]
+           ]
+          ]
+         ],
+         [
+          "not",
+          [
+           ">",
+           [
+            "*",
+            "line",
+            [
+             "if",
+             [
+              "<",
+              "posts",
+              1
+             ],
+             "rail",
+             "quay"
+            ]
+           ],
+           0
+          ]
+         ]
+        ],
+        [
+         "+",
+         "posts",
+         1
+        ],
+        "posts"
+       ],
+       "glint": [
+        "if",
+        [
+         "if",
+         [
+          "<",
+          "posts",
+          1
+         ],
+         [
+          ">",
+          "rail",
+          0
+         ],
+         [
+          ">",
+          "quay",
+          0
+         ]
+        ],
+        [
+         "and",
+         [
+          ">=",
+          "action",
+          1
+         ],
+         [
+          "<=",
+          "action",
+          1
+         ]
+        ],
+        [
+         "and",
+         [
+          ">=",
+          "action",
+          2
+         ],
+         [
+          "<=",
+          "action",
+          2
+         ]
+        ]
+       ],
+       "flooded": [
+        "and",
+        [
+         ">",
+         "action",
+         2
+        ],
+        [
+         "and",
+         [
+          "<",
+          "line",
+          0
+         ],
+         [
+          "not",
+          [
+           "and",
+           [
+            ">=",
+            "tide",
+            -1
+           ],
+           [
+            "<=",
+            "tide",
+            1
+           ]
+          ]
+         ]
+        ]
+       ]
+      },
+      "see": [
+       "bells",
+       "posts",
+       "rail",
+       "quay",
+       "tide",
+       "line",
+       "glint",
+       "spotted",
+       "flooded"
+      ],
+      "win": [
+       ">",
+       "posts",
+       1
+      ],
+      "lose": [
+       "or",
+       "spotted",
+       [
+        "and",
+        [
+         "<",
+         "bells",
+         1
+        ],
+        [
+         "not",
+         [
+          ">",
+          "posts",
+          1
+         ]
+        ]
+       ]
+      ]
+     },
+     "locations": {
+      "yard": {},
+      "lateTide": {
+       "tide": -7
+      },
+      "earlyPatrol": {
+       "rail": 2
+      },
+      "quayShift": {
+       "quay": -1
+      }
+     },
+     "trials": [
+      {
+       "at": "yard",
+       "keys": "HG"
+      },
+      {
+       "at": "yard",
+       "keys": "HWGLG"
+      },
+      {
+       "at": "yard",
+       "keys": "WHGLG"
+      },
+      {
+       "at": "yard",
+       "keys": "WHGHG"
+      },
+      {
+       "at": "yard",
+       "keys": "WHGHWWWG"
+      },
+      {
+       "at": "yard",
+       "keys": "WHGWWWHG"
+      },
+      {
+       "at": "yard",
+       "keys": "WHGLWGGG"
+      },
+      {
+       "at": "yard",
+       "keys": "WHGLWGHG"
+      },
+      {
+       "at": "yard",
+       "keys": "LGG"
+      },
+      {
+       "at": "lateTide",
+       "keys": "WHGLGWHG"
+      },
+      {
+       "at": "earlyPatrol",
+       "keys": "WHGLG"
+      },
+      {
+       "at": "quayShift",
+       "keys": "WHGLG"
+      }
+     ]
+    }
+   },
+   "endings": [
+    [
+     2,
+     "loss"
+    ],
+    [
+     5,
+     "win"
+    ],
+    [
+     5,
+     "win"
+    ],
+    [
+     5,
+     "loss"
+    ],
+    [
+     8,
+     "win"
+    ],
+    [
+     8,
+     "win"
+    ],
+    [
+     8,
+     "loss"
+    ],
+    [
+     8,
+     "win"
+    ],
+    [
+     3,
+     "loss"
+    ],
+    [
+     8,
+     "win"
+    ],
+    [
+     3,
+     "loss"
+    ],
+    [
+     5,
+     "loss"
+    ]
+   ],
+   "digest": "4923e6c48962bfa217504100c9c7400583ef730876ffca5169f15932a81c97d8"
+  },
+  {
+   "tool": "run_experiment_sweep",
+   "args": {
+    "play": {
+     "rules": {
+      "actions": "WHLG",
+      "initial": {
+       "bells": 8,
+       "posts": 0,
+       "rail": 1,
+       "quay": 1,
+       "tide": -3,
+       "line": 0,
+       "glint": false,
+       "spotted": false,
+       "flooded": false
+      },
+      "next": {
+       "rail": [
+        "if",
+        [
+         "and",
+         [
+          "<",
+          "posts",
+          1
+         ],
+         [
+          "if",
+          [
+           ">",
+           "rail",
+           0
+          ],
+          [
+           "and",
+           [
+            ">=",
+            "action",
+            1
+           ],
+           [
+            "<=",
+            "action",
+            1
+           ]
+          ],
+          [
+           "and",
+           [
+            ">=",
+            "action",
+            2
+           ],
+           [
+            "<=",
+            "action",
+            2
+           ]
+          ]
+         ]
+        ],
+        "rail",
+        [
+         "if",
+         [
+          "<",
+          "rail",
+          0
+         ],
+         [
+          "if",
+          [
+           "<",
+           "rail",
+           -1
+          ],
+          [
+           "+",
+           "rail",
+           1
+          ],
+          2
+         ],
+         [
+          "if",
+          [
+           ">",
+           "rail",
+           1
+          ],
+          [
+           "-",
+           "rail",
+           1
+          ],
+          -2
+         ]
+        ]
+       ],
+       "quay": [
+        "if",
+        [
+         "and",
+         [
+          "not",
+          [
+           "<",
+           "posts",
+           1
+          ]
+         ],
+         [
+          "if",
+          [
+           ">",
+           "quay",
+           0
+          ],
+          [
+           "and",
+           [
+            ">=",
+            "action",
+            1
+           ],
+           [
+            "<=",
+            "action",
+            1
+           ]
+          ],
+          [
+           "and",
+           [
+            ">=",
+            "action",
+            2
+           ],
+           [
+            "<=",
+            "action",
+            2
+           ]
+          ]
+         ]
+        ],
+        "quay",
+        [
+         "if",
+         [
+          "<",
+          "quay",
+          0
+         ],
+         [
+          "if",
+          [
+           "<",
+           "quay",
+           -1
+          ],
+          [
+           "+",
+           "quay",
+           1
+          ],
+          3
+         ],
+         [
+          "if",
+          [
+           ">",
+           "quay",
+           1
+          ],
+          [
+           "-",
+           "quay",
+           1
+          ],
+          -2
+         ]
+        ]
+       ],
+       "tide": [
+        "+",
+        "tide",
+        1
+       ],
+       "bells": [
+        "-",
+        "bells",
+        1
+       ],
+       "line": [
+        "if",
+        [
+         "and",
+         [
+          ">",
+          "action",
+          0
+         ],
+         [
+          "<",
+          "action",
+          3
+         ]
+        ],
+        [
+         "-",
+         3,
+         [
+          "*",
+          2,
+          "action"
+         ]
+        ],
+        [
+         "if",
+         [
+          "and",
+          [
+           ">",
+           "action",
+           2
+          ],
+          [
+           "or",
+           [
+            ">",
+            "line",
+            0
+           ],
+           [
+            "and",
+            [
+             "<",
+             "line",
+             0
+            ],
+            [
+             "and",
+             [
+              ">=",
+              "tide",
+              -1
+             ],
+             [
+              "<=",
+              "tide",
+              1
+             ]
+            ]
+           ]
+          ]
+         ],
+         0,
+         "line"
+        ]
+       ],
+       "spotted": [
+        "and",
+        [
+         "and",
+         [
+          ">",
+          "action",
+          2
+         ],
+         [
+          "or",
+          [
+           ">",
+           "line",
+           0
+          ],
+          [
+           "and",
+           [
+            "<",
+            "line",
+            0
+           ],
+           [
+            "and",
+            [
+             ">=",
+             "tide",
+             -1
+            ],
+            [
+             "<=",
+             "tide",
+             1
+            ]
+           ]
+          ]
+         ]
+        ],
+        [
+         ">",
+         [
+          "*",
+          "line",
+          [
+           "if",
+           [
+            "<",
+            "posts",
+            1
+           ],
+           "rail",
+           "quay"
+          ]
+         ],
+         0
+        ]
+       ],
+       "posts": [
+        "if",
+        [
+         "and",
+         [
+          "and",
+          [
+           ">",
+           "action",
+           2
+          ],
+          [
+           "or",
+           [
+            ">",
+            "line",
+            0
+           ],
+           [
+            "and",
+            [
+             "<",
+             "line",
+             0
+            ],
+            [
+             "and",
+             [
+              ">=",
+              "tide",
+              -1
+             ],
+             [
+              "<=",
+              "tide",
+              1
+             ]
+            ]
+           ]
+          ]
+         ],
+         [
+          "not",
+          [
+           ">",
+           [
+            "*",
+            "line",
+            [
+             "if",
+             [
+              "<",
+              "posts",
+              1
+             ],
+             "rail",
+             "quay"
+            ]
+           ],
+           0
+          ]
+         ]
+        ],
+        [
+         "+",
+         "posts",
+         1
+        ],
+        "posts"
+       ],
+       "glint": [
+        "if",
+        [
+         "if",
+         [
+          "<",
+          "posts",
+          1
+         ],
+         [
+          ">",
+          "rail",
+          0
+         ],
+         [
+          ">",
+          "quay",
+          0
+         ]
+        ],
+        [
+         "and",
+         [
+          ">=",
+          "action",
+          1
+         ],
+         [
+          "<=",
+          "action",
+          1
+         ]
+        ],
+        [
+         "and",
+         [
+          ">=",
+          "action",
+          2
+         ],
+         [
+          "<=",
+          "action",
+          2
+         ]
+        ]
+       ],
+       "flooded": [
+        "and",
+        [
+         ">",
+         "action",
+         2
+        ],
+        [
+         "and",
+         [
+          "<",
+          "line",
+          0
+         ],
+         [
+          "not",
+          [
+           "and",
+           [
+            ">=",
+            "tide",
+            -1
+           ],
+           [
+            "<=",
+            "tide",
+            1
+           ]
+          ]
+         ]
+        ]
+       ]
+      },
+      "see": [
+       "bells",
+       "posts",
+       "rail",
+       "quay",
+       "tide",
+       "line",
+       "glint",
+       "spotted",
+       "flooded"
+      ],
+      "win": [
+       ">",
+       "posts",
+       1
+      ],
+      "lose": [
+       "or",
+       "spotted",
+       [
+        "and",
+        [
+         "<",
+         "bells",
+         1
+        ],
+        [
+         "not",
+         [
+          ">",
+          "posts",
+          1
+         ]
+        ]
+       ]
+      ]
+     },
+     "locations": {
+      "yard": {},
+      "lateTide": {
+       "tide": -7
+      },
+      "earlyPatrol": {
+       "rail": 2
+      },
+      "quayShift": {
+       "quay": -1
+      }
+     },
+     "trials": [
+      {
+       "at": "yard",
+       "keys": "WWWLGWHG"
+      },
+      {
+       "at": "yard",
+       "keys": "WHGLGWWW"
+      },
+      {
+       "at": "yard",
+       "keys": "HWHGLGHG"
+      },
+      {
+       "at": "yard",
+       "keys": "LGWHG"
+      },
+      {
+       "at": "yard",
+       "keys": "WHGHWLGG"
+      },
+      {
+       "at": "yard",
+       "keys": "WHGHWWWG"
+      },
+      {
+       "at": "lateTide",
+       "keys": "WHGLGWWW"
+      },
+      {
+       "at": "lateTide",
+       "keys": "WHGLGWHG"
+      },
+      {
+       "at": "earlyPatrol",
+       "keys": "WHGLG"
+      },
+      {
+       "at": "earlyPatrol",
+       "keys": "WWHGWWHG"
+      },
+      {
+       "at": "quayShift",
+       "keys": "WHGLG"
+      },
+      {
+       "at": "quayShift",
+       "keys": "WHGWHG"
+      }
+     ]
+    }
+   },
+   "endings": [
+    [
+     8,
+     "win"
+    ],
+    [
+     5,
+     "win"
+    ],
+    [
+     8,
+     "win"
+    ],
+    [
+     5,
+     "loss"
+    ],
+    [
+     8,
+     "loss"
+    ],
+    [
+     8,
+     "win"
+    ],
+    [
+     8,
+     "loss"
+    ],
+    [
+     8,
+     "win"
+    ],
+    [
+     3,
+     "loss"
+    ],
+    [
+     8,
+     "win"
+    ],
+    [
+     5,
+     "loss"
+    ],
+    [
+     6,
+     "win"
+    ]
+   ],
+   "digest": "f18dfbf9e55895b1ba11ed3a10dfab06ec3d6acfbe141c9d74c5135a727b6d18"
+  },
+  {
+   "tool": "run_experiment_sweep",
+   "args": {
+    "play": {
+     "rules": {
+      "actions": "WHLG",
+      "initial": {
+       "bells": 8,
+       "posts": 0,
+       "rail": 1,
+       "quay": 1,
+       "tide": -3,
+       "line": 0,
+       "glint": false,
+       "spotted": false,
+       "flooded": false
+      },
+      "next": {
+       "rail": [
+        "if",
+        [
+         "and",
+         [
+          "<",
+          "posts",
+          1
+         ],
+         [
+          "if",
+          [
+           ">",
+           "rail",
+           0
+          ],
+          [
+           "and",
+           [
+            ">=",
+            "action",
+            1
+           ],
+           [
+            "<=",
+            "action",
+            1
+           ]
+          ],
+          [
+           "and",
+           [
+            ">=",
+            "action",
+            2
+           ],
+           [
+            "<=",
+            "action",
+            2
+           ]
+          ]
+         ]
+        ],
+        "rail",
+        [
+         "if",
+         [
+          "<",
+          "rail",
+          0
+         ],
+         [
+          "if",
+          [
+           "<",
+           "rail",
+           -1
+          ],
+          [
+           "+",
+           "rail",
+           1
+          ],
+          2
+         ],
+         [
+          "if",
+          [
+           ">",
+           "rail",
+           1
+          ],
+          [
+           "-",
+           "rail",
+           1
+          ],
+          -2
+         ]
+        ]
+       ],
+       "quay": [
+        "if",
+        [
+         "and",
+         [
+          "not",
+          [
+           "<",
+           "posts",
+           1
+          ]
+         ],
+         [
+          "if",
+          [
+           ">",
+           "quay",
+           0
+          ],
+          [
+           "and",
+           [
+            ">=",
+            "action",
+            1
+           ],
+           [
+            "<=",
+            "action",
+            1
+           ]
+          ],
+          [
+           "and",
+           [
+            ">=",
+            "action",
+            2
+           ],
+           [
+            "<=",
+            "action",
+            2
+           ]
+          ]
+         ]
+        ],
+        "quay",
+        [
+         "if",
+         [
+          "<",
+          "quay",
+          0
+         ],
+         [
+          "if",
+          [
+           "<",
+           "quay",
+           -1
+          ],
+          [
+           "+",
+           "quay",
+           1
+          ],
+          3
+         ],
+         [
+          "if",
+          [
+           ">",
+           "quay",
+           1
+          ],
+          [
+           "-",
+           "quay",
+           1
+          ],
+          -2
+         ]
+        ]
+       ],
+       "tide": [
+        "+",
+        "tide",
+        1
+       ],
+       "bells": [
+        "-",
+        "bells",
+        1
+       ],
+       "line": [
+        "if",
+        [
+         "and",
+         [
+          ">",
+          "action",
+          0
+         ],
+         [
+          "<",
+          "action",
+          3
+         ]
+        ],
+        [
+         "-",
+         3,
+         [
+          "*",
+          2,
+          "action"
+         ]
+        ],
+        [
+         "if",
+         [
+          "and",
+          [
+           ">",
+           "action",
+           2
+          ],
+          [
+           "or",
+           [
+            ">",
+            "line",
+            0
+           ],
+           [
+            "and",
+            [
+             "<",
+             "line",
+             0
+            ],
+            [
+             "and",
+             [
+              ">=",
+              "tide",
+              -1
+             ],
+             [
+              "<=",
+              "tide",
+              1
+             ]
+            ]
+           ]
+          ]
+         ],
+         0,
+         "line"
+        ]
+       ],
+       "spotted": [
+        "and",
+        [
+         "and",
+         [
+          ">",
+          "action",
+          2
+         ],
+         [
+          "or",
+          [
+           ">",
+           "line",
+           0
+          ],
+          [
+           "and",
+           [
+            "<",
+            "line",
+            0
+           ],
+           [
+            "and",
+            [
+             ">=",
+             "tide",
+             -1
+            ],
+            [
+             "<=",
+             "tide",
+             1
+            ]
+           ]
+          ]
+         ]
+        ],
+        [
+         ">",
+         [
+          "*",
+          "line",
+          [
+           "if",
+           [
+            "<",
+            "posts",
+            1
+           ],
+           "rail",
+           "quay"
+          ]
+         ],
+         0
+        ]
+       ],
+       "posts": [
+        "if",
+        [
+         "and",
+         [
+          "and",
+          [
+           ">",
+           "action",
+           2
+          ],
+          [
+           "or",
+           [
+            ">",
+            "line",
+            0
+           ],
+           [
+            "and",
+            [
+             "<",
+             "line",
+             0
+            ],
+            [
+             "and",
+             [
+              ">=",
+              "tide",
+              -1
+             ],
+             [
+              "<=",
+              "tide",
+              1
+             ]
+            ]
+           ]
+          ]
+         ],
+         [
+          "not",
+          [
+           ">",
+           [
+            "*",
+            "line",
+            [
+             "if",
+             [
+              "<",
+              "posts",
+              1
+             ],
+             "rail",
+             "quay"
+            ]
+           ],
+           0
+          ]
+         ]
+        ],
+        [
+         "+",
+         "posts",
+         1
+        ],
+        "posts"
+       ],
+       "glint": [
+        "if",
+        [
+         "if",
+         [
+          "<",
+          "posts",
+          1
+         ],
+         [
+          ">",
+          "rail",
+          0
+         ],
+         [
+          ">",
+          "quay",
+          0
+         ]
+        ],
+        [
+         "and",
+         [
+          ">=",
+          "action",
+          1
+         ],
+         [
+          "<=",
+          "action",
+          1
+         ]
+        ],
+        [
+         "and",
+         [
+          ">=",
+          "action",
+          2
+         ],
+         [
+          "<=",
+          "action",
+          2
+         ]
+        ]
+       ],
+       "flooded": [
+        "and",
+        [
+         ">",
+         "action",
+         2
+        ],
+        [
+         "and",
+         [
+          "<",
+          "line",
+          0
+         ],
+         [
+          "not",
+          [
+           "and",
+           [
+            ">=",
+            "tide",
+            -1
+           ],
+           [
+            "<=",
+            "tide",
+            1
+           ]
+          ]
+         ]
+        ]
+       ]
+      },
+      "see": [
+       "bells",
+       "posts",
+       "rail",
+       "quay",
+       "tide",
+       "line",
+       "glint",
+       "spotted",
+       "flooded"
+      ],
+      "win": [
+       ">",
+       "posts",
+       1
+      ],
+      "lose": [
+       "or",
+       "spotted",
+       [
+        "and",
+        [
+         "<",
+         "bells",
+         1
+        ],
+        [
+         "not",
+         [
+          ">",
+          "posts",
+          1
+         ]
+        ]
+       ]
+      ]
+     },
+     "locations": {
+      "yard": {},
+      "lateTide": {
+       "tide": -7
+      },
+      "earlyPatrol": {
+       "rail": 2
+      },
+      "quayShift": {
+       "quay": -1
+      }
+     },
+     "trials": [
+      {
+       "at": "yard",
+       "keys": "HG"
+      },
+      {
+       "at": "yard",
+       "keys": "HWGLG"
+      },
+      {
+       "at": "yard",
+       "keys": "WHGLGWWW"
+      },
+      {
+       "at": "yard",
+       "keys": "WHGLWGGG"
+      },
+      {
+       "at": "yard",
+       "keys": "WHGLWGHG"
+      },
+      {
+       "at": "yard",
+       "keys": "WWWLGWHG"
+      },
+      {
+       "at": "lateTide",
+       "keys": "WHGLGWWW"
+      },
+      {
+       "at": "lateTide",
+       "keys": "WHGLGWHG"
+      },
+      {
+       "at": "earlyPatrol",
+       "keys": "WHGLG"
+      },
+      {
+       "at": "earlyPatrol",
+       "keys": "WWHGWWHG"
+      },
+      {
+       "at": "quayShift",
+       "keys": "WHGLG"
+      },
+      {
+       "at": "quayShift",
+       "keys": "WHGWHG"
+      }
+     ]
+    }
+   },
+   "endings": [
+    [
+     2,
+     "loss"
+    ],
+    [
+     5,
+     "win"
+    ],
+    [
+     5,
+     "win"
+    ],
+    [
+     8,
+     "loss"
+    ],
+    [
+     8,
+     "win"
+    ],
+    [
+     8,
+     "win"
+    ],
+    [
+     8,
+     "loss"
+    ],
+    [
+     8,
+     "win"
+    ],
+    [
+     3,
+     "loss"
+    ],
+    [
+     8,
+     "win"
+    ],
+    [
+     5,
+     "loss"
+    ],
+    [
+     6,
+     "win"
+    ]
+   ],
+   "digest": "07d2c4557fd2991522c2c6bece0e0f8e02114d3ddc94dc49ffd1f7bd7e3b22b9"
+  }
+ ]
+}
