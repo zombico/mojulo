@@ -417,6 +417,12 @@ export async function getGameVocabHandler(input) {
     return { ok: true, ...gameworldSamples(samples, { ...(n !== undefined ? { n } : {}), ...(seed !== undefined ? { seed } : {}) }), _telemetrySignal: { id_requested: true, found: true } };
   }
   if (id && rail.has(id)) return { ok: true, card: rail.get(id), _telemetrySignal: { id_requested: true, found: true } };
+  if (id === 'game-publications') {
+    const { gameBookCard } = await import('@/lib/graph/publication/game-book');
+    const manifest = input.ref === undefined ? undefined : SketchRepository.getByRef(input.ref)?.manifest;
+    if (input.ref !== undefined && !manifest) throw Error('Unknown game ref.');
+    return { ok: true, card: gameBookCard(manifest), _telemetrySignal: { id_requested: true, found: true } };
+  }
   // the board games' card (create_game's `tabletop`): served by id, named on its routing card
   if (id === 'tabletop') {
     const { tabletopCard } = await import('@/lib/graph/tabletop/tabletop-card');
@@ -582,7 +588,8 @@ export function registerGameTools() {
       type: 'object',
       properties: {
         detail: DETAIL_PROPERTY,
-        id: { type: 'string', description: 'Card id: gameworld-guide / gameworld-<page>, or a machinery card (slice-<kind>, a mechanic, a kit, glyph-<form>, sfx-<verb>, hud-<card>, idiom-<kind>).' },
+        ref: { type: 'string', description: 'For game-publications only. Read public material from this existing game.' },
+        id: { type: 'string', description: 'Card id: game-publications, gameworld-guide / gameworld-<page>, or a machinery card (slice-<kind>, a mechanic, a kit, glyph-<form>, sfx-<verb>, hud-<card>, idiom-<kind>).' },
         scope: { type: 'string', enum: ['rail', 'slice', 'mechanic', 'kit', 'glyph', 'sfx', 'hud', 'idiom'], description: 'List only one family of rows.' },
         samples: { type: 'string', enum: ['direction', 'actions', 'motion', 'gear'], description: 'Draw random fragments of this page, each with what it derives.' },
         n: { type: 'integer', minimum: 1, maximum: 12, description: 'How many samples (default 6).' },

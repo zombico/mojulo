@@ -531,7 +531,7 @@ const FORM_DEFS = {
     makes: 'rehearse actors and cameras, build a playable standalone artifact — a typed store + levels that are worlds',
     tools: [
       'design_game', 'prime_world', 'tune_ground', 'pick_palette', 'create_game', 'create_pixelizer_game', 'create_sprite_sheet', 'bake_sprite_sheet', 'pixelizer_asset_painter',
-      'get_game_vocab', 'get_play_vocab', 'export_game',
+      'get_game_vocab', 'get_play_vocab', 'publish_game_book', 'export_game',
     ],
   },
 };

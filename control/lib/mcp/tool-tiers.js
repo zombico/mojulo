@@ -62,6 +62,7 @@ export const TOOL_TIERS = Object.freeze({
   // ── games (Play) ──
   get_game_vocab: 'ride',
   get_play_vocab: 'ride',
+  publish_game_book: 'design',
   export_game: 'ride',
   bake_sprite_sheet: 'ride',
   create_pixelizer_game: 'fill',

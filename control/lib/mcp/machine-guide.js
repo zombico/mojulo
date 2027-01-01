@@ -123,6 +123,14 @@ export function guideForIntent({ path, mode, withEffects = false, rehearse = fal
   if (!path) return 'PCB · clarify\nNo single supported outcome is clear. Ask which result matters if unclear (an answer from existing information, a new calculation, a view, or a view based on a new result). No changes. Use path "pcb" for alternatives.';
   const heading = 'PCB · ' + path + ' · ' + mode + '\nGuidance only. Preserve all stated constraints.';
   let tools, guide;
+  if (path === 'game' && mode === 'publication') {
+    const required = ['get_game_vocab', 'publish_game_book'];
+    if (required.some(name => !lookup(name))) return 'PCB · unavailable\nGame publications unavailable here. No changes.';
+    return [heading, ...ports(required,lookup),
+      'Read get_game_vocab({"id":"game-publications"}) first. Add ref for an existing game. Decide who carries the document and what choice it should help them make.',
+      'Choose your own voice and structure. Pull public facts from the game where possible. Distinguish story, advice and tested rules. Leave unknown stats blank.',
+      'Use publish_game_book with form, title and chapters. Inspect print and reader editions. Keep recipe.json to revise. The game is unchanged.'].join('\n');
+  }
   if (path === 'game' && mode === 'tabletop') {
     const required = ['get_game_vocab', 'create_game'];
     if (required.some(name => !lookup(name)) || !lookup('create_game').schema?.properties?.tabletop)

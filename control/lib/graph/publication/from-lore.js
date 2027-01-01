@@ -49,7 +49,7 @@ export function bestiaryOf(manual, { diagram, by } = {}) {
     const aff = affinityOf(P, element), tint = tintOf(element);
     const signs = ELEMENT_PROPS[elementHandles(element)?.root] ?? ['skull'];
     const blocks = [
-      { p: `Of ${element} there ${own.length > 1 ? 'are' : 'is'} ${own.length}${aff.weak?.length ? `, and what is of ${element} gives way to ${list(aff.weak)}` : ''}.`, drop: true },
+      { p: `This survey records ${own.length} ${own.length === 1 ? 'creature' : 'creatures'} of ${element}.${!M.affinity && aff.weak?.length ? ` The usual weakness of this element is ${list(aff.weak)}.` : ''}`, drop: true },
     ];
     for (const c of own) {
       const name = c.name ?? nameOf(c.id), a = M.affinity?.[c.id], f = foes?.[c.id];
@@ -78,10 +78,11 @@ export function grimoireOf(tree, { diagram, by } = {}) {
   const skills = costed ? lowerTree(T).skills : null;
   const kinds = [...new Set(T.techniques.map((t) => DOES_PROPS[t.does]).filter(Boolean))].slice(0, 3);
   const chapters = [{ id: 'the-school', title: 'The school', blocks: [
-    { p: `${name} is a school of ${T.element}. It teaches ${T.techniques.length} workings${ordered ? ', the first of them to whoever is admitted and the rest to those who have earned them' : ''}.`, drop: true },
+    { p: `${name} is a school of ${T.element}. It teaches ${T.techniques.length} ${T.techniques.length === 1 ? 'working' : 'workings'}.`, drop: true },
     { plate: stillLife((kinds.length ? kinds : ['tome']).map((w) => [w, w === 'blade' || w === 'shield' ? undefined : tint])), caption: 'What the school works with.', span: true },
     ...(diagram ? [{ figure: diagram, caption: 'The order in which its workings are come by.', span: true }] : []),
   ] }];
+  const names = new Map(T.techniques.map(t => [t.id, t.name ?? nameOf(t.id)]));
   const tiers = new Map();
   for (const t of T.techniques) { const d = ordered ? depths[t.id] ?? 0 : 0; (tiers.get(d) ?? tiers.set(d, []).get(d)).push(t); }
   let n = 0;
@@ -92,7 +93,7 @@ export function grimoireOf(tree, { diagram, by } = {}) {
       const inner = [{ p: `${nameOf(DOES[t.does] ? DOES[t.does].reads : t.does)}.` }];
       const rows = [];
       if (how?.at !== undefined) rows.push(['Come by', `taught at rank ${how.at}`]);
-      else if (how?.requires) rows.push(['Come by', how.requires.length ? `earned after ${list(how.requires.map(nameOf))}` : 'earned, with nothing before it']);
+      else if (how?.requires) rows.push(['Come by', how.requires.length ? `earned after ${list(how.requires.map(id => names.get(id)))}` : 'earned, with nothing before it']);
       if (cost?.mp !== undefined) rows.push(['Costs', `${cost.mp} of the reserve${cost.points ? `, and ${cost.points} to learn` : ''}`]);
       if (sk?.power !== undefined) rows.push(['Force', String(sk.power)]);
       if (rows.length) inner.push({ facts: rows });

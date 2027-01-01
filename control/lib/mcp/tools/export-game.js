@@ -29,7 +29,7 @@ import { readEra } from '@/lib/graph/era/eras';
 import { eraReading } from '@/lib/graph/era/era-marks';
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { createHash } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 
 import { registerTool } from '@/lib/mcp/server';
 import { pluginProfileActive, withPluginProfile } from '@/lib/mcp/plugin-profile';
@@ -888,7 +888,51 @@ export async function exportGameHandler(input, context = {}, deps = {}) {
   }, context, { kind: 'folder', name: 'game.html', path: dir, dir, bytes: totalBytes, download_url: `${outcomeUrlFor(ref)}game.html`, recipe: 'recipe/' });
 }
 
+// An independent edition. Reissuing the recipe never replaces the game or an older book.
+export async function publishGameBook(input, context = {}) {
+  const { gameEditions } = await import('@/lib/graph/publication/game-book');
+  const manifest = input?.ref === undefined ? undefined : SketchRepository.getByRef(input.ref)?.manifest;
+  const { book, html, reader, linked } = gameEditions(input, manifest);
+  const ref = 'cook_' + randomUUID().replaceAll('-', '').slice(0, 12);
+  const dir = outcomeDirFor(ref);
+  const files = { 'book.html': html, 'reader.html': reader, 'book.json': JSON.stringify(book, null, 2),
+    'recipe.json': JSON.stringify(input, null, 2) };
+  await fs.mkdir(path.dirname(dir), { recursive: true });
+  await fs.mkdir(dir);
+  try {
+    for (const [name, data] of Object.entries(files)) await fs.writeFile(path.join(dir, name), data);
+  } catch (error) {
+    await fs.rm(dir, { recursive: true, force: true });
+    throw error;
+  }
+  const url = outcomeUrlFor(ref) + 'book.html';
+  return withHandoff({ ok: true, ref, dir, preview_url: url, files: Object.keys(files),
+    form: input.form, chapters: book.chapters.length, linked,
+    ...(manifest ? { game: input.ref, game_hash: manifestHash(manifest) } : {}),
+    note: 'Open book.html to print or reader.html to turn pages. Use book.json in play.library. Revise recipe.json and reissue after rule changes. Check authored text separately.',
+  }, context, { kind: 'page', name: 'book.html', path: path.join(dir, 'book.html'), dir,
+    bytes: Buffer.byteLength(html), download_url: url, recipe: 'recipe.json' });
+}
+
 export function registerExportGameTools() {
+  registerTool({
+    name: 'publish_game_book',
+    description: 'Write an offline game publication, reader and editable recipe. Read get_game_vocab with id game-publications for block examples. Optional ref reads an existing game. No game changes.',
+    inputSchema: {
+      type: 'object', required: ['form', 'title'], additionalProperties: false,
+      properties: {
+        form: { type: 'string', enum: ['lore-book', 'stat-sheet', 'manual', 'bestiary', 'grimoire'] },
+        title: { type: 'string', maxLength: 150 }, subtitle: { type: 'string' }, by: { type: 'string' },
+        ref: { type: 'string', description: 'Game sketch with public source blocks.' },
+        chapters: { type: 'array', maxItems: 32, items: { type: 'object' }, description: 'Chapters with title and blocks.' },
+        cover: { type: 'array', items: { type: 'string' }, maxItems: 4 },
+        parchment: { type: 'object' }, ink: { type: 'object' },
+        manual: { type: 'object', description: 'Lorecube monster manual for a bestiary.' },
+        tree: { type: 'object', description: 'Lorecube skill tree for a grimoire.' },
+      },
+    },
+    handler: publishGameBook,
+  });
   registerTool(withPluginProfile({
     name: 'export_game',
     // May fetch Chrome for Testing first, then bake: past the 120 s default.

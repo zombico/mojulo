@@ -63,6 +63,16 @@ export function discernIntent(brief) {
   // A comma inside a prohibition is still part of that prohibition.
   const positive = text.replace(/\b(?:do not|don't|never|avoid|without)\b[^.!?;]*/g, '');
   const veto = /\b(?:read[- ]only|no changes|no edits|inspect only|report only|do not (?:change|edit|modify) anything|don't (?:change|edit|modify) anything)\b/.test(text);
+  // Match the requested document before the character, world or game it describes.
+  const publication = /\b(?:lore[ -]?books?|stat[ -]?sheets?|character sheets?|bestiary|bestiaries|grimoires?|monster manuals?|rule[ -]?books?|(?:game|player'?s?|tabletop|field) manuals?|quick[ -]?reference (?:cards?|sheets?))\b/;
+  const writing = /^(?:please |can you |could you |i need |i want (?:you to )?)?(?:write|make|draft|create|design|prepare|give|build|print|produce|export)\b/;
+  const asks = positive.trim().split(/[.!?;]|\b(?:and|then|but)\s+(?=(?:please )?(?:make|create|write|build|edit|run|teach|simulate|change|save|export|publish|delete|render)\b)/);
+  const action = asks[0].split(/\b(?:for|about|from|based on)\b/)[0].replace(/\bno\b.*/, '');
+  const document = publication.test(action) || (/\bmanual\b/.test(action) && /\b(?:game|rpg|campaign)\b/.test(positive));
+  if (!veto && writing.test(action) && document && !/\b(?:playable|no|not|or)\b/.test(action) &&
+      !/\b(?:a|an|the) (?:new )?(?:board game|game|portrait|simulation|level|scene) (?:and|with)\b/.test(action) &&
+      !asks.slice(1).some(s => writing.test(s.trim()) || request.test(s.trim()) || /^(?:save|publish|delete)\b/.test(s.trim())))
+    return { path: 'game', mode: 'publication' };
   const evidence = evidenceRoute(positive, veto, text);
   if (evidence) return evidence;
   const clauses = positive.split(/[.!?;,]|\b(?:and then|then|and|but)\s+(?=(?:please )?(?:keep|leave|preserve|avoid|do not|don't|simulate|model|run|make|create|build|change|move|teach|learn|bind|check|verify|show|inspect|edit|add|remove)\b)/);
