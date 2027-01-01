@@ -1,0 +1,6 @@
+shell
+coarse
+snapped
+width
+fit
+reverse

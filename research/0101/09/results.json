@@ -1,0 +1,435 @@
+{
+  "revision": "33bfcca60649096c29784ab57d3e294a92470556",
+  "commission": {
+    "kind": "stage",
+    "geocube": "gothic-night",
+    "seed": 1,
+    "program": {
+      "use": "crypt",
+      "seed": 1
+    },
+    "dress": false
+  },
+  "source": "6544acff74db64dd9e1c8a98f91f498c4c643c2e5d6e4ab630a0af3329c1667f",
+  "style": "97bfe262231e62c78654f68382f35998c7439049f8abc72445cc0a59712bda86",
+  "budget": 24,
+  "roles": {
+    "home": [
+      7,
+      1
+    ],
+    "relic": [
+      16,
+      22
+    ],
+    "patrol": [
+      [
+        10,
+        7
+      ],
+      [
+        10,
+        10
+      ],
+      [
+        10,
+        13
+      ],
+      [
+        10,
+        16
+      ],
+      [
+        10,
+        13
+      ],
+      [
+        10,
+        10
+      ]
+    ],
+    "keeper": [
+      [
+        13,
+        16
+      ],
+      [
+        13,
+        19
+      ],
+      [
+        16,
+        19
+      ],
+      [
+        16,
+        16
+      ]
+    ],
+    "watch": [
+      [
+        10,
+        7
+      ],
+      [
+        10,
+        10
+      ],
+      [
+        10,
+        13
+      ],
+      [
+        10,
+        16
+      ]
+    ]
+  },
+  "calls": [
+    {
+      "name": "shell",
+      "q": {
+        "cost": 2,
+        "cell": 1,
+        "phase": 3,
+        "full": true
+      },
+      "counts": {
+        "considered": 9,
+        "protected": 2,
+        "law": 2,
+        "cut": 5,
+        "played": 0,
+        "reached": 0,
+        "won": 0
+      },
+      "minimum": null
+    },
+    {
+      "name": "coarse",
+      "q": {
+        "cost": 3,
+        "cell": 3,
+        "phase": 3
+      },
+      "counts": {
+        "considered": 303,
+        "protected": 137,
+        "law": 67,
+        "cut": 74,
+        "played": 25,
+        "reached": 7,
+        "won": 0
+      },
+      "minimum": null
+    },
+    {
+      "name": "snapped",
+      "q": {
+        "cost": 3,
+        "cell": 1,
+        "phase": 3
+      },
+      "counts": {
+        "considered": 303,
+        "protected": 137,
+        "law": 67,
+        "cut": 33,
+        "played": 66,
+        "reached": 25,
+        "won": 7
+      },
+      "minimum": {
+        "patch": {
+          "kind": "join",
+          "cost": 3,
+          "area": 48,
+          "room": {
+            "id": "passage",
+            "x": 12,
+            "y": 1,
+            "w": 6,
+            "d": 8,
+            "h": 4
+          },
+          "links": [
+            {
+              "from": "stair",
+              "to": "passage"
+            },
+            {
+              "from": "passage",
+              "to": "chamber",
+              "along": 16
+            }
+          ],
+          "travel": 1
+        },
+        "ticks": 70,
+        "pickup": 37,
+        "stage": "45ee13c9c51c87548a40b15bd727e577277ad6ecd87c02d9c711ac3133e63785"
+      }
+    },
+    {
+      "name": "width",
+      "q": {
+        "cost": 3,
+        "cell": 1,
+        "phase": 3,
+        "full": true
+      },
+      "counts": {
+        "considered": 303,
+        "protected": 137,
+        "law": 67,
+        "cut": 33,
+        "played": 66,
+        "reached": 12,
+        "won": 0
+      },
+      "minimum": null
+    },
+    {
+      "name": "fit",
+      "q": {
+        "cost": 4,
+        "cell": 1,
+        "phase": 3,
+        "full": true
+      },
+      "counts": {
+        "considered": 1767,
+        "protected": 851,
+        "law": 555,
+        "cut": 97,
+        "played": 264,
+        "reached": 105,
+        "won": 5
+      },
+      "minimum": {
+        "patch": {
+          "kind": "join",
+          "cost": 4,
+          "area": 56,
+          "room": {
+            "id": "passage",
+            "x": 12,
+            "y": 1,
+            "w": 7,
+            "d": 8,
+            "h": 4
+          },
+          "links": [
+            {
+              "from": "stair",
+              "to": "passage"
+            },
+            {
+              "from": "passage",
+              "to": "chamber",
+              "along": 17
+            }
+          ],
+          "travel": 2,
+          "slide": {
+            "i": 1,
+            "along": 13
+          }
+        },
+        "ticks": 70,
+        "pickup": 37,
+        "stage": "4d5639e5b60530b97269163d6bc032e6bf4712da81af8699f8ac66618a790efd"
+      }
+    },
+    {
+      "name": "reverse",
+      "q": {
+        "cost": 4,
+        "cell": 1,
+        "phase": 0,
+        "full": true
+      },
+      "counts": {
+        "considered": 1767,
+        "protected": 851,
+        "law": 555,
+        "cut": 97,
+        "played": 264,
+        "reached": 0,
+        "won": 0
+      },
+      "minimum": null
+    }
+  ],
+  "audit": {
+    "originalFailures": [
+      "loops",
+      "spawns"
+    ],
+    "afterFailures": [
+      "loops",
+      "spawns"
+    ],
+    "firstExposed": {
+      "tick": 21,
+      "courier": "16,8,0",
+      "guard": "10,13,0"
+    },
+    "openings": [
+      {
+        "from": "stair",
+        "to": "gallery",
+        "wall": "+y",
+        "at": 5,
+        "lo": 9,
+        "hi": 11,
+        "top": 3.4
+      },
+      {
+        "from": "gallery",
+        "to": "chamber",
+        "wall": "+x",
+        "at": 12,
+        "lo": 12,
+        "hi": 14,
+        "top": 3.4
+      },
+      {
+        "from": "gallery",
+        "to": "chamber-2",
+        "wall": "-x",
+        "at": 8,
+        "lo": 11,
+        "hi": 13,
+        "top": 3.4
+      },
+      {
+        "from": "chamber",
+        "to": "tomb",
+        "wall": "+y",
+        "at": 15,
+        "lo": 15,
+        "hi": 17,
+        "top": 3.4
+      },
+      {
+        "from": "stair",
+        "to": "passage",
+        "wall": "+x",
+        "at": 12,
+        "lo": 2,
+        "hi": 4,
+        "top": 3.4
+      },
+      {
+        "from": "passage",
+        "to": "chamber",
+        "wall": "+y",
+        "at": 9,
+        "lo": 16,
+        "hi": 18,
+        "top": 3.4
+      }
+    ],
+    "ref": {
+      "reached": 37,
+      "ticks": 70,
+      "pickup": 37
+    },
+    "moves": "..EEEE.NE..EEEENNNNNNNWNNNNNNNNNENNNNSSSSSSSSSSSSSSS...SSSSSWWWWWSWWWW",
+    "variants": {
+      "unchanged": {
+        "reached": null,
+        "ticks": null,
+        "pickup": null
+      },
+      "noSlide": {
+        "reached": 49,
+        "ticks": null,
+        "pickup": null
+      },
+      "centred": {
+        "reached": 37,
+        "ticks": null,
+        "pickup": null
+      }
+    },
+    "phases": [
+      [
+        "exposed",
+        "exposed",
+        "exposed",
+        "exposed"
+      ],
+      [
+        "pickup",
+        "pickup",
+        "pickup",
+        "pickup"
+      ],
+      [
+        "pickup",
+        "pickup",
+        "pickup",
+        "pickup"
+      ],
+      [
+        70,
+        70,
+        70,
+        70
+      ],
+      [
+        "pickup",
+        "pickup",
+        "pickup",
+        "pickup"
+      ],
+      [
+        "pickup",
+        "pickup",
+        "pickup",
+        "pickup"
+      ]
+    ],
+    "sweep": [
+      {
+        "phase": 0,
+        "exposed": 361,
+        "pickup": 0,
+        "win": 0
+      },
+      {
+        "phase": 1,
+        "exposed": 0,
+        "pickup": 105,
+        "win": 0
+      },
+      {
+        "phase": 2,
+        "exposed": 0,
+        "pickup": 105,
+        "win": 0
+      },
+      {
+        "phase": 3,
+        "exposed": 0,
+        "pickup": 105,
+        "win": 5
+      },
+      {
+        "phase": 4,
+        "exposed": 0,
+        "pickup": 105,
+        "win": 0
+      },
+      {
+        "phase": 5,
+        "exposed": 0,
+        "pickup": 105,
+        "win": 0
+      }
+    ],
+    "maxPhases": 1
+  }
+}
