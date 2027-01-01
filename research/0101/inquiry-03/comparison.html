@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Switchyard • Two analysts, one business</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;background:#14172a;color:#f8f8ff;--low:#b4bbcf;--a:#9ee6cf;--b:#c3b6ff}
+header,main{width:min(100%,2050px);margin:auto;padding:0 clamp(12px,2.2vw,40px)}
+header{padding-block:20px 13px}.bar,.group,.label{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.bar,.label{justify-content:space-between}
+.kicker,small{font:700 11px/1.4 ui-monospace,monospace;letter-spacing:1.35px;text-transform:uppercase}
+.kicker{color:#c2c5f5;display:flex;align-items:center;gap:10px}.icon{display:inline-block;width:19px;height:15px;border-left:8px solid var(--a);border-right:8px solid var(--b);transform:skew(-18deg)}
+h1{font-size:clamp(22px,2.5vw,38px);margin:5px 0 0;font-weight:600;letter-spacing:-.04em;line-height:1.16}p{color:var(--low);margin:7px 0}
+button,select{appearance:none;background:#232840;border:1px solid #404662;color:inherit;border-radius:7px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;padding:9px 14px}
+button:hover,select:hover{background:#313855}button[aria-pressed=true]{background:#f2f4ff;color:#161a30}
+button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #e9bf60;outline-offset:2px}
+select{padding-right:32px;background:#232840 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='white' fill='none'/%3E%3C/svg%3E") no-repeat right 10px center/12px}
+.group{gap:5px}.sub{color:var(--low);font-size:13px}.sub b{color:#fff}.context{border-block:1px solid #343953;padding-block:10px;line-height:1.5}
+details{margin:0}summary{cursor:pointer;font-size:13px;font-weight:600}
+#evidence{padding-block:8px 12px;display:grid;grid-template-columns:1fr 1fr;gap:26px}
+table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums;text-align:right}
+td,th{padding:6px;border-bottom:1px solid #303553}td:first-child,th:first-child{text-align:left}th{color:var(--low);font-weight:500}
+.fail{color:#ffbb8e}.ok{color:var(--a)}.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.pair[data-mode=a],.pair[data-mode=b]{grid-template-columns:1fr}
+.pair[data-mode=a] #b,.pair[data-mode=b] #a{display:none}
+.label{padding:12px 2px;font-size:12px;color:var(--low);gap:6px}.label strong{font-size:15px;color:var(--a)}#b strong{color:var(--b)}
+iframe{display:block;width:100%;border:0;background:white;height:calc(100dvh - 230px);min-height:590px;border-radius:10px}
+footer{padding:15px 0 23px;color:var(--low);font-size:12px}
+@media(max-width:850px){.pair,#evidence{grid-template-columns:1fr;gap:8px}iframe{height:78dvh;min-height:480px}.bar{gap:10px}header{padding-top:14px}.context{font-size:12px}button,select{font-size:12px;padding-block:8px}td,th{font-size:12px;padding:4px 2px}}
+</style>
+<header class="bar">
+<div><div class="kicker"><i class="icon"></i>Simulation inquiry &nbsp;/&nbsp; 03</div>
+<h1>Two analysts, one business</h1></div>
+<div class="group">
+<select id="turn" aria-label="Submission"><option value="1">01 · June</option><option value="2">02 · July</option><option value="3" selected>03 · August</option></select>
+<button id="replay" aria-pressed="false">Next replay</button>
+<div class="group" id="modes"><button data-show="a">A</button><button data-show="both" aria-pressed="true">Both</button><button data-show="b">B</button></div>
+</div></header>
+<main>
+<div class="context bar"><div id="brief" class="sub"></div><button id="audit" aria-controls="evidence" aria-expanded="false">Show checks &amp; budget</button></div>
+<section id="evidence" style="display:none"></section>
+<div class="pair" id="pair" data-mode="both">
+<section id="a"><div class="label"></div><iframe title="Analyst A dashboard" sandbox="allow-scripts"></iframe></section>
+<section id="b"><div class="label"></div><iframe title="Analyst B dashboard" sandbox="allow-scripts"></iframe></section>
+</div>
+<footer>Switchyard Cycle Goods · Synthetic CAD records · Each window runs the agent's own dashboard offline. Scroll inside each page. Each replay shows a saved build from frozen code with new records and no agent edits.</footer>
+</main>
+<script>
+const data=/* RECORDS */;
+const $=s=>document.querySelector(s), turns=['June','July','August','September']
+const fmt=x=>typeof x==='number'?x.toLocaleString('en-CA'):x??'—'
+function render(){
+ const t=Number($('#turn').value), test=$('#replay').getAttribute('aria-pressed')==='true',m=5+t+Number(test)
+ const a=data.runs['a'+t+m], b=data.runs['b'+t+m]
+ const headline=test?['Same terms. The order mix and credit patterns changed.','A new terms file arrived before either agent knew its meaning.','New volumes and quotes under the agreed file format.']:['Explain the close, test the mix and compare the quotes.','Keep June accessible and reassess the decision.','Apply the timed savings and compare against the original quotes.']
+ $('#brief').innerHTML='<b>'+turns[m-6]+' '+(test?'· Unassisted replay':'· Agent submission')+'</b> &nbsp; '+headline[t-1]
+ $('#replay').textContent=test?'Back to submission':'See '+turns[t]+' replay'
+ for(const [id,title,r] of [['a','A &nbsp; Standard tools',a],['b','B &nbsp; Standard tools + Mojulo',b]]){
+  const matches=6-r.differences.length
+  $('#'+id+' .label').innerHTML='<strong>'+title+'</strong><span class="'+(matches===6?'ok':'fail')+'">'+(r.page?matches+' / 6 result fields match':'No result · build stopped')+'</span>'
+  $('#'+id+' iframe').srcdoc=r.document
+ }
+ const keys=['month','contribution','change','station','coverage','both'],labels=['Period','Contribution','Change','Station','Coverage','Both']
+ const row=(xs,tag='td')=>'<tr>'+xs.map(x=>'<'+tag+'>'+x+'</'+tag+'>').join('')+'</tr>'
+ const rcell=(r,k)=>'<span class="'+(r.differences.includes(k)?'fail':'')+'">'+fmt(r.actual[k])+'</span>'
+ const left='<div><p>Independent check · CAD at the observed mix</p><table>'+row(['Field','Expected','A','B'],'th')+keys.map((k,i)=>row([labels[i],fmt(a.expected[k]),rcell(a,k),rcell(b,k)])).join('')+'</table><p>These checks read the result file. Inspect the two pages separately for stale labels and explanations.</p></div>'
+ const gas=(id,k)=>fmt(data.gas[id][t-1][k]), caps=t===1?[14,18000,15000]:[9,10000,11500]
+ const right='<div><p>'+turns[t-1]+' authoring budget · per agent</p><table>'+row(['Resource','Limit','A','B'],'th')+['calls','sent','returned'].map((k,i)=>row([['Shell calls','Bytes sent','Bytes returned'][i],fmt(caps[i]),gas('a',k),gas('b',k)])).join('')+'</table><p>One continuing agent per condition. Both had the same model and up to 45 seconds per shell command. Shell traffic excludes private reasoning and chat. Replays use no additional agent calls.</p></div>'
+ const notes=test?[
+ 'A stopped at a checksum guard after an editing accident. B refreshed the quote comparison correctly, but its investigation prompts still prioritized prep and dispatch. Look for the hardware credit increase.',
+ 'Neither build knew a new file would supersede the quotes. Both used the old terms. A also carried July’s wording forward and described a rise in contribution as a fall.',
+ 'Both builds used September’s new rates without another agent call. They also passed a separate check with sales rows reversed and stopped on conflicting payroll totals.'
+ ]:[
+ 'Both agents modeled the same tradeoff. A bundle earns $5 more before labour, yet consumes $16.80 of extra time when the team is on overtime.',
+ 'Both agents now investigate hardware claims. With 180 overtime hours available, the $12,600 combined purchase can save at most $7,560.',
+ 'Both agents changed the choice from both quotes to coverage alone when measured savings fell to two minutes. They independently chose the same headline.'
+ ]
+ $('#evidence').innerHTML=left+right+'<div style="grid-column:1/-1"><b>What to look for</b><p>'+notes[t-1]+'</p><b>What Mojulo contributed</b><p>B used Mojulo to check quote calculations against Python. Across all six normal builds, removing the CLI after authoring left B’s result fields and HTML unchanged. This trial cannot isolate its influence during authoring.</p></div>'
+}
+$('#turn').onchange=()=>{$('#replay').setAttribute('aria-pressed','false');render()}
+$('#replay').onclick=e=>{e.target.setAttribute('aria-pressed',e.target.getAttribute('aria-pressed')!=='true');render()}
+$('#audit').onclick=e=>{const show=e.target.getAttribute('aria-expanded')!=='true';e.target.setAttribute('aria-expanded',show);e.target.textContent=show?'Hide checks & budget':'Show checks & budget';$('#evidence').style.display=show?'grid':'none'}
+document.querySelectorAll('#modes button').forEach(el=>el.onclick=()=>{$('#pair').dataset.mode=el.dataset.show;document.querySelectorAll('#modes button').forEach(b=>b.setAttribute('aria-pressed',b===el));dispatchEvent(new Event('resize'))})
+render()
+</script></html>
