@@ -267,3 +267,21 @@ describe('Virtual Cosmos Cube', () => {
     expect(text).not.toContain('versus-fighter');
   });
 });
+
+describe('third-person gameplay defaults', () => {
+  it('offers a working sword rehearsal and keeps overrides local to the request', async () => {
+    const intent = 'Make a third-person action game with a sword and a dodge roll.';
+    const text = (await forwardContextHandler({ intent })).content[0].text;
+    const input = JSON.parse(text.match(/^run_experiment_sweep\((.*)\)$/m)[1]);
+    const tool = getRegisteredTool('run_experiment_sweep');
+    expect(input.gameplay.preset).toBe('third-person-sword');
+    const { recipe, results } = await tool.handler(input, {});
+    expect(results.map(r => r.outcome)).toEqual(['loss', 'win', 'open']);
+    const gameplay = { ...recipe, distance: 1.4, trials: ['...........', '..R........', '.....R.....'] };
+    const close = await tool.handler({ gameplay }, {});
+    expect(close.results.map(r => r.trace.at(-1).hp)).toEqual([10, 20, 10]);
+    expect((await tool.handler(input, {})).results).toEqual(results);
+    await expect(tool.handler({ gameplay, play: {} }, {})).rejects.toThrow('alone');
+    await expect(tool.handler({ gameplay: { ...gameplay, dodge: false } }, {})).rejects.toThrow(/keys/);
+  });
+});

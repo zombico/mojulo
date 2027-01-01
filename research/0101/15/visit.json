@@ -1,0 +1,622 @@
+[
+  {
+    "tool": "run_experiment_sweep",
+    "args": {
+      "gameplay": {
+        "preset": "third-person-sword"
+      }
+    },
+    "trials": [
+      {
+        "keys": "........................",
+        "outcome": "loss",
+        "last": {
+          "frame": 102,
+          "hp": 0,
+          "enemy": 6,
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "gap": 1.65,
+          "rolling": false,
+          "locked": false
+        }
+      },
+      {
+        "keys": "WWF..F..F..F..F..F..F..F",
+        "outcome": "win",
+        "last": {
+          "frame": 65,
+          "hp": 20,
+          "enemy": 0,
+          "position": [
+            1.142,
+            0,
+            0
+          ],
+          "gap": 1.158,
+          "rolling": false,
+          "locked": true
+        }
+      },
+      {
+        "keys": "..R.......",
+        "outcome": "open",
+        "last": {
+          "frame": 60,
+          "hp": 20,
+          "enemy": 6,
+          "position": [
+            2.301,
+            0,
+            0
+          ],
+          "gap": 0.401,
+          "rolling": false,
+          "locked": true
+        }
+      }
+    ],
+    "digest": "89c17d48e60c4dfbb6b5e9a511bbf796d2a03d49e5cc32a379474380fa632c94"
+  },
+  {
+    "tool": "run_experiment_sweep",
+    "args": {
+      "gameplay": {
+        "distance": 8,
+        "health": 20,
+        "enemyHealth": 6,
+        "dodge": true,
+        "lock": false,
+        "preset": "third-person-sword",
+        "trials": [
+          "WWWW",
+          "SSSS",
+          "AAAA",
+          "DDDD",
+          "J..........",
+          "...."
+        ]
+      }
+    },
+    "trials": [
+      {
+        "keys": "WWWW",
+        "outcome": "open",
+        "last": {
+          "frame": 24,
+          "hp": 20,
+          "enemy": 6,
+          "position": [
+            1.742,
+            0,
+            0
+          ],
+          "gap": 5.058,
+          "rolling": false,
+          "locked": false
+        }
+      },
+      {
+        "keys": "SSSS",
+        "outcome": "open",
+        "last": {
+          "frame": 24,
+          "hp": 20,
+          "enemy": 6,
+          "position": [
+            -1.656,
+            0.523,
+            0
+          ],
+          "gap": 8.471,
+          "rolling": false,
+          "locked": false
+        }
+      },
+      {
+        "keys": "AAAA",
+        "outcome": "open",
+        "last": {
+          "frame": 24,
+          "hp": 20,
+          "enemy": 6,
+          "position": [
+            -0.523,
+            1.656,
+            0
+          ],
+          "gap": 7.493,
+          "rolling": false,
+          "locked": false
+        }
+      },
+      {
+        "keys": "DDDD",
+        "outcome": "open",
+        "last": {
+          "frame": 24,
+          "hp": 20,
+          "enemy": 6,
+          "position": [
+            -0.523,
+            -1.656,
+            0
+          ],
+          "gap": 7.493,
+          "rolling": false,
+          "locked": false
+        }
+      },
+      {
+        "keys": "J..........",
+        "outcome": "open",
+        "last": {
+          "frame": 66,
+          "hp": 20,
+          "enemy": 6,
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "gap": 4.7,
+          "rolling": false,
+          "locked": false
+        }
+      },
+      {
+        "keys": "....",
+        "outcome": "open",
+        "last": {
+          "frame": 24,
+          "hp": 20,
+          "enemy": 6,
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "gap": 6.8,
+          "rolling": false,
+          "locked": false
+        }
+      }
+    ],
+    "digest": "04c984eb1c00a2dc681c0e5317975944cb4bb6537d4646ff0c0fd24ecfc86c0c"
+  },
+  {
+    "tool": "run_experiment_sweep",
+    "args": {
+      "gameplay": {
+        "distance": 1.4,
+        "health": 20,
+        "enemyHealth": 6,
+        "dodge": true,
+        "lock": true,
+        "preset": "third-person-sword",
+        "trials": [
+          "...........",
+          "..R........",
+          ".....R.....",
+          "FFFFFFFFFFFFFFFFFFFFFFFF",
+          "........................",
+          ".....FFFFFFFFFFFFFFFFFFF"
+        ]
+      }
+    },
+    "trials": [
+      {
+        "keys": "...........",
+        "outcome": "open",
+        "last": {
+          "frame": 66,
+          "hp": 10,
+          "enemy": 6,
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "gap": 1.4,
+          "rolling": false,
+          "locked": true
+        }
+      },
+      {
+        "keys": "..R........",
+        "outcome": "open",
+        "last": {
+          "frame": 66,
+          "hp": 20,
+          "enemy": 6,
+          "position": [
+            2.301,
+            0,
+            0
+          ],
+          "gap": 0.901,
+          "rolling": false,
+          "locked": true
+        }
+      },
+      {
+        "keys": ".....R.....",
+        "outcome": "open",
+        "last": {
+          "frame": 66,
+          "hp": 10,
+          "enemy": 6,
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "gap": 1.4,
+          "rolling": false,
+          "locked": true
+        }
+      },
+      {
+        "keys": "FFFFFFFFFFFFFFFFFFFFFFFF",
+        "outcome": "win",
+        "last": {
+          "frame": 53,
+          "hp": 20,
+          "enemy": 0,
+          "position": [
+            0.5,
+            0,
+            0
+          ],
+          "gap": 0.9,
+          "rolling": false,
+          "locked": true
+        }
+      },
+      {
+        "keys": "........................",
+        "outcome": "loss",
+        "last": {
+          "frame": 75,
+          "hp": 0,
+          "enemy": 6,
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "gap": 1.4,
+          "rolling": false,
+          "locked": false
+        }
+      },
+      {
+        "keys": ".....FFFFFFFFFFFFFFFFFFF",
+        "outcome": "loss",
+        "last": {
+          "frame": 75,
+          "hp": 0,
+          "enemy": 6,
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "gap": 1.4,
+          "rolling": false,
+          "locked": false
+        }
+      }
+    ],
+    "digest": "94e5ba38ec6972ed217c67dbbe5b1ed0560642ea10ea95ec5e701edf05b6c8cf"
+  },
+  {
+    "tool": "run_experiment_sweep",
+    "args": {
+      "gameplay": {
+        "distance": 1.4,
+        "health": 20,
+        "enemyHealth": 4,
+        "dodge": true,
+        "lock": true,
+        "preset": "third-person-sword",
+        "trials": [
+          "..R........F..F..F..F..F",
+          "..R........FFFFFFFFFFFFF",
+          ".....FFFFFFFFFFFFFFFFFFF",
+          "FFFFFFFFFFFFFFFFFFFFFFFF",
+          "........................"
+        ]
+      }
+    },
+    "trials": [
+      {
+        "keys": "..R........F..F..F..F..F",
+        "outcome": "win",
+        "last": {
+          "frame": 94,
+          "hp": 20,
+          "enemy": 0,
+          "position": [
+            2.301,
+            0,
+            0
+          ],
+          "gap": 0.901,
+          "rolling": false,
+          "locked": true
+        }
+      },
+      {
+        "keys": "..R........FFFFFFFFFFFFF",
+        "outcome": "win",
+        "last": {
+          "frame": 94,
+          "hp": 20,
+          "enemy": 0,
+          "position": [
+            2.301,
+            0,
+            0
+          ],
+          "gap": 0.901,
+          "rolling": false,
+          "locked": true
+        }
+      },
+      {
+        "keys": ".....FFFFFFFFFFFFFFFFFFF",
+        "outcome": "loss",
+        "last": {
+          "frame": 75,
+          "hp": 0,
+          "enemy": 4,
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "gap": 1.4,
+          "rolling": false,
+          "locked": false
+        }
+      },
+      {
+        "keys": "FFFFFFFFFFFFFFFFFFFFFFFF",
+        "outcome": "win",
+        "last": {
+          "frame": 28,
+          "hp": 20,
+          "enemy": 0,
+          "position": [
+            0.5,
+            0,
+            0
+          ],
+          "gap": 0.9,
+          "rolling": false,
+          "locked": true
+        }
+      },
+      {
+        "keys": "........................",
+        "outcome": "loss",
+        "last": {
+          "frame": 75,
+          "hp": 0,
+          "enemy": 4,
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "gap": 1.4,
+          "rolling": false,
+          "locked": false
+        }
+      }
+    ],
+    "digest": "e090348bb396d3880cbe2d7c005ce1386027ffb019c26f18ba6b0a225cc6a6bd"
+  },
+  {
+    "tool": "run_experiment_sweep",
+    "args": {
+      "gameplay": {
+        "distance": 1.4,
+        "health": 20,
+        "enemyHealth": 4,
+        "dodge": false,
+        "lock": true,
+        "preset": "third-person-sword",
+        "trials": [
+          "...........",
+          "FFFFFFFFFFFFFFFFFFFFFFFF",
+          "........................",
+          "FFFFFFFFFFFFFFFFFFFFFFFF"
+        ]
+      }
+    },
+    "trials": [
+      {
+        "keys": "...........",
+        "outcome": "open",
+        "last": {
+          "frame": 66,
+          "hp": 10,
+          "enemy": 4,
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "gap": 1.4,
+          "rolling": false,
+          "locked": true
+        }
+      },
+      {
+        "keys": "FFFFFFFFFFFFFFFFFFFFFFFF",
+        "outcome": "win",
+        "last": {
+          "frame": 28,
+          "hp": 20,
+          "enemy": 0,
+          "position": [
+            0.5,
+            0,
+            0
+          ],
+          "gap": 0.9,
+          "rolling": false,
+          "locked": true
+        }
+      },
+      {
+        "keys": "........................",
+        "outcome": "loss",
+        "last": {
+          "frame": 75,
+          "hp": 0,
+          "enemy": 4,
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "gap": 1.4,
+          "rolling": false,
+          "locked": false
+        }
+      },
+      {
+        "keys": "FFFFFFFFFFFFFFFFFFFFFFFF",
+        "outcome": "win",
+        "last": {
+          "frame": 28,
+          "hp": 20,
+          "enemy": 0,
+          "position": [
+            0.5,
+            0,
+            0
+          ],
+          "gap": 0.9,
+          "rolling": false,
+          "locked": true
+        }
+      }
+    ],
+    "digest": "31c4ebe3aca989dc69bd7082d754b3cc119044e007a08d364a5b40afcd11bbe5"
+  },
+  {
+    "tool": "run_experiment_sweep",
+    "args": {
+      "gameplay": {
+        "distance": 3,
+        "health": 20,
+        "enemyHealth": 6,
+        "dodge": true,
+        "lock": true,
+        "preset": "third-person-sword",
+        "trials": [
+          "WWF..F..F..F..F..F..F..F",
+          "........................",
+          "WWF..F..F..F..F..F..F..F",
+          "..R.......",
+          "FFFFFFFFFFFFFFFFFFFFFFFF"
+        ]
+      }
+    },
+    "trials": [
+      {
+        "keys": "WWF..F..F..F..F..F..F..F",
+        "outcome": "win",
+        "last": {
+          "frame": 65,
+          "hp": 20,
+          "enemy": 0,
+          "position": [
+            1.142,
+            0,
+            0
+          ],
+          "gap": 1.158,
+          "rolling": false,
+          "locked": true
+        }
+      },
+      {
+        "keys": "........................",
+        "outcome": "loss",
+        "last": {
+          "frame": 102,
+          "hp": 0,
+          "enemy": 6,
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "gap": 1.65,
+          "rolling": false,
+          "locked": false
+        }
+      },
+      {
+        "keys": "WWF..F..F..F..F..F..F..F",
+        "outcome": "win",
+        "last": {
+          "frame": 65,
+          "hp": 20,
+          "enemy": 0,
+          "position": [
+            1.142,
+            0,
+            0
+          ],
+          "gap": 1.158,
+          "rolling": false,
+          "locked": true
+        }
+      },
+      {
+        "keys": "..R.......",
+        "outcome": "open",
+        "last": {
+          "frame": 60,
+          "hp": 20,
+          "enemy": 6,
+          "position": [
+            2.301,
+            0,
+            0
+          ],
+          "gap": 0.401,
+          "rolling": false,
+          "locked": true
+        }
+      },
+      {
+        "keys": "FFFFFFFFFFFFFFFFFFFFFFFF",
+        "outcome": "win",
+        "last": {
+          "frame": 50,
+          "hp": 20,
+          "enemy": 0,
+          "position": [
+            0.722,
+            0,
+            0
+          ],
+          "gap": 1.228,
+          "rolling": false,
+          "locked": true
+        }
+      }
+    ],
+    "digest": "d447036b4d6547f1f7d505c02d0dea47bd173373b1c7693a970669eb4e8ce2f0"
+  }
+]

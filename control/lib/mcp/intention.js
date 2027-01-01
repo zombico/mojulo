@@ -88,6 +88,12 @@ export function discernIntent(brief) {
   const supplied = /\b(?:supplied|attached|provided|exported)\b.{0,40}\b(?:recipe|source|file|export)\b/.test(positive);
   if (readOnly) return { path, mode: 'inspect' };
   if (path === 'character' && jigsaw.test(positive)) return { path, mode: 'jigsaw' };
+  // Only offer the sword defaults for an affirmative third-person request.
+  // Reuse the generic guide for mixed views, custom rules and explicit opt-outs.
+  if (path === 'game' && !edit && /\b(?:third|3rd)[ -]person\b/.test(positive) &&
+      /\b(?:swords?|swordplay|swordfight(?:ing)?|sword[ -]fighting)\b/.test(positive) &&
+      !/\b(?:first[ -]person|top[ -]down|side[ -]scroll\w*|from scratch|no|avoid|without|don't|do not|never)\b/.test(text))
+    return { path, mode: 'guide', gameplay: 'third-person-sword', withEffects: vfx.test(positive) };
   if (path === 'game' && !edit && subjects.game.test(positive) &&
       /\b(?:player|play|choices?|mechanics?|rules?|duels?|gameplay|combat|win condition|prototype|conceptual)\b/.test(positive) &&
       !/\b(?:no|without|avoid|never|do not|don't) (?:a |any |the )?(?:rehearsal|simulation|simulate|rehearse|trials?)\b/.test(text))

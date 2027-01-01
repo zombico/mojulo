@@ -352,6 +352,11 @@ export async function runExperimentSweepHandler(input, _ctx) {
   if (!input || typeof input !== 'object') {
     throw new Error('run_experiment_sweep requires { model } (simulation), { ref, concept, n } (variations in words), { ref, path, values } (one value swept) or { base, param, values } (a quantitative experiment)');
   }
+  if (input.gameplay !== undefined) {
+    if (Object.keys(input).length !== 1) throw Error('Pass gameplay alone.');
+    const { rehearseSwordGame } = await import('../../world/sword-game.js');
+    return rehearseSwordGame(input.gameplay);
+  }
   if (input.play !== undefined) {
     if (Object.keys(input).length !== 1) throw Error('Pass play alone.');
     const { rehearseChoices } = await import('../../world/choices.js');
@@ -481,6 +486,19 @@ export function registerResearchSweepTools() {
     inputSchema: {
       type: 'object',
       properties: {
+        gameplay: {
+          type: 'object', required: ['preset'], additionalProperties: false,
+          description: 'Rehearse gameplay defaults alone. Each trial restarts. WASD move, F strike, R roll, J jump, dot wait.',
+          properties: {
+            preset: { type: 'string', enum: ['third-person-sword'] },
+            distance: { type: 'number', minimum: 1, maximum: 8 },
+            health: { type: 'integer', minimum: 1, maximum: 100 },
+            enemyHealth: { type: 'integer', minimum: 1, maximum: 100 },
+            lock: { type: 'boolean' }, dodge: { type: 'boolean' },
+            trials: { type: 'array', minItems: 1, maxItems: 12,
+              items: { type: 'string', minLength: 1, maxLength: 24, pattern: '^[WSADFRJ.]+$' } },
+          },
+        },
         play: { type: 'object', description: 'Rehearse choices. See forward_context with the game intent.' },
         model: concept,
         inherit: {

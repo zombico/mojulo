@@ -119,10 +119,22 @@ export function intentionGuide(brief, lookup) {
   return guideForIntent(discernIntent(brief), lookup);
 }
 
-export function guideForIntent({ path, mode, withEffects = false, rehearse = false }, lookup, cube) {
+export function guideForIntent({ path, mode, withEffects = false, rehearse = false, gameplay }, lookup, cube) {
   if (!path) return 'PCB · clarify\nNo single supported outcome is clear. Ask which result matters if unclear (an answer from existing information, a new calculation, a view, or a view based on a new result). No changes. Use path "pcb" for alternatives.';
   const heading = 'PCB · ' + path + ' · ' + mode + '\nGuidance only. Preserve all stated constraints.';
   let tools, guide;
+  if (path === 'game' && mode === 'guide' && gameplay === 'third-person-sword' &&
+      lookup('run_experiment_sweep')?.schema?.properties?.gameplay) {
+    const lines = [heading, ...ports(['run_experiment_sweep'], lookup),
+      'Optional gameplay defaults · Third-person sword. Try movement, a follow camera, a pursuing opponent, sword and dodge roll together.',
+      'run_experiment_sweep({"gameplay":{"preset":"third-person-sword"}})',
+      'Use gameplay alone. Keep the returned recipe to edit or replay. Replace trials with 1–12 strings of 1–24 keys, each 0.1 s. Each trial restarts. WASD move, F strikes, R rolls, J jumps, dot waits.',
+      'Change distance (1–8 m), health or enemyHealth (1–100), lock or dodge (boolean). Compare standing still, a hit, a roll and a retry. Open means unfinished.',
+      'Headless rehearsal only. No save or export. Choose different rules if these defaults conflict with the brief.'];
+    if (lookup('design_game')) lines.push(...ports(['design_game'], lookup), 'For game book planning use design_game with world.name. The rehearsal is separate.');
+    if (withEffects && lookup('get_motion_vocab')) lines.push(...ports(['get_motion_vocab'], lookup), vfxGuide);
+    return lines.join('\n');
+  }
   if (path === 'game' && mode === 'guide' && rehearse && cube && lookup('run_experiment_sweep')?.schema?.properties?.play) {
     const lines = [heading, ...ports(['run_experiment_sweep'], lookup), cube];
     if (lookup('get_catalyst')) lines.push(...ports(['get_catalyst'], lookup), 'For deeper design use get_catalyst({"id":"shape-game","stage":"start"}).');
