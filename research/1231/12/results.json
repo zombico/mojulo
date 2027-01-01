@@ -1,0 +1,711 @@
+{
+  "rebind": {
+    "x-resident": {
+      "default": {
+        "reason": "topology",
+        "redraw": 364560,
+        "reuse": 0
+      },
+      "named": {
+        "reason": "near plane",
+        "redraw": 364560,
+        "reuse": 0
+      }
+    },
+    "x-down": {
+      "default": {
+        "reason": "topology",
+        "redraw": 364560,
+        "reuse": 0
+      },
+      "named": {
+        "reason": "surfaces",
+        "redraw": 90683,
+        "reuse": 273877
+      }
+    },
+    "x-inspection": {
+      "default": {
+        "reason": "topology",
+        "redraw": 364560,
+        "reuse": 0
+      },
+      "named": {
+        "reason": "surfaces",
+        "redraw": 2048,
+        "reuse": 362512
+      }
+    },
+    "radius-resident": {
+      "default": {
+        "reason": "topology",
+        "redraw": 364560,
+        "reuse": 0
+      },
+      "named": {
+        "reason": "unchanged",
+        "redraw": 0,
+        "reuse": 364560
+      }
+    },
+    "radius-down": {
+      "default": {
+        "reason": "topology",
+        "redraw": 364560,
+        "reuse": 0
+      },
+      "named": {
+        "reason": "unchanged",
+        "redraw": 0,
+        "reuse": 364560
+      }
+    },
+    "radius-inspection": {
+      "default": {
+        "reason": "topology",
+        "redraw": 364560,
+        "reuse": 0
+      },
+      "named": {
+        "reason": "unchanged",
+        "redraw": 0,
+        "reuse": 364560
+      }
+    }
+  },
+  "stamp": "sha256:479d188ec9cc910e21434d5d742c9d3afd0dc978182139ee08d673e960066a6f",
+  "runtime": {
+    "available": true,
+    "version": "4.0.0-rc.4.1231.6",
+    "status": "ready"
+  },
+  "tools": 103,
+  "pages": 5,
+  "operations": [
+    "faculties",
+    "witness",
+    "previewRefresh",
+    "refresh",
+    "inherit",
+    "guide",
+    "guideStep",
+    "perspective",
+    "list",
+    "create",
+    "inspect",
+    "preview",
+    "previewRecipe",
+    "bindRecipe",
+    "object",
+    "reviseObject",
+    "performance",
+    "character",
+    "edit",
+    "act"
+  ],
+  "screen": {
+    "part": "pickup/sk_5vveaswpfr-level-run-0/3",
+    "width": 840,
+    "height": 434,
+    "lens": {
+      "eye": [
+        24.679000000000002,
+        38.8046728,
+        3.0617929999999998
+      ],
+      "angle": 0,
+      "pitch": -40.539151741483444
+    },
+    "views": {
+      "resident": {
+        "plan": {
+          "reason": "topology",
+          "redraw": 364560,
+          "reuse": 0
+        },
+        "before": {
+          "faces": 145,
+          "pixels": 0,
+          "bounds": null,
+          "sample": null,
+          "image": "2ceea6830f52d1b2bfae7b1f6435e883c9acb3a8b7deabec188200386d6edea4"
+        },
+        "after": {
+          "faces": 145,
+          "pixels": 0,
+          "bounds": null,
+          "sample": null,
+          "image": "2ceea6830f52d1b2bfae7b1f6435e883c9acb3a8b7deabec188200386d6edea4"
+        },
+        "changed": 0,
+        "attributed": 0,
+        "other": 0
+      },
+      "down": {
+        "plan": {
+          "reason": "topology",
+          "redraw": 364560,
+          "reuse": 0
+        },
+        "before": {
+          "faces": 145,
+          "pixels": 0,
+          "bounds": null,
+          "sample": null,
+          "image": "6778dfaa811e027e529b1879e9b626af633dcf1332810c119e07d1ba94f916fe"
+        },
+        "after": {
+          "faces": 145,
+          "pixels": 78145,
+          "bounds": [
+            240,
+            164,
+            597,
+            433
+          ],
+          "sample": {
+            "x": 418,
+            "y": 298,
+            "address": "pickup/sk_5vveaswpfr-level-run-0/3/table/2",
+            "rgb": "#ddfff9"
+          },
+          "image": "6f72e2979dba2e44a7d7f3e450a242aca54f08ac5546ae28bd8bb600210883b5"
+        },
+        "changed": 78145,
+        "attributed": 78145,
+        "other": 0
+      },
+      "inspection": {
+        "plan": {
+          "reason": "topology",
+          "redraw": 364560,
+          "reuse": 0
+        },
+        "before": {
+          "faces": 145,
+          "pixels": 607,
+          "bounds": [
+            681,
+            207,
+            716,
+            237
+          ],
+          "sample": {
+            "x": 698,
+            "y": 222,
+            "address": "pickup/sk_5vveaswpfr-level-run-0/3/pavilion/6",
+            "rgb": "#103a58"
+          },
+          "image": "6a8dc3f3c4f12a5bb89dcc8d766b7293604324858ede143230b717c1a0b5fd12"
+        },
+        "after": {
+          "faces": 145,
+          "pixels": 607,
+          "bounds": [
+            123,
+            207,
+            158,
+            237
+          ],
+          "sample": {
+            "x": 140,
+            "y": 222,
+            "address": "pickup/sk_5vveaswpfr-level-run-0/3/pavilion/8",
+            "rgb": "#165a69"
+          },
+          "image": "17b41bbebdd24e8559832d3c8aeac514cb31d7ae9975fa63402dd43e9e9afd56"
+        },
+        "changed": 1214,
+        "attributed": 1214,
+        "other": 0
+      }
+    }
+  },
+  "ports": [
+    {
+      "port": "CLI",
+      "calls": [
+        {
+          "name": "prime_world",
+          "operation": "faculties",
+          "pack": null,
+          "seconds": 10.702,
+          "chars": 2679,
+          "modules": 6,
+          "newVsList": 2
+        },
+        {
+          "name": "prime_world",
+          "operation": "list",
+          "pack": null,
+          "seconds": 8.179,
+          "chars": 8402,
+          "modules": 7,
+          "newVsList": 0
+        },
+        {
+          "name": "prime_world",
+          "operation": "previewRefresh",
+          "pack": null,
+          "seconds": 6.964,
+          "chars": 4399,
+          "modules": 29,
+          "newVsList": 22
+        },
+        {
+          "name": "update_sketch",
+          "operation": "update_sketch",
+          "pack": null,
+          "seconds": 47.359,
+          "chars": 2131,
+          "modules": 0,
+          "newVsList": 0
+        },
+        {
+          "name": "prime_world",
+          "operation": "witness",
+          "pack": null,
+          "seconds": 43.586,
+          "chars": 3991,
+          "modules": 41,
+          "newVsList": 36
+        },
+        {
+          "name": "prime_world",
+          "operation": "refresh",
+          "pack": null,
+          "seconds": 13.727,
+          "chars": 1713,
+          "modules": 28,
+          "newVsList": 21
+        }
+      ],
+      "cold": 29,
+      "cost": {
+        "openAndPlanMs": 123.78,
+        "manualMs": 155.92,
+        "probes": 7,
+        "rehearsalMs": 204.19,
+        "trialActions": 4,
+        "renderAndVerifyMs": 30024.61,
+        "materialSetupMs": 22815.89,
+        "frames": 6,
+        "pixelsPerFrame": 364560,
+        "returnedPngBytes": 660545,
+        "elapsedMs": 30508.67
+      },
+      "dependencies": {
+        "manual": "sampled",
+        "memory": {
+          "mode": "selective",
+          "reused": 16,
+          "retested": 6,
+          "written": true,
+          "changed": [
+            "/game/mechanics/0/pickups/2/at/0"
+          ],
+          "routed": [
+            "/game/mechanics/0/pickups/2/at/0",
+            "/entities/0/transform/pos/0",
+            "/game/mechanics/2/at/0",
+            "/game/mechanics/0/pickups/0/at/0",
+            "/game/mechanics/0/pickups/1/at/0",
+            "/game/mechanics/0/pickups/3/at/0"
+          ]
+        },
+        "effects": [
+          {
+            "path": "/game/mechanics/0/pickups/2/at/0",
+            "effects": [
+              "collection inputs"
+            ]
+          }
+        ],
+        "gateIndexReused": true
+      },
+      "reopened": "sha256:31c9a08060d0f3ce1660ccc7ca38e0efa143bb289aa50a63a0d9d26c9ae7921a",
+      "motion": {
+        "steps": 12,
+        "digest": "sha256:0f0ec597aa2b39ef3278debda6748579e4579d78c99307389898a8a472ff8367"
+      }
+    },
+    {
+      "port": "MCP",
+      "calls": [
+        {
+          "name": "prime_world",
+          "operation": "faculties",
+          "pack": "pack_game",
+          "seconds": 10.118,
+          "chars": 2625,
+          "modules": 6,
+          "newVsList": 2
+        },
+        {
+          "name": "prime_world",
+          "operation": "list",
+          "pack": "pack_game",
+          "seconds": 7.373,
+          "chars": 8348,
+          "modules": 7,
+          "newVsList": 0
+        },
+        {
+          "name": "prime_world",
+          "operation": "previewRefresh",
+          "pack": "pack_game",
+          "seconds": 6.915,
+          "chars": 4344,
+          "modules": 29,
+          "newVsList": 22
+        },
+        {
+          "name": "update_sketch",
+          "operation": "update_sketch",
+          "pack": "pack_diagram",
+          "seconds": 49.894,
+          "chars": 1629,
+          "modules": 0,
+          "newVsList": 0
+        },
+        {
+          "name": "prime_world",
+          "operation": "witness",
+          "pack": "pack_game",
+          "seconds": 42.421,
+          "chars": 3324,
+          "modules": 41,
+          "newVsList": 36
+        },
+        {
+          "name": "prime_world",
+          "operation": "refresh",
+          "pack": "pack_game",
+          "seconds": 12.977,
+          "chars": 1658,
+          "modules": 28,
+          "newVsList": 21
+        }
+      ],
+      "cold": 29,
+      "cost": {
+        "openAndPlanMs": 173.59,
+        "manualMs": 49.78,
+        "probes": 7,
+        "rehearsalMs": 154.67,
+        "trialActions": 4,
+        "renderAndVerifyMs": 28913.03,
+        "materialSetupMs": 23593.04,
+        "frames": 6,
+        "pixelsPerFrame": 364560,
+        "returnedPngBytes": 660545,
+        "elapsedMs": 29291.24
+      },
+      "dependencies": {
+        "manual": "sampled",
+        "memory": {
+          "mode": "selective",
+          "reused": 16,
+          "retested": 6,
+          "written": true,
+          "changed": [
+            "/game/mechanics/0/pickups/2/at/0"
+          ],
+          "routed": [
+            "/game/mechanics/0/pickups/2/at/0",
+            "/entities/0/transform/pos/0",
+            "/game/mechanics/2/at/0",
+            "/game/mechanics/0/pickups/0/at/0",
+            "/game/mechanics/0/pickups/1/at/0",
+            "/game/mechanics/0/pickups/3/at/0"
+          ]
+        },
+        "effects": [
+          {
+            "path": "/game/mechanics/0/pickups/2/at/0",
+            "effects": [
+              "collection inputs"
+            ]
+          }
+        ],
+        "gateIndexReused": true
+      },
+      "reopened": "sha256:31c9a08060d0f3ce1660ccc7ca38e0efa143bb289aa50a63a0d9d26c9ae7921a",
+      "motion": {
+        "steps": 12,
+        "digest": "sha256:0f0ec597aa2b39ef3278debda6748579e4579d78c99307389898a8a472ff8367"
+      }
+    }
+  ],
+  "controls": {
+    "x": {
+      "id": 3,
+      "probes": [
+        {
+          "xy": [
+            28.358,
+            42.104
+          ],
+          "before": {
+            "collected": true,
+            "unlocked": true
+          },
+          "after": {
+            "collected": false,
+            "unlocked": false
+          }
+        },
+        {
+          "xy": [
+            20.9,
+            42.104
+          ],
+          "before": {
+            "collected": false,
+            "unlocked": false
+          },
+          "after": {
+            "collected": true,
+            "unlocked": true
+          }
+        }
+      ],
+      "cost": {
+        "openAndPlanMs": 69.11,
+        "manualMs": 1224.32,
+        "probes": 29,
+        "rehearsalMs": 128.81,
+        "trialActions": 4,
+        "renderAndVerifyMs": 18109.21,
+        "materialSetupMs": 16263.69,
+        "frames": 6,
+        "pixelsPerFrame": 364560,
+        "returnedPngBytes": 660545,
+        "elapsedMs": 19531.58
+      },
+      "changed": {
+        "resident": 0,
+        "down": 78145,
+        "inspection": 1214
+      }
+    },
+    "warm": {
+      "id": 3,
+      "probes": [
+        {
+          "xy": [
+            28.358,
+            42.104
+          ],
+          "before": {
+            "collected": true,
+            "unlocked": true
+          },
+          "after": {
+            "collected": false,
+            "unlocked": false
+          }
+        },
+        {
+          "xy": [
+            20.9,
+            42.104
+          ],
+          "before": {
+            "collected": false,
+            "unlocked": false
+          },
+          "after": {
+            "collected": true,
+            "unlocked": true
+          }
+        }
+      ],
+      "cost": {
+        "openAndPlanMs": 15.23,
+        "manualMs": 7.55,
+        "probes": 0,
+        "rehearsalMs": 33.72,
+        "trialActions": 4,
+        "renderAndVerifyMs": 992.71,
+        "materialSetupMs": 0,
+        "frames": 6,
+        "pixelsPerFrame": 364560,
+        "returnedPngBytes": 660545,
+        "elapsedMs": 1049.3
+      },
+      "changed": {
+        "resident": 0,
+        "down": 78145,
+        "inspection": 1214
+      }
+    },
+    "radius": {
+      "id": 3,
+      "probes": [
+        {
+          "xy": [
+            26.058,
+            42.104
+          ],
+          "before": {
+            "collected": false,
+            "unlocked": false
+          },
+          "after": {
+            "collected": true,
+            "unlocked": true
+          }
+        },
+        {
+          "xy": [
+            30.658,
+            42.104
+          ],
+          "before": {
+            "collected": false,
+            "unlocked": false
+          },
+          "after": {
+            "collected": true,
+            "unlocked": true
+          }
+        },
+        {
+          "xy": [
+            28.358,
+            39.804
+          ],
+          "before": {
+            "collected": false,
+            "unlocked": false
+          },
+          "after": {
+            "collected": true,
+            "unlocked": true
+          }
+        },
+        {
+          "xy": [
+            28.358,
+            44.403999999999996
+          ],
+          "before": {
+            "collected": false,
+            "unlocked": false
+          },
+          "after": {
+            "collected": true,
+            "unlocked": true
+          }
+        }
+      ],
+      "cost": {
+        "openAndPlanMs": 6.9,
+        "manualMs": 16.38,
+        "probes": 8,
+        "rehearsalMs": 36.5,
+        "trialActions": 8,
+        "renderAndVerifyMs": 1661.61,
+        "materialSetupMs": 0,
+        "frames": 6,
+        "pixelsPerFrame": 364560,
+        "returnedPngBytes": 989840,
+        "elapsedMs": 1721.47
+      },
+      "changed": {
+        "resident": 0,
+        "down": 0,
+        "inspection": 0
+      }
+    },
+    "z": {
+      "id": 3,
+      "probes": [
+        {
+          "xy": [
+            28.358,
+            42.104
+          ],
+          "before": {
+            "collected": true,
+            "unlocked": true
+          },
+          "after": {
+            "collected": true,
+            "unlocked": true
+          }
+        }
+      ],
+      "cost": {
+        "openAndPlanMs": 17.67,
+        "manualMs": 11.89,
+        "probes": 4,
+        "rehearsalMs": 9.43,
+        "trialActions": 2,
+        "renderAndVerifyMs": 987.16,
+        "materialSetupMs": 0,
+        "frames": 6,
+        "pixelsPerFrame": 364560,
+        "returnedPngBytes": 989840,
+        "elapsedMs": 1026.2
+      },
+      "changed": {
+        "resident": 0,
+        "down": 0,
+        "inspection": 0
+      }
+    },
+    "y": {
+      "id": 4,
+      "probes": [
+        {
+          "xy": [
+            22.214,
+            58.696
+          ],
+          "before": {
+            "collected": true,
+            "unlocked": true
+          },
+          "after": {
+            "collected": false,
+            "unlocked": false
+          }
+        },
+        {
+          "xy": [
+            22.214,
+            53
+          ],
+          "before": {
+            "collected": false,
+            "unlocked": false
+          },
+          "after": {
+            "collected": true,
+            "unlocked": true
+          }
+        }
+      ],
+      "cost": {
+        "openAndPlanMs": 28.52,
+        "manualMs": 19.62,
+        "probes": 8,
+        "rehearsalMs": 32.62,
+        "trialActions": 4,
+        "renderAndVerifyMs": 1400.32,
+        "materialSetupMs": 0,
+        "frames": 6,
+        "pixelsPerFrame": 364560,
+        "returnedPngBytes": 832189,
+        "elapsedMs": 1481.26
+      },
+      "changed": {
+        "resident": 83,
+        "down": 0,
+        "inspection": 1996
+      }
+    }
+  }
+}

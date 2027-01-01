@@ -1,7 +1,8 @@
+import {addPickups} from './render/pickups.mjs'
 import {residentScene} from './eyes.mjs'
 // Explicitly illustrative geometry for regions without an authored mesh.
 export async function scene(world,view,bellMesh) {
-  if(view.camera)return residentScene(world.recipe.blocks,view.camera,world.recipe.background,world.space.assist)
+  if(view.camera)return addPickups(residentScene(world.recipe.blocks,view.camera,world.recipe.background,world.space.assist),world.recipe.ref,world.recipe.pickups,world.recipe.pickupScale)
   if(world.kind==='bellwater') {
     const {t,c}=await bellMesh()
     const tones=[0x556575,0xdec4a0,0x8ba7a2,0xe7ab6d,0x508d86,0xb46a46,0xd9e0cb]

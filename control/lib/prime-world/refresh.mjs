@@ -87,6 +87,13 @@ export async function refreshStudio(input,lookup,invoke){
   if(result.error)throw Error(result.error)
   const before=snapshot.motionProof,after=result.motionProof
   const motionUnchanged=before?.digest&&after?.digest?before.digest===after.digest:null
+  if(input.compact===true){
+    const {state}=result
+    return {committed:true,refresh:review,motionUnchanged,motionBefore:before,motionProof:after,
+      propagation:result.propagation,revision:result.revision,stateDigest:digest(state),
+      progress:{tick:state.tick,gas:state.gas,who:state.who,at:state.at,position:state.context.space?.position,
+        collection:state.context.collection}}
+  }
   return {committed:true,refresh:review,motionUnchanged,motionBefore:before,motionProof:after,
     propagation:result.propagation,...result}
 }

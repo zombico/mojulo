@@ -1,0 +1,81 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>1231 × 12 · The Machine That Knows Its Shape</title>
+<style>
+*{box-sizing:border-box}body{background:#0b1719;color:#eef5ef;font:16px/1.55 system-ui,sans-serif;margin:0}main{width:min(1120px,92%);margin:38px auto 70px}
+header{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:1px solid #335152;padding:0 0 16px}
+small,dt,.label,header{font:12px/1.6 ui-monospace,monospace;letter-spacing:.09em;text-transform:uppercase;color:#a3beba}
+h1,h2,p{margin:0 0 12px}h1,h2{font-family:Georgia,serif;font-weight:400;line-height:1.08}h1{font-size:clamp(40px,6vw,65px);letter-spacing:-.04em;margin:24px 0 16px}h2{font-size:34px}p{max-width:76ch;color:#bbcecc}
+a,strong,b,header span:first-child{color:#87ebd3}section{margin-top:26px;padding-top:22px;border-top:1px solid #365052}
+.grid{display:grid;grid-template-columns:minmax(0,2.25fr) minmax(230px,1fr);gap:18px}.side{background:#14282b;padding:20px;min-width:0;border-radius:8px}nav,.flex{display:flex;gap:7px;flex-wrap:wrap;align-items:center}nav{margin:20px 0 12px}button,input{font:inherit;border-radius:5px;border:1px solid #476466;padding:8px 13px;background:#102124;color:#d8e6e5}button{cursor:pointer}button[aria-pressed=true]{background:#98edd6;color:#07211d;border-color:transparent}button:hover{border-color:#a1e7d7}code{overflow-wrap:anywhere;color:#b3e7dc;font-size:13px}
+canvas{display:block;width:100%;height:auto;border-radius:8px;cursor:crosshair;background:#162326}#modes{margin-top:12px;justify-content:center}#number{font:46px Georgia;color:#fbce87;display:block;margin:4px 0 10px}.side p{font-size:15px}.side hr{border:0;border-top:1px solid #355052;margin:15px 0}
+.scroll{overflow:auto}table{width:100%;border-collapse:collapse;text-align:left;white-space:nowrap;font-variant-numeric:tabular-nums}th,td{padding:11px 12px 11px 0;border-bottom:1px solid #2c4144}th{color:#9dbbb9;font-size:14px}td:not(:first-child),th:not(:first-child){text-align:right}
+summary{cursor:pointer;color:#a8e6db;padding:7px 0}details{border-bottom:1px solid #294145}details p{font-size:14px}#tools{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:8px;margin:15px 0;max-height:352px;overflow:auto}#tools div{padding:12px;background:#162a2e;border-radius:5px;overflow-wrap:anywhere;font-size:14px}#tools small{font-size:10px}#tools b{display:block}input{min-width:0;width:min(350px,100%)}em{color:#ffdb9b;font-style:normal}.muted{color:#92aeac}footer{margin:24px 0 0;color:#90aead;font-size:14px}
+@media(max-width:780px){.grid{grid-template-columns:1fr}main{margin-top:20px}button{font-size:14px;padding:8px}h2{font-size:28px}.side{padding:15px}#number{font-size:36px}}
+</style>
+<main>
+<header><span>Mojulo &nbsp; / &nbsp; Virtual PCB &nbsp; / &nbsp; 1231 × 12</span><span>31 Dec 2026 &nbsp; · &nbsp; Offline study</span></header>
+<h1>The Machine That Knows Its Shape</h1>
+<p>Gem 3 moved from <b>x = 28.358 m</b> to <b>x = 21 m</b>, right underneath Bay. The game stayed at turn 14. Switch cameras to see why the very same edit can mean zero changed pixels or thousands.</p>
+<nav id="views" aria-label="Camera"></nav>
+<div class="grid"><div><canvas width="840" height="434" aria-label="Recorded virtual display"></canvas><div class="flex" id="modes" aria-label="Comparison"></div></div>
+<div class="side" aria-live="polite"><div class="label">Changed pixels · 840 × 434</div><span id="number"></span><p id="note"></p><hr><div class="label">One verified pixel</div><code id="sample"></code><p id="readout"></p></div></div>
+<section><h2>Which changes matter?</h2>
+<p>Each comparison used copies of the same save. We tested landings before and after the edit, then compared the RGB frames at identical camera settings within each pair.</p>
+<div class="scroll"><table><thead><tr><th>One edit</th><th>Pickup changed in test?</th><th>Forward</th><th>Down</th><th>Inspection</th></tr></thead><tbody id="matrix"></tbody></table></div>
+<p style="margin-top:14px">A larger pickup radius changed which landings earned a gem. The marker kept its size. The height-only control left the flat XY game unchanged. A zero here describes only the tested views or landings.</p>
+</section>
+<section><h2>Why redraw the whole floor?</h2>
+<p>The floor’s address included the recipe digest. Moving a gem changed that digest even though the floor stayed exactly the same. In a separate test we gave the unchanged floor a stable name and compared every output pixel with the original.</p>
+<div class="scroll"><table><thead><tr><th>View</th><th>Changed RGB</th><th>Default redraw</th><th>Named floor redraw</th></tr></thead><tbody id="redraw"></tbody></table></div>
+<p style="margin-top:14px">The named floor preserved the image in all six comparisons. Forward still required a full redraw for the move because the marker crossed the camera’s near clipping plane. This test counts scheduled pixels. Frame time on a physical GPU remains unknown.</p></section>
+<section><h2>What the machine actually did</h2>
+<p>Two scripted visits repeated the move through a clean local install. They used the same six-call limit as 11. Both reopened saves matched the proposed state and kept Bay’s 10 gas, two gems and 12-step history.</p>
+<div class="scroll"><table><thead><tr><th>Operation</th><th>CLI</th><th>Packed MCP</th><th>CLI reply</th><th>MCP reply</th></tr></thead><tbody id="calls"></tbody></table></div>
+<p id="timing" style="margin:12px 0"></p>
+<details><summary>Where the discovery work went</summary><p id="memory"></p><div id="deps"></div></details>
+<details><summary>Execution evidence by operation</summary><p>Named functions executed in the local core and world modules. Module activity can include setup. It cannot by itself establish which functions caused a pixel.</p><div id="paths"></div></details>
+</section>
+<section><h2 id="catalogue"></h2><p>The catalogue comes from the installed public handlers and their schemas. Gold entries ran in this study. Other entries still need an execution test. An optional worker may be missing even when its handler is available.</p>
+<div class="flex"><input type="search" id="search" placeholder="Find a tool or pack" aria-label="Filter tools"><button id="only" aria-pressed="false">Exercised only</button><span id="count"></span></div><div id="tools"></div>
+<details><summary>Inspect Prime World operations</summary><div id="ops"></div></details>
+</section>
+<footer>Candidate <span id="version"></span>. The CPU renderer and independent depth checks supplied the evidence. The gem is a new visual marker for a pickup in the inherited world. The original interface sheet and the full game artwork are separate. Hardware GPU speed and human visual quality remain untested.</footer>
+</main>
+<script>
+const data=/*RUN*/, $=s=>document.querySelector(s),fmt=n=>n.toLocaleString('en-US'),visits=data.ports,obs=visits[0].preview,keys=['resident','down','inspection'];
+const notes=['The old gem was off to the side. At its new position it is below Bay’s forward field of view. Neither place contributed a pixel.','Looking down 72° from Bay’s eye reveals the new gem at his feet. Moving it there did not award a pickup.','The inspection camera is fixed above the trail. The crystal leaves one footprint and enters another. It is the same pickup in both frames.'];
+let v=1,m=1,frames=[];
+const canvas=$('canvas'),ctx=canvas.getContext('2d',{willReadFrequently:true});
+function tabs(selector,labels,choose){labels.forEach((txt,i)=>{const b=document.createElement('button');b.textContent=txt;b.onclick=()=>{choose(i);draw()};$(selector).appendChild(b)})}
+tabs('#views',['Bay · forward','Bay · looking down','Creator · inspection'],i=>v=i);
+tabs('#modes',['Before','After','Changed pixels'],i=>m=i);
+function draw(){
+ if(frames.length<6)return;
+ for(const [s,i] of [['#views',v],['#modes',m]])[...$(s).children].forEach((b,j)=>b.setAttribute('aria-pressed',i===j));
+ const record=obs.screen.views[keys[v]],a=frames[2*v],b=frames[2*v+1];
+ const img=ctx.createImageData(840,434);let sum=0;
+ for(let i=0;i<img.data.length;i+=4){const diff=[0,1,2].some(j=>a.data[i+j]!==b.data[i+j]);if(diff)sum++;if(m===2)img.data.set(diff?[255,199,108,255]:[12,27,31,255],i)}
+ if(sum!==record.changed)throw Error('Image comparison differs');
+ ctx.putImageData([a,b,img][m],0,0);
+ $('#number').textContent=fmt(sum);$('#note').textContent=notes[v];
+ const point=(m===0?record.before:record.after).sample;
+ $('#sample').textContent=point?'('+point.x+', '+point.y+') · '+point.rgb+' · '+point.address:'No gem 3 pixel won the depth test in this frame.';
+ $('#readout').textContent='Point at the image for both RGB values.';
+}
+canvas.onpointermove=e=>{if(!frames.length)return;const b=canvas.getBoundingClientRect(),x=Math.min(839,Math.floor(840*(e.clientX-b.left)/b.width)),y=Math.min(433,Math.floor(434*(e.clientY-b.top)/b.height)),i=4*(840*y+x);let hex=f=>'#'+[0,1,2].map(j=>f.data[i+j].toString(16).padStart(2,'0')).join('');$('#readout').textContent='('+x+', '+y+') · '+hex(frames[v*2])+' → '+hex(frames[v*2+1])};
+Promise.all(data.images.map(async src=>{const im=new Image();im.src=src;await im.decode();ctx.drawImage(im,0,0);return ctx.getImageData(0,0,840,434)})).then(rows=>{frames=rows;draw()});
+function line(sel,vals){let tr=document.createElement('tr');for(const val of vals){let cell=document.createElement('td');cell.textContent=val;tr.appendChild(cell)}$(sel).appendChild(tr)}
+for(const [id,label] of [['x','Gem 3 · move X'],['radius','Gem 3 · widen reach'],['z','Gem 3 · raise Z'],['y','Gem 4 · move Y']]){const c=data.controls[id];line('#matrix',[label,c.landingDifferenceObserved?'Yes':'No',...keys.map(k=>fmt(c.screen.views[k].changed))])}
+for(const [id,label] of [['x','Move'],['radius','Reach']])for(const [i,k] of keys.entries()){
+ const row=data.rebind[id+'-'+k];line('#redraw',[label+' · '+['forward','down','inspection'][i],fmt(data.controls[id].screen.views[k].changed),fmt(row.default.redraw),fmt(row.named.redraw)])}
+const set=new Set();visits[0].calls.forEach((op,i)=>{let b=visits[1].calls[i];set.add(op.name);line('#calls',[op.operation,...[op,b].map(r=>r.seconds.toFixed(2)+' s'),...[op,b].map(r=>fmt(r.chars)+' chars')]);});
+const t=obs.cost;$('#timing').textContent='Times include process startup and tracing. Inside the CLI witness, preparing materials took '+(t.materialSetupMs/1000).toFixed(2)+' s out of '+(t.elapsedMs/1000).toFixed(2)+' s. The repeat in the control process took '+(data.controls.warm.cost.elapsedMs/1000).toFixed(2)+' s with warm materials and manual. These are authoring costs, measured under concurrent load.';
+const mem=obs.dependencies.memory;$('#memory').textContent='The first manual used '+visits[0].cold+' trial compilations. After the edit it reused '+mem.reused+' field results, retested '+mem.retested+' and used '+t.probes+' compilations. These are the related source paths it found.';
+function textRow(parent,str){const p=document.createElement('p');p.textContent=str;parent.appendChild(p)}
+mem.routed.forEach(path=>textRow($('#deps'),path));
+for(const visit of visits)for(const op of visit.calls){let d=document.createElement('details'),s=document.createElement('summary');s.textContent=visit.port+' · '+op.operation+' · '+op.modules.length+' modules';d.appendChild(s);op.modules.forEach(p=>textRow(d,p));$('#paths').appendChild(d)}
+const cat=data.catalogue;$('#catalogue').textContent=cat.rows.length+' public tools · '+Object.keys(cat.prime.operations).length+' Prime World operations';$('#version').textContent=cat.runtime.version;
+function filter(){let n=0;$('#tools').replaceChildren();for(const r of cat.rows){if($('#only').getAttribute('aria-pressed')==='true'&&!set.has(r.name))continue;if(!(r.name+' '+(r.pack||'')).toLowerCase().includes($('#search').value.toLowerCase()))continue;n++;const box=document.createElement('div'),name=document.createElement(set.has(r.name)?'em':'span'),small=document.createElement('small');name.textContent=r.name;small.textContent=r.pack||'Direct';box.append(name,document.createElement('br'),small);$('#tools').appendChild(box)}$('#count').textContent=n+' shown'}
+$('#only').onclick=()=>{$('#only').setAttribute('aria-pressed',$('#only').getAttribute('aria-pressed')!=='true');filter()};$('#search').oninput=filter;filter();
+for(const [op,fields] of Object.entries(cat.prime.operations))textRow($('#ops'),op+' · '+(fields.join(', ')||'no arguments'));
+</script></html>

@@ -1,3 +1,4 @@
+import {addPickups} from './pickups.mjs'
 import {reconstructPass} from './ember.mjs'
 import {meritField,adaptiveGas} from './merit.mjs'
 import {observations} from './observation.mjs'
@@ -47,6 +48,7 @@ function reporter(gems=[]){
       Object.assign(frame,{packet,ran})
       light(frame)
       reconstructPass(packet,environmentCache)
+      addPickups(packet,recipe.ref,recipe.pickups,recipe.pickupScale)
       frame.illumination.lightSolves=evaluated
     }
     frame.changes=describe(changes(prior,frame))
