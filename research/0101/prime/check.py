@@ -91,6 +91,14 @@ def check():
         assert same == (file != 'painting.png'), file
     print('PASS · paint from the card and hide the sail with identical ground and parts')
 
+    exercise = json.loads(call('pack_game', tool='get_game_vocab', args={'id': 'earth'}))['card']['exercise']
+    matter = json.loads(call('pack_game', **exercise))
+    assert matter['ok'] and matter['study'] == 'matter' and matter['saved'] is False
+    assert matter['report']['conditions']['history'] == ['fall', 'colonize']
+    assert matter['report']['againstEmptyHistory']['changedOver1mmM2'] > 0
+    assert 'The Inheritance of Matter' in Path(matter['path']).read_text()
+    print('PASS · local EARTH history and standalone page from the game card')
+
 
 if __name__ == '__main__':
     if not __debug__:

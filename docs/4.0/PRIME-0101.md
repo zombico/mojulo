@@ -13,7 +13,8 @@ Use `4.0-prime-0101` for integration. Keep the recorded [0101 experiments](0101.
 | Integrated | [Fighter and Market Street through B02](https://github.com/zombico/mojulo/commit/86094a0ed0bb1f78ab0f73984471337c9de93eb4) | Rehearse a fighter matchup with different victory rules. The street crowd study uses source adapters and a recorded opening. It has no dedicated MCP command. |
 | Integrated | [Simulation Inquiry](SIMULATION-INQUIRY.md) at [198b946a](https://github.com/zombico/mojulo/commit/198b946a3815a8ccef14f0ce2bc97134922df1bd) | Ask for a report comparison, inspect assumptions and replay a model. The caller supplies the data and verifies its meaning. |
 | Integrated | [Visual development · Shrine Lite 01–08](../../research/0101/visual-development/README.md) | Paint from a recipe, revise separate parts and project a saved crossing at a chosen tick. The artist supplies the gestures. |
-| Open studies | EARTH, Digital Sand, flight | Existing modules remain available. Establish how a fresh author can reach them in the installed package and what they change in a saved world. |
+| Integrated | [EARTH ×24 and Digital Sand](../../research/0101/24/README.md) | Apply an ordered history to a local 4.2 m field, inspect contact and compare with untouched ground. Course collision, traction and jump rules stay the same. |
+| Open studies | Flight and broader terrain integration | Existing modules remain available. Establish how a fresh author can reach them in the installed package and what they change in a saved world. |
 
 The first parent follows Prime. The other parents retain the published game and inquiry histories. The [×22B transfer](../../research/0101/22b/README.md) originally used local commits. The corresponding public Fighter 02 and B02 revisions in the transfer tally have matching source trees.
 
@@ -23,6 +24,7 @@ The first parent follows Prime. The other parents retain the published game and 
 | --- | --- | --- |
 | Understand or edit a built island course | `design_game` with the book ref and `readout:"changed"`. Follow `workingEdits.map` or `workingEdits.practice`. | Read the live level and replay the same controls with one press omitted. Export with the game ref. |
 | Draw the decision | `forward_context({"path":"scene"})`, then `get_sketch_vocab({"id":"word-painter"})` and `design_game` with `rehearse.study="painting"` | Keep the level revision, time, viewpoint, actor and landing. Verify placement and legibility separately. |
+| Study terrain | `get_game_vocab({"id":"earth"})`, then run its `design_game` example with `rehearse.study="matter"` | Compare with the same seed and empty history. Attaching conditions to a saved level is a separate edit. |
 | Compare outcomes | `forward_context({"path":"simulation"})`, then `run_experiment_sweep({"inquiry":{}})` for a report or pass a model alone | Keep units, inputs and assumptions. Replay the original case before changing a rule. |
 | Change the encounter | `get_game_vocab` with `game-decision` or `fighter-exchange` | Preserve the opening, opponent response, old inputs and cost of a miss. Compare a new tactic separately. |
 
@@ -53,7 +55,9 @@ Compare the same player decision before and after. Did the player keep their dis
 
 The initial Prime package passed the source and extracted-package MCP checks below on Node 24 with local dependencies. The CLI returned the expected synthetic report change. Both examples on the painter card ran from the extracted package. Replaying Market Street produced the same [crowd results](../../research/0101/brawl-02/results.csv). The format replay covered both seat orders. The two Beacon Run fixtures reproduced the limits above.
 
-Focused tests passed for concept models, inquiry, choices, guard, working sets, tabletop UI and sketch lookup. The changed-file and critical suites were interrupted. A clean install, full CI and the joint creative commission remain unverified. Treat this as an integration checkpoint.
+The extracted package also passed both visual studies through packed MCP with local dependencies. Hiding the sail changed the final PNG while the ground and transparent sheet remained byte-identical. The EARTH card produced a standalone page and a measurable change in relief after fall and colonization. The terrain check covers six histories and contact and water accounting. The joint creative commission remains open.
+
+Focused tests passed for painting, concept models, inquiry, choices, guard, working sets, tabletop UI and sketch lookup. The changed-file and critical suites were interrupted. A clean install and full CI remain unverified. Treat this as an integration checkpoint.
 
 ## Recheck the integration
 
@@ -62,6 +66,7 @@ With Node 24, Python 3 and control dependencies available, run from the reposito
 ```sh
 python3 research/0101/prime/check.py
 node research/0101/15/check.mjs
+node research/0101/24/check.mjs
 ```
 
-Pass the extracted package directory as the optional argument to [check.py](../../research/0101/prime/check.py) to exercise that copy with its dependencies. The check starts a disposable packed MCP session, inspects routing, exercises inquiry and model handoff, replays choices and a sword trial, and paints and revises the example from the painter card. For deeper checks see [the street comparison](../../research/0101/brawl-02/README.md) and [the course map](../../research/0101/23/README.md). Browser review and full CI are separate.
+Pass the extracted package directory as the optional argument to [check.py](../../research/0101/prime/check.py) to exercise that copy with its dependencies. The check starts a disposable packed MCP session, inspects routing, exercises inquiry and model handoff, replays choices and a sword trial, revises the painting from the painter card and checks the HTML returned by the EARTH example. For deeper checks see [the street comparison](../../research/0101/brawl-02/README.md) and [the course map](../../research/0101/23/README.md). Browser review and full CI are separate.

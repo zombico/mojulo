@@ -3206,6 +3206,10 @@ export async function resolveWorldScene(sketch, viewOpts = {}) {
   if (payload && vexar?.depiction && !viewOpts.unshaded && !viewOpts.handoff && !viewOpts.paint) {
     depictBakedWorld(payload, kind, vexar);
   }
+  if(payload && sketch.manifest.earthMatter!==undefined){
+    const {earthOnLevel}=await import('../materials/earth.js');
+    payload.earthMatter=earthOnLevel(sketch.manifest);
+  }
   return { payload, kind };
 }
 

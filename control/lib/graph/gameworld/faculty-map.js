@@ -29,6 +29,9 @@ export function courseMap(levelRef,m) {
   return {
     id:'game-map',ref:levelRef,owner:'Stored level. Use update_sketch (packed MCP pack_diagram), then export_game on the game ref. A book rebuild may replace these hand edits. Re-read before merging edits.',
     surfaces,
+    matter:{current:m.earthMatter??null,read:'get_game_vocab id earth. One 4.2 m patch on a floor wide and long enough. Grounded steps leave dents. Unchanged course collision. Merge history before replacing.',
+      example:{ref:levelRef,patch:[set('/earthMatter',{floor:1,seed:24,history:['fall','colonize']})]}},
+
     sense:{current:sources,read:'3D zone entry and exit watch the pilot position. The thin box is proximity, not a grounded event. Put one box on each desired surface, each with a unique zone.'},
     signal:{current:cues,read:'Connect a named zone to a timed silent message. Customize the text, duration and selection. Use one set per array including existing rows. ttl ends the message only.',
       example:{ref:levelRef,patch}},

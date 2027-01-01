@@ -10,8 +10,9 @@ export const rehearseSchema={
   type:'object',additionalProperties:false,required:['study'],
   description:'Review without saving or building the campaign. Compare operative defaults on a hero, preview coverage of a world or inspect a scene clock.',
   properties:{
-    study:{enum:[...rooms,'temple','cinematography','performance','cutscene','competition','interface','decision','observe','painting']},
+    study:{enum:[...rooms,'temple','cinematography','performance','cutscene','competition','interface','decision','observe','painting','matter']},
     painting:{type:'object',description:'Brushes, ink, paired dots and movable parts. Read get_sketch_vocab id word-painter.'},
+    matter:{type:'object',description:'Local terrain and history. See get_game_vocab id earth.'},
     decision:{type:'object',description:'Built island course. Give route and omit. See get_game_vocab with id game-decision.'},
     interface:{type:'object',description:'A HUD, a menu or both. Read get_play_vocab with id game-interface.'},
     competition:{type:'object',description:'Track plan or a public move sequence. Read get_game_vocab with id battle-city.'},
@@ -61,6 +62,17 @@ export async function rehearse(input,{game,heroRefOf}){
     return paintingEdition(input,level);
   }
   if (r.painting!==undefined) throw Error('Use painting with study painting.');
+  if (study === 'matter') {
+    if(ref!==undefined||Object.keys(r).some(k=>!['study','matter'].includes(k)))throw Error('Use study matter alone without a ref.');
+    const {earthReport,readEarth}=await import('@/lib/graph/materials/earth');
+    const conditions=readEarth(r.matter);
+    const {emitThreeWorld}=await import('@/lib/graph/scene/scene-three');
+    const html=emitThreeWorld({title:'The Inheritance of Matter',bg:'#151914',chrome:false,hud:false,inline:true,
+      cameras:[{worldFraming:{cameraPosition:[.13,-1.24,1.43],lookAt:[0,0,0],horizontalFov:54}}],
+      earthMatter:{conditions,origin:[0,0,0]}});
+    return {ok:true,study,saved:false,report:earthReport(conditions),...await page(html,study)};
+  }
+  if(r.matter!==undefined)throw Error('Use matter with study matter.');
   if (study === 'observe') {
     if (!ref || Object.keys(r).length!==1) throw Error('Give a game book ref and study observe alone.');
     const book=game(ref);
