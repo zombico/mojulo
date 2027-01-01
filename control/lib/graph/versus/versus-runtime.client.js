@@ -332,6 +332,12 @@ function onEvent(m, e) {
     case 'unlock': m.shake = 10; break;
     case 'special': if (m.ctx.fighters[e.p].moves[e.slot].projectile) fightSound({ t: 'fireball' }, 'fireball'); break;
     case 'ko': big('K.O.', null, 120); m.slow = 70; fightSound(e, 'ko'); break;
+    case 'verdict': {
+      const word = {touch:'TOUCH',throw:'THROW',ring:'RING OUT'}[e.why];
+      big(e.w < 0 ? 'DRAW' : word, e.w < 0 ? null : m.names[e.w].toUpperCase(), 105);
+      m.shake = 0;
+      break;
+    }
     case 'time': big('TIME', null, 120); break;
     case 'roundEnd': case 'match': {
       const w = e.w;
@@ -539,6 +545,10 @@ function drawHud(g, W, H, m) {
     g.fillRect(i === 0 ? mx : mx + mW * (1 - mf), my, mW * mf, 12);
     if (mf >= 1) vsText(g, 'SUPER', i === 0 ? mx + mW + 10 : mx - 10, my + 6, 13, '#7affd2', i === 0 ? 'left' : 'right');
     if (m.comboT[i] > 0) vsOutlined(g, `${m.combo[i]} HITS`, i === 0 ? 30 : W - 30, H * 0.36, 34, '#ffd23a', i === 0 ? 'left' : 'right');
+  }
+  if (s.rules.finish) {
+    const label = {touch:'FIRST TOUCH',throw:'THROW',ring:'RING OUT'}[s.rules.finish];
+    vsOutlined(g, label, W / 2, top + 58, 13, '#ffd23a');
   }
   const secs = Math.ceil(s.timer / 60);
   g.fillStyle = 'rgba(0,0,0,0.6)'; g.fillRect(W / 2 - 30, top - 6, 60, 44);

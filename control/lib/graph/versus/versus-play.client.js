@@ -354,6 +354,10 @@ function drawFight() {
   const view = viewFor();
   drawStage(STAGES[game.stageIx], view, game.t);
   const s = match.s;
+  if (s.rules.edge) {
+    g.fillStyle = '#ffd23a';
+    for (const side of [-1,1]) g.fillRect(view.cx + (side*s.rules.edge-view.camX)*view.scale-3, view.ground-10, 6, 50);
+  }
   const order = s.p[0].mv && !s.p[1].mv ? [1, 0] : [0, 1];
   for (const i of order) drawFighter(s.p[i], match.ctx.fighters[i], match.colors[i], view, game.t + i * 40, drawnPose(match, i));
   drawEffects(g, match, (x, y) => [view.cx + (x - view.camX) * view.scale, view.ground - y * view.scale], view.scale);

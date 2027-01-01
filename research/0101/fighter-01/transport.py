@@ -50,6 +50,15 @@ with TemporaryDirectory() as home:
                                               '--json',json.dumps(args)],cwd=home,env=env))
         assert cli==mcp
         print('CLI and packed MCP agree', [r['hash'] for r in cli['trials']])
+        assert 'ring' in card['formats']['presets']
+        mixed=dict(play=dict(versus=dict(fighter=dict(id='test',tradition='boxing')),trials=[dict(gap=950,a='4*60'),dict(gap=950,a='8*9 5*2 8')]))
+        mixed['play']['versus']['format']={'from':'rush','finish':'ring','attacks':'limbs','defense':'parry'}
+        result=sweep(6,mixed)
+        assert result['trials'][0]['verdict']['w']==1
+        assert any(e[1]=='airjump' for e in result['trials'][1]['events'])
+        assert result==json.loads(subprocess.check_output([str(Path(sys.argv[1]).resolve()),'call','run_experiment_sweep',
+                                              '--json',json.dumps(mixed)],cwd=home,env=env))
+        print('Mixed rules agree on both transports')
     finally:
         p.terminate()
         p.wait(timeout=15)

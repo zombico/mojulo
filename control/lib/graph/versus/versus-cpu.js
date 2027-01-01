@@ -52,6 +52,19 @@ export function cpuPad(state, ctx, i, mem, level = CPU_LEVELS.regular) {
   if (m.hold > 0 && m.plan) { m.hold--; return out(m.plan.x * fwd, m.plan.y, m.plan.b); }
   m.plan = null;
 
+  // Use only the same input grammar as the player. These attempts can miss.
+  const hasSystem = word => state.rules.systems?.includes(word);
+  if (p.st === 'air' && !p.mv && hasSystem('airjump')) {
+    if (state.rules.finish === 'ring' && Math.abs(p.x)>state.rules.edge-200 && p.aa<state.rules.airActions)
+      return out(-Math.sign(p.x), 1, 0);
+    if (p.vy<0 && dist<950) return out(0,0,BTN.H);
+    if (p.vy<0 && dist>1200 && !p.aa && dice(23)<L.react) return out(fwd,1,0);
+  }
+  if (p.mv && p.st==='move' && p.conn && dice(24)<L.react) {
+    const next = hasSystem('gatling') ? { 'stand.L':BTN.M, 'stand.M':BTN.H } :
+      hasSystem('strings') ? { 'stand.1':BTN.M, 'stand.2':BTN.S, 'stand.3':BTN.S } : null;
+    if (next?.[p.mv]) return out(0,0,next[p.mv]);
+  }
   // a hit is landing: confirm it into a special (or the super)
   if (p.mv && p.conn === 1 && p.st === 'move' && F.moves[p.mv].kind === 'normal' && dice(1) < L.react + 0.2) {
     if (p.meter >= 1000 && has('super') && !F.moves.super.throw) return out(0, 0, BTN.S | BTN.H);
@@ -67,6 +80,10 @@ export function cpuPad(state, ctx, i, mem, level = CPU_LEVELS.regular) {
   const threat = (oMove && o.mf <= oMove.startup + oMove.active && dist < (oMove.reach || 900) + 500) || shotIn;
   if (threat && (p.st === 'block' || !busy)) {
     if (shotIn && !p.mv && dist > 1700 && dice(2) < L.react * 0.6) return hold(m, out, 9, 0, 1, 0, fwd); // jump it
+    if (!busy && p.st!=='block' && oMove && !oMove.throw && dice(25)<L.react*0.28) {
+      if (hasSystem('parry')) return oMove.guard==='low'?out(0,-1,0):out(fwd,0,0);
+      if (hasSystem('sidestep')) return out(0,1,0);
+    }
     if (dice(3) < L.guard) {
       const low = oMove && oMove.guard === 'low';
       const high = oMove && oMove.guard === 'overhead';
@@ -74,6 +91,12 @@ export function cpuPad(state, ctx, i, mem, level = CPU_LEVELS.regular) {
     }
   }
   if (busy) return out(0, 0, 0);
+  // The objective can change the priority of an otherwise ordinary approach.
+  if (state.rules.finish === 'throw' && o.y === 0 && !o.ko && dice(22) < L.aggression) {
+    if (dist <= F.moves.throw.throw.range + ctx.fighters[1-i].idle.stand.push[2]) return out(0, 0, BTN.T);
+    return out(fwd, 0, 0);
+  }
+  if (state.rules.finish === 'ring' && Math.abs(p.x) > state.rules.edge - 340 && p.x * fwd < 0) return out(fwd, 0, dist <= reachM ? BTN.M : 0);
   // a jump at me: the reversal, or the anti-air
   if ((o.st === 'air' || (o.y > 200 && !o.ko)) && dist < 1500 && Math.sign(o.vx) !== -Math.sign(o.x - p.x) && dice(5) < L.react) {
     if (has('special.forward.M') && F.moves['special.forward.M'].rps === 'reversal' && dist < 1100) return out(fwd, 0, BTN.S);

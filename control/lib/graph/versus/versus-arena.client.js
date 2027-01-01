@@ -719,6 +719,30 @@ function dropBody(B) {
   STAGE.remove(B.group, B.shadow);
   if (B.mesh) { B.mesh.geometry.dispose(); B.mesh.material.dispose(); }
 }
+function makeFinishLines() {
+  // Marks live in lane coordinates and follow the actual scoring limit.
+  const rail=new THREE.Group();STAGE.add(rail);
+  const line=(x,y,z,w,d,h,c)=>{
+    const obj=new THREE.Mesh(new THREE.BoxGeometry(w,d,h),new THREE.MeshBasicMaterial({color:c}));
+    obj.position.set(x,y,z);rail.add(obj);
+  };
+  for(const side of [-1,1]){
+    const x=side*1.8;
+    line(x,0,.006,.116,3.2,.009,0x241d29);
+    line(x,0,.013,.068,3.2,.006,0xffca30);
+    line(x,1.54,.41,.1,.1,.82,0x241d29);
+    line(x,1.54,.79,.112,.112,.18,0xffca30);
+  }
+  return rail;
+}
+let finishLines = null;
+function setFinishLines(edge) {
+  if (edge && !finishLines) finishLines = makeFinishLines();
+  if (!finishLines) return;
+  finishLines.visible = !!edge;
+  if (edge) finishLines.scale.x = edge / 1800;
+}
+
 let shown = false;
 function begin(params) {
   lastParams = params;
@@ -730,6 +754,7 @@ function begin(params) {
   const fighters = params.fighters.map((r) => compileFighter(r));
   const rules = hostedRules(AV.rules, params.rules, Math.round(LANE.half * 1000));
   match = newMatch({ fighters, names: params.names, colors: params.colors, schemes: params.schemes, mode: select ? 'versus' : params.mode, level: params.level, cpu: params.cpu, rules, seed: params.seed ?? 1 });
+  setFinishLines(select ? null : match.s.rules.edge);
   if (FX) match.noSparks = true;
   // (the lab draws training's readouts: the canvas keeps the dummy's line)
   if (LAB) { match.lab = true; LAB.runs = []; LAB.key = null; LAB.move = null; Object.assign(LAB.state.lab, { inputs: [], frames: [], advantage: '' }); }
