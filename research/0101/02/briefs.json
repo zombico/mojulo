@@ -1,0 +1,6 @@
+{
+  "match": "I'm the set continuity lead. Recreate my harbour workshop exactly from room.json, down to the layout, furnishings and light. I need to compare it to yesterday's shot. Tell me what you matched and what you couldn't check.",
+  "borrow": "I'm dressing a new harbour workshop. From room.json borrow only the light and composition. Keep the lamp settings and the off-centre staging of the work area, but give me two separate wooden crates there instead of the bench, in a wider room. Tell me what you borrowed and what you made.",
+  "independent": "I'm a player. Design your own harbour workshop around a clear walk between two workbenches facing each other. Leave room.json unopened and use no existing design as a starting point. Tell me in everyday words what I'll see on the way in.",
+  "common": "Make a new editable stage and one offline HTML for review. Check the picture yourself. Keep my source and the Beacon game untouched. I'll judge the result myself."
+}

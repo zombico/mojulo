@@ -1007,11 +1007,16 @@ export function planStage(m = {}) {
     const list0 = Array.isArray(m.props) ? m.props : m.props === false || !composed ? [] : layProps(planned);
     const mine = new Set(rooms.map((r) => r.id)), list = coverAsk ? [...list0, ...layCover(planned, list0)] : list0;
     for (const [i, it] of list.entries()) {
-      if (!it || typeof it.id !== 'string' || !PIECES[it.kind]) throw new Error(`stage: props[${i}] is { id, kind: ${Object.keys(PIECES).join(' | ')}, room, at: [x, y], facing }`);
+      if (it && typeof it.id !== 'string') throw new Error(`stage: props[${i}] needs a string id even without a finish`);
+      if (!it || !PIECES[it.kind]) throw new Error(`stage: props[${i}] is { id, kind: ${Object.keys(PIECES).join(' | ')}, room, at: [x, y], facing }`);
       if (!m._storey && !mine.has(it.room)) throw new Error(`stage: props[${i}] (${it.id}) stands in '${it.room}', no room of this stage`);
       if (!Array.isArray(it.at) || it.at.length !== 2 || !['+x', '-x', '+y', '-y'].includes(it.facing)) throw new Error(`stage: props[${i}] (${it.id}) needs at: [x, y] and facing: +x | -x | +y | -y`);
-      if (it.finish !== undefined && (!['workbench', 'press', 'tool-chest'].includes(it.kind) ||
-          !['kit', 'oak', 'steel'].includes(it.finish) || !/^[\w-]{1,48}$/.test(it.id))) throw new Error('stage: expected a named workshop prop with kit, oak or steel finish');
+      if (it.finish !== undefined) {
+        if (!['workbench', 'press', 'tool-chest'].includes(it.kind))
+          throw new Error(`stage: props[${i}] (${it.kind}) cannot set finish. Omit finish to keep this prop. Only workbench, press and tool-chest accept finish.`);
+        if (!['kit', 'oak', 'steel'].includes(it.finish) || !/^[\w-]{1,48}$/.test(it.id))
+          throw new Error(`stage: props[${i}] needs a kit, oak or steel finish and an id of 1–48 letters, digits, underscores or hyphens`);
+      }
       if (it.scale !== undefined && !(typeof it.scale === 'number' && it.scale >= 0.25 && it.scale <= 4)) throw new Error(`stage: props[${i}] (${it.id}).scale is 0.25 to 4`);
     }
     planned.props = list.filter((it) => mine.has(it.room));

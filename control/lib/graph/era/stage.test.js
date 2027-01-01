@@ -14,6 +14,18 @@ export const DMC3_STUDY = {
 };
 
 describe('stage plan', () => {
+  it('explains how to keep a prop when the source finish cannot transfer', () => {
+    const crate = { id: 'freight', kind: 'crate', room: 'nave', at: [4, 5], facing: '-y' };
+    const place = prop => planStage({ ...DMC3_STUDY, props: [prop] });
+    expect(() => place({ ...crate, finish: 'oak' })).toThrow(/crate.*Omit finish.*workbench, press and tool-chest/);
+    expect(() => place({ ...crate, id: undefined })).toThrow(/string id/);
+    expect(place(crate).props).toEqual([crate]);
+    for (const kind of ['workbench', 'press', 'tool-chest']) {
+      expect(place({ ...crate, kind, finish: 'oak' }).props[0].finish).toBe('oak');
+      expect(() => place({ ...crate, kind, finish: 'clay' })).toThrow(/kit, oak or steel/);
+      expect(() => place({ ...crate, kind, finish: 'oak', id: 'bad id' })).toThrow(/id of/);
+    }
+  });
   it('rejects off-grid rooms, unknown kits, unknown references and links without a shared wall', () => {
     expect(() => planStage({ rooms: [{ id: 'a', x: 0.5, y: 0, w: 6, d: 6, h: 4 }] })).toThrow(/grid/);
     expect(() => planStage({ kit: 'nope', rooms: DMC3_STUDY.rooms })).toThrow(/kit/);

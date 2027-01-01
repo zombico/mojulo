@@ -123,6 +123,14 @@ export function guideForIntent({ path, mode }, lookup) {
   } else if (mode === 'inspect') {
     tools = [];
     guide = 'Use existing evidence only. A picture establishes appearance, a recipe establishes design and a save establishes play. If the evidence is missing, say what remains unknown.';
+  } else if (path === 'scene' && ['match', 'select', 'independent'].includes(mode)) {
+    tools = paths.scene.tools.filter(name => name !== 'update_sketch');
+    guide = {
+      match: 'Preserve the supplied fields on a new copy. For matching colours keep the resolved palette seed. An unseeded preset cannot guarantee a frame match.',
+      select: 'Borrow only the named relationships. Author the rest separately. Check which settings transfer and what actually looks the same.',
+      independent: 'Start from the brief. Leave references unopened when requested. Use the format vocabulary for constraints and author your own layout.',
+    }[mode];
+    guide += ' For a stage use get_sketch_vocab({id:"stage"}). Create a new sketch and inspect export_model({ref,format:"html",observe:true}). Report what the view proves and leave approval to the creator.';
   } else if (path === 'scene' && ['import', 'revise'].includes(mode)) {
     tools = paths.scene.tools.filter(name => name !== 'get_sketch_vocab' && (name !== 'create_sketch' || mode === 'import'));
     guide = mode === 'import' ? 'For a supplied portable recipe with no local ref, create_sketch({title,manifest}) with the exact source once. ' : '';

@@ -60,6 +60,21 @@ describe('Intention on the public routing surface', () => {
     expect(revise).toContain('update_sketch');
     expect(revise).not.toMatch(/create_sketch|prime_world/);
   });
+  it('distinguishes copying, selective study and original design without editing a reference', async () => {
+    for (const [brief, mode] of [
+      ['Reproduce the room from the attached recipe.', 'match'],
+      ['Make a new editable stage. Borrow only the lighting.', 'select'],
+      ['Design your own workshop. Leave the supplied file alone.', 'independent'],
+    ]) {
+      const text = await route(brief);
+      expect(text).toContain('scene · ' + mode);
+      expect(text).toContain('create_sketch');
+      expect(text).not.toMatch(/update_sketch|prime_world/);
+    }
+    expect(await route('Check the stage. Do not reproduce it.')).toContain('scene · inspect');
+    expect(await route('Recreate the room. No changes.')).toContain('clarify');
+    expect(await route('Reproduce the room. Borrow only the light.')).toContain('clarify');
+  });
   it('withholds competing, oversized and unavailable paths', async () => {
     expect(await route('Create a portrait and build a game.')).toContain('clarify');
     await expect(route(' '.repeat(2001))).rejects.toThrow('short intention');

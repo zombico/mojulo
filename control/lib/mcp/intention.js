@@ -7,9 +7,9 @@ const subjects = {
   object: /\b(?:3d print|printable|stl|3mf|bore|bores|gear|gears|solid|solids|true-scale)\b/,
   character: /\b(?:portrait|face|expression|character|outfit|costume)\b/,
   game: /\b(?:playable game|game|level|platformer|win condition|victory)\b/,
-  scene: /\b(?:scene|room|workshop|lamp|lantern|light|lighting|wall|bench|furnishings|blocks?|landscape|scenery)\b/,
+  scene: /\b(?:scene|stage|room|workshop|lamp|lantern|light|lighting|wall|bench|furnishings|blocks?|landscape|scenery)\b/,
 };
-const request = /^(?:please |can you |could you |i want (?:you to )?|i need )?(simulate|model|run|check|inspect|verify|show|report|compare|look|tell|is|does|has|what|where|which|how|make|build|give|design|render|create|learn|teach|have|walk|move|replace|change|adjust|update|edit|repaint|recolour|recolor|resize|fit|print|export|bind|rebind|sync|adopt|propagate|refresh|reopen|resume|continue|turn|add|remove)\b/;
+const request = /^(?:please |can you |could you |i want (?:you to )?|i need )?(simulate|model|run|check|inspect|verify|show|report|compare|look|tell|is|does|has|what|where|which|how|make|build|give|design|render|create|recreate|reproduce|learn|teach|have|walk|move|replace|change|adjust|update|edit|repaint|recolour|recolor|resize|fit|print|export|bind|rebind|sync|adopt|propagate|refresh|reopen|resume|continue|turn|add|remove)\b/;
 const observe = /^(check|inspect|verify|show|report|compare|look|tell|is|does|has|what|where|which|how|reopen)$/;
 const change = /^(move|replace|change|adjust|update|edit|repaint|recolour|recolor|resize|fit|turn|add|remove)$/;
 
@@ -42,6 +42,15 @@ export function discernIntent(brief) {
   const path = routes[0];
   const supplied = /\b(?:supplied|attached|provided|exported)\b.{0,40}\b(?:recipe|source|file|export)\b/.test(positive);
   if (readOnly) return { path, mode: 'inspect' };
+  if (path === 'scene' && !edit) {
+    // A mention of an example is insufficient permission to copy it.
+    const modes = [];
+    if (/\b(?:recreate|reproduce)\b|\b(?:exact|faithful) (?:copy|replica)\b/.test(positive)) modes.push('match');
+    if (/\b(?:borrow|take|reuse) only\b/.test(positive)) modes.push('select');
+    if (/\b(?:design|make|create|build) your own\b|\bfrom scratch\b/.test(positive)) modes.push('independent');
+    if (modes.length > 1) return {path: null, mode: 'clarify'};
+    if (modes.length) return {path, mode: modes[0]};
+  }
   if (path === 'scene' && supplied) return { path, mode: 'import' };
   return { path, mode: edit ? 'revise' : 'guide' };
 }

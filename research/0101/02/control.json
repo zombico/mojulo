@@ -1,0 +1,14 @@
+{
+  "sample": {
+    "html": "b5d772a843156c645edd5b915fa7c99e9ac711b7d4039c91e3bd3079e4f37c1f",
+    "title": "Continuity control",
+    "views": {
+      "spawn": "d514b18809c98920ec2659b687042c71a97a6110bbe709a5a2c762a4eb17f3a0",
+      "far": "84a16237fb5ece05c00890a760493175b44e64acb103874506f2e79de1c6908d"
+    },
+    "errors": [],
+    "external": [],
+    "browser": "158.0.8127.0"
+  },
+  "match": true
+}

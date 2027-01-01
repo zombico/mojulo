@@ -1,0 +1,59 @@
+{
+  "kind": "stage",
+  "geocube": {
+    "from": "gothic-night",
+    "era": "gen-7",
+    "palette": {
+      "intent": "a cold stone night lit by fire",
+      "key": "low",
+      "heat": -0.7,
+      "weight": 0.6,
+      "activity": -0.4,
+      "scheme": "mono-accent",
+      "hues": {
+        "rock": 255
+      },
+      "lock": {
+        "accent": "#8a1c1c"
+      },
+      "seed": 646703823
+    }
+  },
+  "rooms": [
+    {
+      "id": "harbour",
+      "x": 0,
+      "y": 0,
+      "w": 6,
+      "d": 6,
+      "h": 3.5
+    }
+  ],
+  "links": [],
+  "dress": false,
+  "props": [
+    {
+      "id": "repair",
+      "kind": "workbench",
+      "room": "harbour",
+      "at": [
+        3,
+        5
+      ],
+      "facing": "-y",
+      "finish": "oak"
+    }
+  ],
+  "lights": [
+    {
+      "at": [
+        2.8,
+        4.65,
+        2.12
+      ],
+      "color": "#ff9a40",
+      "intensity": 3.8,
+      "radius": 5.2
+    }
+  ]
+}
