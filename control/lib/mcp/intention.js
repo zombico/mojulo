@@ -62,17 +62,26 @@ export function discernIntent(brief) {
   const actions = new Set(), checks = new Set();
   // A comma inside a prohibition is still part of that prohibition.
   const positive = text.replace(/\b(?:do not|don't|never|avoid|without)\b[^.!?;]*/g, '');
+  const rehearsalAllowed = !/\b(?:no|without|avoid|never|do not|don't) (?:a |any |the )?(?:rehearsal|simulation|simulate|rehearse|trials?)\b/.test(text);
   const veto = /\b(?:read[- ]only|no changes|no edits|inspect only|report only|do not (?:change|edit|modify) anything|don't (?:change|edit|modify) anything)\b/.test(text);
   // Match the requested document before the character, world or game it describes.
   const publication = /\b(?:lore[ -]?books?|stat[ -]?sheets?|character sheets?|bestiary|bestiaries|grimoires?|monster manuals?|rule[ -]?books?|(?:game|player'?s?|tabletop|field) manuals?|quick[ -]?reference (?:cards?|sheets?))\b/;
   const writing = /^(?:please |can you |could you |i need |i want (?:you to )?)?(?:write|make|draft|create|design|prepare|give|build|print|produce|export)\b/;
   const asks = positive.trim().split(/[.!?;]|\b(?:and|then|but)\s+(?=(?:please )?(?:make|create|write|build|edit|run|teach|simulate|change|save|export|publish|delete|render)\b)/);
   const action = asks[0].split(/\b(?:for|about|from|based on)\b/)[0].replace(/\bno\b.*/, '');
-  const document = publication.test(action) || (/\bmanual\b/.test(action) && /\b(?:game|rpg|campaign)\b/.test(positive));
+  const contest = /\b(?:battle[ -]city|athletics meet|track meet|100 ?m(?:etre|eter)? sprint|sprint race|hurdles|long jump|holographic (?:board|chess)|holo arena|board practice|chess puzzle|tennis game|soccer game|football game|bowling game|hockey game|golf game|sports game)\b/;
+  const document = publication.test(action) || (/\bmanual\b/.test(action) && (/\b(?:game|rpg|campaign)\b/.test(positive) || contest.test(asks[0])));
   if (!veto && writing.test(action) && document && !/\b(?:playable|no|not|or)\b/.test(action) &&
       !/\b(?:a|an|the) (?:new )?(?:board game|game|portrait|simulation|level|scene) (?:and|with)\b/.test(action) &&
       !asks.slice(1).some(s => writing.test(s.trim()) || request.test(s.trim()) || /^(?:save|publish|delete)\b/.test(s.trim())))
     return { path: 'game', mode: 'publication' };
+  // A player asks for a start, a sport or a second try. Do not take over
+  // general board creation, car racing, game edits or requests for a document.
+  const retry = /\b(?:rehearse|retry|practise|practice|replay)\b.*\b(?:board game|opening|checkmate|board position|sprint|track|hurdles|long jump)\b/;
+  if (!veto && !document && (writing.test(action) || /^(?:please )?(?:rehearse|retry|practice|practise|replay)\b/.test(action)) &&
+      (contest.test(asks[0]) || retry.test(asks[0])) && !/\b(?:not|no|recreate|copy)\b/.test(asks[0]) &&
+      !asks.slice(1).some(s=>writing.test(s.trim()) || request.test(s.trim())))
+    return { path:'game', mode:'competition', rehearse: rehearsalAllowed };
   const evidence = evidenceRoute(positive, veto, text);
   if (evidence) return evidence;
   const clauses = positive.split(/[.!?;,]|\b(?:and then|then|and|but)\s+(?=(?:please )?(?:keep|leave|preserve|avoid|do not|don't|simulate|model|run|make|create|build|change|move|teach|learn|bind|check|verify|show|inspect|edit|add|remove)\b)/);
@@ -99,11 +108,10 @@ export function discernIntent(brief) {
   const path = routes[0];
   const supplied = /\b(?:supplied|attached|provided|exported)\b.{0,40}\b(?:recipe|source|file|export)\b/.test(positive);
   if (readOnly) return { path, mode: 'inspect' };
-  if (path === 'character' && jigsaw.test(positive)) return { path, mode: 'jigsaw' };
-  const rehearsalAllowed = !/\b(?:no|without|avoid|never|do not|don't) (?:a |any |the )?(?:rehearsal|simulation|simulate|rehearse|trials?)\b/.test(text);
   if (path === 'game' && !edit && tabletop.test(positive.replace(/\b(?:no|not)\b[^.!?;]*/g, '')) &&
       !/\b(?:real[ -]time strategy|tabletop (?:rpg|role.playing)|game book|board game level)\b/.test(positive))
     return { path, mode: 'tabletop', rehearse: rehearsalAllowed };
+  if (path === 'character' && jigsaw.test(positive)) return { path, mode: 'jigsaw' };
   if (path === 'game' && !edit && subjects.game.test(positive) &&
       /\b(?:player|play|choices?|mechanics?|rules?|duels?|gameplay|combat|win condition|prototype|conceptual)\b/.test(positive) &&
       rehearsalAllowed)

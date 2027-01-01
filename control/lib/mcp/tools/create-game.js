@@ -417,6 +417,10 @@ export async function getGameVocabHandler(input) {
     return { ok: true, ...gameworldSamples(samples, { ...(n !== undefined ? { n } : {}), ...(seed !== undefined ? { seed } : {}) }), _telemetrySignal: { id_requested: true, found: true } };
   }
   if (id && rail.has(id)) return { ok: true, card: rail.get(id), _telemetrySignal: { id_requested: true, found: true } };
+  if (id === 'battle-city') {
+    const { competitionCard } = await import('@/lib/graph/contest/competition-card');
+    return { ok: true, card: competitionCard(), _telemetrySignal: { id_requested: true, found: true } };
+  }
   if (id === 'game-publications') {
     const { gameBookCard } = await import('@/lib/graph/publication/game-book');
     const manifest = input.ref === undefined ? undefined : SketchRepository.getByRef(input.ref)?.manifest;

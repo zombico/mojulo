@@ -189,6 +189,10 @@ export function tableMana(cfg, manaUi, hostK, padLayout) {
       return;
     }
     if (e.emit === 'ask:cancel') { const c = asked.cancel; rt.close(); if (t.zones.length) rt.open('cards'); if (c) c(); view.paint(); return; }
+    if (e.emit === 'result:retry' && ended.retry) {
+      const retry = ended.retry;
+      rt.close(); retry(); view.paint(); return;
+    }
     if (e.emit === 'result:close' || e.emit === 'result:again') { const again = e.emit === 'result:again' && ended.again; rt.close(); if (t.zones.length) rt.open('cards'); if (again) again(); view.paint(); return; }
     if (e.emit === 'offer' && offered) { const o = offered; rt.close(); o.run(Object.assign({}, o.draft)); view.paint(); return; }
     if (typeof e.set === 'string' && offered) {
@@ -298,9 +302,10 @@ export function tableMana(cfg, manaUi, hostK, padLayout) {
       rt.tick(); view.paint();
     }
     function result(q) {
-      ended.again = q.again || null;
+      ended.again = q.again || null; ended.retry = q.retry || null;
       t.result = { outcome: q.title, why: q.sub || '', places: (q.rows || []).map((r, k) => ({ id: 'p' + k, place: r.place === null || r.place === undefined ? '—' : r.place, name: r.name + (r.note ? ' · ' + r.note : ''), score: r.value === undefined ? '' : r.value, side: r.color, self: !!r.you })),
         items: [{ label: 'See the board', then: { emit: 'result:close' } }, { label: 'Play again', then: { emit: 'result:again' } }] };
+      if (q.retry) t.result.items.splice(1, 0, { label: q.retryLabel, then: { emit: 'result:retry' } });
       rt.open('result'); view.paint();
     }
     // a scored table in one call: the seats, the tab, and once it is over the end's word and, a beat later, the places
@@ -317,7 +322,7 @@ export function tableMana(cfg, manaUi, hostK, padLayout) {
       setTimeout(() => { if (ended.on) result({ title, sub: why, rows, again: q.again }); }, 1400);
     }
     function hit(node) { if (!node) return; node.classList.remove('tv-hit'); void node.getBoundingClientRect(); node.classList.add('tv-hit'); }
-    function clear() { ended.on = false; t.calls = []; if (rt.state().screen === 'result') { rt.close(); if (t.zones.length) rt.open('cards'); } view.paint(); }
+    function clear() { ended.on = false; ended.retry = null; t.calls = []; t.result = {}; if (rt.state().screen === 'result') { rt.close(); if (t.zones.length) rt.open('cards'); } view.paint(); }
     // a running clock, said again between moves (the seats are drawn again only on a move)
     function clocks(list) { list.forEach((c, i) => { if (t.seats[i]) t.seats[i].clock = c; }); }
     return { frame, call, result, table, hit, clear, clocks, colour: (i) => (BC.colors[i] ? BC.colors[i].base : '#888888') };

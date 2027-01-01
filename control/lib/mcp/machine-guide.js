@@ -123,6 +123,22 @@ export function guideForIntent({ path, mode, withEffects = false, rehearse = fal
   if (!path) return 'PCB · clarify\nNo single supported outcome is clear. Ask which result matters if unclear (an answer from existing information, a new calculation, a view, or a view based on a new result). No changes. Use path "pcb" for alternatives.';
   const heading = 'PCB · ' + path + ' · ' + mode + '\nGuidance only. Preserve all stated constraints.';
   let tools, guide;
+  if (path === 'game' && mode === 'guide' && rehearse && cube && lookup('run_experiment_sweep')?.schema?.properties?.play) {
+    const lines = [heading, ...ports(['run_experiment_sweep'], lookup), cube];
+    if (lookup('get_catalyst')) lines.push(...ports(['get_catalyst'], lookup), 'For deeper design use get_catalyst({"id":"shape-game","stage":"start"}).');
+    if (lookup('design_game')) lines.push(...ports(['design_game'], lookup), 'For a level or full game book use design_game with world.name and follow its goalposts.');
+    if (withEffects && lookup('get_motion_vocab')) lines.push(...ports(['get_motion_vocab'], lookup), vfxGuide);
+    return lines.join('\n');
+  }
+  if (path === 'game' && mode === 'competition') {
+    const required = ['get_game_vocab', 'design_game'];
+    if (required.some(name => !lookup(name))) return 'PCB · unavailable\nCompetition studio unavailable here. No changes.';
+    const steps = [heading, ...ports(required,lookup),
+      'Read get_game_vocab({"id":"battle-city"}). Decide who plays, what calls the result and which decision a player could retry. Keep player controls separate from spectator direction.'];
+    if (rehearse && lookup('design_game').schema?.properties?.rehearse)
+      steps.push('Use design_game with rehearse.study "competition" to test a track plan or a public board position before choosing the venue. Preserve the recipe and verify the result after a style change.');
+    return steps.join('\n');
+  }
   if (path === 'game' && mode === 'publication') {
     const required = ['get_game_vocab', 'publish_game_book'];
     if (required.some(name => !lookup(name))) return 'PCB · unavailable\nGame publications unavailable here. No changes.';
@@ -144,13 +160,6 @@ export function guideForIntent({ path, mode, withEffects = false, rehearse = fal
         'Compare two moves from one position. Check a legal reply, a blocked plan and a finish. Null outcome is unfinished. Automated replies test rules, not difficulty.');
     lines.push('For a playable page use create_game({title,tabletop:{game,seed:1}}) with the tested rules. Keep the returned ref.');
     if (lookup('export_game')) lines.push(...ports(['export_game'], lookup), 'export_game({ref}) writes the playable HTML and recipe. Check the page separately.');
-    return lines.join('\n');
-  }
-  if (path === 'game' && mode === 'guide' && rehearse && cube && lookup('run_experiment_sweep')?.schema?.properties?.play) {
-    const lines = [heading, ...ports(['run_experiment_sweep'], lookup), cube];
-    if (lookup('get_catalyst')) lines.push(...ports(['get_catalyst'], lookup), 'For deeper design use get_catalyst({"id":"shape-game","stage":"start"}).');
-    if (lookup('design_game')) lines.push(...ports(['design_game'], lookup), 'For a level or full game book use design_game with world.name and follow its goalposts.');
-    if (withEffects && lookup('get_motion_vocab')) lines.push(...ports(['get_motion_vocab'], lookup), vfxGuide);
     return lines.join('\n');
   }
   if (path === 'answer') {

@@ -1,4 +1,5 @@
 // A book borrows public positions, never serialized game state or the designer's log.
+import { practiceLine } from '../tabletop/practice-line.js';
 import { resolveTabletop } from '../tabletop/tabletop-manifest.js';
 import { tabletopGame } from '../tabletop/tabletop.js';
 import { buildTabletop } from '../tabletop/tabletop-kernel.js';
@@ -85,16 +86,8 @@ export function gameSources(manifest) {
       }
       if (!G.clock) entries.example = moves => {
         if (!Array.isArray(moves) || !moves.length || moves.length > 24) throw Error('example takes 1–24 exact move names.');
-        let s = T.start(K);
-        const rows = [];
-        for (const move of moves) {
-          const legal = T.legal(K,s);
-          if (T.outcome(K,s,legal)) throw Error('The example continues after the game ends.');
-          const found = legal.filter(m => m.name === move);
-          if (found.length !== 1) throw Error('Expected one legal move at step ' + (rows.length+1) + '. Choose from ' + legal.map(m=>m.name).join(', '));
-          rows.push([names[T.actor(s)],move]);
-          s = T.apply(K,s,found[0]);
-        }
+        const { state:s, line } = practiceLine(T,K,moves);
+        const rows = line.map(m => [m.side,m.name]);
         const result = T.outcome(K,s,T.legal(K,s));
         const blocks = [{table:{title:'One legal line',head:'Side',rows}}];
         if (workers) blocks.push({facts:names.map((n,i)=>[n, s.score[i] + ' pts · ' + (pool(s.pools[i]) === 'Free' ? 'no supplies' : pool(s.pools[i]))])});
