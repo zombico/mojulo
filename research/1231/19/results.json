@@ -1,0 +1,806 @@
+{
+  "freeze": {
+    "views": {
+      "spawn": {
+        "size": [
+          560,
+          780
+        ],
+        "prior": 40783,
+        "after": 0,
+        "later": 43627,
+        "rgb": [
+          "6540f7f4ae83568b99d6065f01083b1a94f0445c770f4859a0a4813e15d1ff87",
+          "6540f7f4ae83568b99d6065f01083b1a94f0445c770f4859a0a4813e15d1ff87",
+          "f5804846627b736bb3222b571ae17315c8269c74ac83f4319f1f758fdb674632"
+        ]
+      },
+      "zoom": {
+        "size": [
+          560,
+          780
+        ],
+        "prior": 32959,
+        "after": 0,
+        "later": 39644,
+        "rgb": [
+          "74b4229d6c61c7e6a3632a3cc16e89b6f85463c9c086f26d5130e281b500eac3",
+          "74b4229d6c61c7e6a3632a3cc16e89b6f85463c9c086f26d5130e281b500eac3",
+          "5cff5a5dffb548aa539e68c77ad47e774fe551b5d10aedc7ce889fe735d6efb6"
+        ]
+      }
+    },
+    "bytes": 3018236,
+    "sha256": "d8562e983787cc03c3d24d82a0bc94291456de76743a98c4665ba1d0a8b9ef0a"
+  },
+  "build": {
+    "control": {
+      "parent": "f9b0873fb0ddc04f033f5aa3d4d0aca12b014b6e32355744be0c63ed2cbf2ba5",
+      "revision": "f9b0873fb0ddc04f033f5aa3d4d0aca12b014b6e32355744be0c63ed2cbf2ba5",
+      "policy": null,
+      "stage": "4840a4fbf26fde3e9821be475929697665c68a11be5219f25f53edc8fd697385",
+      "packed": 1650574,
+      "expanded": 6231310,
+      "bytes": 2325727,
+      "sha256": "8aebed9b317bb20b578255cb6a358209648b8c49b17f52d03a333849b6af8b0d",
+      "gzip": 1622819
+    },
+    "gated": {
+      "parent": "f9b0873fb0ddc04f033f5aa3d4d0aca12b014b6e32355744be0c63ed2cbf2ba5",
+      "revision": "6bbd5f90e05374373f46d92603d4dae99b37614583cab1fc758f13bc7f9018cf",
+      "policy": {
+        "item": "apple",
+        "minimum": 3
+      },
+      "stage": "2f34492289de37b9ec5b301236d42ec18a39c80f315bdd73cf48404c0df47081",
+      "packed": 1650691,
+      "expanded": 6231963,
+      "bytes": 2325907,
+      "sha256": "45a8d1e4056b2c2ba734fc7b5d983b524c88b14282441243e5dd72522d9a9143",
+      "gzip": 1623132
+    },
+    "lean": {
+      "parent": "f9b0873fb0ddc04f033f5aa3d4d0aca12b014b6e32355744be0c63ed2cbf2ba5",
+      "revision": "2b17e8a21ca8d2f6c6a5b28060637972f5edd398a8bdfe1dd47ae2dabc0c0255",
+      "policy": {
+        "item": "apple",
+        "minimum": 3
+      },
+      "stage": "6246249c24d172a4f49c26d7bbbe1f83a85623f927ac13f92f9ac7522858cd75",
+      "cut": {
+        "kept": [
+          "Core",
+          "Gait",
+          "RulesBasic"
+        ],
+        "removed": [
+          "RulesPlatform",
+          "Wall",
+          "Swing",
+          "RulesDrive",
+          "RulesFly",
+          "CombatHit",
+          "CombatMatch",
+          "CombatRanged",
+          "CombatMelee",
+          "Lock",
+          "Tutorial",
+          "Cast",
+          "Maneuvers",
+          "Forms",
+          "Nav",
+          "Mind",
+          "Group"
+        ],
+        "bytes": 505149
+      },
+      "packed": 1490051,
+      "expanded": 5726814,
+      "bytes": 2111719,
+      "sha256": "2ce1841fe7dbacbf23fd2f6657614d5fa8392ecfa58bfba9b7272e97322187b2",
+      "gzip": 1461418
+    }
+  },
+  "inventory": {
+    "game": {
+      "playback": {
+        "assets/figures/glyph_flag-f5e8e7f0.json": 919,
+        "assets/figures/glyph_gem-03597b70.json": 3618,
+        "assets/geometry/groups-ab9026c2.json": 4089728,
+        "game.html": 124430,
+        "levels/sk_xy9v1r6eu8-level-run-0.html": 2138262
+      },
+      "other": {
+        "README.md": 1539,
+        "recipe/game.json": 439,
+        "recipe/sk_xy9v1r6eu8-level-run-0.json": 4178
+      },
+      "bytes": 6356957,
+      "gzipSeparate": 1669615
+    },
+    "science": {
+      "playback": {
+        "study.html": 31605
+      },
+      "other": {},
+      "bytes": 31605,
+      "gzipSeparate": 13299,
+      "replays": [
+        {
+          "rgb": [
+            "0edc4bc7d866c503cfbe2cedf3139d5532bd3cc9b399159d2ac9ddfef1105cd5",
+            "e30ebad3306e018034485aa007de79c80db40d46f616d93d2ee78a0dad77fff1"
+          ],
+          "size": [
+            920,
+            1933
+          ],
+          "changed": 22613
+        },
+        {
+          "rgb": [
+            "0edc4bc7d866c503cfbe2cedf3139d5532bd3cc9b399159d2ac9ddfef1105cd5",
+            "e30ebad3306e018034485aa007de79c80db40d46f616d93d2ee78a0dad77fff1"
+          ],
+          "size": [
+            920,
+            1933
+          ],
+          "changed": 22613
+        }
+      ],
+      "errors": [],
+      "external": []
+    },
+    "architecture": {
+      "playback": {
+        "world.html": 3018205
+      },
+      "other": {
+        "README.md": 2257,
+        "recipe.json": 1806
+      },
+      "bytes": 3018205,
+      "gzipSeparate": 1600175,
+      "replays": [
+        {
+          "rgb": [
+            "cbb200bd54952e72eb71ca4984b261fb74906e3077b3291d5fa2e49a9115c909",
+            "6915c8734cba1ce752b69c408ae03cb368ecbc3ab1305a3b374cd5a4456ccf9c"
+          ],
+          "size": [
+            560,
+            780
+          ],
+          "changed": 399349
+        },
+        {
+          "rgb": [
+            "00073f7864dbbf99cfd6d070bf7299190906c6b37911abcf8a7b70d07cf2c984",
+            "cf50237db0d51232947ee6c6e5fade62880d0a0c7cb2c1281b9e25dc8a7a91f2"
+          ],
+          "size": [
+            560,
+            780
+          ],
+          "changed": 399386
+        }
+      ],
+      "errors": [],
+      "external": []
+    },
+    "device": {
+      "playback": {
+        "model.stl": 289284
+      },
+      "other": {
+        "README.md": 2938,
+        "recipe.json": 1156
+      },
+      "bytes": 289284,
+      "gzipSeparate": 53452,
+      "samples": 1441,
+      "intersections": 0,
+      "control": true
+    },
+    "animation": {
+      "playback": {
+        "motion.mp4": 286027
+      },
+      "other": {
+        "index.html": 24283,
+        "motion.svg": 4465862,
+        "recipe.json": 13562
+      },
+      "bytes": 286027,
+      "gzipSeparate": 285197,
+      "frames": 60,
+      "unique": 60,
+      "decode": "8b3339c82a8f592e1cc44bff4faa06e5a6fceb2e20c1e0b336d9e90726a6bd12"
+    }
+  },
+  "observed": {
+    "gated": {
+      "uninvokedSpans": 140,
+      "sourceBytes": 46234,
+      "examplesUTF16": [
+        [
+          2799,
+          "drawPick"
+        ],
+        [
+          2662,
+          "renderLevels"
+        ],
+        [
+          2129,
+          "atlasMap"
+        ],
+        [
+          2103,
+          "crossScene"
+        ],
+        [
+          1448,
+          "renderPause"
+        ],
+        [
+          1349,
+          "applyToMember"
+        ],
+        [
+          1298,
+          "launchTurn"
+        ],
+        [
+          1245,
+          "renderRunResult"
+        ]
+      ],
+      "levelObserved": [
+        "walk",
+        "follow"
+      ]
+    },
+    "lean": {
+      "uninvokedSpans": 140,
+      "sourceBytes": 46234,
+      "examplesUTF16": [
+        [
+          2799,
+          "drawPick"
+        ],
+        [
+          2662,
+          "renderLevels"
+        ],
+        [
+          2129,
+          "atlasMap"
+        ],
+        [
+          2103,
+          "crossScene"
+        ],
+        [
+          1448,
+          "renderPause"
+        ],
+        [
+          1349,
+          "applyToMember"
+        ],
+        [
+          1298,
+          "launchTurn"
+        ],
+        [
+          1245,
+          "renderRunResult"
+        ]
+      ],
+      "levelObserved": [
+        "walk",
+        "follow"
+      ]
+    }
+  },
+  "runs": {
+    "optional": {
+      "build": "control",
+      "steps": [
+        438
+      ],
+      "targets": [
+        4
+      ],
+      "trace": "1e52e62c28568858cf3d33006595eeb86711d872c8bf7696fe85fcd2048c5bcb",
+      "receipt": "4fee2b2b0e86e180ba93b4ad45f1772350b70bfee2c774fdbcf54e2aeb10b4c5",
+      "held": [],
+      "awarded": 0,
+      "reloaded": false,
+      "restart": null,
+      "external": 0,
+      "errors": 0
+    },
+    "harvest": {
+      "build": "control",
+      "steps": [
+        80,
+        145,
+        115,
+        174,
+        105
+      ],
+      "targets": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "trace": "cb87bd8c20e7469e3d9b71256acafac0fd300f3e3449ed8cd21dd33ffe6af78f",
+      "receipt": "6253c74fe54f46471f31ea48081e5c76a36900ac67724df45dcbc79ad37fa7ee",
+      "held": [],
+      "awarded": 4,
+      "reloaded": false,
+      "restart": null,
+      "external": 0,
+      "errors": 0
+    },
+    "empty": {
+      "build": "gated",
+      "steps": [
+        438
+      ],
+      "targets": [
+        4
+      ],
+      "trace": "2bc2e34404bf24ea8f82e6c4ac069cc1e03c3b9a53bade132bc5288381d895f8",
+      "receipt": null,
+      "held": [
+        {
+          "bag": 0,
+          "picked": 0,
+          "ended": false
+        }
+      ],
+      "awarded": null,
+      "reloaded": true,
+      "restart": null,
+      "external": 0,
+      "errors": 0
+    },
+    "boundary": {
+      "build": "gated",
+      "steps": [
+        80,
+        145,
+        223,
+        203,
+        209
+      ],
+      "targets": [
+        0,
+        1,
+        4,
+        2,
+        4
+      ],
+      "trace": "e306ef67c23b952f170a502c5293c0e91927c76ba031b4faff666d2618a0ab58",
+      "receipt": "e5cdae3899bbce8d1baf6a0fb6905fff9ef31a24b35f7aff8c3e517e922f9432",
+      "held": [
+        {
+          "bag": 2,
+          "picked": 2,
+          "ended": false
+        }
+      ],
+      "awarded": 3,
+      "reloaded": true,
+      "restart": null,
+      "external": 0,
+      "errors": 0
+    },
+    "visible": {
+      "build": "gated",
+      "steps": [
+        80,
+        145,
+        223,
+        203,
+        209
+      ],
+      "targets": [
+        0,
+        1,
+        4,
+        2,
+        4
+      ],
+      "trace": "e306ef67c23b952f170a502c5293c0e91927c76ba031b4faff666d2618a0ab58",
+      "receipt": "e5cdae3899bbce8d1baf6a0fb6905fff9ef31a24b35f7aff8c3e517e922f9432",
+      "held": [
+        {
+          "bag": 2,
+          "picked": 2,
+          "ended": false
+        }
+      ],
+      "awarded": 3,
+      "reloaded": true,
+      "restart": {
+        "bag": 3,
+        "picked": 0
+      },
+      "external": 0,
+      "errors": 0
+    },
+    "repeat": {
+      "build": "gated",
+      "steps": [
+        80,
+        145,
+        223,
+        203,
+        209
+      ],
+      "targets": [
+        0,
+        1,
+        4,
+        2,
+        4
+      ],
+      "trace": "e306ef67c23b952f170a502c5293c0e91927c76ba031b4faff666d2618a0ab58",
+      "receipt": "e5cdae3899bbce8d1baf6a0fb6905fff9ef31a24b35f7aff8c3e517e922f9432",
+      "held": [
+        {
+          "bag": 2,
+          "picked": 2,
+          "ended": false
+        }
+      ],
+      "awarded": 3,
+      "reloaded": true,
+      "restart": null,
+      "external": 0,
+      "errors": 0
+    },
+    "exact": {
+      "build": "gated",
+      "steps": [
+        80,
+        145,
+        115,
+        189
+      ],
+      "targets": [
+        0,
+        1,
+        2,
+        4
+      ],
+      "trace": "2392749037bce5e6f160c36ef5800ea77cd02f3bebd85aa56b21536d77628927",
+      "receipt": "e5cdae3899bbce8d1baf6a0fb6905fff9ef31a24b35f7aff8c3e517e922f9432",
+      "held": [],
+      "awarded": 3,
+      "reloaded": false,
+      "restart": null,
+      "external": 0,
+      "errors": 0
+    },
+    "full": {
+      "build": "gated",
+      "steps": [
+        80,
+        145,
+        115,
+        174,
+        105
+      ],
+      "targets": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "trace": "331a6e48f35c41bef7c844d45aa8afebbcc6cab0abaccabbd5e812cce4f279de",
+      "receipt": "6253c74fe54f46471f31ea48081e5c76a36900ac67724df45dcbc79ad37fa7ee",
+      "held": [],
+      "awarded": 4,
+      "reloaded": false,
+      "restart": null,
+      "external": 0,
+      "errors": 0
+    },
+    "lean-empty": {
+      "build": "lean",
+      "steps": [
+        438
+      ],
+      "targets": [
+        4
+      ],
+      "trace": "2bc2e34404bf24ea8f82e6c4ac069cc1e03c3b9a53bade132bc5288381d895f8",
+      "receipt": null,
+      "held": [
+        {
+          "bag": 0,
+          "picked": 0,
+          "ended": false
+        }
+      ],
+      "awarded": null,
+      "reloaded": true,
+      "restart": null,
+      "external": 0,
+      "errors": 0
+    },
+    "lean-boundary": {
+      "build": "lean",
+      "steps": [
+        80,
+        145,
+        223,
+        203,
+        209
+      ],
+      "targets": [
+        0,
+        1,
+        4,
+        2,
+        4
+      ],
+      "trace": "e306ef67c23b952f170a502c5293c0e91927c76ba031b4faff666d2618a0ab58",
+      "receipt": "e5cdae3899bbce8d1baf6a0fb6905fff9ef31a24b35f7aff8c3e517e922f9432",
+      "held": [
+        {
+          "bag": 2,
+          "picked": 2,
+          "ended": false
+        }
+      ],
+      "awarded": 3,
+      "reloaded": true,
+      "restart": null,
+      "external": 0,
+      "errors": 0
+    },
+    "lean-visible": {
+      "build": "lean",
+      "steps": [
+        80,
+        145,
+        223,
+        203,
+        209
+      ],
+      "targets": [
+        0,
+        1,
+        4,
+        2,
+        4
+      ],
+      "trace": "e306ef67c23b952f170a502c5293c0e91927c76ba031b4faff666d2618a0ab58",
+      "receipt": "e5cdae3899bbce8d1baf6a0fb6905fff9ef31a24b35f7aff8c3e517e922f9432",
+      "held": [
+        {
+          "bag": 2,
+          "picked": 2,
+          "ended": false
+        }
+      ],
+      "awarded": 3,
+      "reloaded": true,
+      "restart": {
+        "bag": 3,
+        "picked": 0
+      },
+      "external": 0,
+      "errors": 0
+    },
+    "lean-exact": {
+      "build": "lean",
+      "steps": [
+        80,
+        145,
+        115,
+        189
+      ],
+      "targets": [
+        0,
+        1,
+        2,
+        4
+      ],
+      "trace": "2392749037bce5e6f160c36ef5800ea77cd02f3bebd85aa56b21536d77628927",
+      "receipt": "e5cdae3899bbce8d1baf6a0fb6905fff9ef31a24b35f7aff8c3e517e922f9432",
+      "held": [],
+      "awarded": 3,
+      "reloaded": false,
+      "restart": null,
+      "external": 0,
+      "errors": 0
+    },
+    "lean-full": {
+      "build": "lean",
+      "steps": [
+        80,
+        145,
+        115,
+        174,
+        105
+      ],
+      "targets": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "trace": "331a6e48f35c41bef7c844d45aa8afebbcc6cab0abaccabbd5e812cce4f279de",
+      "receipt": "6253c74fe54f46471f31ea48081e5c76a36900ac67724df45dcbc79ad37fa7ee",
+      "held": [],
+      "awarded": 4,
+      "reloaded": false,
+      "restart": null,
+      "external": 0,
+      "errors": 0
+    }
+  },
+  "frames": {
+    "start": {
+      "rgb": [
+        "a4ea3f232aeec1f64f9b35bf3af2598067fcc97b9ae54626919f32bb23d6d839",
+        "f8d60a051cf1b0ba0645b399ef87cfeb02b2ec8233db7c843cf7f6c21342a3cb"
+      ],
+      "size": [
+        620,
+        400
+      ],
+      "changed": 72065
+    },
+    "blocked": {
+      "rgb": [
+        "f3556d371ef370735337d9f70763397a8221c6251cf5a16c7879b03c2566676b",
+        "b9f4a0cd0a5a8794f8cd56d1ada150eda58f52e7f435a85677a2f489980b2f0e"
+      ],
+      "size": [
+        620,
+        400
+      ],
+      "changed": 10414
+    },
+    "end": {
+      "rgb": [
+        "43c4d4259ff91731e344a628c3c746e396fd37caf008c3e5a67620bc01a7c077",
+        "43c4d4259ff91731e344a628c3c746e396fd37caf008c3e5a67620bc01a7c077"
+      ],
+      "size": [
+        620,
+        400
+      ],
+      "changed": 0
+    },
+    "reopen": {
+      "rgb": [
+        "2fc11224ac9621b399779d599d960e3c6d8893af0ff248e61c5274fc2a019315",
+        "2fc11224ac9621b399779d599d960e3c6d8893af0ff248e61c5274fc2a019315"
+      ],
+      "size": [
+        620,
+        400
+      ],
+      "changed": 0
+    },
+    "1": {
+      "rgb": [
+        "a6b47adfe4f88be7903a4b1c66ff1e629f42620f5b6f18b8542926f8be4e6524",
+        "a6b47adfe4f88be7903a4b1c66ff1e629f42620f5b6f18b8542926f8be4e6524"
+      ],
+      "size": [
+        840,
+        510
+      ],
+      "changed": 0
+    },
+    "45": {
+      "rgb": [
+        "29cc47d6885cbf39ab2be88af990c4fe0524b6f26bf5813b8a394216e7e2d646",
+        "29cc47d6885cbf39ab2be88af990c4fe0524b6f26bf5813b8a394216e7e2d646"
+      ],
+      "size": [
+        840,
+        510
+      ],
+      "changed": 0
+    },
+    "90": {
+      "rgb": [
+        "5754e66cf082b9ee39d6ba729ce80b7135b1e143ceae863e0d85ab8e9b06e234",
+        "5754e66cf082b9ee39d6ba729ce80b7135b1e143ceae863e0d85ab8e9b06e234"
+      ],
+      "size": [
+        840,
+        510
+      ],
+      "changed": 0
+    }
+  },
+  "example": [
+    {
+      "n": 80,
+      "pos": [
+        29.37694808857255,
+        13.037623785400818,
+        2.147910643303742
+      ],
+      "distance": 0.4286086108515087,
+      "target": 0,
+      "observed": {
+        "bag": 1,
+        "picked": 1,
+        "ended": false
+      }
+    },
+    {
+      "n": 145,
+      "pos": [
+        29.116709867182706,
+        34.33197071719744,
+        10.024839282169802
+      ],
+      "distance": 0.3740728631925092,
+      "target": 1,
+      "observed": {
+        "bag": 2,
+        "picked": 2,
+        "ended": false
+      }
+    },
+    {
+      "n": 223,
+      "pos": [
+        30.325475429970663,
+        67.76004923363033,
+        2.193834670492668
+      ],
+      "distance": 0.3441787247066634,
+      "target": 4,
+      "observed": {
+        "bag": 2,
+        "picked": 2,
+        "ended": false
+      }
+    },
+    {
+      "n": 203,
+      "pos": [
+        16.821417192822018,
+        45.432820323842435,
+        5.130539127602498
+      ],
+      "distance": 0.3602076176486872,
+      "target": 2,
+      "observed": {
+        "bag": 3,
+        "picked": 3,
+        "ended": false
+      }
+    },
+    {
+      "n": 209,
+      "pos": [
+        30.181760104384114,
+        67.84414341096597,
+        2.193221112012324
+      ],
+      "distance": 0.3032100787349651,
+      "target": 4
+    }
+  ]
+}
