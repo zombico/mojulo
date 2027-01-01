@@ -1,0 +1,131 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Virtual Cosmos Cube · Mojulo</title>
+<style>
+*{box-sizing:border-box}body{background:radial-gradient(ellipse at top,#1b2532,#0a1019 78%);color:#f9f4e6;font:15px/1.45 system-ui;margin:0;min-height:100vh;--gold:#ffd598;--soft:#b4c4d5;--edge:#35404f;--cool:#88e4de}
+main{max-width:1160px;margin:auto;padding:0 26px 25px}header,nav,.row,.actions,.steps,.stats,.switch,footer{display:flex;align-items:center;gap:12px}header,.row,footer{justify-content:space-between}header{min-height:84px}header b,.cap,small{letter-spacing:.15em;text-transform:uppercase;font-size:11px;font-weight:600}header b{display:flex;align-items:center;gap:12px}header b svg{width:28px;color:var(--gold)}
+nav{gap:2px;background:#0a101a;padding:4px;border:1px solid var(--edge);border-radius:30px}button{cursor:pointer;color:inherit;background:none;font:inherit;font-weight:540;border:1px solid var(--edge);padding:10px 18px;border-radius:9px}button:hover{border-color:var(--gold);filter:brightness(1.12)}button:focus-visible{outline:3px solid var(--cool)}button:disabled{opacity:.38;cursor:default}nav button{border:none;border-radius:20px;font-size:14px;color:var(--soft);padding:8px 18px}nav button.on{background:#314354;color:white}.minor{border:none;font-size:13px;color:var(--soft);padding:8px}#inspect{color:var(--gold);font-size:14px}
+article{border:1px solid var(--edge);border-radius:18px;overflow:hidden;background:#101a27;box-shadow:0 22px 70px #03060c80}
+.scene{position:relative;overflow:hidden;isolation:isolate;background:#0e1829}#art{position:absolute;inset:0;z-index:-1}#art svg{width:100%;height:100%}.intro{padding:4% 0 4% 4%;width:42%;min-height:clamp(350px,34vw,425px);display:flex;flex-direction:column;justify-content:center;background:linear-gradient(90deg,#091527d9,#09152780 73%,transparent)}
+.cap,small{color:var(--gold)}h1,h2{font:normal clamp(38px,5vw,68px)/1.05 Georgia,serif;letter-spacing:-.04em;margin:15px 0}p{margin:0;color:#dae6ef;max-width:340px;font-size:16px}#brief{text-shadow:0 1px 6px #102133}#rule{font-size:14px;margin-top:12px;color:var(--gold)}.stats{margin-top:25px;gap:32px}.stats b{display:block;font-size:25px;font-weight:500;letter-spacing:-.02em;font-variant-numeric:tabular-nums}small{color:var(--soft);font-size:10px}#pips{color:#ffab7b;font-size:21px;letter-spacing:4px}
+.console{padding:20px 4% 24px;border-top:1px solid var(--edge)}.steps{gap:5px;margin:12px 0 20px}.steps i{height:10px;flex:1;border-radius:2px;background:#2a3746}.steps i:nth-child(6n){margin-right:5px}.steps .hot{background:var(--gold)}.steps .cold{background:var(--cool)}.steps .now{outline:1px solid white;outline-offset:2px}
+#hint{font-size:14px;color:var(--soft)}.actions{flex:1}.actions button{min-width:140px;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:22px;padding:12px 18px;color:#0e1621;background:var(--cool);border:0;font-weight:650}.actions button:first-child{background:var(--gold)}kbd{font:12px system-ui;border:1px solid #12213155;border-radius:5px;padding:2px 7px}#message{color:var(--cool);font-size:15px;font-weight:550}.switch{justify-content:end;gap:4px}
+footer{padding:18px 2px;color:#9cadbc;font-size:13px}footer button{color:var(--gold);font-size:13px}dialog{max-width:min(650px,94vw);background:#121d2c;color:inherit;border:1px solid var(--edge);border-radius:16px;padding:28px}dialog::backdrop{background:#030913cb}h2{font-size:38px}dialog p{max-width:none;font-size:15px}#facets{margin:16px 0}#facets div{padding:9px 0;border-top:1px solid var(--edge);display:grid;grid-template-columns:95px auto;gap:8px;font-size:14px}#facets span{color:var(--cool)}#facets b{color:var(--gold);text-transform:capitalize}#facets em{font-style:normal;color:#fff}#flow{color:var(--gold);margin-top:14px}
+@media(max-width:780px){main{padding:0 12px}header{flex-wrap:wrap;padding:14px 0;gap:10px}nav{order:3;width:100%}nav button{flex:1;padding:8px 5px;font-size:13px}.intro{padding:22px 18px 16px;width:100%;min-height:0;background:linear-gradient(0deg,#0e1929 calc(100% - 206px),transparent calc(100% - 150px));padding-top:206px}#art{height:240px;left:-80%;right:-16%}.stats{margin-top:10px;gap:23px}.stats b{font-size:21px}h1{margin:7px 0}p{font-size:14px;max-width:100%}.row,footer{flex-wrap:wrap;gap:6px}.actions{flex-basis:100%}.actions button{min-width:0;flex:1;gap:6px;padding:11px}.steps{gap:3px;margin-bottom:14px}.console{padding:16px}.switch{margin-left:auto}#hint{font-size:12px}#rule{margin-top:6px}#inspect{padding:7px 12px}footer{padding:12px 2px}#facets div{grid-template-columns:70px auto}}
+</style>
+<main><header><b><svg viewBox="0 0 32 36" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M16 1 31 9V27L16 35 1 27V9ZM1 9 16 18 31 9M16 18V35M16 1V10L8 14V23L16 28 24 23V14L16 10"/></svg>Mojulo &nbsp; / &nbsp; 07</b>
+<nav aria-label="World"><button>Night watch</button><button>Glassworks</button><button>Revision</button></nav><button id="inspect">Inside the Cube</button></header>
+<article><section class="scene"><div id="art" aria-hidden="true"></div><div class="intro">
+<div class="cap" id="label"></div><h1 id="title"></h1><p id="brief"></p><p id="rule"></p>
+<div class="stats"><div><small id="unit"></small><b id="amount"></b></div><div><small id="kind"></small><b id="meter"></b></div><div><small id="risk"></small><b id="pips"></b></div></div>
+</div></section>
+<div class="console"><div class="row"><div class="cap" id="clock"></div><div id="hint"></div></div><div class="steps"></div>
+<div class="row"><div class="actions"><button id="one"><span></span><kbd>A</kbd></button><button id="zero"><span></span><kbd>S</kbd></button></div><div class="switch"><button class="minor" id="undo">Undo</button><button class="minor" id="reset">Restart</button></div></div>
+<div aria-live="polite" id="message"></div></div></article>
+<footer><span>One inherited rule · 24 turns per world · Offline play</span><button id="sample">Try a losing sequence</button></footer></main>
+<dialog><div class="row"><div class="cap">0101 × 07 &nbsp; / &nbsp; The Virtual Cosmos Cube</div><button class="minor" id="close">Close ✕</button></div><h2 id="which"></h2>
+<p>Imagine a mark made each time a bell starts ringing. Holding the note makes one mark. Leave three silent beats and the next note makes another. The third mark ends the game.</p>
+<div id="facets"></div><p><span style="color:var(--cool)">Teal</span> shows the operations both worlds share. White shows what this world adds. The 3.3 guard supplied the timing rule. The two games and their art were designed for this study.</p><p id="flow"></p></dialog>
+<script>
+const plans=/*PLANS*/
+/*RUNTIME*/
+const $=id=>document.getElementById(id),text=(id,t)=>$(id).textContent=t
+const tabs=[...document.querySelectorAll('nav button')]
+let mode=1,hist=plans.map(()=>[start()]),s
+function scene(kiln){
+  let random=31
+  const rnd=()=>((random=Math.imul(random,16807)>>>0)/4294967296)
+  const many=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('')
+  const ellipse=(x,y,rx,ry,c,op=1)=>'<ellipse cx="'+x+'" cy="'+y+'" rx="'+rx+'" ry="'+ry+'" fill="'+c+'" opacity="'+op+'"/>'
+  const path=(d,c,attr='')=>'<path d="'+d+'" fill="'+c+'" '+attr+'/>'
+  const line=(d,c,w=1,op=1)=>path(d,'none','stroke="'+c+'" stroke-width="'+w+'" opacity="'+op+'"')
+  const grad=(id,colors,tag='linearGradient',axis='x1="0" x2="0" y1="0" y2="1"')=>'<'+tag+' id="'+id+'" '+axis+'>'+colors.map((c,i)=>'<stop offset="'+i/(colors.length-1)+'" stop-color="'+c+'"/>').join('')+'</'+tag+'>'
+  const haze=(x,y,r,c,o)=>'<g filter="url(#blur)">'+ellipse(x,y,r,r,c,o)+'</g>'
+  const heat=s.heat,lost=s.warning||s.status==='overheat'
+  let svg='<svg viewBox="0 0 1100 420" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg"><defs><filter id="blur" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="23"/></filter>'+
+    grad('sky',kiln?['#141727','#43324a','#c86543','#2c2331']:['#081d39','#206089','#79b4b9','#163954'])+
+    grad('body',['#fff0bd','#6be2da','#056a85','#10274a','#081431','#0b4970','#59cfce','#ffe4b6'],'linearGradient','x1="0" x2="1" y1=".1" y2=".3"')+
+    grad('fire',['#fffbc1','#ffa64e','#ec4928','#6c2333'])+
+    '<clipPath id="bottle"><path d="M748 98Q754 122 747 151C741 180 649 185 657 259Q661 316 712 330L842 330Q895 311 897 259C905 185 813 180 807 151Q800 122 806 98Z"/></clipPath></defs><rect width="1100" height="420" fill="url(#sky)"/>'
+  svg+=many(154,()=>ellipse(300+rnd()*800,rnd()*260,rnd()*1.4,.9,'#ffe5ac',rnd()*.8))
+  if(kiln){
+    svg+=haze(780,216,200,'#ff732d',.55)
+    for(let i=0;i<4;i++)svg+=line('M'+(502-i*24)+' 420V250A275 275 0 0 1 '+(1052+i*24)+' 250V420',['#241b2b','#5c3540','#1b1726','#8a5043'][i],[28,13,30,3][i])
+    svg+=many(27,i=>'<g transform="translate(777 247) rotate('+(-80+i*6)+')">'+line('M0 -282V-303','#0f1420',4)+'</g>')
+    svg+=many(20,i=>line('M530 '+(420-i*14)+'H1030','#712f32',1,.3))
+    svg+=ellipse(777,374,340,60,'#170f1a')+ellipse(777,365,302,38,'#8c4937')+ellipse(777,360,302,35,'#2c1824')
+    for(let i=0;i<24;i++){
+      const x=539+20*i,h=(rnd()*.8+.3)*(46+heat*20)
+      svg+=path('M'+x+' 355q-25 -16 3 -'+h+'q-1 '+h*.6+' 16 '+h+'Z','url(#fire)','opacity=".84"')
+    }
+    svg+=haze(777,339,130,'#ffb146',.66)+ellipse(777,343,165,18,'#421c26')+ellipse(777,337,155,15,'#f6ae62')+ellipse(777,335,150,14,'#583034')
+    svg+='<g clip-path="url(#bottle)"><rect x="645" y="86" width="270" height="255" fill="url(#body)"/>'
+    svg+=haze(780,289,66+heat*7,'#ff8e48',.18+heat*.09)
+    svg+=many(68,i=>{const y=147+i*3;return line('M640 '+y+'q65 '+(-18+20*Math.sin(i*.12))+' 143 -4t140 -4',i%5?'#68eeee':'#ffe9ab',.65,rnd()*.6)})
+    svg+=many(s.progress,i=>line('M640 '+(311-i*10)+' Q775 '+(354-i*11)+' 922 '+(304-i*10),'#ffda8b',2.7,.95))
+    svg+=path('M674 270Q649 214 744 177Q673 220 674 270','#e4ffff','opacity=".7"')+ellipse(703,226,6,13,'#fff9cf',.72)+ellipse(862,274,4,23,'#a1e6ee',.65)
+    if(lost)svg+=line('M758 98 784 175 746 220 798 243 770 270 797 340 M746 220 687 249 640 231M798 243 834 198 884 202','#fff4c5',4)
+    svg+='</g>'+ellipse(777,98,31,7,'#ffdb98')+ellipse(777,97,26,4,'#0e3455')+ellipse(777,331,68,6,'#ffd18c')
+    svg+=many(76,()=>ellipse(500+rnd()*560,35+rnd()*340,rnd()*1.6,1+rnd()*2,'#ffdd8d',rnd()))
+  }else{
+    svg+=haze(770,119,95,'#8ee9e7',.42)+ellipse(770,119,76,76,'#fff3cb')
+    for(let j=0;j<3;j++)svg+=path('M0 400 '+many(27,i=>'L'+i*46+' '+(155+j*43+Math.sin(i*.94+j)*35+rnd()*62))+'V440H0Z',['#376384','#25445f','#132b43'][j])
+    const tower=(x,y,f)=>'<g transform="translate('+x+' '+y+') scale('+f+')">'+path('M-35 0V-122H35V0Z','#0d1c31')+many(3,i=>'<g transform="translate(0 '+(-55-i*33)+')">'+path('M-49 0Q-24 -2 0 -30Q24 -2 49 0L33 4H-33Z','#081326')+line('M-47 0Q0 9 47 0','#63838f',2)+many(5,k=>ellipse(-21+k*10,12,2,5,'#ffc980',rnd()))+'</g>')+line('M0 -143V-179','#081326',3)+'</g>'
+    svg+=tower(948,280,1.44)+tower(590,280,.77)+tower(1015,294,.76)
+    svg+=path('M0 309H1100V420H0Z','#1c4157')+many(210,()=>{let x=350+rnd()*760,y=312+rnd()*110;return line('M'+x+' '+y+'h'+rnd()*56,x>692&&x<807?'#ffce88':'#57a3aa',1,rnd()*.6)})
+    svg+=line('M350 362Q734 216 1120 362','#081324',28)+line('M350 348Q734 202 1120 348','#e29c69',2)
+    for(let i=0;i<=18;i++){
+      const x=468+i*30,y=275+.000497*(x-735)**2
+      svg+=ellipse(x,y,4,3,i<=s.progress?'#96fff4':'#648287')
+      if(i===s.progress)svg+=ellipse(x,y-38,10,10,'#132036')+path('M'+(x-11)+' '+(y-37)+'l14 -18 19 18Z','#f1cd89')+path('M'+x+' '+(y-33)+'l-14 29 30 0 -10 -29Z','#142235')+line('M'+x+' '+(y-28)+'l-34 -6','#ff8060',6)+ellipse(x+11,y-19,4,5,'#ffbf69')
+    }
+    if(s.status==='open'&&s.tick%6<3)svg+=path('M945 155 405 317Q720 260 1042 321Z','#ffd99a','opacity=".23"')
+    svg+=haze(945,155,20,'#fdb15d',.86)+ellipse(945,155,6,10,'#fff6bd')
+  }
+  return svg+'</svg>'
+}
+function draw(){
+  const p=plans[mode],kiln=p.want==='glass',timeline=[]
+  tabs.forEach((b,i)=>{b.classList.toggle('on',i===mode);b.setAttribute('aria-pressed',i===mode)})
+  s=hist[mode].at(-1)
+  for(const state of hist[mode].slice(1))timeline.push(state.shown)
+  const n=p.nodes[s.index],done=s.status!=='open'
+  text('label',['01    /    Reconstructed timing','02    /    Transplanted timing','03    /    A longer firing'][mode])
+  text('title',kiln?'Night firing':'Moon bridge')
+  text('unit',kiln?'Layers':'Steps')
+  text('kind',kiln?'Heat':'Next beat')
+  text('meter',kiln?s.heat+' / 6':done?'—':s.tick%6<3?'Lit':'Dark')
+  text('risk',kiln?'Ignitions':'Sightings')
+  $('pips').setAttribute('aria-label',n.count+' of 3');text('pips','◆'.repeat(n.count)+'◇'.repeat(3-n.count))
+  text('brief',kiln?'Fire '+p.goal+' layers of glass. Each flame adds one layer and one heat. Vent to shed two heat. Above six, the glass melts.':'Cross 18 spans. Dash to advance one span or hide to stay put. The guard watches for three beats, then turns away for three.')
+  text('rule',kiln?'After three consecutive vents, the next flame counts as a new ignition. The third ignition cracks the glass.':'Your first lit dash starts a sighting. Three unseen beats separate sightings. The third sighting ends the run.')
+  text('amount',s.progress+' / '+p.goal)
+  $('art').innerHTML=scene(kiln)
+  text('clock','Turn   '+String(s.tick).padStart(2,'0')+' / 24')
+  text('hint',done?'Run complete':(kiln?'Next flame':'Next lit dash')+(n.quiet===3?' starts a new mark':' continues the mark · '+n.quiet+' / 3 quiet beats'))
+  document.querySelector('.steps').innerHTML=Array.from({length:p.gas},(_,i)=>'<i class="'+(i===s.tick&&!done?'now':i>=s.tick?'':timeline[i]?'hot':'cold')+'"></i>').join('')
+  $('one').firstChild.textContent=kiln?'Flame':'Dash'
+  $('zero').firstChild.textContent=kiln?'Vent':'Hide'
+  $('one').disabled=$('zero').disabled=done
+  $('undo').disabled=!s.tick
+  text('message',({won:kiln?'The vessel holds. Every layer is set.':'Across the bridge. The gate opens.',overheat:'Too hot. Vent before heat exceeds six.',broken:kiln?'The third ignition cracked the glass. Try shorter pauses.':'The guard caught you on the third sighting.',timeout:'Out of time. Try spending fewer turns waiting.'})[s.status]||'')
+  $('message').style.marginTop=done?'14px':'0'
+}
+function step(x){if(s.status==='open'){hist[mode].push(turn(plans[mode],s,x));draw()}}
+tabs.forEach((b,i)=>b.onclick=()=>{mode=i;draw()})
+$('one').onclick=()=>step(true)
+$('zero').onclick=()=>step(false)
+$('reset').onclick=()=>{hist[mode]=[start()];draw()}
+$('undo').onclick=()=>{hist[mode].pop();draw()}
+$('sample').onclick=()=>{hist[mode]=[start()];for(const x of mode?'100010001':'0010000010001')hist[mode].push(turn(plans[mode],hist[mode].at(-1),x==='1'));draw()}
+const dialog=document.querySelector('dialog')
+$('close').onclick=()=>dialog.close()
+$('inspect').onclick=()=>{
+ const p=plans[mode],shared=new Set(plans[0].code.filter(r=>plans[1].code.some(q=>q.key===r.key)).map(r=>r.key))
+ text('which',mode?'What the kiln inherited':'What the crossing needs')
+ $('facets').innerHTML=['soul','space','mind','power','time','reality'].map(f=>'<div><b>'+f+'</b><section>'+p.code.filter(r=>r.facet===f).map(r=>{const tag=shared.has(r.key)?'span':'em';return '<'+tag+'>'+r.key+'</'+tag+'>'}).join(' · ')+'</section></div>').join('')
+ text('flow',mode?'Flame → heat rises → ignition → strain in the glass':'Dash in light → contact → sighting → alarm')
+ dialog.showModal()
+}
+addEventListener('keydown',e=>{if(!dialog.open&&!e.repeat&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&['a','s'].includes(e.key.toLowerCase()))step(e.key.toLowerCase()==='a')})
+draw()
+</script></html>

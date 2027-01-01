@@ -1,0 +1,608 @@
+{
+  "revision": "33bfcca60649096c29784ab57d3e294a92470556",
+  "calls": [
+    {
+      "op": "open",
+      "arg": "{\"goal\":\"sneak\",\"guards\":1,\"alarms\":3,\"dt\":0.125}",
+      "loadMs": 4548,
+      "ms": 10858.8
+    },
+    {
+      "op": "study",
+      "arg": "{\"outcome\":\"failure time\"}",
+      "loadMs": 2772,
+      "ms": 2841.51
+    },
+    {
+      "op": "compose",
+      "arg": "{\"want\":\"crossing\",\"goal\":18}",
+      "ms": 9.92
+    },
+    {
+      "op": "compose",
+      "arg": "{\"want\":\"glass\",\"goal\":12}",
+      "ms": 10.93
+    },
+    {
+      "op": "revise",
+      "arg": "{\"goal\":15}",
+      "ms": 6.53
+    },
+    {
+      "op": "export",
+      "arg": "{}",
+      "ms": 16.65
+    }
+  ],
+  "inventory": {
+    "revision": "33bfcca60649096c29784ab57d3e294a92470556",
+    "facets": {
+      "reality": {
+        "settings": 14,
+        "status": {
+          "built": 65,
+          "partial": 9,
+          "absent": 2
+        }
+      },
+      "space": {
+        "settings": 10,
+        "status": {
+          "built": 60,
+          "partial": 3,
+          "local": 1
+        }
+      },
+      "power": {
+        "settings": 18,
+        "status": {
+          "built": 169,
+          "local": 2,
+          "partial": 4
+        }
+      },
+      "soul": {
+        "settings": 20,
+        "status": {
+          "built": 459,
+          "partial": 2,
+          "absent": 1,
+          "local": 3
+        }
+      },
+      "mind": {
+        "settings": 10,
+        "status": {
+          "built": 53,
+          "partial": 1
+        }
+      },
+      "time": {
+        "settings": 14,
+        "status": {
+          "built": 56,
+          "local": 1,
+          "partial": 8,
+          "absent": 3
+        }
+      }
+    },
+    "genres": 55,
+    "rails": 35,
+    "departments": 9,
+    "chapters": 24,
+    "concerns": 28,
+    "resonances": 3,
+    "mechanics": 63,
+    "skills": 22,
+    "catalysts": 24,
+    "book": 24
+  },
+  "cube": {
+    "reality": {
+      "medium": "3d"
+    },
+    "space": {
+      "camera": "third-person",
+      "topology": "linear",
+      "levelForm": "floormap",
+      "links": "door"
+    },
+    "power": {
+      "mechanics": [
+        "unseen",
+        "reach-exit"
+      ]
+    },
+    "soul": {
+      "hero": "hero"
+    },
+    "mind": {
+      "motivation": "guard",
+      "aggressiveness": "wary",
+      "perception": "sight",
+      "pathing": "navmesh"
+    },
+    "time": {
+      "progression": "linear"
+    }
+  },
+  "opened": [
+    {
+      "id": "watched-sneak",
+      "name": "A sneak past watchers",
+      "laid": true,
+      "held": true,
+      "says": null
+    }
+  ],
+  "orders": 3,
+  "seed": {
+    "revision": "33bfcca60649096c29784ab57d3e294a92470556",
+    "source": "e02584116e40112aac0a01c03f1c00a5c7bc522ecb8f2aaca188c508d36f09a5",
+    "origin": {
+      "study": {
+        "id": "watched-sneak",
+        "of": [
+          "mind",
+          "power"
+        ],
+        "when": [
+          "mind.perception=sight|memory",
+          "power.mechanics=unseen"
+        ],
+        "lowers": [
+          "lib/graph/gameworld/quick.js",
+          "lib/graph/worlds/controllable/mind.js",
+          "lib/graph/game/mechanics.js"
+        ]
+      },
+      "provides": [
+        [
+          "episodes",
+          "mind",
+          [
+            "signal",
+            "beat"
+          ]
+        ],
+        [
+          "rupture",
+          "power",
+          [
+            "episodes"
+          ]
+        ]
+      ]
+    },
+    "rule": {
+      "kind": "gap3",
+      "limit": 3
+    },
+    "proof": [
+      {
+        "bits": "110000011000001100000110",
+        "stop": 15,
+        "remaining": 6
+      },
+      {
+        "bits": "100010011101000100111010",
+        "stop": 16,
+        "remaining": 1
+      }
+    ],
+    "steps": 31,
+    "concept": {
+      "ok": true,
+      "resume": {
+        "format": "mojulo-concept-1",
+        "at": 0,
+        "observe": [
+          "count",
+          "broken"
+        ],
+        "stepUnit": "one decision",
+        "assumptions": [
+          "One binary stimulus per beat. Stop at failure. No hidden second source."
+        ],
+        "units": {
+          "count": "episodes",
+          "quiet": "beats"
+        },
+        "model": {
+          "initial": {
+            "signal": false,
+            "count": 0,
+            "quiet": 3,
+            "broken": false
+          },
+          "next": {
+            "count": [
+              "+",
+              "count",
+              [
+                "if",
+                [
+                  "and",
+                  "signal",
+                  [
+                    ">=",
+                    "quiet",
+                    3
+                  ]
+                ],
+                1,
+                0
+              ]
+            ],
+            "quiet": [
+              "if",
+              "signal",
+              0,
+              [
+                "min",
+                3,
+                [
+                  "+",
+                  "quiet",
+                  1
+                ]
+              ]
+            ],
+            "broken": [
+              ">=",
+              [
+                "+",
+                "count",
+                [
+                  "if",
+                  [
+                    "and",
+                    "signal",
+                    [
+                      ">=",
+                      "quiet",
+                      3
+                    ]
+                  ],
+                  1,
+                  0
+                ]
+              ],
+              3
+            ]
+          },
+          "steps": 24,
+          "every": 1
+        }
+      },
+      "reads": {
+        "signal": [],
+        "count": [
+          "count",
+          "signal",
+          "quiet"
+        ],
+        "quiet": [
+          "signal",
+          "quiet"
+        ],
+        "broken": [
+          "count",
+          "signal",
+          "quiet"
+        ]
+      },
+      "omitted": [
+        "trailMetres"
+      ]
+    },
+    "nodes": [
+      {
+        "count": 0,
+        "quiet": 3,
+        "broken": false,
+        "to": [
+          0,
+          1
+        ]
+      },
+      {
+        "count": 1,
+        "quiet": 0,
+        "broken": false,
+        "to": [
+          2,
+          1
+        ]
+      },
+      {
+        "count": 1,
+        "quiet": 1,
+        "broken": false,
+        "to": [
+          3,
+          1
+        ]
+      },
+      {
+        "count": 1,
+        "quiet": 2,
+        "broken": false,
+        "to": [
+          4,
+          1
+        ]
+      },
+      {
+        "count": 1,
+        "quiet": 3,
+        "broken": false,
+        "to": [
+          4,
+          5
+        ]
+      },
+      {
+        "count": 2,
+        "quiet": 0,
+        "broken": false,
+        "to": [
+          6,
+          5
+        ]
+      },
+      {
+        "count": 2,
+        "quiet": 1,
+        "broken": false,
+        "to": [
+          7,
+          5
+        ]
+      },
+      {
+        "count": 2,
+        "quiet": 2,
+        "broken": false,
+        "to": [
+          8,
+          5
+        ]
+      },
+      {
+        "count": 2,
+        "quiet": 3,
+        "broken": false,
+        "to": [
+          8,
+          9
+        ]
+      },
+      {
+        "count": 3,
+        "quiet": 0,
+        "broken": true
+      }
+    ],
+    "unresolved": [
+      "3D sight geometry",
+      "two simultaneous observers",
+      "movement",
+      "visual style"
+    ]
+  },
+  "htmlSha256": "7cb71f5c3eecb2b332587c167258819d19dbd9ec689600cb09ab8f6dd5617137",
+  "assembly": {
+    "onlyCrossing": [
+      "stride",
+      "passage",
+      "lit",
+      "exposed",
+      "crossing"
+    ],
+    "shared": [
+      "act",
+      "beat",
+      "signal",
+      "episodes",
+      "rupture",
+      "warning",
+      "progress",
+      "hazard",
+      "result"
+    ],
+    "onlyGlass": [
+      "chamber",
+      "torch",
+      "glaze",
+      "firing",
+      "overheat",
+      "glass"
+    ],
+    "colourOnly": [
+      "act",
+      "chamber",
+      "hue"
+    ],
+    "revisionWitness": "1111100111100111"
+  },
+  "replays": [
+    {
+      "reachable": 1145,
+      "outcomes": {
+        "broken": {
+          "path": "0010000010001",
+          "stimuli": "0010000010001"
+        },
+        "timeout": {
+          "path": "000000000000000000000000",
+          "stimuli": "000000000000000000000000"
+        },
+        "won": {
+          "path": "000111000111111111111111",
+          "stimuli": "000000000000111000111000"
+        }
+      }
+    },
+    {
+      "reachable": 3795,
+      "outcomes": {
+        "overheat": {
+          "path": "1111111",
+          "stimuli": "1111111"
+        },
+        "broken": {
+          "path": "100010001",
+          "stimuli": "100010001"
+        },
+        "won": {
+          "path": "110110110111111",
+          "stimuli": "110110110111111"
+        },
+        "timeout": {
+          "path": "000000000000000000000000",
+          "stimuli": "000000000000000000000000"
+        }
+      }
+    },
+    {
+      "reachable": 4374,
+      "outcomes": {
+        "overheat": {
+          "path": "1111111",
+          "stimuli": "1111111"
+        },
+        "broken": {
+          "path": "100010001",
+          "stimuli": "100010001"
+        },
+        "won": {
+          "path": "10110110110110111111",
+          "stimuli": "10110110110110111111"
+        },
+        "timeout": {
+          "path": "000000000000000000000000",
+          "stimuli": "000000000000000000000000"
+        }
+      }
+    }
+  ],
+  "audit": {
+    "n": 1280,
+    "steps": 15838,
+    "losses": 96
+  },
+  "cost": {
+    "all": {
+      "runs": 26,
+      "steps": 484,
+      "ms": [
+        20.286,
+        19.652,
+        10.775,
+        7.97,
+        10.383,
+        11.119,
+        9.64,
+        13.847,
+        17.011,
+        12.346,
+        27.004,
+        16.456,
+        12.502,
+        12.054,
+        15.019
+      ],
+      "medianMs": 12.502
+    },
+    "ordered": {
+      "runs": 5,
+      "steps": 105,
+      "ms": [
+        3.919,
+        5.035,
+        2.061,
+        3.971,
+        1.617,
+        2.22,
+        1.769,
+        2.494,
+        5.002,
+        1.927,
+        3.557,
+        3.321,
+        5.003,
+        7.34,
+        2.213
+      ],
+      "medianMs": 3.321
+    },
+    "partition": {
+      "runs": 2,
+      "steps": 31,
+      "ms": [
+        1.637,
+        1.467,
+        1.541,
+        1.101,
+        1.272,
+        1.237,
+        1.252,
+        10.54,
+        1.168,
+        1.543,
+        6.482,
+        0.878,
+        0.647,
+        1.876,
+        1.276
+      ],
+      "medianMs": 1.276
+    }
+  },
+  "controls": [
+    {
+      "alarms": 2,
+      "dt": 0.125,
+      "rule": {
+        "kind": "gap3",
+        "limit": 2
+      },
+      "different": true,
+      "checks": {
+        "n": 1280,
+        "steps": 13556,
+        "losses": 516
+      }
+    },
+    {
+      "alarms": 4,
+      "dt": 0.125,
+      "rule": {
+        "kind": "gap3",
+        "limit": 4
+      },
+      "different": true,
+      "checks": {
+        "n": 1280,
+        "steps": 16335,
+        "losses": 20
+      }
+    },
+    {
+      "alarms": 3,
+      "dt": 0.25,
+      "rule": {
+        "kind": "gap1",
+        "limit": 3
+      },
+      "different": true,
+      "checks": {
+        "n": 1280,
+        "steps": 11516,
+        "losses": 894
+      }
+    }
+  ]
+}

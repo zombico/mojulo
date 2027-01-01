@@ -1,0 +1,22 @@
+{
+  "cases": 729,
+  "mergedErrors": 116,
+  "perObserverErrors": 0,
+  "selected": "separate",
+  "examples": [
+    {
+      "input": "11111",
+      "union": "11111",
+      "actual": 0,
+      "merged": 0,
+      "each": 0
+    },
+    {
+      "input": "12221",
+      "union": "11111",
+      "actual": 5,
+      "merged": 0,
+      "each": 5
+    }
+  ]
+}
