@@ -67,12 +67,14 @@ const __BR_BIND = __BR_CTL.resolve(${json(CONTROL_SCHEMES.brawl)}, __BR_DEV);
 const __BR_SEATK = (${buildSeatsKernel.toString()})();
 `;
 
-export function brawlPageSource() {
+export function brawlPageSource(contacts = false) {
   const fight = BRAWL_VERSUS_MODULES.map((f) => `// ── ${f} ──\n${versusSource(f)}`).join('\n');
   const brawl = BRAWL_PAGE_MODULES.map(brawlSource).join('\n');
   // (the client in a scope of its own too: only its frame step reaches the block)
   const client = readFileSync(join(SRC, 'brawl-yard.client.js'), 'utf8').replace(/^import[^\n]*\n/gm, '').replace(/^export /gm, '');
-  return `${fight}\n${brawlControls()}${brawl}\n// ── brawl-yard.client.js ──\nconst stepBrawlYard = (() => {\n${client}\nreturn stepBrawlYard;\n})();`;
+  const extra = contacts ? brawlSource('brawl-contact.js') : '';
+  const desk = contacts ? readFileSync(join(SRC, 'brawl-contact.client.js'), 'utf8') : '';
+  return `${fight}\n${brawlControls()}${brawl}${extra}\n// ── brawl-yard.client.js ──\nconst stepBrawlYard = (() => {\n${client}\n${desk}\nreturn stepBrawlYard;\n})();`;
 }
 
 /** The yard's fighters: one of each archetype the brawl has a style for (a fight's charge archetype has none: its

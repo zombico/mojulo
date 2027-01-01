@@ -1,6 +1,6 @@
 # 0101 · Running transfer tally
 
-**Eight passes, twenty-three principles.** Continue the numbering when another pass yields something that can be tested in a second game. The links lead to the design notes, fixtures and reproduction steps.
+**Nine passes, twenty-six principles.** Continue the numbering when another pass yields something that can be tested in a second game. The links lead to the design notes, fixtures and reproduction steps.
 
 ## Merge order
 
@@ -13,9 +13,10 @@
 | [05 · Game interface](game-interface/README.md) | [e5c3c054](https://github.com/zombico/mojulo/commit/e5c3c054dc112c572a5b5d03a512c189f921f5ca) | get_play_vocab game-interface, read-only interface rehearsal, three repaired sample sources and a bilingual race review on 04. |
 | [06 · Mojulo Fighter](fighter-01/README.md) | [ea01bfe5](https://github.com/zombico/mojulo/commit/ea01bfe5f68213bf1765d1bfc367dd2542e51c9d) | fighter-exchange, versus practice in run_experiment_sweep, restored move descriptions and two editions of three independently authored fighters. |
 | [07 · Fighter in the arena](fighter-02/README.md) | [8ef82937](https://github.com/zombico/mojulo/commit/8ef82937e4c94ac51a6f0dd8504b984a35c7cc57) | withExchanges, measured character practice, visible arena limits and live CPU handoff. |
-| [08 · Fighting formats](fighter-03/README.md) | [Branch history](https://github.com/zombico/mojulo/commits/0101-tabletop-strategy/research/0101/fighter-03) | composeFight, withFightFormats, round scoring, visible boundaries, save and reopen, CLI and MCP rehearsal. |
+| [08 · Fighting formats](fighter-03/README.md) | [ef4c23fb](https://github.com/zombico/mojulo/commit/ef4c23fbbeabc9900f29d42b3ec4bb4cd0c1cc41) | composeFight, withFightFormats, round scoring, visible boundaries, save and reopen, CLI and MCP rehearsal. |
+| [09 · B01 Street contact](brawl-01/README.md) | [Branch history](https://github.com/zombico/mojulo/commits/0101-tabletop-strategy/research/0101/brawl-01) | withStreetContacts, three independent controllers, cross-fighter recordings, revised plans and live handoff at contact. |
 
-Passes 02–08 are cumulative on **0101-tabletop-strategy**, based on ×14 at 3407c2df. Take the branch as a whole starting from that base. A three-way check of shared source files against 0101-consolidated at dd8b4c72 resolved cleanly for the cumulative diff. Applying earlier commits separately may collide with the third-person sword guide. Keep all routes in control/lib/mcp/intention.js and machine-guide.js, and gameplay, tabletop and versus studies in tools/research-sweep.js. Recheck against the current destination before merging.
+Passes 02–09 are cumulative on **0101-tabletop-strategy**, based on ×14 at 3407c2df. Take the branch as a whole starting from that base. A three-way check of shared source files against 0101-consolidated at dd8b4c72 resolved cleanly for the cumulative diff. Applying earlier commits separately may collide with the third-person sword guide. Keep all routes in control/lib/mcp/intention.js and machine-guide.js, and gameplay, tabletop and versus studies in tools/research-sweep.js. Recheck against the current destination before merging.
 
 ## Principles to carry forward
 
@@ -42,7 +43,10 @@ Passes 02–08 are cumulative on **0101-tabletop-strategy**, based on ×14 at 34
 21. **Give victory its own rule.** The same aerial dash can extend an attack or save a fighter outside the ring. Let the scoring rule supply the visible boundary.
 22. **Replay identical inputs under different rules.** The same light wins First touch, opens a chain in Sky rush and leaves Clinch undecided. Keep the cast and starting gap fixed.
 23. **Count how a match ended.** Of 54 ring matches, 43 ended at the line and 11 by knockout. A completed match alone cannot show whether the new objective mattered.
+24. **Carry the decision and its buttons separately.** Test the exact recording, let the same plan react to the new body, then allow revision. Two Serein revisions cleared after both earlier tests failed.
+25. **Keep every target of a blow.** Record who was reached, when and where. Vesper’s kick catches two opponents on frame 459 for different damage. Mark both contacts in the playable view.
+26. **Hand back the fight at the decision.** Preserve the crowd, movement, recovery and buffered input at the selected frame. Give the player room to see the exchange without moving its physical boundaries.
 
 ## Evidence boundary
 
-Passes 01, 02 and 06 ran independent author trials. Pass 06 used a local author desk, native replays and isolated read-only transport checks. 03–05 used scripted checks with the installed CLI, packed MCP and browser. 07 replayed 22 lines in the 3D World channel and checked the keyboard handoff. 08 checked 108 formats in both seat orders, replayed all 216 matches and reopened a mixed format in the arena. No balance study, player study or general claim about every sport follows from these samples.
+Passes 01, 02, 06 and 09 ran independent author trials. Pass 06 used a local author desk, native replays and isolated read-only transport checks. 03–05 used scripted checks with the installed CLI, packed MCP and browser. 07 replayed 22 lines in the 3D World channel and checked the keyboard handoff. 08 checked 108 formats in both seat orders, replayed all 216 matches and reopened a mixed format in the arena. 09 used 18 isolated move comparisons and 27 street recordings. Authors used state observations, then reviewed the 3D presentation before revising. No balance study, player study or general claim about every sport follows from these samples.
