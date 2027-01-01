@@ -1,0 +1,1353 @@
+{
+  "rows": [
+    {
+      "edit": "x",
+      "name": "resident",
+      "original": 364560,
+      "changed": 0,
+      "redraw": 0,
+      "reason": "offscreen",
+      "gpuPlan": 364560,
+      "gpuReason": "near plane",
+      "fullMs": 76,
+      "heldMs": 11.94,
+      "legacyMs": 95.64,
+      "wall": [
+        [
+          177.43,
+          107.3,
+          52.88,
+          57.07,
+          48.13,
+          61.06,
+          72.85,
+          83.96,
+          85.15,
+          134.43,
+          184.63,
+          56.29
+        ],
+        [
+          19.89,
+          10.6,
+          10.01,
+          7.91,
+          8.37,
+          4.62,
+          8.11,
+          11.86,
+          16.89,
+          15.56,
+          28.2,
+          10.29
+        ],
+        [
+          149.01,
+          103.64,
+          89.6,
+          84.24,
+          85.87,
+          67.08,
+          67.44,
+          128.3,
+          148.67,
+          197.79,
+          302.58,
+          85.49
+        ]
+      ],
+      "samples": [
+        [
+          168.43,
+          103.96,
+          52,
+          56,
+          48.02,
+          60.05,
+          70.37,
+          81.64,
+          83.09,
+          134.03,
+          177.7,
+          56.12
+        ],
+        [
+          19.99,
+          12.13,
+          12,
+          8.17,
+          8,
+          3.98,
+          8.4,
+          11.4,
+          19.97,
+          17.38,
+          19.54,
+          11.88
+        ],
+        [
+          147.83,
+          103.51,
+          87.76,
+          84,
+          83.98,
+          67.7,
+          68.08,
+          128.91,
+          147.58,
+          197.07,
+          301.54,
+          84.09
+        ]
+      ]
+    },
+    {
+      "edit": "x",
+      "name": "down",
+      "original": 364560,
+      "hit": {
+        "x": 418,
+        "y": 298,
+        "address": "pickup/sk_5vveaswpfr-level-run-0/3/table/2",
+        "rgb": "#ddfff9",
+        "owner": {
+          "region": "Trail",
+          "ref": "sk_5vveaswpfr-level-run-0",
+          "revision": "sha256:be6da6d787f582e0dd169eb8d2e99c1cb62972e0b1f23ecc06fa1660f91d92a1",
+          "source": "sha256:b06a585f98f899463b7cabb84365e2e3d619ccf28e6fad3d24110984131f1ede",
+          "role": "pickup",
+          "id": "pickup/sk_5vveaswpfr-level-run-0/3"
+        },
+        "offset": 14256
+      },
+      "changed": 78145,
+      "redraw": 90683,
+      "reason": "surfaces",
+      "gpuPlan": 98102,
+      "gpuReason": "surfaces",
+      "fullMs": 105.22,
+      "heldMs": 50.04,
+      "legacyMs": 142.27,
+      "wall": [
+        [
+          179.12,
+          199.62,
+          104.26,
+          127.28,
+          133.61,
+          101.87,
+          71.47,
+          110.22,
+          84.97,
+          107.07,
+          98.68,
+          104.36
+        ],
+        [
+          42.14,
+          96.18,
+          62.63,
+          49.61,
+          88.68,
+          54.72,
+          46.16,
+          46.22,
+          58.67,
+          41.53,
+          63.93,
+          44.16
+        ],
+        [
+          120.28,
+          295.84,
+          156.49,
+          144.87,
+          168.19,
+          103.76,
+          200.65,
+          111.87,
+          140.54,
+          104.14,
+          124.95,
+          142.83
+        ]
+      ],
+      "samples": [
+        [
+          175.41,
+          198.97,
+          103.78,
+          127.78,
+          134.32,
+          103.46,
+          71.88,
+          106.45,
+          83.59,
+          107.64,
+          99.93,
+          104
+        ],
+        [
+          40.27,
+          95.96,
+          59.88,
+          47.99,
+          88.06,
+          52.08,
+          43.92,
+          48,
+          59.99,
+          40.28,
+          63.95,
+          43.98
+        ],
+        [
+          123.42,
+          285.87,
+          157.81,
+          148,
+          167.84,
+          103.99,
+          199.33,
+          112,
+          143.93,
+          103.9,
+          123.76,
+          140.61
+        ]
+      ]
+    },
+    {
+      "edit": "x",
+      "name": "inspection",
+      "original": 364560,
+      "hit": {
+        "x": 140,
+        "y": 222,
+        "address": "pickup/sk_5vveaswpfr-level-run-0/3/pavilion/8",
+        "rgb": "#165a69",
+        "owner": {
+          "region": "Trail",
+          "ref": "sk_5vveaswpfr-level-run-0",
+          "revision": "sha256:be6da6d787f582e0dd169eb8d2e99c1cb62972e0b1f23ecc06fa1660f91d92a1",
+          "source": "sha256:b06a585f98f899463b7cabb84365e2e3d619ccf28e6fad3d24110984131f1ede",
+          "role": "pickup",
+          "id": "pickup/sk_5vveaswpfr-level-run-0/3"
+        },
+        "offset": 9288
+      },
+      "changed": 1214,
+      "redraw": 2048,
+      "reason": "surfaces",
+      "gpuPlan": 20332,
+      "gpuReason": "surfaces",
+      "fullMs": 85.28,
+      "heldMs": 23.93,
+      "legacyMs": 174.81,
+      "wall": [
+        [
+          111.58,
+          89.14,
+          77.22,
+          71.6,
+          101.02,
+          111.26,
+          72.85,
+          69.27,
+          79.81,
+          83.94,
+          250.43,
+          105.66
+        ],
+        [
+          23.19,
+          31.9,
+          21.71,
+          23.95,
+          22.68,
+          21,
+          28.17,
+          20.52,
+          21.26,
+          25.13,
+          20.89,
+          23.17
+        ],
+        [
+          176.41,
+          287.62,
+          189.19,
+          134.01,
+          176.6,
+          130.21,
+          172.14,
+          131.16,
+          225.49,
+          239.23,
+          255.8,
+          134.62
+        ]
+      ],
+      "samples": [
+        [
+          111.57,
+          86.81,
+          75.91,
+          71.91,
+          97.95,
+          112.61,
+          71.06,
+          71.26,
+          80,
+          83.76,
+          251.96,
+          102.79
+        ],
+        [
+          24,
+          31.96,
+          20,
+          24.09,
+          19.99,
+          23.96,
+          28.68,
+          19.83,
+          20,
+          23.89,
+          20.01,
+          24
+        ],
+        [
+          173.55,
+          274.17,
+          191.59,
+          135.88,
+          176.06,
+          127.38,
+          169.23,
+          131.92,
+          213.38,
+          239.99,
+          255.98,
+          135.97
+        ]
+      ]
+    },
+    {
+      "edit": "radius",
+      "name": "resident",
+      "original": 364560,
+      "changed": 0,
+      "redraw": 0,
+      "reason": "unchanged",
+      "gpuPlan": 0,
+      "gpuReason": "unchanged",
+      "fullMs": 75.68,
+      "heldMs": 8,
+      "legacyMs": 112.96,
+      "wall": [
+        [
+          67.25,
+          88.51,
+          76.88,
+          74.06,
+          69.3,
+          54.11,
+          50.37,
+          71.21,
+          74.06,
+          74.24,
+          83.7,
+          84.22
+        ],
+        [
+          6.47,
+          7.92,
+          7.66,
+          10.55,
+          7.75,
+          4.68,
+          8.5,
+          11.62,
+          8.92,
+          8.62,
+          7.64,
+          8.73
+        ],
+        [
+          102.55,
+          158.43,
+          131.47,
+          109.22,
+          112.44,
+          73.28,
+          83,
+          106.57,
+          117.34,
+          142.05,
+          129.86,
+          114.83
+        ]
+      ],
+      "samples": [
+        [
+          63.99,
+          91.88,
+          76.2,
+          75.48,
+          68.07,
+          56,
+          52.16,
+          68.11,
+          75.88,
+          76.31,
+          84.06,
+          83.98
+        ],
+        [
+          8,
+          7.27,
+          7.79,
+          8.06,
+          8,
+          4,
+          8,
+          12,
+          8.1,
+          7.95,
+          7.95,
+          8.71
+        ],
+        [
+          104,
+          155.97,
+          131.9,
+          108.03,
+          111.74,
+          72,
+          83.6,
+          107.89,
+          114.35,
+          140.44,
+          127.96,
+          114.18
+        ]
+      ]
+    },
+    {
+      "edit": "radius",
+      "name": "down",
+      "original": 364560,
+      "changed": 0,
+      "redraw": 0,
+      "reason": "unchanged",
+      "gpuPlan": 0,
+      "gpuReason": "unchanged",
+      "fullMs": 83.83,
+      "heldMs": 5.5,
+      "legacyMs": 104.3,
+      "wall": [
+        [
+          85.05,
+          112.46,
+          115.39,
+          88.42,
+          84,
+          84.35,
+          75.1,
+          90.37,
+          78.84,
+          83.43,
+          80.37,
+          84
+        ],
+        [
+          5.38,
+          8.66,
+          10.61,
+          5.42,
+          5.27,
+          3.52,
+          5.35,
+          4.78,
+          4.9,
+          5.55,
+          7.13,
+          5.37
+        ],
+        [
+          111.82,
+          115.72,
+          125.95,
+          94.98,
+          104.51,
+          91.99,
+          96.57,
+          99.18,
+          98.76,
+          104.69,
+          114.1,
+          107.67
+        ]
+      ],
+      "samples": [
+        [
+          83.89,
+          112.39,
+          111.64,
+          87.77,
+          84.05,
+          83.77,
+          70.59,
+          82.2,
+          75.8,
+          83.97,
+          79.91,
+          83.46
+        ],
+        [
+          6.85,
+          8.17,
+          12.02,
+          4,
+          4,
+          3.95,
+          8,
+          8,
+          8.01,
+          4.01,
+          4.16,
+          4
+        ],
+        [
+          107.45,
+          115.83,
+          121.14,
+          95.98,
+          103.92,
+          89.78,
+          95.99,
+          96,
+          99.88,
+          104.68,
+          115.93,
+          108
+        ]
+      ]
+    },
+    {
+      "edit": "radius",
+      "name": "inspection",
+      "original": 364560,
+      "hit": {
+        "x": 419,
+        "y": 230,
+        "address": "pickup/sk_5vveaswpfr-level-run-0/3/crown/7",
+        "rgb": "#31c4af",
+        "owner": {
+          "region": "Trail",
+          "ref": "sk_5vveaswpfr-level-run-0",
+          "revision": "sha256:f6c703b0755f4c2329ab107369729c7ab7e8634ce0ecf18ac9ae687ea6231604",
+          "source": "sha256:840e332fc1d345976d8309fd77161b43d80b5e4c8d252a0e4fc95d7a8afde586",
+          "role": "pickup",
+          "id": "pickup/sk_5vveaswpfr-level-run-0/3"
+        },
+        "offset": 13392
+      },
+      "changed": 0,
+      "redraw": 0,
+      "reason": "unchanged",
+      "gpuPlan": 0,
+      "gpuReason": "unchanged",
+      "fullMs": 87.98,
+      "heldMs": 4.05,
+      "legacyMs": 110.28,
+      "wall": [
+        [
+          78.43,
+          82.21,
+          117.79,
+          94.53,
+          85.86,
+          97.66,
+          108.4,
+          82.61,
+          77.93,
+          101.31,
+          78.35,
+          91.24
+        ],
+        [
+          4.75,
+          5.45,
+          6.82,
+          7.15,
+          5.06,
+          10.58,
+          12.3,
+          4.69,
+          4.94,
+          5.11,
+          4.84,
+          4.67
+        ],
+        [
+          101.71,
+          112.52,
+          115.34,
+          269.1,
+          114.97,
+          232.03,
+          188.55,
+          105.28,
+          110.1,
+          105.39,
+          104.47,
+          103.77
+        ]
+      ],
+      "samples": [
+        [
+          79.98,
+          83.83,
+          118.74,
+          95.51,
+          83.42,
+          95.96,
+          107.19,
+          83.99,
+          78.86,
+          103.72,
+          80,
+          91.98
+        ],
+        [
+          3.9,
+          4.1,
+          5.06,
+          8.47,
+          4,
+          11.72,
+          12.29,
+          4,
+          4,
+          4,
+          4.2,
+          4
+        ],
+        [
+          99.94,
+          111.92,
+          116.01,
+          266.13,
+          115.75,
+          232.19,
+          187.9,
+          107.59,
+          108.63,
+          103.99,
+          103.8,
+          104
+        ]
+      ]
+    }
+  ],
+  "bench": {
+    "turn": {
+      "changed": 41358,
+      "maxChannel": 247
+    },
+    "key": {
+      "changed": 488896,
+      "maxChannel": 219
+    },
+    "restored": {
+      "changed": 0,
+      "maxChannel": 0
+    },
+    "fill": {
+      "changed": 126279,
+      "maxChannel": 9
+    },
+    "work": {
+      "index": 1,
+      "writes": 15,
+      "bytes": 51624,
+      "retained": 13,
+      "applyMs": 10.099999999976717
+    },
+    "poseBytes": 10561536,
+    "relightPoseBytes": 0,
+    "pixels": {
+      "oak": {
+        "x": 420,
+        "y": 329,
+        "light": [
+          [
+            0.2797999978065491,
+            0.12200000137090683,
+            0.08590000122785568
+          ],
+          [
+            0.22990000247955322,
+            0.11259999871253967,
+            0.08579999953508377
+          ],
+          [
+            0.2797999978065491,
+            0.12200000137090683,
+            0.08590000122785568
+          ]
+        ],
+        "material": "value:wood-oak",
+        "rgba": [
+          83,
+          51,
+          29,
+          255
+        ],
+        "group": "stage:prop:oak",
+        "face": 1,
+        "point": [
+          3.0041163469056094,
+          4.25,
+          0.8732366114705445
+        ],
+        "cca": {
+          "region": "Quay",
+          "cell": [
+            76,
+            15,
+            79
+          ],
+          "address": 649164,
+          "group": "stage:prop:oak",
+          "material": "value:wood-oak",
+          "triangle": 1,
+          "candidates": [
+            0,
+            1
+          ],
+          "prop": {
+            "id": "oak",
+            "kind": "workbench",
+            "room": "workshop",
+            "finish": "oak",
+            "ref": "sk_9jqmxmp62e",
+            "recipe": "sha256:332a11e5833723eaeac3d6e6967a3be068072203bcc09d594b0a654d90c77101"
+          }
+        },
+        "owner": {
+          "key": [
+            "Quay",
+            "sk_9jqmxmp62e",
+            "oak"
+          ],
+          "revision": "sha256:332a11e5833723eaeac3d6e6967a3be068072203bcc09d594b0a654d90c77101",
+          "turn": 0,
+          "form": {
+            "id": "oak",
+            "kind": "workbench",
+            "room": "workshop",
+            "finish": "oak",
+            "group": "stage:prop:oak",
+            "min": [
+              2,
+              4.25,
+              0
+            ],
+            "max": [
+              4,
+              5.05,
+              1.05
+            ],
+            "cosmos": "space.levelForm=rooms",
+            "lowering": "lib/graph/era/stage.js",
+            "analogue": {
+              "key": "timber",
+              "label": "Oak timber"
+            }
+          },
+          "resource": "110086e75381d5db994385e6129c495d7db9edc9a87006648da53767b0c27822",
+          "layer": 0,
+          "mode": "initiate",
+          "jobs": [
+            "pin",
+            "camera",
+            "clock",
+            "geometry",
+            "illumination",
+            "image",
+            "pose",
+            "surfaces"
+          ]
+        }
+      },
+      "steel": {
+        "x": 699,
+        "y": 268,
+        "light": [
+          [
+            0.04714500159025192,
+            0.032760001718997955,
+            0.02943499945104122
+          ],
+          [
+            0.10888906568288803,
+            0.08634375035762787,
+            0.08116312325000763
+          ],
+          [
+            0.15880000591278076,
+            0.09969999641180038,
+            0.08619999885559082
+          ]
+        ],
+        "rgba": [
+          54,
+          40,
+          29,
+          255
+        ],
+        "group": "stage:prop:steel",
+        "face": 1,
+        "point": [
+          5.135932091255215,
+          4.025000095367432,
+          1.3899928630572718
+        ],
+        "cca": {
+          "region": "Quay",
+          "cell": [
+            84,
+            17,
+            79
+          ],
+          "address": 649428,
+          "group": "stage:prop:steel",
+          "material": null,
+          "triangle": 1,
+          "candidates": [
+            0,
+            1
+          ],
+          "prop": {
+            "id": "steel",
+            "kind": "press",
+            "room": "workshop",
+            "finish": "steel",
+            "ref": "sk_9jqmxmp62e",
+            "recipe": "sha256:332a11e5833723eaeac3d6e6967a3be068072203bcc09d594b0a654d90c77101"
+          }
+        },
+        "owner": {
+          "key": [
+            "Quay",
+            "sk_9jqmxmp62e",
+            "steel"
+          ],
+          "revision": "sha256:332a11e5833723eaeac3d6e6967a3be068072203bcc09d594b0a654d90c77101",
+          "turn": 0,
+          "form": {
+            "id": "steel",
+            "kind": "press",
+            "room": "workshop",
+            "finish": "steel",
+            "group": "stage:prop:steel",
+            "min": [
+              4.985,
+              4.025,
+              0
+            ],
+            "max": [
+              5.975,
+              5.375,
+              1.62
+            ],
+            "cosmos": "space.levelForm=rooms",
+            "lowering": "lib/graph/era/stage.js",
+            "analogue": {
+              "key": "steel",
+              "label": "Mild steel (solid)"
+            }
+          },
+          "resource": "110086e75381d5db994385e6129c495d7db9edc9a87006648da53767b0c27822",
+          "layer": 0,
+          "mode": "initiate",
+          "jobs": [
+            "pin",
+            "camera",
+            "clock",
+            "geometry",
+            "illumination",
+            "image",
+            "pose",
+            "surfaces"
+          ]
+        }
+      },
+      "drawers": {
+        "x": 177,
+        "y": 366,
+        "light": [
+          [
+            0.18582376837730408,
+            0.10015425086021423,
+            0.08061893284320831
+          ],
+          [
+            0.4357999861240387,
+            0.15289999544620514,
+            0.08810000121593475
+          ],
+          [
+            0.2395000010728836,
+            0.11400000005960464,
+            0.0851999968290329
+          ]
+        ],
+        "material": "value:slate",
+        "rgba": [
+          107,
+          59,
+          46,
+          255
+        ],
+        "group": "stage:prop:drawers",
+        "face": 13,
+        "point": [
+          0.8399121701125152,
+          4.53000020980835,
+          0.48455092492747376
+        ],
+        "cca": {
+          "region": "Quay",
+          "cell": [
+            67,
+            13,
+            77
+          ],
+          "address": 632515,
+          "group": "stage:prop:drawers",
+          "material": "value:slate",
+          "triangle": 13,
+          "candidates": [
+            0
+          ],
+          "prop": {
+            "id": "drawers",
+            "kind": "tool-chest",
+            "room": "workshop",
+            "finish": "kit",
+            "ref": "sk_9jqmxmp62e",
+            "recipe": "sha256:332a11e5833723eaeac3d6e6967a3be068072203bcc09d594b0a654d90c77101"
+          }
+        },
+        "owner": {
+          "key": [
+            "Quay",
+            "sk_9jqmxmp62e",
+            "drawers"
+          ],
+          "revision": "sha256:332a11e5833723eaeac3d6e6967a3be068072203bcc09d594b0a654d90c77101",
+          "turn": 0,
+          "form": {
+            "id": "drawers",
+            "kind": "tool-chest",
+            "room": "workshop",
+            "finish": "kit",
+            "group": "stage:prop:drawers",
+            "min": [
+              0.7,
+              4.53,
+              0
+            ],
+            "max": [
+              1.5,
+              5.05,
+              1
+            ],
+            "cosmos": "space.levelForm=rooms",
+            "lowering": "lib/graph/era/stage.js",
+            "analogue": null
+          },
+          "resource": "110086e75381d5db994385e6129c495d7db9edc9a87006648da53767b0c27822",
+          "layer": 0,
+          "mode": "initiate",
+          "jobs": [
+            "pin",
+            "camera",
+            "clock",
+            "geometry",
+            "illumination",
+            "image",
+            "pose",
+            "surfaces"
+          ]
+        }
+      },
+      "wall": {
+        "x": 438,
+        "y": 142,
+        "light": [
+          [
+            0.5860000252723694,
+            0.1826000064611435,
+            0.09030000120401382
+          ],
+          [
+            0.4431000053882599,
+            0.1543000042438507,
+            0.08820000290870667
+          ],
+          [
+            0.3921999931335449,
+            0.14429999887943268,
+            0.08749999850988388
+          ]
+        ],
+        "material": "value:gen:stone-brick-1570cbb6-c",
+        "rgba": [
+          105,
+          54,
+          20,
+          255
+        ],
+        "group": "stage:wall",
+        "face": 81,
+        "point": [
+          3.2022451178793805,
+          5.75,
+          2.659593298795448
+        ],
+        "cca": {
+          "region": "Quay",
+          "cell": [
+            76,
+            22,
+            73
+          ],
+          "address": 600908,
+          "group": "stage:wall",
+          "material": "value:gen:stone-brick-1570cbb6-c",
+          "triangle": 81,
+          "candidates": [
+            0
+          ]
+        }
+      }
+    },
+    "bench": [
+      {
+        "x": 420,
+        "y": 329,
+        "light": [
+          [
+            0.2797999978065491,
+            0.12200000137090683,
+            0.08590000122785568
+          ],
+          [
+            0.22990000247955322,
+            0.11259999871253967,
+            0.08579999953508377
+          ],
+          [
+            0.2797999978065491,
+            0.12200000137090683,
+            0.08590000122785568
+          ]
+        ],
+        "material": "value:wood-oak",
+        "rgba": [
+          83,
+          51,
+          29,
+          255
+        ],
+        "group": "stage:prop:oak",
+        "face": 1,
+        "point": [
+          3.0041163469056094,
+          4.25,
+          0.8732366114705445
+        ],
+        "cca": {
+          "region": "Quay",
+          "cell": [
+            76,
+            15,
+            79
+          ],
+          "address": 649164,
+          "group": "stage:prop:oak",
+          "material": "value:wood-oak",
+          "triangle": 1,
+          "candidates": [
+            0,
+            1
+          ],
+          "prop": {
+            "id": "oak",
+            "kind": "workbench",
+            "room": "workshop",
+            "finish": "oak",
+            "ref": "sk_9jqmxmp62e",
+            "recipe": "sha256:332a11e5833723eaeac3d6e6967a3be068072203bcc09d594b0a654d90c77101"
+          }
+        },
+        "owner": {
+          "key": [
+            "Quay",
+            "sk_9jqmxmp62e",
+            "oak"
+          ],
+          "revision": "sha256:332a11e5833723eaeac3d6e6967a3be068072203bcc09d594b0a654d90c77101",
+          "turn": 1,
+          "form": {
+            "id": "oak",
+            "kind": "workbench",
+            "room": "workshop",
+            "finish": "oak",
+            "group": "stage:prop:oak",
+            "min": [
+              2,
+              4.25,
+              0
+            ],
+            "max": [
+              4,
+              5.05,
+              1.05
+            ],
+            "cosmos": "space.levelForm=rooms",
+            "lowering": "lib/graph/era/stage.js",
+            "analogue": {
+              "key": "timber",
+              "label": "Oak timber"
+            }
+          },
+          "resource": "110086e75381d5db994385e6129c495d7db9edc9a87006648da53767b0c27822",
+          "layer": 0,
+          "mode": "motion",
+          "jobs": [
+            "clock",
+            "pose",
+            "image"
+          ]
+        }
+      },
+      {
+        "x": 420,
+        "y": 329,
+        "light": [
+          [
+            0.09669999778270721,
+            0.15160000324249268,
+            0.33250001072883606
+          ],
+          [
+            0.09380000084638596,
+            0.13459999859333038,
+            0.26910001039505005
+          ],
+          [
+            0.09669999778270721,
+            0.15160000324249268,
+            0.33250001072883606
+          ]
+        ],
+        "material": "value:wood-oak",
+        "rgba": [
+          31,
+          61,
+          97,
+          255
+        ],
+        "group": "stage:prop:oak",
+        "face": 1,
+        "point": [
+          3.0041163469056094,
+          4.25,
+          0.8732366114705445
+        ],
+        "cca": {
+          "region": "Quay",
+          "cell": [
+            76,
+            15,
+            79
+          ],
+          "address": 649164,
+          "group": "stage:prop:oak",
+          "material": "value:wood-oak",
+          "triangle": 1,
+          "candidates": [
+            0,
+            1
+          ],
+          "prop": {
+            "id": "oak",
+            "kind": "workbench",
+            "room": "workshop",
+            "finish": "oak",
+            "ref": "sk_9jqmxmp62e",
+            "recipe": "sha256:b8de9ff51e9dc40be118411f896630ed86571cc323c7c9754da2ff27edae90ec"
+          }
+        },
+        "owner": {
+          "key": [
+            "Quay",
+            "sk_9jqmxmp62e",
+            "oak"
+          ],
+          "revision": "sha256:b8de9ff51e9dc40be118411f896630ed86571cc323c7c9754da2ff27edae90ec",
+          "turn": 1,
+          "form": {
+            "id": "oak",
+            "kind": "workbench",
+            "room": "workshop",
+            "finish": "oak",
+            "group": "stage:prop:oak",
+            "min": [
+              2,
+              4.25,
+              0
+            ],
+            "max": [
+              4,
+              5.05,
+              1.05
+            ],
+            "cosmos": "space.levelForm=rooms",
+            "lowering": "lib/graph/era/stage.js",
+            "analogue": {
+              "key": "timber",
+              "label": "Oak timber"
+            }
+          },
+          "resource": "110086e75381d5db994385e6129c495d7db9edc9a87006648da53767b0c27822",
+          "layer": 1,
+          "mode": "relight",
+          "jobs": [
+            "lamp",
+            "illumination",
+            "surfaces",
+            "image"
+          ]
+        }
+      },
+      {
+        "x": 420,
+        "y": 329,
+        "light": [
+          [
+            0.09669999778270721,
+            0.15160000324249268,
+            0.33250001072883606
+          ],
+          [
+            0.09380000084638596,
+            0.13459999859333038,
+            0.26910001039505005
+          ],
+          [
+            0.09669999778270721,
+            0.15160000324249268,
+            0.33250001072883606
+          ]
+        ],
+        "material": "value:wood-oak",
+        "rgba": [
+          31,
+          61,
+          97,
+          255
+        ],
+        "group": "stage:prop:oak",
+        "face": 1,
+        "point": [
+          3.0041163469056094,
+          4.25,
+          0.8732366114705445
+        ],
+        "cca": {
+          "region": "Quay",
+          "cell": [
+            76,
+            15,
+            79
+          ],
+          "address": 649164,
+          "group": "stage:prop:oak",
+          "material": "value:wood-oak",
+          "triangle": 1,
+          "candidates": [
+            0,
+            1
+          ],
+          "prop": {
+            "id": "oak",
+            "kind": "workbench",
+            "room": "workshop",
+            "finish": "oak",
+            "ref": "sk_9jqmxmp62e",
+            "recipe": "sha256:b8de9ff51e9dc40be118411f896630ed86571cc323c7c9754da2ff27edae90ec"
+          }
+        },
+        "owner": {
+          "key": [
+            "Quay",
+            "sk_9jqmxmp62e",
+            "oak"
+          ],
+          "revision": "sha256:b8de9ff51e9dc40be118411f896630ed86571cc323c7c9754da2ff27edae90ec",
+          "turn": 1,
+          "form": {
+            "id": "oak",
+            "kind": "workbench",
+            "room": "workshop",
+            "finish": "oak",
+            "group": "stage:prop:oak",
+            "min": [
+              2,
+              4.25,
+              0
+            ],
+            "max": [
+              4,
+              5.05,
+              1.05
+            ],
+            "cosmos": "space.levelForm=rooms",
+            "lowering": "lib/graph/era/stage.js",
+            "analogue": {
+              "key": "timber",
+              "label": "Oak timber"
+            }
+          },
+          "resource": "110086e75381d5db994385e6129c495d7db9edc9a87006648da53767b0c27822",
+          "layer": 1,
+          "mode": "initiate",
+          "jobs": [
+            "pin",
+            "camera",
+            "clock",
+            "geometry",
+            "illumination",
+            "image",
+            "pose",
+            "surfaces"
+          ]
+        }
+      }
+    ]
+  },
+  "images": {
+    "initial": "cc09376b6d7e834cf23fffee854d478a6e3e723985f1bc04c6c67e392c9870e5",
+    "moved": "e281a8579b8a97412a487fbdbdcf8849f1abf41c0a712a71936b9fddb3c55761",
+    "blue": "358197a6f792fb7ec684de1114f8a0f2015b667b8a2bddf76463b0874478162b",
+    "reopened": "358197a6f792fb7ec684de1114f8a0f2015b667b8a2bddf76463b0874478162b",
+    "second": "2a496671c4856846f7fa0b6f6f0be060c962706b4725cd141da0462a55bd2ad5"
+  }
+}

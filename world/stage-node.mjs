@@ -96,7 +96,7 @@ function compile(rows){
   while(missing.length){
     const batch=missing.splice(0,missing.slice(0,4).every(x=>x.seeded)?4:1)
     const manifests=batch.map(x=>x.m)
-    const dir=batch.length>1?mkdtempSync(join(tmpdir(),'mojulo-stage-')):null
+    const dir=batch.length>1||manifests[0].props?.length?mkdtempSync(join(tmpdir(),'mojulo-stage-')):null
     try{
       const output=execFileSync(process.execPath,dir?[file,dir]:[file],{
         input:JSON.stringify(dir?manifests:manifests[0]),encoding:'utf8',maxBuffer:48*1024*1024,
@@ -105,6 +105,7 @@ function compile(rows){
         const page=dir?readFileSync(join(dir,String(i)),'utf8'):output
         const ready=asset(id,page)
         if(batch[i].m.props?.length){
+          ready.forms=JSON.parse(readFileSync(join(dir,i+'.forms'),'utf8'))
           ready.props=batch[i].m.props.map(({id,kind,room,finish='kit'})=>({id,kind,room,finish}))
           if(ready.props.some(p=>!ready.groups.includes('stage:prop:'+p.id)))throw Error('Lost stage prop identity')
         }

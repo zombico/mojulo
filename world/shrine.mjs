@@ -252,3 +252,18 @@ function mountainPass(d){
   addresses.set(d,parts)
   return {ref:'shrine:'+at,manifest}
 }
+
+// Bounded stage form. The room emitter remains responsible for geometry.
+// A finish may have a Rupa analogue. It cannot establish structural strength.
+export function stageForms(props,bounds,rooms,matter){
+  if(rooms?.status!=='built'||rooms.lowers!=='lib/graph/era/stage.js')throw Error('Unknown room lowering')
+  return props.map(({id,kind,room,finish='kit'},i)=>{
+    const box=bounds[i]
+    if(box?.id!==id)throw Error('Stage bounds lost ownership')
+    const key=finish==='oak'?'timber':finish==='steel'?'steel':null
+    if(key&&!matter[key]?.label)throw Error('Unknown finish analogue')
+    return {id,kind,room,finish,group:'stage:prop:'+id,min:box.min,max:box.max,
+      cosmos:'space.levelForm=rooms',lowering:rooms.lowers,
+      analogue:key?{key,label:matter[key].label}:null}
+  })
+}

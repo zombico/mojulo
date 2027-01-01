@@ -47,3 +47,46 @@ export function addPickups(packet,ref,remaining,scale=1){
   }
   return packet
 }
+
+function validSource(t){
+  return !!t?.ref&&[t.source,t.revision].every(v=>/^sha256:[a-f0-9]{64}$/.test(v))&&
+    Array.isArray(t.slots)&&t.slots.length>0&&t.slots.length<=20&&
+    t.slots.every(s=>Array.isArray(s)&&s.length===5&&s[0]&&s[0]===t.slots[0][0]&&s.slice(1).every(Number.isFinite))
+}
+
+// Qualify the one generated floor. Never infer ownership from a matching
+// colour, face index or a similar bounding box in an unrelated greybox.
+export function trailBinding(region,r){
+  const {trail:t,pickups,blocks}=r
+  if(region!=='Trail'||!t||r.parts||r.environment||r.slides||blocks.length!==1||
+    blocks[0].tone!=='floor'||blocks[0].movable||t.ref!==r.ref||t.revision!==r.digest||
+    !validSource(t)||!Array.isArray(pickups))return
+  let last=0
+  for(const {id,x,y} of pickups){
+    const slot=t.slots[id-1]
+    if(!Number.isInteger(id)||id<=last||!slot||slot[1]!==x||slot[2]!==y)return
+    last=id
+  }
+  return {...structuredClone(t),floor:'trail/'+t.ref+'/floor',visible:pickups.map(p=>p.id)}
+}
+
+export function validTrailPacket(p){
+  const t=p.trail
+  if(!validSource(t)||!Array.isArray(t.visible)||t.floor!=='trail/'+t.ref+'/floor'||
+    p.slots?.length!==t.visible.length+1||p.slots[0]?.key!==t.floor)return false
+  return t.visible.every((id,i)=>{
+    const s=p.slots[i+1],v=t.slots[id-1]
+    return Number.isInteger(id)&&id>(t.visible[i-1]??0)&&v&&
+      s?.key===pickupKey(t.ref,id)&&s.pickup===id&&s.ref===t.ref&&
+      s.pose?.[0]?.[0]===v[1]&&s.pose[0][1]===v[2]
+  })
+}
+
+export function trailContinuity(a,b){
+  if(!validTrailPacket(a)||!validTrailPacket(b))return false
+  const x=a.trail,y=b.trail
+  if(x.ref!==y.ref||x.slots.length!==y.slots.length||JSON.stringify(x.visible)!==JSON.stringify(y.visible))return false
+  const delta=x.slots.filter((s,i)=>JSON.stringify(s)!==JSON.stringify(y.slots[i]))
+  return (x.revision!==y.revision||x.source===y.source)&&delta.length<=1&&x.slots.every((s,i)=>s?.[0]&&s[0]===y.slots[i]?.[0])&&
+    (!delta.length||(x.source!==y.source&&x.revision!==y.revision))
+}

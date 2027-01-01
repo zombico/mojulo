@@ -17,6 +17,17 @@ const version='mojulo.stage/1'
 export function stageView(state,revision,options,asset,cache){
   const world=earth(state),id=world.recipe?.digest
   if(!asset||asset.id!==id||world.recipe.kind!=='stage')throw Error('Stage has changed. Prepare the new recipe before viewing it.')
+  const forms=asset.forms
+  if(asset.props||world.recipe.props||forms){
+    const props=world.recipe.props
+    if(!props||!props.length||canonical(props)!==canonical(asset.props)||forms?.length!==props.length||
+      new Set(props.map(p=>p.id)).size!==props.length||!props.every(({id,kind,room,finish},i)=>{
+        const f=forms[i]
+        return f?.id===id&&f.room===room&&f.kind===kind&&f.finish===finish&&
+          f.group==='stage:prop:'+id&&asset.groups.filter(g=>g===f.group).length===1&&
+          f.min?.length===3&&f.max?.length===3&&f.min.every((x,j)=>Number.isFinite(x)&&Number.isFinite(f.max[j])&&x<=f.max[j])
+      }))throw Error('Stale stage ownership')
+  }
   const record=options.record
   if(record!==undefined&&(record?.format!==version||record.tick!==world.tick||record.revision!==revision||record.at!==world.at))
     throw Error('Stage view belongs to another turn, revision or region')
@@ -38,25 +49,27 @@ export function stageView(state,revision,options,asset,cache){
   const current={format:version,at:world.at,resident:world.resident,tick:world.tick,revision,
     recipe:id,ref:world.recipe.ref,lens,renderer:asset.sha,...(sample?{sample}:{})}
   if(record!==undefined&&canonical(record)!==canonical(current))throw Error('Resident view does not match this stage')
-  const key=JSON.stringify([world.at,world.resident,world.recipe.ref,id,motion?.sha])
+  const key=JSON.stringify([world.at,world.resident,world.recipe.ref,id,motion?.sha,asset.sha,asset.matter?.sha,asset.matter?.index])
   const changed=key!==cache.key
+  if(canonical(asset.gem)!==canonical(stageGem(id,!!asset.matter,!!motion)))throw Error('Stale stage binding')
   if(changed){
-    if(canonical(asset.gem)!==canonical(stageGem(id,!!asset.matter,!!motion)))throw Error('Stale stage binding')
     cache.board=bindLight(asset.gem)
   }
   const look=JSON.stringify(camera)
   const body=asset.matter&&JSON.stringify([world.at,world.resident,world.recipe.ref,asset.matter.sha])
-  const relight=changed&&body&&body===cache.body
+  const relight=changed&&body&&body===cache.body&&id!==cache.recipe&&asset.matter.index!==cache.layer
   const inputs=relight?['lamp']:changed?['pin','camera']:cache.look!==look?['camera']:[]
   const stamp=sample&&JSON.stringify(sample)
   if(sample&&cache.stamp!==stamp)inputs.push('clock')
   cache.stamp=stamp
   const route=cache.board.route(inputs)
   const mode=relight?'relight':route.jobs.includes('surfaces')?(cache.key?'rebuild':'initiate'):inputs.includes('clock')?'motion':route.jobs.includes('image')?'view':'preserve'
+  cache.recipe=id
+  cache.layer=asset.matter?.index
   cache.body=body
   cache.key=key
   cache.look=look
-  const frame={version,region:world.at,scope:id,light:{mode,jobs:route.jobs},packet:{...(asset.props?{props:asset.props}:{}),groups:[...asset.groups,...(visible??[]).map(s=>'actor:'+s)],camera,...(sample?{sample}:{})},
+  const frame={version,region:world.at,scope:id,light:{mode,jobs:route.jobs},packet:{...(forms?{props:asset.props,forms}:{}),groups:[...asset.groups,...(visible??[]).map(s=>'actor:'+s)],camera,...(sample?{sample}:{})},
     stage:asset.matter?{matter:asset.matter}:{gzip:asset.gzip,sha:asset.sha}}
   return {frame,world,view:{...view,pitch,camera},lens,record:current,revision}
 }

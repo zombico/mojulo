@@ -32,3 +32,14 @@ export function collection(s){
     unlocked:picked.size>=p.required,won:s.at==='Finish'&&picked.size>=p.required,
     remaining:p.pickups.flatMap(({at},i)=>picked.has(i+1)?[]:[{id:i+1,x:at[0],y:at[1]}])}
 }
+
+// An inherited flat collection has exactly one floor and numbered slots.
+// The projection may outlive a recipe revision. Keep the source facts for
+// every slot, including earned ones, so consumers can reject skipped edits.
+export function trailOwner(pin){
+  const p=pin?.manifest?.inheritance
+  if(p?.schema!=='orientation-05'||p.kind!=='collection'||p.ref!==pin.ref||
+    !p.sourceDigest||!pin.digest||!pin.ref||!p.pickups?.length)return
+  return {ref:pin.ref,revision:pin.digest,source:p.sourceDigest,
+    slots:p.pickups.map(({item,at,radius})=>[item,...at,radius])}
+}

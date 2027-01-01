@@ -65,26 +65,12 @@ export function residentScene(blocks,camera,background,assist,cache=[]){
   return {faces,bg,viewBox:{width:1200,height:620},cameras:[{name:'resident',worldFraming:camera}],walk:false}
 }
 
-// Offline and SVG backend for the same Z-up camera and pre-shaded 3.3 faces.
-export function perspective({faces,cameras,bg,sampleSurface,deferred,visibilityOnly,viewBox:{width:w,height:h}},repair){
-  const {cameraPosition:eye,lookAt,horizontalFov}=cameras[0].worldFraming
+// Share the exact projection and clipping arithmetic with CPU damage bounds.
+// The GPU has its own precision guard and keeps the conservative replay.
+export function projectedPolygon(camera,w,h){
+  const {cameraPosition:eye,lookAt,horizontalFov}=camera
   const [a,b,c]=lookAt.map((v,i)=>v-eye[i]),d=Math.hypot(a,b)
   const focal=w/2/Math.tan(horizontalFov*rad/2)
-  // Clear depth and replay ALL occluders at damaged samples. A moved
-  // foreground object can uncover surfaces which were hidden last frame.
-  const depth=new Float32Array(w*h),rgb=visibilityOnly?null:repair?repair.rgb.slice():new Uint8Array(h*(3*w+1))
-  // Preserve the original float depth test and the winning double precision
-  // inverse depth. Reconstruct only the frontmost surface at each pixel.
-  const owners=deferred?new Uint16Array(w*h):null
-  const exact=deferred?new Float64Array(w*h):null
-  let ordinal=0
-  const mask=repair?.mask,probe=repair?.probe
-  function put(i,color){
-    const k=3*i+1+Math.floor(i/w)
-    rgb[k]=color>>16;rgb[k+1]=color>>8;rgb[k+2]=color
-  }
-  const sky=parseInt(bg.slice(1),16)
-  if(rgb)for(let i=0;i<w*h;i++)if(!mask||mask[i])put(i,sky)
   function local(point){
     const [x,y,z]=point.map((v,i)=>v-eye[i])
     return [(b*x-a*y)/d,d*z-c*(a*x+b*y)/d,a*x+b*y+c*z]
@@ -103,6 +89,31 @@ export function perspective({faces,cameras,bg,sampleSurface,deferred,visibilityO
     }
     return out
   }
+  return corners=>clip(clip(corners.map(local),.1,1),8000,-1)
+      .map(([x,y,z])=>[w/2+focal*x/z,h/2-focal*y/z,1/z])
+}
+
+// Offline and SVG backend for the same Z-up camera and pre-shaded 3.3 faces.
+export function perspective({faces,cameras,bg,sampleSurface,deferred,visibilityOnly,viewBox:{width:w,height:h}},repair){
+  const {cameraPosition:eye,lookAt,horizontalFov}=cameras[0].worldFraming
+  const [a,b,c]=lookAt.map((v,i)=>v-eye[i]),d=Math.hypot(a,b)
+  const focal=w/2/Math.tan(horizontalFov*rad/2)
+  const project=projectedPolygon(cameras[0].worldFraming,w,h)
+  // Clear depth and replay ALL occluders at damaged samples. A moved
+  // foreground object can uncover surfaces which were hidden last frame.
+  const depth=new Float32Array(w*h),rgb=visibilityOnly?null:repair?repair.rgb.slice():new Uint8Array(h*(3*w+1))
+  // Preserve the original float depth test and the winning double precision
+  // inverse depth. Reconstruct only the frontmost surface at each pixel.
+  const owners=deferred?new Uint16Array(w*h):null
+  const exact=deferred?new Float64Array(w*h):null
+  let ordinal=0
+  const mask=repair?.mask,probe=repair?.probe
+  function put(i,color){
+    const k=3*i+1+Math.floor(i/w)
+    rgb[k]=color>>16;rgb[k+1]=color>>8;rgb[k+2]=color
+  }
+  const sky=parseInt(bg.slice(1),16)
+  if(rgb)for(let i=0;i<w*h;i++)if(!mask||mask[i])put(i,sky)
   function resolveSample(k,i,j,inv,face,color){
     // Invert projection at the winning pixel centre, including clipped faces.
     const right=(i+.5-w/2)/focal,up=(h/2-j-.5)/focal,along=1-c*up/d
@@ -132,8 +143,7 @@ export function perspective({faces,cameras,bg,sampleSurface,deferred,visibilityO
   }
   for(const face of faces){
     ordinal++
-    const polygon=clip(clip(face.corners.map(local),.1,1),8000,-1)
-      .map(([x,y,z])=>[w/2+focal*x/z,h/2-focal*y/z,1/z])
+    const polygon=project(face.corners)
     for(let i=2;i<polygon.length;i++)triangle(polygon[0],polygon[i-1],polygon[i],parseInt(face.fill.slice(1),16),face)
   }
   if(owners){

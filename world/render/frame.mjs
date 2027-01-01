@@ -1,4 +1,4 @@
-import {addPickups} from './pickups.mjs'
+import {addPickups,trailBinding,validTrailPacket} from './pickups.mjs'
 import {reconstructPass} from './ember.mjs'
 import {meritField,adaptiveGas} from './merit.mjs'
 import {observations} from './observation.mjs'
@@ -44,7 +44,9 @@ function reporter(gems=[]){
       frame.ran=keys.length?['view','frame']:[]
       frame.illumination={...stats,reused:stats.tested+stats.reused,tested:0,lightSolves:0}
     }else{
-      const {packet,ran,evaluated}=project({...view,region})
+      const trail=trailBinding(region,recipe)
+      const {packet,ran,evaluated}=project({...view,region,floorKey:trail?.floor})
+      if(trail)packet.trail=trail
       Object.assign(frame,{packet,ran})
       light(frame)
       reconstructPass(packet,environmentCache)
@@ -202,7 +204,7 @@ export function retainedCPU(){
     const stale=prior&&(workCode!==materials.work?.code||!identical(field,materials.field)||!identical(rill,water))
     const switched=prior&&(fused!==lastFused||sparse!==lastSparse)
     const change=changes(prior,frame,stale?'materials':switched?'quality':reset)
-    const cold=!prior||stale||change.reason==='scope'
+    const cold=!prior||stale||change.reason==='scope'||change.reason==='ownership'
     const area=packet.viewBox.width*packet.viewBox.height
     if(adaptive)gas=adaptiveGas(materials.work,change,cold,previousMerit,area,packet.cameras[0].worldFraming)
     const map=coverage?new Uint8Array(area):undefined
@@ -434,6 +436,11 @@ export function inspectPixel(frame,x,y,{field,rill,work}){
   const result={region:frame.region,tick:frame.tick,x,y,rgb:parseInt(packet.bg.slice(1),16),part:null}
   perspective({...scene,visibilityOnly:true,sampleSurface(face,a,b,c,footprint,color,pixel){
     const slot=packet.slots?.find(s=>s.key===face.part)
+    const owner=packet.trail
+    if(owner&&slot&&validTrailPacket(packet)&&(slot.key===owner.floor||slot.pickup)){
+      result.owner={region:frame.region,ref:owner.ref,revision:owner.revision,source:owner.source,
+        role:slot.pickup?'pickup':'floor',id:slot.key}
+    }
     const [o,right,,up]=face.corners
     const u=axis(o,right)(a,b,c),v=axis(o,up)(a,b,c)
     const casters=(face.shadows??[]).filter(s=>occluded([s],u,v)).map(s=>s.caster)

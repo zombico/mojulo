@@ -1,8 +1,21 @@
+import {projectedPolygon} from '../eyes.mjs'
+import {trailContinuity} from './pickups.mjs'
 // Exact for the present opaque, locally shaded quads. A future pass with
 // remote dependencies must invalidate until it has a complete dependency set.
 const same=(x,y)=>JSON.stringify(x)===JSON.stringify(y)
 export function bounds(packet,face,gpu=false){
   const {width:w,height:h}=packet.viewBox
+  if(!gpu){
+    const poly=projectedPolygon(packet.cameras[0].worldFraming,w,h)(face.corners)
+    if(poly.length<3)return [0,0,0,0]
+    let l=w,t=h,r=0,bottom=0
+    for(const [u,v] of poly){
+      if(!Number.isFinite(u)||!Number.isFinite(v))return null
+      l=Math.min(l,Math.floor(u)-1);t=Math.min(t,Math.floor(v)-1)
+      r=Math.max(r,Math.ceil(u)+1);bottom=Math.max(bottom,Math.ceil(v)+1)
+    }
+    return [Math.max(0,l),Math.max(0,t),Math.min(w,r),Math.min(h,bottom)]
+  }
   const {cameraPosition:eye,lookAt,horizontalFov}=packet.cameras[0].worldFraming
   const [a,b,c]=lookAt.map((v,i)=>v-eye[i]),d=Math.hypot(a,b)
   const f=w/2/Math.tan(horizontalFov*Math.PI/360)
@@ -11,12 +24,10 @@ export function bounds(packet,face,gpu=false){
     const [x,y,z]=p.map((v,i)=>v-eye[i]),depth=x*a+y*b+z*c
     if(depth<=.1)return null
     const u=w/2+f*(b*x-a*y)/d/depth,v=h/2-f*(d*z-c*(a*x+b*y)/d)/depth
-    if(gpu){
-      // Leave room inside the one-pixel guard for f32 camera and vertex
-      // rounding. Extreme scales or grazing depth require full replay.
-      const error=2e-6*Math.max(1,...eye.map(Math.abs),...p.map(Math.abs))
-      if(depth<=.1+error||error*(f+Math.abs(u-w/2)+Math.abs(v-h/2))/depth>.5)return null
-    }
+    // Leave room inside the one-pixel guard for f32 camera and vertex
+    // rounding. Extreme scales or grazing depth require full replay.
+    const error=2e-6*Math.max(1,...eye.map(Math.abs),...p.map(Math.abs))
+    if(depth<=.1+error||error*(f+Math.abs(u-w/2)+Math.abs(v-h/2))/depth>.5)return null
     l=Math.min(l,Math.floor(u)-1);t=Math.min(t,Math.floor(v)-1)
     r=Math.max(r,Math.ceil(u)+1);bottom=Math.max(bottom,Math.ceil(v)+1)
   }
@@ -49,6 +60,8 @@ export function changes(previous,frame,invalid,envelope=false){
   if(previous.region!==frame.region||previous.scope!==frame.scope)return full('scope')
   if(!same(a.viewBox,b.viewBox)||!same(a.cameras,b.cameras))return full('camera')
   if(a.bg!==b.bg)return full('background')
+  if((a.trail||b.trail||a.slots?.[0]?.key?.startsWith('trail/')||b.slots?.[0]?.key?.startsWith('trail/'))&&
+    !trailContinuity(a,b))return full('ownership')
   const keys=p=>p.faces.map(f=>f.address)
   const left=keys(a),right=keys(b)
   if(!same(left,right)||right.some(x=>!x)||new Set(right).size!==right.length)

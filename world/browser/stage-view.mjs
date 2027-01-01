@@ -35,6 +35,7 @@ function bridge(){
   })
   canvas.addEventListener('pointerdown',event=>{
     if(!picking)return
+    const request=picking
     picking=false
     event.stopImmediatePropagation()
     event.preventDefault()
@@ -49,7 +50,7 @@ function bridge(){
     gl.readPixels(x,h-y-1,1,1,gl.RGBA,gl.UNSIGNED_BYTE,rgba)
     const lit=hit?.object.geometry.attributes.aLit
     const light=lit&&hit.face?[hit.face.a,hit.face.b,hit.face.c].map(i=>[lit.getX(i),lit.getY(i),lit.getZ(i)]):undefined
-    send({pixel:{x,y,light,material:hit?.object.userData.key,rgba:[...rgba],group:hit?.object.userData.g,face:hit?.faceIndex,point:hit?.point.toArray()}})
+    send({request,pixel:{x,y,light,material:hit?.object.userData.key,rgba:[...rgba],group:hit?.object.userData.g,face:hit?.faceIndex,point:hit?.point.toArray()}})
   },true)
   requestAnimationFrame(()=>send({ready:true}))
 }
@@ -83,6 +84,7 @@ export function locateStageHit(region,p,lights){
 }
 
 export function stageScreen(canvas){
+  let serial=0,pending
   let root,iframe,url,key,receive,readout,pick,move,cancel,selector,body
   function close(){
     if(!root)return
@@ -117,7 +119,8 @@ export function stageScreen(canvas){
       pick=document.createElement('button')
       pick.textContent='Inspect pixel'
       pick.onclick=()=>{
-        send({inspect:true})
+        pending=++serial
+        send({inspect:pending})
         readout.textContent='Click a surface to read its pixel and nearest named geometry.'
       }
       move=document.createElement('button')
@@ -144,13 +147,15 @@ export function stageScreen(canvas){
     move.hidden=choices.length<2
     move.textContent=choices.length>2?'Next light':'Move lamp'
     move.onclick=()=>onMove(scope,next)
+    pending=undefined
     delete root.dataset.pixel
+    delete root.dataset.work
     root.dataset.mode=light.mode
     const lights=choices.find(x=>x.id===scope)?.lights??[]
     const lamps=lights.map(l=>l.at.join(', ')).join(' / ')
     const title=region+' · '+record.ref+' · '+scope.slice(7,19)+' · Lamp ('+lamps+')'
     readout.textContent=title+' · '+light.mode
-    if(!fresh&&light.mode==='preserve')return
+
     if(receive)window.removeEventListener('message',receive)
     await new Promise((resolve,reject)=>{
       const timer=setTimeout(()=>{close();reject(Error('Stage did not start. Check WebGL 2 support.'))},90000)
@@ -183,16 +188,27 @@ export function stageScreen(canvas){
           resolve()
         }
         const p=data.stage.pixel
-        if(!p)return
+        if(!p||!pending||data.stage.request!==pending)return
+        pending=undefined
         const hit=packet.groups.includes(p.group)?p.group+' · face '+p.face+' · ('+p.point.map(v=>v.toFixed(3)).join(', ')+')':'No named surface'
         p.cca=locateStageHit(region,p,lights)
         const prop=packet.props?.find(v=>'stage:prop:'+v.id===p.group)
-        if(prop&&p.cca&&packet.groups.includes(p.group))p.cca.prop={...prop,ref:record.ref,recipe:scope}
+        if(prop&&p.cca&&packet.groups.includes(p.group)){
+          const form=packet.forms.find(f=>f.id===prop.id)
+          if(!form||form.group!==p.group||record.recipe!==scope||record.at!==region||
+            !p.point.every((v,i)=>v>=form.min[i]-.001&&v<=form.max[i]+.001))return
+          p.cca.prop={...prop,ref:record.ref,recipe:scope}
+          p.owner={key:[region,record.ref,prop.id],revision:scope,turn:record.tick,
+            form,resource:matter?.sha??stage.sha,layer:matter?.index??0,
+            mode:light.mode,jobs:light.jobs}
+        }
         root.dataset.pixel=JSON.stringify(p)
         readout.textContent=title+' · Pixel '+p.x+', '+p.y+' · RGBA '+p.rgba.join(' ')+' · '+hit+(p.cca?.prop?' · '+prop.kind+' / '+prop.finish:'')+(p.cca?' · CCA '+p.cca.cell.join(', '):'')
+        if(p.owner)readout.textContent+=' · '+p.owner.key.join(' / ')+' · '+p.owner.jobs.join(' → ')
       }
       window.addEventListener('message',receive)
       if(fresh)iframe.src=url
+      else if(light.mode==='preserve'){cancel();resolve()}
       else if(relight)send({layer:matter.index})
       else if(animate){animate=false;send({motion:{...packet.sample,lights}})}
       else send({camera:packet.camera})

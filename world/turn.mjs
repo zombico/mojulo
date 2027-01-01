@@ -1,3 +1,4 @@
+import {trailOwner} from './participation.mjs'
 import {authorCharacter,practiceCrossing} from './character.mjs'
 import {harbourParts} from './shrine.mjs'
 import {validateLoad,handleSupply,interact,placedBlocks,spatialView,traverse,validateMotion,checkFooting} from './spatial.mjs'
@@ -97,10 +98,16 @@ function view(s,bridge,river,local){
     }
   }
   if(pin)context.recipe={ref:pin.ref,kind:pin.kind,digest:pin.digest}
+  if(pin?.kind==='stage'&&Array.isArray(pin.manifest.props)&&pin.manifest.props.length)
+    context.recipe.props=pin.manifest.props.map(({id,kind,room,finish='kit'})=>({id,kind,room,finish}))
   if(context.kind==='place'){
     local={}
     if(pin?.kind==='greybox'){
       context.recipe.blocks=placedBlocks(s,at)
+      if(at==='Trail'&&context.collection){
+        const owner=trailOwner(pin)
+        if(owner)context.recipe.trail=owner
+      }
       if(s.definition.environments?.[at])context.recipe.environment=structuredClone(s.definition.environments[at])
       if(context.recipe.environment?.weather)context.recipe.environment.history=surfaceHistory(s,at)
       const env=context.recipe.environment

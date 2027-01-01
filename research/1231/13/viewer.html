@@ -1,0 +1,103 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>13 · The Constitution of Manifestation</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#10191b;color:#f1eee5;font:16px/1.46 system-ui,sans-serif}
+main{max-width:1240px;margin:auto;padding:28px clamp(15px,4vw,50px) 56px}
+header,nav,.bar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+header,small,dt,summary{font:600 12px/1.5 ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:#99d6c3}
+header{border-bottom:1px solid #425151;padding-bottom:14px}header span{color:#d4c5a1}
+h1,h2{font-family:Georgia,serif;font-weight:400;line-height:1.08;letter-spacing:-.033em;margin:24px 0 12px}
+h1{font-size:clamp(34px,4.9vw,64px)}h2{font-size:clamp(27px,3vw,40px);margin:10px 0}
+p{margin:0 0 16px;color:#c4ceca}b{color:#ffd294}button{color:#d5dfda;background:transparent;padding:9px 14px;border:1px solid #536564;border-radius:5px;font:inherit;font-size:14px;cursor:pointer}
+button:hover,button:focus-visible{border-color:#ffd294}button[aria-pressed=true]{color:#132829;background:#abe1cd;border-color:#abe1cd}
+nav{justify-content:start;margin:20px 0 14px}section{display:grid;grid-template-columns:minmax(0,2.25fr) minmax(268px,1fr);align-items:start;gap:22px}
+figure{margin:0}.scene{position:relative;background:#0f1925;overflow:hidden;border-radius:6px}
+img{width:100%;display:block}i{position:absolute;width:22px;height:22px;box-shadow:0 0 0 1px #182422,0 0 0 4px #0817176b;border:2px solid #ffe5ad;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none}
+.bar{justify-content:flex-start;margin:12px 0}.note{font-size:14px;color:#acbebb}aside{border-top:2px solid #e2bd82;padding-top:14px}
+dl{margin:0}dd{margin:2px 0 10px;padding-bottom:9px;border-bottom:1px solid #334343;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+details{margin-top:20px;padding:14px 0;border-top:1px solid #435455}summary{cursor:pointer}pre{white-space:pre-wrap;overflow-wrap:anywhere;color:#c0d4cf;font-size:13px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}td,th{padding:9px 8px;text-align:right;border-bottom:1px solid #334343}td:first-child,th:first-child{text-align:left;padding-left:0}th{color:#afc5be;font-size:13px}tr.live{color:#ffd294}footer{margin-top:26px}
+@media(max-width:760px){section{grid-template-columns:1fr;gap:10px}th,td{padding:8px 3px;font-size:12px}button{padding:8px 10px}main{padding-top:16px}header{font-size:10px}h1{margin-top:18px}}
+</style>
+<main>
+<header>MOJULO 4.0　/　VIRTUAL PCB <span>1231　·　13 / 20</span></header>
+<h1>The Constitution of Manifestation</h1>
+<p>What should survive an edit? Follow one bench through a change of light, then move a gem under Bay’s feet.</p>
+<nav id="tabs"></nav>
+<section>
+<figure>
+<div class="scene"><img id="shot" alt=""><i id="pin" hidden></i></div>
+<div class="bar" id="switches"></div><div class="bar" id="modes"></div>
+<p class="note" id="caption"></p>
+</figure>
+<aside aria-live="polite"><small id="kicker"></small><h2 id="title"></h2><p id="story"></p><dl id="facts"></dl></aside>
+</section>
+<div id="comparison"></div>
+<details><summary>Inspect this observation</summary><pre id="raw"></pre></details>
+<footer class="note">Recorded offline in Mojulo. The workshop used Chromium with software WebGL. The trail used Node 24. No model ran in either player. The ring is a guide drawn over the saved image.</footer>
+</main>
+<script>
+const {data,index,png}=/*observations*/
+const $=id=>document.getElementById(id),fmt=n=>n.toLocaleString('en-US')
+const b=data.bench,rows=data.rows
+let tab=0,step=2,view=1,side=1
+function buttons(id,labels,active,choose){
+  $(id).replaceChildren(...labels.map((label,i)=>{
+    const el=document.createElement('button')
+    el.textContent=label
+    el.setAttribute('aria-pressed',i===active)
+    el.onclick=()=>{choose(i);draw();$(id).children[i].focus({preventScroll:true})}
+    return el
+  }))
+}
+function show(name,alt,hit,height,heading,story,facts,raw,caption){
+  $('shot').src='data:image/png;base64,'+png[index[name]]
+  $('shot').alt=alt
+  $('pin').hidden=!hit
+  if(hit){$('pin').style.left=(hit.x+.5)/8.4+'%';$('pin').style.top=(hit.y+.5)*100/height+'%'}
+  $('title').textContent=heading
+  $('story').textContent=story
+  $('caption').textContent=caption
+  $('facts').replaceChildren(...facts.flatMap(([key,value])=>['dt','dd'].map((tag,i)=>{
+    const el=document.createElement(tag);el.textContent=i?value:key;return el
+  })))
+  $('raw').textContent=JSON.stringify(raw,null,2)
+}
+const views=['Forward','Look down','Inspection']
+function draw(){
+  buttons('tabs',['01　Workshop','02　Move the gem','03　Change its reach'],tab,i=>tab=i)
+  $('comparison').replaceChildren()
+  if(!tab){
+    const pic=['initial','moved','blue','reopened'][step],hit=[b.pixels.oak,...b.bench][step],o=hit.owner
+    $('kicker').textContent='Quay　/　Pixel 420, 329'
+    buttons('switches',['Start','One turn','Blue lamp','Reopened'],step,i=>step=i)
+    $('modes').replaceChildren()
+    show(pic,'The oak workbench and two residents in a stone workshop',hit,585,
+      ['Find the bench','The actors move','Same bench, new light','The colour survives'][step],
+      ['The ring marks one pixel on the bench. Its nearest named surface leads back to the saved workshop.',
+       'The actors moved. The marked point still belongs to the same triangle on the bench.',
+       'The blue lamp changed 488,896 pixels. The player kept 13 surface buffers and marked 51,624 bytes for upload. No actor pose bytes changed.',
+       'Reopening the blue save rebuilt the room. All 491,400 pixels matched the previous image.'][step],
+      [['Saved object',o.key.join(' / ')],['Visible surface','Face '+hit.face+' · CCA '+hit.cca.address],
+       ['Pixel colour','#'+hit.rgba.slice(0,3).map(n=>n.toString(16).padStart(2,'0')).join('').toUpperCase()],
+       ['Recipe revision',o.revision.slice(7,19)],['Prepared room',o.resource.slice(0,12)+' · layer '+o.layer],['Work performed',o.jobs.join(' → ')]],hit,
+       'Switch between One turn and Blue lamp. The lamp changes while the pose and camera stay fixed. The trace identifies the nearest named surface. Reflections and transparent layers can have other causes.')
+    return
+  }
+  const list=rows.slice((tab-1)*3,tab*3),r=list[view]
+  $('kicker').textContent='Trail　/　Turn 14　·　10 gas'
+  buttons('switches',views,view,i=>view=i)
+  buttons('modes',['Before','After','Redraw map'],side,i=>side=i)
+  const key=r.edit+'-'+r.name+'-'+['before','after','mask'][side]
+  show(key,views[view]+' view of Gem Trail',side===1&&r.hit,434,
+    tab===2?'A rule can change quietly':['Below the camera','The gem fills the view','Only two small areas'][view],
+    tab===2?'Increasing the collection radius changes which landings earn the gem. The marker stays exactly the same size.':
+    ['The gem moved under Bay. Clipping the geometry before counting its footprint let the CPU keep the entire picture.',
+    'Looking down reveals the moved gem. The renderer repairs its new footprint and the area it left behind.',
+    'The creator sees both endpoints from a distance. A stable floor lets the renderer skip 99.44% of the display.'][view],
+    [['Changed RGB pixels',fmt(r.changed)],['Prior redraw',fmt(r.original)],['Current CPU redraw',fmt(r.redraw)],['WebGPU plan only',fmt(r.gpuPlan)+' · '+r.gpuReason],['Main-thread CPU median',r.legacyMs+' → '+r.heldMs+' ms']],r,
+    side===2?'Gold shows changed pixels. Teal shows extra pixels inside the CPU repair bounds. Dark pixels were reused.':'Each image is 840 × 434. The cameras match within each edit. The inspection camera fits the endpoints of that edit.')
+  $('comparison').innerHTML='<table><thead><tr><th>View</th><th>RGB changed</th><th>CPU redraw</th><th>Old ms</th><th>New ms</th></tr></thead><tbody>'+list.map((v,i)=>'<tr class="'+(i===view?'live':'')+'"><td>'+views[i]+'</td><td>'+fmt(v.changed)+'</td><td>'+fmt(v.redraw)+'</td><td>'+v.legacyMs+'</td><td>'+v.heldMs+'</td></tr>').join('')+'</tbody></table><p class="note">Median main-thread CPU time for 12 draws per path. Both used the same retained renderer. The old path used revision-based floor names. These measurements exclude scene preparation and presentation. The WebGPU column measures scheduled area only.</p>'
+}
+draw()
+</script></html>
