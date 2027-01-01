@@ -1,6 +1,6 @@
 # 0101 × 10 · The Anatomy of Play
 
-[Consolidation plan](../../../docs/4.0/0101.md) · First checkpoint on choosing existing tools. The six game commissions remain open.
+[Consolidation plan](../../../docs/4.0/0101.md) · [Kurotani, one exchange](duel/README.md) · Study one commission at a time. Stop when the intended decision and the relevant failure are both understood.
 
 ## What belongs to a game
 

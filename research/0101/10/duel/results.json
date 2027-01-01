@@ -1,0 +1,660 @@
+{
+  "revision": "33bfcca60649096c29784ab57d3e294a92470556",
+  "card": "fable-of-artesia",
+  "guard": {
+    "move": 0.5,
+    "push": 1.5,
+    "stun": 0.2,
+    "parry": 0.1333,
+    "riposte": 0.6667
+  },
+  "turns": 24,
+  "hz": 60,
+  "frames": 6,
+  "trials": {
+    "objective": 9,
+    "start": 72,
+    "signal": 108,
+    "mistake": 9,
+    "repair": 477,
+    "transfer": 9
+  },
+  "comparisons": 963,
+  "objective": [
+    {
+      "duration": 0.7,
+      "controls": [
+        {
+          "opening": "rush",
+          "outcome": "ordinary",
+          "firstContact": [
+            12,
+            "hit"
+          ]
+        },
+        {
+          "opening": "idle",
+          "outcome": "defeat",
+          "firstContact": [
+            22,
+            "hurt"
+          ]
+        },
+        {
+          "opening": "hold",
+          "outcome": "timeout",
+          "firstContact": [
+            22,
+            "block"
+          ]
+        }
+      ]
+    },
+    {
+      "duration": 0.9,
+      "controls": [
+        {
+          "opening": "rush",
+          "outcome": "ordinary",
+          "firstContact": [
+            12,
+            "hit"
+          ]
+        },
+        {
+          "opening": "idle",
+          "outcome": "defeat",
+          "firstContact": [
+            29,
+            "hurt"
+          ]
+        },
+        {
+          "opening": "hold",
+          "outcome": "timeout",
+          "firstContact": [
+            29,
+            "block"
+          ]
+        }
+      ]
+    },
+    {
+      "duration": 1.1,
+      "controls": [
+        {
+          "opening": "rush",
+          "outcome": "ordinary",
+          "firstContact": [
+            12,
+            "hit"
+          ]
+        },
+        {
+          "opening": "idle",
+          "outcome": "defeat",
+          "firstContact": [
+            35,
+            "hurt"
+          ]
+        },
+        {
+          "opening": "hold",
+          "outcome": "timeout",
+          "firstContact": [
+            35,
+            "block"
+          ]
+        }
+      ]
+    }
+  ],
+  "start": {
+    "rows": [
+      {
+        "duration": 0.7,
+        "delays": [
+          2
+        ]
+      },
+      {
+        "duration": 0.9,
+        "delays": [
+          3
+        ]
+      },
+      {
+        "duration": 1.1,
+        "delays": [
+          4
+        ]
+      }
+    ],
+    "common": []
+  },
+  "commonThresholds": [
+    16,
+    17,
+    18,
+    19,
+    20,
+    21
+  ],
+  "chosen": {
+    "topple": false,
+    "stagger": 0.7,
+    "lead": 18,
+    "delay": 2
+  },
+  "mistake": [
+    {
+      "duration": 0.7,
+      "opening": "read",
+      "pass": true,
+      "outcome": "riposte",
+      "turn": 6,
+      "hp": 20
+    },
+    {
+      "duration": 0.7,
+      "opening": "early",
+      "pass": true,
+      "outcome": "riposte",
+      "turn": 13,
+      "hp": 20
+    },
+    {
+      "duration": 0.7,
+      "opening": "miss",
+      "pass": false,
+      "outcome": "defeat",
+      "turn": 11,
+      "hp": 0
+    },
+    {
+      "duration": 0.9,
+      "opening": "read",
+      "pass": true,
+      "outcome": "riposte",
+      "turn": 7,
+      "hp": 20
+    },
+    {
+      "duration": 0.9,
+      "opening": "early",
+      "pass": true,
+      "outcome": "riposte",
+      "turn": 17,
+      "hp": 20
+    },
+    {
+      "duration": 0.9,
+      "opening": "miss",
+      "pass": false,
+      "outcome": "defeat",
+      "turn": 15,
+      "hp": 0
+    },
+    {
+      "duration": 1.1,
+      "opening": "read",
+      "pass": true,
+      "outcome": "riposte",
+      "turn": 8,
+      "hp": 20
+    },
+    {
+      "duration": 1.1,
+      "opening": "early",
+      "pass": true,
+      "outcome": "riposte",
+      "turn": 20,
+      "hp": 20
+    },
+    {
+      "duration": 1.1,
+      "opening": "miss",
+      "pass": false,
+      "outcome": "defeat",
+      "turn": 18,
+      "hp": 0
+    }
+  ],
+  "repair": {
+    "tested": 52,
+    "valid": 14,
+    "best": {
+      "topple": false,
+      "stagger": 0.7
+    },
+    "bestByEdits": [
+      6,
+      6,
+      9
+    ],
+    "cases": [
+      {
+        "duration": 0.7,
+        "opening": "read",
+        "pass": true,
+        "outcome": "riposte",
+        "turn": 6,
+        "hp": 20
+      },
+      {
+        "duration": 0.7,
+        "opening": "early",
+        "pass": true,
+        "outcome": "riposte",
+        "turn": 13,
+        "hp": 20
+      },
+      {
+        "duration": 0.7,
+        "opening": "miss",
+        "pass": true,
+        "outcome": "riposte",
+        "turn": 13,
+        "hp": 10
+      },
+      {
+        "duration": 0.9,
+        "opening": "read",
+        "pass": true,
+        "outcome": "riposte",
+        "turn": 7,
+        "hp": 20
+      },
+      {
+        "duration": 0.9,
+        "opening": "early",
+        "pass": true,
+        "outcome": "riposte",
+        "turn": 17,
+        "hp": 20
+      },
+      {
+        "duration": 0.9,
+        "opening": "miss",
+        "pass": true,
+        "outcome": "riposte",
+        "turn": 17,
+        "hp": 10
+      },
+      {
+        "duration": 1.1,
+        "opening": "read",
+        "pass": true,
+        "outcome": "riposte",
+        "turn": 8,
+        "hp": 20
+      },
+      {
+        "duration": 1.1,
+        "opening": "early",
+        "pass": true,
+        "outcome": "riposte",
+        "turn": 20,
+        "hp": 20
+      },
+      {
+        "duration": 1.1,
+        "opening": "miss",
+        "pass": true,
+        "outcome": "riposte",
+        "turn": 20,
+        "hp": 10
+      }
+    ]
+  },
+  "transfer": [
+    {
+      "duration": 0.8,
+      "opening": "read",
+      "pass": true,
+      "outcome": "riposte",
+      "turn": 7,
+      "hp": 20
+    },
+    {
+      "duration": 0.8,
+      "opening": "early",
+      "pass": true,
+      "outcome": "riposte",
+      "turn": 15,
+      "hp": 20
+    },
+    {
+      "duration": 0.8,
+      "opening": "miss",
+      "pass": true,
+      "outcome": "riposte",
+      "turn": 15,
+      "hp": 10
+    },
+    {
+      "duration": 1,
+      "opening": "read",
+      "pass": true,
+      "outcome": "riposte",
+      "turn": 8,
+      "hp": 20
+    },
+    {
+      "duration": 1,
+      "opening": "early",
+      "pass": true,
+      "outcome": "riposte",
+      "turn": 18,
+      "hp": 20
+    },
+    {
+      "duration": 1,
+      "opening": "miss",
+      "pass": true,
+      "outcome": "riposte",
+      "turn": 18,
+      "hp": 10
+    },
+    {
+      "duration": 1.2,
+      "opening": "read",
+      "pass": true,
+      "outcome": "riposte",
+      "turn": 9,
+      "hp": 20
+    },
+    {
+      "duration": 1.2,
+      "opening": "early",
+      "pass": true,
+      "outcome": "riposte",
+      "turn": 21,
+      "hp": 20
+    },
+    {
+      "duration": 1.2,
+      "opening": "miss",
+      "pass": true,
+      "outcome": "riposte",
+      "turn": 21,
+      "hp": 10
+    }
+  ],
+  "sweep": [
+    {
+      "delay": 1,
+      "opening": "read",
+      "pass": 9,
+      "of": 31
+    },
+    {
+      "delay": 1,
+      "opening": "early",
+      "pass": 9,
+      "of": 31
+    },
+    {
+      "delay": 1,
+      "opening": "miss",
+      "pass": 13,
+      "of": 31
+    },
+    {
+      "delay": 2,
+      "opening": "read",
+      "pass": 31,
+      "of": 31
+    },
+    {
+      "delay": 2,
+      "opening": "early",
+      "pass": 31,
+      "of": 31
+    },
+    {
+      "delay": 2,
+      "opening": "miss",
+      "pass": 31,
+      "of": 31
+    },
+    {
+      "delay": 3,
+      "opening": "read",
+      "pass": 2,
+      "of": 31
+    },
+    {
+      "delay": 3,
+      "opening": "early",
+      "pass": 4,
+      "of": 31
+    },
+    {
+      "delay": 3,
+      "opening": "miss",
+      "pass": 4,
+      "of": 31
+    }
+  ],
+  "blind": {
+    "tried": 128,
+    "best": 4,
+    "strategy": "...G.GG",
+    "successes": [
+      0.7,
+      1,
+      1.1,
+      1.2
+    ]
+  },
+  "feedback": {
+    "off": {
+      "runs": 9,
+      "operations": 0
+    },
+    "moment.sparks": {
+      "runs": 9,
+      "operations": 18
+    },
+    "look.ice": {
+      "runs": 9,
+      "operations": 45
+    }
+  },
+  "noSignal": {
+    "outcome": "defeat",
+    "turn": 13,
+    "frame": 75,
+    "keys": ".............",
+    "events": [
+      [
+        1,
+        "windup"
+      ],
+      [
+        26,
+        "hurt"
+      ],
+      [
+        50,
+        "windup"
+      ],
+      [
+        75,
+        "hurt"
+      ]
+    ],
+    "hp": [
+      0,
+      20
+    ],
+    "staggerEnded": 68
+  },
+  "defaults": {
+    "outcome": "defeat",
+    "turn": 13,
+    "frame": 75,
+    "keys": "............G",
+    "events": [
+      [
+        1,
+        "windup"
+      ],
+      [
+        12,
+        "signal"
+      ],
+      [
+        26,
+        "hurt"
+      ],
+      [
+        50,
+        "windup"
+      ],
+      [
+        60,
+        "signal"
+      ],
+      [
+        75,
+        "hurt"
+      ]
+    ],
+    "hp": [
+      0,
+      20
+    ],
+    "staggerEnded": null
+  },
+  "examples": {
+    "read": {
+      "outcome": "riposte",
+      "turn": 7,
+      "frame": 42,
+      "keys": "....GF.",
+      "events": [
+        [
+          1,
+          "windup"
+        ],
+        [
+          12,
+          "signal"
+        ],
+        [
+          25,
+          "guard"
+        ],
+        [
+          26,
+          "parry"
+        ],
+        [
+          42,
+          "hit"
+        ]
+      ],
+      "hp": [
+        20,
+        18
+      ],
+      "staggerEnded": null
+    },
+    "early": {
+      "outcome": "riposte",
+      "turn": 15,
+      "frame": 90,
+      "keys": "GGGGG.......GF.",
+      "events": [
+        [
+          1,
+          "windup"
+        ],
+        [
+          1,
+          "guard"
+        ],
+        [
+          12,
+          "signal"
+        ],
+        [
+          26,
+          "block"
+        ],
+        [
+          50,
+          "windup"
+        ],
+        [
+          60,
+          "signal"
+        ],
+        [
+          73,
+          "guard"
+        ],
+        [
+          75,
+          "parry"
+        ],
+        [
+          90,
+          "hit"
+        ]
+      ],
+      "hp": [
+        20,
+        18
+      ],
+      "staggerEnded": null
+    },
+    "miss": {
+      "outcome": "riposte",
+      "turn": 15,
+      "frame": 90,
+      "keys": "............GF.",
+      "events": [
+        [
+          1,
+          "windup"
+        ],
+        [
+          12,
+          "signal"
+        ],
+        [
+          26,
+          "hurt"
+        ],
+        [
+          50,
+          "windup"
+        ],
+        [
+          60,
+          "signal"
+        ],
+        [
+          73,
+          "guard"
+        ],
+        [
+          75,
+          "parry"
+        ],
+        [
+          90,
+          "hit"
+        ]
+      ],
+      "hp": [
+        10,
+        18
+      ],
+      "staggerEnded": 68
+    }
+  }
+}

@@ -1,0 +1,6 @@
+objective
+start
+signal
+mistake
+repair
+transfer
