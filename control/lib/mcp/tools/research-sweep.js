@@ -354,6 +354,10 @@ export async function runExperimentSweepHandler(input, _ctx) {
   }
   if (input.play !== undefined) {
     if (Object.keys(input).length !== 1) throw Error('Pass play alone.');
+    if (input.play?.tabletop !== undefined) {
+      const { rehearseTabletop } = await import('../../graph/tabletop/tabletop-rehearsal.js');
+      return rehearseTabletop(input.play);
+    }
     const { rehearseChoices } = await import('../../world/choices.js');
     return rehearseChoices(input.play);
   }

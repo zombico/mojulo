@@ -910,7 +910,7 @@ export async function forwardContextHandler(input, _ctx) {
     };
     const decision = input.intent === undefined ? null : discernIntent(input.intent);
     let cube;
-    if (decision?.rehearse && lookup('run_experiment_sweep')?.schema?.properties?.play) {
+    if (decision?.rehearse && decision.mode === 'guide' && lookup('run_experiment_sweep')?.schema?.properties?.play) {
       const { cubeOrientation } = await import('../virtual-cube.js');
       cube = cubeOrientation(input.intent);
     }

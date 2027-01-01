@@ -18,9 +18,12 @@ import { fieldDuel } from './fixtures/field-duel.js';
 describe('a table\'s ui: read and taught', () => {
   it('names what a ui may say, and refuses a look that does not exist with the looks that do', () => {
     expect(readTableUi({})).toEqual([]);
+    for (const howToPlay of ['', '   ', 42, 'x'.repeat(481)]) expect(readTableUi({ howToPlay })[0]).toContain('howToPlay');
+    expect(tableUiConfig({ howToPlay: 'Take one port.' }).howToPlay).toBe('Take one port.');
+    expect(tableUiConfig({})).not.toHaveProperty('howToPlay');
     expect(readTableUi({ theme: 'table-felt' })).toEqual([]);
     expect(readTableUi({ theme: 'tactician', languages: { ja: { menu: 'メニュー' } }, language: 'ja' })).toEqual([]);
-    expect(readTableUi({ colour: 'red' })[0]).toMatch(/not part of a table's ui \(theme, languages, language\)/);
+    expect(readTableUi({ colour: 'red' })[0]).toMatch(/not part of a table's ui \(theme, languages, language, howToPlay\)/);
     expect(readTableUi({ theme: 'velvet' })[0]).toMatch(/theme:/);
     expect(() => resolveTabletop({ kind: 'tabletop', game: 'chess', ui: { skin: 1 } })).toThrow(/ui\.skin: not part of a table's ui/);
   });

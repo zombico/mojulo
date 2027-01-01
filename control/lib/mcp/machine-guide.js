@@ -123,6 +123,21 @@ export function guideForIntent({ path, mode, withEffects = false, rehearse = fal
   if (!path) return 'PCB · clarify\nNo single supported outcome is clear. Ask which result matters if unclear (an answer from existing information, a new calculation, a view, or a view based on a new result). No changes. Use path "pcb" for alternatives.';
   const heading = 'PCB · ' + path + ' · ' + mode + '\nGuidance only. Preserve all stated constraints.';
   let tools, guide;
+  if (path === 'game' && mode === 'tabletop') {
+    const required = ['get_game_vocab', 'create_game'];
+    if (required.some(name => !lookup(name)) || !lookup('create_game').schema?.properties?.tabletop)
+      return 'PCB · unavailable\nTabletop creation unavailable here. No changes.';
+    const lines = [heading, ...ports(required, lookup),
+      'Virtual Cosmos Cube · Read get_game_vocab({"id":"tabletop"}) for the supported systems. Choose your own implementation. Keep the creator’s constraints.',
+      'Name what a player can see and do on a turn, what an opponent can deny and how play ends. Which familiar rule makes that legible?'];
+    if (rehearse && lookup('run_experiment_sweep')?.schema?.properties?.play)
+      lines.push(...ports(['run_experiment_sweep'], lookup),
+        'Before saving, try run_experiment_sweep({play:{tabletop:{game,seed:1},trials:[[],[0,"auto"],[1,"auto"]]}}). Write game as an object. Each array starts anew. Use 0-based indices into the current legal list or "auto" for one bounded computer choice. Limit 12 lines of 24 actions each, no clock. Designer logs can reveal hidden choices.',
+        'Compare two moves from one position. Check a legal reply, a blocked plan and a finish. Null outcome is unfinished. Automated replies test rules, not difficulty.');
+    lines.push('For a playable page use create_game({title,tabletop:{game,seed:1}}) with the tested rules. Keep the returned ref.');
+    if (lookup('export_game')) lines.push(...ports(['export_game'], lookup), 'export_game({ref}) writes the playable HTML and recipe. Check the page separately.');
+    return lines.join('\n');
+  }
   if (path === 'game' && mode === 'guide' && rehearse && cube && lookup('run_experiment_sweep')?.schema?.properties?.play) {
     const lines = [heading, ...ports(['run_experiment_sweep'], lookup), cube];
     if (lookup('get_catalyst')) lines.push(...ports(['get_catalyst'], lookup), 'For deeper design use get_catalyst({"id":"shape-game","stage":"start"}).');

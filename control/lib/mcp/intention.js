@@ -4,6 +4,7 @@
 // prohibition or a read-only request must never open a build workflow.
 const jigsaw = /\bjigsaw[ -](?:knights?|sand)\b/;
 const vfx = /\b(?:vfx|visual effects?)\b/;
+const tabletop = /\b(?:board[ -]?games?|tabletop games?|hex board|worker placement|tile placement|card drafting|deck[ -]building game|turn[ -]based strategy game|abstract strategy game)\b/;
 const subjects = {
   simulation: /\b(?:simulat(?:e|ion|ions)|concept worlds?|numerical (?:models?|modelling|modeling)|discrete[- ]time models?|model\b.*\b(?:steps|time steps|turns|over time))\b/,
   bind: /\b(?:bind|rebind|sync|adopt|propagate|refresh)\b.*\b(?:recipe|design|source|save|world)\b/,
@@ -72,6 +73,7 @@ export function discernIntent(brief) {
     if (!verb) continue;
     const read = observe.test(verb);
     let hits = Object.keys(subjects).filter(k => subjects[k].test(s));
+    if (tabletop.test(s) && !hits.includes('game')) hits.push('game');
     if (jigsaw.test(s) && !hits.includes('character')) hits.push('character');
     if (vfx.test(s) && !hits.length) hits.push('game');
     // Binding relates two domains. A saved game is an existing world.
@@ -88,9 +90,13 @@ export function discernIntent(brief) {
   const supplied = /\b(?:supplied|attached|provided|exported)\b.{0,40}\b(?:recipe|source|file|export)\b/.test(positive);
   if (readOnly) return { path, mode: 'inspect' };
   if (path === 'character' && jigsaw.test(positive)) return { path, mode: 'jigsaw' };
+  const rehearsalAllowed = !/\b(?:no|without|avoid|never|do not|don't) (?:a |any |the )?(?:rehearsal|simulation|simulate|rehearse|trials?)\b/.test(text);
+  if (path === 'game' && !edit && tabletop.test(positive.replace(/\b(?:no|not)\b[^.!?;]*/g, '')) &&
+      !/\b(?:real[ -]time strategy|tabletop (?:rpg|role.playing)|game book|board game level)\b/.test(positive))
+    return { path, mode: 'tabletop', rehearse: rehearsalAllowed };
   if (path === 'game' && !edit && subjects.game.test(positive) &&
       /\b(?:player|play|choices?|mechanics?|rules?|duels?|gameplay|combat|win condition|prototype|conceptual)\b/.test(positive) &&
-      !/\b(?:no|without|avoid|never|do not|don't) (?:a |any |the )?(?:rehearsal|simulation|simulate|rehearse|trials?)\b/.test(text))
+      rehearsalAllowed)
     return { path, mode: 'guide', rehearse: true, withEffects: vfx.test(positive) };
   if (path === 'game' && vfx.test(positive)) {
     // Keep a whole-game request intact when effects are a supporting detail.

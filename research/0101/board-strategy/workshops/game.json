@@ -1,0 +1,158 @@
+{
+  "title": "Frostwick Lantern Fair",
+  "tabletop": {
+    "game": {
+      "players": [
+        {
+          "id": "Pine",
+          "facing": "N",
+          "colour": "#248375"
+        },
+        {
+          "id": "Rowan",
+          "facing": "S",
+          "colour": "#cd483b"
+        }
+      ],
+      "pieces": {
+        "Maker": {
+          "shape": "meeple",
+          "rules": []
+        }
+      },
+      "round": {
+        "rounds": 3,
+        "first": "rotate",
+        "pools": {
+          "wax": 1,
+          "tin": 1
+        },
+        "workers": {
+          "kind": "Maker",
+          "n": 3
+        },
+        "spaces": {
+          "Apiary": {
+            "gives": [
+              {
+                "get": {
+                  "wax": 3
+                }
+              }
+            ]
+          },
+          "Foundry": {
+            "gives": [
+              {
+                "get": {
+                  "tin": 3
+                }
+              }
+            ]
+          },
+          "Market": {
+            "gives": [
+              {
+                "get": {
+                  "wax": 1,
+                  "tin": 1
+                }
+              }
+            ]
+          },
+          "Candles": {
+            "cost": {
+              "wax": 2
+            },
+            "gives": [
+              {
+                "points": 4
+              }
+            ]
+          },
+          "Stars": {
+            "cost": {
+              "tin": 2
+            },
+            "gives": [
+              {
+                "points": 4
+              }
+            ]
+          },
+          "Lantern": {
+            "cost": {
+              "wax": 2,
+              "tin": 2
+            },
+            "gives": [
+              {
+                "points": 9
+              }
+            ]
+          },
+          "Tin Swap": {
+            "cost": {
+              "wax": 1
+            },
+            "gives": [
+              {
+                "get": {
+                  "tin": 1
+                }
+              },
+              {
+                "points": 2
+              }
+            ]
+          },
+          "Wax Swap": {
+            "cost": {
+              "tin": 1
+            },
+            "gives": [
+              {
+                "get": {
+                  "wax": 1
+                }
+              },
+              {
+                "points": 2
+              }
+            ]
+          },
+          "First Bell": {
+            "gives": [
+              {
+                "points": 1
+              },
+              {
+                "first": true
+              }
+            ]
+          }
+        },
+        "phases": [
+          {
+            "id": "Dawn",
+            "who": "auto",
+            "steps": [
+              {
+                "ready": true
+              }
+            ]
+          },
+          {
+            "id": "Fair",
+            "who": "turns",
+            "move": "place"
+          }
+        ]
+      }
+    },
+    "seed": 1,
+    "ui": {
+      "howToPlay": "Choose an open stall for each of your three makers. Rowan can block a stall by using it first. Gather wax and tin, then spend them to score. A lantern costs two of each and earns nine points. Supplies carry over. Most points after three rounds wins."
+    }
+  }
+}

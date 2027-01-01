@@ -1,0 +1,105 @@
+{
+  "title": "Ember Pass",
+  "tabletop": {
+    "game": {
+      "board": {
+        "shape": "square",
+        "rows": 5,
+        "cols": 5,
+        "omit": [
+          "A3",
+          "E3"
+        ]
+      },
+      "players": [
+        {
+          "id": "Ember",
+          "facing": "N",
+          "colour": "#c04824"
+        },
+        {
+          "id": "Glacier",
+          "facing": "S",
+          "colour": "#2a587b"
+        }
+      ],
+      "pieces": {
+        "Beacon": {
+          "shape": "king",
+          "glyph": "B",
+          "royal": true,
+          "value": 100,
+          "rules": []
+        },
+        "Ram": {
+          "shape": "rook",
+          "glyph": "R",
+          "value": 5,
+          "rules": [
+            {
+              "vec": "N",
+              "range": 2
+            }
+          ]
+        },
+        "Scout": {
+          "shape": "pawn",
+          "glyph": "S",
+          "value": 3,
+          "rules": [
+            {
+              "vec": "N",
+              "to": "empty"
+            },
+            {
+              "vec": "NE"
+            }
+          ]
+        }
+      },
+      "setup": {
+        "Ember": {
+          "Beacon": [
+            "C1"
+          ],
+          "Ram": [
+            "B1",
+            "D1"
+          ],
+          "Scout": [
+            "C2",
+            "B3"
+          ]
+        },
+        "Glacier": {
+          "Beacon": [
+            "C5"
+          ],
+          "Ram": [
+            "D5",
+            "B5"
+          ],
+          "Scout": [
+            "C4",
+            "D3"
+          ]
+        }
+      },
+      "royal": true,
+      "noMoves": "lose",
+      "repetition": 3,
+      "quiet": {
+        "plies": 20,
+        "reset": []
+      },
+      "cap": 60
+    },
+    "seed": 1,
+    "level": "fair",
+    "view": "plan",
+    "human": "Ember",
+    "ui": {
+      "howToPlay": "Trap the enemy Beacon while protecting yours. The crown cannot move. Rams slide one or two squares straight. Scouts step one square in any direction and capture only diagonally. Select a piece, then a highlighted square. Win by attacking the Beacon with no legal reply. Stalemate draws."
+    }
+  }
+}

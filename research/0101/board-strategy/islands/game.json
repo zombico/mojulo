@@ -1,0 +1,93 @@
+{
+  "title": "Strait Lines · Flank to flip. Largest edge-linked fleet wins.",
+  "tabletop": {
+    "game": {
+      "board": {
+        "shape": "square",
+        "cols": 7,
+        "rows": 7,
+        "omit": [
+          "A4",
+          "A5",
+          "A6",
+          "A7",
+          "B4",
+          "B5",
+          "B6",
+          "B7",
+          "C6",
+          "C7",
+          "D1",
+          "D2",
+          "D6",
+          "D7",
+          "E1",
+          "E2",
+          "F1",
+          "F2",
+          "F3",
+          "F4",
+          "G1",
+          "G2",
+          "G3",
+          "G4"
+        ]
+      },
+      "players": [
+        {
+          "id": "Jade",
+          "facing": "N",
+          "colour": "#008f86"
+        },
+        {
+          "id": "Coral",
+          "facing": "S",
+          "colour": "#db4e32"
+        }
+      ],
+      "pieces": {
+        "Ferry": {
+          "rules": [],
+          "drop": {
+            "flip": true
+          },
+          "shape": "ship",
+          "glyph": "F"
+        }
+      },
+      "setup": {
+        "Jade": {
+          "Ferry": [
+            "B2",
+            "D5",
+            "E4",
+            "F6"
+          ]
+        },
+        "Coral": {
+          "Ferry": [
+            "C2",
+            "D3",
+            "C4",
+            "E6",
+            "D4"
+          ]
+        }
+      },
+      "end": {
+        "full": true,
+        "score": [
+          {
+            "largest": 1
+          }
+        ]
+      }
+    },
+    "seed": 1,
+    "view": "plan",
+    "level": "hard",
+    "ui": {
+      "howToPlay": "Place a Jade ferry on an empty island. Trap a straight line of Coral ferries between two of yours to flip them. Watch the two narrow links. After eight moves each, your largest fleet joined along edges scores one point per island. Biggest fleet wins."
+    }
+  }
+}
