@@ -135,7 +135,12 @@ export function projectConcept(input){
     const saved=load(db,id)
     if(op==='projection'){
       need(saved,'Unknown projection.')
-      return {id,...saved,observed:observation(saved.source),
+      // Let a successor review the edit contract while checking the source.
+      // The index is only needed when the caller lacks a source id.
+      const next=saved.targets.some(t=>t.mode==='linked')
+        ? {revise:guide.revise,commit:guide.commit}
+        : {inspect:'All targets are snapshots. There is no link to refresh.'}
+      return {id,...saved,guide:next,observed:observation(saved.source),
         targets:saved.targets.map(t=>({...t,status:status(t)}))}
     }
     if(commit)need(input.revision===(saved?.revision??0),'Stale source revision. Preview again.')

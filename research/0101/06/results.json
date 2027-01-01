@@ -1,0 +1,245 @@
+{
+  "east": {
+    "originalAuthor": {
+      "transport": "CLI",
+      "calls": [
+        "forward_context simulation",
+        "help create_sketch",
+        "help run_experiment_sweep",
+        "forward_context bind",
+        "create_sketch",
+        "create_sketch"
+      ],
+      "errors": [
+        {
+          "call": 6,
+          "message": "Invalid world manifest (kind 'greybox'): greybox: 'watchRule' is not a setting of the greybox kind (blocks, title, walk, figures, entities, camera, pilot)"
+        }
+      ],
+      "pages": []
+    },
+    "revisedAuthor": {
+      "transport": "CLI",
+      "calls": [
+        "projection index",
+        "create_sketch",
+        "create_sketch",
+        "previewProjection",
+        "applyProjection",
+        "projection by id"
+      ],
+      "errors": [],
+      "pages": []
+    },
+    "firstSuccessor": {
+      "transport": "packed MCP",
+      "calls": [
+        "projection by sketch",
+        "projection by id",
+        "projection index",
+        "projection index",
+        "previewProjection",
+        "applyProjection"
+      ],
+      "errors": [
+        {
+          "call": 3,
+          "message": "MCP closed before replying"
+        }
+      ],
+      "pages": []
+    },
+    "finalSuccessor": {
+      "transport": "packed MCP",
+      "calls": [
+        "projection by id",
+        "previewProjection",
+        "applyProjection",
+        "projection by id",
+        "export_model",
+        "export_model"
+      ],
+      "errors": [
+        {
+          "call": 4,
+          "message": "MCP closed before replying"
+        }
+      ],
+      "pages": [
+        {
+          "title": "Archive",
+          "html": "4f6f4d3923314de7bc9bb8279b91212eff08cfa2a74f61685f08326aa293d2c7",
+          "browser": "158.0.8127.0",
+          "signalSample": [
+            188,
+            41,
+            39
+          ],
+          "wireframeChanged": true,
+          "external": [],
+          "errors": [],
+          "rgb": "f27f2b4e1982d26d8df2cf265ec8462bca9fc8249c3d8c3bd0bd54bd8125325b"
+        },
+        {
+          "title": "Working",
+          "html": "72841495923848a01c399050da521306f696cf6c7ed6d23359aa4e2eced06e25",
+          "browser": "158.0.8127.0",
+          "signalSample": [
+            16,
+            66,
+            198
+          ],
+          "wireframeChanged": true,
+          "external": [],
+          "errors": [],
+          "rgb": "bb8377457f5d81d3d57fae08b6fcbacc8bbf49475d8292723f6c52a22ce8db27"
+        }
+      ]
+    }
+  },
+  "west": {
+    "originalAuthor": {
+      "transport": "packed MCP",
+      "calls": [
+        "forward_context simulation",
+        "forward_context bind",
+        "create_sketch",
+        "previewProjection",
+        "create_sketch",
+        "update_sketch"
+      ],
+      "errors": [
+        {
+          "call": 4,
+          "message": "Unexpected field for previewProjection"
+        }
+      ],
+      "pages": []
+    },
+    "revisedAuthor": {
+      "transport": "packed MCP",
+      "calls": [
+        "projection index",
+        "create_sketch",
+        "create_sketch",
+        "previewProjection",
+        "applyProjection",
+        "projection by id"
+      ],
+      "errors": [],
+      "pages": []
+    },
+    "firstSuccessor": {
+      "transport": "CLI",
+      "calls": [
+        "projection by sketch",
+        "projection by id",
+        "projection index",
+        "previewProjection",
+        "applyProjection",
+        "export_model"
+      ],
+      "errors": [],
+      "pages": [
+        {
+          "title": "Working",
+          "html": "72841495923848a01c399050da521306f696cf6c7ed6d23359aa4e2eced06e25",
+          "browser": "158.0.8127.0",
+          "signalSample": [
+            16,
+            66,
+            198
+          ],
+          "wireframeChanged": true,
+          "external": [],
+          "errors": [],
+          "rgb": "bb8377457f5d81d3d57fae08b6fcbacc8bbf49475d8292723f6c52a22ce8db27"
+        }
+      ]
+    },
+    "finalSuccessor": {
+      "transport": "CLI",
+      "calls": [
+        "projection by id",
+        "previewProjection",
+        "applyProjection",
+        "projection by id",
+        "export_model",
+        "export_model"
+      ],
+      "errors": [],
+      "pages": [
+        {
+          "title": "Archive",
+          "html": "4f6f4d3923314de7bc9bb8279b91212eff08cfa2a74f61685f08326aa293d2c7",
+          "browser": "158.0.8127.0",
+          "signalSample": [
+            188,
+            41,
+            39
+          ],
+          "wireframeChanged": true,
+          "external": [],
+          "errors": [],
+          "rgb": "f27f2b4e1982d26d8df2cf265ec8462bca9fc8249c3d8c3bd0bd54bd8125325b"
+        },
+        {
+          "title": "Working",
+          "html": "72841495923848a01c399050da521306f696cf6c7ed6d23359aa4e2eced06e25",
+          "browser": "158.0.8127.0",
+          "signalSample": [
+            16,
+            66,
+            198
+          ],
+          "wireframeChanged": true,
+          "external": [],
+          "errors": [],
+          "rgb": "bb8377457f5d81d3d57fae08b6fcbacc8bbf49475d8292723f6c52a22ce8db27"
+        }
+      ]
+    }
+  },
+  "recovery": {
+    "transport": "CLI",
+    "calls": [
+      "projection by sketch",
+      "projection index",
+      "previewProjection",
+      "applyProjection",
+      "export_model",
+      "export_model"
+    ],
+    "errors": [],
+    "pages": [
+      {
+        "title": "Working",
+        "html": "72841495923848a01c399050da521306f696cf6c7ed6d23359aa4e2eced06e25",
+        "browser": "158.0.8127.0",
+        "signalSample": [
+          16,
+          66,
+          198
+        ],
+        "wireframeChanged": true,
+        "external": [],
+        "errors": [],
+        "rgb": "bb8377457f5d81d3d57fae08b6fcbacc8bbf49475d8292723f6c52a22ce8db27"
+      },
+      {
+        "title": "Archive",
+        "html": "4f6f4d3923314de7bc9bb8279b91212eff08cfa2a74f61685f08326aa293d2c7",
+        "browser": "158.0.8127.0",
+        "signalSample": [
+          188,
+          41,
+          39
+        ],
+        "wireframeChanged": true,
+        "external": [],
+        "errors": [],
+        "rgb": "f27f2b4e1982d26d8df2cf265ec8462bca9fc8249c3d8c3bd0bd54bd8125325b"
+      }
+    ]
+  }
+}

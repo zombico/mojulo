@@ -78,6 +78,7 @@ Paths · ${manualPaths}
 
 **Choose what must be observable.**
 - Simulation · run_experiment_sweep({model}) returns states. See forward_context({path:"simulation"}).
+- Model-driven paint · prime_world({op:"projection"}) gives the contract for a fixed snapshot or refreshable link on a greybox. When continuing, pass id for the source, all targets and revision instructions. Use recipeRef to find an unknown id.
 - Scene · placed lamps and textured rooms use get_sketch_vocab({id:"stage"}). Precise painted blocks use "greybox" under a fixed sun. Broad landscapes use "geocube". Check brief.unread. Binding a recipe does not prove a resident can see it.
 - Visual loop · create_sketch with title and manifest → export_model({ref,format:"html",observe:true}) → inspect the image → update_sketch on the same ref → export and check again. Keep the source. Report missing captures. In packs use pack_diagram for sketches and pack_world for export_model.
 - Play · design_game → playable level → export_game. For a game book and visual reference use get_catalyst({id:"game-studio",stage:"reference"}). For a character use create_character. For a fitted adult portrait see path "character".
@@ -94,6 +95,7 @@ Paths · ${manualPaths}
 export const PLUGIN_PROFILE_INSTRUCTIONS = `${MACHINE_INTRO}
 The plugin's skills route matching requests. Without a start skill use \`forward_context()\`.
 Paths · ${manualPaths}
+Model-driven paint · prime_world({op:"projection"}) gives the snapshot and link contract.
 Play · prime_world({op:"list"}). Check runtime, inspect and use current clocks. Ask if ambiguous. Stop if done. Edit the same ref. For visuals check export_model({ref,format:"html",observe:true}) before and after. Report missing images.
 Existing game book? Use get_catalyst({id:"game-studio",stage:"reference"}).
 Report gates, never claim the eyes gate passed.

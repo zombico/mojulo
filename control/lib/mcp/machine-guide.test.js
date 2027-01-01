@@ -35,6 +35,18 @@ describe('Simulation computing orientation', () => {
       }
     }
   });
+  it('names the installed projection contract without loading it or authorizing edits', async () => {
+    for (const intro of [SERVER_INSTRUCTIONS, PLUGIN_PROFILE_INSTRUCTIONS]) {
+      expect(intro).toContain('prime_world({op:"projection"})');
+      expect(intro).not.toMatch(/applyProjection|whenTrue|whenFalse/);
+    }
+    const operator = getRegisteredTool('prime_world');
+    expect(operator.inputSchema.properties.op.enum).toContain('projection');
+    const index = await operator.handler({op:'projection'}, {});
+    expect(index.guide.create).toContain('previewProjection');
+    expect(index.guide.commit).toContain('applyProjection');
+    expect(index.items).toEqual([]);
+  });
   it('keeps the default index distinct and rejects typos', async () => {
     expect(await read(undefined)).toContain('routing index');
     await expect(read('constructor')).rejects.toThrow('Choose a path');
