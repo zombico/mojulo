@@ -1,5 +1,7 @@
 # Mojulo 4.0 Alpha · 21 December 2026
 
+On `4.0-prime-0101`, see [Prime](PRIME-0101.md) for the fixed reference, integrated work, open studies and package checks.
+
 Follow the [0101 consolidation plan](0101.md) for the six studies, acceptance criteria and checkpoint evidence.
 
 In 4.0, [pure concept worlds](CONCEPT-WORLDS.md) are first-class. Graphics are optional. Use `forward_context({"path":"simulation"})` for numerical or logical models. A state trace can be the complete result.

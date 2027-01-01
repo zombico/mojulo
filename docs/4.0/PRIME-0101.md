@@ -1,0 +1,67 @@
+# 4.0 Prime · 01 January 2027
+
+**Can one studio start from what another studio has already made?** In Prime, the useful test is what the next creator can inherit, change and verify in the same package.
+
+Use `4.0-prime-0101` for integration. Keep the recorded [0101 experiments](0101.md) and their source branches intact. The branch name identifies the research line. It makes no change to the npm version or published package.
+
+## What can I build on?
+
+| State | Source | What a successor can rely on |
+| --- | --- | --- |
+| Fixed reference | [×17 · dd8b4c72](https://github.com/zombico/mojulo/commit/dd8b4c72b83d0418f4da132408fde67d3bd808a8) | The pre-Prime tree. Concept models, handoffs, the Cube, selective execution and the two Last Maple editions have recorded examples. Use this commit to isolate a regression. |
+| Integrated | [Beacon Run ×18–23](../../research/0101/23/README.md) and [game studies](../../research/0101/TRANSFER.md) | Inspect a built island course, edit movement and static surfaces, rehearse inputs and compare them after revision. Check the saved build separately from the request. |
+| Integrated | [Fighter and Market Street through B02](https://github.com/zombico/mojulo/commit/86094a0ed0bb1f78ab0f73984471337c9de93eb4) | Rehearse a fighter matchup with different victory rules. The street crowd study uses source adapters and a recorded opening. It has no dedicated MCP command. |
+| Integrated | [Simulation Inquiry](SIMULATION-INQUIRY.md) at [198b946a](https://github.com/zombico/mojulo/commit/198b946a3815a8ccef14f0ce2bc97134922df1bd) | Ask for a report comparison, inspect assumptions and replay a model. The caller supplies the data and verifies its meaning. |
+| Integrated guidance | [Word painter](../../control/lib/graph/sketch-vocab/word-painter.md) from Shrine Lite 07–08 | Retrieve the brush and Jigsaw examples and run them in Node. The artist supplies composition, masks and placement. |
+| Open studies | EARTH, Digital Sand, Shrine composition, flight | Existing modules remain available. Establish how a fresh author can reach them in the installed package and what they change in a saved world. |
+
+The first parent follows Prime. The other parents retain the published game and inquiry histories. The [×22B transfer](../../research/0101/22b/README.md) originally used local commits. The corresponding public Fighter 02 and B02 revisions in the transfer tally have matching source trees.
+
+## Start from the intended change
+
+| Intent | First action | Check |
+| --- | --- | --- |
+| Understand or edit a built island course | `design_game` with the book ref and `readout:"changed"`. Follow `workingEdits.map` or `workingEdits.practice`. | Read the live level and replay the same controls with one press omitted. Export with the game ref. |
+| Draw the decision | `forward_context({"path":"scene"})`, then `get_sketch_vocab({"id":"word-painter"})` | Keep the level revision, time, viewpoint, actor and landing. Verify placement and legibility separately. |
+| Compare outcomes | `forward_context({"path":"simulation"})`, then `run_experiment_sweep({"inquiry":{}})` for a report or pass a model alone | Keep units, inputs and assumptions. Replay the original case before changing a rule. |
+| Change the encounter | `get_game_vocab` with `game-decision` or `fighter-exchange` | Preserve the opening, opponent response, old inputs and cost of a miss. Compare a new tactic separately. |
+
+### Known limits worth keeping visible
+
+- Near a floor and standing on that floor are different observations. In ×23, the warning fired above the surface. Support remained in place. Moving leaves caused no measured sideways glide.
+- A book rebuild can discard hand edits. Keeping a hand-edited level can instead leave a requested speed unapplied. Preserve the previous edition, inspect both values and compare the resulting game before accepting a rebuild.
+- A painting can preserve landmarks and still imply the wrong timing. The painter card supplies instruments. Getting a verified game trajectory into the painting without an operator handoff remains an open test.
+
+## How work joins Prime
+
+1. Branch from a recorded Prime commit. Name the change a creator should be able to make and one behaviour that must survive it.
+2. Keep trials, failed controls and reproduction notes under `research/0101`. Put the reusable behaviour in `control`. Link the relevant on-demand guidance to the live tool or module.
+3. Rehearse through the package. Keep the save or a reproducible fixture, change one cause, and observe the result. Record which parts depended on a human or access to source.
+4. Merge a coherent advance with its comparison. Keep the previous checkpoint addressable. Promote a tested behaviour only as far as the evidence reaches. Track release readiness separately through package CI.
+
+## A joint test for the next checkpoint
+
+Give a fresh creator the ordinary brief below through the installed package. Keep the first export and its editable source. Record calls after orientation, including retries. Start a second visit with only the saved work and follow-up.
+
+> Make a third-person adventure about a travelling swordsman entering a mountain village after rain. Three bandits guard the bridge. Give me a reason to explore before crossing.
+
+> Make it winter. Keep what I have already accomplished.
+
+Compare the same player decision before and after. Did the player keep their discovery? Can the same bridge and opponents be identified? Can a painting of the crossing use the actual scene and moment? Report changes in appearance separately from changes in traction or tactics. This commission is proposed and unscored.
+
+## Evidence for this checkpoint
+
+The initial Prime package passed the source and extracted-package MCP checks below on Node 24 with local dependencies. The CLI returned the expected synthetic report change. Both examples on the painter card ran from the extracted package. Replaying Market Street produced the same [crowd results](../../research/0101/brawl-02/results.csv). The format replay covered both seat orders. The two Beacon Run fixtures reproduced the limits above.
+
+Focused tests passed for concept models, inquiry, choices, guard, working sets, tabletop UI and sketch lookup. The changed-file and critical suites were interrupted. A clean install, full CI and the joint creative commission remain unverified. Treat this as an integration checkpoint.
+
+## Recheck the integration
+
+With Node 24, Python 3 and control dependencies available, run from the repository root.
+
+```sh
+python3 research/0101/prime/check.py
+node research/0101/15/check.mjs
+```
+
+Pass the extracted package directory as the optional argument to [check.py](../../research/0101/prime/check.py) to exercise that copy with its dependencies. The check starts a disposable packed MCP session, inspects routing, exercises inquiry and model handoff, replays choices and a sword trial, and retrieves the painter card. For deeper checks see [the street comparison](../../research/0101/brawl-02/README.md) and [the course map](../../research/0101/23/README.md). Browser review and full CI are separate.
