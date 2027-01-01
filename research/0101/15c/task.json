@@ -1,0 +1,5 @@
+{
+  "intent": "Revise our close duel. Raise starting player health by the smallest integer amount that survives two idle hits but loses on the third within 24 waits. Change nothing else. Verify the minimum against one less, retain the early roll advantage over a late roll at 1.1 seconds, and keep the immediate repeated-strike win. Save a separate revision.",
+  "anchor": {"preset":"third-person-sword","distance":1.4,"health":20,"enemyHealth":6,"dodge":true,"lock":true},
+  "mutable": ["health"]
+}

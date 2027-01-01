@@ -1,0 +1,262 @@
+[
+  {
+    "mode": "full",
+    "events": [
+      {
+        "peakKiB": 38980,
+        "ms": 172,
+        "output": 15524,
+        "request": null,
+        "digest": "1e47d0d28fc336f66cdddecee928b0f7a1545324a242dc9b16bbe9dcc190468a",
+        "elapsedMs": 172
+      },
+      {
+        "peakKiB": 95448,
+        "ms": 1014,
+        "output": 625,
+        "request": {
+          "run": {
+            "health": 20,
+            "trials": [
+              "........................",
+              "...........",
+              "..R........",
+              ".....R.....",
+              "FFFFFFFFFFFFFFFFFFFFFFFF"
+            ]
+          }
+        },
+        "digest": "a8b5fb67e3f1968765997ea2480dee8bc4527d9e666c2ba06272503c8e49fa5d",
+        "elapsedMs": 5578
+      },
+      {
+        "peakKiB": 98848,
+        "ms": 1093,
+        "output": 719,
+        "request": {
+          "run": {
+            "health": 21,
+            "trials": [
+              "........................",
+              ".............",
+              "...........",
+              "..R........",
+              ".....R.....",
+              "FFFFFFFFFFFFFFFFFFFFFFFF"
+            ]
+          }
+        },
+        "digest": "40efda3a198481075d0da0db6cebf1bcf594f01325d4fcea904c31b985ac69c4",
+        "elapsedMs": 10300
+      },
+      {
+        "peakKiB": 101340,
+        "ms": 2021,
+        "output": 1019,
+        "request": {
+          "run": {
+            "health": 21,
+            "trials": [
+              "...........",
+              "..R........",
+              ".....R.....",
+              "FFFFFFFFFFFFFFFFFFFFFFFF",
+              "........................",
+              ".....FFFFFFFFFFFFFFFFFFF",
+              ".............",
+              "....................",
+              "....................."
+            ]
+          }
+        },
+        "digest": "6bacdb834bd89781f95eb9cd0b99502f6c0be42721e282dd9ac1409a48d5aab1",
+        "elapsedMs": 16499
+      },
+      {
+        "peakKiB": 39380,
+        "ms": 221,
+        "output": 46190,
+        "request": null,
+        "digest": "5e4ca168e78b8b380217b271b5fbc6a83c7cd7efda595916105cb8c773cc9eb7",
+        "elapsedMs": 221
+      },
+      {
+        "peakKiB": 38856,
+        "ms": 337,
+        "output": 280,
+        "request": {
+          "save": {
+            "run": "t3",
+            "history": "h2",
+            "AAAA": [
+              -0.523,
+              1.656,
+              0
+            ],
+            "DDDD": [
+              -0.523,
+              -1.656,
+              0
+            ]
+          }
+        },
+        "digest": "f4faf6b1449cd8b51d2d04ea171c118f9231960f7fbfccbd4bc52f1ce8ca92ad",
+        "elapsedMs": 5823
+      }
+    ],
+    "saved": {
+      "status": "saved",
+      "run": "t3",
+      "history": "h2",
+      "AAAA": [
+        -0.523,
+        1.656,
+        0
+      ],
+      "DDDD": [
+        -0.523,
+        -1.656,
+        0
+      ],
+      "recipe": {
+        "distance": 1.4,
+        "health": 21,
+        "enemyHealth": 6,
+        "dodge": true,
+        "lock": true,
+        "preset": "third-person-sword"
+      },
+      "revision": "ab962246584d9c7e27a006d251b1d04e35b2e22f4c65e1f7f9bba473d0913f0a"
+    }
+  },
+  {
+    "mode": "focus",
+    "events": [
+      {
+        "peakKiB": 38724,
+        "ms": 244,
+        "output": 2545,
+        "request": null,
+        "digest": "e58853e02be8599b69c0f143635458927e04f6ecdef479281b534626cbc9c289",
+        "elapsedMs": 244
+      },
+      {
+        "peakKiB": 95500,
+        "ms": 1248,
+        "output": 674,
+        "request": {
+          "run": {
+            "health": 20,
+            "trials": [
+              "........................",
+              "..R........",
+              ".....R.....",
+              "FFFFFFFFFFFFFFFFFFFFFFFF",
+              "AAAA",
+              "DDDD"
+            ]
+          }
+        },
+        "digest": "68549547e92fe9752979a4b8c739b95c417b60d26f84828fbab542ebf111da86",
+        "elapsedMs": 5977
+      },
+      {
+        "peakKiB": 100124,
+        "ms": 1019,
+        "output": 865,
+        "request": {
+          "run": {
+            "health": 21,
+            "trials": [
+              "........................",
+              "..R........",
+              ".....R.....",
+              "FFFFFFFFFFFFFFFFFFFFFFFF",
+              "AAAA",
+              "DDDD",
+              "...........",
+              ".....FFFFFFFFFFFFFFFFFFF"
+            ]
+          }
+        },
+        "digest": "6169891868b25ce3ca7088e55108efc5cbfdea7651b9d74bc5a98d87456fa1d5",
+        "elapsedMs": 10765
+      },
+      {
+        "peakKiB": 39112,
+        "ms": 216,
+        "output": 10680,
+        "request": {
+          "read": "t2"
+        },
+        "digest": "f360fbb381c9946d3dfff53f079fbe69d1cff2b894eda21a1822429b6f11f1cf",
+        "elapsedMs": 15716
+      },
+      {
+        "peakKiB": 38984,
+        "ms": 403,
+        "output": 4243,
+        "request": null,
+        "digest": "2c7769f442fe914633d67828d4d95ec01c669d62af7b7780bcc4d6ce9058d47f",
+        "elapsedMs": 403
+      },
+      {
+        "peakKiB": 38856,
+        "ms": 203,
+        "output": 1190,
+        "request": {
+          "read": "h2"
+        },
+        "digest": "53a0c78ed491782e89e798028bd1e68016a106708dbb840c2e68b3a4297a6679",
+        "elapsedMs": 3667
+      },
+      {
+        "peakKiB": 38852,
+        "ms": 168,
+        "output": 280,
+        "request": {
+          "save": {
+            "run": "t2",
+            "history": "h2",
+            "AAAA": [
+              -0.523,
+              1.656,
+              0
+            ],
+            "DDDD": [
+              -0.523,
+              -1.656,
+              0
+            ]
+          }
+        },
+        "digest": "06e106a2b77c2dcbd8412be662ecaf3c4d6e2ca3bc0b5a058c62acf91ccc93ae",
+        "elapsedMs": 8290
+      }
+    ],
+    "saved": {
+      "status": "saved",
+      "run": "t2",
+      "history": "h2",
+      "AAAA": [
+        -0.523,
+        1.656,
+        0
+      ],
+      "DDDD": [
+        -0.523,
+        -1.656,
+        0
+      ],
+      "recipe": {
+        "distance": 1.4,
+        "health": 21,
+        "enemyHealth": 6,
+        "dodge": true,
+        "lock": true,
+        "preset": "third-person-sword"
+      },
+      "revision": "ab962246584d9c7e27a006d251b1d04e35b2e22f4c65e1f7f9bba473d0913f0a"
+    }
+  }
+]
