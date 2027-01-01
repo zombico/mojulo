@@ -12,6 +12,7 @@ const routes = new Map([
   ['resume', ['concept', 'resumeConcept']],
   ['play', ['choices', 'rehearseChoices']],
   ['gameplay', ['sword', 'rehearseSwordGame']],
+  ['guarded', ['guarded', 'rehearseGuard']],
 ]);
 
 // Initial allowances in MiB for starting the worker, loading code and
@@ -21,6 +22,7 @@ const costs = {
   concept: { load: 4, work: 12 },
   choices: { load: 8, work: 16 },
   sword: { load: 36, work: 32 },
+  guarded: { load: 36, work: 32 },
 };
 
 export function headroom() {
@@ -74,7 +76,7 @@ export function session({ budget = Infinity, measure = headroom } = {}) {
     if (busy) throw Error('Wait for the previous request.');
     const names = input && typeof input === 'object' && !Array.isArray(input) ? Object.keys(input) : [];
     if (names.length !== 1 || !routes.has(names[0]))
-      throw Error('Pass model, inherit, resume, play or gameplay alone. Use the normal CLI for other tools.');
+      throw Error('Pass model, inherit, resume, play, gameplay or guarded alone. Use the normal CLI for other tools.');
     const key = names[0], [family, method] = routes.get(key);
     busy = true;
     try {

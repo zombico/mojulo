@@ -6,6 +6,7 @@ const loaders = {
   concept: () => import('../world/concept.js'),
   choices: () => import('../world/choices.js'),
   sword: () => import('../world/sword-game.js'),
+  guarded: () => import('../world/duel/rehearse-guard.mjs'),
 };
 
 parentPort.on('message', async ({ family, method, value }) => {

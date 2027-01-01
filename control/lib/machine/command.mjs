@@ -25,7 +25,7 @@ const catalog = {
     'mojulo machine ring [group number]',
     'mojulo machine file <snapshot index or exact path> [ring|atlas]',
     'mojulo machine case [step]',
-    'mojulo machine run [--memory-mib N]  (one model, inherit, resume, play or gameplay JSON request per line on stdin)',
+    'mojulo machine run [--memory-mib N]  (one model, inherit, resume, play, gameplay or guarded JSON request per line on stdin)',
     'Append --out <file.html> to export. Add --force to replace an existing HTML file.'
   ]
 };

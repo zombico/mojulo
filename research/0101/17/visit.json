@@ -1,0 +1,414 @@
+[
+  {
+    "request": null,
+    "reply": {
+      "view": {
+        "intent": "Give a timed dodge a real advantage. Preserve both playable versions, controls, pace options, restart and offline export.",
+        "anchor": {
+          "distance": 1.4,
+          "health": 21,
+          "enemyHealth": 6,
+          "dodge": true,
+          "lock": true,
+          "preset": "third-person-sword"
+        },
+        "mutable": [],
+        "revision": "e4db465c364c51d13b8091d32ca1a9a1839103afdf1d215505c9532e2b7c2a16",
+        "catalog": [
+          {
+            "id": "saved",
+            "recipe": {
+              "distance": 1.4,
+              "health": 21,
+              "enemyHealth": 6,
+              "dodge": true,
+              "lock": true,
+              "preset": "third-person-sword"
+            },
+            "label": "original"
+          },
+          {
+            "id": "h1",
+            "recipe": {
+              "distance": 3,
+              "health": 20,
+              "enemyHealth": 6,
+              "dodge": true,
+              "lock": true,
+              "preset": "third-person-sword"
+            },
+            "label": "other"
+          }
+        ],
+        "pins": [
+          {
+            "id": "saved",
+            "summary": [
+              [
+                "...........",
+                "open",
+                11,
+                66
+              ],
+              [
+                "..R........",
+                "open",
+                21,
+                66
+              ],
+              [
+                ".....R.....",
+                "open",
+                11,
+                66
+              ],
+              [
+                "FFFFFFFFFFFFFFFFFFFFFFFF",
+                "win",
+                21,
+                53
+              ],
+              [
+                "........................",
+                "loss",
+                0,
+                124
+              ],
+              [
+                "..R........FFFFFFFFFFFFF",
+                "open",
+                21,
+                144
+              ]
+            ]
+          }
+        ],
+        "recent": []
+      },
+      "operations": [
+        "Use {\"run\":\"saved\",\"trials\":[\"...\"]} for close, h1 for original, or iron to test guarded combat. Up to 12 tapes of 1–24 WASDFRJ. keys. Six frames per key.",
+        "{\"read\":\"h1\"} retrieves old evidence. {\"bake\":\"iron\"} reopens the sealed page and adds Iron Guard alongside both old modes.",
+        "{\"check\":\"desktop\"} or {\"check\":\"touch\"} exercises the baked game offline. {\"finish\":true} seals the tested file. Six calls, failures included."
+      ]
+    },
+    "bytes": 1366,
+    "ms": 187,
+    "peakKiB": 39364,
+    "sealed": false
+  },
+  {
+    "request": {
+      "run": "saved",
+      "trials": [
+        "FFFFFFFFFFFFFFFFFFFFFFFF",
+        "........................",
+        "..R..FFFFFFFFFFFFFFFFFFF",
+        "..R.....................",
+        ".....R.....",
+        "..R........",
+        "..R........FFFFFFFFFFFFF",
+        "..........RFFFFFFFFFFFFF"
+      ]
+    },
+    "reply": {
+      "decision": {
+        "key": "gameplay",
+        "family": "sword",
+        "state": "start",
+        "tag": "sword/start",
+        "rss": 38,
+        "available": 7885,
+        "reserve": 256,
+        "budget": 160,
+        "room": 122,
+        "need": 88,
+        "fits": true,
+        "after": 97,
+        "growth": 59,
+        "loaded": [
+          "sword"
+        ]
+      },
+      "recipe": {
+        "distance": 1.4,
+        "health": 21,
+        "enemyHealth": 6,
+        "dodge": true,
+        "lock": true,
+        "preset": "third-person-sword"
+      },
+      "digest": "e176e746ebabf8b673431be0a8f33273fc3eec41a4dca6c3cc287aa4d22ca543",
+      "trials": [
+        [
+          "FFFFFFFFFFFFFFFFFFFFFFFF",
+          "win",
+          21,
+          53
+        ],
+        [
+          "........................",
+          "loss",
+          0,
+          124
+        ],
+        [
+          "..R..FFFFFFFFFFFFFFFFFFF",
+          "open",
+          21,
+          144
+        ],
+        [
+          "..R.....................",
+          "open",
+          11,
+          144
+        ],
+        [
+          ".....R.....",
+          "open",
+          11,
+          66
+        ],
+        [
+          "..R........",
+          "open",
+          21,
+          66
+        ],
+        [
+          "..R........FFFFFFFFFFFFF",
+          "open",
+          21,
+          144
+        ],
+        [
+          "..........RFFFFFFFFFFFFF",
+          "loss",
+          0,
+          124
+        ]
+      ]
+    },
+    "bytes": 720,
+    "ms": 1768,
+    "peakKiB": 100224,
+    "sealed": false
+  },
+  {
+    "request": {
+      "run": "iron",
+      "trials": [
+        "FFFFFFFFFFFFFFFFFFFFFFFF",
+        "........................",
+        "..R..FFFFFFFFFFFFFFFFFFF",
+        "..R.....................",
+        ".....R.....",
+        "..R........",
+        "..R........FFFFFFFFFFFFF",
+        "..........RFFFFFFFFFFFFF"
+      ]
+    },
+    "reply": {
+      "decision": {
+        "key": "guarded",
+        "family": "guarded",
+        "state": "start",
+        "tag": "guarded/start",
+        "rss": 39,
+        "available": 7878,
+        "reserve": 256,
+        "budget": 160,
+        "room": 121,
+        "need": 88,
+        "fits": true,
+        "after": 100,
+        "growth": 61,
+        "loaded": [
+          "guarded"
+        ]
+      },
+      "recipe": {
+        "distance": 1.4,
+        "health": 21,
+        "enemyHealth": 6,
+        "dodge": true,
+        "lock": true,
+        "preset": "third-person-sword"
+      },
+      "digest": "974631c2c70fce722cea7e52b171bba44347485b9b869d45f065e1b09b4e7fbb",
+      "trials": [
+        [
+          "FFFFFFFFFFFFFFFFFFFFFFFF",
+          "loss",
+          0,
+          124,
+          0,
+          3
+        ],
+        [
+          "........................",
+          "loss",
+          0,
+          124,
+          0,
+          0
+        ],
+        [
+          "..R..FFFFFFFFFFFFFFFFFFF",
+          "win",
+          21,
+          111,
+          1,
+          0
+        ],
+        [
+          "..R.....................",
+          "open",
+          21,
+          144,
+          1,
+          0
+        ],
+        [
+          ".....R.....",
+          "open",
+          11,
+          66,
+          0,
+          0
+        ],
+        [
+          "..R........",
+          "open",
+          21,
+          66,
+          1,
+          0
+        ],
+        [
+          "..R........FFFFFFFFFFFFF",
+          "win",
+          21,
+          119,
+          1,
+          0
+        ],
+        [
+          "..........RFFFFFFFFFFFFF",
+          "open",
+          11,
+          144,
+          1,
+          0
+        ]
+      ]
+    },
+    "bytes": 758,
+    "ms": 1168,
+    "peakKiB": 102616,
+    "sealed": false
+  },
+  {
+    "request": {
+      "bake": "iron"
+    },
+    "reply": {
+      "file": "The-Last-Maple-Iron-Guard.html",
+      "decision": {
+        "rss": 47,
+        "available": 7860,
+        "reserve": 256,
+        "budget": 160,
+        "room": 113,
+        "need": 40,
+        "fits": true,
+        "after": 61
+      },
+      "artifact": "afba4671155371b95a9ace39437b66d317177514304ebcb0cf844a333f0b2d54",
+      "bytes": 1679307
+    },
+    "bytes": 245,
+    "ms": 414,
+    "peakKiB": 72520,
+    "sealed": false
+  },
+  {
+    "request": {
+      "check": "desktop"
+    },
+    "reply": {
+      "decision": {
+        "rss": 46,
+        "available": 7860,
+        "reserve": 256,
+        "budget": null,
+        "room": 7604,
+        "need": 1536,
+        "fits": true
+      },
+      "verified": {
+        "device": "desktop",
+        "network": 0,
+        "spamLoss": 124,
+        "counterWin": 111,
+        "recoveryHP": 11,
+        "loss": 124,
+        "win": 53,
+        "earlyHP": 21,
+        "lateHP": 11,
+        "originalLoss": 102,
+        "jump": true,
+        "strafe": true,
+        "unlockOrbit": true,
+        "arenaLimit": true,
+        "pauseResume": true,
+        "restart": true
+      },
+      "artifact": "afba4671155371b95a9ace39437b66d317177514304ebcb0cf844a333f0b2d54"
+    },
+    "bytes": 435,
+    "ms": 22253,
+    "peakKiB": 118876,
+    "sealed": false
+  },
+  {
+    "request": {
+      "check": "touch"
+    },
+    "reply": {
+      "decision": {
+        "rss": 47,
+        "available": 7888,
+        "reserve": 256,
+        "budget": null,
+        "room": 7632,
+        "need": 1536,
+        "fits": true
+      },
+      "verified": {
+        "device": "touch",
+        "network": 0,
+        "touchCounter": "4 / 6",
+        "pauseResume": true
+      },
+      "artifact": "afba4671155371b95a9ace39437b66d317177514304ebcb0cf844a333f0b2d54"
+    },
+    "bytes": 266,
+    "ms": 27451,
+    "peakKiB": 118968,
+    "sealed": false
+  },
+  {
+    "request": {
+      "finish": true
+    },
+    "reply": {
+      "file": "The-Last-Maple-Iron-Guard.html",
+      "artifact": "afba4671155371b95a9ace39437b66d317177514304ebcb0cf844a333f0b2d54"
+    },
+    "bytes": 119,
+    "ms": 343,
+    "peakKiB": 50496,
+    "sealed": true
+  }
+]
