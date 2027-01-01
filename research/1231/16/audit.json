@@ -1,0 +1,67 @@
+{
+  "portrait": {
+    "page": "c3832d8b15ecba0ea344cfe1cb2dbfe937088f8a84fc1accd7c1544981151f31",
+    "mode": "portrait",
+    "operatorOnly": true,
+    "viewport": {
+      "width": 1120,
+      "height": 780
+    },
+    "scale": 0.5,
+    "requests": [],
+    "errors": [],
+    "frames": {
+      "open": "2904cd7d27186b0b7b7784f2ceb2afeb0917b1ccf16b8aac3161885d20cd89d2",
+      "later": "4166cd8798e3e67901cebea07b7013832ae803bea0bb0046d852e5aa2998b59b"
+    },
+    "pixels": 218400,
+    "over12": 1120
+  },
+  "3-5": {
+    "page": "ae4ef7dbc4102e866acb24300a56b44885704ef3161010cad80fed23a4e2a491",
+    "mode": "river",
+    "operatorOnly": true,
+    "viewport": {
+      "width": 1120,
+      "height": 780
+    },
+    "scale": 0.375,
+    "clock": "Playwright paused clock, stepped manually",
+    "requests": [],
+    "errors": [],
+    "frames": {
+      "open": "3b95ac1d3d9fabfeabc88f90b18784ff08b34ee38a8f4652fe72976feb0faca6",
+      "river": "037facbc9c5f3152ddad94914f49b22c8ac5653d64a793d3add5ca38cc950664"
+    }
+  },
+  "4-6": {
+    "page": "4dbf2d64ec950deadc9f9e0a9e0ddc28c5d138166a5c634555cc1c0df3a59f5f",
+    "mode": "workshop",
+    "operatorOnly": true,
+    "viewport": {
+      "width": 1120,
+      "height": 780
+    },
+    "scale": 0.5,
+    "requests": [],
+    "errors": [],
+    "frames": {
+      "open": "35feb5cbf6d97034945488276f2b1a115b81faa29419788915e2b1ea85b824f5"
+    }
+  },
+  "7-6": {
+    "page": "e62d52049482e40a3b3041edaed08ecee7cec2c682b158acf7667a184c6d2e64",
+    "mode": "workshop",
+    "operatorOnly": true,
+    "viewport": {
+      "width": 1120,
+      "height": 780
+    },
+    "scale": 0.5,
+    "requests": [],
+    "errors": [],
+    "frames": {
+      "open": "9ed289091fcabfeaf3896d5251d421cb76e3210c41b8927cc0b8e5f0679a6169"
+    }
+  }
+}

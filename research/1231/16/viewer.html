@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>1231 × 16 · The Return of Craft II</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--bg:#141715;--type:#eeeade;--soft:#b2baaf;--line:#394236;--gold:#fac376;--jade:#95d6bd;--ink:#141715}
+body{margin:0;background:var(--bg);color:var(--type);font:16px/1.5 system-ui,sans-serif}
+main{max-width:1240px;padding:0 4vw 48px;margin:auto}
+header,footer,.label,.controls,.numbers{display:flex;align-items:center;justify-content:space-between;gap:14px}
+header,footer,small,.label,.tag,.score em,button,th,summary{font:12px/1.45 ui-monospace,monospace;letter-spacing:.052em}
+header,footer,.label,.tag,th{text-transform:uppercase}
+header,footer{padding:19px 0;color:var(--soft);border-bottom:1px solid var(--line)}
+header b,.tag,.label strong,em{color:var(--gold)}
+h1,h2{font:normal clamp(42px,5.1vw,78px)/1.08 Georgia,serif;letter-spacing:-.047em;margin:0}
+h2{font-size:clamp(32px,3vw,47px);margin:10px 0 14px}
+h3{font:normal 25px Georgia,serif;margin:16px 0 8px}
+p{margin:8px 0 16px;color:var(--soft);max-width:72ch}
+.hero{display:grid;grid-template-columns:1.2fr 1fr;gap:6%;align-items:center;padding:32px 0 24px}
+.lede{font-size:17px;margin:14px 0 0}
+table{border-collapse:collapse;text-align:right;width:100%;font-variant-numeric:tabular-nums}
+td,th{padding:6px 4px;border-bottom:1px solid var(--line)}
+th,small,.muted,.label{color:var(--soft)}
+th:first-child,td:first-child{text-align:left}
+.now{color:var(--jade);font-weight:650}
+#select{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin:10px 0 20px}
+button{cursor:pointer;color:var(--soft);background:#20261f;border:1px solid transparent;padding:10px 6px;border-radius:4px}
+button:hover,button:focus-visible{border-color:var(--gold);color:var(--type)}
+button[aria-pressed=true]{color:var(--ink);background:var(--gold)}
+button span{font-size:14px;display:block;letter-spacing:0}
+button i{display:inline-block;width:19%;height:3px;margin:0 2px;background:#495143}
+button i.y{background:var(--jade)}
+button[aria-pressed=true] i{background:#d59a4d}
+button[aria-pressed=true] i.y{background:#363e31}
+.study{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:4%;align-items:start}
+.stage{position:relative;aspect-ratio:840/585;background:#0d100e;border:1px solid var(--line);display:grid;place-items:center}
+.stage img{width:100%;position:absolute;inset:0;height:100%;object-fit:contain}
+.empty{text-align:center;padding:18px}
+.empty strong{display:block;font:29px Georgia,serif}
+.controls{margin:9px 0;min-height:24px}
+input{flex:1;min-width:45px;accent-color:var(--gold);cursor:ew-resize}
+#cut{height:100%;width:2px;background:var(--gold);position:absolute;pointer-events:none}
+#caption{display:block;letter-spacing:0;overflow-wrap:anywhere}
+.calls{font:13px/1.45 ui-monospace,monospace;font-variant-numeric:tabular-nums}
+.call{border-top:1px solid var(--line);padding:8px 0;display:grid;grid-template-columns:25px 1fr auto;gap:7px;align-items:baseline}
+.call span{overflow-wrap:anywhere}
+.fail{color:#fea68c}.good{color:var(--jade)}
+details{margin:16px 0}
+summary{cursor:pointer;color:var(--gold)}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:320px;overflow:auto;color:var(--soft)}
+section{margin-top:32px;padding-top:28px;border-top:1px solid var(--line)}
+.audit{display:grid;grid-template-columns:1fr 1fr;gap:26px}
+figure{margin:0}
+figure img{display:block;width:100%}
+footer{border-top:1px solid var(--line);margin-top:25px;border-bottom:0}
+@media(max-width:860px){
+ .hero,.study,.audit{grid-template-columns:1fr;gap:22px}
+ #select{grid-template-columns:repeat(5,1fr)}
+ button span{font-size:12px}
+ header,footer,.label,.tag,button,th{font-size:10px}
+ button{padding:8px 2px}
+ .label{flex-wrap:wrap;gap:4px}
+ .hero{padding-top:22px}
+ h1{font-size:42px}
+}
+</style>
+<main>
+<header><b>MOJULO &nbsp;/&nbsp; 1231 × 16</b> <span>Field study &nbsp;·&nbsp; 31 DEC 2026</span></header>
+<div class="hero">
+<div><h1>The Return of Craft II</h1><p class="lede">Ten fresh creators. Six calls each. Can someone see a problem, change the same world and see the correction before the budget runs out?</p></div>
+<table>
+<thead><tr><th>Visits</th><th>HTML</th><th>Seen</th><th>Revised</th></tr></thead>
+<tbody><tr><td>F07C</td><td>5</td><td>2</td><td>0</td></tr>
+<tr><td>1231 × 08</td><td>6</td><td>4</td><td>3</td></tr>
+<tr class="now"><td>1231 × 16</td><td></td><td></td><td></td></tr>
+<tr class="muted"><td>Target</td><td>10</td><td>9</td><td>8</td></tr></tbody></table>
+</div>
+<div class="label"><strong>Select a visit</strong><span>Three marks per visit &nbsp; / &nbsp; HTML · Seen · Revised</span></div>
+<nav id="select" aria-label="Visits"></nav>
+<div class="study">
+<div>
+<div id="stage" class="stage"></div>
+<div id="controls" class="controls"></div>
+<small id="caption"></small>
+</div>
+<div aria-live="polite">
+<div class="tag" id="identity"></div><h2 id="verdict"></h2>
+<p id="evidence"></p>
+<div class="calls" id="calls"></div>
+<small>Approximate elapsed seconds outside the queue. A dash means no timing sample.</small>
+<details><summary>Client brief and recorded evidence</summary><p id="brief"></p><pre id="raw"></pre></details>
+</div>
+</div>
+<section>
+<div class="tag">Operator checks &nbsp;/&nbsp; Outside the six calls</div>
+<h2>What survived a timeout?</h2>
+<p>These pictures were taken later, offline. They earn no additional credit. The creators could only act on what the studio had actually returned.</p>
+<div class="audit" id="audit"></div>
+</section>
+<section>
+<div class="tag">Interpretation</div>
+<h2>Where the calls went</h2>
+<div class="audit"><div id="analysis"></div><div>
+<h3>The fourth call matters</h3>
+<p>In this route, the next edit and its export each cost a call. A first look on call five leaves no room for both. One rejected argument can use up the entire revision budget.</p>
+<h3>How to read the score</h3>
+<p>Each column counts each creator at most once. HTML means a page was returned. Seen requires a captured image the creator inspected. Revised requires an edit to the same reference, a changed recipe and page, and a second image with an identifiable visual change. Visit 07 shows why we also have to judge what the edit did to the picture.</p>
+</div></div>
+</section>
+<footer><span>Private test build · <span id="version"></span></span><span>Local evidence · No network needed</span></footer>
+</main>
+<script>
+const data=/*DATA*/;
+const by=id=>document.getElementById(id), entries=Object.entries(data.visits)
+const marks=(n,v)=>[v.calls.some(c=>c.page),v.frames.length>0,data.review[n].visible]
+const buttons=[]
+function choose(n){
+ const v=data.visits[n],r=data.review[n]
+ buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i+1==n)))
+ by('identity').textContent=n.padStart(2,'0')+' / '+v.brief+' · '+v.surface+' · '+v.calls.length+' calls'
+ by('verdict').textContent=r.verdict
+ by('evidence').textContent=r.evidence
+ by('brief').textContent=data.briefText[v.brief]
+ by('calls').replaceChildren()
+ v.calls.forEach((c,i)=>{
+  const line=document.createElement('div');line.className='call'
+  const desc=c.exit===124?'timeout':c.exit||c.error?'rejected':c.image?'picture':c.page?'page':c.ref?'saved':'reply'
+  for(const item of [i+1,c.tool,desc+'  '+(c.ms==null?'–':(c.ms/1000).toFixed(1)+'s')]){
+    const t=document.createElement('span');t.textContent=item;line.append(t)
+  }
+  line.lastChild.className=c.exit||c.error?'fail':c.page?'good':'muted';by('calls').append(line)
+ })
+ const stage=by('stage'),ctrl=by('controls')
+ stage.replaceChildren();ctrl.replaceChildren()
+ const {images,...record}=v
+ by('raw').textContent=JSON.stringify({...record,review:r,roomCheck:Object.fromEntries(Object.entries(data.fit).filter(([k])=>k.split('-')[0]===n))},null,2)
+ if(images.length){
+  const pic=i=>{const im=new Image();im.src=images[i];im.alt=v.brief+' · call '+v.frames[i];stage.append(im);return im}
+  pic(images.length-1)
+  if(images.length>1){
+   const left=pic(0),cut=document.createElement('div');cut.id='cut';stage.append(cut)
+   const slide=document.createElement('input');slide.type='range';slide.value='26';slide.setAttribute('aria-label','Reveal the earlier view')
+   slide.oninput=()=>{cut.style.left=slide.value+'%';left.style.clipPath='inset(0 '+(100-slide.value)+'% 0 0)'}
+   ctrl.append('Call '+v.frames[0],slide,'Call '+v.frames.at(-1));slide.oninput()
+  }else ctrl.textContent='Call '+v.frames[0]+'  /  Opening view'
+  const pair=v.pairs[0]
+  by('caption').textContent=pair?('Drag to compare. '+pair.over12.toLocaleString('en')+' of '+pair.pixels.toLocaleString('en')+' pixels changed by more than 12 in at least one RGB channel. Motion can also contribute.'):'Only one image was returned during this visit.'
+ }else{
+  stage.innerHTML='<div class="empty"><strong>No picture returned</strong><p></p></div>'
+  stage.querySelector('p').textContent=marks(n,v)[0]?'The creator received a page but could not inspect it.':'The creator received no page to inspect.'
+  by('caption').textContent='Stored recipes found after the visit · '+(v.saved?.length??'unknown')
+ }
+}
+const totals=[0,0,0]
+for(const [n,v] of entries){
+ const b=document.createElement('button'),m=marks(n,v)
+ b.innerHTML=n.padStart(2,'0')+' '+v.surface+'<span>'+v.brief+'</span>'+m.map((ok,j)=>{totals[j]+=+ok;return '<i class="'+(ok?'y':'')+'"></i>'}).join('')
+ b.setAttribute('aria-label','Visit '+n+' '+v.surface+' '+v.brief+' · '+m.map((x,j)=>['HTML','Seen','Revised'][j]+(x?' yes':' no')).join(', '))
+ b.onclick=()=>choose(n);by('select').append(b);buttons.push(b)
+}
+document.querySelectorAll('.now td:not(:first-child)').forEach((c,i)=>c.textContent=totals[i])
+by('version').textContent=data.worldRuntime
+const displayCheck=(key,title,copy)=>{
+ const a=data.audit[key],box=document.createElement('figure')
+ const image=new Image();image.src=a.images.open;image.alt=title;box.append(image)
+ const header=document.createElement('h3');header.textContent=title;box.append(header)
+ const p=document.createElement('p');p.textContent=copy;box.append(p)
+ const nav=document.createElement('div')
+ for(const [label,src] of Object.entries(a.images)){
+  const b=document.createElement('button')
+  b.textContent=({open:'Opening',river:'River camera',later:'Later frame'})[label]
+  b.setAttribute('aria-pressed',String(label==='open'))
+  b.onclick=()=>{image.src=src;for(const t of nav.children)t.setAttribute('aria-pressed',String(t===b))}
+  nav.append(b)
+ }
+ if(nav.children.length>1)box.append(nav)
+ by('audit').append(box)
+}
+displayCheck('portrait','02   /   A portrait left in storage','A separate export from the saved mage took 19.4 seconds. The close-up shows a face and a burgundy collar. The playhead reached the end. These two frames do not establish facial motion or show the requested blue robe and sword.')
+displayCheck('3-5','03   /   The river on disk','This exact page returned on call five. After a 210-second screenshot timeout, stepping the browser clock at a smaller display size revealed a dark hillside and a better view from the river camera. These stills cannot establish water motion.')
+by('analysis').innerHTML='<h3>13 timeouts took 75% of the wait</h3><p>The 59 calls took about 45 minutes in total, excluding queue time. Ten character builds and three river previews used 34 minutes before timing out. Six character recipes survived. One creator retrieved a reference with the final call.</p><h3>Four missed chances to warn</h3><p>All four opening workshops placed the press with its bounds overlapping the wall and the bench. The existing checker identified those risks later. The studio routes the creators used gave them no warning.</p>'
+choose('4')
+</script>
+</html>

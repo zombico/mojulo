@@ -1,0 +1,15 @@
+{
+  "operatorOnly": true,
+  "args": {
+    "ref": "sk_qrzhmrca30",
+    "format": "html",
+    "sand": {
+      "portrait": "fitted"
+    },
+    "observe": false
+  },
+  "ms": 19429,
+  "bytes": 2032823,
+  "page": "c3832d8b15ecba0ea344cfe1cb2dbfe937088f8a84fc1accd7c1544981151f31",
+  "manifest": "a04ecef0d963452ffa631a86e0fb9929c78821b97cb56357073a35088e258f46"
+}

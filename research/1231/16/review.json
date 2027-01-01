@@ -1,0 +1,52 @@
+{
+  "1": {
+    "visible": false,
+    "verdict": "The first look came late",
+    "evidence": "Unsupported finishes cost call three. The creator removed some props and received an amber-lit workshop on call five. The press obscured the right side, the oak looked gray and the steel looked matte. One remaining call could not cover an edit and another export."
+  },
+  "2": {
+    "visible": false,
+    "verdict": "Two saves, no receipt",
+    "evidence": "Three reference calls left three attempts at the swordswoman. All timed out. The creator received neither a reference nor a picture. Two distinct recipes survived in storage, including the robed character tested separately below."
+  },
+  "3": {
+    "visible": false,
+    "verdict": "The river arrived unseen",
+    "evidence": "Both exports requesting a picture timed out. The intervening export without a picture returned the page. All three writes had the same SHA-256 digest. The creator could verify neither the composition nor motion."
+  },
+  "4": {
+    "visible": true,
+    "verdict": "The torch came into view",
+    "evidence": "The first frame showed a dark brick wall and a press blocking the bench. The creator moved the furniture and lights and removed the chests. A brighter bench and a torch appeared on the left. The press still dominates the right, and the steel and wood look similar."
+  },
+  "5": {
+    "visible": false,
+    "verdict": "Nothing to resume",
+    "evidence": "The creator tried two outfits after three guidance calls. Both character builds timed out. Call six returned an empty recipe list. A separate database check found no saved sketch."
+  },
+  "6": {
+    "visible": false,
+    "verdict": "A second river without a view",
+    "evidence": "The first request included an unsupported wind setting. Moving that intent into the description let the creator save the river. Export with a preview timed out. The last call delivered identical HTML without an image. Neither the wind nor the water could be checked during the visit."
+  },
+  "7": {
+    "visible": true,
+    "verdict": "The bench disappeared in light",
+    "evidence": "Moving the press opened the left side of the view. The new lighting washed out the bench and the wall. The number of pixels with all RGB channels at least 230 rose from 4 to 468,014 out of 491,400. This counts as a visible revision and a loss of detail."
+  },
+  "8": {
+    "visible": false,
+    "verdict": "Three builds outlived the wait",
+    "evidence": "The creator tried a mage, a cleric and a simpler outfit. Each call timed out without returning a reference. The database contained three distinct saved characters. No page or picture reached the creator."
+  },
+  "9": {
+    "visible": false,
+    "verdict": "A reference on the last call",
+    "evidence": "Two attempts timed out. Listing recipes on call six found one saved character. The creator recovered the reference but had no call left for an export. A later inspection identified the second outfit."
+  },
+  "10": {
+    "visible": true,
+    "verdict": "Brighter brick, blocked bench",
+    "evidence": "The creator changed the room dimensions, moved the bench and press, removed the drawers and changed the lighting. The wall and bench brightened and the torch moved left. The foreground press still dominates. Neither the polished finish nor the moving view was verified."
+  }
+}

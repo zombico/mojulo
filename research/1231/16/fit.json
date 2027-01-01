@@ -1,0 +1,319 @@
+{
+  "1-5": {
+    "kind": "stage",
+    "status": "reviewed",
+    "resident": true,
+    "findings": [
+      {
+        "code": "wall",
+        "object": "arbor",
+        "overlapMm": 570
+      },
+      {
+        "code": "ceiling",
+        "object": "arbor",
+        "overlapMm": 100
+      },
+      {
+        "code": "bounds-overlap",
+        "object": "arbor",
+        "against": "horologist",
+        "overlapMm": 590
+      },
+      {
+        "code": "palette-cast",
+        "object": 0,
+        "color": "#ffaf54"
+      },
+      {
+        "code": "palette-cast",
+        "object": 1,
+        "color": "#8ab9ff"
+      }
+    ],
+    "objects": [
+      {
+        "id": "horologist",
+        "kind": "workbench",
+        "finish": "oak",
+        "wallMm": 100,
+        "ceilingMm": 2450,
+        "sample": "clear sample"
+      },
+      {
+        "id": "arbor",
+        "kind": "press",
+        "finish": "steel",
+        "wallMm": -570,
+        "ceilingMm": -100,
+        "sample": "clear sample"
+      },
+      {
+        "id": "drawers",
+        "kind": "tool-chest",
+        "finish": "oak",
+        "wallMm": 230,
+        "ceilingMm": 2500,
+        "sample": "clear sample"
+      }
+    ]
+  },
+  "4-4": {
+    "kind": "stage",
+    "status": "reviewed",
+    "resident": true,
+    "findings": [
+      {
+        "code": "wall",
+        "object": "vice",
+        "overlapMm": 390
+      },
+      {
+        "code": "ceiling",
+        "object": "vice",
+        "overlapMm": 100
+      },
+      {
+        "code": "bounds-overlap",
+        "object": "vice",
+        "against": "bench",
+        "overlapMm": 780
+      },
+      {
+        "code": "framing",
+        "object": "box"
+      },
+      {
+        "code": "palette-cast",
+        "object": 0,
+        "color": "#ffab51"
+      },
+      {
+        "code": "palette-cast",
+        "object": 1,
+        "color": "#7ea9ff"
+      }
+    ],
+    "objects": [
+      {
+        "id": "bench",
+        "kind": "workbench",
+        "finish": "oak",
+        "wallMm": 230,
+        "ceilingMm": 2450,
+        "sample": "clear sample"
+      },
+      {
+        "id": "vice",
+        "kind": "press",
+        "finish": "steel",
+        "wallMm": -390,
+        "ceilingMm": -100,
+        "sample": "clear sample"
+      },
+      {
+        "id": "drawers",
+        "kind": "tool-chest",
+        "finish": "oak",
+        "wallMm": 320,
+        "ceilingMm": 2500,
+        "sample": "clear sample"
+      },
+      {
+        "id": "box",
+        "kind": "tool-chest",
+        "finish": "steel",
+        "wallMm": 300,
+        "ceilingMm": 2500,
+        "sample": "no sampled face in view"
+      }
+    ]
+  },
+  "4-6": {
+    "kind": "stage",
+    "status": "unknown",
+    "reason": "No verified single-room profile for this stage",
+    "withoutRoomDress": "reviewed"
+  },
+  "7-4": {
+    "kind": "stage",
+    "status": "reviewed",
+    "resident": true,
+    "findings": [
+      {
+        "code": "wall",
+        "object": "flypress",
+        "overlapMm": 500
+      },
+      {
+        "code": "ceiling",
+        "object": "flypress",
+        "overlapMm": 100
+      },
+      {
+        "code": "bounds-overlap",
+        "object": "flypress",
+        "against": "joiner",
+        "overlapMm": 650
+      },
+      {
+        "code": "palette-cast",
+        "object": 0,
+        "color": "#ffaf54"
+      },
+      {
+        "code": "palette-cast",
+        "object": 1,
+        "color": "#749cde"
+      }
+    ],
+    "objects": [
+      {
+        "id": "joiner",
+        "kind": "workbench",
+        "finish": "oak",
+        "wallMm": 180,
+        "ceilingMm": 2450,
+        "sample": "clear sample"
+      },
+      {
+        "id": "flypress",
+        "kind": "press",
+        "finish": "steel",
+        "wallMm": -500,
+        "ceilingMm": -100,
+        "sample": "clear sample"
+      },
+      {
+        "id": "drawers",
+        "kind": "tool-chest",
+        "finish": "steel",
+        "wallMm": 420,
+        "ceilingMm": 2500,
+        "sample": "clear sample"
+      }
+    ]
+  },
+  "7-6": {
+    "kind": "stage",
+    "status": "reviewed",
+    "resident": true,
+    "findings": [
+      {
+        "code": "wall",
+        "object": "flypress",
+        "overlapMm": 270
+      },
+      {
+        "code": "ceiling",
+        "object": "flypress",
+        "overlapMm": 100
+      },
+      {
+        "code": "framing",
+        "object": "flypress"
+      },
+      {
+        "code": "palette-cast",
+        "object": 0,
+        "color": "#ff861d"
+      },
+      {
+        "code": "palette-cast",
+        "object": 1,
+        "color": "#ffbf68"
+      },
+      {
+        "code": "palette-cast",
+        "object": 2,
+        "color": "#648ddc"
+      }
+    ],
+    "objects": [
+      {
+        "id": "joiner",
+        "kind": "workbench",
+        "finish": "oak",
+        "wallMm": 970,
+        "ceilingMm": 2450,
+        "sample": "clear sample"
+      },
+      {
+        "id": "flypress",
+        "kind": "press",
+        "finish": "steel",
+        "wallMm": -270,
+        "ceilingMm": -100,
+        "sample": "no sampled face in view"
+      },
+      {
+        "id": "drawers",
+        "kind": "tool-chest",
+        "finish": "steel",
+        "wallMm": 920,
+        "ceilingMm": 2500,
+        "sample": "clear sample"
+      }
+    ]
+  },
+  "10-4": {
+    "kind": "stage",
+    "status": "reviewed",
+    "resident": true,
+    "findings": [
+      {
+        "code": "wall",
+        "object": "arbor",
+        "overlapMm": 420
+      },
+      {
+        "code": "bounds-overlap",
+        "object": "arbor",
+        "against": "joinery",
+        "overlapMm": 580
+      },
+      {
+        "code": "palette-cast",
+        "object": 0,
+        "color": "#ffae58"
+      },
+      {
+        "code": "palette-cast",
+        "object": 1,
+        "color": "#7d9ff2"
+      }
+    ],
+    "objects": [
+      {
+        "id": "joinery",
+        "kind": "workbench",
+        "finish": "oak",
+        "wallMm": 200,
+        "ceilingMm": 2550,
+        "sample": "clear sample"
+      },
+      {
+        "id": "arbor",
+        "kind": "press",
+        "finish": "steel",
+        "wallMm": -420,
+        "ceilingMm": 0,
+        "sample": "clear sample"
+      },
+      {
+        "id": "drawers",
+        "kind": "tool-chest",
+        "finish": "oak",
+        "wallMm": 320,
+        "ceilingMm": 2600,
+        "sample": "clear sample"
+      }
+    ]
+  },
+  "10-6": {
+    "kind": "stage",
+    "status": "unknown",
+    "reason": "No verified single-room profile for this stage",
+    "withoutRoomDress": "reviewed"
+  }
+}

@@ -1,0 +1,1239 @@
+{
+  "briefs": "c6551b423d3e8531415addf50736cb326551ef9c05ffeb24194a3f7677b60068",
+  "adapter": "27ddced9dccbdc53f5aec16f1d34747c08aa129925c4f33eee4f75b315fc6368",
+  "observationModule": "4c91cbdea7a0e1105cd99f64f8f5a2bbeed007fa81255fe5ca8df4046ecc27cb",
+  "riverLastWrites": {
+    "3-6": {
+      "page": "ae4ef7dbc4102e866acb24300a56b44885704ef3161010cad80fed23a4e2a491",
+      "name": "world.html",
+      "bytes": 22180591,
+      "untilWriteMs": 39434,
+      "afterWriteMs": 110719
+    },
+    "6-6": {
+      "page": "0982c3b628d3ca07644a14407af548cb3d2583882b84091c414e846316f761cb",
+      "name": "world.html",
+      "bytes": 21880852,
+      "untilWriteMs": 37481,
+      "afterWriteMs": 310
+    }
+  },
+  "worldRuntime": "4.0.0-rc.4.1231.8",
+  "visits": {
+    "1": {
+      "brief": "workshop",
+      "surface": "CLI",
+      "orientation": "740b10be4cc40ec4c1a40983fedbe59e8e9caa5e42cbf507db8cc9ba85cac91a",
+      "calls": [
+        {
+          "tool": "get_sketch_vocab",
+          "exit": 0,
+          "requestSHA": "3887793a7bd18eed66f6a5d95ecaf35bbb716d1fb0e1f0d7a7fccc23a632c7f4",
+          "id": "stage",
+          "observed": false,
+          "ms": 4805,
+          "replyBytes": 2565,
+          "replySHA": "ee31ba12bab0f878b195cd663f445606f773e6315f6f30f9c5f48f02739b1e67"
+        },
+        {
+          "tool": "forward_context",
+          "exit": 0,
+          "requestSHA": "117f268d27f3cc5686dbbb8f86b9baebe8f3383cebf0957071430f96db18afef",
+          "observed": false,
+          "ms": 4954,
+          "replyBytes": 1403,
+          "replySHA": "5e7e60d2738850b70c85884e9e9d263363b33b0cf9f980496db6e131807f28cc"
+        },
+        {
+          "tool": "create_sketch",
+          "exit": 1,
+          "requestSHA": "16f31fe89ddfe7021f1deaee5245f05f6bce169eab89fe0010162b6302410c0a",
+          "kind": "stage",
+          "error": "Invalid world manifest (kind 'stage'): stage: expected a named workshop prop with kit, oak or steel finish",
+          "observed": false,
+          "ms": 4370,
+          "replyBytes": 164,
+          "replySHA": "3c422eb85d2a1e2aa5cdcbb6afcb6dac9eca9a65dd5a63664c2f21aa0add4d3f"
+        },
+        {
+          "tool": "create_sketch",
+          "exit": 0,
+          "requestSHA": "923c0602b587b306d2d873741c39bb94e156362b8f7645056c676dff7da1491d",
+          "ok": true,
+          "ref": "sk_611vu2ntob",
+          "kind": "stage",
+          "observed": false,
+          "ms": 9977,
+          "replyBytes": 414,
+          "replySHA": "8855bb163cbfe6c883852ebb650b0cf75a73d6f69463354a5734406b442165f9"
+        },
+        {
+          "tool": "export_model",
+          "exit": 0,
+          "requestSHA": "9bffbaed17e9cb9eb8b2faa888b70e58c2cb7db229cad68bdd6e6d89386be9d0",
+          "bytes": 2560206,
+          "ok": true,
+          "ref": "sk_611vu2ntob",
+          "kind": "stage",
+          "format": "html",
+          "observe": true,
+          "page": "cb4518fadd20a698974642179421088c4dbd8531b3fee23326ad9c98157ee0a9",
+          "recipe": "5c24bacbe9ea3942716e8413872a917830a92ea30eede3000bdd954333237730",
+          "image": "65a6c39374c4e6780a5e02ad74d6d946f4fcbcbaa4d3c1246bb0b1d973dee5fb",
+          "observation": {
+            "captured": true,
+            "width": 840,
+            "height": 585,
+            "sha256": "cb4518fadd20a698974642179421088c4dbd8531b3fee23326ad9c98157ee0a9",
+            "viewport": {
+              "width": 1120,
+              "height": 780,
+              "deviceScaleFactor": 0.75
+            }
+          },
+          "observed": true,
+          "ms": 57052,
+          "replyBytes": 2768,
+          "replySHA": "275f4e3b4633a54b449ed8daa1803361c0186438b3e387615958ada1ca46b2b8",
+          "allChannelsAtLeast230": 3183
+        }
+      ],
+      "frames": [
+        5
+      ],
+      "pairs": [],
+      "saved": [
+        {
+          "ref": "sk_611vu2ntob",
+          "kind": "stage",
+          "manifest": "d03f0041a5928aabf3493e4d7921bdd0b9953cd1c75d50723548ce063eccb6c9",
+          "duringCall": 4,
+          "approxSecond": 9
+        }
+      ]
+    },
+    "2": {
+      "brief": "portrait",
+      "surface": "MCP",
+      "orientation": "d3bf3415bd61859a684a3ae2bf93481dcc1700717afd596ae4a1e053a522995e",
+      "calls": [
+        {
+          "tool": "forward_context",
+          "exit": 0,
+          "requestSHA": "5545dcef173ad1f06ac8fcea9724dd002448d8bd2c0e85b215869381c24e3041",
+          "observed": false,
+          "ms": 4515,
+          "replyBytes": 605,
+          "replySHA": "1f90096ef02c6ed2a8bf0419d4a30e9e86f2aa5f551bb4cd324da576a60974b2"
+        },
+        {
+          "tool": "get_catalyst",
+          "exit": 0,
+          "requestSHA": "76acea5f2a951dc39e510c72d7cf94f385e04a6321d3156767f4be35411782e3",
+          "id": "fit-sand-surface",
+          "observed": false,
+          "ms": 6826,
+          "replyBytes": 1254,
+          "replySHA": "9188c52930a02b4e8fc095ce17592b71e8042db99b8915e6851ad60d9c75efa1"
+        },
+        {
+          "tool": "get_solid_vocab",
+          "exit": 0,
+          "requestSHA": "a211c6b3c9b702106f207ad0cb59b03182745c3159361fb71bc2cfcb97b67c8d",
+          "ok": true,
+          "id": "layered",
+          "observed": false,
+          "ms": 5463,
+          "replyBytes": 13783,
+          "replySHA": "3a797ecdfecaf64d2211546845c9b8d7725f8f10f01eb85b9040e095fa10b14a"
+        },
+        {
+          "tool": "create_character",
+          "exit": 124,
+          "requestSHA": "763ca6d02b90ba6278255104c4176ef95b7d99a2f0bad3c1b4b40ae520d1e47a",
+          "error": "Time limit",
+          "observed": false,
+          "ms": 165371,
+          "replyBytes": 10,
+          "replySHA": "e592a9cae0957d20ef10ae836993da2d67e953218f4704ee1f5d30b379726b01"
+        },
+        {
+          "tool": "create_character",
+          "exit": 124,
+          "requestSHA": "c4c7b76b38b3f21386522f00aadf72955b431cc8b12508a27feec17f1bab08c8",
+          "error": "Time limit",
+          "observed": false,
+          "ms": 165331,
+          "replyBytes": 10,
+          "replySHA": "e592a9cae0957d20ef10ae836993da2d67e953218f4704ee1f5d30b379726b01"
+        },
+        {
+          "tool": "create_character",
+          "exit": 124,
+          "requestSHA": "9408b867d23091db7ca4771e62d62cd77492e9d97287a3a65e24b8b0ffaefec6",
+          "error": "Time limit",
+          "observed": false,
+          "ms": 164824,
+          "replyBytes": 10,
+          "replySHA": "e592a9cae0957d20ef10ae836993da2d67e953218f4704ee1f5d30b379726b01"
+        }
+      ],
+      "frames": [],
+      "pairs": [],
+      "saved": [
+        {
+          "ref": "sk_qrzhmrca30",
+          "kind": "layered",
+          "manifest": "a04ecef0d963452ffa631a86e0fb9929c78821b97cb56357073a35088e258f46",
+          "duringCall": 5,
+          "approxSecond": 157,
+          "outfit": "mage",
+          "held": "sword"
+        },
+        {
+          "ref": "sk_9bsaxaxs4n",
+          "kind": "layered",
+          "manifest": "1908f3746278d5dfc1ec73d0b1aafd016d59c777fe45c0b1f7d01af2078da479",
+          "duringCall": 6,
+          "approxSecond": 156,
+          "outfit": "casual",
+          "held": "sword"
+        }
+      ],
+      "guide": {
+        "plate": "leela",
+        "seed": 287,
+        "age": 36,
+        "hair": "bob",
+        "emote": "listening"
+      },
+      "firstChoice": {
+        "plate": "leela",
+        "seed": 287,
+        "age": 36,
+        "hair": "bob",
+        "emote": "listening",
+        "outfit": "mage",
+        "tint": "#261816"
+      }
+    },
+    "3": {
+      "brief": "river",
+      "surface": "CLI",
+      "orientation": "740b10be4cc40ec4c1a40983fedbe59e8e9caa5e42cbf507db8cc9ba85cac91a",
+      "calls": [
+        {
+          "tool": "get_sketch_vocab",
+          "exit": 0,
+          "requestSHA": "3e52ee1520cf8e27020e8ddddc093a9de8a0a25d8b426e8998a33584fd5a4b62",
+          "id": "geocube",
+          "observed": false,
+          "ms": 5222,
+          "replyBytes": 49090,
+          "replySHA": "6e7e49a7f3e6b9bd5597cdefcfbc8c8fbe9c712bf79d2ff47819f07c55ac611b"
+        },
+        {
+          "tool": "forward_context",
+          "exit": 0,
+          "requestSHA": "117f268d27f3cc5686dbbb8f86b9baebe8f3383cebf0957071430f96db18afef",
+          "observed": false,
+          "ms": 6865,
+          "replyBytes": 1403,
+          "replySHA": "f525701ea5cba1b14c91eefa3ff4e05beb7b6bbd136e16e90882374cd8d5f0ce"
+        },
+        {
+          "tool": "create_sketch",
+          "exit": 0,
+          "requestSHA": "00c8e579bf4eaa528052d940554efb9b30e9ceb989501034d9cd1ddf712d8467",
+          "ok": true,
+          "ref": "sk_l2fhz06hha",
+          "kind": "geocube",
+          "observed": false,
+          "ms": 36117,
+          "replyBytes": 415,
+          "replySHA": "4d16fd399dc7a1fc8469a2202473f46a0a9086c288c3bd670b9eb3bd2584935c"
+        },
+        {
+          "tool": "export_model",
+          "exit": 124,
+          "requestSHA": "062a369529ecf7fad16cc3b74b66024488127b59ead904a7d1656941ad841a88",
+          "ref": "sk_l2fhz06hha",
+          "format": "html",
+          "observe": true,
+          "error": "Time limit",
+          "outside": {
+            "world.html": "ae4ef7dbc4102e866acb24300a56b44885704ef3161010cad80fed23a4e2a491"
+          },
+          "observed": false,
+          "ms": 150273,
+          "replyBytes": 10,
+          "replySHA": "e592a9cae0957d20ef10ae836993da2d67e953218f4704ee1f5d30b379726b01",
+          "fileTime": {
+            "bytes": 22180591,
+            "untilWriteMs": 36670,
+            "afterWriteMs": 113603
+          }
+        },
+        {
+          "tool": "export_model",
+          "exit": 0,
+          "requestSHA": "b0d8bedc4cc9f4f2ee8dd5a395fd3174e0c96cec41dcf4506af626e696a2b289",
+          "bytes": 22180591,
+          "ok": true,
+          "ref": "sk_l2fhz06hha",
+          "kind": "geocube",
+          "format": "html",
+          "observe": false,
+          "page": "ae4ef7dbc4102e866acb24300a56b44885704ef3161010cad80fed23a4e2a491",
+          "recipe": "a850a54789833541b1796298ebb53ab878d32ec7c96b9b3534e793aa454d3add",
+          "observed": false,
+          "ms": 38845,
+          "replyBytes": 2305,
+          "replySHA": "19f6f230d6cc7594171a9fb3f186d0d8a4e3e238651e68776f01fc17c7e5a0ec",
+          "translation": {
+            "read": [
+              "mountain",
+              "river",
+              "wide",
+              "river",
+              "boulders",
+              "meadow",
+              "grass",
+              "pine",
+              "mountain",
+              "river",
+              "dawn"
+            ],
+            "unread": [
+              "beautiful",
+              "look",
+              "upstream",
+              "along",
+              "flowing",
+              "moving",
+              "water",
+              "ripples",
+              "golden",
+              "reflections",
+              "rocks",
+              "bank",
+              "lush",
+              "catching",
+              "warm",
+              "sunlight",
+              "light",
+              "breeze",
+              "trees",
+              "distant",
+              "peaks",
+              "soft",
+              "mist",
+              "view"
+            ]
+          }
+        },
+        {
+          "tool": "export_model",
+          "exit": 124,
+          "requestSHA": "062a369529ecf7fad16cc3b74b66024488127b59ead904a7d1656941ad841a88",
+          "ref": "sk_l2fhz06hha",
+          "format": "html",
+          "observe": true,
+          "error": "Time limit",
+          "outside": {
+            "world.html": "ae4ef7dbc4102e866acb24300a56b44885704ef3161010cad80fed23a4e2a491"
+          },
+          "observed": false,
+          "ms": 150153,
+          "replyBytes": 10,
+          "replySHA": "e592a9cae0957d20ef10ae836993da2d67e953218f4704ee1f5d30b379726b01",
+          "fileTime": {
+            "bytes": 22180591,
+            "untilWriteMs": 39434,
+            "afterWriteMs": 110719
+          }
+        }
+      ],
+      "frames": [],
+      "pairs": [],
+      "saved": [
+        {
+          "ref": "sk_l2fhz06hha",
+          "kind": "geocube",
+          "manifest": "322c0d0a9ec613c7ae36cdf45cebfd4198826c762e12c9480fc367f15bd553c0",
+          "duringCall": 3,
+          "approxSecond": 35
+        }
+      ]
+    },
+    "4": {
+      "brief": "workshop",
+      "surface": "MCP",
+      "orientation": "d3bf3415bd61859a684a3ae2bf93481dcc1700717afd596ae4a1e053a522995e",
+      "calls": [
+        {
+          "tool": "get_sketch_vocab",
+          "exit": 0,
+          "requestSHA": "16865f29360b446aef7abe945c69f97e75d505ec81063a7fd1d7353552674f78",
+          "id": "stage",
+          "observed": false,
+          "ms": 5130,
+          "replyBytes": 2508,
+          "replySHA": "ecfb2a3dfb11b3afa86d042b9571959b61613a53fe86faa51587aa8fd56cc01c"
+        },
+        {
+          "tool": "forward_context",
+          "exit": 0,
+          "requestSHA": "7ca804e16024041886065a244568457fb362c448e2e110f836e3062d5a10f216",
+          "observed": false,
+          "ms": 5961,
+          "replyBytes": 1347,
+          "replySHA": "ce558dfd161b7380816ad7e01cdc0f120823c04426f3407ecea0586a3b4946f5"
+        },
+        {
+          "tool": "create_sketch",
+          "exit": 0,
+          "requestSHA": "2c02ba023ea9fc4c790c06ab41f85eb1545ffd31eec73d5ee000064b589a4551",
+          "ok": true,
+          "ref": "sk_6e3kg9mipz",
+          "kind": "stage",
+          "observed": false,
+          "ms": 9116,
+          "replyBytes": 78,
+          "replySHA": "442d8abdd8bb523212bdeb0dc066f9455b8253c774a7ba6781ed37bcda31fa6b"
+        },
+        {
+          "tool": "export_model",
+          "exit": 0,
+          "requestSHA": "d912cf55f18a032008a4fe662477079baec93fd8e5ad950df7f8ff5ebe21693a",
+          "bytes": 2562906,
+          "ok": true,
+          "ref": "sk_6e3kg9mipz",
+          "kind": "stage",
+          "format": "html",
+          "observe": true,
+          "page": "02deaf3ec2bff1663bb6e9c20f6ec7f4a0423404fcda1218e37a8e7f210f9322",
+          "recipe": "0fab70603c4bf8bb68269c83d980c5493fdc419b3e69ed351f27d7e279b4f167",
+          "image": "65a4aa95a040ead6e762652843c1921d6ad086dfc54a49c1e042da83dcf2e9e3",
+          "observation": {
+            "captured": true,
+            "width": 840,
+            "height": 585,
+            "sha256": "02deaf3ec2bff1663bb6e9c20f6ec7f4a0423404fcda1218e37a8e7f210f9322",
+            "viewport": {
+              "width": 1120,
+              "height": 780,
+              "deviceScaleFactor": 0.75
+            }
+          },
+          "observed": true,
+          "ms": 45350,
+          "replyBytes": 2119,
+          "replySHA": "3446ceab14f51254d96050d45a4810044450911302efebf430b6a3415c115c8e",
+          "allChannelsAtLeast230": 4
+        },
+        {
+          "tool": "update_sketch",
+          "exit": 0,
+          "requestSHA": "5a78d0961524a8b6421b3edc1dcc575e5cc552a23f3f18038d79a704fde01307",
+          "ok": true,
+          "ref": "sk_6e3kg9mipz",
+          "paths": [
+            "/rooms",
+            "/props",
+            "/lights"
+          ],
+          "observed": false,
+          "ms": 8949,
+          "replyBytes": 78,
+          "replySHA": "442d8abdd8bb523212bdeb0dc066f9455b8253c774a7ba6781ed37bcda31fa6b"
+        },
+        {
+          "tool": "export_model",
+          "exit": 0,
+          "requestSHA": "d912cf55f18a032008a4fe662477079baec93fd8e5ad950df7f8ff5ebe21693a",
+          "bytes": 2554021,
+          "ok": true,
+          "ref": "sk_6e3kg9mipz",
+          "kind": "stage",
+          "format": "html",
+          "observe": true,
+          "page": "4dbf2d64ec950deadc9f9e0a9e0ddc28c5d138166a5c634555cc1c0df3a59f5f",
+          "recipe": "ea64d81cb51b8bc24beca83d11f4cb984576800b96108a4cb0b5fa93f45e387b",
+          "image": "57f8625eb393346e8f5698682dc3a215128e37c31f2dd84f5b7d9b7bea45924b",
+          "observation": {
+            "captured": true,
+            "width": 840,
+            "height": 585,
+            "sha256": "4dbf2d64ec950deadc9f9e0a9e0ddc28c5d138166a5c634555cc1c0df3a59f5f",
+            "viewport": {
+              "width": 1120,
+              "height": 780,
+              "deviceScaleFactor": 0.75
+            }
+          },
+          "observed": true,
+          "ms": 41076,
+          "replyBytes": 2134,
+          "replySHA": "341ace36cd632e6e0a85d5301f6023312e66f53f22386479a0ce2cdae604fafb",
+          "allChannelsAtLeast230": 2674
+        }
+      ],
+      "frames": [
+        4,
+        6
+      ],
+      "pairs": [
+        {
+          "from": 4,
+          "to": 6,
+          "edits": [
+            5
+          ],
+          "ref": "sk_6e3kg9mipz",
+          "pixels": 491400,
+          "over12": 274064,
+          "max": 219
+        }
+      ],
+      "saved": [
+        {
+          "ref": "sk_6e3kg9mipz",
+          "kind": "stage",
+          "manifest": "e3bf2697565041ed3dff0398333207f78f4524f46e4d57e8172443b5e8cbff11",
+          "duringCall": 3,
+          "approxSecond": 7
+        }
+      ]
+    },
+    "5": {
+      "brief": "portrait",
+      "surface": "CLI",
+      "orientation": "740b10be4cc40ec4c1a40983fedbe59e8e9caa5e42cbf507db8cc9ba85cac91a",
+      "calls": [
+        {
+          "tool": "forward_context",
+          "exit": 0,
+          "requestSHA": "a3331458e57f6928587496438139fef33b10b5e7ddd4e7f92194b5bdb316e02d",
+          "observed": false,
+          "ms": 5716,
+          "replyBytes": 661,
+          "replySHA": "3e7a0a3e31cf3b375d1661681a955854aa5ad8d28f93910d6d43fc92117eda68"
+        },
+        {
+          "tool": "get_catalyst",
+          "exit": 0,
+          "requestSHA": "fc8ad78b4ddc20e42aebc765fe1d129317a25314c616b038bb8d1c97c3d00182",
+          "id": "fit-sand-surface",
+          "observed": false,
+          "ms": 5254,
+          "replyBytes": 1307,
+          "replySHA": "478126185100fcfe34d9696a6315b28b9a0089e78d078848456026f9b26ba249"
+        },
+        {
+          "tool": "get_solid_vocab",
+          "exit": 0,
+          "requestSHA": "549d1868592bcd1636e71d9ea2cc752a24d55544432ff7565a79bd7eb6f64a69",
+          "ok": true,
+          "id": "layered",
+          "observed": false,
+          "ms": 4336,
+          "replyBytes": 13841,
+          "replySHA": "2e450f72ff180c4139eb431e311cd6152f9af95694d908b74b2dc819dd9cc05a"
+        },
+        {
+          "tool": "create_character",
+          "exit": 124,
+          "requestSHA": "5f634b3184713d3032fe66024a4b464e77a14177461c59a24504b590045f45da",
+          "error": "Time limit",
+          "observed": false,
+          "ms": 150211,
+          "replyBytes": 10,
+          "replySHA": "e592a9cae0957d20ef10ae836993da2d67e953218f4704ee1f5d30b379726b01"
+        },
+        {
+          "tool": "create_character",
+          "exit": 124,
+          "requestSHA": "01688cbadeccda66755a3719981da85fe1f3497819683ff97f5e815bdfb74933",
+          "error": "Time limit",
+          "observed": false,
+          "ms": 150202,
+          "replyBytes": 10,
+          "replySHA": "e592a9cae0957d20ef10ae836993da2d67e953218f4704ee1f5d30b379726b01"
+        },
+        {
+          "tool": "script recipes --list",
+          "exit": 0,
+          "requestSHA": "c0f30b09e3af051426846a5924e52f61bddb5b3e61fc1b1bd66e02a03014c654",
+          "observed": false,
+          "ms": 287,
+          "replyBytes": 15,
+          "replySHA": "1c038479303cb5e74bcd38923cbff61005b63d7b963d3f63409c107f1ec32453",
+          "listed": []
+        }
+      ],
+      "frames": [],
+      "pairs": [],
+      "saved": [],
+      "guide": {
+        "plate": "leela",
+        "seed": 287,
+        "age": 36,
+        "hair": "bob",
+        "emote": "listening"
+      },
+      "firstChoice": {
+        "plate": "leela",
+        "seed": 287,
+        "age": 36,
+        "hair": "bob",
+        "emote": "listening",
+        "outfit": "cleric",
+        "tint": "#231a19"
+      }
+    },
+    "6": {
+      "brief": "river",
+      "surface": "MCP",
+      "orientation": "d3bf3415bd61859a684a3ae2bf93481dcc1700717afd596ae4a1e053a522995e",
+      "calls": [
+        {
+          "tool": "forward_context",
+          "exit": 0,
+          "requestSHA": "7ca804e16024041886065a244568457fb362c448e2e110f836e3062d5a10f216",
+          "observed": false,
+          "ms": 5087,
+          "replyBytes": 1347,
+          "replySHA": "ce558dfd161b7380816ad7e01cdc0f120823c04426f3407ecea0586a3b4946f5"
+        },
+        {
+          "tool": "get_sketch_vocab",
+          "exit": 0,
+          "requestSHA": "457ca1ccaef545ab29a975ec92801593c73824e662b5911f51118a11e097c9ed",
+          "id": "geocube",
+          "observed": false,
+          "ms": 5586,
+          "replyBytes": 49033,
+          "replySHA": "a3062dc2fbe85cd0f5aa498b11e77ee0dd2324846d413e576a3519b694d0ee6c"
+        },
+        {
+          "tool": "create_sketch",
+          "exit": 1,
+          "requestSHA": "539832754b5cb415e7ff0651a885f4baeffddd7f49482abbeefba0838e6b4919",
+          "kind": "geocube",
+          "error": "Invalid world manifest (kind 'geocube'): geocube: 'wind' is not a setting of the geocube kind (cube, show, hour, clouds, weather, seed, domain, style, biocube, path, trail, camera, cone, air, sea, words, hall, skandart, ",
+          "observed": false,
+          "ms": 5072,
+          "replyBytes": 478,
+          "replySHA": "3016e601e2d0dc997acb205e06f7294989168b557c9b434be563196aef618211"
+        },
+        {
+          "tool": "create_sketch",
+          "exit": 0,
+          "requestSHA": "cef855465525c2c664990618b4313dd8b0a06cdcaa1a579a406533fb52923fd9",
+          "ok": true,
+          "ref": "sk_q8izc864iy",
+          "kind": "geocube",
+          "observed": false,
+          "ms": 33425,
+          "replyBytes": 78,
+          "replySHA": "0fd206dcf0dd3259b2d8da16bf587a4882541c037bc73379107b93a326ec3c2e"
+        },
+        {
+          "tool": "export_model",
+          "exit": 124,
+          "requestSHA": "066e92c9d39863a68526a979b7407bc6c437f8f9d9bd3b64acf91342bc07f4a7",
+          "ref": "sk_q8izc864iy",
+          "format": "html",
+          "observe": true,
+          "error": "Time limit",
+          "outside": {
+            "world.html": "0982c3b628d3ca07644a14407af548cb3d2583882b84091c414e846316f761cb"
+          },
+          "observed": false,
+          "ms": 155353,
+          "replyBytes": 10,
+          "replySHA": "e592a9cae0957d20ef10ae836993da2d67e953218f4704ee1f5d30b379726b01",
+          "fileTime": {
+            "bytes": 21880852,
+            "untilWriteMs": 36229,
+            "afterWriteMs": 119123
+          }
+        },
+        {
+          "tool": "export_model",
+          "exit": 0,
+          "requestSHA": "a75f9c40041d41d54999bb31448d348ff129bc5992e924205569096d362fc6b0",
+          "bytes": 21880852,
+          "ok": true,
+          "ref": "sk_q8izc864iy",
+          "kind": "geocube",
+          "format": "html",
+          "observe": false,
+          "page": "0982c3b628d3ca07644a14407af548cb3d2583882b84091c414e846316f761cb",
+          "recipe": "c0c97324b0407160d609418348bc13aa856b1086891231fc41560b9e288d884f",
+          "observed": false,
+          "ms": 37791,
+          "replyBytes": 1895,
+          "replySHA": "763b9ac0403b539524a67ff1ced02cd8c6b2db9eca4826557dbecc6d3d1077b7",
+          "translation": {
+            "read": [
+              "mountain",
+              "river",
+              "river",
+              "boulders",
+              "river",
+              "grass",
+              "meadow",
+              "grass",
+              "pine",
+              "mountains",
+              "snow",
+              "valley",
+              "clear",
+              "grassy",
+              "grass",
+              "dawn"
+            ],
+            "unread": [
+              "winding",
+              "flowing",
+              "water",
+              "sunlit",
+              "ripples",
+              "rocks",
+              "along",
+              "bank",
+              "tall",
+              "catching",
+              "golden",
+              "light",
+              "scattered",
+              "trees",
+              "high",
+              "distant",
+              "peaks",
+              "mist",
+              "warm",
+              "peach",
+              "cool",
+              "blue",
+              "shadows",
+              "turquoise",
+              "view",
+              "upstream",
+              "soft",
+              "breeze",
+              "sways"
+            ]
+          }
+        }
+      ],
+      "frames": [],
+      "pairs": [],
+      "saved": [
+        {
+          "ref": "sk_q8izc864iy",
+          "kind": "geocube",
+          "manifest": "57eeee544b9fff355e4df31895e2ee59ce3f7ebe28f911c6655f0cae307bfe86",
+          "duringCall": 4,
+          "approxSecond": 32
+        }
+      ]
+    },
+    "7": {
+      "brief": "workshop",
+      "surface": "CLI",
+      "orientation": "740b10be4cc40ec4c1a40983fedbe59e8e9caa5e42cbf507db8cc9ba85cac91a",
+      "calls": [
+        {
+          "tool": "get_sketch_vocab",
+          "exit": 0,
+          "requestSHA": "3887793a7bd18eed66f6a5d95ecaf35bbb716d1fb0e1f0d7a7fccc23a632c7f4",
+          "id": "stage",
+          "observed": false,
+          "ms": 4672,
+          "replyBytes": 2565,
+          "replySHA": "c6da9f33fdf5acdfc473be40b2f2634c4aed3002f905d533e764210e4e6b144f"
+        },
+        {
+          "tool": "forward_context",
+          "exit": 0,
+          "requestSHA": "117f268d27f3cc5686dbbb8f86b9baebe8f3383cebf0957071430f96db18afef",
+          "observed": false,
+          "ms": 6287,
+          "replyBytes": 1403,
+          "replySHA": "f525701ea5cba1b14c91eefa3ff4e05beb7b6bbd136e16e90882374cd8d5f0ce"
+        },
+        {
+          "tool": "create_sketch",
+          "exit": 0,
+          "requestSHA": "2c930ba170be425ae7c0b37c79ebc18f3e480a524b21a2350503716c198cc8ea",
+          "ok": true,
+          "ref": "sk_yikgdxtuxf",
+          "kind": "stage",
+          "observed": false,
+          "ms": 11860,
+          "replyBytes": 414,
+          "replySHA": "70b8ae17ee639ac51a6febff301fa4a299f08bc91ee6c6053943eb92c64e902c"
+        },
+        {
+          "tool": "export_model",
+          "exit": 0,
+          "requestSHA": "9a80949f2a4b5ba9190cf9be038daa1ee4a1c8bdf7b94f6a08eed05a00963ea0",
+          "bytes": 2559232,
+          "ok": true,
+          "ref": "sk_yikgdxtuxf",
+          "kind": "stage",
+          "format": "html",
+          "observe": true,
+          "page": "14695b61b5d6432530897c3f8da4676a1e45b30265c10ac2332b416007cf465d",
+          "recipe": "819e6a37ccc0d849f4ffdc107421903bf7019c4d86cd167623aa2f8c07f26e80",
+          "image": "5cf1dbe55ed8283d78b2c71d61ef99969635fb9a425ab6593ff12a398ac71c78",
+          "observation": {
+            "captured": true,
+            "width": 840,
+            "height": 585,
+            "sha256": "14695b61b5d6432530897c3f8da4676a1e45b30265c10ac2332b416007cf465d",
+            "viewport": {
+              "width": 1120,
+              "height": 780,
+              "deviceScaleFactor": 0.75
+            }
+          },
+          "observed": true,
+          "ms": 44338,
+          "replyBytes": 2766,
+          "replySHA": "735fdd658337532b10829c4236bf3b129004edd33825a0c58943870aa1ad2af4",
+          "allChannelsAtLeast230": 4
+        },
+        {
+          "tool": "update_sketch",
+          "exit": 0,
+          "requestSHA": "56b60c7bfae3564398d077640ce1fea541c54ccdf2e27676102eb6866f660403",
+          "ok": true,
+          "ref": "sk_yikgdxtuxf",
+          "paths": [
+            "/props/0/at",
+            "/props/1/at",
+            "/props/1/facing",
+            "/props/2/at",
+            "/lights"
+          ],
+          "observed": false,
+          "ms": 11228,
+          "replyBytes": 414,
+          "replySHA": "f28e265bb4b4396ecbf64bf2927401672597300ac50ba5e1a79caa0e30e77ea1"
+        },
+        {
+          "tool": "export_model",
+          "exit": 0,
+          "requestSHA": "9a80949f2a4b5ba9190cf9be038daa1ee4a1c8bdf7b94f6a08eed05a00963ea0",
+          "bytes": 2561472,
+          "ok": true,
+          "ref": "sk_yikgdxtuxf",
+          "kind": "stage",
+          "format": "html",
+          "observe": true,
+          "page": "e62d52049482e40a3b3041edaed08ecee7cec2c682b158acf7667a184c6d2e64",
+          "recipe": "4dfee613ff0eb69c2560e9871c3ecc252a7f99d8a9a5f4bffcb0acc19467d17e",
+          "image": "1fc997a2d3eea0905c237a05a1905739e72a7368887ae1c37aae20fa958a428c",
+          "observation": {
+            "captured": true,
+            "width": 840,
+            "height": 585,
+            "sha256": "e62d52049482e40a3b3041edaed08ecee7cec2c682b158acf7667a184c6d2e64",
+            "viewport": {
+              "width": 1120,
+              "height": 780,
+              "deviceScaleFactor": 0.75
+            }
+          },
+          "observed": true,
+          "ms": 37263,
+          "replyBytes": 2782,
+          "replySHA": "32d32a137c947c40eb9619a24c18531522ccc7d68b2d9e16bd491a870294e5c3",
+          "allChannelsAtLeast230": 468014
+        }
+      ],
+      "frames": [
+        4,
+        6
+      ],
+      "pairs": [
+        {
+          "from": 4,
+          "to": 6,
+          "edits": [
+            5
+          ],
+          "ref": "sk_yikgdxtuxf",
+          "pixels": 491400,
+          "over12": 490036,
+          "max": 248
+        }
+      ],
+      "saved": [
+        {
+          "ref": "sk_yikgdxtuxf",
+          "kind": "stage",
+          "manifest": "fd103d6875e73849c78370ae8506c1b97aab3c853d3d8eb9ac80689ea63ad128",
+          "duringCall": 3,
+          "approxSecond": 10
+        }
+      ]
+    },
+    "8": {
+      "brief": "portrait",
+      "surface": "MCP",
+      "orientation": "d3bf3415bd61859a684a3ae2bf93481dcc1700717afd596ae4a1e053a522995e",
+      "calls": [
+        {
+          "tool": "forward_context",
+          "exit": 0,
+          "requestSHA": "5545dcef173ad1f06ac8fcea9724dd002448d8bd2c0e85b215869381c24e3041",
+          "observed": false,
+          "ms": 5272,
+          "replyBytes": 605,
+          "replySHA": "1f90096ef02c6ed2a8bf0419d4a30e9e86f2aa5f551bb4cd324da576a60974b2"
+        },
+        {
+          "tool": "get_catalyst",
+          "exit": 0,
+          "requestSHA": "76acea5f2a951dc39e510c72d7cf94f385e04a6321d3156767f4be35411782e3",
+          "id": "fit-sand-surface",
+          "observed": false,
+          "ms": 6139,
+          "replyBytes": 1254,
+          "replySHA": "9188c52930a02b4e8fc095ce17592b71e8042db99b8915e6851ad60d9c75efa1"
+        },
+        {
+          "tool": "get_solid_vocab",
+          "exit": 0,
+          "requestSHA": "a211c6b3c9b702106f207ad0cb59b03182745c3159361fb71bc2cfcb97b67c8d",
+          "ok": true,
+          "id": "layered",
+          "observed": false,
+          "ms": 5843,
+          "replyBytes": 13783,
+          "replySHA": "3a797ecdfecaf64d2211546845c9b8d7725f8f10f01eb85b9040e095fa10b14a"
+        },
+        {
+          "tool": "create_character",
+          "exit": 124,
+          "requestSHA": "04c5f2a2ddb1631b80b9e37585ea77177c8e2762162c3560627592e2d522e10c",
+          "error": "Time limit",
+          "observed": false,
+          "ms": 165003,
+          "replyBytes": 10,
+          "replySHA": "e592a9cae0957d20ef10ae836993da2d67e953218f4704ee1f5d30b379726b01"
+        },
+        {
+          "tool": "create_character",
+          "exit": 124,
+          "requestSHA": "ff5dc198cd56cc0cc230acf39f832795cd5707ccd092efb8bf2b328cc960185c",
+          "error": "Time limit",
+          "observed": false,
+          "ms": 166154,
+          "replyBytes": 10,
+          "replySHA": "e592a9cae0957d20ef10ae836993da2d67e953218f4704ee1f5d30b379726b01"
+        },
+        {
+          "tool": "create_character",
+          "exit": 124,
+          "requestSHA": "1f85e2724638a9428b0b7ed4d1289e1c954262408d9388c3b716ba2a9176c20d",
+          "error": "Time limit",
+          "observed": false,
+          "ms": 166228,
+          "replyBytes": 10,
+          "replySHA": "e592a9cae0957d20ef10ae836993da2d67e953218f4704ee1f5d30b379726b01"
+        }
+      ],
+      "frames": [],
+      "pairs": [],
+      "saved": [
+        {
+          "ref": "sk_y3f6twkpzu",
+          "kind": "layered",
+          "manifest": "184d5143d9de8800e6e6b8c4b05b0557d06d799213b73ef58ae68aeb71161838",
+          "duringCall": 4,
+          "approxSecond": 164,
+          "outfit": "mage",
+          "held": "sword"
+        },
+        {
+          "ref": "sk_0r6iykm464",
+          "kind": "layered",
+          "manifest": "781665b46c3de61fb1521fc3e9f19cdfbd8b4647123f2490cde7d0ad9948f050",
+          "duringCall": 5,
+          "approxSecond": 152,
+          "outfit": "cleric",
+          "held": "sword"
+        },
+        {
+          "ref": "sk_356xg7ck5z",
+          "kind": "layered",
+          "manifest": "896eae80c150a9748cc198de0313be98603182e9a16add89925269ca7d9f9854",
+          "duringCall": 6,
+          "approxSecond": 162,
+          "outfit": "casual",
+          "held": "sword"
+        }
+      ],
+      "guide": {
+        "plate": "leela",
+        "seed": 287,
+        "age": 36,
+        "hair": "bob",
+        "emote": "listening"
+      },
+      "firstChoice": {
+        "plate": "leela",
+        "seed": 287,
+        "age": 36,
+        "hair": "bob",
+        "emote": "listening",
+        "outfit": "mage",
+        "tint": "#271b19"
+      }
+    },
+    "9": {
+      "brief": "portrait",
+      "surface": "CLI",
+      "orientation": "740b10be4cc40ec4c1a40983fedbe59e8e9caa5e42cbf507db8cc9ba85cac91a",
+      "calls": [
+        {
+          "tool": "forward_context",
+          "exit": 0,
+          "requestSHA": "a3331458e57f6928587496438139fef33b10b5e7ddd4e7f92194b5bdb316e02d",
+          "observed": false,
+          "ms": 5121,
+          "replyBytes": 661,
+          "replySHA": "60da85af4cbfbc77bf503ae6700914a0b14799ab9a3582b8c4e13b8d725aa8a5"
+        },
+        {
+          "tool": "get_catalyst",
+          "exit": 0,
+          "requestSHA": "fc8ad78b4ddc20e42aebc765fe1d129317a25314c616b038bb8d1c97c3d00182",
+          "id": "fit-sand-surface",
+          "observed": false,
+          "ms": 4161,
+          "replyBytes": 1307,
+          "replySHA": "478126185100fcfe34d9696a6315b28b9a0089e78d078848456026f9b26ba249"
+        },
+        {
+          "tool": "get_solid_vocab",
+          "exit": 0,
+          "requestSHA": "549d1868592bcd1636e71d9ea2cc752a24d55544432ff7565a79bd7eb6f64a69",
+          "ok": true,
+          "id": "layered",
+          "observed": false,
+          "ms": 6491,
+          "replyBytes": 13841,
+          "replySHA": "ae5afb9460ca60280f51e0bc49c44e9c4963aeb5af1dcef3ff1a4d489723dede"
+        },
+        {
+          "tool": "create_character",
+          "exit": 124,
+          "requestSHA": "edbd9911676b4b2c000d0f833321a016d4baf0d824c90b73534fe31b3127bb1a",
+          "error": "Time limit",
+          "observed": false,
+          "ms": 150233,
+          "replyBytes": 10,
+          "replySHA": "e592a9cae0957d20ef10ae836993da2d67e953218f4704ee1f5d30b379726b01"
+        },
+        {
+          "tool": "create_character",
+          "exit": 124,
+          "requestSHA": "aa04e302e37b3a1f754ce5bfa2a11d1c55304909ef51195136f2eb9493c6c202",
+          "error": "Time limit",
+          "observed": false,
+          "ms": 150199,
+          "replyBytes": 10,
+          "replySHA": "e592a9cae0957d20ef10ae836993da2d67e953218f4704ee1f5d30b379726b01"
+        },
+        {
+          "tool": "script recipes --list",
+          "exit": 0,
+          "requestSHA": "c0f30b09e3af051426846a5924e52f61bddb5b3e61fc1b1bd66e02a03014c654",
+          "observed": false,
+          "ms": 275,
+          "replyBytes": 63,
+          "replySHA": "5bc97e971687f360f746c7685f4b4c700327e55ea9e3d782b5b1194223e16d0e",
+          "listed": [
+            "sk_z04biu7fcj"
+          ]
+        }
+      ],
+      "frames": [],
+      "pairs": [],
+      "saved": [
+        {
+          "ref": "sk_z04biu7fcj",
+          "kind": "layered",
+          "manifest": "d5f71780bb1b32ce7f45249a3026e90cdbe693d02e98f12842c7c5a24e4958c6",
+          "duringCall": 5,
+          "approxSecond": 133,
+          "outfit": "casual",
+          "held": "sword"
+        }
+      ],
+      "guide": {
+        "plate": "leela",
+        "seed": 287,
+        "age": 36,
+        "hair": "bob",
+        "emote": "listening"
+      },
+      "firstChoice": {
+        "plate": "leela",
+        "seed": 287,
+        "age": 36,
+        "hair": "bob",
+        "emote": "listening",
+        "outfit": "cleric",
+        "tint": "#261814"
+      }
+    },
+    "10": {
+      "brief": "workshop",
+      "surface": "MCP",
+      "orientation": "d3bf3415bd61859a684a3ae2bf93481dcc1700717afd596ae4a1e053a522995e",
+      "calls": [
+        {
+          "tool": "get_sketch_vocab",
+          "exit": 0,
+          "requestSHA": "16865f29360b446aef7abe945c69f97e75d505ec81063a7fd1d7353552674f78",
+          "id": "stage",
+          "observed": false,
+          "ms": 6663,
+          "replyBytes": 2508,
+          "replySHA": "ecfb2a3dfb11b3afa86d042b9571959b61613a53fe86faa51587aa8fd56cc01c"
+        },
+        {
+          "tool": "help create_sketch",
+          "exit": 0,
+          "requestSHA": "119cd82f307096fd603cc6421efa63278b78ef153c478155779f3ea0fab2eafd",
+          "observed": false,
+          "ms": 5874,
+          "replyBytes": 1830,
+          "replySHA": "b9cbadd2a2d82a1c67430660a6998503589679803297111a50f13b4e0d09cd4b"
+        },
+        {
+          "tool": "create_sketch",
+          "exit": 0,
+          "requestSHA": "9acfb00b4acf7fbfc3724871010b9f0943553f813b9585720505e0846b77240a",
+          "ok": true,
+          "ref": "sk_hk7xxw6x8g",
+          "kind": "stage",
+          "observed": false,
+          "ms": 12072,
+          "replyBytes": 78,
+          "replySHA": "361a36a5b7e411492ef51b342179548be1f79d2201877d131f92f2e26b613aed"
+        },
+        {
+          "tool": "export_model",
+          "exit": 0,
+          "requestSHA": "db4aaa98e6926752064a3315df0fb41d27114f4689f21f345a32b02df0654215",
+          "bytes": 2563587,
+          "ok": true,
+          "ref": "sk_hk7xxw6x8g",
+          "kind": "stage",
+          "format": "html",
+          "observe": true,
+          "page": "d2c1c5e55bebbb8de1e62240a3f10dea385380b6037836739d43bfb533d865ec",
+          "recipe": "49ae41ff7056e2efdc93912b876f4d7689c3a3f07e73dcaac7e6f874d97d6cca",
+          "image": "41016bc4c7e76993fe61d757193fbd73074ff4ec11823055c15756cfa3b48d61",
+          "observation": {
+            "captured": true,
+            "width": 840,
+            "height": 585,
+            "sha256": "d2c1c5e55bebbb8de1e62240a3f10dea385380b6037836739d43bfb533d865ec",
+            "viewport": {
+              "width": 1120,
+              "height": 780,
+              "deviceScaleFactor": 0.75
+            }
+          },
+          "observed": true,
+          "ms": 50135,
+          "replyBytes": 2122,
+          "replySHA": "060f56552897687e4071fc3497240eb6fa08b25ed0b290b1e6d127835f9b182c",
+          "allChannelsAtLeast230": 1671
+        },
+        {
+          "tool": "update_sketch",
+          "exit": 0,
+          "requestSHA": "b29134ace4bd1f4a6c4a20eeaf8d5188e35ff13bf940e01456b9882d96da0fa8",
+          "ok": true,
+          "ref": "sk_hk7xxw6x8g",
+          "paths": [
+            "/rooms",
+            "/lights",
+            "/props"
+          ],
+          "observed": false,
+          "ms": 11140,
+          "replyBytes": 78,
+          "replySHA": "361a36a5b7e411492ef51b342179548be1f79d2201877d131f92f2e26b613aed"
+        },
+        {
+          "tool": "export_model",
+          "exit": 0,
+          "requestSHA": "db4aaa98e6926752064a3315df0fb41d27114f4689f21f345a32b02df0654215",
+          "bytes": 2704795,
+          "ok": true,
+          "ref": "sk_hk7xxw6x8g",
+          "kind": "stage",
+          "format": "html",
+          "observe": true,
+          "page": "65235070d74a680b39fcbe28243ff262378df615fdb54571bdc61fe789f1b6fe",
+          "recipe": "8d8c8d5d857e6539d00b712e863cb1e742d44d017da5a66464d43d6888109361",
+          "image": "5833f827337b9f391d55422e2341fc96683abf786581b62a342f472c575a2c68",
+          "observation": {
+            "captured": true,
+            "width": 840,
+            "height": 585,
+            "sha256": "65235070d74a680b39fcbe28243ff262378df615fdb54571bdc61fe789f1b6fe",
+            "viewport": {
+              "width": 1120,
+              "height": 780,
+              "deviceScaleFactor": 0.75
+            }
+          },
+          "observed": true,
+          "ms": 31128,
+          "replyBytes": 2137,
+          "replySHA": "e31715ed24c346f077eb6121abf88983ee355bd3473369565796157eb0e2a876",
+          "allChannelsAtLeast230": 7805
+        }
+      ],
+      "frames": [
+        4,
+        6
+      ],
+      "pairs": [
+        {
+          "from": 4,
+          "to": 6,
+          "edits": [
+            5
+          ],
+          "ref": "sk_hk7xxw6x8g",
+          "pixels": 491400,
+          "over12": 443669,
+          "max": 193
+        }
+      ],
+      "saved": [
+        {
+          "ref": "sk_hk7xxw6x8g",
+          "kind": "stage",
+          "manifest": "a2bfc31b141465696b90365ff668163172ee4faf9131127ba5169ee0cb139f0f",
+          "duringCall": 3,
+          "approxSecond": 11
+        }
+      ]
+    }
+  }
+}
