@@ -27,7 +27,7 @@ When the request is clear, answer directly. The agent can use the current conver
 - **Asked to go all the way down?** Use `get_register_kit({"depth":"core","register":"plain"})`. The core account is defined once in [explanation.js](../../../control/lib/mcp/explanation.js). Asking for technical language, a long explanation or a machine map never opens it automatically.
 - **Need a definition or refusal explained?** The original `get_register_kit({})` glossary and refusal guide remain available. The machine map remains under `forward_context({"path":"pcb"})`.
 
-Vocabulary (`plain`, `mixed`, `mojulo`) and narration (`terse`, `reflective`, `pedagogical`) resolve independently. Each uses the explicit argument, then its saved operator setting, then a recognizable wording request, then its existing default. The agent can override an old preference for one answer without changing the saved setting. Depth is independent. Only an explicit `depth:"core"` on the register kit opens the foundational explanation.
+Vocabulary (`plain`, `mixed`, `mojulo` and the later [creative and math registers](../registers/README.md)) and narration (`terse`, `reflective`, `pedagogical`) resolve independently. Each uses the explicit argument, then its saved operator setting, then a recognizable wording request, then its existing default. The agent can override an old preference for one answer without changing the saved setting. Depth is independent. Only an explicit `depth:"core"` on the register kit opens the foundational explanation.
 
 ## Boundaries and checks
 

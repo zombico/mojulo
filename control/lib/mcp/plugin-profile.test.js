@@ -557,7 +557,7 @@ describe('in-process', () => {
     const { CREATIVE_FORMS } = await import('./creative-forms.js');
     for (const form of CREATIVE_FORMS) context.formToolset(form, true);
     for (const mode of ['studio', 'office']) context.buildForwardContextBody({ mode, profile: true });
-    for (const register of ['plain', 'mixed', 'mojulo']) context.buildRegisterKitBody({ register });
+    for (const register of ['plain', 'mixed', 'mojulo', 'math', 'creative']) context.buildRegisterKitBody({ register });
     await context.substrateHandler();
     await context.uiMapHandler();
     await context.toolIndexHandler({ full: true });

@@ -53,7 +53,7 @@ import { toolListedForContext } from '@/lib/roles/enforce';
 import { hiddenInPluginProfile, toolFace } from '@/lib/mcp/plugin-profile';
 import { guideForIntent, machineGuide, MACHINE_PATHS } from '@/lib/mcp/machine-guide';
 import { discernIntent } from '@/lib/mcp/intention';
-import { contextField, depths, explanation, requestedStyle } from '@/lib/mcp/explanation';
+import { contextField, depths, explanation, creativeGuide, mathGuide, requestedStyle } from '@/lib/mcp/explanation';
 import {
   PLUGIN_PROFILE_HIDDEN_TOOLS,
   pluginProfileActive,
@@ -361,6 +361,8 @@ const CONCEPT_GLOSSARY_VARIANTS = {
   plain: GLOSSARY_PLAIN,
   mixed: GLOSSARY_MIXED,
   mojulo: GLOSSARY_MOJULO,
+  math: mathGuide + '\n\n' + GLOSSARY_MIXED,
+  creative: creativeGuide + '\n\n' + GLOSSARY_MIXED,
 };
 
 // --- Refusal legend ---
@@ -753,7 +755,7 @@ const PROFILE_STUDIO_DRAWER_DIRECTORY = profileEdit(STUDIO_DRAWER_DIRECTORY, HID
 const PROFILE_CONCEPT_GLOSSARY_VARIANTS = Object.fromEntries(
   Object.entries(CONCEPT_GLOSSARY_VARIANTS).map(([key, body]) => [
     key,
-    profileEdit(body, key === 'mixed'
+    profileEdit(body, ['mixed', 'math', 'creative'].includes(key)
       ? [['scores, sound effects, voice registers', 'scores and sound effects'], ['painted images and WAVs are bound derived files', 'renders and WAVs are bound derived files']]
       : key === 'mojulo'
         ? [['beats/voice/figure/motion', 'beats/figure/motion']]
@@ -873,7 +875,11 @@ function resolveRegisterPrefs(input) {
   // own tool.
   const anchor = readOperatorRegisterPrefs();
   const cue = requestedStyle(input);
-  const register = overrideRegister ?? anchor?.vocabulary_register ?? cue.register ?? DEFAULT_VOCABULARY_REGISTER;
+  // An explicit request to skip equations can suspend a saved math preference
+  // for this response. It never overwrites the operator anchor.
+  const saved = anchor?.vocabulary_register;
+  const suspendMath = saved === 'math' && (cue.noMath || cue.register === 'plain');
+  const register = overrideRegister ?? (suspendMath ? cue.register ?? 'plain' : saved ?? cue.register ?? DEFAULT_VOCABULARY_REGISTER);
   const disclosure =
     overrideDisclosure ?? anchor?.procedural_disclosure ?? cue.disclosure ?? DEFAULT_PROCEDURAL_DISCLOSURE;
   const source =
@@ -1286,7 +1292,7 @@ export function registerContextTools() {
           type: 'string',
           enum: VOCABULARY_REGISTERS,
           description:
-            "Vocabulary for this call. Omit for the saved setting.",
+            "Vocabulary for this call. Math for notation, creative for design consequences. Omit for the saved setting.",
         },
         disclosure: {
           type: 'string',
@@ -1356,7 +1362,7 @@ export function registerContextTools() {
           type: 'string',
           enum: VOCABULARY_REGISTERS,
           description:
-            "This call's vocabulary. Omit for the operator's setting.",
+            "This call's vocabulary. Math for notation, creative for design consequences. Omit for the saved setting.",
         },
         disclosure: {
           type: 'string',

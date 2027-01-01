@@ -135,6 +135,20 @@ describe('pure concept worlds on the public surface', () => {
 });
 
 describe('adapt the explanation, preserve the operation', () => {
+  it('keeps operations fixed while explaining the result as maths or design', async () => {
+    const guide = async (register, path) => (await forwardContextHandler({ path, register })).content[0].text;
+    for (const path of ['simulation','scene','game']) {
+      const a = await guide('math', path);
+      const b = await guide('creative', path);
+      expect(a.split('\nReply ·')[0]).toEqual(b.split('\nReply ·')[0]);
+      expect(a).toContain('Math ·');
+      expect(b).toContain('Creative ·');
+      expect(b).not.toContain('Pure concept worlds');
+    }
+    expect(await guide('creative', 'simulation')).toContain('imagined scenes as proposals');
+    expect(await guide('creative', 'scene')).toContain('composition');
+    expect(await guide('creative', 'game')).toContain('player notices');
+  });
   it('keeps context away from routing, authorization and the response text', async () => {
     const guide = async input => (await forwardContextHandler(input)).content[0].text;
     const intent = 'Simulate a queue without graphics.';

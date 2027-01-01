@@ -346,6 +346,53 @@ describe('forwardContextHandler — register resolution', () => {
 });
 
 describe('get_register_kit — isolated register surface', () => {
+  it('keeps mathematical notation independent of the user role, depth and narration', async () => {
+    const kit = async input => (await registerKitHandler(input)).content[0].text;
+    expect(await kit({ context: 'Research scientist studying maths' })).not.toContain('Math ·');
+    for (const context of ['No equations', 'Do not show the math', 'Use plain terms, without formulas']) {
+      expect(await kit({ context })).not.toContain('Math ·');
+    }
+    const terse = await kit({ context: 'For a scientist, show the math briefly.' });
+    expect(terse).toContain('Math · Give the relation or value first');
+    expect(terse).toContain('be brief');
+    expect(terse).not.toMatch(/first-class|Q\(t\)|Derive the relation/);
+    expect(await kit({ context: 'Derive the equation.' })).toContain('check a boundary case');
+    expect(await kit({ register: 'math', depth: 'reason' })).toContain('dependency in the equation');
+    expect(await kit({ register: 'math', depth: 'core' })).toContain('Pure concept worlds');
+    const full = await kit({ register: 'math' });
+    expect(full).toContain('Q(t+1) = max(0, Q(t) − r)');
+    expect(full).toContain('cannot by itself prove');
+    expect(full).toContain('When mojulo says no');
+    expect(await kit({})).not.toContain('Mathematical register');
+  });
+
+  it('selects creative language on request and keeps technical depth separate', async () => {
+    const kit = async input => (await registerKitHandler(input)).content[0].text;
+    const result = await kit({ context: 'Focus on the composition.' });
+    expect(result).toContain('Creative · Describe what draws attention');
+    expect(result).not.toMatch(/Pure concept worlds|Q\(t\)|workshop/);
+    expect(await kit({ context: 'I work in the creative industry.' })).not.toContain('Creative ·');
+    expect(await kit({ context: 'Do not use the creative register.' })).not.toContain('Creative ·');
+    expect(await kit({ register: 'creative', depth: 'method' })).toContain('what to preserve');
+    expect(await kit({ register: 'creative' })).toContain('The crates read as stone');
+    expect(await kit({})).not.toContain('Creative register');
+  });
+
+  it('suspends a saved mathematical preference for an ordinary-language request without rewriting it', async () => {
+    await commitOperatorKyc({ type: 'operator_kyc', role: 'r', constraints: ['c1'],
+      vocabulary_register: 'math', procedural_disclosure: 'terse' });
+    const guide = async input => (await registerKitHandler({ depth: 'result', ...input })).content[0].text;
+    const saved = await guide({});
+    expect(saved).toContain('Math ·');
+    for (const context of ['Plain English', 'No equations today']) {
+      const reply = await guide({ context });
+      expect(reply).toContain('Everyday words, be brief');
+      expect(reply).not.toContain('Math ·');
+    }
+    expect(await guide({ register: 'mojulo' })).toContain('Use Mojulo terms, be brief');
+    expect(await guide({})).toEqual(saved);
+  });
+
   it('carries the active-cell glossary, disclosure directive, and the floor in every cell', () => {
     for (const register of VOCABULARY_REGISTERS) {
       for (const disclosure of PROCEDURAL_DISCLOSURES) {

@@ -112,7 +112,7 @@ export async function commitHandler(input, ctx) {
 // Register-tuning enums — kept here so the kyc validator and the
 // forward_context handler share one source of truth for the allowed values.
 // See lite-template/integration/REGISTER_TUNING_PLAN.md.
-export const VOCABULARY_REGISTERS = ['plain', 'mixed', 'mojulo'];
+export const VOCABULARY_REGISTERS = ['plain', 'mixed', 'mojulo', 'math', 'creative'];
 export const PROCEDURAL_DISCLOSURES = ['terse', 'reflective', 'pedagogical'];
 export const DEFAULT_VOCABULARY_REGISTER = 'mixed';
 export const DEFAULT_PROCEDURAL_DISCLOSURE = 'reflective';
@@ -1147,7 +1147,7 @@ export function registerMetaContextTools() {
         primary_goal: { type: 'string' },
         constraints: { type: 'array', items: { type: 'string' } },
         revise: { type: 'boolean', description: 'operator_kyc: add to the existing operator record.' },
-        vocabulary_register: { type: 'string', enum: VOCABULARY_REGISTERS, description: 'operator_kyc: how technical your wording is (default mixed).' },
+        vocabulary_register: { type: 'string', enum: VOCABULARY_REGISTERS, description: 'operator_kyc: vocabulary (default mixed). Save math or creative only on request.' },
         procedural_disclosure: { type: 'string', enum: PROCEDURAL_DISCLOSURES, description: 'operator_kyc: how much you narrate (default reflective).' },
         workspace_root: { type: 'string', description: 'Absolute path, no `..`.' },
         workspace_conventions: { type: 'string' },
