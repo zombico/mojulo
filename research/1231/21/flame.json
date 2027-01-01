@@ -1,0 +1,21 @@
+{
+  "base-2-2": {
+    "view": "702c3bb05b7f7ecf029340982e2cb541bc13f0888499af0a75f66176768dac54",
+    "html": "13e3e6bfe98f0f404c2b6a675bfe53dfaa70ad96bcb2023d2e194d252f1d3864",
+    "warm": 5978,
+    "cool": 0
+  },
+  "base-2-4": {
+    "view": "c96ca04aacd151c6dd7e78cffe88b9f9f356cb1a19d2ad33226330b736f5fd3c",
+    "html": "f862490d7401d026f069d030d92d698db0fcd1408e2f9aa3001f23acb5ed0b21",
+    "warm": 2810,
+    "cool": 0
+  },
+  "direct": {
+    "view": "574e55bc54dac2db01a7f80ebc93792b6124b0ebe1933dcdf21bfb63ebdac6d9",
+    "html": "984a277014ad4635570111616a70c2d09efdca85e6c3fe55616ba4843540a5b7",
+    "warm": 0,
+    "cool": 6652,
+    "outside": 26284
+  }
+}

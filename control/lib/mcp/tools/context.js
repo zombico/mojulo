@@ -51,7 +51,7 @@ import { TOOL_LINES, RING_TITLES } from '@/lib/mcp/tool-lines';
 import { homePackForTool, isToolInstalled } from '@/lib/mcp/packs';
 import { toolListedForContext } from '@/lib/roles/enforce';
 import { hiddenInPluginProfile, toolFace } from '@/lib/mcp/plugin-profile';
-import { machineGuide, MACHINE_PATHS } from '@/lib/mcp/machine-guide';
+import { intentionGuide, machineGuide, MACHINE_PATHS } from '@/lib/mcp/machine-guide';
 import {
   PLUGIN_PROFILE_HIDDEN_TOOLS,
   pluginProfileActive,
@@ -890,13 +890,17 @@ export async function forwardContextHandler(input, _ctx) {
     );
   }
   const { register, disclosure, source } = resolveRegisterPrefs(input);
-  if (input?.path !== undefined) {
-    const text = machineGuide(input.path, name => {
+  if (input?.path !== undefined || input?.intent !== undefined) {
+    if (input.path !== undefined && input.intent !== undefined)
+      throw Error('Choose either intent or path.');
+    const lookup = name => {
       const tool = getRegisteredTool(name);
       if (!tool || tool.listed === false || !isToolInstalled(name) ||
           hiddenInPluginProfile(name) || !toolListedForContext(name, _ctx)) return null;
       return { pack: homePackForTool(name)?.id, schema: toolFace(tool).inputSchema };
-    });
+    };
+    const text = input.intent === undefined
+      ? machineGuide(input.path, lookup) : intentionGuide(input.intent, lookup);
     return { content: [{ type: 'text', text }] };
   }
   const body = buildForwardContextBody({
@@ -1251,11 +1255,12 @@ export function registerContextTools() {
   registerTool(withPluginProfile({
     name: 'forward_context',
     description:
-      "Studio routing index for Play, Print, Read, Hear, Observe and Workflows. Omit path for the full index with register and disclosure preferences. Use path 'pcb' for the simulation computer map or one path for its tools, required inputs and checks. Read-only.",
+      "Read-only studio index. Pass intent (short English brief) for suggested tools and checks or path 'pcb' for the map. Omit both for the full index.",
     inputSchema: {
       type: 'object',
       properties: {
         path: { type: 'string', enum: MACHINE_PATHS },
+        intent: { type: 'string', minLength: 1, maxLength: 2000 },
         mode: {
           type: 'string',
           enum: FORWARD_CONTEXT_MODES,

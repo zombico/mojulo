@@ -1,5 +1,7 @@
 // Shared orientation for CLI and MCP. The PCB describes responsibilities.
 // Only the selected route is expanded, using the current caller's tools.
+import { discernIntent } from './intention.js';
+
 export const MACHINE_INTRO = `Mojulo is a **3D creative studio for your agent** built around simulation computing. Describe what should exist, change one condition, then check what happened. The machine is its own manual.`;
 
 export const MACHINE_MAP = `**Virtual PCB · how work travels**
@@ -68,10 +70,39 @@ export function machineGuide(path, lookup) {
   }
   const route = paths[path];
   if (!available(route)) return 'Full route unavailable here. Read forward_context({"path":"pcb"}) for alternatives.';
-  const ports = route.tools.map(name => {
+  return [route.title, ...ports(route.tools, lookup), '', route.guide].join('\n');
+}
+
+function ports(tools, lookup) {
+  return tools.map(name => {
     const { pack, schema } = lookup(name);
     const required = schema?.required || [];
     return name + (pack ? ' · ' + pack : '') + (required.length ? ' · requires ' + required.join(', ') : '');
   });
-  return [route.title, ...ports, '', route.guide].join('\n');
+}
+
+// Read one bounded slice of the current registry. An unavailable route never
+// falls through to a different discipline just because it is installed.
+export function intentionGuide(brief, lookup) {
+  const { path, mode } = discernIntent(brief);
+  if (!path) return 'PCB · clarify\nNo single supported outcome is clear. Check the brief or ask which result matters. No changes. Use path "pcb" for alternatives.';
+  const heading = 'PCB · ' + path + ' · ' + mode + '\nGuidance only. Preserve all stated constraints.';
+  let tools, guide;
+  if (path === 'world') {
+    tools = paths.world.tools;
+    guide = 'Start with op list. Check runtime.available. Match a save and inspect it with {op:"inspect",ref}. Check state.context, location, tick and revision. Stop on ambiguity or if already satisfied.';
+    if (mode !== 'inspect') guide += '\nFor a requested action use the inspected tick and revision, {op:"act",ref,tick,revision,action}. A lesson takes {op:"learn",from,skill} from an available teacher. Reopen with inspect. Compare the change, position and time.';
+  } else if (mode === 'inspect') {
+    tools = [];
+    guide = 'Use existing evidence only. A picture establishes appearance, a recipe establishes design and a save establishes play. If the evidence is missing, say what remains unknown.';
+  } else if (path === 'scene' && ['import', 'revise'].includes(mode)) {
+    tools = paths.scene.tools.filter(name => name !== 'get_sketch_vocab' && (name !== 'create_sketch' || mode === 'import'));
+    guide = mode === 'import' ? 'For a supplied portable recipe with no local ref, create_sketch({title,manifest}) with the exact source once. ' : '';
+    guide += 'Use the same local ref throughout. Inspect the source. Capture before and after with export_model({ref,format:"html",observe:true}). Keep both pages separately. Inspect both images. Between captures use update_sketch({ref,patch:[{op:"set",path:"/field",value}]}) with the actual path and value. Check intended differences and preserved details. Missing capture leaves the view unverified.';
+  } else {
+    return heading + '\n' + machineGuide(path, lookup);
+  }
+  if (tools.some(name => !lookup(name))) return 'PCB · unavailable\nRequired route unavailable here. No changes.';
+  if (mode === 'inspect') guide += '\nRead only. Report evidence and stop without writing or advancing time.';
+  return [heading, ...ports(tools, lookup), guide].join('\n');
 }

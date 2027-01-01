@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>1231 × 21 · The Gravity of Intention</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#121817;color:#efece2;font:16px/1.5 system-ui,sans-serif}main{width:min(1140px,92%);margin:42px auto 80px}
+h1,h2,p{margin:0}h1{font:normal clamp(37px,5.2vw,70px)/1.07 Georgia,serif;letter-spacing:-.04em;margin:12px 0 16px}h2{font:normal 29px/1.12 Georgia,serif;margin:0 0 12px}
+header p:last-child{max-width:710px;font-size:18px}section{border-top:1px solid #4a544e;margin-top:32px;padding-top:24px}
+small,.key{font:600 12px/1.6 ui-monospace,monospace;letter-spacing:.09em;text-transform:uppercase;color:#9edac5}
+.cols{display:grid;grid-template-columns:1.34fr 1fr;gap:30px;align-items:start}nav{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+button{background:transparent;color:inherit;padding:10px 14px;border:1px solid #65726e;border-radius:5px;cursor:pointer;font:inherit;font-size:14px;min-height:44px}
+button[aria-pressed=true]{background:#aee9cf;color:#11241c;border-color:#aee9cf}
+button:focus-visible{outline:3px solid #f5b066;outline-offset:2px}
+img{width:100%;height:auto;border-radius:4px}article p+p,aside p+p{margin-top:12px}
+#quote{font:normal 21px/1.43 Georgia,serif;color:#ffdeb3;margin-top:18px}
+table{width:100%;border-collapse:collapse;text-align:left;font-variant-numeric:tabular-nums}
+th,td{padding:9px 4px;border-bottom:1px solid #39443e}td:not(:first-child),th:not(:first-child){text-align:right}
+th{font-size:13px;color:#beccc3}td{font-size:15px}#tools{color:#aee9cf;font:15px/1.6 ui-monospace,monospace;overflow-wrap:anywhere}
+.muted{color:#bdc8c3;font-size:14px;margin-top:14px}#count{font-variant-numeric:tabular-nums;color:#ffe2b3}
+@media(max-width:800px){.cols{grid-template-columns:1fr;gap:16px}main{margin-top:22px}button{padding:8px 10px}}
+</style>
+<main>
+<header><p class="key">Mojulo　 /　1231 × 21　 /　01 Jan 2027</p>
+<h1>The Gravity of Intention</h1>
+<p>The same workshop, lamp and resident appear in each request. Which part of the machine should take the next step?</p></header>
+<section class="cols"><article>
+<h2>One setting, three intentions</h2>
+<nav id="task" aria-label="Intention"><button>Change the light</button><button>Teach a skill</button><button>Only check</button></nav>
+<p id="quote"></p></article>
+<aside aria-live="polite"><small>Selected tools</small><p id="tools"></p><p id="outcome"></p>
+<table><thead><tr><th>Paid calls</th><th>Existing</th><th>With routing</th></tr></thead><tbody id="calls"></tbody></table>
+<p class="muted">Up to six calls per agent. The routed group spent its first call on the exact brief. A dash means there was no comparison visit.</p></aside></section>
+<section><h2>Why the flame stayed warm</h2>
+<div class="cols"><article><nav id="image" aria-label="Compare the same lamp"><button>Original amber</button><button>Blue recipe</button><button>Shader test</button></nav>
+<div id="frames"><!--FRAMES--></div></article>
+<aside aria-live="polite"><p class="key">Baseline MCP · fixed view · 500 ms</p><p id="caption"></p><p id="count"></p>
+<p>Changing the lamp’s colour reached the shader. The shader gives the tint a 35% weight in a multiplier applied to an orange flame. A separate test changed the flame formula on a disposable copy.</p>
+<p class="muted">Counts cover a 160 × 210 pixel box around the flame. Warm means red reaches 225 and exceeds blue by more than 60. Cool reverses those channels. The shader test also affected pixels outside the box. It was excluded from every agent’s score.</p></aside></div></section>
+<section class="cols"><article><h2>What the machine knew</h2><p>The local English rules select a guide and check the installed tools. They can also ask for clarification. The agent still decides what to execute and whether the result satisfies the brief.</p></article>
+<aside><p>Of 30 extra wording tests, 23 matched, six prompted clarification and one offered general scene creation for a revision.</p><p class="muted">Ten fresh contexts on one host. This measures tool calls and task outcomes. It does not establish a speed or token advantage.</p></aside></section>
+</main>
+<script>
+const rows=/*VISITS*/null,briefs=/*BRIEFS*/null,counts=/*FLAMES*/null
+const el=id=>document.getElementById(id)
+function controls(id,start,select){
+ const buttons=[...el(id).querySelectorAll('button')]
+ buttons.forEach((b,i)=>b.onclick=()=>{buttons.forEach(x=>x.setAttribute('aria-pressed',String(x===b)));select(i)})
+ buttons[start].click()
+}
+if(rows){
+ controls('task',0,i=>{
+ const task=['scene','world','audit'][i]
+ el('quote').textContent=briefs[task]
+ el('tools').textContent=['create_sketch → export_model → update_sketch → export_model','prime_world · list, inspect, act, inspect','prime_world · list, inspect'][i]
+ el('outcome').textContent=['All four edits changed only the light colour. Both routed agents used a field patch. The flame stayed warm. The final extra MCP lookup failed after the second export.','Iva learned signals once and stayed at the Quay. The save reopened at turn 1.','Iva had no signals skill. Inspecting her left the save on turn 0 with all 24 gas.'][i]
+ el('calls').replaceChildren()
+ for(const t of ['CLI','MCP']){
+  const tr=el('calls').insertRow()
+  tr.insertCell().textContent=t
+  for(const arm of ['base','focus']) tr.insertCell().textContent=rows.find(r=>r.arm===arm&&r.transport===t&&r.task===task)?.calls.length??'—'
+ }
+ })
+ controls('image',1,i=>{
+ const f=Object.values(counts)[i]
+ ;[...el('frames').children].forEach((x,j)=>x.hidden=j!==i)
+ el('count').textContent=f.warm.toLocaleString('en')+' warm pixels · '+f.cool.toLocaleString('en')+' cool pixels'
+ el('caption').textContent=['The workbench sits under an amber flame.','The agent set the light to #388cff. The flame grew paler and stayed warm.','A diagnostic shader uses the requested tint directly with a white core. The same lamp now looks blue.'][i]
+ })
+}
+</script></html>

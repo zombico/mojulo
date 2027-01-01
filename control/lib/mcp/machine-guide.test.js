@@ -48,3 +48,25 @@ describe('Simulation computing orientation', () => {
     expect(await read('scene')).toContain('unavailable here');
   });
 });
+
+describe('Intention on the public routing surface', () => {
+  const route = async intent => (await forwardContextHandler({ intent })).content[0].text;
+  it('keeps observations separate from actions and ignores a list of prohibited edits', async () => {
+    const text = await route('Check my saved game. Do not teach, move the lamp, or edit the room.');
+    expect(text).toContain('world · inspect');
+    expect(text).toContain('prime_world · pack_game');
+    expect(text).not.toMatch(/op:"act"|create_sketch|update_sketch/);
+    const revise = await route('Move the lamp. Leave the resident alone.');
+    expect(revise).toContain('update_sketch');
+    expect(revise).not.toMatch(/create_sketch|prime_world/);
+  });
+  it('withholds competing, oversized and unavailable paths', async () => {
+    expect(await route('Create a portrait and build a game.')).toContain('clarify');
+    await expect(route(' '.repeat(2001))).rejects.toThrow('short intention');
+    await expect(forwardContextHandler({ path: 'game', intent: 'Change the light.' })).rejects.toThrow('either');
+    vi.stubEnv('MOJULO_PACKS', 'recall');
+    const text = await route('Move the lamp.');
+    expect(text).toContain('unavailable');
+    expect(text).not.toContain('update_sketch');
+  });
+});

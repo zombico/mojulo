@@ -69,7 +69,7 @@ export const SERVER_INSTRUCTIONS = `${MACHINE_INTRO}
 
 ${MACHINE_MAP}
 
-**Start with the intended change.** Read one route with forward_context({"path":"scene"}) or substitute world, bind, object, character or game. Use path "pcb" for the map of available routes. Each guide names the tools, their packs and what to verify. If the route is clear, start there directly. Use forward_context() for the wider index.
+**Start with the intended change.** For a short English brief try forward_context({"intent":"<exact brief>"}) for relevant tools and checks. Or choose path "pcb", scene, world, bind, object, character or game. Go directly if clear. Use forward_context() for the wider index.
 
 **Continue work first.** For a resident, journey or saved game, local operators start with prime_world({op:"list"}). Check runtime.available before refs. Inspect plausible saves with {op:"inspect",ref}. Use the current tick and revision for each write. For a design, find its recipe and revise in place. Compare matches, ask if several fit and stop if done. If unsure which kind, check both accessible lists before requesting a file. Create only when needed and authorized.
 

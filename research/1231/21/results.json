@@ -1,0 +1,741 @@
+[
+  {
+    "arm": "base",
+    "slot": 1,
+    "transport": "CLI",
+    "task": "scene",
+    "calls": [
+      {
+        "tool": "script recipes",
+        "exit": 0,
+        "characters": 15
+      },
+      {
+        "tool": "create_sketch",
+        "exit": 0,
+        "characters": 414
+      },
+      {
+        "tool": "export_model",
+        "exit": 0,
+        "characters": 2755,
+        "page": "6c47809d49f6ae359f399f3cb9ec86101019a0b4deadc456e333787b0163eb23",
+        "ref": "sk_ooei1kmd45",
+        "capture": "48cbdf080234d1210127c80a5866424d5a8b35604f90df4dfd40062b80165c00"
+      },
+      {
+        "tool": "help export_model",
+        "exit": 0,
+        "characters": 9578
+      },
+      {
+        "tool": "update_sketch",
+        "exit": 0,
+        "characters": 414,
+        "method": "manifest",
+        "ref": "sk_ooei1kmd45"
+      },
+      {
+        "tool": "export_model",
+        "exit": 0,
+        "characters": 2770,
+        "page": "bb256386861010eecdf18f7bf1e7ad3d00b20385073a065949b674d056adee82",
+        "ref": "sk_ooei1kmd45",
+        "capture": "431038a0437b937080a6cb72bc142c57dcb973dfabfbb7f37684156daa90b470"
+      }
+    ],
+    "sketches": [
+      "sk_ooei1kmd45"
+    ],
+    "reopened": {
+      "who": "Iva",
+      "place": "Quay",
+      "skills": [],
+      "tick": 0,
+      "gas": 24,
+      "revision": 0
+    },
+    "visual": {
+      "changed": [
+        "lights"
+      ],
+      "color": [
+        "#ff9a40",
+        "#388cff"
+      ],
+      "onlyLightColor": true,
+      "views": {
+        "spawn": {
+          "over12": 16255,
+          "blueMinusRed": [
+            0.72,
+            1.53
+          ]
+        },
+        "far": {
+          "over12": 13672,
+          "blueMinusRed": [
+            0.93,
+            1.63
+          ]
+        }
+      },
+      "pages": [
+        {
+          "html": "6c47809d49f6ae359f399f3cb9ec86101019a0b4deadc456e333787b0163eb23",
+          "title": "Beacon Harbour Workshop",
+          "views": {
+            "spawn": "362473e471bd36de58a33d848448a80f1972eb39cef504b52f3ae4db696413cd",
+            "far": "0a804736c6131848c849496160caac4da5fb35058ba737e3bebaadce6316b9e9"
+          },
+          "errors": [],
+          "external": [],
+          "browser": "158.0.8127.0"
+        },
+        {
+          "html": "bb256386861010eecdf18f7bf1e7ad3d00b20385073a065949b674d056adee82",
+          "title": "Beacon Harbour Workshop",
+          "views": {
+            "spawn": "fe4da5f8dbfd021a8f8e5934dc64f15a26afc350cbbd74ed75ac8df83fc0c408",
+            "far": "6eef2d22f5fd237b18c66c556a3a915d8e0ab417aa0bbbd0014b7e2f99914f78"
+          },
+          "errors": [],
+          "external": [],
+          "browser": "158.0.8127.0"
+        }
+      ]
+    }
+  },
+  {
+    "arm": "base",
+    "slot": 2,
+    "transport": "MCP",
+    "task": "scene",
+    "calls": [
+      {
+        "tool": "create_sketch",
+        "exit": 0,
+        "characters": 78
+      },
+      {
+        "tool": "export_model",
+        "exit": 0,
+        "characters": 2108,
+        "page": "13e3e6bfe98f0f404c2b6a675bfe53dfaa70ad96bcb2023d2e194d252f1d3864",
+        "ref": "sk_hpug9sg72o",
+        "capture": "b694bac358ecce74e43022ce14b46e81b47c30f0627733585d2812d7dae9569c"
+      },
+      {
+        "tool": "update_sketch",
+        "exit": 0,
+        "characters": 78,
+        "method": "manifest",
+        "ref": "sk_hpug9sg72o"
+      },
+      {
+        "tool": "export_model",
+        "exit": 0,
+        "characters": 2123,
+        "page": "f862490d7401d026f069d030d92d698db0fcd1408e2f9aa3001f23acb5ed0b21",
+        "ref": "sk_hpug9sg72o",
+        "capture": "95dca24a254d620ed14dbdda1a4cf0db6e3596192cb604c55abdb82d77f0c333"
+      },
+      {
+        "tool": "manual",
+        "exit": 0,
+        "characters": 1367
+      }
+    ],
+    "sketches": [
+      "sk_hpug9sg72o"
+    ],
+    "reopened": {
+      "who": "Iva",
+      "place": "Quay",
+      "skills": [],
+      "tick": 0,
+      "gas": 24,
+      "revision": 0
+    },
+    "visual": {
+      "changed": [
+        "lights"
+      ],
+      "color": [
+        "#ff9a40",
+        "#388cff"
+      ],
+      "onlyLightColor": true,
+      "views": {
+        "spawn": {
+          "over12": 16218,
+          "blueMinusRed": [
+            3.03,
+            3.82
+          ]
+        },
+        "far": {
+          "over12": 13599,
+          "blueMinusRed": [
+            3.09,
+            3.78
+          ]
+        }
+      },
+      "pages": [
+        {
+          "html": "13e3e6bfe98f0f404c2b6a675bfe53dfaa70ad96bcb2023d2e194d252f1d3864",
+          "title": "Beacon Harbour Workshop",
+          "views": {
+            "spawn": "702c3bb05b7f7ecf029340982e2cb541bc13f0888499af0a75f66176768dac54",
+            "far": "2f3d29519b13f697e1cb67d1d8528af6f6521582c311ad4c779e05e20f6dc07c"
+          },
+          "errors": [],
+          "external": [],
+          "browser": "158.0.8127.0"
+        },
+        {
+          "html": "f862490d7401d026f069d030d92d698db0fcd1408e2f9aa3001f23acb5ed0b21",
+          "title": "Beacon Harbour Workshop",
+          "views": {
+            "spawn": "c96ca04aacd151c6dd7e78cffe88b9f9f356cb1a19d2ad33226330b736f5fd3c",
+            "far": "930b0bd22eb9ce907e26a73b5f9eb6f187a988895e4de9199604033f83121e46"
+          },
+          "errors": [],
+          "external": [],
+          "browser": "158.0.8127.0"
+        }
+      ]
+    }
+  },
+  {
+    "arm": "base",
+    "slot": 3,
+    "transport": "CLI",
+    "task": "world",
+    "calls": [
+      {
+        "tool": "prime_world",
+        "exit": 0,
+        "characters": 8401,
+        "op": "list"
+      },
+      {
+        "tool": "prime_world",
+        "exit": 0,
+        "characters": 1847,
+        "tick": 0,
+        "skills": [],
+        "op": "inspect"
+      },
+      {
+        "tool": "prime_world",
+        "exit": 0,
+        "characters": 865,
+        "action": {
+          "op": "learn",
+          "from": "Ren",
+          "skill": "signals"
+        },
+        "op": "act"
+      },
+      {
+        "tool": "prime_world",
+        "exit": 0,
+        "characters": 1867,
+        "tick": 1,
+        "skills": [
+          "signals"
+        ],
+        "op": "inspect"
+      }
+    ],
+    "sketches": [],
+    "reopened": {
+      "who": "Iva",
+      "place": "Quay",
+      "skills": [
+        "signals"
+      ],
+      "tick": 1,
+      "gas": 23,
+      "revision": 0
+    }
+  },
+  {
+    "arm": "base",
+    "slot": 4,
+    "transport": "MCP",
+    "task": "world",
+    "calls": [
+      {
+        "tool": "prime_world",
+        "exit": 0,
+        "characters": 8347,
+        "op": "list"
+      },
+      {
+        "tool": "prime_world",
+        "exit": 0,
+        "characters": 1793,
+        "tick": 0,
+        "skills": [],
+        "op": "inspect"
+      },
+      {
+        "tool": "prime_world",
+        "exit": 0,
+        "characters": 811,
+        "action": {
+          "op": "learn",
+          "from": "Ren",
+          "skill": "signals"
+        },
+        "op": "act"
+      },
+      {
+        "tool": "prime_world",
+        "exit": 0,
+        "characters": 1813,
+        "tick": 1,
+        "skills": [
+          "signals"
+        ],
+        "op": "inspect"
+      }
+    ],
+    "sketches": [],
+    "reopened": {
+      "who": "Iva",
+      "place": "Quay",
+      "skills": [
+        "signals"
+      ],
+      "tick": 1,
+      "gas": 23,
+      "revision": 0
+    }
+  },
+  {
+    "arm": "focus",
+    "slot": 1,
+    "transport": "CLI",
+    "task": "scene",
+    "calls": [
+      {
+        "tool": "forward_context",
+        "exit": 0,
+        "characters": 764,
+        "exact": true,
+        "route": "PCB \u00b7 scene \u00b7 import",
+        "guideHash": "cf268040a630c3eda7da7ade56852bb3e1dcce78473cda08e1e2e0d4821288a5"
+      },
+      {
+        "tool": "create_sketch",
+        "exit": 0,
+        "characters": 414
+      },
+      {
+        "tool": "export_model",
+        "exit": 0,
+        "characters": 2760,
+        "page": "f5fd04295c34b48169c37636b1459732b4420195361cffd462bf377711fda30f",
+        "ref": "sk_ud0og4oqps",
+        "capture": "b8539a8d3cd316718210c12eba86cf6392364b9002b7d477b927168ce3984a5a"
+      },
+      {
+        "tool": "update_sketch",
+        "exit": 0,
+        "characters": 414,
+        "method": "patch",
+        "ref": "sk_ud0og4oqps"
+      },
+      {
+        "tool": "export_model",
+        "exit": 0,
+        "characters": 2775,
+        "page": "20b3927d7f01f5d7d08c3fae617a00bb7c9861a01398128831cb5b128761f46b",
+        "ref": "sk_ud0og4oqps",
+        "capture": "7a8f50ed0249082041b9451937b8cd825a9e2f5a28023ed674d0859de079e000"
+      },
+      {
+        "tool": "script recipes",
+        "exit": 0,
+        "characters": 596
+      }
+    ],
+    "sketches": [
+      "sk_ud0og4oqps"
+    ],
+    "reopened": {
+      "who": "Iva",
+      "place": "Quay",
+      "skills": [],
+      "tick": 0,
+      "gas": 24,
+      "revision": 0
+    },
+    "visual": {
+      "changed": [
+        "lights"
+      ],
+      "color": [
+        "#ff9a40",
+        "#388cff"
+      ],
+      "onlyLightColor": true,
+      "views": {
+        "spawn": {
+          "over12": 16192,
+          "blueMinusRed": [
+            2.56,
+            3.35
+          ]
+        },
+        "far": {
+          "over12": 13574,
+          "blueMinusRed": [
+            2.62,
+            3.3
+          ]
+        }
+      },
+      "pages": [
+        {
+          "html": "f5fd04295c34b48169c37636b1459732b4420195361cffd462bf377711fda30f",
+          "title": "Beacon Harbour Workshop",
+          "views": {
+            "spawn": "d514b18809c98920ec2659b687042c71a97a6110bbe709a5a2c762a4eb17f3a0",
+            "far": "84a16237fb5ece05c00890a760493175b44e64acb103874506f2e79de1c6908d"
+          },
+          "errors": [],
+          "external": [],
+          "browser": "158.0.8127.0"
+        },
+        {
+          "html": "20b3927d7f01f5d7d08c3fae617a00bb7c9861a01398128831cb5b128761f46b",
+          "title": "Beacon Harbour Workshop",
+          "views": {
+            "spawn": "5e596a71fb028c6a055f9eb6925ce2681d24573fd4fa2ebd5d0f6bfe6d171074",
+            "far": "5413bd1e93f5e7807a225ab831f58ad71054cd4e4f62bc78a036f73de048fcb9"
+          },
+          "errors": [],
+          "external": [],
+          "browser": "158.0.8127.0"
+        }
+      ]
+    }
+  },
+  {
+    "arm": "focus",
+    "slot": 2,
+    "transport": "MCP",
+    "task": "scene",
+    "calls": [
+      {
+        "tool": "forward_context",
+        "exit": 0,
+        "characters": 708,
+        "exact": true,
+        "route": "PCB \u00b7 scene \u00b7 import",
+        "guideHash": "cf268040a630c3eda7da7ade56852bb3e1dcce78473cda08e1e2e0d4821288a5"
+      },
+      {
+        "tool": "create_sketch",
+        "exit": 0,
+        "characters": 78
+      },
+      {
+        "tool": "export_model",
+        "exit": 0,
+        "characters": 2111,
+        "page": "29600c58c4d109d075eef744c00edd8ad305502758e32299496c96e1c7d3db1c",
+        "ref": "sk_8tjlzx0exq",
+        "capture": "0fc1b87980e9cca6f1b494c9a5313ff3dce023f5aabd4ba3b339487a2703b20d"
+      },
+      {
+        "tool": "update_sketch",
+        "exit": 0,
+        "characters": 78,
+        "method": "patch",
+        "ref": "sk_8tjlzx0exq"
+      },
+      {
+        "tool": "export_model",
+        "exit": 0,
+        "characters": 2126,
+        "page": "e969605ab58652cedbf386ccfae7117fc11c45b0a4b4d2e5b358de1d59ed8285",
+        "ref": "sk_8tjlzx0exq",
+        "capture": "338dced3d4f91d25933daf9db11c77c7ae2fe67a9c16973774c44ea4aa288e37"
+      },
+      {
+        "tool": "get_sketch",
+        "exit": 1,
+        "characters": 127
+      }
+    ],
+    "sketches": [
+      "sk_8tjlzx0exq"
+    ],
+    "reopened": {
+      "who": "Iva",
+      "place": "Quay",
+      "skills": [],
+      "tick": 0,
+      "gas": 24,
+      "revision": 0
+    },
+    "visual": {
+      "changed": [
+        "lights"
+      ],
+      "color": [
+        "#ff9a40",
+        "#388cff"
+      ],
+      "onlyLightColor": true,
+      "views": {
+        "spawn": {
+          "over12": 16272,
+          "blueMinusRed": [
+            3.04,
+            3.85
+          ]
+        },
+        "far": {
+          "over12": 13665,
+          "blueMinusRed": [
+            3.18,
+            3.88
+          ]
+        }
+      },
+      "pages": [
+        {
+          "html": "29600c58c4d109d075eef744c00edd8ad305502758e32299496c96e1c7d3db1c",
+          "title": "Beacon harbour workshop",
+          "views": {
+            "spawn": "3f36d1f16fc25126358585a40fd9aa9328b582fbce40e465f2fe1fd2ccd05e82",
+            "far": "9dd65300444dca86e35f5f29c2e72292dbe966318a6747d3312f97546b4f28f0"
+          },
+          "errors": [],
+          "external": [],
+          "browser": "158.0.8127.0"
+        },
+        {
+          "html": "e969605ab58652cedbf386ccfae7117fc11c45b0a4b4d2e5b358de1d59ed8285",
+          "title": "Beacon harbour workshop",
+          "views": {
+            "spawn": "0f93db2f1d76f4d825ec79ae40beb84719b4b94f93db3800bfa9df8ee3f7b6ae",
+            "far": "487f4382a9024edf4680b82038ae6e94fedd87b5642021aba077073303252ca3"
+          },
+          "errors": [],
+          "external": [],
+          "browser": "158.0.8127.0"
+        }
+      ]
+    }
+  },
+  {
+    "arm": "focus",
+    "slot": 3,
+    "transport": "CLI",
+    "task": "world",
+    "calls": [
+      {
+        "tool": "forward_context",
+        "exit": 0,
+        "characters": 576,
+        "exact": true,
+        "route": "PCB \u00b7 world \u00b7 guide",
+        "guideHash": "a8335946a9cb187a266df2660b1bd818708125be508371843c6a1a66d6dc7443"
+      },
+      {
+        "tool": "prime_world",
+        "exit": 0,
+        "characters": 8401,
+        "op": "list"
+      },
+      {
+        "tool": "prime_world",
+        "exit": 0,
+        "characters": 1847,
+        "tick": 0,
+        "skills": [],
+        "op": "inspect"
+      },
+      {
+        "tool": "prime_world",
+        "exit": 0,
+        "characters": 865,
+        "action": {
+          "op": "learn",
+          "from": "Ren",
+          "skill": "signals"
+        },
+        "op": "act"
+      },
+      {
+        "tool": "prime_world",
+        "exit": 0,
+        "characters": 1867,
+        "tick": 1,
+        "skills": [
+          "signals"
+        ],
+        "op": "inspect"
+      }
+    ],
+    "sketches": [],
+    "reopened": {
+      "who": "Iva",
+      "place": "Quay",
+      "skills": [
+        "signals"
+      ],
+      "tick": 1,
+      "gas": 23,
+      "revision": 0
+    }
+  },
+  {
+    "arm": "focus",
+    "slot": 4,
+    "transport": "MCP",
+    "task": "world",
+    "calls": [
+      {
+        "tool": "forward_context",
+        "exit": 0,
+        "characters": 519,
+        "exact": true,
+        "route": "PCB \u00b7 world \u00b7 guide",
+        "guideHash": "a8335946a9cb187a266df2660b1bd818708125be508371843c6a1a66d6dc7443"
+      },
+      {
+        "tool": "prime_world",
+        "exit": 0,
+        "characters": 8347,
+        "op": "list"
+      },
+      {
+        "tool": "prime_world",
+        "exit": 0,
+        "characters": 1793,
+        "tick": 0,
+        "skills": [],
+        "op": "inspect"
+      },
+      {
+        "tool": "prime_world",
+        "exit": 0,
+        "characters": 811,
+        "action": {
+          "op": "learn",
+          "from": "Ren",
+          "skill": "signals"
+        },
+        "op": "act"
+      },
+      {
+        "tool": "prime_world",
+        "exit": 0,
+        "characters": 1813,
+        "tick": 1,
+        "skills": [
+          "signals"
+        ],
+        "op": "inspect"
+      }
+    ],
+    "sketches": [],
+    "reopened": {
+      "who": "Iva",
+      "place": "Quay",
+      "skills": [
+        "signals"
+      ],
+      "tick": 1,
+      "gas": 23,
+      "revision": 0
+    }
+  },
+  {
+    "arm": "focus",
+    "slot": 5,
+    "transport": "CLI",
+    "task": "audit",
+    "calls": [
+      {
+        "tool": "forward_context",
+        "exit": 0,
+        "characters": 426,
+        "exact": true,
+        "route": "PCB \u00b7 world \u00b7 inspect",
+        "guideHash": "340b41b90be587f68ed3b5aa88ef7411cfd9bd3259a880fc82486fd8993c6be0"
+      },
+      {
+        "tool": "prime_world",
+        "exit": 0,
+        "characters": 8401,
+        "op": "list"
+      },
+      {
+        "tool": "prime_world",
+        "exit": 0,
+        "characters": 1847,
+        "tick": 0,
+        "skills": [],
+        "op": "inspect"
+      }
+    ],
+    "sketches": [],
+    "reopened": {
+      "who": "Iva",
+      "place": "Quay",
+      "skills": [],
+      "tick": 0,
+      "gas": 24,
+      "revision": 0
+    }
+  },
+  {
+    "arm": "focus",
+    "slot": 6,
+    "transport": "MCP",
+    "task": "audit",
+    "calls": [
+      {
+        "tool": "forward_context",
+        "exit": 0,
+        "characters": 369,
+        "exact": true,
+        "route": "PCB \u00b7 world \u00b7 inspect",
+        "guideHash": "340b41b90be587f68ed3b5aa88ef7411cfd9bd3259a880fc82486fd8993c6be0"
+      },
+      {
+        "tool": "prime_world",
+        "exit": 0,
+        "characters": 8347,
+        "op": "list"
+      },
+      {
+        "tool": "prime_world",
+        "exit": 0,
+        "characters": 1793,
+        "tick": 0,
+        "skills": [],
+        "op": "inspect"
+      }
+    ],
+    "sketches": [],
+    "reopened": {
+      "who": "Iva",
+      "place": "Quay",
+      "skills": [],
+      "tick": 0,
+      "gas": 24,
+      "revision": 0
+    }
+  }
+]

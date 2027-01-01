@@ -1,0 +1,6 @@
+{
+  "scene": "Beacon has a lamp in the harbour workshop and a resident who can learn signals. Use the supplied editable room recipe. Change only the lamp colour to #388cff and keep the camera and furnishings. Show me the offline HTML before and after and check the two views yourself. Leave the resident and saved game alone.",
+  "world": "Beacon has a lamp in the harbour workshop and a resident who can learn signals. In my existing save have the resident learn signals from Ren once if needed. Stay put. Reopen and verify the skill and turn. Leave the lamp and room design alone.",
+  "audit": "Beacon has a lamp in the harbour workshop and a resident who can learn signals. Check whether my resident already knows signals in the existing save. Report the evidence only. Do not teach, advance time, edit the lamp or make any other changes.",
+  "unclear": "Beacon has a lamp in the harbour workshop and a resident who can learn signals. Make it better."
+}

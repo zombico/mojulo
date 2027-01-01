@@ -1,0 +1,10 @@
+{
+  "briefs.json": "69bc79d8226e8e17754eda61186b589e58321bbaff5cd2a68e4a3c6bf0500cf0",
+  "room.json": "e16786479434fd916ed1d3876171d0f708e0137d71bdb373a5e881f806478721",
+  "probes.json": "a51e993abf83c0087f0be2a41055af564f839c84a0e78f69072323f7057d2757",
+  "../../1228f/loop/visit.py": "27ddced9dccbdc53f5aec16f1d34747c08aa129925c4f33eee4f75b315fc6368",
+  "../../../control/lib/mcp/intention.js": "4db5db026782ad39c26781cee0c94f042be05c616556cfb066f4e3d7536bfbfc",
+  "../../../control/lib/mcp/machine-guide.js": "15ffe18ff415ee117677b7747074a4d4036de7fcdc1365b164ec5cc8e07a496b",
+  "../../../control/lib/mcp/tools/context.js": "2f7dc145d93bef0f306f732a6b5a599370be6a85e2d619deaae9036eb3861993",
+  "../../../control/lib/mcp/server.js": "6c5852b028d36478bd902e71fbe6e57c9fda25d0d7e1a4d83d05a6e1d40537fd"
+}

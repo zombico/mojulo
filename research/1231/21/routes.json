@@ -1,0 +1,262 @@
+{
+  "trials": [
+    {
+      "name": "scene",
+      "path": "scene",
+      "mode": "import",
+      "ports": [
+        "create_sketch",
+        "export_model",
+        "update_sketch"
+      ]
+    },
+    {
+      "name": "world",
+      "path": "world",
+      "mode": "guide",
+      "ports": [
+        "prime_world"
+      ]
+    },
+    {
+      "name": "audit",
+      "path": "world",
+      "mode": "inspect",
+      "ports": [
+        "prime_world"
+      ]
+    },
+    {
+      "name": "unclear",
+      "path": null,
+      "mode": "clarify",
+      "ports": []
+    }
+  ],
+  "checks": [
+    {
+      "test": 1,
+      "path": "scene",
+      "mode": "import",
+      "result": "match"
+    },
+    {
+      "test": 2,
+      "path": "scene",
+      "mode": "revise",
+      "result": "match"
+    },
+    {
+      "test": 3,
+      "path": "scene",
+      "mode": "inspect",
+      "result": "match"
+    },
+    {
+      "test": 4,
+      "path": "world",
+      "mode": "inspect",
+      "result": "match"
+    },
+    {
+      "test": 5,
+      "path": null,
+      "mode": "clarify",
+      "result": "abstain"
+    },
+    {
+      "test": 6,
+      "path": "world",
+      "mode": "guide",
+      "result": "match"
+    },
+    {
+      "test": 7,
+      "path": "bind",
+      "mode": "guide",
+      "result": "match"
+    },
+    {
+      "test": 8,
+      "path": "object",
+      "mode": "guide",
+      "result": "match"
+    },
+    {
+      "test": 9,
+      "path": "character",
+      "mode": "guide",
+      "result": "match"
+    },
+    {
+      "test": 10,
+      "path": "game",
+      "mode": "guide",
+      "result": "match"
+    },
+    {
+      "test": 11,
+      "path": null,
+      "mode": "clarify",
+      "result": "match"
+    },
+    {
+      "test": 12,
+      "path": null,
+      "mode": "clarify",
+      "result": "match"
+    },
+    {
+      "test": 13,
+      "path": null,
+      "mode": "clarify",
+      "result": "match"
+    },
+    {
+      "test": 14,
+      "path": null,
+      "mode": "clarify",
+      "result": "match"
+    },
+    {
+      "test": 15,
+      "path": null,
+      "mode": "clarify",
+      "result": "match"
+    },
+    {
+      "test": 16,
+      "path": null,
+      "mode": "clarify",
+      "result": "abstain"
+    },
+    {
+      "test": 17,
+      "path": "scene",
+      "mode": "revise",
+      "result": "match"
+    },
+    {
+      "test": 18,
+      "path": null,
+      "mode": "clarify",
+      "result": "abstain"
+    },
+    {
+      "test": 19,
+      "path": "scene",
+      "mode": "guide",
+      "result": "mode"
+    },
+    {
+      "test": 20,
+      "path": null,
+      "mode": "clarify",
+      "result": "match"
+    },
+    {
+      "test": 21,
+      "path": null,
+      "mode": "clarify",
+      "result": "abstain"
+    },
+    {
+      "test": 22,
+      "path": null,
+      "mode": "clarify",
+      "result": "abstain"
+    },
+    {
+      "test": 23,
+      "path": "game",
+      "mode": "guide",
+      "result": "match"
+    },
+    {
+      "test": 24,
+      "path": "world",
+      "mode": "inspect",
+      "result": "match"
+    },
+    {
+      "test": 25,
+      "path": "scene",
+      "mode": "inspect",
+      "result": "match"
+    },
+    {
+      "test": 26,
+      "path": null,
+      "mode": "clarify",
+      "result": "match"
+    },
+    {
+      "test": 27,
+      "path": null,
+      "mode": "clarify",
+      "result": "match"
+    },
+    {
+      "test": 28,
+      "path": "scene",
+      "mode": "revise",
+      "result": "match"
+    },
+    {
+      "test": 29,
+      "path": null,
+      "mode": "clarify",
+      "result": "abstain"
+    },
+    {
+      "test": 30,
+      "path": "scene",
+      "mode": "guide",
+      "result": "match"
+    }
+  ],
+  "earlier": [
+    {
+      "id": "game",
+      "target": "game",
+      "path": "game",
+      "mode": "guide"
+    },
+    {
+      "id": "science",
+      "target": null,
+      "path": null,
+      "mode": "clarify"
+    },
+    {
+      "id": "architecture",
+      "target": "scene",
+      "path": "scene",
+      "mode": "guide"
+    },
+    {
+      "id": "device",
+      "target": "object",
+      "path": "object",
+      "mode": "guide"
+    },
+    {
+      "id": "animation",
+      "target": null,
+      "path": null,
+      "mode": "clarify"
+    },
+    {
+      "id": "maker",
+      "target": "scene",
+      "path": "scene",
+      "mode": "guide"
+    },
+    {
+      "id": "heir",
+      "target": "scene",
+      "path": "scene",
+      "mode": "import"
+    }
+  ]
+}
