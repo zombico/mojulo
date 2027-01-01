@@ -95,7 +95,7 @@ export function flightDesk(buildFly,buildSpace) {
     }
     return {...sim.r,inputs};
   }
-  return {open,fly};
+  return {open,fly,absorb:E.shipAbsorb};
 }
 export const rehearsal=flightDesk(buildRulesFly,buildStarfighter);
 export const rehearsalSource=()=>`(${flightDesk})(${buildRulesFly},${buildStarfighter})`;
