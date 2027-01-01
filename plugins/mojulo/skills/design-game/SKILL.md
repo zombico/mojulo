@@ -33,6 +33,7 @@ From mojulo's routing cards: which call the ask goes to, and where it forks.
 
 ## Always
 
+- Answer in the creator’s terms. Lead with the effect they care about. Use their example or units. Explain causes, methods or first principles only as far as they ask. Keep evidence and limits intact.
 - Iterate on the stored recipe in place; a recipe is a starter, never minted again to change it.
 - Two gates: the machine gate is measured, the eyes gate is the person looking. Say which ran; never claim the eyes gate passed. Give the person the page or the file path from the result.
 - Unsure which tool fits? `forward_context` is the routing index.

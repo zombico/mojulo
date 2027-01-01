@@ -35,7 +35,10 @@ def run(slot):
         return json.JSONDecoder().raw_decode(text.lstrip())[0]
     calls=[]
     intro=invoke()
-    assert 'Pure concept worlds are first-class. Graphics are optional.' in intro
+    # Older logs announce the principle. Current orientation defers it while
+    # preserving direct discovery and execution of the simulation path.
+    if 'Pure concept worlds are first-class. Graphics are optional.' not in intro:
+        assert 'get_register_kit' in intro and 'Virtual PCB' not in intro
     paths=next(line for line in intro.splitlines() if line.startswith('Paths · ')).split(' · ')[1].split(', ')
     assert {'simulation','study','world','scene','design-game','make-character'} <= set(paths)
     guide=call('forward_context',{'intent':'Simulate a queue without graphics.'})

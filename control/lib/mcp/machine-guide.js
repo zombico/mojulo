@@ -3,7 +3,7 @@
 import { creativeStarts, continuation } from './creative-starts.js';
 import { discernIntent } from './intention.js';
 
-export const MACHINE_INTRO = `Mojulo is a **3D creative studio for your agent** built around simulation computing. Pure concept worlds are first-class. Graphics are optional. Define state and rules, change one condition and check the result. The machine is its own manual.`;
+export const MACHINE_INTRO = `Mojulo is a 3D creative studio for your agent. Start with the user's goal and familiar words. Give the result first. Explain causes or machinery when asked. Use get_register_kit({context}) for a tailored reply.`;
 
 export const MACHINE_MAP = `**Virtual PCB · how work travels**
 A simulation yields a trace. For a view, Sky sets the intended appearance. Save a design as a recipe or use Prime World for a resident and its history. Earth resolves physical consequences. The World Tree holds the world revision. INDRA indexes dependencies and Bifrost routes changes where connected. Benevolent Shrine builds supported scenes. The Virtual GPU draws a view. These are responsibilities, not tool names.
@@ -23,7 +23,7 @@ direct uses one saved stage or greybox. revise uses one and edits [{path:"/light
 Inspect the proposal. For an authorized change use adoptStudy with identical inputs and the returned top-level digest, tick and revision. Reopen and check the actual effect. Proof is a request, not a verdict.`,
   },
   simulation: {
-    title: 'Pure concept world · simulate rules and inspect a state trace',
+    title: 'Simulation · test a rule over time',
     tools: ['run_experiment_sweep'],
     guide: `Graphics are optional. Name the question, assumptions, units, step duration and observable. Preserve the input JSON for replay. Pass model alone for a stateless run. No sketch, save, plot or export is needed. For a purely logical world try {"initial":{"approved":false,"granted":false},"next":{"approved":true,"granted":"approved"},"steps":2} as model. Approval takes one turn to reach the grant.
 Example · Four jobs await review. One finishes per turn. When does the queue empty?
@@ -46,7 +46,7 @@ Compare the marker and unchanged floor. Missing capture leaves the appearance un
   world: {
     title: 'Prime World · find a save, inspect, act, check',
     tools: ['prime_world'],
-    guide: `Local operator, Node 24+. Create a new resident save directly from a supported studio recipe. prime_world({op:"inherit",ref,recipeRef,change}). No empty save first. For a layered animal use change {lowM,highM} for a clearance fork. Floorplan uses {} for shared walls. Pendulum uses {secondsPerTurn}. A collection stage uses {required} for distinct pickups. Read definition.recipes in the result for source measurements, state.context for available actions. Use act with the returned tick and revision for each subsequent move or walk. Start with prime_world({"op":"list"}). Read runtime.available before refs. If unavailable, report that limit. Use the returned guide.fields and actionFields for this installation.
+    guide: `Local operator, Node 24+. New save from a recipe · prime_world({op:"inherit",ref,recipeRef,change}). No empty save first. Use {lowM,highM} for animal clearance, {} for shared floorplan walls, {secondsPerTurn} for a pendulum or {required} for distinct pickups. Read definition.recipes and state.context. Use current tick and revision for each act. Start with prime_world({"op":"list"}). Read runtime.available before refs. If unavailable, report that limit. Use the returned guide.fields and actionFields for this installation.
 For a new harbour only, choose an unused name. Otherwise use the existing ref.
 prime_world({"op":"create","ref":"port","template":"harbour"})
 prime_world({"op":"inspect","ref":"port"})
@@ -57,7 +57,7 @@ Inspect again. Check the skill and turn. On conflict re-read before deciding whe
   bind: {
     title: 'Recipe into a world · preview, bind, verify',
     tools: ['prime_world', 'export_model'],
-    guide: `Create a new resident save directly from a supported studio recipe. prime_world({op:"inherit",ref,recipeRef,change}). No empty save first. For a layered animal use change {lowM,highM} for a clearance fork. Floorplan uses {} for shared walls. Pendulum uses {secondsPerTurn}. A collection stage uses {required} for distinct pickups. Read definition.recipes in the result for source measurements, state.context for available actions. Use act with the returned tick and revision for each subsequent move or walk. For an inherited source use prime_world previewRefresh with ref and recipeRef. It shows supported editable paths and update_sketch syntax even when current. After editing one active pickup use witness for landings and views. Otherwise preview again. Use compact:true on refresh for a short receipt. To adopt reviewed changes use refresh with both refs and the returned tick, revision and digest. Compare motionProof and progress. For an existing save use previewRecipe and bindRecipe for a snapshot. Keep the named world ref and the design recipeRef distinct. Check prime_world({"op":"list"}) for runtime.available and the current operation guide. Inspect the world and region. Use previewRecipe with ref, region and recipeRef. Check the returned pin. Only on an authorized binding, send bindRecipe with those inputs, pin.digest as digest and the current tick and revision. Inspect again after reopening.
+    guide: `New save from a recipe · prime_world({op:"inherit",ref,recipeRef,change}). No empty save first. Use {lowM,highM} for animal clearance, {} for shared floorplan walls, {secondsPerTurn} for a pendulum or {required} for distinct pickups. Read definition.recipes and state.context. Use current tick and revision for each act. Use previewRefresh with ref and recipeRef for editable paths and update_sketch syntax. After editing one active pickup use witness for landings and views. Otherwise preview again. Review, then refresh with both refs, tick, revision and digest. Optional compact:true. Compare motionProof and progress. For an existing save use previewRecipe and bindRecipe for a snapshot. Keep the named world ref and the design recipeRef distinct. Check prime_world({"op":"list"}) for runtime.available and the current operation guide. Inspect the world and region. Use previewRecipe with ref, region and recipeRef. Check the returned pin. Only on an authorized binding, send bindRecipe with those inputs, pin.digest as digest and the current tick and revision. Inspect again after reopening.
 Verify the resident view separately. Check a pixel on a named workshop prop again after editing.`,
   },
   character: {
@@ -106,7 +106,10 @@ function ports(tools, lookup) {
 // Read one bounded slice of the current registry. An unavailable route never
 // falls through to a different discipline just because it is installed.
 export function intentionGuide(brief, lookup) {
-  const { path, mode } = discernIntent(brief);
+  return guideForIntent(discernIntent(brief), lookup);
+}
+
+export function guideForIntent({ path, mode }, lookup) {
   if (!path) return 'PCB · clarify\nNo single supported outcome is clear. Check the brief or ask which result matters. No changes. Use path "pcb" for alternatives.';
   const heading = 'PCB · ' + path + ' · ' + mode + '\nGuidance only. Preserve all stated constraints.';
   let tools, guide;

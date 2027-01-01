@@ -155,6 +155,8 @@ export const MCP_ACCESS = Object.freeze({
   unavailable: '- When the mojulo tools are not available (a claude.ai chat does not start local MCP servers): say that mojulo runs as a local MCP server in Claude Code, or in a Cowork session on their computer, where this plugin starts it. Install nothing.',
 });
 
+export const replyGuidance = "Answer in the creator’s terms. Lead with the effect they care about. Use their example or units. Explain causes, methods or first principles only as far as they ask. Keep evidence and limits intact.";
+
 export function startSkill(start, access = MCP_ACCESS) {
   const cards = start.cards.map(readCard);
   const entry = cards[0].entry;
@@ -187,6 +189,7 @@ export function startSkill(start, access = MCP_ACCESS) {
     ...cards.flatMap((c) => [`**${c.name}** (\`${c.entry}\`)`, '', c.body, '']),
     '## Always',
     '',
+    '- ' + replyGuidance,
     '- Iterate on the stored recipe in place; a recipe is a starter, never minted again to change it.',
     '- Two gates: the machine gate is measured, the eyes gate is the person looking. Say which ran; never claim the eyes gate passed. Give the person the page or the file path from the result.',
     '- Unsure which tool fits? `forward_context` is the routing index.',

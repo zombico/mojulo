@@ -43,7 +43,7 @@ export const TOOL_LINES = {
   get_tool_index: L('orient', 'This index: one line per listed tool, by ring. Call when `forward_context` is not specific enough.'),
   get_creative_toolset: L('orient', "One FORM's tools (character, object, world, game, audio, …). No arg → the form map. Call to MAKE something visual, audible or playable."),
   semantic_search: L('orient', 'Fuzzy recall over mojulo state and every card library (`kinds`: routing, solid_vocab, view_vocab, beats_vocab, …): refs and snippets for an intent.'),
-  get_register_kit: L('orient', "The glossary in the operator's register, the refusal legend, the commitment vocabulary and the disclosure directive. Pull to define a term or decode a no."),
+  get_register_kit: L('orient', 'Glossary, refusal legend and settings. Pass context or depth for a short explanation guide. Reserve core for first principles.'),
   get_worked_example: L('orient', 'An annotated end-to-end trace (`game` / `media`): the calls, the gate moments, one refusal and recovery. Pull before your first build of a kind.'),
   get_ui_map: L('orient', 'The dashboard, page by page, and when to point the user at each. Call when they want to look, browse or click.'),
   get_substrate: L('orient', 'What mojulo is and can honestly claim, plus the substrate facts (data, network, costs, uninstall). Answer questions about mojulo itself from it.'),

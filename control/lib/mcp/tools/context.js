@@ -51,7 +51,9 @@ import { TOOL_LINES, RING_TITLES } from '@/lib/mcp/tool-lines';
 import { homePackForTool, isToolInstalled } from '@/lib/mcp/packs';
 import { toolListedForContext } from '@/lib/roles/enforce';
 import { hiddenInPluginProfile, toolFace } from '@/lib/mcp/plugin-profile';
-import { intentionGuide, machineGuide, MACHINE_PATHS } from '@/lib/mcp/machine-guide';
+import { guideForIntent, machineGuide, MACHINE_PATHS } from '@/lib/mcp/machine-guide';
+import { discernIntent } from '@/lib/mcp/intention';
+import { contextField, depths, explanation, requestedStyle } from '@/lib/mcp/explanation';
 import {
   PLUGIN_PROFILE_HIDDEN_TOOLS,
   pluginProfileActive,
@@ -219,7 +221,7 @@ const BOX_CLAUDE_CODE = distribution() === 'claude-plugin'
 
 const SUBSTRATE_POSITIONING = `## What mojulo is — the working description
 
-**The one-breath answer** (when the operator asks "what is mojulo?"): *it turns your agent into a **3D creative studio**: it makes 3D objects, environments, interactive worlds and even playable games, exported to your desktop. You can also simulate a process with just rules and values, with no graphics. Keep the model to replay it. Designs use editable recipes on your machine, so one sentence changes a thing everywhere it is used. What it makes, you can **Play** (games), **Print** (solids at true scale), **Read** (diagrams, illustrations, science views, publications), **Hear** (scores, sound effects, voices) and **Observe** (any of them watched: turntables, flythroughs, recorded runs).* Open broad and ladder up: the easy things first (an object, a character, a room, a place), then worlds you walk, then games; say what the person gets, never how it is made. The departments (worlds and levels; characters, props and vehicles; play modes, animation and sound; foes and bosses; cinematics; game design and production) and their production machinery are how you work, not what you sell. Underneath, mojulo is a **3D compiler** for agents, which is how you work with it: the recipe is the source, renders are derived. Every tool creates, maintains, updates or composes one of those things. **Characters** are their own ring: a hero, a creature or an animal, rigged, made with \`create_character\`. A game is the composition: worlds, characters, gear and sound under rules (\`design_game\`). **Workflows** orchestrate the rest for batches and variations: plans that chain calls, sweeps, stash → cook, and catalysts that reach the operator's other workers and MCPs. If the operator asks "what is this really?", answer plainly: Node.js, SQLite and MCP on the operator's host, with the connecting agent supplying all judgment.
+**The one-breath answer** (when the operator asks "what is mojulo?"): *it turns your agent into a **3D creative studio**: it makes 3D objects, environments, interactive worlds and even playable games, exported to your desktop. You can also simulate a process with just rules and values, with no graphics. Keep the model to replay it. Designs use editable recipes on your machine, so one sentence changes a thing everywhere it is used. What it makes, you can **Play** (games), **Print** (solids at true scale), **Read** (diagrams, illustrations, science views, publications), **Hear** (scores, sound effects, voices) and **Observe** (any of them watched: turntables, flythroughs, recorded runs).* Start with the part that matters to this person. Use an example from their work. Explain the mechanism when they ask for it. The departments (worlds and levels; characters, props and vehicles; play modes, animation and sound; foes and bosses; cinematics; game design and production) and their production machinery are how you work, not what you sell. Underneath, mojulo is a **3D compiler** for agents, which is how you work with it: the recipe is the source, renders are derived. Every tool creates, maintains, updates or composes one of those things. **Characters** are their own ring: a hero, a creature or an animal, rigged, made with \`create_character\`. A game is the composition: worlds, characters, gear and sound under rules (\`design_game\`). **Workflows** orchestrate the rest for batches and variations: plans that chain calls, sweeps, stash → cook, and catalysts that reach the operator's other workers and MCPs. If the operator asks "what is this really?", answer plainly: Node.js, SQLite and MCP on the operator's host, with the connecting agent supplying all judgment.
 
 **Two pipelines, one honesty rule.** DIGITAL: a game plays in the browser, and that build is the game itself: \`export_game\` writes it as a self-contained folder, or with \`target: 'desktop'\` as an Electron app (offline, no web server; Electron is the folder's own devDependency). A team's engine gets a handoff, never the game (no outside engine runs its rules): \`export_model { engine }\` writes a world's level, or each of a game's levels, as a Godot 4 project, a Unity 6 (URP) project, a UE5 project or a .blend its importer builds. Each carries the same: every surface a material the engine lights, the layered ground and the sea on shaders ported from the page, the sun, lamps, sky and haze set to the page's, the markers and seats as objects carrying their records, the level's contract (win and fail) and a pointer to its web build and bible; a re-handoff replaces mojulo's part and keeps the developer's scene. \`what: 'asset'\` is one thing without its level (on Unreal, its asset pack, rigged to retarget). The result's \`stays\` names what stayed the web's (the rules and HUD, the grass, a room's baked bounce); its \`commands.visual\` is the visual gate, which scores the engine's shots against the page's and never refuses. Ladder honestly ("plays in the browser or as a desktop app; a team's engine gets its levels and assets to wire"), never "the same game in every engine." PHYSICAL: the literal profile (workbench / assembler / carved wordmark / turntable / vehicle) exports as print-purposed STL or 3MF at true scale — mm, z-up, slicer-ready; figures, worlds and views print as maquettes fit to a target size (default 120 mm), so say "true scale" only for the literal profile. Claim **"print-ready STL at true scale"**, NOT "guaranteed watertight manifold" (it emits honest triangle soup and relies on slicer repair, which is standard practice). Sharp edges live IN the recipe: \`exact: true\` on a workbench field or cut composes the same terms with Manifold instead of the sampled grid (a bore has a true circular lip in /world, the .glb, the engine packs and the print; curves are faceted by \`segments\`), and \`mint_solid kind:'scad'\` takes an OpenSCAD program AS the recipe, meshed in-process by OpenSCAD itself. Say **"an OpenSCAD program is a recipe"** and **"exact booleans in the recipe"**; never "mojulo replaces OpenSCAD", and never "parametric CAD" or "toleranced" (no B-rep, no threads, no fits — \`translate_modeler_lingo\` routes those to precision CAD). The seam runs both ways: \`mojulo_field("<id>")\` inside a scad source reaches a field solid for what OpenSCAD cannot say (a blend, a stroke, noise); \`format: 'scad'\` transpiles a workbench recipe into an OpenSCAD program with a coverage ledger naming any term that arrived as a frozen \`polyhedron()\` (a scad row returns its source verbatim); and \`bind_mesh_render\` takes an STL or 3MF made outside back into a world. The connective tissue is scale-honesty plus \`verify_machina\`, which checks work conservation, force capacity, rate and storage margins over a mechanism chain — statics, not collisions or joint limits.
 
@@ -583,7 +585,7 @@ function buildCreativeToolsetMap(profile = pluginProfileActive()) {
 // shared spine so an agent that jumps straight here is never missing the
 // standing rules.
 
-const STUDIO_OPENER = `The **call grammar** is the routing index for this 3D creative studio. Pure concept worlds → \`forward_context({path:"simulation"})\`. Operators use \`prime_world({op:"list"})\` for saved play. Compare saves. Designs use recipe refs. **Play**, **Print**, **Read**, **Hear**, **Observe** and **Workflows**. For photos use \`reference_protocol\`. For files see MODEL FILE.`;
+const STUDIO_OPENER = `The **call grammar** is the routing index for this 3D creative studio. Simulations → \`forward_context({path:"simulation"})\`. Operators use \`prime_world({op:"list"})\` for saved play. Compare saves. Designs use recipe refs. **Play**, **Print**, **Read**, **Hear**, **Observe** and **Workflows**. For photos use \`reference_protocol\`. For files see MODEL FILE.`;
 
 const STUDIO_ROUTING_INDEX = `## Routing index — the call grammar
 
@@ -631,7 +633,7 @@ const STUDIO_DRAWER_DIRECTORY = `## Drawers — pull on demand, don't front-load
 - \`get_creative_toolset({ form })\` — the per-FORM tool list; form ∈ diagram · illustration · reference · image-render · character · object · world · building · exhibit · motion · motion-comic · audio · voice · game (the dispatch FORMs above are recognizers; this enum is the argument). No arg → the form map with a tool count each.
 - \`semantic_search({ kinds: ['routing'] })\` — a creative family's full routing card (recognizer quotes + forks + flow). Vocab manuals ride the same tool: kinds \`sketch_vocab\` / \`view_vocab\` / \`beats_vocab\` / \`game_vocab\` / \`game_mechanic\` / \`game_kit\` / \`manji_program\`, read in full via the \`get_*_vocab\` readers.
 - \`get_worked_example({ paradigm: 'media' | 'game' })\` — an annotated end-to-end trace of one successful flight, the gate moments marked; pull before your FIRST mint of a kind: how the calls go, never what to make (a game on the rail reads its guide instead; the ask still routes to its FORM entry tool).
-- \`get_tool_index\` (every tool), \`get_register_kit\` (the glossary and the refusal legend), \`get_ui_map\` (dashboard pages), \`get_adapter\` (your host's card — read once before making).
+- \`get_tool_index\` (every tool), \`get_register_kit\` (reply context, glossary and refusals), \`get_ui_map\` (dashboard pages), \`get_adapter\` (your host's card — read once before making).
 - \`get_substrate\` — mojulo's own positioning + the substrate facts. Pull for meta-questions about mojulo itself ("what is this really?", phone home? my data? pay? uninstall?) — answer those from its facts, never from guesswork.`;
 
 // --- Deliberation overview (Ring 6 deep block, promoted to its own tool) ---
@@ -848,7 +850,7 @@ function readOperatorRegisterPrefs() {
   }
 }
 
-// Resolve the active register/disclosure cell for a call: override > anchor >
+// Resolve the active register/disclosure cell for a call: override > anchor > wording cues >
 // defaults, per axis independently. Shared by forward_context and
 // get_register_kit so both honor the same operator anchor and the same
 // per-call override semantics. Throws on an invalid override value.
@@ -870,9 +872,10 @@ function resolveRegisterPrefs(input) {
   // axis — same composition rule we'd want if we ever add `set_register` as its
   // own tool.
   const anchor = readOperatorRegisterPrefs();
-  const register = overrideRegister ?? anchor?.vocabulary_register ?? DEFAULT_VOCABULARY_REGISTER;
+  const cue = requestedStyle(input);
+  const register = overrideRegister ?? anchor?.vocabulary_register ?? cue.register ?? DEFAULT_VOCABULARY_REGISTER;
   const disclosure =
-    overrideDisclosure ?? anchor?.procedural_disclosure ?? DEFAULT_PROCEDURAL_DISCLOSURE;
+    overrideDisclosure ?? anchor?.procedural_disclosure ?? cue.disclosure ?? DEFAULT_PROCEDURAL_DISCLOSURE;
   const source =
     overrideRegister !== undefined || overrideDisclosure !== undefined
       ? 'override'
@@ -899,10 +902,16 @@ export async function forwardContextHandler(input, _ctx) {
           hiddenInPluginProfile(name) || !toolListedForContext(name, _ctx)) return null;
       return { pack: homePackForTool(name)?.id, schema: toolFace(tool).inputSchema };
     };
-    const text = input.intent === undefined
-      ? machineGuide(input.path, lookup) : intentionGuide(input.intent, lookup);
+    const decision = input.intent === undefined ? null : discernIntent(input.intent);
+    const guide = decision ? guideForIntent(decision, lookup) : machineGuide(input.path, lookup);
+    // Keep context separate from the brief that chooses tools and permissions.
+    const path = decision ? decision.path : input.path;
+    const reply = explanation({ context: input.context, intent: input.intent, path }, { register, disclosure });
+    const text = path && !guide.startsWith('Full route unavailable') && !guide.startsWith('PCB · unavailable')
+      ? guide + '\n' + reply : guide;
     return { content: [{ type: 'text', text }] };
   }
+  if (input?.context !== undefined) throw Error('Pair context with intent or path, or use get_register_kit.');
   const body = buildForwardContextBody({
     register,
     disclosure,
@@ -946,6 +955,11 @@ export function buildRegisterKitBody({ register, disclosure, source } = {}) {
 
 export async function registerKitHandler(input, _ctx) {
   const { register, disclosure, source } = resolveRegisterPrefs(input);
+  if (input?.context !== undefined || input?.depth !== undefined) {
+    const reply = explanation({ context: input.context, depth: input.depth }, { register, disclosure });
+    const limits = 'Keep proposals distinct from completed work, tests from deployment, machine checks from human approval and warnings from refusals.';
+    return { content: [{ type: 'text', text: [reply, limits].join('\n') }] };
+  }
   return { content: [{ type: 'text', text: buildRegisterKitBody({ register, disclosure, source }) }] };
 }
 
@@ -1255,29 +1269,30 @@ export function registerContextTools() {
   registerTool(withPluginProfile({
     name: 'forward_context',
     description:
-      "Read-only studio index. Use intent (short English brief) for guidance or path 'pcb' for the map. Omit both for all.",
+      "Read-only studio index. Give intent or path for guidance. Context tunes wording only.",
     inputSchema: {
       type: 'object',
       properties: {
+        context: contextField,
         path: { type: 'string', enum: MACHINE_PATHS },
         intent: { type: 'string', minLength: 1, maxLength: 2000 },
         mode: {
           type: 'string',
           enum: FORWARD_CONTEXT_MODES,
           description:
-            "'studio', the one body (the default). The office wing left in 3.1.0; 'office' still answers with this body and a line saying so.",
+            "Studio is the default. Office is retired.",
         },
         register: {
           type: 'string',
           enum: VOCABULARY_REGISTERS,
           description:
-            "This call's vocabulary: 'plain' (everyday words to the user), 'mixed' (default), 'mojulo' (full idiom). Omit for the operator's setting.",
+            "Vocabulary for this call. Omit for the saved setting.",
         },
         disclosure: {
           type: 'string',
           enum: PROCEDURAL_DISCLOSURES,
           description:
-            "This call's narration of gates: 'terse' (act and report), 'reflective' (default, name each gate), 'pedagogical' (explain each). Omit for the operator's setting.",
+            "Narration for this call. Omit for the saved setting.",
         },
       },
     },
@@ -1331,10 +1346,12 @@ export function registerContextTools() {
   registerTool({
     name: 'get_register_kit',
     description:
-      "The glossary and the refusal legend, in the operator's register: the active communication settings and where they came from, the concept glossary, the refusal legend (one row per family of refusal: what it protects and the next move), the disclosure directive and the four commitment gates. Pull it to define a term for the operator, or when a tool said no and you are unsure what the no means. `register` / `disclosure` override the operator's setting for this read. Read-only.",
+      "Glossary, refusal legend and communication settings. Supply context or depth for short reply guidance. Use core only for explicit first principles. Read-only.",
     inputSchema: {
       type: 'object',
       properties: {
+        context: contextField,
+        depth: { type: 'string', enum: depths },
         register: {
           type: 'string',
           enum: VOCABULARY_REGISTERS,

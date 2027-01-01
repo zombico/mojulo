@@ -416,6 +416,33 @@ describe('get_ui_map — dashboard page map', () => {
   });
 });
 
+describe('reply context', () => {
+  const read = async input => (await registerKitHandler(input)).content[0].text;
+  it('adapts to the current request, preserves explicit preferences and forgets cues', async () => {
+    const input = {context:'For my students, in plain language, briefly'};
+    expect(await read(input)).toContain('Everyday words, be brief');
+    expect(await read({depth:'reason'})).toContain('Define new terms, mark decisions');
+    await commitOperatorKyc({type:'operator_kyc',role:'r',constraints:['c1'],vocabulary_register:'mojulo'});
+    expect(await read(input)).toContain('Use Mojulo terms, be brief');
+    expect(await read({...input,register:'plain',disclosure:'pedagogical'})).toContain('Everyday words, explain each decision');
+    expect(await read({depth:'result'})).toContain('Use Mojulo terms, mark decisions');
+  });
+  it('opens one depth directly while keeping the full glossary available', async () => {
+    for (const depth of ['result','reason','method','core']) {
+      const text = await read({context:'As a teacher, explain the core truth',register:'mojulo',depth});
+      expect(text.includes('Pure concept worlds are first-class.')).toBe(depth==='core');
+      expect(text).toContain('human approval');
+      expect(text).not.toContain('# Mojulo register kit');
+    }
+    expect(await read({context:'Why does that happen?'})).toContain('Explain the cause');
+    expect(await read({context:'Walk me through it'})).toContain('Show the steps');
+    expect(await read({context:'An engineer asking for the core truth'})).not.toContain('simulation computing');
+    expect(await read({})).toContain('# Mojulo register kit');
+    await expect(read({context:'x'.repeat(501)})).rejects.toThrow('reply context');
+    await expect(read({depth:'constructor'})).rejects.toThrow('Choose');
+  });
+});
+
 describe('get_substrate — the working description', () => {
   it('returns operating facts and stays out of the always-paid body', async () => {
     const { content } = await substrateHandler({});

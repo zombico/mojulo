@@ -63,13 +63,13 @@ export { getServerVersion };
 
 // CLI orient and MCP initialize share the same starting map. Details are
 // paid for on demand through forward_context rather than at every connect.
-import { MACHINE_INTRO, MACHINE_MAP, MACHINE_PATHS } from '@/lib/mcp/machine-guide';
+import { MACHINE_INTRO, MACHINE_PATHS } from '@/lib/mcp/machine-guide';
 
 const manualPaths = MACHINE_PATHS.join(', ');
 
 export const SERVER_INSTRUCTIONS = `${MACHINE_INTRO}
 
-${MACHINE_MAP}
+Use context from this conversation. When explaining, borrow the user's examples, units and level of detail. Keep the facts, uncertainties and approval boundaries fixed. No orientation call is required. Use path "pcb" for the machine map. Reserve get_register_kit({depth:"core"}) for explicit first-principles questions.
 
 **Start with intent.** Go directly if clear. Otherwise use forward_context({"intent":"<short English brief>"}) or choose a path. Use forward_context() for the full index.
 Paths · ${manualPaths}
@@ -92,10 +92,10 @@ Paths · ${manualPaths}
 **Secrets** — never \`cat\` or \`Read\` a \`.env\` under \`$MOJULO_HOME\` or in any directory mojulo generated.`;
 
 export const PLUGIN_PROFILE_INSTRUCTIONS = `${MACHINE_INTRO}
-The plugin's skills route matching requests. Without a start skill use \`forward_context()\`. For one path use forward_context({"path":"pcb"}).
+The plugin's skills route matching requests. Without a start skill use \`forward_context()\`.
 Paths · ${manualPaths}
-For play use prime_world({op:"list"}). Check runtime availability, inspect matches and use current tick and revision. Ask if ambiguous. Stop if done. Edit designs on the same ref. For visual edits check export_model({ref,format:"html",observe:true}) before and after. Report missing images.
-Existing game book and visual reference? Use get_catalyst({id:"game-studio",stage:"reference"}).
+Play · prime_world({op:"list"}). Check runtime, inspect and use current clocks. Ask if ambiguous. Stop if done. Edit the same ref. For visuals check export_model({ref,format:"html",observe:true}) before and after. Report missing images.
+Existing game book? Use get_catalyst({id:"game-studio",stage:"reference"}).
 Report gates, never claim the eyes gate passed.
 Secrets — never \`cat\` or \`Read\` a \`.env\` under \`$MOJULO_HOME\` or in generated directories.`;
 

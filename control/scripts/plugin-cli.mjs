@@ -22,7 +22,7 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
-import { STARTS, startSkill, startsBlock } from './plugin-skills.mjs';
+import { STARTS, startSkill, startsBlock, replyGuidance } from './plugin-skills.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO = resolve(HERE, '../..');
@@ -94,6 +94,8 @@ export function mainSkill(version) {
     "- A result's images are written to files, named after its text: read the file to see one.",
     '- A path such as `/outcomes/…` or `/sketches/…` is the dashboard\'s. The note under the result says where it is on',
     `  disk; \`${c} script view\` serves games and levels in a browser (\`--out <dir>\` writes them as pages, in a sandbox).`,
+    '',
+    replyGuidance,
     '',
     'For local 4.0 saves, inspect the matching prime_world ref and use current clocks. Keep ordinary edits on the same design ref.',
     'Where supported, forward_context path study explains how to borrow, adapt, combine or ignore examples. The creator decides what counts as success.',

@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-In 4.0, [pure concept worlds](docs/4.0/CONCEPT-WORLDS.md) are first-class. Graphics are optional. Use `forward_context({"path":"simulation"})` for numerical or logical models. A state trace can be the complete result.
+Explain results using the person's goal, examples and units. Go into mechanisms or [first principles](docs/4.0/0101.md#explaining-a-result) only when requested. For [numerical or logical models](docs/4.0/CONCEPT-WORLDS.md), use `forward_context({"path":"simulation"})`. A trace can answer the question.
 
 For an installed 4.0 project, start with `mojulo orient` or the MCP instructions. [Find the existing work](research/1228f/orientation/README.md) before creating anything. Recipes and named world saves have separate lists.
 

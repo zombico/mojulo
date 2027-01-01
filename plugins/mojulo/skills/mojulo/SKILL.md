@@ -5,6 +5,10 @@ description: Make things to play, print, read, hear and watch with the mojulo to
 
 # Mojulo
 
+**When explaining.** Start with the effect the person cares about. Use their examples, units and requested level of detail. Keep evidence and limits intact.
+If the local tools offer reply context, use it only when helpful. Supply a short task description without personal details.
+A question about why something happened can usually stop at the cause. Reserve first principles for a request to go that deep.
+
 **When continuing local 4.0 work.** Keep the creator’s goal separate from any example.
 For a saved world, check `prime_world` list for runtime availability and operations, inspect the matching save and use its current tick and revision.
 Keep ordinary edits on the same design ref. Where offered, use `forward_context` path `study` to borrow, adapt, combine or ignore examples.

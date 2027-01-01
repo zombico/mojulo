@@ -1,0 +1,13 @@
+{
+  "callsPerTransport": 6,
+  "sameGuide": true,
+  "coreOnlyAtCall": 5,
+  "guidance": [
+    "Reply · Use workload, capacity and elapsed time. Give the outcome. Everyday words, be brief.",
+    "Reply · Use an example the learner can check. Show the steps and checks. Define new terms, explain each decision.",
+    "Reply · Start with what the player can do or notice. Explain the cause. Define new terms, mark decisions.",
+    "Reply · Use inputs, state changes and a check. Give the outcome. Use Mojulo terms, be brief.",
+    "Reply · Use an example the learner can check. Connect the question to the underlying principle. Everyday words, mark decisions.",
+    "Reply · Use the person’s own example. Give the outcome. Define new terms, mark decisions."
+  ]
+}

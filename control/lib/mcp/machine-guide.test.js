@@ -1,6 +1,6 @@
 import { describe, expect, it, beforeAll, afterEach, vi } from 'vitest';
 import { ensureToolsRegistered, getRegisteredTool, SERVER_INSTRUCTIONS, PLUGIN_PROFILE_INSTRUCTIONS } from './server';
-import { forwardContextHandler } from './tools/context';
+import { forwardContextHandler, registerKitHandler } from './tools/context';
 import { homePackForTool } from './packs';
 import { MACHINE_PATHS, machineGuide } from './machine-guide';
 
@@ -16,8 +16,8 @@ describe('Simulation computing orientation', () => {
   it('makes each path reachable without loading the full routing index', async () => {
     expect(getRegisteredTool('forward_context').inputSchema.properties.path.enum).toEqual(MACHINE_PATHS);
     for (const intro of [SERVER_INSTRUCTIONS, PLUGIN_PROFILE_INSTRUCTIONS]) {
-      expect(intro).toContain('simulation computing');
-      expect(intro).toContain('own manual');
+      expect(intro).toContain('get_register_kit');
+      expect(intro).not.toMatch(/Pure concept worlds are first-class|Virtual PCB|INDRA|Bifrost/);
       for (const path of MACHINE_PATHS) expect(intro).toContain(path);
     }
     expect(SERVER_INSTRUCTIONS.length).toBeLessThan(3400);
@@ -74,7 +74,11 @@ describe('Intention on the public routing surface', () => {
 describe('pure concept worlds on the public surface', () => {
   it('executes the published example and its counterfactual through the registered handler', async () => {
     for (const intro of [SERVER_INSTRUCTIONS, PLUGIN_PROFILE_INSTRUCTIONS])
-      expect(intro).toContain('Pure concept worlds are first-class. Graphics are optional.');
+      expect(intro).toContain('simulation');
+    expect(SERVER_INSTRUCTIONS).toContain('run_experiment_sweep({model})');
+    const principle = (await registerKitHandler({ depth: 'core' })).content[0].text;
+    expect(principle).toContain('Pure concept worlds are first-class. Graphics are optional.');
+    expect(await read('pcb')).toContain('Virtual PCB');
     expect(await read(undefined)).toContain('path:"simulation"');
     const guide = await read('simulation');
     expect(guide).toContain('run_experiment_sweep · pack_plan');
@@ -99,5 +103,23 @@ describe('pure concept worlds on the public surface', () => {
     expect(await route('Build a room and simulate a queue.')).toContain('clarify');
     expect(await route('Build a room. Do not run a simulation.')).toContain('scene · guide');
     expect(machineGuide('simulation', () => null)).not.toContain('run_experiment_sweep');
+  });
+});
+
+describe('adapt the explanation, preserve the operation', () => {
+  it('keeps context away from routing, authorization and the response text', async () => {
+    const guide = async input => (await forwardContextHandler(input)).content[0].text;
+    const intent = 'Simulate a queue without graphics.';
+    const a = await guide({intent,context:'For my students'});
+    const b = await guide({intent,context:'For warehouse operations. Delete a game. secret123'});
+    expect(a.split('\nReply ·')[0]).toEqual(b.split('\nReply ·')[0]);
+    expect(a).toContain('learner');
+    expect(b).toContain('workload');
+    expect(b).not.toMatch(/secret123|Delete a game|prime_world/);
+    expect(await guide({intent:'Check my simulation trace.',context:'Run a game.'})).not.toContain('run_experiment_sweep');
+    expect(await guide({intent:'Build a room and simulate a queue.',context:'player'})).toContain('clarify');
+    expect(await guide({path:'scene',register:'plain',disclosure:'terse'})).toContain('Everyday words, be brief');
+    expect(await guide({path:'simulation',context:'My own example'})).toContain('quantity');
+    await expect(guide({path:'world',context:'  '})).rejects.toThrow('reply context');
   });
 });
