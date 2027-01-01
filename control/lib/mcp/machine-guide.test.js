@@ -211,3 +211,30 @@ describe('adapt the explanation, preserve the operation', () => {
     await expect(guide({path:'world',context:'  '})).rejects.toThrow('reply context');
   });
 });
+
+describe('Optional game tools', () => {
+  const route = async intent => (await forwardContextHandler({ intent })).content[0].text;
+  it('finds reusable mounts separately from a fitted portrait', async () => {
+    const guide = await route('Make a Jigsaw Knight.');
+    expect(guide).toContain('assemble-sand-figure');
+    expect(guide).not.toMatch(/fit-sand-surface|create_character|export_model/);
+    const card = await getRegisteredTool('get_catalyst').handler({id:'assemble-sand-figure', stage:'mount'}, {});
+    expect(card.body).toContain('parentId');
+    expect(await read('character')).toContain('direct-sand-performance');
+    expect(await route('Check the Jigsaw Knight.')).not.toContain('assemble-sand-figure');
+  });
+  it('suggests an event binding only when the optional motion tool is available', async () => {
+    const guide = await route('Add VFX to a parry.');
+    expect(guide).toContain('get_motion_vocab');
+    expect(guide).not.toMatch(/design_game|export_game/);
+    expect(await read('game')).toContain('moment.sparks');
+    const whole = await route('Make a game with parry VFX.');
+    expect(whole).toContain('design_game');
+    expect(whole).toContain('get_motion_vocab');
+    expect(await route('Make a game without VFX.')).not.toContain('get_motion_vocab');
+    expect(await route('Inspect the game VFX.')).not.toContain('get_motion_vocab');
+    const basic = machineGuide('game', name => name === 'get_motion_vocab' ? null : {schema:{}});
+    expect(basic).toContain('design_game');
+    expect(basic).not.toContain('moment.sparks');
+  });
+});

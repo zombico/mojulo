@@ -83,7 +83,10 @@ export const MACHINE_PATHS = ['pcb', ...Object.keys(paths)];
 
 // lookup returns an exposed tool's schema and dispatch address or null.
 // Reading the manual never invokes a builder, opens a save or advances time.
-export function machineGuide(path, lookup) {
+const jigsawGuide = `For a Jigsaw Knight or other modular figure, read get_catalyst({"id":"assemble-sand-figure","stage":"start"}). Keep the plan, pivots and approved sheets or packed blocks. Check stage "mount" for reuse. Assembly requires local sand-build access. A motion study supplies no gameplay hits or AI.`;
+const vfxGuide = `For gameplay VFX, inspect get_motion_vocab({"id":"effect","vfx":{}}). Example play.cues entry with existing event and actor {"id":"flash","when":{"on":"parry"},"then":{"vfx":{"orchestrate":"moment.sparks","who":"hero","world":17,"event":"parry"}}}. Use stable keys. Keep damage and success on gameplay events. Replay with effects off to check the outcome.`;
+
+export function machineGuide(path, lookup, includeOptions = true) {
   if (!MACHINE_PATHS.includes(path)) throw Error('Choose a path from ' + MACHINE_PATHS.join(', '));
   const available = route => route.tools.every(name => lookup(name));
   if (path === 'pcb') {
@@ -94,7 +97,12 @@ export function machineGuide(path, lookup) {
   }
   const route = paths[path];
   if (!available(route)) return 'Full route unavailable here. Read forward_context({"path":"pcb"}) for alternatives.';
-  return [route.title, ...ports(route.tools, lookup), '', route.guide].join('\n');
+  const rows = [route.title, ...ports(route.tools, lookup), '', route.guide];
+  if (includeOptions && path === 'character') rows.push(jigsawGuide,
+    'For an already fitted hero with timed movement and gaze read get_catalyst({"id":"direct-sand-performance","stage":"start"}).');
+  if (includeOptions && path === 'game' && lookup('get_motion_vocab'))
+    rows.push(...ports(['get_motion_vocab'], lookup), vfxGuide);
+  return rows.join('\n');
 }
 
 function ports(tools, lookup) {
@@ -111,12 +119,18 @@ export function intentionGuide(brief, lookup) {
   return guideForIntent(discernIntent(brief), lookup);
 }
 
-export function guideForIntent({ path, mode }, lookup) {
+export function guideForIntent({ path, mode, withEffects = false }, lookup) {
   if (!path) return 'PCB · clarify\nNo single supported outcome is clear. Ask which result matters if unclear (an answer from existing information, a new calculation, a view, or a view based on a new result). No changes. Use path "pcb" for alternatives.';
   const heading = 'PCB · ' + path + ' · ' + mode + '\nGuidance only. Preserve all stated constraints.';
   let tools, guide;
   if (path === 'answer') {
     return heading + '\nUse the supplied evidence and stop. Name any missing facts or assumptions. No run, rendering or changes.';
+  } else if (path === 'character' && mode === 'jigsaw') {
+    tools = ['get_catalyst'];
+    guide = jigsawGuide;
+  } else if (path === 'game' && mode === 'vfx') {
+    tools = ['get_motion_vocab'];
+    guide = vfxGuide;
   } else if (path === 'scene' && (mode === 'view' || mode === 'snapshot')) {
     const combined = mode === 'snapshot';
     tools = [...(combined ? paths.simulation.tools : []), 'create_sketch', 'export_model'];
@@ -148,7 +162,7 @@ export function guideForIntent({ path, mode }, lookup) {
     guide = mode === 'import' ? 'For a supplied portable recipe with no local ref, create_sketch({title,manifest}) with the exact source once. ' : '';
     guide += 'Use the same local ref throughout. Inspect the source. Capture before and after with export_model({ref,format:"html",observe:true}). Keep both pages separately. Inspect both images. Between captures use update_sketch({ref,patch:[{op:"set",path:"/field",value}]}) with the actual path and value. Check intended differences and preserved details. Missing capture leaves the view unverified.';
   } else {
-    return heading + '\n' + machineGuide(path, lookup);
+    return heading + '\n' + machineGuide(path, lookup, withEffects);
   }
   if (tools.some(name => !lookup(name))) return 'PCB · unavailable\nRequired route unavailable here. No changes.';
   if (mode === 'inspect') guide += '\nRead only. Report evidence and stop without writing or advancing time.';

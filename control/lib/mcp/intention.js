@@ -1,5 +1,9 @@
 // A bounded English front end for the PCB manual. Evidence selects a reading,
 // never an authorization. Do not send the brief to builders or echo it into help.
+// Reuse the existing departments for named techniques. A mention in a
+// prohibition or a read-only request must never open a build workflow.
+const jigsaw = /\bjigsaw[ -](?:knights?|sand)\b/;
+const vfx = /\b(?:vfx|visual effects?)\b/;
 const subjects = {
   simulation: /\b(?:simulat(?:e|ion|ions)|concept worlds?|numerical (?:models?|modelling|modeling)|discrete[- ]time models?|model\b.*\b(?:steps|time steps|turns|over time))\b/,
   bind: /\b(?:bind|rebind|sync|adopt|propagate|refresh)\b.*\b(?:recipe|design|source|save|world)\b/,
@@ -68,6 +72,8 @@ export function discernIntent(brief) {
     if (!verb) continue;
     const read = observe.test(verb);
     let hits = Object.keys(subjects).filter(k => subjects[k].test(s));
+    if (jigsaw.test(s) && !hits.includes('character')) hits.push('character');
+    if (vfx.test(s) && !hits.length) hits.push('game');
     // Binding relates two domains. A saved game is an existing world.
     if (hits.includes('bind')) hits = ['bind'];
     if (s.includes('saved game')) hits = hits.filter(k => k !== 'game');
@@ -81,6 +87,12 @@ export function discernIntent(brief) {
   const path = routes[0];
   const supplied = /\b(?:supplied|attached|provided|exported)\b.{0,40}\b(?:recipe|source|file|export)\b/.test(positive);
   if (readOnly) return { path, mode: 'inspect' };
+  if (path === 'character' && jigsaw.test(positive)) return { path, mode: 'jigsaw' };
+  if (path === 'game' && vfx.test(positive)) {
+    // Keep a whole-game request intact when effects are a supporting detail.
+    if (subjects.game.test(positive) && !edit) return { path, mode: 'guide', withEffects: true };
+    return { path, mode: 'vfx' };
+  }
   if (path === 'scene' && !edit) {
     // A mention of an example is insufficient permission to copy it.
     const modes = [];

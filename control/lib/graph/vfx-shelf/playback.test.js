@@ -49,3 +49,29 @@ it('rejects anchor edits, forward links and static status positions', () => {
   expect(() => run({links:{shell:{parent:'mist',offset:1}}})).toThrow();
   expect(() => run({attach:{shell:[1,2,3]}})).toThrow();
 });
+
+it('leaves the parry award on the game event across effect changes and replay', () => {
+  function run(orchestrate) {
+    const cues = [{id:'award', when:{on:'parry'}, then:{add:'score', by:1}}];
+    if (orchestrate) cues.push({id:'flash', when:{on:'parry'},
+      then:{vfx:{orchestrate,who:'hero',world:17,event:'parry'}}});
+    const state = createBusState(lowerCues({cues}));
+    const scores = [];
+    for (const type of ['miss','parry','miss','parry']) {
+      processEvents(state,[{type}]);
+      scores.push(state.vars.score ?? 0);
+      processEvents(state,stepTime(state,5));
+      scores.push(state.vars.score ?? 0);
+    }
+    return {scores,ops:state._ctrlOps || []};
+  }
+  const off = run(), flash = run('moment.sparks'), ice = run('look.ice');
+  expect(off.scores).toEqual([0,0,1,1,1,1,2,2]);
+  expect(off.ops).toEqual([]);
+  expect(flash.ops.length).toBeGreaterThan(0);
+  expect(ice.ops.length).toBeGreaterThan(0);
+  expect(ice.ops).not.toEqual(flash.ops);
+  expect(run('moment.sparks')).toEqual(flash);
+  expect(flash.scores).toEqual(off.scores);
+  expect(ice.scores).toEqual(off.scores);
+});
