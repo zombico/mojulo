@@ -1,6 +1,6 @@
 # 0101 · Running transfer tally
 
-**Five passes, fourteen principles.** Continue the numbering when another pass yields something that can be tested in a second game. The links lead to the design notes, fixtures and reproduction steps.
+**Six passes, seventeen principles.** Continue the numbering when another pass yields something that can be tested in a second game. The links lead to the design notes, fixtures and reproduction steps.
 
 ## Merge order
 
@@ -10,9 +10,10 @@
 | [02 · Tabletop strategy](board-strategy/README.md) | [e1d1ccc9](https://github.com/zombico/mojulo/commit/e1d1ccc99093623a5a33a1f1e82aee9ae400b6db) | Independent authoring, playable rules, player help and rehearsal via run_experiment_sweep. |
 | [03 · Game books](game-books/README.md) | [174b09ca](https://github.com/zombico/mojulo/commit/174b09ca55b4f46572b9b06d73f346f02910b67e) | publish_game_book, linked blocks, offline editions and reissue. Uses the boards from 02. |
 | [04 · Battle City](battle-city/README.md) | [b2dab677](https://github.com/zombico/mojulo/commit/b2dab67789ba656fead037760eb0c8e99bc42328) | design_game rehearsal, verified track results, board retry and full-game recipes. Shares the example resolver with 03. |
-| [05 · Game interface](game-interface/README.md) | [Branch history](https://github.com/zombico/mojulo/commits/0101-tabletop-strategy/research/0101/game-interface) | get_play_vocab game-interface, read-only interface rehearsal, three repaired sample sources and a bilingual race review on 04. |
+| [05 · Game interface](game-interface/README.md) | [e5c3c054](https://github.com/zombico/mojulo/commit/e5c3c054dc112c572a5b5d03a512c189f921f5ca) | get_play_vocab game-interface, read-only interface rehearsal, three repaired sample sources and a bilingual race review on 04. |
+| [06 · Mojulo Fighter](fighter-01/README.md) | [Branch history](https://github.com/zombico/mojulo/commits/0101-tabletop-strategy/research/0101/fighter-01) | fighter-exchange, versus practice in run_experiment_sweep, restored move descriptions and two editions of three independently authored fighters. |
 
-Passes 02–05 are cumulative on **0101-tabletop-strategy**, based on ×14 at 3407c2df. Take the branch as a whole starting from that base. A three-way check of shared source files against 0101-consolidated at dd8b4c72 resolved cleanly for the cumulative diff. Applying earlier commits separately may collide with the third-person sword guide. Keep all routes in control/lib/mcp/intention.js and machine-guide.js, and both gameplay and tabletop studies in tools/research-sweep.js. Recheck against the current destination before merging.
+Passes 02–06 are cumulative on **0101-tabletop-strategy**, based on ×14 at 3407c2df. Take the branch as a whole starting from that base. A three-way check of shared source files against 0101-consolidated at dd8b4c72 resolved cleanly for the cumulative diff. Applying earlier commits separately may collide with the third-person sword guide. Keep all routes in control/lib/mcp/intention.js and machine-guide.js, and gameplay, tabletop and versus studies in tools/research-sweep.js. Recheck against the current destination before merging.
 
 ## Principles to carry forward
 
@@ -30,7 +31,10 @@ Passes 02–05 are cumulative on **0101-tabletop-strategy**, based on ×14 at 34
 12. **Rehearse before styling.** Start in greybox, inspect the bindings and try a disabled choice. One sequence kept its focus and action across all 14 theme presets. A mandatory decision remained mandatory.
 13. **Keep the words alive.** Art can change. Names, marks, directions and controls remain readable as data. The race review changes language without changing its recording.
 14. **Return the controls.** The active screen gets the press. Give the desk focus back on exit and stop polling. Check the same trip with different input devices.
+15. **Carry the opponent’s reply with the move.** Preserve the opening and a comparison. One frame of approach reverses June’s spacing result. Swap the opponent to learn what the body and reach contribute.
+16. **Keep the old inputs when revising.** Four of six original rival tests passed after revision. Serein’s light answers a fifth pairing through a different decision. Keep the two results distinct.
+17. **Measure the tactic and the match separately.** Darya won 21 of 32 first-edition rounds while her corner counter missed both rivals. Vesper’s bait improved as her wins fell from 15 to eight.
 
 ## Evidence boundary
 
-Only 01 and 02 ran independent author trials. 03–05 used scripted checks with the installed CLI, packed MCP and browser. No balance study, player study or general claim about every sport follows from these samples.
+Passes 01, 02 and 06 ran independent author trials. Pass 06 used a local author desk, native replays and isolated read-only transport checks. 03–05 used scripted checks with the installed CLI, packed MCP and browser. No balance study, player study or general claim about every sport follows from these samples.

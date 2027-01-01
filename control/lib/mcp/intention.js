@@ -82,6 +82,12 @@ export function discernIntent(brief) {
       !/\b(?:no|not|without|or|with|and then|recreate|copy)\b/.test(action.split(screen)[0]) &&
       !asks.slice(1).some(s=>writing.test(s.trim()) || request.test(s.trim())))
     return {path:'game',mode:'interface',rehearse:rehearsalAllowed};
+  const versus = /\b(?:fighting game|mojulo fighter|warrior'?s road)\b/;
+  if (!veto && !document && writing.test(action) && versus.test(asks[0]) &&
+      (versus.test(action) || /\b(?:fighter|roster|moveset)\b/.test(action)) &&
+      !/\b(?:not|no|recreate|copy|poster|art|illustration|trailer|music|review|guide|story|logo|animation|portrait|level)\b/.test(action) &&
+      !asks.slice(1).some(s=>writing.test(s.trim()) || request.test(s.trim())))
+    return { path:'game', mode:'fighter', rehearse:rehearsalAllowed };
   // A player asks for a start, a sport or a second try. Do not take over
   // general board creation, car racing, game edits or requests for a document.
   const retry = /\b(?:rehearse|retry|practise|practice|replay)\b.*\b(?:board game|opening|checkmate|board position|sprint|track|hurdles|long jump)\b/;

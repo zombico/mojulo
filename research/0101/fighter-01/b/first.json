@@ -1,0 +1,48 @@
+{
+  "intent": {
+    "id": "breakwater",
+    "name": "Darya Breakwater",
+    "archetype": "charge",
+    "tradition": "muay-thai",
+    "signature": [
+      "reversal",
+      "grab",
+      "heavy"
+    ],
+    "specials": {
+      "neutral": "boom",
+      "back": "rising",
+      "forward": "rush",
+      "down": "grab"
+    },
+    "super": "super-rising",
+    "tune": {
+      "special.back": {
+        "damage": 128,
+        "push": 500
+      },
+      "stand.M": {
+        "travel": 215,
+        "damage": 85,
+        "recovery": 19,
+        "adv": {
+          "block": -6
+        }
+      }
+    }
+  },
+  "identity": "The Breakwater. Walk back under guard until the wall braces your heels. Read a close strike and press S while still holding back for a rising counter that drives them out. The same retreat in open space carries you out of range.",
+  "weakness": "Wait just outside her rising strike or guard through it, then punish the landing. Her stepping elbow is also unsafe on block.",
+  "test": {
+    "wall": true,
+    "gap": 800,
+    "a": "4*36 4S",
+    "b": "5*32 M"
+  },
+  "control": {
+    "wall": false,
+    "gap": 800,
+    "a": "4*36 4S",
+    "b": "5*32 M"
+  }
+}

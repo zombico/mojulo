@@ -1,0 +1,117 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Exchange Lab · Warrior’s Road II</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0c1116;color:#eef1ed;font:15px/1.5 system-ui,sans-serif;--gold:#ecff83;--a:#ff8858;--b:#66dece;--line:#34424a}main{max-width:1140px;margin:auto;padding:24px 28px}
+header,.bar,nav,.names,.tabs{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+header{border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:18px}
+small,.mono,code{font:600 12px/1.5 ui-monospace,monospace;letter-spacing:.06em}small{text-transform:uppercase;color:#a3b3be}header small:first-child,.gold{color:var(--gold)}
+h1,h2,p{margin:0}h1{font:italic 1000 clamp(32px,5vw,56px)/1 system-ui;letter-spacing:-.06em;text-transform:uppercase}
+nav{margin:22px 0 16px;gap:4px}button,select{border:1px solid var(--line);border-radius:4px;background:#18222a;font:inherit;color:inherit;padding:8px 13px;cursor:pointer}button:hover,select:hover{border-color:var(--gold)}nav button{flex:1;white-space:nowrap;text-align:left;font-weight:650}button[aria-pressed=true],#play{background:var(--gold);color:#111b23;border-color:transparent}
+article{display:grid;grid-template-columns:minmax(0,2.4fr) minmax(265px,1fr);gap:20px}
+section{min-width:0}aside{border-left:1px solid var(--line);padding-left:20px}aside p{margin:14px 0;color:#c4d1da}
+.names,.bar{padding:11px 0}.names{font-weight:750;font-size:18px}.a{color:var(--a)}.b{color:var(--b)}canvas{display:block;width:100%;background:#111d25;border:1px solid var(--line)}
+select{padding:4px 8px;max-width:100%}input{accent-color:var(--gold);cursor:pointer}input[type=range]{flex:1;min-width:80px}
+.tabs{gap:5px;flex-wrap:nowrap;margin:5px 0 14px}.tabs button{flex:1;padding:7px}
+#stat{font:800 34px system-ui;letter-spacing:-1px;margin:0 0 6px}#play{width:100px;font-weight:700}
+#events{min-height:34px;display:flex;gap:6px;flex-wrap:wrap}#events button{font:13px monospace;padding:5px 10px}
+code{word-break:break-word}.foot{border-top:1px solid var(--line);margin-top:18px;padding-top:14px;color:#a8bbc5;font-size:14px}summary{cursor:pointer}
+@media(max-width:790px){article{grid-template-columns:1fr}aside{border:0;padding:0}main{padding:16px}nav button{font-size:13px}.names{font-size:15px}}
+</style>
+<main><header><small>MOJULO FIGHTER &nbsp; / &nbsp; 01</small><small>Warrior’s Road II &nbsp; • &nbsp; 60 Hz</small></header>
+<h1>The intelligence of exchange</h1><nav id="cases" aria-label="Exchanges"></nav>
+<article><section>
+<div class="names"><span class="a" id="name"></span><small id="gap"></small><select aria-label="Opponent" class="b" id="rival"></select></div>
+<canvas width="1200" height="572" aria-label="Animated exchange between two fighting rigs"></canvas>
+<div class="bar"><button id="play">Replay</button><input id="seek" aria-label="Simulation frame" type="range" min="0"><span id="frame" class="mono"></span><label><input id="boxes" type="checkbox">Boxes</label></div>
+<div id="events"></div></section>
+<aside><small>Roster edition</small><div class="tabs" id="edition"></div><small id="decision"></small><div class="tabs" id="line"></div>
+<small>Final damage · dealt / taken</small><div id="stat"></div>
+<div id="delta" class="mono"></div><p id="note"></p>
+<div class="mono" id="wins"></div></aside></article>
+<div class="foot"><div class="bar"><code id="padA" class="a"></code><code id="padB" class="b"></code><small id="hash"></small></div>
+<details><summary>How to read the exchange</summary>
+<p>Pick an opponent. Change one decision or switch both fighters between editions. Replay runs at quarter speed. Drag the timeline or select a contact to freeze a frame. Boxes outline vulnerable regions and active strikes in yellow. Distance measures the gap between body origins.</p>
+<p>Each token holds for one frame unless multiplied. 5 waits, 6 advances, 4 retreats or guards and 1 guards low. L, M, H and S mean light, medium, heavy and special. A starts left. Both pads use their starting direction.</p>
+<p>The four roster tests here include two different answers for Serein. Only Hold the line was her original test. The coach and June are reference fighters. CPU records cover eight seeds in both seats against each of the other two authors. They measure full rounds independently of these scripted decisions. Each replay checks its final state against the headless run.</p></details></div></main>
+<script>
+(()=>{
+/*ENGINE*/
+const el=id=>document.getElementById(id),g=document.querySelector('canvas').getContext('2d')
+const colors=['#ff8858','#66dece']
+let n=0,k=1,line=0,r=0,frames=[],report,tick=0,raf=0,team,cam
+function tabs(id,items,sel,fn){
+ el(id).replaceChildren(...items.map((s,i)=>{
+  const b=document.createElement('button');b.textContent=s;b.setAttribute('aria-pressed',i===sel);b.onclick=()=>fn(i);return b
+ }))
+}
+function stop(){cancelAnimationFrame(raf);raf=0;el('play').textContent='Replay'}
+function jump(t){stop();draw(t);if(t<report.frames)el('play').textContent='Resume'}
+function loadLine(){
+ stop()
+ const c=study.cases[n],roster=study.recipes[k],trial=c.trials[line]
+ tabs('cases',study.cases.map((d,i)=>'0'+(i+1)+'   '+d.title),n,i=>{n=i;r=study.cases[i].r;line=0;loadLine()})
+ tabs('edition',n===4?['Untuned','House']:['Original','Revised'],k,i=>{k=i;loadLine()})
+ tabs('line',c.options,line,i=>{line=i;loadLine()})
+ el('decision').textContent=['Starting position','Follow-up','Follow-up','Rival’s response','Rival’s response'][n]
+ el('name').textContent=roster[c.i].name
+ el('rival').replaceChildren(...c.rivals.map(j=>new Option(roster[j].name,j,false,j===r)))
+ el('note').textContent=c.note
+ el('wins').textContent=n===4?'Reference fighter · unscored':'CPU wins · '+c.wins[k]+' of 32 rounds'
+ el('padA').textContent='A   '+trial.a;el('padB').textContent='B   '+trial.b
+ team=[c.i,r].map(i=>compileFighter(roster[i]))
+ frames=[]
+ report=playExchange(team,trial,(s,t)=>{frames.push(s)})
+ if(report.hash!==c.hashes[k][r][line])throw Error('Replay diverged')
+ el('hash').textContent='Verified · '+report.hash
+ el('stat').innerHTML='<span class="a">'+report.damage[0]+'</span> / <span class="b">'+report.damage[1]+'</span>'
+ const net=x=>x.damage[0]-x.damage[1],other=playExchange(team,c.trials[1-line])
+ const diff=net(report)-net(other)
+ el('delta').textContent='Net vs '+c.options[1-line].toLowerCase()+'   '+(diff>0?'+':'')+diff
+ const moments=report.events
+ el('events').replaceChildren(...moments.map(([t,type,seat,dmg])=>{
+  const b=document.createElement('button');b.className=seat===0?'a':'b';b.textContent='F'+t+' '+type+(dmg?' '+dmg:'');b.onclick=()=>jump(t);return b
+ }))
+ if(!moments.length)el('events').textContent='No contact'
+ el('seek').max=report.frames
+ const xs=frames.flatMap(s=>s.p.map(p=>p.x))
+ cam=(Math.min(...xs)+Math.max(...xs))/2
+ draw(moments.filter(e=>e[3]).at(-1)?.[0]??(n===0?39:n===4?39:35))
+}
+function draw(t){
+ tick=t;el('seek').value=t;el('frame').textContent='F '+t+' / '+report.frames
+ const s=frames[t],scale=.218,ground=488,x=u=>600+(u-cam)*scale,y=u=>ground-u*scale
+ el('gap').textContent=Math.abs(s.p[0].x-s.p[1].x)+' mm'
+ g.fillStyle='#142029';g.fillRect(0,0,1200,572)
+ g.fillStyle='#0e181f';g.fillRect(0,ground,1200,90)
+ const wall=x(-s.rules.half)
+ if(wall>0){g.fillStyle='#242f37';g.fillRect(0,0,wall,572);g.fillStyle='#eca571';g.fillRect(wall-4,0,4,ground)}
+ for(let i=-400;i<400;i++){
+  const xx=x(i*100);if(xx<Math.max(0,wall)||xx>1200)continue
+  g.fillStyle=i%5?'#384751':'#5b7381';g.fillRect(xx,ground,2,i%5?8:18)
+  if(i%5===0){g.fillStyle='#ffffff0c';g.fillRect(xx,0,1,ground)}
+ }
+ g.fillStyle='#60737c';g.fillRect(Math.max(0,wall),ground,1200,2)
+ s.p.forEach((p,i)=>{
+  drawFighter(p,team[i],colors[i],{cx:600,ground,camX:cam,scale},t)
+  if(el('boxes').checked){
+   const box=(b,color)=>{if(!b)return;g.lineWidth=2;g.strokeStyle=color;g.strokeRect(x(b[0]),y(b[3]),(b[2]-b[0])*scale,(b[3]-b[1])*scale)}
+   hurtBoxes(p,team[i]).forEach(b=>box(b,colors[i]));box(hitBox(p,team[i]),'#f4ff69')
+  }
+  g.fillStyle=colors[i];g.font='bold 22px monospace';g.textAlign=i?'right':'left';g.fillText(p.mv||p.st,i?1160:40,548)
+ })
+}
+el('play').onclick=()=>{
+ if(raf)return jump(tick)
+ if(tick===report.frames||el('play').textContent==='Replay')draw(0)
+ const time=performance.now(),start=tick
+ el('play').textContent='Pause'
+ function step(now){draw(Math.min(report.frames,start+Math.max(0,Math.floor((now-time)*.015))))
+ if(tick<report.frames)raf=requestAnimationFrame(step);else stop()}
+ raf=requestAnimationFrame(step)
+}
+el('boxes').onchange=()=>draw(tick)
+el('seek').oninput=e=>jump(+e.target.value)
+el('rival').onchange=e=>{r=+e.target.value;loadLine()}
+loadLine()
+})()
+</script></html>

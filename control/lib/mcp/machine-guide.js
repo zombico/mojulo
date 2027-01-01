@@ -138,6 +138,15 @@ export function guideForIntent({ path, mode, withEffects = false, rehearse = fal
       steps.push(...ports(['design_game'],lookup),'Use design_game with rehearse.study "interface". Check what the screen reads and emits before choosing its look. The preview does not edit a game.');
     return steps.join('\n');
   }
+  if (path === 'game' && mode === 'fighter') {
+    if (!lookup('get_game_vocab')) return 'PCB · unavailable\nFighter vocabulary unavailable here. No changes.';
+    const steps = [heading, ...ports(['get_game_vocab'],lookup),
+      'Read get_game_vocab({"id":"fighter-exchange"}). Invent the fighter and choose a decision, a visible tell and a reply that beats it. Keep a cost for getting it wrong.'];
+    if (rehearse && lookup('run_experiment_sweep')?.schema?.properties?.play)
+      steps.push('Use run_experiment_sweep with play.versus and trials from the card. Preserve the opening, change one reply, then substitute a rival. Repeat the original inputs after revision. Report match wins separately.');
+    steps.push('Keep the roster for the versus page and the paired inputs for practice. This guide saves nothing.');
+    return steps.join('\n');
+  }
   if (path === 'game' && mode === 'competition') {
     const required = ['get_game_vocab', 'design_game'];
     if (required.some(name => !lookup(name))) return 'PCB · unavailable\nCompetition studio unavailable here. No changes.';

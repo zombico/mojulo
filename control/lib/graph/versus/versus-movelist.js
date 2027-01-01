@@ -12,7 +12,8 @@
  *
  * A move's name is the library's (a family's, a special's: data, as a fighter's name is).
  */
-import { NORMAL_SLOTS, COMMAND_SLOTS, NORMAL_FAMILIES, SPECIALS, SUPERS, THROW } from './versus-library.js';
+import { NORMAL_SLOTS, COMMAND_SLOTS, SPECIALS, SUPERS, THROW } from './versus-library.js';
+import { FAMILIES } from './versus-traditions.js';
 
 const MOVE_ARROWS = { 1: '↙', 2: '↓', 3: '↘', 4: '←', 6: '→', 7: '↖', 8: '↑', 9: '↗' };
 export function motionText(motion) {
@@ -62,9 +63,9 @@ export function moveList(F, scheme = 'modern') {
   const row = (id, name, input, about, m) => ({ id, name, input, about: about ?? '', data: moveFrameData(m) });
   const normals = NORMAL_SLOTS.filter((k) => F.moves[k]).map((k) => {
     const m = F.moves[k];
-    return row(k, moveTitle(m.id), sch === 'simple' ? (k.endsWith('.M') ? normalInput(k.replace('.M', '.L')) : null) : normalInput(k), NORMAL_FAMILIES[m.id]?.says, m);
+    return row(k, moveTitle(m.id), sch === 'simple' ? (k.endsWith('.M') ? normalInput(k.replace('.M', '.L')) : null) : normalInput(k), FAMILIES[m.id]?.says, m);
   }).filter((r) => r.input !== null);
-  const commands = COMMAND_SLOTS.filter((k) => F.moves[k]).map((k) => row(k, moveTitle(F.moves[k].id), normalInput(k), NORMAL_FAMILIES[F.moves[k].id]?.says, F.moves[k]));
+  const commands = COMMAND_SLOTS.filter((k) => F.moves[k]).map((k) => row(k, moveTitle(F.moves[k].id), normalInput(k), FAMILIES[F.moves[k].id]?.says, F.moves[k]));
   // (a special at its medium: its strengths share their input; a rekka's later stages under it)
   const specials = Object.keys(F.moves).filter((k) => /^special\.[a-z]+\.M(~\d+)?$/.test(k)).map((k) => {
     const m = F.moves[k], stage = m.stage ?? 0, base = SPECIALS[m.id];

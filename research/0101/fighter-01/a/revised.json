@@ -1,0 +1,58 @@
+{
+  "intent": {
+    "id": "serein",
+    "name": "Serein",
+    "archetype": "zoner",
+    "tradition": "savate",
+    "signature": [
+      "kicks"
+    ],
+    "specials": {
+      "neutral": null,
+      "forward": "rising",
+      "back": "rush",
+      "down": "leap"
+    },
+    "super": "super-rush",
+    "tune": {
+      "stand.M": {
+        "push": 470,
+        "recovery": 14,
+        "damage": 45,
+        "adv": {
+          "block": -3
+        }
+      },
+      "stand.H": {
+        "startup": 13,
+        "damage": 85,
+        "recovery": 28
+      },
+      "stand.L": {
+        "startup": 3,
+        "damage": 18,
+        "push": 320,
+        "recovery": 13,
+        "adv": {
+          "block": -5
+        }
+      }
+    }
+  },
+  "opponent": "b",
+  "test": {
+    "gap": 1150,
+    "wall": true,
+    "a": "M 5*30 L",
+    "b": "1*29 M"
+  },
+  "control": {
+    "gap": 1150,
+    "wall": true,
+    "a": "M 5*30 H",
+    "b": "1*29 M"
+  },
+  "identity": "The compass. Plant one foot at the wall and use M (chassé) at 1.15 m to push a blocking rival out to 1.62 m. Swing H at a reaching punch, repeat M against a walk in, or flick L (fouetté) to check a sudden lunge.",
+  "change": "Only standing L changes. The fouetté starts in three frames instead of five and pushes 320 mm instead of 140. Its damage drops from 30 to 18, recovery rises from eight frames to 13 and it leaves Serein five frames behind on block. This gives Serein a short window to check Darya Breakwater without increasing damage.",
+  "weakness": "Darya can delay the lunge until the two active frames pass. A patient opponent can also wait out the long revers and punish its 28-frame recovery."
+}
