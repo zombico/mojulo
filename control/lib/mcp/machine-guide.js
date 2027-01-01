@@ -29,7 +29,8 @@ Inspect the proposal. For an authorized change use adoptStudy with identical inp
 Example · Four jobs await review. One finishes per turn. When does the queue empty?
 run_experiment_sweep({"model":{"initial":{"waiting":4,"done":0,"rate":1},"next":{"waiting":["max",0,["-","waiting","rate"]],"done":["+","done",["min","waiting","rate"]]},"steps":4}})
 Read trace rows {step,state}. Check waiting + done = 4 throughout. Change only rate to 2 and rerun. The queue empties at step 2 instead of 4.
-Declare 1–32 named numbers or booleans in initial. Each next rule reads the previous state. Omitted variables hold. Use constants, names or nested [operator,a,b] expressions. Numeric operators + - * / min max pow. Comparisons < <= > >=. Logic and or ["not",a]. Choose with ["if",test,yes,no]. Use 0–10000 steps. Optional every samples at most 100 intervals, always including start and end. Check every step for claims about intermediate states. Report model predictions with their assumptions.`,
+Declare 1–32 named numbers or booleans in initial. Each next rule reads the previous state. Omitted variables hold. Use constants, names or nested [operator,a,b] expressions. Numeric operators + - * / min max pow. Comparisons < <= > >=. Logic and or ["not",a]. Choose with ["if",test,yes,no]. Use 0–10000 steps. Optional every samples at most 100 intervals, always including start and end. Check every step for claims about intermediate states. Report model predictions with their assumptions.
+Handoff only · {inherit:{model,at,observe,stepUnit,units,assumptions}}. Give step, names, step meaning, units by name and assumptions list. Pass {resume} alone with the returned object to continue.`,
   },
   scene: {
     title: 'Scene · choose a representation, build, look, revise',

@@ -49,3 +49,36 @@ Pass `model` alone. This is a deterministic discrete-time model. Specify a numer
 - A sampled trace can miss a transient event. For full coverage use runs of at most 100 steps with `every: 1` and carry the last state into the next `initial`. Step labels restart at zero. Keep elapsed time in state if a rule needs it.
 
 For an existing resident, action history or persistent game, use the `world` path and inspect the save. For a requested visualization, use the verified trace as the data source and check the view separately. State the assumptions behind any prediction.
+
+## Hand on one question
+
+Use a handoff when another caller needs to continue a specific observation. For instance, hand on the waiting count after one turn. Supply one argument to `run_experiment_sweep` on either CLI or MCP.
+
+```json
+{
+  "inherit": {
+    "model": {
+      "initial": {"waiting": 4, "done": 0, "rate": 1},
+      "next": {
+        "waiting": ["max", 0, ["-", "waiting", "rate"]],
+        "done": ["+", "done", ["min", "waiting", "rate"]]
+      },
+      "steps": 4
+    },
+    "at": 1,
+    "observe": ["waiting"],
+    "stepUnit": "one review turn",
+    "units": {"waiting": "jobs", "rate": "jobs per turn", "done": "jobs"},
+    "assumptions": ["No arrivals. Capacity stays fixed."]
+  }
+}
+```
+
+Keep the returned `resume` object. Send `{"resume": …}` alone with that object as the value. A fresh caller will see three jobs waiting at step 1, two at step 2, one at step 3 and none at step 4. The rate travels because waiting depends on it. Add `done` to `observe` before the handoff if the recipient must verify conservation. Otherwise the completed count is omitted.
+
+- `at` is any original step from zero through the last step. `observe` lists distinct state names. Supply units for each retained number and explain the meaning of flags in assumptions. Labels describe meaning. The runner checks shape and presence, without dimensional analysis.
+- `reads` lists direct dependencies for each retained name. `omitted` lists the excluded state. All branches count even if they are currently inactive. An unchanged variable has no reads. A model containing only unchanged values uses an identity update on replay.
+- `resume` carries a version, the original step number, the resolved observation interval, remaining transitions, projected state and rules, requested outputs and meaning. The resumed trace includes the handoff row, the original sampling grid after it and the final row. The returned `steps` counts remaining transitions. Rules read the previous snapshot simultaneously.
+- The sender runs the full original horizon to check for errors before handing on the selected slice. Keep the original model for a different question, a change that applies from the start, or an audit of earlier events. A handoff is editable data. Shape checks cannot establish the origin or correctness of a claim. No named save is created.
+
+See [The World Before Form](../../research/0101/03/README.md) for a comparison with a resident's clock.

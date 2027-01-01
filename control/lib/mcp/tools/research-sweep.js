@@ -352,6 +352,11 @@ export async function runExperimentSweepHandler(input, _ctx) {
   if (!input || typeof input !== 'object') {
     throw new Error('run_experiment_sweep requires { model } (simulation), { ref, concept, n } (variations in words), { ref, path, values } (one value swept) or { base, param, values } (a quantitative experiment)');
   }
+  if (input.inherit !== undefined || input.resume !== undefined) {
+    if (Object.keys(input).length !== 1) throw Error('Pass inherit or resume alone.');
+    const { inheritConcept, resumeConcept } = await import('../../world/concept.js');
+    return input.inherit !== undefined ? inheritConcept(input.inherit) : resumeConcept(input.resume);
+  }
   if (input.model !== undefined) {
     if (Object.keys(input).length !== 1) throw Error('Pass model alone.');
     const { simulateConcept } = await import('../../world/concept.js');
@@ -446,6 +451,21 @@ export async function runExperimentSweepHandler(input, _ctx) {
 }
 
 export function registerResearchSweepTools() {
+  const concept = {
+    type: 'object', required: ['initial', 'next', 'steps'], additionalProperties: false,
+    properties: {
+      initial: { type: 'object', description: 'Numbers or booleans.' },
+      next: { type: 'object', description: 'E.g. {"x":["+","x",1]}.' },
+      steps: { type: 'integer', minimum: 0, maximum: 10000 },
+      every: { type: 'integer', minimum: 1 },
+    },
+  };
+  const handoff = {
+    model: concept, at: { type: 'integer', minimum: 0, maximum: 10000 },
+    observe: { type: 'array', items: { type: 'string' }, minItems: 1, maxItems: 32 },
+    stepUnit: { type: 'string' }, units: { type: 'object' },
+    assumptions: { type: 'array', items: { type: 'string' }, maxItems: 16 },
+  };
   registerTool({
     name: 'run_experiment_sweep',
     description:
@@ -456,14 +476,15 @@ export function registerResearchSweepTools() {
     inputSchema: {
       type: 'object',
       properties: {
-        model: {
-          type: 'object', required: ['initial', 'next', 'steps'], additionalProperties: false,
-          properties: {
-            initial: { type: 'object', description: 'Numbers or booleans.' },
-            next: { type: 'object', description: 'E.g. {"x":["+","x",1]}.' },
-            steps: { type: 'integer', minimum: 0, maximum: 10000 },
-            every: { type: 'integer', minimum: 1 },
-          },
+        model: concept,
+        inherit: {
+          type: 'object', required: Object.keys(handoff), additionalProperties: false, properties: handoff,
+          description: 'Keep the rules and values needed for observe at a handoff step. Declare units by variable.',
+        },
+        resume: {
+          type: 'object', required: ['format', ...Object.keys(handoff)], additionalProperties: false,
+          properties: { ...handoff, format: { type: 'string', enum: ['mojulo-concept-1'] } },
+          description: 'The resume object returned by inherit. Steps are numbered from the original start.',
         },
         design: { type: 'object', description: 'Biology route or steps+question+minutes. {} lists labs. {lab,values?,baseline?,question?,prediction?,preview?,lesson?:{band,minutes,objective,className}}' },
         ref: { type: 'string' },

@@ -1,0 +1,22 @@
+{
+  "model": {
+    "initial": { "ren": true, "age": 0, "span": 2, "gas": 24, "kilnStarted": false, "kilnPulses": 0 },
+    "next": {
+      "ren": ["if", [">=", ["+", "age", 1], ["*", 2, "span"]], ["not", "ren"], "ren"],
+      "age": ["if", [">=", ["+", "age", 1], ["*", 2, "span"]], 0, ["+", "age", 1]],
+      "gas": ["-", "gas", 1],
+      "kilnPulses": ["if", "kilnStarted", ["+", "kilnPulses", 1], "kilnPulses"]
+    },
+    "steps": 12,
+    "every": 1
+  },
+  "at": 3,
+  "observe": ["ren"],
+  "stepUnit": "one resident wait at the Quay",
+  "units": { "age": "turns since relief", "span": "turns per Sun phase", "gas": "available turns", "kilnPulses": "pulses" },
+  "assumptions": [
+    "Ren takes the first two Sun phases and Bea the next two. True means Ren holds the watch.",
+    "Start at dawn. Use a fixed phase length counted from tick zero.",
+    "Iva waits within the available gas. Nobody starts the kiln."
+  ]
+}

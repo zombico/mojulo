@@ -87,6 +87,19 @@ describe('Intention on the public routing surface', () => {
 });
 
 describe('pure concept worlds on the public surface', () => {
+  it('keeps the handoff on the simulation path and resumes without the original input', async () => {
+    expect(await read('simulation')).toContain('inherit:{model,at,observe,stepUnit,units,assumptions}');
+    const tool = getRegisteredTool('run_experiment_sweep');
+    const model = { initial: { x: 2, noise: true }, next: { x: ['+', 'x', 1] }, steps: 4 };
+    const inherit = { model, observe: ['x'], at: 3, stepUnit: 'turn', units: { x: 'jobs' }, assumptions: [] };
+    const { resume, omitted } = await tool.handler({ inherit }, {});
+    expect(omitted).toEqual(['noise']);
+    expect((await tool.handler({ resume }, {})).trace).toEqual([
+      { step: 3, state: { x: 5 } }, { step: 4, state: { x: 6 } },
+    ]);
+    for (const mix of [{ model, inherit }, { resume, inherit }, { resume, ref: 'existing' }])
+      await expect(tool.handler(mix, {})).rejects.toThrow(/alone/);
+  });
   it('executes the published example and its counterfactual through the registered handler', async () => {
     for (const intro of [SERVER_INSTRUCTIONS, PLUGIN_PROFILE_INSTRUCTIONS])
       expect(intro).toContain('simulation');

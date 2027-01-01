@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { simulateConcept } from './concept.js';
+import { simulateConcept, inheritConcept, resumeConcept } from './concept.js';
 
 const model = { initial: { x: 0, y: 1 }, next: { x: 'y', y: ['+', 'x', 'y'] }, steps: 5 };
 
@@ -42,5 +42,65 @@ describe('pure concept worlds', () => {
     ]) expect(() => simulateConcept({ ...model, ...invalid })).toThrow();
     expect(() => simulateConcept({ ...model, next: { x: ['min', 1, ['/', 1, 'x']] }, every: 5 }))
       .toThrow(/Step 1, x: Non-finite/);
+  });
+});
+
+describe('question-specific inheritance', () => {
+  const request = {
+    model: {
+      initial: { flag: false, delayed: 1, answer: 0, rate: 2, noise: 7 },
+      next: { flag: ['not', 'flag'], answer: ['if', 'flag', 'delayed', 0],
+        delayed: ['+', 'answer', 'rate'], noise: ['+', 1, 'noise'] },
+      steps: 8, every: 3,
+    },
+    at: 2, observe: ['answer'], stepUnit: 'day',
+    units: { delayed: 'jobs', answer: 'jobs', rate: 'jobs/day' }, assumptions: ['No arrivals'],
+  };
+  const wire = value => JSON.parse(JSON.stringify(value));
+
+  it('follows conditional and transitive reads through cycles even at an unsampled cut', () => {
+    const input = wire(request);
+    const { reads, omitted, resume } = inheritConcept(input);
+    expect(reads).toEqual({ flag: ['flag'], delayed: ['answer', 'rate'], answer: ['flag', 'delayed'], rate: [] });
+    expect(omitted).toEqual(['noise']);
+    expect(resume.model.initial).toEqual({ flag: false, delayed: 2, answer: 2, rate: 2 });
+    expect(resume.model.next).not.toHaveProperty('noise');
+    expect(input).toEqual(request);
+    input.model.next.flag[0] = 'bad';
+    input.assumptions.length = 0;
+    const actual = resumeConcept(wire(resume));
+    const full = simulateConcept({ ...request.model, every: 1 });
+    expect(actual.trace).toEqual([2, 3, 6, 8].map(step => ({ step, state: { answer: full.trace[step].state.answer } })));
+    expect(actual.assumptions).toEqual(request.assumptions);
+    expect(actual.units).toEqual({ answer: 'jobs' });
+  });
+
+  it('keeps an invariant alone, including the end of the run and its resolved sampling interval', () => {
+    const { resume } = inheritConcept({ ...request, observe: ['rate'], at: 8 });
+    expect(resumeConcept(resume).trace).toEqual([{ step: 8, state: { rate: 2 } }]);
+    const longer = inheritConcept({ ...request, observe: ['rate'], at: 100,
+      model: { ...request.model, steps: 205, every: undefined } });
+    expect(longer.resume.model.every).toBe(3);
+    expect(resumeConcept(longer.resume).trace.slice(0, 2).map(row => row.step)).toEqual([100, 102]);
+  });
+
+  it('checks the whole source, even a discarded update that fails after the handoff', () => {
+    const bad = wire(request);
+    bad.model.next.noise = ['-', 'noise', 1];
+    bad.model.next.other = ['/', 1, 'noise'];
+    bad.model.initial.other = 0;
+    expect(() => inheritConcept(bad)).toThrow(/Step 8, other/);
+  });
+
+  it('rejects unknown names, missing meanings, impossible clocks and malformed continuations', () => {
+    for (const patch of [{ observe: [] }, { observe: ['flag', 'flag'] }, { observe: ['missing'] },
+      { at: 9 }, { at: -1 }, { at: 0.5 }, { units: {} }, { assumptions: [false] }, { stepUnit: '' }, { extra: 1 }])
+      expect(() => inheritConcept({ ...request, ...patch })).toThrow();
+    const { resume } = inheritConcept(request);
+    for (const patch of [{ format: 'future' }, { at: 9999 }, { observe: ['flag'] },
+      { model: { ...resume.model, every: undefined } }, { units: { rate: 'items' } }])
+      expect(() => resumeConcept({ ...resume, ...patch })).toThrow();
+    delete resume.model.initial.rate;
+    expect(() => resumeConcept(resume)).toThrow(/Unknown state variable/);
   });
 });

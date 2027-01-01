@@ -1,0 +1,420 @@
+{
+  "baseline": {
+    "span": 2,
+    "duty": [
+      "Ren",
+      "Ren",
+      "Ren",
+      "Ren",
+      "Bea",
+      "Bea",
+      "Bea",
+      "Bea",
+      "Ren",
+      "Ren",
+      "Ren",
+      "Ren",
+      "Bea"
+    ],
+    "firstChange": 4,
+    "handoffAt": 3,
+    "gas": [
+      24,
+      21,
+      12
+    ],
+    "firstDisagreement": {
+      "ren": [
+        {
+          "replacement": false,
+          "first": 3
+        }
+      ],
+      "age": [
+        {
+          "replacement": 2,
+          "first": 4
+        },
+        {
+          "replacement": 4,
+          "first": null
+        }
+      ],
+      "span": [
+        {
+          "replacement": 1,
+          "first": 6
+        },
+        {
+          "replacement": 3,
+          "first": 4
+        }
+      ]
+    },
+    "keptForWatchAndGas": [
+      "ren",
+      "age",
+      "span",
+      "gas"
+    ],
+    "handoff": {
+      "ok": true,
+      "resume": {
+        "format": "mojulo-concept-1",
+        "at": 3,
+        "observe": [
+          "ren"
+        ],
+        "stepUnit": "one resident wait at the Quay",
+        "assumptions": [
+          "Ren takes the first two Sun phases and Bea the next two. True means Ren holds the watch.",
+          "Start at dawn. Use a fixed phase length counted from tick zero.",
+          "Iva waits within the available gas. Nobody starts the kiln."
+        ],
+        "units": {
+          "age": "turns since relief",
+          "span": "turns per Sun phase"
+        },
+        "model": {
+          "initial": {
+            "ren": true,
+            "age": 3,
+            "span": 2
+          },
+          "next": {
+            "ren": [
+              "if",
+              [
+                ">=",
+                [
+                  "+",
+                  "age",
+                  1
+                ],
+                [
+                  "*",
+                  2,
+                  "span"
+                ]
+              ],
+              [
+                "not",
+                "ren"
+              ],
+              "ren"
+            ],
+            "age": [
+              "if",
+              [
+                ">=",
+                [
+                  "+",
+                  "age",
+                  1
+                ],
+                [
+                  "*",
+                  2,
+                  "span"
+                ]
+              ],
+              0,
+              [
+                "+",
+                "age",
+                1
+              ]
+            ]
+          },
+          "steps": 9,
+          "every": 1
+        }
+      },
+      "reads": {
+        "ren": [
+          "age",
+          "span",
+          "ren"
+        ],
+        "age": [
+          "age",
+          "span"
+        ],
+        "span": []
+      },
+      "omitted": [
+        "gas",
+        "kilnStarted",
+        "kilnPulses"
+      ]
+    }
+  },
+  "longer": {
+    "span": 3,
+    "duty": [
+      "Ren",
+      "Ren",
+      "Ren",
+      "Ren",
+      "Ren",
+      "Ren",
+      "Bea",
+      "Bea",
+      "Bea",
+      "Bea",
+      "Bea",
+      "Bea",
+      "Ren"
+    ],
+    "firstChange": 6,
+    "handoffAt": 3,
+    "gas": [
+      24,
+      21,
+      12
+    ],
+    "firstDisagreement": {
+      "ren": [
+        {
+          "replacement": false,
+          "first": 3
+        }
+      ],
+      "age": [
+        {
+          "replacement": 2,
+          "first": 6
+        },
+        {
+          "replacement": 4,
+          "first": 5
+        }
+      ],
+      "span": [
+        {
+          "replacement": 2,
+          "first": 4
+        },
+        {
+          "replacement": 4,
+          "first": 6
+        }
+      ]
+    },
+    "keptForWatchAndGas": [
+      "ren",
+      "age",
+      "span",
+      "gas"
+    ],
+    "handoff": {
+      "ok": true,
+      "resume": {
+        "format": "mojulo-concept-1",
+        "at": 3,
+        "observe": [
+          "ren"
+        ],
+        "stepUnit": "one resident wait at the Quay",
+        "assumptions": [
+          "Ren takes the first two Sun phases and Bea the next two. True means Ren holds the watch.",
+          "Start at dawn. Use a fixed phase length counted from tick zero.",
+          "Iva waits within the available gas. Nobody starts the kiln."
+        ],
+        "units": {
+          "age": "turns since relief",
+          "span": "turns per Sun phase"
+        },
+        "model": {
+          "initial": {
+            "ren": true,
+            "age": 3,
+            "span": 3
+          },
+          "next": {
+            "ren": [
+              "if",
+              [
+                ">=",
+                [
+                  "+",
+                  "age",
+                  1
+                ],
+                [
+                  "*",
+                  2,
+                  "span"
+                ]
+              ],
+              [
+                "not",
+                "ren"
+              ],
+              "ren"
+            ],
+            "age": [
+              "if",
+              [
+                ">=",
+                [
+                  "+",
+                  "age",
+                  1
+                ],
+                [
+                  "*",
+                  2,
+                  "span"
+                ]
+              ],
+              0,
+              [
+                "+",
+                "age",
+                1
+              ]
+            ]
+          },
+          "steps": 9,
+          "every": 1
+        }
+      },
+      "reads": {
+        "ren": [
+          "age",
+          "span",
+          "ren"
+        ],
+        "age": [
+          "age",
+          "span"
+        ],
+        "span": []
+      },
+      "omitted": [
+        "gas",
+        "kilnStarted",
+        "kilnPulses"
+      ]
+    }
+  },
+  "cutsChecked": 26,
+  "changes": [
+    {
+      "at": 0,
+      "firstDisagreement": null
+    },
+    {
+      "at": 1,
+      "firstDisagreement": null
+    },
+    {
+      "at": 2,
+      "firstDisagreement": null
+    },
+    {
+      "at": 3,
+      "firstDisagreement": null
+    },
+    {
+      "at": 4,
+      "firstDisagreement": 4
+    },
+    {
+      "at": 5,
+      "firstDisagreement": 5
+    },
+    {
+      "at": 6,
+      "firstDisagreement": 10
+    },
+    {
+      "at": 7,
+      "firstDisagreement": 10
+    },
+    {
+      "at": 8,
+      "firstDisagreement": 8
+    },
+    {
+      "at": 9,
+      "firstDisagreement": 9
+    },
+    {
+      "at": 10,
+      "firstDisagreement": 10
+    },
+    {
+      "at": 11,
+      "firstDisagreement": 11
+    },
+    {
+      "at": 12,
+      "firstDisagreement": 12
+    }
+  ],
+  "edits": [
+    {
+      "at": 4,
+      "firstDisagreement": 4,
+      "prospective": [
+        "Bea",
+        "Bea",
+        "Bea",
+        "Bea",
+        "Bea",
+        "Bea",
+        "Ren",
+        "Ren",
+        "Ren"
+      ],
+      "absolute": [
+        "Ren",
+        "Ren",
+        "Bea",
+        "Bea",
+        "Bea",
+        "Bea",
+        "Bea",
+        "Bea",
+        "Ren"
+      ],
+      "rebasedMatches": true
+    },
+    {
+      "at": 6,
+      "firstDisagreement": 10,
+      "prospective": [
+        "Bea",
+        "Bea",
+        "Bea",
+        "Bea",
+        "Ren",
+        "Ren",
+        "Ren"
+      ],
+      "absolute": [
+        "Bea",
+        "Bea",
+        "Bea",
+        "Bea",
+        "Bea",
+        "Bea",
+        "Ren"
+      ],
+      "rebasedMatches": true
+    }
+  ],
+  "sparse": {
+    "observedSteps": [
+      0,
+      8
+    ],
+    "observed": [
+      "Ren",
+      "Ren"
+    ],
+    "missedAtFour": "Bea"
+  }
+}

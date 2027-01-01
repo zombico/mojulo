@@ -1,0 +1,58 @@
+{
+  "calls": {
+    "1": 6,
+    "2": 6
+  },
+  "crossed": [
+    {
+      "span": 2,
+      "kept": [
+        "ren",
+        "age",
+        "span"
+      ],
+      "omitted": [
+        "gas",
+        "kilnStarted",
+        "kilnPulses"
+      ],
+      "ren": [
+        true,
+        false,
+        false,
+        false,
+        false,
+        true,
+        true,
+        true,
+        true,
+        false
+      ]
+    },
+    {
+      "span": 3,
+      "kept": [
+        "ren",
+        "age",
+        "span"
+      ],
+      "omitted": [
+        "gas",
+        "kilnStarted",
+        "kilnPulses"
+      ],
+      "ren": [
+        true,
+        true,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true
+      ]
+    }
+  ]
+}
