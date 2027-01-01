@@ -39,7 +39,7 @@ mojulo-world --studio NAME COMMAND    Open a named Studio save in the active MOJ
   inspect | look | play             Full inspection, resident view or interactive shell
   guide REGION [RESERVE] [NOTE.json]    Preview a route, optionally rechecking a previous one
   guide-step REGION NOTE.json [RESERVE]   Verify and take only the first step
-  recipe REGION ROW.json            Preview an exported 3.3 {ref,manifest} row
+  recipe REGION ROW.json            Preview a {ref,manifest} row and supported room checks
   bind ROW.json PREVIEW.json        Accept a checked recipe preview for this save
   import-project FILE.json WORLD   Fork a character project's resident and selected checkpoint
   object REGION [FILE.json]        Measure a mounted object or apply {tick,revision,change}

@@ -1,0 +1,79 @@
+{
+  "scripted": {
+    "cli": {
+      "calls": 6,
+      "previews": [
+        {
+          "digest": "sha256:3c476ae50ee1740fba22a2391fe97286db6385310b688861fe269b7af41a47a3",
+          "wallMm": -225,
+          "reviews": 1,
+          "propFaces": 3,
+          "emission": 0,
+          "runnerSeconds": 12.156
+        },
+        {
+          "digest": "sha256:4f976ca3d0171b5a027fb962094e76669016cbf4b9d14a8ba484e0d91145bdee",
+          "wallMm": 175,
+          "reviews": 1,
+          "propFaces": 3,
+          "emission": 0,
+          "runnerSeconds": 7.584
+        }
+      ],
+      "tick": 0,
+      "gas": 24,
+      "revision": 1
+    },
+    "stdio": {
+      "calls": 6,
+      "previews": [
+        {
+          "digest": "sha256:3c476ae50ee1740fba22a2391fe97286db6385310b688861fe269b7af41a47a3",
+          "wallMm": -225,
+          "reviews": 1,
+          "propFaces": 3,
+          "emission": 0,
+          "runnerSeconds": 18.749
+        },
+        {
+          "digest": "sha256:4f976ca3d0171b5a027fb962094e76669016cbf4b9d14a8ba484e0d91145bdee",
+          "wallMm": 175,
+          "reviews": 1,
+          "propFaces": 3,
+          "emission": 0,
+          "runnerSeconds": 19.727
+        }
+      ],
+      "tick": 0,
+      "gas": 24,
+      "revision": 1
+    }
+  },
+  "player": {
+    "turn": {
+      "changed": 41360,
+      "maxChannel": 247
+    },
+    "key": {
+      "changed": 488896,
+      "maxChannel": 219
+    },
+    "restored": {
+      "changed": 0,
+      "maxChannel": 0
+    },
+    "fill": {
+      "changed": 131890,
+      "maxChannel": 9
+    },
+    "work": {
+      "index": 1,
+      "writes": 15,
+      "bytes": 51624,
+      "retained": 13,
+      "applyMs": 1.5
+    },
+    "poseBytes": 10561536,
+    "relightPoseBytes": 0
+  }
+}

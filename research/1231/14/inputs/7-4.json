@@ -1,0 +1,108 @@
+{
+  "kind": "stage",
+  "geocube": {
+    "from": "gothic-night",
+    "era": "gen-7",
+    "palette": {
+      "intent": "a cold stone night lit by fire",
+      "key": "low",
+      "heat": -0.7,
+      "weight": 0.6,
+      "activity": -0.4,
+      "scheme": "mono-accent",
+      "hues": {
+        "rock": 255
+      },
+      "lock": {
+        "accent": "#8a1c1c"
+      },
+      "seed": 1291523666
+    }
+  },
+  "rooms": [
+    {
+      "id": "workshop",
+      "x": 0,
+      "y": 0,
+      "w": 6,
+      "d": 6,
+      "h": 3.5
+    }
+  ],
+  "dress": false,
+  "links": [],
+  "props": [
+    {
+      "id": "oak",
+      "kind": "workbench",
+      "room": "workshop",
+      "at": [
+        2.85,
+        4.95
+      ],
+      "facing": "-y"
+    },
+    {
+      "id": "steel",
+      "kind": "press",
+      "room": "workshop",
+      "at": [
+        4.48,
+        4.75
+      ],
+      "facing": "-y"
+    },
+    {
+      "id": "drawers",
+      "kind": "tool-chest",
+      "room": "workshop",
+      "at": [
+        1.22,
+        4.8
+      ],
+      "facing": "-y"
+    },
+    {
+      "id": "supplies",
+      "kind": "shelves",
+      "room": "workshop",
+      "at": [
+        0.48,
+        3.08
+      ],
+      "facing": "+x"
+    },
+    {
+      "id": "stock",
+      "kind": "crate",
+      "room": "workshop",
+      "at": [
+        5.38,
+        3.27
+      ],
+      "facing": "-x"
+    }
+  ],
+  "lights": [
+    {
+      "at": [
+        3.46,
+        4.68,
+        1.72
+      ],
+      "color": "#ffab50",
+      "intensity": 3.9,
+      "radius": 4.6
+    },
+    {
+      "at": [
+        5.45,
+        2.35,
+        2.56
+      ],
+      "color": "#7398ff",
+      "intensity": 1.4,
+      "radius": 5.4
+    }
+  ]
+}

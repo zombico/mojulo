@@ -1,3 +1,4 @@
+import {reviewStage} from './stage-review.mjs'
 import {manifestHarbour} from './shrine.mjs'
 import {hash} from 'node:crypto'
 import {canonical,kindOf,validateRecipes,verifyShrine} from './recipes.mjs'
@@ -19,7 +20,7 @@ export function verified(d){
   }
   return d
 }
-export function previewRecipe(d,region,row){
+function preparePin(d,region,row){
   if(typeof region!=='string'||!Object.hasOwn(d.regions,region))throw Error('Choose an existing region')
   if(!row?.manifest)throw Error('Missing library recipe')
   const manifest=JSON.parse(JSON.stringify(row.manifest))
@@ -29,9 +30,15 @@ export function previewRecipe(d,region,row){
   const status=!old?'unbound':old.ref!==pin.ref?'replacement':old.digest===pin.digest?'current':'changed'
   return {region,status,pin}
 }
+// The advice is disposable. Only the original pin goes into the World Tree.
+export function previewRecipe(d,region,row,options){
+  const preview=preparePin(d,region,row)
+  if(preview.pin.kind==='stage')preview.review=reviewStage(preview.pin.manifest,options)
+  return preview
+}
 export function bindRecipe(world,region,row,expected){
   const d=world.constitution
-  const {pin,status}=previewRecipe(d,region,row)
+  const {pin,status}=preparePin(d,region,row)
   if(expected!==pin.digest)throw Error('Stale recipe. Preview the library revision again.')
   if(status==='current')return world.current
   if(d.recipes?.[region]?.object)throw Error('Remove the mounted object before replacing its set')

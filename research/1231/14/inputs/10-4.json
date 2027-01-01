@@ -1,0 +1,108 @@
+{
+  "kind": "stage",
+  "geocube": {
+    "from": "gothic-night",
+    "era": "gen-7",
+    "palette": {
+      "intent": "a cold stone night lit by fire",
+      "key": "low",
+      "heat": -0.7,
+      "weight": 0.6,
+      "activity": -0.4,
+      "scheme": "mono-accent",
+      "hues": {
+        "rock": 255
+      },
+      "lock": {
+        "accent": "#8a1c1c"
+      },
+      "seed": 935767031
+    }
+  },
+  "rooms": [
+    {
+      "id": "shop",
+      "x": 0,
+      "y": 0,
+      "w": 6,
+      "d": 6,
+      "h": 3.5
+    }
+  ],
+  "links": [],
+  "dress": false,
+  "props": [
+    {
+      "id": "joinery",
+      "kind": "workbench",
+      "room": "shop",
+      "at": [
+        3,
+        4.85
+      ],
+      "facing": "-y"
+    },
+    {
+      "id": "machinist",
+      "kind": "press",
+      "room": "shop",
+      "at": [
+        4.65,
+        4.95
+      ],
+      "facing": "-y"
+    },
+    {
+      "id": "drawers",
+      "kind": "tool-chest",
+      "room": "shop",
+      "at": [
+        1.35,
+        4.85
+      ],
+      "facing": "-y"
+    },
+    {
+      "id": "supplies",
+      "kind": "shelves",
+      "room": "shop",
+      "at": [
+        0.55,
+        3
+      ],
+      "facing": "+x"
+    },
+    {
+      "id": "spares",
+      "kind": "crate",
+      "room": "shop",
+      "at": [
+        5.4,
+        3.4
+      ],
+      "facing": "-x"
+    }
+  ],
+  "lights": [
+    {
+      "at": [
+        3.48,
+        4.72,
+        1.88
+      ],
+      "color": "#ffad55",
+      "intensity": 3.5,
+      "radius": 5
+    },
+    {
+      "at": [
+        0.85,
+        1.65,
+        2.55
+      ],
+      "color": "#7398ee",
+      "intensity": 0.65,
+      "radius": 5
+    }
+  ]
+}

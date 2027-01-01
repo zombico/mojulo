@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mojulo · The Discernment of Matter</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0d1419;color:#f2ede3;font:16px/1.5 system-ui,sans-serif;--line:#324046;--gold:#ffbc76;--cool:#89dac9;--muted:#acbbc0}
+main{max-width:1260px;padding:30px 4vw 40px;margin:auto}header,footer,nav,.bar,label,.buttons{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px}
+header,footer{color:var(--muted);font-size:13px}header{padding-bottom:17px;border-bottom:1px solid var(--line)}
+b,small{font:600 12px/1.45 ui-monospace,monospace;color:var(--gold);letter-spacing:.1em;text-transform:uppercase}
+h1,h2{font-family:Georgia,serif;font-weight:400;letter-spacing:-.035em;margin:0;line-height:1.12}
+h1{font-size:clamp(35px,4.8vw,64px);margin:24px 0 8px}h2{font-size:clamp(29px,2.45vw,37px);margin:12px 0}
+p{color:var(--muted);margin:8px 0 20px}nav{justify-content:flex-start;margin:20px 0 14px}
+button{cursor:pointer;background:#152027;border:1px solid #36454c;color:#d2dadd;padding:10px 15px;font:500 14px system-ui;border-radius:6px}
+button:hover,button:focus-visible{border-color:var(--gold)}button[aria-pressed=true]{background:var(--gold);color:#201708;border-color:transparent}
+.grid{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(300px,1fr);gap:24px;align-items:start}
+figure{margin:0}#frame{position:relative}img{width:100%;display:block;aspect-ratio:840/585;border-radius:8px}
+#mark{position:absolute;transform:translate(-50%,-50%);height:20px;width:20px;border:1.5px solid white;box-shadow:0 0 0 1px #1118;border-radius:50%;display:grid;place-items:center}
+#mark:before{content:'';width:4px;height:4px;border-radius:50%;background:white}
+.bar{font:12px/1.5 monospace;color:var(--muted);padding-top:12px}
+article{padding:18px 0 0}article p{font-size:15px}small,output{color:var(--cool)}hr{border:0;border-top:1px solid var(--line);margin:18px 0}
+#trial{background:#142026;border:1px solid var(--line);border-radius:9px;padding:24px;display:grid;grid-template-columns:minmax(260px,1fr) 1.3fr;gap:5%;align-items:center;margin-top:30px}
+svg{width:100%;max-height:425px}label{font-size:14px}input{width:100%;margin:10px 0 15px;accent-color:var(--gold)}output,#bench{font:14px monospace}
+.buttons{justify-content:flex-start;margin:18px 0}#verdict{font-size:18px;margin:10px 0 0}#detail{font-size:14px;margin:5px 0}footer{margin-top:25px;gap:15px}footer span{max-width:730px}
+@media(max-width:850px){.grid,#trial{grid-template-columns:1fr;gap:12px}article{padding:0}button{padding:9px 11px}#trial{padding:15px}main{padding-top:17px}svg{max-height:320px}}
+</style>
+<main>
+<header><b>Mojulo &nbsp; / &nbsp; 1231 × 14</b><span>Virtual PCB &nbsp; · &nbsp; Workshop study</span></header>
+<h1>The Discernment of Matter</h1>
+<p>What can the world catch before it draws the room? Compare seven renders, then try a placement below.</p>
+<nav aria-label="Rendered variants"></nav>
+<section class="grid">
+<figure><div id="frame"><img alt="" id="picture"><span id="mark"></span></div>
+<figcaption class="bar"><span id="bench"></span><span id="diff"></span></figcaption></figure>
+<article aria-live="polite"><b id="tag"></b><h2 id="title"></h2><p id="prediction"></p>
+<small>Renderer check</small><p id="evidence"></p><hr><small>Measured here</small><p id="timing"></p></article>
+</section>
+<section id="trial">
+<svg id="plan" viewBox="-8 -8 616 616" role="img" aria-label="Room plan showing the press, walls and camera sightline to the bench"></svg>
+<div><b>Live room check &nbsp; / &nbsp; 6 m × 6 m</b><h2>Move the press</h2>
+<p>These sliders run the same placement check as recipe preview. The plan updates locally. The seven renders above stay fixed.</p>
+<div class="buttons"><button id="old">Original position</button><button id="fixed">Corrected</button><button id="near">Block the bench</button></div>
+<label for="x">Across the room <output id="ox"></output></label><input id="x" type="range" min=".50" max="5.60" step=".01">
+<label for="y">Away from the camera <output id="oy"></output></label><input id="y" type="range" min="1.5" max="5.30" step=".01">
+<div aria-live="polite"><div id="verdict"></div><p id="detail"></p></div>
+</div></section>
+<footer><span>One sightline per prop, two camera positions, seven rooms. All 42 samples agreed with the renderer. A sample can miss partial cover. The line in the plan shows the horizontal direction to the bench sample.</span><b>Offline &nbsp; / &nbsp; 840 × 585</b></footer>
+</main>
+<script>
+const roomCheck=(()=>{/*ROOM*/
+return assessRoom})()
+const data=/*DATA*/
+const $=id=>document.getElementById(id)
+const captions={
+control:['Control','A clear placement','The press fits with 175 mm to spare. Each piece has an explicit finish. The three sampled rays should reach their targets.','The ray through the white ring hit the workbench. Both lamps occupied live slots. This is the reference for the changed pixel counts.'],
+wall:['Wall','The missing 250 mm','The press ends 25 mm inside the outer boundary. The wall extends 250 mm into the room. That puts 225 mm of the press inside the wall.','The compiled wall face sits at 5.750 m. The press reaches 5.975 m. Switch to Control to see what moving it 40 cm inward does.'],
+blocked:['Sightline','It fits and still gets in the way','A larger press near the camera clears the walls but crosses the sampled lines to the bench and chest.','All three rays hit the press. The white ring marks the same bench sample as in Control. A fit check alone would miss this.'],
+kit:['Finish','An oak name cannot choose a finish','Without explicit finishes the three objects inherit the room kit. Their names alone tell us nothing certain about their surfaces.','All three emitted groups used slate tiles. Assigning oak to the bench changes the surface. Its physical substance remains a separate question.'],
+palette:['Colour','The palette takes over','Remove the authored colour setting on the key lamp and the room palette can reinterpret the orange.','The emitted key had identical red, green and blue components. The bench still receives light, but the warm cast changes.'],
+reach:['Range','The light falls short','Two radii of 32 cm leave all three pieces beyond direct reach. The check compares each lamp with the nearest point of each bounding box.','Both compiled lamps retained the short radius. Other illumination still makes the room visible. The check cannot predict final brightness.'],
+excess:['Capacity','Six lights, four live slots','Four new lamps compete with the original two. From here the orange key is outside the nearest four.','The live lamp indices were 4, 3, 5 and 1, counting from zero. The original key at index 0 can still contribute through a bake.']
+}
+for(const [id,[name]] of Object.entries(captions)){
+  const b=document.createElement('button')
+  b.textContent=name
+  b.onclick=()=>{
+    document.querySelectorAll('nav button').forEach(el=>el.setAttribute('aria-pressed',el===b))
+    const [label,title,prediction,evidence]=captions[id],r=data.rows[id]
+    const [x,y,owner,...rgb]=r.review.points[0]
+    $('picture').src='data:image/png;base64,'+data.photos[id]
+    $('picture').alt=title+'. '+evidence
+    $('mark').style.left=x/840*100+'%'
+    $('mark').style.top=y/585*100+'%'
+    $('tag').textContent=label+'  /  Before drawing'
+    $('title').textContent=title
+    $('prediction').textContent=prediction
+    $('evidence').textContent=evidence
+    $('timing').textContent=r.previewMs.toFixed(2)+' ms warm preview · '+(r.prepareMs/1000).toFixed(2)+' s stage preparation. Separate authoring tasks on this machine. Neither measures gameplay FPS.'
+    $('bench').textContent='('+x+', '+y+') → '+(owner==='oak'?'bench':'press')+' · RGB '+rgb.join(' ')
+    $('diff').textContent=r.changed.toLocaleString('en')+' pixels changed vs control'
+  }
+  document.querySelector('nav').append(b)
+}
+document.querySelectorAll('nav button')[1].click()
+let base
+function draw(){
+  const source=data.cases[base],m=structuredClone(source)
+  const p=m.props[1]
+  p.at=['x','y'].map(id=>{
+    const n=Number($(id).value)
+    $('o'+id).textContent=n.toFixed(2)+' m'
+    return n
+  })
+  const r=roomCheck(m,{camera:data.camera},()=>({capacity:4,propFaces:(_,[obj])=>{
+    const i=m.props.indexOf(obj),delta=obj.at.map((n,j)=>n-source.props[i].at[j])
+    return {faces:data.mesh[base][i].map(c=>({corners:c.map(v=>v.map((n,j)=>n+(delta[j]||0))) }))}
+  }}))
+  const [bench,press]=r.objects,cover=bench.sample.hit==='steel'
+  const conflict=r.findings.some(f=>['wall','bounds-overlap'].includes(f.code))
+  const color=conflict?'#ff947c':'#89dac9'
+  $('verdict').style.color=color
+  $('verdict').textContent=Math.abs(press.wallMm)+' mm '+(press.wallMm<0?'inside the wall':'of wall clearance')+
+    (r.findings.some(f=>f.code==='bounds-overlap')?' · Furniture bounds overlap':'')
+  $('detail').textContent='Press scale '+p.scale+'× · Bench sample '+(cover?'blocked by the press':bench.sample.status==='clear sample'?'clear':'uncertain')
+  const boxes=r.objects.map(({min:[x,y],max:[u,v]},i)=>{
+    const c=i===1?color:'#9cb1bd'
+    return '<rect x="'+100*x+'" y="'+(600-100*v)+'" width="'+100*(u-x)+'" height="'+100*(v-y)+'" fill="'+c+'" fill-opacity=".23" stroke="'+c+'" stroke-width="2"/><text x="'+50*(x+u)+'" y="'+(607-50*(y+v))+'" fill="'+c+'">'+['Bench','Press','Chest'][i]+'</text>'
+  }).join('')
+  $('plan').innerHTML='<defs><pattern id="lines" width="50" height="50" patternUnits="userSpaceOnUse"><path d="M50 0H0V50" fill="none" stroke="#26353d" stroke-width="2"/></pattern></defs><rect width="600" height="600" fill="#4a565a"/><rect x="25" y="25" width="550" height="550" fill="#0e181d"/><rect x="25" y="25" width="550" height="550" fill="url(#lines)"/><g font-family="system-ui" font-size="19" text-anchor="middle">'+boxes+'<path d="M300 562L300 175" stroke="'+(cover?'#ff947c':'#ffbc76')+'" stroke-width="3" stroke-dasharray="8 5"/><circle cx="300" cy="562" r="9" fill="#ffbc76"/><text x="355" y="557" fill="#ffbc76">Eye</text></g>'
+}
+function preset(k){
+  base=k==='blocked'?'blocked':'control'
+  const [x,y]=data.cases[k].props[1].at
+  $('x').value=x
+  $('y').value=y
+  draw()
+}
+$('old').onclick=()=>preset('wall')
+$('fixed').onclick=()=>preset('control')
+$('near').onclick=()=>preset('blocked')
+$('x').oninput=$('y').oninput=draw
+preset('wall')
+</script></html>

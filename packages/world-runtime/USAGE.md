@@ -108,3 +108,9 @@ exportHTMLFile('./pass', './first.html')
 ```
 
 Like `mojulo-world ./pass export ./first.html`, this creates a new file and refuses an existing name. It accepts the same optional third argument as the options in `exportHTML`. The filesystem must support hard links. A stop during writing can leave a private `.mojulo-player-*` directory beside the destination. Retry an absent output using the same name. Keep a completed player to reopen it directly offline without rebuilding the world.
+
+### Check a room before preparing a view
+
+Run `mojulo-world SAVE recipe REGION ROW.json` or use `prime_world` with operation `previewRecipe`. The runtime adds a disposable `review` beside the recipe pin. Look at the findings before binding. A review never edits a prop, saves the advice or changes a turn. An unsupported room or a missing core returns `status: "unknown"`. The usual export checks remain in effect.
+
+For supported Gothic night rooms the default view uses the spawn camera at 840 × 585. An API caller can pass `previewRecipe(definition, region, row, {camera})` with `{pos, target, vfov, width, height}` for another shot. The report compares conservative furniture bounds with both the outside and the inside of each wall, checks one sampled sightline per prop, distinguishes explicit finishes from unknown ones, tests direct lamp range and predicts live lamp slots. Lamp numbers start at zero. The roof, trim, occupants, shadows and indirect light can change what reaches the eye. A clear sample does not certify the whole object. A room outside the resident catalogue may still work in the studio.

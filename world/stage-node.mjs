@@ -11,39 +11,8 @@ import {gzipSync} from 'node:zlib'
 import {digest} from './recipe-node.mjs'
 import {stageGem} from './render/stage.mjs'
 
-const keys=(obj,list)=>obj&&typeof obj==='object'&&!Array.isArray(obj)&&Object.keys(obj).every(k=>list.includes(k))
-const point=at=>Array.isArray(at)&&at.length===3&&at.every(n=>Number.isFinite(n)&&Math.abs(n)<=256)
-// A deliberately small admission surface for the first gen-7 interiors.
-// More elaborate sets continue to use their normal standalone authoring path.
-function furniture(m,r){
-  if(m.dress!==undefined&&m.dress!==false)return false
-  if(m.props===undefined)return true
-  const ids=new Set()
-  return Array.isArray(m.props)&&m.props.length<=24&&m.props.every(p=>{
-    if(!keys(p,['id','kind','room','at','facing','scale','finish'])||
-       typeof p.id!=='string'||!/^[\w-]{1,48}$/.test(p.id)||ids.has(p.id))return false
-    ids.add(p.id)
-    return ['workbench','press','tool-chest'].includes(p.kind)&&p.room===r.id&&
-      Array.isArray(p.at)&&p.at.length===2&&p.at.every(Number.isFinite)&&
-      ['+x','-x','+y','-y'].includes(p.facing)&&
-      (p.scale===undefined||Number.isFinite(p.scale)&&p.scale>=.25&&p.scale<=4)&&
-      [undefined,'kit','oak','steel'].includes(p.finish)
-  })
-}
-export function stageEligible(m){
-  if(!keys(m,['kind','geocube','rooms','links','lights','props','dress'])||m.kind!=='stage'||
-    !keys(m.geocube,['from','era','palette'])||m.geocube.era!=='gen-7'||
-    typeof m.geocube.from!=='string'||!/^[a-z0-9-]{1,48}$/.test(m.geocube.from)||!Array.isArray(m.rooms)||m.rooms.length!==1||
-    !Array.isArray(m.links)||m.links.length||!Array.isArray(m.lights)||!m.lights.length||m.lights.length>8)return false
-  const r=m.rooms[0]
-  return keys(r,['id','x','y','w','d','h'])&&typeof r.id==='string'&&/^[\w-]{1,48}$/.test(r.id)&&
-    [r.x,r.y,r.w,r.d].every(Number.isInteger)&&Math.abs(r.x)<=128&&Math.abs(r.y)<=128&&
-    r.w>=2&&r.w<=32&&r.d>=2&&r.d<=32&&Number.isFinite(r.h)&&r.h>=2.5&&r.h<=16&&
-    furniture(m,r)&&m.lights.every(l=>keys(l,['at','color','intensity','radius','cast'])&&point(l.at)&&
-      (l.cast===undefined||l.cast==='authored')&&
-      (l.color===undefined||typeof l.color==='string'&&/^#[0-9a-f]{6}$/i.test(l.color))&&
-      [l.intensity??1,l.radius??1].every(n=>Number.isFinite(n)&&n>=0&&n<=128))
-}
+import {stageEligible,keys,point} from './stage-checks.mjs'
+export {stageEligible}
 
 // A runtime-only installation can still export the original map without core.
 function hasCompiler(){

@@ -1,0 +1,681 @@
+{
+  "coldMs": 115.37,
+  "medianWarmMs": 1.042,
+  "medianPrepareMs": 9444,
+  "samples": 42,
+  "rows": {
+    "control": {
+      "digest": "sha256:b335126b93ca1e5d0a095a8eb152f94b5ddbda63a589bc85b841ac31fb1cb4c6",
+      "previewMs": 1.15,
+      "prepareMs": 15682,
+      "wallX": 5.750249862670898,
+      "pressX": 5.575405119848,
+      "findings": [],
+      "key": [
+        3.1816,
+        0.6302,
+        0.046
+      ],
+      "tiles": [
+        [
+          "value:wood-oak"
+        ],
+        [],
+        [
+          "value:wood-oak"
+        ]
+      ],
+      "changed": 0,
+      "spawn": {
+        "on": [
+          1,
+          0
+        ],
+        "points": [
+          [
+            420,
+            583,
+            "oak",
+            73,
+            40,
+            17
+          ],
+          [
+            752,
+            448,
+            "steel",
+            111,
+            63,
+            32
+          ],
+          [
+            44,
+            538,
+            "drawers",
+            99,
+            58,
+            31
+          ]
+        ]
+      },
+      "review": {
+        "on": [
+          1,
+          0
+        ],
+        "points": [
+          [
+            420,
+            387,
+            "oak",
+            67,
+            37,
+            14
+          ],
+          [
+            687,
+            343,
+            "steel",
+            37,
+            26,
+            19
+          ],
+          [
+            207,
+            361,
+            "drawers",
+            96,
+            57,
+            31
+          ]
+        ]
+      }
+    },
+    "wall": {
+      "digest": "sha256:43ed1ffe0e4f0a2cff3bea465a6c79c477f33c43554247a001e95cc0c59c19ae",
+      "previewMs": 1.163,
+      "prepareMs": 8948,
+      "wallX": 5.750249862670898,
+      "pressX": 5.975405216401501,
+      "findings": [
+        {
+          "code": "wall",
+          "object": "steel",
+          "overlapMm": 225
+        }
+      ],
+      "key": [
+        3.1816,
+        0.6302,
+        0.046
+      ],
+      "tiles": [
+        [
+          "value:wood-oak"
+        ],
+        [],
+        [
+          "value:wood-oak"
+        ]
+      ],
+      "changed": 44082,
+      "spawn": {
+        "on": [
+          1,
+          0
+        ],
+        "points": [
+          [
+            420,
+            583,
+            "oak",
+            73,
+            40,
+            17
+          ],
+          [
+            816,
+            448,
+            "steel",
+            90,
+            55,
+            33
+          ],
+          [
+            44,
+            538,
+            "drawers",
+            99,
+            58,
+            31
+          ]
+        ]
+      },
+      "review": {
+        "on": [
+          1,
+          0
+        ],
+        "points": [
+          [
+            420,
+            387,
+            "oak",
+            67,
+            37,
+            14
+          ],
+          [
+            738,
+            343,
+            "steel",
+            32,
+            26,
+            20
+          ],
+          [
+            207,
+            361,
+            "drawers",
+            96,
+            57,
+            31
+          ]
+        ]
+      }
+    },
+    "blocked": {
+      "digest": "sha256:eacbda2ea8a4676a176826df13a41277c90f5c73d0c0d20e4a6c6660a74d27aa",
+      "previewMs": 0.653,
+      "prepareMs": 7904,
+      "wallX": 5.750249862670898,
+      "pressX": 3.6165039535865002,
+      "findings": [
+        {
+          "code": "sightline",
+          "object": "oak",
+          "against": "steel"
+        },
+        {
+          "code": "sightline",
+          "object": "drawers",
+          "against": "steel"
+        }
+      ],
+      "key": [
+        3.1816,
+        0.6302,
+        0.046
+      ],
+      "tiles": [
+        [
+          "value:wood-oak"
+        ],
+        [],
+        [
+          "value:wood-oak"
+        ]
+      ],
+      "changed": 393977,
+      "spawn": {
+        "on": [
+          1,
+          0
+        ],
+        "points": [
+          [
+            420,
+            583,
+            "steel",
+            57,
+            36,
+            26
+          ],
+          [
+            420,
+            413,
+            "steel",
+            49,
+            33,
+            26
+          ],
+          [
+            44,
+            538,
+            "steel",
+            99,
+            58,
+            31
+          ]
+        ]
+      },
+      "review": {
+        "on": [
+          1,
+          0
+        ],
+        "points": [
+          [
+            420,
+            387,
+            "steel",
+            46,
+            40,
+            39
+          ],
+          [
+            420,
+            296,
+            "steel",
+            46,
+            40,
+            41
+          ],
+          [
+            207,
+            361,
+            "steel",
+            47,
+            40,
+            37
+          ]
+        ]
+      }
+    },
+    "kit": {
+      "digest": "sha256:2fe5d4e37da8c83467cc950c5a16d27ea316cd17db56ca4c447bd22d7047bb3d",
+      "previewMs": 0.771,
+      "prepareMs": 7903,
+      "wallX": 5.750249862670898,
+      "pressX": null,
+      "findings": [
+        {
+          "code": "finish-unassigned",
+          "object": "oak"
+        },
+        {
+          "code": "finish-unassigned",
+          "object": "steel"
+        },
+        {
+          "code": "finish-unassigned",
+          "object": "drawers"
+        }
+      ],
+      "key": [
+        3.1816,
+        0.6302,
+        0.046
+      ],
+      "tiles": [
+        [
+          "value:slate"
+        ],
+        [
+          "value:slate"
+        ],
+        [
+          "value:slate"
+        ]
+      ],
+      "changed": 63357,
+      "spawn": {
+        "on": [
+          1,
+          0
+        ],
+        "points": [
+          [
+            420,
+            583,
+            "oak",
+            94,
+            42,
+            29
+          ],
+          [
+            752,
+            448,
+            "steel",
+            149,
+            75,
+            53
+          ],
+          [
+            44,
+            538,
+            "drawers",
+            120,
+            62,
+            43
+          ]
+        ]
+      },
+      "review": {
+        "on": [
+          1,
+          0
+        ],
+        "points": [
+          [
+            420,
+            387,
+            "oak",
+            84,
+            36,
+            23
+          ],
+          [
+            687,
+            343,
+            "steel",
+            51,
+            26,
+            28
+          ],
+          [
+            207,
+            361,
+            "drawers",
+            119,
+            61,
+            43
+          ]
+        ]
+      }
+    },
+    "palette": {
+      "digest": "sha256:018e391ae7eb5b7f0c728d81e269f8f5736a68ab274babda30701156b3ccb972",
+      "previewMs": 2.347,
+      "prepareMs": 9444,
+      "wallX": 5.750249862670898,
+      "pressX": 5.575405119848,
+      "findings": [
+        {
+          "code": "palette-cast",
+          "object": 0,
+          "color": "#ff7b20"
+        }
+      ],
+      "key": [
+        1.1304,
+        1.1304,
+        1.1304
+      ],
+      "tiles": [
+        [
+          "value:wood-oak"
+        ],
+        [],
+        [
+          "value:wood-oak"
+        ]
+      ],
+      "changed": 491034,
+      "spawn": {
+        "on": [
+          1,
+          0
+        ],
+        "points": [
+          [
+            420,
+            583,
+            "oak",
+            33,
+            43,
+            39
+          ],
+          [
+            752,
+            448,
+            "steel",
+            67,
+            75,
+            73
+          ],
+          [
+            44,
+            538,
+            "drawers",
+            58,
+            67,
+            64
+          ]
+        ]
+      },
+      "review": {
+        "on": [
+          1,
+          0
+        ],
+        "points": [
+          [
+            420,
+            387,
+            "oak",
+            29,
+            38,
+            34
+          ],
+          [
+            687,
+            343,
+            "steel",
+            20,
+            30,
+            28
+          ],
+          [
+            207,
+            361,
+            "drawers",
+            57,
+            66,
+            62
+          ]
+        ]
+      }
+    },
+    "reach": {
+      "digest": "sha256:ea3beb7ef36f451db60593e70292b3f7add33e309937a5c355076334c0a115fb",
+      "previewMs": 1.042,
+      "prepareMs": 16776,
+      "wallX": 5.750249862670898,
+      "pressX": 5.575405119848,
+      "findings": [
+        {
+          "code": "no-direct-reach",
+          "object": "oak"
+        },
+        {
+          "code": "no-direct-reach",
+          "object": "steel"
+        },
+        {
+          "code": "no-direct-reach",
+          "object": "drawers"
+        }
+      ],
+      "key": [
+        4.1291,
+        0.8179,
+        0.0596
+      ],
+      "tiles": [
+        [
+          "value:wood-oak"
+        ],
+        [],
+        [
+          "value:wood-oak"
+        ]
+      ],
+      "changed": 491033,
+      "spawn": {
+        "on": [
+          1,
+          0
+        ],
+        "points": [
+          [
+            420,
+            583,
+            "oak",
+            14,
+            24,
+            20
+          ],
+          [
+            752,
+            448,
+            "steel",
+            26,
+            35,
+            33
+          ],
+          [
+            44,
+            538,
+            "drawers",
+            26,
+            36,
+            32
+          ]
+        ]
+      },
+      "review": {
+        "on": [
+          1,
+          0
+        ],
+        "points": [
+          [
+            420,
+            387,
+            "oak",
+            12,
+            21,
+            17
+          ],
+          [
+            687,
+            343,
+            "steel",
+            15,
+            24,
+            22
+          ],
+          [
+            207,
+            361,
+            "drawers",
+            26,
+            36,
+            32
+          ]
+        ]
+      }
+    },
+    "excess": {
+      "digest": "sha256:32acdd0753921c54188442e7e78a745c11530c1424d835928f28cbd6800ddcea",
+      "previewMs": 0.669,
+      "prepareMs": 20299,
+      "wallX": 5.750249862670898,
+      "pressX": 5.575405119848,
+      "findings": [
+        {
+          "code": "live-capacity",
+          "object": "workshop",
+          "outside": [
+            2,
+            0
+          ]
+        }
+      ],
+      "key": [
+        3.1816,
+        0.6302,
+        0.046
+      ],
+      "tiles": [
+        [
+          "value:wood-oak"
+        ],
+        [],
+        [
+          "value:wood-oak"
+        ]
+      ],
+      "changed": 352826,
+      "spawn": {
+        "on": [
+          4,
+          3,
+          5,
+          1
+        ],
+        "points": [
+          [
+            420,
+            583,
+            "oak",
+            72,
+            40,
+            17
+          ],
+          [
+            752,
+            448,
+            "steel",
+            111,
+            63,
+            32
+          ],
+          [
+            44,
+            538,
+            "drawers",
+            97,
+            57,
+            31
+          ]
+        ]
+      },
+      "review": {
+        "on": [
+          4,
+          3,
+          5,
+          1
+        ],
+        "points": [
+          [
+            420,
+            387,
+            "oak",
+            67,
+            37,
+            14
+          ],
+          [
+            687,
+            343,
+            "steel",
+            37,
+            26,
+            19
+          ],
+          [
+            207,
+            361,
+            "drawers",
+            95,
+            56,
+            31
+          ]
+        ]
+      }
+    }
+  }
+}
