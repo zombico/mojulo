@@ -49,3 +49,5 @@ Pass `model` alone. This is a deterministic discrete-time model. Specify a numer
 - A sampled trace can miss a transient event. For full coverage use runs of at most 100 steps with `every: 1` and carry the last state into the next `initial`. Step labels restart at zero. Keep elapsed time in state if a rule needs it.
 
 For an existing resident, action history or persistent game, use the `world` path and inspect the save. For a requested visualization, use the verified trace as the data source and check the view separately. State the assumptions behind any prediction.
+
+For a two-period comparison, [ask one question about the reports](SIMULATION-INQUIRY.md). Keep the study local and return just the requested result.

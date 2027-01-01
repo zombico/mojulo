@@ -352,6 +352,11 @@ export async function runExperimentSweepHandler(input, _ctx) {
   if (!input || typeof input !== 'object') {
     throw new Error('run_experiment_sweep requires { model } (simulation), { ref, concept, n } (variations in words), { ref, path, values } (one value swept) or { base, param, values } (a quantitative experiment)');
   }
+  if (input.inquiry !== undefined) {
+    if (Object.keys(input).length !== 1) throw Error('Pass inquiry alone.');
+    const { inquire } = await import('../../world/inquiry.js');
+    return inquire(input.inquiry);
+  }
   if (input.model !== undefined) {
     if (Object.keys(input).length !== 1) throw Error('Pass model alone.');
     const { simulateConcept } = await import('../../world/concept.js');
@@ -449,13 +454,14 @@ export function registerResearchSweepTools() {
   registerTool({
     name: 'run_experiment_sweep',
     description:
-      '{model} alone runs a numerical or logical model. See forward_context({path:"simulation"}). '
+      '{model} simulates rules. {inquiry:{}} explains comparisons. See forward_context({path:"simulation"}). '
       + 'design:{lab:"biology"} lists routes. Add route and preview:true to plan. '
       + '{ref,concept,n} makes visual variants. mint:false for patches. '
       + '{ref,path,values} varies a JSON Pointer. {base,param,values} plots mechanics SI, pulsar-view peakAlignment by inclination, lens-pair imageSeparation by mass (5–20 M☉), double-slit fringeSpacing by separation (3–6.75 nm).',
     inputSchema: {
       type: 'object',
       properties: {
+        inquiry: { type: 'object' },
         model: {
           type: 'object', required: ['initial', 'next', 'steps'], additionalProperties: false,
           properties: {

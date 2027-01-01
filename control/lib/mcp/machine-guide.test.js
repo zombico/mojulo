@@ -101,3 +101,25 @@ describe('pure concept worlds on the public surface', () => {
     expect(machineGuide('simulation', () => null)).not.toContain('run_experiment_sweep');
   });
 });
+
+describe('on-demand report comparisons', () => {
+  it('keeps the monthly study out of startup and unrelated requests', async () => {
+    for (const text of [SERVER_INSTRUCTIONS, PLUGIN_PROFILE_INSTRUCTIONS, await read('pcb'), await read('scene')])
+      expect(text).not.toMatch(/inquiry|monthly|addShift|streamline/);
+    const ask = async intent => (await forwardContextHandler({ intent })).content[0].text;
+    const route = await ask('Analyze my monthly financial and operational reports.');
+    expect(route).toContain('simulation · inquiry');
+    expect(route).toContain('run_experiment_sweep · pack_plan');
+    expect(route.length).toBeLessThan(400);
+    expect(route).not.toMatch(/monthly|trace|streamline|addShift/);
+    expect(await ask('Build a room. Do not review the monthly reports.')).toContain('scene · guide');
+    expect(await ask('Review monthly reports and build a game.')).toContain('clarify');
+    expect(await ask('Inspect my saved game inventory.')).toContain('world · inspect');
+    const tool = getRegisteredTool('run_experiment_sweep');
+    const help = await tool.handler({ inquiry: {} }, {});
+    const summary = await tool.handler(help.example, {});
+    expect(summary.change).toBe(-2000);
+    expect(JSON.stringify(summary).length).toBeLessThan(250);
+    await expect(tool.handler({ ...help.example, ref: 'design' }, {})).rejects.toThrow('inquiry alone');
+  });
+});
