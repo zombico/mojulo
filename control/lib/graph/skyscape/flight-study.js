@@ -1,0 +1,92 @@
+// A bounded JSON authoring path over the same rules as the 3D handling review.
+import { handlingCraft, rehearsal } from './flight-rehearsal.js';
+export const worlds={
+ earth:{pos:[0,0,180],speed:65,targets:[[850,70,220,95],[1810,-145,310,110],[3150,200,170,120]],craft:[
+  {name:'Trainer',frame:'lightSingle',aircraft:'trainer'},{name:'Transport',frame:'tacticalTransport',aircraft:'transport'},{name:'Jet',frame:'jetFighter',aircraft:'jet'}]},
+ space:{pos:[0,0,0],speed:75,targets:[[680,-230,95,80],[1290,200,315,90],[2190,130,-40,105]],craft:[
+  {name:'Interceptor',frame:'arrowInterceptor'},{name:'Strike',frame:'facetRaider',card:'strikeFoil'},
+  {name:'Shuttle',frame:'utilityShuttle',card:'heavyFighter'}]}
+}
+
+export function flightCard() {
+  return {
+    id:'flight-handling', title:'Flight · handling and approach',
+    use:'Choose a route, speed and handling decision. Run run_experiment_sweep on example or compose your own gates. Compare the same pilot on two vehicles with replay of the first vehicle’s inputs.',
+    units:'Metres, seconds, degrees. Start facing +X, +Y left, +Z up. Each gate is [x,y,z,radius]. Reach the spheres in order. Ground ends an Earth flight.',
+    options:'flight takes realm, targets (1–12), pos, speed and seconds (1–180). Omit values to use defaults below. Use 1–8 trials. Each needs craft. Aim for cruise m/s, or supply speeds per gate. Earth accepts bank (limit in degrees) and corner (0–0.85 of radius toward next turn). Space accepts engines (2–4 pips) and arrival (desired final m/s). Instead of a pilot use replay:0 for exact controls from trial 0. Release controls after the tape, preserving lever position.',
+    limits:'Airborne kinematic exercises with full route knowledge. No combat, terrain, external wind or mission save. Shuttle uses the heavy handling card. Finish and any speed objective are separate.',
+    defaults:worlds,
+    example:{play:{flight:{realm:'earth'},trials:[{craft:'trainer',cruise:61,bank:25,corner:.5},{craft:'jet',replay:0},{craft:'jet',cruise:65,bank:25,corner:.5}]}},
+    orbital:{play:{flight:{realm:'space'},trials:[{craft:'shuttle',engines:2,arrival:12},{craft:'shuttle',engines:4,arrival:12}]}},
+  };
+}
+
+const requireValue=(ok,field)=>{if(!ok)throw Error('play.flight: check '+field+' against flight-handling');};
+const range=(n,a,b)=>Number.isFinite(n)&&n>=a&&n<=b;
+const allowed=(o,names)=>requireValue(o&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(o).every(k=>names.includes(k)),names.join(', '));
+const round=n=>+n.toFixed(3);
+
+// A starting controller for model-authored trials. Aiming inside an upcoming bend and braking
+// by distance remaining are independent choices, adapted from the FL01 pilots.
+function approach(space,plan,start) {
+  return o=>{
+    const {gate,targets,x,y,z,speed,heading,pitch,enginePips,memo}=o;
+    const [gx,gy,gz,r]=targets[gate],next=targets[gate+1];
+    const limit=(v,k=1)=>Math.max(-k,Math.min(k,v));
+    let dx=gx-x,dy=gy-y;
+    if(!space&&next&&plan.corner){
+      const [px,py]=targets[gate-1]||start;
+      const incoming=Math.atan2(gy-py,gx-px);
+      const side=Math.sign(Math.sin(Math.atan2(next[1]-gy,next[0]-gx)-incoming));
+      dx-=r*plan.corner*side*Math.sin(incoming);
+      dy+=r*plan.corner*side*Math.cos(incoming);
+    }
+    const range=Math.hypot(dx,dy),err=Math.atan2(dy,dx)-heading;
+    const angle=Math.atan2(Math.sin(err),Math.cos(err));
+    const lift=(Math.atan2(gz-z,range)-pitch)/o.pitchRate;
+    let want=plan.speeds?.[gate]??plan.cruise??(space?o.top*1.3:Math.max(55,o.stall*1.18));
+    if(space){
+      if(!next&&plan.arrival!==undefined)
+        want=Math.min(want,Math.sqrt(plan.arrival**2+.52*o.top*Math.max(0,Math.hypot(range,gz-z)-r-6)));
+      memo.press=enginePips<(plan.engines??2)&&!memo.press;
+      return {power:memo.press?'engines':null,forward:limit(14*(want/(o.top*(.7+.15*enginePips))-o.lever)),yaw:limit(-8*angle/o.yawRate),pitch:limit(8*lift)};
+    }
+    const bank=limit(-Math.atan(2*speed*speed*Math.sin(angle)/(9.81*Math.max(range,10))),(plan.bank??30)*Math.PI/180);
+    return {forward:limit(12*(limit((want+3.5*(want-speed))/o.top)-o.lever)),turn:limit(6*(bank-o.bank)),lift:limit(5*lift)};
+  };
+}
+
+export function rehearseFlight(input){
+  allowed(input,['flight','trials']);
+  const {flight,trials}=input;
+  allowed(flight,['realm','targets','speed','pos','seconds']);
+  requireValue(['earth','space'].includes(flight.realm),'realm');
+  const base=worlds[flight.realm],space=flight.realm==='space';
+  const {pos=base.pos,speed=base.speed,targets=base.targets,seconds=78}=flight;
+  requireValue(Array.isArray(pos)&&pos.length===3&&pos.every(v=>range(v,-1e5,1e5))&&(space||pos[2]>0),'pos');
+  requireValue(range(speed,1,400)&&range(seconds,1,180),'speed or seconds');
+  requireValue(Array.isArray(targets)&&targets.length>=1&&targets.length<=12&&
+    targets.every(g=>Array.isArray(g)&&g.length===4&&g.every(n=>range(n,-1e5,1e5))&&g[3]>0),'targets');
+  requireValue(Array.isArray(trials)&&trials.length>0&&trials.length<=8,'trials');
+  const tapes=[];
+  const results=trials.map((p,i)=>{
+    const keys=['craft','cruise','speeds',...(space?['engines','arrival']:['bank','corner'])];
+    allowed(p,p?.replay===undefined?keys:['craft','replay']);
+    const row=base.craft.find(c=>c.name.toLowerCase()===p.craft);
+    requireValue(row,'craft');
+    if(p.replay!==undefined)requireValue(Number.isInteger(p.replay)&&p.replay>=0&&p.replay<i,'replay');
+    if(p.cruise!==undefined)requireValue(range(p.cruise,1,400)&&p.speeds===undefined,'cruise');
+    if(p.speeds!==undefined)requireValue(Array.isArray(p.speeds)&&p.speeds.length===targets.length&&p.speeds.every(v=>range(v,1,400)),'speeds');
+    if(space)requireValue([2,3,4].includes(p.engines===undefined?2:p.engines)&&
+      (p.arrival===undefined||range(p.arrival,1,400)),'engines or arrival');
+    else requireValue((p.corner===undefined||range(p.corner,0,.85))&&(p.bank===undefined||range(p.bank,1,80)),'corner or bank');
+    const craft=handlingCraft(row);
+    const r=rehearsal.fly({craft,pos,speed,targets,seconds},approach(space,p,pos),tapes[p.replay]);
+    tapes.push(r.inputs);
+    return {craft:p.craft,end:r.end,seconds:round(r.time),reached:r.gates,of:targets.length,
+      gateSeconds:r.splits.map(s=>round(s.tick/30)),endSpeed:round(r.endSpeed),peakBankDegrees:round(r.maxBank*180/Math.PI),
+      ...(space?{enginePipSeconds:round(r.engineTime)}:{stallSeconds:round(r.stalled),peakLateralG:round(r.peakG)}),
+      ...(r.finish?{}:{nextGate:r.gates+1,closestMetres:round(r.errors[r.gates]),radius:targets[r.gates][3]})};
+  });
+  return {ok:true,saved:false,realm:flight.realm,trials:results};
+}

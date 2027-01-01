@@ -138,6 +138,16 @@ export function guideForIntent({ path, mode, withEffects = false, rehearse = fal
       steps.push(...ports(['design_game'],lookup),'Use design_game with rehearse.study "interface". Check what the screen reads and emits before choosing its look. The preview does not edit a game.');
     return steps.join('\n');
   }
+  if (path === 'game' && mode === 'flight') {
+    if (!lookup('get_game_vocab')) return 'PCB · unavailable\nFlight vocabulary unavailable here. No changes.';
+    const steps=[heading,...ports(['get_game_vocab'],lookup),
+      'Virtual Cosmos Cube · Read get_game_vocab({"id":"flight-handling"}). Choose what the pilot can see, what limits the vehicle and what changes after the decision.'];
+    if(rehearse && lookup('run_experiment_sweep')?.schema?.properties?.play)
+      steps.push(...ports(['run_experiment_sweep'],lookup),'Use run_experiment_sweep with play.flight. Try your gates and approach on a second craft, then replay the first inputs. Compare gate times and arrival speed.');
+    if(lookup('design_game')) steps.push(...ports(['design_game'],lookup),
+      'For a playable world, compose your own airspace or start from pilot-school for lessons or rebel-storm for cockpit missions. Check flight_proof on the actual level. A handling trial does not save a level.');
+    return steps.join('\n');
+  }
   if (path === 'game' && mode === 'fighter') {
     if (!lookup('get_game_vocab')) return 'PCB · unavailable\nFighter vocabulary unavailable here. No changes.';
     const steps = [heading, ...ports(['get_game_vocab'],lookup),

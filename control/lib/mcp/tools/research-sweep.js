@@ -354,6 +354,10 @@ export async function runExperimentSweepHandler(input, _ctx) {
   }
   if (input.play !== undefined) {
     if (Object.keys(input).length !== 1) throw Error('Pass play alone.');
+    if (input.play?.flight !== undefined) {
+      const { rehearseFlight } = await import('../../graph/skyscape/flight-study.js');
+      return rehearseFlight(input.play);
+    }
     if (input.play?.versus !== undefined) {
       const { rehearseExchange } = await import('../../graph/versus/exchange.js');
       return rehearseExchange(input.play);

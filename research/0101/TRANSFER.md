@@ -1,6 +1,6 @@
 # 0101 · Running transfer tally
 
-**Ten passes, twenty-nine principles.** Continue the numbering when another pass yields something that can be tested in a second game. The links lead to the design notes, fixtures and reproduction steps.
+**Eleven passes, thirty-two principles.** Continue the numbering when another pass yields something that can be tested in a second game. The links lead to the design notes, fixtures and reproduction steps.
 
 ## Merge order
 
@@ -15,9 +15,10 @@
 | [07 · Fighter in the arena](fighter-02/README.md) | [8ef82937](https://github.com/zombico/mojulo/commit/8ef82937e4c94ac51a6f0dd8504b984a35c7cc57) | withExchanges, measured character practice, visible arena limits and live CPU handoff. |
 | [08 · Fighting formats](fighter-03/README.md) | [ef4c23fb](https://github.com/zombico/mojulo/commit/ef4c23fbbeabc9900f29d42b3ec4bb4cd0c1cc41) | composeFight, withFightFormats, round scoring, visible boundaries, save and reopen, CLI and MCP rehearsal. |
 | [09 · B01 Street contact](brawl-01/README.md) | [477f85de](https://github.com/zombico/mojulo/commit/477f85de6df2b2b75756b209a67490c514882f6e) | withStreetContacts, three independent controllers, cross-fighter recordings, revised plans and live handoff at contact. |
-| [10 · B02 Street intelligence](brawl-02/README.md) | [Branch history](https://github.com/zombico/mojulo/commits/0101-tabletop-strategy/research/0101/brawl-02) | withStreetGroups, Mind Gem roles and Group formations on the B01 street. Three independent crowds, six player strategies and six modes. |
+| [10 · B02 Street intelligence](brawl-02/README.md) | [86094a0e](https://github.com/zombico/mojulo/commit/86094a0ed0bb1f78ab0f73984471337c9de93eb4) | withStreetGroups, Mind Gem roles and Group formations on the B01 street. Three independent crowds, six player strategies and six modes. |
+| [11 · FL01 Flight handling](flight-01/README.md) | [Branch history](https://github.com/zombico/mojulo/commits/0101-tabletop-strategy/research/0101/flight-01) | Read-only play.flight, flight-handling card, native vehicle trials, independent pilots, 3D handoff. |
 
-Passes 02–10 are cumulative on **0101-tabletop-strategy**, based on ×14 at 3407c2df. Take the branch as a whole starting from that base. Through pass 09 a three-way check of shared source files against 0101-consolidated at dd8b4c72 resolved cleanly for the cumulative diff. Pass 10 also touches brawl-crowd.js, unchanged at that destination since ×14. Applying earlier commits separately may collide with the third-person sword guide. Keep all routes in control/lib/mcp/intention.js and machine-guide.js, and gameplay, tabletop and versus studies in tools/research-sweep.js. Recheck against the current destination before merging.
+Passes 02–11 are cumulative on **0101-tabletop-strategy**, based on ×14 at 3407c2df. Take the branch as a whole starting from that base. Through pass 09 a three-way check of shared source files against 0101-consolidated at dd8b4c72 resolved cleanly for the cumulative diff. Pass 10 also touches brawl-crowd.js, unchanged at that destination since ×14. Applying earlier commits separately may collide with the third-person sword guide. Keep all routes in control/lib/mcp/intention.js and machine-guide.js, and gameplay, tabletop, versus and flight studies in tools/research-sweep.js. Recheck against the current destination before merging.
 
 ## Principles to carry forward
 
@@ -50,7 +51,10 @@ Passes 02–10 are cumulative on **0101-tabletop-strategy**, based on ×14 at 34
 27. **Decide who may approach separately from who can land a hit.** Group chooses positions and eligibility. The street checks readiness, distance, attack claims and recovery. Keep a committed move when eligibility rotates.
 28. **Remove one response and replay the decision.** Against Ash, Oak's Darya lost 79 HP after the pincer and none without it. Against Oak, Elm's Vesper only cleared with the response enabled. An enemy adjustment can give the player an opening.
 29. **Keep the individual matchups behind the total.** Changing everyone to the same temperament moved the count from 13 clears to 12. Five matchups changed outcomes. A single count hides the reversals.
+30. **Measure the transfer separately from the replay check.** Six of seven fixed-input successes used the very same vehicle. Only one of twelve vehicle swaps worked with the original buttons.
+31. **Give the pilot both an objective and a limit.** Record gate entry separately from bank, stall or arrival speed. The jet reached all three gates under three different handling constraints.
+32. **Test whether a system changes feasibility or just time.** Holding power even kept all 18 orbital goals achievable. Shifting power still saved Tide’s shuttle 4.8 seconds on the original route.
 
 ## Evidence boundary
 
-Passes 01, 02, 06, 09 and 10 ran independent author trials. Pass 06 used a local author desk, native replays and isolated read-only transport checks. 03–05 used scripted checks with the installed CLI, packed MCP and browser. 07 replayed 22 lines in the 3D World channel and checked the keyboard handoff. 08 checked 108 formats in both seat orders, replayed all 216 matches and reopened a mixed format in the arena. 09 used 18 isolated move comparisons and 27 street recordings. Authors used state observations, then reviewed the 3D presentation before revising. 10 reused those controllers and gave each author a draft and six revisions on the enemy side. All 108 selectable browser results matched the native simulation. No balance study, player study or general claim about every sport follows from these samples.
+Passes 01, 02, 06, 09, 10 and 11 ran independent author trials. Pass 06 used a local author desk, native replays and isolated read-only transport checks. 03–05 used scripted checks with the installed CLI, packed MCP and browser. 07 replayed 22 lines in the 3D World channel and checked the keyboard handoff. 08 checked 108 formats in both seat orders, replayed all 216 matches and reopened a mixed format in the arena. 09 used 18 isolated move comparisons and 27 street recordings. Authors used state observations, then reviewed the 3D presentation before revising. 10 reused those controllers and gave each author a draft and six revisions on the enemy side. All 108 selectable browser results matched the native simulation. 11 compared 126 handling recordings in two dedicated 3D scenes using native flight rules. Separate read-only CLI and MCP trials agreed. No balance study, player study or general claim about every sport follows from these samples.

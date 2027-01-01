@@ -82,6 +82,11 @@ export function discernIntent(brief) {
       !/\b(?:no|not|without|or|with|and then|recreate|copy)\b/.test(action.split(screen)[0]) &&
       !asks.slice(1).some(s=>writing.test(s.trim()) || request.test(s.trim())))
     return {path:'game',mode:'interface',rehearse:rehearsalAllowed};
+  const flightGame = /\b(?:flight sim(?:ulator)?|pilot school|space combat (?:sim(?:ulator)?|game)|space dogfight|flight game|flying game|starfighter game|rebel storm|x[- ]?wing[- ](?:like|style) game)\b/;
+  if (!veto && !document && writing.test(action) && flightGame.test(action) &&
+      !/\b(?:not|no|or|recreate|copy|poster|art|illustration|trailer|music|review|guide|story|logo|animation|portrait|manual|book)\b/.test(action) &&
+      !asks.slice(1).some(s=>writing.test(s.trim()) || request.test(s.trim())))
+    return { path:'game', mode:'flight', rehearse:rehearsalAllowed };
   const versus = /\b(?:fighting game|mojulo fighter|warrior'?s road)\b/;
   if (!veto && !document && writing.test(action) && versus.test(asks[0]) &&
       (versus.test(action) || /\b(?:fighter|roster|moveset)\b/.test(action)) &&
