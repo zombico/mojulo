@@ -1,0 +1,1349 @@
+{
+  "mill": {
+    "starts": 4,
+    "fixed": null,
+    "opening": [
+      {
+        "set": [
+          "ground"
+        ],
+        "tapes": {
+          "stair": "..P...PC.PC",
+          "later": "..P...PC.PC",
+          "bridge": "..B..PC.PC",
+          "wall": "..P...PC.PC"
+        }
+      }
+    ],
+    "current": [
+      {
+        "set": [
+          "ground"
+        ],
+        "tapes": {
+          "stair": "..P...PC.PC",
+          "later": "..P...PC.PC",
+          "bridge": ".BP...PC.PC",
+          "wall": "..P...PC.PC"
+        }
+      }
+    ],
+    "history": [
+      {
+        "set": [
+          "ground"
+        ],
+        "tapes": {
+          "stair": "..P...PC.PC",
+          "later": "..P...PC.PC",
+          "bridge": "..B..PC.PC",
+          "wall": "..P...PC.PC"
+        }
+      }
+    ],
+    "blindControls": [],
+    "controls": [
+      {
+        "set": [
+          ".",
+          "P",
+          "B",
+          "C"
+        ],
+        "tapes": {
+          "stair": "..P...PC.PC",
+          "later": "..P...PC.PC",
+          "bridge": "..B..PC.PC",
+          "wall": "..P...PC.PC"
+        }
+      }
+    ],
+    "mandatoryFields": [
+      "ground"
+    ],
+    "mandatoryKeys": ".PBC",
+    "cost": {
+      "searches": 37,
+      "expanded": 6496,
+      "peak": 860,
+      "states": 287,
+      "transitions": 1009
+    },
+    "recovery": {
+      "pairs": 0,
+      "immediate": 0,
+      "impossible": 0,
+      "recall": [],
+      "cost": {
+        "searches": 0,
+        "expanded": 0,
+        "peak": 0,
+        "states": 0,
+        "transitions": 0
+      }
+    }
+  },
+  "stealth": {
+    "starts": 4,
+    "fixed": {
+      "yard": "WLHGLLHG",
+      "lateTide": "WLHGLLHG",
+      "earlyPatrol": "WLHGLLHG",
+      "quayShift": "WLHGLLHG"
+    },
+    "blindControls": [
+      {
+        "set": [
+          "H",
+          "L",
+          "G"
+        ],
+        "tapes": {
+          "yard": "LLHGLLHG",
+          "lateTide": "LLHGLLHG",
+          "earlyPatrol": "LLHGLLHG",
+          "quayShift": "LLHGLLHG"
+        }
+      }
+    ],
+    "controls": [
+      {
+        "set": [
+          "H",
+          "G"
+        ],
+        "tapes": {
+          "yard": "GHGGGGHG",
+          "lateTide": "GHGGGGHG",
+          "earlyPatrol": "GGHGGGHG",
+          "quayShift": "GHGGHG"
+        },
+        "current": [
+          {
+            "set": [
+              "rail",
+              "quay"
+            ],
+            "tapes": {
+              "yard": "GHGGGGHG",
+              "lateTide": "GHGGGGHG",
+              "earlyPatrol": "GGHGGGHG",
+              "quayShift": "GHGGHG"
+            }
+          }
+        ],
+        "history": [
+          {
+            "set": [
+              "rail",
+              "quay"
+            ],
+            "tapes": {
+              "yard": "GHGGGGHG",
+              "lateTide": "GHGGGGHG",
+              "earlyPatrol": "GGHGGGHG",
+              "quayShift": "GHGGHG"
+            }
+          }
+        ]
+      }
+    ],
+    "mandatoryFields": [],
+    "mandatoryKeys": "HG",
+    "cost": {
+      "searches": 44,
+      "expanded": 5415,
+      "peak": 306,
+      "states": 410,
+      "transitions": 1448
+    },
+    "recovery": {
+      "pairs": 3,
+      "immediate": 3,
+      "impossible": 0,
+      "recall": [],
+      "cost": {
+        "searches": 3,
+        "expanded": 53,
+        "peak": 39,
+        "states": 63,
+        "transitions": 156
+      }
+    }
+  },
+  "racing": {
+    "starts": 3,
+    "fixed": {
+      "summit": "RLrLLrLLLlR",
+      "gritted": "RLrLLrLLLlR",
+      "refreeze": "RLrLLrLLLlR"
+    },
+    "blindControls": [
+      {
+        "set": [
+          "L",
+          "R",
+          "l",
+          "r"
+        ],
+        "tapes": {
+          "summit": "RLrLLrLLLlR",
+          "gritted": "RLrLLrLLLlR",
+          "refreeze": "RLrLLrLLLlR"
+        }
+      }
+    ],
+    "controls": [
+      {
+        "set": [
+          "L",
+          "R",
+          "l",
+          "r"
+        ],
+        "tapes": {
+          "summit": "RLrLLRlrRlR",
+          "gritted": "LLLRLLrlRlR",
+          "refreeze": "RLrLLrLLLlR"
+        }
+      }
+    ],
+    "mandatoryFields": [],
+    "mandatoryKeys": "LRlr",
+    "cost": {
+      "searches": 13,
+      "expanded": 2823,
+      "peak": 400,
+      "states": 645,
+      "transitions": 2377
+    },
+    "recovery": {
+      "pairs": 0,
+      "immediate": 0,
+      "impossible": 0,
+      "recall": [],
+      "cost": {
+        "searches": 0,
+        "expanded": 0,
+        "peak": 0,
+        "states": 0,
+        "transitions": 0
+      }
+    }
+  },
+  "farming": {
+    "starts": 3,
+    "fixed": {
+      "calm": "GRBBBBBBBBSBS",
+      "gale": "GRBBBBBBBBSBS",
+      "flood": "GRBBBBBBBBSBS"
+    },
+    "blindControls": [
+      {
+        "set": [
+          "B",
+          "S",
+          "G",
+          "R"
+        ],
+        "tapes": {
+          "calm": "GRBBBBBBBBSBS",
+          "gale": "GRBBBBBBBBSBS",
+          "flood": "GRBBBBBBBBSBS"
+        }
+      }
+    ],
+    "controls": [
+      {
+        "set": [
+          "B",
+          "S",
+          "G",
+          "R"
+        ],
+        "tapes": {
+          "calm": "BBBBBBSBSRGBB",
+          "gale": "BBBBBSBSRGBBB",
+          "flood": "BBBBSBBRSBGBB"
+        },
+        "current": [
+          {
+            "set": [],
+            "tapes": {
+              "calm": "GRBBBBBBBBSBS",
+              "gale": "GRBBBBBBBBSBS",
+              "flood": "GRBBBBBBBBSBS"
+            }
+          }
+        ],
+        "history": [
+          {
+            "set": [],
+            "tapes": {
+              "calm": "GRBBBBBBBBSBS",
+              "gale": "GRBBBBBBBBSBS",
+              "flood": "GRBBBBBBBBSBS"
+            }
+          }
+        ]
+      }
+    ],
+    "mandatoryFields": [],
+    "mandatoryKeys": "BSGR",
+    "cost": {
+      "searches": 17,
+      "expanded": 46679,
+      "peak": 7433,
+      "states": 6536,
+      "transitions": 31582
+    },
+    "recovery": {
+      "pairs": 0,
+      "immediate": 0,
+      "impossible": 0,
+      "recall": [],
+      "cost": {
+        "searches": 0,
+        "expanded": 0,
+        "peak": 0,
+        "states": 0,
+        "transitions": 0
+      }
+    }
+  },
+  "tactics": {
+    "starts": 4,
+    "fixed": null,
+    "opening": [
+      {
+        "set": [
+          "north"
+        ],
+        "tapes": {
+          "gate": "PPPSDWPPPPDILL",
+          "dusk": "PPPSDWPPPPDILL",
+          "aftershock": "PPPPPPSDWPPPDILL",
+          "last": "P"
+        }
+      },
+      {
+        "set": [
+          "bell"
+        ],
+        "tapes": {
+          "gate": "PPPPPSDWPPPPDILL",
+          "dusk": "PPPSDWPPPPDILL",
+          "aftershock": "PPPPPSDWPPPPDILL",
+          "last": "P"
+        }
+      }
+    ],
+    "current": [
+      {
+        "set": [
+          "north"
+        ],
+        "tapes": {
+          "gate": "PPPSDWPPPPDILL",
+          "dusk": "PPPSDWPPPPDILL",
+          "aftershock": "PPPPPPSDWPPPDILL",
+          "last": "P"
+        }
+      },
+      {
+        "set": [
+          "bell"
+        ],
+        "tapes": {
+          "gate": "PPPPPSDWPPPPDILL",
+          "dusk": "PPPSDWPPPPDILL",
+          "aftershock": "PPPPPSDWPPPPDILL",
+          "last": "P"
+        }
+      },
+      {
+        "set": [
+          "bx"
+        ],
+        "tapes": {
+          "gate": "PPPSDWPPPPDILL",
+          "dusk": "PPPSDWPPPPDILL",
+          "aftershock": "PPPSDWPPLPPILLDD",
+          "last": "P"
+        }
+      },
+      {
+        "set": [
+          "ax"
+        ],
+        "tapes": {
+          "gate": "PPPSDIPPPPLWDD",
+          "dusk": "PPPSDIPPPPLWDD",
+          "aftershock": "PPPPPIPSDPPWDDLL",
+          "last": "P"
+        }
+      }
+    ],
+    "history": [
+      {
+        "set": [
+          "north"
+        ],
+        "tapes": {
+          "gate": "PPPSDWPPPPDILL",
+          "dusk": "PPPSDWPPPPDILL",
+          "aftershock": "PPPPPPSDWPPPDILL",
+          "last": "P"
+        }
+      },
+      {
+        "set": [
+          "bell"
+        ],
+        "tapes": {
+          "gate": "PPPPPSDWPPPPDILL",
+          "dusk": "PPPSDWPPPPDILL",
+          "aftershock": "PPPPPSDWPPPPDILL",
+          "last": "P"
+        }
+      },
+      {
+        "set": [
+          "bx"
+        ],
+        "tapes": {
+          "gate": "PPPSDWPPPPDILL",
+          "dusk": "PPPSDWPPPPDILL",
+          "aftershock": "PPPSDWPPLPPPDILL",
+          "last": "P"
+        }
+      },
+      {
+        "set": [
+          "ax"
+        ],
+        "tapes": {
+          "gate": "PPPSDWPPPPDILL",
+          "dusk": "PPPSDWPPPPDILL",
+          "aftershock": "PPPPPPSDWPPPDILL",
+          "last": "P"
+        }
+      }
+    ],
+    "blindControls": [],
+    "controls": [
+      {
+        "set": [
+          "P",
+          "D",
+          "S",
+          "I",
+          "K"
+        ],
+        "tapes": {
+          "gate": "PPPPPSDIPPPPSDKP",
+          "dusk": "PPPSDIPPPPSDKP",
+          "aftershock": "PPPPPPSDIPPPSDKP",
+          "last": "P"
+        },
+        "current": [
+          {
+            "set": [
+              "north"
+            ],
+            "tapes": {
+              "gate": "PPPSDIPPPPSDKP",
+              "dusk": "PPPSDIPPPPSDKP",
+              "aftershock": "PPPPPPSDIPPPSDKP",
+              "last": "P"
+            }
+          },
+          {
+            "set": [
+              "bell"
+            ],
+            "tapes": {
+              "gate": "PPPPPSDIPPPPSDKP",
+              "dusk": "PPPSDIPPPPSDKP",
+              "aftershock": "PPPPPSDIPPPPSDKP",
+              "last": "P"
+            }
+          },
+          {
+            "set": [
+              "ax"
+            ],
+            "tapes": {
+              "gate": "PPPSIDPPPPSDKP",
+              "dusk": "PPPSIDPPPPSDKP",
+              "aftershock": "PPPPSDIPPPSDKP",
+              "last": "P"
+            }
+          }
+        ],
+        "history": [
+          {
+            "set": [
+              "north"
+            ],
+            "tapes": {
+              "gate": "PPPSDIPPPPSDKP",
+              "dusk": "PPPSDIPPPPSDKP",
+              "aftershock": "PPPPPPSDIPPPSDKP",
+              "last": "P"
+            }
+          },
+          {
+            "set": [
+              "bell"
+            ],
+            "tapes": {
+              "gate": "PPPPPSDIPPPPSDKP",
+              "dusk": "PPPSDIPPPPSDKP",
+              "aftershock": "PPPPPSDIPPPPSDKP",
+              "last": "P"
+            }
+          },
+          {
+            "set": [
+              "ax"
+            ],
+            "tapes": {
+              "gate": "PPPSDIPPPPSDKP",
+              "dusk": "PPPSDIPPPPSDKP",
+              "aftershock": "PPPPPPSDIPPPSDKP",
+              "last": "P"
+            }
+          }
+        ]
+      },
+      {
+        "set": [
+          "P",
+          "D",
+          "W",
+          "S",
+          "I"
+        ],
+        "tapes": {
+          "gate": "PPPPPSDIPPPPWDSP",
+          "dusk": "PPPSDIPPPPWDSP",
+          "aftershock": "PPPPPPSDIPPPWDSP",
+          "last": "P"
+        },
+        "current": [
+          {
+            "set": [
+              "north"
+            ],
+            "tapes": {
+              "gate": "PPPSDIPPPPWDSP",
+              "dusk": "PPPSDIPPPPWDSP",
+              "aftershock": "PPPPPPSDIPPPWDSP",
+              "last": "P"
+            }
+          },
+          {
+            "set": [
+              "bell"
+            ],
+            "tapes": {
+              "gate": "PPPPPSDIPPPPWDSP",
+              "dusk": "PPPSDIPPPPWDSP",
+              "aftershock": "PPPPPSDIPPPPWDSP",
+              "last": "P"
+            }
+          },
+          {
+            "set": [
+              "ax"
+            ],
+            "tapes": {
+              "gate": "PPPSIDPPPPWDSP",
+              "dusk": "PPPSIDPPPPWDSP",
+              "aftershock": "PPPPSDIPPPWDSP",
+              "last": "P"
+            }
+          }
+        ],
+        "history": [
+          {
+            "set": [
+              "north"
+            ],
+            "tapes": {
+              "gate": "PPPSDIPPPPWDSP",
+              "dusk": "PPPSDIPPPPWDSP",
+              "aftershock": "PPPPPPSDIPPPWDSP",
+              "last": "P"
+            }
+          },
+          {
+            "set": [
+              "bell"
+            ],
+            "tapes": {
+              "gate": "PPPPPSDIPPPPWDSP",
+              "dusk": "PPPSDIPPPPWDSP",
+              "aftershock": "PPPPPSDIPPPPWDSP",
+              "last": "P"
+            }
+          },
+          {
+            "set": [
+              "ax"
+            ],
+            "tapes": {
+              "gate": "PPPSDIPPPPWDSP",
+              "dusk": "PPPSDIPPPPWDSP",
+              "aftershock": "PPPPPPSDIPPPWDSP",
+              "last": "P"
+            }
+          }
+        ]
+      },
+      {
+        "set": [
+          "P",
+          "D",
+          "L",
+          "S",
+          "I"
+        ],
+        "tapes": {
+          "gate": "PPPPPSDIPPPPLSDD",
+          "dusk": "PPPSDIPPPPLSDD",
+          "aftershock": "PPPPPPSDIPPPLSDD",
+          "last": "P"
+        },
+        "current": [
+          {
+            "set": [
+              "north"
+            ],
+            "tapes": {
+              "gate": "PPPSDIPPPPLSDD",
+              "dusk": "PPPSDIPPPPLSDD",
+              "aftershock": "PPPPPPSDIPPPLSDD",
+              "last": "P"
+            }
+          },
+          {
+            "set": [
+              "bell"
+            ],
+            "tapes": {
+              "gate": "PPPPPSDIPPPPLSDD",
+              "dusk": "PPPSDIPPPPLSDD",
+              "aftershock": "PPPPPSDIPPPPLSDD",
+              "last": "P"
+            }
+          },
+          {
+            "set": [
+              "ax"
+            ],
+            "tapes": {
+              "gate": "PPPSDIPPPPLSDD",
+              "dusk": "PPPSDIPPPPLSDD",
+              "aftershock": "PPPPPIPSDPPSDDLL",
+              "last": "P"
+            }
+          }
+        ],
+        "history": [
+          {
+            "set": [
+              "north"
+            ],
+            "tapes": {
+              "gate": "PPPSDIPPPPLSDD",
+              "dusk": "PPPSDIPPPPLSDD",
+              "aftershock": "PPPPPPSDIPPPLSDD",
+              "last": "P"
+            }
+          },
+          {
+            "set": [
+              "bell"
+            ],
+            "tapes": {
+              "gate": "PPPPPSDIPPPPLSDD",
+              "dusk": "PPPSDIPPPPLSDD",
+              "aftershock": "PPPPPSDIPPPPLSDD",
+              "last": "P"
+            }
+          },
+          {
+            "set": [
+              "ax"
+            ],
+            "tapes": {
+              "gate": "PPPSDIPPPPLSDD",
+              "dusk": "PPPSDIPPPPLSDD",
+              "aftershock": "PPPPPPSDIPPPLSDD",
+              "last": "P"
+            }
+          }
+        ]
+      },
+      {
+        "set": [
+          "P",
+          "D",
+          "L",
+          "W",
+          "S",
+          "K"
+        ],
+        "tapes": {
+          "gate": "PPPPPSDWPPPPDKLL",
+          "dusk": "PPPSDWPPPPDKLL",
+          "aftershock": "PPPPPPSDWPPPDKLL",
+          "last": "P"
+        },
+        "current": [
+          {
+            "set": [
+              "north"
+            ],
+            "tapes": {
+              "gate": "PPPSDWPPPPDKLL",
+              "dusk": "PPPSDWPPPPDKLL",
+              "aftershock": "PPPPPPSDWPPPDKLL",
+              "last": "P"
+            }
+          },
+          {
+            "set": [
+              "bell"
+            ],
+            "tapes": {
+              "gate": "PPPPPSDWPPPPDKLL",
+              "dusk": "PPPSDWPPPPDKLL",
+              "aftershock": "PPPPPSDWPPPPDKLL",
+              "last": "P"
+            }
+          },
+          {
+            "set": [
+              "bx"
+            ],
+            "tapes": {
+              "gate": "PPPSDWPPPPDKLL",
+              "dusk": "PPPSDWPPPPDKLL",
+              "aftershock": "PPPSDWPPLPPKLLDD",
+              "last": "P"
+            }
+          },
+          {
+            "set": [
+              "ax"
+            ],
+            "tapes": {
+              "gate": "PPPSDWPPPPDKLL",
+              "dusk": "PPPSDWPPPPDKLL",
+              "aftershock": "PPPSDPLPWPPPSKLP",
+              "last": "P"
+            }
+          }
+        ],
+        "history": [
+          {
+            "set": [
+              "north"
+            ],
+            "tapes": {
+              "gate": "PPPSDWPPPPDKLL",
+              "dusk": "PPPSDWPPPPDKLL",
+              "aftershock": "PPPPPPSDWPPPDKLL",
+              "last": "P"
+            }
+          },
+          {
+            "set": [
+              "bell"
+            ],
+            "tapes": {
+              "gate": "PPPPPSDWPPPPDKLL",
+              "dusk": "PPPSDWPPPPDKLL",
+              "aftershock": "PPPPPSDWPPPPDKLL",
+              "last": "P"
+            }
+          },
+          {
+            "set": [
+              "bx"
+            ],
+            "tapes": {
+              "gate": "PPPSDWPPPPDKLL",
+              "dusk": "PPPSDWPPPPDKLL",
+              "aftershock": "PPPSDWPPLPPPDKLL",
+              "last": "P"
+            }
+          },
+          {
+            "set": [
+              "ax"
+            ],
+            "tapes": {
+              "gate": "PPPSDWPPPPDKLL",
+              "dusk": "PPPSDWPPPPDKLL",
+              "aftershock": "PPPPPPSDWPPPDKLL",
+              "last": "P"
+            }
+          }
+        ]
+      }
+    ],
+    "mandatoryFields": [],
+    "mandatoryKeys": "PDS",
+    "cost": {
+      "searches": 395,
+      "expanded": 461710,
+      "peak": 3015,
+      "states": 3646,
+      "transitions": 24136
+    },
+    "recovery": {
+      "pairs": 0,
+      "immediate": 0,
+      "impossible": 0,
+      "recall": [],
+      "cost": {
+        "searches": 0,
+        "expanded": 0,
+        "peak": 0,
+        "states": 0,
+        "transitions": 0
+      }
+    }
+  },
+  "rhythm": {
+    "starts": 3,
+    "fixed": null,
+    "opening": [],
+    "current": [
+      {
+        "set": [
+          "home"
+        ],
+        "tapes": {
+          "mouth": "D.LD.RD.RD.LD.RD.L",
+          "mirror": "D.LD.RD.LD.LD.RD.LDFR",
+          "dim": "D.LD.RD.RD.LD.RD.L"
+        }
+      },
+      {
+        "set": [
+          "echo"
+        ],
+        "tapes": {
+          "mouth": "D.DD.LD.RD.RD.LDFRD.L",
+          "mirror": "D.RD.LD.LD.RD.LDFR",
+          "dim": "D.DD.LD.RD.RD.LDFRD.L"
+        }
+      }
+    ],
+    "history": [
+      {
+        "set": [
+          "home"
+        ],
+        "tapes": {
+          "mouth": "D.LDDDD.RD.RD.LDFRD.L",
+          "mirror": "D.LD.RD.LD.LD.RD.LDFR",
+          "dim": "D.LDDDD.RD.RD.LDFRD.L"
+        }
+      },
+      {
+        "set": [
+          "echo"
+        ],
+        "tapes": {
+          "mouth": "DDDD.LD.RD.RD.LDFRD.L",
+          "mirror": "DDDD.RD.LD.LD.RD.LDFR",
+          "dim": "DDDD.LD.RD.RD.LDFRD.L"
+        }
+      }
+    ],
+    "blindControls": [],
+    "controls": [
+      {
+        "set": [
+          "D",
+          ".",
+          "L",
+          "R"
+        ],
+        "tapes": {
+          "mouth": "D.LD.RD.RD.LD.RD.L",
+          "mirror": "D.RD.LD.LD.RD.LD.R",
+          "dim": "D.LD.RD.RD.LD.RD.L"
+        },
+        "current": [
+          {
+            "set": [
+              "echo"
+            ],
+            "tapes": {
+              "mouth": "D.LD.RD.RD.LD.RD.L",
+              "mirror": "D.RD.LD.LD.RD.LD.R",
+              "dim": "D.LD.RD.RD.LD.RD.L"
+            }
+          }
+        ],
+        "history": [
+          {
+            "set": [
+              "echo"
+            ],
+            "tapes": {
+              "mouth": "D.LD.RD.RD.LD.RD.L",
+              "mirror": "D.RD.LD.LD.RD.LD.R",
+              "dim": "D.LD.RD.RD.LD.RD.L"
+            }
+          }
+        ]
+      }
+    ],
+    "mandatoryFields": [],
+    "mandatoryKeys": "D.LR",
+    "cost": {
+      "searches": 56,
+      "expanded": 31305,
+      "peak": 1440,
+      "states": 826,
+      "transitions": 3983
+    },
+    "recovery": {
+      "pairs": 18,
+      "immediate": 0,
+      "impossible": 0,
+      "recall": [
+        {
+          "resume": {
+            "mirror": "D.D",
+            "mouth": "D.D"
+          },
+          "window": 3,
+          "cues": [
+            "echo"
+          ],
+          "required": "D.FLR",
+          "tapes": {
+            "mirror": "D.DD.RD.LD.LD.RD.LDFR",
+            "mouth": "D.DD.LD.RD.RD.LDFRD.L"
+          },
+          "remaining": 21
+        },
+        {
+          "resume": {
+            "mirror": "D..",
+            "mouth": "D.."
+          },
+          "window": 3,
+          "cues": [
+            "echo"
+          ],
+          "required": "D.FLR",
+          "tapes": {
+            "mirror": "D..D.RD.LD.LD.RD.LDFR",
+            "mouth": "D..D.LD.RD.RD.LDFRD.L"
+          },
+          "remaining": 21
+        },
+        {
+          "resume": {
+            "mirror": "D.F",
+            "mouth": "D.F"
+          },
+          "window": 3,
+          "cues": [
+            "echo"
+          ],
+          "required": "D.FLR",
+          "tapes": {
+            "mirror": "D.FD.RD.LD.LD.RD.LDFR",
+            "mouth": "D.FD.LD.RD.RD.LDFRD.L"
+          },
+          "remaining": 21
+        },
+        {
+          "resume": {
+            "mirror": "D.RD.D",
+            "mouth": "D.LD.D"
+          },
+          "window": 3,
+          "cues": [
+            "echo"
+          ],
+          "required": "D.FLR",
+          "tapes": {
+            "mirror": "D.RD.DD.LD.LD.RD.LDFR",
+            "mouth": "D.LD.DD.RD.RD.LDFRD.L"
+          },
+          "remaining": 18
+        },
+        {
+          "resume": {
+            "mirror": "D.RD..",
+            "mouth": "D.LD.."
+          },
+          "window": 3,
+          "cues": [
+            "echo"
+          ],
+          "required": "D.FLR",
+          "tapes": {
+            "mirror": "D.RD..D.LD.LD.RD.LDFR",
+            "mouth": "D.LD..D.RD.RD.LDFRD.L"
+          },
+          "remaining": 18
+        },
+        {
+          "resume": {
+            "mirror": "D.RD.F",
+            "mouth": "D.LD.F"
+          },
+          "window": 3,
+          "cues": [
+            "echo"
+          ],
+          "required": "D.FLR",
+          "tapes": {
+            "mirror": "D.RD.FD.LD.LD.RD.LDFR",
+            "mouth": "D.LD.FD.RD.RD.LDFRD.L"
+          },
+          "remaining": 18
+        },
+        {
+          "resume": {
+            "mirror": "D.RD.LD.D",
+            "mouth": "D.LD.RD.D"
+          },
+          "window": 3,
+          "cues": [
+            "echo"
+          ],
+          "required": "D.FLR",
+          "tapes": {
+            "mirror": "D.RD.LD.DD.LD.RD.LDFR",
+            "mouth": "D.LD.RD.DD.RD.LDFRD.L"
+          },
+          "remaining": 15
+        },
+        {
+          "resume": {
+            "mirror": "D.RD.LD..",
+            "mouth": "D.LD.RD.."
+          },
+          "window": 3,
+          "cues": [
+            "echo"
+          ],
+          "required": "D.FLR",
+          "tapes": {
+            "mirror": "D.RD.LD..D.LD.RD.LDFR",
+            "mouth": "D.LD.RD..D.RD.LDFRD.L"
+          },
+          "remaining": 15
+        },
+        {
+          "resume": {
+            "mirror": "D.RD.LD.F",
+            "mouth": "D.LD.RD.F"
+          },
+          "window": 3,
+          "cues": [
+            "echo"
+          ],
+          "required": "D.FLR",
+          "tapes": {
+            "mirror": "D.RD.LD.FD.LD.RD.LDFR",
+            "mouth": "D.LD.RD.FD.RD.LDFRD.L"
+          },
+          "remaining": 15
+        },
+        {
+          "resume": {
+            "mirror": "D.RD.LD.LD.D",
+            "mouth": "D.LD.RD.RD.D"
+          },
+          "window": 3,
+          "cues": [
+            "echo"
+          ],
+          "required": "D.FLR",
+          "tapes": {
+            "mirror": "D.RD.LD.LD.DD.RD.LDFR",
+            "mouth": "D.LD.RD.RD.DD.LDFRD.L"
+          },
+          "remaining": 12
+        },
+        {
+          "resume": {
+            "mirror": "D.RD.LD.LD..",
+            "mouth": "D.LD.RD.RD.."
+          },
+          "window": 3,
+          "cues": [
+            "echo"
+          ],
+          "required": "D.FLR",
+          "tapes": {
+            "mirror": "D.RD.LD.LD..D.RD.LDFR",
+            "mouth": "D.LD.RD.RD..D.LDFRD.L"
+          },
+          "remaining": 12
+        },
+        {
+          "resume": {
+            "mirror": "D.RD.LD.LD.F",
+            "mouth": "D.LD.RD.RD.F"
+          },
+          "window": 3,
+          "cues": [
+            "echo"
+          ],
+          "required": "D.FLR",
+          "tapes": {
+            "mirror": "D.RD.LD.LD.FD.RD.LDFR",
+            "mouth": "D.LD.RD.RD.FD.LDFRD.L"
+          },
+          "remaining": 12
+        },
+        {
+          "resume": {
+            "mirror": "D.RD.LD.LD.RD.D",
+            "mouth": "D.LD.RD.RD.LD.D"
+          },
+          "window": 3,
+          "cues": [
+            "echo"
+          ],
+          "required": "D.FLR",
+          "tapes": {
+            "mirror": "D.RD.LD.LD.RD.DD.LDFR",
+            "mouth": "D.LD.RD.RD.LD.DDFRD.L"
+          },
+          "remaining": 9
+        },
+        {
+          "resume": {
+            "mirror": "D.RD.LD.LD.RD..",
+            "mouth": "D.LD.RD.RD.LD.."
+          },
+          "window": 3,
+          "cues": [
+            "echo"
+          ],
+          "required": "D.FLR",
+          "tapes": {
+            "mirror": "D.RD.LD.LD.RD..D.LDFR",
+            "mouth": "D.LD.RD.RD.LD..DFRD.L"
+          },
+          "remaining": 9
+        },
+        {
+          "resume": {
+            "mirror": "D.RD.LD.LD.RD.F",
+            "mouth": "D.LD.RD.RD.LD.F"
+          },
+          "window": 3,
+          "cues": [
+            "echo"
+          ],
+          "required": "D.FLR",
+          "tapes": {
+            "mirror": "D.RD.LD.LD.RD.FD.LDFR",
+            "mouth": "D.LD.RD.RD.LD.FDFRD.L"
+          },
+          "remaining": 9
+        },
+        {
+          "resume": {
+            "mirror": "D.RD.LD.LD.RD.LD.D",
+            "mouth": "D.LD.RD.RD.LD.RD.D"
+          },
+          "window": 4,
+          "cues": [
+            "echo"
+          ],
+          "required": "DFLR",
+          "tapes": {
+            "mirror": "D.RD.LD.LD.RD.LD.DDFR",
+            "mouth": "D.LD.RD.RD.LD.RD.DDFL"
+          },
+          "remaining": 6
+        },
+        {
+          "resume": {
+            "mirror": "D.RD.LD.LD.RD.LD..",
+            "mouth": "D.LD.RD.RD.LD.RD.."
+          },
+          "window": 4,
+          "cues": [
+            "echo"
+          ],
+          "required": "DFLR",
+          "tapes": {
+            "mirror": "D.RD.LD.LD.RD.LD..DFR",
+            "mouth": "D.LD.RD.RD.LD.RD..DFL"
+          },
+          "remaining": 6
+        },
+        {
+          "resume": {
+            "mirror": "D.RD.LD.LD.RD.LD.F",
+            "mouth": "D.LD.RD.RD.LD.RD.F"
+          },
+          "window": 4,
+          "cues": [
+            "echo"
+          ],
+          "required": "DFLR",
+          "tapes": {
+            "mirror": "D.RD.LD.LD.RD.LD.FDFR",
+            "mouth": "D.LD.RD.RD.LD.RD.FDFL"
+          },
+          "remaining": 6
+        }
+      ],
+      "cost": {
+        "searches": 291,
+        "expanded": 64926,
+        "peak": 1181,
+        "states": 3948,
+        "transitions": 17691
+      }
+    }
+  },
+  "story": {
+    "starts": 5,
+    "fixed": null,
+    "opening": [],
+    "current": [
+      {
+        "set": [
+          "Kit"
+        ],
+        "tapes": {
+          "haze": "KMRS",
+          "bank": "KMRS",
+          "winter": "KTMSML",
+          "ebb": "KMRSML",
+          "flood": "KTMS"
+        }
+      },
+      {
+        "set": [
+          "reef",
+          "Mara"
+        ],
+        "tapes": {
+          "haze": "KRKMMMMMMS",
+          "bank": "KMRS",
+          "winter": "KMTL",
+          "ebb": "KRKMMMMMML",
+          "flood": "KRKTMS"
+        }
+      },
+      {
+        "set": [
+          "fogIn",
+          "Mara"
+        ],
+        "tapes": {
+          "haze": "KRKTMS",
+          "bank": "MKRS",
+          "winter": "MKTL",
+          "ebb": "KRKTMMMMML",
+          "flood": "KRKTMS"
+        }
+      }
+    ],
+    "history": [
+      {
+        "set": [
+          "Kit"
+        ],
+        "tapes": {
+          "haze": "MKRS",
+          "bank": "MKRS",
+          "winter": "MKTL",
+          "ebb": "MKRSMMML",
+          "flood": "MKTLMMMS"
+        }
+      },
+      {
+        "set": [
+          "reef",
+          "Mara"
+        ],
+        "tapes": {
+          "haze": "KRKMMMMMMS",
+          "bank": "KMRS",
+          "winter": "KMTL",
+          "ebb": "KRKMMMMMML",
+          "flood": "KRKTMS"
+        }
+      },
+      {
+        "set": [
+          "fogIn",
+          "Mara"
+        ],
+        "tapes": {
+          "haze": "KRKTMS",
+          "bank": "MKRS",
+          "winter": "MKTL",
+          "ebb": "KRKTMMMMML",
+          "flood": "KRKTMS"
+        }
+      }
+    ],
+    "blindControls": [],
+    "controls": [
+      {
+        "set": [
+          "M",
+          "S",
+          "L",
+          "K",
+          "R",
+          "T"
+        ],
+        "tapes": {
+          "haze": "MMKRMS",
+          "bank": "MKRS",
+          "winter": "MKTL",
+          "ebb": "MMKRML",
+          "flood": "MMKTMS"
+        }
+      }
+    ],
+    "mandatoryFields": [],
+    "mandatoryKeys": "MSLKRT",
+    "cost": {
+      "searches": 35,
+      "expanded": 21772,
+      "peak": 4923,
+      "states": 297,
+      "transitions": 1546
+    },
+    "recovery": {
+      "pairs": 0,
+      "immediate": 0,
+      "impossible": 0,
+      "recall": [],
+      "cost": {
+        "searches": 0,
+        "expanded": 0,
+        "peak": 0,
+        "states": 0,
+        "transitions": 0
+      }
+    }
+  }
+}
