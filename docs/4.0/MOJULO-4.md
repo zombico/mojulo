@@ -1,5 +1,9 @@
 # Mojulo 4.0 Alpha · 21 December 2026
 
+Follow the [0101 consolidation plan](0101.md) for the six studies, acceptance criteria and checkpoint evidence.
+
+In 4.0, [pure concept worlds](CONCEPT-WORLDS.md) are first-class. Graphics are optional. Use `forward_context({"path":"simulation"})` for numerical or logical models. A state trace can be the complete result.
+
 **Start with the change the creator expects to make next.** A director asks for a quiet station where the cliff becomes legible on approach. Later they want to move a lamp. Which surfaces should respond? Which parts of the scene must stay quiet? Can a successor recover why?
 
 This baseline preserves those relationships through edits. It combines world, observation, authority, painting and transfer studies in one checkout. Their integration into a single production runtime remains open.

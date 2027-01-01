@@ -1,6 +1,7 @@
 // A bounded English front end for the PCB manual. Evidence selects a reading,
 // never an authorization. Do not send the brief to builders or echo it into help.
 const subjects = {
+  simulation: /\b(?:simulat(?:e|ion|ions)|concept worlds?|numerical (?:models?|modelling|modeling)|discrete[- ]time models?|model\b.*\b(?:steps|time steps|turns|over time))\b/,
   bind: /\b(?:bind|rebind|sync|adopt|propagate|refresh)\b.*\b(?:recipe|design|source|save|world)\b/,
   world: /\b(?:resident|saved game|save|inventory|progress|learn|teach|skill|skills|turn count|tick|journey)\b/,
   object: /\b(?:3d print|printable|stl|3mf|bore|bores|gear|gears|solid|solids|true-scale)\b/,
@@ -8,7 +9,7 @@ const subjects = {
   game: /\b(?:playable game|game|level|platformer|win condition|victory)\b/,
   scene: /\b(?:scene|room|workshop|lamp|lantern|light|lighting|wall|bench|furnishings|blocks?|landscape|scenery)\b/,
 };
-const request = /^(?:please |can you |could you |i want (?:you to )?|i need )?(check|inspect|verify|show|report|compare|look|tell|is|does|has|what|where|which|how|make|build|give|design|render|create|learn|teach|have|walk|move|replace|change|adjust|update|edit|repaint|recolour|recolor|resize|fit|print|export|bind|rebind|sync|adopt|propagate|refresh|reopen|resume|continue|turn|add|remove)\b/;
+const request = /^(?:please |can you |could you |i want (?:you to )?|i need )?(simulate|model|run|check|inspect|verify|show|report|compare|look|tell|is|does|has|what|where|which|how|make|build|give|design|render|create|learn|teach|have|walk|move|replace|change|adjust|update|edit|repaint|recolour|recolor|resize|fit|print|export|bind|rebind|sync|adopt|propagate|refresh|reopen|resume|continue|turn|add|remove)\b/;
 const observe = /^(check|inspect|verify|show|report|compare|look|tell|is|does|has|what|where|which|how|reopen)$/;
 const change = /^(move|replace|change|adjust|update|edit|repaint|recolour|recolor|resize|fit|turn|add|remove)$/;
 
@@ -19,7 +20,7 @@ export function discernIntent(brief) {
   const actions = new Set(), checks = new Set();
   // A comma inside a prohibition is still part of that prohibition.
   const positive = text.replace(/\b(?:do not|don't|never|avoid|without)\b[^.!?;]*/g, '');
-  const clauses = positive.split(/[.!?;,]|\b(?:and then|then|and|but)\s+(?=(?:please )?(?:keep|leave|preserve|avoid|do not|don't|make|create|build|change|move|teach|learn|bind|check|verify|show|inspect|edit|add|remove)\b)/);
+  const clauses = positive.split(/[.!?;,]|\b(?:and then|then|and|but)\s+(?=(?:please )?(?:keep|leave|preserve|avoid|do not|don't|simulate|model|run|make|create|build|change|move|teach|learn|bind|check|verify|show|inspect|edit|add|remove)\b)/);
   let edit = false;
   for (const part of clauses) {
     const s = part.trim().replace(/^(?:in|on|for) (?:my |the )?(?:existing |current )?(?:save|world|game|design|scene) /, '');

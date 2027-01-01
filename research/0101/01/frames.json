@@ -1,0 +1,26 @@
+{
+  "baseline": [
+    4,
+    3,
+    2,
+    1,
+    0
+  ],
+  "faster": [
+    4,
+    2,
+    0,
+    0,
+    0
+  ],
+  "digest": "sha256:ff6f4de1ea18f07d6e8ebfc23c1f45e6d6ee685b84301363ba83d1342ccef4cd",
+  "second": "sha256:3a38b4cdc874c1c79d6744afdd9c2753b1cd122ff2709b65048c3bf6ea3df5f5",
+  "authorRevisions": 2,
+  "tick": 0,
+  "gas": 24,
+  "pixels": {
+    "exit": "ecf004b26260e8f8c9c51635682b47802afe7c171853c45e88112a82a5cf47af",
+    "baseline": "f0529c1cffc6a559d1c2af15c118e973e625043d20b4cbb6d76bd400f7086af4",
+    "faster": "7f8ca62a15804a223bc10574fe6d02b636b7fb405fd3d47bc7062da5b062576b"
+  }
+}

@@ -159,7 +159,7 @@ export const TOOL_LINES = {
   verify_asset: L('observe', 'Check a file against its creator receipt: bytes, signature, creator id, ref and dates.'),
 
   // ── workflows: sweeps ─────────────────────────────────────────────────────
-  run_experiment_sweep: L('compose', 'Variations in one call: n visual takes on any design from a concept in words, pass after pass, or one value swept; one folder of variants; or a mechanics experiment.'),
+  run_experiment_sweep: L('compose', 'Simulate a pure concept world with {model} for a state trace. Or make visual variants, sweep one recipe value or plot a mechanics experiment.'),
 
   // ── workflows: image and mesh render handoffs ─────────────────────────────
   get_image_render_packet: L('maintain', 'The render packet for an image-outcome, comic or character-sheet sketch: instructions, scaffold, style lock, references.'),
