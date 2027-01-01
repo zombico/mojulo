@@ -45,8 +45,13 @@ if (nodeMajor < 22 || (nodeMajor === 22 && nodeMinor < 14)) {
 // Offline machine views need neither the world store nor MCP initialization.
 if (process.argv[2] === 'machine') {
   try {
-    const { machine } = await import('../lib/machine/command.mjs');
-    process.stdout.write(JSON.stringify(machine(process.argv.slice(3)), null, 2) + '\n');
+    if (process.argv[3] === 'run') {
+      const { runMachine } = await import('../lib/machine/wake.mjs');
+      await runMachine(process.argv.slice(4));
+    } else {
+      const { machine } = await import('../lib/machine/command.mjs');
+      process.stdout.write(JSON.stringify(machine(process.argv.slice(3)), null, 2) + '\n');
+    }
   } catch (error) {
     console.error('mojulo machine:', error.message);
     process.exitCode = 1;

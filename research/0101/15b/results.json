@@ -1,0 +1,896 @@
+{
+  "individual": [
+    {
+      "request": "model",
+      "studio": {
+        "ms": 7549,
+        "peakMiB": 465,
+        "code": 0
+      },
+      "machine": {
+        "ms": 544,
+        "peakMiB": 58,
+        "code": 0
+      }
+    },
+    {
+      "request": "inherit",
+      "studio": {
+        "ms": 7058,
+        "peakMiB": 465,
+        "code": 0
+      },
+      "machine": {
+        "ms": 319,
+        "peakMiB": 58,
+        "code": 0
+      }
+    },
+    {
+      "request": "resume",
+      "studio": {
+        "ms": 7232,
+        "peakMiB": 463,
+        "code": 0
+      },
+      "machine": {
+        "ms": 326,
+        "peakMiB": 58,
+        "code": 0
+      }
+    },
+    {
+      "request": "play",
+      "studio": {
+        "ms": 4531,
+        "peakMiB": 463,
+        "code": 0
+      },
+      "machine": {
+        "ms": 398,
+        "peakMiB": 66,
+        "code": 0
+      }
+    },
+    {
+      "request": "gameplay",
+      "studio": {
+        "ms": 5564,
+        "peakMiB": 468,
+        "code": 0
+      },
+      "machine": {
+        "ms": 665,
+        "peakMiB": 89,
+        "code": 0
+      }
+    },
+    {
+      "request": "gameplay",
+      "studio": {
+        "ms": 5179,
+        "peakMiB": 473,
+        "code": 0
+      },
+      "machine": {
+        "ms": 1441,
+        "peakMiB": 92,
+        "code": 0
+      }
+    },
+    {
+      "request": "gameplay",
+      "studio": {
+        "ms": 5446,
+        "peakMiB": 473,
+        "code": 0
+      },
+      "machine": {
+        "ms": 641,
+        "peakMiB": 97,
+        "code": 0
+      }
+    },
+    {
+      "request": "gameplay",
+      "studio": {
+        "ms": 6753,
+        "peakMiB": 467,
+        "code": 0
+      },
+      "machine": {
+        "ms": 2555,
+        "peakMiB": 95,
+        "code": 0
+      }
+    },
+    {
+      "request": "gameplay",
+      "studio": {
+        "ms": 11355,
+        "peakMiB": 465,
+        "code": 0
+      },
+      "machine": {
+        "ms": 796,
+        "peakMiB": 91,
+        "code": 0
+      }
+    },
+    {
+      "request": "gameplay",
+      "studio": {
+        "ms": 5592,
+        "peakMiB": 468,
+        "code": 0
+      },
+      "machine": {
+        "ms": 1307,
+        "peakMiB": 95,
+        "code": 0
+      }
+    }
+  ],
+  "batches": [
+    {
+      "cap": null,
+      "cost": {
+        "ms": 1687,
+        "peakMiB": 105,
+        "code": 0
+      },
+      "decisions": [
+        {
+          "status": "ok",
+          "key": "model",
+          "family": "concept",
+          "state": "start",
+          "tag": "concept/start",
+          "rss": 39,
+          "available": 6871,
+          "reserve": 256,
+          "budget": null,
+          "room": 6615,
+          "need": 36,
+          "fits": true,
+          "after": 58,
+          "growth": 19,
+          "loaded": [
+            "concept"
+          ]
+        },
+        {
+          "status": "ok",
+          "key": "inherit",
+          "family": "concept",
+          "state": "reuse",
+          "tag": "concept/reuse",
+          "rss": 58,
+          "available": 6846,
+          "reserve": 256,
+          "budget": null,
+          "room": 6590,
+          "need": 12,
+          "fits": true,
+          "after": 58,
+          "growth": 0,
+          "loaded": [
+            "concept"
+          ]
+        },
+        {
+          "status": "ok",
+          "key": "resume",
+          "family": "concept",
+          "state": "reuse",
+          "tag": "concept/reuse",
+          "rss": 58,
+          "available": 6846,
+          "reserve": 256,
+          "budget": null,
+          "room": 6590,
+          "need": 12,
+          "fits": true,
+          "after": 58,
+          "growth": 0,
+          "loaded": [
+            "concept"
+          ]
+        },
+        {
+          "status": "ok",
+          "key": "play",
+          "family": "choices",
+          "state": "extend",
+          "tag": "choices/extend",
+          "rss": 58,
+          "available": 6846,
+          "reserve": 256,
+          "budget": null,
+          "room": 6590,
+          "need": 24,
+          "fits": true,
+          "after": 66,
+          "growth": 8,
+          "loaded": [
+            "concept",
+            "choices"
+          ]
+        },
+        {
+          "status": "ok",
+          "key": "gameplay",
+          "family": "sword",
+          "state": "extend",
+          "tag": "sword/extend",
+          "rss": 66,
+          "available": 6836,
+          "reserve": 256,
+          "budget": null,
+          "room": 6580,
+          "need": 68,
+          "fits": true,
+          "after": 93,
+          "growth": 27,
+          "loaded": [
+            "concept",
+            "choices",
+            "sword"
+          ]
+        },
+        {
+          "status": "ok",
+          "key": "gameplay",
+          "family": "sword",
+          "state": "reuse",
+          "tag": "sword/reuse",
+          "rss": 93,
+          "available": 6795,
+          "reserve": 256,
+          "budget": null,
+          "room": 6539,
+          "need": 32,
+          "fits": true,
+          "after": 97,
+          "growth": 4,
+          "loaded": [
+            "concept",
+            "choices",
+            "sword"
+          ]
+        },
+        {
+          "status": "ok",
+          "key": "gameplay",
+          "family": "sword",
+          "state": "reuse",
+          "tag": "sword/reuse",
+          "rss": 97,
+          "available": 6786,
+          "reserve": 256,
+          "budget": null,
+          "room": 6530,
+          "need": 32,
+          "fits": true,
+          "after": 99,
+          "growth": 2,
+          "loaded": [
+            "concept",
+            "choices",
+            "sword"
+          ]
+        },
+        {
+          "status": "ok",
+          "key": "gameplay",
+          "family": "sword",
+          "state": "reuse",
+          "tag": "sword/reuse",
+          "rss": 99,
+          "available": 6785,
+          "reserve": 256,
+          "budget": null,
+          "room": 6529,
+          "need": 32,
+          "fits": true,
+          "after": 104,
+          "growth": 5,
+          "loaded": [
+            "concept",
+            "choices",
+            "sword"
+          ]
+        },
+        {
+          "status": "ok",
+          "key": "gameplay",
+          "family": "sword",
+          "state": "reuse",
+          "tag": "sword/reuse",
+          "rss": 104,
+          "available": 6785,
+          "reserve": 256,
+          "budget": null,
+          "room": 6529,
+          "need": 32,
+          "fits": true,
+          "after": 104,
+          "growth": 0,
+          "loaded": [
+            "concept",
+            "choices",
+            "sword"
+          ]
+        },
+        {
+          "status": "ok",
+          "key": "gameplay",
+          "family": "sword",
+          "state": "reuse",
+          "tag": "sword/reuse",
+          "rss": 105,
+          "available": 6784,
+          "reserve": 256,
+          "budget": null,
+          "room": 6528,
+          "need": 32,
+          "fits": true,
+          "after": 105,
+          "growth": 0,
+          "loaded": [
+            "concept",
+            "choices",
+            "sword"
+          ]
+        }
+      ]
+    },
+    {
+      "cap": 160,
+      "cost": {
+        "ms": 1456,
+        "peakMiB": 105,
+        "code": 0
+      },
+      "decisions": [
+        {
+          "status": "ok",
+          "key": "model",
+          "family": "concept",
+          "state": "start",
+          "tag": "concept/start",
+          "rss": 39,
+          "available": 6807,
+          "reserve": 256,
+          "budget": 160,
+          "room": 121,
+          "need": 36,
+          "fits": true,
+          "after": 58,
+          "growth": 19,
+          "loaded": [
+            "concept"
+          ]
+        },
+        {
+          "status": "ok",
+          "key": "inherit",
+          "family": "concept",
+          "state": "reuse",
+          "tag": "concept/reuse",
+          "rss": 58,
+          "available": 6783,
+          "reserve": 256,
+          "budget": 160,
+          "room": 102,
+          "need": 12,
+          "fits": true,
+          "after": 58,
+          "growth": 0,
+          "loaded": [
+            "concept"
+          ]
+        },
+        {
+          "status": "ok",
+          "key": "resume",
+          "family": "concept",
+          "state": "reuse",
+          "tag": "concept/reuse",
+          "rss": 58,
+          "available": 6783,
+          "reserve": 256,
+          "budget": 160,
+          "room": 102,
+          "need": 12,
+          "fits": true,
+          "after": 58,
+          "growth": 0,
+          "loaded": [
+            "concept"
+          ]
+        },
+        {
+          "status": "ok",
+          "key": "play",
+          "family": "choices",
+          "state": "extend",
+          "tag": "choices/extend",
+          "rss": 58,
+          "available": 6783,
+          "reserve": 256,
+          "budget": 160,
+          "room": 102,
+          "need": 24,
+          "fits": true,
+          "after": 66,
+          "growth": 8,
+          "loaded": [
+            "concept",
+            "choices"
+          ]
+        },
+        {
+          "status": "ok",
+          "key": "gameplay",
+          "family": "sword",
+          "state": "extend",
+          "tag": "sword/extend",
+          "rss": 66,
+          "available": 6783,
+          "reserve": 256,
+          "budget": 160,
+          "room": 94,
+          "need": 68,
+          "fits": true,
+          "after": 94,
+          "growth": 28,
+          "loaded": [
+            "concept",
+            "choices",
+            "sword"
+          ]
+        },
+        {
+          "status": "ok",
+          "key": "gameplay",
+          "family": "sword",
+          "state": "reuse",
+          "tag": "sword/reuse",
+          "rss": 94,
+          "available": 6730,
+          "reserve": 256,
+          "budget": 160,
+          "room": 66,
+          "need": 32,
+          "fits": true,
+          "after": 96,
+          "growth": 2,
+          "loaded": [
+            "concept",
+            "choices",
+            "sword"
+          ]
+        },
+        {
+          "status": "ok",
+          "key": "gameplay",
+          "family": "sword",
+          "state": "reuse",
+          "tag": "sword/reuse",
+          "rss": 96,
+          "available": 6722,
+          "reserve": 256,
+          "budget": 160,
+          "room": 64,
+          "need": 32,
+          "fits": true,
+          "after": 99,
+          "growth": 3,
+          "loaded": [
+            "concept",
+            "choices",
+            "sword"
+          ]
+        },
+        {
+          "status": "ok",
+          "key": "gameplay",
+          "family": "sword",
+          "state": "reuse",
+          "tag": "sword/reuse",
+          "rss": 99,
+          "available": 6708,
+          "reserve": 256,
+          "budget": 160,
+          "room": 61,
+          "need": 32,
+          "fits": true,
+          "after": 104,
+          "growth": 5,
+          "loaded": [
+            "concept",
+            "choices",
+            "sword"
+          ]
+        },
+        {
+          "status": "ok",
+          "key": "gameplay",
+          "family": "sword",
+          "state": "reuse",
+          "tag": "sword/reuse",
+          "rss": 104,
+          "available": 6703,
+          "reserve": 256,
+          "budget": 160,
+          "room": 56,
+          "need": 32,
+          "fits": true,
+          "after": 104,
+          "growth": 0,
+          "loaded": [
+            "concept",
+            "choices",
+            "sword"
+          ]
+        },
+        {
+          "status": "ok",
+          "key": "gameplay",
+          "family": "sword",
+          "state": "reuse",
+          "tag": "sword/reuse",
+          "rss": 104,
+          "available": 6688,
+          "reserve": 256,
+          "budget": 160,
+          "room": 56,
+          "need": 32,
+          "fits": true,
+          "after": 105,
+          "growth": 1,
+          "loaded": [
+            "concept",
+            "choices",
+            "sword"
+          ]
+        }
+      ]
+    },
+    {
+      "cap": 96,
+      "cost": {
+        "ms": 399,
+        "peakMiB": 67,
+        "code": 2
+      },
+      "decisions": [
+        {
+          "status": "ok",
+          "key": "model",
+          "family": "concept",
+          "state": "start",
+          "tag": "concept/start",
+          "rss": 38,
+          "available": 6719,
+          "reserve": 256,
+          "budget": 96,
+          "room": 58,
+          "need": 36,
+          "fits": true,
+          "after": 58,
+          "growth": 20,
+          "loaded": [
+            "concept"
+          ]
+        },
+        {
+          "status": "ok",
+          "key": "inherit",
+          "family": "concept",
+          "state": "reuse",
+          "tag": "concept/reuse",
+          "rss": 58,
+          "available": 6711,
+          "reserve": 256,
+          "budget": 96,
+          "room": 38,
+          "need": 12,
+          "fits": true,
+          "after": 58,
+          "growth": 0,
+          "loaded": [
+            "concept"
+          ]
+        },
+        {
+          "status": "ok",
+          "key": "resume",
+          "family": "concept",
+          "state": "reuse",
+          "tag": "concept/reuse",
+          "rss": 58,
+          "available": 6711,
+          "reserve": 256,
+          "budget": 96,
+          "room": 38,
+          "need": 12,
+          "fits": true,
+          "after": 58,
+          "growth": 0,
+          "loaded": [
+            "concept"
+          ]
+        },
+        {
+          "status": "ok",
+          "key": "play",
+          "family": "choices",
+          "state": "extend",
+          "tag": "choices/extend",
+          "rss": 58,
+          "available": 6711,
+          "reserve": 256,
+          "budget": 96,
+          "room": 38,
+          "need": 24,
+          "fits": true,
+          "after": 66,
+          "growth": 8,
+          "loaded": [
+            "concept",
+            "choices"
+          ]
+        },
+        {
+          "status": "deferred",
+          "key": "gameplay",
+          "family": "sword",
+          "state": "start",
+          "tag": "sword/start",
+          "rss": 60,
+          "available": 6710,
+          "reserve": 256,
+          "budget": 96,
+          "room": 36,
+          "need": 88,
+          "fits": false,
+          "released": {
+            "key": "gameplay",
+            "family": "sword",
+            "state": "extend",
+            "tag": "sword/extend",
+            "rss": 66,
+            "available": 6711,
+            "reserve": 256,
+            "budget": 96,
+            "room": 30,
+            "need": 68,
+            "fits": false
+          }
+        },
+        {
+          "status": "deferred",
+          "key": "gameplay",
+          "family": "sword",
+          "state": "start",
+          "tag": "sword/start",
+          "rss": 60,
+          "available": 6710,
+          "reserve": 256,
+          "budget": 96,
+          "room": 36,
+          "need": 88,
+          "fits": false
+        },
+        {
+          "status": "deferred",
+          "key": "gameplay",
+          "family": "sword",
+          "state": "start",
+          "tag": "sword/start",
+          "rss": 60,
+          "available": 6710,
+          "reserve": 256,
+          "budget": 96,
+          "room": 36,
+          "need": 88,
+          "fits": false
+        },
+        {
+          "status": "deferred",
+          "key": "gameplay",
+          "family": "sword",
+          "state": "start",
+          "tag": "sword/start",
+          "rss": 60,
+          "available": 6710,
+          "reserve": 256,
+          "budget": 96,
+          "room": 36,
+          "need": 88,
+          "fits": false
+        },
+        {
+          "status": "deferred",
+          "key": "gameplay",
+          "family": "sword",
+          "state": "start",
+          "tag": "sword/start",
+          "rss": 60,
+          "available": 6710,
+          "reserve": 256,
+          "budget": 96,
+          "room": 36,
+          "need": 88,
+          "fits": false
+        },
+        {
+          "status": "deferred",
+          "key": "gameplay",
+          "family": "sword",
+          "state": "start",
+          "tag": "sword/start",
+          "rss": 60,
+          "available": 6710,
+          "reserve": 256,
+          "budget": 96,
+          "room": 36,
+          "need": 88,
+          "fits": false
+        }
+      ]
+    },
+    {
+      "cap": 32,
+      "cost": {
+        "ms": 212,
+        "peakMiB": 38,
+        "code": 2
+      },
+      "decisions": [
+        {
+          "status": "deferred",
+          "key": "model",
+          "family": "concept",
+          "state": "start",
+          "tag": "concept/start",
+          "rss": 39,
+          "available": 6716,
+          "reserve": 256,
+          "budget": 32,
+          "room": 0,
+          "need": 36,
+          "fits": false
+        },
+        {
+          "status": "deferred",
+          "key": "inherit",
+          "family": "concept",
+          "state": "start",
+          "tag": "concept/start",
+          "rss": 39,
+          "available": 6716,
+          "reserve": 256,
+          "budget": 32,
+          "room": 0,
+          "need": 36,
+          "fits": false
+        },
+        {
+          "status": "deferred",
+          "key": "resume",
+          "family": "concept",
+          "state": "start",
+          "tag": "concept/start",
+          "rss": 39,
+          "available": 6716,
+          "reserve": 256,
+          "budget": 32,
+          "room": 0,
+          "need": 36,
+          "fits": false
+        },
+        {
+          "status": "deferred",
+          "key": "play",
+          "family": "choices",
+          "state": "start",
+          "tag": "choices/start",
+          "rss": 39,
+          "available": 6716,
+          "reserve": 256,
+          "budget": 32,
+          "room": 0,
+          "need": 44,
+          "fits": false
+        },
+        {
+          "status": "deferred",
+          "key": "gameplay",
+          "family": "sword",
+          "state": "start",
+          "tag": "sword/start",
+          "rss": 39,
+          "available": 6716,
+          "reserve": 256,
+          "budget": 32,
+          "room": 0,
+          "need": 88,
+          "fits": false
+        },
+        {
+          "status": "deferred",
+          "key": "gameplay",
+          "family": "sword",
+          "state": "start",
+          "tag": "sword/start",
+          "rss": 39,
+          "available": 6716,
+          "reserve": 256,
+          "budget": 32,
+          "room": 0,
+          "need": 88,
+          "fits": false
+        },
+        {
+          "status": "deferred",
+          "key": "gameplay",
+          "family": "sword",
+          "state": "start",
+          "tag": "sword/start",
+          "rss": 39,
+          "available": 6716,
+          "reserve": 256,
+          "budget": 32,
+          "room": 0,
+          "need": 88,
+          "fits": false
+        },
+        {
+          "status": "deferred",
+          "key": "gameplay",
+          "family": "sword",
+          "state": "start",
+          "tag": "sword/start",
+          "rss": 39,
+          "available": 6716,
+          "reserve": 256,
+          "budget": 32,
+          "room": 0,
+          "need": 88,
+          "fits": false
+        },
+        {
+          "status": "deferred",
+          "key": "gameplay",
+          "family": "sword",
+          "state": "start",
+          "tag": "sword/start",
+          "rss": 39,
+          "available": 6716,
+          "reserve": 256,
+          "budget": 32,
+          "room": 0,
+          "need": 88,
+          "fits": false
+        },
+        {
+          "status": "deferred",
+          "key": "gameplay",
+          "family": "sword",
+          "state": "start",
+          "tag": "sword/start",
+          "rss": 39,
+          "available": 6716,
+          "reserve": 256,
+          "budget": 32,
+          "room": 0,
+          "need": 88,
+          "fits": false
+        }
+      ]
+    }
+  ]
+}
