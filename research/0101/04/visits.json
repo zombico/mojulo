@@ -1,0 +1,126 @@
+{
+  "pairedVisits": [
+    {
+      "route": "PCB · answer · explain",
+      "calls": [
+        "forward_context"
+      ]
+    },
+    {
+      "route": "PCB · simulation · guide",
+      "calls": [
+        "forward_context",
+        "run_experiment_sweep"
+      ],
+      "phaseLength": 3,
+      "watch": [
+        "Ren",
+        "Ren",
+        "Ren",
+        "Ren",
+        "Ren",
+        "Ren",
+        "Bea",
+        "Bea",
+        "Bea",
+        "Bea",
+        "Bea",
+        "Bea",
+        "Ren"
+      ]
+    },
+    {
+      "route": "PCB · scene · view",
+      "calls": [
+        "forward_context",
+        "create_sketch",
+        "export_model"
+      ],
+      "signal": "Ren",
+      "paint": "#1555ff",
+      "pixels": "bb8377457f5d81d3d57fae08b6fcbacc8bbf49475d8292723f6c52a22ce8db27",
+      "size": [
+        960,
+        540
+      ]
+    },
+    {
+      "route": "PCB · scene · snapshot",
+      "calls": [
+        "forward_context",
+        "run_experiment_sweep",
+        "create_sketch",
+        "export_model"
+      ],
+      "phaseLength": 3,
+      "watch": [
+        "Ren",
+        "Ren",
+        "Ren",
+        "Ren",
+        "Ren",
+        "Ren",
+        "Bea",
+        "Bea",
+        "Bea",
+        "Bea",
+        "Bea",
+        "Bea",
+        "Ren"
+      ],
+      "signal": "Bea",
+      "paint": "#f33532",
+      "pixels": "f27f2b4e1982d26d8df2cf265ec8462bca9fc8249c3d8c3bd0bd54bd8125325b",
+      "size": [
+        960,
+        540
+      ]
+    },
+    {
+      "route": "PCB · clarify",
+      "calls": [
+        "forward_context"
+      ]
+    },
+    {
+      "route": "PCB · scene · snapshot",
+      "calls": [
+        "forward_context",
+        "run_experiment_sweep",
+        "create_sketch",
+        "export_model"
+      ],
+      "phaseLength": 2,
+      "watch": [
+        "Ren",
+        "Ren",
+        "Ren",
+        "Ren",
+        "Bea",
+        "Bea",
+        "Bea",
+        "Bea",
+        "Ren",
+        "Ren",
+        "Ren",
+        "Ren",
+        "Bea"
+      ],
+      "signal": "Ren",
+      "paint": "#1555ff",
+      "pixels": "bb8377457f5d81d3d57fae08b6fcbacc8bbf49475d8292723f6c52a22ce8db27",
+      "size": [
+        960,
+        540
+      ]
+    }
+  ],
+  "perTransport": 15,
+  "changedPixels": 5884,
+  "bounds": [
+    432,
+    103,
+    530,
+    193
+  ]
+}

@@ -2,7 +2,7 @@ import { describe, expect, it, beforeAll, afterEach, vi } from 'vitest';
 import { ensureToolsRegistered, getRegisteredTool, SERVER_INSTRUCTIONS, PLUGIN_PROFILE_INSTRUCTIONS } from './server';
 import { forwardContextHandler, registerKitHandler } from './tools/context';
 import { homePackForTool } from './packs';
-import { MACHINE_PATHS, machineGuide } from './machine-guide';
+import { MACHINE_PATHS, machineGuide, intentionGuide } from './machine-guide';
 
 const read = async path => (await forwardContextHandler({ path })).content[0].text;
 beforeAll(async () => {
@@ -74,6 +74,40 @@ describe('Intention on the public routing surface', () => {
     expect(await route('Check the stage. Do not reproduce it.')).toContain('scene · inspect');
     expect(await route('Recreate the room. No changes.')).toContain('clarify');
     expect(await route('Reproduce the room. Borrow only the light.')).toContain('clarify');
+  });
+  it('distinguishes an existing observation from a fresh measurement and a linked picture', async () => {
+    const answer = await route('Explain the delay from the given table.');
+    expect(answer).toContain('answer · explain');
+    expect(answer).not.toMatch(/run_experiment_sweep|create_sketch|export_model/);
+    const trace = await route('Simulate the lamp for ten turns.');
+    expect(trace).toContain('run_experiment_sweep');
+    expect(trace).not.toMatch(/create_sketch|export_model/);
+    const view = await route('Render a picture from the supplied trace.');
+    expect(view).toContain('scene · view');
+    expect(view).not.toMatch(/run_experiment_sweep|update_sketch/);
+    const brief = 'Run the model and render a picture using its output.';
+    const both = await route(brief);
+    expect(both).toMatch(/run_experiment_sweep · pack_plan[\s\S]*create_sketch · pack_diagram[\s\S]*export_model · pack_world/);
+    expect(both).toContain('no live link');
+    expect(await route('Simulate a switch. Then draw a picture of the final state.')).toContain('scene · snapshot');
+    expect(await route('Simulate a switch. Then draw a picture of a boat.')).toContain('clarify');
+    expect(both).not.toMatch(/prime_world|update_sketch/);
+    for (const missing of ['run_experiment_sweep', 'create_sketch', 'export_model']) {
+      const limited = intentionGuide(brief, k => k === missing ? null : {pack:'test',schema:{}});
+      expect(limited).toContain('unavailable');
+      expect(limited).not.toContain('pack_');
+    }
+  });
+  it('clarifies when orders conflict or when the outputs have no stated connection', async () => {
+    for (const brief of [
+      'Simulate a queue and create a scene.', 'Run the model or render a view from the result.',
+      'Simulate a watch. No runs.', 'Render a new image. No graphics.',
+      'Create a new scene. Read only.', 'Simulate the watch and render a view from the result. Trace only.',
+    ]) {
+      const text = await route(brief);
+      expect(text).toContain('clarify');
+      expect(text).not.toMatch(/run_experiment_sweep|create_sketch|export_model/);
+    }
   });
   it('withholds competing, oversized and unavailable paths', async () => {
     expect(await route('Create a portrait and build a game.')).toContain('clarify');

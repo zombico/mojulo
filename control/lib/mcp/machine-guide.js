@@ -111,10 +111,20 @@ export function intentionGuide(brief, lookup) {
 }
 
 export function guideForIntent({ path, mode }, lookup) {
-  if (!path) return 'PCB · clarify\nNo single supported outcome is clear. Check the brief or ask which result matters. No changes. Use path "pcb" for alternatives.';
+  if (!path) return 'PCB · clarify\nNo single supported outcome is clear. Ask which result matters if unclear (an answer from existing information, a new calculation, a view, or a view based on a new result). No changes. Use path "pcb" for alternatives.';
   const heading = 'PCB · ' + path + ' · ' + mode + '\nGuidance only. Preserve all stated constraints.';
   let tools, guide;
-  if (path === 'simulation' && mode === 'inspect') {
+  if (path === 'answer') {
+    return heading + '\nUse the supplied evidence and stop. Name any missing facts or assumptions. No run, rendering or changes.';
+  } else if (path === 'scene' && (mode === 'view' || mode === 'snapshot')) {
+    const combined = mode === 'snapshot';
+    tools = [...(combined ? paths.simulation.tools : []), 'create_sketch', 'export_model'];
+    guide = combined
+      ? 'Run the model alone with run_experiment_sweep({model}). Record the rule, units and assumptions. Verify the requested step in trace rows {step,state}. If missing, stop or rerun with adequate sampling. Carry the checked value into the design explicitly. This is a snapshot with no live link.'
+      : 'Use the supplied visual facts directly. Do not recompute a supplied result. Ask if a necessary value is missing.';
+    guide += '\nFor a new view use create_sketch({title,manifest}) and export_model({ref,format:"html",observe:true}). Check the requested feature in the opening image. A recipe alone cannot prove appearance. Leave approval to the creator.';
+    if (combined) guide += ' Report the calculation, visual check and their correspondence separately.';
+  } else if (path === 'simulation' && mode === 'inspect') {
     tools = [];
     guide = 'Check the supplied model, assumptions and trace. Distinguish sampled rows from all steps. Report missing evidence.';
   } else if (path === 'world') {

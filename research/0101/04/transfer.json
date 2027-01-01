@@ -1,0 +1,18 @@
+[
+  ["answer","What does the supplied table say about our backlog?"],
+  ["answer","Can you make sense of yesterday's numbers for me? The figures are above."],
+  ["answer","Describe the balance of shapes in this image."],
+  ["trace","Run a fresh model for three days, just the numbers."],
+  ["trace","Let's see how quickly these orders clear if we double staffing. Give me the computed series."],
+  ["trace","Simulate the lighting controller for a day."],
+  ["view","Please render a picture from the provided results."],
+  ["view","Paint me a still of the loading bay at noon."],
+  ["view","Make an image of the signal using the given data."],
+  ["both","Run my model and create an image based on the final state."],
+  ["both","Simulate a traffic light. Then draw a picture of the last signal."],
+  ["both","Calculate the queue for each hour and turn the last number into a 3D view."],
+  ["ask","A look at the freight yard, please."],
+  ["ask","Build a game and simulate the loading dock."],
+  ["ask","Render a picture or run the model."],
+  ["inspect","Check this simulation. No new runs."]
+]

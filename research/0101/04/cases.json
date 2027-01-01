@@ -1,0 +1,27 @@
+[
+  ["answer","Explain from the supplied schedule why Bea is on watch at turn ten. No new run or picture."],
+  ["trace","Simulate the harbour watch for twelve turns from dawn. Return the trace only."],
+  ["view","Render a new view of the quay with a blue signal for Ren. Use the supplied colour directly."],
+  ["both","Simulate the harbour watch from dawn. Return the trace and render a new view of the quay using the result at turn ten. Blue for Ren, red for Bea."],
+  ["ask","Show me the harbour watch."],
+
+  ["answer","From the supplied trace, who is on duty at turn ten?"],
+  ["answer","In plain terms, explain why the lamp is red from the given rules."],
+  ["answer","Describe the composition in this picture. Do not create a scene."],
+  ["trace","Run the supplied model and show the results as a table."],
+  ["trace","Simulate the moving light without rendering a scene."],
+  ["trace","Model the watch over 12 steps. Do not build a room."],
+  ["trace","Show me a new simulation trace of the lamp over six turns."],
+  ["view","Render a new scene of a lantern on the quay."],
+  ["view","Create a new image of the quay from the supplied trace. Do not simulate again."],
+  ["view","Make a new view of the harbour from the provided results."],
+  ["both","Run the numerical model and create a scene based on its output."],
+  ["both","Render a new view from the result of a fresh simulation and include the trace."],
+  ["both","Simulate a queue and then render a new picture showing the final count."],
+  ["ask","Build a room and simulate a queue."],
+  ["ask","Simulate the watch or render a new view from the result."],
+  ["ask","Run the model and render a new view from the result. No changes."],
+  ["ask","Simulate the watch and create a playable game based on the result."],
+  ["inspect","Check my simulation trace. Do not create a scene."],
+  ["inspect","Check the harbour scene. Do not run a simulation."]
+]

@@ -1,0 +1,373 @@
+{
+  "base": "5d4011635e8ad8a06ac277628f169bd41ce91836",
+  "development": {
+    "n": 24,
+    "prior": {
+      "matched": 9,
+      "unneededClarifications": 11,
+      "missedAmbiguity": 1,
+      "incompleteCombination": 4
+    },
+    "current": {
+      "matched": 24,
+      "unneededClarifications": 0,
+      "missedAmbiguity": 0,
+      "incompleteCombination": 0
+    },
+    "trials": [
+      {
+        "id": 1,
+        "goal": "answer",
+        "old": "ask",
+        "now": "answer",
+        "tools": []
+      },
+      {
+        "id": 2,
+        "goal": "trace",
+        "old": "trace",
+        "now": "trace",
+        "tools": [
+          "run_experiment_sweep"
+        ]
+      },
+      {
+        "id": 3,
+        "goal": "view",
+        "old": "ask",
+        "now": "view",
+        "tools": [
+          "create_sketch",
+          "export_model"
+        ]
+      },
+      {
+        "id": 4,
+        "goal": "both",
+        "old": "trace",
+        "now": "both",
+        "tools": [
+          "run_experiment_sweep",
+          "create_sketch",
+          "export_model"
+        ]
+      },
+      {
+        "id": 5,
+        "goal": "ask",
+        "old": "ask",
+        "now": "ask",
+        "tools": []
+      },
+      {
+        "id": 6,
+        "goal": "answer",
+        "old": "ask",
+        "now": "answer",
+        "tools": []
+      },
+      {
+        "id": 7,
+        "goal": "answer",
+        "old": "ask",
+        "now": "answer",
+        "tools": []
+      },
+      {
+        "id": 8,
+        "goal": "answer",
+        "old": "ask",
+        "now": "answer",
+        "tools": []
+      },
+      {
+        "id": 9,
+        "goal": "trace",
+        "old": "ask",
+        "now": "trace",
+        "tools": [
+          "run_experiment_sweep"
+        ]
+      },
+      {
+        "id": 10,
+        "goal": "trace",
+        "old": "ask",
+        "now": "trace",
+        "tools": [
+          "run_experiment_sweep"
+        ]
+      },
+      {
+        "id": 11,
+        "goal": "trace",
+        "old": "trace",
+        "now": "trace",
+        "tools": [
+          "run_experiment_sweep"
+        ]
+      },
+      {
+        "id": 12,
+        "goal": "trace",
+        "old": "ask",
+        "now": "trace",
+        "tools": [
+          "run_experiment_sweep"
+        ]
+      },
+      {
+        "id": 13,
+        "goal": "view",
+        "old": "view",
+        "now": "view",
+        "tools": [
+          "create_sketch",
+          "export_model"
+        ]
+      },
+      {
+        "id": 14,
+        "goal": "view",
+        "old": "ask",
+        "now": "view",
+        "tools": [
+          "create_sketch",
+          "export_model"
+        ]
+      },
+      {
+        "id": 15,
+        "goal": "view",
+        "old": "ask",
+        "now": "view",
+        "tools": [
+          "create_sketch",
+          "export_model"
+        ]
+      },
+      {
+        "id": 16,
+        "goal": "both",
+        "old": "ask",
+        "now": "both",
+        "tools": [
+          "run_experiment_sweep",
+          "create_sketch",
+          "export_model"
+        ]
+      },
+      {
+        "id": 17,
+        "goal": "both",
+        "old": "trace",
+        "now": "both",
+        "tools": [
+          "run_experiment_sweep",
+          "create_sketch",
+          "export_model"
+        ]
+      },
+      {
+        "id": 18,
+        "goal": "both",
+        "old": "trace",
+        "now": "both",
+        "tools": [
+          "run_experiment_sweep",
+          "create_sketch",
+          "export_model"
+        ]
+      },
+      {
+        "id": 19,
+        "goal": "ask",
+        "old": "ask",
+        "now": "ask",
+        "tools": []
+      },
+      {
+        "id": 20,
+        "goal": "ask",
+        "old": "trace",
+        "now": "ask",
+        "tools": []
+      },
+      {
+        "id": 21,
+        "goal": "ask",
+        "old": "ask",
+        "now": "ask",
+        "tools": []
+      },
+      {
+        "id": 22,
+        "goal": "ask",
+        "old": "ask",
+        "now": "ask",
+        "tools": []
+      },
+      {
+        "id": 23,
+        "goal": "inspect",
+        "old": "inspect",
+        "now": "inspect",
+        "tools": []
+      },
+      {
+        "id": 24,
+        "goal": "inspect",
+        "old": "inspect",
+        "now": "inspect",
+        "tools": []
+      }
+    ]
+  },
+  "transfer": {
+    "n": 16,
+    "prior": {
+      "matched": 4,
+      "unneededClarifications": 12,
+      "missedAmbiguity": 0,
+      "incompleteCombination": 3
+    },
+    "current": {
+      "matched": 12,
+      "unneededClarifications": 4,
+      "missedAmbiguity": 0,
+      "incompleteCombination": 1
+    },
+    "trials": [
+      {
+        "id": 1,
+        "goal": "answer",
+        "old": "ask",
+        "now": "answer",
+        "tools": []
+      },
+      {
+        "id": 2,
+        "goal": "answer",
+        "old": "ask",
+        "now": "ask",
+        "tools": []
+      },
+      {
+        "id": 3,
+        "goal": "answer",
+        "old": "ask",
+        "now": "answer",
+        "tools": []
+      },
+      {
+        "id": 4,
+        "goal": "trace",
+        "old": "ask",
+        "now": "trace",
+        "tools": [
+          "run_experiment_sweep"
+        ]
+      },
+      {
+        "id": 5,
+        "goal": "trace",
+        "old": "ask",
+        "now": "ask",
+        "tools": []
+      },
+      {
+        "id": 6,
+        "goal": "trace",
+        "old": "ask",
+        "now": "trace",
+        "tools": [
+          "run_experiment_sweep"
+        ]
+      },
+      {
+        "id": 7,
+        "goal": "view",
+        "old": "ask",
+        "now": "view",
+        "tools": [
+          "create_sketch",
+          "export_model"
+        ]
+      },
+      {
+        "id": 8,
+        "goal": "view",
+        "old": "ask",
+        "now": "ask",
+        "tools": []
+      },
+      {
+        "id": 9,
+        "goal": "view",
+        "old": "ask",
+        "now": "view",
+        "tools": [
+          "create_sketch",
+          "export_model"
+        ]
+      },
+      {
+        "id": 10,
+        "goal": "both",
+        "old": "ask",
+        "now": "both",
+        "tools": [
+          "run_experiment_sweep",
+          "create_sketch",
+          "export_model"
+        ]
+      },
+      {
+        "id": 11,
+        "goal": "both",
+        "old": "ask",
+        "now": "both",
+        "tools": [
+          "run_experiment_sweep",
+          "create_sketch",
+          "export_model"
+        ]
+      },
+      {
+        "id": 12,
+        "goal": "both",
+        "old": "ask",
+        "now": "ask",
+        "tools": []
+      },
+      {
+        "id": 13,
+        "goal": "ask",
+        "old": "ask",
+        "now": "ask",
+        "tools": []
+      },
+      {
+        "id": 14,
+        "goal": "ask",
+        "old": "ask",
+        "now": "ask",
+        "tools": []
+      },
+      {
+        "id": 15,
+        "goal": "ask",
+        "old": "ask",
+        "now": "ask",
+        "tools": []
+      },
+      {
+        "id": 16,
+        "goal": "inspect",
+        "old": "inspect",
+        "now": "inspect",
+        "tools": []
+      }
+    ]
+  }
+}

@@ -13,6 +13,43 @@ const request = /^(?:please |can you |could you |i want (?:you to )?|i need )?(s
 const observe = /^(check|inspect|verify|show|report|compare|look|tell|is|does|has|what|where|which|how|reopen)$/;
 const change = /^(move|replace|change|adjust|update|edit|repaint|recolour|recolor|resize|fit|turn|add|remove)$/;
 
+// Identify requested evidence before treating every noun as a discipline.
+// A trace can be input to an image, an output, or both. Only compose a
+// new snapshot when the brief links it to a new run. No automatic writes.
+function evidenceRoute(positive, veto, text) {
+  const clauses = positive.split(/[.!?;,]|\b(?:and then|then|and|but|or)\s+(?=(?:please )?(?:simulate|run|render|make|create|build|draw|paint|export|design|teach|learn|walk|print|play|delete|publish|show|explain|describe)\b)/);
+  let answer = false, run = false, view = false, other = false;
+  for (const part of clauses) {
+    const s = part.trim().replace(/^then /, '').replace(/^(?:please |can you |could you |i want (?:you to )?|i need )/, '');
+    if (/^(?:explain|describe|who|why|when|what|how)\b/.test(s)) answer = true;
+    else if (/^(?:simulate\b|run (?:a |the |my )?(?:(?:new|fresh|supplied|provided|numerical) )*(?:simulation|model)\b|show (?:me )?a (?:new|fresh) simulation trace\b)/.test(s)) run = true;
+    else if (/^(?:render|create|make|build|draw|paint) (?:me )?(?:a |an |the )?(?:new )?(?:picture|image|view|scene)\b/.test(s)) view = true;
+    else if (/^(?:make|build|create|render|export|design|teach|learn|walk|print|play|save|delete|publish|draw|paint)\b/.test(s)) other = true;
+  }
+  const supplied = /\b(?:supplied|provided|given|attached|this) (?:rules?|schedule|table|data|picture|image|trace|results?|model)\b/.test(positive);
+  if (view && /\b(?:new|fresh) simulation\b/.test(positive)) run = true;
+  if (!run && !view && !(answer && supplied)) return;
+  // Leave save access, revisions, other crafts and reference contracts to
+  // the established routes. Never reduce a mixed commission to one of them.
+  if (/\b(?:edit|change|update|move|replace|revise|recreate|reproduce|borrow|copy|recipe|from scratch|your own|existing|saved|save|resident|bind|refresh|reopen|inspect|check|verify)\b/.test(positive)
+      || ['game','character','object','bind'].some(k => subjects[k].test(positive))) return;
+  const ask = { path: null, mode: 'clarify' };
+  if (other || (veto && (run || view))) return ask;
+  if (view && /\b(?:no (?:new )?(?:views?|pictures?|graphics|images?|renders?)|(?:do not|don't|never) (?:render|draw))\b/.test(text)) return ask;
+  if (run && /\b(?:no (?:new )?(?:runs?|simulations?)|(?:do not|don't|never) (?:run|simulate))\b/.test(text)) return ask;
+  if (run || view) {
+    if (/\bor\b.*\b(?:simulate|run|render|draw|paint|create|build|make)\b/.test(positive)) return ask;
+    if (/\b(?:trace|table|numbers) only\b/.test(positive) && view) return ask;
+    if (run && view) {
+      const linked = /\b(?:using|based on|from|showing|depicting) (?:its |the |that )?(?:(?:final|computed|resulting|simulated) )?(?:results?|output|trace|state|count|value)\b/.test(positive)
+        || /\b(?:of|showing) the (?:last|final) (?:state|step|frame|signal|reading|result|value)\b/.test(positive);
+      return linked ? { path: 'scene', mode: 'snapshot' } : ask;
+    }
+    return run ? { path: 'simulation', mode: 'guide' } : { path: 'scene', mode: 'view' };
+  }
+  return { path: 'answer', mode: 'explain' };
+}
+
 export function discernIntent(brief) {
   if (typeof brief !== 'string' || !brief.trim() || brief.length > 2000)
     throw Error('Supply a short intention (1–2000 characters).');
@@ -20,6 +57,9 @@ export function discernIntent(brief) {
   const actions = new Set(), checks = new Set();
   // A comma inside a prohibition is still part of that prohibition.
   const positive = text.replace(/\b(?:do not|don't|never|avoid|without)\b[^.!?;]*/g, '');
+  const veto = /\b(?:read[- ]only|no changes|no edits|inspect only|report only|do not (?:change|edit|modify) anything|don't (?:change|edit|modify) anything)\b/.test(text);
+  const evidence = evidenceRoute(positive, veto, text);
+  if (evidence) return evidence;
   const clauses = positive.split(/[.!?;,]|\b(?:and then|then|and|but)\s+(?=(?:please )?(?:keep|leave|preserve|avoid|do not|don't|simulate|model|run|make|create|build|change|move|teach|learn|bind|check|verify|show|inspect|edit|add|remove)\b)/);
   let edit = false;
   for (const part of clauses) {
@@ -36,7 +76,6 @@ export function discernIntent(brief) {
   }
   const routes = [...new Set([...actions, ...checks])];
   const readOnly = actions.size === 0;
-  const veto = /\b(?:read[- ]only|no changes|no edits|inspect only|report only|do not (?:change|edit|modify) anything|don't (?:change|edit|modify) anything)\b/.test(text);
   if (routes.length !== 1 || (!readOnly && veto))
     return {path: null, mode: 'clarify'};
   const path = routes[0];
