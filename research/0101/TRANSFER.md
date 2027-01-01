@@ -1,6 +1,6 @@
 # 0101 · Running transfer tally
 
-**Four passes, nine principles.** Continue the numbering when another pass yields something that can be tested in a second game. The links lead to the design notes, fixtures and reproduction steps.
+**Five passes, fourteen principles.** Continue the numbering when another pass yields something that can be tested in a second game. The links lead to the design notes, fixtures and reproduction steps.
 
 ## Merge order
 
@@ -9,9 +9,10 @@
 | [01 · Six rails](12-rails/README.md) | [2a53610b](https://github.com/zombico/mojulo/commit/2a53610b64442a2158527c4c2c1574dfb7a9ca33) · inherited by ×14 | Six briefs, transcripts, trials and checks of what a player must observe. Already in the shared base. |
 | [02 · Tabletop strategy](board-strategy/README.md) | [e1d1ccc9](https://github.com/zombico/mojulo/commit/e1d1ccc99093623a5a33a1f1e82aee9ae400b6db) | Independent authoring, playable rules, player help and rehearsal via run_experiment_sweep. |
 | [03 · Game books](game-books/README.md) | [174b09ca](https://github.com/zombico/mojulo/commit/174b09ca55b4f46572b9b06d73f346f02910b67e) | publish_game_book, linked blocks, offline editions and reissue. Uses the boards from 02. |
-| [04 · Battle City](battle-city/README.md) | [Branch history](https://github.com/zombico/mojulo/commits/0101-tabletop-strategy/research/0101/battle-city) | design_game rehearsal, verified track results, board retry and full-game recipes. Shares the example resolver with 03. |
+| [04 · Battle City](battle-city/README.md) | [b2dab677](https://github.com/zombico/mojulo/commit/b2dab67789ba656fead037760eb0c8e99bc42328) | design_game rehearsal, verified track results, board retry and full-game recipes. Shares the example resolver with 03. |
+| [05 · Game interface](game-interface/README.md) | [Branch history](https://github.com/zombico/mojulo/commits/0101-tabletop-strategy/research/0101/game-interface) | get_play_vocab game-interface, read-only interface rehearsal, three repaired sample sources and a bilingual race review on 04. |
 
-Passes 02–04 are cumulative on **0101-tabletop-strategy**, based on ×14 at 3407c2df. Take the branch as a whole starting from that base. A three-way check of shared source files against 0101-consolidated at df1fb276 resolved cleanly for the cumulative diff. Applying earlier commits separately may collide with the third-person sword guide. Keep all routes in control/lib/mcp/intention.js and machine-guide.js, and both gameplay and tabletop studies in tools/research-sweep.js. Recheck against the current destination before merging.
+Passes 02–05 are cumulative on **0101-tabletop-strategy**, based on ×14 at 3407c2df. Take the branch as a whole starting from that base. A three-way check of shared source files against 0101-consolidated at dd8b4c72 resolved cleanly for the cumulative diff. Applying earlier commits separately may collide with the third-person sword guide. Keep all routes in control/lib/mcp/intention.js and machine-guide.js, and both gameplay and tabletop studies in tools/research-sweep.js. Recheck against the current destination before merging.
 
 ## Principles to carry forward
 
@@ -24,7 +25,12 @@ Passes 02–04 are cumulative on **0101-tabletop-strategy**, based on ×14 at 34
 7. **Keep the referee independent of the view.** Hold the seed and opponents fixed. Replay button changes through the same simulation. Preserve ties, disqualifications and fouls. Changing track lighting left the downloaded record byte-identical.
 8. **Return to the last real choice.** Reconstruct a legal prefix, skip forced replies and offer a different action. Ember Pass opens its manual's example with ten options. A mate and a lost Ram are both one choice away.
 9. **Name what survives a change of medium.** The manual and practice page share an example. The arena inherits the game's rules and starts from the opening. A heat can feed a sheet. Camera direction belongs to spectators. Each handoff should state what it carries and where it starts.
+10. **Choose the reading pace.** Glance at the clock, scan choices between turns and study results when action stops. Leave the centre open during play.
+11. **Distinguish fact, focus and request.** The game owns the fact. A screen owns focus and drafts. An emitted action records a request from a seat. Only the host can confirm the outcome. Reject duplicate broadcast coverage.
+12. **Rehearse before styling.** Start in greybox, inspect the bindings and try a disabled choice. One sequence kept its focus and action across all 14 theme presets. A mandatory decision remained mandatory.
+13. **Keep the words alive.** Art can change. Names, marks, directions and controls remain readable as data. The race review changes language without changing its recording.
+14. **Return the controls.** The active screen gets the press. Give the desk focus back on exit and stop polling. Check the same trip with different input devices.
 
 ## Evidence boundary
 
-Only 01 and 02 ran independent author trials. 03 and 04 used scripted checks with the installed CLI, packed MCP and browser. No balance study, player study or general claim about every sport follows from these samples.
+Only 01 and 02 ran independent author trials. 03–05 used scripted checks with the installed CLI, packed MCP and browser. No balance study, player study or general claim about every sport follows from these samples.

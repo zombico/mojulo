@@ -487,6 +487,10 @@ export async function getGameVocabHandler(input) {
 export async function getPlayVocabHandler(input) {
   const { id, rung } = input && typeof input === 'object' ? input : {};
   if (id) {
+    if (id === 'game-interface' || (typeof id === 'string' && id.startsWith('ui-idiom-'))) {
+      const {interfaceCard} = await import('@/lib/graph/playscape/ui/interface-study');
+      return {ok:true,card:interfaceCard(id),_telemetrySignal:{id_requested:true,found:true}};
+    }
     const card = playCards().get(id);
     if (!card) throw new Error(`get_play_vocab: unknown card '${id}'. Known: ${[...playCards().keys()].join(', ')}.`);
     return { ok: true, card, _telemetrySignal: { id_requested: true, found: true } };

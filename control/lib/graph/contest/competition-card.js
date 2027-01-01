@@ -9,6 +9,7 @@ export function competitionCard() {
     'The returned quick is a separate full-game starting point for design_game({quick}). Choose your own quick.world.id. A board becomes a hologram arena from its opening. A track plan becomes a human seat. Practice controls are confined to the monitor.',
     'For a venue or complete game read get_game_vocab with id gameworld-quick-meet, gameworld-quick-contest or gameworld-quick-tabletop. For modular sports read contest-arcade. These are separate from track and board practice.',
     'Contest cards · net: '+MATCH_SPORT_IDS.join(', ')+' / team: '+TEAM_SPORT_IDS.join(', ')+' / turns: '+TURN_SPORT_IDS.join(', ')+' / innings: '+INNINGS_SPORT_IDS.join(', '),
+    'Use Review race for live results and replay controls. The timing desk keeps the coaching inputs. Read get_play_vocab with id game-interface to try a different menu or HUD on a disposable state.',
     'Reserve broadcast.direction, commentary, highlights and crowd direction for players:0 with a supported venue and bowl. Directed coverage supports track, tennis, soccer and holographic chess. Never mix standings across different sports by default.',
   ].join('\n');
   return {id:'battle-city', name:'Competition, practice and broadcast', body};

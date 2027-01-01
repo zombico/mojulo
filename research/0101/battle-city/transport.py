@@ -60,6 +60,17 @@ with TemporaryDirectory() as home:
         assert drill['quick']['game']==req['tabletop']['game']
         assert drill['saved'] is False
         shutil.copyfile(drill['path'],out/'Ember-Pass-Practice.html')
+        guide = call(11,'forward_context',{'intent':'Design a pause menu for my track meet.'})
+        assert 'game-interface' in guide and 'rehearse.study' in guide, guide
+        index = game(12,'get_play_vocab',{'id':'game-interface'})['card']
+        assert 'combat-forecast' in index['body']
+        detail = game(13,'get_play_vocab',{'id':'ui-idiom-pause-menu'})['card']
+        assert detail['kind'] == 'screen'
+        ui = dict(parts=['vitals','pause-menu'],press=['down','accept'])
+        review = game(14,'design_game',dict(rehearse=dict(study='interface',interface=ui)))
+        assert not review['saved'] and review['report']['effects'][0]['effect']['emit']=='open:party'
+        shutil.copyfile(review['path'],out/'Interface.html')
+        print('PASS · game interface vocabulary and menu selection')
         print('PASS · native orientation, studio cards, verified heat, press, stored game and playable decision')
     finally:
         p.stdin.close()

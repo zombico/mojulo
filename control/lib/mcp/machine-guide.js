@@ -130,6 +130,14 @@ export function guideForIntent({ path, mode, withEffects = false, rehearse = fal
     if (withEffects && lookup('get_motion_vocab')) lines.push(...ports(['get_motion_vocab'], lookup), vfxGuide);
     return lines.join('\n');
   }
+  if (path === 'game' && mode === 'interface') {
+    if (!lookup('get_play_vocab')) return 'PCB · unavailable\nGame interface vocabulary unavailable here. No changes.';
+    const steps=[heading,...ports(['get_play_vocab'],lookup),
+      'Read get_play_vocab({"id":"game-interface"}). Choose what must be legible during play and what can wait for a pause. Keep the centre free and give each input and score one owner.'];
+    if (rehearse && lookup('design_game')?.schema?.properties?.rehearse)
+      steps.push(...ports(['design_game'],lookup),'Use design_game with rehearse.study "interface". Check what the screen reads and emits before choosing its look. The preview does not edit a game.');
+    return steps.join('\n');
+  }
   if (path === 'game' && mode === 'competition') {
     const required = ['get_game_vocab', 'design_game'];
     if (required.some(name => !lookup(name))) return 'PCB · unavailable\nCompetition studio unavailable here. No changes.';

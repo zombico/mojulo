@@ -75,6 +75,13 @@ export function discernIntent(brief) {
       !/\b(?:a|an|the) (?:new )?(?:board game|game|portrait|simulation|level|scene) (?:and|with)\b/.test(action) &&
       !asks.slice(1).some(s => writing.test(s.trim()) || request.test(s.trim()) || /^(?:save|publish|delete)\b/.test(s.trim())))
     return { path: 'game', mode: 'publication' };
+  // Recognise an interface as the requested object, even when it belongs to
+  // a sport. Leave requests for a complete game with their game guide.
+  const screen = /\b(?:game (?:ui|interface)|mana[ -]?ui|hud|heads?[ -]up display|pause menu|inventory screen|results screen|combat forecast|score bug)\b/;
+  if (!veto && !document && screen.test(action) && (writing.test(action) || /^(?:preview|rehearse|prototype)\b/.test(action)) &&
+      !/\b(?:no|not|without|or|with|and then|recreate|copy)\b/.test(action.split(screen)[0]) &&
+      !asks.slice(1).some(s=>writing.test(s.trim()) || request.test(s.trim())))
+    return {path:'game',mode:'interface',rehearse:rehearsalAllowed};
   // A player asks for a start, a sport or a second try. Do not take over
   // general board creation, car racing, game edits or requests for a document.
   const retry = /\b(?:rehearse|retry|practise|practice|replay)\b.*\b(?:board game|opening|checkmate|board position|sprint|track|hurdles|long jump)\b/;

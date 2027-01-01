@@ -10,7 +10,8 @@ export const rehearseSchema={
   type:'object',additionalProperties:false,required:['study'],
   description:'Review without saving or building the campaign. Compare operative defaults on a hero, preview coverage of a world or inspect a scene clock.',
   properties:{
-    study:{enum:[...rooms,'temple','cinematography','performance','cutscene','competition']},
+    study:{enum:[...rooms,'temple','cinematography','performance','cutscene','competition','interface']},
+    interface:{type:'object',description:'A HUD, a menu or both. Read get_play_vocab with id game-interface.'},
     competition:{type:'object',description:'Track plan or a public move sequence. Read get_game_vocab with id battle-city.'},
     temple:{type:'object',additionalProperties:false,description:'Choose a discipline, a solo weapon or a three-cut rail. Rail takes no other settings. Solo weapons accept student and rank.',properties:{
       discipline:{enum:['hands','sword','spell','seal']},
@@ -45,6 +46,14 @@ export async function rehearse(input,{game,heroRefOf}){
     throw Error('rehearse needs a study on its own with optional ref');
   const {study,actor}=r;
   const base={ok:true,saved:false,study,recipe:input};
+  if (study === 'interface') {
+    if (ref!==undefined || Object.keys(r).some(k=>!['study','interface'].includes(k)))
+      throw Error('Interface practice uses a disposable state. Give interface alone without a game ref.');
+    const {interfaceStudy} = await import('@/lib/graph/playscape/ui/interface-study');
+    const {report,html} = interfaceStudy(r.interface);
+    return {...base,report,...await page(html,study)};
+  }
+  if (r.interface!==undefined) throw Error('interface settings require study interface.');
   if (study === 'competition') {
     const spec = r.competition === undefined ? {} : r.competition;
     if (!spec || typeof spec !== 'object' || Array.isArray(spec) ||

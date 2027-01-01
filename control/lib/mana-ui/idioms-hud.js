@@ -48,7 +48,7 @@ export const HUD_IDIOMS = {
     reads: 'shapes: [{ kind, x, y, w, h }], markers: [{ x, y, kind?, icon?, you?, heading? }], focus: { x, y }, heading, zoom, label? (a word on it: the way to the goal)', emits: '—',
     params: ['shapes', 'markers', 'focus', 'heading', 'zoom', 'label'],
     node: region('bottom-left', [{ use: 'map', props: { shapes: P('shapes'), markers: P('markers'), view: 'follow', focus: P('focus'), heading: P('heading'), zoom: P('zoom'), label: P('label'), size: 'corner' } }]),
-    example: { shapes: { bind: 'map.shapes' }, markers: { bind: 'map.markers' }, focus: { bind: 'map.focus' }, heading: { bind: 'map.heading' }, zoom: 4 },
+    example: { shapes: { bind: 'city.shapes' }, markers: { bind: 'city.markers' }, focus: { bind: 'city.focus' }, heading: { bind: 'city.heading' }, zoom: 4 },
   },
   'minimap-corner': {
     kind: 'hud', about: 'the map in a corner: you, foes, the goal, items, each a shape (top right)',
