@@ -1,0 +1,1130 @@
+{
+  "release": "33bfcca60649096c29784ab57d3e294a92470556",
+  "previousRoutes": {
+    "hijack-city": {
+      "sizes": [
+        "designed"
+      ],
+      "level1": "a district: its streets and cars, its law, a contact's first missions"
+    }
+  },
+  "groups": {
+    "schemes": [
+      "pilot",
+      "operative",
+      "cockpit",
+      "frame",
+      "falling-block",
+      "grid",
+      "board",
+      "point",
+      "menu",
+      "shell",
+      "versus",
+      "brawl",
+      "action"
+    ],
+    "rails": [
+      "fallen-angel",
+      "ebon-spirits",
+      "fable-of-artesia",
+      "jumping-giuseppe",
+      "galaxy-boy",
+      "steel-serpents",
+      "vigilante-justice",
+      "hijack-city",
+      "mech-battle-kai",
+      "isekai-party",
+      "conscription",
+      "infinity-crisis",
+      "cogs-of-combat",
+      "mojulo-fighter",
+      "commuter-rail-runner",
+      "beat-em-up",
+      "run-and-gun",
+      "racing",
+      "flight",
+      "pilot-school",
+      "wolf-squadron",
+      "blaze-gunner",
+      "rebel-storm",
+      "warlords-of-mars",
+      "sports",
+      "board-game",
+      "table-rpg",
+      "work-sim",
+      "party-round",
+      "farming",
+      "tower-defense",
+      "strategy",
+      "rhythm",
+      "puzzle",
+      "philosophers-stone"
+    ],
+    "quick": [
+      "reach",
+      "collect",
+      "survive",
+      "mash",
+      "avoid",
+      "race",
+      "sneak",
+      "rhythm",
+      "defend",
+      "puzzle",
+      "farm",
+      "work",
+      "battle",
+      "fight",
+      "meet",
+      "match3",
+      "tabletop",
+      "contest",
+      "shoot",
+      "deathmatch",
+      "fly",
+      "conquer",
+      "brawl",
+      "rungun",
+      "runner"
+    ],
+    "presets": [
+      "fallen-angel",
+      "ebon-spirits",
+      "cogs-of-combat",
+      "infinity-crisis",
+      "conscription",
+      "steel-serpents",
+      "vigilante-justice",
+      "mech-battle-kai",
+      "jumping-giuseppe",
+      "isekai-party",
+      "mojulo-fighter",
+      "galaxy-boy",
+      "commuter-rail-runner",
+      "fable-of-artesia"
+    ],
+    "actionFamilies": [
+      "metroidvania-like",
+      "soulslike",
+      "shonen-like",
+      "action-adventure-like",
+      "city-stalker-like"
+    ],
+    "mechanics": [
+      "reach-exit",
+      "door",
+      "lock",
+      "warp",
+      "survive",
+      "collect",
+      "hazard-damage",
+      "respawn",
+      "crash",
+      "fail-on-death",
+      "lives",
+      "coins",
+      "win-when",
+      "hp-pool",
+      "defeat-all",
+      "supplies",
+      "unseen",
+      "laps",
+      "on-beat",
+      "waves",
+      "notes",
+      "wave-gauntlet",
+      "objectives",
+      "grade",
+      "wake",
+      "sortie",
+      "push",
+      "clock",
+      "crops",
+      "aftermath",
+      "pins",
+      "journey",
+      "bag",
+      "trade",
+      "cargo",
+      "bounty",
+      "deliver",
+      "offer",
+      "call",
+      "task",
+      "shift",
+      "join",
+      "act",
+      "wanted",
+      "vitals",
+      "respray",
+      "gunshop",
+      "forger",
+      "request",
+      "movers",
+      "mission",
+      "board",
+      "map",
+      "party",
+      "runner",
+      "score",
+      "frags",
+      "mash",
+      "control",
+      "regen",
+      "abilities",
+      "escape-room",
+      "work"
+    ],
+    "kits": [
+      "dungeon-crawler",
+      "collectathon",
+      "platformer",
+      "survival-arena"
+    ],
+    "events": [
+      "scoreCounter",
+      "countdownClock",
+      "banner",
+      "legend",
+      "toast",
+      "title",
+      "gameOverFreeze",
+      "spawnOnHeartbeat",
+      "deed",
+      "onContact",
+      "pickup",
+      "onRest",
+      "ephemeralTarget",
+      "hitConfirm"
+    ],
+    "optionalBuilders": [
+      "runner",
+      "heave",
+      "roll",
+      "hitstop",
+      "foe",
+      "ghost",
+      "vanish",
+      "summon",
+      "pair",
+      "sweep",
+      "gunplay",
+      "throwing",
+      "mount",
+      "drivers",
+      "rupa",
+      "vayoAir",
+      "vayoMove",
+      "knock",
+      "loose",
+      "trigger",
+      "hover",
+      "rail",
+      "starfighter",
+      "frame",
+      "boat",
+      "turret",
+      "steer",
+      "buster",
+      "crush",
+      "saberArts",
+      "heldCharge",
+      "sidemap",
+      "scroll",
+      "scrollPods",
+      "scrollFoes",
+      "ledge",
+      "style",
+      "routeFind",
+      "glide",
+      "flask",
+      "clock",
+      "aimView",
+      "freeRun",
+      "carry",
+      "dive",
+      "board",
+      "takedown",
+      "startle",
+      "stance",
+      "mission",
+      "alert",
+      "alarm",
+      "veil",
+      "knockout",
+      "mines",
+      "bossLib",
+      "boss",
+      "barrier",
+      "heldGates",
+      "trees",
+      "explore"
+    ]
+  },
+  "levels": {
+    "built": 3,
+    "spike": 1,
+    "proposed": 3
+  },
+  "routes": {
+    "fallen-angel": {
+      "sizes": [
+        "designed"
+      ],
+      "preset": "fallen-angel",
+      "level1": "two levels: a gothic town at night fought down its main street to the warden on its square, then through the church door the cathedral and its knight"
+    },
+    "ebon-spirits": {
+      "sizes": [
+        "designed"
+      ],
+      "preset": "ebon-spirits",
+      "level1": "a level: rooms to the exit, loot and hazards on the way"
+    },
+    "fable-of-artesia": {
+      "sizes": [
+        "designed"
+      ],
+      "preset": "fable-of-artesia",
+      "level1": "a region: Lagoona's coast at noon, its harbour village, its shore road, its drowned ruins, its lagoon town, the storm dragon freed in its lair"
+    },
+    "jumping-giuseppe": {
+      "sizes": [
+        "quick",
+        "designed"
+      ],
+      "preset": "jumping-giuseppe",
+      "quick": [
+        "collect"
+      ],
+      "level1": "a level: basics, a first foe, the harder jumps, a gauntlet, a boss if asked"
+    },
+    "galaxy-boy": {
+      "sizes": [
+        "designed"
+      ],
+      "preset": "galaxy-boy",
+      "level1": "a level seen from the side, its first power at the end"
+    },
+    "steel-serpents": {
+      "sizes": [
+        "quick",
+        "designed"
+      ],
+      "preset": "steel-serpents",
+      "quick": [
+        "sneak"
+      ],
+      "level1": "a level: a base infiltrated layer by layer, unseen"
+    },
+    "vigilante-justice": {
+      "sizes": [
+        "designed"
+      ],
+      "preset": "vigilante-justice",
+      "level1": "a district crossed by its rooftops"
+    },
+    "hijack-city": {
+      "sizes": [
+        "designed"
+      ],
+      "level1": "a district with phone jobs, traffic, shops and optional missions"
+    },
+    "mech-battle-kai": {
+      "sizes": [
+        "designed"
+      ],
+      "preset": "mech-battle-kai",
+      "level1": "a battlefield crossed in the machine"
+    },
+    "isekai-party": {
+      "sizes": [
+        "quick",
+        "designed"
+      ],
+      "preset": "isekai-party",
+      "quick": [
+        "battle"
+      ],
+      "level1": "the round: a town at its heart (an inn, a temple, a save point), the wilds with their first battles, a castle keeping the key, and the dungeon at the core with its boss"
+    },
+    "conscription": {
+      "sizes": [
+        "quick",
+        "designed"
+      ],
+      "preset": "conscription",
+      "quick": [
+        "shoot"
+      ],
+      "level1": "a level: armed foes behind cover, shot through to the end"
+    },
+    "infinity-crisis": {
+      "sizes": [
+        "quick",
+        "designed"
+      ],
+      "preset": "infinity-crisis",
+      "quick": [
+        "deathmatch"
+      ],
+      "level1": "a match: first to the frag limit"
+    },
+    "cogs-of-combat": {
+      "sizes": [
+        "designed"
+      ],
+      "preset": "cogs-of-combat",
+      "level1": "a level: armed foes behind cover, from over the shoulder"
+    },
+    "mojulo-fighter": {
+      "sizes": [
+        "quick"
+      ],
+      "preset": "mojulo-fighter",
+      "quick": [
+        "fight"
+      ],
+      "level1": "a fight: two fighters, best of its rounds"
+    },
+    "commuter-rail-runner": {
+      "sizes": [
+        "quick",
+        "designed"
+      ],
+      "preset": "commuter-rail-runner",
+      "quick": [
+        "runner"
+      ],
+      "level1": "a run: as far as it goes before the crash"
+    },
+    "beat-em-up": {
+      "sizes": [
+        "quick",
+        "designed"
+      ],
+      "quick": [
+        "brawl"
+      ],
+      "level1": "a street: its stops held wave by wave, a boss at the end"
+    },
+    "run-and-gun": {
+      "sizes": [
+        "quick",
+        "designed"
+      ],
+      "quick": [
+        "rungun"
+      ],
+      "level1": "a street: its stops shot through wave by wave, a boss at the end"
+    },
+    "racing": {
+      "sizes": [
+        "quick",
+        "designed"
+      ],
+      "quick": [
+        "race"
+      ],
+      "level1": "a race: the laps, the podium"
+    },
+    "flight": {
+      "sizes": [
+        "quick",
+        "designed"
+      ],
+      "quick": [
+        "fly"
+      ],
+      "level1": "a course flown gate by gate, and the landing"
+    },
+    "pilot-school": {
+      "sizes": [
+        "designed"
+      ],
+      "level1": "a lesson: the take-off, the first rings, leveling off over the field"
+    },
+    "wolf-squadron": {
+      "sizes": [
+        "designed"
+      ],
+      "level1": "a stage: down a canyon on a planet, its waves and its boss"
+    },
+    "blaze-gunner": {
+      "sizes": [
+        "designed"
+      ],
+      "level1": "a stage: waves in the open, a hull run, the boss broken by its systems; then a second, the infiltration of a station to its reactor"
+    },
+    "rebel-storm": {
+      "sizes": [
+        "designed"
+      ],
+      "level1": "a mission: a patrol of fighters met with Red flight, interceptors jumping in"
+    },
+    "warlords-of-mars": {
+      "sizes": [
+        "designed"
+      ],
+      "level1": "the Survey: the frame learnt at a beacon on a belt asteroid with Cole, three rocks scanned and their finds revealed, Rock Hydra's drones and its Rhino, the Roman Candles lit"
+    },
+    "sports": {
+      "sizes": [
+        "quick"
+      ],
+      "quick": [
+        "contest",
+        "meet"
+      ],
+      "level1": "a match, or an event of the meet"
+    },
+    "board-game": {
+      "sizes": [
+        "quick",
+        "table"
+      ],
+      "quick": [
+        "tabletop"
+      ],
+      "level1": "a game of it, start to finish"
+    },
+    "table-rpg": {
+      "sizes": [
+        "table"
+      ],
+      "level1": "a first session of the module"
+    },
+    "work-sim": {
+      "sizes": [
+        "quick"
+      ],
+      "quick": [
+        "work"
+      ],
+      "level1": "a shift: the orders served by the bell (with cooks: in a kitchen of its own, each cook on a side of its counter)"
+    },
+    "party-round": {
+      "sizes": [
+        "quick",
+        "designed"
+      ],
+      "quick": [
+        "mash"
+      ],
+      "level1": "a round: the most presses at the horn wins"
+    },
+    "farming": {
+      "sizes": [
+        "quick"
+      ],
+      "quick": [
+        "farm"
+      ],
+      "level1": "a day: the gold made before it ends"
+    },
+    "tower-defense": {
+      "sizes": [
+        "quick"
+      ],
+      "quick": [
+        "defend"
+      ],
+      "level1": "a base held through its waves"
+    },
+    "strategy": {
+      "sizes": [
+        "quick"
+      ],
+      "quick": [
+        "conquer"
+      ],
+      "level1": "a skirmish: the enemy's base taken"
+    },
+    "rhythm": {
+      "sizes": [
+        "quick"
+      ],
+      "quick": [
+        "rhythm"
+      ],
+      "level1": "a song run for its score"
+    },
+    "puzzle": {
+      "sizes": [
+        "pixel",
+        "quick"
+      ],
+      "quick": [
+        "puzzle"
+      ],
+      "level1": "a board solved; a pixelizer game is the game itself"
+    },
+    "philosophers-stone": {
+      "sizes": [
+        "pixel",
+        "quick"
+      ],
+      "quick": [
+        "match3"
+      ],
+      "level1": "a saga level: its goal in its moves, up to three stars"
+    }
+  },
+  "quick": {
+    "reach": {
+      "fields": [
+        "id",
+        "levels",
+        "mode",
+        "name",
+        "quick",
+        "seed",
+        "style"
+      ],
+      "goal": "reach"
+    },
+    "collect": {
+      "fields": [
+        "id",
+        "intent",
+        "levels",
+        "mode",
+        "name",
+        "quick",
+        "seed",
+        "style"
+      ],
+      "goal": "collect"
+    },
+    "survive": {
+      "fields": [
+        "id",
+        "levels",
+        "mode",
+        "name",
+        "quick",
+        "seed",
+        "style"
+      ],
+      "goal": "survive"
+    },
+    "mash": {
+      "fields": [
+        "camera",
+        "id",
+        "intent",
+        "levels",
+        "mode",
+        "name",
+        "quick",
+        "seed",
+        "style"
+      ],
+      "goal": "mash"
+    },
+    "avoid": {
+      "fields": [
+        "id",
+        "levels",
+        "mode",
+        "name",
+        "quick",
+        "seed",
+        "style"
+      ],
+      "goal": "avoid"
+    },
+    "race": {
+      "fields": [
+        "id",
+        "intent",
+        "levels",
+        "mode",
+        "name",
+        "quick",
+        "seed",
+        "style"
+      ],
+      "goal": "race"
+    },
+    "sneak": {
+      "fields": [
+        "id",
+        "intent",
+        "levels",
+        "mode",
+        "name",
+        "quick",
+        "seed",
+        "style"
+      ],
+      "goal": "sneak"
+    },
+    "rhythm": {
+      "fields": [
+        "id",
+        "intent",
+        "levels",
+        "mode",
+        "name",
+        "quick",
+        "seed",
+        "style"
+      ],
+      "goal": "rhythm"
+    },
+    "defend": {
+      "fields": [
+        "id",
+        "intent",
+        "levels",
+        "mode",
+        "name",
+        "quick",
+        "seed",
+        "style"
+      ],
+      "goal": "defend"
+    },
+    "puzzle": {
+      "fields": [
+        "id",
+        "intent",
+        "levels",
+        "mode",
+        "name",
+        "quick",
+        "seed",
+        "style"
+      ],
+      "goal": "puzzle"
+    },
+    "farm": {
+      "fields": [
+        "id",
+        "intent",
+        "levels",
+        "mode",
+        "name",
+        "quick",
+        "seed",
+        "style"
+      ],
+      "goal": "farm"
+    },
+    "work": {
+      "fields": [
+        "camera",
+        "id",
+        "levels",
+        "mode",
+        "name",
+        "quick",
+        "seed",
+        "style"
+      ],
+      "goal": "work"
+    },
+    "battle": {
+      "fields": [
+        "id",
+        "intent",
+        "levels",
+        "mode",
+        "name",
+        "quick",
+        "seed",
+        "style"
+      ],
+      "goal": "battle"
+    },
+    "fight": {
+      "fields": [
+        "camera",
+        "id",
+        "intent",
+        "levels",
+        "mode",
+        "name",
+        "quick",
+        "seed",
+        "style"
+      ],
+      "goal": "fight"
+    },
+    "meet": {
+      "fields": [
+        "id",
+        "intent",
+        "levels",
+        "mode",
+        "name",
+        "quick",
+        "seed",
+        "style"
+      ],
+      "goal": "meet"
+    },
+    "match3": {
+      "fields": [
+        "id",
+        "levels",
+        "mode",
+        "name",
+        "quick",
+        "seed",
+        "style"
+      ],
+      "goal": "match3"
+    },
+    "tabletop": {
+      "error": "gameworld: quick: game names the board game: chess or checkers (the book), or a game written out in the tabletop kernel's words",
+      "withChoice": {
+        "game": "chess"
+      }
+    },
+    "contest": {
+      "error": "gameworld: quick: sport names the sport: tennis, pingpong, pickleball, badminton, volleyball (a net game), golf or bowling (a turn sport), soccer or hockey or basketball or rugby or football (a team goal game), baseball or cricket (a bat-and-ball game), an arcade card's variant { id, from, … }, or a sport written out { id, shape, words, spec, … }",
+      "withChoice": {
+        "sport": "tennis"
+      }
+    },
+    "shoot": {
+      "fields": [
+        "camera",
+        "id",
+        "intent",
+        "levels",
+        "mode",
+        "name",
+        "quick",
+        "seed",
+        "style"
+      ],
+      "goal": "shoot"
+    },
+    "deathmatch": {
+      "fields": [
+        "camera",
+        "id",
+        "intent",
+        "levels",
+        "mode",
+        "name",
+        "quick",
+        "seed",
+        "style"
+      ],
+      "goal": "deathmatch"
+    },
+    "fly": {
+      "fields": [
+        "id",
+        "intent",
+        "levels",
+        "mode",
+        "name",
+        "quick",
+        "seed",
+        "style"
+      ],
+      "goal": "fly"
+    },
+    "conquer": {
+      "fields": [
+        "id",
+        "intent",
+        "levels",
+        "mode",
+        "name",
+        "quick",
+        "seed",
+        "style"
+      ],
+      "goal": "conquer"
+    },
+    "brawl": {
+      "fields": [
+        "id",
+        "intent",
+        "levels",
+        "mode",
+        "name",
+        "quick",
+        "screen",
+        "seed",
+        "style"
+      ],
+      "goal": "brawl"
+    },
+    "rungun": {
+      "fields": [
+        "id",
+        "intent",
+        "levels",
+        "mode",
+        "name",
+        "quick",
+        "screen",
+        "seed",
+        "style"
+      ],
+      "goal": "rungun"
+    },
+    "runner": {
+      "fields": [
+        "id",
+        "intent",
+        "levels",
+        "mode",
+        "name",
+        "quick",
+        "seed",
+        "style"
+      ],
+      "goal": "runner"
+    }
+  },
+  "suggestions": [
+    {
+      "ask": "Make a third-person action game with a sword and a dodge roll.",
+      "rails": [],
+      "study": null
+    },
+    {
+      "ask": "Make an action RPG with a sword and a dodge roll.",
+      "rails": [
+        "fable-of-artesia",
+        "isekai-party"
+      ],
+      "study": "action-rpg"
+    },
+    {
+      "ask": "Make a platformer where I jump over pits and collect coins.",
+      "rails": [
+        "jumping-giuseppe"
+      ],
+      "study": "collectathon"
+    },
+    {
+      "ask": "Sneak past the guards and reach the exit without being seen.",
+      "rails": [
+        "steel-serpents"
+      ],
+      "study": "stealth"
+    },
+    {
+      "ask": "Make a racing game with three laps and checkpoints.",
+      "rails": [
+        "racing"
+      ],
+      "study": "racing"
+    },
+    {
+      "ask": "Grow crops on a farm and sell them at the market.",
+      "rails": [
+        "farming"
+      ],
+      "study": "farming"
+    },
+    {
+      "ask": "Make a rhythm game where I tap to the beat.",
+      "rails": [
+        "rhythm"
+      ],
+      "study": "rhythm"
+    },
+    {
+      "ask": "Fight waves of enemies in an arena and restart when I die.",
+      "rails": [
+        "tower-defense"
+      ],
+      "study": "arena-brawler"
+    }
+  ],
+  "samples": {
+    "pace": {
+      "walk": 1.8,
+      "run": 5.5,
+      "sprint": 7.5,
+      "plain": 5.5,
+      "plainSprint": 5.5
+    },
+    "jump": {
+      "keyboard": {
+        "peak": 1.2,
+        "landed": true
+      },
+      "pad": {
+        "peak": 1.2,
+        "landed": true
+      },
+      "idle": {
+        "peak": 0,
+        "landed": true
+      }
+    },
+    "stoppedAt": 1.7,
+    "camera": {
+      "yaw": 1.575,
+      "travel": 1.575
+    },
+    "pursuit": {
+      "start": 4,
+      "end": 1.65,
+      "hp": 0
+    },
+    "duel": {
+      "read": {
+        "outcome": "riposte",
+        "hp": [
+          20,
+          18
+        ],
+        "events": [
+          [
+            1,
+            "windup"
+          ],
+          [
+            12,
+            "signal"
+          ],
+          [
+            25,
+            "guard"
+          ],
+          [
+            26,
+            "parry"
+          ],
+          [
+            42,
+            "hit"
+          ]
+        ]
+      },
+      "miss": {
+        "outcome": "riposte",
+        "hp": [
+          10,
+          18
+        ],
+        "events": [
+          [
+            1,
+            "windup"
+          ],
+          [
+            12,
+            "signal"
+          ],
+          [
+            26,
+            "hurt"
+          ],
+          [
+            50,
+            "windup"
+          ],
+          [
+            60,
+            "signal"
+          ],
+          [
+            73,
+            "guard"
+          ],
+          [
+            75,
+            "parry"
+          ],
+          [
+            90,
+            "hit"
+          ]
+        ]
+      },
+      "idle": {
+        "outcome": "defeat",
+        "hp": [
+          0,
+          20
+        ],
+        "events": [
+          [
+            1,
+            "windup"
+          ],
+          [
+            12,
+            "signal"
+          ],
+          [
+            26,
+            "hurt"
+          ],
+          [
+            50,
+            "windup"
+          ],
+          [
+            60,
+            "signal"
+          ],
+          [
+            75,
+            "hurt"
+          ]
+        ]
+      }
+    },
+    "level": {
+      "key": {
+        "end": "success",
+        "hp": 80,
+        "hud": [
+          "held:bag:key",
+          "hp"
+        ],
+        "grants": 1,
+        "gateBefore": false,
+        "gateAfter": true
+      },
+      "bypass": {
+        "end": "success",
+        "hp": 80,
+        "hud": [
+          "held:bag:key",
+          "hp"
+        ],
+        "grants": 0,
+        "gateBefore": false,
+        "gateAfter": false
+      },
+      "fatal": {
+        "end": "fail",
+        "hp": 0,
+        "hud": [
+          "held:bag:key",
+          "hp"
+        ],
+        "grants": 1,
+        "gateBefore": false,
+        "gateAfter": false
+      },
+      "retry": {
+        "end": "success",
+        "hp": 80,
+        "hud": [
+          "held:bag:key",
+          "hp"
+        ],
+        "grants": 1,
+        "gateBefore": false,
+        "gateAfter": true
+      }
+    }
+  }
+}
