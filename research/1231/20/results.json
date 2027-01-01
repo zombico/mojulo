@@ -1,0 +1,1282 @@
+{
+  "kit": "4.0.0-rc.4.1231.9",
+  "archive": "a364e6e811af283f378054d561cd23731a8b778209b970214279afde2ea660e6",
+  "adapter": "27ddced9dccbdc53f5aec16f1d34747c08aa129925c4f33eee4f75b315fc6368",
+  "briefs": "29f8183dccf8d5b4b50e2384f649d67a026db1463dbeacf380111c1ddcb0d811",
+  "maker": [
+    {
+      "call": 1,
+      "exit": 0,
+      "command": [
+        "call",
+        "pack_diagram"
+      ],
+      "input": {
+        "tool": "get_sketch_vocab",
+        "args": {
+          "id": "stage"
+        }
+      },
+      "replyBytes": 2508
+    },
+    {
+      "call": 2,
+      "exit": 0,
+      "command": [
+        "call",
+        "forward_context"
+      ],
+      "input": {
+        "path": "scene"
+      },
+      "replyBytes": 1347
+    },
+    {
+      "call": 3,
+      "exit": 0,
+      "command": [
+        "call",
+        "pack_world"
+      ],
+      "input": {
+        "manual": "export_model"
+      },
+      "replyBytes": 7730
+    },
+    {
+      "call": 4,
+      "exit": 0,
+      "command": [
+        "call",
+        "pack_diagram"
+      ],
+      "input": {
+        "tool": "create_sketch",
+        "args": {
+          "title": "Last Call",
+          "manifest": {
+            "kind": "stage",
+            "geocube": {
+              "from": "gothic-night",
+              "era": "gen-7"
+            },
+            "rooms": [
+              {
+                "id": "workshop",
+                "x": 0,
+                "y": 0,
+                "w": 6,
+                "d": 6,
+                "h": 3.5
+              }
+            ],
+            "links": [],
+            "dress": false,
+            "props": [
+              {
+                "id": "instrument-repair-bench",
+                "kind": "workbench",
+                "room": "workshop",
+                "at": [
+                  3,
+                  5.3
+                ],
+                "facing": "-y",
+                "finish": "oak"
+              },
+              {
+                "id": "fret-press",
+                "kind": "press",
+                "room": "workshop",
+                "at": [
+                  4.75,
+                  5.25
+                ],
+                "facing": "-y",
+                "finish": "steel"
+              },
+              {
+                "id": "tools",
+                "kind": "tool-chest",
+                "room": "workshop",
+                "at": [
+                  1.2,
+                  5.25
+                ],
+                "facing": "-y",
+                "finish": "steel"
+              }
+            ],
+            "lights": [
+              {
+                "at": [
+                  2.3,
+                  5.22,
+                  2.12
+                ],
+                "color": "#ff9a40",
+                "intensity": 3.8,
+                "radius": 5.2
+              }
+            ]
+          }
+        }
+      },
+      "replyBytes": 78,
+      "ok": true,
+      "ref": "sk_xfkbykwqa2"
+    },
+    {
+      "call": 5,
+      "exit": 0,
+      "command": [
+        "call",
+        "pack_world"
+      ],
+      "input": {
+        "tool": "export_model",
+        "args": {
+          "ref": "sk_xfkbykwqa2",
+          "format": "html",
+          "observe": true
+        }
+      },
+      "replyBytes": 2119,
+      "ok": true,
+      "ref": "sk_xfkbykwqa2",
+      "kind": "stage",
+      "format": "html",
+      "bytes": 2557322,
+      "versions": {
+        "minted": "4.0.0-rc.4.1231.9",
+        "revised": null,
+        "rendered": "4.0.0-rc.4.1231.9"
+      },
+      "observation": {
+        "captured": true,
+        "sha256": "33566e34b3eb7ae5692159565e568f4c6d8c03a47688582ebcf02e29cb5b7796",
+        "viewport": {
+          "width": 1120,
+          "height": 780,
+          "deviceScaleFactor": 0.75
+        },
+        "width": 840,
+        "height": 585
+      },
+      "frame": "91e1174d84d7725476b87c3da2e5bdd72462e66fcaa885f04b7c71d5c1bb2a1d",
+      "page": "33566e34b3eb7ae5692159565e568f4c6d8c03a47688582ebcf02e29cb5b7796",
+      "recipe": "4282d396462e1303cd7d0f21cae79248fb450aa0558d89cb04ca8deb4026fa7e"
+    },
+    {
+      "call": 6,
+      "exit": 0,
+      "command": [
+        "call",
+        "pack_world"
+      ],
+      "input": {
+        "tool": "export_model",
+        "args": {
+          "ref": "sk_xfkbykwqa2",
+          "format": "bundle"
+        }
+      },
+      "replyBytes": 1782,
+      "ok": true,
+      "ref": "sk_xfkbykwqa2",
+      "kind": "stage",
+      "format": "bundle",
+      "bytes": 1476434,
+      "versions": {
+        "minted": "4.0.0-rc.4.1231.9",
+        "revised": null,
+        "rendered": "4.0.0-rc.4.1231.9"
+      },
+      "page": "d5ccaa9032cbcfdf08ca8cafb6d41c8994636417dba74664cb4b0cb60fca74fc",
+      "recipe": "4282d396462e1303cd7d0f21cae79248fb450aa0558d89cb04ca8deb4026fa7e"
+    }
+  ],
+  "heir": [
+    {
+      "call": 1,
+      "exit": 0,
+      "command": [
+        "mojulo",
+        "call",
+        "create_sketch",
+        "--json"
+      ],
+      "input": {
+        "title": "Last Call",
+        "manifest": {
+          "kind": "stage",
+          "geocube": {
+            "from": "gothic-night",
+            "era": "gen-7",
+            "palette": {
+              "intent": "a cold stone night lit by fire",
+              "key": "low",
+              "heat": -0.7,
+              "weight": 0.6,
+              "activity": -0.4,
+              "scheme": "mono-accent",
+              "hues": {
+                "rock": 255
+              },
+              "lock": {
+                "accent": "#8a1c1c"
+              },
+              "seed": 1650991503
+            }
+          },
+          "rooms": [
+            {
+              "id": "workshop",
+              "x": 0,
+              "y": 0,
+              "w": 6,
+              "d": 6,
+              "h": 3.5
+            }
+          ],
+          "links": [],
+          "dress": false,
+          "props": [
+            {
+              "id": "instrument-repair-bench",
+              "kind": "workbench",
+              "room": "workshop",
+              "at": [
+                3,
+                5.3
+              ],
+              "facing": "-y",
+              "finish": "oak"
+            },
+            {
+              "id": "fret-press",
+              "kind": "press",
+              "room": "workshop",
+              "at": [
+                4.75,
+                5.25
+              ],
+              "facing": "-y",
+              "finish": "steel"
+            },
+            {
+              "id": "tools",
+              "kind": "tool-chest",
+              "room": "workshop",
+              "at": [
+                1.2,
+                5.25
+              ],
+              "facing": "-y",
+              "finish": "steel"
+            }
+          ],
+          "lights": [
+            {
+              "at": [
+                2.3,
+                5.22,
+                2.12
+              ],
+              "color": "#ff9a40",
+              "intensity": 3.8,
+              "radius": 5.2
+            }
+          ]
+        }
+      },
+      "replyBytes": 414,
+      "ok": true,
+      "ref": "sk_vkk4osb6a6"
+    },
+    {
+      "call": 2,
+      "exit": 0,
+      "command": [
+        "mojulo",
+        "call",
+        "export_model",
+        "--json"
+      ],
+      "input": {
+        "ref": "sk_vkk4osb6a6",
+        "format": "html",
+        "observe": true
+      },
+      "replyBytes": 2763,
+      "ok": true,
+      "ref": "sk_vkk4osb6a6",
+      "kind": "stage",
+      "format": "html",
+      "bytes": 2557322,
+      "versions": {
+        "minted": "4.0.0-rc.4.1231.9",
+        "revised": null,
+        "rendered": "4.0.0-rc.4.1231.9"
+      },
+      "observation": {
+        "captured": true,
+        "sha256": "33566e34b3eb7ae5692159565e568f4c6d8c03a47688582ebcf02e29cb5b7796",
+        "viewport": {
+          "width": 1120,
+          "height": 780,
+          "deviceScaleFactor": 0.75
+        },
+        "width": 840,
+        "height": 585
+      },
+      "frame": "1d4d17198bf5c1c8eabb31df777f395e8b91235bea9abbc16c642a35836edd18",
+      "page": "33566e34b3eb7ae5692159565e568f4c6d8c03a47688582ebcf02e29cb5b7796",
+      "recipe": "4282d396462e1303cd7d0f21cae79248fb450aa0558d89cb04ca8deb4026fa7e"
+    },
+    {
+      "call": 3,
+      "exit": 0,
+      "command": [
+        "mojulo",
+        "help",
+        "export_model"
+      ],
+      "replyBytes": 9588
+    },
+    {
+      "call": 4,
+      "exit": 0,
+      "command": [
+        "mojulo",
+        "call",
+        "update_sketch",
+        "--json"
+      ],
+      "input": {
+        "ref": "sk_vkk4osb6a6",
+        "manifest": {
+          "kind": "stage",
+          "geocube": {
+            "from": "gothic-night",
+            "era": "gen-7",
+            "palette": {
+              "intent": "a cold stone night lit by fire",
+              "key": "low",
+              "heat": -0.7,
+              "weight": 0.6,
+              "activity": -0.4,
+              "scheme": "mono-accent",
+              "hues": {
+                "rock": 255
+              },
+              "lock": {
+                "accent": "#8a1c1c"
+              },
+              "seed": 1650991503
+            }
+          },
+          "rooms": [
+            {
+              "id": "workshop",
+              "x": 0,
+              "y": 0,
+              "w": 6,
+              "d": 6,
+              "h": 3.5
+            }
+          ],
+          "links": [],
+          "dress": false,
+          "props": [
+            {
+              "id": "instrument-repair-bench",
+              "kind": "workbench",
+              "room": "workshop",
+              "at": [
+                3,
+                5.3
+              ],
+              "facing": "-y",
+              "finish": "oak"
+            },
+            {
+              "id": "fret-press",
+              "kind": "press",
+              "room": "workshop",
+              "at": [
+                4.75,
+                5.25
+              ],
+              "facing": "-y",
+              "finish": "steel"
+            },
+            {
+              "id": "tools",
+              "kind": "tool-chest",
+              "room": "workshop",
+              "at": [
+                1.2,
+                5.25
+              ],
+              "facing": "-y",
+              "finish": "steel"
+            }
+          ],
+          "lights": [
+            {
+              "at": [
+                3.83,
+                4.9,
+                2.12
+              ],
+              "color": "#ff9a40",
+              "intensity": 3.8,
+              "radius": 5.2
+            }
+          ]
+        }
+      },
+      "replyBytes": 414,
+      "ok": true,
+      "ref": "sk_vkk4osb6a6"
+    },
+    {
+      "call": 5,
+      "exit": 0,
+      "command": [
+        "mojulo",
+        "call",
+        "export_model",
+        "--json"
+      ],
+      "input": {
+        "ref": "sk_vkk4osb6a6",
+        "format": "html",
+        "observe": true
+      },
+      "replyBytes": 2778,
+      "ok": true,
+      "ref": "sk_vkk4osb6a6",
+      "kind": "stage",
+      "format": "html",
+      "bytes": 2557527,
+      "versions": {
+        "minted": "4.0.0-rc.4.1231.9",
+        "revised": "4.0.0-rc.4.1231.9",
+        "rendered": "4.0.0-rc.4.1231.9"
+      },
+      "observation": {
+        "captured": true,
+        "sha256": "230b812e3102c55d52d807194cba3119ddac64d6b7835506c2b7b049fb8082e9",
+        "viewport": {
+          "width": 1120,
+          "height": 780,
+          "deviceScaleFactor": 0.75
+        },
+        "width": 840,
+        "height": 585
+      },
+      "frame": "f41a453b2bca6e1628a6954adb592551af70bb10e24f7ea9c67474a5989c9912",
+      "page": "230b812e3102c55d52d807194cba3119ddac64d6b7835506c2b7b049fb8082e9",
+      "recipe": "54800950bc95a934772bf167f8c17a1715fedf6e68f79eb4cd36155643b01de2"
+    },
+    {
+      "call": 6,
+      "exit": 0,
+      "command": [
+        "mojulo",
+        "call",
+        "export_model",
+        "--json"
+      ],
+      "input": {
+        "ref": "sk_vkk4osb6a6",
+        "format": "bundle"
+      },
+      "replyBytes": 2247,
+      "ok": true,
+      "ref": "sk_vkk4osb6a6",
+      "kind": "stage",
+      "format": "bundle",
+      "bytes": 1477287,
+      "versions": {
+        "minted": "4.0.0-rc.4.1231.9",
+        "revised": "4.0.0-rc.4.1231.9",
+        "rendered": "4.0.0-rc.4.1231.9"
+      },
+      "page": "7267ccd1765b18edff5e99301ba8c14f3f40b3c6df3e83b44433ee1a1003cb8c",
+      "recipe": "54800950bc95a934772bf167f8c17a1715fedf6e68f79eb4cd36155643b01de2"
+    }
+  ],
+  "source": {
+    "ref": "sk_xfkbykwqa2",
+    "call": 5,
+    "files": {
+      "README.md": "f12ceabb35bdcdbc11a13eab34f1879aafd5c8f05ed2d433f080208e047f8d42",
+      "model.glb": "5046d94efa8b3b9e4fc4c31361ee710f25489e9a34f30d807e4d296889ad9b93",
+      "recipe.json": "4282d396462e1303cd7d0f21cae79248fb450aa0558d89cb04ca8deb4026fa7e",
+      "world.html": "33566e34b3eb7ae5692159565e568f4c6d8c03a47688582ebcf02e29cb5b7796"
+    },
+    "archive": {
+      "call": 6,
+      "sha256": "6ff308a9c1ba6ad92dfee537e1c6357120e07099473f54fcc3fca616386c5ac8",
+      "bytes": 1476434
+    },
+    "manifest": {
+      "kind": "stage",
+      "geocube": {
+        "from": "gothic-night",
+        "era": "gen-7",
+        "palette": {
+          "intent": "a cold stone night lit by fire",
+          "key": "low",
+          "heat": -0.7,
+          "weight": 0.6,
+          "activity": -0.4,
+          "scheme": "mono-accent",
+          "hues": {
+            "rock": 255
+          },
+          "lock": {
+            "accent": "#8a1c1c"
+          },
+          "seed": 1650991503
+        }
+      },
+      "rooms": [
+        {
+          "id": "workshop",
+          "x": 0,
+          "y": 0,
+          "w": 6,
+          "d": 6,
+          "h": 3.5
+        }
+      ],
+      "links": [],
+      "dress": false,
+      "props": [
+        {
+          "id": "instrument-repair-bench",
+          "kind": "workbench",
+          "room": "workshop",
+          "at": [
+            3,
+            5.3
+          ],
+          "facing": "-y",
+          "finish": "oak"
+        },
+        {
+          "id": "fret-press",
+          "kind": "press",
+          "room": "workshop",
+          "at": [
+            4.75,
+            5.25
+          ],
+          "facing": "-y",
+          "finish": "steel"
+        },
+        {
+          "id": "tools",
+          "kind": "tool-chest",
+          "room": "workshop",
+          "at": [
+            1.2,
+            5.25
+          ],
+          "facing": "-y",
+          "finish": "steel"
+        }
+      ],
+      "lights": [
+        {
+          "at": [
+            2.3,
+            5.22,
+            2.12
+          ],
+          "color": "#ff9a40",
+          "intensity": 3.8,
+          "radius": 5.2
+        }
+      ]
+    },
+    "camera": [
+      {
+        "name": "spawn",
+        "pos": [
+          3,
+          1.75,
+          1.7
+        ],
+        "target": [
+          3,
+          5.75,
+          1.8
+        ],
+        "vfov": 56.23906367223969
+      }
+    ],
+    "walk": {
+      "speed": 7,
+      "spawn": [
+        3,
+        1.75,
+        0
+      ],
+      "radius": 0.4,
+      "minEye": 1.7,
+      "gravity": 22,
+      "jump": 9.1,
+      "bob": null
+    },
+    "lamps": [
+      {
+        "at": [
+          2.3,
+          5.22,
+          2.12
+        ],
+        "key": [
+          0.8516,
+          0.8516,
+          0.8516
+        ],
+        "radius": 5.2,
+        "live": true
+      }
+    ],
+    "flames": [
+      {
+        "at": [
+          2.3,
+          5.22,
+          2.05
+        ],
+        "w": 0.3,
+        "h": 0.56,
+        "c": [
+          1,
+          0.60392,
+          0.25098
+        ],
+        "s": 0
+      }
+    ],
+    "fit": {
+      "status": "reviewed",
+      "findings": [
+        {
+          "code": "wall",
+          "object": "fret-press",
+          "overlapMm": 600
+        },
+        {
+          "code": "ceiling",
+          "object": "fret-press",
+          "overlapMm": 100
+        },
+        {
+          "code": "bounds-overlap",
+          "object": "fret-press",
+          "against": "instrument-repair-bench",
+          "overlapMm": 750
+        },
+        {
+          "code": "palette-cast",
+          "object": 0,
+          "color": "#ff9a40"
+        }
+      ],
+      "objects": [
+        {
+          "id": "instrument-repair-bench",
+          "kind": "workbench",
+          "finish": "oak",
+          "wallMm": 50,
+          "ceilingMm": 2450,
+          "sample": "clear sample"
+        },
+        {
+          "id": "fret-press",
+          "kind": "press",
+          "finish": "steel",
+          "wallMm": -600,
+          "ceilingMm": -100,
+          "sample": "clear sample"
+        },
+        {
+          "id": "tools",
+          "kind": "tool-chest",
+          "finish": "steel",
+          "wallMm": 250,
+          "ceilingMm": 2500,
+          "sample": "clear sample"
+        }
+      ]
+    }
+  },
+  "revision": {
+    "ref": "sk_vkk4osb6a6",
+    "call": 5,
+    "files": {
+      "README.md": "53f4f25a0987a483dd509cf5364cac6d6eacc96380be0f888f44b6bd13b72494",
+      "model.glb": "e41e3cfbc018c8107749bc2650704c09e856d0d43d8f22d4c8ac1b6a42a7abb5",
+      "recipe.json": "54800950bc95a934772bf167f8c17a1715fedf6e68f79eb4cd36155643b01de2",
+      "world.html": "230b812e3102c55d52d807194cba3119ddac64d6b7835506c2b7b049fb8082e9"
+    },
+    "archive": {
+      "call": 6,
+      "sha256": "519a5722daec2701bdcd4f023a4861568181c4957fd7d415279a9e777599a5ed",
+      "bytes": 1477287
+    },
+    "manifest": {
+      "kind": "stage",
+      "geocube": {
+        "from": "gothic-night",
+        "era": "gen-7",
+        "palette": {
+          "intent": "a cold stone night lit by fire",
+          "key": "low",
+          "heat": -0.7,
+          "weight": 0.6,
+          "activity": -0.4,
+          "scheme": "mono-accent",
+          "hues": {
+            "rock": 255
+          },
+          "lock": {
+            "accent": "#8a1c1c"
+          },
+          "seed": 1650991503
+        }
+      },
+      "rooms": [
+        {
+          "id": "workshop",
+          "x": 0,
+          "y": 0,
+          "w": 6,
+          "d": 6,
+          "h": 3.5
+        }
+      ],
+      "links": [],
+      "dress": false,
+      "props": [
+        {
+          "id": "instrument-repair-bench",
+          "kind": "workbench",
+          "room": "workshop",
+          "at": [
+            3,
+            5.3
+          ],
+          "facing": "-y",
+          "finish": "oak"
+        },
+        {
+          "id": "fret-press",
+          "kind": "press",
+          "room": "workshop",
+          "at": [
+            4.75,
+            5.25
+          ],
+          "facing": "-y",
+          "finish": "steel"
+        },
+        {
+          "id": "tools",
+          "kind": "tool-chest",
+          "room": "workshop",
+          "at": [
+            1.2,
+            5.25
+          ],
+          "facing": "-y",
+          "finish": "steel"
+        }
+      ],
+      "lights": [
+        {
+          "at": [
+            3.83,
+            4.9,
+            2.12
+          ],
+          "color": "#ff9a40",
+          "intensity": 3.8,
+          "radius": 5.2
+        }
+      ]
+    },
+    "camera": [
+      {
+        "name": "spawn",
+        "pos": [
+          3,
+          1.75,
+          1.7
+        ],
+        "target": [
+          3,
+          5.75,
+          1.8
+        ],
+        "vfov": 56.23906367223969
+      }
+    ],
+    "walk": {
+      "speed": 7,
+      "spawn": [
+        3,
+        1.75,
+        0
+      ],
+      "radius": 0.4,
+      "minEye": 1.7,
+      "gravity": 22,
+      "jump": 9.1,
+      "bob": null
+    },
+    "lamps": [
+      {
+        "at": [
+          3.83,
+          4.9,
+          2.12
+        ],
+        "key": [
+          0.8516,
+          0.8516,
+          0.8516
+        ],
+        "radius": 5.2,
+        "live": true
+      }
+    ],
+    "flames": [
+      {
+        "at": [
+          3.83,
+          4.9,
+          2.05
+        ],
+        "w": 0.3,
+        "h": 0.56,
+        "c": [
+          1,
+          0.60392,
+          0.25098
+        ],
+        "s": 0
+      }
+    ],
+    "fit": {
+      "status": "reviewed",
+      "findings": [
+        {
+          "code": "wall",
+          "object": "fret-press",
+          "overlapMm": 600
+        },
+        {
+          "code": "ceiling",
+          "object": "fret-press",
+          "overlapMm": 100
+        },
+        {
+          "code": "bounds-overlap",
+          "object": "fret-press",
+          "against": "instrument-repair-bench",
+          "overlapMm": 750
+        },
+        {
+          "code": "palette-cast",
+          "object": 0,
+          "color": "#ff9a40"
+        }
+      ],
+      "objects": [
+        {
+          "id": "instrument-repair-bench",
+          "kind": "workbench",
+          "finish": "oak",
+          "wallMm": 50,
+          "ceilingMm": 2450,
+          "sample": "clear sample"
+        },
+        {
+          "id": "fret-press",
+          "kind": "press",
+          "finish": "steel",
+          "wallMm": -600,
+          "ceilingMm": -100,
+          "sample": "clear sample"
+        },
+        {
+          "id": "tools",
+          "kind": "tool-chest",
+          "finish": "steel",
+          "wallMm": 250,
+          "ceilingMm": 2500,
+          "sample": "clear sample"
+        }
+      ]
+    }
+  },
+  "renderChanges": {
+    "stage:floor": [
+      "/tex/0/lt"
+    ],
+    "stage:ceiling": [
+      "/tex/0/pos",
+      "/tex/0/uv",
+      "/tex/0/c8",
+      "/tex/0/idx",
+      "/tex/0/lt"
+    ],
+    "stage:wall": [
+      "/tex/0/c8",
+      "/tex/0/lt",
+      "/tex/1/lt",
+      "/tex/2/c8",
+      "/tex/2/lt",
+      "/tex/3/lt"
+    ],
+    "stage:trim": [
+      "/tex/0/c8",
+      "/tex/0/lt"
+    ],
+    "stage:motif-band": [
+      "/tex/0/lt"
+    ],
+    "stage:gutter": [
+      "/tex/0/lt"
+    ],
+    "stage:prop:instrument-repair-bench": [
+      "/tex/0/lt"
+    ],
+    "stage:prop:fret-press": [
+      "/lt"
+    ],
+    "stage:prop:tools": [
+      "/lt"
+    ],
+    "stage:rubble": [
+      "/lt"
+    ],
+    "stage:fixture": [
+      "/q",
+      "/o/0",
+      "/o/1",
+      "/s/0",
+      "/s/1",
+      "/c8",
+      "/center/0",
+      "/center/1"
+    ]
+  },
+  "recipeChanges": [
+    "/lights/0/at/0",
+    "/lights/0/at/1"
+  ],
+  "replays": {
+    "first": {
+      "html": "33566e34b3eb7ae5692159565e568f4c6d8c03a47688582ebcf02e29cb5b7796",
+      "title": "Last Call",
+      "views": {
+        "spawn": "29c8904f91409f6a91adc334c4e1997a34930ea600fb5f4fc8cb8dbb4f067922",
+        "far": "966a418c5f035ea7ceabcc519f5b1678ea629bd88cb3242580e914375535140d",
+        "orbit": "f2724f622465aabf9b1ec7b5510ff17e3f01877edb4ec129e93a42c0c2ff4b46",
+        "reverse": "63e2b6a8680420858df343be48d04aa79757e77e98d0df362f4367f71bc45d15"
+      },
+      "errors": [],
+      "external": [],
+      "browser": "158.0.8127.0",
+      "orbit": {
+        "rgb": "f2724f622465aabf9b1ec7b5510ff17e3f01877edb4ec129e93a42c0c2ff4b46",
+        "errors": [],
+        "drag": [
+          [
+            120,
+            390
+          ],
+          [
+            840,
+            390
+          ]
+        ]
+      },
+      "reverse": {
+        "rgb": "63e2b6a8680420858df343be48d04aa79757e77e98d0df362f4367f71bc45d15",
+        "errors": [],
+        "drag": [
+          [
+            840,
+            390
+          ],
+          [
+            120,
+            390
+          ]
+        ]
+      }
+    },
+    "inherit": {
+      "html": "33566e34b3eb7ae5692159565e568f4c6d8c03a47688582ebcf02e29cb5b7796",
+      "title": "Last Call",
+      "views": {
+        "spawn": "29c8904f91409f6a91adc334c4e1997a34930ea600fb5f4fc8cb8dbb4f067922",
+        "far": "966a418c5f035ea7ceabcc519f5b1678ea629bd88cb3242580e914375535140d",
+        "orbit": "f2724f622465aabf9b1ec7b5510ff17e3f01877edb4ec129e93a42c0c2ff4b46",
+        "reverse": "63e2b6a8680420858df343be48d04aa79757e77e98d0df362f4367f71bc45d15"
+      },
+      "errors": [],
+      "external": [],
+      "browser": "158.0.8127.0",
+      "orbit": {
+        "rgb": "f2724f622465aabf9b1ec7b5510ff17e3f01877edb4ec129e93a42c0c2ff4b46",
+        "errors": [],
+        "drag": [
+          [
+            120,
+            390
+          ],
+          [
+            840,
+            390
+          ]
+        ]
+      },
+      "reverse": {
+        "rgb": "63e2b6a8680420858df343be48d04aa79757e77e98d0df362f4367f71bc45d15",
+        "errors": [],
+        "drag": [
+          [
+            840,
+            390
+          ],
+          [
+            120,
+            390
+          ]
+        ]
+      }
+    },
+    "final": {
+      "html": "230b812e3102c55d52d807194cba3119ddac64d6b7835506c2b7b049fb8082e9",
+      "title": "Last Call",
+      "views": {
+        "spawn": "98dbc51b47d653d33e689a60bb7cf28c10131a78a77b84b039e7a802768ac340",
+        "far": "34c1850c9d88f7a939d4baba8cf1fb25686af277428b3ff3d63571ac92e33688",
+        "orbit": "dab8f8a3dedb8360f8103b84fc1c921a6e3e7cb726e593397f69c6963e07c18f",
+        "reverse": "7b8654e6ba3670fbc84e7fa49d0cda9bb1d5bdc15ba0b2f36c6944cf7f13f081"
+      },
+      "errors": [],
+      "external": [],
+      "browser": "158.0.8127.0",
+      "orbit": {
+        "rgb": "dab8f8a3dedb8360f8103b84fc1c921a6e3e7cb726e593397f69c6963e07c18f",
+        "errors": [],
+        "drag": [
+          [
+            120,
+            390
+          ],
+          [
+            840,
+            390
+          ]
+        ]
+      },
+      "reverse": {
+        "rgb": "7b8654e6ba3670fbc84e7fa49d0cda9bb1d5bdc15ba0b2f36c6944cf7f13f081",
+        "errors": [],
+        "drag": [
+          [
+            840,
+            390
+          ],
+          [
+            120,
+            390
+          ]
+        ]
+      }
+    }
+  },
+  "inheritance": {
+    "spawn": {
+      "width": 1120,
+      "height": 780,
+      "changed": 0,
+      "over12": 0,
+      "peak": 0,
+      "before": {
+        "pixels": 4415,
+        "centre": [
+          410.6,
+          286.5
+        ]
+      },
+      "after": {
+        "pixels": 4415,
+        "centre": [
+          410.6,
+          286.5
+        ]
+      }
+    },
+    "far": {
+      "width": 1120,
+      "height": 780,
+      "changed": 0,
+      "over12": 0,
+      "peak": 0,
+      "before": {
+        "pixels": 3596,
+        "centre": [
+          426.8,
+          298.2
+        ]
+      },
+      "after": {
+        "pixels": 3596,
+        "centre": [
+          426.8,
+          298.2
+        ]
+      }
+    },
+    "orbit": {
+      "width": 1120,
+      "height": 780,
+      "changed": 0,
+      "over12": 0,
+      "peak": 0,
+      "before": {
+        "pixels": 5099,
+        "centre": [
+          468.7,
+          275.9
+        ]
+      },
+      "after": {
+        "pixels": 5099,
+        "centre": [
+          468.7,
+          275.9
+        ]
+      }
+    },
+    "reverse": {
+      "width": 1120,
+      "height": 780,
+      "changed": 0,
+      "over12": 0,
+      "peak": 0,
+      "before": {
+        "pixels": 3266,
+        "centre": [
+          389.8,
+          296.0
+        ]
+      },
+      "after": {
+        "pixels": 3266,
+        "centre": [
+          389.8,
+          296.0
+        ]
+      }
+    }
+  },
+  "edit": {
+    "spawn": {
+      "width": 1120,
+      "height": 780,
+      "changed": 869482,
+      "over12": 435197,
+      "peak": 229,
+      "before": {
+        "pixels": 4415,
+        "centre": [
+          410.6,
+          286.5
+        ]
+      },
+      "after": {
+        "pixels": 579,
+        "centre": [
+          761.1,
+          296.1
+        ]
+      }
+    },
+    "far": {
+      "width": 1120,
+      "height": 780,
+      "changed": 869516,
+      "over12": 416554,
+      "peak": 230,
+      "before": {
+        "pixels": 3596,
+        "centre": [
+          426.8,
+          298.2
+        ]
+      },
+      "after": {
+        "pixels": 1501,
+        "centre": [
+          732.0,
+          300.0
+        ]
+      }
+    },
+    "orbit": {
+      "width": 1120,
+      "height": 780,
+      "changed": 868395,
+      "over12": 542305,
+      "peak": 229,
+      "before": {
+        "pixels": 5099,
+        "centre": [
+          468.7,
+          275.9
+        ]
+      },
+      "after": {
+        "pixels": 0,
+        "centre": null
+      }
+    },
+    "reverse": {
+      "width": 1120,
+      "height": 780,
+      "changed": 870253,
+      "over12": 483834,
+      "peak": 233,
+      "before": {
+        "pixels": 3266,
+        "centre": [
+          389.8,
+          296.0
+        ]
+      },
+      "after": {
+        "pixels": 5214,
+        "centre": [
+          645.7,
+          260.9
+        ]
+      }
+    }
+  }
+}

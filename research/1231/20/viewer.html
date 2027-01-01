@@ -1,0 +1,124 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Last Call · The Stranger at the Door</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--amber:#ffb365;--rule:#3c423e;--muted:#b6bdb6}
+body{margin:0;background:#121716;color:#f4eee3;font:17px/1.53 system-ui,sans-serif}
+main{max-width:1300px;margin:auto;padding:0 clamp(20px,5vw,65px)}
+header,footer,.line{display:flex;justify-content:space-between;gap:12px;align-items:center}
+header,footer,small,figcaption{font:500 12px/1.55 ui-monospace,monospace;letter-spacing:.065em;text-transform:uppercase}
+header,footer{padding:21px 0;color:var(--muted)}
+header,section{border-bottom:1px solid var(--rule)}
+header b,small,em{color:var(--amber);font-style:normal}
+section{padding:38px 0}
+h1,h2{font:normal clamp(46px,7vw,96px)/1.02 Georgia,serif;letter-spacing:-.05em;margin:10px 0 17px}
+h2{font-size:clamp(32px,4vw,50px)}
+p{margin:10px 0 16px;color:#d9dbd5;max-width:790px}
+.lead{font:normal clamp(19px,2vw,24px)/1.4 system-ui,sans-serif;max-width:850px}
+.grid{display:grid;grid-template-columns:1.65fr 1fr;gap:4%;align-items:start;margin-top:30px}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:5%}
+figure{margin:0;min-width:0}
+img{display:block;width:100%;aspect-ratio:1120/780;object-fit:contain;background:#1b211e}
+nav{display:flex;gap:3px;flex-wrap:wrap}
+button{font:600 14px/1.4 system-ui;cursor:pointer;padding:10px 13px;border:none;border-radius:4px;background:#282f2b;color:#dee3dc}
+button:hover{background:#3b4740}
+button[aria-pressed=true]{background:var(--amber);color:#221b14}
+figcaption,.note{color:var(--muted);text-transform:none;letter-spacing:normal;margin-top:10px}
+.note{font-size:14px}
+.line{margin-bottom:13px;flex-wrap:wrap}
+aside h2{font-size:clamp(29px,3.5vw,43px)}
+table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
+th,td{padding:12px 0;border-bottom:1px solid var(--rule);text-align:right}
+th:first-child,td:first-child{text-align:left;padding-right:10px}
+table th{font-weight:500;color:var(--muted)}
+ol{list-style:decimal-leading-zero;padding-left:29px;font-size:15px}
+li{padding:8px 0;border-bottom:1px solid var(--rule)}
+li::marker{color:var(--amber);font:12px monospace}
+summary{cursor:pointer;margin:15px 0;color:var(--amber)}
+@media(max-width:870px){.grid,.split{grid-template-columns:1fr;gap:25px}section{padding:26px 0}footer,header{font-size:10px}button{font-size:13px;padding:10px}td,th{font-size:14px}}
+</style>
+<main>
+<header><b>Mojulo　 /　1231 × 20</b><span>The Stranger at the Door</span></header>
+<section>
+<small>Field test　 /　 Two agents · Two clean installs</small>
+<h1>Last Call</h1>
+<p class="lead">One agent built a repair workshop. A stranger opened the files on a fresh installation and took over the night shift.</p>
+<div class="grid"><figure>
+<div class="line"><nav id="stage" aria-label="Version"></nav><button id="toggle">Compare</button></div>
+<img id="frame" alt="Recorded workshop view">
+<figcaption id="caption"></figcaption>
+</figure>
+<aside>
+<small>01　 /　 The commission</small>
+<h2>Move one light.</h2>
+<p>Move the warm lamp from the left end of the bench to the right. Keep the tools, materials and the opening view.</p>
+<nav id="view" aria-label="Camera view"></nav>
+<p class="note" id="viewNote"></p>
+<table><thead><tr><th>Compared with original</th><th>Result</th></tr></thead><tbody id="stats"></tbody></table>
+<p id="readout" aria-live="polite"></p>
+</aside></div>
+</section>
+<section>
+<small>02　 /　 The evidence</small><h2>The room travelled. So did the obstruction.</h2>
+<div class="split"><div>
+<p>The second agent received a ZIP containing the browser world, recipe, GLB and README. It created a new local project from that recipe. The exported HTML matched all 2,557,322 bytes of the original. The four camera checks found zero different pixels at the same instant.</p>
+<p>The revision changed only the lamp’s horizontal coordinates, moving it 1.53 m right and 32 cm toward the viewer. Its height, color, intensity and radius stayed fixed. The agent edited its existing local project.</p>
+</div><div>
+<p>The press was already in the way. Its bounds overlap the workbench by 75 cm in the separate room check. The revised lamp peeks past its edge at the opening, disappears from one angle and comes into view from the other.</p>
+<p>The wooden bench and steel read as gray. The scene gives few clues that this is an instrument shop. The handoff was reliable. The artistic brief was only partly met.</p>
+</div></div>
+</section>
+<section><small>03　 /　 What the controls cost</small><h2>Six calls each.</h2>
+<div class="split">
+<div><b>Maker　 /　 MCP</b><ol><li>Look up the room vocabulary</li><li>Find the scene workflow</li><li>Read export options</li><li>Create Last Call</li><li>Export the page and inspect its image</li><li>Export the editable bundle</li></ol></div>
+<div><b>Successor　 /　 CLI</b><ol><li>Create a project from the supplied recipe</li><li>Export and inspect the inherited view</li><li>Read export options</li><li>Move the existing lamp in that project</li><li>Export and inspect the revised view</li><li>Export the revised bundle</li></ol></div>
+</div><p class="note">Both used the same frozen Mojulo 4.0 candidate. Startup, reading supplied files and viewing returned pictures were free. Help and failures counted. Two agents in separate contexts shared a machine. These results measure calls, not authoring tokens or rendering speed.</p>
+</section>
+<section><small>04　 /　 The pixel question</small><h2>Two numbers changed. How far did that travel?</h2>
+<p>Ten render groups changed their baked lighting. The three pieces of furniture changed only in that data. The fixture moved, and the compiler also changed some ceiling geometry. The room and camera definitions stayed the same.</p>
+<table><thead><tr><th>View</th><th>Before edit<br>RGB differences</th><th>After edit<br>RGB differences</th><th>After edit<br>Above 12 levels</th></tr></thead><tbody id="changes"></tbody></table>
+<p class="note">Each view contains 873,600 pixels. A pixel counts once if any RGB channel changed. The last column excludes changes of 12 or less on the 0–255 scale. This is a diagnostic threshold, not a measure of human perception.</p>
+<details><summary>How the comparison works</summary>
+<p>These are independent offline captures in Chromium using software graphics. The original pages ran in separate contexts at 500 ms, with their flame clock synchronized using the finding from study 19. The comparison uses the same mouse inputs in each scene. The two agents inspected their own returned images at ordinary capture times.</p>
+<p>Bright amber pixels have red of at least 225, green of at least 100 and a red minus blue difference of at least 60. This measure helps locate the flame and glow in this muted scene. It cannot establish whether the desk has enough usable light.</p>
+<p>The agents had separate clean installations and no development history. The transfer contains the exported source and assets. Database history, undo history and the first local project reference were outside the transfer test.</p></details>
+<button id="save">Save the measurements</button></section>
+<footer><span>1231　 /　 Original checks 9 of 9</span><span>Extended studies run　 10 of 10</span></footer></main>
+<script>
+const r=/*DATA*/,pictures=/*IMAGES*/
+const $=q=>document.querySelector(q),num=n=>n.toLocaleString('en-US')
+const views=['spawn','far','orbit','reverse'],names=['Opening','Wider','Left side','Right side']
+const steps=['MCP original','CLI inherited','CLI revised']
+const notes=['The press hides most of the revised flame.','Moving back reveals more of the flame.','The press blocks the revised flame from this side.','From here the warm light is clear again.']
+let phase=2,angle=0,pair=false
+function row(id,items){const tr=$(id).insertRow();items.forEach(t=>tr.insertCell().textContent=t)}
+function buttons(id,labels,fn){
+ labels.forEach((label,i)=>{const b=document.createElement('button');b.textContent=label;b.onclick=()=>{fn(i);draw()};$(id).append(b)})
+}
+buttons('#stage',steps,i=>{phase=i;pair=false})
+buttons('#view',names,i=>{angle=i})
+$('#toggle').onclick=()=>{pair=!pair;draw()}
+const extra=$('#frame').cloneNode();extra.id='extra';extra.hidden=true;$('#frame').after(extra)
+const style=document.createElement('style')
+style.textContent='[hidden]{display:none!important}.paired{display:block}.paired figure{display:grid;grid-template-columns:1fr 1fr;gap:8px}.paired .line,.paired figcaption{grid-column:1/-1}.paired aside{margin-top:25px;max-width:660px}@media(max-width:670px){.paired figure{display:block}.paired #extra{margin-top:8px}}'
+document.head.append(style)
+function draw(){
+ const key=views[angle],m=r.edit[key],n=pair?2:phase
+ $('#frame').src=pictures[pair?0:n][key];extra.hidden=!pair
+ if(pair)extra.src=pictures[2][key]
+ $('.grid').classList.toggle('paired',pair)
+ $('#toggle').textContent=pair?'Single view':'Compare'
+ for (const [q,a] of [['#stage',pair?-1:n],['#view',angle]])Array.from($(q).children).forEach((el,i)=>el.setAttribute('aria-pressed',String(i===a)))
+ $('#caption').textContent=(pair?'Original and revision in reading order':steps[n])+'   /   '+names[angle]+'   /   500 ms'
+ $('#stats').replaceChildren()
+ const count=n===2?m.after:m.before
+ row('#stats',['Changed pixels',num(n===2?m.changed:0)])
+ row('#stats',['Bright amber pixels',num(count.pixels)])
+ row('#stats',['Light position in metres',n===2?'3.83, 4.90':'2.30, 5.22'])
+ $('#readout').textContent=n===2?notes[angle]:n===1?'The new studio generated the same pixels from the recipe.':'The lamp is on the left. Look at how much space the press already occupies.'
+ $('#viewNote').textContent='Independent offline captures · 1,120 × 780'
+}
+views.forEach((k,i)=>row('#changes',[names[i],num(r.inheritance[k].changed),num(r.edit[k].changed),num(r.edit[k].over12)]))
+$('#save').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(r,null,2)],{type:'application/json'}));a.download='Last-Call-measurements.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+draw()
+</script></html>

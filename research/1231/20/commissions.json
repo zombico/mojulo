@@ -1,0 +1,12 @@
+{
+  "maker": "Make me a small 3D instrument repair workshop at night, called Last Call. A wooden workbench should be the focus against a brick wall. Put a warm lamp above its LEFT end, with a metal tool nearby. I need to see it in an offline browser and hand the editable world to a different maker. Please check the view yourself.",
+  "heir": "Please take over Last Call from the supplied export. Show me that you can reopen the original as editable work. Then move its existing warm work light above the RIGHT end of the workbench instead. Keep its warmth, the room, bench, tools, other furnishings and the opening view. Please check the before and after yourself and give me the revised offline browser world with its editable source.",
+  "budget": {"perAgent":6,"intro":"free","responseCharacters":12000,"timeoutSeconds":150,"maker":"MCP","heir":"CLI"},
+  "tests": [
+    "Two separate clean installs and agent contexts. The only transfer is unmodified export files.",
+    "Inspect the actual initial view and independently reopen editable work before changing it.",
+    "Keep the same room, object identity and camera. Compare the full recipe, default view and location of the warm light before and after.",
+    "Deliver a revised offline page and editable source. Verify both exports in isolation and record any remaining problems.",
+    "Distinguish a local project reference, an inherited object identity, a rebuilt copy, and a visually equivalent frame. Keep operator checks separate."
+  ]
+}
