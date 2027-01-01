@@ -34,12 +34,12 @@ export function readPads(script='',side=1){
     const d=Number(m[1]||5)-1, n=Number(m[3]??1);
     if(!n||out.length+n>180)throw Error('Use 1–180 frames per side.');
     const b=[...m[2]].reduce((a,k)=>a|BTN[k],0);
-    for(let i=0;i<n;i++)out.push({x:side*(d%3-1),y:Math.floor(d/3)-1,b});
+    for(let i=0;i<n;i++)out.push({x:side*(d%3-1)||0,y:Math.floor(d/3)-1,b});
   }
   return out;
 }
 
-export function playExchange(fighters,trial,visit){
+export function playExchange(fighters,trial,visit,rules={}){
   if(!trial||typeof trial!=='object'||Array.isArray(trial)||Object.keys(trial).some(k=>!['a','b','gap','wall','frames'].includes(k))) throw Error('A trial takes a, b, gap, wall and frames.');
   const {gap=1000,wall=false,a='',b=''}=trial;
   const pads=[readPads(a),readPads(b,-1)];
@@ -47,7 +47,7 @@ export function playExchange(fighters,trial,visit){
   if(!Number.isInteger(gap)||gap<500||gap>3000||![true,false].includes(wall)||
      !Number.isInteger(frames)||frames>210||frames<Math.max(1,...pads.map(p=>p.length))) throw Error('Use 500–3000 mm gap, wall boolean and enough frames (1–210).');
   const ctx={fighters},rest={x:0,y:0,b:0};
-  let s=stepVersus(newVersus(ctx,{rules:{intro:1}}),[rest,rest],ctx);
+  let s=stepVersus(newVersus(ctx,{rules:{...rules,intro:1}}),[rest,rest],ctx);
   s.p[0].x=wall?-s.rules.half-fighters[0].idle.stand.push[0]:-Math.floor(gap/2);
   s.p[1].x=s.p[0].x+gap;
   const overlap=pushBox(s.p[0],fighters[0])[2]-pushBox(s.p[1],fighters[1])[0];
@@ -70,6 +70,7 @@ export function exchangeCard(){
     example:{play:{versus:{fighter:{id:'rook',name:'Rook',archetype:'charge',tradition:'muay-thai',specials:{back:'rush'}}},
       trials:[true,false].map(wall=>({gap:800,wall,a:'4*36 4S',b:'5*32 M'}))}},
     author:'Choose a decision, its tell and a reply that beats it. Give run_experiment_sweep the example shape. Add versus.opponent to replace the boxing coach. Use the same pads against a different body before revising.',
+    arena:"A coach result describes those bodies. Before promising a tactic, repeat it with the resolved character roster and the stage limits. Keep old distances alongside any new ones. In the World renderer, withExchanges(versusArenaData(config), drills) attaches pairs of named inputs for practice.",
     fields:'Each seat has id, name, archetype (all-rounder, rushdown, grappler, zoner, charge), optional tradition, signature words, normals by slot, specials by direction (null removes), super and tune by slot. Example tune {"stand.M":{"push":250,"adv":{"block":-2}}}.',
     signature:SIGNATURES,...exchangeWords(),
     trials:'1–12 independent trials. Gap between roots in mm (500–3000). Wall puts A against the left edge. At 60 Hz each space-separated token lasts one frame, *N holds. Up to 180 frames per pad, idle after. Optional frames ends the trial by 210.',
@@ -108,4 +109,24 @@ export function rehearseExchange(play){
   const roster=[fighter,opponent], seats=roster.map(practiceSeat);
   const trials=play.trials.map(t=>playExchange(seats.map(s=>s.fighter),t));
   return {ok:true,saved:false,roster,cards:seats.map(s=>s.card),trials};
+}
+
+// Attach a drill only after the arena has measured its characters and fixed its walls.
+// The two inputs and the prediction travel together. Playback runs the arena's stepMatch.
+export function withExchanges(arena,drills){
+  if(!Array.isArray(drills)||drills.length<1||drills.length>24)throw Error('Supply 1–24 paired openings.');
+  const fighters=arena.roster.map(r=>compileFighter(r.recipe));
+  const rules={...arena.rules,half:Math.round((arena.lane?.half??arena.half)*1000)};
+  const exchanges=drills.map(({seats,title,labels,test,control})=>{
+    if(!Array.isArray(seats)||seats.length!==2||seats.some(i=>!Number.isInteger(i)||!fighters[i]))throw Error('Choose two roster indices.');
+    if(typeof title!=='string'||!Array.isArray(labels)||labels.length!==2||labels.some(s=>typeof s!=='string'))throw Error('Name both choices.');
+    const pair=seats.map(i=>fighters[i]);
+    const lines=[test,control].map(t=>{
+      let start;
+      const result=playExchange(pair,t,(s,f)=>{if(!f)start=s.p.map(p=>p.x);},rules);
+      return {start,pads:[readPads(t.a),readPads(t.b,-1)],frames:result.frames,hash:result.hash,damage:result.damage,events:result.events};
+    });
+    return {seats,title,labels,lines};
+  });
+  return {...arena,exchanges};
 }
