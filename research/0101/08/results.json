@@ -1,0 +1,1141 @@
+{
+  "revision": "33bfcca60649096c29784ab57d3e294a92470556",
+  "answers": [
+    {
+      "call": 1,
+      "gas": 24,
+      "cards": 63,
+      "job": {
+        "id": "bridge",
+        "seed": "crossing",
+        "goal": 18,
+        "asks": [
+          "Reach the exit",
+          "Sneak past the guards"
+        ]
+      },
+      "mission": "crossing",
+      "ranking": [
+        {
+          "ask": "Reach the exit",
+          "id": "reach-exit",
+          "hits": [
+            "reach",
+            "exit"
+          ],
+          "runnerUp": "wake"
+        },
+        {
+          "ask": "Sneak past the guards",
+          "id": "unseen",
+          "hits": [
+            "sneak",
+            "past",
+            "guards"
+          ],
+          "runnerUp": "reach-exit"
+        }
+      ],
+      "where": null,
+      "stats": {
+        "decisions": {
+          "fields": [
+            "marks",
+            "quiet"
+          ],
+          "byCell": {
+            "none": 229,
+            "marks": 21,
+            "marks+quiet": 4,
+            "quiet": 4
+          },
+          "example": [
+            {
+              "xy": "4/1",
+              "path": "HHHD",
+              "facts": {
+                "marks": 0,
+                "quiet": 3
+              },
+              "moves": "D"
+            },
+            {
+              "xy": "4/1",
+              "path": "HHDH",
+              "facts": {
+                "marks": 1,
+                "quiet": 1
+              },
+              "moves": ""
+            }
+          ]
+        },
+        "futures": {
+          "fields": [
+            "marks",
+            "quiet"
+          ],
+          "byCell": {
+            "none": 126,
+            "marks+quiet": 49,
+            "marks": 77,
+            "quiet": 6
+          },
+          "example": [
+            {
+              "xy": "4/1",
+              "path": "HHHD",
+              "facts": {
+                "marks": 0,
+                "quiet": 3
+              },
+              "moves": "D"
+            },
+            {
+              "xy": "4/1",
+              "path": "HHDH",
+              "facts": {
+                "marks": 1,
+                "quiet": 1
+              },
+              "moves": ""
+            }
+          ]
+        },
+        "operations": [
+          "act",
+          "stride",
+          "passage",
+          "beat",
+          "lit",
+          "exposed",
+          "crossing",
+          "signal",
+          "episodes",
+          "rupture",
+          "warning",
+          "progress",
+          "hazard",
+          "result"
+        ],
+        "states": 1562,
+        "cells": 283,
+        "continuations": 540,
+        "bytes": 3240,
+        "cellsWithDifferentMoves": 29,
+        "cellsWithDifferentWinnability": 29,
+        "firstMoves": "HD",
+        "winnable": true,
+        "example": "HHHDDDHHHDDDDDDDDDDDDDDD"
+      },
+      "comparison": {
+        "pairs": 1562,
+        "edges": 2806,
+        "minimum": 24,
+        "endings": [
+          "broken",
+          "timeout",
+          "won"
+        ]
+      }
+    },
+    {
+      "call": 2,
+      "gas": 24,
+      "cards": 63,
+      "job": {
+        "id": "kiln",
+        "seed": "glass",
+        "goal": 18,
+        "asks": [
+          "Win on a counter"
+        ],
+        "inherit": "episodes"
+      },
+      "mission": "glass",
+      "ranking": [
+        {
+          "ask": "Win on a counter",
+          "id": "win-when",
+          "hits": [
+            "win",
+            "counter"
+          ],
+          "runnerUp": "survive"
+        }
+      ],
+      "where": null,
+      "stats": {
+        "decisions": {
+          "fields": [
+            "marks",
+            "quiet",
+            "heat"
+          ],
+          "byCell": {
+            "none": 207,
+            "marks+quiet+heat": 2,
+            "heat": 33,
+            "quiet": 1
+          },
+          "example": [
+            {
+              "xy": "3/2",
+              "path": "VFF",
+              "facts": {
+                "marks": 1,
+                "quiet": 0,
+                "heat": 2
+              },
+              "moves": ""
+            },
+            {
+              "xy": "3/2",
+              "path": "FFV",
+              "facts": {
+                "marks": 1,
+                "quiet": 1,
+                "heat": 0
+              },
+              "moves": "F"
+            }
+          ]
+        },
+        "futures": {
+          "fields": [
+            "marks",
+            "quiet",
+            "heat"
+          ],
+          "byCell": {
+            "none": 37,
+            "marks+quiet": 10,
+            "quiet": 18,
+            "marks+quiet+heat": 156,
+            "heat": 6,
+            "quiet+heat": 11,
+            "marks+heat": 3,
+            "marks": 2
+          },
+          "example": [
+            {
+              "xy": "2/1",
+              "path": "VF",
+              "facts": {
+                "marks": 1,
+                "quiet": 0,
+                "heat": 1
+              },
+              "moves": ""
+            },
+            {
+              "xy": "2/1",
+              "path": "FV",
+              "facts": {
+                "marks": 1,
+                "quiet": 1,
+                "heat": 0
+              },
+              "moves": ""
+            }
+          ]
+        },
+        "operations": [
+          "act",
+          "chamber",
+          "torch",
+          "glaze",
+          "firing",
+          "overheat",
+          "glass",
+          "signal",
+          "beat",
+          "episodes",
+          "rupture",
+          "warning",
+          "progress",
+          "hazard",
+          "result"
+        ],
+        "states": 4519,
+        "cells": 268,
+        "continuations": 2879,
+        "bytes": 17274,
+        "cellsWithDifferentMoves": 36,
+        "cellsWithDifferentWinnability": 36,
+        "firstMoves": "F",
+        "winnable": true,
+        "example": "FFVFFVFFVFFVFFVFFVFFFFFF"
+      },
+      "comparison": {
+        "pairs": 4519,
+        "edges": 7564,
+        "minimum": 24,
+        "endings": [
+          "broken",
+          "overheat",
+          "timeout",
+          "won"
+        ]
+      }
+    },
+    {
+      "call": 3,
+      "gas": 24,
+      "cards": 63,
+      "job": {
+        "id": "exit",
+        "seed": "causeway",
+        "start": 7,
+        "asks": [
+          "Get to the goal and escape the room"
+        ]
+      },
+      "mission": "exit",
+      "ranking": [
+        {
+          "ask": "Get to the goal and escape the room",
+          "id": "reach-exit",
+          "hits": [
+            "get",
+            "goal",
+            "escape",
+            "room"
+          ],
+          "runnerUp": "escape-room"
+        }
+      ],
+      "where": {
+        "start": 7,
+        "minimum": 10,
+        "shortest": "RRRRRRRRRR",
+        "possible": true
+      },
+      "stats": {
+        "decisions": {
+          "fields": [],
+          "byCell": {
+            "none": 244
+          },
+          "example": null
+        },
+        "futures": {
+          "fields": [],
+          "byCell": {
+            "none": 244
+          },
+          "example": null
+        },
+        "operations": [
+          "step",
+          "contact",
+          "exit",
+          "deadline"
+        ],
+        "states": 269,
+        "cells": 269,
+        "continuations": 269,
+        "bytes": 1614,
+        "cellsWithDifferentMoves": 0,
+        "cellsWithDifferentWinnability": 0,
+        "firstMoves": "LR",
+        "winnable": true,
+        "example": "LLLLLLLRRRRRRRRRRRRRRRRR"
+      },
+      "comparison": {
+        "pairs": 269,
+        "edges": 488,
+        "minimum": 10,
+        "endings": [
+          "timeout",
+          "won"
+        ]
+      }
+    },
+    {
+      "call": 4,
+      "gas": 24,
+      "cards": 63,
+      "job": {
+        "id": "gather",
+        "seed": "causeway",
+        "start": 7,
+        "asks": [
+          "Coins along the course",
+          "Win on a counter"
+        ]
+      },
+      "mission": "all",
+      "ranking": [
+        {
+          "ask": "Coins along the course",
+          "id": "coins",
+          "hits": [
+            "coins",
+            "along",
+            "course"
+          ],
+          "runnerUp": "laps"
+        },
+        {
+          "ask": "Win on a counter",
+          "id": "win-when",
+          "hits": [
+            "win",
+            "counter"
+          ],
+          "runnerUp": "survive"
+        }
+      ],
+      "where": {
+        "start": 7,
+        "minimum": 24,
+        "shortest": "LLLLLLLRRRRRRRRRRRRRRRRR",
+        "possible": true
+      },
+      "stats": {
+        "decisions": {
+          "fields": [
+            "coin0"
+          ],
+          "byCell": {
+            "none": 263,
+            "coin0": 16
+          },
+          "example": [
+            {
+              "xy": "8/1",
+              "path": "LLLLLLLR",
+              "facts": {
+                "coin0": 1
+              },
+              "moves": "R"
+            },
+            {
+              "xy": "8/1",
+              "path": "LLLLLLRL",
+              "facts": {
+                "coin0": 0
+              },
+              "moves": ""
+            }
+          ]
+        },
+        "futures": {
+          "fields": [
+            "coin0"
+          ],
+          "byCell": {
+            "none": 263,
+            "coin0": 16
+          },
+          "example": [
+            {
+              "xy": "8/1",
+              "path": "LLLLLLLR",
+              "facts": {
+                "coin0": 1
+              },
+              "moves": "R"
+            },
+            {
+              "xy": "8/1",
+              "path": "LLLLLLRL",
+              "facts": {
+                "coin0": 0
+              },
+              "moves": ""
+            }
+          ]
+        },
+        "operations": [
+          "step",
+          "extreme contacts",
+          "finish in order",
+          "deadline"
+        ],
+        "states": 406,
+        "cells": 297,
+        "continuations": 314,
+        "bytes": 1884,
+        "cellsWithDifferentMoves": 16,
+        "cellsWithDifferentWinnability": 16,
+        "firstMoves": "L",
+        "winnable": true,
+        "example": "LLLLLLLRRRRRRRRRRRRRRRRR"
+      },
+      "comparison": {
+        "pairs": 790,
+        "edges": 1428,
+        "minimum": 24,
+        "endings": [
+          "timeout",
+          "won"
+        ]
+      }
+    },
+    {
+      "call": 5,
+      "gas": 24,
+      "cards": 63,
+      "job": {
+        "id": "move",
+        "seed": "causeway",
+        "start": 8,
+        "asks": [
+          "Coins along the course",
+          "Win on a counter"
+        ]
+      },
+      "mission": "all",
+      "ranking": [
+        {
+          "ask": "Coins along the course",
+          "id": "coins",
+          "hits": [
+            "coins",
+            "along",
+            "course"
+          ],
+          "runnerUp": "laps"
+        },
+        {
+          "ask": "Win on a counter",
+          "id": "win-when",
+          "hits": [
+            "win",
+            "counter"
+          ],
+          "runnerUp": "survive"
+        }
+      ],
+      "where": {
+        "start": 8,
+        "minimum": 25,
+        "shortest": "LLLLLLLLRRRRRRRRRRRRRRRRR",
+        "possible": false
+      },
+      "stats": null,
+      "comparison": {
+        "pairs": 786,
+        "edges": 1420,
+        "minimum": null,
+        "endings": [
+          "timeout"
+        ]
+      }
+    },
+    {
+      "call": 6,
+      "gas": 24,
+      "cards": 63,
+      "job": {
+        "id": "repair",
+        "seed": "causeway",
+        "start": 8,
+        "asks": [
+          "Coins along the course",
+          "Win on a counter"
+        ],
+        "vary": "start"
+      },
+      "mission": "all",
+      "ranking": [
+        {
+          "ask": "Coins along the course",
+          "id": "coins",
+          "hits": [
+            "coins",
+            "along",
+            "course"
+          ],
+          "runnerUp": "laps"
+        },
+        {
+          "ask": "Win on a counter",
+          "id": "win-when",
+          "hits": [
+            "win",
+            "counter"
+          ],
+          "runnerUp": "survive"
+        }
+      ],
+      "where": {
+        "start": 7,
+        "minimum": 24,
+        "shortest": "LLLLLLLRRRRRRRRRRRRRRRRR",
+        "possible": true,
+        "before": {
+          "start": 8,
+          "minimum": 25,
+          "shortest": "LLLLLLLLRRRRRRRRRRRRRRRRR"
+        },
+        "allowed": 18,
+        "edit": 1,
+        "ties": [
+          7
+        ]
+      },
+      "stats": {
+        "decisions": {
+          "fields": [
+            "coin0"
+          ],
+          "byCell": {
+            "none": 263,
+            "coin0": 16
+          },
+          "example": [
+            {
+              "xy": "8/1",
+              "path": "LLLLLLLR",
+              "facts": {
+                "coin0": 1
+              },
+              "moves": "R"
+            },
+            {
+              "xy": "8/1",
+              "path": "LLLLLLRL",
+              "facts": {
+                "coin0": 0
+              },
+              "moves": ""
+            }
+          ]
+        },
+        "futures": {
+          "fields": [
+            "coin0"
+          ],
+          "byCell": {
+            "none": 263,
+            "coin0": 16
+          },
+          "example": [
+            {
+              "xy": "8/1",
+              "path": "LLLLLLLR",
+              "facts": {
+                "coin0": 1
+              },
+              "moves": "R"
+            },
+            {
+              "xy": "8/1",
+              "path": "LLLLLLRL",
+              "facts": {
+                "coin0": 0
+              },
+              "moves": ""
+            }
+          ]
+        },
+        "operations": [
+          "step",
+          "extreme contacts",
+          "finish in order",
+          "deadline"
+        ],
+        "states": 406,
+        "cells": 297,
+        "continuations": 314,
+        "bytes": 1884,
+        "cellsWithDifferentMoves": 16,
+        "cellsWithDifferentWinnability": 16,
+        "firstMoves": "L",
+        "winnable": true,
+        "example": "LLLLLLLRRRRRRRRRRRRRRRRR"
+      },
+      "comparison": {
+        "pairs": 790,
+        "edges": 1428,
+        "minimum": 24,
+        "endings": [
+          "timeout",
+          "won"
+        ]
+      }
+    }
+  ],
+  "sweep": [
+    {
+      "at": 0,
+      "minimum": 17,
+      "full": {
+        "states": 459,
+        "continuations": 297,
+        "fields": [],
+        "moves": "LR",
+        "bytes": 1782
+      },
+      "projected": {
+        "states": 297,
+        "continuations": 297,
+        "fields": [],
+        "moves": "LR",
+        "bytes": 1782
+      },
+      "edges": 838
+    },
+    {
+      "at": 1,
+      "minimum": 18,
+      "full": {
+        "states": 700,
+        "continuations": 374,
+        "fields": [
+          "coin0"
+        ],
+        "moves": "LR",
+        "bytes": 2244
+      },
+      "projected": {
+        "states": 448,
+        "continuations": 374,
+        "fields": [
+          "coin0"
+        ],
+        "moves": "LR",
+        "bytes": 2244
+      },
+      "edges": 1274
+    },
+    {
+      "at": 2,
+      "minimum": 19,
+      "full": {
+        "states": 698,
+        "continuations": 360,
+        "fields": [
+          "coin0"
+        ],
+        "moves": "LR",
+        "bytes": 2160
+      },
+      "projected": {
+        "states": 442,
+        "continuations": 360,
+        "fields": [
+          "coin0"
+        ],
+        "moves": "LR",
+        "bytes": 2160
+      },
+      "edges": 1272
+    },
+    {
+      "at": 3,
+      "minimum": 20,
+      "full": {
+        "states": 701,
+        "continuations": 357,
+        "fields": [
+          "coin0"
+        ],
+        "moves": "LR",
+        "bytes": 2142
+      },
+      "projected": {
+        "states": 436,
+        "continuations": 357,
+        "fields": [
+          "coin0"
+        ],
+        "moves": "LR",
+        "bytes": 2142
+      },
+      "edges": 1276
+    },
+    {
+      "at": 4,
+      "minimum": 21,
+      "full": {
+        "states": 594,
+        "continuations": 342,
+        "fields": [
+          "coin0"
+        ],
+        "moves": "LR",
+        "bytes": 2052
+      },
+      "projected": {
+        "states": 429,
+        "continuations": 342,
+        "fields": [
+          "coin0"
+        ],
+        "moves": "LR",
+        "bytes": 2052
+      },
+      "edges": 1074
+    },
+    {
+      "at": 5,
+      "minimum": 22,
+      "full": {
+        "states": 813,
+        "continuations": 337,
+        "fields": [
+          "coin0"
+        ],
+        "moves": "LR",
+        "bytes": 2022
+      },
+      "projected": {
+        "states": 422,
+        "continuations": 337,
+        "fields": [
+          "coin0"
+        ],
+        "moves": "LR",
+        "bytes": 2022
+      },
+      "edges": 1472
+    },
+    {
+      "at": 6,
+      "minimum": 23,
+      "full": {
+        "states": 799,
+        "continuations": 321,
+        "fields": [
+          "coin0"
+        ],
+        "moves": "L",
+        "bytes": 1926
+      },
+      "projected": {
+        "states": 414,
+        "continuations": 321,
+        "fields": [
+          "coin0"
+        ],
+        "moves": "L",
+        "bytes": 1926
+      },
+      "edges": 1446
+    },
+    {
+      "at": 7,
+      "minimum": 24,
+      "full": {
+        "states": 790,
+        "continuations": 314,
+        "fields": [
+          "coin0"
+        ],
+        "moves": "L",
+        "bytes": 1884
+      },
+      "projected": {
+        "states": 406,
+        "continuations": 314,
+        "fields": [
+          "coin0"
+        ],
+        "moves": "L",
+        "bytes": 1884
+      },
+      "edges": 1428
+    },
+    {
+      "at": 8,
+      "minimum": 25,
+      "full": {
+        "states": 786,
+        "continuations": 297,
+        "fields": [],
+        "moves": "",
+        "bytes": 1782
+      },
+      "projected": {
+        "states": 297,
+        "continuations": 297,
+        "fields": [],
+        "moves": "",
+        "bytes": 1782
+      },
+      "edges": 1420
+    },
+    {
+      "at": 9,
+      "minimum": 25,
+      "full": {
+        "states": 788,
+        "continuations": 297,
+        "fields": [],
+        "moves": "",
+        "bytes": 1782
+      },
+      "projected": {
+        "states": 297,
+        "continuations": 297,
+        "fields": [],
+        "moves": "",
+        "bytes": 1782
+      },
+      "edges": 1424
+    },
+    {
+      "at": 10,
+      "minimum": 24,
+      "full": {
+        "states": 796,
+        "continuations": 314,
+        "fields": [
+          "coin17"
+        ],
+        "moves": "R",
+        "bytes": 1884
+      },
+      "projected": {
+        "states": 406,
+        "continuations": 314,
+        "fields": [
+          "coin17"
+        ],
+        "moves": "R",
+        "bytes": 1884
+      },
+      "edges": 1440
+    },
+    {
+      "at": 11,
+      "minimum": 23,
+      "full": {
+        "states": 565,
+        "continuations": 321,
+        "fields": [
+          "coin17"
+        ],
+        "moves": "R",
+        "bytes": 1926
+      },
+      "projected": {
+        "states": 414,
+        "continuations": 321,
+        "fields": [
+          "coin17"
+        ],
+        "moves": "R",
+        "bytes": 1926
+      },
+      "edges": 1016
+    },
+    {
+      "at": 12,
+      "minimum": 22,
+      "full": {
+        "states": 708,
+        "continuations": 337,
+        "fields": [
+          "coin17"
+        ],
+        "moves": "LR",
+        "bytes": 2022
+      },
+      "projected": {
+        "states": 422,
+        "continuations": 337,
+        "fields": [
+          "coin17"
+        ],
+        "moves": "LR",
+        "bytes": 2022
+      },
+      "edges": 1284
+    },
+    {
+      "at": 13,
+      "minimum": 21,
+      "full": {
+        "states": 699,
+        "continuations": 342,
+        "fields": [
+          "coin17"
+        ],
+        "moves": "LR",
+        "bytes": 2052
+      },
+      "projected": {
+        "states": 429,
+        "continuations": 342,
+        "fields": [
+          "coin17"
+        ],
+        "moves": "LR",
+        "bytes": 2052
+      },
+      "edges": 1268
+    },
+    {
+      "at": 14,
+      "minimum": 20,
+      "full": {
+        "states": 695,
+        "continuations": 357,
+        "fields": [
+          "coin17"
+        ],
+        "moves": "LR",
+        "bytes": 2142
+      },
+      "projected": {
+        "states": 436,
+        "continuations": 357,
+        "fields": [
+          "coin17"
+        ],
+        "moves": "LR",
+        "bytes": 2142
+      },
+      "edges": 1258
+    },
+    {
+      "at": 15,
+      "minimum": 19,
+      "full": {
+        "states": 694,
+        "continuations": 360,
+        "fields": [
+          "coin17"
+        ],
+        "moves": "LR",
+        "bytes": 2160
+      },
+      "projected": {
+        "states": 442,
+        "continuations": 360,
+        "fields": [
+          "coin17"
+        ],
+        "moves": "LR",
+        "bytes": 2160
+      },
+      "edges": 1258
+    },
+    {
+      "at": 16,
+      "minimum": 18,
+      "full": {
+        "states": 698,
+        "continuations": 374,
+        "fields": [
+          "coin17"
+        ],
+        "moves": "LR",
+        "bytes": 2244
+      },
+      "projected": {
+        "states": 448,
+        "continuations": 374,
+        "fields": [
+          "coin17"
+        ],
+        "moves": "LR",
+        "bytes": 2244
+      },
+      "edges": 1264
+    },
+    {
+      "at": 17,
+      "minimum": 17,
+      "full": {
+        "states": 456,
+        "continuations": 297,
+        "fields": [],
+        "moves": "LR",
+        "bytes": 1782
+      },
+      "projected": {
+        "states": 297,
+        "continuations": 297,
+        "fields": [],
+        "moves": "LR",
+        "bytes": 1782
+      },
+      "edges": 828
+    }
+  ],
+  "both": {
+    "pairs": 755,
+    "edges": 1380,
+    "minimum": 15,
+    "endings": [
+      "timeout",
+      "won"
+    ]
+  },
+  "score": [
+    {
+      "path": "LLLR",
+      "tick": 4,
+      "x": 5,
+      "score": 1
+    },
+    {
+      "path": "LRLL",
+      "tick": 4,
+      "x": 5,
+      "score": 0
+    }
+  ],
+  "language": [
+    {
+      "ask": "Stay out of sight",
+      "id": "unseen",
+      "hits": [
+        "stay",
+        "out",
+        "sight"
+      ],
+      "runnerUp": "journey"
+    },
+    {
+      "ask": "get to the end",
+      "id": "reach-exit",
+      "hits": [
+        "get",
+        "end"
+      ],
+      "runnerUp": "mission"
+    },
+    {
+      "ask": "victory threshold",
+      "id": "win-when",
+      "hits": [
+        "victory",
+        "threshold"
+      ],
+      "runnerUp": "defeat-all"
+    },
+    {
+      "ask": "rings and gems to grab",
+      "id": "coins",
+      "hits": [
+        "rings",
+        "gems",
+        "grab"
+      ],
+      "runnerUp": "collect"
+    },
+    {
+      "ask": "Cross the bridge",
+      "clarify": true
+    },
+    {
+      "ask": "hide from the sentry",
+      "clarify": true
+    },
+    {
+      "ask": "collect every coin",
+      "clarify": true
+    },
+    {
+      "ask": "fire four layers",
+      "clarify": true
+    }
+  ]
+}

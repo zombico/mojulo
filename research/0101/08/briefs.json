@@ -1,0 +1,8 @@
+[
+  {"id":"bridge","seed":"crossing","goal":18,"asks":["Reach the exit","Sneak past the guards"]},
+  {"id":"kiln","seed":"glass","goal":18,"asks":["Win on a counter"],"inherit":"episodes"},
+  {"id":"exit","seed":"causeway","start":7,"asks":["Get to the goal and escape the room"]},
+  {"id":"gather","seed":"causeway","start":7,"asks":["Coins along the course","Win on a counter"]},
+  {"id":"move","seed":"causeway","start":8,"asks":["Coins along the course","Win on a counter"]},
+  {"id":"repair","seed":"causeway","start":8,"asks":["Coins along the course","Win on a counter"],"vary":"start"}
+]
