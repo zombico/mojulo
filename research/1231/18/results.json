@@ -1,0 +1,1381 @@
+{
+  "parent": "ff2520fbdab0677e3f4e45fdb14e9b32854398fe",
+  "kit": "4.0.0-rc.4.1231.9",
+  "archive": "a364e6e811af283f378054d561cd23731a8b778209b970214279afde2ea660e6",
+  "briefs": "53df7c91e0e68749e20f683fcf5bb56f93aa95ab8e27e27d96e0f31ee266c80e",
+  "calls": {
+    "game": [
+      {
+        "args": [
+          "help",
+          "design_game"
+        ],
+        "exit": 0,
+        "seconds": 7.02,
+        "sha256": "c9f1be911a9e1a18c9f8fee4ec3341a4bea5f9a33945311e5691de1452487148"
+      },
+      {
+        "exit": 0,
+        "seconds": 8.44,
+        "sha256": "0106fc9d0e73c7a2719aa37f81f809e9040849e729060f720d30e96ea167d327",
+        "tool": "get_game_vocab",
+        "input": {
+          "id": "gameworld-quick"
+        }
+      },
+      {
+        "exit": 0,
+        "seconds": 7.37,
+        "sha256": "be1268e690453367d65eeedd246516db29d7ea460278285bc7178565a40a32aa",
+        "tool": "get_game_vocab",
+        "input": {
+          "id": "gameworld-quick-collect"
+        }
+      },
+      {
+        "exit": 0,
+        "seconds": 22.02,
+        "sha256": "52020d53802e58ed7f922a316482229fec46aa2ccfd5ac6b4cf66e768748a03a",
+        "tool": "design_game",
+        "input": {
+          "title": "Orchard Night",
+          "quick": {
+            "goal": "collect",
+            "pickup": "apple",
+            "theme": {
+              "accent": "#fbb65b",
+              "bg": "#101c2b"
+            },
+            "world": {
+              "id": "orchard",
+              "name": "Orchard Night",
+              "seed": 1831,
+              "style": {
+                "kit": "isekai-garden"
+              }
+            }
+          }
+        }
+      },
+      {
+        "exit": 0,
+        "seconds": 40.61,
+        "sha256": "9b14c64f883e5239dc3fb4a494a374e917a26af410d3e7760b2b4f5001dc88b9",
+        "tool": "export_game",
+        "input": {
+          "ref": "sk_xy9v1r6eu8-game"
+        }
+      }
+    ],
+    "science": [
+      {
+        "args": [
+          "help",
+          "create_exhibit"
+        ],
+        "exit": 0,
+        "seconds": 5.67,
+        "sha256": "f3ce134b41f33da42e57093dd12fe2897f887e8cf075df598abaa22d78bc968e"
+      },
+      {
+        "exit": 0,
+        "seconds": 9.02,
+        "sha256": "22bfdb3e54b3a83aa7c5f8764682f5cacc2283ff3bcd5607e459455a81feaafc",
+        "tool": "get_motion_vocab",
+        "input": {
+          "id": "interactive-explainer"
+        }
+      },
+      {
+        "exit": 0,
+        "seconds": 7.65,
+        "sha256": "2a1e9a24faae142eed9b26292f59c9894bb420a82084f6204fbb3ae9e40332a6",
+        "tool": "create_exhibit",
+        "input": {
+          "explain": {
+            "topic": "pendulum",
+            "cutscene": false,
+            "modelSeed": 31,
+            "presentationSeed": 18
+          }
+        }
+      }
+    ],
+    "architecture": [
+      {
+        "exit": 0,
+        "seconds": 8.34,
+        "sha256": "7328a4adbb674a78b22c91a101081ad3fde2f62b7c6064b25b6caa51b03a9780",
+        "tool": "get_sketch_vocab",
+        "input": {
+          "id": "stage"
+        }
+      },
+      {
+        "exit": 0,
+        "seconds": 18.47,
+        "sha256": "e7c6414572ba90f7bc788b93c06e397b36b56ae097cc5314804935b3eaec0d92",
+        "tool": "create_sketch",
+        "input": {
+          "title": "The Night Archive",
+          "manifest": {
+            "kind": "stage",
+            "geocube": {
+              "from": "gothic-night",
+              "era": "gen-7"
+            },
+            "rooms": [
+              {
+                "id": "archive",
+                "x": 0,
+                "y": 0,
+                "w": 8,
+                "d": 9,
+                "h": 5
+              }
+            ],
+            "links": [],
+            "props": [
+              {
+                "id": "desk",
+                "kind": "table",
+                "room": "archive",
+                "at": [
+                  3.95,
+                  5.65
+                ],
+                "facing": "-y"
+              },
+              {
+                "id": "stool",
+                "kind": "bench",
+                "room": "archive",
+                "at": [
+                  3.85,
+                  4.35
+                ],
+                "facing": "-y"
+              },
+              {
+                "id": "folio",
+                "kind": "shelves",
+                "room": "archive",
+                "at": [
+                  1.96,
+                  7.95
+                ],
+                "facing": "-y"
+              },
+              {
+                "id": "map",
+                "kind": "shelves",
+                "room": "archive",
+                "at": [
+                  4,
+                  7.95
+                ],
+                "facing": "-y"
+              },
+              {
+                "id": "atlas",
+                "kind": "shelves",
+                "room": "archive",
+                "at": [
+                  6.04,
+                  7.95
+                ],
+                "facing": "-y"
+              },
+              {
+                "id": "deeds",
+                "kind": "chest",
+                "room": "archive",
+                "at": [
+                  6.87,
+                  5.44
+                ],
+                "facing": "-x"
+              }
+            ],
+            "lights": [
+              {
+                "at": [
+                  3.33,
+                  5.72,
+                  1.85
+                ],
+                "color": "#ffb85e",
+                "intensity": 2.15,
+                "radius": 4.45
+              },
+              {
+                "at": [
+                  6.72,
+                  6.12,
+                  3.35
+                ],
+                "color": "#95bdff",
+                "intensity": 1.7,
+                "radius": 7.25
+              }
+            ]
+          }
+        }
+      },
+      {
+        "exit": 0,
+        "seconds": 82.97,
+        "sha256": "ec0cf2e0fe2d14cfe2efe6c1f869f64b5f467ccfb6a42304d5596c233ed07a15",
+        "tool": "export_model",
+        "input": {
+          "ref": "sk_fdk5humub5",
+          "format": "html",
+          "observe": true
+        }
+      },
+      {
+        "exit": 0,
+        "seconds": 10.58,
+        "sha256": "37f2403628532d06778377343bc3d34092dc4e08a5f5c3346e462707a9067804",
+        "tool": "update_sketch",
+        "input": {
+          "ref": "sk_fdk5humub5",
+          "patch": [
+            {
+              "op": "set",
+              "path": "/props/1/at",
+              "value": [
+                1.26,
+                4.48
+              ]
+            },
+            {
+              "op": "set",
+              "path": "/props/1/facing",
+              "value": "+x"
+            },
+            {
+              "op": "set",
+              "path": "/props/0/at",
+              "value": [
+                4.16,
+                5.56
+              ]
+            },
+            {
+              "op": "set",
+              "path": "/lights/0/at",
+              "value": [
+                3.74,
+                5.5,
+                1.62
+              ]
+            },
+            {
+              "op": "set",
+              "path": "/lights/0/radius",
+              "value": 3.15
+            },
+            {
+              "op": "set",
+              "path": "/lights/1/intensity",
+              "value": 0.89
+            },
+            {
+              "op": "set",
+              "path": "/dress",
+              "value": false
+            }
+          ]
+        }
+      },
+      {
+        "exit": 0,
+        "seconds": 62.44,
+        "sha256": "dbc28cd32eddc9f714f96517a581efdee86ef30ecb4aa0c22fee521512379639",
+        "tool": "export_model",
+        "input": {
+          "ref": "sk_fdk5humub5",
+          "format": "html",
+          "observe": true
+        }
+      }
+    ],
+    "device": [
+      {
+        "args": [
+          "help",
+          "mint_solid"
+        ],
+        "exit": 0,
+        "seconds": 9.11,
+        "sha256": "478f9d66e4af6cdbd1ebd27641053e0c11e23bab94c3a1d469010985f7744b27"
+      },
+      {
+        "exit": 0,
+        "seconds": 6.76,
+        "sha256": "8aea81e22f82b62907700a9f6f5261b4642fc6735a33eee9df845ded70c66d5f",
+        "tool": "get_solid_vocab",
+        "input": {
+          "id": "scad"
+        }
+      },
+      {
+        "exit": 0,
+        "seconds": 12.36,
+        "sha256": "205c3ad6da45d222575b3fa07dacf413f62b72e1c43711639cc7c9285d0e7508",
+        "tool": "get_solid_vocab",
+        "input": {
+          "id": "scad",
+          "section": [
+            "mechlib",
+            "standards",
+            "mechanism"
+          ]
+        }
+      },
+      {
+        "exit": 0,
+        "seconds": 15.04,
+        "sha256": "60bc5d59f00b3a24a3900e0929ad467533bc5afc092f5a10e1ea2b927bc56862",
+        "tool": "mint_solid",
+        "input": {
+          "title": "The Reduction",
+          "kind": "scad",
+          "spec": {
+            "units": "mm",
+            "fn": 48,
+            "source": "module driver() { color(\"#ea8b44\") mj_spur_gear(2,18,6,6); }\nmodule driven() { color(\"#4e97a5\") mj_gear_meshed(2,18,36,0) mj_spur_gear(2,36,6,8); }",
+            "parts": {
+              "pinion": "driver();",
+              "wheel": "driven();"
+            },
+            "mechanism": {
+              "joints": {
+                "pinion": {
+                  "type": "revolute",
+                  "center": [
+                    0,
+                    0,
+                    0
+                  ],
+                  "axis": [
+                    0,
+                    0,
+                    1
+                  ]
+                },
+                "wheel": {
+                  "type": "revolute",
+                  "center": [
+                    54,
+                    0,
+                    0
+                  ],
+                  "axis": [
+                    0,
+                    0,
+                    1
+                  ]
+                }
+              },
+              "couplings": [
+                {
+                  "type": "gear",
+                  "a": "pinion",
+                  "b": "wheel",
+                  "teeth": [
+                    18,
+                    36
+                  ]
+                }
+              ],
+              "drive": {
+                "part": "pinion",
+                "from": 0,
+                "to": 720,
+                "mode": "loop",
+                "period": 8
+              }
+            }
+          }
+        }
+      },
+      {
+        "exit": 0,
+        "seconds": 17.6,
+        "sha256": "1bad37297a73417bf10016a05cf584268f361cc21ae91b3e9265c4ccb456497d",
+        "tool": "measure_solid",
+        "input": {
+          "ref": "sk_453eglghg3",
+          "motion": true
+        }
+      },
+      {
+        "exit": 0,
+        "seconds": 9.17,
+        "sha256": "0f8c383224fd133bcc5d4f4590041c48eca71bca551d32dbae4c9e311e17f629",
+        "tool": "export_model",
+        "input": {
+          "ref": "sk_453eglghg3",
+          "format": "stl"
+        }
+      }
+    ],
+    "animation": [
+      {
+        "args": [
+          "help",
+          "forge_motion"
+        ],
+        "exit": 0,
+        "seconds": 7.63,
+        "sha256": "1903a532185167df7a077a33eb4523f23af0f2be004e73d6ed826be2ef842e4a"
+      },
+      {
+        "exit": 0,
+        "seconds": 5.83,
+        "sha256": "a0af86db78fe04e70a5b7df81b3b3289f5fa4840d6314e31440222d6436aee9e",
+        "tool": "get_motion_vocab",
+        "input": {
+          "id": "camera"
+        }
+      },
+      {
+        "exit": 0,
+        "seconds": 36.86,
+        "sha256": "76c01e679467b4c81c5051b691ab7ace0eb458d00f95a75a061d83278593eca5",
+        "tool": "forge_motion",
+        "input": {
+          "title": "The Turning Beacon",
+          "subject": {
+            "manji_tree": {
+              "dimensions": "3d",
+              "lathes": [
+                {
+                  "axisFrom": {
+                    "x": 0,
+                    "y": 0,
+                    "z": 0
+                  },
+                  "axisTo": {
+                    "x": 0,
+                    "y": 0,
+                    "z": 0.44
+                  },
+                  "profile": [
+                    {
+                      "radius": 1.7,
+                      "t": 0
+                    },
+                    {
+                      "radius": 1.75,
+                      "t": 0.3333333333333333
+                    },
+                    {
+                      "radius": 1.4,
+                      "t": 0.6666666666666666
+                    },
+                    {
+                      "radius": 1.36,
+                      "t": 1
+                    }
+                  ],
+                  "style": {
+                    "fill": "vexar",
+                    "fillColor": "#25445a"
+                  },
+                  "samples": 10,
+                  "crossSections": 4
+                },
+                {
+                  "axisFrom": {
+                    "x": 0,
+                    "y": 0,
+                    "z": 0.44
+                  },
+                  "axisTo": {
+                    "x": 0,
+                    "y": 0,
+                    "z": 0.61
+                  },
+                  "profile": [
+                    {
+                      "radius": 1.35,
+                      "t": 0
+                    },
+                    {
+                      "radius": 1.35,
+                      "t": 0.5
+                    },
+                    {
+                      "radius": 1.25,
+                      "t": 1
+                    }
+                  ],
+                  "style": {
+                    "fill": "vexar",
+                    "fillColor": "#429896"
+                  },
+                  "samples": 12,
+                  "crossSections": 3
+                },
+                {
+                  "axisFrom": {
+                    "x": 0,
+                    "y": 0,
+                    "z": 0.61
+                  },
+                  "axisTo": {
+                    "x": 0,
+                    "y": 0,
+                    "z": 2.07
+                  },
+                  "profile": [
+                    {
+                      "radius": 0.98,
+                      "t": 0
+                    },
+                    {
+                      "radius": 0.78,
+                      "t": 0.5
+                    },
+                    {
+                      "radius": 0.71,
+                      "t": 1
+                    }
+                  ],
+                  "style": {
+                    "fill": "vexar",
+                    "fillColor": "#ffedbd"
+                  },
+                  "samples": 12,
+                  "crossSections": 3
+                },
+                {
+                  "axisFrom": {
+                    "x": 0,
+                    "y": 0,
+                    "z": 2.07
+                  },
+                  "axisTo": {
+                    "x": 0,
+                    "y": 0,
+                    "z": 2.59
+                  },
+                  "profile": [
+                    {
+                      "radius": 0.71,
+                      "t": 0
+                    },
+                    {
+                      "radius": 0.65,
+                      "t": 1
+                    }
+                  ],
+                  "style": {
+                    "fill": "vexar",
+                    "fillColor": "#df5932"
+                  },
+                  "samples": 12,
+                  "crossSections": 2
+                },
+                {
+                  "axisFrom": {
+                    "x": 0,
+                    "y": 0,
+                    "z": 2.59
+                  },
+                  "axisTo": {
+                    "x": 0,
+                    "y": 0,
+                    "z": 3.52
+                  },
+                  "profile": [
+                    {
+                      "radius": 0.65,
+                      "t": 0
+                    },
+                    {
+                      "radius": 0.58,
+                      "t": 1
+                    }
+                  ],
+                  "style": {
+                    "fill": "vexar",
+                    "fillColor": "#ffedbd"
+                  },
+                  "samples": 12,
+                  "crossSections": 2
+                },
+                {
+                  "axisFrom": {
+                    "x": 0,
+                    "y": 0,
+                    "z": 3.52
+                  },
+                  "axisTo": {
+                    "x": 0,
+                    "y": 0,
+                    "z": 3.82
+                  },
+                  "profile": [
+                    {
+                      "radius": 0.58,
+                      "t": 0
+                    },
+                    {
+                      "radius": 1,
+                      "t": 0.5
+                    },
+                    {
+                      "radius": 1,
+                      "t": 1
+                    }
+                  ],
+                  "style": {
+                    "fill": "vexar",
+                    "fillColor": "#25445a"
+                  },
+                  "samples": 12,
+                  "crossSections": 3
+                },
+                {
+                  "axisFrom": {
+                    "x": 0,
+                    "y": 0,
+                    "z": 3.82
+                  },
+                  "axisTo": {
+                    "x": 0,
+                    "y": 0,
+                    "z": 3.94
+                  },
+                  "profile": [
+                    {
+                      "radius": 1.02,
+                      "t": 0
+                    },
+                    {
+                      "radius": 1.02,
+                      "t": 1
+                    }
+                  ],
+                  "style": {
+                    "fill": "vexar",
+                    "fillColor": "#df5932"
+                  },
+                  "samples": 12,
+                  "crossSections": 2
+                },
+                {
+                  "axisFrom": {
+                    "x": 0,
+                    "y": 0,
+                    "z": 3.94
+                  },
+                  "axisTo": {
+                    "x": 0,
+                    "y": 0,
+                    "z": 4.79
+                  },
+                  "profile": [
+                    {
+                      "radius": 0.57,
+                      "t": 0
+                    },
+                    {
+                      "radius": 0.57,
+                      "t": 1
+                    }
+                  ],
+                  "style": {
+                    "fill": "vexar",
+                    "fillColor": "#ffbc4f"
+                  },
+                  "samples": 12,
+                  "crossSections": 2
+                },
+                {
+                  "axisFrom": {
+                    "x": 0,
+                    "y": 0,
+                    "z": 4.79
+                  },
+                  "axisTo": {
+                    "x": 0,
+                    "y": 0,
+                    "z": 5.29
+                  },
+                  "profile": [
+                    {
+                      "radius": 0.85,
+                      "t": 0
+                    },
+                    {
+                      "radius": 0.82,
+                      "t": 0.3333333333333333
+                    },
+                    {
+                      "radius": 0.25,
+                      "t": 0.6666666666666666
+                    },
+                    {
+                      "radius": 0.07,
+                      "t": 1
+                    }
+                  ],
+                  "style": {
+                    "fill": "vexar",
+                    "fillColor": "#429896"
+                  },
+                  "samples": 12,
+                  "crossSections": 4
+                },
+                {
+                  "axisFrom": {
+                    "x": 0,
+                    "y": 0,
+                    "z": 5.29
+                  },
+                  "axisTo": {
+                    "x": 0,
+                    "y": 0,
+                    "z": 5.55
+                  },
+                  "profile": [
+                    {
+                      "radius": 0.08,
+                      "t": 0
+                    },
+                    {
+                      "radius": 0.12,
+                      "t": 0.5
+                    },
+                    {
+                      "radius": 0.06,
+                      "t": 1
+                    }
+                  ],
+                  "style": {
+                    "fill": "vexar",
+                    "fillColor": "#ffbc4f"
+                  },
+                  "samples": 12,
+                  "crossSections": 3
+                },
+                {
+                  "axisFrom": {
+                    "x": 0.06,
+                    "y": -0.8,
+                    "z": 0.62
+                  },
+                  "axisTo": {
+                    "x": 0.06,
+                    "y": -0.8,
+                    "z": 1.77
+                  },
+                  "profile": [
+                    {
+                      "radius": 0.38,
+                      "t": 0
+                    },
+                    {
+                      "radius": 0.38,
+                      "t": 0.3333333333333333
+                    },
+                    {
+                      "radius": 0.37,
+                      "t": 0.6666666666666666
+                    },
+                    {
+                      "radius": 0.18,
+                      "t": 1
+                    }
+                  ],
+                  "style": {
+                    "fill": "vexar",
+                    "fillColor": "#25445a"
+                  },
+                  "samples": 8,
+                  "crossSections": 4
+                },
+                {
+                  "axisFrom": {
+                    "x": 0.06,
+                    "y": -0.8,
+                    "z": 1.76
+                  },
+                  "axisTo": {
+                    "x": 0.06,
+                    "y": -0.8,
+                    "z": 2.1
+                  },
+                  "profile": [
+                    {
+                      "radius": 0.5,
+                      "t": 0
+                    },
+                    {
+                      "radius": 0.47,
+                      "t": 0.5
+                    },
+                    {
+                      "radius": 0,
+                      "t": 1
+                    }
+                  ],
+                  "style": {
+                    "fill": "vexar",
+                    "fillColor": "#df5932"
+                  },
+                  "samples": 8,
+                  "crossSections": 3
+                },
+                {
+                  "axisFrom": {
+                    "x": -0.95,
+                    "y": 0.36,
+                    "z": 0.6
+                  },
+                  "axisTo": {
+                    "x": -0.95,
+                    "y": 0.36,
+                    "z": 1.43
+                  },
+                  "profile": [
+                    {
+                      "radius": 0.37,
+                      "t": 0
+                    },
+                    {
+                      "radius": 0.37,
+                      "t": 1
+                    }
+                  ],
+                  "style": {
+                    "fill": "vexar",
+                    "fillColor": "#df5932"
+                  },
+                  "samples": 7,
+                  "crossSections": 2
+                },
+                {
+                  "axisFrom": {
+                    "x": -0.95,
+                    "y": 0.36,
+                    "z": 1.43
+                  },
+                  "axisTo": {
+                    "x": -0.95,
+                    "y": 0.36,
+                    "z": 1.8699999999999999
+                  },
+                  "profile": [
+                    {
+                      "radius": 0.49,
+                      "t": 0
+                    },
+                    {
+                      "radius": 0.3,
+                      "t": 0.5
+                    },
+                    {
+                      "radius": 0.04,
+                      "t": 1
+                    }
+                  ],
+                  "style": {
+                    "fill": "vexar",
+                    "fillColor": "#429896"
+                  },
+                  "samples": 7,
+                  "crossSections": 3
+                },
+                {
+                  "axisFrom": {
+                    "x": 0.59,
+                    "y": 0,
+                    "z": 3.94
+                  },
+                  "axisTo": {
+                    "x": 0.59,
+                    "y": 0,
+                    "z": 4.79
+                  },
+                  "profile": [
+                    {
+                      "radius": 0.045,
+                      "t": 0
+                    },
+                    {
+                      "radius": 0.045,
+                      "t": 1
+                    }
+                  ],
+                  "style": {
+                    "fill": "vexar",
+                    "fillColor": "#25445a"
+                  },
+                  "samples": 5,
+                  "crossSections": 2
+                },
+                {
+                  "axisFrom": {
+                    "x": 0.29500000000000004,
+                    "y": 0.5109549882328187,
+                    "z": 3.94
+                  },
+                  "axisTo": {
+                    "x": 0.29500000000000004,
+                    "y": 0.5109549882328187,
+                    "z": 4.79
+                  },
+                  "profile": [
+                    {
+                      "radius": 0.045,
+                      "t": 0
+                    },
+                    {
+                      "radius": 0.045,
+                      "t": 1
+                    }
+                  ],
+                  "style": {
+                    "fill": "vexar",
+                    "fillColor": "#25445a"
+                  },
+                  "samples": 5,
+                  "crossSections": 2
+                },
+                {
+                  "axisFrom": {
+                    "x": -0.2949999999999999,
+                    "y": 0.5109549882328188,
+                    "z": 3.94
+                  },
+                  "axisTo": {
+                    "x": -0.2949999999999999,
+                    "y": 0.5109549882328188,
+                    "z": 4.79
+                  },
+                  "profile": [
+                    {
+                      "radius": 0.045,
+                      "t": 0
+                    },
+                    {
+                      "radius": 0.045,
+                      "t": 1
+                    }
+                  ],
+                  "style": {
+                    "fill": "vexar",
+                    "fillColor": "#25445a"
+                  },
+                  "samples": 5,
+                  "crossSections": 2
+                },
+                {
+                  "axisFrom": {
+                    "x": -0.59,
+                    "y": 7.225416114969384e-17,
+                    "z": 3.94
+                  },
+                  "axisTo": {
+                    "x": -0.59,
+                    "y": 7.225416114969384e-17,
+                    "z": 4.79
+                  },
+                  "profile": [
+                    {
+                      "radius": 0.045,
+                      "t": 0
+                    },
+                    {
+                      "radius": 0.045,
+                      "t": 1
+                    }
+                  ],
+                  "style": {
+                    "fill": "vexar",
+                    "fillColor": "#25445a"
+                  },
+                  "samples": 5,
+                  "crossSections": 2
+                },
+                {
+                  "axisFrom": {
+                    "x": -0.29500000000000026,
+                    "y": -0.5109549882328186,
+                    "z": 3.94
+                  },
+                  "axisTo": {
+                    "x": -0.29500000000000026,
+                    "y": -0.5109549882328186,
+                    "z": 4.79
+                  },
+                  "profile": [
+                    {
+                      "radius": 0.045,
+                      "t": 0
+                    },
+                    {
+                      "radius": 0.045,
+                      "t": 1
+                    }
+                  ],
+                  "style": {
+                    "fill": "vexar",
+                    "fillColor": "#25445a"
+                  },
+                  "samples": 5,
+                  "crossSections": 2
+                },
+                {
+                  "axisFrom": {
+                    "x": 0.29500000000000004,
+                    "y": -0.5109549882328187,
+                    "z": 3.94
+                  },
+                  "axisTo": {
+                    "x": 0.29500000000000004,
+                    "y": -0.5109549882328187,
+                    "z": 4.79
+                  },
+                  "profile": [
+                    {
+                      "radius": 0.045,
+                      "t": 0
+                    },
+                    {
+                      "radius": 0.045,
+                      "t": 1
+                    }
+                  ],
+                  "style": {
+                    "fill": "vexar",
+                    "fillColor": "#25445a"
+                  },
+                  "samples": 5,
+                  "crossSections": 2
+                }
+              ],
+              "camera": {
+                "worldFraming": {
+                  "cameraPosition": [
+                    6,
+                    -11,
+                    6
+                  ],
+                  "lookAt": [
+                    0,
+                    0,
+                    2.7
+                  ],
+                  "horizontalFov": 35
+                }
+              }
+            }
+          },
+          "shot": {
+            "motion": "turntable",
+            "params": {
+              "width": 768,
+              "height": 768,
+              "bg": "#182537"
+            },
+            "frames": 60,
+            "fps": 15,
+            "loop": true
+          },
+          "export": "mp4"
+        }
+      }
+    ]
+  },
+  "files": {
+    "game": {
+      "sk_xy9v1r6eu8-game/README.md": "f9028ca910adab4c887935bef5b8d2ae5ff828988380f8f710c99011e2ada86a",
+      "sk_xy9v1r6eu8-game/assets/figures/glyph_flag-f5e8e7f0.json": "f5e8e7f05a492c024441f77b90056ede583756207194d3ea014a339adfc6aff2",
+      "sk_xy9v1r6eu8-game/assets/figures/glyph_gem-03597b70.json": "03597b70578091054676d3afbc37de2640855f24c5fdf2cd391da332cdf423b5",
+      "sk_xy9v1r6eu8-game/assets/geometry/groups-ab9026c2.json": "ab9026c2fdfb7733e24e6a24e395fd06810b6ed7334cee15b89b7d89fdd2e326",
+      "sk_xy9v1r6eu8-game/game.html": "b21ce2c65b5e2790fae1d593303228c7981f3c161535883008a66fe706d9d081",
+      "sk_xy9v1r6eu8-game/levels/sk_xy9v1r6eu8-level-run-0.html": "813717c3495c73d4ab4ff27f35cb941b5f28876dc3a26ca496701804f8a1ccc4",
+      "sk_xy9v1r6eu8-game/recipe/game.json": "5fadebcc40c93df0fdc518d3ba8f0288d8ceae4c7cc0d58adf570c8d41a0c4c6",
+      "sk_xy9v1r6eu8-game/recipe/sk_xy9v1r6eu8-level-run-0.json": "d21a0a3757c5ec351490f8d8dbf345f413f7b982315e0010338b481eb0798996"
+    },
+    "science": {
+      "study_19ccf607c08d7c02/study.html": "19ccf607c08d7c02f6f02513e5ba185229116e502a7ee4c695815a5e2b341593"
+    },
+    "architecture": {
+      "sk_fdk5humub5/README.md": "3514f3a8dcea5fac35f7e2ca96900ea55a1fe7e5aca5bd7ea0b762a146a3a35a",
+      "sk_fdk5humub5/recipe.json": "78e59d79fa5dc02cb9300739f77f3ed215cae49561878a9d260c8ebe6419102d",
+      "sk_fdk5humub5/world.html": "b2cb66dc4a07700693b44d81d731d6a5581a72b0f56f9fd3bd4d499312e0cf00"
+    },
+    "device": {
+      "sk_453eglghg3/README.md": "8b8e08f54e3286a95cd36f55c7ace7712653fa306818ef8338ae0ef92e123070",
+      "sk_453eglghg3/model.stl": "18a9bfbfd45164c682a0726c2e1379a1defef10d05b535f74a98b0e64d603890",
+      "sk_453eglghg3/recipe.json": "09b2fa2341337e01e3225a93e089cdc79739012d7b40d3ce8a1fdd5ad5a93c95"
+    },
+    "animation": {
+      "mo_cbd3e008597a/index.html": "7c14564633a0178019f26f88cc7844ec84692a0b66381c2837bd86a98e2b9890",
+      "mo_cbd3e008597a/motion.mp4": "d3506eae8f26445a0445fea658f20224c431ec6ad8fa85f26620c1e43fed26c4",
+      "mo_cbd3e008597a/motion.svg": "ec3f7c8f0e68f043fab99bc8dbdf7ef06c53e5732de816d05fb9c38a7c1a344a",
+      "mo_cbd3e008597a/recipe.json": "514ef017274ab8473fa917d5ac9be0416c7cd6b96e024e1b89a83601d69de87f"
+    }
+  },
+  "motion": {
+    "drive": {
+      "part": "pinion",
+      "type": "revolute",
+      "from": 0,
+      "to": 720,
+      "unit": "°",
+      "mode": "loop",
+      "period_s": 8,
+      "speed": {
+        "value": 15,
+        "unit": "rpm",
+        "stated": false
+      }
+    },
+    "samples": 145,
+    "joints": {
+      "pinion": {
+        "type": "revolute",
+        "range": [
+          0,
+          720
+        ],
+        "range_unit": "°",
+        "ratio": {
+          "constant": 1,
+          "unit": "rad per rad of drive"
+        },
+        "peak_speed": {
+          "value": 15,
+          "unit": "rpm"
+        },
+        "efficiency_from_drive": 1
+      },
+      "wheel": {
+        "type": "revolute",
+        "range": [
+          -360,
+          0
+        ],
+        "range_unit": "°",
+        "ratio": {
+          "constant": -0.5,
+          "unit": "rad per rad of drive"
+        },
+        "peak_speed": {
+          "value": 7.5,
+          "unit": "rpm"
+        },
+        "efficiency_from_drive": 0.98
+      }
+    },
+    "assumptions": "Rigid parts, no inertia, no deflection; loads oppose the motion; efficiencies as stated per coupling (gear 0.98, ring 0.97, belt 0.96, rack 0.95, ratio 0.9, pins frictionless; a screw from its lead angle at μ 0.2) unless `efficiency` is given. Strength is not assessed.",
+    "collisions": {
+      "steps": 36,
+      "drive_unit": "°",
+      "pairs": [
+        {
+          "a": "pinion",
+          "b": "wheel",
+          "clear": true,
+          "by": "one render across 36 steps"
+        }
+      ],
+      "renders": 1,
+      "ms": 9753
+    }
+  },
+  "device": {
+    "gears": [
+      {
+        "acrossFlats": 6.0,
+        "centre": [
+          0.0,
+          0.0
+        ],
+        "acrossCorners": 6.0129,
+        "teeth": 18,
+        "tipDiameter": 40.0001,
+        "moduleFromTips": 2.0
+      },
+      {
+        "acrossFlats": 7.9999,
+        "centre": [
+          54.0,
+          0.0
+        ],
+        "acrossCorners": 8.0172,
+        "teeth": 36,
+        "tipDiameter": 76.0001,
+        "moduleFromTips": 2.0
+      }
+    ],
+    "spacing": 54.0,
+    "samples": 1441,
+    "intersections": 0,
+    "control": true
+  },
+  "play": {
+    "trace": [
+      {
+        "n": 80,
+        "pos": [
+          29.37694808857255,
+          13.037623785400818,
+          2.147910643303742
+        ],
+        "distance": 0.4286086108515087
+      },
+      {
+        "n": 145,
+        "pos": [
+          29.116709867182706,
+          34.33197071719744,
+          10.024839282169802
+        ],
+        "distance": 0.3740728631925092
+      },
+      {
+        "n": 115,
+        "pos": [
+          16.86702217663525,
+          44.92596215476566,
+          5.143778035745923
+        ],
+        "distance": 0.3042864345355397
+      },
+      {
+        "n": 174,
+        "pos": [
+          37.01995127961528,
+          56.20139217401171,
+          3.0360076334070283
+        ],
+        "distance": 0.4322687540177605
+      },
+      {
+        "n": 105,
+        "pos": [
+          30.489046440998088,
+          67.83849592484985,
+          2.1932781571737068
+        ],
+        "distance": 0.30546266753815216
+      }
+    ],
+    "receipt": {
+      "contractVersion": 1,
+      "levelRef": "sk_xy9v1r6eu8-level-run-0",
+      "seed": 1,
+      "result": "success",
+      "events": [
+        {
+          "type": "grant",
+          "slice": "bag",
+          "item": "apple",
+          "count": 1
+        },
+        {
+          "type": "grant",
+          "slice": "bag",
+          "item": "apple",
+          "count": 1
+        },
+        {
+          "type": "grant",
+          "slice": "bag",
+          "item": "apple",
+          "count": 1
+        },
+        {
+          "type": "grant",
+          "slice": "bag",
+          "item": "apple",
+          "count": 1
+        }
+      ]
+    },
+    "text": "CLEARED\nrun · path\n+4 apple\nplay again\ntitle",
+    "errors": []
+  },
+  "skip": {
+    "trace": [
+      {
+        "n": 438,
+        "pos": [
+          30.297639313131302,
+          67.703827014918,
+          2.1942297843224345
+        ],
+        "distance": 0.40220318625533924
+      }
+    ],
+    "receipt": {
+      "contractVersion": 1,
+      "levelRef": "sk_xy9v1r6eu8-level-run-0",
+      "seed": 1,
+      "result": "success",
+      "events": []
+    },
+    "text": "CLEARED\nrun · path\nplay again\ntitle",
+    "errors": []
+  },
+  "science": [
+    {
+      "length": 1.0,
+      "measured": 2.153971109853338,
+      "small": 2.007089923154493,
+      "full": 2.1539727317467907,
+      "smallError": 0.0731811689174322,
+      "fullError": 7.529777090731216e-07
+    },
+    {
+      "length": 1.6,
+      "measured": 2.72458575875278,
+      "small": 2.538790250376209,
+      "full": 2.724584058565067,
+      "smallError": 0.07318269335130734,
+      "fullError": 6.240173457960907e-07
+    }
+  ],
+  "video": [
+    {
+      "codec_name": "h264",
+      "width": 640,
+      "height": 1074,
+      "duration": "4.000000",
+      "nb_frames": "60"
+    }
+  ],
+  "uniqueFrames": 60,
+  "room": {
+    "3": {
+      "ref": "sk_fdk5humub5",
+      "bytes": 4755811
+    },
+    "5": {
+      "ref": "sk_fdk5humub5",
+      "bytes": 3018205
+    }
+  },
+  "captures": {
+    "opening": "370b0270ac6e0d1a92f40fa071c9b05e6af07058b4e16ddd302f67bdb0597996",
+    "revision": "8b35c4b6a14a8dbed11186644620d2f0f0a37808b428459fa5f7f20cc5dc634c",
+    "walk": "be1dc15323313eed410de67d4e0c024a23b95233adec36e44e21121ddb50d74c",
+    "turn": "597cfa866bfdb26ba7906434ecc0a7af28ee0da269f55e71d06aa21c34e48333",
+    "play0": "fcbb20f06ea9c9f0feb0748fb7846bc568a1668b9a7e1af4769732423bd3ce98",
+    "play1": "102248c648b10e9df75e565e00f29a1f5338290e7940d25e65af9c32b2da3e41",
+    "play2": "1b3653927b3c4b6e5d6ccf857f5bc9dfe42150de8c37c6f1fea0c248b2b1df80",
+    "skip2": "763e8cd0ab22cec8aa1d2f51b1341925b57326b6e327021f0ec6417d930aed18",
+    "science0": "4d0792ade9cdf01e3340c12809445becf9e216fd44bc777980c8df8bfc0e4e35",
+    "science1": "5f0a3e4b6e48d3b0b15d8c92bb95296988607afa697f0bd6103faadcfebe385d"
+  }
+}
