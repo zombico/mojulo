@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
+<title>The Last Maple · Mojulo</title>
+<style>
+*{box-sizing:border-box;user-select:none;-webkit-user-select:none;touch-action:none}
+:root{--paper:#fff2da;--brass:#edcb8f;--ink:#0d151c;--red:#bf3826}
+body{margin:0;background:#0c1924;color:var(--paper);font:500 15px/1.3 system-ui,sans-serif;overflow:hidden}
+canvas,#shade,#wound,main{position:absolute;inset:0;width:100%;height:100%}
+#shade{background:radial-gradient(ellipse at 50% 48%,transparent 53%,#02081148 94%,#01040a80),linear-gradient(#03101b91,transparent 16%,transparent 68%,#040b17e8);pointer-events:none}
+#wound{box-shadow:inset 0 0 14vmin 2vmin #fa382d;opacity:0;pointer-events:none}
+main{pointer-events:none;text-shadow:0 1px 5px #050916}
+button,select{pointer-events:auto;cursor:pointer;font:inherit;color:inherit;border-radius:0}
+button{background:transparent;border:0}
+button:focus-visible,select:focus-visible{outline:2px solid #fff}
+button:hover{filter:brightness(1.24)}
+button:active{transform:scale(.97)}
+header{position:absolute;top:4.3%;left:5%;right:5%;display:flex;align-items:center;justify-content:space-between}
+.name{display:flex;align-items:center;gap:10px;font:small-caps 600 clamp(15px,1.8vw,25px) Georgia,serif;letter-spacing:.06em}
+.life{width:29%;display:grid;gap:8px}
+.life:last-child{direction:rtl}
+.life small{font:500 clamp(10px,1vw,14px) system-ui;color:#ffe8c5;opacity:.9;letter-spacing:.06em;direction:ltr}
+.track{height:9px;border:1px solid #cfaf748c;padding:1px;background:#070f15bf;transform:skew(-17deg)}
+.track i{display:block;background:linear-gradient(90deg,#419893,#affeeb);height:100%;transition:width .15s}
+.life:last-child i{background:linear-gradient(90deg,#ffbc78,#e14731)}
+.emblem{width:clamp(34px,4.8vw,70px);height:auto;filter:drop-shadow(0 2px 5px #14131a);color:var(--brass)}
+#panel{position:absolute;bottom:10%;left:0;width:100%;text-align:center}
+h1{font:normal clamp(37px,min(6.7vw,9vh),95px)/1 Georgia,'Times New Roman',serif;margin:0 auto 2.2vh;letter-spacing:-.045em;text-shadow:0 2px 20px #080f18,0 2px 4px #0007}
+#eyebrow{display:flex;align-items:center;justify-content:center;gap:1em;color:var(--brass);font-size:clamp(10px,1.35vh,16px);font-weight:650;text-transform:uppercase;letter-spacing:.3em;margin-bottom:1.1vh}
+#eyebrow:before,#eyebrow:after{content:'';height:1px;width:4em;background:linear-gradient(90deg,transparent,#e3b977)}
+#eyebrow:after{transform:rotate(180deg)}
+#begin{background:linear-gradient(100deg,#86211b,#cc4029 54%,#93251d);border:1px solid #d58957;padding:.76em 2.2em;box-shadow:0 4px 20px #0005,inset 0 0 0 3px #7d171f85;font-weight:600;font-size:clamp(13px,1.85vh,18px);letter-spacing:.1em;text-transform:uppercase;text-shadow:0 1px 3px #521714}
+#begin b{font-size:1.1em;margin-left:1em;font-weight:400}
+#choices{display:flex;align-items:center;justify-content:center;gap:1.4vw;margin-top:1.8vh}
+select,#audio{background:#09121c99;border:1px solid #e6cfa755;font-size:clamp(12px,1.55vh,16px);padding:.4em .65em;letter-spacing:.02em}
+option{background:var(--ink)}
+footer{position:absolute;bottom:3.7%;width:100%;display:flex;justify-content:center;align-items:center;gap:clamp(8px,1.6vw,38px);font-size:clamp(10px,min(1.6vh,1.4vw),16px);white-space:nowrap}
+kbd{border:1px solid #ffe6bc70;display:inline-block;min-width:1.7em;text-align:center;padding:.23em .38em;margin-right:.35em;color:#ffe9bd;background:#14202ab5;line-height:1.2;font:inherit;font-size:.87em}
+#toast{position:absolute;top:17%;width:100%;text-align:center;font:small-caps 600 clamp(16px,3vh,38px) Georgia;letter-spacing:.09em;color:#ffe2a6}
+#pause{position:absolute;top:3.6%;left:50%;margin-left:-2.2em;width:4.4em;height:4.8em;font-size:15px}
+#hint{position:absolute;top:12.9%;text-align:center;width:100%;letter-spacing:.09em;font-size:12px;color:var(--brass);pointer-events:auto;cursor:pointer}
+#touch{display:none}
+[hidden]{display:none!important}
+#loading{position:fixed;top:45%;left:15%;right:15%;text-align:center;background:#0c1924;padding:1em;z-index:5}
+@media(pointer:coarse),(max-width:700px){
+ footer{display:none}#choices{gap:4px}select,#audio{font-size:11px;padding:.45em .36em}#touch{display:flex;position:absolute;bottom:5%;left:5%;right:5%;justify-content:space-between;align-items:end}
+ #touch button,#stick{background:#101c28a6;box-shadow:0 1px 8px #09131e55;border:1px solid #fff2de85;border-radius:50%;width:clamp(48px,12vmin,86px);aspect-ratio:1;font-size:12px}
+ #stick{width:clamp(78px,22vmin,180px);pointer-events:auto;position:relative}
+ #stick i{position:absolute;inset:30%;border-radius:50%;background:#ffe8bb90}
+ #touch div:last-child{display:grid;gap:6px;grid-template-columns:1fr 1fr}
+ #touch #cut{background:#a63222c0}
+ #panel{bottom:6%}
+}
+@media(max-width:650px){.life{width:38%}.name{font-size:14px;letter-spacing:0;gap:5px}.life small{font-size:10px}#hint{top:12%}}
+@media(max-height:500px){header{top:3%}#hint{top:17%}#toast{top:23%}#panel{bottom:4%}#begin{padding:.5em 1.5em}.life{gap:3px}#eyebrow{display:none}h1{font-size:32px}footer{display:none}}
+</style>
+<!--vendor-->
+</head>
+<body>
+<canvas id="view" aria-label="Third person sword duel. Drag to orbit."></canvas>
+<div id="shade"></div><div id="wound"></div>
+<main>
+<header>
+<div class="life"><div class="name">Rōnin <small id="health"></small></div><div class="track"><i id="bar"></i></div></div>
+<svg class="emblem" viewBox="0 0 80 80" fill="none" aria-hidden="true"><circle cx="40" cy="40" r="36" stroke="currentColor" stroke-width="1.4"/><circle cx="40" cy="40" r="32" stroke="currentColor" stroke-width=".6"/><path fill="currentColor" d="M41 68L39 51L23 56L25 51L12 39L20 38L19 30L31 37L27 19L35 25L40 9L45 25L53 19L49 37L61 30L60 38L68 39L55 51L57 56L41 51L44 67Z"/></svg>
+<div class="life"><div class="name">Red Guard <small id="enemy"></small></div><div class="track"><i id="foebar"></i></div></div>
+</header>
+<button id="pause" title="Pause" aria-label="Pause duel" hidden></button><div id="hint"></div><div id="toast" role="status"></div>
+<section id="panel">
+<div id="eyebrow">Autumn shrine</div>
+<h1 id="title">The Last Maple</h1>
+<button id="begin"><span id="action">Begin duel</span><b>↵</b></button>
+<div id="choices">
+<select id="encounter" aria-label="Encounter"><option value="0">Close duel · 21 HP</option><option value="1">Original · 20 HP</option></select>
+<select id="pace" aria-label="Game speed"><option value="0.4">Practice · 40%</option><option value="1">Full speed</option></select><button id="audio">Sound on</button>
+</div></section>
+<footer><span><kbd>W A S D</kbd>Move</span><span><kbd>F</kbd>Strike · hold</span><span><kbd>R</kbd>Roll</span><span><kbd>J</kbd>Jump</span><span><kbd>Q</kbd>Lock</span><span><kbd>Drag</kbd>Orbit</span><span><kbd>N</kbd>Restart</span><span><kbd>Esc</kbd>Pause</span></footer>
+<div id="touch" hidden><div id="stick"><i></i></div><div><button data-key="KeyQ">Lock</button><button data-key="KeyJ">Jump</button><button data-key="KeyR">Roll</button><button id="cut" data-key="KeyF">Strike</button></div></div>
+</main><div id="loading">Preparing the courtyard…</div>
+<script>window.addEventListener('error',()=>{let e=document.getElementById('loading');e.hidden=false;e.textContent='Unable to open the courtyard. Use a current browser with WebGL 2 enabled.'})</script>
+<script type="module">/*game*/</script>
+</body></html>

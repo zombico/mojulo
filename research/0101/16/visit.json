@@ -1,0 +1,424 @@
+[
+  {
+    "request": null,
+    "reply": {
+      "view": {
+        "intent": "Make the inherited close duel playable. Retain the original as a comparison. Check both inputs and both endings. Export offline.",
+        "anchor": {
+          "distance": 1.4,
+          "health": 21,
+          "enemyHealth": 6,
+          "dodge": true,
+          "lock": true,
+          "preset": "third-person-sword"
+        },
+        "mutable": [
+          "health"
+        ],
+        "revision": "5ff5404b094bbda5295c05e91465b40d038c4d6473901799662b4b44898a3ba9",
+        "catalog": [
+          {
+            "id": "h1",
+            "recipe": {
+              "preset": "third-person-sword",
+              "distance": 3,
+              "health": 20,
+              "enemyHealth": 6,
+              "dodge": true,
+              "lock": true
+            },
+            "label": "other"
+          },
+          {
+            "id": "h2",
+            "recipe": {
+              "preset": "third-person-sword",
+              "distance": 8,
+              "health": 20,
+              "enemyHealth": 6,
+              "dodge": true,
+              "lock": false
+            },
+            "label": "other"
+          },
+          {
+            "id": "h3",
+            "recipe": {
+              "preset": "third-person-sword",
+              "distance": 1.4,
+              "health": 20,
+              "enemyHealth": 6,
+              "dodge": true,
+              "lock": true
+            },
+            "label": "variant"
+          },
+          {
+            "id": "h4",
+            "recipe": {
+              "preset": "third-person-sword",
+              "distance": 1.4,
+              "health": 20,
+              "enemyHealth": 4,
+              "dodge": true,
+              "lock": true
+            },
+            "label": "other"
+          },
+          {
+            "id": "h5",
+            "recipe": {
+              "preset": "third-person-sword",
+              "distance": 1.4,
+              "health": 20,
+              "enemyHealth": 4,
+              "dodge": false,
+              "lock": true
+            },
+            "label": "other"
+          },
+          {
+            "id": "h6",
+            "recipe": {
+              "preset": "third-person-sword",
+              "distance": 3,
+              "health": 20,
+              "enemyHealth": 6,
+              "dodge": true,
+              "lock": true
+            },
+            "label": "other"
+          },
+          {
+            "id": "saved",
+            "recipe": {
+              "distance": 1.4,
+              "health": 21,
+              "enemyHealth": 6,
+              "dodge": true,
+              "lock": true,
+              "preset": "third-person-sword"
+            },
+            "label": "original"
+          }
+        ],
+        "pins": [
+          {
+            "id": "h3",
+            "summary": [
+              [
+                "...........",
+                "open",
+                10,
+                66
+              ],
+              [
+                "..R........",
+                "open",
+                20,
+                66
+              ],
+              [
+                ".....R.....",
+                "open",
+                10,
+                66
+              ],
+              [
+                "FFFFFFFFFFFFFFFFFFFFFFFF",
+                "win",
+                20,
+                53
+              ],
+              [
+                "........................",
+                "loss",
+                0,
+                75
+              ],
+              [
+                ".....FFFFFFFFFFFFFFFFFFF",
+                "loss",
+                0,
+                75
+              ]
+            ]
+          }
+        ],
+        "recent": [
+          {
+            "id": "saved",
+            "summary": {
+              "source": "t2",
+              "revision": "ab962246584d9c7e27a006d251b1d04e35b2e22f4c65e1f7f9bba473d0913f0a"
+            }
+          }
+        ]
+      },
+      "operations": [
+        "Use {\"run\":\"saved\",\"trials\":[\"...\"]} for the close rehearsal, or h1 for the original. Up to 12 tapes of 1–24 WASDFRJ. keys. Six frames per key.",
+        "{\"read\":\"h3\"} retrieves archived evidence. {\"bake\":\"saved\",\"pace\":0.4} writes an offline page with both encounters. Choose 0.4 or 1.",
+        "{\"check\":\"desktop\"} or {\"check\":\"touch\"} exercises the baked game offline. {\"finish\":true} seals the tested file. Six calls, failures included."
+      ]
+    },
+    "bytes": 2178,
+    "ms": 268,
+    "peakKiB": 39496,
+    "sealed": false
+  },
+  {
+    "request": {
+      "run": "saved",
+      "trials": [
+        "...........",
+        "..R........",
+        ".....R.....",
+        "FFFFFFFFFFFFFFFFFFFFFFFF",
+        "........................",
+        "..R........FFFFFFFFFFFFF"
+      ]
+    },
+    "reply": {
+      "decision": {
+        "key": "gameplay",
+        "family": "sword",
+        "state": "start",
+        "tag": "sword/start",
+        "rss": 39,
+        "available": 8131,
+        "reserve": 256,
+        "budget": 160,
+        "room": 121,
+        "need": 88,
+        "fits": true,
+        "after": 102,
+        "growth": 63,
+        "loaded": [
+          "sword"
+        ]
+      },
+      "recipe": {
+        "distance": 1.4,
+        "health": 21,
+        "enemyHealth": 6,
+        "dodge": true,
+        "lock": true,
+        "preset": "third-person-sword"
+      },
+      "digest": "8a9041f397cd0eaeb2241e8925cf404aa69ac38069212a279e55aef54088b054",
+      "trials": [
+        [
+          "...........",
+          "open",
+          11,
+          66
+        ],
+        [
+          "..R........",
+          "open",
+          21,
+          66
+        ],
+        [
+          ".....R.....",
+          "open",
+          11,
+          66
+        ],
+        [
+          "FFFFFFFFFFFFFFFFFFFFFFFF",
+          "win",
+          21,
+          53
+        ],
+        [
+          "........................",
+          "loss",
+          0,
+          124
+        ],
+        [
+          "..R........FFFFFFFFFFFFF",
+          "open",
+          21,
+          144
+        ]
+      ]
+    },
+    "bytes": 622,
+    "ms": 1219,
+    "peakKiB": 104736,
+    "sealed": false
+  },
+  {
+    "request": {
+      "run": "h1",
+      "trials": [
+        "........................",
+        "WWF..F..F..F..F..F..F..F",
+        "FFFFFFFFFFFFFFFFFFFFFFFF",
+        "..R........"
+      ]
+    },
+    "reply": {
+      "decision": {
+        "key": "gameplay",
+        "family": "sword",
+        "state": "start",
+        "tag": "sword/start",
+        "rss": 39,
+        "available": 8106,
+        "reserve": 256,
+        "budget": 160,
+        "room": 121,
+        "need": 88,
+        "fits": true,
+        "after": 94,
+        "growth": 55,
+        "loaded": [
+          "sword"
+        ]
+      },
+      "recipe": {
+        "distance": 3,
+        "health": 20,
+        "enemyHealth": 6,
+        "dodge": true,
+        "lock": true,
+        "preset": "third-person-sword"
+      },
+      "digest": "c4668c9b78ef2004c6a790cdb62f183c2505a36630861ce507173159d9a949ce",
+      "trials": [
+        [
+          "........................",
+          "loss",
+          0,
+          102
+        ],
+        [
+          "WWF..F..F..F..F..F..F..F",
+          "win",
+          20,
+          65
+        ],
+        [
+          "FFFFFFFFFFFFFFFFFFFFFFFF",
+          "win",
+          20,
+          50
+        ],
+        [
+          "..R........",
+          "open",
+          20,
+          66
+        ]
+      ]
+    },
+    "bytes": 559,
+    "ms": 903,
+    "peakKiB": 96056,
+    "sealed": false
+  },
+  {
+    "request": {
+      "bake": "saved",
+      "pace": 0.4
+    },
+    "reply": {
+      "file": "The-Last-Maple.html",
+      "decision": {
+        "rss": 38,
+        "available": 8093,
+        "reserve": 256,
+        "budget": 160,
+        "room": 122,
+        "need": 112,
+        "fits": true,
+        "after": 77
+      },
+      "artifact": "adfec9e5fc979b16aac6b2535979a392826b15ccfc297037ad5ba2eec498118e",
+      "bytes": 1674295
+    },
+    "bytes": 235,
+    "ms": 731,
+    "peakKiB": 90164,
+    "sealed": false
+  },
+  {
+    "request": {
+      "check": "desktop"
+    },
+    "reply": {
+      "decision": {
+        "rss": 47,
+        "available": 8062,
+        "reserve": 256,
+        "budget": null,
+        "room": 7806,
+        "need": 1536,
+        "fits": true
+      },
+      "verified": {
+        "device": "desktop",
+        "network": 0,
+        "loss": 124,
+        "win": 53,
+        "earlyHP": 21,
+        "lateHP": 11,
+        "originalLoss": 102,
+        "jump": true,
+        "strafe": true,
+        "unlockOrbit": true,
+        "arenaLimit": true,
+        "pauseResume": true,
+        "restart": true
+      },
+      "artifact": "adfec9e5fc979b16aac6b2535979a392826b15ccfc297037ad5ba2eec498118e"
+    },
+    "bytes": 387,
+    "ms": 9891,
+    "peakKiB": 118208,
+    "sealed": false
+  },
+  {
+    "request": {
+      "check": "touch"
+    },
+    "reply": {
+      "decision": {
+        "rss": 47,
+        "available": 7911,
+        "reserve": 256,
+        "budget": null,
+        "room": 7655,
+        "need": 1536,
+        "fits": true
+      },
+      "verified": {
+        "device": "touch",
+        "network": 0,
+        "touchStrike": "4 / 6",
+        "pauseResume": true
+      },
+      "artifact": "adfec9e5fc979b16aac6b2535979a392826b15ccfc297037ad5ba2eec498118e"
+    },
+    "bytes": 265,
+    "ms": 17360,
+    "peakKiB": 119076,
+    "sealed": false
+  },
+  {
+    "request": {
+      "finish": true
+    },
+    "reply": {
+      "file": "The-Last-Maple.html",
+      "artifact": "adfec9e5fc979b16aac6b2535979a392826b15ccfc297037ad5ba2eec498118e"
+    },
+    "bytes": 108,
+    "ms": 215,
+    "peakKiB": 50420,
+    "sealed": true
+  }
+]
