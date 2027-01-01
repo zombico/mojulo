@@ -1,0 +1,31 @@
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+import {resolve} from 'node:path';
+// Inputs from the 06 and 07 handoffs. Use an isolated home and Chromium.
+if(process.argv.length!==5)throw Error('Give the package directory, world.json and return-inputs.json.');
+const [root,save,inputs]=process.argv.slice(2).map(p=>resolve(p));
+const use=p=>import(resolve(root,p));
+process.env.SQLITE_PATH=':memory:';
+process.env.MOJULO_OUTCOMES_DIR=resolve('proof');
+process.env.MOJULO_SEMANTIC_INDEX_DISABLED='1';
+
+process.chdir(root);
+(await use('scripts/mojulo-paths.mjs')).resolveMojuloPaths();
+await (await use('scripts/register-loader.mjs')).registerMojuloLoader();
+const {SketchRepository:repo}=await use('lib/db/repositories/sketches.js');
+const {designGameHandler:design}=await use('lib/mcp/tools/design-game.js');
+const data=file=>JSON.parse(fs.readFileSync(file));
+const world=data(save);
+for(const [ref,manifest] of Object.entries(world)) repo.create({title:ref,ref,manifest});
+const {ref,rehearse:{decision}}=data(inputs).args;
+const camera={pos:[1.9,19.3,6],target:[3.5,25.2,1.98],vfov:52};
+const result=await design({ref,rehearse:{study:'painting',decision,painting:{w:800,h:450,camera,sample:52}}});
+assert.ok(result.ok,JSON.stringify(result));
+console.log(JSON.stringify(result.report.guide),result.path);
+assert.equal(result.report.guide.tick,636);
+assert.equal(result.report.guide.revision,decision.recording.source);
+assert.deepEqual(result.report.guide.feet,[383.101,188.707]);
+assert.deepEqual(result.report.guide.alternative,[387.468,379.347]);
+assert.equal(result.report.guide.differentLanding,true);
+for(const [ref,manifest] of Object.entries(world))assert.deepEqual(repo.getByRef(ref).manifest,manifest);
+console.log('PASS · crossing, original and omitted second press, four unchanged source records');

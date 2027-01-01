@@ -64,6 +64,11 @@ export function discernIntent(brief) {
   const positive = text.replace(/\b(?:do not|don't|never|avoid|without)\b[^.!?;]*/g, '');
   const rehearsalAllowed = !/\b(?:no|without|avoid|never|do not|don't) (?:a |any |the )?(?:rehearsal|simulation|simulate|rehearse|trials?)\b/.test(text);
   const veto = /\b(?:read[- ]only|no changes|no edits|inspect only|report only|do not (?:change|edit|modify) anything|don't (?:change|edit|modify) anything)\b/.test(text);
+  // A new illustration can have a game as its subject. Leave ordinary edits,
+  // pixel sprites and mixed commissions on their existing routes.
+  const painting = /^(?:please |can you |could you )?(?:(?:make|draw|create|compose|paint) (?:me )?(?:a |an |the )?(?:new )?(?:digital |layered |brush |word |game )?(?:painting|illustration|concept art)\b|paint (?:me )?(?:a |an |the |my )?(?:landscape|scene|game replay|picture|game moment)\b)/;
+  if (!veto && painting.test(positive.trim()) && !/\b(?:pixel art|sprite|repaint|instead|or|simulate|then|and (?:build|create|edit|make|save|publish|delete|render))\b/.test(positive))
+    return {path:'scene',mode:'painting',rehearse:rehearsalAllowed};
   // Match the requested document before the character, world or game it describes.
   const publication = /\b(?:lore[ -]?books?|stat[ -]?sheets?|character sheets?|bestiary|bestiaries|grimoires?|monster manuals?|rule[ -]?books?|(?:game|player'?s?|tabletop|field) manuals?|quick[ -]?reference (?:cards?|sheets?))\b/;
   const writing = /^(?:please |can you |could you |i need |i want (?:you to )?)?(?:write|make|draft|create|design|prepare|give|build|print|produce|export)\b/;

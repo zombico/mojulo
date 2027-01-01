@@ -75,7 +75,21 @@ def check():
     print('PASS · choice trace and third-person sword outcomes')
     card = call('pack_diagram', tool='get_sketch_vocab', args={'id': 'word-painter'})
     assert 'doubleDot' in card and 'compileSheet' in card and 'paintPicture' in card
-    print('PASS · words-only painter and Jigsaw card via packed MCP')
+    guide = call('forward_context', intent='Paint a landscape from my game replay.')
+    assert 'scene · painting' in guide and 'design_game' in guide, guide
+    example = json.loads(json.loads(card)['card']['body'].split('```json')[1].split('```')[0])
+    first = json.loads(call('pack_game', tool='design_game', args=example))
+    assert first['ok'] and first['saved'] is False and first['report']['strokes'] > 0
+    assert Path(first['path']).read_bytes().startswith(b'\x89PNG')
+    edit = json.loads(Path(first['files']['recipe.json']).read_text())
+    assert edit == example
+    edit['rehearse']['painting']['layers'][1]['opacity'] = 0
+    second = json.loads(call('pack_game', tool='design_game', args=edit))
+    assert second['report']['parts'][1]['visible'] == 0
+    for file in ('parts.png', 'ground.png', 'painting.png'):
+        same = Path(first['files'][file]).read_bytes() == Path(second['files'][file]).read_bytes()
+        assert same == (file != 'painting.png'), file
+    print('PASS · paint from the card and hide the sail with identical ground and parts')
 
 
 if __name__ == '__main__':

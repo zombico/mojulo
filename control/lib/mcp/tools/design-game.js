@@ -1816,7 +1816,7 @@ export function registerDesignGameTools() {
       properties: {
         ref: { type: 'string' },
         title: { type: 'string' },
-        rehearse: { type:'object', description:'{study,...} alone. See game-decision or get_motion_vocab rehearsal-studio.' },
+        rehearse: { type:'object', description:'{study,...} alone. See game-decision, get_sketch_vocab word-painter or get_motion_vocab rehearsal-studio.' },
         world: { type:'object', description:'Game recipe. Set intake:"none" only if the creator explicitly has no materials.' },
         patch: { type: 'array', items: { type: 'object' }, description: '{op:"set",path:"/field",value:...} creates or replaces.' },
         approve: { anyOf: [{ type: 'string' }, { type: 'array', items: { type: 'string' } }], description: 'Part id(s).' },

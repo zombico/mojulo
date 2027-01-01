@@ -124,6 +124,14 @@ export function guideForIntent({ path, mode, withEffects = false, rehearse = fal
   if (!path) return 'PCB · clarify\nNo single supported outcome is clear. Ask which result matters if unclear (an answer from existing information, a new calculation, a view, or a view based on a new result). No changes. Use path "pcb" for alternatives.';
   const heading = 'PCB · ' + path + ' · ' + mode + '\nGuidance only. Preserve all stated constraints.';
   let tools, guide;
+  if (path === 'scene' && mode === 'painting') {
+    if (!lookup('get_sketch_vocab')) return 'PCB · unavailable\nPainter vocabulary unavailable here. No changes.';
+    const steps=[heading,...ports(['get_sketch_vocab'],lookup),
+      'Read get_sketch_vocab({"id":"word-painter"}). Choose the viewpoint, silhouettes, palette and separate gestures.'];
+    if (rehearse && lookup('design_game')?.schema?.properties?.rehearse)
+      steps.push(...ports(['design_game'],lookup),'Use design_game with rehearse.study "painting" for a PNG, transparent parts and editable recipe. Keep the source game unchanged.');
+    return steps.join('\n');
+  }
   if (path === 'game' && mode === 'guide' && gameplay === 'third-person-sword' &&
       lookup('run_experiment_sweep')?.schema?.properties?.gameplay) {
     const lines = [heading, ...ports(['run_experiment_sweep'], lookup),

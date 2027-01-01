@@ -10,7 +10,8 @@ export const rehearseSchema={
   type:'object',additionalProperties:false,required:['study'],
   description:'Review without saving or building the campaign. Compare operative defaults on a hero, preview coverage of a world or inspect a scene clock.',
   properties:{
-    study:{enum:[...rooms,'temple','cinematography','performance','cutscene','competition','interface','decision','observe']},
+    study:{enum:[...rooms,'temple','cinematography','performance','cutscene','competition','interface','decision','observe','painting']},
+    painting:{type:'object',description:'Brushes, ink, paired dots and movable parts. Read get_sketch_vocab id word-painter.'},
     decision:{type:'object',description:'Built island course. Give route and omit. See get_game_vocab with id game-decision.'},
     interface:{type:'object',description:'A HUD, a menu or both. Read get_play_vocab with id game-interface.'},
     competition:{type:'object',description:'Track plan or a public move sequence. Read get_game_vocab with id battle-city.'},
@@ -47,6 +48,19 @@ export async function rehearse(input,{game,heroRefOf}){
     throw Error('rehearse needs a study on its own with optional ref');
   const {study,actor}=r;
   const base={ok:true,saved:false,study,recipe:input};
+  if (study === 'painting') {
+    if (Object.keys(r).some(k=>!['study','painting','decision'].includes(k))) throw Error('Use painting with optional decision only.');
+    let level;
+    if (ref!==undefined) {
+      const book=game(ref);
+      const key=book.quick?.gaps && Object.keys(book.made??{}).find(k=>k.startsWith('level-'));
+      level=key && SketchRepository.getByRef(book.made[key].ref);
+      if (!level) throw Error('Supply a built island game book or omit ref to paint freely.');
+    }
+    const {paintingEdition}=await import('@/lib/graph/visual-development/edition');
+    return paintingEdition(input,level);
+  }
+  if (r.painting!==undefined) throw Error('Use painting with study painting.');
   if (study === 'observe') {
     if (!ref || Object.keys(r).length!==1) throw Error('Give a game book ref and study observe alone.');
     const book=game(ref);

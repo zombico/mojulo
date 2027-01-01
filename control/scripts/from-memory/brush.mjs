@@ -2,7 +2,7 @@
 // of colour. Shorter hairs break up the ends and the outside skips on the paper.
 import { streamOf } from '../../lib/graph/city/plan/dice.js';
 
-export function canvas(width, height, ground, seed, scale = 1) {
+export function canvas(width, height, ground, seed, scale = 1, deposit) {
   const w = width * scale, h = height * scale;
   const rgb = new Uint8ClampedArray(w*h*3);
   const paper = streamOf(seed,'paper');
@@ -47,6 +47,8 @@ export function canvas(width, height, ground, seed, scale = 1) {
         const y=Math.floor((points[i-1]*(1-f)+points[i+1]*f+offset*dy+cross*dx)*scale);
         if (x<0||x>=w||y<0||y>=h) continue;
         const k=y*w+x, a=load*(.68+.32*tooth[k])*(1-.23*t);
+        // An isolated layer needs the actual bristle coverage, including light paint.
+        if (deposit) { deposit(k,col,a,tint); continue; }
         for (let c=0;c<3;c++) rgb[3*k+c]+=a*(col[c]+tint-rgb[3*k+c]);
       }
     }

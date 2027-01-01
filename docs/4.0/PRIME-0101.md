@@ -12,8 +12,8 @@ Use `4.0-prime-0101` for integration. Keep the recorded [0101 experiments](0101.
 | Integrated | [Beacon Run ×18–23](../../research/0101/23/README.md) and [game studies](../../research/0101/TRANSFER.md) | Inspect a built island course, edit movement and static surfaces, rehearse inputs and compare them after revision. Check the saved build separately from the request. |
 | Integrated | [Fighter and Market Street through B02](https://github.com/zombico/mojulo/commit/86094a0ed0bb1f78ab0f73984471337c9de93eb4) | Rehearse a fighter matchup with different victory rules. The street crowd study uses source adapters and a recorded opening. It has no dedicated MCP command. |
 | Integrated | [Simulation Inquiry](SIMULATION-INQUIRY.md) at [198b946a](https://github.com/zombico/mojulo/commit/198b946a3815a8ccef14f0ce2bc97134922df1bd) | Ask for a report comparison, inspect assumptions and replay a model. The caller supplies the data and verifies its meaning. |
-| Integrated guidance | [Word painter](../../control/lib/graph/sketch-vocab/word-painter.md) from Shrine Lite 07–08 | Retrieve the brush and Jigsaw examples and run them in Node. The artist supplies composition, masks and placement. |
-| Open studies | EARTH, Digital Sand, Shrine composition, flight | Existing modules remain available. Establish how a fresh author can reach them in the installed package and what they change in a saved world. |
+| Integrated | [Visual development · Shrine Lite 01–08](../../research/0101/visual-development/README.md) | Paint from a recipe, revise separate parts and project a saved crossing at a chosen tick. The artist supplies the gestures. |
+| Open studies | EARTH, Digital Sand, flight | Existing modules remain available. Establish how a fresh author can reach them in the installed package and what they change in a saved world. |
 
 The first parent follows Prime. The other parents retain the published game and inquiry histories. The [×22B transfer](../../research/0101/22b/README.md) originally used local commits. The corresponding public Fighter 02 and B02 revisions in the transfer tally have matching source trees.
 
@@ -22,7 +22,7 @@ The first parent follows Prime. The other parents retain the published game and 
 | Intent | First action | Check |
 | --- | --- | --- |
 | Understand or edit a built island course | `design_game` with the book ref and `readout:"changed"`. Follow `workingEdits.map` or `workingEdits.practice`. | Read the live level and replay the same controls with one press omitted. Export with the game ref. |
-| Draw the decision | `forward_context({"path":"scene"})`, then `get_sketch_vocab({"id":"word-painter"})` | Keep the level revision, time, viewpoint, actor and landing. Verify placement and legibility separately. |
+| Draw the decision | `forward_context({"path":"scene"})`, then `get_sketch_vocab({"id":"word-painter"})` and `design_game` with `rehearse.study="painting"` | Keep the level revision, time, viewpoint, actor and landing. Verify placement and legibility separately. |
 | Compare outcomes | `forward_context({"path":"simulation"})`, then `run_experiment_sweep({"inquiry":{}})` for a report or pass a model alone | Keep units, inputs and assumptions. Replay the original case before changing a rule. |
 | Change the encounter | `get_game_vocab` with `game-decision` or `fighter-exchange` | Preserve the opening, opponent response, old inputs and cost of a miss. Compare a new tactic separately. |
 
@@ -30,7 +30,7 @@ The first parent follows Prime. The other parents retain the published game and 
 
 - Near a floor and standing on that floor are different observations. In ×23, the warning fired above the surface. Support remained in place. Moving leaves caused no measured sideways glide.
 - A book rebuild can discard hand edits. Keeping a hand-edited level can instead leave a requested speed unapplied. Preserve the previous edition, inspect both values and compare the resulting game before accepting a rebuild.
-- A painting can preserve landmarks and still imply the wrong timing. The painter card supplies instruments. Getting a verified game trajectory into the painting without an operator handoff remains an open test.
+- A painting can preserve landmarks and still imply the wrong timing. The replay supplies screen coordinates for a chosen moment. The artist still decides how to depict timing, scale and occlusion.
 
 ## How work joins Prime
 
@@ -64,4 +64,4 @@ python3 research/0101/prime/check.py
 node research/0101/15/check.mjs
 ```
 
-Pass the extracted package directory as the optional argument to [check.py](../../research/0101/prime/check.py) to exercise that copy with its dependencies. The check starts a disposable packed MCP session, inspects routing, exercises inquiry and model handoff, replays choices and a sword trial, and retrieves the painter card. For deeper checks see [the street comparison](../../research/0101/brawl-02/README.md) and [the course map](../../research/0101/23/README.md). Browser review and full CI are separate.
+Pass the extracted package directory as the optional argument to [check.py](../../research/0101/prime/check.py) to exercise that copy with its dependencies. The check starts a disposable packed MCP session, inspects routing, exercises inquiry and model handoff, replays choices and a sword trial, and paints and revises the example from the painter card. For deeper checks see [the street comparison](../../research/0101/brawl-02/README.md) and [the course map](../../research/0101/23/README.md). Browser review and full CI are separate.

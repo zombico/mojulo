@@ -20,7 +20,7 @@ export function decisionPlan(manifest, spec) {
         typeof recording.source!=='string' || !/^[0-9a-f]{16}$/.test(recording.source) || !Array.isArray(recording.runs) || recording.runs.length>9000 ||
         JSON.stringify(recording.route)!==JSON.stringify(route) || recording.omit!==omit || recording.secondAt!==secondAt)
       throw Error('Keep the original route, comparison and timing with its recording.');
-    let count=0, pressed=false, launches=0, launched=false;
+    let count=0, pressed=false, launches=0, launched=false, possibleAirPress=false, previous=-1;
     for (const run of recording.runs) {
       if (!Array.isArray(run)||run.length!==5) throw Error('Invalid input run.');
       const [n,f,s,j,h]=run;
@@ -28,12 +28,20 @@ export function decisionPlan(manifest, spec) {
         throw Error('Invalid input values.');
       if (j && (n!==1 || (count>=recording.takeoff && count!==recording.takeoff && count!==recording.fork)))
         throw Error('Unexpected press in recorded crossing.');
-      if (j && count<=recording.takeoff) launches++;
+      // An earlier leg can itself use a second jump (the Shrine Lite return).
+      // Timing alone cannot prove it was airborne. Verify that in playDecision.
+      if (j && count<=recording.takeoff) {
+        if (previous>=0 && count<recording.takeoff && count-previous===secondAt) possibleAirPress=true;
+        previous=count;
+        launches++;
+      }
       if (j && count===recording.takeoff) launched=true;
       if (count===recording.fork && n===1 && j) pressed=true;
       count+=n;
     }
-    if (!pressed || !launched || launches!==route.length-1 || count>9000 || !Number.isInteger(recording.takeoff) || recording.takeoff<30 ||
+    const extra=launches-(route.length-1);
+    if (extra<0 || extra>1 || (extra && (!possibleAirPress || omit!=='secondJump'))) throw Error('Invalid decision frame.');
+    if (!pressed || !launched || count>9000 || !Number.isInteger(recording.takeoff) || recording.takeoff<30 ||
         recording.fork!==recording.takeoff+(omit==='jump'?0:secondAt)) throw Error('Invalid decision frame.');
   } else if (omit==='secondJump' && !(pilot.rule.airJumps>0 || pilot.rule.vayo?.jump)) {
     throw Error('The built pilot lacks a second jump. Choose jump or replay an earlier recording.');
@@ -78,11 +86,18 @@ export function playDecision(plan,bridge,omitPress) {
     return hi<l?hi-.085:h<lo?lo+.085:(Math.max(lo,l)+Math.min(hi,h))/2;
   });
   if (recording) {
-    let from=0;
+    let from=0,lastLaunch=-1,usedAirPress=false;
     for (const [n,forward,strafe,jump,jumpHeld] of recording.runs) {
       if (jump && frame<=takeoff) {
-        if (!landed(floor(from))) return {blocked:'The recorded approach missed floor '+route[from]};
-        from++;
+        if (!p.grounded && frame<takeoff && lastLaunch>=0 && frame-lastLaunch===secondAt &&
+            omit==='secondJump' && !usedAirPress) {
+          usedAirPress=true;
+        } else {
+          if (from>=route.length-1 || !landed(floor(from))) return {blocked:'The recorded approach missed a required floor.'};
+          if ((frame===takeoff)!==(from===route.length-2)) return {blocked:'The recorded approach lost its takeoff.'};
+          lastLaunch=frame;
+          from++;
+        }
       }
       for (let i=0;i<n;i++) tick({forward,strafe,jump,jumpHeld});
     }

@@ -2,11 +2,49 @@
 { "id":"word-painter", "name":"Word painter · brushes and Rendrant dots", "summary":"painter brushes Rendrant dots · paint a game landscape from words with paintPicture, rBrush doubleDot stamps and measured light", "when":"Paint an illustration, concept art or a game world from a text-only model. Keep the route, lighting and hierarchy legible without seeing a render.", "tier":"recipe" }
 ---
 
+## Paint through the CLI or MCP
+
+Use design_game with the following JSON. In packed MCP use pack_game with tool "design_game" and the JSON as args. This works without a game, image service, code access or an existing save. The caller chooses the shapes, light and gestures.
+
+```json
+{
+  "rehearse": {
+    "study": "painting",
+    "painting": {
+      "w": 480, "h": 270, "seed": 7, "paper": "#ffd696", "finish": 0.24,
+      "layers": [
+        {"id":"ridge","marks":[
+          {"tool":"fill","color":"#484069","points":[[0,183],[126,117],[260,212],[456,134],[480,145],[480,270],[0,270]]},
+          {"tool":"brush","color":"#34365b","width":54,"points":[[0,218],[134,171],[320,262],[480,190]]}
+        ]},
+        {"id":"sail","marks":[
+          {"tool":"fill","color":"#f75e38","points":[[274,54],[278,176],[182,162]]},
+          {"tool":"ink","color":"#36233d","width":5,"points":[[277,47],[281,185]]}
+        ]},
+        {"id":"trail","marks":[
+          {"tool":"dots","color":"#fff4be","width":4,"spacing":9,"points":[[183,187],[236,207],[345,205]]}
+        ]}
+      ]
+    }
+  }
+}
+```
+
+Read path for the PNG, files for the transparent sheet, base, placement and recipe. Reuse the returned recipe. Parts composite in list order. Move the sail with offset [24,-8], hide with opacity 0 or reorder the layers. Check visible and covered in report.parts for pixels at half coverage before the optional finish. An absent part can be hidden behind another. Sheet crops and at are in pixels. Keep the original sheet, report and ground together. The finish is a separate Painter pass over the assembled picture.
+
+Choose 48–1280 pixels on each side, at most 1,048,576 pixels. Use up to 16 unique layer IDs starting with a letter. Each layer accepts up to 256 marks. Give #rrggbb, [x,y] pairs from the top left and optional opacity 0–1. Fill closes a polygon. A brush uses width and tip 0–1. Dots use width as diameter (up to 48) and spacing of at least 2. Ink shares the layer's finite capacity. Set dip from 0 to 1 on a later ink mark to recharge before drawing. Finish 0 keeps the flat composite. A small, off-centre warm subject can request lighting advice with accent {"x":0.8,"span":0.05,"blocked":[]} in normalized screen units. The advice never moves the subject.
+
+## Paint from a saved crossing
+
+Use the book ref with design_game and readout "changed". Start with workingEdits.painting. Its camera uses world pos, target and vertical field of view in degrees, with Z up. Read report.guide for projected floor polygons, the feet and goal. Red locates the pilot, gold the exit. Change the camera if the subject is outside the picture. The map omits occlusion and does not certify depth or appearance.
+
+To freeze an actual move, copy the decision from a successful rehearsal into rehearse.decision alongside painting. Set painting.sample to a zero-based tick after the takeoff press. The two replays require the browser runtime. A blocked approach returns no invented pose. Keep the returned recording and compare the original and omitted press. Use the coordinates to paint a free edition without ref if you want a different background. A painting never changes the save.
+
 ## Paint a choice
 
 Write down who must be clear against what, the intended direction of travel and which area must stay empty. For a game, read design_game with the book ref and readout "changed". Use the returned practice to rehearse the crossing before painting it. Keep the camera and the time of the choice fixed. Project the feet, landing lip and destination from the same world coordinates. Separate world facts from colour and gesture.
 
-## Try the instruments
+## Try the instruments directly in Node
 
 This is local Node code. From the Mojulo package root, pass the block to node --input-type=module on stdin. No assets, API key or image service. Paint one dark vertical gesture against warm air. Check that it is darker. Expand a separate curved or straight trail into paired dots linked to one gesture. The example counts dots before depositing them.
 
