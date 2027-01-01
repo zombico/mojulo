@@ -24,6 +24,7 @@ export const FORM_AND_CURRENT = [
 ];
 
 export const FIXTURE = [
+  ["pick up Iva’s harbour save and see if she can get into the tower yet", "prime_world"],
   ['can you sketch our deployment pipeline as boxes and arrows', 'create_sketch'],
   ['bar chart of last month signups by week', 'create_sketch'],
   // a landscape is a scene: the geocube's land, walkable (card scene), not the old painted landscape

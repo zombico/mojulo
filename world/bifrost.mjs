@@ -1,8 +1,9 @@
+import {collection} from './participation.mjs'
 import {propagateLight} from './light.mjs'
 import {embodiment} from './stand.mjs'
 import {knowledge,facts} from './sati.mjs'
 import {moment,signals,transitions} from './time.mjs'
-import { indra } from './indra.mjs'
+import { indra,retarget } from './indra.mjs'
 
 // One disposable projection per open session. The active store supplies the facts.
 export function bifrost() {
@@ -16,9 +17,22 @@ export function bifrost() {
     const time=d.time?moment(s):null
     const next = new Set(time?[...skills,...signals(time)]:skills)
     if(s.physical?.last)next.add('rang:'+s.physical.last.who)
+    const bag=collection(s)
+    if(bag?.unlocked)next.add('Quota')
     const memory=d.inquiries?knowledge(s,time):null
     if(memory)for(const fact of facts(memory))next.add(fact)
-    const cold = !index || revision !== s.revision
+    let cold = !index || revision !== s.revision
+    let rewired=[]
+    if(index&&cold){
+      const delta=retarget(index,d)
+      if(delta!==null){
+        rewired=delta
+        revision=s.revision
+        cold=false
+        trace.rewired=delta
+        trace.reusedGateIndex=true
+      }
+    }
     if (cold) {
       index = indra(d)
       revision = s.revision
@@ -50,13 +64,14 @@ export function bifrost() {
       }
     }
     const {checks,...place} = index.places.get(s.at)
-    if (cold || previousAt!==s.at || checks.some(key=>changed.has(key))) {
+    if (cold || rewired.includes(s.at) || previousAt!==s.at || checks.some(key=>changed.has(key))) {
       local = Object.fromEntries(checks.map(key=>[key,missing.get(key)]))
       previousAt = s.at
       trace.localRefreshes++
     }
     trace.total = index.gates.size
     if(s.physical)place.embodiment=embodiment(s,skills,time)
+    if(bag)place.collection=bag
     if(memory)place.knowledge=memory
     if(!time){lastTime=null;return {...place,skills,requirements:local}}
     if(!cold&&lastTime)trace.events=transitions(lastTime,time)

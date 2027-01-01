@@ -1,0 +1,1017 @@
+{
+  "motion": "sha256:0f0ec597aa2b39ef3278debda6748579e4579d78c99307389898a8a472ff8367",
+  "fixed": {
+    "first": 195,
+    "warm": 0,
+    "cold": 618,
+    "exactOnly": 244
+  },
+  "visits": [
+    {
+      "n": 1,
+      "job": 0,
+      "port": "CLI",
+      "after": "sha256:92768e8abd3af37169450f56c5217c56215e99113b4d986eb4465c02760510ec",
+      "checks": {
+        "history": true,
+        "who": true,
+        "at": true,
+        "position": true,
+        "tick": true,
+        "gas": true,
+        "picked": true,
+        "otherSources": true,
+        "source": true,
+        "definition": true,
+        "state": true,
+        "revision": true,
+        "consequence": true
+      },
+      "seen": true,
+      "commit": true,
+      "proof": true,
+      "probes": 36,
+      "full": 58,
+      "screens": [
+        "a0f75acf21cacdd66a9587339cc8f7ea6b40a8f7df1c67265ce4d2e33c37ca7b"
+      ],
+      "route": [
+        "list",
+        "previewRefresh",
+        "inspect",
+        "update_sketch",
+        "previewRefresh",
+        "refresh"
+      ],
+      "seconds": [
+        10.757,
+        10.515,
+        8.034,
+        62.732,
+        7.831,
+        9.946
+      ],
+      "exits": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "clipped": [
+        3,
+        6
+      ],
+      "previews": [
+        [
+          "cold",
+          29,
+          29
+        ],
+        [
+          "selective",
+          7,
+          29
+        ]
+      ],
+      "trace": {
+        "compile": 36,
+        "derive": 2,
+        "inherit": 38,
+        "skandha": 2,
+        "indexLight": 7,
+        "propagateLight": 2,
+        "remember": 2,
+        "planRefresh": 3,
+        "measure": 3686,
+        "read": 138,
+        "graph": 2,
+        "scalar": 162,
+        "retarget": 1,
+        "update": 6
+      }
+    },
+    {
+      "n": 2,
+      "job": 0,
+      "port": "MCP",
+      "after": "sha256:92768e8abd3af37169450f56c5217c56215e99113b4d986eb4465c02760510ec",
+      "checks": {
+        "history": true,
+        "who": true,
+        "at": true,
+        "position": true,
+        "tick": true,
+        "gas": true,
+        "picked": true,
+        "otherSources": true,
+        "source": true,
+        "definition": true,
+        "state": true,
+        "revision": true,
+        "consequence": true
+      },
+      "seen": true,
+      "commit": true,
+      "proof": true,
+      "probes": 0,
+      "full": 58,
+      "screens": [
+        "a0f75acf21cacdd66a9587339cc8f7ea6b40a8f7df1c67265ce4d2e33c37ca7b"
+      ],
+      "route": [
+        "list",
+        "inspect",
+        "previewRefresh",
+        "update_sketch",
+        "previewRefresh",
+        "refresh"
+      ],
+      "seconds": [
+        7.613,
+        9.354,
+        6.866,
+        66.932,
+        21.841,
+        15.05
+      ],
+      "exits": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "clipped": [
+        2,
+        6
+      ],
+      "previews": [
+        [
+          "exact",
+          0,
+          29
+        ],
+        [
+          "exact",
+          0,
+          29
+        ]
+      ],
+      "trace": {
+        "compile": 0,
+        "derive": 0,
+        "inherit": 2,
+        "skandha": 2,
+        "indexLight": 5,
+        "propagateLight": 1,
+        "remember": 2,
+        "planRefresh": 3,
+        "measure": 194,
+        "read": 0,
+        "graph": 0,
+        "scalar": 0,
+        "retarget": 1,
+        "update": 6
+      }
+    },
+    {
+      "n": 3,
+      "job": 1,
+      "port": "CLI",
+      "after": "sha256:ed26991032164040bd9bf64c70e8beda0143aa7911800b5c8dc3c25f7f263d7e",
+      "checks": {
+        "history": true,
+        "who": true,
+        "at": true,
+        "position": true,
+        "tick": true,
+        "gas": true,
+        "picked": true,
+        "otherSources": true,
+        "source": true,
+        "definition": true,
+        "state": true,
+        "revision": true,
+        "consequence": true
+      },
+      "seen": true,
+      "commit": true,
+      "proof": true,
+      "probes": 0,
+      "full": 72,
+      "screens": [],
+      "route": [
+        "forward_context bind",
+        "list",
+        "previewRefresh",
+        "update_sketch",
+        "previewRefresh",
+        "refresh"
+      ],
+      "seconds": [
+        10.377,
+        10.197,
+        8.074,
+        7.368,
+        10.255,
+        10.111
+      ],
+      "exits": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "clipped": [
+        6
+      ],
+      "previews": [
+        [
+          "exact",
+          0,
+          36
+        ],
+        [
+          "exact",
+          0,
+          36
+        ]
+      ],
+      "trace": {
+        "compile": 0,
+        "derive": 0,
+        "inherit": 2,
+        "skandha": 2,
+        "indexLight": 4,
+        "propagateLight": 1,
+        "remember": 2,
+        "planRefresh": 3,
+        "measure": 6,
+        "read": 0,
+        "graph": 0,
+        "scalar": 0,
+        "retarget": 1,
+        "update": 5
+      }
+    },
+    {
+      "n": 4,
+      "job": 1,
+      "port": "MCP",
+      "after": "sha256:ed26991032164040bd9bf64c70e8beda0143aa7911800b5c8dc3c25f7f263d7e",
+      "checks": {
+        "history": true,
+        "who": true,
+        "at": true,
+        "position": true,
+        "tick": true,
+        "gas": true,
+        "picked": true,
+        "otherSources": true,
+        "source": true,
+        "definition": true,
+        "state": true,
+        "revision": true,
+        "consequence": true
+      },
+      "seen": true,
+      "commit": true,
+      "proof": true,
+      "probes": 72,
+      "full": 72,
+      "screens": [],
+      "route": [
+        "forward_context bind",
+        "previewRefresh",
+        "update_sketch",
+        "inspect",
+        "previewRefresh",
+        "refresh"
+      ],
+      "seconds": [
+        11.25,
+        13.584,
+        9.771,
+        9.385,
+        14.077,
+        12.356
+      ],
+      "exits": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "clipped": [
+        4,
+        6
+      ],
+      "previews": [
+        [
+          "cold",
+          36,
+          36
+        ],
+        [
+          "rebuild",
+          36,
+          36
+        ]
+      ],
+      "trace": {
+        "compile": 72,
+        "derive": 2,
+        "inherit": 74,
+        "skandha": 2,
+        "indexLight": 5,
+        "propagateLight": 1,
+        "remember": 2,
+        "planRefresh": 3,
+        "measure": 222,
+        "read": 0,
+        "graph": 2,
+        "scalar": 0,
+        "retarget": 1,
+        "update": 6
+      }
+    },
+    {
+      "n": 5,
+      "job": 2,
+      "port": "CLI",
+      "after": "sha256:5b25a0d48af284221dba78379f47681485fc2df22295cd895501a2ca90b05475",
+      "checks": {
+        "history": true,
+        "who": true,
+        "at": true,
+        "position": true,
+        "tick": true,
+        "gas": true,
+        "picked": true,
+        "otherSources": true,
+        "source": true,
+        "definition": true,
+        "state": true,
+        "revision": true,
+        "consequence": true
+      },
+      "seen": true,
+      "commit": true,
+      "proof": true,
+      "probes": 50,
+      "full": 50,
+      "screens": [],
+      "route": [
+        "list",
+        "inspect",
+        "previewRefresh",
+        "update_sketch",
+        "previewRefresh",
+        "refresh"
+      ],
+      "seconds": [
+        10.65,
+        11.56,
+        9.235,
+        16.743,
+        13.574,
+        11.633
+      ],
+      "exits": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "clipped": [
+        2,
+        6
+      ],
+      "previews": [
+        [
+          "cold",
+          25,
+          25
+        ],
+        [
+          "rebuild",
+          25,
+          25
+        ]
+      ],
+      "trace": {
+        "compile": 50,
+        "derive": 2,
+        "inherit": 52,
+        "skandha": 2,
+        "indexLight": 5,
+        "propagateLight": 1,
+        "remember": 2,
+        "planRefresh": 3,
+        "measure": 8868,
+        "read": 280,
+        "graph": 2,
+        "scalar": 584,
+        "retarget": 1,
+        "update": 6
+      }
+    },
+    {
+      "n": 6,
+      "job": 2,
+      "port": "MCP",
+      "after": "sha256:5b25a0d48af284221dba78379f47681485fc2df22295cd895501a2ca90b05475",
+      "checks": {
+        "history": true,
+        "who": true,
+        "at": true,
+        "position": true,
+        "tick": true,
+        "gas": true,
+        "picked": true,
+        "otherSources": true,
+        "source": true,
+        "definition": true,
+        "state": true,
+        "revision": true,
+        "consequence": true
+      },
+      "seen": true,
+      "commit": true,
+      "proof": true,
+      "probes": 0,
+      "full": 50,
+      "screens": [],
+      "route": [
+        "list",
+        "inspect",
+        "previewRefresh",
+        "update_sketch",
+        "previewRefresh",
+        "refresh"
+      ],
+      "seconds": [
+        10.691,
+        10.691,
+        9.409,
+        13.573,
+        11.121,
+        10.167
+      ],
+      "exits": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "clipped": [
+        2,
+        6
+      ],
+      "previews": [
+        [
+          "exact",
+          0,
+          25
+        ],
+        [
+          "exact",
+          0,
+          25
+        ]
+      ],
+      "trace": {
+        "compile": 0,
+        "derive": 0,
+        "inherit": 2,
+        "skandha": 2,
+        "indexLight": 5,
+        "propagateLight": 1,
+        "remember": 2,
+        "planRefresh": 3,
+        "measure": 462,
+        "read": 0,
+        "graph": 0,
+        "scalar": 0,
+        "retarget": 1,
+        "update": 6
+      }
+    },
+    {
+      "n": 7,
+      "job": 3,
+      "port": "CLI",
+      "after": "sha256:89efbf0e1113b7d758e3f2b3c173aac452751698b62abaab7b7b09fba40b83e1",
+      "checks": {
+        "history": true,
+        "who": true,
+        "at": true,
+        "position": true,
+        "tick": true,
+        "gas": true,
+        "picked": true,
+        "otherSources": true,
+        "source": true,
+        "definition": true,
+        "state": true,
+        "revision": true,
+        "consequence": true
+      },
+      "seen": true,
+      "commit": true,
+      "proof": true,
+      "probes": 0,
+      "full": 71,
+      "screens": [],
+      "route": [
+        "forward_context bind",
+        "list",
+        "previewRefresh",
+        "update_sketch",
+        "previewRefresh",
+        "refresh"
+      ],
+      "seconds": [
+        9.595,
+        14.382,
+        10.025,
+        12.533,
+        11.004,
+        7.907
+      ],
+      "exits": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "clipped": [
+        6
+      ],
+      "previews": [
+        [
+          "exact",
+          0,
+          36
+        ],
+        [
+          "exact",
+          0,
+          35
+        ]
+      ],
+      "trace": {
+        "compile": 0,
+        "derive": 0,
+        "inherit": 2,
+        "skandha": 2,
+        "indexLight": 4,
+        "propagateLight": 1,
+        "remember": 2,
+        "planRefresh": 3,
+        "measure": 6,
+        "read": 0,
+        "graph": 0,
+        "scalar": 0,
+        "retarget": 1,
+        "update": 5
+      }
+    },
+    {
+      "n": 8,
+      "job": 3,
+      "port": "MCP",
+      "after": "sha256:89efbf0e1113b7d758e3f2b3c173aac452751698b62abaab7b7b09fba40b83e1",
+      "checks": {
+        "history": true,
+        "who": true,
+        "at": true,
+        "position": true,
+        "tick": true,
+        "gas": true,
+        "picked": true,
+        "otherSources": true,
+        "source": true,
+        "definition": true,
+        "state": true,
+        "revision": true,
+        "consequence": true
+      },
+      "seen": true,
+      "commit": true,
+      "proof": true,
+      "probes": 35,
+      "full": 71,
+      "screens": [],
+      "route": [
+        "forward_context bind",
+        "previewRefresh",
+        "inspect",
+        "update_sketch",
+        "previewRefresh",
+        "refresh"
+      ],
+      "seconds": [
+        8.046,
+        6.53,
+        10.158,
+        11.301,
+        10.349,
+        11.684
+      ],
+      "exits": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "clipped": [
+        3,
+        6
+      ],
+      "previews": [
+        [
+          "exact",
+          0,
+          36
+        ],
+        [
+          "rebuild",
+          35,
+          35
+        ]
+      ],
+      "trace": {
+        "compile": 35,
+        "derive": 1,
+        "inherit": 37,
+        "skandha": 2,
+        "indexLight": 5,
+        "propagateLight": 1,
+        "remember": 2,
+        "planRefresh": 3,
+        "measure": 111,
+        "read": 0,
+        "graph": 1,
+        "scalar": 0,
+        "retarget": 1,
+        "update": 6
+      }
+    },
+    {
+      "n": 9,
+      "job": 4,
+      "port": "CLI",
+      "after": "sha256:dc26236a0455e7d1f4e6118cba33518604e87077aad6aa4ac1fd4405c3eb52d1",
+      "checks": {
+        "history": true,
+        "who": true,
+        "at": true,
+        "position": true,
+        "tick": true,
+        "gas": true,
+        "picked": true,
+        "otherSources": true,
+        "source": true,
+        "definition": true,
+        "state": true,
+        "revision": true,
+        "consequence": true
+      },
+      "seen": true,
+      "commit": true,
+      "proof": true,
+      "probes": 2,
+      "full": 58,
+      "screens": [
+        "a0f75acf21cacdd66a9587339cc8f7ea6b40a8f7df1c67265ce4d2e33c37ca7b"
+      ],
+      "route": [
+        "list",
+        "inspect",
+        "previewRefresh",
+        "update_sketch",
+        "previewRefresh",
+        "refresh"
+      ],
+      "seconds": [
+        9.822,
+        11.994,
+        12.305,
+        54.38,
+        25.867,
+        20.823
+      ],
+      "exits": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "clipped": [
+        2,
+        6
+      ],
+      "previews": [
+        [
+          "exact",
+          0,
+          29
+        ],
+        [
+          "selective",
+          2,
+          29
+        ]
+      ],
+      "trace": {
+        "compile": 2,
+        "derive": 1,
+        "inherit": 4,
+        "skandha": 2,
+        "indexLight": 6,
+        "propagateLight": 3,
+        "remember": 2,
+        "planRefresh": 3,
+        "measure": 388,
+        "read": 69,
+        "graph": 1,
+        "scalar": 81,
+        "retarget": 1,
+        "update": 6
+      }
+    },
+    {
+      "n": 10,
+      "job": 4,
+      "port": "MCP",
+      "after": "sha256:dc26236a0455e7d1f4e6118cba33518604e87077aad6aa4ac1fd4405c3eb52d1",
+      "checks": {
+        "history": true,
+        "who": true,
+        "at": true,
+        "position": true,
+        "tick": true,
+        "gas": true,
+        "picked": true,
+        "otherSources": true,
+        "source": true,
+        "definition": true,
+        "state": true,
+        "revision": true,
+        "consequence": true
+      },
+      "seen": true,
+      "commit": true,
+      "proof": true,
+      "probes": 0,
+      "full": 58,
+      "screens": [
+        "a0f75acf21cacdd66a9587339cc8f7ea6b40a8f7df1c67265ce4d2e33c37ca7b"
+      ],
+      "route": [
+        "list",
+        "inspect",
+        "previewRefresh",
+        "update_sketch",
+        "previewRefresh",
+        "refresh"
+      ],
+      "seconds": [
+        13.216,
+        10.819,
+        10.754,
+        61.803,
+        10.682,
+        9.649
+      ],
+      "exits": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "clipped": [
+        2,
+        6
+      ],
+      "previews": [
+        [
+          "exact",
+          0,
+          29
+        ],
+        [
+          "exact",
+          0,
+          29
+        ]
+      ],
+      "trace": {
+        "compile": 0,
+        "derive": 0,
+        "inherit": 2,
+        "skandha": 2,
+        "indexLight": 5,
+        "propagateLight": 1,
+        "remember": 2,
+        "planRefresh": 3,
+        "measure": 194,
+        "read": 0,
+        "graph": 0,
+        "scalar": 0,
+        "retarget": 1,
+        "update": 6
+      }
+    },
+    {
+      "n": 13,
+      "job": 6,
+      "port": "CLI",
+      "after": "sha256:fcd2d919d8875c887d2827f13f1236de94afccbb6fb027f6b0823b3fe735ce26",
+      "checks": {
+        "history": true,
+        "who": true,
+        "at": true,
+        "position": true,
+        "tick": true,
+        "gas": true,
+        "picked": true,
+        "otherSources": true,
+        "source": true,
+        "definition": true,
+        "state": true,
+        "revision": true,
+        "consequence": true
+      },
+      "seen": true,
+      "commit": true,
+      "proof": true,
+      "probes": 7,
+      "full": 58,
+      "screens": [
+        "a0f75acf21cacdd66a9587339cc8f7ea6b40a8f7df1c67265ce4d2e33c37ca7b"
+      ],
+      "route": [
+        "list",
+        "inspect",
+        "previewRefresh",
+        "update_sketch",
+        "previewRefresh",
+        "refresh"
+      ],
+      "seconds": [
+        8.307,
+        8.397,
+        10.451,
+        74.588,
+        12.202,
+        12.056
+      ],
+      "exits": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "clipped": [
+        2,
+        6
+      ],
+      "previews": [
+        [
+          "exact",
+          0,
+          29
+        ],
+        [
+          "selective",
+          7,
+          29
+        ]
+      ],
+      "trace": {
+        "compile": 7,
+        "derive": 1,
+        "inherit": 9,
+        "skandha": 2,
+        "indexLight": 6,
+        "propagateLight": 3,
+        "remember": 2,
+        "planRefresh": 3,
+        "measure": 873,
+        "read": 69,
+        "graph": 1,
+        "scalar": 81,
+        "retarget": 1,
+        "update": 6
+      }
+    },
+    {
+      "n": 14,
+      "job": 6,
+      "port": "MCP",
+      "after": "sha256:fcd2d919d8875c887d2827f13f1236de94afccbb6fb027f6b0823b3fe735ce26",
+      "checks": {
+        "history": true,
+        "who": true,
+        "at": true,
+        "position": true,
+        "tick": true,
+        "gas": true,
+        "picked": true,
+        "otherSources": true,
+        "source": true,
+        "definition": true,
+        "state": true,
+        "revision": true,
+        "consequence": true
+      },
+      "seen": true,
+      "commit": true,
+      "proof": true,
+      "probes": 7,
+      "full": 58,
+      "screens": [
+        "a0f75acf21cacdd66a9587339cc8f7ea6b40a8f7df1c67265ce4d2e33c37ca7b"
+      ],
+      "route": [
+        "list",
+        "inspect",
+        "previewRefresh",
+        "update_sketch",
+        "previewRefresh",
+        "refresh"
+      ],
+      "seconds": [
+        8.024,
+        10.427,
+        8.067,
+        80.151,
+        12.265,
+        12.005
+      ],
+      "exits": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "clipped": [
+        2,
+        6
+      ],
+      "previews": [
+        [
+          "exact",
+          0,
+          29
+        ],
+        [
+          "selective",
+          7,
+          29
+        ]
+      ],
+      "trace": {
+        "compile": 7,
+        "derive": 1,
+        "inherit": 9,
+        "skandha": 2,
+        "indexLight": 6,
+        "propagateLight": 3,
+        "remember": 2,
+        "planRefresh": 3,
+        "measure": 873,
+        "read": 69,
+        "graph": 1,
+        "scalar": 81,
+        "retarget": 1,
+        "update": 6
+      }
+    }
+  ]
+}

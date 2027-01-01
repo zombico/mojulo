@@ -1,3 +1,4 @@
+import {residentShape} from './participation.mjs'
 import {replay} from './production.mjs'
 import {moment,validateCounters} from './time.mjs'
 import {harbourParts} from './shrine.mjs'
@@ -134,6 +135,8 @@ function sweep(p,start,end,body){
   return {blocked:null}
 }
 function bodyOf(s){
+  const inherited=residentShape(s.definition)
+  if(inherited)return inherited
   const e=s.definition.embodiment
   const scale=e?.bodies[s.physical?.fits[s.definition.resident]]?.scale??1
   return {radius:.3*scale,height:1.7*scale,...(s.definition.cosmos?.freight?{load:loadKg(s,s.definition.resident)}:{})}

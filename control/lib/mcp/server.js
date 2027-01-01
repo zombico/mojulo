@@ -61,68 +61,38 @@ export const SERVER_NAME = 'mojulo-control-plane';
 // only need the version for a cache salt import lib/server-version.js directly.
 export { getServerVersion };
 
-// Surfaced to the connecting model on `initialize`. Most MCP clients hand this
-// to the agent as a system-prompt-style preamble — it has to fit and stick
-// even on clients that truncate aggressively. It says what mojulo is (a 3D
-// compiler for agents), names what it makes by what people do with it
-// (the PARADIGMS outcomes: Play, Print, Read, Hear, Observe) with an entry
-// tool each, and points at `forward_context` as a cheap routing index. The
-// depth (glossary, full tool index, dashboard map, self-description) lives
-// behind the drawers so the agent pays for it only when a task needs it; the
-// canonical self-description is get_substrate's, and this follows it.
-// Budget ~230–260 words; paid once per session by every connecting agent.
-// Exported for the paradigm-coverage sweep in context.test.js (every PARADIGMS
-// member must be named here — the preamble is the first orientation surface).
-const VISUAL_LOOP = `
+// CLI orient and MCP initialize share the same starting map. Details are
+// paid for on demand through forward_context rather than at every connect.
+import { MACHINE_INTRO, MACHINE_MAP } from '@/lib/mcp/machine-guide';
 
-For visual work, budget two looks. Supply both title and manifest to create_sketch. Use export_model({ref,format:"html",observe:true}) for an offline page with an opening image. Inspect the image against the brief. An absent image leaves the view unverified. Revise the same recipe with update_sketch({ref,patch:[{op:"set",path:"/blocks/0/paint",value:"#995522"}]}) for example on a greybox, then export with observe again and check the change. In packs use pack_diagram for create_sketch and update_sketch, pack_world for export_model.`;
+export const SERVER_INSTRUCTIONS = `${MACHINE_INTRO}
 
-const VISUAL_STARTS = `
+${MACHINE_MAP}
 
-For broad terrain and scenery, start with create_sketch({title:"…",manifest:{kind:"geocube",words:"<the creator's description>"}}). Check brief.read and brief.unread in an observed export before claiming details. Unread words do not place objects. Use get_catalyst({id:"vexar",stage:"start"}) for visual direction. For a real-scale landscape use compose_world with terrain. Export html first. For a GeoCube path, also offer format "webgpu" on the same ref for a capable browser. Check the opening view in each file.
+**Start with the intended change.** Read one route with forward_context({"path":"scene"}) or substitute world, bind, object, character or game. Use path "pcb" for the map of available routes. Each guide names the tools, their packs and what to verify. If the route is clear, start there directly. Use forward_context() for the wider index.
 
-For a realistic adult close-up, get_catalyst({id:"fit-sand-surface",stage:"start"}) gives a create_character hero spec. Add a suitable emote (e.g. "listening") to spec. For a single emote export_model with format "html" and sand:{portrait:"fitted"}. A clothed hero with a built-in plate can also use format "webgpu" for a skin study.
+**Continue work first.** For a resident, journey or saved game, local operators start with prime_world({op:"list"}). Check runtime.available before refs. Inspect plausible saves with {op:"inspect",ref}. Use the current tick and revision for each write. For a design, find its recipe and revise in place. Compare matches, ask if several fit and stop if done. If unsure which kind, check both accessible lists before requesting a file. Create only when needed and authorized.
 
-For an interior where placed lights and textured surfaces matter, start with get_sketch_vocab({id:"stage"}) in pack_diagram. A stage takes rooms, props and lights. A greybox takes painted blocks under one fixed sun.
+**Choose what must be observable.**
+- Scene · placed lamps and textured rooms use get_sketch_vocab({id:"stage"}). Precise painted blocks use "greybox" under a fixed sun. Broad landscapes use "geocube". Check brief.unread. Binding a recipe does not prove a resident can see it.
+- Visual loop · create_sketch with title and manifest → export_model({ref,format:"html",observe:true}) → inspect the image → update_sketch on the same ref → export and check again. If capture fails, report the view as unverified. Keep the editable source. In packs use pack_diagram for sketches and pack_world for export_model.
+- Play · design_game → playable level → export_game. For an existing game book and visual reference use get_catalyst({id:"game-studio",stage:"reference"}). For a character use create_character. For a fitted adult portrait see path "character".
+- Print · mint_solid → check dimensions → export_model as STL or 3MF for true-scale solids.
+- Read · create_sketch for diagrams or create_exhibit for exhibits.
+- Hear · create_beats for scores or create_voice for voices.
+- Observe · forge_motion for a turntable, flythrough or recorded run.
+- Workflows · forge_plan → compile_plan → execute_plan with plan_ref for batches.
 
-For precisely placed objects, landmarks or miniature sets, build the shapes yourself in a greybox with 1–400 boxes. Use create_sketch with a title and manifest {kind:"greybox",walk:true,blocks:[{at:[0,0,-0.2],size:[8,6,0.2],tone:"floor",paint:"#c9aa85"}]}. Each block starts at its base centre in metres, size is width/depth/height. Use wall, prop or edge blocks. Keep the roof open for a cutaway and leave mid-x, min-y + 1 clear for walking. Export html. For a furnished house use mint_building. Composed furniture overrides are keyed by role.`;
+**No ask yet?** Offer a character, game, object, exhibit or home. For a personal game or home, design_game({world:{name}}) or mint_building({start:{}}) starts planning. Ask the returned question and use any supplied plans. A quick game requires matching action, target and victory. Otherwise follow get_catalyst({id:"game-studio",stage:"start"}) to a first playable level. Machine checks inform the creator’s judgment.
 
-export const SERVER_INSTRUCTIONS = `Mojulo is a **3D creative studio for your agent**. Keep the editable recipe or world save with the result so the creator can return to it.
+**Secrets** — never \`cat\` or \`Read\` a \`.env\` under \`$MOJULO_HOME\` or in any directory mojulo generated.`;
 
-**Continue work first.** For a resident, journey or saved game in Prime World, operators start with \`prime_world({op:"list"})\`. Check \`runtime.available\` before interpreting \`refs\`. Inspect plausible saves with \`{op:"inspect",ref}\`. Use the current tick and revision for each action. For a design, find its recipe and revise it in place. Compare plausible matches before acting or declaring success. If several fit, ask which one. Stop when the goal is met. If the kind is unclear, check both accessible lists before asking for a file. Create only when needed and authorized.
-
-What it makes, by what people do with it:
-- **Play**: games, composed by \`design_game\` from worlds, characters (\`create_character\`: heroes, creatures, animals), gear and sound. It plays in the browser or as a desktop app; a team's engine gets its levels and assets.
-- **Print**: solids at true scale, \`mint_solid\` then \`export_model\` (STL or 3MF, mm, z-up); a house is \`mint_building\`.
-- **Read**: diagrams, illustrations, exhibits, covers and publications: \`create_sketch\`, \`create_exhibit\`, \`cook\`.
-- **Hear**: scores, sound effects and voices: \`create_beats\`, \`create_voice\`.
-- **Observe**: any of them watched: turntables, flythroughs, recorded runs: \`forge_motion\`.
-
-**Existing game book + visual reference?** Go straight to get_catalyst({id:"game-studio",stage:"reference"}). Skip the tool index.
-
-**No ask yet?** Offer five starts: make a character, design a game, design an object, make a 3D exhibit, design a home or a room. For a game of their own you are its producer first: \`design_game({ world: { name } })\` builds nothing and answers the one question to ask. Ask for the drawings, plans, documents or model files they have; never guess what one would have told you. Choose a rail and size (pixelizer, quick game or full design loop). Build a requested quick game at once only if its action, target and win condition match. Otherwise start with get_catalyst({id:"game-studio",stage:"start"}), even for one level. A first session takes a game from the idea to its first level (the readout's \`goalposts\`): the machine gate proves it, and the person approves it by playing, since it is the game they want to play. Most games are levels played in turns; an open world is laid differently. For their own home (a room to redo, the plan they moved into, a house to build) you are its producer too: \`mint_building({ start: {} })\` builds nothing and asks the one question; the plan or photo they send is read, never asked for.
-
-**Workflows** orchestrate the rest for batches and variations: a saved plan (forge_plan, compile_plan, then \`execute_plan\` with plan_ref), sweeps, stash → cook, and catalysts that reach the other workers and MCPs on this host.
-
-**Secrets:** never \`cat\` or \`Read\` a \`.env\` under \`$MOJULO_HOME\` or in any directory mojulo generated.
-
-Tool descriptions self-route. When unsure, call \`forward_context()\`, a cheap routing index rather than a briefing. Pull a drawer only when a task needs depth: \`get_tool_index\` (every tool), \`get_register_kit\` (the glossary), \`get_ui_map\` (dashboard pages), \`get_substrate\` (what mojulo is, posture, costs).` + VISUAL_STARTS + VISUAL_LOOP;
-
-// The preamble under the Claude plugin profile. The plugin's skills route there (plugins/mojulo/skills: a start skill
-// names its entry tool and its steps), so this says only what the skills do not: what mojulo is, that the skills route
-// with forward_context behind them, the rules every call keeps, and the secrets rule. The voice registers are not in
-// that build. Paid once per session; kept under a third of SERVER_INSTRUCTIONS (plugin-profile.test.js).
-export const PLUGIN_PROFILE_INSTRUCTIONS = `Mojulo is a **3D creative studio for your agent**. For play progress, operators use \`prime_world({op:"list"})\`. Check runtime availability. Inspect visits for the current tick and revision. Recipes are separate. Compare plausible matches before acting or declaring success. If several fit, ask which one. Stop if done.
-
-Existing game book + visual reference? Start with get_catalyst({id:"game-studio",stage:"reference"}).
-
-For a visual check use export_model({ref,format:"html",observe:true}), inspect the returned frame, edit and check again.
-
-**The plugin's skills route.** A start skill (a character, a game, an object, a 3D exhibit, a home or a room) names its entry tool and its steps. When none covers the ask, call \`forward_context()\`, the routing index, and the tool on its row.
-
-Change a recipe in place (\`update_sketch\`, \`edit_solid\`), never by minting again. Gates advise and stamp: say which ran, and never claim the eyes gate passed; that is the person's.
-
-**Secrets:** never \`cat\` or \`Read\` a \`.env\` under \`$MOJULO_HOME\` or in any directory mojulo generated.`;
+export const PLUGIN_PROFILE_INSTRUCTIONS = `${MACHINE_INTRO}
+Read forward_context({"path":"pcb"}) for the Virtual PCB or choose scene, world, bind, object, character or game. The plugin's skills route matching requests. Without a start skill use \`forward_context()\`.
+For play use prime_world({op:"list"}). Check runtime availability, inspect matches and use current tick and revision. Recipes are separate. Ask if ambiguous. Stop if done. Edit the same ref. Check export_model({ref,format:"html",observe:true}) before and after. Report missing images.
+Existing game book and visual reference? Use get_catalyst({id:"game-studio",stage:"reference"}).
+Report gates, never claim the eyes gate passed.
+Secrets — never \`cat\` or \`Read\` a \`.env\` under \`$MOJULO_HOME\` or in generated directories.`;
 
 /** The initialize preamble for this process: SERVER_INSTRUCTIONS, or its plugin-profile form. */
 export function serverInstructions(env = process.env) {
@@ -134,7 +104,7 @@ export function serverInstructions(env = process.env) {
 // through their pack); this teaches the one new mechanic.
 export const PACKS_INSTRUCTIONS_ADDENDUM = `
 
-**Tool packs are ON for this session.** tools/list carries a small spine plus one tool per PACK (\`pack_*\`) — a result-shaped bundle whose description says what it makes. Match the ask to a pack and call it with NO arguments to open it: you get its orientation plus a menu of members, small ones with their manual inline; read a larger member's manual with \`pack_x({ manual: '<name>' })\` before calling it. Then run members THROUGH the pack: \`pack_audio({ tool: 'create_beats', args: { … } })\`. Any tool named anywhere (the entries above, forward_context rows, drawers, catalysts) is called the same way via its home pack; spine tools are called directly. Packs are additive — open what the session needs, no more.`;
+**Tool packs are ON.** Use listed tools directly. For a packed member, open its pack with no arguments, read pack_x({manual:"name"}) as needed, then call pack_x({tool:"name",args:{…}}). Example · pack_game({tool:"prime_world",args:{op:"list"}}).`;
 
 // Appended for `mojulo orient` — the CLI's stand-in for `initialize`. A shell
 // caller (`npx mojulo call …` in an agent's box) never sends `initialize`, so
@@ -149,7 +119,7 @@ export function cliInstructionsAddendum({ hostIds, cmd = 'mojulo' } = {}) {
   const ids = (hostIds || []).join(' / ');
   return `
 
-**CLI.** Translate MCP calls to shell commands.
+**CLI** · Read one route with \`${cmd} call forward_context --json '{"path":"scene"}'\`. Direct calls also work for packed members.
   \`tool({ a: 1 })\`                          → \`${cmd} call tool --json '{"a":1}'\`   (or \`--a 1\` for a top-level property)
   \`pack_x({ tool: 'name', args: { … } })\`  → \`${cmd} pack_x name --json '{…}'\`
   \`pack_x({ manual: … })\` (any pack-level args) → \`${cmd} pack_x --json '{"manual":["a","b"]}'\`   (or \`--manual a,b\`)

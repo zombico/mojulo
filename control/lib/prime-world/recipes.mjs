@@ -1,10 +1,14 @@
 // Resolve only an explicit operator request, in the caller's workshop scope.
 // No library access during ordinary open, import, rendering or offline play.
-async function lookup(ref){
+export async function lookup(ref){
   const {SketchRepository}=await import('../db/repositories/sketches.js')
   return SketchRepository.getByRef(ref)
 }
 export async function resolveRecipe(input,get=lookup){
+  if(input?.op==='inherit'){
+    const {inherit}=await import('./inherit.mjs')
+    return inherit(input,get)
+  }
   // Resolve the saved hero only on explicit adoption or refresh. A client
   // cannot substitute a name for the one held by create/update_character.
   if(input?.op==='character'&&input.change?.op==='hero'){

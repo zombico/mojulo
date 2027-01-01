@@ -39,7 +39,21 @@ async function run(root,input) {
   if(!info.available)return {error:info.error,runtime:info}
   if(input.op==='list')return {refs:listSaves(root),runtime:info}
   if(process.argv[3]==='--studio')return studio(root,input)
-  return agent(api,root,input)
+  const result=await agent(api,root,input)
+  if(['inspect','edit'].includes(input.op)&&Object.values(result.definition?.recipes??{}).some(p=>p.manifest?.inheritance?.schema==='orientation-05')){
+    // This second read must match the response's clocks. A failed read
+    // must never imply that an already committed edit failed.
+    let motionProof=null
+    try{
+      const cp=await studio(root,{op:'checkpoint',ref:input.ref})
+      if(cp.tick===result.tick&&cp.authorRevision===result.revision&&Array.isArray(cp.motion?.history)){
+        const {digest}=await import('./inherit.mjs')
+        motionProof={steps:cp.motion.history.length,digest:digest(cp.motion)}
+      }
+    }catch{}
+    return {motionProof,...result}
+  }
+  return result
 }
 
 try {

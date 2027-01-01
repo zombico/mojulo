@@ -35,5 +35,28 @@ export function indra(d) {
   // the exposure graph until a new definition or placement replaces it.
   const exposures=new Map(Object.entries(d.environments??{}).filter(([,e])=>e.weather)
     .map(([at])=>[at,{}]))
-  return {gates,readers:indexLight(edges),places,exposures}
+  return {gates,readers:indexLight(edges),places,exposures,key:reusableKey(d)}
+}
+// The gate readers are functions of laws, not of recipe bytes. Restrict the
+// fast path to inherited sets without weather or changing regional services.
+function reusableKey(d){
+  if(d.environments||!Object.values(d.recipes??{}).some(p=>p.manifest?.inheritance?.schema==='orientation-05'))return null
+  const {links,recipes,time,...rest}=d
+  return JSON.stringify([rest,time?.sun?{...time,sun:{...time.sun,every:0}}:time])
+}
+export function retarget(index,d){
+  if(!index?.key||index.key!==reusableKey(d))return null
+  const exits=new Map([...index.places.keys()].map(k=>[k,[]]))
+  for(const [a,b] of d.links){exits.get(a).push(b);exits.get(b).push(a)}
+  const rewired=[]
+  for(const [at,list] of exits){
+    const place=index.places.get(at)
+    if(place.exits.length===list.length&&place.exits.every((k,i)=>k===list[i]))continue
+    place.exits=list
+    // Only entry checks follow edges. All local checks retain their order.
+    place.checks=[...list.map(x=>x+':enter').filter(x=>index.gates.has(x)),
+      ...place.checks.filter(k=>!k.endsWith(':enter'))]
+    rewired.push(at)
+  }
+  return rewired
 }

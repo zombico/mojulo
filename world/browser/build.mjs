@@ -34,7 +34,7 @@ const files=['world/render/stage.mjs','world/browser/stage-view.mjs',...objectFi
   ...['engine','contracts','rill'].map(n=>'research/rendering-24a/kit/'+n+'.mjs'),
   'LICENSE','NOTICE','docs/pcb-04/engine.mjs','control/lib/world/contracts.js',
   'research/cascade/start/settlement.json','research/cascade/violet.mjs','research/pcb-integration-01/site.mjs',
-  'control/lib/graph/level/greybox-scene.js','world/eyes.mjs','world/detailed-harbour.json','world/harbour-recipe.json','world/harbour.json','world/inheritance.json','world/workshop.json','world/market.json','world/commons.json','world/ferry.json','world/wharf.json','world/school.json','world/settlement.json','control/lib/world/catalogue.mjs',...['shrine','agency','spatial','recipes','templates','production','cosmos','attention','stand','humanji','sati','time','bifrost','checkpoint','constitution','earth','indra','pixels','river-rules','scene','sky','turn',
+  'control/lib/graph/level/greybox-scene.js','world/eyes.mjs','world/detailed-harbour.json','world/harbour-recipe.json','world/harbour.json','world/inheritance.json','world/workshop.json','world/market.json','world/commons.json','world/ferry.json','world/wharf.json','world/school.json','world/settlement.json','control/lib/world/catalogue.mjs',...['shrine','agency','spatial','participation','recipes','templates','production','cosmos','attention','stand','humanji','sati','time','bifrost','checkpoint','constitution','earth','indra','pixels','river-rules','scene','sky','turn',
   'browser/portable','browser/runtime','browser/client','browser/bell'].map(file=>'world/'+file+'.mjs')]
 mkdirSync(dest)
 for(const name of files){
