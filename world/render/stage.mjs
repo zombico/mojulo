@@ -44,7 +44,11 @@ export function stageView(state,revision,options,asset,cache){
     [x+Math.sin(yaw)*reach,y+Math.cos(yaw)*reach,z+length*Math.sin(tilt)]}
   const motion=asset.motion
   const visible=motion?.ids.filter(id=>id===world.resident||world.nearby.includes(id))
-  const sample=motion&&{index:world.tick*motion.stride,visible,sha:motion.sha}
+  const performer=world.recipe.performer
+  if(canonical(performer??null)!==canonical(motion?.performer??null))throw Error('Stale stage performer')
+  const enabled=!performer||world.skills.includes(performer.skill)
+  const sample=motion&&{index:enabled?world.tick*motion.stride:0,visible,sha:motion.sha,
+    ...(performer?{performer}:{})}
   if(sample&&sample.sha!==(asset.matter?.sha??asset.sha))throw Error('Stale motion binding')
   const current={format:version,at:world.at,resident:world.resident,tick:world.tick,revision,
     recipe:id,ref:world.recipe.ref,lens,renderer:asset.sha,...(sample?{sample}:{})}

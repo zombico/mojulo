@@ -51,3 +51,11 @@ The CLI accepts the same tick, revision and change in `mojulo-world --studio har
 - A successful inter-region `walk` records one simulated crossing from the shared movement solver. The solver compares a performed pair of steps with rest. The record revision, practice and destination commit together. A blocked walk, forecast, inspection or camera move adds nothing.
 - The runtime reserves enough history for the remaining turn budget when it accepts a character. Invalid imports and stale edits leave the previous save intact. The resident role continues to determine lessons, laws and abilities.
 - Test with `node world/character.test.mjs`, `node world/studio.test.mjs`, `node world/agents.test.mjs` and `node packages/world-runtime/cli.test.mjs`. The first test runs a real exported module graph offline and compares the returned save with native play.
+
+## A saved body in a stage
+
+[1231 study 17](../research/1231/17/README.md) adds an experimental Node authoring path for one layered performer in one room. It requires a prepared actor and its motion. The existing Hero link carries a reference and name. Use the study compiler to carry geometry and acting data for the tested source.
+
+Assign `performerPin(actor, skill)` to the stage recipe's `performer` before creating the world. The actor must occupy the resident role in that region. Choose a capability declared by the world. The preset character and the stage performer are mutually exclusive. Pass the same actor in `stageMotion` at export. The HTML includes the resources for offline play and saving. A native checkpoint stores references and requires the matching motion again to export.
+
+Without the skill, the performer holds pose zero. With it, the world tick chooses the pose, including after travel and reopening. Learning later in the day joins the drill in progress. The actor appears in the bound room. This path has no combat simulation or portable wardrobe editor.

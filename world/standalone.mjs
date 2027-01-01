@@ -34,6 +34,8 @@ function build(directory,{stageMoves=[],stageMatter,stageMotion,goldenDefaults:s
   const data=checkpoint(directory)
   const bundle=template(!!data.bell)
   const stages=prepareStages(data.definition,stageMoves,share,policy)
+  for(const [region,pin] of Object.entries(data.definition.recipes??{}))
+    if(pin.performer&&stageMotion?.region!==region)throw Error('Reattach the saved stage performer before export')
   if(stageMotion)addMotion(stages,data.definition,stageMotion,policy)
   if(stages)bundle.stages=stages
   return {player:standalone(bundle,data),data,licenses:bundle.notices}

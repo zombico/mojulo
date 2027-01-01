@@ -1,0 +1,194 @@
+[
+  {
+    "x": 424,
+    "y": 192,
+    "material": "face",
+    "rgba": [
+      179,
+      159,
+      129,
+      255
+    ],
+    "group": "actor:Iva",
+    "face": 15880,
+    "point": [
+      3.103758728727185,
+      2.8744106706333032,
+      1.45398141945876
+    ],
+    "cca": {
+      "region": "Quay",
+      "cell": [
+        76,
+        17,
+        84
+      ],
+      "address": 690380,
+      "group": "actor:Iva",
+      "material": "face",
+      "triangle": 15880,
+      "candidates": [
+        0,
+        1
+      ],
+      "performer": {
+        "role": "Iva",
+        "ref": "sk_qrzhmrca30",
+        "source": "sha256:a04ecef0d963452ffa631a86e0fb9929c78821b97cb56357073a35088e258f46",
+        "skill": "signals",
+        "resource": "sha256:d785e52aba07732db9cd80bc727d3b5d0c1eb7dccb68d2f2d823d25dfdb49d65",
+        "part": "face",
+        "sample": 0
+      }
+    },
+    "owner": {
+      "key": [
+        "Quay",
+        "sk_qrzhmrca30",
+        "face"
+      ],
+      "revision": "sha256:a04ecef0d963452ffa631a86e0fb9929c78821b97cb56357073a35088e258f46",
+      "turn": 0,
+      "resource": "sha256:d785e52aba07732db9cd80bc727d3b5d0c1eb7dccb68d2f2d823d25dfdb49d65",
+      "mode": "initiate",
+      "jobs": [
+        "pin",
+        "camera",
+        "clock",
+        "geometry",
+        "illumination",
+        "image",
+        "pose",
+        "surfaces"
+      ]
+    }
+  },
+  {
+    "x": 415,
+    "y": 442,
+    "material": "body",
+    "rgba": [
+      18,
+      58,
+      133,
+      255
+    ],
+    "group": "actor:Iva",
+    "face": 76389,
+    "point": [
+      3.056213877114759,
+      2.6248666625959785,
+      0.547245910576119
+    ],
+    "cca": {
+      "region": "Quay",
+      "cell": [
+        76,
+        14,
+        85
+      ],
+      "address": 698188,
+      "group": "actor:Iva",
+      "material": "body",
+      "triangle": 76389,
+      "candidates": [
+        0,
+        1
+      ],
+      "performer": {
+        "role": "Iva",
+        "ref": "sk_qrzhmrca30",
+        "source": "sha256:a04ecef0d963452ffa631a86e0fb9929c78821b97cb56357073a35088e258f46",
+        "skill": "signals",
+        "resource": "sha256:d785e52aba07732db9cd80bc727d3b5d0c1eb7dccb68d2f2d823d25dfdb49d65",
+        "part": "body",
+        "sample": 0
+      }
+    },
+    "owner": {
+      "key": [
+        "Quay",
+        "sk_qrzhmrca30",
+        "body"
+      ],
+      "revision": "sha256:a04ecef0d963452ffa631a86e0fb9929c78821b97cb56357073a35088e258f46",
+      "turn": 0,
+      "resource": "sha256:d785e52aba07732db9cd80bc727d3b5d0c1eb7dccb68d2f2d823d25dfdb49d65",
+      "mode": "initiate",
+      "jobs": [
+        "pin",
+        "camera",
+        "clock",
+        "geometry",
+        "illumination",
+        "image",
+        "pose",
+        "surfaces"
+      ]
+    }
+  },
+  {
+    "x": 547,
+    "y": 244,
+    "material": "sword",
+    "rgba": [
+      124,
+      130,
+      140,
+      255
+    ],
+    "group": "actor:Iva",
+    "face": 8437,
+    "point": [
+      3.405378900283161,
+      2.171912797020207,
+      1.263769837504744
+    ],
+    "cca": {
+      "region": "Quay",
+      "cell": [
+        77,
+        17,
+        87
+      ],
+      "address": 714957,
+      "group": "actor:Iva",
+      "material": "sword",
+      "triangle": 8437,
+      "candidates": [
+        0,
+        1
+      ],
+      "performer": {
+        "role": "Iva",
+        "ref": "sk_qrzhmrca30",
+        "source": "sha256:a04ecef0d963452ffa631a86e0fb9929c78821b97cb56357073a35088e258f46",
+        "skill": "signals",
+        "resource": "sha256:d785e52aba07732db9cd80bc727d3b5d0c1eb7dccb68d2f2d823d25dfdb49d65",
+        "part": "sword",
+        "sample": 0
+      }
+    },
+    "owner": {
+      "key": [
+        "Quay",
+        "sk_qrzhmrca30",
+        "sword"
+      ],
+      "revision": "sha256:a04ecef0d963452ffa631a86e0fb9929c78821b97cb56357073a35088e258f46",
+      "turn": 0,
+      "resource": "sha256:d785e52aba07732db9cd80bc727d3b5d0c1eb7dccb68d2f2d823d25dfdb49d65",
+      "mode": "initiate",
+      "jobs": [
+        "pin",
+        "camera",
+        "clock",
+        "geometry",
+        "illumination",
+        "image",
+        "pose",
+        "surfaces"
+      ]
+    }
+  }
+]

@@ -1,5 +1,6 @@
 // Runs inside the stage. Mesh, material, index and vertex buffers live as
 // long as the room. Only the active body streams move on a clock edge.
+import {layeredPlayer} from './layered.mjs'
 import {geometry,pose} from './mesh.mjs'
 import {skin,ornaments} from './wardrobe.mjs'
 import {mesh} from './trim.mjs'
@@ -39,6 +40,11 @@ export function mount(THREE,scene,actors,gate){
         }
         vec3 fill=vec3(.9,.78,.69)*max(0.,dot(N,normalize(vec3(1.,-.4,.6))));
         gl_FragColor=vec4(pow(tint,vec3(2.))*(sky+key+fill)+.14*rim,1.);
+        #ifdef STAGE_METAL
+          float spec=pow(max(dot(N,normalize(normalize(L)+V)),0.),28.);
+          vec3 env=mix(vec3(.10,.13,.19),vec3(.75,.83,.94),smoothstep(-.5,.8,reflect(-V,N).z));
+          gl_FragColor.rgb+=.44*env+.85*spec*lampTint+.1*rim;
+        #endif
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }`
@@ -69,6 +75,7 @@ export function mount(THREE,scene,actors,gate){
     }
   }
   const cast=actors.map(({id,body,frames})=>{
+    if(body.kind==='layered')return layeredPlayer(THREE,scene,material,{id,body,frames})
     const form=geometry(body,0),group=new THREE.Group()
     scene.add(group)
     const main=surface(group,id,'body',form.indices),dress=surface(group,id,'trim')

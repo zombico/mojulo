@@ -98,6 +98,7 @@ function view(s,bridge,river,local){
     }
   }
   if(pin)context.recipe={ref:pin.ref,kind:pin.kind,digest:pin.digest}
+  if(pin?.performer)context.recipe.performer=structuredClone(pin.performer)
   if(pin?.kind==='stage'&&Array.isArray(pin.manifest.props)&&pin.manifest.props.length)
     context.recipe.props=pin.manifest.props.map(({id,kind,room,finish='kit'})=>({id,kind,room,finish}))
   if(context.kind==='place'){

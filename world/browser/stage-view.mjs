@@ -171,7 +171,7 @@ export function stageScreen(canvas){
             const result=data.stage.motion
             root.dataset.motion=JSON.stringify(result)
             readout.textContent=region+' · Turn '+record.tick+' · '+result.actors.map(a=>
-              a.id+' · '+['L','R'].filter(s=>a.feet[s].down).join('+')+' support').join('　')
+              a.id+(a.action?' · '+a.action+' · '+a.ref:'')+' · '+['L','R'].filter(s=>a.feet[s].down).join('+')+' support').join('　')
             if(result.samples>1)readout.textContent+=' · '+result.samples+' poses · '+result.shared+' draws shared'
           }
           if(switchLayer){switchLayer=false;send({layer:matter.index});return}
@@ -201,6 +201,12 @@ export function stageScreen(canvas){
           p.owner={key:[region,record.ref,prop.id],revision:scope,turn:record.tick,
             form,resource:matter?.sha??stage.sha,layer:matter?.index??0,
             mode:light.mode,jobs:light.jobs}
+        }
+        const actor=packet.sample?.performer
+        if(actor&&p.cca&&p.group==='actor:'+actor.role&&packet.groups.includes(p.group)){
+          p.cca.performer={...actor,part:p.material,sample:packet.sample.index}
+          p.owner={key:[region,actor.ref,p.material],revision:actor.source,turn:record.tick,
+            resource:actor.resource,mode:light.mode,jobs:light.jobs}
         }
         root.dataset.pixel=JSON.stringify(p)
         readout.textContent=title+' · Pixel '+p.x+', '+p.y+' · RGBA '+p.rgba.join(' ')+' · '+hit+(p.cca?.prop?' · '+prop.kind+' / '+prop.finish:'')+(p.cca?' · CCA '+p.cca.cell.join(', '):'')

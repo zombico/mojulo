@@ -10,6 +10,8 @@ function fields(value,keys){
 
 export function validateCharacter(s){
   if(!Object.hasOwn(s,'character'))return
+  if(Object.values(s.definition.recipes??{}).some(p=>p.performer))
+    throw Error('The resident already has a layered stage performer')
   const linked=Object.hasOwn(s.character??{},'hero')
   const takes=Object.hasOwn(s.character??{},'takes')
   fields(s.character,['role','record',...(linked?['hero']:[]),...(takes?['takes']:[])])

@@ -179,6 +179,7 @@ export function validateEdit(s,d){
   keepWork(s,d)
   const old=s.definition
   for(const [region,pin] of Object.entries(d.recipes??{})){
+    if(pin.performer&&s.character)throw Error('The resident already has a character')
     const o=pin.object
     if(!o)continue
     const prior=old.recipes?.[region]?.object

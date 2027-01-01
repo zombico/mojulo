@@ -36,6 +36,14 @@ export function validateRecipes(d){
       if(objects.has(p.object.ref))throw Error('Duplicate object ref')
       objects.add(p.object.ref)
     }
+    if(Object.hasOwn(p,'performer')){
+      const a=p.performer
+      if(p.kind!=='stage'||!record(a)||Object.keys(a).length!==5||a.role!==d.resident||
+          d.inhabitants?.[a.role]?.at!==at||!d.capabilities?.includes(a.skill)||
+          typeof a.ref!=='string'||!/^[a-zA-Z0-9_.:-]{1,128}$/.test(a.ref)||
+          ![a.source,a.resource].every(v=>typeof v==='string'&&/^sha256:[a-f0-9]{64}$/.test(v)))
+        throw Error('Invalid stage performer')
+    }
     if(p.kind==='greybox'){
       const {blocks}=p.manifest
       if(!Array.isArray(blocks)||!blocks.length||blocks.length>256||!blocks.every(validBox))

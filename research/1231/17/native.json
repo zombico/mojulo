@@ -1,0 +1,102 @@
+{
+  "version": "4.0.0-rc.4.1231.9",
+  "sources": {
+    "hero": "sk_qrzhmrca30",
+    "manifest": "a04ecef0d963452ffa631a86e0fb9929c78821b97cb56357073a35088e258f46",
+    "room": "sk_611vu2ntob",
+    "recipe": "5c24bacbe9ea3942716e8413872a917830a92ea30eede3000bdd954333237730"
+  },
+  "before": [
+    {
+      "code": "wall",
+      "object": "arbor",
+      "overlapMm": 570
+    },
+    {
+      "code": "ceiling",
+      "object": "arbor",
+      "overlapMm": 100
+    },
+    {
+      "code": "bounds-overlap",
+      "object": "arbor",
+      "against": "horologist",
+      "overlapMm": 590
+    },
+    {
+      "code": "palette-cast",
+      "object": 0,
+      "color": "#ffaf54"
+    },
+    {
+      "code": "palette-cast",
+      "object": 1,
+      "color": "#8ab9ff"
+    }
+  ],
+  "after": [
+    {
+      "code": "palette-cast",
+      "object": 0,
+      "color": "#ffaf54"
+    },
+    {
+      "code": "palette-cast",
+      "object": 1,
+      "color": "#8ab9ff"
+    }
+  ],
+  "stage": "sha256:bbed4a5351e1dbae94e8be9c900c5bb366b8740330c862b95c9cc18dd6aafaf6",
+  "bytes": 8026636,
+  "lighting": {
+    "mode": "auto",
+    "reason": "all lamps fit",
+    "selected": "compact",
+    "lamps": 2,
+    "capacity": 4,
+    "width": 2,
+    "relief": "b808fa31c357360b13891339d1e4643ba2d8d713e65b763d25dd2b9929d2b4f2"
+  },
+  "start": {
+    "index": 0,
+    "visible": [
+      "Iva"
+    ],
+    "sha": "1dead96288b4643cf5268b21abd2ea5f3b6a10df6fdf52127baf78ed03c2c19f",
+    "performer": {
+      "role": "Iva",
+      "ref": "sk_qrzhmrca30",
+      "source": "sha256:a04ecef0d963452ffa631a86e0fb9929c78821b97cb56357073a35088e258f46",
+      "skill": "signals",
+      "resource": "sha256:d785e52aba07732db9cd80bc727d3b5d0c1eb7dccb68d2f2d823d25dfdb49d65"
+    }
+  },
+  "trained": {
+    "index": 4,
+    "visible": [
+      "Iva"
+    ],
+    "sha": "1dead96288b4643cf5268b21abd2ea5f3b6a10df6fdf52127baf78ed03c2c19f",
+    "performer": {
+      "role": "Iva",
+      "ref": "sk_qrzhmrca30",
+      "source": "sha256:a04ecef0d963452ffa631a86e0fb9929c78821b97cb56357073a35088e258f46",
+      "skill": "signals",
+      "resource": "sha256:d785e52aba07732db9cd80bc727d3b5d0c1eb7dccb68d2f2d823d25dfdb49d65"
+    }
+  },
+  "returned": {
+    "index": 12,
+    "visible": [
+      "Iva"
+    ],
+    "sha": "1dead96288b4643cf5268b21abd2ea5f3b6a10df6fdf52127baf78ed03c2c19f",
+    "performer": {
+      "role": "Iva",
+      "ref": "sk_qrzhmrca30",
+      "source": "sha256:a04ecef0d963452ffa631a86e0fb9929c78821b97cb56357073a35088e258f46",
+      "skill": "signals",
+      "resource": "sha256:d785e52aba07732db9cd80bc727d3b5d0c1eb7dccb68d2f2d823d25dfdb49d65"
+    }
+  }
+}

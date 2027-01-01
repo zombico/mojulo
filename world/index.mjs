@@ -6,6 +6,7 @@ import {objectDraft,measureObject} from './object.mjs'
 import {findTake,performancePlayer,order2D} from './performance.mjs'
 export {performancePlayer}
 export {characterCheckpoint} from './character-project.mjs'
+export {performerPin} from './motion/bake.mjs'
 export {measureObject,tideBench} from './object.mjs'
 export {objectPlate,printLayout,printObject} from './object-forms.mjs'
 import {materialize,digest} from './recipe-node.mjs'
