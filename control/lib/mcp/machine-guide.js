@@ -75,7 +75,7 @@ For a local concept observation painted on a greybox, prime_world({op:"projectio
   game: {
     title: 'Game · define the goal, build a level, test play',
     tools: ['get_catalyst', 'design_game', 'create_game', 'export_game'],
-    guide: `Start with get_catalyst({"id":"game-studio","stage":"start"}) or use stage "reference" for an existing game book and visual reference. For the creator’s own game design_game with world.name opens planning. Follow its goalposts. Use a quick game only when action, target and victory match. Check the playable level and controls before delivering the stored game via export_game. A machine check cannot approve the experience for the creator.`,
+    guide: `Start with get_catalyst({"id":"game-studio","stage":"start"}) or use stage "reference" for an existing game book and visual reference. For the creator’s own game design_game with world.name opens planning. Follow its goalposts. Use a quick game only when action, target and victory match. For a player choice use get_game_vocab({"id":"game-decision"}) to compare replies and replay old inputs after edits. Check the playable level and controls before delivering the stored game via export_game. A machine check cannot approve the experience for the creator.`,
   },
 };
 
@@ -140,6 +140,55 @@ export function guideForIntent({ path, mode, withEffects = false, rehearse = fal
     if (lookup('get_catalyst')) lines.push(...ports(['get_catalyst'], lookup), 'For deeper design use get_catalyst({"id":"shape-game","stage":"start"}).');
     if (lookup('design_game')) lines.push(...ports(['design_game'], lookup), 'For a level or full game book use design_game with world.name and follow its goalposts.');
     if (withEffects && lookup('get_motion_vocab')) lines.push(...ports(['get_motion_vocab'], lookup), vfxGuide);
+    return lines.join('\n');
+  }
+  if (path === 'game' && mode === 'interface') {
+    if (!lookup('get_play_vocab')) return 'PCB · unavailable\nGame interface vocabulary unavailable here. No changes.';
+    const steps=[heading,...ports(['get_play_vocab'],lookup),
+      'Read get_play_vocab({"id":"game-interface"}). Choose what must be legible during play and what can wait for a pause. Keep the centre free and give each input and score one owner.'];
+    if (rehearse && lookup('design_game')?.schema?.properties?.rehearse)
+      steps.push(...ports(['design_game'],lookup),'Use design_game with rehearse.study "interface". Check what the screen reads and emits before choosing its look. The preview does not edit a game.');
+    return steps.join('\n');
+  }
+  if (path === 'game' && mode === 'fighter') {
+    if (!lookup('get_game_vocab')) return 'PCB · unavailable\nFighter vocabulary unavailable here. No changes.';
+    const steps = [heading, ...ports(['get_game_vocab'],lookup),
+      'Read get_game_vocab({"id":"fighter-exchange"}). Invent the fighter and choose a decision, a visible tell and a reply that beats it. Keep a cost for getting it wrong.'];
+    if (rehearse && lookup('run_experiment_sweep')?.schema?.properties?.play)
+      steps.push('Use run_experiment_sweep with play.versus and trials from the card. Preserve the opening, change one reply, then substitute a rival. Repeat the original inputs after revision. Report match wins separately.');
+    steps.push('Keep the roster for the versus page and the paired inputs for practice. This guide saves nothing.');
+    return steps.join('\n');
+  }
+  if (path === 'game' && mode === 'competition') {
+    const required = ['get_game_vocab', 'design_game'];
+    if (required.some(name => !lookup(name))) return 'PCB · unavailable\nCompetition studio unavailable here. No changes.';
+    const steps = [heading, ...ports(required,lookup),
+      'Read get_game_vocab({"id":"battle-city"}). Decide who plays, what calls the result and which decision a player could retry. Keep player controls separate from spectator direction.'];
+    if (rehearse && lookup('design_game').schema?.properties?.rehearse)
+      steps.push('Use design_game with rehearse.study "competition" to test a track plan or a public board position before choosing the venue. Preserve the recipe and verify the result after a style change.');
+    return steps.join('\n');
+  }
+  if (path === 'game' && mode === 'publication') {
+    const required = ['get_game_vocab', 'publish_game_book'];
+    if (required.some(name => !lookup(name))) return 'PCB · unavailable\nGame publications unavailable here. No changes.';
+    return [heading, ...ports(required,lookup),
+      'Read get_game_vocab({"id":"game-publications"}) first. Add ref for an existing game. Decide who carries the document and what choice it should help them make.',
+      'Choose your own voice and structure. Pull public facts from the game where possible. Distinguish story, advice and tested rules. Leave unknown stats blank.',
+      'Use publish_game_book with form, title and chapters. Inspect print and reader editions. Keep recipe.json to revise. The game is unchanged.'].join('\n');
+  }
+  if (path === 'game' && mode === 'tabletop') {
+    const required = ['get_game_vocab', 'create_game'];
+    if (required.some(name => !lookup(name)) || !lookup('create_game').schema?.properties?.tabletop)
+      return 'PCB · unavailable\nTabletop creation unavailable here. No changes.';
+    const lines = [heading, ...ports(required, lookup),
+      'Virtual Cosmos Cube · Read get_game_vocab({"id":"tabletop"}) for the supported systems. Choose your own implementation. Keep the creator’s constraints.',
+      'Name what a player can see and do on a turn, what an opponent can deny and how play ends. Which familiar rule makes that legible?'];
+    if (rehearse && lookup('run_experiment_sweep')?.schema?.properties?.play)
+      lines.push(...ports(['run_experiment_sweep'], lookup),
+        'Before saving, try run_experiment_sweep({play:{tabletop:{game,seed:1},trials:[[],[0,"auto"],[1,"auto"]]}}). Write game as an object. Each array starts anew. Use 0-based indices into the current legal list or "auto" for one bounded computer choice. Limit 12 lines of 24 actions each, no clock. Designer logs can reveal hidden choices.',
+        'Compare two moves from one position. Check a legal reply, a blocked plan and a finish. Null outcome is unfinished. Automated replies test rules, not difficulty.');
+    lines.push('For a playable page use create_game({title,tabletop:{game,seed:1}}) with the tested rules. Keep the returned ref.');
+    if (lookup('export_game')) lines.push(...ports(['export_game'], lookup), 'export_game({ref}) writes the playable HTML and recipe. Check the page separately.');
     return lines.join('\n');
   }
   if (path === 'answer') {

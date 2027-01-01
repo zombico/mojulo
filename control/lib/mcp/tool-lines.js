@@ -84,6 +84,7 @@ export const TOOL_LINES = {
   pixelizer_asset_painter: L('create', 'Pixel assets painted cell by cell, no renders: sprites, tiles and animation frames as paint-by-numbers rows, placed into pixel games.'),
   get_game_vocab: L('orient', 'The GAME drawer: `gameworld-guide` and the page cards first, then store slices, level mechanics, kits, glyphs, sfx, hud. `samples` to browse a page.'),
   get_play_vocab: L('orient', 'The PLAY drawer: make a world interactive (a door, a lever, a HUD, a level) through a `play` block set with `update_sketch`.'),
+  publish_game_book: L('create', 'Illustrated lore, manuals and stat sheets for print and play. Read `get_game_vocab` with id game-publications for source links and authoring.'),
   export_game: L('maintain', 'A stored game as a self-contained folder (game.html, levels, score, recipes, README) or a desktop app: the game itself.'),
 
   // ── read: pictures, diagrams, study views ─────────────────────────────────

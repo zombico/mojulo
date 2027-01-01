@@ -9,7 +9,7 @@ const stats = (atk, def, mag, spd) => ({ atk, def, mag, spd });
 
 export const SAMPLE_STATE = Object.freeze({
   game: { title: 'Ashen Vale', subtitle: 'A greybox adventure', version: 'v0.1 greybox' },
-  load: { progress: 64, ready: false, place: 'The Lower Vale', step: 'Raising the gatehouse', tips: ['Guarding halves the next blow.', 'A lantern keeps the hounds at bay.', 'Rest at a shrine to keep what you carry.'] },
+  load: { error: '', progress: 64, ready: false, place: 'The Lower Vale', step: 'Raising the gatehouse', tips: ['Guarding halves the next blow.', 'A lantern keeps the hounds at bay.', 'Rest at a shrine to keep what you carry.'] },
   settings: { sound: 1, music: 0, subtitles: 1, volume: 7, fov: 90, difficulty: 'Normal', shake: 1, text: 'Medium' },
   player: { name: 'Ayla', hp: 64, hpMax: 80, mp: 10, mpMax: 20, lives: 2, livesMax: 3, gold: 240, weapon: 'Carbine', ammo: 12, reserve: 90, heading: 30, score: 1450, seconds: 312 },
   party: [
@@ -128,6 +128,7 @@ export const SAMPLE_STATE = Object.freeze({
   // the command list and the match's end
   // a brawler's practice room (idioms-brawl.js): the line at each body's feet, the tokens, the chain, the clinch, the presses
   brawl: {
+    street: { stop: 2, of: 5, name: 'East Quay', lives: 2, livesMax: 3, players: [{ name: 'Ayla', hp: 64, hpMax: 80 }, { name: 'Rook', hp: 32, hpMax: 50 }] },
     practice: {
       marks: [{ id: 'd1', x: 0.62, y: 0.78, text: 'LINED', kind: 'hit' }, { id: 'd2', x: 0.4, y: 0.7, text: '+60 cm', kind: 'miss' }],
       heads: [{ id: 'd1', x: 0.62, y: 0.42 }],

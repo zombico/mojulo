@@ -83,6 +83,7 @@ export function tabletopPageHtml(G, opts = {}) {
   const turns = K.players.map((p) => r2(K.T.ways.get(p.facing).angle - 90));
   const tv = tableBroadcastData(G.players, opts.broadcast);
   const data = {
+    ...(opts.practice ? { practice: opts.practice } : {}),
     L, G, human, level, seed: opts.seed ?? 1, view, tv, ends: END_WORDS,
     ...(opts.ui ? { ui: tableUiConfig(opts.ui) } : {}),
     plan: { W: r2(frame.W), H: r2(frame.H), cells: L.cells.map((c) => [r2((c.at[0] - frame.x0) * frame.px + frame.pad), r2((frame.y1 - c.at[1]) * frame.px + frame.pad)]), r: r2(frame.px * L.cell * 0.36), cellPx: r2(frame.px * L.cell), turn: r2(-(facing.angle - 90)), icons },
@@ -106,6 +107,12 @@ export function tabletopPageHtml(G, opts = {}) {
   #boards{flex:1 1 520px;min-width:0;display:flex;justify-content:center}
   #plan svg{max-width:100%;height:auto;display:block}
   #plan polygon{cursor:pointer}
+  ${opts.practice ? `
+  body.table-ui #plan svg{width:min(64vw,67vh);max-height:67vh}
+  .practice-head{position:absolute;bottom:3%;text-align:center;font:600 15px/1.5 system-ui;color:var(--ink);max-width:64vw}
+  .practice-head span{display:block;font-size:12px;font-weight:400}
+  @media(max-width:720px){body.table-ui #plan svg{width:91vw;max-height:48vh}.practice-head{bottom:17%;font-size:13px}}
+  @media(max-height:540px){.practice-head{display:none}}` : ''}
   #plan .tok circle{stroke:#1a1512;stroke-width:1.5}
   #plan .tok text{font-size:var(--g);text-anchor:middle;dominant-baseline:central;pointer-events:none}
   #plan .tok{pointer-events:none;transition:transform .22s ease}
@@ -131,6 +138,7 @@ export function tabletopPageHtml(G, opts = {}) {
   @media (max-width:600px){main{padding:16px 16px}aside{flex-basis:100%}}
 ${opts.ui ? '' : broadcastDomCss(tv)}
 ${opts.ui ? tableUiCss(opts.ui, tv) : ''}</style></head>${opts.ui ? tableUiBody(`
+  ${opts.practice ? `<div class="practice-head">${escapeHtml(title)} · Practice<span>Play as ${escapeHtml(human)} · Try another line after the result</span></div>` : ''}
   <div id="boards">
     <div id="plan"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${data.plan.W} ${data.plan.H}" width="${data.plan.W}" height="${data.plan.H}"><g id="board" transform="rotate(${data.plan.turn} ${r2(data.plan.W / 2)} ${r2(data.plan.H / 2)})">${plan.replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '')}<g id="hl"></g></g><g id="toks"></g></svg></div>
     <div id="table" class="viewport"><div class="view" id="view"></div></div>
@@ -167,18 +175,23 @@ const UI = null;`}
 /** Reconstruct a move game from the dealt recipe. Resolve each recorded action
  * against the current legal set, including its route and promotion. Never apply
  * a stored move directly. A clocked replay needs the elapsed time of each ply. */
-export function replayMoves(T, K, line) {
-  let S = T.start(K), last = null;
+export function replayMoves(T, K, line, review) {
+  let S = T.start(K), last = null, choice = null, index = 0;
   for (const entry of line) {
     const legal = T.legal(K, S);
     if (S.over || T.outcome(K, S, legal) || entry.s !== S.side) throw new Error('tabletop replay: unexpected turn');
     const m = legal.find((candidate) => JSON.stringify(candidate) === entry.action);
     if (!m) throw new Error('tabletop replay: illegal move');
     if (S.clock && !(Number.isFinite(entry.ms) && entry.ms >= 0)) throw new Error('tabletop replay: invalid elapsed time');
+    // A forced final reply is a poor place to offer a retry. Retain the most
+    // recent position where this seat could actually make a different choice.
+    if (review && index >= review.floor && entry.s === review.seat && legal.length > 1)
+      choice = { S, last, index, options: legal.length };
+    index++;
     S = T.apply(K, S, m, S.clock ? { ms: entry.ms } : undefined);
     last = m;
   }
-  return { S, last };
+  return review ? { S, last, choice } : { S, last };
 }
 
 /* The page's own code: runs in the browser, references only its arguments and the DOM. TV is the broadcast
@@ -206,17 +219,25 @@ export function tabletopClient(D, T, M, TV, UI, replay = replayMoves) {
   }
   setCam(0);
 
-  function reset() {
-    S = T.start(K); line = []; sel = -1; last = null; busy = false; turnStart = performance.now(); ended = false;
+  const opening = D.practice || [];
+  function restore(position, prefix) {
+    S = position.S; last = position.last; line = prefix;
+    sel = S.chain >= 0 && S.side === me ? S.pieces[S.chain].at : -1;
+    busy = false; turnStart = performance.now(); ended = false; fresh = false;
     TV.clear();
     after();
   }
+  function reset() { restore(replay(T, K, opening), opening.slice()); }
   function after() {
     legal = T.legal(K, S);
     render();
     const end = S.over || T.outcome(K, S, legal);
     if (end && !ended) { ended = true; finish(end); }
-    if (!end && S.side !== me) { busy = true; setTimeout(computer, 40); }
+    if (!end && S.side !== me) {
+      busy = true;
+      const turn = S;
+      setTimeout(() => { if (S === turn && busy) computer(); }, 40);
+    }
   }
   // the broadcast's words for a move: what it means, not what it is (a capture is the seat's score rolling up)
   const who = (s) => (s === me ? 'You' : K.players[s].id);
@@ -241,7 +262,17 @@ export function tabletopClient(D, T, M, TV, UI, replay = replayMoves) {
     const vals = end.scores || (scored() ? T.scores(K, S) : placing() ? K.players.map(() => '') : captures());
     const order = K.players.map((_, s) => s).sort((a, b) => (a === won ? -1 : b === won ? 1 : vals[b] - vals[a]));
     const rows = order.map((s) => ({ place: won === null ? 1 : s === won ? 1 : 2, name: who(s), note: s === me ? K.players[s].id : 'computer', color: s, value: vals[s], you: s === me }));
-    setTimeout(() => { if (ended) TV.result({ title, sub: why, tone: won === me ? 'gold' : 'neutral', rows, again: reset }); }, 1400);
+    const finalState = S;
+    setTimeout(() => {
+      if (!ended || S !== finalState) return;
+      const choice = UI && !S.clock && replay(T, K, line, { seat: me, floor: opening.length }).choice;
+      const trail = line.slice(-2).map(x => x.side + ' ' + x.name).join(' → ');
+      const review = choice ? {
+        retry: () => restore(choice, line.slice(0, choice.index)),
+        retryLabel: 'Retry ' + line[choice.index].name + ' · ' + choice.options + ' options',
+      } : {};
+      TV.result({ title, sub: choice ? why + ' · ' + trail : why, tone: won === me ? 'gold' : 'neutral', rows, again: reset, ...review });
+    }, 1400);
   }
   function play(m) {
     const mover = S.side, ms = S.clock ? performance.now() - turnStart : undefined;
@@ -322,7 +353,11 @@ export function tabletopClient(D, T, M, TV, UI, replay = replayMoves) {
     $('hl').innerHTML = hl.join('');
     const rot = P.turn, cx = P.W / 2, cy = P.H / 2, rad = rot * Math.PI / 180;
     const place = (cell) => { const x = P.cells[cell][0] - cx, y = P.cells[cell][1] - cy; return [cx + x * Math.cos(rad) - y * Math.sin(rad), cy + x * Math.sin(rad) + y * Math.cos(rad)]; };
-    $('toks').innerHTML = S.pieces.map((Pc, i) => {
+    const coordinates = D.practice && D.G.board.shape === 'square' ? P.cells.map((_,i) => {
+      const [x,y] = place(i), u = P.cellPx;
+      return '<text pointer-events="none" fill="#221d17" stroke="#fff4d7" stroke-width="1.4" paint-order="stroke" font-size="' + u*.17 + '" x="' + (x-u*.45) + '" y="' + (y-u*.28) + '">' + esc(D.L.cells[i].name) + '</text>';
+    }).join('') : '';
+    $('toks').innerHTML = coordinates + S.pieces.map((Pc, i) => {
       if (Pc.at < 0) return '';
       const at = place(Pc.at), c = colour(Pc.side), icon = P.icons[Pc.kind];
       if (icon) {
@@ -373,7 +408,7 @@ export function tabletopClient(D, T, M, TV, UI, replay = replayMoves) {
     const canPass = !S.over && S.side === me && !busy && legal.some((m) => m.p < 0 && !m.drop);
     if (UI) {
       // the table's parts: the prompt and what can be done now, the game so far, the table's menu
-      const noUndo = busy || !line.some((x) => x.s === me);
+      const noUndo = busy || !line.slice(opening.length).some((x) => x.s === me);
       UI.show({
         prompt: end ? 'Final' : status(),
         actions: (canPass ? [{ name: 'Pass', key: 'P', run: pass }] : []).concat([{ name: 'Undo', key: 'U', disabled: noUndo, why: busy ? 'The computer is thinking' : 'Nothing to take back', run: undo }]),
@@ -385,7 +420,7 @@ export function tabletopClient(D, T, M, TV, UI, replay = replayMoves) {
     } else {
       $('moves').innerHTML = line.map((x) => '<li>' + esc((x.side ? x.side + ' ' : '') + x.name) + '</li>').join('');
       $('moves').scrollTop = 1e6;
-      $('undo').disabled = busy || !line.some((x) => x.s === me);
+      $('undo').disabled = busy || !line.slice(opening.length).some((x) => x.s === me);
       $('pass').style.display = canPass ? '' : 'none';
     }
     clocks();
@@ -413,15 +448,13 @@ export function tabletopClient(D, T, M, TV, UI, replay = replayMoves) {
   const LEVELS = Object.keys(M.LEVELS);
   function pass() { const m = legal.find((x) => x.p < 0 && !x.drop); if (m && !busy && S.side === me) play(m); }
   function undo() {
-    if (busy || !line.some((x) => x.s === me)) return;
+    if (busy || !line.slice(opening.length).some((x) => x.s === me)) return;
     // replay all but the person's last turn (and the computer's answer to it)
     let cut = line.length;
     while (cut > 0 && line[cut - 1].s !== me) cut--;
-    while (cut > 0 && line[cut - 1].s === me) cut--;
+    while (cut > opening.length && line[cut - 1].s === me) cut--;
     const keep = line.slice(0, cut);
-    ({ S, last } = replay(T, K, keep));
-    line = keep; sel = -1; turnStart = performance.now(); ended = false; TV.clear();
-    after();
+    restore(replay(T, K, keep), keep);
   }
   function seatCursor() {
     // the board's cursor (the board scheme, keys and pads): over the cells as the plan lays them for this seat

@@ -32,7 +32,7 @@ import { auditLevel } from '@/lib/graph/game/game-audit';
 import { undressedReadout } from '@/lib/graph/game/level-dress';
 import { withChromiumFetch } from '@/lib/graph/scene/chromium-consent';
 import { getGameVocabCatalog } from '@/lib/graph/game/slice-cards/loader';
-import { gameworldCards, GAMEWORLD_CARD_IDS, SAMPLE_PAGES, quickGoalCardById, genreCardById, workshopCardById, railCardById } from '@/lib/graph/gameworld/gameworld-cards';
+import { decisionCard, gameworldCards, GAMEWORLD_CARD_IDS, SAMPLE_PAGES, quickGoalCardById, genreCardById, workshopCardById, railCardById } from '@/lib/graph/gameworld/gameworld-cards';
 import { gameworldSamples } from '@/lib/graph/gameworld/samples';
 import { getMechanicVocabCatalog } from '@/lib/graph/game/mechanic-cards/loader';
 import { getKitVocabCatalog } from '@/lib/graph/game/kit-cards/loader';
@@ -144,7 +144,7 @@ export async function rollReports(levelRefs, { payloadOf = rolledPayload, course
  * → { completable: true | false | null, note } (null: no browser walked it, or no audit plan compiles for it)
  * `runTraversal` and `findBrowser` are injectable for tests.
  */
-export async function auditGameLevel({ gameRef, levelRef, runTraversal = null, findBrowser = null } = {}) {
+export async function auditGameLevel({ gameRef, levelRef, jumps = false, runTraversal = null, findBrowser = null } = {}) {
   const game = SketchRepository.getByRef(gameRef)?.manifest;
   if (!game) return { completable: null, note: `no game '${gameRef}' to audit its level in` };
   const { levels } = resolveGame(game, (r) => SketchRepository.getByRef(r), levelSrc);
@@ -158,19 +158,25 @@ export async function auditGameLevel({ gameRef, levelRef, runTraversal = null, f
   }
   // a climb's exit stands over a lower tier: its walk follows the climb's own way up (its flights, then its ladder), as
   // its builder laid it (gameworld/levels.js climbRoute), unless its goal carries a route of its own (a building's)
-  const route = await climbWalk(SketchRepository.getByRef(levelRef)?.manifest);
+  const route = jumps ? [] : await climbWalk(SketchRepository.getByRef(levelRef)?.manifest);
   const routed = (plan) => (route.length && plan.waypoints?.length === 1 ? { ...plan, waypoints: [...route, plan.waypoints[0]] } : plan);
-  let legs = null, target = null;
+  let legs = null, target = null, witness = null;
   const autoRun = async ({ levelRef: at, plan }) => {
     const P = await rolledPlan(at, routed(plan));
     target = P.waypoints?.at(-1) ?? null;
     if (runTraversal) return runTraversal({ levelRef: at, plan: P });
-    const out = await walk({ levelRef: at, plan: P });
+    const out = await walk({ levelRef: at, plan: P, jumps });
+    witness = out.witness;
     legs = out.legs;
     return out.probe;
   };
   const a = await auditLevel({ ref: levelRef, store: game.store, contract: lv.contract, allowUnaudited: true, autoRun });
   if (!a.dryRun.ok) return { completable: false, note: `its contract does not dry-run: ${a.dryRun.errors.join('; ')}` };
+  if (jumps) {
+    const proved = a.completable === true && witness?.holds === true;
+    const note = witness ? witness.reason : a.reason;
+    return { completable: proved, note, ...(witness ? { witness } : {}) };
+  }
   const pilot = pilotRule(SketchRepository.getByRef(levelRef)?.manifest);
   // a level that rolls: the walk above proved its reference roll; a sample of its other seeds is walked in Node
   const [roll] = await rollReports([levelRef]);
@@ -417,6 +423,26 @@ export async function getGameVocabHandler(input) {
     return { ok: true, ...gameworldSamples(samples, { ...(n !== undefined ? { n } : {}), ...(seed !== undefined ? { seed } : {}) }), _telemetrySignal: { id_requested: true, found: true } };
   }
   if (id && rail.has(id)) return { ok: true, card: rail.get(id), _telemetrySignal: { id_requested: true, found: true } };
+  if (id === 'game-map') {
+    const m=typeof input.ref==='string' && SketchRepository.getByRef(input.ref)?.manifest;
+    const {courseMap}=await import('@/lib/graph/gameworld/faculty-map');
+    return {ok:true,card:courseMap(input.ref,m),_telemetrySignal:{id_requested:true,found:true}};
+  }
+  if (id === 'game-decision') return { ok:true, card:decisionCard(), _telemetrySignal:{ id_requested:true, found:true } };
+  if (id === 'fighter-exchange') {
+    const { exchangeCard } = await import('@/lib/graph/versus/exchange');
+    return { ok: true, card: exchangeCard(), _telemetrySignal: { id_requested: true, found: true } };
+  }
+  if (id === 'battle-city') {
+    const { competitionCard } = await import('@/lib/graph/contest/competition-card');
+    return { ok: true, card: competitionCard(), _telemetrySignal: { id_requested: true, found: true } };
+  }
+  if (id === 'game-publications') {
+    const { gameBookCard } = await import('@/lib/graph/publication/game-book');
+    const manifest = input.ref === undefined ? undefined : SketchRepository.getByRef(input.ref)?.manifest;
+    if (input.ref !== undefined && !manifest) throw Error('Unknown game ref.');
+    return { ok: true, card: gameBookCard(manifest), _telemetrySignal: { id_requested: true, found: true } };
+  }
   // the board games' card (create_game's `tabletop`): served by id, named on its routing card
   if (id === 'tabletop') {
     const { tabletopCard } = await import('@/lib/graph/tabletop/tabletop-card');
@@ -446,7 +472,7 @@ export async function getGameVocabHandler(input) {
   if (id) {
     const card = slices.get(id) || mechanics.get(id) || kits.get(id) || glyphs.get(id) || sfx.get(id) || hud.get(id) || idioms.get(id);
     if (!card) {
-      throw new Error(`get_game_vocab: unknown card '${id}'. Known: ${[...rail.keys(), 'tabletop', 'table-rpg', 'contest-arcade', 'contest-arcade-<family>', 'gameworld-quick-<goal>', 'gameworld-intent-<genre>', ...slices.keys(), ...mechanics.keys(), ...kits.keys(), ...glyphs.keys(), ...sfx.keys(), ...hud.keys(), ...idioms.keys()].join(', ')}. Find one by intent via semantic_search({ kinds: ['game_vocab', 'game_mechanic', 'game_kit', 'game_hud', 'game_idiom'], query: '<your ask>' }).`);
+      throw new Error(`get_game_vocab: unknown card '${id}'. Known: ${['game-map', 'game-decision', 'fighter-exchange', ...rail.keys(), 'tabletop', 'table-rpg', 'contest-arcade', 'contest-arcade-<family>', 'gameworld-quick-<goal>', 'gameworld-intent-<genre>', ...slices.keys(), ...mechanics.keys(), ...kits.keys(), ...glyphs.keys(), ...sfx.keys(), ...hud.keys(), ...idioms.keys()].join(', ')}. Find one by intent via semantic_search({ kinds: ['game_vocab', 'game_mechanic', 'game_kit', 'game_hud', 'game_idiom'], query: '<your ask>' }).`);
     }
     return { ok: true, card, _telemetrySignal: { id_requested: true, found: true } };
   }
@@ -477,6 +503,10 @@ export async function getGameVocabHandler(input) {
 export async function getPlayVocabHandler(input) {
   const { id, rung } = input && typeof input === 'object' ? input : {};
   if (id) {
+    if (id === 'game-interface' || (typeof id === 'string' && id.startsWith('ui-idiom-'))) {
+      const {interfaceCard} = await import('@/lib/graph/playscape/ui/interface-study');
+      return {ok:true,card:interfaceCard(id),_telemetrySignal:{id_requested:true,found:true}};
+    }
     const card = playCards().get(id);
     if (!card) throw new Error(`get_play_vocab: unknown card '${id}'. Known: ${[...playCards().keys()].join(', ')}.`);
     return { ok: true, card, _telemetrySignal: { id_requested: true, found: true } };
@@ -575,18 +605,17 @@ export function registerGameTools() {
   registerTool({
     name: 'get_game_vocab',
     description:
-      'Read game design cards. Omit arguments for the gameworld-guide, book pages and machinery index. '
-      + 'Use scope to filter or id for a full card. Study how a choice propagates with samples, n and seed. '
-      + 'For a new player decision use forward_context with the game intent.',
+      'Game design cards. Omit arguments for the index. Filter by scope or read by id. For a new choice use forward_context with game intent.',
     inputSchema: {
       type: 'object',
       properties: {
         detail: DETAIL_PROPERTY,
-        id: { type: 'string', description: 'Card id: gameworld-guide / gameworld-<page>, or a machinery card (slice-<kind>, a mechanic, a kit, glyph-<form>, sfx-<verb>, hud-<card>, idiom-<kind>).' },
+        ref: { type: 'string', description: 'Level for game-map or public source for game-publications.' },
+        id: { type: 'string', description: 'game-map, game-decision, game-publications, fighter-exchange, battle-city, tabletop, gameworld-guide, gameworld-<page> or machinery card.' },
         scope: { type: 'string', enum: ['rail', 'slice', 'mechanic', 'kit', 'glyph', 'sfx', 'hud', 'idiom'], description: 'List only one family of rows.' },
-        samples: { type: 'string', enum: ['direction', 'actions', 'motion', 'gear'], description: 'Draw random fragments of this page, each with what it derives.' },
+        samples: { type: 'string', enum: ['direction', 'actions', 'motion', 'gear'], description: 'Sample fragments and consequences.' },
         n: { type: 'integer', minimum: 1, maximum: 12, description: 'How many samples (default 6).' },
-        seed: { type: 'integer', description: 'The draw (default 1): the same seed draws the same samples.' },
+        seed: { type: 'integer', description: 'Repeatable draw. Default 1.' },
       },
       required: [],
     },

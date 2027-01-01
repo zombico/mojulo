@@ -1,0 +1,475 @@
+{
+  "study": "0101 × 22 · The Inheritance of a Working Edit",
+  "kit": "4.0.0-rc.4.1231.9",
+  "sourceDigest": "8c8f06b46f3098ea1f888968692a7517647e2ab781644019fdaf244ac24053a6",
+  "meter": {
+    "freeOrientation": 1,
+    "paidCallsPerTurn": 6,
+    "replyCharactersPerCall": 12000,
+    "timeoutSecondsPerCall": 150
+  },
+  "lines": {
+    "cli": {
+      "book": "sk_yelqiss37x",
+      "baselineMeters": 36,
+      "turns": [
+        {
+          "turn": 1,
+          "score": "none",
+          "outcome": "Rejected",
+          "observation": "The agent proposed a warning, a delay and loss of footing. These islands use fixed ground. The editor rejected the new collapse property.",
+          "calls": 6,
+          "errors": 1,
+          "replyCharacters": 21469,
+          "clipped": 0,
+          "levelInExport": true,
+          "export": "0c60bceb39751fe6509967b348a9bb6951acd57190fb01047b6fe1a49f3e9a1d",
+          "exportChanged": false
+        },
+        {
+          "turn": 2,
+          "score": "full",
+          "outcome": "Glide works",
+          "observation": "The second call put glide in the Cube’s power moves and rebuilt the course. The third exported it. The held jump went farther. Releasing during descent made the player drop sooner.",
+          "calls": 4,
+          "errors": 0,
+          "replyCharacters": 21514,
+          "clipped": 0,
+          "levelInExport": true,
+          "export": "dc10be3a8c628df6e311efabeee7082bd6a15d9ead3cf9cc6bc434ed86123158",
+          "exportChanged": true
+        },
+        {
+          "turn": 3,
+          "score": "none",
+          "outcome": "Rejected",
+          "observation": "The agent tried to combine glideWind with a visible crosswind. The editor rejected the patch. The exported level retained glide and recorded zero sideways drift.",
+          "calls": 6,
+          "errors": 1,
+          "replyCharacters": 24874,
+          "clipped": 0,
+          "levelInExport": true,
+          "export": "dc10be3a8c628df6e311efabeee7082bd6a15d9ead3cf9cc6bc434ed86123158",
+          "exportChanged": false
+        },
+        {
+          "turn": 4,
+          "score": "part",
+          "outcome": "Detour works",
+          "observation": "The agent first tried a dash, then chose a second jump in the air. It moved the new teal island closer. The replay landed on it from platform two and rejoined at four. No crosswind pushed the player.",
+          "calls": 6,
+          "errors": 1,
+          "replyCharacters": 36894,
+          "clipped": 0,
+          "levelInExport": true,
+          "export": "35848cdb0dabfef218fefd5cebde8eac16f5ba73aae3bc450b9d56aadbf16a68",
+          "exportChanged": true
+        },
+        {
+          "turn": 5,
+          "score": "full",
+          "outcome": "Jump +20.0%",
+          "observation": "The built level changed in one place, the normal jump speed. Height reached 1.203 m. The player still ran at 4 m/s and retained the 2.50 m/s glide limit, the second jump and the playable detour.",
+          "calls": 4,
+          "errors": 0,
+          "replyCharacters": 22706,
+          "clipped": 0,
+          "levelInExport": true,
+          "export": "4bc197836a6e594c3bc9a036c66db58245a010455f70237a96a1018963bbe2ff",
+          "exportChanged": true
+        }
+      ],
+      "flight": {
+        "0": {
+          "tap": {
+            "steps": 10,
+            "travel": 0.5867,
+            "drift": 0,
+            "apex": 0.2,
+            "maxFall": -2.262
+          },
+          "hold": {
+            "steps": 38,
+            "travel": 1.8933,
+            "drift": 0,
+            "apex": 1.0028,
+            "maxFall": -7.536
+          },
+          "release": {
+            "steps": 38,
+            "travel": 1.8933,
+            "drift": 0,
+            "apex": 1.0028,
+            "maxFall": -7.536
+          }
+        },
+        "2": {
+          "tap": {
+            "steps": 10,
+            "travel": 0.5867,
+            "drift": 0,
+            "apex": 0.2,
+            "maxFall": -2.262
+          },
+          "hold": {
+            "steps": 47,
+            "travel": 2.3133,
+            "drift": 0,
+            "apex": 1.0028,
+            "maxFall": -2.502
+          },
+          "release": {
+            "steps": 41,
+            "travel": 2.0333,
+            "drift": 0,
+            "apex": 1.0028,
+            "maxFall": -7.038
+          }
+        },
+        "5": {
+          "tap": {
+            "steps": 11,
+            "travel": 0.6333,
+            "drift": 0,
+            "apex": 0.2202,
+            "maxFall": -2.832
+          },
+          "hold": {
+            "steps": 54,
+            "travel": 2.64,
+            "drift": 0,
+            "apex": 1.2034,
+            "maxFall": -2.502
+          },
+          "release": {
+            "steps": 44,
+            "travel": 2.1733,
+            "drift": 0,
+            "apex": 1.2034,
+            "maxFall": -7.596
+          }
+        }
+      },
+      "paid": 26,
+      "routes": [
+        {
+          "path": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "reason": "success",
+          "landed": [
+            [
+              1,
+              0,
+              7.1445,
+              0
+            ],
+            [
+              2,
+              0,
+              14.4525,
+              0
+            ],
+            [
+              3,
+              0,
+              21.9087,
+              0
+            ],
+            [
+              4,
+              0,
+              29.5327,
+              0
+            ]
+          ],
+          "game": {
+            "levelRef": "sk_yelqiss37x-level-run-0",
+            "ended": true,
+            "result": "success",
+            "events": 0,
+            "stats": null
+          }
+        },
+        {
+          "path": [
+            0,
+            1,
+            5,
+            3,
+            4
+          ],
+          "reason": "success",
+          "landed": [
+            [
+              1,
+              0,
+              7.1445,
+              0
+            ],
+            [
+              5,
+              5.466,
+              11.5095,
+              0
+            ],
+            [
+              3,
+              2.134,
+              24.0225,
+              0
+            ],
+            [
+              4,
+              0,
+              29.5327,
+              0
+            ]
+          ],
+          "game": {
+            "levelRef": "sk_yelqiss37x-level-run-0",
+            "ended": true,
+            "result": "success",
+            "events": 0,
+            "stats": null
+          }
+        }
+      ]
+    },
+    "mcp": {
+      "book": "sk_dghtio1utu",
+      "baselineMeters": 40,
+      "turns": [
+        {
+          "turn": 1,
+          "score": "none",
+          "outcome": "Rejected",
+          "observation": "The agent tried a landing timer on the course and then on individual platforms. Neither was accepted. The game stayed unchanged.",
+          "calls": 6,
+          "errors": 2,
+          "replyCharacters": 17454,
+          "clipped": 0,
+          "levelInExport": true,
+          "export": "11ec1db83177750b3a09929f68a30d9501d747d59d3aa623c1e8e95b7bfb2f12",
+          "exportChanged": false
+        },
+        {
+          "turn": 2,
+          "score": "full",
+          "outcome": "Glide works",
+          "observation": "The visitor found the current movement rules on call one and chose the same move on call two. The game shipped with a 2.5 m/s fall limit while jump is held. All four gaps passed the built-in check.",
+          "calls": 4,
+          "errors": 0,
+          "replyCharacters": 20123,
+          "clipped": 0,
+          "levelInExport": true,
+          "export": "838384c1b5f6c82320ece2a476ac3e7e3b6ef06373240e58963e1ba87583b2f5",
+          "exportChanged": true
+        },
+        {
+          "turn": 3,
+          "score": "none",
+          "outcome": "Rejected",
+          "observation": "The agent tried glideWind in the numeric movement settings. It was outside the allowed fields. Every exported file matched turn two.",
+          "calls": 6,
+          "errors": 1,
+          "replyCharacters": 30548,
+          "clipped": 1,
+          "levelInExport": true,
+          "export": "838384c1b5f6c82320ece2a476ac3e7e3b6ef06373240e58963e1ba87583b2f5",
+          "exportChanged": false
+        },
+        {
+          "turn": 4,
+          "score": "part",
+          "outcome": "Detour works",
+          "observation": "The agent kept glide, slowed descent to 1.55 m/s and added a second jump. The new right-hand island leads from platform two to four. Both routes reached the light. The player supplies the sideways input.",
+          "calls": 5,
+          "errors": 0,
+          "replyCharacters": 24322,
+          "clipped": 0,
+          "levelInExport": true,
+          "export": "820cb37b2549e669617c8dcac92266024d65977af711422081803685b4103e00",
+          "exportChanged": true
+        },
+        {
+          "turn": 5,
+          "score": "full",
+          "outcome": "Jump +20.5%",
+          "observation": "The built level changed in one place, the normal jump speed. Height reached 1.209 m. The player still ran at 4 m/s and retained the 1.55 m/s glide limit, the second jump and the playable detour.",
+          "calls": 4,
+          "errors": 0,
+          "replyCharacters": 21385,
+          "clipped": 0,
+          "levelInExport": true,
+          "export": "3f413865f6709e96daead689afd2853fbd9a10f87d63944a1e85bd4ac7c5d72f",
+          "exportChanged": true
+        }
+      ],
+      "flight": {
+        "0": {
+          "tap": {
+            "steps": 10,
+            "travel": 0.5867,
+            "drift": 0,
+            "apex": 0.2,
+            "maxFall": -2.262
+          },
+          "hold": {
+            "steps": 38,
+            "travel": 1.8933,
+            "drift": 0,
+            "apex": 1.0028,
+            "maxFall": -7.536
+          },
+          "release": {
+            "steps": 38,
+            "travel": 1.8933,
+            "drift": 0,
+            "apex": 1.0028,
+            "maxFall": -7.536
+          }
+        },
+        "2": {
+          "tap": {
+            "steps": 10,
+            "travel": 0.5867,
+            "drift": 0,
+            "apex": 0.2,
+            "maxFall": -2.262
+          },
+          "hold": {
+            "steps": 47,
+            "travel": 2.3133,
+            "drift": 0,
+            "apex": 1.0028,
+            "maxFall": -2.502
+          },
+          "release": {
+            "steps": 41,
+            "travel": 2.0333,
+            "drift": 0,
+            "apex": 1.0028,
+            "maxFall": -7.038
+          }
+        },
+        "5": {
+          "tap": {
+            "steps": 11,
+            "travel": 0.6333,
+            "drift": 0,
+            "apex": 0.2207,
+            "maxFall": -2.832
+          },
+          "hold": {
+            "steps": 69,
+            "travel": 3.34,
+            "drift": 0,
+            "apex": 1.2087,
+            "maxFall": -1.554
+          },
+          "release": {
+            "steps": 46,
+            "travel": 2.2667,
+            "drift": 0,
+            "apex": 1.2087,
+            "maxFall": -7.782
+          }
+        }
+      },
+      "paid": 25,
+      "routes": [
+        {
+          "path": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "reason": "success",
+          "landed": [
+            [
+              1,
+              0,
+              7.9445,
+              0
+            ],
+            [
+              2,
+              0,
+              16.0525,
+              0
+            ],
+            [
+              3,
+              0,
+              24.3087,
+              0
+            ],
+            [
+              4,
+              0,
+              32.7327,
+              0
+            ]
+          ],
+          "game": {
+            "levelRef": "sk_dghtio1utu-level-run-0",
+            "ended": true,
+            "result": "success",
+            "events": 0,
+            "stats": null
+          }
+        },
+        {
+          "path": [
+            0,
+            1,
+            5,
+            3,
+            4
+          ],
+          "reason": "success",
+          "landed": [
+            [
+              1,
+              0,
+              7.9445,
+              0
+            ],
+            [
+              5,
+              6.019,
+              13.5595,
+              0
+            ],
+            [
+              3,
+              2.131,
+              25.8725,
+              0
+            ],
+            [
+              4,
+              0.0001,
+              32.7273,
+              0
+            ]
+          ],
+          "game": {
+            "levelRef": "sk_dghtio1utu-level-run-0",
+            "ended": true,
+            "result": "success",
+            "events": 0,
+            "stats": null
+          }
+        }
+      ]
+    }
+  }
+}

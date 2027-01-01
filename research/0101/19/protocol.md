@@ -1,0 +1,7 @@
+# Beacon Run · visit protocol
+
+Use the same new brief with two fresh agents. One uses the local CLI, one packed stdio MCP. Start with separate empty homes and the same build. No previous discussion, source access, examples from other visitors, hand edits to files or solution hints. The caller can choose its operations, read its own replies and inspect returned images. The agent may use defaults and make creative decisions. The operator independently evaluates what the tools actually made.
+
+Give each visitor one free transport orientation and at most six calls. Charge failures, help and retries. One tool invocation per call, including any standard options supported together. Allow one new game, one level, one local worker at a time, up to 150 seconds per invocation and 12,000 characters of text per reply. Keep model inference out of gameplay. Record authoring time separately from command time and process memory. The six-call budget applies to authoring. Browser verification and follow-up diagnostic probes are outside it.
+
+Check the saved result before any repairs. Look for player-directed movement, an actual jump across an actual gap, a reachable final light, a way to fail and recover, an observable ending, working offline delivery and fidelity to the title and sunset. Record deviations. The goal here is to see which familiar expectations arrive unprompted. Two visitors cannot rank interfaces or establish typical success rates.

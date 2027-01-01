@@ -1,0 +1,46 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {resolve} from 'node:path';
+
+const [pkg,levelFile]=process.argv.slice(2);
+const load=name=>import(resolve(pkg,name));
+(await load('scripts/mojulo-paths.mjs')).resolveMojuloPaths();
+await (await load('scripts/register-loader.mjs')).registerMojuloLoader();
+const {courseMap}=await load('lib/graph/gameworld/faculty-map.js');
+const {createBusState,processEvents,deriveZoneEvents,syncToCtrl}=await load('lib/graph/worlds/event-bus.js');
+const m=JSON.parse(readFileSync(levelFile)),before=structuredClone(m);
+const map=courseMap('demo',m);
+const [sensorPatch,cuePatch]=map.signal.example.patch;
+const sensor=sensorPatch.value.at(-1),cue=cuePatch.value.cues.at(-1);
+assert.equal(cue.when.enter,sensor.zone);
+assert.equal(sensor.planar,false);
+assert.ok(map.air.effects.some(([id])=>id===map.air.example.patch[0].value));
+assert.deepEqual(m,before);
+const revised={...m,events:{...m.events,sources:[sensor]},play:{cues:[cue]}};
+const next=courseMap('demo',revised);
+assert.deepEqual(next.sense.current,[sensor]);
+assert.deepEqual(next.signal.current,[cue]);
+assert.equal(next.signal.example.patch[1].path,'/play/cues');
+assert.equal(next.signal.example.patch[0].value.length,2);
+assert.notEqual(next.signal.example.patch[0].value[1].zone,sensor.zone);
+assert.throws(()=>courseMap('demo',{}));
+const p={id:sensor.watch,grounded:false,vel:[0,0,0],transform:{pos:[...sensor.at]}};
+let prev;
+function visit(z) {
+  p.transform.pos[2]=z;
+  const step=deriveZoneEvents([p],prev,[sensor]);
+  prev=step.prev;
+  return step.events.map(e=>e.type);
+}
+assert.deepEqual(visit(1),[]);
+assert.deepEqual(visit(.02),['enter']);
+assert.equal(p.grounded,false);
+assert.deepEqual(visit(0),[]);
+assert.deepEqual(visit(.5),['exit']);
+assert.deepEqual(visit(0),['enter']);
+const bus=createBusState({reactions:[{on:'gust',do:'impulse',target:p.id,vector:[2,0,0]}]});
+processEvents(bus,[{type:'gust'}]);
+syncToCtrl(bus,[p]);
+assert.equal(bus.metrics.noops,1);
+assert.deepEqual(p.vel,[0,0,0]);
+console.log('PASS · valid map, append, no mutation, entry above ground, exit, re-entry, impulse without a physics proxy');

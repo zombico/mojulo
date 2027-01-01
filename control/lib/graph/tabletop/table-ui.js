@@ -1,6 +1,6 @@
 /**
  * THE TABLE'S UI — a board game's page drawn by the game UI runtime (control/lib/mana-ui/, internal name mana-ui): opt
- * in by a tabletop game's `ui` ({ theme?, languages?, language? }). One spec and one host for every tabletop page: the
+ * in by a tabletop game's `ui` ({ theme?, languages?, language?, howToPlay? }). One spec and one host for every tabletop page: the
  * page's kernel still says what may be done; this draws what sits round the board (the prompt and its actions, the
  * log, a hand, the table's menu, one question at a time, an offer) in the table's language (mana-ui's shelf `table`),
  * and takes keys and a pad through the controls layer (the menu scheme while a screen is up, the board scheme for the
@@ -39,7 +39,7 @@ import { SCHEMES } from '../controls/schemes.js';
 import { THEME_CARD_IDS, cardTheme } from '../playscape/ui/theme-cards/loader.js';
 
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
-const KEYS = ['theme', 'languages', 'language'];
+const KEYS = ['theme', 'languages', 'language', 'howToPlay'];
 const USED = ['seat-plates', 'action-bar', 'game-log', 'card-hand', 'pause-menu', 'choice-prompt', 'trade-offer', 'table-results'];
 // the table's own words, in English: a game's `languages` say them over these
 const WORDS = { menu: 'Menu', resume: 'Resume', newGame: 'New game', undo: 'Undo', level: 'Level', view: 'View', offer: 'Offer', table: 'The table' };
@@ -49,9 +49,11 @@ const themeOf = (v) => (typeof v === 'string' && !THEMES[v] && THEME_CARD_IDS.in
 
 /** A tabletop game's `ui`: every fault said. */
 export function readTableUi(ui, where = 'tabletop.ui') {
-  if (!isObj(ui)) return [`${where} is { theme?, languages?, language? }: the look the table's parts are drawn in by the game UI runtime`];
+  if (!isObj(ui)) return [`${where} is { theme?, languages?, language?, howToPlay? }: the look the table's parts are drawn in by the game UI runtime`];
   const errors = [];
   for (const k of Object.keys(ui)) if (!KEYS.includes(k)) errors.push(`${where}.${k}: not part of a table's ui (${KEYS.join(', ')})`);
+  if (ui.howToPlay !== undefined && (typeof ui.howToPlay !== 'string' || !ui.howToPlay.trim() || ui.howToPlay.length > 480))
+    errors.push(where + '.howToPlay: give the player a turn and goal in 1–480 characters');
   if (ui.theme !== undefined) { try { readTheme(themeOf(ui.theme)); } catch (e) { errors.push(`${where}.theme: ${e.message}`); } }
   if (ui.languages !== undefined || ui.language !== undefined) {
     try { manaUi.readSpec({ screens: {}, languages: ui.languages, language: ui.language }); } catch (e) { errors.push(`${where}: ${e.message}`); }
@@ -82,7 +84,13 @@ const FRAME = `
   body.table-ui .in-hand{position:fixed;left:5%;bottom:22%;width:110px;height:110px;z-index:41}
   /* a table of cards: its zones clear the seats' plates above them and the log and the actions at their side */
   body.table-ui main:not(:has(#boards)){justify-content:flex-start}
-  body.table-ui .mana-screen[data-key=cards]{padding-top:13vh;padding-right:27%}
+  body.table-ui .mana-screen[data-key=cards]{top:max(145px,19vh);padding-top:8px;padding-right:27%;overflow:auto}
+  body.table-ui .mana-screen[data-key=cards]>.mana-each{flex-shrink:0}
+  body.table-ui .mana-screen[data-key=ask]>.mana-window{max-width:min(94vw,640px);max-height:75vh;overflow:auto}
+  @media(max-width:760px){
+    body.table-ui .mana-screen[data-key=cards]{padding-right:5%;bottom:15vh}
+    body.table-ui .mana-screen[data-key=cards] .mana-grid{min-width:max-content}
+  }
   body.table-ui .mana-screen[data-key=cards] .mana-each[data-dir=row]{align-items:flex-start;gap:calc(24 * var(--mana-du))}
   body.table-ui .mana-screen[data-key=cards] .mana-cell{padding:2px;min-height:0;border-color:transparent}
   body.table-ui .cur{outline:3px dashed currentColor;outline-offset:-3px}
@@ -133,7 +141,7 @@ export function tableUiSpec(ui = {}) {
 
 export function tableUiConfig(ui = {}) {
   const menu = manaControls(), board = manaControls({ scheme: SCHEMES.board, accept: [] });
-  return { spec: tableUiSpec(ui), glyphs: manaGlyphs(), menu: { keys: menu.keys, pad: menu.pad }, board: { keys: board.keys, pad: board.pad } };
+  return { spec: tableUiSpec(ui), ...(ui.howToPlay ? { howToPlay: ui.howToPlay } : {}), glyphs: manaGlyphs(), menu: { keys: menu.keys, pad: menu.pad }, board: { keys: board.keys, pad: board.pad } };
 }
 
 export const tableUiScript = () => `const __manaUi = ${manaUiSource()};
@@ -181,6 +189,10 @@ export function tableMana(cfg, manaUi, hostK, padLayout) {
       return;
     }
     if (e.emit === 'ask:cancel') { const c = asked.cancel; rt.close(); if (t.zones.length) rt.open('cards'); if (c) c(); view.paint(); return; }
+    if (e.emit === 'result:retry' && ended.retry) {
+      const retry = ended.retry;
+      rt.close(); retry(); view.paint(); return;
+    }
     if (e.emit === 'result:close' || e.emit === 'result:again') { const again = e.emit === 'result:again' && ended.again; rt.close(); if (t.zones.length) rt.open('cards'); if (again) again(); view.paint(); return; }
     if (e.emit === 'offer' && offered) { const o = offered; rt.close(); o.run(Object.assign({}, o.draft)); view.paint(); return; }
     if (typeof e.set === 'string' && offered) {
@@ -199,6 +211,10 @@ export function tableMana(cfg, manaUi, hostK, padLayout) {
     t.resources = m.resources || []; t.held = t.resources.length > 0;
     t.hand = (m.hand || []).map((c) => row(shown.runs, 'shown', c)); t.handed = t.hand.length > 0;
     t.menu = (m.menu || []).map((r) => row(shown.runs, 'shown', r));
+    if (cfg.howToPlay) {
+      const help = () => ask({ title: 'How to play', text: cfg.howToPlay, choices: [{ label: 'Resume', run: () => {} }], cancel: () => {} });
+      t.menu.splice(1, 0, row(shown.runs, 'shown', { label: 'How to play', run: help }));
+    }
     // zones that share a `row` sit side by side, each as wide as its cards
     t.zones = (m.zones || []).map((z) => ({ id: z.id, title: z.title, at: z.row || 0, columns: Math.max(1, Math.min(z.columns || 12, z.cards.length)), cards: z.cards.map((c) => Object.assign(row(shown.runs, 'shown', c), { size: z.size === 'm' ? 'm' : 's' })) }));
     t.zones = t.zones.map((z, i) => [z, i]).sort((a, b) => a[0].at - b[0].at || a[1] - b[1]).map((x) => x[0]);
@@ -286,9 +302,10 @@ export function tableMana(cfg, manaUi, hostK, padLayout) {
       rt.tick(); view.paint();
     }
     function result(q) {
-      ended.again = q.again || null;
+      ended.again = q.again || null; ended.retry = q.retry || null;
       t.result = { outcome: q.title, why: q.sub || '', places: (q.rows || []).map((r, k) => ({ id: 'p' + k, place: r.place === null || r.place === undefined ? '—' : r.place, name: r.name + (r.note ? ' · ' + r.note : ''), score: r.value === undefined ? '' : r.value, side: r.color, self: !!r.you })),
         items: [{ label: 'See the board', then: { emit: 'result:close' } }, { label: 'Play again', then: { emit: 'result:again' } }] };
+      if (q.retry) t.result.items.splice(1, 0, { label: q.retryLabel, then: { emit: 'result:retry' } });
       rt.open('result'); view.paint();
     }
     // a scored table in one call: the seats, the tab, and once it is over the end's word and, a beat later, the places
@@ -305,7 +322,7 @@ export function tableMana(cfg, manaUi, hostK, padLayout) {
       setTimeout(() => { if (ended.on) result({ title, sub: why, rows, again: q.again }); }, 1400);
     }
     function hit(node) { if (!node) return; node.classList.remove('tv-hit'); void node.getBoundingClientRect(); node.classList.add('tv-hit'); }
-    function clear() { ended.on = false; t.calls = []; if (rt.state().screen === 'result') { rt.close(); if (t.zones.length) rt.open('cards'); } view.paint(); }
+    function clear() { ended.on = false; ended.retry = null; t.calls = []; t.result = {}; if (rt.state().screen === 'result') { rt.close(); if (t.zones.length) rt.open('cards'); } view.paint(); }
     // a running clock, said again between moves (the seats are drawn again only on a move)
     function clocks(list) { list.forEach((c, i) => { if (t.seats[i]) t.seats[i].clock = c; }); }
     return { frame, call, result, table, hit, clear, clocks, colour: (i) => (BC.colors[i] ? BC.colors[i].base : '#888888') };

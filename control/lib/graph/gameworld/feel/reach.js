@@ -106,8 +106,7 @@ function wallOf(rule) {
 }
 
 /** Each move's reach for a feel, on the rule its game ships. */
-export function reachOf(feel) {
-  const rule = shippedRule(feel);
+export function reachOf(feel, rule = shippedRule(feel)) {
   const held = (f) => ({ forward: 1, jump: f === 0, jumpHeld: true });
   let apex = null;
   const moves = {

@@ -46,6 +46,7 @@ import { intentReport, cubeOfWorld } from '@/lib/graph/gameworld/intent.js';
 import { compilerGaps, formGaps } from '@/lib/graph/gameworld/resonance.js';
 import { studioReadout } from '@/lib/graph/gameworld/studio-readout.js';
 import { deliveryPlan } from '@/lib/graph/gameworld/delivery-goal.js';
+import { JUMP_WALK } from '@/lib/graph/game/jump-witness.js';
 import { AUDIT_STEP } from '@/lib/graph/gameworld/runner.js';
 import { stampGlyphEra } from '@/lib/graph/gameworld/world.js';
 import { chapterBook, chapterSteps, CHAPTERS, unitOf, levelStep, chaptersOfPath } from '@/lib/graph/gameworld/chapters.js';
@@ -73,6 +74,7 @@ import { fightsReadout } from '@/lib/graph/gameworld/fights-readout.js';
 import { measureRoom, measuredSummary } from '@/lib/graph/gameworld/feel/measure.js';
 import { fightMeasured } from '@/lib/graph/gameworld/fight-measure.js';
 import { railOfGame } from '@/lib/graph/gameworld/game-bodies.js';
+import { courseEdits } from '@/lib/graph/gameworld/course-edits.js';
 import { quickWorld, sportConceptOf } from '@/lib/graph/gameworld/quick.js';
 import { quickVehicleWords, patchVehicleWords } from '@/lib/graph/vehicle-registry/doors.js';
 import { composeGameworld } from '@/lib/graph/gameworld/compose.js';
@@ -395,7 +397,7 @@ async function runWorld(ref, world, { force = false, check = false, budgetMs = r
     moved = true;
     if (step.audit) {
       // a level walked (create-game.js auditGameLevel): its verdict kept beside the level's record, said once here
-      const verdict = await auditGameLevel({ gameRef: step.order.game, levelRef: step.ref, findBrowser: async () => ({ path: await browser(), why: 'no browser' }) });
+      const verdict = await auditGameLevel({ jumps: step.order.walk === JUMP_WALK, gameRef: step.order.game, levelRef: step.ref, findBrowser: async () => ({ path: await browser(), why: 'no browser' }) });
       made[step.key] = { ref: step.ref, order: step.print, stored: now, verdict };
       ran[ran.length - 1].audit = verdict;
       checkpoint();
@@ -519,8 +521,21 @@ function readout(ref, world, context = {}) {
   const steps = world.characters ? characterReady(world, { state: stamps.filter((s) => CHARACTER_PART_IDS.includes(s.id) || s.id === CAST_PART) }) : null;
   const made = Object.fromEntries(Object.entries(world.made ?? {}).filter(([k]) => !AUDIT_STEP.test(k)).map(([k, v]) => [k, v.ref]));
   // the levels the run walked (its audit steps' verdicts): how many it proved, and what it saw where it did not
-  const verdicts = Object.entries(world.made ?? {}).filter(([k]) => AUDIT_STEP.test(k)).map(([, v]) => ({ ref: v.ref, ...v.verdict }));
+  const verdicts = Object.entries(world.made ?? {}).filter(([k]) => AUDIT_STEP.test(k)).map(([key, v]) => {
+    // Reading a saved book without running a check must not certify a subsequently edited course.
+    if (world.quick?.gaps && v.verdict?.witness) {
+      const gameRef = made.game, level = storedPrint(v.ref), game = gameRef && storedPrint(gameRef);
+      const order = fingerprint({ level: key.slice('audit-'.length), game: gameRef, walk: JUMP_WALK });
+      if (!level || !game || v.order !== order || v.stored !== fingerprint({ level, game, walked: true }))
+        return { ref: v.ref, completable: null, note: 'Course or check changed. Run again with check:true.' };
+    }
+    return { ref: v.ref, ...v.verdict };
+  });
   const audits = verdicts.length ? { gate: 'machine', proved: verdicts.filter((v) => v.completable === true).length, of: verdicts.length, ...(verdicts.some((v) => v.completable !== true) ? { unproved: verdicts.filter((v) => v.completable !== true).map((v) => ({ ref: v.ref, note: v.note })) } : {}) } : null;
+  if (audits && world.quick?.gaps) {
+    const evidence = verdicts.find(v => v.witness)?.witness;
+    if (evidence) audits.witness = evidence;
+  }
   // the next moves as step ids: what each means is the gameworld-next card (get_game_vocab),
   // read once, not re-said on every call
   const mode = world.mode ?? 'gated', next = [];
@@ -568,6 +583,10 @@ function readout(ref, world, context = {}) {
   // the advice: measured, never a verdict on the design
   // what game it is (gameworld/intent.js): the cube the world is, and what that asks of the world
   const intent = intentReport(world);
+  if (audits?.witness?.holds && audits.proved === audits.of) {
+    const reach = intent.concerns.find(c => c.id === 'reachable');
+    if (reach) reach.checked = true;
+  }
   // the form (resonance.js): what the world's cube asks that the world does not hold yet, and who fills it (the hero is
   // the creator's), said before the run so the run can lay it
   const form = formGaps(world, cubeOfWorld(world).cube);
@@ -1556,7 +1575,9 @@ async function afterWrite(ref, { approve, revise, note, run, force, check, compa
     if (!W.made?.hero) throw new Error('design_game: compare after you have made your own world (run it first): a reference read before the design is a template, and this one is not');
     comparison = { reference: compare, ...compareWorlds(W, REFERENCES[compare]) };
   }
-  const full = { ...readout(ref, W, { ...context, priorWorld: before ?? null }), ...(await fightReadout(W)) };
+  const levelKey = W.quick?.gaps && Object.keys(W.made ?? {}).find(k=>k.startsWith('level-'));
+  const edits = levelKey ? {workingEdits:courseEdits(ref, W, SketchRepository.getByRef(W.made[levelKey].ref)?.manifest)} : {};
+  const full = { ...edits, ...readout(ref, W, { ...context, priorWorld: before ?? null }), ...(await fightReadout(W)) };
   // the pre-compile check, on a run (what is left of the build) and on a chapter's view (each department its own
   // blockers): what a run would hit, found before it is made; a next move while anything blocks
   if (run || chapter || shape === 'studio') {
@@ -1697,12 +1718,12 @@ async function afterWrite(ref, { approve, revise, note, run, force, check, compa
     const R = own ? reqView(ref, own, ledger.L.reqs, { W, parts: ledgerStamps(ref, W), seat, agents: !seat && clientTakesJobAgents(context?.mcpSessionId ? getClientInfo(context.mcpSessionId) : null) }) : null;
     return { ok: true, readout: 'chapter', ...view, ...(seat ? { as: `${seat.job.req}.${seat.job.id}` } : {}), ...(R ? { req: R } : {}), ...(!seat && req !== undefined && full.reqs ? { reqs: full.reqs } : {}), ...(ticket ? { ask: ticket } : {}), ...share };
   }
-  if (shape === 'studio') return { ...studioReadout(full, W, { ran: !!ran }), ...(req !== undefined && full.reqs ? { reqs: full.reqs } : {}),
+  if (shape === 'studio') return { ...edits, ...studioReadout(full, W, { ran: !!ran }), ...(req !== undefined && full.reqs ? { reqs: full.reqs } : {}),
     ...(check ? { ...eyes, ...errandProof, ...gauntletProof, ...missionProof, ...flightProof, playthrough: full.playthrough } : {}),
     ...(comparison ? { comparison } : {}),
     ...(share.share ? { share: { draft: share.share.draft, ask: share.share.ask } } : {}) };
   if (shape !== 'changed') return { ok: true, ...full, ...(ran ? { ran } : {}), ...(resonance ? { resonance } : {}), ...eyes, ...errandProof, ...gauntletProof, ...missionProof, ...flightProof, ...(comparison ? { comparison } : {}), ...share };
-  return { ok: true, readout: 'changed', ...changedOnly(full, before ? readout(ref, before, context) : null), ...(req !== undefined && full.reqs ? { reqs: full.reqs } : {}), ...(ran ? { ran: ran.filter((r) => r.action !== 'keep' && r.action !== 'waiting') } : {}), ...(resonance ? { resonance } : {}), ...eyes, ...errandProof, ...gauntletProof, ...missionProof, ...flightProof, ...(comparison ? { comparison } : {}), ...share };
+  return { ok: true, readout: 'changed', ...edits, ...changedOnly(full, before ? readout(ref, before, context) : null), ...(req !== undefined && full.reqs ? { reqs: full.reqs } : {}), ...(ran ? { ran: ran.filter((r) => r.action !== 'keep' && r.action !== 'waiting') } : {}), ...(resonance ? { resonance } : {}), ...eyes, ...errandProof, ...gauntletProof, ...missionProof, ...flightProof, ...(comparison ? { comparison } : {}), ...share };
 }
 
 /** A fight's readout (quick goal fight, once made): each fighter's character, the sheet it came from and what the sheet
@@ -1788,18 +1809,16 @@ export function registerDesignGameTools() {
     // a run mints the hero, the systems world and the gear in one call
     timeoutMs: RENDER_TOOL_TIMEOUT_MS,
     description:
-      'Design a GAME. For the full loop use get_catalyst({id:"game-studio",stage:"start"}) and readout:"studio". For art edits from an image use stage:"reference". See get_game_vocab({id:"gameworld-guide"}) or world:{name} for the next question. '
-      + 'Write a gameworld sketch with world or patch. Give verdicts via approve or revise. run:true builds ready steps, '
-      + 'preserving hand edits unless forced. readout:"changed" limits results. compose:{prompt} drafts a world. '
-      + 'Use rehearse alone for isolated studies. See get_motion_vocab for rehearsal-studio and movement-profiles.',
+      'Design a GAME. Continue with {ref,readout:"changed"} for workingEdits. Start with get_catalyst({id:"game-studio",stage:"start"}) and readout:"studio". Use stage:"reference" for image edits. '
+      + 'See get_game_vocab({id:"gameworld-guide"}) or give world:{name}. Write world or patch, approve or revise, run:true to build. Hand edits survive unless forced. compose:{prompt} drafts. Rehearse separately.',
     inputSchema: {
       type: 'object',
       properties: {
         ref: { type: 'string' },
         title: { type: 'string' },
-        rehearse: { type:'object', description:'{study,actor?,direct?}' },
-        world: { type:'object', description:'Game recipe including optional infiltration player profile. When the creator explicitly has no materials, set world.intake to "none" to skip the intake question. Silence leaves it open.' },
-        patch: { type: 'array', items: { type: 'object' }, description: 'JSON Pointer ops.' },
+        rehearse: { type:'object', description:'{study,...} alone. See game-decision or get_motion_vocab rehearsal-studio.' },
+        world: { type:'object', description:'Game recipe. Set intake:"none" only if the creator explicitly has no materials.' },
+        patch: { type: 'array', items: { type: 'object' }, description: '{op:"set",path:"/field",value:...} creates or replaces.' },
         approve: { anyOf: [{ type: 'string' }, { type: 'array', items: { type: 'string' } }], description: 'Part id(s).' },
         revise: { type: 'object', description: '{ part, note }' },
         note: { type: 'string' },
@@ -1808,8 +1827,8 @@ export function registerDesignGameTools() {
         check: { type: 'boolean' },
         example: { type: 'string' },
         compare: { type: 'string' },
-        readout: { type: 'string', enum: ['full', 'changed', 'studio'], description: 'studio returns the book ref, producer question, machine status and game-studio catalyst stage. Explicit chapters retain their full detail.' },
-        quick: { type: 'object', description: 'Only if action, target and win condition match a preset (gameworld-quick). Supply { goal, world: { id } }. Choose a short lower-case quick.world.id.' },
+        readout: { type: 'string', enum: ['full', 'changed', 'studio'], description: 'studio gives ref, question, status and stage. Chapters stay full.' },
+        quick: { type: 'object', description: 'Match action, target and win first. Give {goal,world:{id}} with short lowercase id. For islands use reach with gaps (gameworld-quick-reach).' },
         compose: { type: 'object', description: '{ prompt, levels?, seed?, name? }' },
         chapter: { type: 'string' },
         req: { type: 'object' },

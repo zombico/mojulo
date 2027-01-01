@@ -1,0 +1,42 @@
+{
+  "intent": {
+    "id": "vesper",
+    "name": "Vesper",
+    "archetype": "all-rounder",
+    "tradition": "savate",
+    "specials": {
+      "neutral": null,
+      "back": "slide",
+      "forward": "rising"
+    },
+    "super": "super-rush",
+    "tune": {
+      "stand.L": {
+        "push": 230,
+        "damage": 18,
+        "adv": {
+          "block": -2
+        }
+      },
+      "stand.H": {
+        "startup": 10,
+        "recovery": 32,
+        "adv": {
+          "block": -12
+        }
+      }
+    }
+  },
+  "identity": "The invitation. At 1.1 m, tap their guard with the fouette (L). Give them two frames and 23 cm. Read a stationary cross and commit to the long revers (H) on frame 21 for 90. Read a step in and use the quicker chasse (M) for 72 instead.",
+  "weakness": "Three frames walking in before the same cross beat the revers for 72. Guarding leaves Vesper at -12, missing costs 32 frames, and she has no projectile.",
+  "test": {
+    "gap": 1100,
+    "a": "L 5*19 H 4*45",
+    "b": "1*18 5*3 M 4*45"
+  },
+  "control": {
+    "gap": 1100,
+    "a": "L 5*19 H 4*45",
+    "b": "1*18 6*3 M 4*45"
+  }
+}

@@ -83,6 +83,7 @@ import { kitchenLevel } from './kitchen-level.js';
 import { HOLDER } from './mechanics.js';
 import { readScreen, screenPayload } from '../game/screen.js';
 import { cubeOfWorld } from './intent.js';
+import { islandOrder } from './island-course.js';
 import { genreHero, rowRun } from './hero-rows.js';
 // (a game whose levels are one JOURNEY, its genre row's `journey`: no level's own end card, "level complete" (game-screens.js,
 // `complete: false`); a level left by its way on goes straight to the next, and the game is complete only on its end card)
@@ -262,6 +263,15 @@ export function gameStages(world, { only = null } = {}) {
     if (only && level !== only) continue;
     if (cut && !cut.has(level)) continue;
     const R = resolveLevel(G, level);
+    if (world.quick?.gaps) {
+      const { cube } = cubeOfWorld(world);
+      if (G.ids.length !== 1 || cube.space?.levelForm !== 'course' || cube.space?.camera !== 'follow' ||
+          !cube.power?.rules?.includes('platform') || !cube.power?.mechanics?.includes('reach-exit'))
+        throw new Error('Detached ground requires one platform course, a follow camera and a reach-exit goal.');
+      out.push({level, index: 0, node: 'path', section: 'islands', label: R.name,
+        gaps: world.quick.gaps, moves: world.intent?.cube?.power?.moves ?? [], course: G.levels[level].course, manifest: {kind: 'controllable'}});
+      continue;
+    }
     if (R.style?.hour !== undefined) hours[level] = R.style.hour;
     if ((R.style?.horizon ?? G.style?.horizon) !== undefined) horizons[level] = R.style?.horizon ?? G.style?.horizon;
     // a kitchen level is one stage: a kitchen room of its own (kitchen-level.js), never laid by a trail
@@ -1313,6 +1323,7 @@ export function rollingLevel(manifest, heroGaits) {
 
 function levelOrder(G, stage, { ref, heroRef, start = null, costar = null, heroGaits = null, heroStature = null, pilot = null, mechanics = null, title, goal, map = null, story = null, carryFrom = null, party = null, lights = null, castFigures = null, guards = null, audio = null, ride = null, extra = null, legend = null, goalCast = null, cityRefs = {}, sheathRef = null, heldRefs = null, foeRefs = null, gunnerRef = null, guardRefs = null, castMoves = null, castleBossRefs = null } = {}) {
   // a building level, or the inside of a building entered by its door: laid from its program (buildingLevelOrder)
+  if (stage.section === 'islands') return islandOrder(stage, {ref, heroRef, pilot, title});
   if (stage.section === 'city') return cityLevelOrder(G, stage, { title, map, cityRefs, heroRef, heroGaits });
   // a side map (side-map/level.js): its hero on the lane, its camera on the zones, its falls out of the frame
   if (stage.section === 'metroidvania') return boxLevelOrder(G, stage, { ref, heroRef, map, heroGaits, heroStature, pilot, title, mechanics, audio, extra, ...(castleBossRefs ? { bossRefs: castleBossRefs } : {}), foeFrom: G.levels?.[stage.level]?.foes !== undefined ? readLevelFoes(G.levels[stage.level].foes, G.foes, `levels.${stage.level}`).from : [] });

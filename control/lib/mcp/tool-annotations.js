@@ -256,6 +256,7 @@ export const TOOL_ANNOTATIONS = {
   bake_sprite_sheet: ['Bake a sprite sheet', ADDITIVE_IDEMPOTENT],
   pixelizer_asset_painter: ['Paint a pixel asset', DESTRUCTIVE], // paint and place overwrite in place (each keeps a revision)
   // It rewrites the files of the game's outcome folder in place.
+  publish_game_book: ['Publish a local game book', ADDITIVE],
   export_game: ['Export a game', DESTRUCTIVE_IDEMPOTENT],
 
   // ── unlisted, callable by name (roles.js) ─────────────────

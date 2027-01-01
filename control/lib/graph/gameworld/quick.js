@@ -1,3 +1,4 @@
+import { checkCourseEdits } from './course-edits.js';
 /**
  * THE QUICK PATH — a game whose LOOP is simple: one level and one goal, no hero book, no stats, no progression. Its
  * graphics are not simple: the ground is the world's (a kit, a look in words, the land), the hero is any hero the hero
@@ -265,7 +266,7 @@ import { SWING_HAND } from '../polygonizer/hero-swing.js';
 const r3 = (v) => Math.round(v * 1000) / 1000;
 
 export const QUICK_GOALS = Object.freeze({
-  reach: 'reach the stage\'s end: a trail\'s exit, or a climb\'s top',
+  reach: 'reach the stage\'s end: a trail, a climb or a jumping course',
   collect: 'collect what lies along the way (on the trail\'s beats), and reach the end',
   survive: 'stay on the stage until the clock runs out',
   mash: 'a party round for two to four players (players): each mashes A to out-press the others before the horn, seen from overhead; or a race to a count (to)',
@@ -325,7 +326,7 @@ export const FARM = Object.freeze({ cost: 2, price: 6, gold: 6, rate: 4, start: 
 export const DEFEND = Object.freeze({ cost: 5, gold: 10, bounty: 2, perWave: [3, 5, 7, 9, 11, 13], hp: 3 });
 // the field scores a rhythm game runs to (each a steady tempo, beats-world's audio.beat)
 export const RHYTHM_MOODS = Object.freeze(['wayfarer', 'expedition', 'tavern', 'village', 'plains', 'forest', 'highlands', 'desert']);
-const KEYS = ['to', 'mission', 'xr', 'body', 'goal', 'craft', 'assist', 'airspace', 'hero', 'ride', 'tier', 'livery', 'wear', 'transformer', 'racers', 'supercars', 'series', 'mood', 'vehicle', 'tuning', 'conditions', 'track', 'roadway', 'laps', 'rivals', 'climb', 'building', 'pickup', 'seconds', 'theme', 'camera', 'screen', 'runner', 'distance', 'guards', 'guard', 'alarms', 'music', 'sfx', 'misses', 'waves', 'lives', 'pads', 'foe', 'tower', 'board', 'sides', 'doctrine', 'match', 'boulders', 'plots', 'target', 'days', 'folk', 'farmhand', 'run', 'foes', 'bots', 'frags', 'arena', 'pole', 'weapons', 'mode', 'arms', 'roster', 'arenas', 'stages', 'rounds', 'timer', 'rules', 'strikes', 'streets', 'crowd', 'play', 'cast', 'moves', 'event', 'lanes', 'sport', 'players', 'register', 'level', 'seats', 'sets', 'periods', 'attempts', 'athletes', 'kits', 'broadcast', 'game', 'human', 'lift', 'duelists', 'venue', 'surface', 'preset', 'innings', 'overs', 'concept', 'teams', 'geotown', 'card', 'challenge', 'serve', 'cooks', 'kitchen', 'shifts', 'armed', 'guns', 'street', 'heroes', 'house', 'saga', 'reach', 'set', 'kit'];
+const KEYS = ['gaps', 'to', 'mission', 'xr', 'body', 'goal', 'craft', 'assist', 'airspace', 'hero', 'ride', 'tier', 'livery', 'wear', 'transformer', 'racers', 'supercars', 'series', 'mood', 'vehicle', 'tuning', 'conditions', 'track', 'roadway', 'laps', 'rivals', 'climb', 'building', 'pickup', 'seconds', 'theme', 'camera', 'screen', 'runner', 'distance', 'guards', 'guard', 'alarms', 'music', 'sfx', 'misses', 'waves', 'lives', 'pads', 'foe', 'tower', 'board', 'sides', 'doctrine', 'match', 'boulders', 'plots', 'target', 'days', 'folk', 'farmhand', 'run', 'foes', 'bots', 'frags', 'arena', 'pole', 'weapons', 'mode', 'arms', 'roster', 'arenas', 'stages', 'rounds', 'timer', 'rules', 'strikes', 'streets', 'crowd', 'play', 'cast', 'moves', 'event', 'lanes', 'sport', 'players', 'register', 'level', 'seats', 'sets', 'periods', 'attempts', 'athletes', 'kits', 'broadcast', 'game', 'human', 'lift', 'duelists', 'venue', 'surface', 'preset', 'innings', 'overs', 'concept', 'teams', 'geotown', 'card', 'challenge', 'serve', 'cooks', 'kitchen', 'shifts', 'armed', 'guns', 'street', 'heroes', 'house', 'saga', 'reach', 'set', 'kit'];
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 const fail = (m) => new Error(`gameworld: quick${m}`);
 
@@ -422,6 +423,19 @@ export function readQuick(Q) {
   if (!isObj(Q)) throw fail(` is { goal: ${Object.keys(QUICK_GOALS).join(' | ')}, hero?, climb?, pickup?, seconds?, theme? }`);
   for (const k of Object.keys(Q)) if (!KEYS.includes(k)) throw fail(`.${k} is not part of a quick game (${KEYS.join(', ')})`);
   if (!QUICK_GOALS[Q.goal]) throw fail(`.goal is one of ${Object.entries(QUICK_GOALS).map(([k, v]) => `${k} (${v})`).join('; ')}`);
+  if (Q.gaps !== undefined) {
+    const other = Object.keys(Q).find(k => !['goal','gaps','hero','camera','theme','screen'].includes(k));
+    if (Q.goal !== 'reach' || other || (Q.camera && !['follow','third-person'].includes(Q.camera)) ||
+        (Q.hero !== undefined && !Q.hero?.mascot))
+      throw fail('.gaps needs reach on foot with a mascot and follow camera. Omit climb and other level forms.');
+    const c = Q.gaps;
+    if (!isObj(c) || Object.keys(c).some(k => !['sky','marker','length','tune','platforms'].includes(k)) ||
+        (c.sky !== undefined && !['sunset','day'].includes(c.sky)) ||
+        (c.marker !== undefined && !['light','flag'].includes(c.marker)) ||
+        (c.length !== undefined && !(Number.isFinite(c.length) && c.length >= 28 && c.length <= 56)))
+      throw fail('.gaps is {sky?: "day" | "sunset", marker?: "flag" | "light", length?: 28..56, tune?, platforms?} in metres. Read design_game({ref}) for workingEdits.');
+    checkCourseEdits(c);
+  }
   // a brawl is its own simulation (brawl/): its words are its own, read alone
   if (Q.goal === 'brawl' || Q.goal === 'rungun') { readBrawl(Q); return Q; }
   // a match-3 board is its own simulation too (match3/): its words are its own, read alone
@@ -1519,6 +1533,7 @@ export function quickWorld({ quick: asked0, id, name: named0, seed, style, ...re
   // a work shift is high concept: the work is what is shown, so it is seen from overhead and worked by a mascot (unless
   // the creator names a camera, a hero, or no hero)
   const shift = quick.goal === 'work' && quick.hero !== false;
+  if (quick.gaps && quick.hero === undefined) quick.hero = { mascot: true };
   if (quick.goal === 'work' && quick.hero === undefined) quick.hero = { mascot: true };
   // a party round is played by the seats' heroes, seen from overhead (the hero the producer's, unless the creator names one)
   if (quick.goal === 'mash' && quick.hero === undefined) quick.hero = {};
@@ -1531,6 +1546,15 @@ export function quickWorld({ quick: asked0, id, name: named0, seed, style, ...re
   // what game it is (intent.js): the genre its cube is read from, written so the creator sees it and can change it; the
   // cube is the same either way. A goal with no genre, or an intent the caller wrote, writes none
   const genre = rest.intent === undefined ? quickGenre(quick) : null, intent = genre ? { intent: { from: genre } } : {};
+  // Keep an ordinary, editable course in the book. Only the detached variant replaces the trail substrate.
+  if (quick.gaps) {
+    return {
+      id, name: name ?? id, ...(seed !== undefined ? {seed} : {}), mode: 'autonomous', ...rest,
+      ...(screen !== undefined ? {screen} : {}), camera: 'follow',
+      levels: { run: { name: name ?? id, walk: { nodes: { path: { trail: {} } } }, course: { teach: 'basic', verticality: 'flat' } } },
+      quick, intent: rest.intent ?? { from: genre, cube: { power: { moves: [], mechanics: ['reach-exit'] } } },
+    };
+  }
   const kit = style?.kit ?? 'trail-valley';
   // one rule for open ground (era/stage.js isGroundKit): a room kit had a shell, passed, and failed deep in the stage
   if (!isGroundKit(kit)) throw fail(`: style.kit ${STAGE_KITS[resolveKitId(kit)] ? roomKitDoor(kit).replace('levels.<id>.building', 'quick.building').replace(' (a quick game: quick.building)', '') : `'${kit}' is not a stage kit`} (open ground: ${GROUND_KITS.join(', ')})`);

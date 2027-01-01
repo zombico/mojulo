@@ -10,7 +10,10 @@ export const rehearseSchema={
   type:'object',additionalProperties:false,required:['study'],
   description:'Review without saving or building the campaign. Compare operative defaults on a hero, preview coverage of a world or inspect a scene clock.',
   properties:{
-    study:{enum:[...rooms,'temple','cinematography','performance','cutscene']},
+    study:{enum:[...rooms,'temple','cinematography','performance','cutscene','competition','interface','decision','observe']},
+    decision:{type:'object',description:'Built island course. Give route and omit. See get_game_vocab with id game-decision.'},
+    interface:{type:'object',description:'A HUD, a menu or both. Read get_play_vocab with id game-interface.'},
+    competition:{type:'object',description:'Track plan or a public move sequence. Read get_game_vocab with id battle-city.'},
     temple:{type:'object',additionalProperties:false,description:'Choose a discipline, a solo weapon or a three-cut rail. Rail takes no other settings. Solo weapons accept student and rank.',properties:{
       discipline:{enum:['hands','sword','spell','seal']},
       student:{enum:['Sentinel','Duelist','Conqueror','Dancer']},
@@ -44,6 +47,52 @@ export async function rehearse(input,{game,heroRefOf}){
     throw Error('rehearse needs a study on its own with optional ref');
   const {study,actor}=r;
   const base={ok:true,saved:false,study,recipe:input};
+  if (study === 'observe') {
+    if (!ref || Object.keys(r).length!==1) throw Error('Give a game book ref and study observe alone.');
+    const book=game(ref);
+    const key=book.quick?.gaps && Object.keys(book.made ?? {}).find(k=>k.startsWith('level-'));
+    const level=key && SketchRepository.getByRef(book.made[key].ref);
+    if (!level) throw Error('Build an island course before observing it.');
+    const {observeCourse}=await import('@/lib/graph/game/course-observe');
+    return {...base,report:await observeCourse(level)};
+  }
+  if (study === 'decision') {
+    if (!ref || Object.keys(r).some(k=>!['study','decision'].includes(k))) throw Error('Give ref and decision alone.');
+    const book=game(ref);
+    const key=book.quick?.gaps && Object.keys(book.made ?? {}).find(k=>k.startsWith('level-'));
+    const level=key && SketchRepository.getByRef(book.made[key].ref);
+    if (!level) throw Error('Build an island course before rehearsing its decisions.');
+    const {compareDecision}=await import('@/lib/graph/game/course-decision');
+    const {recording,...report}=await compareDecision(level,r.decision);
+    if (!recording) return {...base,report};
+    base.recipe={ref,rehearse:{...r,decision:{...r.decision,recording}}};
+    const {decisionReview}=await import('@/lib/graph/game/decision-review');
+    const edition=await page(decisionReview(report,base.recipe),study);
+    const {traces,...summary}=report;
+    return {...base,report:summary,...edition};
+  }
+  if (r.decision!==undefined) throw Error('decision settings require study decision.');
+  if (study === 'interface') {
+    if (ref!==undefined || Object.keys(r).some(k=>!['study','interface'].includes(k)))
+      throw Error('Interface practice uses a disposable state. Give interface alone without a game ref.');
+    const {interfaceStudy} = await import('@/lib/graph/playscape/ui/interface-study');
+    const {report,html} = interfaceStudy(r.interface);
+    return {...base,report,...await page(html,study)};
+  }
+  if (r.interface!==undefined) throw Error('interface settings require study interface.');
+  if (study === 'competition') {
+    const spec = r.competition === undefined ? {} : r.competition;
+    if (!spec || typeof spec !== 'object' || Array.isArray(spec) ||
+        Object.keys(r).some(k => !['study','competition'].includes(k)) ||
+        (ref !== undefined && (typeof ref !== 'string' || !ref)))
+      throw Error('Use study competition with competition settings alone. Only board practice uses ref.');
+    const trial = ref === undefined
+      ? (await import('@/lib/graph/contest/practice-meet')).meetPractice(spec)
+      : (await import('@/lib/graph/tabletop/practice')).practiceBoard(SketchRepository.getByRef(ref)?.manifest, spec);
+    const {html,...review} = trial;
+    return {...base,...review,...await page(html,study)};
+  }
+  if (r.competition !== undefined) throw Error('competition settings require study competition.');
   if(study==='temple'){
     if(ref!==undefined||Object.keys(r).some(k=>!['study','temple'].includes(k)))
       throw Error('Temple uses a practice rig. Supply only study and temple.');

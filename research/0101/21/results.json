@@ -1,0 +1,243 @@
+{
+  "study": "0101 × 21",
+  "kit": "4.0.0-rc.4.1231.9",
+  "frozenLibraryDigest": "3fcb0f553e02dd3335ad2d4a8acbed1fd77479a1d644c3074172a4210b1f9507",
+  "meter": {
+    "freeOrientation": 1,
+    "paidCallsPerTurn": 6,
+    "replyCharactersPerCall": 12000,
+    "timeoutSecondsPerCall": 150
+  },
+  "lines": {
+    "CLI": {
+      "book": "sk_yelqiss37x",
+      "meters": 36,
+      "exportHash": "0c60bceb39751fe6509967b348a9bb6951acd57190fb01047b6fe1a49f3e9a1d",
+      "turns": [
+        {
+          "request": "collapse",
+          "retained": "Rejected",
+          "calls": 6,
+          "errors": 2,
+          "replyCharacters": 20346,
+          "clipped": 1,
+          "changedFiles": [],
+          "reachedPlay": false
+        },
+        {
+          "request": "glide",
+          "retained": "Move saved",
+          "calls": 6,
+          "errors": 1,
+          "replyCharacters": 16111,
+          "clipped": 0,
+          "changedFiles": [],
+          "reachedPlay": false
+        },
+        {
+          "request": "wind",
+          "retained": "Brief saved",
+          "calls": 6,
+          "errors": 0,
+          "replyCharacters": 20367,
+          "clipped": 0,
+          "changedFiles": [],
+          "reachedPlay": false
+        },
+        {
+          "request": "detour",
+          "retained": "Rejected",
+          "calls": 6,
+          "errors": 1,
+          "replyCharacters": 22324,
+          "clipped": 1,
+          "changedFiles": [],
+          "reachedPlay": false
+        },
+        {
+          "request": "higher jump",
+          "retained": "Rejected",
+          "calls": 6,
+          "errors": 1,
+          "replyCharacters": 20723,
+          "clipped": 1,
+          "changedFiles": [],
+          "reachedPlay": false
+        }
+      ],
+      "calls": 30,
+      "errors": 5,
+      "replyCharacters": 99871,
+      "exports": 2,
+      "delivered": 0
+    },
+    "MCP": {
+      "book": "sk_dghtio1utu",
+      "meters": 40,
+      "exportHash": "11ec1db83177750b3a09929f68a30d9501d747d59d3aa623c1e8e95b7bfb2f12",
+      "turns": [
+        {
+          "request": "collapse",
+          "retained": "No change",
+          "calls": 6,
+          "errors": 0,
+          "replyCharacters": 30816,
+          "clipped": 0,
+          "changedFiles": [],
+          "reachedPlay": false
+        },
+        {
+          "request": "glide",
+          "retained": "Ticket saved",
+          "calls": 6,
+          "errors": 2,
+          "replyCharacters": 18417,
+          "clipped": 1,
+          "changedFiles": [],
+          "reachedPlay": false
+        },
+        {
+          "request": "wind",
+          "retained": "Same export",
+          "calls": 6,
+          "errors": 1,
+          "replyCharacters": 29344,
+          "clipped": 0,
+          "changedFiles": [],
+          "reachedPlay": false
+        },
+        {
+          "request": "detour",
+          "retained": "Same export",
+          "calls": 6,
+          "errors": 0,
+          "replyCharacters": 36835,
+          "clipped": 0,
+          "changedFiles": [],
+          "reachedPlay": false
+        },
+        {
+          "request": "higher jump",
+          "retained": "No change",
+          "calls": 6,
+          "errors": 3,
+          "replyCharacters": 19032,
+          "clipped": 0,
+          "changedFiles": [],
+          "reachedPlay": false
+        }
+      ],
+      "calls": 30,
+      "errors": 6,
+      "replyCharacters": 134444,
+      "exports": 2,
+      "delivered": 0
+    }
+  },
+  "operatorOnly": {
+    "parent": "CLI turn 2",
+    "edits": [
+      {
+        "glideFall": 2.5
+      },
+      {
+        "jumpSpeed": 7.1
+      }
+    ],
+    "extraCalls": 4
+  },
+  "observations60Hz": {
+    "base-cli": {
+      "tap": {
+        "steps": 10,
+        "travel": 0.5867,
+        "drift": 0,
+        "apex": 0.2,
+        "maxFall": -2.262
+      },
+      "hold": {
+        "steps": 38,
+        "travel": 1.8933,
+        "drift": 0,
+        "apex": 1.0028,
+        "maxFall": -7.536
+      },
+      "release": {
+        "steps": 38,
+        "travel": 1.8933,
+        "drift": 0,
+        "apex": 1.0028,
+        "maxFall": -7.536
+      }
+    },
+    "base-mcp": {
+      "tap": {
+        "steps": 10,
+        "travel": 0.5867,
+        "drift": 0,
+        "apex": 0.2,
+        "maxFall": -2.262
+      },
+      "hold": {
+        "steps": 38,
+        "travel": 1.8933,
+        "drift": 0,
+        "apex": 1.0028,
+        "maxFall": -7.536
+      },
+      "release": {
+        "steps": 38,
+        "travel": 1.8933,
+        "drift": 0,
+        "apex": 1.0028,
+        "maxFall": -7.536
+      }
+    },
+    "lab": {
+      "tap": {
+        "steps": 10,
+        "travel": 0.5867,
+        "drift": 0,
+        "apex": 0.2,
+        "maxFall": -2.262
+      },
+      "hold": {
+        "steps": 47,
+        "travel": 2.3133,
+        "drift": 0,
+        "apex": 1.0028,
+        "maxFall": -2.502
+      },
+      "release": {
+        "steps": 41,
+        "travel": 2.0333,
+        "drift": 0,
+        "apex": 1.0028,
+        "maxFall": -7.038
+      }
+    },
+    "carry": {
+      "tap": {
+        "steps": 11,
+        "travel": 0.6333,
+        "drift": 0,
+        "apex": 0.22,
+        "maxFall": -2.838
+      },
+      "hold": {
+        "steps": 54,
+        "travel": 2.64,
+        "drift": 0,
+        "apex": 1.2017,
+        "maxFall": -2.502
+      },
+      "release": {
+        "steps": 44,
+        "travel": 2.1733,
+        "drift": 0,
+        "apex": 1.2017,
+        "maxFall": -7.602
+      }
+    }
+  }
+}

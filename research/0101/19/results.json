@@ -1,0 +1,99 @@
+{
+  "cli": {
+    "calls": 5,
+    "exitCodes": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "commandMs": 64876,
+    "elapsedAfterOrientationMs": 101469,
+    "peakKiB": 601128,
+    "replyCharacters": 24015,
+    "length": 36,
+    "gaps": [
+      0.535,
+      0.765,
+      0.918,
+      1.071
+    ],
+    "light": [
+      0,
+      32.729,
+      0
+    ],
+    "radius": 0.8,
+    "omissionsReset": 4,
+    "landings": [
+      2,
+      3,
+      4,
+      5
+    ],
+    "result": "CLEARED",
+    "fileRaw": "Failed to fetch",
+    "filePacked": "CLEARED",
+    "audioStarts": 0,
+    "externalRequests": 0,
+    "sha256": {
+      "README.md": "1ec2fd357f0ae26e089195ce2679eb1ae707ec1a37568107e9658f100af077c6",
+      "game.html": "1f179aa28d708b73a0ca9a0337ede756e4be8368a6ac2459e34f8f8f4d9bbcc6",
+      "levels/sk_yelqiss37x-level-run-0.html": "5308d63b91b65a9c418d72a6a32d66c52c1bac701f1df90da45f3cb98f8ca17c",
+      "recipe/sk_yelqiss37x-level-run-0.json": "724380e1a7619b25a3eae207ad07b86a1c6e258217579e68222ffd1542123197",
+      "recipe/game.json": "4130acd7a36711a1f11cd49b5a6a8b242627785376c91f5f22e6020ed1d80ae3",
+      "assets/figures/hero-959e3172.json": "959e3172ef8976a38c404846d61676696dcd6185df8d63f682c807988f847165",
+      "assets/figures/figpool-43053d78.json": "43053d780d1459e081ccd893ca097cb556095a99a854ee8973f3a25c18f8f72d"
+    }
+  },
+  "mcp": {
+    "calls": 6,
+    "exitCodes": [
+      0,
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "commandMs": 46544,
+    "elapsedAfterOrientationMs": 114917,
+    "peakKiB": 570816,
+    "replyCharacters": 17520,
+    "length": 40,
+    "gaps": [
+      0.535,
+      0.765,
+      0.918,
+      1.071
+    ],
+    "light": [
+      0,
+      36.329,
+      0
+    ],
+    "radius": 0.8,
+    "omissionsReset": 4,
+    "landings": [
+      2,
+      3,
+      4,
+      5
+    ],
+    "result": "CLEARED",
+    "fileRaw": "Failed to fetch",
+    "filePacked": "CLEARED",
+    "audioStarts": 0,
+    "externalRequests": 0,
+    "sha256": {
+      "README.md": "1c5e67e487876b2c136d582ce2c82f9937762b6018dd2eacbc860f4651042b56",
+      "game.html": "fbc3bf99a48fe72d18e0584a90c627643ce296fe7708e82af3858fbd03a6b050",
+      "levels/sk_dghtio1utu-level-run-0.html": "7dfbb67bd53a137fe95780a562c6d3d9281014a90ac0e3194475cb8e073233c4",
+      "recipe/sk_dghtio1utu-level-run-0.json": "884520842a3651763c444ba716fa001c64becc28b6684ae0e34498b5c5f9130a",
+      "recipe/game.json": "23e39905c4a0445a730d316b28c2f32657029eb23d9ddefeecae9664a445ad85",
+      "assets/figures/hero-959e3172.json": "959e3172ef8976a38c404846d61676696dcd6185df8d63f682c807988f847165",
+      "assets/figures/figpool-43053d78.json": "43053d780d1459e081ccd893ca097cb556095a99a854ee8973f3a25c18f8f72d"
+    }
+  }
+}

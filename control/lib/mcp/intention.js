@@ -4,6 +4,7 @@
 // prohibition or a read-only request must never open a build workflow.
 const jigsaw = /\bjigsaw[ -](?:knights?|sand)\b/;
 const vfx = /\b(?:vfx|visual effects?)\b/;
+const tabletop = /\b(?:board[ -]?games?|tabletop games?|hex board|worker placement|tile placement|card drafting|deck[ -]building game|turn[ -]based strategy game|abstract strategy game)\b/;
 const subjects = {
   simulation: /\b(?:simulat(?:e|ion|ions)|concept worlds?|numerical (?:models?|modelling|modeling)|discrete[- ]time models?|model\b.*\b(?:steps|time steps|turns|over time))\b/,
   bind: /\b(?:bind|rebind|sync|adopt|propagate|refresh)\b.*\b(?:recipe|design|source|save|world)\b/,
@@ -61,7 +62,39 @@ export function discernIntent(brief) {
   const actions = new Set(), checks = new Set();
   // A comma inside a prohibition is still part of that prohibition.
   const positive = text.replace(/\b(?:do not|don't|never|avoid|without)\b[^.!?;]*/g, '');
+  const rehearsalAllowed = !/\b(?:no|without|avoid|never|do not|don't) (?:a |any |the )?(?:rehearsal|simulation|simulate|rehearse|trials?)\b/.test(text);
   const veto = /\b(?:read[- ]only|no changes|no edits|inspect only|report only|do not (?:change|edit|modify) anything|don't (?:change|edit|modify) anything)\b/.test(text);
+  // Match the requested document before the character, world or game it describes.
+  const publication = /\b(?:lore[ -]?books?|stat[ -]?sheets?|character sheets?|bestiary|bestiaries|grimoires?|monster manuals?|rule[ -]?books?|(?:game|player'?s?|tabletop|field) manuals?|quick[ -]?reference (?:cards?|sheets?))\b/;
+  const writing = /^(?:please |can you |could you |i need |i want (?:you to )?)?(?:write|make|draft|create|design|prepare|give|build|print|produce|export)\b/;
+  const asks = positive.trim().split(/[.!?;]|\b(?:and|then|but)\s+(?=(?:please )?(?:make|create|write|build|edit|run|teach|simulate|change|save|export|publish|delete|render)\b)/);
+  const action = asks[0].split(/\b(?:for|about|from|based on)\b/)[0].replace(/\bno\b.*/, '');
+  const contest = /\b(?:battle[ -]city|athletics meet|track meet|100 ?m(?:etre|eter)? sprint|sprint race|hurdles|long jump|holographic (?:board|chess)|holo arena|board practice|chess puzzle|tennis game|soccer game|football game|bowling game|hockey game|golf game|sports game)\b/;
+  const document = publication.test(action) || (/\bmanual\b/.test(action) && (/\b(?:game|rpg|campaign)\b/.test(positive) || contest.test(asks[0])));
+  if (!veto && writing.test(action) && document && !/\b(?:playable|no|not|or)\b/.test(action) &&
+      !/\b(?:a|an|the) (?:new )?(?:board game|game|portrait|simulation|level|scene) (?:and|with)\b/.test(action) &&
+      !asks.slice(1).some(s => writing.test(s.trim()) || request.test(s.trim()) || /^(?:save|publish|delete)\b/.test(s.trim())))
+    return { path: 'game', mode: 'publication' };
+  // Recognise an interface as the requested object, even when it belongs to
+  // a sport. Leave requests for a complete game with their game guide.
+  const screen = /\b(?:game (?:ui|interface)|mana[ -]?ui|hud|heads?[ -]up display|pause menu|inventory screen|results screen|combat forecast|score bug)\b/;
+  if (!veto && !document && screen.test(action) && (writing.test(action) || /^(?:preview|rehearse|prototype)\b/.test(action)) &&
+      !/\b(?:no|not|without|or|with|and then|recreate|copy)\b/.test(action.split(screen)[0]) &&
+      !asks.slice(1).some(s=>writing.test(s.trim()) || request.test(s.trim())))
+    return {path:'game',mode:'interface',rehearse:rehearsalAllowed};
+  const versus = /\b(?:fighting game|mojulo fighter|warrior'?s road)\b/;
+  if (!veto && !document && writing.test(action) && versus.test(asks[0]) &&
+      (versus.test(action) || /\b(?:fighter|roster|moveset)\b/.test(action)) &&
+      !/\b(?:not|no|recreate|copy|poster|art|illustration|trailer|music|review|guide|story|logo|animation|portrait|level)\b/.test(action) &&
+      !asks.slice(1).some(s=>writing.test(s.trim()) || request.test(s.trim())))
+    return { path:'game', mode:'fighter', rehearse:rehearsalAllowed };
+  // A player asks for a start, a sport or a second try. Do not take over
+  // general board creation, car racing, game edits or requests for a document.
+  const retry = /\b(?:rehearse|retry|practise|practice|replay)\b.*\b(?:board game|opening|checkmate|board position|sprint|track|hurdles|long jump)\b/;
+  if (!veto && !document && (writing.test(action) || /^(?:please )?(?:rehearse|retry|practice|practise|replay)\b/.test(action)) &&
+      (contest.test(asks[0]) || retry.test(asks[0])) && !/\b(?:not|no|recreate|copy)\b/.test(asks[0]) &&
+      !asks.slice(1).some(s=>writing.test(s.trim()) || request.test(s.trim())))
+    return { path:'game', mode:'competition', rehearse: rehearsalAllowed };
   const evidence = evidenceRoute(positive, veto, text);
   if (evidence) return evidence;
   const clauses = positive.split(/[.!?;,]|\b(?:and then|then|and|but)\s+(?=(?:please )?(?:keep|leave|preserve|avoid|do not|don't|simulate|model|run|make|create|build|change|move|teach|learn|bind|check|verify|show|inspect|edit|add|remove)\b)/);
@@ -72,6 +105,7 @@ export function discernIntent(brief) {
     if (!verb) continue;
     const read = observe.test(verb);
     let hits = Object.keys(subjects).filter(k => subjects[k].test(s));
+    if (tabletop.test(s) && !hits.includes('game')) hits.push('game');
     if (jigsaw.test(s) && !hits.includes('character')) hits.push('character');
     if (vfx.test(s) && !hits.length) hits.push('game');
     // Binding relates two domains. A saved game is an existing world.
@@ -87,6 +121,9 @@ export function discernIntent(brief) {
   const path = routes[0];
   const supplied = /\b(?:supplied|attached|provided|exported)\b.{0,40}\b(?:recipe|source|file|export)\b/.test(positive);
   if (readOnly) return { path, mode: 'inspect' };
+  if (path === 'game' && !edit && tabletop.test(positive.replace(/\b(?:no|not)\b[^.!?;]*/g, '')) &&
+      !/\b(?:real[ -]time strategy|tabletop (?:rpg|role.playing)|game book|board game level)\b/.test(positive))
+    return { path, mode: 'tabletop', rehearse: rehearsalAllowed };
   if (path === 'character' && jigsaw.test(positive)) return { path, mode: 'jigsaw' };
   // Only offer the sword defaults for an affirmative third-person request.
   // Reuse the generic guide for mixed views, custom rules and explicit opt-outs.
@@ -96,7 +133,7 @@ export function discernIntent(brief) {
     return { path, mode: 'guide', gameplay: 'third-person-sword', withEffects: vfx.test(positive) };
   if (path === 'game' && !edit && subjects.game.test(positive) &&
       /\b(?:player|play|choices?|mechanics?|rules?|duels?|gameplay|combat|win condition|prototype|conceptual)\b/.test(positive) &&
-      !/\b(?:no|without|avoid|never|do not|don't) (?:a |any |the )?(?:rehearsal|simulation|simulate|rehearse|trials?)\b/.test(text))
+      rehearsalAllowed)
     return { path, mode: 'guide', rehearse: true, withEffects: vfx.test(positive) };
   if (path === 'game' && vfx.test(positive)) {
     // Keep a whole-game request intact when effects are a supporting detail.

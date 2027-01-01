@@ -328,7 +328,7 @@ export function tabletopRoundClient(D, T, M, TV, UI) {
     out.push({ id: 'mine', row: 0, title: ['You' + (S.first === me ? ' ★' : '')].concat(holds(me, w)).join(' · '), cards: stack(Z.tableau).map(([id, n]) => cardRow(id, { n, key: 'b' })) });
     if (duel && S.links.length) out.push({ id: 'chain', row: 1, title: 'The chain (top first)', cards: S.links.slice().reverse().map((l, i) => ({ id: 'l' + i, name: K.defs[S.pieces[l.src].kind].name || S.pieces[l.src].kind, text: linkText(l), side: l.side })) });
     const sp = R.spaces || {};
-    if (Object.keys(sp).length) out.push({ id: 'spaces', row: 2, size: 'm', title: 'Spaces', cards: Object.keys(sp).map((id) => {
+    if (Object.keys(sp).length) out.push({ id: 'spaces', row: 2, columns: window.innerWidth < 760 ? 3 : 5, size: 'm', title: 'Spaces', cards: Object.keys(sp).map((id) => {
       const q = sp[id], on = S.pieces.filter((o) => o.zone === 'space' && o.space === id), m = legal.find((x) => x.type === 'place' && x.space === id);
       return { id: 'sp' + id, name: q.name || id, text: (q.cost ? 'pay ' + pool(q.cost) + ': ' : '') + gives(q.gives), tags: on.map((o) => name(o.side)), count: on.length + '/' + (q.holds || 1), state: go && m ? 'playable' : undefined, run: go && m ? () => play(m) : undefined };
     }) });

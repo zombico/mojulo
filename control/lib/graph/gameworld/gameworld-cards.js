@@ -874,7 +874,14 @@ const EXHIBITION = [
 ];
 const BROADCAST_LEVER = [...EXHIBITION, '  broadcast: network | stadium | arcade | clean | { package?, sides?, names?, closeups?, accent? }   TV graphics'];
 const QUICK_LEVERS = {
-  reach: () => ['  climb: true   the exit is the climb\'s top (without it, the trail\'s end)'],
+  reach: () => [
+    '  For a jumping course use run:true and check:true on design_game. Read audits.witness for the omitted jumps, resets and final run.',
+    '  Default trail or climb:true for a walkable ascent. For required running jumps between floating islands use gaps instead.',
+    '  For a built course, design_game({ref,readout:"changed"}) returns workingEdits with live values, controls, surfaces and measurements. Use set, then run:true and check:true.',
+    '  To compare two inputs on one crossing use workingEdits.practice. Read game-decision for replay after edits.',
+    '  gaps: { sky?: "day" | "sunset", marker?: "flag" | "light", length?: 28..56 }   one 3D course in metres, follow camera, auto mascot.',
+    '  Use only goal, world and gaps for this course. Hold W, press and hold Space before each edge, release between jumps. A fall resets.',
+  ],
   collect: () => ['  pickup: \'<word>\'   what lies along the way, one lower-case word (coin, key, star, gem, shell…)'],
   survive: () => ['  seconds: n (5..600)   how long to last'],
   mash: () => ['  players: 2..4 (2)   the couch\'s seats, a controller each; a lobby first, each joining with a press', '  seconds: n (10)   the window each mashes in; to: n (5..200)   a race to a count instead, the first to it wins', '  seen from overhead, played by heroes; no ride, climb, building or run'],
@@ -2099,6 +2106,24 @@ const cockpitCard = () => [
   "    goal: { flight: { sortie: { groups: [{ id: 'red', side: 'friend', count: 2 }, { id: 'fighter', side: 'foe', count: 4 },",
   "      { id: 'interceptor', side: 'foe', craft: 'daggerInterceptor', arrive: { down: 'fighter', after: 3 } }], goals: [{ destroy: ['fighter', 'interceptor'] }] } } } } }",
 ].join('\n');
+
+export function decisionCard() {
+  return {
+    id:'game-decision', name:'Rehearse a player decision',
+    summary:'Retry a legal opening with one change and preserve the comparison across revisions',
+    when:'test a tactic, compare inputs, check whether a decision still matters',
+    body:lines(
+    'Start with the choice the creator cares about. What can the player see, do, lose and retry? Keep the creator in charge of what counts as better.',
+    'Keep the legal opening, player inputs, rival reply and result together. Use the shipped rules. Repeat the same opening with one change. A blocked attempt, an open line, a tie and a loss mean different things.',
+    'Measure the tactic separately from finishing or winning. A changed outcome under one input does not establish that the player needs to read the situation. Try fixed inputs across changed openings to test that.',
+    'After a body, rule, stage or camera change replay the old inputs first. Preserve the original spacing and show any retuned attempt separately. Test the view, controls and return to live play.',
+    'Use the game for facts and controls. The screen owns focus, the host confirms actions. Reissue stale examples from their recipes. Keep authored advice and private information separate.',
+    'Choose the native practice tool. See get_game_vocab cards tabletop, battle-city, game-publications and fighter-exchange, or get_play_vocab card game-interface.',
+    'For an island course read design_game({ref,readout:"changed"}). Use workingEdits.practice or give design_game({ref,rehearse:{study:"decision",decision:{route:[1,2],omit:"jump"}}}).',
+    'Use 1-based floorBounds from spawn. Approach jumps are single. The last crossing compares one press with none, or use omit:"secondJump" to compare two presses with one (secondAt defaults to 22 ticks after the first).',
+    'Pass the returned recipe unchanged to design_game after rebuilding. This reuses the recorded inputs. If the approach breaks, report it. Remove recording only for a separately labelled new attempt.'
+  )};
+}
 
 const CARDS = [
   ['gameworld-guide', 'The game book', 'the loop and the principles: design a game top down, then let design_game make it', 'make a game, design a game, a game with a hero and powers, where do I start', guide],

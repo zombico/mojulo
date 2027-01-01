@@ -284,16 +284,7 @@ export async function compileWorldWaypoints(html, waypoints, {
 } = {}) {
   if (!html || typeof html !== 'string') throw new Error('compileWorldWaypoints requires World HTML');
   if (!Array.isArray(waypoints) || !waypoints.length) throw new Error('compileWorldWaypoints requires ≥1 waypoint');
-  await loadPuppeteer();
-  const executablePath = await resolveChromium();
-  let browser = null;
-  try {
-    browser = await launchChromium({ executablePath, headless: true, args: CHROMIUM_WEBGL_ARGS, timeout: timeoutMs, protocolTimeout: timeoutMs });
-    const page = await browser.newPage();
-    await page.setViewport({ width: 320, height: 240 });   // compile pass renders tiny — probes, not pictures
-    await page.setContent(html, { waitUntil: 'domcontentloaded', timeout: timeoutMs });
-    await new Promise((r) => setTimeout(r, settleMs));
-    await page.waitForFunction((b) => window[b.g] && window[b.g][b.ready] === true, { timeout: timeoutMs }, BRIDGE);
+  return withTraversalPage(html, async (page) => {
     const dt = 1 / Math.max(1, fps);
     const ticks = [];
     const legs = [];
@@ -306,6 +297,22 @@ export async function compileWorldWaypoints(html, waypoints, {
       if (!leg.arrived) break;                              // a blocked leg ends the route — recorded above
     }
     return { ticks, legs, arrived: legs.length === waypoints.length && legs.every((l) => l.arrived) };
+  }, { settleMs, timeoutMs });
+}
+
+// One browser and one loaded world per check. The caller can observe a whole retry sequence.
+export async function withTraversalPage(html, visit, { settleMs = 2000, timeoutMs = 120000 } = {}) {
+  await loadPuppeteer();
+  const executablePath = await resolveChromium();
+  let browser = null;
+  try {
+    browser = await launchChromium({ executablePath, headless: true, args: CHROMIUM_WEBGL_ARGS, timeout: timeoutMs, protocolTimeout: timeoutMs });
+    const page = await browser.newPage();
+    await page.setViewport({ width: 320, height: 240 });   // compile pass renders tiny — probes, not pictures
+    await page.setContent(html, { waitUntil: 'domcontentloaded', timeout: timeoutMs });
+    await new Promise((r) => setTimeout(r, settleMs));
+    await page.waitForFunction((b) => window[b.g] && window[b.g][b.ready] === true, { timeout: timeoutMs }, BRIDGE);
+    return await visit(page, BRIDGE);
   } finally {
     if (browser) await browser.close().catch(() => {});
   }

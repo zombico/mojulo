@@ -1,0 +1,152 @@
+{
+  "cli": {
+    "ref": "sk_yelqiss37x",
+    "witness": {
+      "action": "jump",
+      "holds": true,
+      "gaps": 4,
+      "resets": [
+        {
+          "omitted": 1,
+          "drop": 19.742,
+          "ticks": 152
+        },
+        {
+          "omitted": 2,
+          "drop": 19.742,
+          "ticks": 267
+        },
+        {
+          "omitted": 3,
+          "drop": 19.742,
+          "ticks": 387
+        },
+        {
+          "omitted": 4,
+          "drop": 19.742,
+          "ticks": 508
+        }
+      ],
+      "landed": 4,
+      "at": [
+        0,
+        31.953,
+        0
+      ],
+      "reason": "Every omission reset the pilot. All jumps together reached the exit."
+    },
+    "referenceDifferenceMetres": 0.02,
+    "storedAssetsUnchanged": true,
+    "repeatKept": true,
+    "commandMs": [
+      18569,
+      8890
+    ],
+    "responseChars": [
+      9218,
+      8283
+    ]
+  },
+  "mcp": {
+    "ref": "sk_dghtio1utu",
+    "witness": {
+      "action": "jump",
+      "holds": true,
+      "gaps": 4,
+      "resets": [
+        {
+          "omitted": 1,
+          "drop": 19.742,
+          "ticks": 164
+        },
+        {
+          "omitted": 2,
+          "drop": 19.742,
+          "ticks": 291
+        },
+        {
+          "omitted": 3,
+          "drop": 19.742,
+          "ticks": 423
+        },
+        {
+          "omitted": 4,
+          "drop": 19.742,
+          "ticks": 556
+        }
+      ],
+      "landed": 4,
+      "at": [
+        0,
+        35.553,
+        0
+      ],
+      "reason": "Every omission reset the pilot. All jumps together reached the exit."
+    },
+    "referenceDifferenceMetres": 0.02,
+    "storedAssetsUnchanged": true,
+    "repeatKept": true,
+    "commandMs": [
+      35823,
+      5977
+    ],
+    "responseChars": [
+      9005,
+      7786
+    ]
+  },
+  "alterations": [
+    {
+      "action": "jump",
+      "holds": false,
+      "gaps": 4,
+      "resets": [
+        {
+          "omitted": 1,
+          "drop": 19.742,
+          "ticks": 152
+        }
+      ],
+      "landed": 1,
+      "at": [
+        0,
+        14.427,
+        0
+      ],
+      "reason": "Crossed gap 2 without a jump."
+    },
+    {
+      "action": "jump",
+      "holds": false,
+      "gaps": 4,
+      "resets": [
+        {
+          "omitted": 1,
+          "drop": 19.742,
+          "ticks": 152
+        }
+      ],
+      "landed": 0,
+      "at": [
+        0,
+        1,
+        0
+      ],
+      "reason": "The planned jump at gap 1 failed."
+    },
+    {
+      "action": "jump",
+      "holds": false,
+      "gaps": 4,
+      "resets": [],
+      "landed": 0,
+      "at": [
+        0,
+        9.995,
+        -30.142
+      ],
+      "reason": "Fell more than 30 m without returning to spawn."
+    }
+  ],
+  "withdrawnAfterEdit": true
+}

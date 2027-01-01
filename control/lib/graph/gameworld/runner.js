@@ -46,6 +46,7 @@ import { atlasOf, coreOf } from './megaworld.js';
 import { ARMS_LEGEND } from './arms-kit.js';
 import { railOfWord, gameBody, lowerBody, bookRail, bodyWords } from './game-bodies.js';
 import { egocubeCreate, rollStored } from '../egocube/kind.js';
+import { JUMP_WALK } from '../game/jump-witness.js';
 import { readScreen } from '../game/screen.js';
 import { fingerprint, reviewState } from './review.js';
 import { readGameworld } from './world.js';
@@ -206,7 +207,8 @@ export function auditSteps(steps, stages) {
   if (!game || !auditOrder(steps, stages).auto_audit) return [];
   return steps.filter((s) => s.key.startsWith('level-')).map((s) => {
     // (`walk`: how the door walks it; a new walk takes every level's walk again, once: 'climbs' follows a climb's way up)
-    const order = { level: s.key, game: game.ref, walk: 'climbs' };
+    const islands = stages.some(t => t.section === 'islands' && s.key === `level-${t.level}-${t.index}`);
+    const order = { level: s.key, game: game.ref, walk: islands ? JUMP_WALK : 'climbs' };
     return { key: `audit-${s.key}`, ref: s.ref, audit: true, ready: game.ready, ...(game.waiting ? { waiting: game.waiting } : {}), order, print: fingerprint(order) };
   });
 }

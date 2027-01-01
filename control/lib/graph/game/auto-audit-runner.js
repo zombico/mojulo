@@ -16,6 +16,10 @@
  */
 
 import { SketchRepository } from '@/lib/db/repositories/sketches';
+import { jumpRoute, witnessJumps } from './jump-witness.js';
+import { withTraversalPage } from '@/lib/motion/world-frames';
+import { resolveWorldScene } from '@/lib/graph/worlds/world-scene';
+import { emitThreeWorld } from '@/lib/graph/scene/scene-three';
 import { renderWorldTraversalMotion } from '@/lib/motion';
 
 /**
@@ -42,10 +46,21 @@ export async function runLevelTraversal({ levelRef, plan }) {
  * (design_game's audit steps: create-game.js auditGameLevel).
  * @returns {Promise<{ probe: object|null, legs: object[]|null }>}
  */
-export async function runLevelWalk({ levelRef, plan }) {
+export async function runLevelWalk({ levelRef, plan, jumps = false }) {
   const sketch = SketchRepository.getByRef(levelRef);
   if (!sketch) throw new Error(`level '${levelRef}' not found`);
+  if (jumps) {
+    const route = jumpRoute(sketch.manifest);
+    return withCoursePage(sketch, (page, bridge) => page.evaluate(witnessJumps, route, bridge));
+  }
   const res = await renderWorldTraversalMotion({ sketch, ticks: plan.ticks, waypoints: plan.waypoints, fps: plan.fps || 12, params: { frames: false } });
   const probes = res.probes || [];
   return { probe: probes[probes.length - 1] || null, legs: res.legs ?? null };
+}
+
+export async function withCoursePage(sketch, visit) {
+  const { payload } = await resolveWorldScene(sketch, {});
+  if (!payload) throw new Error('No playable page for jump check.');
+  const html = emitThreeWorld({ ...payload, inline: true, capture: true, walk: false, decollide: true });
+  return withTraversalPage(html, visit);
 }

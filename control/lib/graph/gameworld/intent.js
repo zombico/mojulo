@@ -198,6 +198,7 @@ const put = (cube, f, s, v) => { (cube[f] ||= {})[s] = v; };
  * sport's genre. */
 export function quickGenre(Q) {
   if (!Q) return null;
+  if (Q.gaps && Q.goal === 'reach') return 'platformer-3d';
   return (Q.goal === 'mash' ? 'party-mash' : Q.goal === 'deathmatch' && Q.players > 1 && (Q.camera ?? 'first-person') === 'first-person' ? 'split-deathmatch' : Q.ride !== undefined && Q.players > 1 ? 'driver-and-gunner' : Q.goal === 'race' && Q.rivals ? 'kart-racer' : Q.goal === 'work' && Q.cooks > 1 ? 'co-op-kitchen' : Q.goal === 'shoot' && Q.craft ? (CRAFT[Q.craft]?.space ? 'space-shooter' : 'air-combat') : Q.goal === 'contest' ? contestGenre(Q.sport) : QUICK_GENRE[Q.goal]) ?? null;
 }
 

@@ -1,0 +1,47 @@
+{
+  "intent": {
+    "id": "serein",
+    "name": "Serein",
+    "archetype": "zoner",
+    "tradition": "savate",
+    "signature": [
+      "kicks"
+    ],
+    "specials": {
+      "neutral": null,
+      "forward": "rising",
+      "back": "rush",
+      "down": "leap"
+    },
+    "super": "super-rush",
+    "tune": {
+      "stand.M": {
+        "push": 470,
+        "recovery": 14,
+        "damage": 45,
+        "adv": {
+          "block": -3
+        }
+      },
+      "stand.H": {
+        "startup": 13,
+        "damage": 85,
+        "recovery": 28
+      }
+    }
+  },
+  "identity": "The compass. With your back to the wall, plant one foot and use M (chassé) at 1.15 m to push a blocking rival out to 1.62 m. Read the reply. Swing H (revers) to catch an outstretched punch, or repeat M to check a walk back in.",
+  "weakness": "The chassé gives up damage for space. Step in seven frames before punching to interrupt the revers, or wait outside its arc and punish the 28-frame recovery.",
+  "test": {
+    "gap": 1150,
+    "wall": true,
+    "a": "M 5*30 H",
+    "b": "1*29 M"
+  },
+  "control": {
+    "gap": 1150,
+    "wall": true,
+    "a": "M 5*30 M",
+    "b": "1*29 M"
+  }
+}
