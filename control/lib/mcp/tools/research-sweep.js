@@ -375,6 +375,11 @@ export async function runExperimentSweepHandler(input, _ctx) {
     const { inheritConcept, resumeConcept } = await import('../../world/concept.js');
     return input.inherit !== undefined ? inheritConcept(input.inherit) : resumeConcept(input.resume);
   }
+  if (input.inquiry !== undefined) {
+    if (Object.keys(input).length !== 1) throw Error('Pass inquiry alone.');
+    const { inquire } = await import('../../world/inquiry.js');
+    return inquire(input.inquiry);
+  }
   if (input.model !== undefined) {
     if (Object.keys(input).length !== 1) throw Error('Pass model alone.');
     const { simulateConcept } = await import('../../world/concept.js');
@@ -487,13 +492,14 @@ export function registerResearchSweepTools() {
   registerTool({
     name: 'run_experiment_sweep',
     description:
-      '{model} alone runs a numerical or logical model. See forward_context({path:"simulation"}). '
+      '{model} simulates rules. {inquiry:{}} explains comparisons. See forward_context({path:"simulation"}). '
       + 'design:{lab:"biology"} lists routes. Add route and preview:true to plan. '
       + '{ref,concept,n} makes visual variants. mint:false for patches. '
       + '{ref,path,values} varies a JSON Pointer. {base,param,values} plots mechanics SI, pulsar-view peakAlignment by inclination, lens-pair imageSeparation by mass (5–20 M☉), double-slit fringeSpacing by separation (3–6.75 nm).',
     inputSchema: {
       type: 'object',
       properties: {
+        inquiry: { type: 'object' },
         gameplay: {
           type: 'object', required: ['preset'], additionalProperties: false,
           description: 'Rehearse gameplay defaults alone. Each trial restarts. WASD move, F strike, R roll, J jump, dot wait.',

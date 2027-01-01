@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Switchyard Cycle Goods · Monthly review</title>
+<!-- @LICENSE -->
+<style>
+@FONTS
+*{box-sizing:border-box} :root{--ink:#162c30;--grey:#526568;--line:#dbe2df;--hot:#fb622c;--good:#027966;--paper:#f4f6f4}
+body{margin:0;background:var(--paper);font:15px/1.5 DM,Arial,sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
+h1,h2,h3,p{margin:0}h1,h2,h3{line-height:1.1;letter-spacing:-.045em}h1{font-size:clamp(34px,4.1vw,60px);margin:11px 0}h2{font-size:29px}h3{font-size:22px;letter-spacing:-.035em}p{color:var(--grey)}html{scroll-behavior:smooth;scroll-padding-top:90px}a{color:inherit;text-decoration:none}button{cursor:pointer;background:white;border:1px solid var(--line);color:inherit;font:inherit;font-size:13px;font-weight:bold;border-radius:8px;padding:9px 14px}button:hover,summary:hover{color:#af3400}button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #f89035;outline-offset:2px}
+.wrap{width:min(1210px,93%);margin:auto}.row,nav,.brand,.links,.tabs,.line{display:flex;align-items:center;gap:12px}nav,.row{justify-content:space-between}header{position:sticky;top:0;background:white;border-bottom:1px solid var(--line);z-index:5}nav{height:72px}.brand{font-size:22px;letter-spacing:-1px;font-weight:bold;gap:10px;line-height:1}.brand span{font-size:10px;letter-spacing:2px;display:block;margin-top:5px}.links{height:100%;gap:30px}nav a{font-weight:bold;font-size:14px;display:flex;height:100%;align-items:center;border-bottom:3px solid transparent;margin-top:3px;color:var(--grey)}nav a.on,nav a:hover{border-color:var(--hot);color:var(--ink)}nav button{display:flex;align-items:center;gap:8px}
+.hero{padding:36px 0 30px;position:relative}.hero p{font-size:17px;max-width:75%}.eyebrow{font-weight:bold;font-size:12px;letter-spacing:1.5px;text-transform:uppercase;display:flex;align-items:center;gap:10px}.eyebrow:before{content:"";width:17px;height:10px;background:repeating-linear-gradient(90deg,var(--hot) 0 4px,transparent 4px 6px);transform:skew(-24deg)}.bike{width:24%;position:absolute;right:0;top:50%;transform:translateY(-50%)}
+.kpis,.split,.questions{display:grid;gap:18px}.kpis{grid-template-columns:repeat(4,1fr)}.card,article{background:white;border:1px solid var(--line);border-radius:16px;box-shadow:0 2px 3px #13232503;padding:25px;min-width:0}.kpi{padding:20px 21px;position:relative}.kpi b{display:block;font-size:14px;color:var(--grey)}.kpi strong{display:block;font-size:clamp(27px,2.65vw,37px);letter-spacing:-.05em;margin:3px 0 7px}.kpi svg{position:absolute;width:29%;height:auto;right:7%;bottom:20px}.tag{font-weight:bold;font-size:13px;color:#b6390b;background:#fff0e8;padding:4px 8px;border-radius:6px;white-space:nowrap}.green{color:var(--good);background:#e0f6ef}.small,small{color:var(--grey);font-size:13px}.kpi small{margin-left:7px}
+.split{grid-template-columns:1.58fr 1fr;margin-top:18px}.tabs{gap:3px;padding:3px;border-radius:9px;background:#eff2f0}.tabs button{border:0;background:transparent;color:var(--grey);padding:6px 12px;white-space:nowrap}.tabs button[aria-pressed=true]{color:var(--ink);background:white;box-shadow:0 1px 4px #162c3025;border-radius:7px}.chart{width:100%;display:block;overflow:visible}.legend{gap:18px;font-size:13px;color:var(--grey);margin:12px 0 7px}.legend span:before{content:"";display:inline-block;background:var(--ink);height:9px;width:9px;border-radius:50%;margin-right:7px}.legend span+span:before{background:var(--hot)}.caption{border-top:1px solid var(--line);margin-top:8px;padding-top:14px;font-size:14px;color:var(--grey)}.caption b{color:var(--ink)}.dark{background:#142f32;color:white;border-color:#142f32;display:flex;flex-direction:column;justify-content:space-between}.dark p{color:#d8e6e2}.dark .eyebrow{color:#d3e2dd}.big{font-size:clamp(35px,3.25vw,48px);margin:18px 0 7px;letter-spacing:-.05em}.bar{display:flex;gap:12px;align-items:center;font-weight:bold;font-size:13px;margin-top:12px}.track{background:#355153;display:flex;height:23px;border-radius:4px;overflow:hidden;flex:auto}.track i{background:#b4e5d7}.track em{background:repeating-linear-gradient(125deg,#ff6834 0 5px,#ff8957 5px 7px)}.bar b{width:32px}.bar strong{text-align:right;width:54px}.bars{margin:18px 0 10px}.dark .legend{color:#d8e6e2}.dark .legend span:first-child:before{background:#b4e5d7}.dark .legend span:before{border-radius:2px}.dark a{font-weight:bold;font-size:14px;border-top:1px solid #46605e;margin-top:16px;padding-top:16px}.dark a:hover{color:#ffc2a0}.arrow{font-size:20px;line-height:1}
+section{padding-top:44px}.questions{grid-template-columns:repeat(3,1fr);margin-top:20px}article{display:flex;flex-direction:column}article h3{margin:15px 0 12px}article p{font-size:14px}article .fact{padding:15px 0;flex:1}article .fact b{font-size:27px;letter-spacing:-.04em}article .fact small{display:block}article .next{padding-top:14px;border-top:1px solid var(--line);font-size:14px}.next b{display:block;margin-bottom:4px;color:var(--good)}
+table{width:100%;font-size:14px;border-collapse:collapse;margin:14px 0}th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}th:first-child,td:first-child{text-align:left;padding-left:0}th{color:var(--grey);font-size:13px}td:last-child{font-weight:bold}.positive{color:var(--good)}.negative{color:#b6390b}.scroll{overflow:auto}.scenario{margin-top:20px}.call{border-left:3px solid var(--hot);padding:12px 16px;background:#fff5ec;margin:10px 0 16px}details{border-top:1px solid var(--line);margin-top:15px;padding-top:14px;font-size:14px}summary{cursor:pointer;font-weight:bold}details p{margin-top:10px}footer{padding:25px 0 44px}.dialoghead{position:sticky;top:0;background:white;padding:20px 0 14px}dialog{padding:0 26px 26px;width:min(940px,96%);max-height:90vh;border:none;border-radius:16px;color:inherit}dialog::backdrop{background:#112a2f88}dialog p{font-size:14px;margin:12px 0}body:has(dialog[open]){overflow:hidden}
+@media(max-width:1080px){.kpis,.questions,.split{gap:12px}.card,article{padding:18px}.kpi svg{width:22%}.kpi small{font-size:12px}.kpi{padding:14px}.hero p{max-width:70%}.split{grid-template-columns:1.4fr 1fr}.big{font-size:34px}.dark p{font-size:14px}.line{flex-wrap:wrap}.bike{width:22%}.legend{gap:12px}.chart{margin:20px auto}}
+@media(max-width:880px){.kpis{grid-template-columns:1fr 1fr}.kpi svg{width:26%}.split,.questions{grid-template-columns:1fr}.bike{display:none}.hero p{max-width:none}.links{gap:15px}nav{height:auto;padding:12px 0;flex-wrap:wrap}.scenario .row{align-items:flex-start;flex-direction:column}.chart{margin:0 auto}.dark{padding:24px}section{padding-top:30px}}
+@media(max-width:680px){.wrap{width:92%}.links{order:3;width:100%;justify-content:space-around;height:40px}nav{gap:6px;padding-bottom:0}html{scroll-padding-top:110px}.hero{padding:24px 0}.hero p{font-size:15px}.kpi small{display:none}.kpi strong{font-size:26px}.kpi b{font-size:13px}.kpi svg{width:33%;bottom:15px}.kpi{padding:13px 11px}.tag{font-size:12px;padding:4px}.card h3{font-size:19px}.tabs button{padding:6px 9px;font-size:12px}.card .row:not(a){flex-wrap:wrap}.legend{font-size:12px}.questions{margin-top:16px}h2{font-size:25px}.chart{margin:8px auto}.scroll table{font-size:13px}.mobile{font-size:13px}footer{display:block!important}footer button{margin-top:12px}dialog{padding:0 15px 16px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+.control{display:flex;gap:12px;align-items:center}
+select{font:inherit;color:var(--ink);font-size:14px;font-weight:bold;background:#f5f7f5;border-radius:8px;cursor:pointer;border:1px solid #ccd6d2;padding:10px 9px}
+select:focus-visible,input:focus-visible{outline:3px solid var(--hot)}
+.hero h1{font-size:clamp(32px,3.75vw,55px);max-width:77%}
+.hero p{max-width:min(74%,780px)}.hero .bike{width:23%}
+.bar .track{min-width:0;flex:1}.bar strong{min-width:70px}.bar b{width:32px}
+.dark .legend{flex-wrap:wrap}.line.legend span{white-space:nowrap}
+.metric-alert{color:#ff956e}
+.call b{display:block;margin-bottom:3px}
+.call{font-size:14px}
+.adjust{margin:20px 0 4px;display:flex;align-items:center;gap:15px;flex-wrap:wrap}
+input[type=range]{flex:1;min-width:130px;accent-color:#027966;cursor:pointer}
+.adjust label{font-weight:bold;font-size:14px}.adjust output{font-weight:bold;font-size:15px;color:var(--good);min-width:150px;text-align:right}
+details summary{line-height:1.45}
+.chart text{font-family:DM,Arial,sans-serif}
+nav a{font-size:13px}
+@media(max-width:990px){.links{gap:14px}.control{gap:6px}.control button{padding:9px}.brand{font-size:19px}.brand svg{width:34px}}
+@media(max-width:880px){.hero h1,.hero p{max-width:100%}.links{order:3;justify-content:space-around;width:100%;height:35px}nav{gap:5px;padding:9px 0 0}.card .row:not(a){flex-wrap:wrap}html{scroll-padding-top:108px}.adjust label{width:100%}}
+@media(max-width:500px){.brand{gap:5px;font-size:17px}.brand span{font-size:8px;letter-spacing:1.5px}.brand svg{width:29px}.control button svg{display:none}.control button,select{padding:7px 5px;font-size:12px}.links{gap:7px}.links a{font-size:12px}.hero h1{font-size:35px}.kpi svg{width:29%}.tag{font-size:11px}.line.legend{gap:7px}.tabs{flex-wrap:wrap}.adjust{gap:6px}.adjust output{text-align:left}.adjust input{width:100%;flex-basis:100%}.dark .big{font-size:36px}.dark{padding:18px}.bar{gap:6px}.bar strong{min-width:61px}.kpi strong{font-size:clamp(21px,6vw,27px)}.kpi b{font-size:12px}.wrap{width:94%}.kpi{padding:13px 9px}.kpi svg{right:5%}.questions{gap:11px}}
+@media(max-width:360px){.brand svg{display:none}.kpi b{font-size:11px}.kpi svg{width:24%}.tag{font-size:10px}.card{padding:13px}.card.kpi{padding:12px 7px}.links a{font-size:11px}.hero h1{font-size:31px}.brand{font-size:16px}.line.legend{font-size:11px}}
+.mobile-note{display:none}
+@media(min-width:881px){article .next{min-height:111px}}
+@media(max-width:680px){
+.mobile-note{display:block;font-size:13px;color:var(--grey);margin:0 0 10px}
+.card .big{font-size:32px}
+#quotes table,#quotes tbody,#quotes tr{display:block}#quotes thead{display:none}
+#quotes tr{display:grid;grid-template-columns:repeat(2,1fr);gap:6px 12px;padding:12px 0;border-top:1px solid var(--line)}
+#quotes td{padding:0;border:0;text-align:left}#quotes td:first-child{grid-column:1/3;font-size:15px;font-weight:700}
+#quotes td::before{display:block;font-size:12px;color:var(--grey);font-weight:400}
+#quotes td:nth-child(2)::before{content:"Monthly fee"}#quotes td:nth-child(3)::before{content:"Overtime"}#quotes td:nth-child(4)::before{content:"Overtime cost"}#quotes td:nth-child(5)::before{content:"Contribution"}
+#quotes td:last-child{grid-area:1/2;text-align:right;font-size:15px;align-self:center}
+#quotes td:last-child::before{content:"Net change"}
+#quotes td:first-child{white-space:normal;grid-column:1/2;align-self:center}
+.scroll th:first-child,.scroll td:first-child{position:sticky;left:0;background:white;padding-right:8px}
+.hero .eyebrow{font-size:11px;letter-spacing:1px}
+}
+
+</style>
+<header><nav class="wrap">
+<div class="brand"><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#fa5d26"/><path d="M8 17 15 8H35L30 14H18L16 17ZM32 23 25 32H5L10 26H22L24 23ZM8 18H32L27 22H8Z" fill="white"/></svg><div>Switchyard<span>CYCLE GOODS</span></div></div>
+<div class="links"><a class="on" href="#overview">Overview</a><a href="#investigate">Investigate</a><a href="#options">Compare options</a></div>
+<div class="control"><select aria-label="Reporting month" id="period"></select><button onclick="showRecords()"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="1" y="2" width="14" height="12" rx="2"/><path d="M1 6H15M1 10H15M6 6V14"/></svg>Records</button>
+</div></nav></header>
+<main class="wrap">
+<div class="hero" id="overview">
+<div class="eyebrow" id="stamp"></div><h1></h1><p id="lead"></p>
+<svg class="bike" viewBox="0 0 300 145" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<g stroke="#a7b7b0" stroke-width="2"><path d="M6 71H58M31 59H74M37 83H51M12 114H53M36 126H68M28 45H113M80 33H106M47 138H271"/></g>
+<g id="rim" stroke="#192e31"><circle cx="98" cy="92" r="43" stroke-width="6"/><circle cx="98" cy="92" r="37" stroke-width="1.4"/><g id="spokes" stroke-width=".9" stroke="#9daaa4"><path d="M98 55V129M61 92H135M72 66L124 118M72 118L124 66"/></g><use href="#spokes" transform="rotate(22.5 98 92)"/><circle cx="98" cy="92" r="4" fill="#192e31"/></g><use href="#rim" x="142"/>
+<path d="M98 90 154 83Q174 83 174 96Q174 108 159 108L98 96Z" stroke="#162c30" stroke-width="2"/>
+<path d="M157 95 130 14M211 31 130 27M214 45 157 95 98 92 130 27M240 92 206 16" stroke="#fc5f25" stroke-width="5"/>
+<path d="M159 95 216 42M130 27 211 31" stroke="#fc5f25" stroke-width="8"/>
+<path d="M131 22 128 12M110 11 143 10M211 25 207 14 230 13Q252 17 245 29Q243 34 234 35" stroke="#182d30" stroke-width="5"/>
+<path d="M111 12H131L116 16Z" fill="#182d30"/><circle cx="158" cy="95" r="12" stroke="#182d30" stroke-width="4"/><path d="M152 77 164 113M158 113H171" stroke="#182d30" stroke-width="4"/>
+</svg>
+</div>
+<div class="kpis" id="kpis"></div>
+<div class="split">
+<div class="card"><div class="row"><h3>Contribution</h3><div class="tabs"><button aria-pressed="true" onclick="view(0)">Trend</button><button aria-pressed="false" onclick="view(1)">Breakdown</button></div></div>
+<div id="trend"><div class="legend line"><span>Reported</span><span id="compare"></span></div>
+<svg id="chart" class="chart" role="img"></svg>
+<div class="caption" id="caption"></div></div>
+<div id="bridge" class="scroll" hidden></div>
+</div>
+<div class="card dark" id="focus"></div>
+</div>
+<section id="investigate"><h2>What to investigate next</h2>
+<div class="questions"></div>
+<details><summary>How sensitive was contribution to each change?</summary><p id="explain"></p><div id="sensitivity" class="scroll"></div></details>
+</section>
+<section id="options"><h2>Compare the quotes</h2>
+<div class="card scenario"><div class="row"><h3 id="orderlabel"></h3><div class="tabs" id="mixbuttons"><button onclick="options(0)"></button><button onclick="options(1)"></button></div></div>
+<div class="adjust"><label for="slider">Bundle share</label><input type="range" id="slider" min="0" max="100" step="0.01"><output for="slider"></output></div>
+<div aria-live="polite"><div class="scroll" id="quotes"></div><div class="call" id="advice"></div></div>
+<p class="small">Both quotes are unapproved. The prep station would save an estimated six minutes per bundle for $5,400 a month. Temporary coverage costs $30 × 240 hours, even when idle. The model holds orders and credits fixed and assigns no value to faster dispatch.</p>
+<details><summary>Model, assumptions and checks</summary><p id="checks"></p><p>Each single earns $21 after product cost and freight. Each bundle earns $26. Handling takes 8 and 32 minutes respectively before any station savings. Overtime above the roster and any extra coverage costs $42 per hour. Changes in mix also change gross sales and costs. Fractional order counts describe a modeled average.</p></details>
+</div></section>
+<footer class="row"><div class="small" id="foot"></div><button onclick="showRecords()">View monthly records</button></footer></main>
+<dialog id="records"><div class="dialoghead row"><h3>Monthly records · CAD</h3><button onclick="this.closest('dialog').close()">Close ×</button></div><div class="scroll" id="ledger"></div><p>Sources include accounts, sales, dispatch, payroll, service and close notes. All months reconcile across reports. Only shipped orders are included. Credits are recognized on issue. Contribution rate uses gross sales as the denominator.</p></dialog>
+<script>
+@CONCEPT
+const rows=@RAW, results=@SIM, world=@WORLD, $=s=>document.querySelector(s),n=x=>Math.round(Math.abs(x)).toLocaleString('en-CA'),money=x=>(x<0?'−':'')+'$'+n(x),signed=x=>(x>0?'+':'')+money(x),pct=x=>x.toFixed(1)+'%',get=k=>D.map(d=>d[k]),table=(head,body)=>'<table><thead><tr>'+head.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+body.map(r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')+'</tbody></table>',delta=x=>'<span class="'+(x<0?'negative':x>0?'positive':'')+'">'+signed(x)+'</span>';
+rows.forEach(d=>{d.rate=100*d.contribution/d.gross_sales;d.lateRate=100*d.dispatched_late/d.orders_shipped})
+const metrics=[['Gross sales','gross_sales'],['Contribution','contribution'],['Contribution rate','rate'],['Late dispatch rate','lateRate']];
+
+function kpis(){
+$('#kpis').innerHTML=metrics.map(([name,k],i)=>{
+let vals=get(k),low=Math.min(...vals),high=Math.max(...vals),points=vals.map((v,j)=>[3+j*85/(vals.length-1),38-33*(v-low)/(high-low||1)]),change=i<2?pct(Math.abs(current[k]/prior[k]-1)*100):Math.abs(current[k]-prior[k]).toFixed(1)+' pp',bad=i===3?current[k]>prior[k]:current[k]<prior[k],color=bad?'#ec5726':'#088774';
+return '<div class="card kpi"><b>'+name+'</b><strong>'+(i<2?money:pct)(current[k])+'</strong><span class="tag '+(bad?'':'green')+'">'+(current[k]===prior[k]?'':current[k]>prior[k]?'↑ ':'↓ ')+change+'</span><small>vs '+previous+'</small><svg aria-hidden="true" viewBox="0 0 94 46"><defs><linearGradient id="g'+i+'" x1="0" y1="0" x2="0" y2="1"><stop stop-color="'+color+'" stop-opacity=".23"/><stop offset="1" stop-color="'+color+'" stop-opacity="0"/></linearGradient></defs><path fill="url(#g'+i+')" d="M3 45L'+points.join(' ')+'L88 45Z"/><polyline points="'+points.join(' ')+'" fill="none" stroke="'+color+'" stroke-width="2.5" stroke-linejoin="round"/><circle cx="88" cy="'+points.at(-1)[1]+'" r="3.5" fill="'+color+'"/></svg></div>'}).join('')
+}
+let D,M,current,prior,months,month,previous,focusKey
+const accounts=[metrics[0],['Product cost','product_cost'],['Outbound freight','outbound_freight'],['Customer credits','customer_credits'],['Overtime','overtime'],metrics[1]]
+const labels=['January','February','March','April','May','June','July','August','September','October','November','December']
+const nameOf=d=>labels[Number(d.month.slice(5))-1]
+const period=$('#period')
+period.innerHTML=rows.slice(5).map((d,i)=>'<option value="'+(5+i)+'">'+nameOf(d)+' 2026</option>').join('')
+period.value=rows.length-1
+period.onchange=()=>{setMonth();window.scrollTo(0,0)}
+const diff=k=>current[k]-prior[k]
+function toggle(sel,i){document.querySelectorAll(sel+' button').forEach((b,j)=>b.setAttribute('aria-pressed',i===j))}
+function view(i){toggle('.split .tabs',i);$('#trend').hidden=!!i;$('#bridge').hidden=!i;draw()}
+function setMonth(){
+  const idx=+period.value
+  D=rows.slice(0,idx+1); M=results[idx-5]
+  current=D.at(-1); prior=D.at(-2); month=nameOf(current); previous=nameOf(prior)
+  months=D.map(d=>nameOf(d).slice(0,3))
+  document.title='Switchyard Cycle Goods · '+month+' 2026'
+  $('#stamp').textContent='Monthly close · '+month+' 2026 · CAD'
+  $('#foot').textContent='Switchyard Cycle Goods · Toronto · CAD · Synthetic records · January–'+month+' 2026'
+  const creditFocus=diff('customer_credits')>Math.max(0,diff('overtime'))
+  focusKey=creditFocus?'customer_credits':'overtime'
+  const before=diff('contribution')+diff(focusKey)
+  const material=creditFocus?'Customer credits':'Overtime costs'
+  $('h1').textContent=creditFocus?'Credits cut into contribution.':'More sales, less contribution.'
+  $('#lead').textContent=material+' rose by '+money(diff(focusKey))+', erasing a '+money(before)+' gain before that expense.'
+  $('#compare').textContent=creditFocus?'Before credits':'Before overtime'
+  $('#caption').innerHTML='<b>Down '+money(Math.abs(diff('contribution')))+' from '+previous+'.</b> Contribution excludes regular staff costs and overhead.'
+  kpis()
+  $('#bridge').innerHTML=table(['Accounts',previous,month,'Impact'],accounts.map(([label,k],i)=>[label,money(prior[k]),money(current[k]),delta((i===0||i===5?1:-1)*diff(k))]))+'<p class="small">Impact is the change in contribution. Lower costs add to contribution.</p>'
+  const issue=creditFocus?'hardware_credits':'overtime_hours'
+  const size=creditFocus?'customer_credits':'handling_hours'
+  const peak=Math.max(current[size],prior[size])
+  const bar=d=>'<div class="bar"><b>'+nameOf(d).slice(0,3)+'</b><div class="track"><i style="width:'+100*(d[size]-d[issue])/peak+'%"></i><em style="width:'+100*d[issue]/peak+'%"></em></div><strong>'+(creditFocus?money(d[size]):n(d[size])+' h')+'</strong></div>'
+  const title=creditFocus?'Customer credits':'Dispatch capacity'
+  const focus=creditFocus?money(current[issue])+' in hardware':n(current[issue])+' hours over'
+  const note=creditFocus?'Hardware claims account for '+pct(100*current[issue]/current[size])+' of credits. The issue month may differ from the month of sale.':'Bundles rose from '+pct(100*prior.share)+' to '+pct(100*current.share)+' of orders. Each takes 32 minutes, four times as long as a single.'
+  const legend=creditFocus?['Other credits','Hardware claims']:['Regular · 1,300 h available','Overtime · $42/h']
+  $('#focus').innerHTML='<div><div class="eyebrow">'+title+'</div><h3 class="big">'+focus+'</h3><p>'+note+'</p></div><div class="bars">'+bar(prior)+bar(current)+'<div class="line legend"><span>'+legend.join('</span><span>')+'</span></div></div>'+(creditFocus?'<a class="row" href="#investigate">Trace the claims':'<a class="row" href="#options">Compare the two quotes')+'<span class="arrow">↘</span></a>'
+  const mix=M.causes.effects.find(e=>e.input==='bundleShare')?.delta||0
+  const sales=['Sales','Will the mix hold?','Bundles moved from '+n(prior.bundles)+' to '+n(current.bundles)+'. After product and freight, a bundle earns just $5 more for 24 extra minutes.',signed(mix),'Modeled change at '+previous+'’s bundle share','Check the next order book','Separate promotions from repeat demand before committing to more capacity.']
+  const ops=['Operations','Where does time go?','The current mix takes '+n(current.handling_hours)+' hours against a roster of '+n(current.regular_capacity_hours)+'. Extra hours cost $42 each.',(5400*60/42/current.bundles).toFixed(2)+' min','Prep station break-even per bundle','Time a representative shift','Check whether the quoted six-minute saving holds across products and shifts.']
+  const service=creditFocus?
+    ['Service','Which batches are involved?','Hardware credits rose from '+money(prior.hardware_credits)+' to '+money(current.hardware_credits)+'. Other credit categories partly offset the increase.',signed(diff('hardware_credits')),'Change in hardware credits','Trace claims to sale dates','Group claims by item, batch and order date. The label alone cannot establish a defect.']:
+    ['Service','Which orders ran late?','Late dispatches increased from '+n(prior.dispatched_late)+' to '+n(current.dispatched_late)+'. Late credits rose by '+money(diff('late_dispatch_credits'))+'.',pct(100*diff('late_dispatch_credits')/diff('customer_credits')),'Share of credit growth labeled late dispatch','Match claims to shipments','Compare order types and dispatch dates. Credits can lag the original sale.']
+  $('.questions').innerHTML=(creditFocus?[service,ops,sales]:[sales,ops,service]).map(([group,q,p,v,unit,ask,details],i)=>'<article><div class="eyebrow">0'+(i+1)+' · '+group+'</div><h3>'+q+'</h3><p>'+p+'</p><div class="fact"><b>'+v+'</b><small>'+unit+'</small></div><div class="next"><b>'+ask+'</b>'+details+'</div></article>').join('')
+  const fields={orders:['Orders','orders_shipped',n],bundleShare:['Bundle share','share',x=>pct(100*x)],lateCredits:['Late credits','late_dispatch_credits',money],hardwareCredits:['Hardware credits','hardware_credits',money],otherCredits:['Other credits','other_credits',money]}
+  $('#explain').textContent='Each test resets one input to its '+previous+' level while keeping the rest at '+month+' values. Effects overlap and cannot be added. These estimates depend on the model.'
+  $('#sensitivity').innerHTML=table(['Reset only',month+' → '+previous,'Contribution','Change'],M.causes.effects.slice().sort((a,b)=>Math.abs(b.delta)-Math.abs(a.delta)).map(({input,delta:v})=>{
+    const [label,k,f]=fields[input]
+    return [label,f(current[k])+' → '+f(prior[k]),money(current.contribution+v),delta(v)]
+  }))
+  $('#orderlabel').textContent='At '+n(current.orders_shipped)+' orders per month'
+  document.querySelectorAll('#mixbuttons button').forEach((el,i)=>{const d=i?prior:current;el.textContent=nameOf(d)+' mix · '+pct(100*d.share)})
+  $('#checks').textContent='Mojulo matches '+previous+' and '+month+' contribution with $0 difference in both periods. The scenarios hold issued credits at '+money(current.customer_credits)+'. The baseline is no purchase at the selected mix.'
+  ledger();options(0);view(0);highlight()
+}
+function draw(){
+  const chart=$('#chart'),w=chart.clientWidth
+  if(!w||!D)return
+  const h=w<440?205:248, last=D.length-1, projected=d=>d.contribution+d[focusKey]
+  const vals=D.map(projected).concat(get('contribution'))
+  const low=Math.floor((Math.min(...vals)-3000)/10000)*10000, step=Math.ceil((Math.max(...vals)+2500-low)/20000)*5000
+  const x=i=>42+i*(w-112)/last, y=v=>14+(low+4*step-v)*(h-46)/(4*step)
+  const pt=(d,i,key)=>x(i)+','+y(key(d))
+  const label=(a,b,t,c='#536465',anchor='middle',bold=false)=>'<text x="'+a+'" y="'+b+'" fill="'+c+'" text-anchor="'+anchor+'" font-size="'+(w<425?10:12.5)+'" font-weight="'+(bold?700:400)+'">'+t+'</text>'
+  chart.setAttribute('viewBox','0 0 '+w+' '+h)
+  chart.setAttribute('aria-label',D.map(d=>nameOf(d)+' '+money(d.contribution)).join(', ')+'. '+$('#compare').textContent+' in '+month+' '+money(projected(current)))
+  const actual=d=>d.contribution, pts=fn=>D.map((d,i)=>pt(d,i,fn)).join(' ')
+  let svg='<defs><linearGradient id="fill" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#8ac7b9" stop-opacity=".42"/><stop offset="1" stop-color="#8ac7b9" stop-opacity="0"/></linearGradient></defs>'
+  for(let i=0;i<5;i++){
+    const v=low+i*step
+    svg+='<path stroke="#dce4e0" stroke-dasharray="3 3" d="M42 '+y(v)+'H'+x(last)+'"/>'+label(35,y(v)+4,'$'+v/1000+'k',undefined,'end')
+  }
+  svg+='<polygon fill="url(#fill)" points="42,'+(h-32)+' '+pts(actual)+' '+x(last)+','+(h-32)+'"/><polyline points="'+pts(projected)+'" stroke="#f46127" stroke-dasharray="5 4" stroke-width="2.5" fill="none"/><polyline points="'+pts(actual)+'" stroke="#163537" stroke-width="3" fill="none"/>'
+  D.forEach((d,i)=>{
+    const tip=nameOf(d)+' · '+money(d.contribution)+' reported · '+money(projected(d))+' '+$('#compare').textContent.toLowerCase()
+    svg+=label(x(i),h-9,months[i])+'<circle cx="'+x(i)+'" cy="'+y(actual(d))+'" r="4.5" fill="white" stroke="#163537" stroke-width="2.6"><title>'+tip+'</title></circle>'
+  })
+  chart.innerHTML=svg+'<circle cx="'+x(last)+'" cy="'+y(projected(current))+'" r="4.5" fill="#fb622c"/>'+label(x(last)+9,y(projected(current))+4,money(projected(current)),'#bb3e0b','start',true)+label(x(last)+9,y(actual(current))+4,money(actual(current)),'#142f32','start',true)
+}
+new ResizeObserver(draw).observe($('#chart'))
+function options(i){
+  const share=i===0?current.share:i===1?prior.share:+$('#slider').value/100
+  if(i!==2)$('#slider').value=share*100
+  toggle('#mixbuttons',i)
+  const orders=current.orders_shipped
+  $('output').textContent=pct(share*100)+' · '+n(orders*share)+' bundles'
+  const scenarios=[{},world.actions.prep,world.actions.coverage,world.actions.both].map(action=>{
+    const initial={...world.model.initial,orders,bundleShare:share,hardwareCredits:current.hardware_credits,lateCredits:current.late_dispatch_credits,otherCredits:current.other_credits,...action}
+    return simulateConcept({...world.model,initial}).trace.at(-1).state
+  })
+  const base=scenarios[0].contribution
+  const names=['No purchase','Prep station','Temporary coverage','Both quotes']
+  const net=scenarios.map(s=>s.contribution-base)
+  const winner=net.indexOf(Math.max(...net))
+  $('#quotes').innerHTML=table(['Option','Monthly fee','Overtime','OT cost','Contribution','Net change'],scenarios.map((s,j)=>[names[j],money([0,5400,7200,12600][j]),n(s.overtime)+' h',money(s.overtime*42),money(s.contribution),delta(net[j])]))
+  $('#advice').innerHTML=(winner===0?'<b>No purchase has the highest modeled contribution.</b>':'<b>'+names[winner]+' would add '+money(net[winner])+' after fees.</b>')+
+    (net[3]<0?'Buying both would cost '+money(-net[3])+' more than it saves. The two options compete for the same overtime hours.':'Buying both leaves '+n(scenarios[3].overtime)+' overtime hours. Verify the actual mix and time savings before signing.')
+}
+$('#slider').oninput=()=>options(2)
+function showRecords(){$('#records').showModal()}
+function ledger(){
+$('#ledger').innerHTML=table(['2026',...months],[...accounts.map(([l,k])=>[l,k,money]),[metrics[2][0],'rate',pct],['Orders shipped','orders_shipped'],['Singles','singles'],['Bundles','bundles'],['Handling hours','handling_hours'],['Regular capacity','regular_capacity_hours'],['Overtime hours','overtime_hours'],['Dispatched late','dispatched_late'],['Late dispatch rate','lateRate',pct],['Hardware credits','hardware_credits',money],['Late dispatch credits','late_dispatch_credits',money],['Other credits','other_credits',money]].map(([l,k,f=n])=>[l,...get(k).map(f)]))
+}
+function highlight(){let current=scrollY+innerHeight>=document.documentElement.scrollHeight-3?2:$('#options').getBoundingClientRect().top<160?2:$('#investigate').getBoundingClientRect().top<160?1:0;document.querySelectorAll('nav a').forEach((a,j)=>a.classList.toggle('on',j===current))}
+addEventListener('scroll',highlight);highlight()
+setMonth();
+</script></html>

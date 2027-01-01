@@ -1,0 +1,136 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Switchyard | Monthly close</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f3ed;color:#162f31;font:15px/1.5 Arial,sans-serif;font-variant-numeric:tabular-nums}main,nav{width:min(1190px,94%);margin:auto}header,article{background:white;border-bottom:1px solid #ddd}nav,.row{display:flex;align-items:center;gap:16px;flex-wrap:wrap}nav{padding:17px 0}strong{font-size:21px;letter-spacing:-1px;margin-right:auto}a{font-weight:bold;color:inherit;text-decoration:none}a:hover{text-decoration:underline}h1,h2,h3,p{margin:0 0 12px}h1,h2{letter-spacing:-.048em;line-height:1.1;font-size:clamp(32px,4vw,50px)}h2{font-size:32px}h3{font-size:19px;letter-spacing:-.5px}section{padding-top:40px}small,label{font:bold 11px Arial;letter-spacing:1.6px;text-transform:uppercase}small{display:block;margin-bottom:10px;color:#487371}article{padding:23px;border-radius:18px;min-width:0;box-shadow:0 2px 6px #30452007}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(335px,100%),1fr));gap:15px;margin:16px 0}.dark{background:#123438;color:white}.dark small{color:#b6d7cf}.dark em{color:#cefa77}em,i{font-style:normal}em{font-size:35px;letter-spacing:-1.5px;font-weight:bold;line-height:1.2}i{display:inline-block;padding:4px 10px;border-radius:8px;font-weight:bold;font-size:13px}.pos{color:#086f5d;background:#dbf5e8}.neg{color:#a03322;background:#ffe5d9}.muted,summary{color:#486261}summary{cursor:pointer;font-weight:bold}details{margin-top:12px}svg{display:block}button,input{font:inherit;border:1px solid #bdccc4;border-radius:9px;padding:8px;background:white;color:inherit}button{cursor:pointer}button:hover{background:#d5f580}input[type=range]{width:100%;accent-color:#007963;padding:0;margin:17px 0;cursor:pointer}.scroll{overflow:auto}table{border-collapse:collapse;width:100%;text-align:right;white-space:nowrap;font-size:14px}th,td{padding:11px 9px;border-bottom:1px solid #dfe5df}th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:white}tr.win td{background:#e3f8bd;font-weight:bold}th{color:#526665;font-size:12px}footer{padding:30px 0}.bar{display:grid;grid-template-columns:105px 1fr 78px;align-items:center;font-size:14px;margin:19px 0}.bar b{text-align:right}.bar div{position:relative;border-left:1px solid #adc1bb;margin-left:50%;height:18px}.bar span{position:absolute;height:100%;border-radius:4px}.track{background:#dbe5df;height:11px;border-radius:6px;overflow:hidden;margin:7px 0 14px}.track div{height:100%;background:#078374}
+@media(max-width:620px){article{padding:16px}strong{width:100%}nav{gap:12px}body{font-size:14px}.row{gap:9px}.bar{font-size:12px;grid-template-columns:84px 1fr 65px}}
+
+header{position:sticky;top:0;z-index:5;box-shadow:0 4px 16px #122c3011}
+section{scroll-margin-top:78px}
+#period{background:#edf1ea;border-radius:12px;padding:4px;display:flex}
+#period button{font-size:14px;font-weight:bold;border:none;background:transparent;color:#426060;min-width:73px}
+#period button[aria-pressed=true]{background:#123438;color:white;box-shadow:0 2px 6px #19343033}
+#period button:hover{color:#0b9470}
+nav{padding:9px 0}
+#compare{margin:12px 0 16px;background:#e0ede7}
+#compare .grid{margin-bottom:0}
+#compare p{max-width:79ch}
+#compare h3{font-size:23px}
+#compare .row{justify-content:space-between;gap:7px}
+#compare b{font-size:15px}
+#compare .track{background:#c8dcd5;margin-bottom:5px}
+#compare .track div{background:#117d70}
+@media(max-width:850px){nav a{display:none}strong{font-size:17px;width:auto}nav{gap:8px}#period button{min-width:58px;padding:8px}}
+@media(max-width:427px){strong{font-size:15px;letter-spacing:-.4px}nav svg{display:none}#period button{min-width:0}}
+</style>
+<header><nav><svg width="39" height="39" viewBox="0 0 40 40"><circle cx="20" cy="20" r="20" fill="#123438"/><path stroke="#cdf574" stroke-width="4" fill="none" d="M7 24L19 12H31M9 29H21L33 17"/></svg><strong>Switchyard Cycle Goods</strong><a href="#close">Monthly close</a><a href="#lab">Quote lab</a><a href="#audit">Ledger</a><div id=period role=group aria-label="Close month"></div></nav></header>
+<main>
+<section id=close></section>
+<section id=lab>
+<small>02 &nbsp; / &nbsp; Monthly scenario</small><h2>Which quote earns its fee?</h2><article id=compare></article><small id=labtitle></small>
+<div class=grid><article>
+<div class=row><label for=count>Bundles</label><input id=count type=number min=0><b id=mix></b></div>
+<input id=slider aria-label="Bundle count" type=range min=0>
+<div class=row><button id=reset>Observed mix</button><button id=prev>Prior share</button></div>
+</article><article class=dark aria-live=polite id=pick></article></div>
+<article id=options></article>
+</section>
+<section id=audit><small>03 &nbsp; / &nbsp; Verification</small><h2>Open ledger</h2><article id=records></article></section>
+<footer>Switchyard Cycle Goods &nbsp; · &nbsp; Toronto &nbsp; / &nbsp; Internal simulation &nbsp; · &nbsp; CAD</footer>
+</main>
+<script>
+const [all,S,B,R,F,M,H,G,notes]=DATASET
+function render(end){
+const A=all.slice(0,end),
+q=id=>document.getElementById(id),n=x=>x.toLocaleString('en-CA',{maximumFractionDigits:1}),pct=x=>n(x*100)+'%',cash=x=>(x<0?'−':'')+'$'+n(Math.round(Math.abs(x))),signed=x=>(x>0?'+':'')+cash(x),badge=x=>'<i class="'+(x<0?'neg':'pos')+'">'+signed(x)+'</i>',
+a=A.at(-1),p=A.at(-2),month=(d,style='short')=>new Date(d.month+'-15T12:00').toLocaleString('en-CA',{month:style}),now=month(a),last=month(p),t=d=>d.orders_shipped,b=d=>d.Bundle.shipped,c=d=>d.contribution,g=d=>d.gross_sales,dc=c(a)-c(p),share=d=>b(d)/t(d),late=d=>d.dispatched_late/t(d),diff=k=>a[k]-p[k],cap=a.regular_capacity_hours,T=t(a),
+table=(headers,rows,w=-1)=>'<div class=scroll tabindex=0><table><thead><tr>'+headers.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.map((r,j)=>'<tr class="'+(j===w?'win':'')+'">'+r.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>',
+u=d=>(d.gross_sales-d.product_cost)/d.shipped,
+spread=u(a.Bundle)-u(a.Single),
+drivers=[['Product margin',diff('gross_sales')-diff('product_cost')],['Freight',-diff('outbound_freight')],['Credits',-diff('customer_credits')],['Overtime',-diff('overtime')]],
+max=Math.max(1,...drivers.map(r=>Math.abs(r[1]))),
+Y=A.map(c),lo=Math.min(...Y),hi=Math.max(...Y),xy=(v,j)=>[24+j*292/Math.max(1,Y.length-1),85-60*(v-lo)/(hi-lo||1)]
+const hardware=diff('hardware_credits'), credit=diff('customer_credits'),
+serviceFirst=credit>0&&credit>diff('overtime')&&hardware>credit*.5,
+impact=diff('overtime'),changes=[['Hardware', 'hardware_credits'],['Late dispatch','late_dispatch_credits'],['Other','other_credits'],['Total issued','customer_credits']],
+service=`<article><small>Service / issue month</small><h3>${serviceFirst?'Trace hardware credits first':'Review late dispatch claims'}</h3>
+${table(['Category',last,now,'Change'],changes.map(([label,k])=>[label,cash(p[k]),cash(a[k]),signed(diff(k))]))}
+<p>Late shipments moved from ${n(p.dispatched_late)} (${pct(late(p))}) to ${n(a.dispatched_late)} (${pct(late(a))}).</p>
+${serviceFirst?'Match the largest hardware credits to sale dates, SKUs and lots. Check for duplicate issues and separate claim frequency from value per claim. A hardware label alone does not establish a defect.':'Match claims to shipment timestamps and compare late rates by shift and order type. The totals alone cannot attribute delays to bundles.'}
+Credits can relate to earlier sales.</article>`,
+prep=`<article><small>Operations / capacity</small><h3>${serviceFirst?'Recheck the case for extra capacity':'Time bundle preparation first'}</h3>
+${table(['Hours',last,now,'Change'],[['Handling','handling_hours'],['Roster','regular_capacity_hours'],['Overtime','overtime_hours']].map(([label,k])=>[label,n(p[k]),n(a[k]),n(diff(k))]))}
+<p>Overtime cost went from ${cash(p.overtime)} to ${cash(a.overtime)} (${signed(impact)}). Swapping a single for a bundle adds ${cash(spread)} product margin but costs $${n((B-S)*R/60)} extra when fully on overtime.</p>
+Pilot the station and check actual minutes saved per bundle against the quote. Review next month’s order book before committing. <a href="#lab">Compare options ↓</a></article>`
+q('period').innerHTML=all.slice(-2).map((d,i)=>`<button aria-pressed="${d===a}" onclick="render(${all.length-1+i})">${month(d,'long')}</button>`).join('')
+q('close').innerHTML=`<small>${month(a,'long')} ${a.month.slice(0,4)} · CAD</small>
+<h1>${serviceFirst&&impact<0?'Overtime eased. Hardware credits surged.':dc<0&&g(a)>g(p)?'Higher sales, lower contribution.':'The month in review.'}</h1>
+Gross sales hit ${cash(g(a))} (${signed(g(a)-g(p))} vs ${last}). ${serviceFirst?`Before credits, contribution changed by <b>${signed(dc+credit)}</b>. Credits rose ${cash(credit)}, including a ${cash(hardware)} increase under hardware.`:`Before overtime, contribution changed by <b>${signed(dc+impact)}</b>. Overtime cost changed by ${signed(impact)}.`}
+<div class=grid><article class=dark><small>Monthly contribution</small>
+<em>${cash(c(a))}</em> ${badge(dc)}
+<p>${pct(dc/c(p))} vs ${last} · ${pct(c(a)/g(a))} of sales vs ${pct(c(p)/g(p))}</p>
+<svg viewBox="0 0 340 120"><polyline points="${Y.map(xy).join(' ')}" stroke="#cdf574" stroke-width="3" fill="none"/>
+${Y.map((v,j)=>{let [x,y]=xy(v,j);return `<g fill="white" font-size="12" text-anchor="middle"><circle cx="${x}" cy="${y}" r="4"/><text x="${x}" y="${y-10}">${n(v/1000)}k</text><text x="${x}" y="112">${month(A[j])}</text></g>`}).join('')}</svg></article>
+<article><small>${last} → ${now} / contribution drivers</small><h3>Starting at ${cash(c(p))}</h3>
+${drivers.map(([l,v])=>`<div class=bar>${l}<div><span style="width:${98*Math.abs(v)/max}%;${v<0?'right:100%;background:#ed7859':'left:0;background:#078374'}"></span></div><b>${signed(v)}</b></div>`).join('')}
+Product margin = sales less product cost.</article>
+<article><small>Bundle share</small>
+${[p,a].map(d=>`${month(d)} · ${n(b(d))} of ${n(t(d))} · <b>${pct(share(d))}</b><div class=track><div style="width:${100*share(d)}%"></div></div>`).join('')}
+Hours from changing shipment counts · bundles ${n((b(a)-b(p))*B/60)} h and singles ${n((a.Single.shipped-p.Single.shipped)*S/60)} h. Work moved from ${n(p.handling_hours)} to ${n(a.handling_hours)} h against ${n(cap)} regular hours.</article></div>
+<h2>Where to look next</h2><div class=grid>${serviceFirst?service+prep:prep+service}</div>`
+const choices=['Neither','Prep station','Coverage','Both']
+function observed(d){
+ const ot=d.overtime_hours,save=b(d)*M/60,
+ nets=[0,Math.min(ot,save)*R-F,Math.min(ot,H)*R-G,Math.min(ot,H+save)*R-G-F],
+ win=nets.indexOf(Math.max(...nets))
+ return {d,ot,save,nets,win}
+}
+const duo=all.slice(-2).map(observed),[first,second]=duo,scale=Math.max(1,...duo.flatMap(m=>m.nets.map(Math.abs)))
+q('compare').innerHTML=`<small>Observed mix / monthly change after fees vs no purchase</small>
+<h3>${first.win===second.win?'The leading option held':choices[first.win]+' led in '+month(first.d)+'. '+choices[second.win]+' leads in '+month(second.d)+'.'}</h3>
+<div class=grid>${duo.map(({d,ot,save,nets,win})=>`<div><small>${month(d,'long')} · ${n(ot)} overtime hours</small>
+${nets.slice(1).map((v,i)=>`<div class=row><b>${choices[i+1]}${i+1===win?' · best':''}</b>${badge(v)}</div><div class=track><div style="width:${Math.abs(v)*100/scale}%;background:${v<0?'#df7154':'#117d70'}"></div></div>`).join('')}
+<p>Station frees ${n(save)} h. Coverage can then remove ${n(Math.min(H,Math.max(0,ot-save)))} h of overtime. Adding coverage to the station changes contribution by <b>${signed(nets[3]-nets[1])}</b>.</p></div>`).join('')}</div>
+No purchase sets the $0 baseline. Neither quote addresses hardware claims. At ${month(second.d)} volume and mix, the station must save about ${(F/R*60/b(second.d)).toFixed(2)} minutes per bundle to cover its fee. ${second.win===1?'To beat coverage as well, aim above '+((F+second.nets[2])/R*60/b(second.d)).toFixed(2)+' minutes. The quote assumes '+M+'.':''}`
+q('labtitle').textContent=month(a,'long')+' · mix test · switching months resets the test'
+q('reset').textContent=now+' actual'
+q('prev').textContent=last+' share'
+const input=q('count'),range=q('slider')
+range.max=input.max=T
+let bands='',start=0,leader
+for(let i=0;i<=T+1;i++){
+ let z=(i*B+(T-i)*S)/60-cap,e=i*M/60,
+ costs=[z,z-e,z-H,z-H-e].map((v,j)=>Math.round(100*(Math.max(0,v)*R+[0,F,G,G+F][j]))),
+ j=i>T?-1:costs.indexOf(Math.min(...costs))
+ if(j!==leader){
+ if(i)bands+='<button onclick="show('+start+')">'+['Neither','Station','Coverage','Both'][leader]+' · '+n(start)+'–'+n(i-1)+'</button> '
+ start=i;leader=j
+ }
+}
+window.show=function(x){
+x=Math.max(0,Math.min(T,Math.round(x)))
+range.value=input.value=x
+q('mix').textContent=pct(x/T)+' · '+n(T-x)+' singles'
+let base=x*u(a.Bundle)+(T-x)*u(a.Single)-a.customer_credits-a.outbound_freight,
+d=(x*B+(T-x)*S)/60,o=Math.max(0,d-cap)*R,
+best=0,w=0,names=['No purchase','Prep station','Coverage','Both'],
+rows=names.map((name,i)=>{
+let h=d-(i%2?x*M/60:0),c=cap+(i>1?H:0),ot=Math.max(0,h-c),cost=ot*R,f=(i%2?F:0)+(i>1?G:0),net=o-cost-f
+if(net>best+.00001){best=net;w=i}
+return [name,n(h),n(c),n(ot),cash(cost),cash(o-cost),cash(f),cash(base-cost-f),badge(Math.abs(net)<.001?0:net)]
+})
+q('pick').innerHTML=`<small>${now} / Top contribution · ${names[w]}</small><em>${cash(base-o+best)}</em><p>${signed(best)} vs doing nothing at this mix</p>Savings are capped at ${cash(o)} of overtime. Buying both leaves ${n(Math.max(0,x*M/60+H-Math.max(0,d-cap)))} h of relief with no cash benefit.`
+q('options').innerHTML=table(['Choice','Hours','Capacity','OT h','OT cost','Saved','Fee','Contribution','Net Δ'],rows,w)+`
+<p>Assumes ${n(T)} shipments at ${now} unit margins (single ${cash(u(a.Single))}, bundle ${cash(u(a.Bundle))}). Hold credits (${cash(a.customer_credits)}) and freight (${cash(a.outbound_freight)}) fixed. No service benefit assumed. Rounded CAD.</p>
+<small>Best by bundle count · tap to test lower bound · ties favour earlier row</small><p>${bands}</p><details open><summary>How the estimates work</summary>
+${S} min per single + ${B} per bundle. Station cuts ${M} minutes per bundle. Coverage adds ${H} hours. Bill only positive excess at ${cash(R)}/h. Deduct overtime and full fees from ${cash(base)} before labour. Net change equals overtime savings less fees. Each quote breaks even at approximately ${(F/R).toFixed(2)} h (station) or ${(G/R).toFixed(2)} h (coverage) of avoided overtime.</details>`
+}
+range.oninput=()=>show(+range.value)
+input.onchange=()=>show(+input.value)
+q('prev').onclick=()=>show(T*share(p))
+q('reset').onclick=()=>show(b(a))
+show(b(a))
+q('records').innerHTML=`<p>Checked all months against accounts. Sales less product cost, freight, issued credits and overtime equals contribution. Dispatch totals match sales counts and standard times. Payroll matches excess hours. Credit categories sum to issued credits.</p>`+
+table(['Export field',...A.map(d=>d.month)],Object.keys(a).slice(1).flatMap(k=>typeof a[k]=='object'?['shipped','gross_sales','product_cost'].map(j=>[k+' '+j,...A.map(d=>n(d[k][j]))]):[[k,...A.map(d=>n(d[k]))]]))+
+'<details><summary>Source notes · close.txt</summary>'+notes+'</details>'
+}
+render(all.length)
+</script></html>

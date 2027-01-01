@@ -25,12 +25,13 @@ Inspect the proposal. For an authorized change use adoptStudy with identical inp
   simulation: {
     title: 'Simulation · test a rule over time',
     tools: ['run_experiment_sweep'],
-    guide: `Graphics are optional. Name the question, assumptions, units, step duration and observable. Preserve the input JSON for replay. Pass model alone for a stateless run. No sketch, save, plot or export is needed. For a purely logical world try {"initial":{"approved":false,"granted":false},"next":{"approved":true,"granted":"approved"},"steps":2} as model. Approval takes one turn to reach the grant.
+    guide: `Graphics are optional. Keep the input JSON, assumptions, units, step duration and observable. Pass model alone for a stateless run. For logic try {"initial":{"approved":false,"granted":false},"next":{"approved":true,"granted":"approved"},"steps":2} as model. Approval takes one turn to reach the grant.
 Example · Four jobs await review. One finishes per turn. When does the queue empty?
 run_experiment_sweep({"model":{"initial":{"waiting":4,"done":0,"rate":1},"next":{"waiting":["max",0,["-","waiting","rate"]],"done":["+","done",["min","waiting","rate"]]},"steps":4}})
 Read trace rows {step,state}. Check waiting + done = 4 throughout. Change only rate to 2 and rerun. The queue empties at step 2 instead of 4.
-Declare 1–32 named numbers or booleans in initial. Each next rule reads the previous state. Omitted variables hold. Use constants, names or nested [operator,a,b] expressions. Numeric operators + - * / min max pow. Comparisons < <= > >=. Logic and or ["not",a]. Choose with ["if",test,yes,no]. Use 0–10000 steps. Optional every samples at most 100 intervals, always including start and end. Check every step for claims about intermediate states. Report model predictions with their assumptions.
-Handoff only · {inherit:{model,at,observe,stepUnit,units,assumptions}}. Give step, names, step meaning, units by name and assumptions list. Pass {resume} alone with the returned object to continue.`,
+Use 1–32 numbers or booleans in initial. Rules read prior state. Omitted names hold. Use constants, names or nested [operator,a,b] expressions. Numeric operators + - * / min max pow. Comparisons < <= > >=. Logic and or ["not",a]. Choose with ["if",test,yes,no]. Use 0–10000 steps. Optional every samples at most 100 intervals, always including start and end. Check every step for claims about intermediate states. Report model predictions with their assumptions.
+Handoff only · {inherit:{model,at,observe,stepUnit,units,assumptions}}. Pass the returned {resume} alone to continue.
+Compare reports with run_experiment_sweep({"inquiry":{}}). Start with the summary. Open causes or actions as needed.`,
   },
   scene: {
     title: 'Scene · choose a representation, build, look, revise',
@@ -207,6 +208,9 @@ export function guideForIntent({ path, mode, withEffects = false, rehearse = fal
       : 'Use the supplied visual facts directly. Do not recompute a supplied result. Ask if a necessary value is missing.';
     guide += '\nFor a new view use create_sketch({title,manifest}) and export_model({ref,format:"html",observe:true}). Check the requested feature in the opening image. A recipe alone cannot prove appearance. Leave approval to the creator.';
     if (combined) guide += ' Report the calculation, visual check and their correspondence separately.';
+  } else if (path === 'simulation' && mode === 'inquiry') {
+    tools = paths.simulation.tools;
+    guide = 'Keep data local. Check units. Bind labels and findings to each checked period. Pass {"inquiry":{}} for help. Use real inputs.';
   } else if (path === 'simulation' && mode === 'inspect') {
     tools = [];
     guide = 'Check the supplied model, assumptions and trace. Distinguish sampled rows from all steps. Report missing evidence.';

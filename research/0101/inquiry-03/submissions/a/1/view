@@ -1,0 +1,81 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Switchyard | Monthly close</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;color:#182f31;background:#f5f6f2;font:15px/1.48 Arial,sans-serif;--green:#007660;--red:#b94129;--line:#e2e7e2}header{border-bottom:1px solid var(--line);background:white}main,nav{max-width:1200px;margin:auto;padding:0 3%}nav,.flex{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}strong{font-size:21px;letter-spacing:-.9px}i{display:inline-block;background:#008471;width:9px;height:20px;transform:skew(-29deg);box-shadow:12px 0 #182f31;margin:0 21px 0 5px;vertical-align:-2px}button,input{font:inherit;color:inherit;cursor:pointer;border:1px solid #ced7cf;background:white;padding:7px 13px;border-radius:7px}nav button{border:0;border-radius:0;padding:20px 15px;color:#536461;font-weight:bold}button:hover{background:#eef7f2}nav .on{color:var(--green);box-shadow:inset 0 -3px}section{margin:32px 0 65px}h1,h2,p{margin:0 0 7px}h1{font-size:clamp(27px,3vw,41px);line-height:1.18;letter-spacing:-.045em}h2{font-size:20px;letter-spacing:-.6px}small,p{color:#536563}small{font-size:13px}label{display:block;color:#37615a;font:bold 12px Arial;letter-spacing:1.4px;text-transform:uppercase;margin-bottom:10px}article{border:1px solid var(--line);background:white;border-radius:15px;padding:21px;box-shadow:0 2px 3px #13291806;min-width:0}.grid{display:grid;gap:15px;grid-template-columns:repeat(4,1fr);margin:19px 0 15px}.pair{grid-template-columns:1.55fr 1fr;margin:15px 0}.big{display:block;font-size:31px;letter-spacing:-1.4px}.up{color:var(--green)}.down{color:var(--red)}.cta{background:#123c38;color:white;padding:12px 18px;border:0;font-weight:bold}.cta:hover{background:#007660}svg{display:block;width:100%;margin-top:9px}text{font-size:13px;fill:currentColor;text-anchor:middle}hr{border:none;border-top:1px solid var(--line);margin:15px 0}.bar{position:relative;display:flex;height:18px;background:#eff2ef;border-radius:4px;margin:6px 0 13px}.bar b{position:absolute;border-left:2px dashed #162828;height:28px;top:-5px}.teal{color:#007965}.gold{color:#925c00}.scroll{overflow:auto}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;white-space:nowrap}td,th{text-align:right;padding:10px;border-bottom:1px solid var(--line)}td:first-child,th:first-child{text-align:left;position:sticky;left:0;background:white}th{font-size:13px;color:#516562}.win,.win td{background:#def5ea;font-weight:bold;color:#005542}details{margin-top:14px}summary{cursor:pointer;font-weight:bold}input[type=range]{padding:0;width:100%;accent-color:var(--green)}input[type=number]{width:105px}#rec{background:#123c38;color:white}#rec p,#rec label{color:#c8e4dc}article p:last-child{margin:0}
+@media(max-width:900px){.grid{grid-template-columns:1fr 1fr}.pair{grid-template-columns:auto}nav{padding-top:13px}nav div{order:3;width:100%}nav button{padding:12px}}@media(max-width:550px){article{padding:13px}.big{font-size:24px}.grid{gap:8px}.wide{min-width:530px}section{margin-top:20px}nav button{font-size:14px}strong{font-size:18px}nav small{font-size:12px}}
+</style>
+<header><nav><strong><i></i>Switchyard</strong><div><button onclick="show(0)">Overview</button><button onclick="show(1)">Quote lab</button><button onclick="show(2)">Ledger</button></div><small id=date></small></nav></header><main><section id=home></section><section id=lab></section><section id=book></section></main>
+<script>
+const [A,t,u,o,f,s,h,w]=[[{"m": "2026-01", "N": 4800, "b": 900, "n": 3900, "r": 1300, "g": 376500, "l": 5900, "k": 237600, "v": 33600, "z": 0, "M": 99400, "H": 1000.0, "D": 134, "a": 2300, "j": 1850, "q": 1750, "G": 273000, "K": 163800}, {"m": "2026-02", "N": 4980, "b": 930, "n": 4050, "r": 1300, "g": 390450, "l": 6200, "k": 246360, "v": 34860, "z": 0, "M": 103030, "H": 1036.0, "D": 147, "a": 2450, "j": 2050, "q": 1700, "G": 283500, "K": 170100}, {"m": "2026-03", "N": 5400, "b": 1050, "n": 4350, "r": 1300, "g": 425250, "l": 6550, "k": 268800, "v": 37800, "z": 0, "M": 112100, "H": 1140.0, "D": 153, "a": 2500, "j": 2300, "q": 1750, "G": 304500, "K": 182700}, {"m": "2026-04", "N": 5670, "b": 1170, "n": 4500, "r": 1300, "g": 449550, "l": 6820, "k": 284940, "v": 39690, "z": 0, "M": 118100, "H": 1224.0, "D": 166, "a": 2650, "j": 2410, "q": 1760, "G": 315000, "K": 189000}, {"m": "2026-05", "N": 6000, "b": 1200, "n": 4800, "r": 1300, "g": 474000, "l": 7200, "k": 300000, "v": 42000, "z": 0, "M": 124800, "H": 1280.0, "D": 180, "a": 2700, "j": 2700, "q": 1800, "G": 336000, "K": 201600}, {"m": "2026-06", "N": 6900, "b": 3000, "n": 3900, "r": 1300, "g": 618000, "l": 9600, "k": 409800, "v": 48300, "z": 34440, "M": 115860, "H": 2120.0, "D": 552, "a": 2850, "j": 4950, "q": 1800, "G": 273000, "K": 163800}], 8, 32, 42, 5400, 6, 240, 30],L=A.at(-1),P=A.at(-2),{n,b,N,g,k,v,l,M,z,r,H}=L,
+fmt=x=>Math.round(x).toLocaleString('en-CA'),cash=x=>(x<0?'−':'')+'$'+fmt(Math.abs(x)),delta=x=>(x>0?'+':'')+cash(x),pct=x=>(100*x).toFixed(1)+'%',share=d=>d.b/d.N,late=d=>d.D/d.N,unit=d=>(d.g-d.k-d.v)/d.N,
+mon=d=>new Date(d.m+'-01T12:00').toLocaleString('en',{month:'short'}),last=mon(P),now=mon(L),
+names=['No purchase','Station','Coverage','Both'],vol=(N-P.N)*unit(P),mix=N*(unit(L)-unit(P)),extra=(N-P.N)*P.H/P.N
+function show(i){[home,lab,book].forEach((x,j)=>{x.hidden=i!=j;document.querySelectorAll('nav button')[j].className=i==j?'on':''});scrollTo(0,0)}
+date.textContent=now+' '+L.m.slice(0,4)+'   /   CAD'
+function card(title,key,format,bad=false,points=false){
+ let a=A.map(key),x=key(L),y=key(P),d=x-y,min=Math.min(...a),max=Math.max(...a),path=a.map((q,i)=>i*198/(a.length-1)+1+','+(34-30*(q-min)/(max-min||1))).join(' '),color=d>0!=bad?'#007660':'#b94129'
+ return `<article><b>${title}</b><b class=big>${format(x)}</b><b style="color:${color}">${d>0?'+':''}${points?(100*d).toFixed(1)+' pp':pct(d/y)}</b> <small>vs ${last}</small><svg viewBox="0 0 204 39"><polygon points="1,39 ${path} 199,39" fill="${color}" opacity=".09"/><polyline points="${path}" stroke="${color}" stroke-width="2" fill="none"/><circle cx="199" cy="${path.split(',').pop()}" r="3" fill="${color}"/></svg></article>`}
+function bridge(){
+ let sum=P.M,steps=[P.M,vol,mix,P.l-l,P.z-z,M],Y=a=>203-(a-100000)/300
+ return '<svg class=wide viewBox="0 0 610 244">'+[100,120,140,160].map(x=>`<text x="23" y="${Y(x*1000)+4}">$ ${x}k</text><path d="M49 ${Y(x*1000)}h561" stroke="#e3e8e5"/>`).join('')+steps.map((d,i)=>{
+ let end=i==0||i==5,x=60+i*93,a=end?100000:sum,j=end?d:sum+d,y=Y(Math.max(a,j));sum=j
+ return `<rect rx="3" x="${x}" y="${y}" width="74" height="${Math.abs(Y(a)-Y(j))}" fill="${end?'#193f3d':d>0?'#00846c':'#d66347'}"/><path d="M${x+74} ${Y(j)}h19" stroke="#a8b7b1" stroke-dasharray="3"/><text font-weight="bold" x="${x+37}" y="${y-8}">${(end?cash:delta)(d)}</text><text x="${x+37}" y="228">${[last,'Volume','Mix','Credits','Overtime',now][i]}</text>`}).join('')+'</svg>'}
+function loadBar(d){return `<div class=flex><b>${mon(d)} · ${fmt(d.N)} orders</b><span>${fmt(d.H)} h</span></div><div class=bar><span style="background:#00846c;width:${100*d.n*t/60/H}%"></span><span style="background:#f4ba59;width:${100*d.b*u/60/H}%"></span><b style="left:${100*d.r/H}%"></b></div>`}
+home.innerHTML=`<div class=flex><div><label>Monthly close · ${mon(A[0])} – ${now} ${L.m.slice(0,4)}</label><h1>Sales rose. Overtime took the gain.</h1></div><button class=cta onclick="show(1)">Compare quotes →</button></div>
+<p>Bundles more than doubled. ${cash(z)} in overtime pushed contribution <b class=down>${cash(P.M-M)} below ${last}</b> despite ${cash(g-P.g)} more sales.</p>
+<div class=grid>${card('Contribution',d=>d.M,cash)}${card('Gross sales',d=>d.g,cash)}${card('Bundle share',share,pct,true,true)}${card('Late dispatch',late,pct,true,true)}</div>
+<div class="grid pair"><article><h2>Where the gain went</h2><p>Contribution bridge · CAD, axis starts at $100k</p><div class=scroll>${bridge()}</div><small>Volume holds ${last} mix at ${cash(unit(P))} per order after product and freight. Mix adds ${fmt(b-N*share(P))} substitutions at $5 each before credits and overtime.</small></article>
+<article><h2>Dispatch crossed capacity</h2><p><b class=teal>● Singles</b> &nbsp; <b class=gold>● Bundles</b> &nbsp; ┊ ${fmt(r)} h roster</p><hr>${loadBar(P)+loadBar(L)}
+<p>Of ${fmt(H-P.H)} extra hours, <b>${fmt(extra)}</b> came from volume at ${last} mix and <b>${fmt(H-P.H-extra)}</b> from mix. Only ${fmt(r-P.H)} h were spare.</p><hr>
+<b class=down>${fmt(H-r)} overtime hours × ${cash(o)} = ${cash(z)}</b><p>Bundles earn $5 more before credits and labour but take ${u-t} extra minutes, worth $${((u-t)*o/60).toFixed(2)} in overtime.</p></article></div>
+<article style="background:#e4f3eb;margin-bottom:15px"><b>What if the mix had held?</b> At ${fmt(N)} shipments and ${last}’s ${pct(share(P))} bundle share, keeping ${now} prices, unit costs, freight and total credits, overtime would be ${fmt(P.H+extra-r)} h. Contribution without a purchase would reach <b>${cash(M-mix+z-(P.H+extra-r)*o)}</b>. The heavier mix added ${cash(mix)} before overtime but cost ${cash((H-P.H-extra)*o)} in extra hours, leaving ${cash((H-P.H-extra)*o-mix)} less.</article>
+<article><div class=flex><h2>What to investigate next</h2><button onclick="show(2)">Check numbers ↗</button></div><hr><b>01 &nbsp; Check demand and time bundle prep</b><p>Singles fell from ${fmt(P.n)} to ${fmt(n)} as bundles rose from ${fmt(P.b)} to ${fmt(b)}. Pilot the station on peak shifts and confirm the quoted ${s} minutes saved translate to paid hours avoided. Check the forward mix in Quote lab before committing.</p>
+<hr><b>02 &nbsp; Trace late claims to shipments</b><p>Late dispatches jumped from ${P.D} to ${L.D}. Late-labelled credits explain ${cash(L.j-P.j)} of the ${cash(l-P.l)} increase. Match issue dates to orders and compare lateness by shift and type. Labels alone cannot establish cause or even sale month.</p></article>`
+const price=L.G/n,cost=L.K/n,B=(g-L.G)/b,C=(k-L.K)/b,F=v/N
+function calc(x){
+ let pre=(N-x)*(price-cost)+x*(B-C)-l-v
+ return names.map((name,i)=>{
+ let hrs=((N-x)*t+x*(u-(i%2)*s))/60,cap=r+(i>1?h:0),ot=Math.max(0,hrs-cap),fee=(i%2)*f+(i>1?h*w:0)
+ return {name,hrs,cap,ot,fee,value:pre-ot*o-fee}})}
+function best(a){return a.reduce((x,y)=>x.value>=y.value?x:y)}
+let ranges=[],prev
+for(let x=0;x<=N;x++){
+ let a=best(calc(x)).name
+ if(a!=prev)ranges.push([a,x])
+ prev=a}
+function preset(x,title){return `<button onclick="draw(${x})">${title}</button>`}
+function table(headers,rows){return '<div class=scroll><table><tr><th>'+headers.join('</th><th>')+'</th></tr>'+rows+'</table></div>'}
+function row(a,c=''){return '<tr class="'+c+'"><td>'+a.join('</td><td>')+'</td></tr>'}
+lab.innerHTML=`<label>Scenario · ${fmt(N)} orders fixed</label><h1>Which quote pays off?</h1>
+<p>At ${now} mix, both together lead at ${delta(calc(b)[3].value-M)} net per month. Test how much depends on bundle demand.</p>
+<div class="grid pair"><article><div class=flex><h2 id=count>Bundles</h2><input id=num oninput="if(this.value)draw(+this.value)" aria-label="Bundle orders" type=number min=0 max=${N} onchange="draw(+this.value)"></div>
+<input aria-label="Bundle mix" type=range min=0 max=${N} id=slider oninput="draw(+this.value)">
+<div class=flex>${preset(0,'All singles')+preset(Math.round(N*share(P)),last+' mix')+preset(b,now+' · Reset')+preset(N,'All bundles')}</div></article><article id=rec aria-live=polite></article></div>
+<article><h2>Monthly comparison · CAD</h2><p id=base></p><div id=opts></div><small>Net change vs no purchase = overtime avoided × ${cash(o)} less fees. Combined hours are recalculated before applying the zero floor. Savings can overlap.</small></article>
+<div class="grid pair"><article><h2>When the leader changes</h2><p>Click a bundle count range to test its first order. Ties favour earlier rows above.</p>${ranges.map(([a,x],i)=>`<div class=flex style="margin-top:6px">${preset(x,fmt(x)+' – '+fmt((ranges[i+1]?.[1]??N+1)-1))}<span>${pct(x/N)}+</span><b>${a}</b></div>`).join('')}</article><article><h2>Assumptions</h2><p>Single / bundle sales ${cash(price)} / ${cash(B)}, product cost ${cash(cost)} / ${cash(C)}, freight ${cash(F)} each. Credits fixed at ${cash(l)}. No service or demand benefits assumed.</p>
+<p>${t} / ${u} minutes each. Station cuts ${s} minutes per bundle for ${cash(f)}. Coverage adds ${h} hours × ${cash(w)}, paid in full even if idle. Hours and CAD rounded only for display.</p></article></div>`
+function draw(x){
+ x=Math.min(N,Math.max(0,Math.round(x)));num.value=slider.value=x
+ count.textContent=pct(x/N)+' bundles · '+fmt(N-x)+' singles'
+ let a=calc(x),d=best(a),m=a[0].value
+ rec.innerHTML=`<label>Highest contribution · ${d.name}</label><b class=big>${cash(d.value)}</b><p>${delta(d.value-m)} after fees vs no purchase</p>`
+ base.textContent='Before overtime and fees · '+cash(m+a[0].ot*o)
+ opts.innerHTML=table(['Option','Work h','Capacity h','OT h','OT cost','Fee','Contribution','Net change'],a.map(j=>row([j.name,j.hrs.toFixed(1),fmt(j.cap),j.ot.toFixed(1),cash(j.ot*o),cash(j.fee),cash(j.value),delta(j.value-m)],j==d?'win':'')).join(''))}
+draw(b)
+function ledger(title,items){
+ return `<article style="margin-top:15px"><h2>${title}</h2>${table(['Measure',...A.map(mon),now+' Δ'],items.map(([name,key,fn=cash])=>{
+ let a=A.map(d=>typeof key=='string'?d[key]:key(d)),x=a.at(-1)-a.at(-2)
+ return row([name,...a.map(fn),(x>0?'+':'')+(fn==pct?(100*x).toFixed(2)+' pp':fn(x))],name=='Contribution'?'win':'')
+ }).join(''))}</article>`}
+book.innerHTML=`<label>${L.m.slice(0,4)} · CAD · Δ vs ${last}</label><h1>Close ledger</h1>
+<p>Accounts reconcile to sales, dispatch, payroll and service totals in every month. Expenses shown positive. Contribution excludes regular staff and overhead.</p>
+${ledger('Accounts · gross less four costs',[['Gross sales','g'],['Customer credits','l'],['Product cost','k'],['Outbound freight','v'],['Overtime','z'],['Contribution','M'],['Per order',d=>d.M/d.N,x=>'$'+x.toFixed(2)],['% of gross',d=>d.M/d.g,pct]])}
+${ledger('Sales · shipped only',[['Singles','n',fmt],['Bundles','b',fmt],['Bundle share',share,pct],['Single sales','G'],['Bundle sales',d=>d.g-d.G],['Single product cost','K'],['Bundle product cost',d=>d.k-d.K]])}
+${ledger('Dispatch & payroll',[['Orders','N',fmt],['Late','D',fmt],['Late rate',late,pct],['Handling hours','H',fmt],['Roster hours','r',fmt],['Overtime hours',d=>d.z/o,fmt]])}
+${ledger('Service · by issue month',[['Hardware','a'],['Late dispatch','j'],['Other','q'],['Total credits','l']])}
+<details><summary>Source notes · close.txt</summary><p style="white-space:pre-line">Switchyard Cycle Goods • Toronto
+Synthetic internal records, CAD, calendar months. This is a monthly close with year-to-date comparatives. Each order is either a single item or a bundle. No unshipped orders are included. Each month stands alone. The accounts define contribution as gross sales less customer credits, product cost, outbound freight and overtime. The regular staff budget and overhead sit below this line. Service credits are recorded on issue and may relate to an earlier sale. The service labels are claim categories, not verified root causes.
+
+Dispatch timing standards are eight minutes per single and 32 minutes per bundle. The roster supplies 1,300 hours each month. Excess hours cost $42 each. Finance has two unapproved quotes. A prep station would cost $5,400 per month and is estimated to remove six minutes per bundle. Temporary coverage would buy 240 additional regular hours at $30 per hour for a whole month, charged even when idle. Include the full quoted fees when comparing options. Neither vendor promises a change in credits, demand or service quality. No option has been purchased.
+</p></details>`
+show(0)
+</script></html>

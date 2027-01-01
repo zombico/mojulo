@@ -14,8 +14,8 @@ const subjects = {
   game: /\b(?:playable game|game|level|platformer|win condition|victory)\b/,
   scene: /\b(?:scene|stage|room|workshop|lamp|lantern|light|lighting|wall|bench|furnishings|blocks?|landscape|scenery)\b/,
 };
-const request = /^(?:please |can you |could you |i want (?:you to )?|i need )?(simulate|model|run|check|inspect|verify|show|report|compare|look|tell|is|does|has|what|where|which|how|make|build|give|design|render|create|recreate|reproduce|learn|teach|have|walk|move|replace|change|adjust|update|edit|repaint|recolour|recolor|resize|fit|print|export|bind|rebind|sync|adopt|propagate|refresh|reopen|resume|continue|turn|add|remove)\b/;
-const observe = /^(check|inspect|verify|show|report|compare|look|tell|is|does|has|what|where|which|how|reopen)$/;
+const request = /^(?:please |can you |could you |i want (?:you to )?|i need )?(analyze|analyse|review|simulate|model|run|check|inspect|verify|show|report|compare|look|tell|is|does|has|what|where|which|how|make|build|give|design|render|create|recreate|reproduce|learn|teach|have|walk|move|replace|change|adjust|update|edit|repaint|recolour|recolor|resize|fit|print|export|bind|rebind|sync|adopt|propagate|refresh|reopen|resume|continue|turn|add|remove)\b/;
+const observe = /^(analyze|analyse|review|check|inspect|verify|show|report|compare|look|tell|is|does|has|what|where|which|how|reopen)$/;
 const change = /^(move|replace|change|adjust|update|edit|repaint|recolour|recolor|resize|fit|turn|add|remove)$/;
 
 // Identify requested evidence before treating every noun as a discipline.
@@ -97,8 +97,8 @@ export function discernIntent(brief) {
     return { path:'game', mode:'competition', rehearse: rehearsalAllowed };
   const evidence = evidenceRoute(positive, veto, text);
   if (evidence) return evidence;
-  const clauses = positive.split(/[.!?;,]|\b(?:and then|then|and|but)\s+(?=(?:please )?(?:keep|leave|preserve|avoid|do not|don't|simulate|model|run|make|create|build|change|move|teach|learn|bind|check|verify|show|inspect|edit|add|remove)\b)/);
-  let edit = false;
+  const clauses = positive.split(/[.!?;,]|\b(?:and then|then|and|but)\s+(?=(?:please )?(?:keep|leave|preserve|avoid|do not|don't|analyze|analyse|review|simulate|model|run|make|create|build|change|move|teach|learn|bind|check|verify|show|inspect|edit|add|remove)\b)/);
+  let edit = false, inquiry = false;
   for (const part of clauses) {
     const s = part.trim().replace(/^(?:in|on|for) (?:my |the )?(?:existing |current )?(?:save|world|game|design|scene) /, '');
     const verb = s.match(request)?.[1];
@@ -108,6 +108,19 @@ export function discernIntent(brief) {
     if (tabletop.test(s) && !hits.includes('game')) hits.push('game');
     if (jigsaw.test(s) && !hits.includes('character')) hits.push('character');
     if (vfx.test(s) && !hits.length) hits.push('game');
+    // A request for a view can contain the analytical task implicitly.
+    // Keep this local to the positive clause. A game HUD or a car dashboard
+    // alone is no reason to open the report guide.
+    const reports = /^(?:analy[sz]e|review|compare|model|simulate)$/.test(verb) &&
+      /\b(?:monthly|quarterly|financial|operational|period|variance)\b.*\breports?\b/.test(s);
+    const dashboard = /^(?:make|build|design|create|give)$/.test(verb) &&
+      /\bdashboards?\b/.test(s) &&
+      /\b(?:business|financial|operations?|operational|sales|revenue|expenses?|reports?|kpis?|data|metrics)\b/.test(s);
+    if (reports || dashboard) {
+      inquiry = true;
+      hits = hits.filter(key => key !== 'world' || /\b(?:resident|save|saved game)\b/.test(s));
+      if (!hits.includes('simulation')) hits.push('simulation');
+    }
     // Binding relates two domains. A saved game is an existing world.
     if (hits.includes('bind')) hits = ['bind'];
     if (s.includes('saved game')) hits = hits.filter(k => k !== 'game');
@@ -120,6 +133,7 @@ export function discernIntent(brief) {
     return {path: null, mode: 'clarify'};
   const path = routes[0];
   const supplied = /\b(?:supplied|attached|provided|exported)\b.{0,40}\b(?:recipe|source|file|export)\b/.test(positive);
+  if (path === 'simulation' && inquiry) return { path, mode: 'inquiry' };
   if (readOnly) return { path, mode: 'inspect' };
   if (path === 'game' && !edit && tabletop.test(positive.replace(/\b(?:no|not)\b[^.!?;]*/g, '')) &&
       !/\b(?:real[ -]time strategy|tabletop (?:rpg|role.playing)|game book|board game level)\b/.test(positive))

@@ -50,6 +50,8 @@ Pass `model` alone. This is a deterministic discrete-time model. Specify a numer
 
 For an existing resident, action history or persistent game, use the `world` path and inspect the save. For a requested visualization, use the verified trace as the data source and check the view separately. State the assumptions behind any prediction.
 
+For recurring reports, [start with the decision](SIMULATION-INQUIRY.md). Choose the form that serves the reader. A direct answer may suffice. Open the guidance on spreadsheets, reports, dashboards and replay only when needed.
+
 ## Hand on one question
 
 Use a handoff when another caller needs to continue a specific observation. For instance, hand on the waiting count after one turn. Supply one argument to `run_experiment_sweep` on either CLI or MCP.

@@ -1,0 +1,11 @@
+{"calls": 1, "sent": 26, "returned": 160, "code": 0, "elapsed": 0.006}
+{"calls": 1, "sent": 50, "returned": 2693, "code": 0, "elapsed": 0.02}
+{"calls": 1, "sent": 6, "returned": 13, "code": 0, "elapsed": 0.014}
+{"calls": 1, "sent": 6843, "returned": 0, "code": 0, "elapsed": 0.019}
+{"calls": 1, "sent": 6445, "returned": 0, "code": 0, "elapsed": 0.011}
+{"calls": 1, "sent": 2179, "returned": 5260, "code": 0, "elapsed": 4.52}
+{"calls": 1, "sent": 1273, "returned": 1426, "code": 0, "elapsed": 3.907}
+{"calls": 1, "sent": 544, "returned": 425, "code": 0, "elapsed": 0.135}
+{"calls": 1, "sent": 41, "returned": 1390, "code": 0, "elapsed": 0.01}
+{"calls": 1, "sent": 413, "returned": 100, "code": 0, "elapsed": 0.05}
+{"calls": 1, "sent": 83, "returned": 142, "code": 0, "elapsed": 0.038}
