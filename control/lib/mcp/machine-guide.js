@@ -36,7 +36,7 @@ Compare reports with run_experiment_sweep({"inquiry":{}}). Start with the summar
   scene: {
     title: 'Scene · choose a representation, build, look, revise',
     tools: ['get_sketch_vocab', 'create_sketch', 'export_model', 'update_sketch'],
-    guide: `For textured rooms and placed lights read get_sketch_vocab({"id":"stage"}). For exact painted blocks use id "greybox" with a fixed sun. Leave a cutaway open. For broad scenery use create_sketch with title and manifest {"kind":"geocube","words":"<brief>"}. Check brief.read and brief.unread on export. Verify requested details visually.
+    guide: `For a painting from words or a game replay, read get_sketch_vocab({"id":"word-painter"}) for brushes and Jigsaw Sand. For textured rooms and placed lights read get_sketch_vocab({"id":"stage"}). For exact painted blocks use id "greybox" with a fixed sun. Leave a cutaway open. For broad scenery use create_sketch with title and manifest {"kind":"geocube","words":"<brief>"}. Check brief.read and brief.unread on export. Verify requested details visually.
 Worked example · repaint one block. Only create for a new request. Substitute the returned ref for REF.
 create_sketch({"title":"Quay marker","manifest":{"kind":"greybox","walk":true,"blocks":[{"at":[0,0,-0.2],"size":[8,6,0.2],"tone":"floor","paint":"#c9aa85"},{"at":[0,0,0],"size":[2,1,1],"tone":"prop","paint":"#995522"}]}})
 export_model({"ref":"REF","format":"html","observe":true})
