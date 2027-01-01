@@ -1,5 +1,6 @@
 // A bounded JSON authoring path over the same rules as the 3D handling review.
 import { handlingCraft, rehearsal } from './flight-rehearsal.js';
+import { landingExample, rehearseLandings } from './landing-study.js';
 export const worlds={
  earth:{pos:[0,0,180],speed:65,targets:[[850,70,220,95],[1810,-145,310,110],[3150,200,170,120]],craft:[
   {name:'Trainer',frame:'lightSingle',aircraft:'trainer'},{name:'Transport',frame:'tacticalTransport',aircraft:'transport'},{name:'Jet',frame:'jetFighter',aircraft:'jet'}]},
@@ -14,7 +15,10 @@ export function flightCard() {
     use:'Choose a route, speed and handling decision. Run run_experiment_sweep on example or compose your own gates. Compare the same pilot on two vehicles with replay of the first vehicle’s inputs.',
     units:'Metres, seconds, degrees. Start facing +X, +Y left, +Z up. Each gate is [x,y,z,radius]. Reach the spheres in order. Ground ends an Earth flight.',
     options:'flight takes realm, targets (1–12), pos, speed and seconds (1–180). Omit values to use defaults below. Use 1–8 trials. Each needs craft. Aim for cruise m/s, or supply speeds per gate. Earth accepts bank (limit in degrees) and corner (0–0.85 of radius toward next turn). Space accepts engines (2–4 pips) and arrival (desired final m/s). Instead of a pilot use replay:0 for exact controls from trial 0. Release controls after the tape, preserving lever position.',
-    limits:'Airborne kinematic exercises with full route knowledge. No combat, terrain, external wind or mission save. Shuttle uses the heavy handling card. Finish and any speed objective are separate.',
+    landing:landingExample(),
+    runway:'For a landing use landing.play instead of gates. Trainer on runway 09. In each trial wind defaults to {from:0,speed:6,gust:0} in degrees from north and m/s. Gust amplitude cannot exceed speed, sum at most 30. Set wind.start (0–3600 seconds into the same gusts) to vary timing. Choose technique late (default) or wing-low, cruise 28–44 m/s (36), and for late, alignment −0.5 to 2 seconds earlier (0). Or replay an earlier trial index with optional lockRudder. Wind at contact is [east,north]. Positive offset, sideways and nose are left. Positive bank is right.',
+    precision:'First contact 100–480 m along, within 5 m of center, sink and absolute sideways speed at most 1.5 m/s, nose within 5°, bank within 6°, speed 25–40 m/s. Gameplay model through first contact only.',
+    limits:'Gate exercises with full route knowledge. No combat, terrain, external wind or mission save. Shuttle uses the heavy handling card. Finish and any speed objective are separate.',
     defaults:worlds,
     example:{play:{flight:{realm:'earth'},trials:[{craft:'trainer',cruise:61,bank:25,corner:.5},{craft:'jet',replay:0},{craft:'jet',cruise:65,bank:25,corner:.5}]}},
     orbital:{play:{flight:{realm:'space'},trials:[{craft:'shuttle',engines:2,arrival:12},{craft:'shuttle',engines:4,arrival:12}]}},
@@ -59,6 +63,7 @@ function approach(space,plan,start) {
 export function rehearseFlight(input){
   allowed(input,['flight','trials']);
   const {flight,trials}=input;
+  if(flight?.landing===true)return rehearseLandings(input);
   allowed(flight,['realm','targets','speed','pos','seconds']);
   requireValue(['earth','space'].includes(flight.realm),'realm');
   const base=worlds[flight.realm],space=flight.realm==='space';
