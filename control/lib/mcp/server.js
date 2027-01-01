@@ -69,11 +69,12 @@ export const SERVER_INSTRUCTIONS = `${MACHINE_INTRO}
 
 ${MACHINE_MAP}
 
-**Start with the intended change.** For a short English brief try forward_context({"intent":"<exact brief>"}) for relevant tools and checks. Or choose path "pcb", scene, world, bind, object, character or game. Go directly if clear. Use forward_context() for the wider index.
+**Start with intent.** Use forward_context({"intent":"<short English brief>"}) or path "pcb", simulation, scene, world, bind, object, character or game. Omit both for the index. Go directly if clear.
 
 **Continue work first.** For a resident, journey or saved game, local operators start with prime_world({op:"list"}). Check runtime.available before refs. Inspect plausible saves with {op:"inspect",ref}. Use the current tick and revision for each write. For a design, find its recipe and revise in place. Compare matches, ask if several fit and stop if done. If unsure which kind, check both accessible lists before requesting a file. Create only when needed and authorized.
 
 **Choose what must be observable.**
+- Simulation · run_experiment_sweep({model}) returns states. See forward_context({path:"simulation"}).
 - Scene · placed lamps and textured rooms use get_sketch_vocab({id:"stage"}). Precise painted blocks use "greybox" under a fixed sun. Broad landscapes use "geocube". Check brief.unread. Binding a recipe does not prove a resident can see it.
 - Visual loop · create_sketch with title and manifest → export_model({ref,format:"html",observe:true}) → inspect the image → update_sketch on the same ref → export and check again. If capture fails, report the view as unverified. Keep the editable source. In packs use pack_diagram for sketches and pack_world for export_model.
 - Play · design_game → playable level → export_game. For an existing game book and visual reference use get_catalyst({id:"game-studio",stage:"reference"}). For a character use create_character. For a fitted adult portrait see path "character".
@@ -83,13 +84,13 @@ ${MACHINE_MAP}
 - Observe · forge_motion for a turntable, flythrough or recorded run.
 - Workflows · forge_plan → compile_plan → execute_plan with plan_ref for batches.
 
-**No ask yet?** Offer a character, game, object, exhibit or home. For a personal game or home, design_game({world:{name}}) or mint_building({start:{}}) starts planning. Ask the returned question and use any supplied plans. A quick game requires matching action, target and victory. Otherwise follow get_catalyst({id:"game-studio",stage:"start"}) to a first playable level. Machine checks inform the creator’s judgment.
+**No ask yet?** Offer a simulation, character, game, object, exhibit or home. For games or homes, design_game({world:{name}}) or mint_building({start:{}}) starts planning. Ask the returned question and use any supplied plans. A quick game requires matching action, target and victory. Otherwise follow get_catalyst({id:"game-studio",stage:"start"}) to a first playable level. Machine checks inform the creator’s judgment.
 
 **Secrets** — never \`cat\` or \`Read\` a \`.env\` under \`$MOJULO_HOME\` or in any directory mojulo generated.`;
 
 export const PLUGIN_PROFILE_INSTRUCTIONS = `${MACHINE_INTRO}
-Read forward_context({"path":"pcb"}) for the Virtual PCB or choose scene, world, bind, object, character or game. The plugin's skills route matching requests. Without a start skill use \`forward_context()\`.
-For play use prime_world({op:"list"}). Check runtime availability, inspect matches and use current tick and revision. Recipes are separate. Ask if ambiguous. Stop if done. Edit the same ref. Check export_model({ref,format:"html",observe:true}) before and after. Report missing images.
+Read forward_context({"path":"pcb"}) for the Virtual PCB or choose simulation, scene, world, bind, object, character or game. The plugin's skills route matching requests. Without a start skill use \`forward_context()\`.
+For play use prime_world({op:"list"}). Check runtime availability, inspect matches and use current tick and revision. Recipes are separate. Ask if ambiguous. Stop if done. Edit the same ref. For visual edits check export_model({ref,format:"html",observe:true}) before and after. Report missing images.
 Existing game book and visual reference? Use get_catalyst({id:"game-studio",stage:"reference"}).
 Report gates, never claim the eyes gate passed.
 Secrets — never \`cat\` or \`Read\` a \`.env\` under \`$MOJULO_HOME\` or in generated directories.`;

@@ -2,13 +2,22 @@
 // Only the selected route is expanded, using the current caller's tools.
 import { discernIntent } from './intention.js';
 
-export const MACHINE_INTRO = `Mojulo is a **3D creative studio for your agent** built around simulation computing. Describe what should exist, change one condition, then check what happened. The machine is its own manual.`;
+export const MACHINE_INTRO = `Mojulo is a **3D creative studio for your agent** built around simulation computing. Pure concept worlds are first-class. Graphics are optional. Define state and rules, change one condition and check the result. The machine is its own manual.`;
 
 export const MACHINE_MAP = `**Virtual PCB · how work travels**
-Sky sets the intended appearance. Save a design as a recipe or use Prime World for a resident and its history. Earth resolves physical consequences. The World Tree holds the world revision. INDRA indexes dependencies and Bifrost routes changes where connected. Benevolent Shrine builds supported scenes. The Virtual GPU draws a view. These are responsibilities, not tool names.
-A saved design, a world action and an observed frame prove different things. Check the result the creator cares about.`;
+A simulation yields a trace. For a view, Sky sets the intended appearance. Save a design as a recipe or use Prime World for a resident and its history. Earth resolves physical consequences. The World Tree holds the world revision. INDRA indexes dependencies and Bifrost routes changes where connected. Benevolent Shrine builds supported scenes. The Virtual GPU draws a view. These are responsibilities, not tool names.
+Check the requested outcome. Design, action and appearance need separate evidence.`;
 
 const paths = {
+  simulation: {
+    title: 'Pure concept world · simulate rules and inspect a state trace',
+    tools: ['run_experiment_sweep'],
+    guide: `Graphics are optional. Name the question, assumptions, units, step duration and observable. Preserve the input JSON for replay. Pass model alone for a stateless run. No sketch, save, plot or export is needed. For a purely logical world try {"initial":{"approved":false,"granted":false},"next":{"approved":true,"granted":"approved"},"steps":2} as model. Approval takes one turn to reach the grant.
+Example · Four jobs await review. One finishes per turn. When does the queue empty?
+run_experiment_sweep({"model":{"initial":{"waiting":4,"done":0,"rate":1},"next":{"waiting":["max",0,["-","waiting","rate"]],"done":["+","done",["min","waiting","rate"]]},"steps":4}})
+Read trace rows {step,state}. Check waiting + done = 4 throughout. Change only rate to 2 and rerun. The queue empties at step 2 instead of 4.
+Declare 1–32 named numbers or booleans in initial. Each next rule reads the previous state. Omitted variables hold. Use constants, names or nested [operator,a,b] expressions. Numeric operators + - * / min max pow. Comparisons < <= > >=. Logic and or ["not",a]. Choose with ["if",test,yes,no]. Use 0–10000 steps. Optional every samples at most 100 intervals, always including start and end. Check every step for claims about intermediate states. Report model predictions with their assumptions.`,
+  },
   scene: {
     title: 'Scene · choose a representation, build, look, revise',
     tools: ['get_sketch_vocab', 'create_sketch', 'export_model', 'update_sketch'],
@@ -88,7 +97,10 @@ export function intentionGuide(brief, lookup) {
   if (!path) return 'PCB · clarify\nNo single supported outcome is clear. Check the brief or ask which result matters. No changes. Use path "pcb" for alternatives.';
   const heading = 'PCB · ' + path + ' · ' + mode + '\nGuidance only. Preserve all stated constraints.';
   let tools, guide;
-  if (path === 'world') {
+  if (path === 'simulation' && mode === 'inspect') {
+    tools = [];
+    guide = 'Check the supplied model, assumptions and trace. Distinguish sampled rows from all steps. Report missing evidence.';
+  } else if (path === 'world') {
     tools = paths.world.tools;
     guide = 'Start with op list. Check runtime.available. Match a save and inspect it with {op:"inspect",ref}. Check state.context, location, tick and revision. Stop on ambiguity or if already satisfied.';
     if (mode !== 'inspect') guide += '\nFor a requested action use the inspected tick and revision, {op:"act",ref,tick,revision,action}. A lesson takes {op:"learn",from,skill} from an available teacher. Reopen with inspect. Compare the change, position and time.';

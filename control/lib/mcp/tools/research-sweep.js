@@ -1,7 +1,8 @@
 /**
  * run_experiment_sweep — variations in one call (Workflows).
  *
- * Three forms. `{ ref, path, values }` varies any stored recipe at one JSON Pointer: a new sketch per value, all in one
+ * { model } evaluates a pure concept world without reading or minting a recipe.
+ * Stored forms. `{ ref, path, values }` varies any stored recipe at one JSON Pointer: a new sketch per value, all in one
  * new folder (variationSweep below). `{ ref, concept, n }` is a mangekyou order (lib/graph/mangekyou/): n visual
  * variants of the design in words, routed to the department that owns it, pass after pass (mangekyouSweep below).
  * `{ base, param, values }` is the mechanics or pulsar experiment, below.
@@ -349,7 +350,12 @@ async function prepareMechanics(base, param, values, outcome) {
 
 export async function runExperimentSweepHandler(input, _ctx) {
   if (!input || typeof input !== 'object') {
-    throw new Error('run_experiment_sweep requires { ref, concept, n } (variations in words), { ref, path, values } (one value swept) or { base, param, values } (a quantitative experiment)');
+    throw new Error('run_experiment_sweep requires { model } (simulation), { ref, concept, n } (variations in words), { ref, path, values } (one value swept) or { base, param, values } (a quantitative experiment)');
+  }
+  if (input.model !== undefined) {
+    if (Object.keys(input).length !== 1) throw Error('Pass model alone.');
+    const { simulateConcept } = await import('../../world/concept.js');
+    return simulateConcept(input.model);
   }
   if (input.design !== undefined) {
     if (Object.keys(input).length !== 1) throw Error('Pass design alone.');
@@ -443,12 +449,22 @@ export function registerResearchSweepTools() {
   registerTool({
     name: 'run_experiment_sweep',
     description:
-      'Biology lessons: design:{lab:"biology"} lists routes. Add route and preview:true to plan. '
-      + '{ref,concept,n} creates visual variants in a folder. mint:false for patches. '
-      + '{ref,path,values} varies one JSON Pointer. {base,param,values} plots mechanics SI, pulsar-view peakAlignment by inclination, lens-pair imageSeparation by mass (5–20 M☉), double-slit fringeSpacing by separation (3–6.75 nm).',
+      '{model} alone runs a numerical or logical model. See forward_context({path:"simulation"}). '
+      + 'design:{lab:"biology"} lists routes. Add route and preview:true to plan. '
+      + '{ref,concept,n} makes visual variants. mint:false for patches. '
+      + '{ref,path,values} varies a JSON Pointer. {base,param,values} plots mechanics SI, pulsar-view peakAlignment by inclination, lens-pair imageSeparation by mass (5–20 M☉), double-slit fringeSpacing by separation (3–6.75 nm).',
     inputSchema: {
       type: 'object',
       properties: {
+        model: {
+          type: 'object', required: ['initial', 'next', 'steps'], additionalProperties: false,
+          properties: {
+            initial: { type: 'object', description: 'Numbers or booleans.' },
+            next: { type: 'object', description: 'E.g. {"x":["+","x",1]}.' },
+            steps: { type: 'integer', minimum: 0, maximum: 10000 },
+            every: { type: 'integer', minimum: 1 },
+          },
+        },
         design: { type: 'object', description: 'Biology route or steps+question+minutes. {} lists labs. {lab,values?,baseline?,question?,prediction?,preview?,lesson?:{band,minutes,objective,className}}' },
         ref: { type: 'string' },
         concept: { type: 'string', description: 'Variation.' },

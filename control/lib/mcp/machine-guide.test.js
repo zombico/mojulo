@@ -70,3 +70,34 @@ describe('Intention on the public routing surface', () => {
     expect(text).not.toContain('update_sketch');
   });
 });
+
+describe('pure concept worlds on the public surface', () => {
+  it('executes the published example and its counterfactual through the registered handler', async () => {
+    for (const intro of [SERVER_INSTRUCTIONS, PLUGIN_PROFILE_INSTRUCTIONS])
+      expect(intro).toContain('Pure concept worlds are first-class. Graphics are optional.');
+    expect(await read(undefined)).toContain('path:"simulation"');
+    const guide = await read('simulation');
+    expect(guide).toContain('run_experiment_sweep · pack_plan');
+    expect(guide).not.toMatch(/export_model|create_sketch|prime_world/);
+    const input = JSON.parse(guide.match(/^run_experiment_sweep\((.*)\)$/m)[1]);
+    const tool = getRegisteredTool('run_experiment_sweep');
+    expect(tool.inputSchema.properties.model.required).toEqual(['initial', 'next', 'steps']);
+    for (const rate of [1, 2, 3]) {
+      input.model.initial.rate = rate;
+      const { trace } = await tool.handler(input, {});
+      expect(trace.every(({ state }) => state.waiting + state.done === 4)).toBe(true);
+      expect(trace.find(row => !row.state.waiting).step).toBe(Math.ceil(4 / rate));
+    }
+    await expect(tool.handler({ ...input, ref: 'existing' }, {})).rejects.toThrow('model alone');
+  });
+
+  it('routes explicit requests and respects evidence-only and unavailable cases', async () => {
+    const route = async intent => (await forwardContextHandler({ intent })).content[0].text;
+    for (const intent of ['Simulate a queue without graphics.', 'Build a pure concept world.', 'Run a numerical model.', 'Model a queue over 10 steps.'])
+      expect(await route(intent)).toContain('simulation · guide');
+    expect(await route('Check my simulation trace.')).not.toContain('run_experiment_sweep');
+    expect(await route('Build a room and simulate a queue.')).toContain('clarify');
+    expect(await route('Build a room. Do not run a simulation.')).toContain('scene · guide');
+    expect(machineGuide('simulation', () => null)).not.toContain('run_experiment_sweep');
+  });
+});

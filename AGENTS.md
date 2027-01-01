@@ -1,5 +1,7 @@
 # AGENTS.md
 
+In 4.0, [pure concept worlds](docs/4.0/CONCEPT-WORLDS.md) are first-class. Graphics are optional. Use `forward_context({"path":"simulation"})` for numerical or logical models. A state trace can be the complete result.
+
 For an installed 4.0 project, start with `mojulo orient` or the MCP instructions. [Find the existing work](research/1228f/orientation/README.md) before creating anything. Recipes and named world saves have separate lists.
 
 For 4.0 research, start with the [consolidated baseline](docs/4.0/MOJULO-4.md).

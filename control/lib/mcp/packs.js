@@ -264,8 +264,8 @@ export const PACKS = [
     ring: 'workflows',
     title: 'Plans & sweeps (Ring 8)',
     description:
-      "PLANS & SWEEPS — the speculative layer over sealed reality: enter plan mode, forge and revise plans, read them, compile a plan to a manifest of tool calls and execute it under per-execution operator approval, sketch a plan visual; run_experiment_sweep makes variations of one thing in a call (visual takes on a design in words, one value swept, a mechanics experiment with its plot). Open for 'let's plan this out', 'turn this session into a plan', 'execute the plan', 'show me four takes on this', 'sweep the parameter and plot the outcome'.",
-    body: 'Plans are the PROPOSED layer; contextmap is sealed reality. A plan compiles to a manifest of tool calls that executes through the exact same handler path as operator-typed calls. A step takes an earlier step\'s result as `{ $step: n, path: \'/ref\' }`, so a chain is written once. A sweep is the one-call chain: a recipe copied per variant into one folder, the source never written.',
+      "PLANS & SWEEPS — the speculative layer over sealed reality: enter plan mode, forge and revise plans, read them, compile a plan to a manifest of tool calls and execute it under per-execution operator approval, sketch a plan visual; run_experiment_sweep runs a numerical simulation without graphics, varies a design in words or by value, or plots a mechanics experiment. Open for 'let's plan this out', 'turn this session into a plan', 'execute the plan', 'show me four takes on this', 'sweep the parameter and plot the outcome'.",
+    body: 'Plans are the PROPOSED layer; contextmap is sealed reality. A plan compiles to a manifest of tool calls that executes through the exact same handler path as operator-typed calls. A step takes an earlier step\'s result as `{ $step: n, path: \'/ref\' }`, so a chain is written once. For a pure concept world, pass model alone to run_experiment_sweep for a state trace. See forward_context({path:"simulation"}). Recipe variations copy each variant into one folder, leaving the source unchanged.',
     members: [
       'enter_plan_mode',
       'forge_plan',
