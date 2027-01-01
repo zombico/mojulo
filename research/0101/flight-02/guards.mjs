@@ -10,7 +10,7 @@ assert.deepEqual(result,rehearseFlight(play))
 assert.deepEqual(result.trials.map(r=>r.outcome),['Precision','Off runway','Precision','Precision','On runway','Precision'])
 for(const p of [null,[],{replay:0},{replay:-1},{wind:null},{wind:{from:361}},{wind:{speed:20,gust:15}},
  {wind:{from:-1}},{wind:{start:Infinity}},{wind:{gust:7}},{technique:'wing-low',alignment:0},{cruise:NaN},
- {technique:'magic'},{alignment:-1},{craft:'jet'},{lockRudder:1},{wind:{speed:'0'}}]){
+ {technique:'magic'},{alignment:-1},{craft:'shuttle'},{lockRudder:1},{wind:{speed:'0'}}]){
  assert.throws(()=>rehearseFlight({...play,trials:[p]}))
 }
 for(const flight of [{realm:'space',landing:true},{...play.flight,targets:[]},{...play.flight,speed:42}]){

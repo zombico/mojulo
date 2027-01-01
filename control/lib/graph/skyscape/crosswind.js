@@ -1,14 +1,19 @@
 // A shared final approach, in metres. Runway 09 points east. +Y is north.
-// Uses the native sky, trainer envelope, normalized stick inputs and touchdown edge.
+// Uses the native sky, aircraft envelope, normalized stick inputs and touchdown edge.
 import { buildRulesFly } from '../worlds/controllable/rules-fly.js';
 import { flyRule } from './craft.js';
 import { flightSky } from './sky.js';
 
-export function approachField({from=0,speed=6,gust=0,start=0}={}) {
+export function approachField(wind) {
+  return landingField('trainer',wind);
+}
+
+export function landingField(craft,{from=0,speed=6,gust=0,start=0}={}) {
   if (![from,speed,gust,start].every(Number.isFinite) || start<0 || start>3600 || from<0 || from>360 || gust<0 || gust>speed || speed+gust>30)
     throw Error('Use a bearing 0–360, wind speed and gust amplitude up to 30 m/s combined, start 0–3600 seconds.');
+  if(!['trainer','transport','jet'].includes(craft))throw Error('Use trainer, transport or jet for landing.');
   const sky=flightSky({kind:'fair',wind:{from,speed},hour:16},{seed:9});
-  return {air:{...sky.wind,gust,start},sea:sky.sea,metar:sky.metar,rule:flyRule('trainer',{assist:'sim'}),
+  return {craft,air:{...sky.wind,gust,start},sea:sky.sea,metar:sky.metar,rule:flyRule(craft,{assist:'sim'}),
     runway:{length:1500,width:45,aim:275},start:[-1050,0,71]};
 }
 
@@ -23,7 +28,7 @@ export function buildApproach(buildFly) {
   const unpack=pad=>({turn:pad[0]/1e4,lift:pad[1]/1e4,forward:pad[2]/1e4,rudder:pad[3]/1e4,lookDY:0});
   function open(field) {
     const {rule,air,runway}=field,world={ground:()=>0};
-    const e={rule:{...rule,air},transform:{pos:[...field.start],heading:0,pitch:-.052},airspeed:37,
+    const e={rule:{...rule,air},transform:{pos:[...field.start],heading:0,pitch:-.052},airspeed:rule.stallSpeed*1.48,
       airborne:true,bank:0,lever:.14,airTime:0,slip:0};
     const drift=[0,0],memo={},events=[],initial=E.airAt(air,0);
     let tick=0,result=null,vz=e.airspeed*Math.sin(e.transform.pitch),peak=0;
@@ -54,7 +59,7 @@ export function buildApproach(buildFly) {
       const onStrip=x>=0&&x<=runway.length&&Math.abs(y)<=runway.width/2;
       const reason=!e.touchdown?'Timeout':!onStrip?'Off runway':sink>rule.sinkMax?'Hard landing':speed<rule.stallSpeed?'Below stall':null;
       const checks={zone:x>=100&&x<=480,offset:Math.abs(y)<=5,sink:sink<=1.5,drift:Math.abs(vy)<=1.5,
-        nose:Math.abs(nose)<=5,bank:Math.abs(roll)<=6,speed:speed>=25&&speed<=40};
+        nose:Math.abs(nose)<=5,bank:Math.abs(roll)<=6,speed:speed>=rule.stallSpeed&&speed<=rule.stallSpeed*1.6};
       const missed=Object.keys(checks).filter(k=>!checks[k]);
       if(e.touchdown)events.push({id:'contact',tick});
       result={tick,seconds:tick*dt,x,y,peak,sink,speed,vy,vx,nose,roll,missed,landed:!reason,

@@ -2,8 +2,8 @@
 const $=id=>document.getElementById(id),vec=(...a)=>new T.Vector3(...a)
 const renderer=new T.WebGLRenderer({canvas:$('sky'),antialias:true,alpha:false})
 const scene=new T.Scene(),camera=new T.PerspectiveCamera(49,1,.15,52000)
-const air=new T.Group(),plane=new T.Group()
-scene.add(air,plane)
+const air=new T.Group()
+scene.add(air)
 let seed=703
 const rnd=()=>(seed=seed*16807%2147483647)/2147483647
 const sun=new T.DirectionalLight(0xffecd2,2.35),ambient=new T.HemisphereLight(0xcce8ff,0x9fb3ca,1.95)
@@ -129,7 +129,8 @@ trees.count=treeCount;air.add(trees)
 boxes(air,buildings)
 boxes(air,lights,basic(0xffffff))
 for(let j=0;j<38;j++){
- const a=j/38*Math.PI*2,r=2200+rnd()*2000
+ // Keep the western ridge clear of the approach and its overhead camera.
+ const a=j/38*Math.PI*2,r=Math.max(2200+rnd()*2000,Math.cos(a)<-.7?3650:2200)
  const m=mesh(air,new T.IcosahedronGeometry(1,2),paint(j%2?0x4b6d70:0x5f7c77),740+r*Math.cos(a),r*Math.sin(a),-120)
  m.renderOrder=-9.5
  m.scale.set(600+rnd()*840,460+rnd()*670,250+rnd()*525)
@@ -173,8 +174,8 @@ function weather(sim){
  const slope=Math.atan2(o.z,275-o.x)*180/Math.PI
  papi.forEach((m,i)=>m.material.color.set(slope>2.45+i*.37?0xfffbcc:0xff3624))
 }
-const decode=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),propellers=[]
-const metallic=new T.MeshStandardMaterial({vertexColors:true,metalness:.1,roughness:.59,side:T.DoubleSide})
+const decode=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0))
+const metallic=Array.isArray(art)?new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide,flatShading:true}):new T.MeshStandardMaterial({vertexColors:true,metalness:.1,roughness:.59,side:T.DoubleSide})
 // Paint on the original shelf coordinates. Matching wing bands make bank visible against grass.
 const livery=metallic.clone()
 livery.onBeforeCompile=shader=>{
@@ -197,7 +198,11 @@ livery.onBeforeCompile=shader=>{
   diffuseColor.rgb=coat;
  `)
 }
-const wheels=[]
+// Share this airfield and both cameras with the fleet review. Each flight is a separate run.
+function makeVisual(art){
+const finish=art.finish?art.finish(metallic,art.craft):livery
+const plane=new T.Group(),propellers=[],wheels=[]
+scene.add(plane)
 for(const a of art.parts){
  const geo=new T.BufferGeometry(),v=Float32Array.from(new Int16Array(decode(a.pos).buffer),x=>x*art.scale)
  geo.setAttribute('position',new T.BufferAttribute(v,3))
@@ -208,14 +213,14 @@ for(const a of art.parts){
  }
  const [x,y,z]=a.origin
  geo.translate(-x,-y,-z)
- const coated=/^(hull|wing-|stab-|fin)/.test(a.id)
+ const coated=/^(hull|wing-|stab-|fin|canopy)/.test(a.id)
  if(coated){
   const origins=new Float32Array(v.length)
   for(let j=0;j<v.length;j+=3)origins.set(a.origin,j)
   geo.setAttribute('localOrigin',new T.BufferAttribute(origins,3))
  }
- const part=mesh(plane,geo,coated?livery:metallic,x,y,z)
- if(a.id==='prop')propellers.push(part)
+ const part=mesh(plane,geo,coated?finish:metallic,x,y,z)
+ if(a.id.startsWith('prop'))propellers.push(part)
 }
 // Project the assembled mesh onto the pavement. One solid silhouette avoids dark seams.
 const shade=new T.Group();scene.add(shade);shade.matrixAutoUpdate=false
@@ -228,37 +233,48 @@ function attitude(o,sim){
  let min=Infinity
  for(const v of wheels)min=Math.min(min,rot[2]*v.x+rot[6]*v.y+rot[10]*v.z)
  plane.position.set(o.x,o.y,o.z-min)
- propellers[0].rotation.x=sim.e.gaitPhase*3
+ for(const prop of propellers)prop.rotation.x=sim.e.gaitPhase*3
  plane.updateMatrix()
  shade.matrix.set(1,0,-.87,0,0,1,.625,0,0,0,0,.023,0,0,0,1).multiply(plane.matrix)
  shade.matrixWorldNeedsUpdate=true;shade.visible=o.x>0&&o.x<1500&&Math.abs(o.y)<22.5&&o.z<22
 }
-function render(sim,view,w,H){
- const o=sim.see(),p=vec(o.x,o.y,o.z+1.4),up=vec(0,0,1),f=vec(Math.cos(o.heading),Math.sin(o.heading),0)
+return {plane,shade,attitude,art}
+}
+const visuals=(Array.isArray(art)?art:[art]).map(makeVisual)
+function render(sim,view,w,H,options={}){
+ const {index=0,left=0,bottom=0,inset=true}=options
+ for(const model of visuals)model.plane.visible=model.shade.visible=false
+ const {plane,attitude,art:model}=visuals[index]
+ const scale=Math.max(model.length/10,model.span/11.18)
+ const framing=model.craft?scale*Math.max(1,1.45*H/w):1
+ camera.aspect=w/H
+ const o=sim.see(),p=vec(o.x,o.y,o.z+(model.craft?model.height*.50:1.4)),up=vec(0,0,1),f=vec(Math.cos(o.heading),Math.sin(o.heading),0)
  attitude(o,sim)
  camera.up.copy(up)
  plane.visible=view!==1
- camera.fov=view===2?37:49
+ camera.fov=view===2?(model.craft?29:37):49
  if(!view){
-  camera.position.copy(p).add(vec(-18.3,0,5.8))
-  camera.lookAt(p.clone().add(vec(0,0,2.2)))
+  camera.position.copy(p).add(vec(-18.3*framing,0,model.craft?6.7*framing:5.8))
+  camera.lookAt(p.clone().add(vec(0,0,model.craft?2.35*framing:2.2)))
  }else if(view===1){
-  camera.position.copy(p).add(vec(0,0,.33))
+  camera.position.copy(p).add(vec(0,0,model.craft?model.height*.12:.33))
   camera.up.applyAxisAngle(f,o.bank)
   camera.lookAt(camera.position.clone().add(f).add(vec(0,0,Math.tan(o.pitch-.044))))
  }else if(view===2){
-  camera.position.copy(p).add(vec(12,-22,3.9))
+  camera.position.copy(p).add(vec(12*framing,-22*framing,3.9*framing))
   camera.lookAt(p.clone().add(vec(1,0,0)))
  }else{
-  camera.position.copy(p).add(vec(-.1,0,84))
+  camera.position.copy(p).add(vec(-.1,0,model.craft?84*Math.max(1,H/w):84))
   camera.up.set(1,0,0);camera.lookAt(p)
  }
  camera.updateProjectionMatrix();dome.position.copy(camera.position)
  weather(sim)
- renderer.setViewport(0,0,w,H);renderer.setScissorTest(false);renderer.render(scene,camera)
+ renderer.setViewport(left,bottom,w,H);renderer.setScissor(left,bottom,w,H)
+ renderer.setScissorTest(true);renderer.render(scene,camera)
+ if(!inset){renderer.setScissorTest(false);return}
  const a=Math.round(Math.min(181,w*.226)),b=Math.round(a*.59),x=12,y=53
  sockCamera.aspect=a/b;sockCamera.updateProjectionMatrix()
- renderer.setViewport(x,H-y-b,a,b);renderer.setScissor(x,H-y-b,a,b);renderer.setScissorTest(true)
+ renderer.setViewport(left+x,bottom+H-y-b,a,b);renderer.setScissor(left+x,bottom+H-y-b,a,b);renderer.setScissorTest(true)
  dome.position.copy(sockCamera.position);eye.value.copy(sockCamera.position)
  renderer.render(scene,sockCamera);renderer.setScissorTest(false)
  return {a,b,x,y}

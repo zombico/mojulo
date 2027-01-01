@@ -1,6 +1,6 @@
 // FL02. Two reusable policies distilled from Ember's independently flown approaches.
 // Same vertical path. Either straighten late or balance bank with rudder throughout.
-import { approach, approachField } from './crosswind.js';
+import { approach, landingField } from './crosswind.js';
 
 export const landingExample = () => ({play:{flight:{realm:'earth',landing:true},trials:[
   {wind:{speed:0}}, {wind:{speed:6},replay:0}, {technique:'late'}, {technique:'wing-low'},
@@ -37,6 +37,30 @@ function pilot({technique='late',cruise=36,alignment=0}) {
   };
 }
 
+// Preserve a pilot's lateral decisions. Fit descent and power to the new envelope.
+// A common runway target and desired sink determine where the shallow segment begins.
+export function fitLanding(field,policy,cruise=1.44*field.rule.stallSpeed,fit=true) {
+  if(field.craft==='trainer'||fit===false)return policy;
+  const {mass,drag,thrust}=field.rule;
+  const target=field.runway.aim+2,span=target-field.start[0];
+  const flare=2.8*cruise,shallow=1.04/cruise;
+  const slope=(field.start[2]-flare*shallow)/(span-flare);
+  return o=>{
+    const original=policy(o);
+    const remaining=target-o.x;
+    const height=shallow*Math.min(remaining,flare)+slope*Math.max(remaining-flare,0);
+    const sink=clamp(o.vx*(remaining>flare?slope:shallow)+.85*(o.z-height),.55,8);
+    const pitch=-Math.asin(sink/Math.max(20,o.speed));
+    const force=drag*o.speed**2+mass*(9.81*Math.sin(pitch)+.32*(cruise-o.speed));
+    // Throttle has to travel to idle before the fly rule applies the air brake.
+    const lever=clamp(force/thrust,0,1);
+    const brake=clamp(-force/(5*drag*Math.max(1,o.speed**2)),0,1);
+    const forward=force<=0?(o.lever>0?-1:-brake):clamp(9*(lever-o.lever)/.6);
+    const lift=clamp(8*(pitch-o.pitch)/o.pitchRate);
+    return {...original,forward:fit==='descent'?original.forward:forward,lift:fit==='power'?original.lift:lift};
+  };
+}
+
 export function rehearseLandings({flight,trials}) {
   const check=(ok,key)=>{if(!ok)throw Error('play.flight landing: check '+key+' against flight-handling');};
   const keys=(obj,names)=>check(obj&&typeof obj==='object'&&!Array.isArray(obj)&&
@@ -47,23 +71,27 @@ export function rehearseLandings({flight,trials}) {
   const tapes=[];
   const results=trials.map((p,i)=>{
     const replay=p?.replay!==undefined;
-    keys(p,replay?['wind','replay','lockRudder']:['wind','technique','cruise','alignment']);
+    keys(p,replay?['craft','wind','replay','lockRudder']:['craft','wind','technique','cruise','alignment','fit']);
     if(p.wind!==undefined)keys(p.wind,['from','speed','gust','start']);
+    const {craft='trainer'}=p;
+    const field=landingField(craft,p.wind);
+    const ratio=field.rule.stallSpeed/25;
     if(replay){
       check(Number.isInteger(p.replay)&&p.replay>=0&&p.replay<i,'replay');
       check(p.lockRudder===undefined||typeof p.lockRudder==='boolean','lockRudder');
     }else{
-      const {technique='late',cruise=36,alignment=0}=p;
+      const {technique='late',cruise=36*ratio,alignment=0,fit=true}=p;
+      check([true,false,'power','descent'].includes(fit)&&(fit===true||p.cruise===undefined),'fit');
       check(['late','wing-low'].includes(technique),'technique');
-      check(Number.isFinite(cruise)&&cruise>=28&&cruise<=44,'cruise');
+      check(Number.isFinite(cruise)&&cruise>=28*ratio&&cruise<=44*ratio,'cruise');
       check(Number.isFinite(alignment)&&alignment>=-.5&&alignment<=2&&
         (technique==='late'||p.alignment===undefined),'alignment');
     }
-    const field=approachField(p.wind);
+    const fly=replay?null:fitLanding(field,pilot(p),p.cruise,p.fit);
     const tape=replay?tapes[p.replay]:undefined;
-    const r=approach.run(field,replay?null:pilot(p),p.lockRudder?tape.map(([a,b,c])=>[a,b,c,0]):tape);
+    const r=approach.run(field,fly,p.lockRudder?tape.map(([a,b,c])=>[a,b,c,0]):tape);
     tapes.push(r.inputs);
-    return {craft:'trainer',outcome:r.outcome,landed:r.landed,precision:r.precision,missed:r.missed,
+    return {craft,outcome:r.outcome,landed:r.landed,precision:r.precision,missed:r.missed,
       seconds:round(r.seconds),along:round(r.x),offset:round(r.y),peakOffset:round(r.peak),
       sideways:round(r.vy),sink:round(r.sink),nose:round(r.nose),bank:round(r.roll),speed:round(r.speed),
       windAtContact:r.outcome==='Timeout'?null:approach.airAt(field.air,r.seconds).map(round)};
