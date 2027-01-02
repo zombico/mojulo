@@ -13,7 +13,10 @@ export function watchNotice(watch){
 // Show the recorded selection separately from measured values. Expired
 // selections require an explicit read of the guide and a shorter span.
 export function savedSelection({watch}){
-  return watch&&watch.edits<=spanLimit?{savedWatch:watch}:{};
+  if(!watch||watch.edits>spanLimit)return {};
+  return {savedWatch:watch,...(watch.spent?.length?{
+    consent:'Spent exceptions are history only. Keep every protected outcome at its current value. Ask before another change, even an undo. Use seek for a read-only trial.'
+  }:{})};
 }
 
 // Only continuing a live watch pays for a history walk. The save has
