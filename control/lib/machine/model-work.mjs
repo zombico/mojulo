@@ -39,7 +39,7 @@ function summary({from,result,evidence}){
     next:'Use run_experiment_sweep work:{from,set:{NAME:VALUE}} for one listed constant. Preview with preview:{set:{NAME:VALUE}}. Use read:"changes" or "guide" for limits and review budgets. For read:"recipe" or "full" follow next until null. On revisions use why directly for rules and measurements via ask:{need:"why",outputs:[OUTPUT],bytes:1600}. For pages set ask.offset to nextOffset until null.'};
 }
 
-async function representations(source,q){
+async function representations(source,q,verifiedParent){
   const {result:{measured,recipe},evidence}=source;
   const {steps,every,trace}=measured;
   const {need,outputs}=q;
@@ -51,7 +51,7 @@ async function representations(source,q){
   }
   if(!evidence)return [];
   const {parent,changed,checkedSteps,effects}=evidence;
-  const {result:base}=await reopenWork(parent,owner);
+  const {result:base}=verifiedParent??await reopenWork(parent,owner);
   const previous=pick(Object.keys(changed),base.recipe.model.initial);
   const facts={ok:true,parent,previous,changed,steps,every,checkedSteps};
   const selected=pick(outputs,effects);

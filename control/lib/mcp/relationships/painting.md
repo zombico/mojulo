@@ -9,4 +9,4 @@
   "check":["changedPixels","outsideCrops"]
 }
 ---
-Inspect a retained flat painting for layer IDs. A displacement is relative, in pixels. Verify both affected regions. Recheck up to 8 edits via work:{from,ask:{need:"impact",base:REF}}. Optional ask.box [x,y,w,h].
+Inspect a retained flat painting for layer IDs. A displacement is relative, in pixels. Verify both affected regions. Recheck up to 8 edits via work:{from,ask:{need:"impact",base:REF}}. Optional ask.box [x,y,w,h]. For observed changes, need:"review" picks by cost.

@@ -7,6 +7,9 @@ const limit=8;
 const invalid=()=>{throw Error('Incomplete evidence for this revision. Inspect the original work.');};
 const finalValue=(result,name)=>result.measured.trace.at(-1).state[name];
 
+const modelEdit=(after,e)=>({set:e.changed,throughStep:after.measured.steps});
+const paintEdit=e=>({layer:e.layer,changedPixels:e.changedPixels,outsideCrops:e.outsideCrops});
+
 function model(before,after,e,outputs,mark){
   const {steps,every}=after.measured;
   if(e.checkedSteps!==steps+1||before.measured.steps!==steps||before.measured.every!==every||
@@ -24,7 +27,7 @@ function model(before,after,e,outputs,mark){
       mark(name,'changed',{step:first.step,before:first.before,after:first.after});
     }
   }
-  return {set:e.changed,throughStep:steps};
+  return modelEdit(after,e);
 }
 
 function journey(before,after,e,mark){
@@ -68,12 +71,33 @@ function painting(before,after,e,box,mark){
     const clear=e.outsideCrops===0&&!overlaps(box,a)&&!overlaps(box,b);
     mark('box',clear?'inherit':e.changedPixels?'review':'sameThisRun');
   }
-  return {layer:e.layer,changedPixels:e.changedPixels,outsideCrops:e.outsideCrops};
+  return paintEdit(e);
 }
 
-export async function impact(source,{base,outputs,box}){
+function report(kind,target,edits,box,groups){
+  const scope={
+    model:'Watched outputs only. Inherit means no path within the horizon. SameThisRun means reachable but equal at every step.',
+    journey:'Compare checkpoints only. SameThisRun means equal despite new inputs. Inspect appearance separately.',
+    painting:'Check the rendered image and moved offsets. Review means crop evidence cannot settle the box.'
+  };
+  return {ok:true,form:'impact',kind,base:target,edits,...(box?{box}:{}),
+    ...groups,scope:scope[kind]+' Changed gives the first differing edit, even if undone.'};
+}
+
+const kindOf=source=>source.result.observe?'model':source.result.recipe.journey?'journey':'painting';
+
+// Same keys and scope as a real single edit. Filling these empty collections
+// can only increase the serialized length. Never deliver this as evidence.
+export function minimumImpact(source){
+  const kind=kindOf(source),{result,evidence:e}=source;
+  const edit=kind==='model'?modelEdit(result,e):kind==='painting'?paintEdit(e):{};
+  return report(kind,e.parent,[edit],undefined,
+    {inherit:[],sameThisRun:[],changed:{},review:[]});
+}
+
+export async function impact(source,{base,outputs,box},verifiedParent){
   const owner=source.result.owner??'design_game';
-  const kind=source.result.observe?'model':source.result.recipe.journey?'journey':'painting';
+  const kind=kindOf(source);
   if(box&&kind!=='painting')throw Error('Use box only for a painting.');
   const target=base??source.evidence?.parent;
   const edits=[],facts=new Map();
@@ -82,7 +106,8 @@ export async function impact(source,{base,outputs,box}){
   while(current.from!==target){
     const e=current.evidence;
     if(!e?.parent||edits.length===limit)break;
-    const previous=await reopenWork(e.parent,owner);
+    const previous=edits.length===0&&verifiedParent?.from===e.parent?
+      verifiedParent:await reopenWork(e.parent,owner);
     const mark=(name,status,detail)=>{
       const prior=facts.get(name);
       // Walking backwards. Keep the earliest witness at the strongest level.
@@ -102,11 +127,5 @@ export async function impact(source,{base,outputs,box}){
     if(status==='changed')groups.changed[name]={edit:edits.length-back,...detail};
     else groups[status].push(name);
   }
-  const scope={
-    model:'Watched outputs only. Inherit means no path within the horizon. SameThisRun means reachable but equal at every step.',
-    journey:'Compare checkpoints only. SameThisRun means equal despite new inputs. Inspect appearance separately.',
-    painting:'Check the rendered image and moved offsets. Review means crop evidence cannot settle the box.'
-  };
-  return {ok:true,form:'impact',kind,base:target,edits:edits.reverse(),...(box?{box}:{}),
-    ...groups,scope:scope[kind]+' Changed gives the first differing edit, even if undone.'};
+  return report(kind,target,edits.reverse(),box,groups);
 }

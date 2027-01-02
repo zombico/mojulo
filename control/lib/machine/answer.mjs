@@ -3,30 +3,32 @@
 import { only } from './difference.mjs';
 
 export const size=value=>Buffer.byteLength(JSON.stringify(value,null,2));
-export const askHelp='Read work:{from,ask:{need:"difference",bytes:1600}} for saved evidence. Need can be final, difference, why, impact or full. Use 512–11000 reply bytes. For ask pages set ask.offset to nextOffset until null. Join json strings, then parse once.'+
-  ' For sibling reviews set ask.rounds including now (optional remaining bytes). If given an anchor, keep that first answer and use ask.against:ANCHOR each time. Otherwise read independently. For rolling updates use carry:true then since:TICKET with the latest complete answer. Apply replace/remove pointers to the specified basis. Omit against/since to recover. Read full and impact independently.';
+export const askHelp='Read work:{from,ask:{need:"difference",bytes:1600}} for saved evidence. Need can be final, difference, why, review, impact or full. Use 512–11000 reply bytes. For ask pages set ask.offset to nextOffset until null. Join json strings, then parse once.'+
+  ' For sibling reviews set ask.rounds including now (optional remaining bytes). If given an anchor, keep that first answer and use ask.against:ANCHOR each time. Otherwise read independently. For rolling updates use carry:true then since:TICKET with the latest complete answer. Apply replace/remove pointers to the specified basis. Omit against/since to recover. Read full, review and impact independently.';
 
 export function question(work,observed){
   if(!only(work,['from','ask'])||!only(work.ask,['need','bytes','outputs','offset','carry','since','rounds','remaining','against','quote','base','box']))
     throw Error('Ask is a read on one reference. '+askHelp);
   const {need,bytes=4096,outputs=observed,offset=0}=work.ask;
-  if(!['final','difference','why','impact','full'].includes(need)||
+  if(!['final','difference','why','review','impact','full'].includes(need)||
       !Number.isSafeInteger(bytes)||bytes<512||bytes>11000||
       !Number.isSafeInteger(offset)||offset<0)throw Error(askHelp);
   if(Object.hasOwn(work.ask,'outputs')&&(!observed||need==='full'||!Array.isArray(outputs)||
       !outputs.length||outputs.length>observed.length||new Set(outputs).size!==outputs.length||
       outputs.some(k=>!observed.includes(k))))throw Error('Select distinct watched model outputs. Omit outputs for full or for editions.');
-  if(need==='impact'){
+  if(need==='impact'||need==='review'){
     const {base,box}=work.ask;
-    if(!only(work.ask,['need','base','box','outputs','bytes','offset'])||
+    const keys=['need','base','box','outputs','bytes','offset'];
+    if(need==='review'&&work.ask.quote===true)keys.push('quote');
+    if(!only(work.ask,keys)||
         (Object.hasOwn(work.ask,'base')&&(typeof base!=='string'||!/^work_[a-f0-9]{64}$/.test(base))))
-      throw Error('Ask for impact independently. Optional base is an earlier work reference.');
+      throw Error('Ask for impact or review independently. Optional base is an earlier work reference.');
     if(Object.hasOwn(work.ask,'box')&&(!Array.isArray(box)||box.length!==4||
         !box.every((n,i)=>Number.isSafeInteger(n)&&n>=(i<2?0:1))))
       throw Error('Use a pixel box [x,y,width,height] with positive size.');
-    return {need,base,box,outputs,bytes,offset};
+    return {need,base,box,outputs,bytes,offset,quote:work.ask.quote};
   }
-  if(Object.hasOwn(work.ask,'base')||Object.hasOwn(work.ask,'box'))throw Error('Use base and box only for impact.');
+  if(Object.hasOwn(work.ask,'base')||Object.hasOwn(work.ask,'box'))throw Error('Use base and box only for impact or review.');
   const wants=Object.hasOwn(work.ask,'carry'),uses=Object.hasOwn(work.ask,'since');
   const {carry,since}=work.ask;
   if((wants&&carry!==true)||(uses&&typeof since!=='string')||(uses&&wants)||
@@ -50,15 +52,25 @@ export function cheapest(options){
 }
 
 export function answer({bytes,offset=0},options){
+  return prepareAnswer(bytes,options)(offset);
+}
+
+// A review can price several pages in one call. Serialize each candidate
+// once and use the same page boundaries for pricing and actual delivery.
+export function prepareAnswer(bytes,options){
   const best=cheapest(options);
-  if(best.price<=bytes){
+  if(best.price<=bytes)return offset=>{
     if(offset)throw Error('Complete reply has no continuation.');
     return best.value;
-  }
+  };
   // Never replace a requested proof with a partial claim. Split the same
   // compact JSON at a UTF-16 boundary and re-price after escaping each slice.
   const text=JSON.stringify(best.value);
   const lowSurrogate=i=>i<text.length&&/[\uDC00-\uDFFF]/.test(text[i]);
+  return offset=>slicePage(text,bytes,offset,lowSurrogate);
+}
+
+function slicePage(text,bytes,offset,lowSurrogate){
   if(offset>=text.length||lowSurrogate(offset))throw Error('Invalid page offset.');
   function page(end){
     return {ok:true,form:'page',offset,json:text.slice(offset,end),
