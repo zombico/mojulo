@@ -1,0 +1,188 @@
+{
+  "ok": true,
+  "readout": "changed",
+  "workingEdits": {
+    "levelRef": "crossing-level-run-0",
+    "game": "crossing-game",
+    "painting": {
+      "ref": "crossing",
+      "rehearse": {
+        "study": "painting",
+        "painting": {
+          "camera": {
+            "pos": [
+              6,
+              -7,
+              6
+            ],
+            "target": [
+              0,
+              5,
+              0
+            ],
+            "vfov": 52
+          }
+        }
+      }
+    },
+    "paintingGuide": {
+      "fields": [
+        "w",
+        "h",
+        "paper",
+        "seed",
+        "finish",
+        "layers",
+        "accent",
+        "camera",
+        "sample",
+        "fit",
+        "preflight"
+      ],
+      "layer": [
+        "id",
+        "marks",
+        "opacity",
+        "offset",
+        "capacity"
+      ],
+      "mark": [
+        "tool",
+        "color",
+        "points",
+        "width",
+        "opacity",
+        "tip",
+        "spacing",
+        "dip"
+      ],
+      "tools": [
+        "fill",
+        "ink",
+        "brush",
+        "dots"
+      ],
+      "limits": {
+        "work": 64000000,
+        "min": 48,
+        "max": 1280,
+        "area": 1048576,
+        "layers": 16,
+        "marks": 256,
+        "points": 256
+      },
+      "triangleFillsAlone": 276,
+      "at": [
+        640,
+        360
+      ],
+      "example": {
+        "id": "light",
+        "marks": [
+          {
+            "tool": "brush",
+            "color": "#ffd878",
+            "width": 4,
+            "points": [
+              [
+                8,
+                12
+              ],
+              [
+                24,
+                18
+              ]
+            ]
+          }
+        ]
+      },
+      "use": "Put editable parts in painting.layers with unique IDs. Use #rrggbb and distinct consecutive [x,y] points. A fill closes itself and costs the full canvas plus height per vertex. Hidden layers count too. Use brush for economical strokes.",
+      "plan": "Set painting.fit=true to remove repeated consecutive points and proportionally downsize if needed in the render call. Optional painting.preflight=true only checks work and paths without rendering. Use finish:0 for local edits. Reuse files.recipe.json and set only the chosen layer opacity to 0 to hide it. See get_sketch_vocab id word-painter.",
+      "accent": "Only for optional lighting advice, e.g. {x:0.8,span:0.05,blocked:[]}. Omit it for editable highlights. Use a layer ID instead."
+    },
+    "practice": {
+      "ref": "crossing",
+      "rehearse": {
+        "study": "decision",
+        "decision": {
+          "route": [
+            1,
+            2
+          ],
+          "omit": "jump"
+        }
+      }
+    },
+    "retry": "Give design_game this practice with floor numbers from 1 at spawn. Only the final crossing changes. For two presses against one use omit=\"secondJump\". Save recipe for exact replay. Read withPress.landing for timing and marks. See game-decision.",
+    "built": {
+      "pilot": "hero",
+      "rule": {
+        "type": "platform",
+        "height": 1.157,
+        "radius": 0.255
+      },
+      "floorBounds": [
+        [
+          [
+            -2.6,
+            0,
+            0
+          ],
+          [
+            2.6,
+            6.542,
+            0
+          ]
+        ],
+        [
+          [
+            -2.2,
+            7.076999999999999,
+            0
+          ],
+          [
+            2.2,
+            13.619,
+            0
+          ]
+        ],
+        [
+          [
+            -2.6,
+            14.384,
+            0
+          ],
+          [
+            2.6,
+            20.927,
+            0
+          ]
+        ],
+        [
+          [
+            -2.2,
+            21.845,
+            0
+          ],
+          [
+            2.2,
+            28.387,
+            0
+          ]
+        ],
+        [
+          [
+            -2.6,
+            29.458,
+            0
+          ],
+          [
+            2.6,
+            36,
+            0
+          ]
+        ]
+      ]
+    }
+  }
+}

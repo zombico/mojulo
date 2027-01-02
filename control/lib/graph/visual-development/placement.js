@@ -68,15 +68,4 @@ export function placement(level,camera,w,h,decision,sample) {
     scope:'Screen coordinates before occlusion. Null means outside the view. The actor mark locates the feet.'};
 }
 
-// Shrine Lite 04. A proposal for the paint layer only.
-export function lightAdvice(accent) {
-  const {x,span,blocked=[]}=accent??{};
-  if(!Number.isFinite(x)||!Number.isFinite(span)||span<=0||x-span/2<0||x+span/2>1||
-     !Array.isArray(blocked)||blocked.some(s=>!['left','right'].includes(s)))
-    throw Error('Use a visible warm accent with normalized x and span. Reserve left or right with blocked.');
-  if(span>.12 || Math.abs(.5-x)<.075) return {abstain:'The accent is broad or central.'};
-  const side=x<.5?'right':'left';
-  if(blocked.includes(side)) return {abstain:'That field is reserved.'};
-  return {side,x:side==='left'?[.1,.3]:[.7,.9],y:[.12,.31],
-    words:'Pool cool ambient light in the upper '+side+' and taper toward the warm accent.'};
-}
+export { lightAdvice } from './limits.js';

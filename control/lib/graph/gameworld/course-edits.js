@@ -1,6 +1,7 @@
 // One vocabulary for authoring and reading back an island course. Course layout is
 // planned with the unmodified pilot. Later movement edits cannot move the ground.
 import { TRAVERSAL_MOVES } from './actions.js';
+import { paintingGuide } from '../visual-development/limits.js';
 import { reachOf } from './feel/reach.js';
 
 const ranges = { speed:[0.5,16], jumpSpeed:[1,18], jumpWindup:[0,1], glideFall:[0.25,16], turn:[0.1,10] };
@@ -49,6 +50,7 @@ export function courseEdits(ref, world, level) {
         level:{...(level.earthMatter?{earthMatter:level.earthMatter}:{}),weather:level.weather??null,zones:level.events?.sources?.filter(s=>s.type==='zone').length??0,cues:level.play?.cues?.length??0}
       }} : {}),
       painting:{ref,rehearse:{study:'painting',painting:{camera:{pos:[6,-7,6],target:[0,5,0],vfov:52}}}},
+      paintingGuide:paintingGuide(),
       practice:{ref,rehearse:{study:'decision',decision:{route:[1,2],omit:'jump'}}},
       retry:'Give design_game this practice with floor numbers from 1 at spawn. Only the final crossing changes. For two presses against one use omit="secondJump". Save recipe for exact replay. Read withPress.landing for timing and marks. See game-decision.',
     } : {}),

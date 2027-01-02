@@ -1,3 +1,4 @@
+import { paintingDescription } from '@/lib/graph/visual-development/limits';
 import { SketchRepository } from '@/lib/db/repositories/sketches';
 import { createHash } from 'node:crypto';
 import { mkdir, writeFile } from 'node:fs/promises';
@@ -13,7 +14,7 @@ export const rehearseSchema={
   description:'Review without saving or building the campaign. Compare operative defaults on a hero, preview coverage of a world or inspect a scene clock.',
   properties:{
     study:{enum:[...rooms,'temple','cinematography','performance','cutscene','competition','interface','decision','observe','painting','matter']},
-    painting:studyField('Brushes and movable parts. Use sample "landing" with a recorded decision to project its first arrival.','get_sketch_vocab','word-painter'),
+    painting:studyField(paintingDescription(),'get_sketch_vocab','word-painter'),
     matter:studyField('Local terrain, soil, rain, sand, footprints and history.','get_game_vocab','earth'),
     decision:studyField('Built island course. Give route and omit. Returns landing time and live material contact.','get_game_vocab','game-decision'),
     interface:studyField('A HUD, a menu or both.','get_play_vocab','game-interface'),

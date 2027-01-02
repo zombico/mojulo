@@ -1,0 +1,27 @@
+{
+  "ok": true,
+  "study": "painting",
+  "saved": false,
+  "preflight": {
+    "work": 63993788.78960959,
+    "limit": 64000000,
+    "marks": 215,
+    "repeats": 0,
+    "size": [
+      816,
+      510
+    ],
+    "suggested": null,
+    "problems": [],
+    "ok": true,
+    "adjustedFrom": {
+      "size": [
+        960,
+        600
+      ],
+      "work": 88451349.40171023,
+      "repeats": 0
+    }
+  },
+  "scope": "Static paths, fields and work after deduplication. Replay, coverage, camera and brush deposits require rendering."
+}

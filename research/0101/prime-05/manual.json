@@ -1,0 +1,21 @@
+{
+  "digest": "9c11fa689a6aa4ec1271055b3cf707a476545632c1c2f609b4fb502dd47f2fb7",
+  "total": 104,
+  "entry": {
+    "tool": "design_game",
+    "field": "rehearse.painting",
+    "type": "object",
+    "guide": {
+      "pack": "pack_diagram",
+      "tool": "get_sketch_vocab",
+      "args": {
+        "id": "word-painter"
+      }
+    },
+    "description": "Brushes and movable parts. Use sample \"landing\" with a recorded decision to project its first arrival. Use painting.layers with id and marks. Set painting.fit=true to fit the shared budget while rendering or painting.preflight=true to check only. At 640 × 360 the 64000000 units allow 276 triangle fills alone. Up to 16 layers, 256 marks each. Use layer IDs without spaces and finish:0 for isolated edits.",
+    "help": {
+      "pack": "pack_game",
+      "manual": "design_game"
+    }
+  }
+}

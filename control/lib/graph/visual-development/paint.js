@@ -8,20 +8,11 @@ import { paintPicture } from '../paint-2d/painter.js';
 import { compileSheet, fitCuts } from '../jigsaw-sand/sheets.js';
 import { lightAdvice } from './placement.js';
 
-const between=(x,a,b)=>Number.isFinite(x)&&x>=a&&x<=b;
-const unit=x=>between(x,0,1);
-const color=s=>typeof s==='string'&&/^#[a-f0-9]{6}$/i.test(s);
+import { color, requirePainting } from './limits.js';
+
 const bytes=s=>s.slice(1).match(/../g).map(v=>parseInt(v,16));
-function fields(o,keys){
-  if(!o||typeof o!=='object'||Array.isArray(o)||Object.keys(o).some(k=>!keys.includes(k)))
-    throw Error('Expected an object using '+keys.join(', '));
-}
 export function frame(spec){
-  fields(spec,['w','h','paper','seed','finish','layers','accent','camera','sample']);
-  const {w=640,h=360,paper='#f2dfb9',seed=1,finish=0,layers=[]}=spec;
-  if(![w,h].every(v=>Number.isInteger(v)&&between(v,48,1280))||w*h>1048576||
-     !Number.isInteger(seed)||!between(seed,0,0xffffffff)||!color(paper)||!unit(finish)||
-     !Array.isArray(layers)||layers.length>16) throw Error('Check painting dimensions, paper, seed, finish and layers.');
+  const {w=640,h=360,paper='#f2dfb9',seed=1,finish=0,layers=[]}=requirePainting(spec).spec;
   return {w,h,paper,seed,finish,layers};
 }
 
@@ -47,12 +38,8 @@ function circle(w,h,cx,cy,r,draw){
     }
 }
 
-function layerPixels(layer,w,h,seed,charge) {
-  fields(layer,['id','marks','opacity','offset','capacity']);
+function layerPixels(layer,w,h,seed) {
   const {id,marks,opacity=1,offset=[0,0],capacity=32000}=layer;
-  if(!unit(opacity)||!Array.isArray(offset)||offset.length!==2||
-    !offset.every(v=>Number.isInteger(v)&&Math.abs(v)<=4096)||!Array.isArray(marks)||!marks.length||marks.length>256)
-    throw Error('A part needs 1–256 marks, optional opacity and integer offset [x,y].');
   const rgba=new Float32Array(w*h*4);
   function lay(k,col,a,tint=0){
     const i=k*4;
@@ -63,34 +50,18 @@ function layerPixels(layer,w,h,seed,charge) {
   const sheet=canvas(w,h,'000000',partSeed,1,lay);
   let pen=newBrush({seed:partSeed,capacity}),dots=0;
   for(const [index,m] of marks.entries()){
-    fields(m,['tool','color','points','width','opacity','tip','spacing','dip']);
     const {tool='brush',color:hex,points,width=6,opacity:a=1,tip=.55,spacing=8}=m;
-    if(!color(hex)||!unit(a)||!unit(tip)||!between(width,.5,256)||!between(spacing,2,512)||
-       !['brush','dots','ink','fill'].includes(tool)||!Array.isArray(points)||points.length>256||
-       points.length<(tool==='fill'?3:2)||points.some(p=>!Array.isArray(p)||p.length!==2||!p.every(v=>between(v,-4096,4096))))
-      throw Error('Invalid mark '+index+' in '+id+'. Give #rrggbb and a path of [x,y] pairs.');
     const col=bytes(hex);
-    let length=0;
-    for(let j=1;j<points.length;j++){
-      const step=Math.hypot(points[j][0]-points[j-1][0],points[j][1]-points[j-1][1]);
-      if(!step) throw Error('Remove consecutive duplicate points in '+id);
-      length+=step;
-    }
     if(tool==='fill'){
-      charge(w*h+points.length*h);
       polygon(points,w,h,k=>lay(k,col,a));
     } else if(tool==='brush'){
-      charge((length+1)*(width+2)*5);
       sheet.stroke(hex.slice(1),width,a,points.flat(),tip);
     } else if(tool==='ink'){
-      charge(w*h+length*48);
       if(m.dip!==undefined) pen=dipBrush(pen,m.dip);
       const pass=dragBrush(pen,{w,h},{points,width,seed:index,pressure:a});
       pen=pass.state;
       pass.deposit.forEach((mass,k)=>{if(mass) lay(k,col,1-Math.exp(-mass));});
     } else {
-      if(length/spacing>2000||width>48) throw Error('Use a shorter dot trail, smaller dots or wider spacing.');
-      charge((length/spacing+1)*(width+2)**2*4);
       const strokeId=id+'-'+index;
       const {marks:expanded}=expandNeoRembrandt({marks:[{kind:'rBrush',mode:'2d',role:id,points,
         matter:{phase:'ink',mode:'2d',envelope:{profile:'ink-pen',width}},
@@ -124,15 +95,8 @@ export function paint(spec,guide) {
   const {w,h,paper,seed,finish,layers}=frame(spec);
   if(!guide&&!layers.length) throw Error('Supply painting.layers or project a course from a book and camera.');
   const advice=spec.accent===undefined?undefined:lightAdvice(spec.accent);
-  const ids=new Set();
-  for(const l of layers){
-    if(typeof l?.id!=='string'||!/^[a-z][a-z0-9_-]{0,48}$/i.test(l.id)||ids.has(l.id))
-      throw Error('Give every part a unique, stable id.');
-    ids.add(l.id);
-  }
-  let work=64000000;
-  const charge=n=>{ if((work-=n)<0) throw Error('Painting exceeds the mark budget. Split it into smaller parts.'); };
-  const parts=layers.map(l=>layerPixels(l,w,h,seed,charge));
+  const ids=layers.map(l=>l.id);
+  const parts=layers.map(l=>layerPixels(l,w,h,seed));
   const {rgb}=canvas(w,h,paper.slice(1),seed);
   const owner=new Uint8Array(w*h),lit=new Uint8Array(w*h).fill(1);
   if(guide){
@@ -147,7 +111,7 @@ export function paint(spec,guide) {
   let atlas;
   if(parts.length){
     // Stable slot order lets the artist change depth without repacking.
-    const cards=[...ids].sort().map(id=>({id,subject:id}));
+    const cards=ids.sort().map(id=>({id,subject:id}));
     const pixels=Math.max(32,...parts.map(p=>Math.max(p.mw,p.mh)+4));
     const sheet=compileSheet({file:'parts.png',cards,pixels,gutter:2});
     const data=new Uint8ClampedArray(sheet.width*sheet.height*4);

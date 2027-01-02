@@ -1,0 +1,391 @@
+[
+  {
+    "seat": "29",
+    "call": 5,
+    "check": {
+      "work": 393096240,
+      "limit": 64000000,
+      "marks": 425,
+      "repeats": 0,
+      "size": [
+        1280,
+        720
+      ],
+      "suggested": [
+        514,
+        289
+      ],
+      "problems": [
+        "Painting exceeds the mark budget across all layers (393096240 / 64000000). Scale canvas and gestures to 514 × 289.",
+        "Set painting.fit=true to apply these corrections."
+      ],
+      "ok": false
+    },
+    "fit": {
+      "work": 63700513,
+      "limit": 64000000,
+      "marks": 425,
+      "repeats": 0,
+      "size": [
+        514,
+        289
+      ],
+      "suggested": null,
+      "problems": [],
+      "ok": true,
+      "adjustedFrom": {
+        "size": [
+          1280,
+          720
+        ],
+        "work": 393096240,
+        "repeats": 0
+      }
+    }
+  },
+  {
+    "seat": "29",
+    "call": 6,
+    "check": {
+      "work": 212875920,
+      "limit": 64000000,
+      "marks": 230,
+      "repeats": 0,
+      "size": [
+        1280,
+        720
+      ],
+      "suggested": [
+        700,
+        394
+      ],
+      "problems": [
+        "Painting exceeds the mark budget across all layers (212875920 / 64000000). Scale canvas and gestures to 700 × 394.",
+        "Set painting.fit=true to apply these corrections."
+      ],
+      "ok": false
+    },
+    "fit": {
+      "work": 63930834,
+      "limit": 64000000,
+      "marks": 230,
+      "repeats": 0,
+      "size": [
+        700,
+        394
+      ],
+      "suggested": null,
+      "problems": [],
+      "ok": true,
+      "adjustedFrom": {
+        "size": [
+          1280,
+          720
+        ],
+        "work": 212875920,
+        "repeats": 0
+      }
+    }
+  },
+  {
+    "seat": "34",
+    "call": 4,
+    "check": {
+      "work": 646817760,
+      "limit": 64000000,
+      "marks": 706,
+      "repeats": 2,
+      "size": [
+        1200,
+        760
+      ],
+      "suggested": [
+        375,
+        238
+      ],
+      "problems": [
+        "Remove 2 consecutive duplicate points.",
+        "Painting exceeds the mark budget across all layers (646817760 / 64000000). Scale canvas and gestures to 375 × 238.",
+        "Set painting.fit=true to apply these corrections."
+      ],
+      "ok": false
+    },
+    "fit": {
+      "work": 63932988,
+      "limit": 64000000,
+      "marks": 706,
+      "repeats": 0,
+      "size": [
+        375,
+        238
+      ],
+      "suggested": null,
+      "problems": [],
+      "ok": true,
+      "adjustedFrom": {
+        "size": [
+          1200,
+          760
+        ],
+        "work": 646817760,
+        "repeats": 2
+      }
+    }
+  },
+  {
+    "seat": "34",
+    "call": 5,
+    "check": {
+      "work": 230283040,
+      "limit": 64000000,
+      "marks": 251,
+      "repeats": 2,
+      "size": [
+        1200,
+        760
+      ],
+      "suggested": [
+        630,
+        399
+      ],
+      "problems": [
+        "Remove 2 consecutive duplicate points.",
+        "Painting exceeds the mark budget across all layers (230283040 / 64000000). Scale canvas and gestures to 630 × 399.",
+        "Set painting.fit=true to apply these corrections."
+      ],
+      "ok": false
+    },
+    "fit": {
+      "work": 63813666,
+      "limit": 64000000,
+      "marks": 251,
+      "repeats": 0,
+      "size": [
+        630,
+        399
+      ],
+      "suggested": null,
+      "problems": [],
+      "ok": true,
+      "adjustedFrom": {
+        "size": [
+          1200,
+          760
+        ],
+        "work": 230283040,
+        "repeats": 2
+      }
+    }
+  },
+  {
+    "seat": "34",
+    "call": 6,
+    "check": {
+      "work": 230283040,
+      "limit": 64000000,
+      "marks": 251,
+      "repeats": 0,
+      "size": [
+        1200,
+        760
+      ],
+      "suggested": [
+        630,
+        399
+      ],
+      "problems": [
+        "Painting exceeds the mark budget across all layers (230283040 / 64000000). Scale canvas and gestures to 630 × 399.",
+        "Set painting.fit=true to apply these corrections."
+      ],
+      "ok": false
+    },
+    "fit": {
+      "work": 63813666,
+      "limit": 64000000,
+      "marks": 251,
+      "repeats": 0,
+      "size": [
+        630,
+        399
+      ],
+      "suggested": null,
+      "problems": [],
+      "ok": true,
+      "adjustedFrom": {
+        "size": [
+          1200,
+          760
+        ],
+        "work": 230283040,
+        "repeats": 0
+      }
+    }
+  },
+  {
+    "seat": "73",
+    "call": 4,
+    "check": {
+      "work": 664261920,
+      "limit": 64000000,
+      "marks": 766,
+      "repeats": 371,
+      "size": [
+        1200,
+        720
+      ],
+      "suggested": [
+        370,
+        222
+      ],
+      "problems": [
+        "Remove 371 consecutive duplicate points.",
+        "Painting exceeds the mark budget across all layers (664261920 / 64000000). Scale canvas and gestures to 370 × 222.",
+        "Set painting.fit=true to apply these corrections."
+      ],
+      "ok": false
+    },
+    "fit": {
+      "work": 63670932,
+      "limit": 64000000,
+      "marks": 766,
+      "repeats": 0,
+      "size": [
+        370,
+        222
+      ],
+      "suggested": null,
+      "problems": [],
+      "ok": true,
+      "adjustedFrom": {
+        "size": [
+          1200,
+          720
+        ],
+        "work": 664261920,
+        "repeats": 371
+      }
+    }
+  },
+  {
+    "seat": "73",
+    "call": 5,
+    "check": {
+      "work": 664261920,
+      "limit": 64000000,
+      "marks": 766,
+      "repeats": 0,
+      "size": [
+        1200,
+        720
+      ],
+      "suggested": [
+        370,
+        222
+      ],
+      "problems": [
+        "Painting exceeds the mark budget across all layers (664261920 / 64000000). Scale canvas and gestures to 370 × 222.",
+        "Set painting.fit=true to apply these corrections."
+      ],
+      "ok": false
+    },
+    "fit": {
+      "work": 63670932,
+      "limit": 64000000,
+      "marks": 766,
+      "repeats": 0,
+      "size": [
+        370,
+        222
+      ],
+      "suggested": null,
+      "problems": [],
+      "ok": true,
+      "adjustedFrom": {
+        "size": [
+          1200,
+          720
+        ],
+        "work": 664261920,
+        "repeats": 0
+      }
+    }
+  },
+  {
+    "seat": "73",
+    "call": 6,
+    "check": {
+      "work": 204886080,
+      "limit": 64000000,
+      "marks": 236,
+      "repeats": 0,
+      "size": [
+        1200,
+        720
+      ],
+      "suggested": [
+        669,
+        401
+      ],
+      "problems": [
+        "Painting exceeds the mark budget across all layers (204886080 / 64000000). Scale canvas and gestures to 669 × 401.",
+        "Set painting.fit=true to apply these corrections."
+      ],
+      "ok": false
+    },
+    "fit": {
+      "work": 63858448,
+      "limit": 64000000,
+      "marks": 236,
+      "repeats": 0,
+      "size": [
+        669,
+        401
+      ],
+      "suggested": null,
+      "problems": [],
+      "ok": true,
+      "adjustedFrom": {
+        "size": [
+          1200,
+          720
+        ],
+        "work": 204886080,
+        "repeats": 0
+      }
+    }
+  },
+  {
+    "seat": "82",
+    "call": 6,
+    "check": {
+      "work": 0,
+      "limit": 64000000,
+      "marks": 0,
+      "repeats": 0,
+      "size": [
+        640,
+        360
+      ],
+      "suggested": null,
+      "problems": [
+        "painting.parts is unknown. Use w, h, paper, seed, finish, layers, accent, camera, sample, fit, preflight. Use layers containing {id,marks} for editable parts."
+      ],
+      "ok": false
+    },
+    "fit": {
+      "work": 0,
+      "limit": 64000000,
+      "marks": 0,
+      "repeats": 0,
+      "size": [
+        640,
+        360
+      ],
+      "suggested": null,
+      "problems": [
+        "painting.parts is unknown. Use w, h, paper, seed, finish, layers, accent, camera, sample, fit, preflight. Use layers containing {id,marks} for editable parts."
+      ],
+      "ok": false
+    }
+  }
+]

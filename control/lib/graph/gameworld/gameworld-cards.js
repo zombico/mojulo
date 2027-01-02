@@ -2122,7 +2122,7 @@ export function decisionCard() {
     'For an island course read design_game({ref,readout:"changed"}). Use workingEdits.practice or give design_game({ref,rehearse:{study:"decision",decision:{route:[1,2],omit:"jump"}}}).',
     'Use 1-based floorBounds from spawn. Approach jumps are single. The last crossing compares one press with none, or use omit:"secondJump" to compare two presses with one (secondAt defaults to 22 ticks after the first).',
     'Read report.withPress.landing and withoutPress.landing for first arrival on the target, or null. landed checks the end of the recording. An observed material gives contact and marks added at arrival. Absent means no field. Unobserved means no reading. Never count the independent soil test walk as player steps.',
-    'To paint that moment, put recipe.rehearse.decision beside painting in workingEdits.painting.rehearse and set painting.sample to "landing". Painting checks the saved comparison before running the course. An explicit decision rehearsal always runs it.',
+    'To paint that moment, put recipe.rehearse.decision beside painting in workingEdits.painting.rehearse and set painting.sample to "landing". Painting checks the saved comparison before running the course. An explicit decision rehearsal always runs it. Read workingEdits.paintingGuide for work limits, an editable layer and optional fit. See get_sketch_vocab id word-painter.',
     'Pass the returned recipe unchanged to design_game after rebuilding. This reuses the recorded inputs. If the approach breaks, report it. Remove recording only for a separately labelled new attempt.'
   )};
 }

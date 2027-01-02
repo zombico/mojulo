@@ -1,0 +1,121 @@
+{
+  "ok": true,
+  "study": "decision",
+  "saved": false,
+  "recipe": {
+    "ref": "crossing",
+    "rehearse": {
+      "study": "decision",
+      "decision": {
+        "route": [
+          1,
+          2
+        ],
+        "omit": "jump",
+        "recording": {
+          "runs": [
+            [
+              30,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              81,
+              1,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0.855,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              1,
+              0,
+              1,
+              1
+            ],
+            [
+              12,
+              1,
+              0,
+              0,
+              1
+            ],
+            [
+              1,
+              0.875,
+              0,
+              0,
+              1
+            ],
+            [
+              24,
+              0,
+              0,
+              0,
+              1
+            ],
+            [
+              12,
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "source": "7005e84ca4a19f02",
+          "route": [
+            1,
+            2
+          ],
+          "omit": "jump",
+          "secondAt": 22,
+          "takeoff": 112,
+          "fork": 112
+        }
+      }
+    }
+  },
+  "report": {
+    "observation": "measured",
+    "withPress": {
+      "landed": true,
+      "landing": {
+        "pilot": "hero",
+        "floor": 2,
+        "sample": 37,
+        "tick": 149,
+        "position": [
+          0,
+          7.1445,
+          0
+        ],
+        "material": {
+          "floor": 2,
+          "status": "observed",
+          "seed": 24,
+          "history": [
+            "rain"
+          ],
+          "contact": false,
+          "marks": 0,
+          "added": 0
+        }
+      }
+    },
+    "withoutPress": {
+      "landed": false,
+      "landing": null
+    },
+    "scope": "Grounded on the selected floor at the end of these inputs, 60 ticks/s. This checks one tactic. Check the finish separately.",
+    "paint": "Copy recipe.rehearse.decision into workingEdits.painting.rehearse.decision and set painting.sample to \"landing\". Keep the recording for later edits."
+  }
+}

@@ -1,0 +1,752 @@
+{
+  "51": {
+    "manifestsPreserved": 4,
+    "images": {
+      "painting_5b6354ee5a3ffa3b11cb048d": {
+        "sha256": "1d7235c0e46b7a1df7397b83c5e3ca6cd453a7cc18178dbea5ccfa4dd43b464e",
+        "verified": true,
+        "layers": 9
+      },
+      "painting_2a23454db44fa10bf78774f0": {
+        "sha256": "e803f672ae19b12c87eb49d9bdd458db631afab9cc02173548faef4ee7d75888",
+        "verified": true,
+        "layers": 9
+      }
+    },
+    "pairs": [
+      {
+        "on": "painting_5b6354ee5a3ffa3b11cb048d",
+        "off": "painting_2a23454db44fa10bf78774f0",
+        "layer": "landing",
+        "size": [
+          663,
+          422
+        ],
+        "marks": 234,
+        "layers": 9,
+        "changedPixels": 9685,
+        "outside": 0,
+        "bounds": [
+          266,
+          217,
+          557,
+          352
+        ],
+        "nearFeet": true,
+        "feet": [
+          391.754,
+          281.662
+        ],
+        "parts": "6cf10f937a6dc63f35175e886057709b180a0a75a0dfeaf5a5432a8dea50560c",
+        "ground": "0cabf9204dc2df7e3c50801f2e3851fd706b04fc456fdf2fae573f2e60c9f265",
+        "local": true,
+        "verified": true
+      }
+    ],
+    "replayed": [
+      {
+        "key": "painting_5b6354ee5a3ffa3b11cb048d",
+        "check": {
+          "work": 63941684.283222504,
+          "limit": 64000000,
+          "marks": 234,
+          "repeats": 0,
+          "size": [
+            663,
+            422
+          ],
+          "suggested": null,
+          "problems": [],
+          "ok": true,
+          "adjustedFrom": {
+            "size": [
+              1100,
+              700
+            ],
+            "work": 175201765.31690508,
+            "repeats": 0
+          }
+        },
+        "feet": [
+          391.754,
+          281.662
+        ]
+      },
+      {
+        "key": "painting_2a23454db44fa10bf78774f0",
+        "check": {
+          "work": 63941684.283222504,
+          "limit": 64000000,
+          "marks": 234,
+          "repeats": 0,
+          "size": [
+            663,
+            422
+          ],
+          "suggested": null,
+          "problems": [],
+          "ok": true,
+          "adjustedFrom": {
+            "size": [
+              1100,
+              700
+            ],
+            "work": 175201765.31690508,
+            "repeats": 0
+          }
+        },
+        "feet": [
+          391.754,
+          281.662
+        ]
+      }
+    ]
+  },
+  "52": {
+    "manifestsPreserved": 4,
+    "images": {
+      "painting_4ead84d02e9956c16d122c27": {
+        "sha256": "ae1b94f10568f93aa1195717b8d5f7c7d548cfcdd3c925e6d7f66d3e78eafaa1",
+        "verified": true,
+        "layers": 6
+      },
+      "painting_cc4533802130613d5571df67": {
+        "sha256": "6f8b222392ebcd3f26e59958d65208b011467657801274ef44cd2d346525a10b",
+        "verified": true,
+        "layers": 6
+      }
+    },
+    "pairs": [
+      {
+        "on": "painting_4ead84d02e9956c16d122c27",
+        "off": "painting_cc4533802130613d5571df67",
+        "layer": "landing",
+        "size": [
+          640,
+          400
+        ],
+        "marks": 174,
+        "layers": 6,
+        "changedPixels": 4845,
+        "outside": 0,
+        "bounds": [
+          260,
+          194,
+          463,
+          287
+        ],
+        "nearFeet": true,
+        "feet": [
+          366.725,
+          259.997
+        ],
+        "parts": "3c3a8a23a00dd1ba743c9821290e28229101976e46e9676a2c9b03a89b0a039c",
+        "ground": "cfcfdb6b99696be01b892a0a0c1a64d96195e05016594534f02168d874734df1",
+        "local": true,
+        "verified": true
+      }
+    ],
+    "replayed": [
+      {
+        "key": "painting_4ead84d02e9956c16d122c27",
+        "check": {
+          "work": 44966513.08835478,
+          "limit": 64000000,
+          "marks": 174,
+          "repeats": 0,
+          "size": [
+            640,
+            400
+          ],
+          "suggested": null,
+          "problems": [],
+          "ok": true
+        },
+        "feet": [
+          366.725,
+          259.997
+        ]
+      },
+      {
+        "key": "painting_cc4533802130613d5571df67",
+        "check": {
+          "work": 44966513.08835478,
+          "limit": 64000000,
+          "marks": 174,
+          "repeats": 0,
+          "size": [
+            640,
+            400
+          ],
+          "suggested": null,
+          "problems": [],
+          "ok": true
+        },
+        "feet": [
+          366.725,
+          259.997
+        ]
+      }
+    ]
+  },
+  "53": {
+    "manifestsPreserved": 4,
+    "images": {
+      "painting_e258cde60d6bda2a018363d8": {
+        "sha256": "08f8ccd7348f168637f3f01d0b7b2bea29ff23ad561cff1e1ebd8a9fa95d941e",
+        "verified": true,
+        "layers": 15
+      },
+      "painting_a483a124bebff791aca84aac": {
+        "sha256": "cd3913e2da457e834d1e73e3999c8b853448b65521a4dbd50ee48983cdd6ff74",
+        "verified": true,
+        "layers": 15
+      }
+    },
+    "pairs": [
+      {
+        "on": "painting_e258cde60d6bda2a018363d8",
+        "off": "painting_a483a124bebff791aca84aac",
+        "layer": "signal",
+        "size": [
+          960,
+          540
+        ],
+        "marks": 762,
+        "layers": 15,
+        "changedPixels": 9142,
+        "outside": 0,
+        "bounds": [
+          359,
+          259,
+          759,
+          405
+        ],
+        "nearFeet": true,
+        "feet": [
+          541.556,
+          354.506
+        ],
+        "parts": "eeeb4375a76fbc9980f5cbfc69b5de54eeeb8ad0c608b9991c7f793b09537e1f",
+        "ground": "bf1f760e3465f365ff6cc74e5aa0a179380ab5ba6ac87307397081d9a62b5629",
+        "local": true,
+        "verified": true
+      }
+    ],
+    "replayed": [
+      {
+        "key": "painting_e258cde60d6bda2a018363d8",
+        "check": {
+          "work": 55807961.71891819,
+          "limit": 64000000,
+          "marks": 762,
+          "repeats": 0,
+          "size": [
+            960,
+            540
+          ],
+          "suggested": null,
+          "problems": [],
+          "ok": true
+        },
+        "feet": [
+          541.556,
+          354.506
+        ]
+      },
+      {
+        "key": "painting_a483a124bebff791aca84aac",
+        "check": {
+          "work": 55807961.71891819,
+          "limit": 64000000,
+          "marks": 762,
+          "repeats": 0,
+          "size": [
+            960,
+            540
+          ],
+          "suggested": null,
+          "problems": [],
+          "ok": true
+        },
+        "feet": [
+          541.556,
+          354.506
+        ]
+      }
+    ]
+  },
+  "54": {
+    "manifestsPreserved": 4,
+    "images": {
+      "painting_3830fc53d7f4730f438850ba": {
+        "sha256": "452f21d95f4fa6a096525b5429eba6675027b3002fb98c0009736b87bc07597a",
+        "verified": true,
+        "layers": 12
+      },
+      "painting_a88d3f971b2ff735395b1499": {
+        "sha256": "5f7093e7565d9454c323fbaf450126fb149681672e9b249225ea6b55367b752e",
+        "verified": true,
+        "layers": 12
+      }
+    },
+    "pairs": [
+      {
+        "on": "painting_3830fc53d7f4730f438850ba",
+        "off": "painting_a88d3f971b2ff735395b1499",
+        "layer": "contact-flare",
+        "size": [
+          770,
+          433
+        ],
+        "marks": 190,
+        "layers": 12,
+        "changedPixels": 3970,
+        "outside": 0,
+        "bounds": [
+          333,
+          248,
+          603,
+          309
+        ],
+        "nearFeet": true,
+        "feet": [
+          476.399,
+          278.778
+        ],
+        "parts": "d8ef9d040b3b143361c49e4083fb7e601167b745a38d1e30d3b65645b206134b",
+        "ground": "ca19d2d1f7202b8193c2e9f5c89a41a17c489acde319648ccf472404c5e19774",
+        "local": true,
+        "verified": true
+      }
+    ],
+    "replayed": [
+      {
+        "key": "painting_3830fc53d7f4730f438850ba",
+        "check": {
+          "work": 63870346.669797204,
+          "limit": 64000000,
+          "marks": 190,
+          "repeats": 0,
+          "size": [
+            770,
+            433
+          ],
+          "suggested": null,
+          "problems": [],
+          "ok": true,
+          "adjustedFrom": {
+            "size": [
+              800,
+              450
+            ],
+            "work": 68942890.95563348,
+            "repeats": 0
+          }
+        },
+        "feet": [
+          476.399,
+          278.778
+        ]
+      },
+      {
+        "key": "painting_a88d3f971b2ff735395b1499",
+        "check": {
+          "work": 63870346.669797204,
+          "limit": 64000000,
+          "marks": 190,
+          "repeats": 0,
+          "size": [
+            770,
+            433
+          ],
+          "suggested": null,
+          "problems": [],
+          "ok": true
+        },
+        "feet": [
+          476.399,
+          278.778
+        ]
+      }
+    ]
+  },
+  "55": {
+    "manifestsPreserved": 4,
+    "images": {
+      "painting_06768684e85ed5e3a924d533": {
+        "sha256": "061c7445bd4bd75571f05282fd8a477f6f57b592ab6e815b19e1b83ec92b58a7",
+        "verified": true,
+        "layers": 6
+      },
+      "painting_46899371001126144b262104": {
+        "sha256": "ac4b294e76a9a4453069492808151b9634b86b3e74789c33f1bcf5bfd79c12b8",
+        "verified": true,
+        "layers": 6
+      },
+      "painting_5bf51c17067bcbc016c34da6": {
+        "sha256": "9cabcf9a1295f434aa9d6c8b7d57b913510cd1c8cf66ffc349e7b095a182b3ba",
+        "verified": true,
+        "layers": 0
+      },
+      "painting_d4c1374fd9497ff93e7d885a": {
+        "sha256": "a82f52f6fe4d793d636e47e838de2659d05d307a19d40a7b7512099982c4fc0c",
+        "verified": true,
+        "layers": 6
+      }
+    },
+    "pairs": [
+      {
+        "on": "painting_d4c1374fd9497ff93e7d885a",
+        "off": "painting_46899371001126144b262104",
+        "layer": "Signal-flare",
+        "size": [
+          816,
+          510
+        ],
+        "marks": 215,
+        "layers": 6,
+        "changedPixels": 4448,
+        "outside": 0,
+        "bounds": [
+          308,
+          275,
+          567,
+          415
+        ],
+        "nearFeet": true,
+        "feet": [
+          437.018,
+          334.399
+        ],
+        "parts": "85852566af31390a095efd793ac919b088b869dae298ab9b997d464043726e4f",
+        "ground": "b74d2dc21b7465d1f96a6f4bec668f27d40f83ffeeecab00660139659013551d",
+        "local": true,
+        "verified": true
+      }
+    ],
+    "port": "CLI",
+    "operations": [
+      {
+        "n": 1,
+        "initial": 0,
+        "exit": 0,
+        "seconds": 29.95,
+        "characters": 9694,
+        "tool": "design_game"
+      },
+      {
+        "n": 2,
+        "initial": 0,
+        "exit": 0,
+        "seconds": 55.35,
+        "characters": 6421,
+        "tool": "design_game",
+        "study": "painting",
+        "preflight": {
+          "work": 0,
+          "limit": 64000000,
+          "marks": 0,
+          "repeats": 0,
+          "size": [
+            960,
+            600
+          ],
+          "suggested": null,
+          "problems": [],
+          "ok": true
+        },
+        "inherited": true
+      },
+      {
+        "n": 3,
+        "initial": 1,
+        "exit": 1,
+        "seconds": 9.83,
+        "characters": 473,
+        "tool": "design_game",
+        "study": "painting",
+        "error": "layers[0] needs a unique ID starting with a letter, up to 49 letters, digits, _ or -. layers[2] needs a unique ID starting with a letter, up to 49 letters, digits, _ or -. layers[5] needs a unique ID starting with a letter, up to 49 letters, digits, _ or -. la"
+      },
+      {
+        "n": 4,
+        "initial": 0,
+        "exit": 0,
+        "seconds": 13.87,
+        "characters": 12000,
+        "tool": "design_game",
+        "study": "painting",
+        "preflight": {
+          "work": 63979886.80924645,
+          "limit": 64000000,
+          "marks": 203,
+          "repeats": 0,
+          "size": [
+            853,
+            533
+          ],
+          "suggested": null,
+          "problems": [],
+          "ok": true,
+          "adjustedFrom": {
+            "size": [
+              960,
+              600
+            ],
+            "work": 80974088.37566486,
+            "repeats": 0
+          }
+        },
+        "inherited": true
+      },
+      {
+        "n": 5,
+        "initial": 0,
+        "exit": 0,
+        "seconds": 15.48,
+        "characters": 12000,
+        "tool": "design_game",
+        "study": "painting",
+        "preflight": {
+          "work": 63993788.78960959,
+          "limit": 64000000,
+          "marks": 215,
+          "repeats": 0,
+          "size": [
+            816,
+            510
+          ],
+          "suggested": null,
+          "problems": [],
+          "ok": true,
+          "adjustedFrom": {
+            "size": [
+              960,
+              600
+            ],
+            "work": 88451349.40171023,
+            "repeats": 0
+          }
+        },
+        "inherited": true
+      },
+      {
+        "n": 6,
+        "initial": 0,
+        "exit": 0,
+        "seconds": 17.51,
+        "characters": 12000,
+        "tool": "design_game",
+        "study": "painting",
+        "preflight": {
+          "work": 63993788.78960959,
+          "limit": 64000000,
+          "marks": 215,
+          "repeats": 0,
+          "size": [
+            816,
+            510
+          ],
+          "suggested": null,
+          "problems": [],
+          "ok": true
+        },
+        "inherited": true
+      }
+    ]
+  },
+  "56": {
+    "manifestsPreserved": 4,
+    "images": {
+      "painting_208baa2462aef439103f1b40": {
+        "sha256": "09c2ccc668cbc0beec6c6510c67088844a80ee3daada02a019bd45fc5bbcdf60",
+        "verified": true,
+        "layers": 11
+      },
+      "painting_34b39d8dd60bf9c52b6800dd": {
+        "sha256": "29adae40d55a40c2e0609f6860db6b76a711aed3c678e7123a297918aa48cf6d",
+        "verified": true,
+        "layers": 0
+      },
+      "painting_8d300761b015a25cb8270a78": {
+        "sha256": "6bdefb0fb72f0e4759d50900bf0ef90ee270e8835186de1ed21d5eb67ae48c1f",
+        "verified": true,
+        "layers": 11
+      },
+      "painting_9794edff4df81a5a7130fb7b": {
+        "sha256": "8a35665e0b06e94683fc87acdedb463605dcb151ad40fd7a61c199fd3e2b41a3",
+        "verified": true,
+        "layers": 11
+      },
+      "painting_c7e2ab86add4fe6fc028805c": {
+        "sha256": "f32d249e1cb6913226318f78633eea536bfecf5ce879af3f2703369a516bf6e5",
+        "verified": true,
+        "layers": 11
+      }
+    },
+    "pairs": [
+      {
+        "on": "painting_c7e2ab86add4fe6fc028805c",
+        "off": "painting_208baa2462aef439103f1b40",
+        "layer": "landing-glint",
+        "size": [
+          1150,
+          736
+        ],
+        "marks": 227,
+        "layers": 11,
+        "changedPixels": 8847,
+        "outside": 0,
+        "bounds": [
+          520,
+          378,
+          837,
+          508
+        ],
+        "nearFeet": true,
+        "feet": [
+          677.744,
+          442.565
+        ],
+        "parts": "0f1d24efe1cf92096d8c3e27489dbde87211726e476becf7f3489ed34d99c4f9",
+        "ground": "41940495936ad2554d3ec188bd4359ec3b32016c1e3d87b75b344c3627470b2b",
+        "local": true,
+        "verified": true
+      }
+    ],
+    "port": "MCP",
+    "operations": [
+      {
+        "n": 1,
+        "initial": 0,
+        "exit": 0,
+        "seconds": 31.98,
+        "characters": 9694,
+        "tool": "design_game"
+      },
+      {
+        "n": 2,
+        "initial": 0,
+        "exit": 0,
+        "seconds": 38.19,
+        "characters": 6432,
+        "tool": "design_game",
+        "study": "painting",
+        "preflight": {
+          "work": 0,
+          "limit": 64000000,
+          "marks": 0,
+          "repeats": 0,
+          "size": [
+            1000,
+            640
+          ],
+          "suggested": null,
+          "problems": [],
+          "ok": true
+        },
+        "inherited": true
+      },
+      {
+        "n": 3,
+        "initial": 0,
+        "exit": 0,
+        "seconds": 13.45,
+        "characters": 12000,
+        "tool": "design_game",
+        "study": "painting",
+        "preflight": {
+          "work": 63968940.7700709,
+          "limit": 64000000,
+          "marks": 192,
+          "repeats": 0,
+          "size": [
+            717,
+            459
+          ],
+          "suggested": null,
+          "problems": [],
+          "ok": true,
+          "adjustedFrom": {
+            "size": [
+              1000,
+              640
+            ],
+            "work": 123969361.24138205,
+            "repeats": 0
+          }
+        },
+        "inherited": true
+      },
+      {
+        "n": 4,
+        "initial": 0,
+        "exit": 0,
+        "seconds": 17.96,
+        "characters": 12000,
+        "tool": "design_game",
+        "study": "painting",
+        "preflight": {
+          "work": 41104903.323256165,
+          "limit": 64000000,
+          "marks": 218,
+          "repeats": 0,
+          "size": [
+            1000,
+            640
+          ],
+          "suggested": null,
+          "problems": [],
+          "ok": true
+        },
+        "inherited": true
+      },
+      {
+        "n": 5,
+        "initial": 0,
+        "exit": 0,
+        "seconds": 10.59,
+        "characters": 12000,
+        "tool": "design_game",
+        "study": "painting",
+        "preflight": {
+          "work": 61926387.61765252,
+          "limit": 64000000,
+          "marks": 227,
+          "repeats": 0,
+          "size": [
+            1150,
+            736
+          ],
+          "suggested": null,
+          "problems": [],
+          "ok": true
+        },
+        "inherited": true
+      },
+      {
+        "n": 6,
+        "initial": 0,
+        "exit": 0,
+        "seconds": 15.07,
+        "characters": 12000,
+        "tool": "design_game",
+        "study": "painting",
+        "preflight": {
+          "work": 61926387.61765252,
+          "limit": 64000000,
+          "marks": 227,
+          "repeats": 0,
+          "size": [
+            1150,
+            736
+          ],
+          "suggested": null,
+          "problems": [],
+          "ok": true
+        },
+        "inherited": true
+      }
+    ]
+  }
+}

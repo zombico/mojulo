@@ -34,6 +34,14 @@ Read path for the PNG, files for the transparent sheet, base, placement and reci
 
 Choose 48–1280 pixels on each side, at most 1,048,576 pixels. Use up to 16 unique layer IDs starting with a letter. Each layer accepts up to 256 marks. Give #rrggbb, [x,y] pairs from the top left and optional opacity 0–1. Fill closes a polygon. A brush uses width and tip 0–1. Dots use width as diameter (up to 48) and spacing of at least 2. Ink shares the layer's finite capacity. Set dip from 0 to 1 on a later ink mark to recharge before drawing. Finish 0 keeps the flat composite. A small, off-centre warm subject can request lighting advice with accent {"x":0.8,"span":0.05,"blocked":[]} in normalized screen units. The advice never moves the subject.
 
+## Check the work before rendering
+
+Read paintingGuide on the course or painting reply. Its triangleFillsAlone uses the current canvas. Every layer shares 64,000,000 units, including hidden layers. Each fill costs height × (width + point count), even a tiny glint. Ink charges the whole canvas plus 48 per pixel of travel. A brush charges 5 × (path length + 1) × (width + 2). Use a brush for small lines. Splitting marks across more layers cannot reduce the total.
+
+Set painting.fit to true to drop consecutive repeated points and fit a valid canvas to the work budget in the same render. It scales points, offsets, line widths and dot spacing together subject to pixel rounding and tool minima. Inspect preflight.adjustedFrom and keep the rendered recipe for the next edit. Without fit the studio reports problems and a possible size without changing the request. Set painting.preflight to true for a separate static check without replay or rendering. This cannot establish coverage, brush deposits or camera visibility.
+
+For an isolated visibility change, keep finish at 0 in both editions. Reuse the first files.recipe.json with only the chosen layer's opacity changed to 0. Give the editable highlight its own layer ID. The optional painting.accent object is for lighting advice only. Check the ground and parts files. A nonzero finish can repaint distant pixels.
+
 ## Paint from a saved crossing
 
 Use the book ref with design_game and readout "changed". Start with workingEdits.painting. Its camera uses world pos, target and vertical field of view in degrees, with Z up. Read report.guide for projected floor polygons, the feet and goal. Red locates the pilot, gold the exit. Change the camera if the subject is outside the picture. The map omits occlusion and does not certify depth or appearance.

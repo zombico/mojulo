@@ -5,13 +5,23 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { outcomeDirFor, outcomeUrlFor } from '../../outcomes-paths.js';
 import { encodePng, encodePngRgba } from '../landscape/surface-textures.js';
-import { paint, frame } from './paint.js';
+import { paint } from './paint.js';
+import { preparePainting, requirePainting, paintingGuide } from './limits.js';
 import { lens, placement } from './placement.js';
 
 export async function paintingEdition(input,level){
-  const {painting:spec,decision}=input.rehearse;
-  const {w,h}=frame(spec);
-  let guide,observation,recipe=input,sample=spec.sample;
+  const {painting,decision}=input.rehearse;
+  if(painting?.preflight===true){
+    const {check}=preparePainting(painting);
+    if(!level&&!painting.layers?.length)check.problems.push('Supply painting.layers or project a course from a book and camera.');
+    check.ok=!check.problems.length;
+    return {ok:check.ok,study:'painting',saved:false,preflight:check,
+      scope:'Static paths, fields and work after deduplication. Replay, coverage, camera and brush deposits require rendering.'};
+  }
+  const {spec,check}=requirePainting(painting);
+  const {w=640,h=360}=spec;
+  let guide,observation,sample=spec.sample;
+  let recipe={...input,rehearse:{...input.rehearse,painting:spec}};
   if(level){
     lens(spec.camera,w,h);
     let run;
@@ -26,7 +36,7 @@ export async function paintingEdition(input,level){
         if(sample===undefined)return {ok:false,study:'painting',saved:false,source:run.source,
           blocked:'No landing on the target floor with this press. Rehearse the decision or choose a numeric sample.'};
       }
-      recipe={...input,rehearse:{...input.rehearse,decision:{...decision,recording:run.recording}}};
+      recipe={...input,rehearse:{...recipe.rehearse,decision:{...decision,recording:run.recording}}};
     }
     guide=placement(level.manifest,spec.camera,w,h,run,sample);
     if(run && run.withPress.landing?.sample===sample)guide.landing=run.withPress.landing;
@@ -49,5 +59,5 @@ export async function paintingEdition(input,level){
     await writeFile(paths[name],data);
   }
   return {ok:true,study:'painting',saved:false,path:paths['painting.png'],url:outcomeUrlFor(id)+'painting.png',
-    files:paths,report,recipe,...(observation?{observation}:{})};
+    files:paths,preflight:check,...(observation?{observation}:{}),paintingGuide:paintingGuide(w,h),report,recipe};
 }
