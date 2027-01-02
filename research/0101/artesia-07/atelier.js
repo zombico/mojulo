@@ -1,7 +1,14 @@
 // Same mesh, tailoring and acting functions as the headland. Separate pose buffer.
 function atelier8(renderer,suit,leave){
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(24,1,.01,24)
- const actor=figurePlayer(scene,'road'),kit=dress8(actor)
+ const actor=figurePlayer(scene,'road'),kit=dress8(actor),players=[actor]
+ let who=0
+ function cast(i){
+  who=i
+  players[i]??=figurePlayer(scene,'carys',i===1?'carys':'morwen')
+  players.forEach((p,j)=>p.root.visible=i===j)
+  pose='idle';clock=0;paused=false;close=true
+ }
  const paper=document.createElement('canvas'),ctx=paper.getContext('2d')
  const map=new T.CanvasTexture(paper);map.colorSpace=T.SRGBColorSpace;scene.background=map
  const panel=el('studio8'),tau=2*Math.PI
@@ -43,30 +50,39 @@ function atelier8(renderer,suit,leave){
   map.needsUpdate=true
  }
  function draw(t=clock,angle=yaw,kind=pose,detail=close,film=false){
-  const k=suit.value,small=!film&&innerWidth<=740,w=innerWidth,h=innerHeight
+  const k=who?who===2:suit.value,small=!film&&innerWidth<=740,w=innerWidth,h=innerHeight
   const ratio=film?1:Math.min(1.8,devicePixelRatio,1800/w)
   const pw=Math.round(w*ratio),ph=Math.round(h*ratio),dom=renderer.domElement
   if(dom.width!==pw||dom.height!==ph)renderer.setSize(pw,ph,false)
   const cx=film||small?.5:.689,cy=small?(detail?.382:.4):.50
   backdrop(pw,ph,cx*pw,cy*ph,k,small)
   const run=kind==='run',step=t*4.35
+  if(who)players[who].play(run?'forward':kind==='salute'?'wave':'idle',run?step/2.5:t/3.1,true,t*60,0)
+  else{
   actor.play(run?'forward':'idle',run?step/2.5:t/3.1,true,Math.floor(step*motion.frames.length/2.5),0)
   kit.act(k,t,{mode:'foot',step,clock:60,vx:0,vz:run?-4.35:0},kind)
-  const d=(detail?(run?3.29:2.64):5.14)*(small?1.74:1),target=detail?(run?1.25:1.293):.879
+  }
+  const d=(detail?(run?3.29:who===2?2.97:2.64):5.14)*(small?1.74:1),target=detail?(run?1.25:who===2?1.34:1.293):.879
   camera.position.set(d*Math.sin(angle),target+.045*d,-d*Math.cos(angle));camera.lookAt(0,target,0)
   camera.setViewOffset(w,h,(.5-cx)*w,(.5-cy)*h,w,h)
   renderer.render(scene,camera)
  }
  function sync(){
   const k=suit.value
-  el('line8').textContent=k?'Even in exile, she salutes the empty watchtower.':'She knows this coast by heart. So why is the beacon dark?'
+  el('looks8').hidden=!!who
+  el('help8').textContent=who?'Drag to turn':'Drag to turn　 ·　 J to change attire'
+  el('name8').textContent=['Artesia','Carys','Morwen'][who]
+  el('credit8').textContent='Fable of Artesia　 /　 '+['Royal Guard','Ferry pilot','Shipwright'][who]
+  for(const [i,id] of ['hero8','ferry8','ship8'].entries())el(id).setAttribute('aria-pressed',who===i)
+  el('line8').textContent=who===1?'“I still tie up facing out to sea. One morning the wind will turn.”':who===2?'“First crossing in weeks, and she brings me a hull full of barnacles.”':k?'Even in exile, she salutes the empty watchtower.':'She knows this coast by heart. So why is the beacon dark?'
   el('sun8').setAttribute('aria-pressed',!k);el('iron8').setAttribute('aria-pressed',!!k)
-  el('salute8').textContent=k?'Salute':'Scan horizon'
+  el('salute8').textContent=who?'Wave':k?'Salute':'Scan horizon'
   el('zoom8').textContent=close?'Full figure':'Portrait'
   el('play8').textContent=paused?'Play':'Pause'
   for(const b of picks)b.setAttribute('aria-pressed',pose===b.dataset.pose)
  }
  const bind=(id,fn)=>el(id).onclick=e=>{e.currentTarget.blur();fn();sync()}
+ for(const [i,id] of ['hero8','ferry8','ship8'].entries())bind(id,()=>cast(i))
  bind('sun8',()=>suit.value=0);bind('iron8',()=>suit.value=1)
  bind('zoom8',()=>close=!close);bind('play8',()=>paused=!paused)
  bind('coast8',()=>{active=false;panel.hidden=true;el('way').hidden=false;leave()})
@@ -79,7 +95,7 @@ function atelier8(renderer,suit,leave){
  panel.onlostpointercapture=()=>drag=null
  function key(k){
   if(['enter','escape','b'].includes(k))el('coast8').click()
-  if(k==='j'){suit.value^=1;sync()}
+  if(k==='j'&&!who){suit.value^=1;sync()}
   if(k===' ')el('play8').click()
   if(k==='a'||k==='d')yaw+=k==='a'?-.25:.25
  }
@@ -87,6 +103,6 @@ function atelier8(renderer,suit,leave){
  return {get active(){return active},get outfit(){return suit.value},get time(){return clock},
   open(){active=true;sync();panel.hidden=false;el('way').hidden=true},
   frame(dt){if(!paused)clock+=dt*.001;draw()},draw,key,
-  film(k,...args){suit.value=k;draw(...args,true)}
+  film(k,...args){if(!who)suit.value=k;draw(...args,true)}
  }
 }

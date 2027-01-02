@@ -17,7 +17,7 @@ el('studio8').hidden=true
 let trainer
 const training=()=>trainer??=school9(coastView.renderer,suit8,()=>{clear7();studio8().open()})
 el("yard8").onclick=e=>{e.currentTarget.blur();clear7();training().open()}
-const api={active:true,get studio(){return studio8()},get yard(){return training()},story:story9,guard8,changeAttire(){suit8.value^=1},setLook,get style(){return look.value},frame,watch,step,paint,get state(){return s},get route(){return replay},get cursor(){return index}}
+const api={active:true,get studio(){return studio8()},get yard(){return training()},story:story9,guard8,dress8,changeAttire(){suit8.value^=1},setLook,get style(){return look.value},frame,watch,step,paint,get state(){return s},get route(){return replay},get cursor(){return index}}
 let s=start7(),title=true,menu=false,end=false,replay='',index=0,hold=false,yaw=0,pitch=.28
 let previous=0,bank=0,input={},tap={},drag=null,cache='',durable=true,map=null
 const bearing=()=>Math.atan2(-s.x,s.z+42),diff=a=>Math.atan2(Math.sin(a),Math.cos(a))

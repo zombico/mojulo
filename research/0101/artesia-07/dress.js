@@ -1,21 +1,10 @@
 // AR08. Coordinates on the tailoring table are bind-space millimetres, Z up.
 // Keep the shared rig and the other casts immutable.
-function dress8(actor){
+function dress8(actor,role='artesia'){
  const joint=actor.at,head=joint('head').bone,torso=joint('torso').bone
  const P=(x,y,z)=>new T.Vector3(x,y,z),color=n=>new T.Color(n)
- const skin=actor.skin.geometry=actor.skin.geometry.clone(),{skinIndex:J,position:A,color:C}=skin.attributes
- const keep=[],bones=castCache.get('road').bones
- for(let i=0;i<J.count;i+=3){
-  if(J.getX(i)===4)continue
-  keep.push(i,i+1,i+2)
-  for(let j=i;j<i+3;j++){
-   const id=bones[J.getX(j)].id
-   if(/^(hand|thumb|index|middle|ring|little)/.test(id)||id.startsWith('foreArm')&&A.getZ(j)<.83){
-    const v=.5+C.getX(j)*.55;C.setXYZ(j,.093*v,.026*v,.034*v)
-   }
-  }
- }
- skin.setIndex(keep)
+ actor.skin.geometry=tailor9(T,actor.record,role)
+ const ship=role==='morwen',local=role!=='artesia'
  for(const m of head.children)if(m.isMesh)m.visible=false
  const metal=[],locks=[],gold=0xffcf66,light=0xffedab,rust=0x9c4823,ink=0x572538
  function group(parent,armour=false){
@@ -24,7 +13,7 @@ function dress8(actor){
  const basic=(c)=>new T.MeshBasicMaterial({color:c,side:T.DoubleSide})
  function mesh(o,g,m){const a=new T.Mesh(g,m);o.add(a);return a}
  function bead(o,c,x,y,z,w,d,h){
-  const a=mesh(o,new T.SphereGeometry(1,20,12),basic(c))
+  const a=mesh(o,new T.SphereGeometry(1,28,18),basic(c))
   a.scale.set(w*.001,d*.001,h*.001);a.position.set(x*.001,y*.001,z*.001);return a
  }
  function surface(o,u,v,fn,mat){
@@ -42,7 +31,7 @@ function dress8(actor){
   return mesh(o,g,mat||new T.MeshBasicMaterial({side:T.DoubleSide,vertexColors:true}))
  }
  function cord(o,c,r,ps){
-  return mesh(o,new T.TubeGeometry(new T.CatmullRomCurve3(ps.map(p=>P(...p).multiplyScalar(.001))),20,r*.001,5,false),basic(c))
+  return mesh(o,new T.TubeGeometry(new T.CatmullRomCurve3(ps.map(p=>P(...p).multiplyScalar(.001))),24,r*.001,10,false),basic(c))
  }
  const paper=document.createElement('canvas');paper.width=paper.height=768
  const ctx=paper.getContext('2d'),map=new T.CanvasTexture(paper);map.colorSpace=T.SRGBColorSpace
@@ -58,21 +47,21 @@ function dress8(actor){
   function glow(x,y,w,c){const g=a.createRadialGradient(x,y,0,x,y,w);g.addColorStop(0,c);g.addColorStop(1,'#f3696000');oval(g,x,y,w,w)}
   a.lineCap='round';a.lineJoin='round'
   const g=a.createLinearGradient(0,200,0,768)
-  for(const [t,c] of [[0,'#dc8062'],[.30,'#ffd2a6'],[.64,'#ffdab4'],[.93,'#ffd4ac'],[1,'#ed916d']])g.addColorStop(t,c)
+  for(const [t,c] of ship?[[0,'#783731'],[.4,'#d08b64'],[.8,'#d8916d'],[1,'#a35440']]:local?[[0,'#c26a52'],[.4,'#f6b688'],[.82,'#ffca9a'],[1,'#d16e5a']]:[[0,'#dc8062'],[.30,'#ffd2a6'],[.64,'#ffdab4'],[.93,'#ffd4ac'],[1,'#ed916d']])g.addColorStop(t,c)
   a.fillStyle=g;a.fillRect(0,0,768,768)
   for(const side of [-1,1]){
-   a.save();a.translate(384,0);a.scale(side,1)
+   a.save();a.translate(384,0);a.scale(side*(ship?1.045:local?.94:1),1)
    glow(197,514,108,'#f168635e');glow(158,389,103,'#c553323f')
    for(let k=0;k<3;k++)line('#d068574d',2,'M'+(184+13*k)+' 518 l9 -12')
    a.save();a.translate(0,focus?13:side*6)
-   fill('#823b28','M61 378 Q87 369 115 351 Q173 317 239 353 Q184 336 148 352 Q90 386 61 378')
-   line('#ad582e',3,'M81 373 Q154 320 211 344');a.restore()
-   a.translate(0,439);a.scale(1,blink?.1:focus?.71:.86);a.translate(0,-439)
+   fill(ship?'#713030':local?'#27182c':'#823b28','M61 378 Q87 369 115 351 Q173 317 239 353 Q184 336 148 352 Q90 386 61 378')
+   line(local?'#491d29':'#ad582e',ship?6:3,'M81 373 Q154 320 211 344');a.restore()
+   a.translate(0,439);a.scale(1,blink?.1:focus?.71:ship?.72:local?.94:.86);a.translate(0,-439)
    const aperture='M68 452 Q110 373 216 406 Q208 478 146 482 Q91 483 68 452'
    fill('#fffaf2',aperture);a.save();a.clip(new Path2D(aperture))
    const x=136+side*gaze*8
    oval('#281c36',x,432,46,54)
-   const iris=a.createLinearGradient(0,400,0,485);iris.addColorStop(.1,'#242143');iris.addColorStop(.68,'#2368a2');iris.addColorStop(1,'#7cefe5')
+   const iris=a.createLinearGradient(0,400,0,485);iris.addColorStop(.1,'#242143');iris.addColorStop(.68,ship?'#a45528':local?'#197675':'#2368a2');iris.addColorStop(1,ship?'#ffca58':local?'#88e8b5':'#7cefe5')
    oval(iris,x,433,40,49);oval('#172037',x,426,23,34)
    fill('#43244231','M60 380H228V438 Q163 402 66 453Z')
    oval('white',x+side*19,417,11,10);oval('#dcffff',x-side*25,452,5,5)
@@ -80,11 +69,12 @@ function dress8(actor){
    line('#643141',4,'M114 480 Q166 492 193 462')
    line('#ce7050',3,'M70 426 Q109 366 208 384')
    a.restore()
-   a.save();a.translate(384,0);a.scale(side,1)
-   if(!blink){a.translate(0,439);a.scale(1,focus?.71:.86);a.translate(0,-439)}
+   a.save();a.translate(384,0);a.scale(side*(ship?1.045:local?.94:1),1)
+   if(!blink){a.translate(0,439);a.scale(1,focus?.71:ship?.72:local?.94:.86);a.translate(0,-439)}
    fill('#29192d',blink?'M65 441 Q151 462 237 410 Q175 476 65 441':'M66 459 Q93 363 218 391 L244 381 L226 400 L242 397 L214 420 L205 438 L206 412 Q115 378 66 459')
    a.restore()
   }
+  if(ship)for(const side of [-1,1])for(let i=0;i<9;i++)oval('#924734a8',384+side*(69+i*14),509+Math.sin(i*7)*11,3,3)
   glow(382,530,34,'#e16d5b88')
   fill('#cf7759','M388 494 L374 533 L394 543 L385 531Z');oval('#fff1d2',383,522,6,3)
   glow(379,618,38,'#ee695439')
@@ -95,7 +85,7 @@ function dress8(actor){
  const rows=[[1468,2,4,77],[1476,25,34,57],[1498,63,76,35],[1526,92,103,18],[1556,110,115,13],[1598,118,118,11],[1632,119,115,11],[1682,99,102,7],[1715,58,69,4],[1726,1,1,1]]
  const profile=new T.CatmullRomCurve3(rows.map(([z,x,d,y])=>P(x,d,z)))
  surface(head,88,64,(u,t)=>{
-  const angle=(u-.5)*Math.PI*2,b=profile.getPoint(t),x=b.x*Math.sin(angle),z=b.z,k=Math.cos(angle)
+  const angle=(u-.5)*Math.PI*2,b=profile.getPoint(t),x=b.x*Math.sin(angle)*(ship?1.065:local?.953:1),z=b.z,k=Math.cos(angle)
   const r=t*(rows.length-1),i=Math.min(Math.floor(r),rows.length-2),o=rows[i][3]+(r-i)*(rows[i+1][3]-rows[i][3])
   const y=o+b.y*k+(k>0?13*Math.exp(-(x*x/250+(z-1543)**2/435))+4*Math.exp(-((z-1512)**2/380+x*x/900)):0)
   return [x,y,z,null,k>0?.5+x/270:u<.5?0:1,(z-1460)/270]
@@ -103,15 +93,16 @@ function dress8(actor){
  // A lock is a cambered ribbon with a crease, a band of reflected sky and an ink edge.
  function lock(o,ps,w,normal,kind=0){
   const curve=new T.CatmullRomCurve3(ps.map(p=>P(...p))),n=P(...normal).normalize()
-  const pal=kind===2?[0x672a26,0xac4822,0xe1832c,0xffb443,0xffce73]:kind===1?[0x8d4026,0xe79233,0xffbe4d,0xffdb75,0xfff5cb]:[0x7d3526,0xd87429,0xfaa635,0xffcb57,0xffeba0]
+  const pal=ship?[0x441b2a,0x672030,0x94302a,0xb4452e,0xe68144]:local?[0x100f25,0x231635,0x2e2543,0x423053,0x695574]:kind===2?[0x672a26,0xac4822,0xe1832c,0xffb443,0xffce73]:kind===1?[0x8d4026,0xe79233,0xffbe4d,0xffdb75,0xfff5cb]:[0x7d3526,0xd87429,0xfaa635,0xffcb57,0xffeba0]
   return surface(o,10,27,(u,t,j,i)=>{
    const mid=curve.getPoint(t),a=curve.getTangent(t).cross(n).normalize(),v=2*u-1
    const width=w*(.03+Math.pow(Math.sin(Math.PI*(.07+.93*t)),.71))*(1-.35*t*t)
-   mid.addScaledVector(a,width*v).addScaledVector(n,width*.26*(1-Math.abs(v)))
-   const glint=Math.abs(t-.35+.04*v+.025*Math.cos(j*2))<.052&&j>1&&j<9
+   mid.addScaledVector(a,width*v).addScaledVector(n,width*.42*(1-v*v))
+   const glint=Math.abs(t-.35+.04*v+.012*Math.cos(j*.8))<.052&&j>1&&j<9
    return [...mid.toArray(),pal[j===0?0:j===1||j===10?1:glint?4:j>5?2:3]]
   })
  }
+ if(local)return harbour9({actor,role,head,torso,bead,cord,lock,portrait,group})
  bead(head,0xdf8b32,0,-12,1638,142,135,114)
  bead(head,0x9e4528,0,-73,1577,138,99,125)
  for(let i=-8;i<=8;i++){
@@ -163,7 +154,7 @@ function dress8(actor){
   const count=data.length/(cols+1)-1
   surface(o,cols,count,(s,t,j,i)=>{
    const {p:[x,z,y],n:[a,b,c],tag}=data[i*(cols+1)+j]
-   const d=.53*Math.sin((s-.5)*2*arc)+.81*b+.38*Math.cos((s-.5)*2*arc)
+   const d=.52*Math.sin((s-.5)*2*arc)+.55*Math.cos((s-.5)*2*arc)+.24*Math.cos(t*4)
    const edge=i<=2||count-i<2||tag||arc<Math.PI&&(j<2||j>cols-2)
    const shadow=i===3||count-i===2||i===8
    const porcelain=dark?[0x1d1d3c,0x333655,0x4e577b,0x6f86a9,0x9aafc9]:[0x515274,0x828ba8,0xb0c3d8,0xe3eced,0xffffed]
@@ -184,8 +175,8 @@ function dress8(actor){
   const cap=group(arm.bone,true)
   plate(cap,[[1218,89,91,0],[1279,86,96,0],[1342,68,75,0]],Math.PI,arm,true)
   plate(cap,[[1260,107,113,0],[1326,115,112,0],[1386,82,88,0],[1415,35,46,0],[1422,3,3,0]],Math.PI,arm)
-  plate(group(shin.bone,true),[[94,44,55,10],[214,64,70,6],[341,83,76,1],[432,78,66,3],[486,84,75,4]],2.17,shin)
-  plate(group(wrist.bone,true),[[786,42,47,0],[858,54,52,0],[954,65,68,0],[987,66,69,0]],Math.PI,wrist)
+  plate(group(shin.bone,true),[[94,53,61,10],[214,68,75,6],[341,83,81,1],[432,85,82,3],[486,89,84,4]],2.17,shin)
+  plate(group(wrist.bone,true),[[776,52,56,0],[853,60,61,0],[954,73,74,0],[996,74,78,0]],Math.PI,wrist)
   const wings=group(head,true)
   for(let i=0;i<3;i++){
    const ps=[[k*120,130,1608-i*10],[k*151,101,1627-i*12],[k*(191-i*10),51,1717-i*36]]
@@ -200,7 +191,7 @@ function dress8(actor){
   cord(torso,0xf5bc5a,2,[[k*12,148,1353],[k*78,139,1359],[k*126,75,1381],[k*129,19,1393]])
   for(const z of [814,836]){
    const x=k*(277-(z-762)*.27)
-   cord(wrist.bone,z===814?gold:rust,6,Array.from({length:21},(_,i)=>[x+31*Math.cos(i*Math.PI/10),34*Math.sin(i*Math.PI/10),z]))
+   cord(wrist.bone,z===814?gold:rust,6,Array.from({length:21},(_,i)=>[x+46*Math.cos(i*Math.PI/10),47*Math.sin(i*Math.PI/10),z]))
   }
  }
  bead(armour,0xaf6823,0,213,1278,26,8,32);bead(armour,light,0,219,1278,21,6,25)

@@ -1,8 +1,35 @@
-# 0101 × AR09G · The Tideborn
+# 0101 × AR09H · People of Lagoona
+
+## People of Lagoona
+
+Open **Artesia-09H.html** offline in a WebGL 2 browser. Choose **Cast** on the Lagoona title screen or field chart. Select a person, drag to turn and choose **Full figure**. Pause a run, inspect a sleeve from behind, then compare Carys’s wave with Artesia’s salute. A and D turn, Space pauses and Escape returns. Select Artesia to switch outfits with J. B changes her attire during the campaign.
+
+Artesia keeps her gold bob, red travel coat and fitted Jigsaw plate. Carys ties her hair clear of her face, wears a compass and still works the ferry. Morwen keeps a mallet close and her work lenses above her brow. Each uses the same model in the viewer and during play. The two harbour residents share the original villager skeleton and gesture clips. Their proportions, complexion, face, hair and clothing details are drawn separately. They remain supporting characters.
+
+### How the body moves
+
+* **tailor.js** fits cross sections to each cast member’s own rest joints. Shared vertices carry smooth lighting around each section. Sleeve and trouser weights cross the elbow and knee. The lower coat follows the two thighs independently. The embroidered cape interpolates across six columns of the original cloak rig.
+* **dress.js** keeps the face and curved locks attached to the animated head. **harbour.js** builds the ponytail, bun, tools and accessories in the same coordinate system. The painted brows, gaze and blink remain legible up close.
+* **light.js** uses deformed normals on the new skin. The Royal Yard retains its hand and weapon system. The field keeps the original grip geometry. The changes cover the two guard looks and the two harbour residents. Other costumes and creatures keep their earlier construction.
+* **AGENTS.md** records the direction for future work in this adventure. Test a new silhouette against action poses and the gameplay camera before adding surface detail.
+
+### Reproduce the cast study
+
+Run the build steps below, then use the following commands with CHROMIUM set to a WebGL 2 Chromium executable. The two boards are composed directly from game canvas frames. The checks cover sampled poses and state. They cannot establish that every joint stays clear in every animation.
+
+```sh
+node tailor-check.mjs
+python3 check-cast.py --frames
+python3 cast-board.py
+python3 check-yard.py --shots
+python3 check-spar.py --shots
+```
+
+## Earlier study · AR09G
 
 ## The Tideborn
 
-Open **Artesia-09G.html** offline in a WebGL 2 browser. Choose **Meet the drake** for three views of the living creature in Storm Reef. Press P to pause, Space to advance, L to switch lighting and Escape to return to the title. The portrait uses its own temporary expedition. It gives no rewards and leaves the crossing and campaign saves alone.
+Open **Artesia-09H.html** offline in a WebGL 2 browser. Choose **Meet the drake** for three views of the living creature in Storm Reef. Press P to pause, Space to advance, L to switch lighting and Escape to return to the title. The portrait uses its own temporary expedition. It gives no rewards and leaves the crossing and campaign saves alone.
 
 To meet her through play, choose **Watch crossing**, then **Descend to Storm Reef** after the answer. Look for the three linked chains, follow each flash down to its plate and use the ward. The last freed chain exposes the knot. The release uses the same creature as the portrait.
 
@@ -32,7 +59,7 @@ The full visual review focuses on Storm Reef. A valid mesh and a successful repl
 
 ## Afterlight
 
-Open **Artesia-09G.html** in a WebGL 2 browser. Choose **Watch crossing**, then **Descend** at the Crown to follow the signal to its source. During a shot, **P** pauses and **L** changes the light at that exact moment. The lighting button shows the current setting. Use **Space** for the next shot and **Escape** to return to play.
+Open **Artesia-09H.html** in a WebGL 2 browser. Choose **Watch crossing**, then **Descend** at the Crown to follow the signal to its source. During a shot, **P** pauses and **L** changes the light at that exact moment. The lighting button shows the current setting. Use **Space** for the next shot and **Escape** to return to play.
 
 The three distress flashes should be the coldest lights on the coast. Artesia answers them in gold. The same blue travels along the drake’s chains under Storm Reef. When the last chain breaks, the light above the wheel warms and rises with the drake.
 
@@ -53,7 +80,7 @@ Run the checks below to review the coast and dungeon. **check-spar.py** and **ch
 
 ## The third flash
 
-Open **Artesia-09G.html** offline in a WebGL 2 browser. **Set out** plays the opening on a fresh crossing. **Watch crossing** always starts at the first shot, then plays the recorded Gullwatch flight. Choose **Take control** to fly it yourself. The field chart still holds all five routes, including Meadow. Choose **Royal Yard** on the title screen to spar or practise archery.
+Open **Artesia-09H.html** offline in a WebGL 2 browser. **Set out** plays the opening on a fresh crossing. **Watch crossing** always starts at the first shot, then plays the recorded Gullwatch flight. Choose **Take control** to fly it yourself. The field chart still holds all five routes, including Meadow. Choose **Royal Yard** on the title screen to spar or practise archery.
 
 The Crown light went out last winter. Three blue flashes pass through its empty brazier. Artesia knows the signal. She still has to reach the arch and light it before she can find out who sent it.
 
@@ -76,7 +103,7 @@ The shot list in story.js carries duration, setting, speaker and dialogue. The s
 
 ### Rebuild the standalone game
 
-The archive contains the pinned base and generated character assets. Run the following inside AR09G with Node 24. The browser check uses Python Playwright and a Chromium executable with WebGL 2. Add --frames to render the story board and matched lighting pairs directly from the game canvas.
+The archive contains the pinned base and generated character assets. Run the following inside AR09H with Node 24. The browser check uses Python Playwright and a Chromium executable with WebGL 2. Add --frames to render the story board and matched lighting pairs directly from the game canvas.
 
 ```sh
 node routes.mjs

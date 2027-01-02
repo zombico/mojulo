@@ -10,7 +10,7 @@ with sync_playwright() as w:
  p.on('pageerror',lambda e:(errors.append(str(e)[:270]),print(str(e)[:270],flush=True)))
  p.on('console',lambda e:errors.append(e.text[:400]) if e.type=='error' else None)
  p.add_init_script("const raf=requestAnimationFrame.bind(window);window.requestAnimationFrame=cb=>{if(cb.name==='loop'){window.live=cb;return 0}return raf(cb)}")
- p.goto(Path('Artesia-09G.html').resolve().as_uri())
+ p.goto(Path('Artesia-09H.html').resolve().as_uri())
  p.wait_for_function('!!window.crossing && !!window.live')
  import json,base64
  doc=Path('base/Artesia-06.html').read_text()
@@ -105,7 +105,7 @@ with sync_playwright() as w:
  moment(1.8,2);moment(4.85,3);compare(2)
  if '--frames' in sys.argv:
   data=p.evaluate("panel.toDataURL('image/jpeg',.965).split(',')[1]")
-  Path('Artesia-Tideborn-Story.jpg').write_bytes(base64.b64decode(data))
+  Path('Artesia-Harbour-Story.jpg').write_bytes(base64.b64decode(data))
  moment(8.64)
  p.keyboard.press('k')
  p.evaluate("review.tick({guard:true});live(716)")
@@ -139,7 +139,7 @@ with sync_playwright() as w:
  print('Four lighting comparisons held story time, crossing state, replay cursor and campaign save.',flush=True)
  if '--frames' in sys.argv:
   data=p.evaluate("pair.toDataURL('image/jpeg',.963).split(',')[1]")
-  Path('Artesia-Tideborn-Light.jpg').write_bytes(base64.b64decode(data))
+  Path('Artesia-Harbour-Light.jpg').write_bytes(base64.b64decode(data))
  moment(5.27);snap('above')
  moment(6)
  check('!story.shot&&!!review.game.dialog')

@@ -13,11 +13,12 @@ function lantern9(){
   group.traverse(o=>{
    const m=o.material
    if(!m||!m.isMeshBasicMaterial||m.transparent)return
-   if(!o.isSkinnedMesh&&o.geometry?.attributes?.position&&!o.geometry.attributes.normal)o.geometry.computeVertexNormals()
+   if(o.geometry?.attributes?.position&&!o.geometry.attributes.normal)o.geometry.computeVertexNormals()
    if(painted.has(m))return
    painted.add(m)
    const before=m.onBeforeCompile
-   m.customProgramCacheKey=()=>'celCurve9'
+   const style=o.isSkinnedMesh?m.customProgramCacheKey():'static'
+   m.customProgramCacheKey=()=>'celCurve9'+style
    m.onBeforeCompile=function(shader,r){
     before.call(this,shader,r)
     Object.assign(shader.uniforms,{source9:source,key9:key,edge9:edge,bounce9:bounce,colour9:colour,strength9:gain,active9:enabled})
@@ -25,7 +26,7 @@ function lantern9(){
      #include <project_vertex>
      eye9=mvPosition.xyz;
      #ifdef USE_SKINNING
-      curve9=vec3(0.);
+      curve9=normalMatrix*objectNormal;
      #else
       curve9=normalize(normalMatrix*normal);
      #endif`)
