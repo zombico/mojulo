@@ -1,7 +1,7 @@
 import {editionOutcomes,comparePaint,visible} from './edition-outcomes.mjs';
 import {seekWork,seekHelp} from './consequence.mjs';
 import { isDeepStrictEqual as equal } from 'node:util';
-import { planRevision, watchNotice } from './watch.mjs';
+import { planRevision, watchNotice, savedSelection, continuedReceipt } from './watch.mjs';
 import { workGuide } from './work-guidance.mjs';
 import { askHelp } from './answer.mjs';
 import { explainWork } from './answer-context.mjs';
@@ -178,7 +178,7 @@ export async function editionWork(input,context,execute){
   if(!Object.hasOwn(w,'from'))throw Error(usage);
   const source=await reopenWork(w.from);
   if(Object.hasOwn(w,'ask'))return explainWork(source,w,representations);
-  if(only(w,['from']))return receipt(source);
+  if(only(w,['from']))return {...receipt(source),...savedSelection(source)};
   if(only(w,['from','read','offset'])&&['recipe','full'].includes(w.read))
     return workPage(source,w.read,w.offset);
   const ops=await editionOperations(source);
@@ -190,6 +190,7 @@ export async function editionWork(input,context,execute){
     throw Error('Local movement requires finish 0. Keep the original and start a separate flat edition.');
   const plan=planRevision(source,ops,change);
   if(preview)return {ok:true,from:w.from,preview:plan.preview};
-  return receipt(plan.preview.operation==='move'?
-    await moveLayer(source,change.move,execute,plan):await continueJourney(source,change,execute,plan));
+  const saved=plan.preview.operation==='move'?
+    await moveLayer(source,change.move,execute,plan):await continueJourney(source,change,execute,plan);
+  return continuedReceipt(source,saved,receipt(saved));
 }

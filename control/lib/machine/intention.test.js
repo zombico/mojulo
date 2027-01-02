@@ -31,10 +31,13 @@ it('proposes only, carries the same measurements on acceptance and never rebases
   expect(await readdir(home,{recursive:true})).toEqual(paths);
   const b=await model(p.proposal.work);
   const q=await model({from:b.from,seek:{target:'revenue',eq:300}});
+  expect(b.watchCheck).toBeUndefined();
+  expect((await model({from:b.from})).savedWatch).toEqual(q.savedWatch);
   expect(q.keep).toEqual(keep);
   expect(q.proposal.work.watch).toBeUndefined();
   expect(q.savedWatch.base).toBe(a.from);
   const c=await model(q.proposal.work);
+  expect(c.watchCheck).toEqual(await model(check(c.from)));
   expect(await model(check(c.from))).toMatchObject({base:a.from,edits:2,verdict:'unchanged',inherit:keep});
   expect((await model({from:c.from,seek:{}})).values.revenue).toBe(300);
   await expect(model({from:c.from,seek:{target:'shipped',eq:130}})).rejects.toThrow(/watched/);
@@ -54,8 +57,12 @@ it('measures composited layer counts on the actual revision, including a later u
   const keep=['visible.tower','visible.boat'];
   const proposal=await edition({from,seek:{target:'visible.beacon',atLeast:400,keep}});
   const b=await edition(proposal.proposal.work);
+  const reopened=await edition({from:b.from});
+  expect(reopened.savedWatch).toEqual({base:from,keep,edits:1});
+  expect((await edition({from:b.from,seek:{}})).savedWatch).toEqual(reopened.savedWatch);
   expect(b.values).toEqual({'visible.beacon':484,'visible.tower':484,'visible.boat':484});
   const c=await edition({from:b.from,move:move(-b.evidence.by[0])});
+  expect(c.watchCheck).toEqual(await edition(check(c.from)));
   expect(c.values['visible.beacon']).toBe(0);
   expect(await edition(check(c.from))).toMatchObject({edits:2,base:from,verdict:'unchanged',
     sameThisRun:keep,values:{'visible.tower':484,'visible.boat':484}});
@@ -78,6 +85,7 @@ it('preserves journey measurement types and distinguishes a direction from the w
   const trial=await edition({from,seek});
   const b=await edition(trial.proposal.work);
   const c=await edition({from:b.from,season:'winter'});
+  expect(c.watchCheck).toEqual(await edition(check(c.from)));
   expect(await edition(check(c.from))).toMatchObject({base:from,edits:2,verdict:'unchanged',
     values:{hp:b.state.hp,cleared:0}});
   const d=await edition({from,play:['W20'],watch:{keep:['right','forward','discovered','state.position']}});
@@ -94,9 +102,11 @@ it('does not erase a change when an operator repeats the same protection on undo
   const undo={from:b.from,move:move(-22)};
   const c=await edition({...undo,watch:{keep:[...keep].reverse()}});
   expect(c.from).toBe((await edition(undo)).from);
+  expect(c.watchCheck).toEqual(await edition(check(c.from)));
   expect(await edition(check(c.from))).toMatchObject({edits:2,base:a.from,verdict:'changed',
     changed:{'visible.beacon':{edit:1,before:0,after:484}}});
   const reset=await edition({...undo,watch:{keep,restart:true}});
+  expect(reset.watchCheck).toBeUndefined();
   expect(await edition(check(reset.from))).toMatchObject({edits:1,base:b.from,
     changed:{'visible.beacon':{edit:1,before:484,after:0}}});
   await expect(edition({...undo,watch:{keep,restart:'yes'}})).rejects.toThrow();
@@ -108,6 +118,7 @@ it('distinguishes identical boxes from a new region',async()=>{
   const b=await edition({from:a.from,move:move(22),watch:{box}});
   const undo={from:b.from,move:move(-22)};
   const c=await edition({...undo,watch:{box:[...box]}});
+  expect(c.watchCheck).toEqual(await edition(check(c.from)));
   expect(await edition(check(c.from))).toMatchObject({base:a.from,edits:2,changed:{box:{edit:1}}});
   const other=await edition({...undo,watch:{box:[40,20,3,3]}});
   expect(await edition(check(other.from))).toMatchObject({base:b.from,edits:1,verdict:'unchanged'});

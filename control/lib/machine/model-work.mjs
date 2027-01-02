@@ -1,5 +1,5 @@
 import {seekWork,seekHelp} from './consequence.mjs';
-import { planRevision, watchNotice } from './watch.mjs';
+import { planRevision, watchNotice, savedSelection, continuedReceipt } from './watch.mjs';
 import { workGuide } from './work-guidance.mjs';
 import { askHelp } from './answer.mjs';
 import { explainWork } from './answer-context.mjs';
@@ -86,7 +86,7 @@ export async function modelWork(input,context={}){
   }
   const source=await reopenWork(w.from,owner);
   if(Object.hasOwn(w,'ask'))return explainWork(source,w,representations);
-  if(only(w,['from']))return summary(source);
+  if(only(w,['from']))return {...summary(source),...savedSelection(source)};
   if(only(w,['from','read','offset'])&&['recipe','full'].includes(w.read))
     return workPage(source,w.read,w.offset);
   const {recipe,observe,measured}=source.result;
@@ -101,8 +101,9 @@ export async function modelWork(input,context={}){
   const {delay,via}=conceptInfluence(recipe.model,observe)[name];
   const {result,effects,checkedSteps}=compareConcepts(recipe.model,plan.request.model,observe,delay,measured);
   plan.verify(plan.request);
-  return summary(await retainWork({owner,recipe:plan.request,observe,measured:result},
-    ()=>({parent:w.from,changed:change.set,checkedSteps,via,effects}),plan.watch));
+  const saved=await retainWork({owner,recipe:plan.request,observe,measured:result},
+    ()=>({parent:w.from,changed:change.set,checkedSteps,via,effects}),plan.watch);
+  return continuedReceipt(source,saved,summary(saved));
 }
 
 // Restrict the trial space to constants with a structural path within

@@ -77,7 +77,8 @@ export async function retainWork(result,change,watch){
     await writeFile(join(tmp,'body'),body,{mode:0o600});
     await rename(join(tmp,'body'),join(dir,from));
   }finally{await rm(tmp,{recursive:true,force:true})}
-  return {from,result,evidence,watch};
+  // The verified bytes are reused in memory only, as on reopen.
+  return {from,result,evidence,watch,image};
 }
 
 export async function reopenWork(from,owner='design_game'){

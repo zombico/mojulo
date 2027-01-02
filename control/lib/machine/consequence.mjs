@@ -1,5 +1,6 @@
 // Reverse questions are reads on one immutable receipt. Only owner operations
 // can supply candidates. No arbitrary predicates, paths or dispatch callbacks.
+import {savedSelection} from './watch.mjs';
 import {spanLimit} from './protection.mjs';
 import {only,record,planDifference} from './difference.mjs';
 
@@ -13,7 +14,7 @@ export async function seekWork(source,w,ops,owner){
   const q=w.seek;
   const {values,scope,propose,evaluate,controls,inputs}=owner;
   const common={from:source.from,saved:false,scope};
-  if(!Object.keys(q).length)return {...common,values,controls,limit:maximum,use:seekHelp};
+  if(!Object.keys(q).length)return {...common,...savedSelection(source),values,controls,limit:maximum,use:seekHelp};
   // Reuse only facts this owner can measure during a trial. Check the full
   // saved watch separately, including any rectangle, on the real revision.
   const prior=source.watch;

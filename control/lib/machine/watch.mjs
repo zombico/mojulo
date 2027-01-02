@@ -2,12 +2,37 @@
 // grants permission to edit, changes the recipe or caches a verdict.
 import { isDeepStrictEqual as equal } from 'node:util';
 import { only, planDifference, record } from './difference.mjs';
-import { question } from './answer.mjs';
+import { question, size } from './answer.mjs';
 import { kindOf, validateProtection, spanLimit } from './protection.mjs';
 
 export function watchNotice(watch){
   if(!watch)return {};
   return watch.edits>spanLimit?{watchExpired:true}:{watchEdits:watch.edits};
+}
+
+// Show the recorded selection separately from measured values. Expired
+// selections require an explicit read of the guide and a shorter span.
+export function savedSelection({watch}){
+  return watch&&watch.edits<=spanLimit?{savedWatch:watch}:{};
+}
+
+// Only continuing a live watch pays for a history walk. The save has
+// succeeded already. A missing ancestor must never turn it into a failed
+// edit (inviting a retry), or turn an unchecked result into a pass.
+export async function continuedReceipt(parent,saved,receipt){
+  const {watch}=saved;
+  if(!watch||watch.edits<2||watch.edits>spanLimit)return receipt;
+  const retry='Use work:{from,ask:{need:"check"}} on this saved reference.';
+  try{
+    const {impact}=await import('./impact.mjs');
+    const q=question(resolveWatch(saved,{from:saved.from,ask:{need:'check'}}),saved.result.observe);
+    const proof=await impact(saved,q,parent);
+    if(proof.edits!==watch.edits)throw Error('Unexpected watch length.');
+    return {...receipt,watchCheck:size(proof)<=4096?proof:
+      {verdict:'unresolved',reason:'Check requires paging. '+retry}};
+  }catch{
+    return {...receipt,watchCheck:{verdict:'unresolved',reason:'Could not verify the complete history. '+retry}};
+  }
 }
 
 function startWatch({from,result,watch},selection){

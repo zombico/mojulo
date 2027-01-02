@@ -10,7 +10,7 @@ const text=(...parts)=>readFileSync(resolve(...parts),'utf8');
 const json=(...parts)=>JSON.parse(text(...parts));
 const tokens=s=>encode(s).length;
 
-async function inspect(root,seat,build){
+export async function inspect(root,seat,build){
   const kit=json(root,'config.json').install,home=resolve(root,seat);
   const sim=seat==='1',owner=sim?'run_experiment_sweep':'design_game';
   const load=file=>import(pathToFileURL(resolve(kit,'lib',file)));
@@ -92,6 +92,7 @@ async function inspect(root,seat,build){
       const request={work:{from:saved.from,ask:{need:'check'}}};
       const proof=sim?await (await load('machine/model-work.mjs')).modelWork(request):
         await (await load('machine/edition-work.mjs')).editionWork(request,{},()=>assert.fail('Unexpected render'));
+      if(reply.watchCheck)assert.deepEqual(reply.watchCheck,proof);
       facts.fromOriginal=proof.base===seed.from;
       assert.equal(proof.edits,saved.watch.edits);
       assert.equal(proof.verdict,'unchanged');
@@ -107,8 +108,10 @@ async function inspect(root,seat,build){
     a?.visible.beacon[1]>=400&&b?.originalPixels===true&&b.offset.every(n=>n===0);
   return {build,task:sim?'dispatch':'beacon',calls:calls.length,tokens:turns[0].tokens+turns[1].tokens,bothEdits:Boolean(complete),onTime:Boolean(complete&&onTime),turns};
 }
-const rows=[];
-for(const [i,root] of process.argv.slice(2).entries()){
-  for(const seat of ['1','2'])rows.push(await inspect(root,seat,['01','02 trial','02 final'][i]));
+if(import.meta.main){
+  const rows=[];
+  for(const [i,root] of process.argv.slice(2).entries()){
+    for(const seat of ['1','2'])rows.push(await inspect(root,seat,['01','02 trial','02 final'][i]));
+  }
+  console.log(JSON.stringify(rows,null,2));
 }
-console.log(JSON.stringify(rows,null,2));

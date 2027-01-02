@@ -55,6 +55,10 @@ it('distinguishes otherwise identical branches, stopping and resetting locally',
   expect((await model(edit)).from).toBe(plain.from);
   expect(plain.evidence).toEqual(b.evidence);
   expect(plain.watchEdits).toBeUndefined();
+  expect((await model({from:plain.from})).savedWatch).toBeUndefined();
+  expect((await model({from:b.from})).savedWatch.keep).toEqual(watch.keep);
+  expect((await model({from:sibling.from})).savedWatch.keep).toEqual(['rent']);
+  expect((await model({from:plain.from,set:{rate:2}})).watchCheck).toBeUndefined();
   await expect(model(check(plain.from))).rejects.toThrow();
   expect((await model(check(sibling.from))).verdict).toBe('unchanged');
   const reset=await model({from:b.from,set:{rate:5},watch:{keep:['rent']}});
@@ -72,6 +76,8 @@ it('fails closed on expired spans, preserves the last readable span and supports
   expect((await model(check(from))).edits).toBe(8);
   const next=await model({from,set:{rate:11}});
   expect(next.watchExpired).toBe(true);
+  expect(next.watchCheck).toBeUndefined();
+  expect((await model({from:next.from})).savedWatch).toBeUndefined();
   await expect(model(check(next.from))).rejects.toThrow(/eight/);
   expect((await model(check(next.from,watch))).edits).toBe(1);
   expect((await model(check(from))).base).toBe(base);
@@ -132,7 +138,20 @@ it('inherits checkpoint facts across a season and play without assuming visual e
   const keep=['state.hp','appearance'];
   const b=await edition({from:a.from,season:'winter',watch:{keep}},journeyEdition);
   const c=await edition({from:b.from,play:['W20']},journeyEdition);
+  expect(c.watchCheck).toEqual(await edition(check(c.from)));
   expect(await edition(check(c.from))).toMatchObject({base:a.from,edits:2,verdict:'unresolved',
     sameThisRun:['state.hp'],review:['appearance']});
   expect((await edition(check(c.from,{keep:['state.position']}))).verdict).toBe('changed');
 },90000);
+
+it('keeps the saved reference but withholds a verdict when the original disappears',async()=>{
+  const {from}=await origin();
+  const b=await model({from,set:{rate:4},watch});
+  const paths=await files();
+  await rm(join(home,paths.find(p=>p.endsWith(from))));
+  const c=await model({from:b.from,set:{rate:2}});
+  expect(c.ok).toBe(true);
+  expect(c.watchCheck.verdict).toBe('unresolved');
+  expect((await model({from:c.from})).savedWatch).toEqual({...watch,base:from,edits:2});
+  await expect(model(check(c.from))).rejects.toThrow();
+});
