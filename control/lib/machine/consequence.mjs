@@ -9,6 +9,15 @@ const number=Number.isFinite;
 const maximum=8;
 export const seekHelp='Use work:{from,seek:{}} for outcomes. Try seek:{target,eq,keep:[name],limit:8}. Keep and limit are optional. For numbers use eq, atLeast or atMost. Review any proposal before a separate authorized call.';
 
+// A request for a different value of a protected measurement is a
+// contradiction at the current revision. A side effect is weaker evidence:
+// it describes one trial, never all possible solutions.
+function decision(result,source,detail){
+  return {...result,status:'decision needed',...savedSelection(source),
+    decision:{...detail,owner:'human'},
+    next:'Pause before saving. Ask the person whether to keep the protection and revise the request or authorize an exception. A trial is not permission.'};
+}
+
 export async function seekWork(source,w,ops,owner){
   if(!only(w,['from','seek'])||!record(w.seek))throw Error(seekHelp);
   const q=w.seek;
@@ -19,9 +28,7 @@ export async function seekWork(source,w,ops,owner){
   // saved watch separately, including any rectangle, on the real revision.
   const prior=source.watch;
   const inherited=prior?.keep.filter(k=>Object.hasOwn(values,k))??[];
-  const {target,keep=inherited,limit=maximum}=q;
-  if(!Object.hasOwn(q,'keep')&&inherited.includes(target))
-    throw Error('The target is watched. Give an explicit keep list for this trial. The saved watch remains in force.');
+  const {target,keep=inherited.filter(k=>k!==q.target),limit=maximum}=q;
   const tests=Object.keys(predicates).filter(k=>Object.hasOwn(q,k));
   const [test]=tests;
   const using=q.using;
@@ -39,9 +46,18 @@ export async function seekWork(source,w,ops,owner){
   const meets=value=>predicates[test](value,goal);
   const result={...common,target,before,keep,tried:0,rejected:0,conflicts:0};
   if(meets(before))return {...result,status:'already met'};
-  const trials=propose(target,goal,keep,using);
+  const active=prior&&prior.edits<=spanLimit;
+  if(prior&&!active&&inherited.includes(target))
+    throw Error('Watch exceeds eight edits. Review the original requirement before changing this target.');
+  if(active&&inherited.includes(target))
+    return decision(result,source,{reason:'protected target',name:target,current:before,requested:{[test]:goal}});
+  // An explicit trial filter can add constraints. Dropping a name from
+  // that filter is not consent to change a saved requirement.
+  const required=active?[...new Set([...keep,...inherited])]:keep;
+  if(required.length!==keep.length)result.checked=required;
+  const trials=propose(target,goal,required,using);
   const seen=new Set();
-  let feedback;
+  let feedback,witness;
   while(result.tried<limit){
     const {done,value:change}=trials.next(feedback);
     if(done)break;
@@ -59,10 +75,20 @@ export async function seekWork(source,w,ops,owner){
     if(typeof after!==typeof before||(number(before)&&!number(after)))throw Error('Missing outcome measurement.');
     feedback=after;
     if(!meets(after))continue;
-    const conflicts=keep.filter(k=>observed.values[k]!==values[k]||observed.disturbed?.has(k));
+    if(required.some(k=>!Object.hasOwn(observed.values,k)||typeof observed.values[k]!==typeof values[k]))
+      throw Error('Missing protected measurement.');
+    const conflicts=required.filter(k=>observed.values[k]!==values[k]||observed.disturbed?.has(k));
     if(conflicts.length){
       result.conflicts++;
       result.lastConflict=conflicts;
+      if(active&&!witness&&conflicts.some(k=>inherited.includes(k))){
+        const effects=Object.fromEntries(conflicts.map(k=>[k,{
+          before:values[k],after:observed.values[k],
+          ...(observed.disturbed?.has(k)?{firstStep:observed.evidence.firstChanges[k]}:{})
+        }]));
+        witness={reason:'observed side effect',trial:{input:plan.preview.input,value:plan.preview.after,
+          targetAfter:after,effects},scope:'One trial reached the goal. Other edits may work.'};
+      }
       continue;
     }
     // Only an accepted proposal starts a watch. Never rebase an existing
@@ -78,5 +104,6 @@ export async function seekWork(source,w,ops,owner){
       review:{work:{from:'NEW_REFERENCE',ask:{need:'review',...(inputs?{outputs:[target,...keep]}:{})}}},
       next:'Review before applying. Use the actual new reference for review and seek:{} to confirm the target.'+follow};
   }
+  if(witness)return decision(result,source,witness);
   return {...result,status:'no match found',next:'Only the tried changes were checked. Inspect read:"guide" or preview a different edit.'};
 }

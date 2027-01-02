@@ -40,10 +40,14 @@ it('proposes only, carries the same measurements on acceptance and never rebases
   expect(c.watchCheck).toEqual(await model(check(c.from)));
   expect(await model(check(c.from))).toMatchObject({base:a.from,edits:2,verdict:'unchanged',inherit:keep});
   expect((await model({from:c.from,seek:{}})).values.revenue).toBe(300);
-  await expect(model({from:c.from,seek:{target:'shipped',eq:130}})).rejects.toThrow(/watched/);
-  const alternate=await model({from:c.from,seek:{target:'shipped',eq:130,keep:[]}});
-  expect(alternate.proposal.work.watch).toBeUndefined();
-  const d=await model(alternate.proposal.work);
+  for(const extra of [{},{keep:[]}]){
+    const conflict=await model({from:c.from,seek:{target:'shipped',eq:130,...extra}});
+    expect(conflict).toMatchObject({status:'decision needed',tried:0,saved:false,
+      decision:{owner:'human',reason:'protected target',name:'shipped',current:65,requested:{eq:130}}});
+    expect(conflict.proposal).toBeUndefined();
+  }
+  // A separately authorized edit still records the consequence.
+  const d=await model({from:c.from,set:{load:10}});
   expect((await model(check(d.from))).changed.shipped.edit).toBe(3);
 });
 
@@ -122,4 +126,38 @@ it('distinguishes identical boxes from a new region',async()=>{
   expect(await edition(check(c.from))).toMatchObject({base:a.from,edits:2,changed:{box:{edit:1}}});
   const other=await edition({...undo,watch:{box:[40,20,3,3]}});
   expect(await edition(check(other.from))).toMatchObject({base:b.from,edits:1,verdict:'unchanged'});
+});
+
+it('measures collateral effects on a copy and still finds a compatible change when allowed',async()=>{
+  const a=await model({start,observe});
+  const {from}=await model({from:a.from,set:{fee:4},watch:{keep}});
+  const files=await readdir(home,{recursive:true});
+  const goal={target:'revenue',eq:288};
+  for(const extra of [{},{keep:[]}]){
+    const r=await model({from,seek:{...goal,using:['load'],...extra}});
+    expect(r).toMatchObject({status:'decision needed',saved:false,savedWatch:{base:a.from,edits:1,keep},
+      decision:{owner:'human',reason:'observed side effect',trial:{input:'model.initial.load',value:6,targetAfter:288,
+        effects:{shipped:{before:65,after:78,firstStep:1},paperCost:{before:120,after:144,firstStep:2}}}}});
+    expect(r.proposal).toBeUndefined();
+  }
+  const allowed=await model({from,seek:goal});
+  expect(allowed.proposal.work.set).toEqual({fee:4.8});
+  expect(allowed.decision).toBeUndefined();
+  expect(await readdir(home,{recursive:true})).toEqual(files);
+  expect((await model(check(from))).edits).toBe(1);
+});
+
+it('distinguishes a protected goal from a satisfied threshold before trying placements',async()=>{
+  const a=await paint();
+  const {from}=await edition({from:a.from,move:move(22),watch:{keep:['visible.tower','visible.boat']}});
+  const files=await readdir(home,{recursive:true});
+  const target='visible.tower';
+  const q=await edition({from,seek:{target,eq:0}});
+  expect(q).toMatchObject({saved:false,tried:0,decision:{owner:'human',current:484,requested:{eq:0}}});
+  expect(q.proposal).toBeUndefined();
+  const ok=await edition({from,seek:{target,atLeast:400}});
+  expect(ok.status).toBe('already met');
+  expect(ok.decision).toBeUndefined();
+  await expect(edition({from,seek:{target,eq:'0'}})).rejects.toThrow();
+  expect(await readdir(home,{recursive:true})).toEqual(files);
 });
