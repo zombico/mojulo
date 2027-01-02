@@ -1,7 +1,13 @@
+export const spanLimit=8;
+export const kindOf=source=>source.result.observe?'model':source.result.recipe.journey?'journey':'painting';
+
 // A check is a projection of verified impact facts. Missing facts must
 // never turn into a successful check. Names are labels, not object paths.
-export function protection(kind,result,keep,box){
+export function validateProtection(kind,result,keep,box){
+  if(box&&kind!=='painting')throw Error('Use box only for a painting.');
   if(kind==='painting'){
+    if(box&&(box[0]+box[2]>result.report.w||box[1]+box[3]>result.report.h))
+      throw Error('Keep the box inside the painting.');
     if(keep.some(k=>!['canvasSize','image','box'].includes(k))||keep.includes('box')!==Boolean(box))
       throw Error('Check canvasSize, image or box. Include the rectangle exactly when checking box.');
   }
@@ -9,6 +15,10 @@ export function protection(kind,result,keep,box){
     const fields=['world','rules','season','recording','appearance',...Object.keys(result.state).map(k=>'state.'+k)];
     if(keep.some(k=>!fields.includes(k)))throw Error('Check a journey fact or state.FIELD from the saved checkpoint.');
   }
+}
+
+export function protection(kind,result,keep,box){
+  validateProtection(kind,result,keep,box);
   const scope={
     model:'Every step of each saved comparison.',
     journey:'Saved checkpoints only. Appearance requires inspection.',

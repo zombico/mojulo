@@ -9,4 +9,4 @@
   "check":["recordingUnchanged","firstLoss"]
 }
 ---
-For a retained journey, change season on the original. Compare identical controller runs from each pre-trial reference. Keep the unplayed revision. Recheck up to 8 edits via work:{from,ask:{need:"impact",base:REF}}. Check saved facts with ask:{need:"check",keep:["state.hp"]}. For observed changes, need:"review" picks by cost.
+For a retained journey, change season on the original. Compare identical controller runs from each pre-trial reference. Keep the unplayed revision. Recheck up to 8 edits via work:{from,ask:{need:"impact",base:REF}}. Check saved facts with ask:{need:"check",keep:["state.hp"]}. See watch in read:"guide". For observed changes, need:"review" picks by cost.

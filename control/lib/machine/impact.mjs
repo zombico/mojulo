@@ -1,10 +1,9 @@
 // A receipt proves one transition. Traverse only verified parent links, never
 // a caller's list of observations. Keep one summary while walking the chain.
 import { isDeepStrictEqual as equal } from 'node:util';
-import { protection } from './protection.mjs';
+import { kindOf, protection, spanLimit } from './protection.mjs';
 import { reopenWork } from './work-store.mjs';
 
-const limit=8;
 const invalid=()=>{throw Error('Incomplete evidence for this revision. Inspect the original work.');};
 const finalValue=(result,name)=>result.measured.trace.at(-1).state[name];
 
@@ -85,8 +84,6 @@ function report(kind,target,edits,box,groups){
     ...groups,scope:scope[kind]+' Changed gives the first differing edit, even if undone.'};
 }
 
-const kindOf=source=>source.result.observe?'model':source.result.recipe.journey?'journey':'painting';
-
 // Same keys and scope as a real single edit. Filling these empty collections
 // can only increase the serialized length. Never deliver this as evidence.
 export function minimumImpact(source){
@@ -107,7 +104,7 @@ export async function impact(source,{base,outputs,box,keep},verifiedParent){
   let current=source;
   while(current.from!==target){
     const e=current.evidence;
-    if(!e?.parent||edits.length===limit)break;
+    if(!e?.parent||edits.length===spanLimit)break;
     const previous=edits.length===0&&verifiedParent?.from===e.parent?
       verifiedParent:await reopenWork(e.parent,owner);
     const back=edits.length;

@@ -6,8 +6,11 @@ export function workGuide(source,operations,instructions){
   const {from,evidence,result:{observe}}=source;
   const need=evidence?'why':'final';
   const ask={need,bytes:1600};
+  const selection=observe?'keep:[OUTPUT]':source.result.recipe.journey?'keep:["state.hp"]':'box:[x,y,w,h]';
   return {ok:true,from,changes:availableChanges(operations),
     ...instructions,
+    watchHelp:'Add watch:{'+selection+'} to an edit. Use ask:{need:"check"} for up to 8 edits. A new watch resets the base. Stop with watch:false. Checks are read-only.',
+    ...(source.watch?{watch:source.watch}:{}),
     ...(observe?{outputs:observe}:{}),
     example:{work:{from,ask}},
     ...(evidence?{
