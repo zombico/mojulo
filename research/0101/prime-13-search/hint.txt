@@ -1,0 +1,1 @@
+For a work_ reference, find its owner and checks with forward_context({"dependencies":{"intent":"<kind of saved work and goal>"}}). Check the match.

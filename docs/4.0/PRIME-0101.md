@@ -34,6 +34,8 @@ The first parent follows Prime. The other parents retain the published game and 
 
 ## Start from the intended change
 
+[Prime 13 · Virtualized Semantic Search](../../research/0101/prime-13-search/README.md) is a parallel experiment. For a local work reference, try `forward_context({"dependencies":{"intent":"Continue a saved adventure in winter"}})`. Use the matching owner to inspect the actual reference.
+
 | Intent | First action | Check |
 | --- | --- | --- |
 | Find a faculty | `forward_context({"manual":{}})` then `forward_context({"manual":{"query":"rain soil"}})` | Follow a field to its guide. Check the result separately. |

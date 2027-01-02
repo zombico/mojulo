@@ -1,6 +1,7 @@
 // Both entry points are chosen by the parent process, never by the request.
 import {readFileSync} from 'node:fs'
 import {saveDirectory,listSaves,checkVersion} from '../world/named.mjs'
+import {compactWorld} from './compact.mjs'
 import {loadRuntime} from './runtime.mjs'
 
 async function agent(api,root,{op,ref,reserve,note,id,frame,template,definition,tick,revision,change,action,actions,who,region,source,digest}) {
@@ -44,6 +45,7 @@ async function run(root,input) {
   if(input.op==='list')return {refs:listSaves(root),runtime:info}
   if(process.argv[3]==='--studio')return studio(root,input)
   const result=await agent(api,root,input)
+  if(input.compact===true && ['create','inspect','act'].includes(input.op))return compactWorld(result)
   if(['inspect','edit'].includes(input.op)&&Object.values(result.definition?.recipes??{}).some(p=>p.manifest?.inheritance?.schema==='orientation-05')){
     // This second read must match the response's clocks. A failed read
     // must never imply that an already committed edit failed.

@@ -41,7 +41,7 @@
 
 import { createHash } from 'node:crypto';
 
-import { getDb } from '../index.js';
+import { getCatalogueDb as getDb } from '../index.js';
 import { pruneRetiredShelfEmbeddings } from '../embeddings-prune.js';
 import {
   generateEmbeddings,

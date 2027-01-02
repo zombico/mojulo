@@ -37,9 +37,22 @@ if (nodeMajor < 22 || (nodeMajor === 22 && nodeMinor < 14)) {
       `Install the current LTS from https://nodejs.org (or ask your coding agent\n` +
       (process.env.MOJULO_DISTRIBUTION === 'claude-plugin'
         ? `to install it), then restart your Claude session: the mojulo plugin starts the server again.\n`
-        : `to install it), then re-run: npx mojulo init\n`)
+        : `to install it), then retry this local command\n`)
   );
   process.exit(1);
+}
+
+const CONTROL_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+process.env.MOJULO_CONTROL_DIR = CONTROL_DIR;
+
+// Orient must also work before the checkout has dependencies.
+if (process.argv[2] === 'orient' && process.argv.length === 3) {
+  const { diagnostics, repair } = await import('../lib/version/prime-entry.mjs');
+  const missing = diagnostics();
+  if (missing.length) {
+    console.log(repair(missing));
+    process.exit(0);
+  }
 }
 
 const SCRIPT_COMMANDS = ['bake-world-gi', 'blender-bake', 'export-blender', 'visual-gate', 'pack-data', 'unpack-data', 'recipes', 'view', 'mould', 'print-bed', 'print-latch', 'gripper-study', 'cartesian-sort', 'arm-sort', 'sand-build'];
@@ -118,12 +131,9 @@ if (process.argv[2] === 'install') {
 // imports, so USAGE is safe to read before `register()`.
 const firstArg = process.argv[2];
 if (firstArg === '--help' || firstArg === '-h' || (firstArg === 'help' && process.argv.length === 3)) {
-  // The loader is not up yet, so the distribution is read off how we were launched: the script run by path is a
-  // source checkout's; an npx copy is pinned to this version.
-  const { usage, cliInvocation } = await import('./mcp-cli.mjs');
-  const { readFileSync } = await import('node:fs');
-  const { version } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
-  const cmd = cliInvocation({ argv1: process.argv[1], env: process.env, isSource: /mcp-stdio\.mjs$/.test(process.argv[1] || ''), npx: () => `npx -y mojulo@${version}` });
+  const { usage } = await import('./mcp-cli.mjs');
+  const { localCommand } = await import('../lib/version/prime-entry.mjs');
+  const cmd = localCommand();
   process.stdout.write(`${usage(cmd)}\n`);
   process.exit(0);
 }
@@ -151,14 +161,7 @@ resolveMojuloPaths();
 // the OS temp directory: shared by every MOJULO_HOME, and never inside one.
 enableCompileCache();
 
-// chdir to control/ for packaged-asset paths the lib still reads from cwd,
-// and export the package root for moduleDir (lib/module-dir.js) — the
-// env-first anchor that keeps bundled lib code (the standalone UI) off the
-// build machine's baked import.meta.url paths. Raw-lib runs like this one
-// don't strictly need it, but every bin exporting it keeps resolution uniform.
-const CONTROL_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-process.env.MOJULO_CONTROL_DIR ??= CONTROL_DIR;
-// (the folder the person ran the command in, for a script that writes where it was told: `script view --out ./site`)
+// Preserve the shell directory for file arguments before switching to packaged assets.
 process.env.MOJULO_INVOKE_CWD ??= process.cwd();
 process.chdir(CONTROL_DIR);
 

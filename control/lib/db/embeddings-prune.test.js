@@ -33,7 +33,7 @@ vi.mock('../embedder/local.js', () => {
   };
 });
 
-import { closeDb, getDb } from './index.js';
+import { closeDb, getCatalogueDb as getDb } from './index.js';
 import { EmbeddingsRepository, reindexAll } from './repositories/embeddings.js';
 import { pruneRetiredShelfEmbeddings } from './embeddings-prune.js';
 import { semanticSearchHandler } from '../mcp/tools/semantic-search.js';

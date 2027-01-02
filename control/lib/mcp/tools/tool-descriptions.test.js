@@ -485,7 +485,10 @@ const DESCRIPTION_ALLOWLIST = {
 // and annotations. Preserve the existing allowance for every other flat tool.
 // 0101 game publications add 1,167 characters for the tool including its separator
 // and 133 for the optional game ref on get_game_vocab. Flat list measured 187,001.
-const PAYLOAD_CEILING = 184_300 + 1_796 + 1_300;
+// Prime checkpoint 9bf0627 already lists 104 tools at 188,571 characters,
+// including 2,292 for prime_world. Keep that measured surface as a hard
+// ceiling. Compact guidance must fit inside it. Packed budget unchanged.
+const PAYLOAD_CEILING = 188_572;
 
 async function listedTools() {
   const { ensureToolsRegistered, listTools } = await import('@/lib/mcp/server');

@@ -1,0 +1,18 @@
+[
+  ["journey","Return to my saved quest in the snow."],
+  ["journey","Reopen a local swordsman recording for a combat replay."],
+  ["model","Compare the inputs of a retained experiment."],
+  ["model","Reopen the previous conveyor simulation and adjust throughput."],
+  ["painting","Shift a layer of my saved artwork."],
+  ["painting","Inspect the pixel displacement in an existing illustration."],
+  ["journey","Make my old playthrough frosty and let me keep the loot."],
+  ["model","Raise service rate at the stored checkout line."],
+  ["painting","Nudge the moon across the old oil piece."],
+  ["ambiguous","Compare saved simulation inputs and reposition an existing painting layer."],
+  ["fallback","Build a new game on a snowy bridge."],
+  ["fallback","Do not change the season of my existing adventure."],
+  ["fallback","I need a local weather report."],
+  ["fallback","Draw an illustration showing a queue outside a shop."],
+  ["fallback","I saved the bridge of a song and want a hit chorus."],
+  ["fallback","Use my previous model of a ship to compare the hull paint colours."]
+]

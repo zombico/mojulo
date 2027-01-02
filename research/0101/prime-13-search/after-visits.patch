@@ -1,0 +1,73 @@
+--- a/control/lib/mcp/relationships/index.js
++++ b/control/lib/mcp/relationships/index.js
+@@ -20,12 +20,15 @@
+   const validName = n => typeof n === 'string' && /^[a-z][a-z0-9_]*$/.test(n);
+   if (!row || !validName(id) || !validName(row.owner) || row.field !== 'work' ||
+       !body || body.length > 360 ||
+-      Object.keys(row).some(key => ![...groups,'owner','field'].includes(key)) ||
++      Object.keys(row).some(key => ![...groups,'owner','field','weak'].includes(key)) ||
+       groups.some(k => !Array.isArray(row[k]) || !row[k].length || row[k].length > 32 ||
+         new Set(row[k]).size !== row[k].length ||
+         row[k].some(s => typeof s !== 'string' || !s.trim() || s.length > 48 ||
+           (['subject','goal'].includes(k) && !/^[a-z][a-z0-9]*$/.test(s)))))
+     throw Error('Invalid relationship guide '+id);
++  if (row.weak !== undefined && (!Array.isArray(row.weak) ||
++      row.weak.some(w => !row.subject.includes(w) && !row.goal.includes(w))))
++    throw Error('Unknown weak term in '+id);
+   return { ...row, id, body };
+ }
+
+@@ -37,18 +40,19 @@
+
+ export function relationIndex(rows) {
+   const db = new Database(':memory:');
+-  db.exec('CREATE TABLE terms (word TEXT, role TEXT, id TEXT, PRIMARY KEY(word,role,id)) WITHOUT ROWID');
+-  const add = db.prepare('INSERT INTO terms VALUES (?,?,?)');
++  db.exec('CREATE TABLE terms (word TEXT, role TEXT, id TEXT, specific INTEGER, PRIMARY KEY(word,role,id)) WITHOUT ROWID');
++  const add = db.prepare('INSERT INTO terms VALUES (?,?,?,?)');
+   const byId = new Map();
+   for (const row of rows) {
+     if (byId.has(row.id)) throw Error('Duplicate guide '+row.id);
+     byId.set(row.id,row);
+-    for (const role of ['subject','goal']) for (const word of row[role]) add.run(word,role,row.id);
++    for (const role of ['subject','goal']) for (const word of row[role]) add.run(word,role,row.id,row.weak?.includes(word) ? 0 : 1);
+   }
+   // Require two distinct concepts, one naming the work and another its purpose.
++  // Generic terms can support a stronger clue but cannot route by themselves.
+   const match = db.prepare(`SELECT id, group_concat(DISTINCT word) AS hits
+     FROM terms WHERE word IN (SELECT value FROM json_each(?))
+-    GROUP BY id HAVING count(DISTINCT role)=2 AND count(DISTINCT word)>=2 ORDER BY id`);
++    GROUP BY id HAVING count(DISTINCT role)=2 AND count(DISTINCT word)>=2 AND max(specific)=1 ORDER BY id`);
+   return text => match.all(JSON.stringify(words(text))).map(({id,hits}) =>
+     ({row:byId.get(id),matched:hits.split(',').sort().slice(0,6)}));
+ }
+--- a/control/lib/mcp/relationships/journey.md
++++ b/control/lib/mcp/relationships/journey.md
+@@ -4,6 +4,7 @@
+   "field":"work",
+   "subject":["journey","adventure","checkpoint","bandit","bridge","crossing","swordsman","quest"],
+   "goal":["winter","season","snow","rain","discovery","progress","opponent","guard","combat","hit","recording","replay","play","damage","hp"],
++  "weak":["bridge","hit","crossing","guard","recording"],
+   "keep":["world","checkpoint","rules"],
+   "check":["recordingUnchanged","firstLoss"]
+ }
+--- a/control/lib/mcp/relationships/model.md
++++ b/control/lib/mcp/relationships/model.md
+@@ -4,6 +4,7 @@
+   "field":"work",
+   "subject":["model","simulation","queue","trace","experiment","backlog","conveyor","trajectory"],
+   "goal":["parameter","constant","capacity","input","adjust","compare","cost","expense","difference","diverge","waiting","output","step","rule","timing","throughput"],
++  "weak":["model","compare","adjust","cost","difference","timing"],
+   "keep":["rules","sampling","horizon"],
+   "check":["effects","checkedSteps"]
+ }
+--- a/control/lib/mcp/relationships/painting.md
++++ b/control/lib/mcp/relationships/painting.md
+@@ -4,6 +4,7 @@
+   "field":"work",
+   "subject":["painting","artwork","canvas","illustration","picture","layer"],
+   "goal":["move","shift","translate","reposition","offset","displace","pixel","light","layer","crop","displacement"],
++  "weak":["layer","picture","move","shift","light"],
+   "keep":["other layers","original recipe"],
+   "check":["changedPixels","outsideCrops"]
+ }
