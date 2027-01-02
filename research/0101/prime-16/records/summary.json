@@ -1,0 +1,390 @@
+{
+  "profiles": {
+    "creative": 104,
+    "plugin": 92,
+    "recall": 46,
+    "game": 24
+  },
+  "tools": 104,
+  "purposes": 104,
+  "readHints": 104,
+  "counts": {
+    "inputs": {
+      "tools": 99,
+      "total": 632
+    },
+    "required": {
+      "tools": 63,
+      "total": 85
+    },
+    "declared": {
+      "tools": 0,
+      "total": 0
+    },
+    "paths": {
+      "tools": 99,
+      "total": 917
+    },
+    "bounded": {
+      "tools": 57,
+      "total": 185
+    },
+    "guides": {
+      "tools": 2,
+      "total": 9
+    },
+    "operations": {
+      "tools": 1,
+      "total": 26
+    },
+    "handoffs": {
+      "tools": 3,
+      "total": 8
+    },
+    "relations": {
+      "tools": 2,
+      "total": 3
+    },
+    "routing": {
+      "tools": 30,
+      "total": 73
+    },
+    "documents": {
+      "tools": 48,
+      "total": 346
+    },
+    "vocabEntries": {
+      "tools": 11,
+      "total": 440
+    },
+    "readableCards": {
+      "tools": 6,
+      "total": 692
+    },
+    "guards": {
+      "tools": 83,
+      "total": 327
+    },
+    "fieldGuards": {
+      "tools": 10,
+      "total": 22
+    },
+    "returnKeys": {
+      "tools": 86,
+      "total": 469
+    },
+    "testCalls": {
+      "tools": 68,
+      "total": 1777
+    },
+    "expectKeys": {
+      "tools": 46,
+      "total": 314
+    },
+    "sharedKeys": {
+      "tools": 36,
+      "total": 116
+    },
+    "candidateKeys": {
+      "tools": 33,
+      "total": 97
+    }
+  },
+  "catalog": {
+    "total": 692,
+    "distinctWording": 440,
+    "verdicts": [
+      {
+        "verdict": "deferred",
+        "cards": 43
+      },
+      {
+        "verdict": "different",
+        "cards": 244
+      },
+      {
+        "verdict": "offered",
+        "cards": 14
+      },
+      {
+        "verdict": "other choices",
+        "cards": 15
+      },
+      {
+        "verdict": "same",
+        "cards": 124
+      },
+      {
+        "verdict": "unlisted",
+        "cards": 30
+      },
+      {
+        "verdict": "unspecified",
+        "cards": 222
+      }
+    ],
+    "readers": [
+      {
+        "reader": "get_beats_vocab",
+        "cards": 25
+      },
+      {
+        "reader": "get_game_vocab",
+        "cards": 124
+      },
+      {
+        "reader": "get_motion_vocab",
+        "cards": 20
+      },
+      {
+        "reader": "get_sketch_vocab",
+        "cards": 109
+      },
+      {
+        "reader": "get_solid_vocab",
+        "cards": 258
+      },
+      {
+        "reader": "get_view_vocab",
+        "cards": 156
+      }
+    ],
+    "byOwner": [
+      {
+        "owner": "compose_world",
+        "cards": 20,
+        "same": 8,
+        "offered": 1
+      },
+      {
+        "owner": "create_beats",
+        "cards": 6,
+        "same": 2,
+        "offered": 0
+      },
+      {
+        "owner": "create_character",
+        "cards": 5,
+        "same": 4,
+        "offered": 0
+      },
+      {
+        "owner": "create_exhibit",
+        "cards": 90,
+        "same": 41,
+        "offered": 6
+      },
+      {
+        "owner": "create_sketch",
+        "cards": 46,
+        "same": 40,
+        "offered": 0
+      },
+      {
+        "owner": "edit_solid",
+        "cards": 2,
+        "same": 0,
+        "offered": 0
+      },
+      {
+        "owner": "fabricate_solid",
+        "cards": 1,
+        "same": 1,
+        "offered": 0
+      },
+      {
+        "owner": "forge_motion",
+        "cards": 19,
+        "same": 12,
+        "offered": 2
+      },
+      {
+        "owner": "mint_solid",
+        "cards": 249,
+        "same": 14,
+        "offered": 5
+      },
+      {
+        "owner": "stitch_motion",
+        "cards": 1,
+        "same": 1,
+        "offered": 0
+      },
+      {
+        "owner": "verify_machina",
+        "cards": 1,
+        "same": 1,
+        "offered": 0
+      }
+    ]
+  },
+  "mentions": [
+    {
+      "name": "create_character",
+      "target": "mint_solid",
+      "line": 27,
+      "symbol": "mintSolidHandler"
+    },
+    {
+      "name": "forge_publications",
+      "target": "cook",
+      "line": 30,
+      "symbol": "cookHandler"
+    }
+  ],
+  "concentration": [
+    {
+      "cohort": "animal/*",
+      "cards": 226,
+      "same": 1,
+      "offered": 0,
+      "characterToSolid": 197
+    },
+    {
+      "cohort": "other",
+      "cards": 214,
+      "same": 123,
+      "offered": 14,
+      "characterToSolid": 2
+    }
+  ],
+  "pathSources": [
+    {
+      "origin": "face",
+      "paths": 863,
+      "bounded": 151
+    },
+    {
+      "origin": "supplement",
+      "paths": 54,
+      "bounded": 34
+    }
+  ],
+  "docs": {
+    "markdown": 629,
+    "metadata": 567,
+    "fixture": 16,
+    "linked": 250,
+    "workflowsWithOutputs": 11
+  },
+  "links": [
+    {
+      "role": "entry",
+      "docs": 141,
+      "tools": 10,
+      "links": 141
+    },
+    {
+      "role": "relationship",
+      "docs": 3,
+      "tools": 2,
+      "links": 3
+    },
+    {
+      "role": "routing",
+      "docs": 73,
+      "tools": 30,
+      "links": 73
+    },
+    {
+      "role": "workflow",
+      "docs": 33,
+      "tools": 34,
+      "links": 129
+    }
+  ],
+  "unresolved": {
+    "entry create_figure": 30
+  },
+  "testFiles": 3301,
+  "matchingImports": 140,
+  "assertions": 790,
+  "returns": 639,
+  "transfers": [
+    {
+      "name": "cook",
+      "field": "cook_ref",
+      "target": "get_cook",
+      "input": "cook_ref",
+      "sites": 1,
+      "rejects": 0
+    },
+    {
+      "name": "create_character",
+      "field": "ref",
+      "target": "export_model",
+      "input": "ref",
+      "sites": 5,
+      "rejects": 0
+    },
+    {
+      "name": "create_exhibit",
+      "field": "ref",
+      "target": "get_exhibit",
+      "input": "ref",
+      "sites": 7,
+      "rejects": 1
+    },
+    {
+      "name": "create_pixelizer_game",
+      "field": "ref",
+      "target": "pixelizer_asset_painter",
+      "input": "game",
+      "sites": 8,
+      "rejects": 1
+    },
+    {
+      "name": "design_game",
+      "field": "ref",
+      "target": "design_game",
+      "input": "ref",
+      "sites": 1,
+      "rejects": 0
+    },
+    {
+      "name": "forge_motion",
+      "field": "direct",
+      "target": "forge_motion",
+      "input": "direct",
+      "sites": 1,
+      "rejects": 0
+    },
+    {
+      "name": "forge_motion",
+      "field": "tag_ref",
+      "target": "forge_motion",
+      "input": "tag_ref",
+      "sites": 1,
+      "rejects": 0
+    },
+    {
+      "name": "forge_plan",
+      "field": "plan_ref",
+      "target": "get_plan",
+      "input": "plan_ref",
+      "sites": 1,
+      "rejects": 0
+    },
+    {
+      "name": "mint_stash",
+      "field": "stash_ref",
+      "target": "get_stash",
+      "input": "stash_ref",
+      "sites": 1,
+      "rejects": 0
+    },
+    {
+      "name": "pixelizer_asset_painter",
+      "field": "ref",
+      "target": "pixelizer_asset_painter",
+      "input": "ref",
+      "sites": 7,
+      "rejects": 0
+    }
+  ],
+  "new": {
+    "guardWithoutBounds": 2,
+    "crossTool": 23,
+    "documentsWithoutRouting": 18
+  }
+}

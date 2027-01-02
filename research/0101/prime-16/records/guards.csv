@@ -1,0 +1,24 @@
+name,line,fields,enclosing,condition,rejection
+cook,6,"[""slices""]",[],input.slices !== undefined,"throw new Error('cook takes `items` (gathered into a new stash) or `slices` (stashes you have), not both');"
+cook,7,"[""aim""]",[],!input.aim || typeof input.aim !== 'string',throw new Error('aim is required (the one question the outcome answers)');
+create_exhibit,28,"[""contact""]","[{""side"": ""then"", ""test"": ""input.contact !== undefined""}]",typeof input.contact !== 'string' || !input.contact || others.length,"throw new Error(""create_exhibit: `contact` is a made exhibit's ref, asked alone (viewBox sizes its frames): its tour's contact sheet"");"
+create_exhibit,32,"[""id""]","[{""side"": ""then"", ""test"": ""input.rooms !== undefined""}]",input.id !== undefined,"throw new Error('create_exhibit: `id` makes one exhibit, `rooms` joins made ones as a gallery; pass one of them');"
+export_model,2,"[""observe""]",[],input?.observe !== undefined && typeof input.observe !== 'boolean',throw new Error('observe must be a boolean');
+export_model,3,"[""observe"", ""format"", ""cdn""]",[],"input?.observe && (!['html', 'webgpu'].includes(input.format) || input.cdn || 'engine' in input)",throw new Error('observe requires standalone html or webgpu without CDN or engine options');
+forge_motion,4,"[""direct""]","[{""side"": ""then"", ""test"": ""input?.direct !== undefined""}]","Object.keys(input).some(k => k !== 'direct' && (sequence || k !== 'subject')) ||
+        !input.direct || typeof input.direct !== 'object' || Array.isArray(input.direct)","throw Error('direct takes a sequence alone, or coverage with subject.world_ref');"
+forge_motion,11,"[""subject""]","[{""side"": ""then"", ""test"": ""input?.direct !== undefined""}]",!ref || Object.keys(input.subject).some(k=>k!=='world_ref'),throw Error('Coverage needs subject.world_ref only');
+forge_motion,21,"[""film""]","[{""side"": ""then"", ""test"": ""input && typeof input === 'object' && input.film !== undefined""}]",input.film?.narration !== undefined && pluginProfileActive(),throw new Error(pluginProfileNotice('forge_motion film.narration'));
+forward_context,21,"[""path"", ""intent""]","[{""side"": ""then"", ""test"": ""input?.path !== undefined || input?.intent !== undefined""}]",input.path !== undefined && input.intent !== undefined,throw Error('Choose either intent or path.');
+forward_context,43,"[""context""]",[],input?.context !== undefined,"throw Error('Pair context with intent or path, or use get_register_kit.');"
+get_game_vocab,38,"[""ref""]","[{""side"": ""then"", ""test"": ""id === 'game-publications'""}]",input.ref !== undefined && !manifest,throw Error('Unknown game ref.');
+get_motion_vocab,3,"[""id""]","[{""side"": ""then"", ""test"": ""input?.vfx !== undefined""}]",input.id !== 'effect',"throw new Error(""Use id: 'effect' with vfx"");"
+prime_world,5,"[""op""]",[],"!record(input) || typeof input.op !== 'string' || !Object.hasOwn(fields,input.op)","throw Error('Choose projection, previewProjection, applyProjection, list, study, previewStudy, adoptStudy, faculties, witness, create, inherit, previewRefresh, refresh, inspect, guide, guideStep, perspective, preview, previewRecipe, bindRecipe, object, reviseObject, character, performance, edit or act.')"
+prime_world,16,"[""id"", ""frame""]",[],op==='performance'&&(typeof input.id!=='string'||!Number.isSafeInteger(input.frame)||input.frame<0),throw Error('Supply a take id and frame.')
+prime_world,17,"[""change""]",[],(op==='character'||op==='reviseObject')&&!record(input.change),throw Error('Supply one change.')
+prime_world,19,"[""region""]","[{""side"": ""then"", ""test"": ""op==='guide'||op==='guideStep'""}]",typeof input.region!=='string'||input.region.length>64,throw Error('Choose a destination region')
+prime_world,54,"[""digest""]","[{""side"": ""then"", ""test"": ""studying&&op==='adoptStudy'""}]","input.digest!==reviewStamp(resolved,tick,revision)",throw Error('Stale study. Preview again.')
+run_experiment_sweep,58,"[""ref""]","[{""side"": ""then"", ""test"": ""input.ref !== undefined""}]",typeof input.ref !== 'string' || !input.ref,throw new Error('`ref` is a sketch ref');
+run_experiment_sweep,59,"[""base""]","[{""side"": ""then"", ""test"": ""input.ref !== undefined""}]",input.research_ref !== undefined || input.base !== undefined,throw new Error('`ref` varies a stored recipe; `base` + `param` run a quantitative experiment. Pass one form.');
+verify_machina,3,"[""demand""]",[],!input.demand || typeof input.demand !== 'object',throw new Error(`verify_machina requires a \`demand\` — ${MANUAL}`);
+verify_machina,4,"[""mechanism""]",[],!Array.isArray(input.mechanism) || input.mechanism.length === 0,throw new Error(`verify_machina requires a non-empty \`mechanism\` — ${MANUAL}`);
