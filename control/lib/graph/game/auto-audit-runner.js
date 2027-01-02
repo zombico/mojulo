@@ -58,9 +58,13 @@ export async function runLevelWalk({ levelRef, plan, jumps = false }) {
   return { probe: probes[probes.length - 1] || null, legs: res.legs ?? null };
 }
 
-export async function withCoursePage(sketch, visit) {
+export async function coursePage(sketch) {
   const { payload } = await resolveWorldScene(sketch, {});
   if (!payload) throw new Error('No playable page for jump check.');
   const html = emitThreeWorld({ ...payload, inline: true, capture: true, walk: false, decollide: true });
-  return withTraversalPage(html, visit);
+  return {html,visit:fn=>withTraversalPage(html,fn)};
+}
+
+export async function withCoursePage(sketch, visit) {
+  return (await coursePage(sketch)).visit(visit);
 }

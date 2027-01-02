@@ -13,6 +13,7 @@ export function earthStride(origin,press,strider=mountStride){
     if(on&&!touching)press(point[0]-.086,point[1],0,1,-1);
     advance(on?point:null,dt,.64,.086,p=>press(p.x,p.y,Math.atan2(p.ux,p.uy),1,-p.side));
     touching=!!on;
+    return touching;
   };
 }
 
@@ -130,14 +131,21 @@ function earthView(THREE,scene,camera,controls,renderer,cfg,earthField,earthStri
     const hit=field.press(x,y,angle,load,side);
     stamps.push(hit);dirty=true;refresh();return hit;
   }
-  const snapshot=()=>({conditions,applied:showOriginal?[]:[...active],sun,marks:stamps.length,last:stamps.at(-1),lastShadeMs:lastMs});
+  // Count only advances of the live pilot. Inspection stamps and draws are separate.
+  let steps=0,contact=null;
+  const snapshot=()=>({steps,contact,conditions,applied:showOriginal?[]:[...active],sun,marks:stamps.length,last:stamps.at(-1),lastShadeMs:lastMs});
   window.__mojEarth={snapshot,balance:()=>field.balance(),read(x,y){
     const k=field.at(x,y);return {height:field.height[k],wet:field.wet[k],hard:field.hard[k]};
   }};
   rebuild();
   if(!inspect){
     const stride=earthStride(origin,press,strider);
-    return (world,dt)=>{stride(world?.byId?.[pilot],dt);if(dirty)shade(false)};
+    return (world,dt)=>{
+      const actor=world?.byId?.[pilot];
+      contact=actor?stride(actor,dt):null;
+      steps++;
+      if(dirty)shade(false);
+    };
   }
   controls.maxPolarAngle=1.33;controls.minDistance=.42;controls.maxDistance=5;
   camera.near=.025;camera.updateProjectionMatrix();

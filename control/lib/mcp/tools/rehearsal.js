@@ -13,9 +13,9 @@ export const rehearseSchema={
   description:'Review without saving or building the campaign. Compare operative defaults on a hero, preview coverage of a world or inspect a scene clock.',
   properties:{
     study:{enum:[...rooms,'temple','cinematography','performance','cutscene','competition','interface','decision','observe','painting','matter']},
-    painting:studyField('Brushes, ink, paired dots and movable parts.','get_sketch_vocab','word-painter'),
+    painting:studyField('Brushes and movable parts. Use sample "landing" with a recorded decision to project its first arrival.','get_sketch_vocab','word-painter'),
     matter:studyField('Local terrain, soil, rain, sand, footprints and history.','get_game_vocab','earth'),
-    decision:studyField('Built island course. Give route and omit.','get_game_vocab','game-decision'),
+    decision:studyField('Built island course. Give route and omit. Returns landing time and live material contact.','get_game_vocab','game-decision'),
     interface:studyField('A HUD, a menu or both.','get_play_vocab','game-interface'),
     competition:studyField('Track plan or a public move sequence.','get_game_vocab','battle-city'),
     temple:{type:'object',additionalProperties:false,description:'Choose a discipline, a solo weapon or a three-cut rail. Rail takes no other settings. Solo weapons accept student and rank.',properties:{
@@ -97,6 +97,7 @@ export async function rehearse(input,{game,heroRefOf}){
     const {decisionReview}=await import('@/lib/graph/game/decision-review');
     const edition=await page(decisionReview(report,base.recipe),study);
     const {traces,...summary}=report;
+    if(summary.withPress.landing)summary.paint='Copy recipe.rehearse.decision into workingEdits.painting.rehearse.decision and set painting.sample to "landing". Keep the recording for later edits.';
     return {...base,report:summary,...edition};
   }
   if (r.decision!==undefined) throw Error('decision settings require study decision.');

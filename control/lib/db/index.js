@@ -342,6 +342,14 @@ function init(db) {
     );
     CREATE INDEX IF NOT EXISTS idx_sketches_created_at ON sketches(created_at DESC);
 
+    -- One replaceable crossing per saved level. Never part of the playable save.
+    CREATE TABLE IF NOT EXISTS course_observations (
+      level_ref TEXT PRIMARY KEY REFERENCES sketches(ref) ON DELETE CASCADE,
+      fingerprint TEXT NOT NULL,
+      body TEXT NOT NULL,
+      checksum TEXT NOT NULL
+    );
+
     -- Reviewed concept projections live beside the sketches they can update.
     -- Keep the original and current model inputs. Deleting a sketch breaks
     -- its link permanently, even if a later sketch reuses the same ref.

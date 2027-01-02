@@ -38,7 +38,9 @@ Choose 48–1280 pixels on each side, at most 1,048,576 pixels. Use up to 16 uni
 
 Use the book ref with design_game and readout "changed". Start with workingEdits.painting. Its camera uses world pos, target and vertical field of view in degrees, with Z up. Read report.guide for projected floor polygons, the feet and goal. Red locates the pilot, gold the exit. Change the camera if the subject is outside the picture. The map omits occlusion and does not certify depth or appearance.
 
-To freeze an actual move, copy the decision from a successful rehearsal into rehearse.decision alongside painting. Set painting.sample to a zero-based tick after the takeoff press. The two replays require the browser runtime. A blocked approach returns no invented pose. Keep the returned recording and compare the original and omitted press. Use the coordinates to paint a free edition without ref if you want a different background. A painting never changes the save.
+To freeze an actual move, copy the decision from a successful rehearsal into rehearse.decision alongside painting. Set painting.sample to "landing" for the first arrival on the target floor with the press, or to a zero-based tick after the takeoff press. Read report.guide.landing at arrival. Its material.added counts new marks at that instant only when status is observed. Keep absent and unobserved separate from zero.
+
+A painting returns observation "inherited" when the recorded controls and current course match the local measurement. Camera, image size and paint are applied afresh. Otherwise the browser must measure both runs. Use a decision rehearsal to force a new measurement. A blocked approach returns no invented pose. Keep the returned recording and compare the original and omitted press. Use the coordinates to paint a free edition without ref if you want a different background. A painting never changes the save.
 
 ## Paint a choice
 

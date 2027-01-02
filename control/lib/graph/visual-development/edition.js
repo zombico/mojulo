@@ -11,18 +11,25 @@ import { lens, placement } from './placement.js';
 export async function paintingEdition(input,level){
   const {painting:spec,decision}=input.rehearse;
   const {w,h}=frame(spec);
-  let guide,recipe=input;
+  let guide,observation,recipe=input,sample=spec.sample;
   if(level){
     lens(spec.camera,w,h);
     let run;
     if(decision!==undefined){
-      if(!Number.isInteger(spec.sample)||spec.sample<0)throw Error('Give sample as a zero-based tick from takeoff.');
+      if(sample!=='landing' && (!Number.isInteger(sample)||sample<0))throw Error('Use sample "landing" or a zero-based tick from takeoff.');
       const {compareDecision}=await import('../game/course-decision.js');
-      run=await compareDecision(level,decision);
+      run=await compareDecision(level,decision,{inherit:true});
       if(run.blocked) return {ok:false,study:'painting',saved:false,blocked:run.blocked,source:run.source};
+      observation=run.observation;
+      if(sample==='landing'){
+        sample=run.withPress.landing?.sample;
+        if(sample===undefined)return {ok:false,study:'painting',saved:false,source:run.source,
+          blocked:'No landing on the target floor with this press. Rehearse the decision or choose a numeric sample.'};
+      }
       recipe={...input,rehearse:{...input.rehearse,decision:{...decision,recording:run.recording}}};
     }
-    guide=placement(level.manifest,spec.camera,w,h,run,spec.sample);
+    guide=placement(level.manifest,spec.camera,w,h,run,sample);
+    if(run && run.withPress.landing?.sample===sample)guide.landing=run.withPress.landing;
   }else if(spec.camera!==undefined||spec.sample!==undefined||decision!==undefined){
     throw Error('Camera, sample and decision require a built island game book ref.');
   }
@@ -42,5 +49,5 @@ export async function paintingEdition(input,level){
     await writeFile(paths[name],data);
   }
   return {ok:true,study:'painting',saved:false,path:paths['painting.png'],url:outcomeUrlFor(id)+'painting.png',
-    files:paths,report,recipe};
+    files:paths,report,recipe,...(observation?{observation}:{})};
 }

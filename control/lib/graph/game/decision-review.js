@@ -29,6 +29,13 @@ $('#caption').textContent='From spawn via '+t.route.join(' → ')+'. Same steeri
 $('#source').textContent='Built level '+r.source+(r.levelChanged?' · inputs from '+t.source:'');
 $('#scope').textContent=r.scope+' The chart shows height along the crossing in metres. Each dot is a recorded position.';
 $('a').href=URL.createObjectURL(new Blob([JSON.stringify(recipe,null,2)],{type:'application/json'}));
+const arrival=r.withPress.landing;
+if(arrival){
+  const m=arrival.material;
+  const detail=m.status==='observed'?'New marks on this tick '+m.added+' · '+(m.contact?'on':'off')+' the patch':
+    m.status==='absent'?'No field attached':'No contact reading';
+  $('#scope').textContent+=' First arrival on floor '+arrival.floor+' at tick '+arrival.tick+'. '+detail+'.';
+}
 const colors=['#69ebca','#ff9b79'];
 [r.withPress,r.withoutPress].forEach((o,i)=>{
   const tag=document.createElement('strong');tag.style.color=colors[i];

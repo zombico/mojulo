@@ -46,11 +46,11 @@ export function courseEdits(ref, world, level) {
         read:'Read this card for saved geometry, 3D sensors, timed feedback, support, weather and pilot forces. Includes level patch examples and missing links.',
         observe:{ref,rehearse:{study:'observe'}},
         test:'Give observe to design_game to compare held and released jump, lateral drift, new screen text and five seconds idle on the first landing. No save.',
-        level:{weather:level.weather??null,zones:level.events?.sources?.filter(s=>s.type==='zone').length??0,cues:level.play?.cues?.length??0}
+        level:{...(level.earthMatter?{earthMatter:level.earthMatter}:{}),weather:level.weather??null,zones:level.events?.sources?.filter(s=>s.type==='zone').length??0,cues:level.play?.cues?.length??0}
       }} : {}),
       painting:{ref,rehearse:{study:'painting',painting:{camera:{pos:[6,-7,6],target:[0,5,0],vfov:52}}}},
       practice:{ref,rehearse:{study:'decision',decision:{route:[1,2],omit:'jump'}}},
-      retry:'Give design_game this practice with floor numbers from 1 at spawn. Only the final crossing changes. For two presses against one use omit="secondJump". Save recipe for exact replay. See game-decision.',
+      retry:'Give design_game this practice with floor numbers from 1 at spawn. Only the final crossing changes. For two presses against one use omit="secondJump". Save recipe for exact replay. Read withPress.landing for timing and marks. See game-decision.',
     } : {}),
     edit: {ref,patch:[{op:'set',path:'/intent/cube/power/moves',value:moves}],run:true,check:true,readout:'changed'},
     how:'Change a value before submitting design_game. Use set on the whole list or object, keeping earlier entries. Notes and tickets do not change play. Compare the built pilot and floor bounds, then export_game.',

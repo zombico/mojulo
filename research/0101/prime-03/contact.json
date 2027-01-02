@@ -1,0 +1,25 @@
+{
+  "source": "387a4c56970a7290",
+  "landing": {
+    "pilot": "hero",
+    "floor": 2,
+    "sample": 37,
+    "tick": 149,
+    "position": [
+      0,
+      7.1445,
+      0.0046
+    ],
+    "material": {
+      "floor": 2,
+      "status": "observed",
+      "seed": 24,
+      "history": [
+        "rain"
+      ],
+      "contact": true,
+      "marks": 1,
+      "added": 1
+    }
+  }
+}
