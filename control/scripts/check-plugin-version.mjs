@@ -10,7 +10,7 @@
  *     script (control/scripts/plugin-lock.mjs writes both). No launcher of ours installs anything;
  *   - glama.json — the same launcher, for the Glama listing;
  *   - server.json — the MCP registry entry, `version` and the npm package's `version`.
- * Each must name exactly control/package.json's version. The marketplace entry carries no version of
+ * Each must name the published version. Prime previews keep the stable distribution checked until publication. The marketplace entry carries no version of
  * its own (plugin.json is the source), and every `mojulo@<version>` or `mojulo-ui@<version>` written
  * anywhere under plugins/mojulo/ must be that version too (the dashboard package is published at
  * core's version and runs against the same database, so a stale pin opens an older dashboard).
@@ -120,6 +120,14 @@ function listFiles(root, rel) {
   return out;
 }
 
+export function distributionVersion(core, { expect, prepublish } = {}) {
+  // During Prime development the registries and the two plugin installers must
+  // still agree on the published npm build. Release and publish gates always
+  // check the actual package, including when someone tags a prerelease.
+  if (!expect && !prepublish && /^4\.0\.0-prime\.\d+$/.test(core)) return '3.3.0';
+  return core;
+}
+
 /**
  * The problems in one tree, as strings (empty when everything agrees).
  * @param {object} opts
@@ -130,7 +138,7 @@ function listFiles(root, rel) {
 export function checkManifestVersions({ root = REPO_ROOT, expect = null, prepublish = false } = {}) {
   const read = (rel) => JSON.parse(readFileSync(path.join(root, rel), 'utf8'));
   const problems = [];
-  const { version } = read('control/package.json');
+  const version = distributionVersion(read('control/package.json').version, { expect, prepublish });
   if (expect && expect !== version) problems.push(`control/package.json is ${version}, expected ${expect}`);
 
   const plugin = read(PLUGIN_MANIFEST);
@@ -233,6 +241,6 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     for (const p of problems) process.stderr.write(`check-plugin-version: ${p}\n`);
     process.exit(1);
   }
-  const { version } = JSON.parse(readFileSync(path.join(REPO_ROOT, 'control/package.json'), 'utf8'));
+  const version = distributionVersion(JSON.parse(readFileSync(path.join(REPO_ROOT, 'control/package.json'), 'utf8')).version, args);
   process.stdout.write(`check-plugin-version: the plugin's lockfile, glama.json and server.json all run mojulo@${version}\n`);
 }

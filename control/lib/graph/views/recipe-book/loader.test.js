@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { ensureBookLoaded, _resetBookLoader } from './loader';
 import { bookViewKinds, bookWorldKind, isBookRenderKind, bookWarnings, bookLoaded, bookCards, bookWardrobe } from './registry';
 import { getSketchVocabCatalog, getRenderPrimitiveCards, _resetSketchVocabForTests } from '../../sketch-vocab/loader';
-import { readBookCards, bookDirs } from './cards';
+import { readBookCards, bookDirs, controlVersion } from './cards';
 import { ensureCookbook, saveRecipeEntry } from './cookbook';
 import { getViewVocabCatalog, _resetViewVocabCache } from '../view-vocab/loader';
 import { getSolidVocabCatalog, _resetSolidVocabCache } from '../../solid-vocab/loader';
@@ -203,7 +203,7 @@ describe('cookbook (Phase 5)', () => {
     const manifest = JSON.parse(readFileSync(join(tmp, 'manifest.json'), 'utf8'));
     expect(manifest.book).toBe('cookbook');
     expect(manifest.entries).toEqual([]);
-    expect(manifest.requiresMojulo).toMatch(/^>=\d+\.\d+\.\d+$/);
+    expect(manifest.requiresMojulo).toBe(`>=${controlVersion()}`);
   });
 
   it('saveRecipeEntry writes card + recipe + manifest row and appears in the ordered dirs', () => {

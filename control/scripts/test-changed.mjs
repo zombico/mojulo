@@ -29,6 +29,13 @@ import { CONTROL, importGraph, testsReaching, isTest } from './test-graph.mjs';
 
 /** Sources read as text, and the modules (or tests) that read them: a change to one is a change to its readers. */
 export const TEXT_READERS = Object.freeze([
+  { reads: /^lib\/machine\/(.*\.html|execution\.json|snapshot\.br\.txt|model\.mjs|operations\.mjs|inspector\.js)$/, by: ['lib/machine/command.mjs'], why: 'the machine inspector includes its operating code and recording' },
+  { reads: /^lib\/mcp\/relationships\/.*\.md$/, by: ['lib/mcp/relationships/index.js'], why: 'the relation index reads the shipped cards' },
+  { reads: /^lib\/mcp\/starts\.md$/, by: ['lib/mcp/starts.js'], why: 'the orientation menu reads the shipped starts' },
+  { reads: /^lib\/(prime-world\/(lineage|manual|inherit|refresh)\.mjs|graph\/(views\/science\/mechanics-view|worlds\/motion-vocabulary|polygonizer\/station-loft)\.js)$/, by: ['lib/prime-world/evidence.mjs'], why: 'preview evidence fingerprints the active implementations' },
+  { reads: /^(lib\/world\/duel\/(primitives|stage|lamps|halls|fighters|play)\.mjs|lib\/world\/duel\/page\.html|public\/vendor\/three\/)/, by: ['lib/world/duel/export.mjs'], why: 'duel embeds the player and scene' },
+  { reads: /^lib\/world\/duel\/counter(-view\.mjs|\.css)$/, by: ['lib/world/duel/inherit.mjs'], why: 'the counter revision injects its own view' },
+  { reads: /^(lib\/world\/(journey\/((valley|play)\.mjs|page\.html)|duel\/(primitives|lamps|halls|fighters)\.mjs)|public\/vendor\/three\/)/, by: ['lib/world/journey/edition.mjs'], why: 'journey embeds the player and shared scenery' },
   { reads: /^(scripts\/webgpu-geocube\/geocube\.html|lib\/graph\/scene\/inspection\/inspection-(surface|finish)\.wgsl)$/, by: ['scripts/webgpu-geocube/page.mjs'], why: 'GeoCube embeds its viewer and inspection shaders' },
   { reads: /^lib\/graph\/jigsaw-sand\/viewer\.html$/, by: ['lib/graph/jigsaw-sand/compile.js'], why: 'the Sand compiler embeds the viewer in each standalone assembly' },
   { reads: /^lib\/graph\/face-acting\/sand\/(plates\.json|[^/]+\.txt|fitted\.html|sand-hair\.js|fitted-gpu\.js)$/, by: ['lib/graph/face-acting/sand/bake.js'], why: 'the fitted Sand compiler embeds its plate catalog, texture, viewer and shader helpers' },
@@ -75,6 +82,7 @@ export const TEXT_READERS = Object.freeze([
 /** Modules that read files beside them that are DATA (cards, tables, stores, fonts, versions), not code: their own
  * data files are covered by the folder rule. */
 export const DATA_READERS = Object.freeze([
+  'lib/prime-world/runtime.mjs', 'lib/version/prime-entry.mjs', // installed package manifests
   'app/api/sketches/[ref]/model.glb/route.js', 'lib/app-mcp-scaffold/install.js', 'lib/graph/beats/beats-vocab/loader.js',
   'lib/graph/creature-heads/index.js', 'lib/graph/face-acting/recordings.js', 'lib/graph/game/hud-cards/loader.js', 'lib/graph/game/mechanic-cards/loader.js',
   'lib/graph/game/dispatch-art.js', 'lib/graph/game/title-carve.js', 'lib/graph/game/title-words.js', 'lib/graph/playscape/ui/theme-cards/loader.js',

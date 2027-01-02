@@ -55,8 +55,8 @@ export async function primeWorldHandler(input, context={}) {
   const unknown = Object.keys(input).filter(key=>key!=='op' && !fields[op].includes(key))
   if (unknown.length) throw Error('Unexpected field for '+op+': '+JSON.stringify(unknown.slice(0,4).map(k=>k.slice(0,64))))
   if ('compact' in input && typeof input.compact!=='boolean') throw Error('compact must be a boolean for '+op)
-  // list is a readiness probe. The worker also reports missing or mismatched packages.
-  if (op!=='list' && Number(process.versions.node.split('.')[0]) < 24) throw Error('Prime World requires Node 24 or later. Reopen with the same MOJULO_HOME.')
+  // Projections only use the local recipe database. Opening a world still requires the Node 24 worker.
+  if (!Object.hasOwn(projections,op) && op!=='list' && Number(process.versions.node.split('.')[0]) < 24) throw Error('Prime World requires Node 24 or later. Reopen with the same MOJULO_HOME.')
   if (!Object.hasOwn(projections,op) && op!=='list' && op!=='faculties' && op!=='study' && (typeof ref!=='string' || !/^[a-z][a-z0-9-]{0,39}$/.test(ref)))
     throw Error('Use a lowercase save name starting with a letter, up to 40 letters, digits or hyphens.')
   if (template!==undefined && (!templateNames.includes(template)||definition!==undefined))

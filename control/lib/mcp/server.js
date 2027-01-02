@@ -67,6 +67,10 @@ import { MACHINE_INTRO, MACHINE_PATHS } from '@/lib/mcp/machine-guide';
 
 const manualPaths = MACHINE_PATHS.join(', ');
 
+// The local recipe database is usable before the save worker is available.
+const supportsSaves = Number(process.versions.node.split('.')[0]) >= 24;
+const saveHint = 'Saves need Node 24+ with the same MOJULO_HOME. Projections work here.';
+
 export const SERVER_INSTRUCTIONS = `${MACHINE_INTRO}
 
 Use the person's examples, units and level of detail. Preserve uncertainty and approval boundaries. Reserve get_register_kit({depth:"core"}) for first principles.
@@ -74,7 +78,7 @@ Use the person's examples, units and level of detail. Preserve uncertainty and a
 If unclear use forward_context({"intent":"<short English brief>"}) or choose a path. Tools · forward_context({"manual":{}}), then manual with query or tool. Map · path "pcb". Index · forward_context().
 Paths · ${manualPaths}
 
-**Continue work first.** Saved play · prime_world({op:"list",compact:true}). Check runtime.available, then inspect likely refs. Use compact:true for create, inspect and act. Write with current tick and revision. Edit the same recipe. Ask if ambiguous. Check both lists before requesting a file. Stop if done. Create only with permission.
+**Continue work first.** ${supportsSaves ? 'Saved play · prime_world({op:"list",compact:true}). Check runtime.available, then inspect likely refs. Use compact:true for create, inspect and act. Write with current tick and revision. Edit the same recipe. Ask if ambiguous. Check both lists before requesting a file.' : saveHint + ' Edit the same recipe. Ask if ambiguous.'} Stop if done. Create only with permission.
 
 **Choose the evidence.**
 - Simulation · run_experiment_sweep({model}) returns states. See path "simulation".
@@ -98,17 +102,13 @@ export const PLUGIN_PROFILE_INSTRUCTIONS = `${MACHINE_INTRO}
 The plugin's skills route requests. Live tools via forward_context({manual:{}}). No start skill? Use \`forward_context()\`.
 Paths · ${manualPaths}
 Model-driven paint · prime_world({op:"projection"}) gives the snapshot and link contract.
-Play · prime_world({op:"list"}). Check runtime, inspect and use current clocks. Use compact:true for create, inspect and act. Ask if ambiguous. Stop if done. Edit the same ref. For visuals check export_model({ref,format:"html",observe:true}) before and after. Report missing images.
+${supportsSaves ? 'Play · prime_world({op:"list"}). Check runtime, inspect and use current clocks. Use compact:true for create, inspect and act.' : saveHint} Ask if ambiguous. Stop if done. Edit the same ref. For visuals check export_model({ref,format:"html",observe:true}) before and after. Report missing images.
 Existing game book? Use get_catalyst({id:"game-studio",stage:"reference"}).
 Report gates, never claim the eyes gate passed.
 Secrets — never \`cat\` or \`Read\` a \`.env\` under \`$MOJULO_HOME\` or in generated directories.`;
 
-/** The initialize preamble for this process: SERVER_INSTRUCTIONS, or its plugin-profile form. */
 export function serverInstructions(env = process.env) {
-  const base = pluginProfileActive(env) ? PLUGIN_PROFILE_INSTRUCTIONS : SERVER_INSTRUCTIONS;
-  if (Number(process.versions.node.split('.')[0]) >= 24) return base;
-  return 'Prime World is unavailable on this Node version. Switch to Node 24 or newer with the same MOJULO_HOME before opening saves. Other Studio tools remain available.\n' +
-    base.replace(/^.*prime_world.*$/gm, '');
+  return pluginProfileActive(env) ? PLUGIN_PROFILE_INSTRUCTIONS : SERVER_INSTRUCTIONS;
 }
 
 // Appended to SERVER_INSTRUCTIONS in packs mode only. The paradigm

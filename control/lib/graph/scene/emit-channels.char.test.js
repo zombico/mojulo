@@ -1,3 +1,6 @@
+// Prime 0102: compared 93 emitted pages with 00ae0898. The 18 controllable pages embed
+// optional flight wind and time-based blast rotation. Versus and Brawl embed the shared
+// controller, which now accepts Brawl's view without arena rules. No other page changed.
 // Earth 02N · action-hero embeds the optional damp contact query in material memory. Its fixture has no retention bed.
 // Integration 2026-12-17: action-hero and kitchen-sink include both the pre-draw budget and the revised moment lighting.
 // Re-pinned 2026-12-17 (the pixel budget's verdict before the draw): the 16 fixtures played live that carry the budget
