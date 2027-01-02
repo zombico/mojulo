@@ -1,0 +1,88 @@
+import {afterEach,beforeEach,expect,it,vi} from 'vitest';
+import {mkdtemp,rm,readdir} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {modelWork} from './model-work.mjs';
+import {editionWork} from './edition-work.mjs';
+import {paintingEdition} from '../graph/visual-development/edition.js';
+import {journeyEdition} from '../world/journey/edition.mjs';
+
+let home;
+beforeEach(async()=>{
+  home=await mkdtemp(join(tmpdir(),'intention-'));
+  vi.stubEnv('MOJULO_HOME',home);
+  vi.stubEnv('MOJULO_OUTCOMES_DIR',join(home,'art'));
+});
+afterEach(async()=>{vi.unstubAllEnvs();await rm(home,{recursive:true,force:true});});
+const model=work=>modelWork({work});
+const edition=work=>editionWork({work},{},q=>q.journey?journeyEdition(q):paintingEdition(q));
+const check=from=>({from,ask:{need:'check'}});
+const start={model:{initial:{fee:3,load:5,shipped:0,revenue:0,paperCost:0},
+  next:{shipped:['+','shipped','load'],revenue:['*','shipped','fee'],paperCost:['*','shipped',2]},
+  steps:13,every:13}};
+const observe=['revenue','shipped','paperCost'];
+const keep=['shipped','paperCost'];
+
+it('proposes only, carries the same measurements on acceptance and never rebases a watch silently',async()=>{
+  const a=await model({start,observe});
+  const paths=await readdir(home,{recursive:true});
+  const p=await model({from:a.from,seek:{target:'revenue',eq:240,keep}});
+  expect(p.proposal.work).toEqual({from:a.from,set:{fee:4},watch:{keep}});
+  expect(await readdir(home,{recursive:true})).toEqual(paths);
+  const b=await model(p.proposal.work);
+  const q=await model({from:b.from,seek:{target:'revenue',eq:300}});
+  expect(q.keep).toEqual(keep);
+  expect(q.proposal.work.watch).toBeUndefined();
+  expect(q.savedWatch.base).toBe(a.from);
+  const c=await model(q.proposal.work);
+  expect(await model(check(c.from))).toMatchObject({base:a.from,edits:2,verdict:'unchanged',inherit:keep});
+  expect((await model({from:c.from,seek:{}})).values.revenue).toBe(300);
+  await expect(model({from:c.from,seek:{target:'shipped',eq:130}})).rejects.toThrow(/watched/);
+  const alternate=await model({from:c.from,seek:{target:'shipped',eq:130,keep:[]}});
+  expect(alternate.proposal.work.watch).toBeUndefined();
+  const d=await model(alternate.proposal.work);
+  expect((await model(check(d.from))).changed.shipped.edit).toBe(3);
+});
+
+const layer=(id,x,color)=>({id,marks:[{tool:'fill',color,points:[[x,18],[x+22,18],[x+22,40],[x,40]]}]});
+const painting={w:160,h:96,finish:0,layers:[layer('beacon',40,'#ffaa00'),layer('tower',40,'#273c54'),layer('boat',116,'#038889')]};
+const paint=()=>edition({start:{rehearse:{study:'painting',painting}}});
+const move=x=>({layer:'beacon',by:[x,0]});
+
+it('measures composited layer counts on the actual revision, including a later undo',async()=>{
+  const {from}=await paint();
+  const keep=['visible.tower','visible.boat'];
+  const proposal=await edition({from,seek:{target:'visible.beacon',atLeast:400,keep}});
+  const b=await edition(proposal.proposal.work);
+  expect(b.values).toEqual({'visible.beacon':484,'visible.tower':484,'visible.boat':484});
+  const c=await edition({from:b.from,move:move(-b.evidence.by[0])});
+  expect(c.values['visible.beacon']).toBe(0);
+  expect(await edition(check(c.from))).toMatchObject({edits:2,base:from,verdict:'unchanged',
+    sameThisRun:keep,values:{'visible.tower':484,'visible.boat':484}});
+  expect((await edition({from:c.from,ask:{need:'check',base:from,keep:['visible.beacon']}})).changed)
+    .toEqual({'visible.beacon':{edit:1,before:0,after:484}});
+});
+
+it('can keep a count while replacing the pixels in a protected region',async()=>{
+  const {from}=await paint();
+  const b=await edition({from,move:move(22)});
+  const c=await edition({from:b.from,move:move(8),watch:{keep:['visible.beacon','box'],box:[63,20,3,3]}});
+  expect(await edition(check(c.from))).toMatchObject({verdict:'changed',sameThisRun:['visible.beacon'],
+    changed:{box:{edit:1,pixel:[63,20]}},values:{'visible.beacon':484}});
+  await expect(edition({from,move:move(10),watch:{keep:['visible.missing']}})).rejects.toThrow(/visible/);
+});
+
+it('preserves journey measurement types and distinguishes a direction from the whole position',async()=>{
+  const {from}=await edition({start:{journey:{world:{side:'left'}}}});
+  const seek={target:'discovered',eq:true,keep:['hp','cleared']};
+  const trial=await edition({from,seek});
+  const b=await edition(trial.proposal.work);
+  const c=await edition({from:b.from,season:'winter'});
+  expect(await edition(check(c.from))).toMatchObject({base:from,edits:2,verdict:'unchanged',
+    values:{hp:b.state.hp,cleared:0}});
+  const d=await edition({from,play:['W20'],watch:{keep:['right','forward','discovered','state.position']}});
+  const answer=await edition(check(d.from));
+  expect(answer.changed.forward).toMatchObject({before:0,after:1});
+  expect(answer.changed['state.position'].edit).toBe(1);
+  expect(answer.sameThisRun).toEqual(['right','discovered']);
+},90000);

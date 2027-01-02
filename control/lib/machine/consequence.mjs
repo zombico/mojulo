@@ -1,5 +1,6 @@
 // Reverse questions are reads on one immutable receipt. Only owner operations
 // can supply candidates. No arbitrary predicates, paths or dispatch callbacks.
+import {spanLimit} from './protection.mjs';
 import {only,record,planDifference} from './difference.mjs';
 
 const predicates={eq:(a,b)=>a===b,atLeast:(a,b)=>a>=b,atMost:(a,b)=>a<=b};
@@ -13,7 +14,13 @@ export async function seekWork(source,w,ops,owner){
   const {values,scope,propose,evaluate,controls,inputs}=owner;
   const common={from:source.from,saved:false,scope};
   if(!Object.keys(q).length)return {...common,values,controls,limit:maximum,use:seekHelp};
-  const {target,keep=[],limit=maximum}=q;
+  // Reuse only facts this owner can measure during a trial. Check the full
+  // saved watch separately, including any rectangle, on the real revision.
+  const prior=source.watch;
+  const inherited=prior?.keep.filter(k=>Object.hasOwn(values,k))??[];
+  const {target,keep=inherited,limit=maximum}=q;
+  if(!Object.hasOwn(q,'keep')&&inherited.includes(target))
+    throw Error('The target is watched. Give an explicit keep list for this trial. The saved watch remains in force.');
   const tests=Object.keys(predicates).filter(k=>Object.hasOwn(q,k));
   const [test]=tests;
   const using=q.using;
@@ -57,12 +64,18 @@ export async function seekWork(source,w,ops,owner){
       result.lastConflict=conflicts;
       continue;
     }
+    // Only an accepted proposal starts a watch. Never rebase an existing
+    // one during a search, even if a different trial selection is supplied.
+    const attach=!prior&&keep.length>0;
+    const follow=prior?.edits>=spanLimit?' Watch exceeds eight edits on the next revision. Check shorter spans.':
+      (attach||prior)?' On the new revision ask:{need:"check"} verifies the saved watch.':'';
     return {...result,status:'found',after,evidence:observed.evidence,
-      proposal:{work:{from:source.from,...change}},
+      proposal:{work:{from:source.from,...change,...(attach?{watch:{keep:[...keep]}}:{})}},
+      ...(prior?{savedWatch:prior}:{}),
       // Review only the revision that the owner will actually create. Restrict
       // model evidence to the target and protected outputs for this request.
       review:{work:{from:'NEW_REFERENCE',ask:{need:'review',...(inputs?{outputs:[target,...keep]}:{})}}},
-      next:'Review before applying through the same tool. Check the new receipt separately. Substitute its from in review. Recheck the target via seek:{} on that revision.'};
+      next:'Review before applying. Use the actual new reference for review and seek:{} to confirm the target.'+follow};
   }
   return {...result,status:'no match found',next:'Only the tried changes were checked. Inspect read:"guide" or preview a different edit.'};
 }

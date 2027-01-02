@@ -9,4 +9,4 @@
   "check":["effects","checkedSteps"]
 }
 ---
-For a retained model, inspect adjustable inputs. Compare the measured first difference with the earliest possible effect. Sparse samples can miss a change. Recheck up to 8 edits via work:{from,ask:{need:"impact",base:REF}}. For observed changes, need:"review" picks by cost.
+Inspect inputs. Use seek:{target:OUTPUT,eq:N,keep:[OTHER]} to try one change. Review before applying. A watch carries protected outputs. Use ask:{need:"check"} to verify. Compare measured first change with earliest possible effect. Sparse samples can miss it. Use impact with base for up to 8 edits. For observed changes, need:"review" picks by cost.

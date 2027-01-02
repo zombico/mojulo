@@ -1,28 +1,32 @@
-import {editionOutcomes,comparePaint} from './edition-outcomes.mjs';
+import {editionOutcomes,comparePaint,visible} from './edition-outcomes.mjs';
 import {seekWork,seekHelp} from './consequence.mjs';
 import { isDeepStrictEqual as equal } from 'node:util';
+import { planRevision, watchNotice } from './watch.mjs';
 import { workGuide } from './work-guidance.mjs';
 import { askHelp } from './answer.mjs';
 import { explainWork } from './answer-context.mjs';
 import { currentSpaceId } from '../roles/scope.js';
 import { existingEdition, retainWork, reopenWork, workPage } from './work-store.mjs';
 
-import { only, record as object, planDifference, requestedChange } from './difference.mjs';
+import { only, record as object, requestedChange } from './difference.mjs';
 
 const usage='Use work alone. Start with {start:recipe} or {adopt:editionId}, inspect with {from}, or add one of move, season, play, read.';
 const recovery='Use work:{from,read:"changes"} for allowed edits or work:{from,preview:{...one edit}} to check without saving. For complete JSON call design_game with work:{from,read:"full"} or read:"recipe". Follow next until null. '+askHelp;
 
 const brief='Use work:{from,read:"changes"} for edits, preview:{...one edit} to check, read:"guide" for review budgets. For read:"recipe" or "full" follow next until null. On revisions ask:{need:"why",bytes:1600} explains the change.';
 
-function receipt({from,result:r,evidence}){
-  const common={ok:true,from,path:r.path,url:r.url,recipeFile:r.files['recipe.json'],evidence};
+function receipt({from,result:r,evidence,watch}){
+  const common={ok:true,from,...watchNotice(watch),path:r.path,url:r.url,recipeFile:r.files['recipe.json'],evidence};
   if(r.recipe.journey){
     const {world,season}=r.recipe.journey;
     return {...common,season,state:r.state,identity:r.identity,
       next:'design_game with work:{from,season:"winter"} or work:{from,play:["W20",".5"]}. W advances 20 ticks per metre. Dot waits during combat. Guard spacing '+world.spacing+' m. Compare identical runs from each pre-hit reference. See sword-journey for all controls.',
       recover:brief};
   }
-  return {...common,size:[r.report.w,r.report.h],layers:r.report.parts.map(p=>p.id),
+  const counts=visible(r.report);
+  const selected=watch?.keep.filter(k=>Object.hasOwn(counts,k))??[];
+  const names=selected.length?[...new Set(['visible.'+evidence.layer,...selected])]:[];
+  return {...common,...(names.length?{values:Object.fromEntries(names.map(k=>[k,counts[k]]))}:{}),size:[r.report.w,r.report.h],layers:r.report.parts.map(p=>p.id),
     next:r.recipe.rehearse.painting.finish?
       'This finish prevents local moves. Keep the original and start a separate flat edition. See word-painter for all brushes.':
       'design_game with work:{from,move:{layer:"ID",by:[dx,dy]}} in pixels, positive right and down. Keep this reference to branch again. See word-painter for all brushes.',
@@ -83,7 +87,7 @@ async function moveLayer(source,move,execute,plan){
   return retainWork(result,async image=>({
     parent:source.from,layer:move.layer,by:move.by,before:a.at,after:b.at,visible:b.visible,
     otherRecipeFieldsUnchanged:true,...await comparePaint(source.image,image,a,b)
-  }));
+  }),plan.watch);
 }
 
 async function continueJourney(source,work,execute,plan){
@@ -119,7 +123,7 @@ async function continueJourney(source,work,execute,plan){
       throw Error('Step trace disagrees with the exported recording.');
     Object.assign(evidence,{firstLoss,losses});
   }
-  return retainWork(result,()=>evidence);
+  return retainWork(result,()=>evidence,plan.watch);
 }
 
 function representations({result,evidence},q){
@@ -184,7 +188,7 @@ export async function editionWork(input,context,execute){
   if(reply)return reply;
   if(!ops.move&&change?.move&&source.result.recipe.rehearse)
     throw Error('Local movement requires finish 0. Keep the original and start a separate flat edition.');
-  const plan=planDifference(source.result.recipe,ops,change);
+  const plan=planRevision(source,ops,change);
   if(preview)return {ok:true,from:w.from,preview:plan.preview};
   return receipt(plan.preview.operation==='move'?
     await moveLayer(source,change.move,execute,plan):await continueJourney(source,change,execute,plan));

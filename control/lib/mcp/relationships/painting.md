@@ -9,4 +9,4 @@
   "check":["changedPixels","outsideCrops"]
 }
 ---
-Inspect a retained flat painting for layer IDs. A displacement is relative, in pixels. Verify both affected regions. Recheck up to 8 edits via work:{from,ask:{need:"impact",base:REF}}. Optional ask.box [x,y,w,h]. For observed changes, need:"review" picks by cost.
+Inspect flat layer IDs. Move by pixels. Use seek:{} for counts. Try seek:{target:"visible.ID",atLeast:N,keep:["visible.OTHER"]}. Apply only after review. A watch carries counts. Use ask:{need:"check"} or check exact pixels with box:[x,y,w,h]. Verify both crops. For up to 8 edits use impact with base. For observed changes, need:"review" picks by cost.

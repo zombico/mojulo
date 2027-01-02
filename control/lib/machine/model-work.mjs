@@ -1,11 +1,12 @@
 import {seekWork,seekHelp} from './consequence.mjs';
+import { planRevision, watchNotice } from './watch.mjs';
 import { workGuide } from './work-guidance.mjs';
 import { askHelp } from './answer.mjs';
 import { explainWork } from './answer-context.mjs';
 import { currentSpaceId } from '../roles/scope.js';
 import { conceptInfluence, conceptRules, simulateConcept, compareConcepts } from '../world/concept.js';
 import { reopenWork, retainWork, workPage } from './work-store.mjs';
-import { record, only, planDifference, requestedChange } from './difference.mjs';
+import { record, only, requestedChange } from './difference.mjs';
 
 const owner='run_experiment_sweep';
 const pick=(keys,data)=>Object.fromEntries(keys.map(k=>[k,data[k]??null]));
@@ -31,10 +32,10 @@ function operations({recipe:{model},observe}){
 
 const instructions={next:'Via maps output to prior-step input on one possible shortest path. Use run_experiment_sweep with work:{from,set:{NAME:VALUE}} for one listed constant. Use work:{from,preview:{set:{NAME:VALUE}}} for possible effects. Use work:{from,read:"changes"}, "recipe" or "full" for detail. For recipe or full reads follow next until null. Work {from} reopens the comparison. '+askHelp+' Limit ask.outputs to the names in question. Use why directly for rules plus measurements. For recovery instructions give the call. Fetch full without outputs when the trace or verification is requested.'};
 
-function summary({from,result,evidence}){
+function summary({from,result,evidence,watch}){
   const {observe,measured}=result;
   const allowed=operations(result).set?.accepts.oneOf;
-  return {ok:true,from,steps:measured.steps,every:measured.every,
+  return {ok:true,from,...watchNotice(watch),steps:measured.steps,every:measured.every,
     ...(evidence?{evidence}:{final:pick(observe,measured.trace.at(-1).state)}),
     adjustable:allowed??{},
     next:'Use run_experiment_sweep work:{from,set:{NAME:VALUE}} for one listed constant. Preview with preview:{set:{NAME:VALUE}}. Use read:"changes" or "guide" for limits and review budgets. For read:"recipe" or "full" follow next until null. On revisions use why directly for rules and measurements via ask:{need:"why",outputs:[OUTPUT],bytes:1600}. For pages set ask.offset to nextOffset until null.'};
@@ -94,14 +95,14 @@ export async function modelWork(input,context={}){
   if(w.read==='guide'&&only(w,['from','read']))return workGuide(source,ops,{...instructions,seek:seekHelp});
   const {reply,preview,change}=requestedChange(w,ops);
   if(reply)return reply;
-  const plan=planDifference(recipe,ops,change);
+  const plan=planRevision(source,ops,change);
   if(preview)return {ok:true,from:w.from,preview:plan.preview};
   const name=Object.keys(change.set)[0];
   const {delay,via}=conceptInfluence(recipe.model,observe)[name];
   const {result,effects,checkedSteps}=compareConcepts(recipe.model,plan.request.model,observe,delay,measured);
   plan.verify(plan.request);
   return summary(await retainWork({owner,recipe:plan.request,observe,measured:result},
-    ()=>({parent:w.from,changed:change.set,checkedSteps,via,effects})));
+    ()=>({parent:w.from,changed:change.set,checkedSteps,via,effects}),plan.watch));
 }
 
 // Restrict the trial space to constants with a structural path within

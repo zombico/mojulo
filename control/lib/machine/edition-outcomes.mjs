@@ -1,6 +1,6 @@
 import {isDeepStrictEqual as equal} from 'node:util';
 
-const visible=report=>Object.fromEntries(report.parts.map(part=>['visible.'+part.id,part.visible]));
+export const visible=report=>Object.fromEntries(report.parts.map(part=>['visible.'+part.id,part.visible]));
 function paintingOutcomes(source,ops){
   const {report}=source.result;
   const values=visible(report);
@@ -35,7 +35,7 @@ function paintingOutcomes(source,ops){
   };
 }
 
-function readState(s){
+export function readState(s){
   return {mode:s.mode,hp:s.hp,discovered:s.discovery!==null,cleared:s.cleared.length,
     forward:s.position[0],right:s.position[1]};
 }
