@@ -116,7 +116,7 @@ export function serverInstructions(env = process.env) {
 // through their pack); this teaches the one new mechanic.
 export const PACKS_INSTRUCTIONS_ADDENDUM = `
 
-For work_ references first use forward_context({"dependencies":{"intent":"<saved kind and goal>"}}). Check the owner and use work:{from:REF}. Saved work_ paintings and journeys use design_game. Simulations use run_experiment_sweep.
+For work_ references inspect with only {"work":{"from":"REF"}}. Simulations use pack_plan/run_experiment_sweep. Paintings and journeys use pack_game/design_game. If unsure use forward_context({"dependencies":{"intent":"<saved kind and goal>"}}).
 
 **Tool packs are ON.** Use listed tools directly. For a packed member, open its pack with no arguments, read pack_x({manual:"name"}) as needed, then call pack_x({tool:"name",args:{…}}). Example · pack_game({tool:"prime_world",args:{op:"list",compact:true}}).`;
 

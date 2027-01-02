@@ -1,9 +1,9 @@
 import {editionOutcomes,comparePaint,visible,readState} from './edition-outcomes.mjs';
 import {seekWork,seekHelp} from './consequence.mjs';
 import { isDeepStrictEqual as equal } from 'node:util';
-import { planRevision, watchNotice, savedSelection, continuedReceipt } from './watch.mjs';
+import { checkRevision, planRevision, watchNotice, inspectSelection, continuedReceipt } from './watch.mjs';
 import { workGuide } from './work-guidance.mjs';
-import { askHelp } from './answer.mjs';
+import { askHelp, size } from './answer.mjs';
 import { explainWork } from './answer-context.mjs';
 import { currentSpaceId } from '../roles/scope.js';
 import { existingEdition, retainWork, reopenWork, workPage } from './work-store.mjs';
@@ -24,9 +24,11 @@ function receipt({from,result:r,evidence,watch}){
       recover:brief};
   }
   const counts=visible(r.report);
+  const bounds=watch?.spent&&Object.fromEntries(r.report.parts.map(({id,at,mw,mh})=>[id,[...at,mw,mh]]));
   const selected=watch?.keep.filter(k=>Object.hasOwn(counts,k))??[];
   const names=selected.length?[...new Set(['visible.'+evidence.layer,...selected])]:[];
   return {...common,...(names.length?{values:Object.fromEntries(names.map(k=>[k,counts[k]]))}:{}),size:[r.report.w,r.report.h],layers:r.report.parts.map(p=>p.id),
+    ...(bounds&&size(bounds)<=1024?{layerBoundsXYWH:bounds}:{}),
     next:r.recipe.rehearse.painting.finish?
       'This finish prevents local moves. Keep the original and start a separate flat edition. See word-painter for all brushes.':
       'design_game with work:{from,move:{layer:"ID",by:[dx,dy]}} in pixels, positive right and down. Keep this reference to branch again. See word-painter for all brushes.',
@@ -180,7 +182,7 @@ export async function editionWork(input,context,execute){
   if(!Object.hasOwn(w,'from'))throw Error(usage);
   const source=await reopenWork(w.from);
   if(Object.hasOwn(w,'ask'))return explainWork(source,w,representations);
-  if(only(w,['from']))return {...receipt(source),...savedSelection(source)};
+  if(only(w,['from']))return {...receipt(source),...inspectSelection(source)};
   if(only(w,['from','read','offset'])&&['recipe','full'].includes(w.read))
     return workPage(source,w.read,w.offset);
   const ops=await editionOperations(source);
@@ -196,7 +198,9 @@ export async function editionWork(input,context,execute){
     // output again before retaining the edit and its consent history.
     const owner=editionOutcomes(source,ops);
     const trial=await owner.evaluate(plan,change);
-    plan.watch=plan.checkConsent(owner.values,trial.values);
+    const review=checkRevision(plan,source,preview,owner.values,trial.values,undefined,
+      {...trial.evidence,values:trial.values});
+    if(review)return review;
     plan.verifyCounts=result=>{
       const values=result.recipe.journey?readState(result.state):visible(result.report);
       if(!equal(values,trial.values))throw Error('Saved measurements differ from the approved trial.');
@@ -205,5 +209,5 @@ export async function editionWork(input,context,execute){
   if(preview)return {ok:true,from:w.from,preview:plan.preview};
   const saved=plan.preview.operation==='move'?
     await moveLayer(source,change.move,execute,plan):await continueJourney(source,change,execute,plan);
-  return continuedReceipt(source,saved,receipt(saved));
+  return continuedReceipt(source,saved,receipt(saved),plan.thisEdit);
 }

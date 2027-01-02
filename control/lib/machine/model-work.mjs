@@ -1,7 +1,7 @@
 import {seekWork,seekHelp} from './consequence.mjs';
-import { planRevision, watchNotice, savedSelection, continuedReceipt } from './watch.mjs';
+import { checkRevision, planRevision, watchNotice, inspectSelection, continuedReceipt } from './watch.mjs';
 import { workGuide } from './work-guidance.mjs';
-import { askHelp } from './answer.mjs';
+import { askHelp, size } from './answer.mjs';
 import { explainWork } from './answer-context.mjs';
 import { currentSpaceId } from '../roles/scope.js';
 import { conceptInfluence, conceptRules, simulateConcept, compareConcepts } from '../world/concept.js';
@@ -10,8 +10,7 @@ import { record, only, requestedChange } from './difference.mjs';
 
 const owner='run_experiment_sweep';
 const pick=(keys,data)=>Object.fromEntries(keys.map(k=>[k,data[k]??null]));
-function operations({recipe:{model},observe}){
-  const inputs=conceptInfluence(model,observe);
+function operations({recipe:{model},observe},inputs=conceptInfluence(model,observe)){
   const names=Object.keys(inputs);
   if(!names.length)return {};
   return {set:{
@@ -34,10 +33,14 @@ const instructions={next:'Via maps output to prior-step input on one possible sh
 
 function summary({from,result,evidence,watch}){
   const {observe,measured}=result;
-  const allowed=operations(result).set?.accepts.oneOf;
+  const inputs=conceptInfluence(result.recipe.model,observe);
+  const allowed=operations(result,inputs).set?.accepts.oneOf;
+  const exposure=watch?.spent&&Object.fromEntries(Object.entries(inputs).map(([key,{delay}])=>
+    [key,watch.keep.filter(k=>Object.hasOwn(delay,k))]));
   return {ok:true,from,...watchNotice(watch),steps:measured.steps,every:measured.every,
     ...(evidence?{evidence}:{final:pick(observe,measured.trace.at(-1).state)}),
     adjustable:allowed??{},
+    ...(exposure&&size(exposure)<=1024?{couldAffectProtected:exposure}:{}),
     next:'Use run_experiment_sweep work:{from,set:{NAME:VALUE}} for one listed constant. Preview with preview:{set:{NAME:VALUE}}. Use read:"changes" or "guide" for limits and review budgets. For read:"recipe" or "full" follow next until null. On revisions use why directly for rules and measurements via ask:{need:"why",outputs:[OUTPUT],bytes:1600}. For pages set ask.offset to nextOffset until null.'};
 }
 
@@ -86,7 +89,7 @@ export async function modelWork(input,context={}){
   }
   const source=await reopenWork(w.from,owner);
   if(Object.hasOwn(w,'ask'))return explainWork(source,w,representations);
-  if(only(w,['from']))return {...summary(source),...savedSelection(source)};
+  if(only(w,['from']))return {...summary(source),...inspectSelection(source)};
   if(only(w,['from','read','offset'])&&['recipe','full'].includes(w.read))
     return workPage(source,w.read,w.offset);
   const {recipe,observe,measured}=source.result;
@@ -103,12 +106,13 @@ export async function modelWork(input,context={}){
   plan.verify(plan.request);
   if(plan.checkConsent){
     const first=Object.fromEntries(observe.filter(k=>effects[k].first).map(k=>[k,effects[k].first.step]));
-    plan.watch=plan.checkConsent(pick(observe,measured.trace.at(-1).state),pick(observe,result.trace.at(-1).state),first);
-    if(preview)return {ok:true,from:w.from,saved:false,preview:plan.preview};
+    const review=checkRevision(plan,source,preview,pick(observe,measured.trace.at(-1).state),
+      pick(observe,result.trace.at(-1).state),first,{checkedSteps,via,effects});
+    if(review)return review;
   }
   const saved=await retainWork({owner,recipe:plan.request,observe,measured:result},
     ()=>({parent:w.from,changed:change.set,checkedSteps,via,effects}),plan.watch);
-  return continuedReceipt(source,saved,summary(saved));
+  return continuedReceipt(source,saved,summary(saved),plan.thisEdit);
 }
 
 // Restrict the trial space to constants with a structural path within
