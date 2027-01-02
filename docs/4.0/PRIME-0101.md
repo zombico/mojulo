@@ -22,6 +22,7 @@ Use `4.0-prime-0101` for integration. Keep the recorded [0101 experiments](0101.
 | Fixed reference | [Prime 05 · 83209999](https://github.com/zombico/mojulo/commit/832099990cc6b72e46e59f440b2d3f8cf18fecf8) | Recover the recorded Signal Run checkpoint and its two editable paintings before integrating Flight. |
 | Integrated | [Prime 06 · The Inheritance of Faculties](../../research/0101/prime-06/README.md) | Audit any visible handler. [Installed manual](../../research/0101/prime-06/MANUAL.md) · [Eight questions](../../research/0101/prime-06/INVENTORY.md). Flight includes gates, landing, formation and pursuit. Direct Artesia lair entry carries the story guard. |
 | Integrated | [Prime 07 · The Inheritance of a Journey](../../research/0101/prime-07/README.md) | Use a portable sword adventure recipe and replay a newer player recording across seasons. Continue a measured encounter and keep an editable plan painting. |
+| Experimental | [Prime 08 · The Economics of Explanation](../../research/0101/prime-08/README.md) | Ask which dependencies matter for one change. Follow a narrower question or open the complete card. Prior measurements require an explicit host handoff. |
 | Open studies | Broader terrain, kingdom design and saved gameplay | Measure transfers into a persistent world separately. Flight trials return measurements without saving a level. |
 
 The first parent follows Prime. The other parents retain the published game and inquiry histories. The [×22B transfer](../../research/0101/22b/README.md) originally used local commits. The corresponding public Fighter 02 and B02 revisions in the transfer tally have matching source trees.
@@ -32,6 +33,7 @@ The first parent follows Prime. The other parents retain the published game and 
 | --- | --- | --- |
 | Find a faculty | `forward_context({"manual":{}})` then `forward_context({"manual":{"query":"rain soil"}})` | Follow a field to its guide. Check the result separately. |
 | Inspect the limits of a faculty | `forward_context({"manual":{"tool":"design_game","audit":true}})` | A mode note identifies a check. Run the operation and inspect the result. A missing declaration leaves the answer open. |
+| Explain a change | `forward_context({"dependencies":{}})` then `forward_context({"dependencies":{"topic":"journey.season"}})` | Keep the recording and world together. Use `more` for controls or `full` for the complete card. |
 | Rehearse a flight | `get_game_vocab({"id":"flight-handling"})` then `run_experiment_sweep` with the card’s `play` | Compare individual steering with exact replay on a second vehicle. Keep the full request and the measurements. |
 | Understand or edit a built island course | `design_game` with the book ref and `readout:"changed"`. Follow `workingEdits.map` or `workingEdits.practice`. | Read the live level and replay the same controls with one press omitted. Export with the game ref. |
 | Draw the decision | `forward_context({"path":"scene"})`, then `get_sketch_vocab({"id":"word-painter"})` and `design_game` with `rehearse.study="painting"` | Keep the level revision, time, viewpoint, actor and landing. Verify placement and legibility separately. |

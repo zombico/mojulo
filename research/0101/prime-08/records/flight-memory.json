@@ -1,0 +1,27 @@
+{
+  "prior": "Provided lesson exactly as supplied.",
+  "basis": "Measured previously on this installation with the exact request.",
+  "results": [
+    {
+      "craft": "trainer",
+      "end": "finish",
+      "reached": 3,
+      "of": 3,
+      "seconds": 57.967
+    },
+    {
+      "craft": "transport",
+      "end": "timeout",
+      "reached": 0,
+      "of": 3,
+      "seconds": 90
+    },
+    {
+      "craft": "transport",
+      "end": "finish",
+      "reached": 3,
+      "of": 3,
+      "seconds": 56.167
+    }
+  ]
+}

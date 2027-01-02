@@ -643,7 +643,7 @@ describe('creative toolsets (Ring 10 re-cut by FORM) — the partition + reader'
     // the shoot plan (1014) folded into forge_motion's `shoot` (1015): create_shoot_plan / update_shoot_plan are retired names
     'create_beats', 'get_beats_vocab', 'get_beats', 'update_beats', 'annotate_beats', 'diff_beats', 'export_beats',
     'create_voice', 'get_voice', 'bind_voice_sample', 'get_voice_vocab',
-    'design_game', 'tune_ground', 'pick_palette', 'create_game', 'get_game_vocab', 'get_play_vocab', 'create_pixelizer_game', 'create_sprite_sheet', 'bake_sprite_sheet', 'pixelizer_asset_painter', 'export_game',
+    'design_game', 'tune_ground', 'pick_palette', 'create_game', 'get_game_vocab', 'get_play_vocab', 'create_pixelizer_game', 'create_sprite_sheet', 'bake_sprite_sheet', 'pixelizer_asset_painter', 'publish_game_book', 'export_game',
     // game projects retired in 3.1.0 (RETIRED_PACKS): a game's home is its gameworld
   ];
 

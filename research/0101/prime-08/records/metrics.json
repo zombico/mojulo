@@ -1,0 +1,321 @@
+{
+  "earlierCharacters": {
+    "61": 12681,
+    "62": 17127,
+    "63": 11351,
+    "64": 14167,
+    "71": 22761,
+    "72": 17204,
+    "73": 6483
+  },
+  "fixed": {
+    "flightA": {
+      "calls": 3,
+      "opening": {
+        "bytes": 8723,
+        "tokens": 2118
+      },
+      "requests": {
+        "bytes": 759,
+        "tokens": 268
+      },
+      "replies": {
+        "bytes": 10760,
+        "tokens": 2838
+      }
+    },
+    "flightB": {
+      "calls": 4,
+      "opening": {
+        "bytes": 1817,
+        "tokens": 448
+      },
+      "requests": {
+        "bytes": 812,
+        "tokens": 276
+      },
+      "replies": {
+        "bytes": 5017,
+        "tokens": 1461
+      }
+    },
+    "flightC": {
+      "calls": 3,
+      "opening": {
+        "bytes": 2190,
+        "tokens": 543
+      },
+      "requests": {
+        "bytes": 462,
+        "tokens": 152
+      },
+      "replies": {
+        "bytes": 4365,
+        "tokens": 1196
+      }
+    },
+    "journeyA": {
+      "calls": 5,
+      "opening": {
+        "bytes": 3314,
+        "tokens": 879
+      },
+      "requests": {
+        "bytes": 1963,
+        "tokens": 620
+      },
+      "replies": {
+        "bytes": 14316,
+        "tokens": 4528
+      }
+    },
+    "journeyB": {
+      "calls": 5,
+      "opening": {
+        "bytes": 1065,
+        "tokens": 225
+      },
+      "requests": {
+        "bytes": 1957,
+        "tokens": 613
+      },
+      "replies": {
+        "bytes": 12067,
+        "tokens": 3874
+      }
+    },
+    "journeyC": {
+      "calls": 4,
+      "opening": {
+        "bytes": 1750,
+        "tokens": 421
+      },
+      "requests": {
+        "bytes": 1474,
+        "tokens": 460
+      },
+      "replies": {
+        "bytes": 8994,
+        "tokens": 2830
+      }
+    }
+  },
+  "visits": {
+    "81": {
+      "calls": 3,
+      "opening": {
+        "bytes": 8723,
+        "tokens": 2118
+      },
+      "requests": {
+        "bytes": 848,
+        "tokens": 289
+      },
+      "replies": {
+        "bytes": 10760,
+        "tokens": 2838
+      },
+      "intro": {
+        "bytes": 6780,
+        "tokens": 1645
+      },
+      "later": {
+        "bytes": 207,
+        "tokens": 42
+      },
+      "combined": {
+        "bytes": 18595,
+        "tokens": 4814
+      }
+    },
+    "82": {
+      "calls": 4,
+      "opening": {
+        "bytes": 1817,
+        "tokens": 448
+      },
+      "requests": {
+        "bytes": 1249,
+        "tokens": 418
+      },
+      "replies": {
+        "bytes": 14119,
+        "tokens": 3831
+      },
+      "intro": {
+        "bytes": 6780,
+        "tokens": 1645
+      },
+      "later": {
+        "bytes": 207,
+        "tokens": 42
+      },
+      "combined": {
+        "bytes": 22355,
+        "tokens": 5936
+      }
+    },
+    "83": {
+      "calls": 3,
+      "opening": {
+        "bytes": 2190,
+        "tokens": 543
+      },
+      "requests": {
+        "bytes": 549,
+        "tokens": 180
+      },
+      "replies": {
+        "bytes": 11925,
+        "tokens": 3021
+      },
+      "intro": {
+        "bytes": 6780,
+        "tokens": 1645
+      },
+      "later": {
+        "bytes": 207,
+        "tokens": 42
+      },
+      "combined": {
+        "bytes": 19461,
+        "tokens": 4888
+      }
+    },
+    "84": {
+      "calls": 6,
+      "opening": {
+        "bytes": 3314,
+        "tokens": 879
+      },
+      "requests": {
+        "bytes": 2870,
+        "tokens": 819
+      },
+      "replies": {
+        "bytes": 17619,
+        "tokens": 5643
+      },
+      "intro": {
+        "bytes": 5011,
+        "tokens": 1161
+      },
+      "later": {
+        "bytes": 199,
+        "tokens": 40
+      },
+      "combined": {
+        "bytes": 25699,
+        "tokens": 7663
+      }
+    },
+    "85": {
+      "calls": 6,
+      "opening": {
+        "bytes": 1065,
+        "tokens": 225
+      },
+      "requests": {
+        "bytes": 2426,
+        "tokens": 683
+      },
+      "replies": {
+        "bytes": 12120,
+        "tokens": 3872
+      },
+      "intro": {
+        "bytes": 5011,
+        "tokens": 1161
+      },
+      "later": {
+        "bytes": 199,
+        "tokens": 40
+      },
+      "combined": {
+        "bytes": 19756,
+        "tokens": 5756
+      }
+    },
+    "86": {
+      "calls": 5,
+      "opening": {
+        "bytes": 1750,
+        "tokens": 421
+      },
+      "requests": {
+        "bytes": 1832,
+        "tokens": 517
+      },
+      "replies": {
+        "bytes": 12266,
+        "tokens": 3709
+      },
+      "intro": {
+        "bytes": 5011,
+        "tokens": 1161
+      },
+      "later": {
+        "bytes": 199,
+        "tokens": 40
+      },
+      "combined": {
+        "bytes": 19308,
+        "tokens": 5427
+      }
+    },
+    "87": {
+      "calls": 4,
+      "opening": {
+        "bytes": 2064,
+        "tokens": 502
+      },
+      "requests": {
+        "bytes": 1269,
+        "tokens": 419
+      },
+      "replies": {
+        "bytes": 6874,
+        "tokens": 2086
+      },
+      "intro": {
+        "bytes": 6780,
+        "tokens": 1645
+      },
+      "later": {
+        "bytes": 207,
+        "tokens": 42
+      },
+      "combined": {
+        "bytes": 15130,
+        "tokens": 4192
+      }
+    },
+    "88": {
+      "calls": 3,
+      "opening": {
+        "bytes": 2437,
+        "tokens": 597
+      },
+      "requests": {
+        "bytes": 571,
+        "tokens": 181
+      },
+      "replies": {
+        "bytes": 4612,
+        "tokens": 1250
+      },
+      "intro": {
+        "bytes": 6780,
+        "tokens": 1645
+      },
+      "later": {
+        "bytes": 207,
+        "tokens": 42
+      },
+      "combined": {
+        "bytes": 12170,
+        "tokens": 3118
+      }
+    }
+  }
+}

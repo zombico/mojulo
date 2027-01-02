@@ -892,6 +892,12 @@ function resolveRegisterPrefs(input) {
 }
 
 export async function forwardContextHandler(input, _ctx) {
+  if (input?.dependencies !== undefined) {
+    if (Object.keys(input).length !== 1) throw Error('Use dependencies alone.');
+    const {explainDependencies}=await import('../dependencies.js');
+    const result=await explainDependencies(input.dependencies,_ctx);
+    return {content:[{type:'text',text:JSON.stringify(result)}]};
+  }
   if (input?.manual !== undefined) {
     if (Object.keys(input).some(key => key !== 'manual')) throw Error('Use manual on its own.');
     const { operatingManual } = await import('../operating-manual.js');
@@ -1291,6 +1297,7 @@ export function registerContextTools() {
       properties: {
         context: contextField,
         path: { type: 'string', enum: MACHINE_PATHS },
+        dependencies: { type:'object', description:'Use {} for guided topics or {topic} for one task, dependencies, checks and the full card link. Supply alone.' },
         manual: { type: 'object', description: 'Live inventory. Use {} or {pack,query,offset,digest} or {tool,field}. Try {tool,audit:true} for limits, evidence and handoff. Supply manual alone.' },
         intent: { type: 'string', minLength: 1, maxLength: 2000 },
         mode: {

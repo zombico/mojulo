@@ -1,0 +1,175 @@
+[
+  {
+    "n": 1,
+    "argv": [
+      "mojulo",
+      "call",
+      "forward_context",
+      "--json",
+      "{\"dependencies\":{\"topic\":\"flight.gates\"}}"
+    ],
+    "initial": 0,
+    "uncapped": 1807,
+    "exit": 0,
+    "seconds": 8.34,
+    "characters": 1807,
+    "request": {
+      "bytes": 94,
+      "tokens": 24
+    },
+    "reply": {
+      "bytes": 1817,
+      "tokens": 448
+    }
+  },
+  {
+    "n": 2,
+    "argv": [
+      "mojulo",
+      "call",
+      "run_experiment_sweep",
+      "--json",
+      "{\"play\":{\"flight\":{\"realm\":\"earth\",\"pos\":[0,0,250],\"speed\":70,\"seconds\":90,\"targets\":[[950,-150,200,70],[2400,240,360,85],[3950,0,250,65]]},\"trials\":[{\"craft\":\"trainer\",\"cruise\":70,\"bank\":35,\"corner\":0.4},{\"craft\":\"transport\",\"replay\":0},{\"craft\":\"transport\",\"cruise\":70,\"bank\":35,\"corner\":0.4}]}}"
+    ],
+    "initial": 0,
+    "uncapped": 1025,
+    "exit": 0,
+    "seconds": 12.89,
+    "characters": 1025,
+    "request": {
+      "bytes": 393,
+      "tokens": 133
+    },
+    "reply": {
+      "bytes": 1025,
+      "tokens": 360
+    },
+    "results": [
+      {
+        "craft": "trainer",
+        "end": "finish",
+        "reached": 3,
+        "of": 3,
+        "seconds": 57.967
+      },
+      {
+        "craft": "transport",
+        "end": "timeout",
+        "reached": 0,
+        "of": 3,
+        "seconds": 90
+      },
+      {
+        "craft": "transport",
+        "end": "finish",
+        "reached": 3,
+        "of": 3,
+        "seconds": 56.167
+      }
+    ]
+  },
+  {
+    "n": 3,
+    "argv": [
+      "mojulo",
+      "call",
+      "run_experiment_sweep",
+      "--json",
+      "{\"play\":{\"flight\":{\"realm\":\"earth\",\"pos\":[0,0,250],\"speed\":70,\"seconds\":90,\"targets\":[[950,-150,200,70],[2400,240,360,85],[3950,0,250,65]]},\"trials\":[{\"craft\":\"trainer\",\"cruise\":70,\"bank\":35,\"corner\":0.4},{\"craft\":\"jet\",\"replay\":0},{\"craft\":\"jet\",\"cruise\":70,\"bank\":35,\"corner\":0.4},{\"craft\":\"jet\",\"cruise\":80,\"bank\":45,\"corner\":0.5},{\"craft\":\"jet\",\"cruise\":90,\"bank\":55,\"corner\":0.4},{\"craft\":\"jet\",\"cruise\":75,\"bank\":55,\"corner\":0.15},{\"craft\":\"jet\",\"cruise\":85,\"bank\":60,\"corner\":0.7},{\"craft\":\"jet\",\"cruise\":100,\"bank\":60,\"corner\":0.5}]}}"
+    ],
+    "initial": 0,
+    "uncapped": 2554,
+    "exit": 0,
+    "seconds": 9.49,
+    "characters": 2554,
+    "request": {
+      "bytes": 688,
+      "tokens": 238
+    },
+    "reply": {
+      "bytes": 2554,
+      "tokens": 905
+    },
+    "results": [
+      {
+        "craft": "trainer",
+        "end": "finish",
+        "reached": 3,
+        "of": 3,
+        "seconds": 57.967
+      },
+      {
+        "craft": "jet",
+        "end": "timeout",
+        "reached": 0,
+        "of": 3,
+        "seconds": 90
+      },
+      {
+        "craft": "jet",
+        "end": "finish",
+        "reached": 3,
+        "of": 3,
+        "seconds": 52.7
+      },
+      {
+        "craft": "jet",
+        "end": "finish",
+        "reached": 3,
+        "of": 3,
+        "seconds": 47.833
+      },
+      {
+        "craft": "jet",
+        "end": "finish",
+        "reached": 3,
+        "of": 3,
+        "seconds": 44.333
+      },
+      {
+        "craft": "jet",
+        "end": "finish",
+        "reached": 3,
+        "of": 3,
+        "seconds": 50.867
+      },
+      {
+        "craft": "jet",
+        "end": "finish",
+        "reached": 3,
+        "of": 3,
+        "seconds": 45.5
+      },
+      {
+        "craft": "jet",
+        "end": "finish",
+        "reached": 3,
+        "of": 3,
+        "seconds": 41.167
+      }
+    ]
+  },
+  {
+    "n": 4,
+    "argv": [
+      "mojulo",
+      "call",
+      "get_game_vocab",
+      "--json",
+      "{\"id\":\"flight-handling\"}"
+    ],
+    "initial": 0,
+    "uncapped": 8680,
+    "exit": 0,
+    "seconds": 11.16,
+    "characters": 8680,
+    "request": {
+      "bytes": 74,
+      "tokens": 23
+    },
+    "reply": {
+      "bytes": 8723,
+      "tokens": 2118
+    }
+  }
+]

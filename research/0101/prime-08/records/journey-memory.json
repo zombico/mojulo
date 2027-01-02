@@ -1,0 +1,54 @@
+{
+  "prior": "Supplied rainy checkpoint followed by journey.play [\"W100\",\".40\"]",
+  "basis": "Measured previously on this installation with the exact request.",
+  "results": {
+    "opening": {
+      "mode": "walk",
+      "tick": 303,
+      "position": [
+        6.5,
+        0
+      ],
+      "hp": 60,
+      "discovery": "Rainkeeper’s Bell",
+      "cleared": [
+        "Reed the Toll Thief"
+      ],
+      "remaining": [
+        "One-Eye of the Ford",
+        "Kuro the Bandit Chief"
+      ],
+      "duel": null
+    },
+    "after": {
+      "mode": "fight",
+      "tick": 443,
+      "position": [
+        11.5,
+        0
+      ],
+      "hp": 58,
+      "discovery": "Rainkeeper’s Bell",
+      "cleared": [
+        "Reed the Toll Thief"
+      ],
+      "remaining": [
+        "One-Eye of the Ford",
+        "Kuro the Bandit Chief"
+      ],
+      "duel": {
+        "frame": 40,
+        "hp": 58,
+        "enemy": 8,
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "gap": 1.5,
+        "rolling": false,
+        "locked": true
+      }
+    }
+  }
+}

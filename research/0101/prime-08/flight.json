@@ -1,0 +1,52 @@
+{
+  "play": {
+    "flight": {
+      "realm": "earth",
+      "pos": [
+        0,
+        0,
+        250
+      ],
+      "speed": 70,
+      "seconds": 90,
+      "targets": [
+        [
+          950,
+          -150,
+          200,
+          70
+        ],
+        [
+          2400,
+          240,
+          360,
+          85
+        ],
+        [
+          3950,
+          0,
+          250,
+          65
+        ]
+      ]
+    },
+    "trials": [
+      {
+        "craft": "trainer",
+        "cruise": 70,
+        "bank": 35,
+        "corner": 0.4
+      },
+      {
+        "craft": "transport",
+        "replay": 0
+      },
+      {
+        "craft": "transport",
+        "cruise": 70,
+        "bank": 35,
+        "corner": 0.4
+      }
+    ]
+  }
+}

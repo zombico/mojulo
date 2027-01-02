@@ -1,0 +1,94 @@
+[
+  {
+    "n": 1,
+    "argv": [
+      "mojulo",
+      "call",
+      "forward_context",
+      "--json",
+      "{\"dependencies\":{\"topic\":\"flight.gates\"}}"
+    ],
+    "initial": 0,
+    "uncapped": 2426,
+    "exit": 0,
+    "seconds": 11.42,
+    "characters": 2426,
+    "request": {
+      "bytes": 94,
+      "tokens": 24
+    },
+    "reply": {
+      "bytes": 2437,
+      "tokens": 597
+    }
+  },
+  {
+    "n": 2,
+    "argv": [
+      "mojulo",
+      "call",
+      "run_experiment_sweep",
+      "--json",
+      "{\"play\":{\"flight\":{\"realm\":\"earth\",\"pos\":[0,0,250],\"speed\":70,\"seconds\":90,\"targets\":[[950,-150,200,70],[2400,240,360,85],[3950,0,250,65]]},\"trials\":[{\"craft\":\"trainer\",\"cruise\":70,\"bank\":35,\"corner\":0.4},{\"craft\":\"jet\",\"replay\":0},{\"craft\":\"jet\",\"cruise\":70,\"bank\":35,\"corner\":0.4}]}}"
+    ],
+    "initial": 0,
+    "uncapped": 1012,
+    "exit": 0,
+    "seconds": 7.8,
+    "characters": 1012,
+    "request": {
+      "bytes": 381,
+      "tokens": 133
+    },
+    "reply": {
+      "bytes": 1012,
+      "tokens": 360
+    },
+    "results": [
+      {
+        "craft": "trainer",
+        "end": "finish",
+        "reached": 3,
+        "of": 3,
+        "seconds": 57.967
+      },
+      {
+        "craft": "jet",
+        "end": "timeout",
+        "reached": 0,
+        "of": 3,
+        "seconds": 90
+      },
+      {
+        "craft": "jet",
+        "end": "finish",
+        "reached": 3,
+        "of": 3,
+        "seconds": 52.7
+      }
+    ]
+  },
+  {
+    "n": 3,
+    "argv": [
+      "mojulo",
+      "call",
+      "forward_context",
+      "--json",
+      "{\"dependencies\":{\"topic\":\"flight.landing\"}}"
+    ],
+    "initial": 0,
+    "uncapped": 1151,
+    "exit": 0,
+    "seconds": 8.14,
+    "characters": 1151,
+    "request": {
+      "bytes": 96,
+      "tokens": 24
+    },
+    "reply": {
+      "bytes": 1163,
+      "tokens": 293
+    }
+  }
+]

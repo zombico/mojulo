@@ -1,0 +1,157 @@
+[
+  {
+    "n": 1,
+    "argv": [
+      "call",
+      "forward_context",
+      "{\"dependencies\":{\"topic\":\"journey.season\"}}"
+    ],
+    "initial": 0,
+    "uncapped": 1744,
+    "exit": 0,
+    "seconds": 17.15,
+    "characters": 1744,
+    "request": {
+      "bytes": 78,
+      "tokens": 18
+    },
+    "reply": {
+      "bytes": 1750,
+      "tokens": 421
+    }
+  },
+  {
+    "n": 2,
+    "argv": [
+      "call",
+      "pack_game",
+      "{\"tool\":\"design_game\",\"args\":{\"journey\":{\"world\":{\"id\":\"last-rain-at-kasane\",\"title\":\"The Last Rain at Kasane\",\"village\":\"Kasane\",\"bridge\":\"Cloudfall Bridge\",\"relic\":\"Rainkeeper’s Bell\",\"guards\":[\"Reed the Toll Thief\",\"One-Eye of the Ford\",\"Kuro the Bandit Chief\"],\"side\":\"left\",\"power\":\"ward\",\"health\":60,\"toughness\":8,\"spacing\":5},\"season\":\"winter\",\"checkpoint\":{\"identity\":\"e3191e476e0429ece3a7fb0e\",\"inputs\":[\"W40\",\"A60\",\"D60\",\"W90\",\"F53\"]}}}}"
+    ],
+    "initial": 0,
+    "uncapped": 3360,
+    "exit": 0,
+    "seconds": 9.47,
+    "characters": 3360,
+    "request": {
+      "bytes": 546,
+      "tokens": 154
+    },
+    "reply": {
+      "bytes": 3368,
+      "tokens": 1125
+    },
+    "state": {
+      "mode": "walk",
+      "tick": 303,
+      "position": [
+        6.5,
+        0
+      ],
+      "hp": 60,
+      "discovery": "Rainkeeper’s Bell",
+      "cleared": [
+        "Reed the Toll Thief"
+      ],
+      "remaining": [
+        "One-Eye of the Ford",
+        "Kuro the Bandit Chief"
+      ],
+      "duel": null
+    },
+    "hash": "52dd6e8ee17f9d7e53aa5f4776f785565ff39b41b8b7f807bf2ff720b8d45cf7"
+  },
+  {
+    "n": 3,
+    "argv": [
+      "call",
+      "pack_game",
+      "{\"tool\":\"design_game\",\"args\":{\"journey\":{\"world\":{\"id\":\"last-rain-at-kasane\",\"title\":\"The Last Rain at Kasane\",\"village\":\"Kasane\",\"bridge\":\"Cloudfall Bridge\",\"relic\":\"Rainkeeper’s Bell\",\"guards\":[\"Reed the Toll Thief\",\"One-Eye of the Ford\",\"Kuro the Bandit Chief\"],\"side\":\"left\",\"power\":\"ward\",\"health\":60,\"toughness\":8,\"spacing\":5},\"season\":\"winter\",\"checkpoint\":{\"identity\":\"e3191e476e0429ece3a7fb0e\",\"inputs\":[\"W40\",\"A60\",\"D60\",\"W90\",\"F53\"]},\"play\":[\"W100\",\".40\"]}}}"
+    ],
+    "initial": 0,
+    "uncapped": 3731,
+    "exit": 0,
+    "seconds": 11.09,
+    "characters": 3731,
+    "request": {
+      "bytes": 574,
+      "tokens": 166
+    },
+    "reply": {
+      "bytes": 3739,
+      "tokens": 1262
+    },
+    "state": {
+      "mode": "fight",
+      "tick": 443,
+      "position": [
+        11.5,
+        0
+      ],
+      "hp": 58,
+      "discovery": "Rainkeeper’s Bell",
+      "cleared": [
+        "Reed the Toll Thief"
+      ],
+      "remaining": [
+        "One-Eye of the Ford",
+        "Kuro the Bandit Chief"
+      ],
+      "duel": {
+        "frame": 40,
+        "hp": 58,
+        "enemy": 8,
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "gap": 1.5,
+        "rolling": false,
+        "locked": true
+      }
+    }
+  },
+  {
+    "n": 4,
+    "argv": [
+      "call",
+      "pack_game",
+      "{\"tool\":\"design_game\",\"args\":{\"journey\":{\"world\":{\"id\":\"last-rain-at-kasane\",\"title\":\"The Last Rain at Kasane\",\"village\":\"Kasane\",\"bridge\":\"Cloudfall Bridge\",\"relic\":\"Rainkeeper’s Bell\",\"guards\":[\"Reed the Toll Thief\",\"One-Eye of the Ford\",\"Kuro the Bandit Chief\"],\"side\":\"left\",\"power\":\"edge\",\"health\":60,\"toughness\":8,\"spacing\":5},\"season\":\"winter\",\"checkpoint\":{\"identity\":\"e3191e476e0429ece3a7fb0e\",\"inputs\":[\"W40\",\"A60\",\"D60\",\"W90\",\"F53\"]}}}}"
+    ],
+    "initial": 1,
+    "uncapped": 95,
+    "exit": 1,
+    "seconds": 10.62,
+    "characters": 95,
+    "request": {
+      "bytes": 546,
+      "tokens": 154
+    },
+    "reply": {
+      "bytes": 95,
+      "tokens": 22
+    },
+    "failure": "Use the recording from this world and these rules.\nManual: pack_game({ manual: 'design_game' })"
+  },
+  {
+    "n": 5,
+    "argv": [
+      "call",
+      "pack_game",
+      "{\"tool\":\"get_game_vocab\",\"args\":{\"id\":\"sword-journey\"}}"
+    ],
+    "initial": 0,
+    "uncapped": 3309,
+    "exit": 0,
+    "seconds": 21.99,
+    "characters": 3309,
+    "request": {
+      "bytes": 88,
+      "tokens": 25
+    },
+    "reply": {
+      "bytes": 3314,
+      "tokens": 879
+    }
+  }
+]

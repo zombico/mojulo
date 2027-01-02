@@ -1,0 +1,30 @@
+{
+  "costs": {
+    "flight": {
+      "measureMs": 73.24347499999931,
+      "recallMs": 1.9710379999996803
+    },
+    "journey": {
+      "measureMs": 914.3851959999993,
+      "recallMs": 0.08437700000285986
+    }
+  },
+  "timings": {
+    "flight.gates": {
+      "guidedMs": 0.699,
+      "cardMs": 0.035
+    },
+    "flight.landing": {
+      "guidedMs": 0.352,
+      "cardMs": 0.049
+    },
+    "journey.season": {
+      "guidedMs": 0.471,
+      "cardMs": 0.017
+    },
+    "journey.controls": {
+      "guidedMs": 0.391,
+      "cardMs": 0.029
+    }
+  }
+}
