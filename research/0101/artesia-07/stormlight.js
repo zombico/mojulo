@@ -20,9 +20,9 @@ const crownRays9=[
  lighting9.shaft(vault,[-3.2,14,-46],[-8,.8,-34],1.7,6.4,0x567bff,.26)]
 function lightReef9(s,clock,done,title,bright){
  const a=story9.shot,on=lighting9.enabled.value,freed=a?.id==='freed'
- const chant=a?.id==='salt'&&a.n===1
+ const chant=a?.id==='salt'&&a.n===1||a?.id==='portrait'&&a.n===2
  const beam=freed?(a.n===1?.9+.1*a.u:.9*a.u):done?.73:0
- const blue=chant?a.pulse:0,flare=on*(1+blue*.8)
+ const blue=chant?a.pulse:0,flare=on*(1+blue*.36)
  const [x,z]=s.hero.p
  dome9.color.setHex(on?0x92bbff:0xc2edff);dome9.intensity=on?.63:1.67
  high9.intensity=on?.67+beam*1.2:2.05
@@ -47,15 +47,15 @@ function lightReef9(s,clock,done,title,bright){
  peal9.intensity=0
  if(chant){
   const i=Math.min(2,Math.floor(a.local/.85)),[u,v]=pads[i+3],r=.17+.68*Math.min(1,(a.local-i*.85)/.76)
-  peal9.position.set(u*r,6.3-3.67*r,-40.7+(v+40.7)*r)
-  peal9.intensity=on*blue*91
+  peal9.position.copy(cords[i].userData.sample(r))
+  peal9.intensity=on*blue*46
   calls9[i].position.copy(peal9.position)
  }
- if(!on)calls9.forEach((g,i)=>{const [u,v]=pads[i+3];g.position.set(u*.29,5.38,-40.7+(v+40.7)*.29)})
+ if(!on)calls9.forEach((g,i)=>g.position.copy(cords[i].userData.sample(.29)))
  hallRays9.forEach(ray=>ray(clock,1))
  crownRays9.forEach(ray=>ray(clock,flare,beam>.25?0xffc364:0x49ceff))
  for(const player of champion.players.values())lighting9.bind(player.root)
  lighting9.focus(camera,[-.94,.59,-.67],[1.55,.83,.4],[.28,.42,.69],
   wisp.position.toArray(),[.1,.86,1.4],.9)
- lighting9.pass9(renderer,vault,camera,freed?[1.12,1.01,.89]:[1,.998,1.03],.46,.33)
+ lighting9.pass9(renderer,vault,camera,freed?[1.12,1.01,.89]:[1,.998,1.03],chant?.29:.42,.33)
 }

@@ -93,6 +93,15 @@ pick('start7',()=>start());pick('new7',()=>start(true));pick('another7',()=>star
 pick('scenic7',()=>scenery(true));pick('open7',toggleMenu);pick('field7',toggleMenu);pick('close7',toggleMenu)
 pick('home7',home);pick('quit7',home);pick('face7',()=>{yaw=bearing();pitch=.28})
 pick('watch9',()=>{watch('Wing');cutCoast9('signal')})
+// Use a disposable expedition. Neither campaign progress nor the replay cursor
+// belongs to a portrait, even when a saved game exists on this device.
+pick('portrait9',()=>{
+ const study=expedition()
+ clear7()
+ story9.start('portrait',()=>coastView.draw(study,0,story9.shot.t*1000,true),()=>{
+  clear7();ui();paint()
+ })
+})
 pick('yardTitle9',()=>{clear7();training().open();el('duel9').click()})
 pick('descend9',()=>{
  if(stored&&!confirm('Start at the Salt Stair with Ramba and replace your Ceres save? Your Lagoona crossing stays separate.'))return

@@ -10,7 +10,7 @@ with sync_playwright() as w:
  p.on('pageerror',lambda e:(errors.append(str(e)[:270]),print(str(e)[:270],flush=True)))
  p.on('console',lambda e:errors.append(e.text[:400]) if e.type=='error' else None)
  p.add_init_script("const raf=requestAnimationFrame.bind(window);window.requestAnimationFrame=cb=>{if(cb.name==='loop'){window.live=cb;return 0}return raf(cb)}")
- p.goto(Path('Artesia-09F.html').resolve().as_uri())
+ p.goto(Path('Artesia-09G.html').resolve().as_uri())
  p.wait_for_function('!!window.crossing && !!window.live')
  p.locator('#yardTitle9').click()
  p.evaluate("window.school=crossing.yard;window.trial=school.lesson")

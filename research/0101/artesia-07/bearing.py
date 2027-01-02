@@ -2,7 +2,7 @@
 from pathlib import Path
 import os,sys,tempfile
 from playwright.sync_api import sync_playwright
-src=Path('Artesia-09F.html').read_text()
+src=Path('Artesia-09G.html').read_text()
 with tempfile.TemporaryDirectory(dir='.') as tmp,sync_playwright() as w:
  game=Path(tmp)/'test.html'
  game.write_text(src.replace('window.crossing=api','window.castCheck={T,castCache,figurePlayer,dress8,motion};window.crossing=api'))

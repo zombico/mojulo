@@ -1,8 +1,38 @@
-# 0101 × AR09F · Afterlight
+# 0101 × AR09G · The Tideborn
+
+## The Tideborn
+
+Open **Artesia-09G.html** offline in a WebGL 2 browser. Choose **Meet the drake** for three views of the living creature in Storm Reef. Press P to pause, Space to advance, L to switch lighting and Escape to return to the title. The portrait uses its own temporary expedition. It gives no rewards and leaves the crossing and campaign saves alone.
+
+To meet her through play, choose **Watch crossing**, then **Descend to Storm Reef** after the answer. Look for the three linked chains, follow each flash down to its plate and use the ward. The last freed chain exposes the knot. The release uses the same creature as the portrait.
+
+### Shape and movement
+
+* In **tidekin.js**, the neck, body and tail are one swept surface. Carrying the cross section back from the throat keeps the pale breast marking centred as the tail turns. Each membrane stretches between curved ribs. The small ivory specks and repeated crescents at the hem follow its surface.
+* The eyelids, jaw, whiskers and tucked legs move with the story clock. The upper wing joint lifts as the drake takes flight. Shapes with the same parent share a coloured mesh. The other shrine drakes inherit these curves and their own colours. The crown keeps its three heads. Storm Reef uses a finer mesh for its close shots.
+* In **moorings.js**, each strand starts at the moving clasp and ends at its gameplay plate. The chain links and light sample one sagging curve. **reef-shots.js** and **stormlight.js** frame and light that same geometry.
+* On the coast, the ridges and terrain shading flow across the horizon and between map tiles. In **light.js** the character’s face, hair and connected equipment blend the surface normals into the painted lighting. Older unindexed skinned pieces keep triangle normals. Architecture, crystals and blade edges retain intentional corners.
+* **flora.js** writes the same leaves and stems into interleaved typed buffers. A new batch starts before a complete branch could overrun its index range. The portrait keeps the coast for the return trip, and the distant shrine creatures are built on first entry to Ceres.
+
+### Checks
+
+Run the standalone rebuild below first. The portrait check renders the same WebGL canvas seen by the player. It compares the two game states, cursor and local storage before and after returning. The geometry check samples all five rigs over 61 poses and verifies the three chain endpoints against the moving clasp and plates.
+
+```sh
+node drake-check.mjs
+CHROMIUM=/path/to/chromium python3 check-portrait.py --frames
+CHROMIUM=/path/to/chromium python3 check-yard.py
+```
+
+To compare AR09F and AR09G, run **check-story.py --frames** in each build, then pass the AR09F lighting board path to **compare-drake.py** in AR09G. Both columns use Afterlight. The first pair shares a camera. The release camera rises with the new drake to keep her head in frame.
+
+The full visual review focuses on Storm Reef. A valid mesh and a successful replay do not measure frame time on a phone or establish that every shrine camera frames every horn.
+
+## AR09F · Afterlight
 
 ## Afterlight
 
-Open **Artesia-09F.html** in a WebGL 2 browser. Choose **Watch crossing**, then **Descend** at the Crown to follow the signal to its source. During a shot, **P** pauses and **L** changes the light at that exact moment. The lighting button shows the current setting. Use **Space** for the next shot and **Escape** to return to play.
+Open **Artesia-09G.html** in a WebGL 2 browser. Choose **Watch crossing**, then **Descend** at the Crown to follow the signal to its source. During a shot, **P** pauses and **L** changes the light at that exact moment. The lighting button shows the current setting. Use **Space** for the next shot and **Escape** to return to play.
 
 The three distress flashes should be the coldest lights on the coast. Artesia answers them in gold. The same blue travels along the drake’s chains under Storm Reef. When the last chain breaks, the light above the wheel warms and rises with the drake.
 
@@ -13,7 +43,7 @@ The three distress flashes should be the coldest lights on the coast. Artesia an
 | Storm Reef | The wisp and first plate, separate moving glints on the chains and the rising light at release | stormlight.js, reef-shots.js |
 | Shared presentation | Colour on the lit and unlit sides of painted meshes, depth-tested shafts, glow around highlights and edge falloff | light.js |
 
-Keep each scene’s own vertical axis. Transform the light direction and source into the camera’s frame before shading the final animated surfaces. This lets a skinned face and an assembled helmet use the same lighting without repacking the meshes. Derivatives recover a flat normal per visible triangle. Very small triangles can sparkle in motion.
+Keep each scene’s own vertical axis. Transform the light direction and source into the camera’s frame before shading the final animated surfaces. This lets a skinned face and an assembled helmet use the same lighting without repacking the meshes. The first version derived a flat normal per visible triangle. AR09G blends in shared normals where the mesh supports them.
 
 The beams are translucent strips anchored in the scene. Geometry hides them by depth. They approximate light in mist. The finishing pass samples the existing frame and blurs highlights at one fifth of each screen dimension. **Original** bypasses the finishing pass and restores the earlier light values with the current framing. The reply shot was widened for both settings to fit the flame. Moonbloom retains its night sky. The fitting room and older Ceres overworld keep their earlier lighting.
 
@@ -23,7 +53,7 @@ Run the checks below to review the coast and dungeon. **check-spar.py** and **ch
 
 ## The third flash
 
-Open **Artesia-09F.html** offline in a WebGL 2 browser. **Set out** plays the opening on a fresh crossing. **Watch crossing** always starts at the first shot, then plays the recorded Gullwatch flight. Choose **Take control** to fly it yourself. The field chart still holds all five routes, including Meadow. Choose **Royal Yard** on the title screen to spar or practise archery.
+Open **Artesia-09G.html** offline in a WebGL 2 browser. **Set out** plays the opening on a fresh crossing. **Watch crossing** always starts at the first shot, then plays the recorded Gullwatch flight. Choose **Take control** to fly it yourself. The field chart still holds all five routes, including Meadow. Choose **Royal Yard** on the title screen to spar or practise archery.
 
 The Crown light went out last winter. Three blue flashes pass through its empty brazier. Artesia knows the signal. She still has to reach the arch and light it before she can find out who sent it.
 
@@ -46,7 +76,7 @@ The shot list in story.js carries duration, setting, speaker and dialogue. The s
 
 ### Rebuild the standalone game
 
-The archive contains the pinned base and generated character assets. Run the following inside AR09F with Node 24. The browser check uses Python Playwright and a Chromium executable with WebGL 2. Add --frames to render the story board and matched lighting pairs directly from the game canvas.
+The archive contains the pinned base and generated character assets. Run the following inside AR09G with Node 24. The browser check uses Python Playwright and a Chromium executable with WebGL 2. Add --frames to render the story board and matched lighting pairs directly from the game canvas.
 
 ```sh
 node routes.mjs

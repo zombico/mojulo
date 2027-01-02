@@ -57,14 +57,14 @@ function landscape7(renderer,look,prints){
  const solid=new Map(),forms=new Map()
  function paint(c){
   if(c.isMaterial)return c
-  if(!solid.has(c))solid.set(c,typeof c==='number'?new T.MeshLambertMaterial({color:c,flatShading:true}):new T.MeshBasicMaterial({color:c,side:T.DoubleSide}))
+  if(!solid.has(c))solid.set(c,typeof c==='number'?new T.MeshLambertMaterial({color:c,flatShading:false}):new T.MeshBasicMaterial({color:c,side:T.DoubleSide}))
   return solid.get(c)
  }
  const geometry=(key,f)=>{if(!forms.has(key))forms.set(key,f());return forms.get(key)}
  const root=(parent,x=0,y=0,z=0)=>{const g=new T.Group();parent.add(g);g.position.set(x,y,z);return g}
  function put(p,g,c,x,y,z,w=1,h=1,d=1){const o=new T.Mesh(g,paint(c));o.position.set(x,y,z);o.scale.set(w,h,d);p.add(o);return o}
  const box=(p,c,x,y,z,w,h,d)=>put(p,geometry('b',()=>new T.BoxGeometry()),c,x,y,z,w,h,d)
- const nug=(p,c,x,y,z,w,h=w,d=w,level=0)=>put(p,geometry('g'+level,()=>new T.IcosahedronGeometry(1,level)),c,x,y,z,w,h,d)
+ const nug=(p,c,x,y,z,w,h=w,d=w,level=0)=>put(p,geometry('g'+level,()=>new T.IcosahedronGeometry(1,level+1)),c,x,y,z,w,h,d)
  const cyl=(p,c,x,y,z,u,r,h,n=12)=>put(p,geometry('c'+n+'-'+u/r,()=>new T.CylinderGeometry(u/r,1,1,n)),c,x,y,z,r,h,r)
  function bar(p,c,a,b,r){
   const A=V(...a),B=V(...b),D=B.clone().sub(A),o=cyl(p,c,...A.lerp(B,.5).toArray(),r,r,D.length(),7)
@@ -114,6 +114,10 @@ function landscape7(renderer,look,prints){
    const y=.396+.117*Math.sin(a*7+layer*1.26)+.073*Math.cos(a*12+layer*9)+.065*Math.sin(a*21+layer)+.034*Math.cos(a*51)+.029*(rnd()-.5)
    const cut=1-.68*Math.exp(-((Math.atan2(Math.sin(a-.17),Math.cos(a-.17)))**2)/.109)
    peaks.push(Math.max(.054,(y-layer*.115)*cut))
+  }
+  for(let pass=0;pass<3;pass++){
+   const h=peaks.slice()
+   for(let i=0;i<N;i++)peaks[i]=.23*h[(i+N-1)%N]+.54*h[i]+.23*h[(i+1)%N]
   }
   for(let i=0;i<=N;i++){
    const a=i*TAU/N,y=peaks[i%N],f=peaks[(i+1)%N]-y
@@ -169,8 +173,15 @@ function landscape7(renderer,look,prints){
    if(i&&j)tri.push(k-N-2,k-1,k,k-N-2,k,k-N-1)
   }
   g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setAttribute('color',new T.Float32BufferAttribute(rgb,3));g.setIndex(tri);g.computeVertexNormals()
+  // Sample across tile borders, so the grass bank has no patch seams.
+  const normal=g.attributes.normal,pt=g.attributes.position
+  for(let i=0;i<pt.count;i++){
+   const x=pt.getX(i),z=pt.getZ(i),d=.19
+   const n=V(earth(x-d,z)-earth(x+d,z),2*d,earth(x,z-d)-earth(x,z+d)).normalize()
+   normal.setXYZ(i,n.x,n.y,n.z)
+  }
   land.push([g.attributes.color,g.attributes.color.array.slice()])
-  const patch=new T.Mesh(g,new T.MeshLambertMaterial({vertexColors:true,flatShading:true}));patch.receiveShadow=patch.castShadow=true;scene.add(patch)
+  const patch=new T.Mesh(g,new T.MeshLambertMaterial({vertexColors:true,flatShading:false}));patch.receiveShadow=patch.castShadow=true;scene.add(patch)
  }
  // A compact seabed texture pins the translucent shallows and foam line to the actual beach.
  const bedSize=384,depth=new Uint8Array(bedSize*bedSize)

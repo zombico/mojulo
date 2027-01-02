@@ -11,7 +11,7 @@ function yard9(renderer,A){
   if(!c.isMaterial&&!mat.has(c))mat.set(c,new T.MeshBasicMaterial({color:c,side:T.DoubleSide}))
   const m=new T.Mesh(g,c.isMaterial?c:mat.get(c));o.add(m);return m
  }
- const sphere=new T.SphereGeometry(1,10,7),bud=new T.SphereGeometry(1,6,4),cube=new T.BoxGeometry(1,1,1)
+ const sphere=new T.SphereGeometry(1,16,12),bud=new T.SphereGeometry(1,8,6),cube=new T.BoxGeometry(1,1,1)
  function oval(o,c,p,w,d=w,h=w){
   const m=mesh(o,o.userData.botany?bud:sphere,c);m.position.copy(p);m.scale.set(w,d,h);return m
  }

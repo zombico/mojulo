@@ -84,18 +84,37 @@ function flora7(scene,look){
  }
  const trees=[]
  const groups=new Map(),materials=new Map(),clock={value:0}
+ // Store foliage directly as GPU-sized numbers. A batch has room for at
+ // least one whole spray or limb. Finish it before any index can wrap.
+ const ready=[]
  function batch(kind,p){
   const key=kind+'|'+Math.floor(p.x/27)+'|'+Math.floor(p.z/27)
-  if(!groups.has(key))groups.set(key,{kind,xyz:[],uv:[],rgb:[],flex:[],ix:[]})
-  return groups.get(key)
+  let b=groups.get(key)
+  if(!b||b.n>16384-64){
+   if(b)ready.push(b)
+   b={kind,n:0,count:0,data:new Float32Array(9*128),indices:new Uint16Array(128*6)}
+   groups.set(key,b)
+  }
+  if(b.n+64>b.data.length/9){
+   const v=new Float32Array(b.data.length*2),ix=new Uint16Array(b.indices.length*2)
+   v.set(b.data);ix.set(b.indices);b.data=v;b.indices=ix
+  }
+  return b
  }
  function vertex(b,p,u,v,tint,weight){
-  b.xyz.push(p.x,p.y,p.z);b.uv.push(u,v)
-  b.rgb.push(tint.r,tint.g,tint.b);b.flex.push(weight)
+  let i=b.n++*9
+  const d=b.data
+  d[i++]=p.x;d[i++]=p.y;d[i++]=p.z
+  d[i++]=tint.r;d[i++]=tint.g;d[i++]=tint.b
+  d[i++]=u;d[i++]=v;d[i]=weight
+ }
+ function faces(b,...values){
+  b.indices.set(values,b.count)
+  b.count+=values.length
  }
  // Each spray bends around a central vein, with its base anchored at the twig.
  function spray(kind,base,axis,width,roll,tint,flex,fold=.13){
-  const b=batch(kind,base),offset=b.xyz.length/3
+  const b=batch(kind,base),offset=b.n
   const d=axis.clone().normalize(),side=V().crossVectors(d,Math.abs(d.y)>.93?V(1,0,0):V(0,1,0)).normalize().applyAxisAngle(d,roll)
   const normal=V().crossVectors(side,d)
   for(let j=0;j<=2;j++)for(let k=0;k<3;k++){
@@ -104,12 +123,12 @@ function flora7(scene,look){
    p.addScaledVector(normal,width*fold*((k===1?.58:0)+(j===1?.74:0)))
    vertex(b,p,u,v,tint.clone().multiplyScalar(.79+.25*v+(k===1?.06:0)),flex*v)
    const a=offset+j*3+k
-   if(j&&k)b.ix.push(a-4,a-3,a,a-4,a,a-1)
+   if(j&&k)faces(b,a-4,a-3,a,a-4,a,a-1)
   }
  }
  // Tapered quadratic limbs. Keep bark highlights continuous around a curve.
  function limb(A,M,B,r0,r1,stem=false){
-  const b=batch('bark',A),offset=b.xyz.length/3,N=r0>.115?10:6,K=r0>.07?5:3
+  const b=batch('bark',A),offset=b.n,N=r0>.115?10:6,K=r0>.07?5:3
   const curve=new T.QuadraticBezierCurve3(A,M,B)
   let norm=V(.32,.1,1)
   for(let j=0;j<=K;j++){
@@ -121,7 +140,7 @@ function flora7(scene,look){
     const tint=stem?c(0x75a144):c(0x4f3242).lerp(c(0xb17754),cap(.26+.51*outward.x-.39*outward.z+.13*f))
     vertex(b,p.clone().addScaledVector(outward,radius),0,0,tint,stem?.034*f:0)
     const a=offset+j*N+k,n=k===N-1?a+1-N:a+1
-    if(j)b.ix.push(a-N,n-N,n,a-N,n,a)
+    if(j)faces(b,a-N,n-N,n,a-N,n,a)
    }
   }
  }
@@ -209,15 +228,15 @@ function flora7(scene,look){
     const a=rand()*tau,r=w*(.55+rand()*3.56)
     const X=x+r*Math.cos(a)+.51,Z=z+r*Math.sin(a)-.74,h=earth(X,Z)
     if(h<1.24||Math.abs(earth(X,Z+.34)-h)>.18)continue
-    const b=batch('bark',V(X,h,Z)),o=b.xyz.length/3,ink=c(pick([0xffcbd2,0xffddd6,0xf5abb2,0xff9eb9]))
+    const b=batch('bark',V(X,h,Z)),o=b.n,ink=c(pick([0xffcbd2,0xffddd6,0xf5abb2,0xff9eb9]))
     const l=.021+.034*rand(),p=V(X,h+.029,Z),u=V(Math.cos(a)*l,.007,Math.sin(a)*l),v=V(-Math.sin(a)*l*.6,.005,Math.cos(a)*l*.6)
     for(const [i,k] of [[-1,0],[.36,-.84],[1,-.26],[.63,0],[1,.38],[.33,.89]]){
      vertex(b,p.clone().addScaledVector(u,i).addScaledVector(v,k),0,0,ink,0)
     }
-    b.ix.push(o,o+1,o+3,o+1,o+2,o+3,o,o+3,o+5,o+3,o+4,o+5)
+    faces(b,o,o+1,o+3,o+1,o+2,o+3,o,o+3,o+5,o+3,o+4,o+5)
    }
   }
-  for(const b of groups.values()){
+  for(const b of [...groups.values(),...ready]){
    if(!materials.has(b.kind)){
     const map=b.kind==='bark'?null:foliageMap(b.kind)
     const mat=new T.MeshBasicMaterial({map,vertexColors:true,side:T.DoubleSide,alphaTest:map?.34:0})
@@ -245,12 +264,14 @@ function flora7(scene,look){
     materials.set(b.kind,mat)
    }
    const g=new T.BufferGeometry()
-   for(const [key,data,n] of [['position',b.xyz,3],['color',b.rgb,3],['uv',b.uv,2],['spring',b.flex,1]])g.setAttribute(key,new T.Float32BufferAttribute(data,n))
-   g.setIndex(b.ix)
+   const data=new T.InterleavedBuffer(b.data.subarray(0,b.n*9),9)
+   for(const [name,n,offset] of [['position',3,0],['color',3,3],['uv',2,6],['spring',1,8]])
+    g.setAttribute(name,new T.InterleavedBufferAttribute(data,n,offset))
+   g.setIndex(new T.BufferAttribute(b.indices.subarray(0,b.count),1))
    const mesh=new T.Mesh(g,materials.get(b.kind))
    mesh.castShadow=['fir','green','pink','bark'].includes(b.kind);scene.add(mesh)
   }
-  groups.clear()
+  groups.clear();ready.length=0
  }
  return {tree,flower,ivy,finish,clock}
 }

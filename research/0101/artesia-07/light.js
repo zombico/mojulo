@@ -1,6 +1,7 @@
 // AR09F. Shared cues for the actors, practical lights and finishing pass.
 // The painted surfaces have no normals in several of the earlier exports.
-// Derive each visible plane after skinning, in camera space.
+// Let connected surfaces share a normal. Keep intentional creases and use
+// the visible triangle for older unindexed costume parts after skinning.
 function lantern9(){
  const U=value=>({value}),V=(...a)=>new T.Vector3(...a)
  const enabled=U(1),key=U(V()),edge=U(V()),source=U(V()),bounce=U(V()),colour=U(V()),gain=U(1)
@@ -11,25 +12,37 @@ function lantern9(){
   structures.add(group)
   group.traverse(o=>{
    const m=o.material
-   if(!m||!m.isMeshBasicMaterial||m.transparent||painted.has(m))return
+   if(!m||!m.isMeshBasicMaterial||m.transparent)return
+   if(!o.isSkinnedMesh&&o.geometry?.attributes?.position&&!o.geometry.attributes.normal)o.geometry.computeVertexNormals()
+   if(painted.has(m))return
    painted.add(m)
    const before=m.onBeforeCompile
-   m.customProgramCacheKey=()=>'celPlane9'
+   m.customProgramCacheKey=()=>'celCurve9'
    m.onBeforeCompile=function(shader,r){
     before.call(this,shader,r)
     Object.assign(shader.uniforms,{source9:source,key9:key,edge9:edge,bounce9:bounce,colour9:colour,strength9:gain,active9:enabled})
-    shader.vertexShader='varying vec3 eye9;\n'+shader.vertexShader.replace('#include <project_vertex>',`
+    shader.vertexShader='varying vec3 eye9,curve9;\n'+shader.vertexShader.replace('#include <project_vertex>',`
      #include <project_vertex>
-     eye9=mvPosition.xyz;`)
-    shader.fragmentShader=`varying vec3 eye9;
+     eye9=mvPosition.xyz;
+     #ifdef USE_SKINNING
+      curve9=vec3(0.);
+     #else
+      curve9=normalize(normalMatrix*normal);
+     #endif`)
+    shader.fragmentShader=`varying vec3 eye9,curve9;
      uniform vec3 source9,key9,edge9,bounce9,colour9;
      uniform float active9,strength9;
      `+shader.fragmentShader.replace('#include <opaque_fragment>',`
      vec3 face9=normalize(cross(dFdx(eye9),dFdy(eye9)));
      vec3 view9=normalize(-eye9);
+     if(dot(curve9,curve9)>.02){
+      vec3 n=normalize(curve9);
+      if(dot(n,face9)<0.)n=-n;
+      face9=normalize(mix(face9,n,.88));
+     }
      float cos9=abs(dot(face9,view9));
      float facing9=dot(face9,key9);
-     float side9=smoothstep(-.04,.12,facing9);
+     float side9=smoothstep(-.13,.19,facing9);
      float light9=.64*side9+.36*smoothstep(.05,.97,facing9);
      vec3 rad9=source9-eye9;
      float d9=dot(rad9,rad9);

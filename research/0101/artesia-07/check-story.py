@@ -4,13 +4,13 @@ from pathlib import Path
 import os,sys
 with sync_playwright() as w:
  b=w.chromium.launch(executable_path=os.environ['CHROMIUM'],args=['--disable-accelerated-2d-canvas','--disable-gpu-compositing','--disable-extensions','--disable-site-isolation-trials','--renderer-process-limit=1','--no-zygote','--disable-background-networking','--disable-extensions','--enable-unsafe-swiftshader','--use-angle=swiftshader','--disable-dev-shm-usage','--js-flags=--optimize-for-size','--disable-gpu-shader-disk-cache'])
- p=b.new_page(viewport={'width':960,'height':540},device_scale_factor=.8)
+ p=b.new_page(viewport={'width':960,'height':540},device_scale_factor=.69)
  p.context.set_offline(True);p.set_default_timeout(150000)
  errors=[]
  p.on('pageerror',lambda e:(errors.append(str(e)[:270]),print(str(e)[:270],flush=True)))
  p.on('console',lambda e:errors.append(e.text[:400]) if e.type=='error' else None)
  p.add_init_script("const raf=requestAnimationFrame.bind(window);window.requestAnimationFrame=cb=>{if(cb.name==='loop'){window.live=cb;return 0}return raf(cb)}")
- p.goto(Path('Artesia-09F.html').resolve().as_uri())
+ p.goto(Path('Artesia-09G.html').resolve().as_uri())
  p.wait_for_function('!!window.crossing && !!window.live')
  import json,base64
  doc=Path('base/Artesia-06.html').read_text()
@@ -105,7 +105,7 @@ with sync_playwright() as w:
  moment(1.8,2);moment(4.85,3);compare(2)
  if '--frames' in sys.argv:
   data=p.evaluate("panel.toDataURL('image/jpeg',.965).split(',')[1]")
-  Path('Artesia-Afterlight.jpg').write_bytes(base64.b64decode(data))
+  Path('Artesia-Tideborn-Story.jpg').write_bytes(base64.b64decode(data))
  moment(8.64)
  p.keyboard.press('k')
  p.evaluate("review.tick({guard:true});live(716)")
@@ -134,12 +134,12 @@ with sync_playwright() as w:
  print(stops,flush=True)
  assert [s[0] for s in stops]==['salt','freed']
  check("review.game.has('storm')&&review.game.dialog&&review.game.stage('storm')===3")
- moment(1.65);snap('knot')
+ moment(1.24);snap('knot')
  moment(4.32);snap('free');compare(3)
  print('Four lighting comparisons held story time, crossing state, replay cursor and campaign save.',flush=True)
  if '--frames' in sys.argv:
   data=p.evaluate("pair.toDataURL('image/jpeg',.963).split(',')[1]")
-  Path('Artesia-Light-Study.jpg').write_bytes(base64.b64decode(data))
+  Path('Artesia-Tideborn-Light.jpg').write_bytes(base64.b64decode(data))
  moment(5.27);snap('above')
  moment(6)
  check('!story.shot&&!!review.game.dialog')

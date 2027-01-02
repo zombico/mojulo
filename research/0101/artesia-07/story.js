@@ -2,6 +2,10 @@
 function direct9(){
  const panel=el('scene9'),line=el('speech9'),who=el('speaker9'),next=el('beat9')
  const scenes={
+  portrait:[
+   [4.3,'Storm Reef','',''],
+   [4.7,'The Tideborn','',''],
+   [5.1,'Three moorings','','']],
   signal:[
    [2.8,'Crown light','', ''],
    [3.3,'South headland','Artesia','Three flashes. Someone’s trapped.'],
