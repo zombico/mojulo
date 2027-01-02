@@ -1819,7 +1819,7 @@ export function registerDesignGameTools() {
     manual: { fields: { rehearse: rehearseSchema, journey:journeySchema }, handoffs: {
       work:{
         knowledge:'An operator can retain a free painting or journey with work:{start:recipe}. Use work:{adopt:editionId} for an existing local painting_ or journey_ edition. Pass work:{from} to inspect.',
-        changes:'Use read:"changes" for live options and preview:{...one edit} to check without saving. Add move:{layer,by:[dx,dy]} for a painting with finish 0, or season or play for a journey.',
+        changes:'Use read:"changes" for live options and preview:{...one edit} to check without saving. Add move:{layer,by:[dx,dy]} for a painting with finish 0, or season or play for a journey. Use work:{from,seek:{}} to target layer visibility or journey state on a copy.',
         preserve:'The source stays in the original studio. Use the complete recipe for transfer.',
         outcome:'Check changedPixels and outsideCrops or compare state, firstLoss and losses. Inspect the export separately.',
         inherit:'Keep from. Use work:{from,read:"full"} or read:"recipe" and follow next to recover every page. Use work:{from,ask:{need:"difference",bytes:1600}} for saved evidence. Needs: final, difference, why, full. For successive answers use ask.carry:true first, then ask.since with the last ticket only while you retain the whole answer. Omit since to recover. For sibling revisions set ask.rounds including now, optional remaining bytes or quote:true. If given an anchor use against:ANCHOR on later asks with that original answer.'

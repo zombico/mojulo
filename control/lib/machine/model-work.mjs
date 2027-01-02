@@ -1,3 +1,4 @@
+import {seekWork,seekHelp} from './consequence.mjs';
 import { workGuide } from './work-guidance.mjs';
 import { askHelp } from './answer.mjs';
 import { explainWork } from './answer-context.mjs';
@@ -89,7 +90,8 @@ export async function modelWork(input,context={}){
     return workPage(source,w.read,w.offset);
   const {recipe,observe,measured}=source.result;
   const ops=operations(source.result);
-  if(w.read==='guide'&&only(w,['from','read']))return workGuide(source,ops,instructions);
+  if(Object.hasOwn(w,'seek'))return seekWork(source,w,ops,modelOutcomes(source.result));
+  if(w.read==='guide'&&only(w,['from','read']))return workGuide(source,ops,{...instructions,seek:seekHelp});
   const {reply,preview,change}=requestedChange(w,ops);
   if(reply)return reply;
   const plan=planDifference(recipe,ops,change);
@@ -100,4 +102,48 @@ export async function modelWork(input,context={}){
   plan.verify(plan.request);
   return summary(await retainWork({owner,recipe:plan.request,observe,measured:result},
     ()=>({parent:w.from,changed:change.set,checkedSteps,via,effects})));
+}
+
+// Restrict the trial space to constants with a structural path within
+// the horizon. A measured slope proposes another sample, never a proof.
+function modelOutcomes({recipe:{model},observe,measured}){
+  const links=conceptInfluence(model,observe);
+  const values=pick(observe,measured.trace.at(-1).state);
+  const inputs=Object.keys(links);
+  return {
+    values,inputs,controls:{using:inputs,rule:'Optionally restrict seek.using to a subset of these constants.'},
+    scope:'Observed final values. Keep protects every simulated step. Only single constant changes are tried. Check real-world input limits separately.',
+    *propose(target,goal,keep,using=inputs){
+      const paths=using.filter(k=>Object.hasOwn(links[k].delay,target));
+      // Rank by exposure of protected outputs, then distance. A path
+      // through a conditional rule is a reason to check, never a veto.
+      const exposure=name=>keep.filter(k=>Object.hasOwn(links[name].delay,k)).length;
+      paths.sort((a,b)=>exposure(a)-exposure(b)||links[a].delay[target]-links[b].delay[target]);
+      for(const name of paths){
+        const value=model.initial[name];
+        if(typeof value==='boolean'){yield {set:{[name]:!value}};continue}
+        const delta=Number.isFinite(goal)&&goal<values[target]?-1:1;
+        const first=yield {set:{[name]:value+delta}};
+        if(Number.isFinite(first)&&first!==values[target]&&Number.isFinite(goal)){
+          const estimate=value+delta*(goal-values[target])/(first-values[target]);
+          if(Number.isFinite(estimate)&&estimate!==value)yield {set:{[name]:estimate}};
+        }
+        yield {set:{[name]:value-delta}};
+      }
+    },
+    evaluate(plan,{set}){
+      const [name]=Object.keys(set);
+      const {delay,via}=links[name];
+      let trial;
+      try{trial=compareConcepts(model,plan.request.model,observe,delay,measured)}
+      catch(error){
+        if(!/Non-finite result/.test(error.message))throw error;
+        return null;
+      }
+      const {effects,checkedSteps}=trial;
+      const disturbed=new Set(observe.filter(k=>effects[k].first));
+      return {values:pick(observe,trial.result.trace.at(-1).state),disturbed,
+        evidence:{checkedSteps,via,firstChanges:Object.fromEntries([...disturbed].map(k=>[k,effects[k].first.step]))}};
+    }
+  };
 }

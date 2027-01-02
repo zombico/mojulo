@@ -1,4 +1,5 @@
-// A shared local receipt with two narrow, owner-validated change operations.
+import {editionOutcomes,comparePaint} from './edition-outcomes.mjs';
+import {seekWork,seekHelp} from './consequence.mjs';
 import { isDeepStrictEqual as equal } from 'node:util';
 import { workGuide } from './work-guidance.mjs';
 import { askHelp } from './answer.mjs';
@@ -26,22 +27,6 @@ function receipt({from,result:r,evidence}){
       'This finish prevents local moves. Keep the original and start a separate flat edition. See word-painter for all brushes.':
       'design_game with work:{from,move:{layer:"ID",by:[dx,dy]}} in pixels, positive right and down. Keep this reference to branch again. See word-painter for all brushes.',
     recover:brief};
-}
-
-async function comparePaint(before,after,oldPart,newPart){
-  const {decodePng}=await import('../graph/era/tone.js');
-  const read=b=>decodePng('data:image/png;base64,'+b.toString('base64'));
-  const a=read(before),b=read(after);
-  if(!a||!b||a.W!==b.W||a.H!==b.H)throw Error('Cannot compare different painting sizes.');
-  const inside=(part,x,y)=>x>=part.at[0]&&x<part.at[0]+part.mw&&y>=part.at[1]&&y<part.at[1]+part.mh;
-  let changed=0,outsideCrops=0;
-  for(let i=0;i<a.px.length;i+=4){
-    if(a.px.readUInt32LE(i)===b.px.readUInt32LE(i))continue;
-    const x=i/4%a.W,y=Math.floor(i/4/a.W);
-    changed++;
-    if(!inside(oldPart,x,y)&&!inside(newPart,x,y))outsideCrops++;
-  }
-  return {changedPixels:changed,outsideCrops};
 }
 
 // Source-specific operations are executable. The same selectors, limits and
@@ -193,7 +178,8 @@ export async function editionWork(input,context,execute){
   if(only(w,['from','read','offset'])&&['recipe','full'].includes(w.read))
     return workPage(source,w.read,w.offset);
   const ops=await editionOperations(source);
-  if(w.read==='guide'&&only(w,['from','read']))return workGuide(source,ops,{next:receipt(source).next,recover:recovery});
+  if(Object.hasOwn(w,'seek'))return seekWork(source,w,ops,editionOutcomes(source,ops));
+  if(w.read==='guide'&&only(w,['from','read']))return workGuide(source,ops,{next:receipt(source).next,recover:recovery,seek:seekHelp});
   const {reply,preview,change}=requestedChange(w,ops);
   if(reply)return reply;
   if(!ops.move&&change?.move&&source.result.recipe.rehearse)

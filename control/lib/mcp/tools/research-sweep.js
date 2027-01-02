@@ -515,7 +515,7 @@ export function registerResearchSweepTools() {
       handoffs: {
         work:{
           knowledge:'Local concept comparison. Start with work:{start:{model},observe:[...names]}.',
-          changes:'Use work:{from,read:"changes"} for eligible constants, preview:{set:{NAME:VALUE}} for dependencies, or set to run.',
+          changes:'Use work:{from,read:"changes"} for eligible constants, preview:{set:{NAME:VALUE}} for dependencies, or set to run. Use work:{from,seek:{}} to target an observed result while protecting others.',
           preserve:'All other inputs, simultaneous rules, sampling and horizon stay fixed. Rule targets are protected.',
           outcome:'Compare first observed changes with the earliest possible steps. Null first means no observed change.',
           inherit:'Keep from. Read recipe or full for the portable model and ordinary trace. Work {from} reopens evidence. Use work:{from,ask:{need:"why",outputs:["NAME"],bytes:1600}} for measured effects and supporting rules. Needs: final, difference, why, full. Omit outputs for full. For successive answers use ask.carry:true first, then ask.since with the last ticket only while you retain the whole answer. Omit since to recover. For sibling revisions set ask.rounds including now, optional remaining bytes or quote:true. If given an anchor use against:ANCHOR on later asks with that original answer.'
