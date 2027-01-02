@@ -60,6 +60,20 @@ describe('check-plugin-version', () => {
       expect(checkManifestVersions({ root })).toEqual([]);
     });
 
+    it('checks the published distribution during Prime development and the actual core on publish and tag', () => {
+      const version = '4.0.0-prime.102';
+      const published = { version, plugin: '3.3.0', locked: lockFor('3.3.0'), glama: 'mojulo@3.3.0', server: '3.3.0' };
+      tree(published);
+      expect(checkManifestVersions({ root })).toEqual([]);
+      for (const opts of [{ prepublish: true }, { expect: version }]) {
+        expect(checkManifestVersions({ root, ...opts }).join(' ')).toContain('expected mojulo@' + version);
+      }
+      tree({ ...published, glama: 'mojulo@3.2.0' });
+      expect(checkManifestVersions({ root }).join(' ')).toContain('expected mojulo@3.3.0');
+      tree({ ...published, version: '4.0.0' });
+      expect(checkManifestVersions({ root }).join(' ')).toContain('expected mojulo@4.0.0');
+    });
+
     it('names each manifest that runs another version or no version', () => {
       tree({ plugin: '3.0.9', locked: lockFor('3.0.9'), glama: 'mojulo@3.0.0', server: '3.0.0' });
       const problems = checkManifestVersions({ root }).join('\n');

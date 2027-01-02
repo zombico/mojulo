@@ -31,7 +31,19 @@
 
 ## @start
 
-Use create_character with as hero and spec {"cast":"female","form":"realistic","outfit":{"type":"outfit","style":"casual","language":{"head":false}},"sandSurface":{"plate":"leela","seed":287,"age":36,"hair":"bob","tint":"#301f1a"}}. Leave head unset for the realistic body's relational head. For a moving close-up include a named emote in spec, for example "emote":"listening". Save the returned ref. For a single emote call export_model with that ref, format "html" and sand {"portrait":"fitted"}. The fitted close-up shows a face. Light and Turn are viewer controls. A clothed rehearsal adds "body":true inside sand and needs an outfit. Check what the shot actually shows. Put a role palette on spec, outside outfit. Keep outfit.intent for designed outfit.pieces. Try the close-up before spending calls on clothing outside the frame. For a held item use spec.gear, for example {"right":{"item":"sword"}}. For more options call get_solid_vocab with id "layered" and section "hero-core", "hero-outfit" or "hero-gear". For a custom plate continue to register. Otherwise continue to fit.
+Use create_character with as hero and spec {"cast":"female","form":"realistic","sandSurface":{"plate":"leela","seed":287,"age":36,"hair":"bob","tint":"#301f1a"}}. Leave head unset for the relational head. Save the ref. Read portrait for export, costume for clothing, register for a custom plate or fit for plate choices.
+
+## @portrait
+
+For a moving close-up include a named emote in spec, for example "emote":"listening". Call export_model with the saved ref, format "html" and sand {"portrait":"fitted"}. The close-up shows a face. Light and Turn are viewer controls. Check the shot before spending calls on clothing outside the frame.
+
+## @costume
+
+For a clothed rehearsal add "body":true inside sand. Include outfit in spec, for example {"type":"outfit","style":"casual","language":{"head":false}}. Put a role palette on spec. Keep outfit.intent for designed outfit.pieces. For a held item use spec.gear, for example {"right":{"item":"sword"}}. Read gear for details.
+
+## @gear
+
+Call get_solid_vocab with id "layered" and section "hero-core", "hero-outfit" or "hero-gear" for more options.
 
 ## @fit
 

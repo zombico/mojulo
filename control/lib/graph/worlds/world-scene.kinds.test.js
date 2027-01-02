@@ -227,8 +227,9 @@ describe('world-scene kinds — side tables pinned as literals', () => {
     // re-pinned 2026-11-09 (1108-matter-science-views, 70b789814 "the experiment names the page"): the four science
     // worlds' rows only — each page is titled by its experiment (Ball: gravity, Bead: diffusion, …), not its scale; that
     // commit changed the titles and left this pin as it was.
+    // Greybox supplies its own seat. A walk fallback would override an explicit opt-out.
     expect([...WALK_KINDS].sort()).toEqual([
-      'airspace', 'city', 'condo-complex', 'dungeon', 'edifice', 'floorplan', 'fractal-city', 'geocube', 'greybox', 'heartbeat', 'historic', 'interior', 'koenigsberg', 'mall', 'map', 'math-structure',
+      'airspace', 'city', 'condo-complex', 'dungeon', 'edifice', 'floorplan', 'fractal-city', 'geocube', 'heartbeat', 'historic', 'interior', 'koenigsberg', 'mall', 'map', 'math-structure',
       'office', 'painted-landscape', 'restaurant', 'roadway', 'room', 'school-complex', 'stage', 'store',
       'subway-building', 'subway-station', 'terrain', 'transportation-hub',
     ]);

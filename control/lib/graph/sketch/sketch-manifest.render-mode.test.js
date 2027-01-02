@@ -113,7 +113,8 @@ describe('bucket ↔ walk-flag alignment', () => {
     ]);
     // In the world concern without a registry walk flag: locomotion comes from
     // the manifest's per-entity rules, not the kind descriptor.
-    const MANIFEST_DRIVEN_WALK = new Set(['controllable']);
+    // Greybox also resolves the seat itself, including an explicit walk:false.
+    const MANIFEST_DRIVEN_WALK = new Set(['controllable', 'greybox']);
     for (const [kind, desc] of Object.entries(WORLD_KINDS)) {
       if (OTHER_CONCERN.has(kind)) continue;
       const expected = desc.walk || MANIFEST_DRIVEN_WALK.has(kind) ? 'world' : 'object';

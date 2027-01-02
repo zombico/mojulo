@@ -20,7 +20,6 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { existsSync, readFileSync } from 'node:fs';
-import { loadRuntime } from '../lib/prime-world/runtime.mjs';
 import { resolveMojuloPaths } from './mojulo-paths.mjs';
 import { UI_PACKAGE_BIN, UI_PACKAGE_NAME } from '../lib/version/ui-package.js';
 
@@ -199,9 +198,14 @@ export async function startDashboard({ standaloneServer, argv, openUrl = default
   // lazily loaded packages resolve from its install too (lib/motion/glyph-carver.js).
   process.env.MOJULO_CONTROL_DIR = CONTROL_DIR;
   // Resolve outside Next using exactly the worker's package and catalogue checks.
-  const runtime = await loadRuntime();
-  if (!runtime.info.available) throw Error(runtime.info.error);
-  process.env.MOJULO_WORLD_RUNTIME_DIR = runtime.root;
+  // The ordinary dashboard also runs on Node 22. Only the local world route needs the worker.
+  delete process.env.MOJULO_WORLD_RUNTIME_DIR;
+  if (Number(process.versions.node.split('.')[0]) >= 24) {
+    const { loadRuntime } = await import('../lib/prime-world/runtime.mjs');
+    const runtime = await loadRuntime();
+    if (!runtime.info.available) throw Error(runtime.info.error);
+    process.env.MOJULO_WORLD_RUNTIME_DIR = runtime.root;
+  }
 
   // The docs (and every mojulo surface that prints a dashboard URL) say 3001: prefer it, fall
   // back to an OS-assigned free port only when it's taken.

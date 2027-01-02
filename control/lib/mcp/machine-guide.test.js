@@ -35,6 +35,16 @@ describe('Simulation computing orientation', () => {
       }
     }
   });
+  it('keeps local projections available while advertising world saves only on a supported runtime', async () => {
+    const supported = Number(process.versions.node.split('.')[0]) >= 24;
+    for (const intro of [SERVER_INSTRUCTIONS, PLUGIN_PROFILE_INSTRUCTIONS]) {
+      expect(intro.includes('prime_world({op:"list"')).toBe(supported);
+      if (!supported) expect(intro).toContain('Node 24');
+    }
+    if (!supported) {
+      await expect(getRegisteredTool('prime_world').handler({ op: 'inspect', ref: 'quay' }, {})).rejects.toThrow(/Node 24/);
+    }
+  });
   it('names the installed projection contract without loading it or authorizing edits', async () => {
     for (const intro of [SERVER_INSTRUCTIONS, PLUGIN_PROFILE_INSTRUCTIONS]) {
       expect(intro).toContain('prime_world({op:"projection"})');

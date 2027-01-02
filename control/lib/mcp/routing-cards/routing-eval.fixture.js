@@ -120,6 +120,7 @@ export const FIXTURE = [
   ['put the kitchen scene before the station scene and cut the whole short together', 'forge_motion', 'film'],
   ['set up a 35mm camera that dollies down the street and show me its path', 'forge_motion'],
   ['put easy ease on the second camera keyframe and make the lens 85', 'forge_motion'],
+  ['publish my saved game book as a playable game', 'publish_game_book'],
   ['a roguelike where my gear persists across floors', 'create_game'],
   // a board game against the computer: create_game's tabletop, not its levels
   ['I want to play chess against the computer', 'create_game', 'tabletop'],

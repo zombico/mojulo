@@ -1,4 +1,4 @@
-import { DatabaseSync, backup } from 'node:sqlite'
+import sqlite, { DatabaseSync } from 'node:sqlite'
 import { copyFileSync, chmodSync, mkdirSync, rmSync, lstatSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import {separateOutput} from './destinations.mjs'
@@ -31,7 +31,13 @@ export async function snapshot(source,target) {
       }
     }
     const reader=new DatabaseSync(file,{readOnly:true})
-    try { await backup(reader,join(path,'delta.sqlite')) }
+    try {
+      const dest=join(path,'delta.sqlite')
+      // Node 22.14 lacks sqlite.backup. Let SQLite include committed WAL
+      // pages in the copy while the same supervisor lock excludes writers.
+      if (sqlite.backup) await sqlite.backup(reader,dest)
+      else reader.prepare('VACUUM INTO ?').run(dest)
+    }
     finally { reader.close() }
     chmodSync(join(path,'delta.sqlite'),0o600)
     lock.exec('COMMIT')

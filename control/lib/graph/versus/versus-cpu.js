@@ -53,9 +53,11 @@ export function cpuPad(state, ctx, i, mem, level = CPU_LEVELS.regular) {
   m.plan = null;
 
   // Use only the same input grammar as the player. These attempts can miss.
-  const hasSystem = word => state.rules.systems?.includes(word);
+  // Brawl shares this controller but has no arena finish or air rules.
+  const rules = state.rules ?? {};
+  const hasSystem = word => rules.systems?.includes(word);
   if (p.st === 'air' && !p.mv && hasSystem('airjump')) {
-    if (state.rules.finish === 'ring' && Math.abs(p.x)>state.rules.edge-200 && p.aa<state.rules.airActions)
+    if (rules.finish === 'ring' && Math.abs(p.x)>rules.edge-200 && p.aa<rules.airActions)
       return out(-Math.sign(p.x), 1, 0);
     if (p.vy<0 && dist<950) return out(0,0,BTN.H);
     if (p.vy<0 && dist>1200 && !p.aa && dice(23)<L.react) return out(fwd,1,0);
@@ -92,11 +94,11 @@ export function cpuPad(state, ctx, i, mem, level = CPU_LEVELS.regular) {
   }
   if (busy) return out(0, 0, 0);
   // The objective can change the priority of an otherwise ordinary approach.
-  if (state.rules.finish === 'throw' && o.y === 0 && !o.ko && dice(22) < L.aggression) {
+  if (rules.finish === 'throw' && o.y === 0 && !o.ko && dice(22) < L.aggression) {
     if (dist <= F.moves.throw.throw.range + ctx.fighters[1-i].idle.stand.push[2]) return out(0, 0, BTN.T);
     return out(fwd, 0, 0);
   }
-  if (state.rules.finish === 'ring' && Math.abs(p.x) > state.rules.edge - 340 && p.x * fwd < 0) return out(fwd, 0, dist <= reachM ? BTN.M : 0);
+  if (rules.finish === 'ring' && Math.abs(p.x) > rules.edge - 340 && p.x * fwd < 0) return out(fwd, 0, dist <= reachM ? BTN.M : 0);
   // a jump at me: the reversal, or the anti-air
   if ((o.st === 'air' || (o.y > 200 && !o.ko)) && dist < 1500 && Math.sign(o.vx) !== -Math.sign(o.x - p.x) && dice(5) < L.react) {
     if (has('special.forward.M') && F.moves['special.forward.M'].rps === 'reversal' && dist < 1100) return out(fwd, 0, BTN.S);

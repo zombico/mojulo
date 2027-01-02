@@ -9,12 +9,13 @@
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const CONTROL_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const VERSION = JSON.parse(readFileSync(path.join(CONTROL_DIR, 'package.json'), 'utf8')).version;
 const STDIO = path.join(CONTROL_DIR, 'scripts', 'mcp-stdio.mjs');
 const MODEL = ['Xenova', 'multilingual-e5-small', 'onnx', 'model_quantized.onnx'];
 
@@ -67,7 +68,15 @@ describe('install recall with the runtime present and the model missing', () => 
   it('on a failed fetch under the plugin, says to run it again, not that the server will fetch it', { timeout: 120_000 }, () => {
     const r = installRecall('claude-plugin', { STUB_FAIL: '1' });
     expect(r.code).not.toBe(0);
-    expect(r.stderr).toMatch(/model fetch failed\. Run `npx -y mojulo@[^`]+ install recall` again to retry\./);
+    // A Prime checkout must retry against this exact installation, including paths with spaces.
+    const retry = /model fetch failed\. Run `([^`]+) install recall` again to retry\./.exec(r.stderr)?.[1];
+    if (VERSION.startsWith('4.0.0-prime.')) {
+      expect(retry).toContain(process.execPath);
+      expect(retry).toContain(STDIO);
+      expect(retry).not.toMatch(/\bnpx\b/);
+    } else {
+      expect(retry).toBe(`npx -y mojulo@${VERSION}`);
+    }
     expect(r.stderr).not.toMatch(/fetches it when it next starts/);
     expect(existsSync(path.join(home, 'models', ...MODEL))).toBe(false);
   });

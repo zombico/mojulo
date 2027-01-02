@@ -3,13 +3,14 @@
 import {existsSync,readFileSync} from 'node:fs'
 import {createRequire} from 'node:module'
 import {dirname,join,sep} from 'node:path'
-import {fileURLToPath,pathToFileURL} from 'node:url'
+import {pathToFileURL} from 'node:url'
+import {moduleDir} from '../module-dir.js'
 import {actionNames,templateNames} from '../world/catalogue.mjs'
 
-const control=fileURLToPath(new URL('../../',import.meta.url))
+const control=join(moduleDir(import.meta.url,'lib/prime-world'),'../..')
 const metadata=file=>JSON.parse(readFileSync(file,'utf8'))
 const includes=(actual,expected)=>Array.isArray(actual) && expected.every(name=>actual.includes(name))
-const load=file=>import(pathToFileURL(file).href)
+const load=file=>import(/* webpackIgnore: true */ /* @vite-ignore */ pathToFileURL(file).href)
 
 export async function loadRuntime() {
   const checkout=join(control,'..')
@@ -24,7 +25,7 @@ export async function loadRuntime() {
     if(source)manifest=join(checkout,'packages/world-runtime/package.template.json')
     else if (existsSync(join(control,'prime-runtime/package.json'))) manifest=join(control,'prime-runtime/package.json')
     else {
-      try { manifest=createRequire(import.meta.url).resolve('@mojulo/world-runtime/package.json') }
+      try { manifest=createRequire(join(control,'package.json')).resolve('@mojulo/world-runtime/package.json') }
       catch(error) {
         if(error.code==='MODULE_NOT_FOUND')
           return fail('missing','Prime World requires @mojulo/world-runtime alongside mojulo. Install the matching candidate packages together.')

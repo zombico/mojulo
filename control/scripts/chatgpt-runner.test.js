@@ -4,6 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { distributionVersion } from './check-plugin-version.mjs';
 import { DEFAULT_VERSION, parseArgs, locations, status, runnerEnv, nodeSupported, install, checkpoint, readCapsule } from '../../plugins/mojulo-chatgpt/skills/mojulo/scripts/runner.mjs';
 
 const runner = fileURLToPath(new URL('../../plugins/mojulo-chatgpt/skills/mojulo/scripts/runner.mjs', import.meta.url));
@@ -21,7 +22,7 @@ afterEach(() => { for (const dir of dirs.splice(0)) fs.rmSync(dir, { recursive: 
 describe('ChatGPT Work runner', () => {
   it('keeps the default runtime pin aligned with the release package', () => {
     const pkg = JSON.parse(fs.readFileSync(new URL('../package.json', import.meta.url)));
-    expect(DEFAULT_VERSION).toBe(pkg.version);
+    expect(DEFAULT_VERSION).toBe(distributionVersion(pkg.version));
   });
   it('status creates no workspace, state or database', () => {
     const dir = path.join(workspace(), 'not-created');

@@ -927,6 +927,9 @@ describe('Sand production stages',()=>{
       ['assemble-sand-figure','biped','sole'],
       ['assemble-sand-figure','build','mojulo script sand-build'],
       ['fit-sand-surface','start','sandSurface'],
+      ['fit-sand-surface','portrait','export_model'],
+      ['fit-sand-surface','costume','outfit.pieces'],
+      ['fit-sand-surface','gear','hero-gear'],
       ['bake-sand-surface','compare','restKey'],
       ['direct-sand-performance','scene','anika']
     ]){
