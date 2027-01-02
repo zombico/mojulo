@@ -31,7 +31,7 @@ function meadow7(scene,pathDist,grove,look,prints){
  attribute vec4 stem7;attribute vec4 trait7;
  uniform sampler3D bend;uniform sampler2D marks;
  uniform vec2 origin;uniform float time7,span,look;uniform vec4 pulses[2];
- varying vec3 ink;
+ varying vec3 ink; varying vec3 vein;
  vec2 wave(vec4 event7, vec2 base,float t){
   if(event7.w<.001)return vec2(0.);
   vec2 delta=base-event7.xy;float r=length(delta),age=t-event7.z;
@@ -62,14 +62,17 @@ function meadow7(scene,pathDist,grove,look,prints){
   float head=step(.84,style);
   float nearFade=smoothstep(.76,2.35,dist);
   float reach=nearFade*stem7.w*(look<.5?1.:look<1.5?1.51:1.15)*(1.+head*.44);
-  float width=nearFade*(look<.5?.047:look<1.5?.035:.043)*(1.+.41*trait7.y);
+  float width=nearFade*(look<.5?.029:look<1.5?.023:.027)*(.76+.64*trait7.y);
   float plume=position.z*head;
   vec2 dir=vec2(cos(ph),sin(ph));
   vec2 across=normalize(vec2(viewMatrix[0].x,viewMatrix[2].x)+.48*dir);
   vec3 p=root;
   p.xz+=reach*(bow.x*load/max(.001,force)+dir*h*h*.33*(1.-bow.x));
   p.y+=reach*(h-bow.y);
-  p.xz+=across*position.x*width*(1.-.79*h+plume*(look<.5?.43:1.24));
+  float bladeWidth=(1.-.87*h)*(1.+.17*sin(3.14159*h));
+  p.xz+=across*position.x*width*(bladeWidth+plume*(look<.5?.38:.78));
+  p.xz+=across*width*sin(h*3.14159)*sin(ph*3.15+.52*t)*.77;
+  vein=vec3(position.x,plume,h);
   float v=clamp(.22+.32*trait7.z+.16*trait7.y+.27*h+.16*sweep-.28*foot.x,0.,1.);
   vec3 low,mid,high,seed;
   if(look<.5){
@@ -88,7 +91,14 @@ function meadow7(scene,pathDist,grove,look,prints){
   ink=mix(c,farInk,smoothstep(7.,37.,dist)*.57)/255.;
   gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);
  }`,
- fragmentShader:`varying vec3 ink;void main(){gl_FragColor=vec4(ink,1.);}`})
+ fragmentShader:`varying vec3 ink;varying vec3 vein;
+ void main(){
+  vec3 rgb=ink*(.953+.067*vein.x);
+  float whisker=.5+.5*sin(vein.z*179.-abs(vein.x)*3.);
+  if(vein.y>.26&&abs(vein.x)>.74+.21*whisker)discard;
+  rgb+=vec3(.048,.041,.015)*vein.y*whisker;
+  gl_FragColor=vec4(rgb,1.);
+ }`})
  const geom=new T.BufferGeometry()
  geom.setAttribute('position',new T.Float32BufferAttribute([-1,0,0,1,0,0,-1,.4,0,1,.4,0,-1,.72,0,1,.72,0,-1,.86,1,1,.86,1,0,1,1],3))
  geom.setIndex([0,1,2,1,3,2,2,3,4,3,5,4,4,5,6,5,7,6,6,7,8,0,1,4,1,5,4,4,5,8])
@@ -103,12 +113,12 @@ function meadow7(scene,pathDist,grove,look,prints){
       Math.hypot(earth(x+.23,z)-earth(x-.23,z),earth(x,z+.23)-earth(x,z-.23))>.346)continue
    const tone=.5+.23*Math.sin(.66*x+.34*z)+.16*Math.sin(z*1.14-x*.67)+.11*Math.cos(.44*x+z*1.31)
    if(tone<.21&&roll()<.47)continue
-   const h=(.224+.28*tone+.14*roll())*(road<1.66?.75:1)
+   const h=(.196+.285*tone+.165*roll())*(road<1.66?.75:1)
    const angle=roll()*6.28,tuft=roll(),heads=roll()>.76
    for(let l=0;l<6;l++){
     const a=angle+l*2.4,r=.05+roll()*.22,u=x+r*Math.cos(a),v=z+r*Math.sin(a),ground=earth(u,v)
     if(Math.abs(y-ground)>.168||pathDist(u,v)<1.21)continue
-    roots.push(u,ground-.046,v,h*(.79+roll()*.39))
+    roots.push(u,ground-.046,v,h*(.68+roll()*.56))
     traits.push(a,tuft,tone,heads&&l===0?.95:.24)
    }
   }

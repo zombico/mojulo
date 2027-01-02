@@ -192,21 +192,11 @@ function landscape7(renderer,look,prints){
  gl_FragColor=vec4(c,1.);}`})
  put(scene,new T.PlaneGeometry(430,430),ocean,0,0,0).rotation.x=-Math.PI/2
  seed=62082
- const grove=[]
+ const grove=[],flora=flora7(scene,look)
  function tree(x,z,w,pine){
-  const y=earth(x,z),g=root(staticGroup,x,y,z)
-  g.scale.setScalar(w);g.rotation.y=rnd()*6
-
-  cyl(g,wood,0,1.37,0,.11,.25,3.4,7)
-  if(pine){
-   for(let l=0;l<4;l++)cyl(g,[0x104049,0x185857,0x367968,0x74a160][l],0,2.28+l*.98,0,.025,1.47-l*.24,2.63,8)
-  }else{
-   for(let n=0;n<7;n++){
-    const a=n*2.39,r=n===6?0:1.06,b=r*Math.cos(a),d=r*Math.sin(a),h=n===6?4.62:3+rnd()
-    bar(g,wood,[0,1.76,0],[b,h,d],.096)
-    nug(g,n===6?0xbace51:n%2?0x318664:0x83bb4e,b,h,d,1.65,1.37,1.56,1)
-   }
-  }
+  flora.tree(x,z,w,pine?'fir':'green',rnd()*6)
+  // Preserve the original placement sequence independently of botanical complexity.
+  if(!pine)for(let j=0;j<6;j++)rnd()
   grove.push([x,z,w])
  }
  for(let j=0;j<560;j++){
@@ -225,7 +215,7 @@ function landscape7(renderer,look,prints){
    const u=x+rnd()*.65,v=z+rnd()*.64,H=earth(u,v),r=.13+rnd()*.19
    if(Math.abs(earth(u,v+.22)-H)>.15)continue
    rnd() // retain the AR07b seed sequence
-   if(flowering)nug(staticGroup,col,u+.07,H+r-.04,v,.088,.092,.087)
+   if(flowering)flora.flower(u,H,v,r+.22,col,false)
   }
  }
  for(let i=0;i<620;i++){
@@ -296,7 +286,7 @@ function landscape7(renderer,look,prints){
   if(Math.cos((a-.59)*5)>.76)continue
   for(let k=0;k<4+rnd()*15;k++){
    const v=a+.034*Math.sin(.6*k+j)
-   nug(tower,k%3===1?0x326646:k%3?0x487c3b:0x94ac36,3.555*Math.sin(v),high-k*.166,3.555*Math.cos(v),.139,.21,.137)
+   flora.ivy(-15+3.62*Math.sin(v),high-k*.166,14+3.62*Math.cos(v),v,.39)
   }
  }
  const beam7=root(scene,0,8.72,-42)
@@ -380,21 +370,8 @@ function landscape7(renderer,look,prints){
  }
  // Wind-bent fruit trees, each with branching sprays above darker foliage.
  function blossom(x,z,w){
-  const g=root(staticGroup,x,earth(x,z)-.21,z);g.scale.setScalar(w)
-  g.rotation.y=rnd()*6.28
-  cyl(g,wood,0,1.19,0,.156,.315,2.56,9).rotation.z=-.122
-  for(let j=0;j<8;j++){
-   const a=j*2.399,r=1.28+rnd()*.89,dx=Math.cos(a)*r,dz=Math.sin(a)*r,h=3.35+rnd()*.85
-   const crotch=[dx*.64,2.24+rnd()*.52,dz*.61]
-   bar(g,wood,[0,1.23+rnd()*.71,0],crotch,.105)
-   bar(g,wood,crotch,[dx,h,dz],.076)
-   nug(g,0xda4f58,dx,h-.18,dz,1.21,.68,1.06,1)
-   for(let k=0;k<10;k++){
-    const t=k*2.4,r=.321+rnd()*.97,y=.48+.78*(1-r)+rnd()*.4
-    nug(g,y>.85?0xffd7ab:y>.65?0xff9c86:y>.37?0xee6674:0xca4d66,dx+r*Math.sin(t),h+y,dz+r*Math.cos(t),.72,.56,.75)
-   }
-  }
-  for(let k=0;k<14;k++)nug(g,k%2?0xf77c83:0xffbdb0,1.14*Math.sin(k*2.4),4.68+rnd()*.77,1.07*Math.cos(k*2.4),1,.78,.93)
+  flora.tree(x,z,w,'pink',rnd()*6.28)
+  for(let i=0;i<206;i++)rnd()
  }
  for(const p of [[6.65,36.4,1.2],[-7.9,34.4,1.04],[-17,19,.75],[-29,18,1.11],[8.2,-23,.73],[-9.2,-26,1.21],[-6.4,-42,1.43],[7.3,-39,1.44],[23,-28,1.03],[-23,-18,1.17],[27,21,1.3]])blossom(...p)
  // Warm clusters of sea thrift and daisies delineate the paths.
@@ -407,10 +384,7 @@ function landscape7(renderer,look,prints){
   for(let k=0;k<3;k++){
    const a=2.4*k+j,x1=x+Math.sin(a)*.145,z1=z+Math.cos(a)*.145
    const b=earth(x1,z1),t=b+h*(.66+.4*rnd())
-   bar(staticGroup,0x759b3c,[x1,b-.046,z1],[x1+.04,t,z1],.014)
-   nug(staticGroup,col,x1+.04,t,z1,.089,.05,.089)
-   nug(staticGroup,0x82af48,x1+.071,t-.13,z1,.084,.032,.039).rotation.z=.54
-   nug(staticGroup,0xffac32,x1+.04,t+.03,z1,.038)
+   flora.flower(x1,b,z1,t-b+.155,col,true)
   }
  }
  for(let j=2;j<12;j++){
@@ -452,9 +426,10 @@ function landscape7(renderer,look,prints){
   const z0=-15+Math.sqrt(81-(x+27)**2)
   for(let k=0;k<18+11*Math.sin(j*3.7);k++){
    const z=z0+.105*k,px=x+.093*Math.cos(j+k*.77),h=earth(px,z)
-   nug(staticGroup,[0x426247,0x639042,0x679744,0x94b749][(k+j)%4],px,h+.054,z,.16,.229,.147)
+   flora.ivy(px,h+.178,z,.43*j,.43)
   }
  }
+ flora.finish()
  batch(staticGroup)
  const hull=root(scene)
  for(let i=0;i<12;i++){
@@ -695,6 +670,7 @@ function landscape7(renderer,look,prints){
   if(painted!==look.value)recolour(look.value)
   ocean.uniforms.t.value=clock;meadow.update(s,clock,pos);shine(clock,pos)
   pose(s,clock)
+  flora.clock.value=clock
   drift(clock)
   const lightSize=(s.lit?19:5.6)*(1+.075*Math.sin(clock*4.8))
   flare.scale.set(lightSize,lightSize,1);flare.material.opacity=s.lit?.85:.51

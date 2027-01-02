@@ -4,7 +4,7 @@
 
 The Crown light has gone dark. From the headland Artesia can see its arch across the water, the slope down to a skiff and the stone flank of Gullwatch. The player decides what to try first. Lighting the beacon requires standing within 3.75 metres and using it. The beacon never queries which route you chose.
 
-Open Artesia-07c.html offline in a WebGL 2 browser. Choose **Set out** to play, **Meadow walk** to cross the orchard, or **Field chart** for all five recordings, including the tower and wing. During a recording, pause, orbit the camera, skip to another route or take control. The most revealing test is to take over the sail route in deep water and leave the boat. You can swim on or turn back and reboard.
+Open Artesia-07d.html offline in a WebGL 2 browser. Choose **Set out** to play, **Meadow walk** to cross the orchard, or **Field chart** for all five recordings, including the tower and wing. During a recording, pause, orbit the camera, skip to another route or take control. The most revealing test is to take over the sail route in deep water and leave the boat. You can swim on or turn back and reboard.
 
 | Input | Action |
 | --- | --- |
@@ -19,6 +19,28 @@ Open Artesia-07c.html offline in a WebGL 2 browser. Choose **Set out** to play, 
 | Space during replay | Pause or resume. Take control resumes immediately from the current position. |
 
 The chart pauses the crossing. Restart replaces the local Lagoona run. A recording has no effect on your save until you take control. Saves depend on browser storage, with an in-memory fallback. Use **Storm Reef & Ceres** on the title to enter the previous adventure and **Lagoona** on its title to return. The two save slots are independent. The new field is a separate playable study and does not modify campaign progress.
+
+## Lagoona in Bloom
+
+AR07d refines the flora in all three meadow styles. Select **Meadow walk** to see the crown edges against the sky. Pause near the orchard, hide the controls with H, then drag the view around the tree. The same contact field and all five recorded walks carry over from AR07c.
+
+The [3.3 sakura reference](https://github.com/zombico/mojulo/blob/33bfcca60649096c29784ab57d3e294a92470556/control/lib/graph/era/style/isekai-sakura.js) and [leaf cards](https://github.com/zombico/mojulo/blob/33bfcca60649096c29784ab57d3e294a92470556/control/lib/graph/era/leaf-cards.js) informed the new procedural foliage. flora.js builds the current implementation.
+
+- Quadratic tapered branches support several layers of curved sprays. Each spray carries a procedurally drawn texture with transparent openings between leaves or blossoms. Fir boughs have combs of needles. The foliage is anchored in three dimensions and flexes with gusts.
+- Ferns and scattered petals sit at the bases of trees. Flower stems carry petaled heads. Ivy follows the original positions on Gullwatch and the rock face. Meadow blades taper more sharply and seed tips have fine irregular edges.
+- A separate deterministic generator controls the foliage. The placement sequence for the original scenery stays intact. The fixed sun still casts static shadows. Individual flowers and tree crowns are visual detail, with no new collision or persistent changes to saves. Grass retains its physical response to the player.
+- The comparison viewer contains five paired WebGL renders. The same route inputs, camera, style and simulation tick are used on each side. The viewer is still imagery. The playable game runs the animation.
+
+### Rebuild the comparison
+
+After building AR07d, provide the previous standalone AR07c release for the left side. Its source is in commit 6b824156. Set CHROMIUM to a Chromium executable and install Python Playwright. Run these commands in the study folder.
+
+```sh
+python3 render-views.py Artesia-07c.html before
+python3 render-views.py Artesia-07d.html after
+python3 compare.py before after
+python3 check-compare.py
+```
 
 ## Three Meadows
 

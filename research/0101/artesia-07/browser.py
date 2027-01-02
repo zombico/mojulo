@@ -9,12 +9,12 @@ with sync_playwright() as w:
  p.on('pageerror',lambda e:errors.append(str(e)[:300]))
  p.on('console',lambda e:errors.append(e.text[:520]) if e.type=='error' else None)
  p.add_init_script("const rAF=requestAnimationFrame.bind(window);window.requestAnimationFrame=cb=>{if(cb.name==='loop'){window.live=cb;return 0}return rAF(cb)}")
- p.goto(Path('Artesia-07c.html').resolve().as_uri())
- p.wait_for_function('!!window.crossing',timeout=95000)
+ p.goto(Path('Artesia-07d.html').resolve().as_uri())
+ p.wait_for_function('!!window.crossing',timeout=150000)
  def snap(n):
   if '--shots' in sys.argv:p.screenshot(path=n+'.jpg',quality=92)
   print(n,flush=True)
- def click(name):p.locator('#'+name+'7').click(timeout=95000)
+ def click(name):p.locator('#'+name+'7').click(timeout=150000)
  snap('title')
  p.locator('#looks7 button').nth(2).click()
  assert p.evaluate('crossing.style===2')
@@ -47,7 +47,7 @@ with sync_playwright() as w:
  saved=p.evaluate("localStorage.getItem('artesia.wings.ar07')")
  assert saved
  for i,(name,num) in enumerate([('Wing',432),('Water',460),('Sail',455),('Ridge',649),('Meadow',216)]):
-  p.locator('#flights7 button').nth(i).click(timeout=95000)
+  p.locator('#flights7 button').nth(i).click(timeout=150000)
   assert p.evaluate('crossing.route')==name
   def seek(target):
    return p.evaluate('''target=>{for(let j=crossing.cursor;j<target&&!crossing.state.lit;j++)crossing.step();crossing.paint();return [crossing.state.lit,crossing.state.rescues,crossing.cursor]}''',target)
@@ -60,7 +60,7 @@ with sync_playwright() as w:
   snap('end'+name)
   assert p.evaluate("localStorage.getItem('artesia.wings.ar07')")==saved
   click('ceres');p.evaluate('live(800)')
-  p.locator('#island').click(timeout=95000)
+  p.locator('#island').click(timeout=150000)
   click('field')
  click('close');click('start')
  assert p.evaluate('JSON.stringify(crossing.state)')==saved

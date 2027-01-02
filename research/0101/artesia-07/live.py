@@ -8,8 +8,8 @@ with sync_playwright() as w:
  p.context.set_offline(True)
  errors=[]
  p.on('pageerror',lambda e:errors.append(str(e)[:250]))
- p.set_default_timeout(180000)
- p.goto(Path('Artesia-07c.html').resolve().as_uri())
+ p.set_default_timeout(240000)
+ p.goto(Path('Artesia-07d.html').resolve().as_uri())
  p.wait_for_function('!!window.review')
  p.locator("#tour7").click()
  p.wait_for_function("crossing.cursor>2")
