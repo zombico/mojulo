@@ -1,181 +1,131 @@
-![mojulo, a 3D creative studio for your agent, over a world it made: an island city at dusk, its coast running up from a dark sea to a waterfront and lit towers. Beneath, three steps: your idea, in words, a sketch or a plan; one studio for design, heroes, worlds, music and film; and a game to play, in a browser or your engine](https://raw.githubusercontent.com/zombico/mojulo/main/docs/images/nutshell.png)
+# Mojulo 3D Studio
 
-Make a game with your agent, from the idea to a first level you play. Mojulo turns the agent you already use into a studio: it designs the game with you, makes its heroes, its worlds, its music and its cutscenes, and hands you a level that runs in your browser, or the assets, animation and levels your team opens in Godot, Unity, Unreal or Blender. The same studio makes the smaller things too: an object to 3D-print, a character, a room, a city at real scale.
+**What will you make?**
 
-You bring the idea, in words, a sketch or a plan; it brings the craft. Change anything by asking, and everything that uses it changes too, and what you make stays yours. It works in Claude Code, Codex, the Claude app, ChatGPT or any MCP host. No API key, no account, no telemetry.
+Mojulo is a free, open-source 3D creative studio you use with your AI agent.
+
+Paint a landscape. Design a camera. Walk through a house. Animate a character. Explore the inside of a planet. Build a game you can play in your browser. Make something you can hold in your hands.
+
+Start with an idea, a sketch, a photograph, a floor plan or a question. Try what your agent makes, then tell it what to change and what to keep.
+
+[Get started](#get-started) · [Explore the studio](#explore-the-studio) · [Image gallery](https://mojulo.ai/gallery) · [What’s new](https://mojulo.ai/whats-new)
 
 ## Get started
 
-**In Claude Code**, add the plugin: `/plugin marketplace add zombico/mojulo`, then `/plugin install mojulo@mojulo`. Claude Code installs mojulo itself, and the plugin adds a skill for each way in ([the plugin](https://github.com/zombico/mojulo/tree/main/plugins/mojulo)). In the Claude app it is under **Customize > Plugins**.
+In [ChatGPT](https://mojulo.ai/start#chatgpt) or [Claude](https://mojulo.ai/start#claude), look for **Mojulo 3D Studio** in the plugin directory. In Codex, Claude Code or another coding agent, use a workspace with the [Mojulo command or MCP server](#for-developers).
 
-**Any other agent** (Codex, Claude Desktop, Hermes, any MCP host):
+Mojulo provides the creative tools. Your AI service controls which tools and files a session can access. For this **4.0 preview**, check the version in the chat where you plan to work.
 
-```bash
-npx mojulo init
-```
+> Can you use Mojulo 4.0 here and give me a downloadable file? Check the installed version and available tools without installing anything.
 
-You need **Node.js 22.14+** ([nodejs.org](https://nodejs.org), or ask your agent to install it). `init` finds the agents on your machine, asks once for each, and opens the dashboard. Use the plugin or `init`, not both. In ChatGPT: [Mojulo for ChatGPT](https://github.com/zombico/mojulo/tree/main/plugins/mojulo-chatgpt).
+For a first project, try the camera from the gallery.
 
-Then start a fresh session and ask:
+> Make a 3D camera with an orange grip and a removable lens. Give me a preview I can rotate and the editable project.
 
-```
-a case for my Raspberry Pi 4
-make me a hero in an anime style
-a lake in the hills at sunset
-here's our floor plan, some ideas for living in it?
-build a New York-style city at real scale
-make me a kart racer
-what is this?
-```
+[Setup guide](https://mojulo.ai/start) · [Check workspace access](https://mojulo.ai/start#availability)
 
-With nothing in mind yet, ask "what is this?": it offers five ways to start (a character, a game, an object, a 3D exhibit, or a home or a room).
+## An idea is just the beginning
 
-Nothing on your machine at all? In the Claude app, Grok chat, Google AI Studio or Meta Muse, tell the agent: *Open a Linux box and install the mojulo npm package in it.* In ChatGPT, say the same in work mode. Ask for the bundle on the way out (one zip with the playable page, the 3D model, a print file and the recipe) and keep it: the recipe rebuilds the same thing on your own machine. A box with no MCP client: tell the agent to run `npx mojulo orient` first.
+Try these requests one at a time, starting wherever you like.
 
-<details>
-<summary>Wire it by hand</summary>
+> Paint a little harbour at sunset.
+>
+> Let me walk along the pier.
+>
+> Give the ferry pilot a lantern and animate her waving to the shore.
+>
+> What happens if the fog gets too thick to see the lighthouse?
+>
+> Make a game where I have to guide the last ferry home.
 
-```bash
-# Claude Code without the plugin:
-claude mcp add --scope user mojulo -- npx -y mojulo
+[Follow The Last Ferry](https://mojulo.ai/gallery#last-ferry) for more prompts. When you move from a painting to a 3D scene, bring the image as a reference. Tell your agent which details matter, like the bend in the pier or the colour of the lantern.
 
-# Codex CLI: add to ~/.codex/config.toml
-[mcp_servers.mojulo]
-command = "npx"
-args = ["-y", "mojulo"]
+## Explore the studio
 
-# Claude Desktop: add under "mcpServers" in claude_desktop_config.json, then restart it
-"mojulo": { "command": "npx", "args": ["-y", "mojulo"] }
+Open an example, then try the two requests beside it. The first starts a project. The second changes it.
 
-# Claude Code on the web, a Codex cloud task: no one at the keyboard
-npx -y mojulo init --yes --no-ui
-```
+| Example | First request and follow-up |
+| --- | --- |
+| [<img src="https://raw.githubusercontent.com/zombico/mojulo/d8a04275d756706ee23a270a54baba2be6b7dbe7/docs/images/studio/mesa.webp" width="280" alt="A river reflecting the sunset between two desert mesas">](https://mojulo.ai/examples/mesa) | [**Painting** · River at dusk](https://mojulo.ai/examples/mesa)<br>“Paint a desert river at dusk.”<br>“Keep the cliffs. Show the river by moonlight.” |
+| [<img src="https://raw.githubusercontent.com/zombico/mojulo/d8a04275d756706ee23a270a54baba2be6b7dbe7/docs/images/studio/coastal-race.jpg" width="280" alt="An orange car chasing two rivals on a coastal road">](https://mojulo.ai/examples/coastal-race) | [**Play** · Coastal race](https://mojulo.ai/examples/coastal-race)<br>“Give me two rivals on a coastal racetrack. Let me steer with the arrow keys.”<br>“Keep both rivals. Add a shortcut that floods at high tide.” |
+| [<img src="https://raw.githubusercontent.com/zombico/mojulo/d8a04275d756706ee23a270a54baba2be6b7dbe7/docs/images/studio/camera-lens.jpg" width="280" alt="An orange camera with the lens separated from its mount">](https://mojulo.ai/examples/camera-lens) | [**Design** · Camera lens](https://mojulo.ai/examples/camera-lens)<br>“Design a camera with a removable lens.”<br>“Hold the body still and slide the lens out to reveal the mount.” |
+| [<img src="https://raw.githubusercontent.com/zombico/mojulo/d8a04275d756706ee23a270a54baba2be6b7dbe7/docs/images/studio/hydro.jpg" width="280" alt="A dam with water flowing over the spillway">](https://mojulo.ai/examples/hydro) | [**Science** · The spillway](https://mojulo.ai/examples/hydro)<br>“Model the water stored behind a dam.”<br>“What changes after a minute if I wait 30 seconds to double the turbine flow?” |
+| [<img src="https://raw.githubusercontent.com/zombico/mojulo/d8a04275d756706ee23a270a54baba2be6b7dbe7/docs/images/studio/sunlit-loft.jpg" width="280" alt="Sunlight falling across an easel and timber floor in a loft">](https://mojulo.ai/examples/sunlit-loft) | [**Spaces** · Painter’s loft](https://mojulo.ai/examples/sunlit-loft)<br>“Build a sunlit loft I can walk through.”<br>“Add an easel. Show me the same room at dusk with one lamp.” |
+| [<img src="https://raw.githubusercontent.com/zombico/mojulo/d8a04275d756706ee23a270a54baba2be6b7dbe7/docs/images/studio/after-the-bell.webp" width="280" alt="Three couriers turning at the sound of a bell">](https://mojulo.ai/examples/after-the-bell) | [**Characters** · After the bell](https://mojulo.ai/examples/after-the-bell)<br>“Animate three couriers taking two steps, then turning when a bell rings.”<br>“Let the third turn half a second later. Keep the footsteps in time.” |
+| [<img src="https://raw.githubusercontent.com/zombico/mojulo/d8a04275d756706ee23a270a54baba2be6b7dbe7/docs/images/studio/hook-after.jpg" width="280" alt="A wall hook with two mounting holes">](https://mojulo.ai/examples/hook-after) | [**3D printing** · Wall hook](https://mojulo.ai/examples/hook-after)<br>“Design a wall hook with a 40 mm reach and M4 holes.”<br>“Give it 55 mm of reach and M5 holes. Check clearances and export a 3MF.” |
 
-Other MCP hosts: register the same `npx -y mojulo` stdio command.
+The race, camera and loft use Mojulo 3.3 models in custom viewers. Claude painted the river with Mojulo 4.0. The wall hook was checked in a slicer and hasn’t been physically printed.
 
-</details>
+## From Zero to Level One
 
-## How a session goes
+> Make me a harbour game where I have one shift to turn the river west.
 
-- **Say what you want, or pick a start.** A thing asked for plainly is made at once.
-- **Bring what you have.** Sketches, a floor plan, a document, a photo, lore, rules, a 3D model you already own. Each one is used, or you are told why it was set aside; nothing is quietly dropped.
-- **For a game, a home or an exhibit, a few questions first.** One at a time, only what you alone can answer, then it says back what it will make before it makes anything.
-- **Look, play, change it by asking.** Everything that uses what you changed changes with it.
+In [Westward Harbour](https://mojulo.ai/games#zero-to-level-one), you can stop in the middle of a conversation. Choose **Save playable copy** and open the HTML file offline. Your offer to the West keeper is still pending.
 
-## Worlds
+| Opening | Turn 5 · Saved | Turn 8 · Resumed |
+| --- | --- | --- |
+| ![A sunset over the quay with an arrow pointing east](https://raw.githubusercontent.com/zombico/mojulo/d8a04275d756706ee23a270a54baba2be6b7dbe7/docs/images/studio/harbour.webp) | ![The offer is pending at the tower and the current still flows east](https://raw.githubusercontent.com/zombico/mojulo/d8a04275d756706ee23a270a54baba2be6b7dbe7/docs/images/studio/offer.webp) | ![An arrow marks the new westward current](https://raw.githubusercontent.com/zombico/mojulo/d8a04275d756706ee23a270a54baba2be6b7dbe7/docs/images/studio/west.webp) |
+| Start at the quay. The river flows east. | Offer the watch. Save before the reply. | The West keeper accepts. The river flows west. |
 
-A world is generated in layers, and each layer reads the ones before it, so the whole agrees without anyone holding it together by hand.
+[Compare the game captures](https://mojulo.ai/examples/harbour) · [Play seven first levels made with Mojulo 3.3](https://mojulo.ai/games#catalogue)
 
-- **The look comes from a sentence**, its colours worked out from what you say, around any colour you name.
-- **The hour moves the light, never the paint:** the same land at dawn, at noon and at dusk.
-- **The ground is read from the shape of the land:** the trail is path, the shore sand, a steep face bare rock, the foot of a cliff scree, the rock beneath breaking through the soil where it would.
-- **What lives there keeps to its ground:** trees, grass, flowers, rock plants on the scree, animals where they belong, in the world's own colours.
-- **Towns stand on that land, at that hour:** streets laid on the slope, buildings in the place's style, up to a whole city at real scale.
-- **Zones see each other:** each zone's far look is read from its own level, so what you see on the horizon stands where it really lies.
+## Keep working
 
-The same recipe makes the same world on any machine; change one layer and the layers that read it follow. Walk them in the browser, break them, score them and film them.
+Ask for **the finished file and the editable project**. In a temporary workspace, download both before you leave. Keep the source files you supplied and the Mojulo version used to make the project.
 
-## Characters
+| What you want to do next | What to keep |
+| --- | --- |
+| Show the result | An image, video, audio track or playable browser build |
+| Continue a game | A save or playable copy with your progress |
+| Revise the project | The editable project or recipe, its assets and any references |
+| Work in another tool | A GLB for Blender, an STL or 3MF for a slicer, or a level export for Godot, Unity or Unreal |
 
-- **Faces are generated, not picked.** An anime head drawn as that tradition draws one; a realistic head built from its parts, each feature one of a few named shapes chosen to agree on one character. Say what matters ("a soft chin, a classical nose") and the rest is rolled around it; the same seed is the same face every time. Realistic faces go to your engine ready to act.
-- **Body types change the skeleton:** saikyo, for one, is hulking but lean, its muscles dialled from a few shapes to every head. The flesh, the rig, the clothes and the animation all read it, so a costume fits every body and every move plays in each.
-- **The rest from words too:** a wardrobe of outfits designed as a costume designer would, creatures mid-stride. Rigged and animated. Bring a model of your own and it is rigged as a body or a mascot.
+Check what the export includes. A 3D model can carry the harbour and its animation while leaving the game rules behind.
 
-## How characters move
+In a new chat, attach the project and ask your agent to check what’s there before editing.
 
-- **One stick under every body:** named joints with the ranges a body has (a shoulder in a wide cone, an elbow folding only forward), the skin bound to its bones by name, so a move made once plays on every body and the skeleton goes with the model to your engine.
-- **Directed in conversation:** a pose or a move is words ("raise his right knee", "make the roll slower"), written into the recipe; the same words make the same move every time.
-- **Templates are saved tunings:** each template's feel is a card of numbers in the code (speeds, how long a roll is safe, how a blow winds up and recovers). Your game sets its own numbers over it or blends two, and the cards are open to retune.
+> Reopen my harbour. Keep the pier, the pilot and the camera where they are. Replace the sunset with moonlight and show me both views.
 
-## Gameplay
+[What to save](https://mojulo.ai/specs#continue) · [Compare export formats](https://mojulo.ai/specs)
 
-Bring an idea, a sketch, a map or a design document. In one session the agent takes it to a first level you play.
+## For developers
 
-- **How it feels decides what game it is.** Top speed, how long a jump gathers, how long it hangs, how far you steer in the air, how long a roll keeps you safe: tune them one way for a platformer, another for a soulslike with no jump, committed blows and one stamina pool.
-- **The level follows the feel.** Every jump the hero can make is measured by playing its own movement, and the gaps and ledges are sized from it. Every level is played through to its win by the machine before you get it; whether it is the game you want is yours to say.
-- **It comes as a game:** a start screen, menus, a HUD, pause, results and the next level. Enemies from grunts to a boss; two to four players on one screen or split screen.
-- **Any kind of game you know**, or one sentence and a whole first game to change.
+The npm package and command are both `mojulo`. Use **Node.js 24 or newer** for saved worlds. The base CLI requires Node.js 22.14 or newer.
 
-**Start with these templates**, each a demo level free to play in the browser: Warlords of Mars (mech action), Galaxy Boy & Astro Girl (run and gun), Fallen Angel (stylish action), Fable of Artesia (action adventure), Steel Serpents (stealth), Ebon Spirits (a soulslike). Start from one by name: its structure and feel are kept, and the name, the hero, the world and the story are yours. [Play them](https://github.com/zombico/mojulo#start-with-these-templates).
-
-## Take it with you
-
-Your game comes with its **game bible**, the book it is made from: the levels in order, the world map, the look of the land, the characters, the feel, the foes, the sound and the score, always in step with the game. Changes are targeted: change one thing and only what it touches is remade and comes back for another look; what you approved and did not touch stays as it was, and hand-made changes are left alone. Hand it to your engine again and only mojulo's own folder is replaced.
-
-- **Play it** in the browser, as a game folder for any web host, or as a desktop app that runs offline.
-- **Open it in your engine:** a Godot 4, Unity 6, Unreal 5 or Blender project with each level's materials, light, markers and cameras.
-- **Use it in 3D tools:** `.glb` with rigs and animation, and OpenUSD, at true scale.
-- **Print it:** STL or 3MF at true size in millimetres, ready for your slicer.
-- **Watch and hear it:** flythroughs, turntables and films as video; music and sound effects as audio.
-
-Every export says plainly what did not make the trip. Whether it looks good is your call: nothing in mojulo claims a person has looked.
-
-## More than games
-
-- **Homes and rooms.** A room to redo, your house from a picture of its floor plan built to the inch, a house from nothing, a shop or a café, each room designed with furniture at true size.
-- **Useful things.** A wall hook, a phone stand, a case for a board, a storage bin, a bolt and its nut, a gear train: a solid at true size in millimetres with real threads and fits, ready to print or to open in your CAD tool.
-- **3D exhibits.** A concept to show a class or a gallery, fitted to who comes and how long they have.
-
-### Drawing and storytelling from a terminal
-
-Run these from your project directory with a build that lists them in `mojulo --help`. Use `node /path/to/control/scripts/mcp-stdio.mjs` in place of `mojulo` when working from source.
+Use the [4.0 setup guide](https://mojulo.ai/start) for the test kit. If you have a Studio package archive, install that exact file in a fresh directory. For example, in a POSIX shell, replace the path below with the path to your archive.
 
 ```sh
-mojulo script paint-2d --pad studio.html
-mojulo script paint-2d Painting.json painting.png brush.json
-mojulo script paint-2d --study horse bay 4 61
-mojulo script publication shelf notebook
-mojulo script drawn-plate plates alchemy --finish wash
-mojulo script export-wire-svg --source mesh.json --out views
-mojulo script table-rpg --packet
+npm install --prefix "$PWD" /path/to/mojulo-4.0.0-prime.102.tgz
+export PATH="$PWD/node_modules/.bin:$PATH"
+export MOJULO_HOME="$PWD/my-work"
 ```
 
-Open `studio.html`, select **Draw by hand** and save a session as `Painting.json` beside the page. Keep that session to replay the whole drawing. The optional `brush.json` carries the remaining ink onto a fresh sheet. The horse study gives text readings. Use `--study wait dog 4 43` for the second portrait, or append `--reveal` to see the stages. The wire exporter takes a mesh with vertices and faces. The publication command makes both a press page and a reader.
+With the 4.0 executable on your path, run these in the same workspace as your agent.
 
-## Where it runs
-
-On your machine (macOS, Windows, Linux) you get everything: the dashboard, your work kept under `~/.mojulo/`, and any Blender, slicer, OpenSCAD or game engine you have, picked up automatically. In a chat app's Linux box nothing touches your machine; keep the bundle.
-
-Where it has been run. <img alt="persistent" title="persistent" src="https://raw.githubusercontent.com/zombico/mojulo/main/docs/images/tick-green.svg" width="14"> keeps your work · <img alt="ephemeral" title="ephemeral" src="https://raw.githubusercontent.com/zombico/mojulo/main/docs/images/tick-blue.svg" width="14"> a throwaway box (keep the bundle). Blank means not verified yet, not "does not work".
-
-| agent | macOS | Windows | Web agent's Linux box |
-|---|:-:|:-:|:-:|
-| Claude Code | <img alt="persistent" title="persistent" src="https://raw.githubusercontent.com/zombico/mojulo/main/docs/images/tick-green.svg" width="14"> | <img alt="persistent" title="persistent" src="https://raw.githubusercontent.com/zombico/mojulo/main/docs/images/tick-green.svg" width="14"> | |
-| Claude app (macOS, Windows, web, iOS) | <img alt="persistent" title="persistent" src="https://raw.githubusercontent.com/zombico/mojulo/main/docs/images/tick-green.svg" width="14"> | <img alt="persistent" title="persistent" src="https://raw.githubusercontent.com/zombico/mojulo/main/docs/images/tick-green.svg" width="14"> | <img alt="ephemeral" title="ephemeral" src="https://raw.githubusercontent.com/zombico/mojulo/main/docs/images/tick-blue.svg" width="14"> |
-| ChatGPT (work mode; Codex) | <img alt="persistent" title="persistent" src="https://raw.githubusercontent.com/zombico/mojulo/main/docs/images/tick-green.svg" width="14"> Codex | | <img alt="ephemeral" title="ephemeral" src="https://raw.githubusercontent.com/zombico/mojulo/main/docs/images/tick-blue.svg" width="14"> |
-| Hermes Agent | <img alt="persistent" title="persistent" src="https://raw.githubusercontent.com/zombico/mojulo/main/docs/images/tick-green.svg" width="14"> | | |
-| Grok (Build; chat) | <img alt="persistent" title="persistent" src="https://raw.githubusercontent.com/zombico/mojulo/main/docs/images/tick-green.svg" width="14"> Build | | <img alt="ephemeral" title="ephemeral" src="https://raw.githubusercontent.com/zombico/mojulo/main/docs/images/tick-blue.svg" width="14"> |
-| Meta Muse (iOS, web, macOS app; one session across them) | | | <img alt="persistent" title="persistent" src="https://raw.githubusercontent.com/zombico/mojulo/main/docs/images/tick-green.svg" width="14"> |
-| Google AI Studio | | | <img alt="ephemeral" title="ephemeral" src="https://raw.githubusercontent.com/zombico/mojulo/main/docs/images/tick-blue.svg" width="14"> |
-
-**Upgrading from 2.x?** Read [Upgrading from 2.x](https://github.com/zombico/mojulo/blob/main/control/CHANGELOG.md#upgrading-from-2x) first: an unpinned `npx mojulo` moves to 3.x on its next start, and 3.x re-encrypts saved provider keys so 2.x can no longer read them. The 2.x versions are unmaintained and have known security issues ([SECURITY.md](https://github.com/zombico/mojulo/blob/main/SECURITY.md#known-issues-in-2x)).
-
-## Dashboard
-
-```bash
-npx -y mojulo-ui                # opens in your browser
-npx -y mojulo-ui --port 3999    # pin the port
-npx -y mojulo-ui --no-open      # don't open the browser
+```sh
+mojulo --version
+mojulo orient
+mojulo tools
 ```
 
-Browse everything you have made, walk your worlds, play your games in the Arcade, and review films, music and voices. You make things by asking your agent; the dashboard shows them. It ships in every language under `messages/`, right-to-left scripts included (**Settings → Language**).
+For **MCP**, configure your client to run the absolute path to that same `mojulo` executable over stdio with no arguments. Give the client the same `MOJULO_HOME` as the CLI to find your work. The local default is `~/.mojulo/`. Saved recipes and named worlds have separate lists.
 
-## Command line
+Use `mojulo help <tool>` to inspect a command. If the matching dashboard package is available, `mojulo-ui` opens it for browsing local projects.
 
-The same `mojulo` command works without an agent, for spot checks and scripts: `npx mojulo tools`, `npx mojulo help <tool>`, `npx mojulo call <tool>`.
+[Agent reference](https://github.com/zombico/mojulo/blob/main/docs/AGENT-REFERENCE.md) · [Technical requirements](https://github.com/zombico/mojulo/blob/main/docs/tech-requirements.md) · [Game development guide](https://github.com/zombico/mojulo/blob/main/docs/zero-to-level-one.md)
 
-## Your work stays yours
+### Local work and privacy
 
-Everything lives on your machine in `~/.mojulo/`, and exports are plain files you open in anything. Ask to save something and it goes into your own cookbook, a local folder you can search later by describing what you made. Nothing is sent to the maintainer or to an analytics service ([what touches the network](https://github.com/zombico/mojulo/blob/main/docs/tech-requirements.md#network-posture)). It is for one person on their own machine, reachable only from localhost. Shared recipes can carry code: treat one from someone else like code.
+Mojulo collects no telemetry. Your AI service has its own data and storage policies. Keep the dashboard on localhost. Shared recipes can contain code, so review them before running them.
 
-What you make today rebuilds the same tomorrow: new releases add to what mojulo can make and never change what you already made. See the [changelog](https://github.com/zombico/mojulo/blob/main/control/CHANGELOG.md).
+[Network access](https://github.com/zombico/mojulo/blob/main/docs/tech-requirements.md#network-posture) · [Security](https://github.com/zombico/mojulo/blob/main/SECURITY.md) · [Terms](https://github.com/zombico/mojulo/blob/main/TERMS.md)
 
-## More
+**Moving from 2.x?** Read the [upgrade notes](https://github.com/zombico/mojulo/blob/main/control/CHANGELOG.md#upgrading-from-2x) before opening saved provider keys in a newer version. Version 2.x cannot read keys saved in the newer format.
 
-- Full repo and docs: <https://github.com/zombico/mojulo>
-- What it needs: [docs/tech-requirements.md](https://github.com/zombico/mojulo/blob/main/docs/tech-requirements.md)
-- Terms: [TERMS.md](https://github.com/zombico/mojulo/blob/main/TERMS.md), [docs/responsibility-model.md](https://github.com/zombico/mojulo/blob/main/docs/responsibility-model.md)
+## Contributing
+
+[How to contribute](https://github.com/zombico/mojulo/blob/main/CONTRIBUTING.md) · [Source code](https://github.com/zombico/mojulo) · [Changelog](https://github.com/zombico/mojulo/blob/main/control/CHANGELOG.md)
 
 ## License
 
-[Apache License 2.0](https://github.com/zombico/mojulo/blob/main/LICENSE). The name is a trademark: fork freely, under your own name ([TRADEMARKS.md](https://github.com/zombico/mojulo/blob/main/TRADEMARKS.md)).
+[Apache License 2.0](https://github.com/zombico/mojulo/blob/main/LICENSE). The Mojulo name is a [trademark](https://github.com/zombico/mojulo/blob/main/TRADEMARKS.md).
