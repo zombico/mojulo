@@ -58,8 +58,13 @@ function consent(prior,watch,change){
   const requested=Object.hasOwn(change,'once');
   if(!requested&&!prior?.spent)return;
   const once=change.once;
-  if(!prior||prior.edits>=spanLimit||watch?.base!==prior.base||watch.edits!==prior.edits+1)
-    throw Error('Use a continuing watch within eight edits. Do not remove or rebase its protections.');
+  // At the history limit, renew only on a clean edit with the same
+  // protections. Old receipts keep their records in the previous span.
+  const renew=!requested&&prior?.edits===spanLimit&&change.watch?.restart===true&&
+    equal(prior.box,watch.box)&&prior.keep.length===watch.keep.length&&
+    prior.keep.every(k=>watch.keep.includes(k));
+  if(!renew&&(!prior||prior.edits>=spanLimit||watch?.base!==prior.base||watch.edits!==prior.edits+1))
+    throw Error('Keep the same protections. After eight edits renew them with restart:true on an unchanged protected state.');
   if(requested&&(!only(once,['name','before','after'])||!prior.keep.includes(once.name)||
       !Object.hasOwn(once,'before')||!Object.hasOwn(once,'after')||once.before===once.after))
     throw Error('Use once:{name,before,after} only for one explicitly approved change to an existing protection.');
@@ -75,6 +80,7 @@ function consent(prior,watch,change){
         throw Error('Protected outcome would change: '+name+'. Ask the person before saving. Past exceptions are spent.');
       }
     }
+    if(renew)return {...watch,spent:[]};
     if(!requested)return watch;
     const {name}=once;
     const entry={edit:watch.edits,name,before:before[name],after:after[name],

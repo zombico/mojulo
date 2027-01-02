@@ -139,6 +139,12 @@ export async function impact(source,{base,outputs,box,keep},verifiedParent){
     if(status==='changed')groups.changed[name]={edit:edits.length-back,...detail};
     else groups[status].push(name);
   }
-  if(check)return check.report(target,edits.length,groups);
+  if(check){
+    const proof=check.report(target,edits.length,groups);
+    // Include the exception history only for its own span and selected
+    // measurements. The raw verdict still describes what actually changed.
+    const spent=source.watch?.base===target&&source.watch.spent?.filter(e=>keep.includes(e.name));
+    return spent?.length?{...proof,spent}:proof;
+  }
   return report(kind,target,edits.reverse(),box,groups);
 }

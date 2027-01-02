@@ -9,8 +9,11 @@ export function workGuide(source,operations,instructions){
   const selection=observe?'keep:[OUTPUT]':source.result.recipe.journey?'keep:["state.hp"]':'box:[x,y,w,h]';
   return {ok:true,from,changes:availableChanges(operations),
     ...instructions,
-    watchHelp:'Add watch:{'+selection+'} to an edit. Use ask:{need:"check"} for up to 8 edits. Repeat or omit the same watch to carry it. Change the selection or add restart:true inside watch to reset. Stop with watch:false. Checks are read-only.',
-    ...(source.watch?{watch:source.watch}:{}),
+    watchHelp:source.watch?.spent?
+      'Keep all protections. After eight edits renew the same selection with restart:true inside watch on a safe edit. Use ask:{need:"check"} for the recorded changes.':
+      'Add watch:{'+selection+'} to an edit. Use ask:{need:"check"} for up to 8 edits. Repeat or omit the same watch to carry it. Change the selection or add restart:true inside watch to reset. Stop with watch:false. Checks are read-only.',
+    ...(source.watch?{watch:source.watch,
+      consent:'For one explicitly approved transition add once:{name,before,after} to that edit. Use final measured values. All other watched facts must hold. Only measurable outcomes are supported. Spent entries describe past edits and confer no permission.'}:{}),
     ...(observe?{outputs:observe}:{}),
     example:{work:{from,ask}},
     ...(evidence?{
