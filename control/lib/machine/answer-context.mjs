@@ -62,6 +62,10 @@ export function changedAnswer(before,after){
 
 export async function explainWork(source,w,representations){
   const q=question(w,source.result.observe);
+  if(q.need==='impact'){
+    const {impact}=await import('./impact.mjs');
+    return answer(q,[await impact(source,q)]);
+  }
   const options=await representations(source,q);
   if(q.rounds!==undefined){
     const {value}=cheapest(options);

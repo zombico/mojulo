@@ -10,6 +10,8 @@ export function workGuide(source,operations,instructions){
     ...instructions,
     ...(observe?{outputs:observe}:{}),
     example:{work:{from,ask}},
+    ...(evidence?{impact:'Use ask:{need:"impact"} for one edit. Add base:EARLIER_WORK for up to eight. Check changed, inherit, sameThisRun and review.'+
+      (observe?' Select watched outputs with ask.outputs.':source.result.recipe.rehearse?' Optional ask.box is [x,y,width,height] in pixels.':'')}:{}),
     priceReview:{work:{from,ask:{...ask,rounds:3,quote:true}}},
     use:'The example reads a single answer. priceReview estimates three sibling reviews. Set rounds to your count including now. Omit quote to read the first answer.'};
 }
