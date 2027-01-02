@@ -9,7 +9,7 @@ with sync_playwright() as w:
  p.on('pageerror',lambda e:errors.append(str(e)[:300]))
  p.on('console',lambda e:errors.append(e.text[:520]) if e.type=='error' else None)
  p.add_init_script("const rAF=requestAnimationFrame.bind(window);window.requestAnimationFrame=cb=>{if(cb.name==='loop'){window.live=cb;return 0}return rAF(cb)}")
- p.goto(Path('Artesia-09CD.html').resolve().as_uri())
+ p.goto(Path('Artesia-09E.html').resolve().as_uri())
  p.wait_for_function('!!window.crossing',timeout=150000)
  p.evaluate("crossing.yard.exit()")
  def snap(n):
@@ -23,7 +23,7 @@ with sync_playwright() as w:
  p.locator('#looks7 button').nth(2).click()
  assert p.evaluate('crossing.style===2')
  p.keyboard.press('1');assert p.evaluate('crossing.style===0')
- click('tour')
+ click('field');p.locator('#flights7 button').last.click()
  assert p.evaluate("crossing.route==='Meadow'")
  p.evaluate('for(let k=0;k<96;k++)crossing.step()')
  click('stop')
@@ -41,7 +41,7 @@ with sync_playwright() as w:
  p.keyboard.press('h');p.keyboard.press('v');assert p.evaluate('crossing.style===0')
  p.keyboard.press('h');click('quit')
  print('Title selector, paused meadow, style button and keyboard preserve state.',flush=True)
- click('start')
+ click('start');p.locator('#skip9').click()
  p.evaluate("live(1)");p.keyboard.down('w');p.evaluate("live(170)");p.keyboard.up('w')
  assert p.evaluate("crossing.state.z<39")
  snap('run')
@@ -64,7 +64,7 @@ with sync_playwright() as w:
   result=seek(1600)
   print(result,flush=True)
   assert result==[True,0,[973,1048,965,1401,1414][i]]
-  snap('end'+name)
+  p.locator('#skip9').click();snap('end'+name)
   assert p.evaluate("localStorage.getItem('artesia.wings.ar07')")==saved
   click('ceres');p.evaluate('live(800)')
   p.locator('#island').click(timeout=150000)

@@ -38,7 +38,8 @@ function perform8(actor,metal,locks,portrait){
   const tilt=idle?(k?.024:-.095)*glance:run?wave*(k?.026:.081):0
   at('head').q.premultiply(Q().setFromEuler(new T.Euler(nod-.14*settle,tilt,yaw,'ZXY')))
   const blink=!!s.hit||t%3.87<.12&&t>.18||t%7.74>4.25&&t%7.74<4.34
-  portrait(blink,Math.round(-glance*1.35),!k&&(idle||s.mode==='glide'),!!k||run||s.mode==='climb'||s.mode==='guard')
+  const alert=preview==='signal'
+  portrait(blink,Math.round(-glance*1.35),!alert&&!k&&(idle||s.mode==='glide'),alert||!!k||run||s.mode==='climb'||s.mode==='guard')
   if(idle){
    // Explorer lifts a visor hand. The former commander answers with a bow.
    if(k)arm('R',V(.042,.286,1.251),V(1,.18,-1),V(-1,-.18,.46),sign)

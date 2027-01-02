@@ -7,7 +7,7 @@ with tempfile.TemporaryDirectory(dir='.') as tmp,sync_playwright() as w:
  p=b.new_page(viewport={'width':768,'height':432})
  p.add_init_script("const r=requestAnimationFrame.bind(window);window.requestAnimationFrame=cb=>cb.name==='loop'?0:r(cb)")
  p.context.set_offline(True);p.on('pageerror',lambda e:print(str(e)[:300],flush=True))
- p.goto(Path('Artesia-09CD.html').resolve().as_uri(),timeout=120000)
+ p.goto(Path('Artesia-09E.html').resolve().as_uri(),timeout=120000)
  p.wait_for_function('!!window.crossing',timeout=120000)
  start=time.time()
  for i in range(177):

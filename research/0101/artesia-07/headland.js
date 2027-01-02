@@ -569,7 +569,9 @@ function landscape7(renderer,look,prints){
     a.bone.matrix.compose(off,a.q,V(1,1,1));a.bone.matrixWorldNeedsUpdate=true
    }
   }
-  kit.act(suit8.value,clock,s,null,suit8.rest/60,suit8)
+  const cut=story9.shot
+  const gesture=cut?(cut.id==='signal'&&cut.n===1?cut.local+.11:cut.id==='answer'?Math.min(4,cut.t+.1):0):suit8.rest/60
+  kit.act(suit8.value,clock,s,cut?.id||null,gesture,cut?null:suit8)
   shadow.position.set(s.x,Math.max(.033,floor7(s.x,s.z)+.062),s.z);shadow.visible=!(swim||sail||wall)
  }
  // Repaint the shared geometry only when the player changes register.
@@ -636,11 +638,13 @@ function landscape7(renderer,look,prints){
   lamps.forEach(o=>o.visible=m===2)
   petals.material.color.setHex([0xffeed4,0xffc987,0x9affff][m])
  }
+ // SIGNAL LENSES
  function render7(s,clock,yaw,pitch,intro=false,close=0){
   const can=renderer.domElement
   const w=can.clientWidth,h=can.clientHeight,k=Math.min(1.42,devicePixelRatio||1)
   if(can.width!==Math.round(w*k)||can.height!==Math.round(h*k))renderer.setSize(Math.round(w*k),Math.round(h*k),false)
-  camera.aspect=w/h;camera.updateProjectionMatrix()
+  const shot=story9.shot
+  camera.fov=53;camera.aspect=w/h;camera.updateProjectionMatrix()
   const swim=s.mode==='swim',sail=s.mode==='sail',fly=s.mode==='glide',wall=s.mode==='climb'
   const scale=cap(1.08/camera.aspect,1,1.68)
   const portrait=intro&&camera.aspect<.86
@@ -667,11 +671,15 @@ function landscape7(renderer,look,prints){
   const target=focus.clone().addScaledVector(boom,-2.1)
   target.y+=wall?1.04:swim?.22:.17
   if(intro&&!portrait){target.x-=2.5;target.y+=.16}
+  if(shot){compose9(shot,s,pos,target);camera.position.copy(pos);camera.updateProjectionMatrix()}
   camera.lookAt(target);camera.updateMatrixWorld()
   sky.position.copy(pos);clouds.position.copy(pos);clouds.rotation.y=.0014*clock
   if(painted!==look.value)recolour(look.value)
   ocean.uniforms.t.value=clock;meadow.update(s,clock,pos);shine(clock,pos)
-  pose(s,clock)
+  if(shot){
+   const angle=shot.id==='answer'?Math.atan2(-s.x,s.z+42):0
+   pose({...s,vx:0,vz:0,clock:40,a:angle},clock)
+  }else pose(s,clock)
   flora.clock.value=clock
   drift(clock)
   const lightSize=(s.lit?19:5.6)*(1+.075*Math.sin(clock*4.8))
@@ -683,6 +691,7 @@ function landscape7(renderer,look,prints){
   canvasSail.rotation.y=.12+.42*Math.cos(boat.a-Math.atan2(wind[0],-wind[2]))
   litLamp.visible=s.lit;litLamp.scale.y=2.24+.22*Math.sin(clock*4)
   fire.rotation.y=clock*1.42;shaft.material.opacity=(s.lit?.52:.22)+.05*Math.sin(clock*3.3)
+  message9(shot,s,clock)
   for(const a of pennants){
    const [u,,v]=air7(a.position.x,a.position.z,s.t/60)
    a.rotation.set(0,Math.atan2(-v,u),Math.sin(clock*3.21+a.position.x)*.109,'YXZ')
@@ -702,6 +711,25 @@ function landscape7(renderer,look,prints){
    wings[0].rotation.z=.3*Math.sin(clock*4+i);wings[1].rotation.z=-wings[0].rotation.z
   })
   renderer.render(scene,camera)
+ }
+ // Release the coast before allocating the campaign. Cached rig geometry
+ // belongs to the shared cast and can be reused by the dungeon.
+ render7.release=()=>{
+  const keep=new Set([...castCache.values()].map(r=>r.geo)),trash=new Set()
+  scene.traverse(o=>{
+   if(o.geometry&&!keep.has(o.geometry))trash.add(o.geometry)
+   if(o.isInstancedMesh)trash.add(o)
+   if(o.skeleton)trash.add(o.skeleton)
+   if(o.material){
+    for(const m of [].concat(o.material)){
+     trash.add(m)
+     if(m.map)trash.add(m.map)
+     for(const u of Object.values(m.uniforms||{}))if(u?.value?.isTexture)trash.add(u.value)
+    }
+   }
+  })
+  for(const resource of trash)resource.dispose()
+  renderer.renderLists.dispose()
  }
  return render7
 }

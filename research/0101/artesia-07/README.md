@@ -1,8 +1,48 @@
-# 0101 × AR09C + D · The Commander’s Instinct
+# 0101 × AR09E · The Third Flash
+
+## The third flash
+
+Open **Artesia-09E.html** offline in a WebGL 2 browser. **Set out** plays the opening on a fresh crossing. **Watch crossing** always starts at the first shot, then plays the recorded Gullwatch flight. Choose **Take control** to fly it yourself. The field chart still holds all five routes, including Meadow. Choose **Royal Yard** on the title screen to spar or practise archery.
+
+The Crown light went out last winter. Three blue flashes pass through its empty brazier. Artesia knows the signal. She still has to reach the arch and light it before she can find out who sent it.
+
+| Beat | What earns it | What the camera does | Where play resumes |
+| --- | --- | --- | --- |
+| The signal | A new crossing or Watch crossing | Blue beacon, Artesia’s reaction, the route over her shoulder | South headland |
+| The answer | Press E in reach of the brazier, or reach that input on a replay | Frame Artesia from her approach, then lift above the light | Choose whether to stay or descend |
+| The Salt Stair | First entry from the campaign or the dungeon start | Follow Ramba’s count to three chains, then show the sun plate | Raise the ward with K |
+| A clear path | Break the last knot with the sword | Hold on the freed drake and follow her ascent | Continue the existing shard dialogue |
+
+**During a scene**, P pauses, Space or Enter advances one shot and Escape skips to the handoff. The buttons do the same. The game clears held controls at both edges. On the crossing, short lines triggered by travel play while you move. You can cross without taking the glider. Attire changes how Artesia responds to the signal.
+
+**Save boundary.** Watch crossing keeps the current crossing save until takeover. Descend to Storm Reef uses the existing dungeon start with Ramba and the ward. It prompts before replacing a Ceres save. The crossing and Ceres still have separate saves. For the complete campaign choose Storm Reef & Ceres, then From the coast. The full journey earns the ward in the ruins. The earlier dungeon screening keeps its own replay clock.
+
+### Applying the same idea to another level
+
+Choose a small sign the player can recognize twice. Place it on an object the game already tracks. Let the character notice it, give the player a verb that answers it and reveal the source in the next space. Finish on the object the player will use first. Cut any shot that repeats the last one without changing the player’s understanding.
+
+The shot list in story.js carries duration, setting, speaker and dialogue. The same local clock drives the three pulses and impact sounds. lenses.js operates in the headland’s coordinates. reef-shots.js frames the actual dungeon. A scene borrows the current renderer, actor and place while the simulation waits. The gameplay change happens before the scene starts. Normal completion and Skip use the same return function. A returning player who has already visited the stair can keep moving. The character’s head and hand use the existing travel rig and a focused expression. Camera motion and effects are authored for these spaces. Wall avoidance during free movement remains independent of the story shots.
+
+### Rebuild the standalone game
+
+The archive contains the pinned base and generated character assets. Run the following inside AR09E with Node 24. The browser check uses Python Playwright and a Chromium executable with WebGL 2. Add --frames to render the four-panel board directly from the game canvas.
+
+```sh
+node routes.mjs
+node field-check.mjs
+node arms-check.mjs
+node spar-check.mjs
+node build.mjs
+CHROMIUM=/path/to/chromium python3 check-story.py --frames
+```
+
+The test steps the game clock offline. It also replays the campaign inputs to test the last knot and the return to the coast. It checks control and state continuity. Whether a new player reads the signal before the dialogue is an open playtest question.
+
+## Earlier study · AR09C + D · The Commander’s Instinct
 
 ## Trial of the Tideguard
 
-Open **Artesia-09CD.html** offline with WebGL 2. Watch the first exchange. Artesia guards early and gives ground. When the next cut comes from above, she lifts her blade later and answers with the point. She slips to the side of the third attack, turns back and cuts through the opening. The first to three touches wins. Each fighter then salutes.
+Select **Royal Yard** from Lagoona. Watch the first exchange. Artesia guards early and gives ground. When the next cut comes from above, she lifts her blade later and answers with the point. She slips to the side of the third attack, turns back and cuts through the opening. The first to three touches wins. Each fighter then salutes.
 
 **Try taking over the same exchange twice.** Pause around 3.07 seconds before the overhead cut. Select Take over and wait. The Tideguard scores. Return to Watch demo, scrub back to that moment, select Take over and hold K. Press J when the blades meet. For an easier first try, select ¼× before taking over, or go straight to 3.35 seconds and press J. The earlier Arms drill and Adventure remain available from the top of the screen.
 
@@ -116,7 +156,7 @@ bearing.py compares leg matrices before and after the acting layer on 528 sample
 
 The Crown light has gone dark. From the headland Artesia can see its arch across the water, the slope down to a skiff and the stone flank of Gullwatch. The player decides what to try first. Lighting the beacon requires standing within 3.75 metres and using it. The beacon never queries which route you chose.
 
-From the Lagoona title, choose **Set out** to play, **Meadow walk** to cross the orchard, or **Field chart** for all five recordings, including the tower and wing. During a recording, pause, orbit the camera, skip to another route or take control. The most revealing test is to take over the sail route in deep water and leave the boat. You can swim on or turn back and reboard.
+From the Lagoona title, choose **Set out** to play, **Watch crossing** to see the opening and flight, or **Field chart** for all five recordings, including the orchard walk. During a recording, pause, orbit the camera, skip to another route or take control. The most revealing test is to take over the sail route in deep water and leave the boat. You can swim on or turn back and reboard.
 
 | Input | Action |
 | --- | --- |

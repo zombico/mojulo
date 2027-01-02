@@ -2,7 +2,7 @@
 from pathlib import Path
 import os,sys,tempfile
 from playwright.sync_api import sync_playwright
-src=Path('Artesia-09CD.html').read_text()
+src=Path('Artesia-09E.html').read_text()
 with tempfile.TemporaryDirectory(dir='.') as tmp,sync_playwright() as w:
  game=Path(tmp)/'test.html'
  game.write_text(src.replace('window.crossing=api','window.castCheck={T,castCache,figurePlayer,dress8,motion};window.crossing=api'))
@@ -53,6 +53,7 @@ with tempfile.TemporaryDirectory(dir='.') as tmp,sync_playwright() as w:
  p.locator('#coast8').click()
  p.locator('#back7').click()
  p.locator('#dive').click()
+ p.locator('#skip9').click()
  p.keyboard.press('c');p.keyboard.press('c')
  p.evaluate("review.paint()");snap('reef8')
  p.keyboard.press('b')

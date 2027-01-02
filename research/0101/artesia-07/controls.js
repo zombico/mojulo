@@ -13,9 +13,11 @@ let field
 let gallery8
 const studio8=()=>gallery8??=atelier8(coastView.renderer,suit8,()=>{clear7();text7('coast8','To Lagoona　→')})
 function inspect8(){clear7();text7('coast8',title?'To Lagoona　→':'Return　→');studio8().open()}
-const yard=school9(coastView.renderer,suit8,()=>{clear7();studio8().open()})
-el("yard8").onclick=e=>{e.currentTarget.blur();clear7();yard.open()}
-const api={active:true,get studio(){return studio8()},yard,guard8,changeAttire(){suit8.value^=1},setLook,get style(){return look.value},frame,watch,step,paint,get state(){return s},get route(){return replay},get cursor(){return index}}
+el('studio8').hidden=true
+let trainer
+const training=()=>trainer??=school9(coastView.renderer,suit8,()=>{clear7();studio8().open()})
+el("yard8").onclick=e=>{e.currentTarget.blur();clear7();training().open()}
+const api={active:true,get studio(){return studio8()},get yard(){return training()},story:story9,guard8,changeAttire(){suit8.value^=1},setLook,get style(){return look.value},frame,watch,step,paint,get state(){return s},get route(){return replay},get cursor(){return index}}
 let s=start7(),title=true,menu=false,end=false,replay='',index=0,hold=false,yaw=0,pitch=.28
 let previous=0,bank=0,input={},tap={},drag=null,cache='',durable=true,map=null
 const bearing=()=>Math.atan2(-s.x,s.z+42),diff=a=>Math.atan2(Math.sin(a),Math.cos(a))
@@ -46,14 +48,29 @@ function ui(){
  text7('note7',durable?'Your crossing saves on this device. Watching a route keeps your save until you take control.':'Saves last for this session only.')
  if(menu)chart()
 }
-function resetView(){suit8.bank=suit8.impact=suit8.rest=0;prints.reset();yaw=0;pitch=.28;title=menu=end=hold=false;index=0;replay=''}
+let asideUntil=0
+function aside(msg){text7('aside9',msg);asideUntil=s.t+191}
+function account9(){
+  const deeds={tower:'summit',climb:'climb',sail:'sail',glide:'glide',swim:'swim'}
+  text7('account7',(replay?'Crossing complete. ':'You lit the beacon. ')+(s.log.map(k=>deeds[k]).join(' · ')||'On foot')+'　 /　'+(s.t/60).toFixed(1)+' s　 /　'+s.rescues+' rescues')
+  text7('wander7',replay?'Take control':'Keep exploring')
+  text7('reply9',s.log.includes('glide')?'From Gullwatch, you saw the flashes under the waves.':s.log.includes('sail')?'Carys was right. The light came from below the water.':s.log.includes('swim')?'Underwater you felt three knocks travel through the stone.':'From the old road you heard three knocks beneath the tide.')
+}
+function cutCoast9(id){
+ clear7()
+ story9.start(id,()=>paint(),()=>{clear7();ui();paint()})
+}
+function resetView(){asideUntil=0;suit8.bank=suit8.impact=suit8.rest=0;prints.reset();yaw=0;pitch=.28;title=menu=end=hold=false;index=0;replay=''}
 function home(){
  store7();resetView();title=true;s=start7();ui()
 }
 function start(fresh=false){
+ const introduce=fresh||!cache
  resetView();s=cache&&!fresh?reopen7(cache):start7()
  if(s.t)yaw=s.a
+ if(s.lit&&s.finished===s.t){end=true;account9()}
  store7();ui()
+ if(!s.t&&!s.lit&&introduce)cutCoast9("signal")
 }
 function watch(name){
  if(!routes[name])return
@@ -64,7 +81,7 @@ function takeover(){
  replay='';hold=menu=false;store7();ui()
 }
 function ceres(){
- home();api.active=false;el('way').hidden=true;document.body.classList.remove('shore7')
+ home();field?.release();field=null;api.active=false;el('way').hidden=true;document.body.classList.remove('shore7')
  last=acc=0;keys={};draw()
 }
 function toggleMenu(){
@@ -75,7 +92,13 @@ pick('dress7',inspect8);pick('inspect7',inspect8)
 pick('start7',()=>start());pick('new7',()=>start(true));pick('another7',()=>start(true))
 pick('scenic7',()=>scenery(true));pick('open7',toggleMenu);pick('field7',toggleMenu);pick('close7',toggleMenu)
 pick('home7',home);pick('quit7',home);pick('face7',()=>{yaw=bearing();pitch=.28})
-pick('tour7',()=>watch('Meadow'));pick('take7',takeover);pick('stop7',()=>{hold=!hold;ui()})
+pick('watch9',()=>{watch('Wing');cutCoast9('signal')})
+pick('yardTitle9',()=>{clear7();training().open();el('duel9').click()})
+pick('descend9',()=>{
+ if(stored&&!confirm('Start at the Salt Stair with Ramba and replace your Ceres save? Your Lagoona crossing stays separate.'))return
+ ceres();begin(false,true,true)
+})
+pick('take7',takeover);pick('stop7',()=>{hold=!hold;ui()})
 pick('next7',()=>watch(names[(names.indexOf(replay)+1)%names.length]))
 pick('wander7',()=>{end=false;replay='';store7();ui()})
 pick('ceres7',ceres);pick('back7',ceres)
@@ -119,7 +142,7 @@ choices.forEach((b,i)=>b.onclick=()=>{setLook(i);b.blur()})
 const cycleLook=()=>setLook((look.value+1)%3)
 pick('cycle7',cycleLook);setLook(0)
 function press(k){
- if(studio8().active){studio8().key(k);return}
+ if(gallery8?.active){studio8().key(k);return}
  if(k==='b'){inspect8();return}
  if(k==='j'){suit8.value^=1;return}
  if(k==='v'){cycleLook();return}
@@ -138,7 +161,7 @@ function press(k){
 const key7=k=>({arrowup:'w',arrowdown:'s',arrowleft:'a',arrowright:'d'}[k]||k)
 window.addEventListener('keydown',e=>{
  if(!api.active||e.altKey||e.ctrlKey||e.metaKey)return
- if(yard.active){if(e.key==="Tab"||e.target.tagName==="INPUT"||e.target.tagName==="BUTTON"&&[" ","Enter"].includes(e.key))return;e.preventDefault();if(!e.repeat)yard.key(e.key.toLowerCase());return}
+ if(trainer?.active){if(e.key==="Tab"||e.target.tagName==="INPUT"||e.target.tagName==="BUTTON"&&[" ","Enter"].includes(e.key))return;e.preventDefault();if(!e.repeat)trainer.key(e.key.toLowerCase());return}
  const k=key7(e.key.toLowerCase())
  if((k===' '||k==='enter')&&e.target.tagName==='BUTTON')return
  if(['w','a','s','d',' ','e','x','shift','q','r','m','p','escape','c','h','v','1','2','3','enter','b','j'].includes(k)){
@@ -154,7 +177,7 @@ for(const b of document.querySelectorAll('#pad7 button')){
 }
 const view7=el('view')
 view7.addEventListener('pointerdown',e=>{
- if(!api.active||studio8().active||title||menu||end)return
+ if(!api.active||gallery8?.active||title||menu||end)return
  view7.setPointerCapture(e.pointerId);drag={id:e.pointerId,x:e.clientX,y:e.clientY,d:0}
 })
 view7.addEventListener('pointermove',e=>{
@@ -166,7 +189,7 @@ view7.addEventListener('pointermove',e=>{
 view7.addEventListener('pointerup',e=>{if(scenic&&drag?.id===e.pointerId&&drag.d<5)scenery(false)})
 view7.addEventListener('lostpointercapture',()=>drag=null)
 function step(){
- if(studio8().active||title||menu||hold||end)return
+ if(story9.shot||gallery8?.active||title||menu||hold||end)return
  const heading=s.a,before=s.mode,was=s.lit,vy=s.vy
  if(replay){
   const rec=routes[replay]
@@ -188,11 +211,16 @@ function step(){
  suit8.bank+=.28*(rate-suit8.bank)
  suit8.impact=before==='air'&&s.mode==='foot'?cap(-vy/9):suit8.impact*.91
  prints.step(s,vy)
+ if(!s.lit&&before!==s.mode){
+  if(s.mode==='glide')aside('Artesia　·　There. Beyond the arch.')
+  if(s.mode==='sail')aside('Artesia　·　Carys left the sail rigged for me.')
+  if(s.mode==='swim'&&s.log.length===1&&s.t<850&&!s.rescues)aside('Artesia　·　The old road’s under my feet.')
+ }
+ if(!s.lit&&s.z< -12&&s.z-s.vz/60>=-12&&s.mode==='foot')aside('Artesia　·　Just a little farther.')
  if(!was&&s.lit){
   end=true;effect('bell');store7()
-  const deeds={tower:'summit',climb:'climb',sail:'sail',glide:'glide',swim:'swim'}
-  text7('account7',(replay?'Crossing complete. ':'You lit the beacon. ')+(s.log.map(k=>deeds[k]).join(' · ')||'On foot')+'　 /　'+(s.t/60).toFixed(1)+' s　 /　'+s.rescues+' rescues')
-  text7('wander7',replay?'Take control':'Keep exploring');ui()
+  account9()
+  cutCoast9('answer')
  }else if(before!==s.mode){
   if(s.mode==='glide')effect('blade')
   else if(s.mode==='sail')effect('glass')
@@ -214,10 +242,10 @@ function guidance(){
  return ''
 }
 function paint(ts=0){
- if(yard.active){yard.draw();return}
- if(studio8().active){studio8().draw();return}
+ if(trainer?.active){trainer.draw();return}
+ if(gallery8?.active){studio8().draw();return}
  field??=landscape7(coastView.renderer,look,prints)
- field(s,title?ts*.001:s.t/60,yaw,pitch,title,replay==='Meadow'&&index<340?cap(Math.min(index/88,(340-index)/55)):0)
+ field(s,title?ts*.001:s.t/60+(story9.shot?.t||0),yaw,pitch,title,replay==='Meadow'&&index<340?cap(Math.min(index/88,(340-index)/55)):0)
  if(title||menu||end)return
  text7('where7',describe7(s))
  text7('motion7',({foot:'On foot',air:'Airborne',swim:'Swimming',climb:'Climbing',glide:'Gliding',sail:'Sailing'})[s.mode])
@@ -225,15 +253,16 @@ function paint(ts=0){
  const [u,,v]=air7(s.x,s.z,s.t/60)
  text7('wind7','Wind '+length(u,v).toFixed(1)+' m/s　·　'+Math.round(Math.max(0,s.y))+' m high')
  el('direction7').innerHTML='<b style="transform:rotate('+diff(bearing()-yaw)+'rad)">↑</b>'+Math.round(d7(s,FIRE))+' m'+(s.lit?'　Lit':'')
+ el('aside9').hidden=asideUntil<=s.t||scenic
  const msg=guidance();text7('guide7',msg);el('guide7').hidden=!msg
 }
 function frame(ts){
- if(yard.active){yard.frame(ts);return}
+ if(trainer?.active){trainer.frame(ts);return}
  const dt=previous?cap(ts-previous,0,220):0;previous=ts
- if(studio8().active){studio8().frame(dt);return}
+ if(gallery8?.active){studio8().frame(dt);return}
  if(!hold&&!title&&!menu&&!end){
   bank+=dt*.06
-  while(bank>=1){bank--;step()}
+  while(!story9.shot&&bank>=1){bank--;step()}
  }
  paint(ts)
 }
