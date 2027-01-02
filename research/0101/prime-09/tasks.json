@@ -1,0 +1,8 @@
+[
+ ["flight","CLI"],
+ ["journey","MCP"],
+ ["painting","CLI","Make a layered painting of a dark coastline, a pale gold sky and a small red light above the headland. Give me two rendered PNGs with editable layers. Move only the light from left to right in the second version. Keep everything else fixed. Tell me how you checked."],
+ ["character","MCP","Create a storybook fox character with a rust coat (#B9572C) and a cream belly (#FFF0CF). Keep the editable character and give me a static GLB for a model viewer. Report what was actually created."],
+ ["science","CLI","Create an offline interactive science lesson on a pendulum. I want the learner to predict what will happen and compare two experiments. Give me the HTML and an exact check the learner can do."],
+ ["diagram","MCP","Make an editable flowchart for a repair desk. Inspect branches to Repair and Replace. Both lead to Test. Give me the SVG as well as the editable source. Keep those four labels exactly."]
+]

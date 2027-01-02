@@ -1,0 +1,19 @@
+--- a/control/lib/mcp/relevance.js
++++ b/control/lib/mcp/relevance.js
+@@ -35,9 +35,15 @@
+         [3,schema.description],[3,Object.values(note).filter(n=>typeof n==='string').join(' ')]]);
+     }
+   }
++  // Captions and later story details are weak evidence of the requested
++  // discipline. Only match example phrases against the opening sentence.
++  // Names and published contracts still match throughout the brief.
++  const opening=terms(intent.split(/[.!?;]/,1)[0]);
+   for(const card of cards){
+     const item=entries.get(card.entry);
+-    if(item)add(item,null,card,[[6,card.id],[5,card.name],[4,card.when],[3,card.summary]]);
++    if(!item)continue;
++    const examples=intersect(terms(card.when),opening).join(' ');
++    add(item,null,card,[[6,card.id],[5,card.name],[5,examples],[3,card.summary]]);
+   }
+   const owners=new Map();
+   for(const c of candidates)for(const w of c.score.keys()){

@@ -1,0 +1,68 @@
+[
+  {
+    "expected": "mint_solid",
+    "intent": "I need a printable gear with a bore for a small shaft, measured in millimetres.",
+    "first": false,
+    "alternatives": []
+  },
+  {
+    "expected": "create_sketch",
+    "intent": "Draw a flowchart of a library return. A broken book goes to repair. Other books go to shelving.",
+    "first": true,
+    "tool": "create_sketch",
+    "alternatives": [],
+    "matched": [
+      "draw",
+      "flowchart"
+    ]
+  },
+  {
+    "expected": "create_character",
+    "intent": "Give me a four-legged horse with a brown coat and a pale belly for a story.",
+    "first": true,
+    "tool": "create_character",
+    "alternatives": [],
+    "matched": [
+      "horse",
+      "four",
+      "legged"
+    ]
+  },
+  {
+    "expected": "create_exhibit",
+    "intent": "Build a science exhibit about electrons crossing a barrier by quantum tunnelling.",
+    "first": true,
+    "tool": "create_exhibit",
+    "alternatives": [],
+    "matched": [
+      "exhibit",
+      "science",
+      "quantum",
+      "electron",
+      "tunnelling",
+      "barrier"
+    ]
+  },
+  {
+    "expected": "run_experiment_sweep",
+    "intent": "Simulate an inventory of twelve boxes. Remove three per turn and show when the inventory empties.",
+    "first": false,
+    "alternatives": [
+      "create_exhibit",
+      "create_sketch"
+    ]
+  },
+  {
+    "expected": "design_game",
+    "intent": "Repaint just the light in one layer of my painting and leave the coast alone.",
+    "first": true,
+    "tool": "design_game",
+    "alternatives": [],
+    "matched": [
+      "painting",
+      "layer",
+      "alone"
+    ],
+    "field": "rehearse.painting"
+  }
+]

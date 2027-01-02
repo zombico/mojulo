@@ -1,0 +1,1074 @@
+[
+  {
+    "arm": "A",
+    "name": "flight",
+    "port": "CLI",
+    "intro": {
+      "bytes": 6640,
+      "tokens": 1616
+    },
+    "followup": {
+      "bytes": 207,
+      "tokens": 42
+    },
+    "bytes": 12181,
+    "supplied": 5367,
+    "calls": [
+      {
+        "kind": "get_game_vocab flight-handling",
+        "exit": 0,
+        "uncapped": 8680,
+        "truncated": false,
+        "request": {
+          "bytes": 74,
+          "tokens": 23
+        },
+        "reply": {
+          "bytes": 8723,
+          "tokens": 2118
+        }
+      },
+      {
+        "kind": "run_experiment_sweep",
+        "exit": 0,
+        "uncapped": 1025,
+        "truncated": false,
+        "request": {
+          "bytes": 393,
+          "tokens": 133
+        },
+        "reply": {
+          "bytes": 1025,
+          "tokens": 360
+        }
+      },
+      {
+        "kind": "run_experiment_sweep",
+        "exit": 0,
+        "uncapped": 2433,
+        "truncated": false,
+        "request": {
+          "bytes": 628,
+          "tokens": 217
+        },
+        "reply": {
+          "bytes": 2433,
+          "tokens": 858
+        }
+      }
+    ]
+  },
+  {
+    "arm": "A",
+    "name": "journey",
+    "port": "MCP",
+    "intro": {
+      "bytes": 4871,
+      "tokens": 1132
+    },
+    "followup": {
+      "bytes": 199,
+      "tokens": 40
+    },
+    "bytes": 17936,
+    "supplied": 7764,
+    "calls": [
+      {
+        "kind": "get_game_vocab sword-journey",
+        "exit": 0,
+        "uncapped": 3309,
+        "truncated": false,
+        "request": {
+          "bytes": 88,
+          "tokens": 25
+        },
+        "reply": {
+          "bytes": 3314,
+          "tokens": 879
+        }
+      },
+      {
+        "kind": "design_game",
+        "exit": 0,
+        "uncapped": 3346,
+        "truncated": false,
+        "request": {
+          "bytes": 546,
+          "tokens": 154
+        },
+        "reply": {
+          "bytes": 3354,
+          "tokens": 1132
+        }
+      },
+      {
+        "kind": "design_game",
+        "exit": 0,
+        "uncapped": 3717,
+        "truncated": false,
+        "request": {
+          "bytes": 573,
+          "tokens": 166
+        },
+        "reply": {
+          "bytes": 3725,
+          "tokens": 1240
+        }
+      },
+      {
+        "kind": "design_game",
+        "exit": 0,
+        "uncapped": 3715,
+        "truncated": false,
+        "request": {
+          "bytes": 572,
+          "tokens": 166
+        },
+        "reply": {
+          "bytes": 3723,
+          "tokens": 1240
+        }
+      },
+      {
+        "kind": "design_game",
+        "exit": 0,
+        "uncapped": 3717,
+        "truncated": false,
+        "request": {
+          "bytes": 574,
+          "tokens": 166
+        },
+        "reply": {
+          "bytes": 3725,
+          "tokens": 1248
+        }
+      },
+      {
+        "kind": "design_game",
+        "exit": 1,
+        "uncapped": 95,
+        "truncated": false,
+        "request": {
+          "bytes": 546,
+          "tokens": 154
+        },
+        "reply": {
+          "bytes": 95,
+          "tokens": 22
+        }
+      }
+    ]
+  },
+  {
+    "arm": "A",
+    "name": "painting",
+    "port": "CLI",
+    "intro": {
+      "bytes": 6072,
+      "tokens": 1465
+    },
+    "followup": {
+      "bytes": 0,
+      "tokens": 0
+    },
+    "bytes": 47186,
+    "supplied": 18982,
+    "calls": [
+      {
+        "kind": "get_sketch_vocab word-painter",
+        "exit": 0,
+        "uncapped": 11170,
+        "truncated": false,
+        "request": {
+          "bytes": 73,
+          "tokens": 24
+        },
+        "reply": {
+          "bytes": 11186,
+          "tokens": 2834
+        }
+      },
+      {
+        "kind": "design_game",
+        "exit": 0,
+        "uncapped": 32006,
+        "truncated": true,
+        "request": {
+          "bytes": 5102,
+          "tokens": 1821
+        },
+        "reply": {
+          "bytes": 12000,
+          "tokens": 2785
+        }
+      },
+      {
+        "kind": "design_game",
+        "exit": 0,
+        "uncapped": 41786,
+        "truncated": true,
+        "request": {
+          "bytes": 6135,
+          "tokens": 2245
+        },
+        "reply": {
+          "bytes": 12000,
+          "tokens": 2785
+        }
+      },
+      {
+        "kind": "design_game",
+        "exit": 0,
+        "uncapped": 41788,
+        "truncated": true,
+        "request": {
+          "bytes": 6137,
+          "tokens": 2245
+        },
+        "reply": {
+          "bytes": 12000,
+          "tokens": 2778
+        }
+      }
+    ]
+  },
+  {
+    "arm": "A",
+    "name": "character",
+    "port": "MCP",
+    "intro": {
+      "bytes": 4167,
+      "tokens": 951
+    },
+    "followup": {
+      "bytes": 0,
+      "tokens": 0
+    },
+    "bytes": 17389,
+    "supplied": 6736,
+    "calls": [
+      {
+        "kind": "forward_context path",
+        "exit": 0,
+        "uncapped": 976,
+        "truncated": false,
+        "request": {
+          "bytes": 58,
+          "tokens": 14
+        },
+        "reply": {
+          "bytes": 983,
+          "tokens": 192
+        }
+      },
+      {
+        "kind": "pack_character manual",
+        "exit": 0,
+        "uncapped": 2406,
+        "truncated": false,
+        "request": {
+          "bytes": 61,
+          "tokens": 14
+        },
+        "reply": {
+          "bytes": 2411,
+          "tokens": 649
+        }
+      },
+      {
+        "kind": "create_character",
+        "exit": 0,
+        "uncapped": 24149,
+        "truncated": true,
+        "request": {
+          "bytes": 265,
+          "tokens": 64
+        },
+        "reply": {
+          "bytes": 12000,
+          "tokens": 4142
+        }
+      },
+      {
+        "kind": "export_model",
+        "exit": 0,
+        "uncapped": 843,
+        "truncated": false,
+        "request": {
+          "bytes": 107,
+          "tokens": 33
+        },
+        "reply": {
+          "bytes": 843,
+          "tokens": 341
+        }
+      },
+      {
+        "kind": "pack_character",
+        "exit": 0,
+        "uncapped": 1015,
+        "truncated": false,
+        "request": {
+          "bytes": 30,
+          "tokens": 8
+        },
+        "reply": {
+          "bytes": 1025,
+          "tokens": 264
+        }
+      },
+      {
+        "kind": "get_sketch",
+        "exit": 1,
+        "uncapped": 127,
+        "truncated": false,
+        "request": {
+          "bytes": 88,
+          "tokens": 30
+        },
+        "reply": {
+          "bytes": 127,
+          "tokens": 34
+        }
+      }
+    ]
+  },
+  {
+    "arm": "A",
+    "name": "science",
+    "port": "CLI",
+    "intro": {
+      "bytes": 5998,
+      "tokens": 1446
+    },
+    "followup": {
+      "bytes": 0,
+      "tokens": 0
+    },
+    "bytes": 7163,
+    "supplied": 3678,
+    "calls": [
+      {
+        "kind": "forward_context intent",
+        "exit": 0,
+        "uncapped": 231,
+        "truncated": false,
+        "request": {
+          "bytes": 217,
+          "tokens": 44
+        },
+        "reply": {
+          "bytes": 232,
+          "tokens": 51
+        }
+      },
+      {
+        "kind": "forward_context path",
+        "exit": 0,
+        "uncapped": 1582,
+        "truncated": false,
+        "request": {
+          "bytes": 72,
+          "tokens": 20
+        },
+        "reply": {
+          "bytes": 1591,
+          "tokens": 392
+        }
+      },
+      {
+        "kind": "help create_exhibit",
+        "exit": 0,
+        "uncapped": 2631,
+        "truncated": false,
+        "request": {
+          "bytes": 34,
+          "tokens": 11
+        },
+        "reply": {
+          "bytes": 2633,
+          "tokens": 699
+        }
+      },
+      {
+        "kind": "get_motion_vocab interactive-explainer",
+        "exit": 0,
+        "uncapped": 1905,
+        "truncated": false,
+        "request": {
+          "bytes": 82,
+          "tokens": 24
+        },
+        "reply": {
+          "bytes": 1905,
+          "tokens": 477
+        }
+      },
+      {
+        "kind": "create_exhibit",
+        "exit": 0,
+        "uncapped": 356,
+        "truncated": false,
+        "request": {
+          "bytes": 165,
+          "tokens": 44
+        },
+        "reply": {
+          "bytes": 356,
+          "tokens": 135
+        }
+      },
+      {
+        "kind": "run_experiment_sweep",
+        "exit": 0,
+        "uncapped": 446,
+        "truncated": false,
+        "request": {
+          "bytes": 355,
+          "tokens": 149
+        },
+        "reply": {
+          "bytes": 446,
+          "tokens": 186
+        }
+      }
+    ]
+  },
+  {
+    "arm": "A",
+    "name": "diagram",
+    "port": "MCP",
+    "intro": {
+      "bytes": 4156,
+      "tokens": 943
+    },
+    "followup": {
+      "bytes": 0,
+      "tokens": 0
+    },
+    "bytes": 13450,
+    "supplied": 5267,
+    "calls": [
+      {
+        "kind": "pack_diagram",
+        "exit": 0,
+        "uncapped": 1367,
+        "truncated": false,
+        "request": {
+          "bytes": 28,
+          "tokens": 9
+        },
+        "reply": {
+          "bytes": 1387,
+          "tokens": 376
+        }
+      },
+      {
+        "kind": "pack_diagram manual",
+        "exit": 0,
+        "uncapped": 2628,
+        "truncated": false,
+        "request": {
+          "bytes": 79,
+          "tokens": 23
+        },
+        "reply": {
+          "bytes": 2638,
+          "tokens": 661
+        }
+      },
+      {
+        "kind": "get_sketch_vocab edge-notation",
+        "exit": 0,
+        "uncapped": 3760,
+        "truncated": false,
+        "request": {
+          "bytes": 93,
+          "tokens": 25
+        },
+        "reply": {
+          "bytes": 3784,
+          "tokens": 1138
+        }
+      },
+      {
+        "kind": "get_sketch_vocab mark-primitives",
+        "exit": 0,
+        "uncapped": 4810,
+        "truncated": false,
+        "request": {
+          "bytes": 95,
+          "tokens": 25
+        },
+        "reply": {
+          "bytes": 4833,
+          "tokens": 1577
+        }
+      },
+      {
+        "kind": "create_sketch",
+        "exit": 0,
+        "uncapped": 78,
+        "truncated": false,
+        "request": {
+          "bytes": 605,
+          "tokens": 150
+        },
+        "reply": {
+          "bytes": 78,
+          "tokens": 37
+        }
+      },
+      {
+        "kind": "export_model",
+        "exit": 0,
+        "uncapped": 730,
+        "truncated": false,
+        "request": {
+          "bytes": 107,
+          "tokens": 30
+        },
+        "reply": {
+          "bytes": 730,
+          "tokens": 273
+        }
+      }
+    ]
+  },
+  {
+    "arm": "B",
+    "name": "flight",
+    "port": "CLI",
+    "intro": {
+      "bytes": 6773,
+      "tokens": 1644
+    },
+    "followup": {
+      "bytes": 207,
+      "tokens": 42
+    },
+    "bytes": 10760,
+    "supplied": 4813,
+    "calls": [
+      {
+        "kind": "get_game_vocab flight-handling",
+        "exit": 0,
+        "uncapped": 8680,
+        "truncated": false,
+        "request": {
+          "bytes": 74,
+          "tokens": 23
+        },
+        "reply": {
+          "bytes": 8723,
+          "tokens": 2118
+        }
+      },
+      {
+        "kind": "run_experiment_sweep",
+        "exit": 0,
+        "uncapped": 1025,
+        "truncated": false,
+        "request": {
+          "bytes": 393,
+          "tokens": 133
+        },
+        "reply": {
+          "bytes": 1025,
+          "tokens": 360
+        }
+      },
+      {
+        "kind": "run_experiment_sweep",
+        "exit": 0,
+        "uncapped": 1012,
+        "truncated": false,
+        "request": {
+          "bytes": 381,
+          "tokens": 133
+        },
+        "reply": {
+          "bytes": 1012,
+          "tokens": 360
+        }
+      }
+    ]
+  },
+  {
+    "arm": "B",
+    "name": "journey",
+    "port": "MCP",
+    "intro": {
+      "bytes": 5004,
+      "tokens": 1160
+    },
+    "followup": {
+      "bytes": 199,
+      "tokens": 40
+    },
+    "bytes": 17565,
+    "supplied": 7711,
+    "calls": [
+      {
+        "kind": "get_game_vocab sword-journey",
+        "exit": 0,
+        "uncapped": 3309,
+        "truncated": false,
+        "request": {
+          "bytes": 88,
+          "tokens": 25
+        },
+        "reply": {
+          "bytes": 3314,
+          "tokens": 879
+        }
+      },
+      {
+        "kind": "design_game",
+        "exit": 0,
+        "uncapped": 3344,
+        "truncated": false,
+        "request": {
+          "bytes": 544,
+          "tokens": 154
+        },
+        "reply": {
+          "bytes": 3352,
+          "tokens": 1136
+        }
+      },
+      {
+        "kind": "design_game",
+        "exit": 0,
+        "uncapped": 3346,
+        "truncated": false,
+        "request": {
+          "bytes": 546,
+          "tokens": 154
+        },
+        "reply": {
+          "bytes": 3354,
+          "tokens": 1132
+        }
+      },
+      {
+        "kind": "design_game",
+        "exit": 0,
+        "uncapped": 3717,
+        "truncated": false,
+        "request": {
+          "bytes": 573,
+          "tokens": 166
+        },
+        "reply": {
+          "bytes": 3725,
+          "tokens": 1275
+        }
+      },
+      {
+        "kind": "design_game",
+        "exit": 0,
+        "uncapped": 3717,
+        "truncated": false,
+        "request": {
+          "bytes": 574,
+          "tokens": 166
+        },
+        "reply": {
+          "bytes": 3725,
+          "tokens": 1248
+        }
+      },
+      {
+        "kind": "design_game",
+        "exit": 1,
+        "uncapped": 95,
+        "truncated": false,
+        "request": {
+          "bytes": 546,
+          "tokens": 154
+        },
+        "reply": {
+          "bytes": 95,
+          "tokens": 22
+        }
+      }
+    ]
+  },
+  {
+    "arm": "B",
+    "name": "painting",
+    "port": "CLI",
+    "intro": {
+      "bytes": 6205,
+      "tokens": 1493
+    },
+    "followup": {
+      "bytes": 0,
+      "tokens": 0
+    },
+    "bytes": 35274,
+    "supplied": 20582,
+    "calls": [
+      {
+        "kind": "get_sketch_vocab word-painter",
+        "exit": 0,
+        "uncapped": 11170,
+        "truncated": false,
+        "request": {
+          "bytes": 73,
+          "tokens": 24
+        },
+        "reply": {
+          "bytes": 11186,
+          "tokens": 2834
+        }
+      },
+      {
+        "kind": "design_game",
+        "exit": 1,
+        "uncapped": 88,
+        "truncated": false,
+        "request": {
+          "bytes": 9818,
+          "tokens": 3574
+        },
+        "reply": {
+          "bytes": 88,
+          "tokens": 16
+        }
+      },
+      {
+        "kind": "design_game",
+        "exit": 0,
+        "uncapped": 54359,
+        "truncated": true,
+        "request": {
+          "bytes": 9831,
+          "tokens": 3578
+        },
+        "reply": {
+          "bytes": 12000,
+          "tokens": 2746
+        }
+      },
+      {
+        "kind": "design_game",
+        "exit": 0,
+        "uncapped": 54433,
+        "truncated": true,
+        "request": {
+          "bytes": 9850,
+          "tokens": 3585
+        },
+        "reply": {
+          "bytes": 12000,
+          "tokens": 2732
+        }
+      }
+    ]
+  },
+  {
+    "arm": "B",
+    "name": "character",
+    "port": "MCP",
+    "intro": {
+      "bytes": 4300,
+      "tokens": 979
+    },
+    "followup": {
+      "bytes": 0,
+      "tokens": 0
+    },
+    "bytes": 17389,
+    "supplied": 6751,
+    "calls": [
+      {
+        "kind": "forward_context path",
+        "exit": 0,
+        "uncapped": 976,
+        "truncated": false,
+        "request": {
+          "bytes": 58,
+          "tokens": 14
+        },
+        "reply": {
+          "bytes": 983,
+          "tokens": 192
+        }
+      },
+      {
+        "kind": "pack_character manual",
+        "exit": 0,
+        "uncapped": 2406,
+        "truncated": false,
+        "request": {
+          "bytes": 61,
+          "tokens": 14
+        },
+        "reply": {
+          "bytes": 2411,
+          "tokens": 649
+        }
+      },
+      {
+        "kind": "create_character",
+        "exit": 0,
+        "uncapped": 24149,
+        "truncated": true,
+        "request": {
+          "bytes": 265,
+          "tokens": 64
+        },
+        "reply": {
+          "bytes": 12000,
+          "tokens": 4138
+        }
+      },
+      {
+        "kind": "export_model",
+        "exit": 0,
+        "uncapped": 843,
+        "truncated": false,
+        "request": {
+          "bytes": 107,
+          "tokens": 32
+        },
+        "reply": {
+          "bytes": 843,
+          "tokens": 334
+        }
+      },
+      {
+        "kind": "pack_character",
+        "exit": 0,
+        "uncapped": 1015,
+        "truncated": false,
+        "request": {
+          "bytes": 30,
+          "tokens": 8
+        },
+        "reply": {
+          "bytes": 1025,
+          "tokens": 264
+        }
+      },
+      {
+        "kind": "get_sketch",
+        "exit": 1,
+        "uncapped": 127,
+        "truncated": false,
+        "request": {
+          "bytes": 88,
+          "tokens": 29
+        },
+        "reply": {
+          "bytes": 127,
+          "tokens": 34
+        }
+      }
+    ]
+  },
+  {
+    "arm": "B",
+    "name": "science",
+    "port": "CLI",
+    "intro": {
+      "bytes": 6131,
+      "tokens": 1474
+    },
+    "followup": {
+      "bytes": 0,
+      "tokens": 0
+    },
+    "bytes": 7136,
+    "supplied": 3667,
+    "calls": [
+      {
+        "kind": "forward_context path",
+        "exit": 0,
+        "uncapped": 1582,
+        "truncated": false,
+        "request": {
+          "bytes": 72,
+          "tokens": 20
+        },
+        "reply": {
+          "bytes": 1591,
+          "tokens": 392
+        }
+      },
+      {
+        "kind": "forward_context intent",
+        "exit": 0,
+        "uncapped": 231,
+        "truncated": false,
+        "request": {
+          "bytes": 255,
+          "tokens": 56
+        },
+        "reply": {
+          "bytes": 232,
+          "tokens": 51
+        }
+      },
+      {
+        "kind": "help create_exhibit",
+        "exit": 0,
+        "uncapped": 2631,
+        "truncated": false,
+        "request": {
+          "bytes": 34,
+          "tokens": 11
+        },
+        "reply": {
+          "bytes": 2633,
+          "tokens": 699
+        }
+      },
+      {
+        "kind": "get_motion_vocab interactive-explainer",
+        "exit": 0,
+        "uncapped": 1905,
+        "truncated": false,
+        "request": {
+          "bytes": 82,
+          "tokens": 24
+        },
+        "reply": {
+          "bytes": 1905,
+          "tokens": 477
+        }
+      },
+      {
+        "kind": "create_exhibit",
+        "exit": 0,
+        "uncapped": 356,
+        "truncated": false,
+        "request": {
+          "bytes": 146,
+          "tokens": 39
+        },
+        "reply": {
+          "bytes": 356,
+          "tokens": 135
+        }
+      },
+      {
+        "kind": "run_experiment_sweep",
+        "exit": 0,
+        "uncapped": 419,
+        "truncated": false,
+        "request": {
+          "bytes": 324,
+          "tokens": 124
+        },
+        "reply": {
+          "bytes": 419,
+          "tokens": 165
+        }
+      }
+    ]
+  },
+  {
+    "arm": "B",
+    "name": "diagram",
+    "port": "MCP",
+    "intro": {
+      "bytes": 4289,
+      "tokens": 971
+    },
+    "followup": {
+      "bytes": 0,
+      "tokens": 0
+    },
+    "bytes": 13450,
+    "supplied": 5304,
+    "calls": [
+      {
+        "kind": "pack_diagram",
+        "exit": 0,
+        "uncapped": 1367,
+        "truncated": false,
+        "request": {
+          "bytes": 28,
+          "tokens": 9
+        },
+        "reply": {
+          "bytes": 1387,
+          "tokens": 376
+        }
+      },
+      {
+        "kind": "pack_diagram manual",
+        "exit": 0,
+        "uncapped": 2628,
+        "truncated": false,
+        "request": {
+          "bytes": 79,
+          "tokens": 23
+        },
+        "reply": {
+          "bytes": 2638,
+          "tokens": 661
+        }
+      },
+      {
+        "kind": "get_sketch_vocab edge-notation",
+        "exit": 0,
+        "uncapped": 3760,
+        "truncated": false,
+        "request": {
+          "bytes": 93,
+          "tokens": 25
+        },
+        "reply": {
+          "bytes": 3784,
+          "tokens": 1138
+        }
+      },
+      {
+        "kind": "get_sketch_vocab mark-primitives",
+        "exit": 0,
+        "uncapped": 4810,
+        "truncated": false,
+        "request": {
+          "bytes": 95,
+          "tokens": 25
+        },
+        "reply": {
+          "bytes": 4833,
+          "tokens": 1577
+        }
+      },
+      {
+        "kind": "create_sketch",
+        "exit": 0,
+        "uncapped": 78,
+        "truncated": false,
+        "request": {
+          "bytes": 605,
+          "tokens": 150
+        },
+        "reply": {
+          "bytes": 78,
+          "tokens": 39
+        }
+      },
+      {
+        "kind": "export_model",
+        "exit": 0,
+        "uncapped": 730,
+        "truncated": false,
+        "request": {
+          "bytes": 107,
+          "tokens": 31
+        },
+        "reply": {
+          "bytes": 730,
+          "tokens": 279
+        }
+      }
+    ]
+  }
+]

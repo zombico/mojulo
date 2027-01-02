@@ -14,8 +14,9 @@ function next(topic,when){
     mcp:{tool:'forward_context',args}};
 }
 export async function explainDependencies(request,context){
-  if(!request||typeof request!=='object'||Array.isArray(request)||Object.keys(request).some(k=>k!=='topic'))
-    throw Error('Use dependencies alone with {} or {topic}.');
+  if(!request||typeof request!=='object'||Array.isArray(request)||
+    Object.keys(request).some(k=>k!=='topic'&&k!=='intent')||Object.keys(request).length>1)
+    throw Error('Use dependencies alone with {}, {intent} or {topic}.');
   const visible=publicFaculties(context);
   const find=name=>visible.find(t=>t.face.name===name);
   const vocab=find('get_game_vocab');
@@ -27,6 +28,13 @@ export async function explainDependencies(request,context){
     if(!vocab?.face.inputSchema.properties?.id||!owner?.face.inputSchema.properties?.[parent]||
         schema?.guide?.tool!==vocab.face.name||schema.guide.args.id!==id)return null;
     return {owner,schema};
+  }
+  if(Object.hasOwn(request,'intent')){
+    const {readingFor}=await import('./relevance.js');
+    const {getRoutingCardCatalog}=await import('./routing-cards/loader.js');
+    const available=Object.fromEntries(Object.entries(topics).filter(([,entry])=>route(entry)));
+    return readingFor(request.intent,visible,getRoutingCardCatalog().values(),available,
+      topic=>explainDependencies({topic},context));
   }
   const {topic}=request;
   if(topic===undefined)return {topics:Object.keys(topics).filter(k=>route(topics[k])),

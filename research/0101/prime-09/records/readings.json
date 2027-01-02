@@ -1,0 +1,390 @@
+{
+  "visible": 104,
+  "handOffs": [
+    "design_game.journey",
+    "design_game.rehearse.decision",
+    "design_game.rehearse.painting",
+    "prime_world.op",
+    "run_experiment_sweep.play.flight",
+    "run_experiment_sweep.inherit"
+  ],
+  "cards": 73,
+  "rows": [
+    {
+      "name": "flight",
+      "expected": "run_experiment_sweep",
+      "direct": true,
+      "choices": [],
+      "priorBytes": 232,
+      "priorStart": "PCB · clarify",
+      "bytes": 2131,
+      "ms": 23.99,
+      "reply": {
+        "topic": "flight.gates",
+        "more": {
+          "when": "For runway or landing criteria only, use this shorter lookup. The full vocabulary also loads pursuit, formations and spacecraft.",
+          "cli": "mojulo call forward_context --json '{\"dependencies\":{\"topic\":\"flight.landing\"}}'",
+          "mcp": {
+            "tool": "forward_context",
+            "args": {
+              "dependencies": {
+                "topic": "flight.landing"
+              }
+            }
+          }
+        },
+        "tool": "run_experiment_sweep",
+        "pack": "pack_plan",
+        "field": "play.flight",
+        "full": {
+          "tool": "get_game_vocab",
+          "pack": "pack_game",
+          "args": {
+            "id": "flight-handling"
+          }
+        },
+        "basis": "Guidance only. No operation run.",
+        "depends": "Gate order, start and craft determine the trajectory. Replay reuses inputs from a lower trial index in the same call.",
+        "keep": "Keep the same course and start for a handling comparison. Replay indices refer to this call only.",
+        "check": "For gates check reached against of, gateSeconds and end. Other exercises have their own measures.",
+        "units": "Metres, seconds, degrees. Start facing +X, +Y left, +Z up. Each gate is [x,y,z,radius]. Reach the spheres in order. Ground ends an Earth flight.",
+        "options": "For gates, flight takes realm, targets (1–12), pos, speed and seconds (1–180). Omit values to use defaults below. Use 1–8 trials. Each needs craft. Aim for cruise m/s, or supply speeds per gate. Earth accepts bank (limit in degrees) and corner (0–0.85 of radius toward next turn). Space accepts engines (2–4 pips) and arrival (desired final m/s). Instead of a pilot use replay:0 for exact controls from trial 0. Release controls after the tape, preserving lever position.",
+        "craft": {
+          "earth": [
+            "trainer",
+            "transport",
+            "jet"
+          ],
+          "space": [
+            "interceptor",
+            "strike",
+            "shuttle"
+          ]
+        },
+        "bounds": {
+          "play.trials": {
+            "minItems": 1,
+            "maxItems": 8
+          }
+        },
+        "example": {
+          "play": {
+            "flight": {
+              "realm": "earth"
+            },
+            "trials": [
+              {
+                "craft": "trainer",
+                "cruise": 61,
+                "bank": 25,
+                "corner": 0.5
+              },
+              {
+                "craft": "jet",
+                "replay": 0
+              },
+              {
+                "craft": "jet",
+                "cruise": 65,
+                "bank": 25,
+                "corner": 0.5
+              }
+            ]
+          }
+        },
+        "scope": "Gate exercises with full route knowledge. No combat, terrain, external wind or mission save. Shuttle uses the heavy handling card. Finish and any speed objective are separate.",
+        "matched": [
+          "gate",
+          "earth",
+          "control",
+          "course",
+          "reached",
+          "exercise"
+        ]
+      }
+    },
+    {
+      "name": "journey",
+      "expected": "design_game",
+      "direct": true,
+      "choices": [],
+      "priorBytes": 232,
+      "priorStart": "PCB · clarify",
+      "bytes": 1305,
+      "ms": 22.48,
+      "reply": {
+        "topic": "journey.season",
+        "more": {
+          "when": "For movement and rewards use this shorter lookup.",
+          "cli": "mojulo call forward_context --json '{\"dependencies\":{\"topic\":\"journey.controls\"}}'",
+          "mcp": {
+            "tool": "forward_context",
+            "args": {
+              "dependencies": {
+                "topic": "journey.controls"
+              }
+            }
+          }
+        },
+        "tool": "design_game",
+        "pack": "pack_game",
+        "field": "journey",
+        "full": {
+          "tool": "get_game_vocab",
+          "pack": "pack_game",
+          "args": {
+            "id": "sword-journey"
+          }
+        },
+        "basis": "Guidance only. No operation run.",
+        "depends": "The recording replays controller inputs against the exact world and rule identity. Season affects appearance only. Preserve the checkpoint even if the original recipe was saved earlier.",
+        "change": "Submit journey alone. Copy world and checkpoint. Set journey.season. The result includes the playable page and recipe.",
+        "choices": [
+          "rain",
+          "winter",
+          "clear"
+        ],
+        "keep": "Keep the original export and world. A different world or rule identity invalidates the recording.",
+        "check": "Compare position, HP, discovery, defeated and remaining opponents, then try the same next controls.",
+        "verify": "Use a separate request with journey.play as an array of key runs. Each next guard is world.spacing × 20 ticks from the previous duel. W advances, dot waits. Each hit changes HP.",
+        "matched": [
+          "season",
+          "winter",
+          "checkpoint",
+          "adventure",
+          "export",
+          "compare"
+        ]
+      }
+    },
+    {
+      "name": "painting",
+      "expected": "design_game",
+      "direct": true,
+      "choices": [],
+      "priorBytes": 478,
+      "priorStart": "PCB · scene · painting",
+      "bytes": 1180,
+      "ms": 18.46,
+      "reply": {
+        "tool": "design_game",
+        "pack": "pack_game",
+        "matched": [
+          "painting",
+          "layer",
+          "fixed",
+          "rendered"
+        ],
+        "field": "rehearse.painting",
+        "more": {
+          "tool": "forward_context",
+          "args": {
+            "manual": {
+              "tool": "design_game"
+            }
+          }
+        },
+        "basis": "Matched public guidance only. No operation run. Preserve the user’s constraints.",
+        "meaning": "Brushes and movable parts. Use sample \"landing\" with a recorded decision to project its first arrival. Use painting.layers with id and marks. Set painting.fit=true to fit the shared budget while rendering or painting.preflight=true to check only. At 640 × 360 the 64000000 units allow 276 triangle fills alone. Up to 16 layers, 256 marks each. Use layer IDs without spaces and finish:0 for isolated edits.",
+        "keep": "Keep the recording and fitted dimensions fixed. Use finish 0 for local edits.",
+        "check": "Inspect the rendered image and compare the changed area. Preflight alone produces no painting.",
+        "change": "Use named layers and opacity for local edits. Preflight checks paths and work. Fit can change dimensions.",
+        "limits": {
+          "work": 64000000,
+          "min": 48,
+          "max": 1280,
+          "area": 1048576,
+          "layers": 16,
+          "marks": 256,
+          "points": 256
+        },
+        "full": {
+          "tool": "get_sketch_vocab",
+          "args": {
+            "id": "word-painter"
+          }
+        }
+      }
+    },
+    {
+      "name": "character",
+      "expected": "create_character",
+      "direct": true,
+      "choices": [],
+      "priorBytes": 783,
+      "priorStart": "PCB · character · guide",
+      "bytes": 1057,
+      "ms": 18.64,
+      "reply": {
+        "tool": "create_character",
+        "pack": "pack_character",
+        "matched": [
+          "character",
+          "coat",
+          "belly",
+          "storybook",
+          "static",
+          "glb"
+        ],
+        "more": {
+          "tool": "forward_context",
+          "args": {
+            "manual": {
+              "tool": "create_character"
+            }
+          }
+        },
+        "basis": "Matched public guidance only. No operation run. Preserve the user’s constraints.",
+        "requires": [],
+        "purpose": "Rig a CHARACTER with `as` and `spec`. Hero ('hero') takes cast, register, tune, face, hair and adorn. For anime set spec.head to 'anime' and read get_solid_vocab({ id: 'layered', section: 'hero-anime' }). Use 'creature' for invented bodies (plan or layered recipe), 'animal' for species or archetype, 'mascot' for head-heavy cartoons (brief, facets, tune), 'persona' for a hero who reads scripts. Example · as:'animal', spec:{species, colors:{coat,belly,tip}, stylism:{register:'storybook',detail:'plain'}}. Optional #RRGGBB colors. For a static GLB use export_model. Import with `from`. Play clips in a World or export skinned GLB. Revise with upda…",
+        "check": "No declared output fields. Check the actual result before reporting success."
+      }
+    },
+    {
+      "name": "science",
+      "expected": "create_exhibit",
+      "direct": true,
+      "choices": [],
+      "priorBytes": 232,
+      "priorStart": "PCB · clarify",
+      "bytes": 1022,
+      "ms": 16.86,
+      "reply": {
+        "tool": "create_exhibit",
+        "pack": "pack_exhibit",
+        "matched": [
+          "science",
+          "experiment",
+          "interactive"
+        ],
+        "card": "exhibit",
+        "more": {
+          "tool": "forward_context",
+          "args": {
+            "manual": {
+              "tool": "create_exhibit"
+            }
+          }
+        },
+        "basis": "Matched public guidance only. No operation run. Preserve the user’s constraints.",
+        "requires": [],
+        "purpose": "Make an EXHIBIT. Use explain alone for offline HTML with prediction, paired experiments and optional pendulum film. For live 3D studies, science from laws or historic cities pick <hall>/<id> via get_exhibit({hall}) or semantic_search({kinds:[\"view_vocab\"]}). Halls include science, space, earth, life, math and history. Read get_exhibit({id}) before passing params. Open /api/sketches/<ref>/world. Use rooms to join exhibits as a gallery.",
+        "reading": "Live explainer exhibits, asked for by hall: physics and chemistry, the sky, water and weather, cells and DNA, mathematics; for a class, a kid, a museum or an encyclopedia.",
+        "check": "No declared output fields. Check the actual result before reporting success."
+      }
+    },
+    {
+      "name": "diagram",
+      "expected": "create_sketch",
+      "direct": false,
+      "choices": [],
+      "priorBytes": 232,
+      "priorStart": "PCB · clarify",
+      "bytes": 1234,
+      "ms": 17.2,
+      "reply": {
+        "tool": "create_character",
+        "pack": "pack_character",
+        "matched": [
+          "test",
+          "lead"
+        ],
+        "card": "character-closeup",
+        "more": {
+          "tool": "forward_context",
+          "args": {
+            "manual": {
+              "tool": "create_character"
+            }
+          }
+        },
+        "basis": "Matched public guidance only. No operation run. Preserve the user’s constraints.",
+        "requires": [],
+        "purpose": "Rig a CHARACTER with `as` and `spec`. Hero ('hero') takes cast, register, tune, face, hair and adorn. For anime set spec.head to 'anime' and read get_solid_vocab({ id: 'layered', section: 'hero-anime' }). Use 'creature' for invented bodies (plan or layered recipe), 'animal' for species or archetype, 'mascot' for head-heavy cartoons (brief, facets, tune), 'persona' for a hero who reads scripts. Example · as:'animal', spec:{species, colors:{coat,belly,tip}, stylism:{register:'storybook',detail:'plain'}}. Optional #RRGGBB colors. For a static GLB use export_model. Import with `from`. Play clips in a World or export skinned GLB. Revise with upda…",
+        "reading": "An adult realistic hero given a fitted skin and face surface (mojulo calls it Sand), then played as a close-up: a line read, an emote or a clothed rehearsal on one offline page.",
+        "check": "No declared output fields. Check the actual result before reporting success."
+      }
+    }
+  ],
+  "titleReplay": {
+    "first": [
+      "animal",
+      "animate-character",
+      "arcade-board",
+      "armor",
+      "assemble-parts",
+      "audio-beats",
+      "carved-wordmark",
+      "cast",
+      "character-closeup",
+      "character-fidelity",
+      "comic-hero",
+      "creature",
+      "diagram-chart",
+      "egocube",
+      "equipment",
+      "exhibit-history",
+      "exhibit-producer",
+      "exhibit-science",
+      "exhibit",
+      "fabricate-parts",
+      "film-studio",
+      "furniture",
+      "game-design",
+      "game",
+      "geocube",
+      "hero",
+      "home-producer",
+      "house",
+      "human-figure",
+      "image-render",
+      "import-character",
+      "import-model",
+      "interior",
+      "level-ground",
+      "local-current",
+      "mascot",
+      "match3-board",
+      "motion-camera",
+      "motion-comic",
+      "motion-deck",
+      "motion-traversal",
+      "motion-waypoints",
+      "oem-drill",
+      "oem-drone",
+      "oem-rice-cooker",
+      "palette",
+      "persona",
+      "pixel-art",
+      "pixel-asset-painter",
+      "play",
+      "prime-world",
+      "publication-cook",
+      "revise-character",
+      "scad-object",
+      "scene-film",
+      "scene-illustration",
+      "sculpted-form",
+      "share-game",
+      "shoot-plan",
+      "stitch-film",
+      "stroke",
+      "substrate-self",
+      "table-rpg",
+      "tabletop",
+      "variations",
+      "vehicle",
+      "weather",
+      "workbench-object",
+      "world-page",
+      "world"
+    ],
+    "unresolved": [
+      "photo-reference",
+      "scene"
+    ],
+    "choice": [
+      "voice"
+    ]
+  }
+}

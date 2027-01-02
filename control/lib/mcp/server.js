@@ -113,6 +113,8 @@ export function serverInstructions(env = process.env) {
 // through their pack); this teaches the one new mechanic.
 export const PACKS_INSTRUCTIONS_ADDENDUM = `
 
+For a focused lookup before a full card, try forward_context({"dependencies":{"intent":"<short English brief>"}}). Check the match.
+
 **Tool packs are ON.** Use listed tools directly. For a packed member, open its pack with no arguments, read pack_x({manual:"name"}) as needed, then call pack_x({tool:"name",args:{…}}). Example · pack_game({tool:"prime_world",args:{op:"list"}}).`;
 
 // Appended for `mojulo orient` — the CLI's stand-in for `initialize`. A shell

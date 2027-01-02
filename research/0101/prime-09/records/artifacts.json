@@ -1,0 +1,106 @@
+[
+  {
+    "winter": "52dd6e8ee17f9d7e53aa5f4776f785565ff39b41b8b7f807bf2ff720b8d45cf7",
+    "painting": {
+      "dimensions": [
+        1080,
+        720
+      ],
+      "editedPixels": 3900,
+      "outsideCrops": 0,
+      "positions": [
+        [
+          301,
+          221
+        ],
+        [
+          681,
+          221
+        ]
+      ]
+    },
+    "fox": {
+      "glbBytes": 545364,
+      "meshes": 88,
+      "paletteInSource": true
+    },
+    "lesson": {
+      "bytes": 31604,
+      "compare": true,
+      "prediction": true
+    },
+    "diagram": {
+      "links": [
+        [
+          "Inspect",
+          "Repair"
+        ],
+        [
+          "Inspect",
+          "Replace"
+        ],
+        [
+          "Repair",
+          "Test"
+        ],
+        [
+          "Replace",
+          "Test"
+        ]
+      ],
+      "bytes": 2681
+    }
+  },
+  {
+    "winter": "52dd6e8ee17f9d7e53aa5f4776f785565ff39b41b8b7f807bf2ff720b8d45cf7",
+    "painting": {
+      "dimensions": [
+        960,
+        540
+      ],
+      "editedPixels": 3244,
+      "outsideCrops": 0,
+      "positions": [
+        [
+          227,
+          145
+        ],
+        [
+          647,
+          145
+        ]
+      ]
+    },
+    "fox": {
+      "glbBytes": 545364,
+      "meshes": 88,
+      "paletteInSource": true
+    },
+    "lesson": {
+      "bytes": 31604,
+      "compare": true,
+      "prediction": true
+    },
+    "diagram": {
+      "links": [
+        [
+          "Inspect",
+          "Repair"
+        ],
+        [
+          "Inspect",
+          "Replace"
+        ],
+        [
+          "Repair",
+          "Test"
+        ],
+        [
+          "Replace",
+          "Test"
+        ]
+      ],
+      "bytes": 2681
+    }
+  }
+]
