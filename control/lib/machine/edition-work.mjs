@@ -1,4 +1,6 @@
 import {editionOutcomes,comparePaint,visible,readState} from './edition-outcomes.mjs';
+import {workTitle} from './relevance.mjs';
+import {metacontext} from './books.mjs';
 import {seekWork,seekHelp} from './consequence.mjs';
 import { isDeepStrictEqual as equal } from 'node:util';
 import { checkRevision, planRevision, watchNotice, inspectSelection, continuedReceipt } from './watch.mjs';
@@ -6,7 +8,7 @@ import { workGuide } from './work-guidance.mjs';
 import { askHelp, size } from './answer.mjs';
 import { explainWork } from './answer-context.mjs';
 import { currentSpaceId } from '../roles/scope.js';
-import { existingEdition, retainWork, reopenWork, workPage } from './work-store.mjs';
+import { existingEdition, retainWork, reopenWork, findWork, workPage } from './work-store.mjs';
 
 import { only, record as object, requestedChange } from './difference.mjs';
 
@@ -90,7 +92,7 @@ async function moveLayer(source,move,execute,plan){
   return retainWork(result,async image=>({
     parent:source.from,layer:move.layer,by:move.by,before:a.at,after:b.at,visible:b.visible,
     otherRecipeFieldsUnchanged:true,...await comparePaint(source.image,image,a,b)
-  }),plan.watch);
+  }),plan.watch,source.title);
 }
 
 async function continueJourney(source,work,execute,plan){
@@ -127,7 +129,7 @@ async function continueJourney(source,work,execute,plan){
       throw Error('Step trace disagrees with the exported recording.');
     Object.assign(evidence,{firstLoss,losses});
   }
-  return retainWork(result,()=>evidence,plan.watch);
+  return retainWork(result,()=>evidence,plan.watch,source.title);
 }
 
 function representations({result,evidence},q){
@@ -169,18 +171,21 @@ export async function editionWork(input,context,execute){
     });
     return receipt(await retainWork(result));
   }
+  if(Object.hasOwn(w,'find'))return findWork(w,'design_game',source=>({...receipt(source),...inspectSelection(source)}));
   if(Object.hasOwn(w,'start')){
+    const title=workTitle(w);
     const q=w.start;
     const free=only(q,['rehearse'])&&only(q.rehearse,['study','painting'])&&
       q.rehearse.study==='painting'&&object(q.rehearse.painting)&&!q.rehearse.painting.preflight;
-    if(!only(w,['start'])||!(free||(only(q,['journey'])&&object(q.journey))))
+    if(!only(w,['start','title'])||!(free||(only(q,['journey'])&&object(q.journey))))
       throw Error('Start from a free painting recipe or a journey alone.');
     const result=await execute(q);
     if(!result.ok||!result.recipe)throw Error('No complete edition to retain.');
-    return receipt(await retainWork(result));
+    return receipt(await retainWork(result,undefined,undefined,title));
   }
   if(!Object.hasOwn(w,'from'))throw Error(usage);
   const source=await reopenWork(w.from);
+  if(Object.hasOwn(w,'metacontext'))return metacontext(source,w);
   if(Object.hasOwn(w,'ask'))return explainWork(source,w,representations);
   if(only(w,['from']))return {...receipt(source),...inspectSelection(source)};
   if(only(w,['from','read','offset'])&&['recipe','full'].includes(w.read))

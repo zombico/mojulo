@@ -1,5 +1,6 @@
 // A watch records a question alongside one branch of local work. It never
 // grants permission to edit, changes the recipe or caches a verdict.
+import {bookNotice} from './books.mjs';
 import { isDeepStrictEqual as equal } from 'node:util';
 import { only, planDifference, record } from './difference.mjs';
 import { question, size } from './answer.mjs';
@@ -14,6 +15,10 @@ export function watchNotice(watch){
 // selections require an explicit read of the guide and a shorter span.
 export function savedSelection({watch}){
   if(!watch||watch.edits>spanLimit)return {};
+  if(watch.book){
+    const {book,...facts}=watch;
+    return {savedWatch:facts,...bookNotice(watch)};
+  }
   return {savedWatch:watch,...(watch.spent?.length?{
     consent:'Spent exceptions are history only. Preview questions and likely conflicts. Ask the person before changing any protected outcome, even on undo. For an explicit compatible edit, proceed. The studio checks all protections before saving.'
   }:{})};
@@ -36,6 +41,7 @@ export function inspectSelection(source){
 export async function continuedReceipt(parent,saved,receipt,thisEdit){
   if(thisEdit)receipt={...receipt,thisEdit,saved:true};
   const {watch}=saved;
+  if(watch?.book)return {...receipt,...savedSelection(saved)};
   if(!watch||watch.edits<2||watch.edits>spanLimit)return receipt;
   if(watch.spent)receipt={...receipt,...savedSelection(saved)};
   const retry='Use work:{from,ask:{need:"check"}} on this saved reference.';
@@ -130,7 +136,28 @@ export function planRevision(source,ops,change){
   if(!record(change))throw Error('Choose exactly one change.');
   const {watch:selection,once,...operation}=change;
   const plan=planDifference(source.result.recipe,ops,operation);
-  const prior=source.watch;
+  let prior=source.watch;
+  if(prior?.book||selection?.book===true){
+    if(!prior){
+      if(!only(selection,['keep','book'])||Object.hasOwn(change,'once'))throw Error('Open books with keep and a compatible edit.');
+      const initial=startWatch(source,{keep:selection.keep});
+      prior={...initial,edits:0,spent:[],book:{closed:0,last:null,notes:{}}};
+    }else{
+      if(!prior.book||Object.hasOwn(change,'watch'))throw Error('Start books on unwatched work. On subsequent edits omit watch to retain all commitments.');
+      if(prior.edits===spanLimit)prior={...prior,base:source.from,edits:0,spent:[]};
+    }
+    const watch={...prior,edits:prior.edits+1,book:{...prior.book}};
+    let checked=change;
+    if(Object.hasOwn(change,'once')){
+      if(!record(once)||typeof once.reason!=='string'||!once.reason.trim()||Buffer.byteLength(once.reason)>512)
+        throw Error('Record the explicit one-time decision in once.reason (1–512 UTF-8 bytes).');
+      const {reason,...values}=once;
+      watch.book.reason=reason;
+      checked={...change,once:values};
+    }
+    plan.preview.watch={keep:watch.keep,edits:watch.edits};
+    return {...plan,watch,checkConsent:consent(prior,watch,checked)};
+  }
   const watch=Object.hasOwn(change,'watch')?
     (selection===false?undefined:startWatch(source,selection)):
     prior&&{...prior,edits:prior.edits+1};

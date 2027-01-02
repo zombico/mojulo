@@ -2,7 +2,8 @@
 // body or arbitrary object patch. A read never invokes a creator.
 import { createHash } from 'node:crypto';
 import { open, mkdir, lstat, rename, mkdtemp, rm, writeFile } from 'node:fs/promises';
-import { constants } from 'node:fs';
+import { constants,renameSync } from 'node:fs';
+import { publishWork,discover } from './relevance.mjs';
 import { homedir } from 'node:os';
 import { join, resolve, relative, sep } from 'node:path';
 import { outcomesBaseDir } from '../outcomes-paths.js';
@@ -65,20 +66,41 @@ async function assets(result){
   return {sums,image};
 }
 
-export async function retainWork(result,change,watch){
+export async function retainWork(result,change,watch,title){
   const {sums,image}=await assets(result);
   const evidence=await change?.(image);
-  const body=JSON.stringify({result,sums,evidence,watch});
+  if(watch?.book){
+    const {filePeriod}=await import('./books.mjs');
+    await filePeriod({result,evidence,watch});
+  }
+  const from=await storeRecord('work',{result,sums,evidence,watch,title});
+  return {from,result,evidence,watch,image,title};
+}
+
+export async function storeRecord(kind,data){
+  if(!['work','close','reason'].includes(kind))throw Error(missing);
+  const body=JSON.stringify(data);
   if(Buffer.byteLength(body)>limit)throw Error('Work exceeds local receipt storage. Use the complete recipe directly.');
-  const from=token(body),dir=location();
+  const from=kind+'_'+hash(body),dir=location();
   await mkdir(dir,{recursive:true,mode:0o700});
   const tmp=await mkdtemp(join(dir,'save-'));
   try{
     await writeFile(join(tmp,'body'),body,{mode:0o600});
-    await rename(join(tmp,'body'),join(dir,from));
+    const src=join(tmp,'body'),dest=join(dir,from);
+    if(kind==='work')publishWork(dir,from,data,()=>renameSync(src,dest));
+    else await rename(src,dest);
   }finally{await rm(tmp,{recursive:true,force:true})}
-  // The verified bytes are reused in memory only, as on reopen.
-  return {from,result,evidence,watch,image};
+  return from;
+}
+
+export async function readRecord(kind,id){
+  if(!['close','reason'].includes(kind)||typeof id!=='string'||!id.startsWith(kind+'_')||
+      !/^(close|reason)_[a-f0-9]{64}$/.test(id))throw Error(missing);
+  try{
+    const body=await file(join(location(),id),limit);
+    if(kind+'_'+hash(body)!==id)throw Error(missing);
+    return JSON.parse(body);
+  }catch{throw Error('Recorded metacontext unavailable or changed. Do not infer a reason.')}
 }
 
 export async function reopenWork(from,owner='design_game'){
@@ -86,12 +108,16 @@ export async function reopenWork(from,owner='design_game'){
   try{
     const body=await file(join(location(),from),limit);
     if(token(body)!==from)throw Error(missing);
-    const {result,sums,evidence,watch}=JSON.parse(body);
+    const {result,sums,evidence,watch,title}=JSON.parse(body);
     if((result.owner??'design_game')!==owner)throw Error(missing);
     const actual=await assets(result);
     if(JSON.stringify(sums)!==JSON.stringify(actual.sums))throw Error(missing);
-    return {from,result,evidence,watch,image:actual.image};
+    return {from,result,evidence,watch,image:actual.image,title};
   }catch{throw Error(missing)}
+}
+
+export function findWork(work,owner,inspect){
+  return discover(location(),work,owner,reopenWork,inspect);
 }
 
 // Keep even a heavily escaped page within the studio's small reply window.
