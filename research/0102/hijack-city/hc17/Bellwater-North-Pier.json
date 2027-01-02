@@ -1,0 +1,14 @@
+{
+  "format": "bellwater/district/1",
+  "plan": ".phsrp.p.hrrrrrrrs.rhsrhprhprhhrshrsprrrrrrr..rphtpsp.hrp......",
+  "seed": 1,
+  "person": {
+    "x": -6.7175144212722016,
+    "z": 22.282485578727798,
+    "yaw": 0.7853981633974483,
+    "pitch": 0
+  },
+  "destination": 54,
+  "dusk": true,
+  "jobs": {}
+}

@@ -1,0 +1,47 @@
+import assert from 'node:assert/strict'
+import {createStreets,walkRoute,createOccupations,assessPhoto} from '../city/src/index.mjs'
+import {nightGame} from '../night/play.mjs'
+const grid=createStreets({columns:3,rows:4,gate:0,road:'-',empty:'_',tile:5,x:-3,z:9})
+const ok=grid.scan(['--_','_X_','___','___'].join(''))
+assert(ok.connected);assert.equal(ok.access[4],1);assert.deepEqual(grid.cell(4),{x:2,z:4})
+const bad=grid.scan(['--_','_X_','___','_O-'].join(''))
+assert.deepEqual(bad.isolated,[11]);assert.deepEqual(bad.unserved,[10]);assert(!bad.connected)
+assert.throws(()=>grid.scan('___'));assert.throws(()=>grid.cell(12))
+const p={x:0,z:0},q={x:2,z:0}
+assert.equal(walkRoute(p,q,{goal:.5,open:()=>false}),null)
+assert.deepEqual(walkRoute(p,p,{goal:.2,open:()=>false}),[])
+assert.deepEqual(walkRoute(p,q,{open:()=>true,goal:.5,diagonal:false}),[{x:1,z:0},q])
+console.log('Third layout passed frontage, disconnected streets, isolation and route checks.')
+function counter(){return {state:{n:0},capture(){return this.state},restore(s){if(s.n<0)throw Error('negative');this.state=s}}}
+const a={id:'clock',create:counter},b={id:'tide',create:counter,since:2}
+assert.throws(()=>createOccupations([a,a]))
+const roles=createOccupations([a,b]),set=roles.restore({clock:{n:1}},1)
+assert.equal(set.tide.state.n,0)
+const prior=roles.capture(set)
+prior.clock.n=25;assert.equal(set.clock.state.n,1)
+const loaded=roles.restore(prior)
+prior.clock.n=26;assert.equal(loaded.clock.state.n,25)
+prior.tide.n=-1;assert.throws(()=>roles.restore(prior))
+assert.equal(set.clock.state.n,1);assert.equal(loaded.clock.state.n,25)
+assert.throws(()=>roles.restore({clock:{n:5}}));assert.throws(()=>roles.restore({...prior,ghost:{}}))
+console.log('Versioned defaults, strict identity, detached records and failed restores passed.')
+const g=nightGame(),{post,press}=g.jobs,light=g.town.address('L')
+assert.equal(light,20)
+assert(!post.act(light));assert(post.act(25))
+assert(press.act(light));assert(!press.act(light))
+const before=press.capture()
+assert(post.act(light));assert.deepEqual(press.capture(),before)
+const m=post.capture()
+assert(press.act(8));assert(press.act(33));assert(!press.act(33));assert.deepEqual(post.capture(),m)
+assert(post.act(10));assert(!post.act(10));assert(g.won)
+assert.equal(press.pay+post.pay,75)
+const copy=g.save()
+copy.jobs.press.angles=[8,8]
+assert.throws(()=>nightGame(copy))
+assert.deepEqual(g.jobs.press.angles,[20,8])
+assert.equal(nightGame().jobs.press.count,0)
+const brief={id:'target',span:1},view={id:'target',clear:true,centered:true,range:2,angle:0}
+assert.equal(assessPhoto(brief,view,[]),'')
+for(const change of [{id:'other'},{range:.5},{range:6.2},{clear:false},{centered:false}])assert(assessPhoto(brief,{...view,...change},[]))
+assert(assessPhoto(brief,view,[{angle:Math.PI/6}]))
+console.log('Shared lighthouse, separate progress and pay, duplicate evidence, invalid reopens and repeat claims passed.')

@@ -1,0 +1,275 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lantern Post · The last boat</title><style>
+*{box-sizing:border-box}body{margin:0;min-height:100dvh;background:#061724;color:#f7e7bd;font:15px/1.45 system-ui,sans-serif;display:grid;align-content:center}
+main{width:min(1400px,97%);margin:16px auto}header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{padding:8px 4px 14px;border-bottom:2px solid #f4b75d}header strong{font:italic bold clamp(26px,4vw,48px)/1 Georgia,serif;letter-spacing:-1.4px}
+small,.mono,button{font:700 12px/1.4 ui-monospace,monospace;letter-spacing:.05em}small{display:block;color:#ffbc63;text-transform:uppercase}
+header div{text-align:right}section{display:grid;grid-template-columns:minmax(0,1fr) 320px;background:#0e2936}figure{position:relative;margin:0;overflow:hidden;display:grid;align-items:center;background:#0d2a3a}
+canvas{width:100%;display:block;cursor:crosshair;touch-action:manipulation}
+aside{padding:23px;background:#f6e6c3;color:#102a33;display:flex;flex-direction:column;gap:14px}
+aside small{color:#90401c}h1{font:italic bold 32px/1.05 Georgia;margin:0}p{margin:0}button{cursor:pointer;appearance:none;min-height:41px;border:1px solid #305661;border-radius:3px;padding:7px 11px;background:transparent;color:inherit}button:hover,button:focus-visible{outline:2px solid #e37944;outline-offset:2px}
+nav{display:flex;gap:5px}nav button{flex:1;color:#294652;font-size:13px;padding:9px 5px}nav button.on{background:#123643;color:#fff1d0}
+#list{display:grid;gap:1px}#list div{padding:9px 5px;display:flex;gap:11px;border-top:1px dashed #af986e;font:600 14px system-ui}#list b{font:700 13px monospace;color:#9b4824}.current{background:#ffcf80}#list .yes{color:#24745d}
+#hint{font-size:14px;min-height:42px}#go{width:100%;background:#af4024;color:#fff2d6;border:none;font-size:15px;min-height:49px}
+#receipt{font-size:13px;color:#32615b;min-height:36px}
+#foot{margin-top:auto}.mono{color:#92cfcb}footer{padding:10px 2px;flex-wrap:wrap;font-size:13px;color:#cfe4db}footer button{min-height:34px}
+details{width:min(1400px,97%);margin:0 auto 8px;font-size:11px;color:#80a5ae}pre{white-space:pre-wrap}
+@media(max-width:850px){main{width:100%;margin:0}header,footer{padding:10px}section{grid-template-columns:1fr}aside{gap:8px;padding:14px}h1{font-size:24px}#list{display:flex;gap:4px}#list div{flex:1;font-size:12px;gap:5px;padding:7px 3px}#hint,#receipt{min-height:0}header small{font-size:10px}header strong{font-size:30px}#money{font-size:12px}#foot{display:flex;gap:10px;align-items:center}#go{flex:1}#receipt{flex:1}footer .mono{display:none}}
+</style></head><body>
+<main><header><strong>Lantern Post</strong><div><small>Pelican Key &nbsp; / &nbsp; Night shift</small><span class="mono" id="money"></span></div></header>
+<section><figure><canvas id="map" width="1320" height="840" aria-label="Pelican Key. Follow the gold line or click any street. The action button also walks to the next stop."></canvas></figure>
+<aside>
+<small>Choose your round</small>
+<nav><button id="post">1 · Mail</button><button id="press">2 · Camera</button></nav>
+<div class="row"><small id="counter"></small><small id="fee"></small></div>
+<h1 id="headline"></h1>
+<p id="brief"></p>
+<div id="list"></div>
+<p id="hint"></p>
+<div id="foot"><button id="go"></button>
+<p id="receipt" role="status"></p></div>
+</aside></section>
+<footer><span class="mono">Tap a street to walk &nbsp; / &nbsp; E to act &nbsp; / &nbsp; 1–2 to switch</span><span id="save"></span><button id="reset">New night</button></footer>
+</main><!-- @notice -->
+<script>
+(()=>{
+/* @city */
+const el=id=>document.getElementById(id),map=el('map'),c=map.getContext('2d'),storeKey='lantern-post/island/1'
+let game,canSave=true,warning='',route=[],started=0,face=1,notice='',confirmAt=0
+try{game=nightGame(JSON.parse(localStorage.getItem(storeKey)||'null'))}
+catch{game=nightGame();canSave=false;warning='Existing save unavailable · session only'}
+const town=game.town
+function save(){
+ if(canSave)try{localStorage.setItem(storeKey,JSON.stringify(game.save()))}catch{canSave=false;warning='Storage unavailable · session only'}
+ el('save').textContent=canSave?'Saved on this device':warning
+}
+function ready(){
+ let j=game.job
+ return game.at===j.goal||(game.role==='press'&&j.count<2&&town.perches.includes(game.at)&&!j.angles.includes(game.at))
+}
+function refresh(){
+ const j=game.job,mail=game.role==='post',done=j.done,n=j.count
+ el('money').textContent=(game.jobs.post.pay+game.jobs.press.pay)+' / 75 crowns'
+ for(let name of ['post','press']){el(name).classList.toggle('on',game.role===name);el(name).setAttribute('aria-pressed',game.role===name)}
+ el('fee').textContent=(mail?'30':'45')+' crowns'
+ el('counter').textContent=done?'Paid in full':mail?'Delivery 0'+(n+1)+' / 03':n===2?'Night edition':'Frame 0'+(n+1)+' / 02'
+ el('headline').textContent=game.won?'Last boat home':done?'Round complete':mail?town.names[n]:n===2?'The press room':'East light'
+ el('brief').textContent=game.won?'All three letters arrived. Your pictures made the front page. The ferry is waiting.':done?'Your other assignment is still on the books. Pick it up where you left off.':mail?'Three letters from the mainland. Deliver them in order before you call it a night.':'Photograph the lighthouse from two different sides, then file both views at the post office.'
+ el('list').replaceChildren()
+ for(const [i,name] of (mail?town.names:['First view','Second view','File the story']).entries()){
+   const row=document.createElement('div'),k=document.createElement('b')
+   const ok=done||i<n
+   row.className=ok?'yes':i===n?'current':''
+   k.textContent=ok?'✓':'0'+(i+1);row.append(k,name)
+   if(!mail&&i<j.angles.length)row.append(' · '+({8:'North',13:'West',20:'South'})[j.angles[i]])
+   el('list').append(row)
+ }
+ el('hint').textContent=game.won?'Night edition delivered. Keep this save or begin another round.':done?'Your progress in each round is saved separately.':route.length?'Follow the lanterns. Tap another street to change course.':ready()?(mail?'You’re at the right door.':n<2?'The light is in frame.':'Both views are ready for print.'):'Follow the gold line. Tap the marker or use the button below.'
+ el('go').textContent=game.won?'New night':done?'Switch round':route.length?'Stop walking':!ready()?'E · Walk there':mail?'E · Deliver':n<2?'E · Take photo':'E · Publish'
+ el('receipt').textContent=notice
+}
+function select(name){
+ route=[];game.role=name;notice='';save();refresh()
+}
+function walk(i){
+ const p=town.path(game.at,i)
+ if(!p)return
+ route=p;started=performance.now();notice='';refresh()
+}
+function act(){
+ if(game.won)return
+ if(game.job.done){select(game.role==='post'?'press':'post');return}
+ if(route.length){route=[];refresh();return}
+ if(!ready()){walk(game.job.goal);return}
+ const j=game.job
+ if(j.act(game.at)){
+   notice=j.done?'Paid '+j.pay+' crowns.':game.role==='post'?'Letter delivered.':'Exposure saved. Find another side.'
+   flash=performance.now()+(game.role==='press'&&j.count<=2&&!j.done?220:0)
+   save()
+ }
+ refresh()
+}
+function restart(){
+ if(Date.now()>confirmAt){confirmAt=Date.now()+3500;notice='Tap New night again to clear both rounds.';refresh();return}
+ confirmAt=0;route=[];notice='';game=nightGame();canSave=true;save();refresh()
+}
+el('reset').onclick=restart;el('go').onclick=()=>game.won?restart():act();el('post').onclick=()=>select('post');el('press').onclick=()=>select('press')
+window.addEventListener('keydown',e=>{
+ if(e.altKey||e.ctrlKey||e.metaKey||e.repeat)return
+ const k=e.key.toLowerCase()
+ if(k==='1'||k==='2')select(k==='1'?'post':'press')
+ if(k==='e'&&!game.won)act()
+})
+let flash=0
+const aqua='#96e0d1',ivory='#fff2c9',gold='#ffc25a',coral='#ed663d',ink='#0d2638'
+function poly(points,color,stroke,width=1.5){
+ c.beginPath();points.forEach(p=>c.lineTo(...p));if(color){c.closePath();c.fillStyle=color;c.fill()}if(stroke){c.strokeStyle=stroke;c.lineWidth=width;c.stroke()}
+}
+function line(x,y,u,v,color,w=2){poly([[x,y],[u,v]],null,color,w)}
+function dot(x,y,r,f,sy=1){c.beginPath();c.ellipse(x,y,r,r*sy,0,0,Math.PI*2);c.fillStyle=f;c.fill()}
+function rect(x,y,w,h,f){c.fillStyle=f;c.fillRect(x,y,w,h)}
+function glow(x,y,size,color){
+ let g=c.createRadialGradient(x,y,0,x,y,size);g.addColorStop(0,color);g.addColorStop(1,'transparent');dot(x,y,size,g)
+}
+const at=i=>[550+((i%6)-(i/6|0))*78,380+((i%6)+(i/6|0)-5)*40]
+const diamond=(x,y,w=78)=>[[x,y-w*40/78],[x+w,y],[x,y+w*40/78],[x-w,y]]
+let seed=18
+function rand(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
+function pine(x,y,h){
+ dot(x,y,h*.35,'#092d35',.39);rect(x-2,y-h*.35,4,h*.35,'#91523d')
+ for(let j=0;j<3;j++){
+   let z=y-h*(.14+j*.215),d=h*(.35-j*.06)
+   poly([[x-d,z],[x,z-h*.52],[x+d,z],[x,z+4]],['#153e43','#176060','#277875'][j],ink,1)
+   poly([[x,z-h*.52],[x+d,z],[x,z+3]],'#0f464c')
+ }
+}
+function house(x,y,w,h,roof,sign){
+ dot(x,y+5,w*1.24,'#0a2737aa',.37)
+ const z=y-h,u=w*.56
+ poly([[x-w,y],[x-w,z],[x,z+u],[x,y+u]],'#e9a96c',ink)
+ poly([[x,y+u],[x,z+u],[x+w,z],[x+w,y]],'#a35437',ink)
+ for(let j=0;j<3;j++)for(let k of [-1,1]){
+   let a=x+(j+.55)*w*k/3,b=y+(1-(j+.55)/3)*u
+   rect(a-5,b-24,10,16,ink);rect(a-3,b-22,6,11,(j===0&&k>0)?'#3e7383':gold)
+   line(a-3,b-17,a+3,b-17,'#b46e40',1)
+ }
+ poly([[x-w-5,z],[x,z-u-1],[x+w+5,z],[x,z+u+3]],roof,ink)
+ poly([[x-w-5,z],[x-w*.23,z-h*.46],[x+w*.7,z-u-h*.45],[x,z-u]],roof,ink)
+ poly([[x-w*.23,z-h*.46],[x+w*.7,z-u-h*.45],[x+w+5,z],[x,z+u+3]],roof,ink)
+ poly([[x-w-5,z],[x-w*.23,z-h*.46],[x,z+u+3]],'#ffd287',ink)
+ line(x-w*.23,z-h*.46,x+w*.7,z-u-h*.45,'#f0c181',3)
+ for(let j=1;j<6;j++){let a=j/6;line(x-w*.23+w*.93*a,z-h*.46-u*a,x+(w+5)*a,z+u+2-u*a,'#1428386b',1.7)}
+ if(sign){rect(x-23,z+8,46,15,ink);c.fillStyle=ivory;c.font='bold 10px monospace';c.textAlign='center';c.fillText(sign,x,z+19)}
+}
+function lighthouse(x,y){
+ dot(x,y,42,'#143240',.42)
+ for(let i=0;i<5;i++){
+  let w=30-i*3,b=y-23*i,paint=i%2?'#ce4932':'#ffe2af'
+  poly([[x-w,b],[x-w+3,b-24],[x+w-3,b-24],[x+w,b]],paint)
+  dot(x,b,w,paint,.24)
+  poly([[x+6,b+4],[x+6,b-23],[x+w-3,b-24],[x+w,b]],'#481c2845')
+  rect(x-7,b-16,6,11,ink)
+ }
+ rect(x-7,y-21,14,25,ink);rect(x-4,y-17,8,19,'#cf873f')
+ dot(x,y-114,24,ink,.34);rect(x-15,y-141,30,24,'#ffcc56')
+ for(let j=-1;j<=1;j++)rect(x+j*14-1,y-142,3,26,ink)
+ for(let j=-3;j<=3;j++)rect(x+7*j,y-127,1.7,13,ink)
+ line(x-24,y-127,x+24,y-127,ink)
+ poly([[x-23,y-141],[x,y-161],[x+23,y-141]],coral,ink)
+ rect(x-1,y-169,2,11,ink);glow(x,y-129,77,'#ffbf43bd');dot(x,y-129,6,ivory)
+}
+function harbour(){
+ seed=19;c.lineJoin='round';c.lineCap='round'
+ const sky=c.createLinearGradient(0,0,0,700)
+ ;[[0,'#1b2544'],[.13,'#935266'],[.21,'#ee8a52'],[.216,'#315361'],[.43,'#164357'],[1,'#081f32']].forEach(([i,col])=>sky.addColorStop(i,col))
+ rect(0,0,1100,700,sky)
+ for(let j=0;j<170;j++)dot(rand()*1100,rand()*135,rand()*1.2,'#f8d994ad')
+ glow(838,85,106,'#fb9b4077');dot(838,85,34,ivory)
+ for(let j=0;j<48;j++)rect(rand()*1100,rand()*80+47,rand()*120,rand()*3,'#e9a79936')
+ for(let i=0;i<145;i++){
+   let x=rand()*1100,h=rand()**2*58+8
+   rect(x,151-h,19,h,'#243249')
+   for(let j=0;j<5;j++)rect(x+rand()*16,151-rand()*h,2,2,'#f5b464a6')
+ }
+ for(let n=0;n<900;n++){
+   let x=rand()*1100,y=152+rand()*555
+   rect(x,y,rand()*35+3,rand()*1.9+.6,Math.abs(x-825)<rand()*(y-130)*.45?'#ffbc655c':'#81c3c42d')
+ }
+ for(let j of [0,1,2,3]){
+   let x=[126,932,103,968][j],y=[246,506,550,222][j]
+   dot(x,y+7,39,'#0e263c',.19)
+   poly([[x-39,y-8],[x+33,y-8],[x+22,y+5],[x-26,y+5]],j%2?'#ec663e':'#f5c17c',ink)
+   line(x,y-9,x,y-68,ink,3)
+   poly([[x-29,y-15],[x-3,y-65],[x-3,y-15]],'#f7cc9c')
+   poly([[x+3,y-53],[x+23,y-15],[x+3,y-15]],'#f59357')
+ }
+ for(let d=26;d>=0;d-=2)poly(diamond(550,380+d,470),d>13?'#081827':'#8f5443')
+ const tiles=Array.from({length:36},(_,i)=>i).sort((a,b)=>at(a)[1]-at(b)[1])
+ for(let i of tiles){
+   const [x,y]=at(i)
+   poly(diamond(x,y,78.5),town.road(i)?'#6a6767':town.cells[i]==='.'?'#337268':'#b28b65',ink,1)
+   if(town.road(i)){
+     poly(diamond(x,y,69),'#334358')
+     for(let j of [i-6,i+6,i-1,i+1])if(town.road(j)){
+       let [a,b]=at(j);if(Math.abs(a-x)>100)continue
+       line(x,y,a,b,'#334358',44)
+     }
+   }
+ }
+ for(let i of tiles)if(town.road(i)){
+   const [x,y]=at(i)
+   for(let j of [i+1,i+6])if(town.road(j)){
+     let [a,b]=at(j);if(Math.abs(a-x)>100)continue
+     line(x,y,a,b,'#334358',44)
+     for(let k=.13;k<1;k+=.27)line(x+(a-x)*k,y+(b-y)*k,x+(a-x)*(k+.11),y+(b-y)*(k+.11),'#c6a875',1.7)
+   }
+ }
+ for(let i of tiles){
+   const [x,y]=at(i),k=town.cells[i]
+   if(k==='.')for(let j=0;j<5;j++)pine(x+Math.sin(j*2.41)*39,y-10+j*6,26+rand()*40)
+   else if(k==='L')lighthouse(x,y+8)
+   else if(k==='r'){
+      if(i%3===1){
+       line(x+33,y+7,x+33,y-29,ink,3);glow(x+33,y-29,32,'#ffbe5699');dot(x+33,y-29,4,'#ffe4a1')
+      }
+   }else house(x,y,48,k==='I'?58:39,({I:'#224364',P:'#ec613b',M:'#2c6d7c'})[k]||'#9e3c35',({I:'INN',P:'POST',M:'FISH'})[k])
+ }
+}
+const backdrop=document.createElement('canvas')
+backdrop.width=map.width;backdrop.height=map.height
+c.scale(1.2,1.2);harbour();backdrop.getContext('2d').drawImage(map,0,0)
+function draw(t){
+ c.drawImage(backdrop,0,0,1100,700)
+ const [tx,ty]=at(town.tower),a=t/2700
+ const light=c.createRadialGradient(tx,ty-121,1,tx,ty-121,430)
+ light.addColorStop(0,'#fff2ad7f');light.addColorStop(1,'#ffdd8100')
+ poly([[tx,ty-121],...[a-.22,a+.22].map(v=>[tx+465*Math.cos(v),ty-121+235*Math.sin(v)])],light)
+ while(route.length&&t-started>350){game.at=route.shift();started+=350;save();refresh()}
+ let [x,y]=at(game.at)
+ const j=game.job
+ const path=route.length?route:j.done||ready()?[]:town.path(game.at,j.goal)
+ let [a1,b1]=[x,y]
+ for(const dest of path){
+   let [u,v]=at(dest)
+   for(let k=0;k<4;k++)dot(a1+(u-a1)*k/4,b1+(v-b1)*k/4,3.1,gold)
+   a1=u;b1=v
+ }
+ if(!j.done&&(!ready()||route.length)){
+   let [u,v]=at(j.goal)
+   dot(u,v,21+2*Math.sin(t*.004),'#f7b44870',.59);dot(u,v,14,gold,.55)
+   let B=v-20+Math.sin(t/250)*4
+   poly([[u,B+11],[u-12,B-3],[u+12,B-3]],gold,ink)
+   dot(u,B-11,15,ink);dot(u,B-11,13,gold)
+   c.fillStyle=ink;c.textAlign='center';c.font='bold 16px monospace';c.fillText(''+(j.count+1),u,B-5)
+ }
+ if(route.length){
+    let [u,v]=at(route[0]),r=Math.min(1,(t-started)/350)
+    face=Math.sign(u-x);x+=(u-x)*r;y+=(v-y)*r
+ }
+ dot(x,y,13,'#03142dcc',.38)
+ const bounce=route.length?Math.sin(t/41)*2:0
+ c.save();c.translate(x,y);c.scale(face,1)
+ rect(-7,-11,5,11+bounce,ink);rect(2,-11,5,11-bounce,ink)
+ c.translate(0,-Math.abs(bounce))
+ poly([[-8,-23],[7,-23],[11,-8],[-11,-8]],'#ed603a',ink,2)
+ dot(0,-28,8.4,'#eb994b');rect(-8,-29,16,3,ink)
+ dot(1,-34,10,gold,.64);rect(-10,-34,24,4,'#ffdc86')
+ line(-8,-22,8,-22,aqua,4);rect(-11,-17,10,7,ink);rect(-10,-16,8,4,game.role==='post'?ivory:aqua)
+ c.restore()
+ if(flash>t)rect(0,0,1100,700,'rgba(255,251,224,'+Math.min(.85,(flash-t)/240)+')')
+ requestAnimationFrame(draw)
+}
+map.onclick=e=>{
+ const b=map.getBoundingClientRect(),x=(e.clientX-b.left)*1100/b.width,y=(e.clientY-b.top)*700/b.height
+ const goal=game.job.goal
+ if(goal!==null){const [u,v]=at(goal);if(Math.hypot(u-x,v-y-22)<36){if(ready())act();else walk(goal);return}}
+ let best=0,d=999
+ for(let i=0;i<36;i++){let [u,v]=at(i),q=Math.abs(x-u)/78+Math.abs(y-v)/40;if(q<d){d=q;best=i}}
+ if(d>1.1)return
+ if(town.road(best))walk(best)
+ else if('IMLP'.includes(town.cells[best]))walk(town.address(town.cells[best]))
+}
+refresh();if(!canSave)el('save').textContent=warning
+requestAnimationFrame(draw)
+})()
+</script></body></html>

@@ -3,6 +3,10 @@
 Play the starter as exported: [zombico.github.io/hijack-city-mojulo-demo](https://zombico.github.io/hijack-city-mojulo-demo/)
 (its source, the `export_game` folder: [zombico/hijack-city-mojulo-demo](https://github.com/zombico/hijack-city-mojulo-demo)).
 
+For the newer [HC16, Lantern Post and HC17 Bellwater examples](../research/0102/hijack-city/README.md),
+see how the [shared city modules](../control/lib/city/README.md) handle streets, jobs and saves.
+The starter and its rail below still work independently.
+
 Hijack City is the open city's crime game, as a rail (`hijack-city`) and a starter. A person who wants their own
 GTA-like starts from it, renames it and changes it; it is a template, never their game. Every piece in it is a word of
 the gameworld that the book already reads, so growing it is editing words, not writing code.

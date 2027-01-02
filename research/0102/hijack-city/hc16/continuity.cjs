@@ -1,0 +1,18 @@
+const r=require('./run.cjs'),{m,press,walk,run,enter}=r,fs=require('node:fs'),assert=require('node:assert/strict')
+const read=()=>JSON.parse(m.snapshot()).data
+const reopen=raw=>{m.reopen(raw);r.refresh();assert.deepEqual(read(),JSON.parse(raw).data)}
+reopen(fs.readFileSync('HC12-Partial.json','utf8'))
+const old=read()
+press('9');press('e');walk();press('e');press('e')
+assert.equal(m.state().temp.game.served,2)
+m.pcInput('wait');m.pcInput('open-3');press('4')
+assert.equal(m.state().temp.game.tickets[2].on,1)
+press('p');let prior=m.snapshot();reopen(prior)
+assert.equal(m.state().temp.game.tab,'policies')
+m.pcInput('open-3');press('1')
+assert.equal(m.state().temp.game.served,3)
+press('x');press('x')
+const next=read()
+for(let k of ['haul','collection','transit','inspection','trip','city'])assert.deepEqual(old[k],next[k])
+for(let k of ['mail-round','fire-calls','ambulance-calls'])assert.deepEqual(old.occupations[k],next.occupations[k])
+console.log('HC12 browser export resumed. Third ticket and mid-policy reopening verified. Other records unchanged.')
