@@ -3,6 +3,7 @@ import {templateNames,actionNames,actionFields} from '../../world/catalogue.mjs'
 import { currentSpaceId } from '../../roles/scope.js'
 import { invoke } from '../../prime-world/bridge.mjs'
 
+const refreshGuide = 'For an inherited source use prime_world previewRefresh with ref and recipeRef. It shows supported editable paths and update_sketch syntax even when current. Optional change {} lists sampled effects, {effect} finds source paths and {path,value} tests one number on a copy before editing. After a studio edit preview again. To adopt reviewed changes use refresh with both refs and the returned tick, revision and digest. Compare motionProof and progress.'
 const projections = {
   projection:['id','recipeRef'],previewProjection:['id','change'],applyProjection:['id','change','revision','digest'],
 }
@@ -10,7 +11,7 @@ const fields = {
   ...projections,
   study:['id','frame'],previewStudy:['ref','region','change'],adoptStudy:['ref','region','change','tick','revision','digest'],
   faculties:['id','frame','digest'],witness:['ref','recipeRef','digest'],
-  previewRefresh:['ref','recipeRef'],refresh:['ref','recipeRef','tick','revision','digest','compact'],
+  previewRefresh:['ref','recipeRef','change'],refresh:['ref','recipeRef','tick','revision','digest','compact'],
   inherit:['ref','recipeRef','change'],
   guide:['ref','region','change'],guideStep:['ref','region','change','tick','revision'],
   perspective:['ref','who'], list: [], create: ['ref','template','definition'], inspect: ['ref'], preview:['ref','actions'],
@@ -113,7 +114,7 @@ export async function primeWorldHandler(input, context={}) {
         study:'Study the bundled book, cookbook or a sketch without editing. Read forward_context path study for the previewStudy and adoptStudy contract.',
         faculties:'Read the installed inventory. Use id for one tool, frame for the next offset and digest to check its stamp.',
         witness:'After editing one active pickup use witness with ref and recipeRef before refresh. It compares landings and pixels on copies. Use the returned digest, tick and revision for refresh with compact:true. Compare proposedState to stateDigest.',
-        refresh:'For an inherited source use prime_world previewRefresh with ref and recipeRef. It shows supported editable paths and update_sketch syntax even when current. After a studio edit preview again. To adopt reviewed changes use refresh with both refs and the returned tick, revision and digest. Compare motionProof and progress.',
+        refresh:refreshGuide,
         inherit:'Create a new resident save directly from a supported studio recipe. prime_world({op:"inherit",ref,recipeRef,change}). No empty save first. For a layered animal use change {lowM,highM} for a clearance fork. Floorplan uses {} for shared walls. Pendulum uses {secondsPerTurn}. A collection stage uses {required} for distinct pickups. Read definition.recipes in the result for source measurements, state.context for available actions. Use act with the returned tick and revision for each subsequent move or walk.',
         cooperation:'For shared freight repair use tandem. Weather creates work. Wait as the keeper prepares, braces and installs. Look for a witnessed team move in cosmos.history. For pushing a block use reciprocal. A helper may decline.',
         create:'Use a new lowercase ref. Choose a template or a full definition. The default is harbour.',
@@ -148,7 +149,7 @@ export async function primeWorldHandler(input, context={}) {
     if(here.time)forms.push({op:'wait'})
     if(here.space?.position)forms.push({op:'move',x:'absolute metres',y:'absolute metres'})
     for(const to of here.exits)forms.push({op:'walk',to})
-    return {controls:{revise:'For an inherited source use prime_world previewRefresh with ref and recipeRef. It shows supported editable paths and update_sketch syntax even when current. After a studio edit preview again. To adopt reviewed changes use refresh with both refs and the returned tick, revision and digest. Compare motionProof and progress.',call:{op:'act',ref,tick:result.tick,revision:result.revision,action:'one object from forms'},
+    return {controls:{revise:refreshGuide,call:{op:'act',ref,tick:result.tick,revision:result.revision,action:'one object from forms'},
       forms,rule:'One action per call. A walk needs a clear path and no missing entry requirement. The state shows current restrictions.'},...result,_structured:true}
   }
   return {...result,_structured:true}
