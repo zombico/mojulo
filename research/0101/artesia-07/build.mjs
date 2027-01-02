@@ -1,3 +1,4 @@
+import {bendTable} from './stem.mjs'
 import {readFileSync,writeFileSync} from 'node:fs'
 const src=p=>readFileSync(p,'utf8'),prev=n=>src('base/'+n)
 const base=prev('Artesia-06.html')
@@ -13,6 +14,6 @@ page=patch(page,'window.onkeydown=e=>{','window.onkeydown=e=>{if(shore.active)re
 page=patch(page,'window.onblur=()=>{keys={};','window.onblur=()=>{if(shore.active)return;keys={};')
 page=patch(page,'function loop(ts){','function loop(ts){\n if(shore.active){shore.frame(ts);requestAnimationFrame(loop);return}')
 page=patch(page,'<button id="survey">','<button id="island">Lagoona</button><button id="survey">')
-const add=[src('crossing.mjs').replaceAll('export ',''),src('headland.js'),'const routes='+src('runs.json'),src('controls.js')].join('\n')
+const add=['const flexData='+JSON.stringify(Array.from(bendTable().data,x=>Math.round(x*255))),src('grass-contact.mjs').replaceAll('export ',''),src('meadow.js'),src('crossing.mjs').replaceAll('export ',''),src('headland.js'),'const routes='+src('runs.json'),src('controls.js')].join('\n')
 page=patch(page,'window.review={get game()',"const shore=(()=>{\n"+add+"\n})();\nwindow.review={get game()")
-writeFileSync('Artesia-07b.html',page)
+writeFileSync('Artesia-07c.html',page)

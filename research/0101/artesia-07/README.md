@@ -4,7 +4,7 @@
 
 The Crown light has gone dark. From the headland Artesia can see its arch across the water, the slope down to a skiff and the stone flank of Gullwatch. The player decides what to try first. Lighting the beacon requires standing within 3.75 metres and using it. The beacon never queries which route you chose.
 
-Open Artesia-07b.html offline in a WebGL 2 browser. Choose **Set out** to play, **Watch a crossing** for the tower and wing, or **Field chart** for all four recordings. During a recording, pause, orbit the camera, skip to another route or take control. The most revealing test is to take over the sail route in deep water and leave the boat. You can swim on or turn back and reboard.
+Open Artesia-07c.html offline in a WebGL 2 browser. Choose **Set out** to play, **Meadow walk** to cross the orchard, or **Field chart** for all five recordings, including the tower and wing. During a recording, pause, orbit the camera, skip to another route or take control. The most revealing test is to take over the sail route in deep water and leave the boat. You can swim on or turn back and reboard.
 
 | Input | Action |
 | --- | --- |
@@ -14,15 +14,37 @@ Open Artesia-07b.html offline in a WebGL 2 browser. Choose **Set out** to play, 
 | X | Release a grip or fold the wing. |
 | E | Board, leave the skiff, or light the beacon on foot. |
 | M or Escape | Toggle the chart. It shows the trail, the skiff and your position. |
+| V or the style button | Cycle the landscape. Keys 1, 2 and 3 select each look directly. |
+| H or the viewfinder | Hide the controls. Tap the landscape or press H to restore. |
 | Space during replay | Pause or resume. Take control resumes immediately from the current position. |
 
 The chart pauses the crossing. Restart replaces the local Lagoona run. A recording has no effect on your save until you take control. Saves depend on browser storage, with an in-memory fallback. Use **Storm Reef & Ceres** on the title to enter the previous adventure and **Lagoona** on its title to return. The two save slots are independent. The new field is a separate playable study and does not modify campaign progress.
+
+## Three Meadows
+
+AR07c begins in the green meadow. Choose **Meadow walk**, wait until Artesia steps off the path, pause and use **V**. Drag to inspect the grass on either side of her feet. Resume to see the landing ripple. Take control to walk a different line. You can change looks while playing, watching or paused, including with the interface hidden.
+
+| Key | Interpretation | What changes |
+| --- | --- | --- |
+| 1 | Isekai | Teal roots, green blades, lemon tips and a blue sky with cool receding ridges. |
+| 2 | Sunspun | Amber grass, longer stems, heavier seed heads, warm sunlight and apricot clouds. |
+| 3 | Moonbloom | Blue turf and luminous reed tips, stars, a crescent, fireflies and window lights. |
+
+### What came from 3.3
+
+The starting point is the [Mojulo 3.3.0 tree](https://github.com/zombico/mojulo/tree/33bfcca60649096c29784ab57d3e294a92470556/control/lib/graph). The five Isekai grass colours come from era/style/swatches.js. The order of light and receding ridgelines follows era/style/isekai-meadow.js. This is a new interpretation for the Lagoona renderer. The entire old material and tile pipeline is outside this study.
+
+- **Bending.** stem.mjs carries the elastica solver from vegetation/mechanics.js and the 16 × 9 × 14 table from vegetation/wind.js. The build uses native Math and packs signed displacements as byte magnitudes for a trilinear texture. The shader samples the bend at successive heights, with the base fixed. The world wind uses the horizontal terms of air7 plus short moving ripple fronts. The three blade styles differ in reach and flexibility.
+- **Contact.** grass-contact.mjs carries the 3.3 footprint and impact functions. Each simulation step advances a 16 m square of 20 cm cells. A step writes a direction as well as pressure. Pressure halves in 1.55 s. A sufficiently fast landing sends an expanding ring through nearby grass. A single field survives a style change or a replay takeover. Its traces are transient and clear on a new run or reload.
+- **Drawing.** meadow.js distributes deterministic tufts in eight-metre tiles. Placement checks ground height, slope, paths, tower and beacon. Farther tiles submit fewer blades and simpler geometry. The sky, fog, grass, ground, sea and distant layers change together. A style switch leaves route, camera, controls and inventory alone. The style itself resets on reload.
+
+The new route reaches the beacon in 1414 simulation ticks. It crosses the meadow, jumps, heads down the slope and swims. The other four input streams retain their AR07 hash. field-check.mjs verifies this and tests the elastic table, contact encoding, recovery, moving field and landing ripple. browser.py checks all five arrivals and compares the entire player state while cycling styles on a paused frame. No real-device frame rate has been established.
 
 ## Golden Hour
 
 AR07b is a visual edition of the same crossing. The field and routes are unchanged. The previous presentation remains available at commit 494e81fa. The standalone editions use the same save key. Browsers can isolate local files from one another, so a prior local save may stay with its original file.
 
-Choose **Watch a crossing**. Press **H** or the viewfinder button to hide the interface. Drag to orbit. Press **H** or tap the landscape to restore it. Pause first to study a still moment. A route ending or a menu opening brings back the interface automatically.
+In AR07c choose **Wing** on the field chart to watch the original flight. Press **H** or the viewfinder button to hide the interface. Drag to orbit. Press **H** or tap the landscape to restore it. Pause first to study a still moment. A route ending or a menu opening brings back the interface automatically.
 
 | View | What to look for |
 | --- | --- |
@@ -36,7 +58,7 @@ The fixed sun uses one reusable shadow map for the static landscape. A sampled s
 
 ### Comparison with AR07
 
-The four recordings together have SHA-256 f6a79a1227501fcfdb1e1c6b0aac984da335546d2ba8a122a25d763b597280ae in runs.json for both editions. The fixed-step arrival counts are 973 for Wing, 1048 for Water, 965 for Sail and 1401 for Ridge. The browser checks include both ways to restore the interface. These checks establish input compatibility. Rendering speed depends on the device.
+The four original recordings together have SHA-256 f6a79a1227501fcfdb1e1c6b0aac984da335546d2ba8a122a25d763b597280ae in runs.json for both editions. The fixed-step arrival counts are 973 for Wing, 1048 for Water, 965 for Sail and 1401 for Ridge. The browser checks include both ways to restore the interface. These checks establish input compatibility. Rendering speed depends on the device.
 
 ## What travels
 
@@ -55,14 +77,15 @@ The field is roughly 110 by 126 metres. Movement is simplified. The wall grip ha
 
 ## Reproduce
 
-The study archive includes the previous standalone build in base/Artesia-06.html. For a source checkout, put the AR06 release there first. Its SHA-256 is 3fb7908556ab539272ef641f31510c1c581ab9923ba6eed0e7100950cb99ad88. Use Node 24 for the first two commands. For the optional offline checks use Python Playwright and a Chromium binary. The last command also requires FFmpeg.
+The study archive includes the previous standalone build in base/Artesia-06.html. For a source checkout, put the AR06 release there first. Its SHA-256 is 3fb7908556ab539272ef641f31510c1c581ab9923ba6eed0e7100950cb99ad88. Use Node 24 for the first three commands. For the optional offline checks use Python Playwright and a Chromium binary. The last command also requires FFmpeg.
 
 ```sh
 node routes.mjs
+node field-check.mjs
 node build.mjs
 CHROMIUM=/path/to/chromium python3 browser.py
 CHROMIUM=/path/to/chromium python3 live.py
 CHROMIUM=/path/to/chromium python3 film.py
 ```
 
-browser.py uses a controlled frame clock. Add --shots for stills. live.py runs the normal animation loop and checks the transition into the older game. film.py samples selected intervals of the browser's actual WebGL canvas at 15 fps and makes a silent edit. The recorded inputs know the terrain. Timing in simulation steps demonstrates reachability and does not establish that a first-time player will find these routes.
+browser.py uses a controlled frame clock. Add --shots for stills. live.py runs the normal animation loop and checks the transition into the older game. film.py captures the meadow walk from the WebGL canvas at 12 fps, changing style every 17 frames. The recorded inputs know the terrain. Timing in simulation steps demonstrates reachability and does not establish that a first-time player will find these routes.

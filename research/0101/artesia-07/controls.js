@@ -1,5 +1,5 @@
-const field=landscape7(coastView.renderer),slot='artesia.wings.ar07',names=Object.keys(routes)
-const api={active:true,frame,watch,step,paint,get state(){return s},get route(){return replay},get cursor(){return index}}
+const look={value:0},prints=footprint7(),field=landscape7(coastView.renderer,look,prints),slot='artesia.wings.ar07',names=Object.keys(routes)
+const api={active:true,setLook,get style(){return look.value},frame,watch,step,paint,get state(){return s},get route(){return replay},get cursor(){return index}}
 let s=start7(),title=true,menu=false,end=false,replay='',index=0,hold=false,yaw=0,pitch=.28
 let previous=0,bank=0,input={},tap={},drag=null,cache='',durable=true,map=null
 const bearing=()=>Math.atan2(-s.x,s.z+42),diff=a=>Math.atan2(Math.sin(a),Math.cos(a))
@@ -30,7 +30,7 @@ function ui(){
  text7('note7',durable?'Your crossing saves on this device. Watching a route keeps your save until you take control.':'Saves last for this session only.')
  if(menu)chart()
 }
-function resetView(){yaw=0;pitch=.28;title=menu=end=hold=false;index=0;replay=''}
+function resetView(){prints.reset();yaw=0;pitch=.28;title=menu=end=hold=false;index=0;replay=''}
 function home(){
  store7();resetView();title=true;s=start7();ui()
 }
@@ -58,7 +58,7 @@ const pick=(id,fn)=>el(id).onclick=e=>{e.currentTarget.blur();fn()}
 pick('start7',()=>start());pick('new7',()=>start(true));pick('another7',()=>start(true))
 pick('scenic7',()=>scenery(true));pick('open7',toggleMenu);pick('field7',toggleMenu);pick('close7',toggleMenu)
 pick('home7',home);pick('quit7',home);pick('face7',()=>{yaw=bearing();pitch=.28})
-pick('tour7',()=>watch(names[0]));pick('take7',takeover);pick('stop7',()=>{hold=!hold;ui()})
+pick('tour7',()=>watch('Meadow'));pick('take7',takeover);pick('stop7',()=>{hold=!hold;ui()})
 pick('next7',()=>watch(names[(names.indexOf(replay)+1)%names.length]))
 pick('wander7',()=>{end=false;replay='';store7();ui()})
 pick('ceres7',ceres);pick('back7',ceres)
@@ -90,7 +90,20 @@ function chart(){
  dot(...FIRE,'Crown light');dot(...TOWER,'Gullwatch');dot(...HOME,'Headland')
  dot(-29,-3,'Old road');dot(s.boat.x,s.boat.z,'Skiff');dot(s.x,s.z,'','#ff8970')
 }
+const choices=[...el('looks7').querySelectorAll('button')]
+function setLook(n){
+ if(!choices[n])return
+ look.value=n
+ el('way').dataset.paint=n
+ choices.forEach((b,i)=>b.setAttribute('aria-pressed',String(n===i)))
+ el('cycle7').querySelector('span').textContent=choices[n].textContent
+}
+choices.forEach((b,i)=>b.onclick=()=>{setLook(i);b.blur()})
+const cycleLook=()=>setLook((look.value+1)%3)
+pick('cycle7',cycleLook);setLook(0)
 function press(k){
+ if(k==='v'){cycleLook();return}
+ if(['1','2','3'].includes(k)){setLook(+k-1);return}
  if(k==='m'||k==='escape'||k==='p'){if(!end)toggleMenu();else el('wander7').click();return}
  if(menu||end)return
  if(title){if(k==='enter'||k===' ')start();return}
@@ -107,7 +120,7 @@ window.addEventListener('keydown',e=>{
  if(!api.active||e.altKey||e.ctrlKey||e.metaKey)return
  const k=key7(e.key.toLowerCase())
  if((k===' '||k==='enter')&&e.target.tagName==='BUTTON')return
- if(['w','a','s','d',' ','e','x','shift','q','r','m','p','escape','c','h','enter'].includes(k)){
+ if(['w','a','s','d',' ','e','x','shift','q','r','m','p','escape','c','h','v','1','2','3','enter'].includes(k)){
   e.preventDefault();if(!e.repeat)press(k)
  }
 })
@@ -133,20 +146,23 @@ view7.addEventListener('pointerup',e=>{if(scenic&&drag?.id===e.pointerId&&drag.d
 view7.addEventListener('lostpointercapture',()=>drag=null)
 function step(){
  if(title||menu||hold||end)return
- const before=s.mode,was=s.lit
+ const before=s.mode,was=s.lit,vy=s.vy
  if(replay){
   const rec=routes[replay]
   if(index>=rec.steps.length)return
   tick7(s,rec.steps[index++])
   if(!drag){
-   const goal=replay==='Wing'&&index>=rec.marks.lookout?bearing():s.a
+   const walk=replay==='Meadow'&&index<370
+   const goal=walk?(index<231?.115+.21*Math.sin(index*.012):.155+(index-231)*.003):replay==='Wing'&&index>=rec.marks.lookout?bearing():s.a
    yaw+=diff(goal-yaw)*.044
+   if(replay==='Meadow')pitch+=((index<315?.245:.28)-pitch)*.03
   }
  }else{
   const held=k=>+!!input[k],f=held('w')-held('s'),r=held('d')-held('a')
   yaw+=(held('r')-held('q'))*.036
   tick7(s,{x:r*Math.cos(yaw)+f*Math.sin(yaw),z:r*Math.sin(yaw)-f*Math.cos(yaw),fast:held('shift'),...tap});tap={}
  }
+ prints.step(s,vy)
  if(!was&&s.lit){
   end=true;effect('bell');store7()
   const deeds={tower:'summit',climb:'climb',sail:'sail',glide:'glide',swim:'swim'}
@@ -173,7 +189,7 @@ function guidance(){
  return ''
 }
 function paint(ts=0){
- field(s,title?ts*.001:s.t/60,yaw,pitch,title)
+ field(s,title?ts*.001:s.t/60,yaw,pitch,title,replay==='Meadow'&&index<340?cap(Math.min(index/88,(340-index)/55)):0)
  if(title||menu||end)return
  text7('where7',describe7(s))
  text7('motion7',({foot:'On foot',air:'Airborne',swim:'Swimming',climb:'Climbing',glide:'Gliding',sail:'Sailing'})[s.mode])

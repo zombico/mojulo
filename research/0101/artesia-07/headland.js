@@ -1,20 +1,35 @@
-function landscape7(renderer){
+function landscape7(renderer,look,prints){
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(53,1,.067,440)
  scene.background=new T.Color(0xb8e8f5)
  scene.fog=new T.FogExp2(0xffdfc6,.0081)
  const V=(x,y,z)=>new T.Vector3(x,y,z)
- const sky=new T.Mesh(new T.SphereGeometry(338,64,36),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,
+ const sky=new T.Mesh(new T.SphereGeometry(338,64,36),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:{look},
  vertexShader:'varying vec3 dir; void main(){dir=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
- fragmentShader:`varying vec3 dir;void main(){
+ fragmentShader:`uniform float look; varying vec3 dir;void main(){
   vec3 v=normalize(dir);float h=max(v.y,0.);
   vec3 c=mix(vec3(1.,.817,.628),vec3(.38,.786,.87),smoothstep(.015,.385,h));
   c=mix(c,vec3(.094,.363,.669),smoothstep(.23,.94,h));
   float l=max(0.,dot(v,normalize(vec3(.315,.246,-1.))));
   c+=vec3(.27,.085,.057)*pow(l,10.)+vec3(.47,.31,.12)*pow(l,110.)+vec3(.52,.53,.29)*pow(l,560.);
   c+=vec3(1.,.95,.71)*smoothstep(.99944,.99965,l);
+  if(look<.5){
+   c=mix(vec3(186.,222.,244.),vec3(120.,176.,236.),smoothstep(.0,.235,h));
+   c=mix(c,vec3(40.,108.,220.),smoothstep(.12,.64,h))/255.;
+   c+=vec3(.37,.24,.10)*pow(l,17.)+vec3(.25,.28,.11)*pow(l,168.)+vec3(.92,.98,.83)*smoothstep(.99934,.99946,l);
+  }else if(look>1.5){
+   c=mix(vec3(.55,.42,.79),vec3(.115,.137,.38),smoothstep(-.028,.327,h));
+   c=mix(c,vec3(.021,.043,.178),smoothstep(.28,.85,h));
+   vec2 grid=vec2(atan(v.x,-v.z),v.y)*97.;
+   float rnd=fract(sin(dot(floor(grid),vec2(71.13,33.67)))*1897.42);
+   float star=1.-smoothstep(.024,.125,length(fract(grid)-.5));
+   c+=star*step(.915,rnd)*vec3(.79,.94,1.);
+   c+=vec3(.082,.239,.272)*pow(l,84.)+vec3(.234,.336,.36)*pow(l,550.);
+   float eclipse=dot(v,normalize(vec3(.304,.266,-1.)));
+   c=mix(c,vec3(1.,.996,.823),smoothstep(.99868,.99887,l)*(1.-smoothstep(.99907,.99925,eclipse)));
+  }
   gl_FragColor=vec4(c,1.);}`}))
  scene.add(sky)
- scene.add(new T.HemisphereLight(0xfff3eb,0x8899c7,1.62))
+ const hemi=new T.HemisphereLight(0xfff3eb,0x8899c7,1.62);scene.add(hemi)
  const sun=new T.DirectionalLight(0xffdfa8,2.38)
  sun.position.set(43,55,-66)
  // The sun and the stonework are fixed. Keep their light-space depth map across frames.
@@ -69,13 +84,14 @@ function landscape7(renderer){
   }
  }
  // Successive ridgelines share the valley cut that frames Crown light.
+ const layers=[]
  const colour=(c)=>new T.Color(c)
  function paintedMesh(p,verts,cols,indices){
   const g=new T.BufferGeometry()
   g.setAttribute('position',new T.Float32BufferAttribute(verts,3))
   g.setAttribute('color',new T.Float32BufferAttribute(cols,3))
   if(indices)g.setIndex(indices)
-  return put(p,g,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide,fog:false}),0,0,0)
+  layers.push([g.attributes.color,g.attributes.color.array.slice()]);return put(p,g,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide,fog:false}),0,0,0)
  }
  for(let layer=0;layer<3;layer++){
   const v=[],rgb=[],tri=[],N=450,peaks=[]
@@ -122,6 +138,7 @@ function landscape7(renderer){
   paintedMesh(g,v,rgb,tri)
  }
  // Coordinates of the local paths match the contours underfoot.
+ const land=[]
  const pathDist=(x,z)=>Math.min(Math.abs(x-(z>8?Math.sin(z*.216)*1.8:Math.sin(z*.24)*3)),z>11?Math.abs(x-(39-z)*.673):99,z>14?Math.abs(x+(39-z)*.588):99)
  function tint(x,z,h){
   const rock=Math.hypot(earth(x+.3,z)-earth(x-.3,z),earth(x,z+.3)-earth(x,z-.3))/.6
@@ -140,6 +157,7 @@ function landscape7(renderer){
    if(i&&j)tri.push(k-N-2,k-1,k,k-N-2,k,k-N-1)
   }
   g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setAttribute('color',new T.Float32BufferAttribute(rgb,3));g.setIndex(tri);g.computeVertexNormals()
+  land.push([g.attributes.color,g.attributes.color.array.slice()])
   const patch=new T.Mesh(g,new T.MeshLambertMaterial({vertexColors:true,flatShading:true}));patch.receiveShadow=patch.castShadow=true;scene.add(patch)
  }
  // A compact seabed texture pins the translucent shallows and foam line to the actual beach.
@@ -148,8 +166,8 @@ function landscape7(renderer){
   depth[i+j*bedSize]=Math.round(255*cap((earth((i+.5)*128/bedSize-64,(j+.5)*128/bedSize-64)+4)/5))
  const bed=new T.DataTexture(depth,bedSize,bedSize,T.RedFormat)
  bed.minFilter=bed.magFilter=T.LinearFilter;bed.needsUpdate=true
- const ocean=new T.ShaderMaterial({uniforms:{t:{value:0},bed:{value:bed}},vertexShader:'varying vec3 wp;void main(){wp=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(wp,1.);}',
- fragmentShader:`varying vec3 wp; uniform float t;uniform sampler2D bed;void main(){
+ const ocean=new T.ShaderMaterial({uniforms:{look,t:{value:0},bed:{value:bed}},vertexShader:'varying vec3 wp;void main(){wp=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(wp,1.);}',
+ fragmentShader:`varying vec3 wp; uniform float t,look;uniform sampler2D bed;void main(){
  vec2 p=wp.xz;vec3 ray=normalize(wp-cameraPosition);float d=distance(wp,cameraPosition);
  float z=4.-texture2D(bed,p/128.+.5).r*5.;
  float r=sin(p.y*3.+t*1.36+cos(p.x*.69+t)*1.6)+sin(p.y*10.+cos(p.x*2.2+t)*2.-t*1.18)+sin(p.y*16.2+p.x+sin(p.x*1.7-t)*1.5);
@@ -165,7 +183,13 @@ function landscape7(renderer){
  float glint=pow(max(0.,dot(normalize(ray.xz),normalize(vec2(.315,-1.)))),23.);
  c+=glint*(.11+.66*smoothstep(.81,2.4,r))*vec3(1.,.691,.344);
  c+=smoothstep(2.32,2.85,r)*vec3(.93,.98,.94);
- c=mix(c,vec3(.977,.803,.682),smoothstep(38.,128.,d));gl_FragColor=vec4(c,1.);}`})
+ if(look<.5)c=mix(c*vec3(.92,1.,1.08),vec3(.65,.83,.97),smoothstep(38.,128.,d));
+ else if(look>1.5){
+   c=c*vec3(.23,.38,.64)+vec3(.029,.045,.145);
+   c+=vec3(.4,.67,.79)*glint*smoothstep(1.06,2.67,r);
+   c=mix(c,vec3(.36,.33,.62),smoothstep(36.,145.,d));
+ }else c=mix(c,vec3(.977,.803,.682),smoothstep(38.,128.,d));
+ gl_FragColor=vec4(c,1.);}`})
  put(scene,new T.PlaneGeometry(430,430),ocean,0,0,0).rotation.x=-Math.PI/2
  seed=62082
  const grove=[]
@@ -192,12 +216,7 @@ function landscape7(renderer){
  }
  for(const p of [[9,34,.87,1],[-8,46,.92,1],[-8,-40,.83,1],[7,-46,1,1]])tree(...p)
  // Painted clumps of grass, seed heads and clusters of coastal wildflowers.
- const blades=[],hues=[]
- function grass(x,z,h,w,y,c){
-  const col=new T.Color(c),q=rnd()*.148
-  blades.push(x-w,h,z,x+w,h,z+.018,x+q,h+y,z+.06)
-  for(let n=0;n<3;n++)hues.push(col.r*(n===2?1.31:.77),col.g*(n===2?1.35:.78),col.b)
- }
+ const meadow=meadow7(scene,pathDist,grove,look,prints)
  for(let i=0;i<13100;i++){
   const x=rnd()*94-47,z=rnd()*112-56,y=earth(x,z)
   if(y<1.61||pathDist(x,z)<1.6||Math.hypot(x,z+42)<5||Math.abs(earth(x+.3,z)-y)>.18||Math.abs(earth(x,z+.3)-y)>.18)continue
@@ -205,16 +224,10 @@ function landscape7(renderer){
   for(let n=0;n<4;n++){
    const u=x+rnd()*.65,v=z+rnd()*.64,H=earth(u,v),r=.13+rnd()*.19
    if(Math.abs(earth(u,v+.22)-H)>.15)continue
-   grass(u,v,H-.042,.044,r,n%2?0x629335:0xa1c947)
+   rnd() // retain the AR07b seed sequence
    if(flowering)nug(staticGroup,col,u+.07,H+r-.04,v,.088,.092,.087)
   }
  }
- const bg=new T.BufferGeometry()
- bg.setAttribute('position',new T.Float32BufferAttribute(blades,3));bg.setAttribute('color',new T.Float32BufferAttribute(hues,3))
- const meadow=new T.ShaderMaterial({side:T.DoubleSide,vertexColors:true,uniforms:{t:{value:0}},vertexShader:`uniform float t;varying vec3 hue;varying float d;
- void main(){vec3 p=position;float tip=mod(float(gl_VertexID),3.)==2.?1.:0.;p.x+=tip*.124*sin(p.x*.85+p.z*.51+t*2.25);hue=color;d=distance(cameraPosition,p);gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
- fragmentShader:`varying vec3 hue;varying float d;void main(){gl_FragColor=vec4(mix(pow(hue,vec3(.45)),vec3(.69,.88,.95),smoothstep(14.,120.,d)),1.);}`})
- scene.add(new T.Mesh(bg,meadow))
  for(let i=0;i<620;i++){
   const x=104*rnd()-52,z=114*rnd()-57,y=earth(x,z)
   if(y<-.55||pathDist(x,z)<2.2||Math.abs(x)<7||Math.hypot(x+15,z-14)<5)continue
@@ -582,7 +595,71 @@ function landscape7(renderer){
   }
   shadow.position.set(s.x,Math.max(.033,floor7(s.x,s.z)+.062),s.z);shadow.visible=!(swim||sail||wall)
  }
- function render7(s,clock,yaw,pitch,intro=false){
+ // Repaint the shared geometry only when the player changes register.
+ let painted=-1
+ const lamps=[]
+ staticGroup.traverse(o=>{
+  if(!o.isMesh||![0xffce7d,0xffb853,0xf9aa52].includes(o.material.color.getHex()))return
+  const p=V();o.getWorldPosition(p)
+  const obj=new T.Sprite(flare.material.clone());obj.position.copy(p);obj.scale.set(1.82,1.82,1)
+  scene.add(obj);lamps.push(obj)
+ })
+ const sparks=[]
+ for(let i=0;i<180;i++){
+  const x=48*rnd()-24,z=93*rnd()-48,y=earth(x,z)
+  if(y>1.2)sparks.push([x,y,z])
+ }
+ const sparkGeo=new T.BufferGeometry()
+ sparkGeo.setAttribute('position',new T.Float32BufferAttribute(sparks.flat(),3))
+ const flies=new T.Points(sparkGeo,new T.PointsMaterial({color:0x8efff5,transparent:true,opacity:1,blending:T.AdditiveBlending,map:flare.material.map,size:1.24,depthWrite:false}))
+ scene.add(flies)
+ function shine(t,eye){
+  if(!flies.visible)return
+  const pos=sparkGeo.attributes.position
+  sparks.forEach(([x,y,z],i)=>pos.setXYZ(i,x+.52*Math.sin(t*.79+i*4),y+1.15+.76*Math.sin(i*37+t*1.43),z+.39*Math.cos(t+i)))
+  pos.needsUpdate=true
+ }
+ function recolour(m){
+  painted=m
+  hemi.color.setHex([0xc6ebff,0xfff3eb,0x719eff][m])
+  hemi.groundColor.setHex([0x7c99ce,0x8899c7,0x685196][m])
+  hemi.intensity=[1.63,1.62,.93][m]
+  sun.color.setHex([0xfff4c3,0xffd08a,0x8fb6ff][m])
+  sun.intensity=[2.31,2.4,1.24][m]
+  scene.fog.color.setHex([0xbadef4,0xffe1b7,0x6561ac][m])
+  scene.fog.density=m===2?.0102:.0081
+  for(let i=0;i<layers.length;i++){
+   const [attr,original]=layers[i]
+   const a=attr.array
+   if(m===1)a.set(original)
+   else{
+    const from=colour((m===0?[0x70a4d2,0x68a8a6,0x437d93,0x84a8d8]:[0x463f88,0x383b79,0x253361,0x393673])[Math.min(i,3)])
+    const to=colour((m===0?[0xc4def2,0xa0c8e8,0x91cee0,0xffffff]:[0xb495cc,0x9f7ebd,0x6a6da4,0x967ab9])[Math.min(i,3)])
+    for(let q=0;q<a.length;q+=3){
+     const v=cap((original[q]*.64+original[q+1]*.36-.065)*1.25)
+     const f=i<3?v:((q/3)%4)/3
+     a[q]=mix(from.r,to.r,f);a[q+1]=mix(from.g,to.g,f);a[q+2]=mix(from.b,to.b,f)
+    }
+   }
+   attr.needsUpdate=true
+  }
+  const ramps=[[0x3e8446,0x70b038,0xa4d246],[0xa16037,0xd9993d,0xf1c856],[0x184067,0x207e8a,0x4d94b2]]
+  const stops=ramps[m].map(colour)
+  for(const [attr,original] of land){
+   const a=attr.array;a.set(original)
+   for(let q=0;q<a.length;q+=3){
+    if(original[q+1]>original[q]&&original[q+1]>original[q+2]){
+     const col=stops[original[q+1]<.341?0:original[q+1]<.485?1:2]
+     a[q]=col.r;a[q+1]=col.g;a[q+2]=col.b
+    }
+   }
+   attr.needsUpdate=true
+  }
+  flies.visible=m===2
+  lamps.forEach(o=>o.visible=m===2)
+  petals.material.color.setHex([0xffeed4,0xffc987,0x9affff][m])
+ }
+ function render7(s,clock,yaw,pitch,intro=false,close=0){
   const can=renderer.domElement
   const w=can.clientWidth,h=can.clientHeight,k=Math.min(1.42,devicePixelRatio||1)
   if(can.width!==Math.round(w*k)||can.height!==Math.round(h*k))renderer.setSize(Math.round(w*k),Math.round(h*k),false)
@@ -590,8 +667,8 @@ function landscape7(renderer){
   const swim=s.mode==='swim',sail=s.mode==='sail',fly=s.mode==='glide',wall=s.mode==='climb'
   const scale=cap(1.08/camera.aspect,1,1.68)
   const portrait=intro&&camera.aspect<.86
-  const q=intro?(portrait?0:-.19):yaw,dist=(intro?5.05:sail?9.6:fly?10.1:wall?5.2:5.85)*scale
-  const focus=V(s.x,Math.max(swim?.43:.6,s.y+(sail?1.68:fly?1.16:1.26)),s.z)
+  const q=intro?(portrait?0:-.19):yaw,dist=(intro?5.05:sail?9.6:fly?10.1:wall?5.2:5.85-close*1.73)*scale
+  const focus=V(s.x,Math.max(swim?.43:.6,s.y+(sail?1.68:fly?1.16:1.26-.134*close)),s.z)
   let tilt=intro?(portrait?.14:.093):cap(pitch+(wall?-.25:fly?.06:swim?-.13:sail?-.093:-.087),-.13,.93)
   // Rise above an uphill camera obstruction before shortening the boom.
   if(!intro){
@@ -615,7 +692,8 @@ function landscape7(renderer){
   if(intro&&!portrait){target.x-=2.5;target.y+=.16}
   camera.lookAt(target);camera.updateMatrixWorld()
   sky.position.copy(pos);clouds.position.copy(pos);clouds.rotation.y=.0014*clock
-  ocean.uniforms.t.value=clock;meadow.uniforms.t.value=clock
+  if(painted!==look.value)recolour(look.value)
+  ocean.uniforms.t.value=clock;meadow.update(s,clock,pos);shine(clock,pos)
   pose(s,clock)
   drift(clock)
   const lightSize=(s.lit?19:5.6)*(1+.075*Math.sin(clock*4.8))

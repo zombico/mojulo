@@ -2,7 +2,7 @@ import {start7,tick7,earth,floor7,d7,SKIFF,FIRE,TOWER,reopen7,save7} from './cro
 import assert from 'node:assert/strict'
 import {writeFileSync} from 'node:fs'
 const recordings={}
-for(const id of ['Wing','Water','Sail','Ridge']){
+for(const id of ['Wing','Water','Sail','Ridge','Meadow']){
  let s=start7(),steps=[],marks={}
  function step(i={}){
   steps.push(i);tick7(s,i)
@@ -32,6 +32,13 @@ for(const id of ['Wing','Water','Sail','Ridge']){
   go(SKIFF,4.06);step({use:true});assert.equal(s.mode,'sail');mark('board')
   for(let k=0;k<470&&s.z> -11.25;k++)step({z:-1,x:-.08})
   step({use:true});mark('land');assert.equal(s.mode,'foot')
+ }else if(id==='Meadow'){
+  go([-5.25,40.05]);mark('enter')
+  for(let k=0;k<91;k++)step()
+  for(let k=0;k<72;k++)step({x:-1,z:-.18,jump:k===5})
+  assert.equal(s.mode,'foot');mark('leap')
+  for(let k=0;k<88;k++)step()
+  go([-11,38.7]);go([-5.75,29]);go([.8,19.9]);mark('beach');go([2,-21]);mark('land');assert(s.log.includes('swim'))
  }else if(id==='Water'){
   go([0,-19]);mark('land');assert(s.log.includes('swim'))
  }else{

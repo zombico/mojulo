@@ -9,10 +9,12 @@ with sync_playwright() as w:
  errors=[]
  p.on('pageerror',lambda e:errors.append(str(e)[:250]))
  p.set_default_timeout(180000)
- p.goto(Path('Artesia-07b.html').resolve().as_uri())
+ p.goto(Path('Artesia-07c.html').resolve().as_uri())
  p.wait_for_function('!!window.review')
  p.locator("#tour7").click()
  p.wait_for_function("crossing.cursor>2")
+ p.keyboard.press("3")
+ p.wait_for_function("crossing.style===2")
  p.locator("#stop7").click()
  p.locator("#take7").click()
  p.keyboard.down("w")
