@@ -1,3 +1,5 @@
+import { plainStart } from './starts.js';
+
 // A bounded English front end for the PCB manual. Evidence selects a reading,
 // never an authorization. Do not send the brief to builders or echo it into help.
 // Reuse the existing departments for named techniques. A mention in a
@@ -150,6 +152,10 @@ export function discernIntent(brief) {
   }
   const routes = [...new Set([...actions, ...checks])];
   const readOnly = actions.size === 0;
+  if (!routes.length && !veto && positive === text) {
+    const start = plainStart(text);
+    if (start) return start;
+  }
   if (routes.length !== 1 || (!readOnly && veto))
     return {path: null, mode: 'clarify'};
   const path = routes[0];

@@ -1,6 +1,7 @@
 // Shared orientation for CLI and MCP. The PCB describes responsibilities.
 // Only the selected route is expanded, using the current caller's tools.
 import { creativeStarts, continuation } from './creative-starts.js';
+import { starts } from './starts.js';
 import { discernIntent } from './intention.js';
 
 export const MACHINE_INTRO = `Mojulo is a 3D creative studio for your agent. Start with the user's goal and familiar words. Give the result first. Explain causes or machinery when asked. Use get_register_kit({context}) for a tailored reply.`;
@@ -123,6 +124,19 @@ export function intentionGuide(brief, lookup) {
 export function guideForIntent({ path, mode, withEffects = false, rehearse = false, gameplay }, lookup, cube) {
   if (!path) return 'PCB · clarify\nNo single supported outcome is clear. Ask which result matters if unclear (an answer from existing information, a new calculation, a view, or a view based on a new result). No changes. Use path "pcb" for alternatives.';
   const heading = 'PCB · ' + path + ' · ' + mode + '\nGuidance only. Preserve all stated constraints.';
+  if (mode === 'start') {
+    const card = starts().find(c => c.path === path);
+    if (!card || !lookup(card.owner)) return 'PCB · unavailable\nThis studio is unavailable here. No changes.';
+    return [heading, ...ports([card.owner],lookup), card.guide].join('\n');
+  }
+  if (mode === 'season') {
+    const lines = [heading, 'Continue the current work. Confirm the original reference from context. Ask which work if absent or ambiguous. Never create a replacement.'];
+    if (lookup('design_game')?.schema?.properties?.work)
+      lines.push(...ports(['design_game'],lookup),
+        'Only for a retained journey, inspect design_game({"work":{"from":"REFERENCE"}}). Preserve world, checkpoint and rules. Compare the same recording before and after the season change.');
+    lines.push('For other work check its own editor and preservation rules first. No change made.');
+    return lines.join('\n');
+  }
   let tools, guide;
   if (path === 'scene' && mode === 'painting') {
     if (!lookup('get_sketch_vocab')) return 'PCB · unavailable\nPainter vocabulary unavailable here. No changes.';

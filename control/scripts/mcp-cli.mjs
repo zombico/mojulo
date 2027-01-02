@@ -400,13 +400,8 @@ export async function runCli(argv, io = {}) {
   // How the caller reached us — orient and the tools footer name this, not a bin it may not have.
   const cliCmd = async () => {
     if (io.cmd) return io.cmd;
-    const dist = await import('@/lib/version/distribution');
-    return cliInvocation({
-      argv1: process.argv[1],
-      env: process.env,
-      isSource: dist.distribution() === 'source',
-      npx: () => dist.npxMojulo(''),
-    });
+    const { localCommand } = await import('../lib/version/prime-entry.mjs');
+    return localCommand();
   };
 
   const parsed = parseArgv(argv);
@@ -421,7 +416,8 @@ export async function runCli(argv, io = {}) {
   // The Claude plugin profile (lib/mcp/plugin-profile.js): hidden names leave every listing, and a
   // tool's profile face replaces its own there. Every check is false outside that distribution.
   const profile = await import('@/lib/mcp/plugin-profile');
-  await server.ensureToolsRegistered();
+  // The static preamble and host list need no catalogue, database or builders.
+  if (parsed.command !== 'orient') await server.ensureToolsRegistered();
   // What `initialize` would have told the server: the host, from MOJULO_HOST as the agent declared it (never sniffed
   // from a host's own markers, hosts/handoff.js), so model tiers, job agents and structured results follow it.
   const env = io.env ?? process.env;
@@ -534,8 +530,11 @@ export async function runCli(argv, io = {}) {
       // shape), and the shell translation of the call grammar. No prose of
       // the CLI's own — all three blocks live in server.js.
       const { listHostProfiles } = await import('@/lib/mcp/hosts/registry');
+      const { loadRuntime } = await import('../lib/prime-world/runtime.mjs');
+      const { info } = await loadRuntime();
+      const status = info.available ? 'Prime World ' + info.version + ' ready (' + info.source + ').' : info.error;
       out(
-        server.serverInstructions() +
+        server.serverInstructions() + '\n' + status +
           server.PACKS_INSTRUCTIONS_ADDENDUM +
           server.cliInstructionsAddendum({ hostIds: listHostProfiles().map((p) => p.id), cmd: await cliCmd() })
       );

@@ -171,7 +171,7 @@ async function buildRecallIndex() {
     `const { resolveMojuloPaths } = await import(${JSON.stringify(url('scripts', 'mojulo-paths.mjs'))});`,
     'resolveMojuloPaths();',
     `const { reindexAll } = await import(${JSON.stringify(url('lib', 'db', 'repositories', 'embeddings.js'))});`,
-    `const { getDb } = await import(${JSON.stringify(url('lib', 'db', 'index.js'))});`,
+    `const { getCatalogueDb: getDb } = await import(${JSON.stringify(url('lib', 'db', 'index.js'))});`,
     'const r = await reindexAll();',
     "const { n, v } = getDb().prepare('SELECT COUNT(*) AS n, COUNT(embedding) AS v FROM meta_embeddings').get();",
     'process.stdout.write(`The index holds ${n} entries, ${v} with vectors (${r.written} embedded now).\\n`);',

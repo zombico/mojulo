@@ -1,3 +1,4 @@
+import { catalogue } from './catalogue.js';
 import Database from 'better-sqlite3';
 import fs from 'fs';
 import path from 'path';
@@ -18,7 +19,8 @@ function init(db) {
   db.pragma('journal_mode = WAL');
   db.pragma('foreign_keys = ON');
 
-  db.exec(`
+  const index = catalogue(db);
+  index.exec(`
     -- owner_user_id (roles-pack.plan.md Phase 3, the 1:1 inference rule):
     -- NULL = the operator's house key (every pre-roles row is already
     -- correct). A delegate's key rows carry their user id; the resolution
@@ -925,21 +927,21 @@ function init(db) {
   migrateStashBindingKindCheck(db);
   migrateStashCookColumns(db);
   migrateStashCookArchivedAt(db);
-  migrateEmbeddingsSourceKinds(db);
-  migrateEmbeddingsGameProjectKind(db);
-  migrateEmbeddingsSolidVocabKind(db);
-  migrateEmbeddingsMotionVocabKind(db);
-  migrateEmbeddingsGameHudKind(db);
-  migrateEmbeddingsNullableVector(db);
-  migrateEmbeddingsGameIdiomKind(db);
-  ensureEmbeddingsFts(db);
+  migrateEmbeddingsSourceKinds(index);
+  migrateEmbeddingsGameProjectKind(index);
+  migrateEmbeddingsSolidVocabKind(index);
+  migrateEmbeddingsMotionVocabKind(index);
+  migrateEmbeddingsGameHudKind(index);
+  migrateEmbeddingsNullableVector(index);
+  migrateEmbeddingsGameIdiomKind(index);
+  ensureEmbeddingsFts(index);
   migrateMcpToolCallColumns(db);
   migrateGameworldReqColumns(db);
   migrateUserColumns(db);
   migrateRenderRequestMedium(db);
   pruneMcpToolCalls(db);
-  pruneRetiredShelf(db);
-  maybeBackfillEmbeddings(db);
+  pruneRetiredShelf(index);
+  maybeBackfillEmbeddings(index);
   maybeStartNodeFulfiller();
   maybeStartTriggerDaemons();
 }
@@ -2018,3 +2020,5 @@ export function closeDb() {
     _db = null;
   }
 }
+
+export function getCatalogueDb() { return catalogue(getDb()); }

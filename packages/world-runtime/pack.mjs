@@ -1,13 +1,14 @@
 import {checkRelease,entries} from './preservation.mjs'
 import { execFileSync } from 'node:child_process'
-import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { cpSync, copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const root = resolve(here, '../..')
-const dest = resolve(process.argv[2] || '.')
+const bundle = process.argv[2] === '--studio-bundle'
+const dest = bundle ? join(root,'control/prime-runtime') : resolve(process.argv[2] || '.')
 const stage = mkdtempSync(join(tmpdir(), 'mojulo-pack-'))
 const engine = 'docs/4.0/world-engine/'
 const geometry = engine+'geometry/'
@@ -44,7 +45,7 @@ const files = [
 ]
 for (const name of instrumentFiles) if (!files.includes(name)) files.push(name)
 try {
-  mkdirSync(dest,{recursive:true})
+  if(!bundle) mkdirSync(dest,{recursive:true})
   for (const name of files) {
     mkdirSync(dirname(join(stage,name)),{recursive:true})
     copyFileSync(join(root,name),join(stage,name))
@@ -55,13 +56,21 @@ try {
   const expected=[...files,...Object.keys(entries)].sort()
   checkRelease(stage,expected)
   const meta=JSON.parse(readFileSync(join(stage,'package.json'),'utf8'))
-  const [info]=JSON.parse(execFileSync('npm',['pack','--offline','--ignore-scripts','--json','--pack-destination',dest],
-    {cwd:stage,encoding:'utf8'}))
-  if (info.name!==meta.name || info.version!==meta.version ||
-      JSON.stringify(info.files.map(f=>f.path).sort())!==JSON.stringify(expected))
-    throw Error('Unexpected package contents')
-  console.log(JSON.stringify({archive:join(dest,info.filename),version:info.version,
-    bytes:info.size,files:info.entryCount,integrity:info.integrity}))
+  if (bundle) {
+    const core=JSON.parse(readFileSync(join(root,'control/package.json'),'utf8'))
+    if (core.version!==meta.version) throw Error('Core and bundled runtime must match.')
+    mkdirSync(dest)
+    try { cpSync(stage,dest,{recursive:true}) }
+    catch (error) { rmSync(dest,{recursive:true,force:true}); throw error }
+  } else {
+    const [info]=JSON.parse(execFileSync('npm',['pack','--offline','--ignore-scripts','--json','--pack-destination',dest],
+      {cwd:stage,encoding:'utf8'}))
+    if (info.name!==meta.name || info.version!==meta.version ||
+        JSON.stringify(info.files.map(f=>f.path).sort())!==JSON.stringify(expected))
+      throw Error('Unexpected package contents')
+    console.log(JSON.stringify({archive:join(dest,info.filename),version:info.version,
+      bytes:info.size,files:info.entryCount,integrity:info.integrity}))
+  }
 } finally {
   rmSync(stage,{recursive:true,force:true})
 }

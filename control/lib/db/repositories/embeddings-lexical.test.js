@@ -8,6 +8,7 @@ process.env.SQLITE_PATH = ':memory:';
 process.env.MOJULO_SEMANTIC_INDEX_DISABLED = '1';
 
 import { describe, it, expect, beforeEach, afterAll, vi } from 'vitest';
+import { catalogue } from '../catalogue.js';
 import Database from 'better-sqlite3';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
@@ -33,7 +34,7 @@ vi.mock('../../embedder/local.js', () => {
   };
 });
 
-import { closeDb, getDb } from '../index.js';
+import { closeDb, getDb, getCatalogueDb } from '../index.js';
 import {
   EmbeddingsRepository,
   TEXT_ONLY_MODEL,
@@ -223,7 +224,8 @@ describe('migration: NOT NULL vector column and a pre-existing corpus', () => {
     closeDb();
     const dir = mkdtempSync(join(tmpdir(), 'mojulo-lexical-'));
     const file = join(dir, 'old.db');
-    const raw = new Database(file);
+    const fileDb = new Database(file);
+    const raw = catalogue(fileDb);
     raw.exec(`CREATE TABLE meta_embeddings (
       id INTEGER PRIMARY KEY,
       source_kind TEXT NOT NULL CHECK(source_kind IN ('principle','mcp_tool','mcp_capability','orbit_component','orbit_composition','orbit_artifact','catalyst','sketch_vocab','sketch_method','manji_program','painted_landscape','view_vocab','solid_vocab','motion_vocab','beats_vocab','game_vocab','game_mechanic','game_kit','game_glyph','game_sfx','game_hud','game_project','routing')),
@@ -232,10 +234,15 @@ describe('migration: NOT NULL vector column and a pre-existing corpus', () => {
       created_at INTEGER NOT NULL DEFAULT (unixepoch()), UNIQUE(source_kind, source_ref))`);
     raw.prepare('INSERT INTO meta_embeddings (source_kind, source_ref, content_hash, body_text, embedding, model) VALUES (?,?,?,?,?,?)')
       .run('principle', 'old', 'h', 'an old row about dentist appointments', Buffer.alloc(4), 'm');
-    raw.close();
+    // A second installation owns this shelf, including rows Prime does not ship.
+    fileDb.exec('CREATE TABLE meta_embeddings AS SELECT * FROM prime0102_embeddings WHERE 0');
+    const legacy = fileDb.prepare("INSERT INTO meta_embeddings (source_kind,source_ref,body_text) VALUES ('routing',?,?)");
+    for (let i=0; i<22; i++) legacy.run('retired-'+i,'legacy-'+i);
+    fileDb.close();
     try {
       process.env.SQLITE_PATH = file;
-      const db = getDb();
+      const db = getCatalogueDb();
+      expect(getDb().prepare('SELECT COUNT(*) AS n FROM meta_embeddings').get().n).toBe(22);
       const ddl = db.prepare("SELECT sql FROM sqlite_master WHERE name='meta_embeddings'").get().sql;
       expect(ddl).not.toMatch(/embedding\s+BLOB\s+NOT\s+NULL/i);
       expect(db.prepare('SELECT COUNT(*) AS n FROM meta_embeddings').get().n).toBe(1);

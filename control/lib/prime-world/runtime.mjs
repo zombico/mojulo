@@ -22,6 +22,7 @@ export async function loadRuntime() {
     const core=metadata(join(control,'package.json'))
     let manifest
     if(source)manifest=join(checkout,'packages/world-runtime/package.template.json')
+    else if (existsSync(join(control,'prime-runtime/package.json'))) manifest=join(control,'prime-runtime/package.json')
     else {
       try { manifest=createRequire(import.meta.url).resolve('@mojulo/world-runtime/package.json') }
       catch(error) {
@@ -36,7 +37,7 @@ export async function loadRuntime() {
     info.version=version
     const root=source?checkout:dirname(manifest)
     // The stable core has an optional runtime. A staged 4.0 install is a unit.
-    if(!source && (core.version.startsWith('4.') || core.dependencies?.[name]) && core.version!==version)
+    if((core.version.startsWith('4.') || core.dependencies?.[name]) && core.version!==version)
       return fail('incompatible','Mojulo '+core.version+' requires the matching world runtime. Found '+version+'.')
     const api=await load(join(root,source?'world/index.mjs':'index.mjs'))
     if((!source && api.version!==version) ||

@@ -16,6 +16,7 @@
  */
 
 import { getControlPlaneVersion, isSourceClone } from './local.js';
+import { localCommand } from './prime-entry.mjs';
 import { uiLaunchCommand } from './ui-package.js';
 
 export const CLAUDE_PLUGIN = 'claude-plugin';
@@ -28,22 +29,27 @@ export function distribution(env = process.env) {
   return isSourceClone() ? 'source' : 'npm';
 }
 
+// Keep paths local to the shell. A connector may be running on a different host.
+const localPrime = opts => !opts.version && process.env.MOJULO_CONTROL_DIR && process.argv[2] &&
+  /(?:^|[\\/])(?:mojulo|mcp-stdio\.mjs)$/.test(process.argv[1]) && getControlPlaneVersion().startsWith('4.0.0-prime.');
 const versionOf = (opts) => opts?.version ?? getControlPlaneVersion();
 
 /** `npx -y mojulo@<version> <args>`: the running version, fetched from npm. What a box installs too. */
 export function npxMojulo(args, opts = {}) {
+  if (localPrime(opts)) return localCommand(args);
   return `npx -y mojulo@${versionOf(opts)}${args ? ` ${args}` : ''}`;
 }
 
 /** The command that runs a mojulo subcommand (`install recall`, `orient`) for this install. */
 export function mojuloCommand(args, opts = {}) {
+  if (localPrime(opts)) return localCommand(args);
   if (distribution(opts.env) === 'source') return `node scripts/mcp-stdio.mjs ${args}`;
   return npxMojulo(args, opts);
 }
 
 /** "run `<command>`", plus where to run it from a checkout. */
 export function runMojulo(args, opts = {}) {
-  const where = distribution(opts.env) === 'source' ? ' in control/' : '';
+  const where = !localPrime(opts) && distribution(opts.env) === 'source' ? ' in control/' : '';
   return `run \`${mojuloCommand(args, opts)}\`${where}`;
 }
 
@@ -65,6 +71,7 @@ export function optionalHelperHint(pkg, opts = {}) {
   const dist = distribution(opts.env);
   if (dist === 'source') return `\`npm install --include=optional\` in control/ adds ${pkg}`;
   const version = versionOf(opts);
+  if (localPrime(opts)) return `Reinstall this Prime archive with optional dependencies to add ${pkg}. Check with ${localCommand('install creative')}.`;
   const why = `${pkg} is an optional dependency of mojulo@${version} that npm did not install here `
     + '(optional dependencies were omitted, see `npm config get omit`, or it has no build for this platform)';
   const fix = dist === CLAUDE_PLUGIN
@@ -75,6 +82,7 @@ export function optionalHelperHint(pkg, opts = {}) {
 
 /** How to reinstall mojulo when a required dependency of the package cannot load (a clause starting with a verb). */
 export function reinstallHint(opts = {}) {
+  if (localPrime(opts)) return 'reinstall this local Prime build with its matching dependencies';
   const dist = distribution(opts.env);
   if (dist === 'source') return 'run `npm install` in control/';
   const version = versionOf(opts);

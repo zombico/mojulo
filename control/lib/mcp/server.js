@@ -71,10 +71,10 @@ export const SERVER_INSTRUCTIONS = `${MACHINE_INTRO}
 
 Use the person's examples, units and level of detail. Preserve uncertainty and approval boundaries. Reserve get_register_kit({depth:"core"}) for first principles.
 
-Go directly when clear. Otherwise use forward_context({"intent":"<short English brief>"}) or choose a path. For installed tools use forward_context({"manual":{}}), then manual with query or tool. Use path "pcb" for the machine map and forward_context() for the full index.
+If unclear use forward_context({"intent":"<short English brief>"}) or choose a path. Tools · forward_context({"manual":{}}), then manual with query or tool. Map · path "pcb". Index · forward_context().
 Paths · ${manualPaths}
 
-**Continue work first.** For saved games and residents use prime_world({op:"list"}). Check runtime.available before refs. Inspect plausible saves with {op:"inspect",ref}. Use current tick and revision for writes. Revise the original recipe ref. Ask if several fit, stop if done and check both lists before requesting a file. Create only when needed and authorized.
+**Continue work first.** Saved play · prime_world({op:"list",compact:true}). Check runtime.available, then inspect likely refs. Use compact:true for create, inspect and act. Write with current tick and revision. Edit the same recipe. Ask if ambiguous. Check both lists before requesting a file. Stop if done. Create only with permission.
 
 **Choose the evidence.**
 - Simulation · run_experiment_sweep({model}) returns states. See path "simulation".
@@ -98,14 +98,17 @@ export const PLUGIN_PROFILE_INSTRUCTIONS = `${MACHINE_INTRO}
 The plugin's skills route matching requests. For live tools use forward_context({manual:{}}). Without a start skill use \`forward_context()\`.
 Paths · ${manualPaths}
 Model-driven paint · prime_world({op:"projection"}) gives the snapshot and link contract.
-Play · prime_world({op:"list"}). Check runtime, inspect and use current clocks. Ask if ambiguous. Stop if done. Edit the same ref. For visuals check export_model({ref,format:"html",observe:true}) before and after. Report missing images.
+Play · prime_world({op:"list"}). Check runtime, inspect and use current clocks. Use compact:true for create, inspect and act. Ask if ambiguous. Stop if done. Edit the same ref. For visuals check export_model({ref,format:"html",observe:true}) before and after. Report missing images.
 Existing game book? Use get_catalyst({id:"game-studio",stage:"reference"}).
 Report gates, never claim the eyes gate passed.
 Secrets — never \`cat\` or \`Read\` a \`.env\` under \`$MOJULO_HOME\` or in generated directories.`;
 
 /** The initialize preamble for this process: SERVER_INSTRUCTIONS, or its plugin-profile form. */
 export function serverInstructions(env = process.env) {
-  return pluginProfileActive(env) ? PLUGIN_PROFILE_INSTRUCTIONS : SERVER_INSTRUCTIONS;
+  const base = pluginProfileActive(env) ? PLUGIN_PROFILE_INSTRUCTIONS : SERVER_INSTRUCTIONS;
+  if (Number(process.versions.node.split('.')[0]) >= 24) return base;
+  return 'Prime World is unavailable on this Node version. Switch to Node 24 or newer with the same MOJULO_HOME before opening saves. Other Studio tools remain available.\n' +
+    base.replace(/^.*prime_world.*$/gm, '');
 }
 
 // Appended to SERVER_INSTRUCTIONS in packs mode only. The paradigm
@@ -115,7 +118,7 @@ export const PACKS_INSTRUCTIONS_ADDENDUM = `
 
 For focused help or a work_ owner try forward_context({"dependencies":{"intent":"<saved kind and goal>"}}). Check the match.
 
-**Tool packs are ON.** Use listed tools directly. For a packed member, open its pack with no arguments, read pack_x({manual:"name"}) as needed, then call pack_x({tool:"name",args:{…}}). Example · pack_game({tool:"prime_world",args:{op:"list"}}).`;
+**Tool packs are ON.** Use listed tools directly. For a packed member, open its pack with no arguments, read pack_x({manual:"name"}) as needed, then call pack_x({tool:"name",args:{…}}). Example · pack_game({tool:"prime_world",args:{op:"list",compact:true}}).`;
 
 // Appended for `mojulo orient` — the CLI's stand-in for `initialize`. A shell
 // caller (`npx mojulo call …` in an agent's box) never sends `initialize`, so
@@ -128,6 +131,8 @@ For focused help or a work_ owner try forward_context({"dependencies":{"intent":
 // process was launched. The default keeps the installed bin's wording.
 export function cliInstructionsAddendum({ hostIds, cmd = 'mojulo' } = {}) {
   const ids = (hostIds || []).join(' / ');
+  const worlds = Number(process.versions.node.split('.')[0]) >= 24;
+  const saved = worlds ? ` For saved play use \`${cmd} call prime_world --json '{"op":"list","compact":true}'\`.` : '';
   return `
 
 **CLI** · Read one route with \`${cmd} call forward_context --json '{"path":"scene"}'\`. Direct calls also work for packed members.
@@ -135,9 +140,9 @@ export function cliInstructionsAddendum({ hostIds, cmd = 'mojulo' } = {}) {
   \`pack_x({ tool: 'name', args: { … } })\`  → \`${cmd} pack_x name --json '{…}'\`
   \`pack_x({ manual: … })\` (any pack-level args) → \`${cmd} pack_x --json '{"manual":["a","b"]}'\`   (or \`--manual a,b\`)
   \`pack_x()\` (open a pack)                 → \`${cmd} pack_x\`
-\`${cmd} help <tool>\` shows the schema. If the entry tool is clear, go straight to its help. Otherwise use \`${cmd} call forward_context\` to choose. For saved play use \`${cmd} call prime_world --json '{"op":"list"}'\`. For designs use \`${cmd} script recipes --list\` (--offset N for nextOffset), then \`${cmd} script recipes --show REF\`. Inspect the manifest before \`update_sketch\`. An empty recipe list says nothing about world saves.
+\`${cmd} help <tool>\` shows the schema. If the entry tool is clear, go straight to its help. Otherwise use \`${cmd} call forward_context\` to choose.${saved} For designs use \`${cmd} script recipes --list\` (--offset N for nextOffset), then \`${cmd} script recipes --show REF\`. Inspect the manifest before \`update_sketch\`. An empty recipe list says nothing about world saves.
 
-For a shared repair, tandem has a keeper and heavy freight. In a timed save, \`mojulo-world --studio NAME wait N\` spends N turns and reports each turn. Inspect work and actual team movement. For block handling see reciprocal. Export progress with \`mojulo-world --studio NAME export FILE.html\`.
+${worlds ? `For shared repair choose tandem. Inspect a save with \`${cmd} call prime_world --json '{"op":"inspect","ref":"NAME","compact":true}'\` before acting.` : ''}
 
 For a file, use \`${cmd} call export_model --json '{"ref":"REF","format":"glb"}'\` (pack_world). Choose glb for a static model, html for a supported 3D world, svg for a diagram, stl or 3mf for solids. A skinned GLB also requires clips. Use export_game for a playable game folder. Check the returned file and keep its recipe.
 
