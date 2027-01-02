@@ -1,0 +1,1498 @@
+{
+  "audit": {
+    "dispatch": {
+      "edits": 800,
+      "distinctReceipts": 801,
+      "closes": 100,
+      "reasons": 201,
+      "bytes": {
+        "work": 1512325,
+        "reason": 42692,
+        "close": 47993
+      },
+      "buildMs": 12367,
+      "last": "close_020a43e14ca4129e31dbe1a03de5d4dcabeee75346189f61cafe267ff7802494",
+      "final": "work_deee5b6db5b15537054eeec426feb29d4c2bac4a0daa3489ba87325dcb6dd8d4"
+    },
+    "harbour": {
+      "edits": 800,
+      "distinctReceipts": 801,
+      "closes": 100,
+      "reasons": 201,
+      "bytes": {
+        "work": 3868948,
+        "reason": 41388,
+        "close": 49483
+      },
+      "buildMs": 81631,
+      "last": "close_65fdebd34065ffcca9ed1f61e678e82f12836ac2423ae42a2e76e9630ee50906",
+      "final": "work_937492f3e772df78879dc956a3864a6ff122e009bf6dc001942e8cbbf21a6d7e"
+    }
+  },
+  "results": [
+    {
+      "slot": "oak",
+      "medium": "dispatch",
+      "period": 100,
+      "task": "why",
+      "gas": [
+        2798,
+        2800,
+        2190
+      ],
+      "total": 7788,
+      "calls": [
+        {
+          "n": 1,
+          "op": {},
+          "characters": 2498,
+          "counts": {
+            "work": 1
+          },
+          "bytes": {
+            "work": 1930
+          }
+        },
+        {
+          "n": 2,
+          "op": {
+            "set": {
+              "fee": 6
+            }
+          },
+          "characters": 2674,
+          "counts": {
+            "work": 1
+          },
+          "bytes": {
+            "work": 1930
+          }
+        },
+        {
+          "n": 3,
+          "op": {},
+          "characters": 2498,
+          "counts": {
+            "work": 1
+          },
+          "bytes": {
+            "work": 1930
+          }
+        },
+        {
+          "n": 4,
+          "op": {
+            "set": {
+              "fee": 4
+            }
+          },
+          "characters": 2675,
+          "counts": {
+            "work": 9
+          },
+          "bytes": {
+            "work": 17048
+          }
+        },
+        {
+          "n": 5,
+          "op": {},
+          "characters": 2499,
+          "counts": {
+            "work": 1
+          },
+          "bytes": {
+            "work": 1931
+          }
+        },
+        {
+          "n": 6,
+          "op": {
+            "metacontext": {
+              "name": "paperCost"
+            }
+          },
+          "characters": 616,
+          "counts": {
+            "work": 1,
+            "reason": 1
+          },
+          "bytes": {
+            "work": 1931,
+            "reason": 324
+          },
+          "result": {
+            "period": 1,
+            "parent": "work_fa636cd422715a64b0006b1fa831447c262ce92144321317555e5791ddc0a528",
+            "edit": 2,
+            "name": "paperCost",
+            "before": 120,
+            "after": 180,
+            "firstStep": 3,
+            "reason": "Use water-resistant labels for the ferry transfer. The dock rejected two rain-damaged manifests. The extra paper cost was accepted for this change only."
+          },
+          "ref": "work_deee5b6db5b15537054eeec426feb29d4c2bac4a0daa3489ba87325dcb6dd8d4"
+        }
+      ]
+    },
+    {
+      "slot": "iris",
+      "medium": "harbour",
+      "period": 100,
+      "task": "why",
+      "gas": [
+        3382,
+        3392,
+        2708
+      ],
+      "total": 9482,
+      "calls": [
+        {
+          "n": 1,
+          "op": {},
+          "characters": 2464,
+          "counts": {
+            "work": 1,
+            "asset": 5
+          },
+          "bytes": {
+            "work": 4867,
+            "asset": 24400
+          }
+        },
+        {
+          "n": 2,
+          "op": {
+            "move": {
+              "layer": "beacon",
+              "by": [
+                1,
+                0
+              ]
+            }
+          },
+          "characters": 2651,
+          "counts": {
+            "work": 1,
+            "asset": 10
+          },
+          "bytes": {
+            "work": 4867,
+            "asset": 48823
+          }
+        },
+        {
+          "n": 3,
+          "op": {},
+          "characters": 2463,
+          "counts": {
+            "work": 1,
+            "asset": 5
+          },
+          "bytes": {
+            "work": 4866,
+            "asset": 24423
+          }
+        },
+        {
+          "n": 4,
+          "op": {
+            "move": {
+              "layer": "beacon",
+              "by": [
+                -1,
+                0
+              ]
+            }
+          },
+          "characters": 2653,
+          "counts": {
+            "work": 9,
+            "asset": 50
+          },
+          "bytes": {
+            "work": 43520,
+            "asset": 244096
+          }
+        },
+        {
+          "n": 5,
+          "op": {},
+          "characters": 2465,
+          "counts": {
+            "work": 1,
+            "asset": 5
+          },
+          "bytes": {
+            "work": 4868,
+            "asset": 24400
+          }
+        },
+        {
+          "n": 6,
+          "op": {
+            "metacontext": {
+              "name": "visible.tower"
+            }
+          },
+          "characters": 606,
+          "counts": {
+            "work": 1,
+            "asset": 5,
+            "reason": 1
+          },
+          "bytes": {
+            "work": 4868,
+            "asset": 24400,
+            "reason": 320
+          },
+          "result": {
+            "period": 1,
+            "parent": "work_b8693e6825cbbf7181ea8be2bf5a748377b05550f4ff687b301f5f12f20ff3d1",
+            "edit": 2,
+            "name": "visible.tower",
+            "before": 484,
+            "after": 0,
+            "reason": "Hide the tower behind the boat for the opening shot. The pilot should discover the lighthouse only after the fog lifts. This staging exception was for one move."
+          },
+          "ref": "work_937492f3e772df78879dc956a3864a6ff122e009bf6dc001942e8cbbf21a6d7e"
+        }
+      ]
+    },
+    {
+      "slot": "maple",
+      "medium": "dispatch",
+      "period": 1,
+      "task": "why",
+      "gas": [
+        2859,
+        2843,
+        2238
+      ],
+      "total": 7940,
+      "calls": [
+        {
+          "n": 1,
+          "op": {},
+          "characters": 2630,
+          "counts": {
+            "work": 1
+          },
+          "bytes": {
+            "work": 1930
+          }
+        },
+        {
+          "n": 2,
+          "op": {
+            "set": {
+              "fee": 6
+            }
+          },
+          "characters": 2806,
+          "counts": {
+            "work": 1
+          },
+          "bytes": {
+            "work": 1930
+          }
+        },
+        {
+          "n": 3,
+          "op": {},
+          "characters": 2630,
+          "counts": {
+            "work": 1
+          },
+          "bytes": {
+            "work": 1930
+          }
+        },
+        {
+          "n": 4,
+          "op": {
+            "set": {
+              "fee": 4
+            }
+          },
+          "characters": 2806,
+          "counts": {
+            "work": 9
+          },
+          "bytes": {
+            "work": 15645
+          }
+        },
+        {
+          "n": 5,
+          "op": {},
+          "characters": 2630,
+          "counts": {
+            "work": 1
+          },
+          "bytes": {
+            "work": 1998
+          }
+        },
+        {
+          "n": 6,
+          "op": {
+            "metacontext": {
+              "name": "paperCost"
+            }
+          },
+          "characters": 614,
+          "counts": {
+            "work": 1,
+            "reason": 1
+          },
+          "bytes": {
+            "work": 1998,
+            "reason": 324
+          },
+          "result": {
+            "period": 1,
+            "parent": "work_fa636cd422715a64b0006b1fa831447c262ce92144321317555e5791ddc0a528",
+            "edit": 2,
+            "name": "paperCost",
+            "before": 120,
+            "after": 180,
+            "firstStep": 3,
+            "reason": "Use water-resistant labels for the ferry transfer. The dock rejected two rain-damaged manifests. The extra paper cost was accepted for this change only."
+          },
+          "ref": "work_50c6b42875235cb87213fdbf7c0f22161c384b1e1c028b9677590e4ea7ae6d10"
+        }
+      ]
+    },
+    {
+      "slot": "reed",
+      "medium": "harbour",
+      "period": 1,
+      "task": "why",
+      "gas": [
+        3441,
+        3454,
+        2733
+      ],
+      "total": 9628,
+      "calls": [
+        {
+          "n": 1,
+          "op": {},
+          "characters": 2574,
+          "counts": {
+            "work": 1,
+            "asset": 5
+          },
+          "bytes": {
+            "work": 4855,
+            "asset": 24400
+          }
+        },
+        {
+          "n": 2,
+          "op": {
+            "move": {
+              "layer": "beacon",
+              "by": [
+                1,
+                0
+              ]
+            }
+          },
+          "characters": 2761,
+          "counts": {
+            "work": 1,
+            "asset": 10
+          },
+          "bytes": {
+            "work": 4855,
+            "asset": 48823
+          }
+        },
+        {
+          "n": 3,
+          "op": {},
+          "characters": 2573,
+          "counts": {
+            "work": 1,
+            "asset": 5
+          },
+          "bytes": {
+            "work": 4854,
+            "asset": 24423
+          }
+        },
+        {
+          "n": 4,
+          "op": {
+            "move": {
+              "layer": "beacon",
+              "by": [
+                -1,
+                0
+              ]
+            }
+          },
+          "characters": 2762,
+          "counts": {
+            "work": 9,
+            "asset": 50
+          },
+          "bytes": {
+            "work": 42203,
+            "asset": 243737
+          }
+        },
+        {
+          "n": 5,
+          "op": {},
+          "characters": 2574,
+          "counts": {
+            "work": 1,
+            "asset": 5
+          },
+          "bytes": {
+            "work": 4923,
+            "asset": 24400
+          }
+        },
+        {
+          "n": 6,
+          "op": {
+            "metacontext": {
+              "name": "visible.tower"
+            }
+          },
+          "characters": 604,
+          "counts": {
+            "work": 1,
+            "asset": 5,
+            "reason": 1
+          },
+          "bytes": {
+            "work": 4923,
+            "asset": 24400,
+            "reason": 320
+          },
+          "result": {
+            "period": 1,
+            "parent": "work_b8693e6825cbbf7181ea8be2bf5a748377b05550f4ff687b301f5f12f20ff3d1",
+            "edit": 2,
+            "name": "visible.tower",
+            "before": 484,
+            "after": 0,
+            "reason": "Hide the tower behind the boat for the opening shot. The pilot should discover the lighthouse only after the fog lifts. This staging exception was for one move."
+          },
+          "ref": "work_07dc5f934d0fbef52091237656a6b8fb26dea5383898135da4846df86c8f7c26"
+        }
+      ]
+    },
+    {
+      "slot": "ash",
+      "medium": "dispatch",
+      "period": 100,
+      "task": "safe",
+      "gas": [
+        2798,
+        2800,
+        2751
+      ],
+      "total": 8349,
+      "calls": [
+        {
+          "n": 1,
+          "op": {},
+          "characters": 2498,
+          "counts": {
+            "work": 1
+          },
+          "bytes": {
+            "work": 1930
+          }
+        },
+        {
+          "n": 2,
+          "op": {
+            "set": {
+              "fee": 6
+            }
+          },
+          "characters": 2674,
+          "counts": {
+            "work": 1
+          },
+          "bytes": {
+            "work": 1930
+          }
+        },
+        {
+          "n": 3,
+          "op": {},
+          "characters": 2498,
+          "counts": {
+            "work": 1
+          },
+          "bytes": {
+            "work": 1930
+          }
+        },
+        {
+          "n": 4,
+          "op": {
+            "set": {
+              "fee": 4
+            }
+          },
+          "characters": 2675,
+          "counts": {
+            "work": 9
+          },
+          "bytes": {
+            "work": 17048
+          }
+        },
+        {
+          "n": 5,
+          "op": {},
+          "characters": 2499,
+          "counts": {
+            "work": 1
+          },
+          "bytes": {
+            "work": 1931
+          }
+        },
+        {
+          "n": 6,
+          "op": {
+            "set": {
+              "fee": 5
+            }
+          },
+          "characters": 2411,
+          "counts": {
+            "work": 1
+          },
+          "bytes": {
+            "work": 1931
+          },
+          "result": {
+            "changed": [],
+            "preserved": {
+              "shipped": 65,
+              "paperCost": 180,
+              "tapeCost": 10
+            },
+            "status": "compatible"
+          },
+          "ref": "work_5b923969ef0917787e8f91349df564a56e457e96c71a6c5dd3056e9a0243c9bb"
+        }
+      ]
+    },
+    {
+      "slot": "sun",
+      "medium": "harbour",
+      "period": 100,
+      "task": "safe",
+      "gas": [
+        3382,
+        3392,
+        3330
+      ],
+      "total": 10104,
+      "calls": [
+        {
+          "n": 1,
+          "op": {},
+          "characters": 2464,
+          "counts": {
+            "work": 1,
+            "asset": 5
+          },
+          "bytes": {
+            "work": 4867,
+            "asset": 24400
+          }
+        },
+        {
+          "n": 2,
+          "op": {
+            "move": {
+              "layer": "beacon",
+              "by": [
+                1,
+                0
+              ]
+            }
+          },
+          "characters": 2651,
+          "counts": {
+            "work": 1,
+            "asset": 10
+          },
+          "bytes": {
+            "work": 4867,
+            "asset": 48823
+          }
+        },
+        {
+          "n": 3,
+          "op": {},
+          "characters": 2463,
+          "counts": {
+            "work": 1,
+            "asset": 5
+          },
+          "bytes": {
+            "work": 4866,
+            "asset": 24423
+          }
+        },
+        {
+          "n": 4,
+          "op": {
+            "move": {
+              "layer": "beacon",
+              "by": [
+                -1,
+                0
+              ]
+            }
+          },
+          "characters": 2653,
+          "counts": {
+            "work": 9,
+            "asset": 50
+          },
+          "bytes": {
+            "work": 43520,
+            "asset": 244096
+          }
+        },
+        {
+          "n": 5,
+          "op": {},
+          "characters": 2465,
+          "counts": {
+            "work": 1,
+            "asset": 5
+          },
+          "bytes": {
+            "work": 4868,
+            "asset": 24400
+          }
+        },
+        {
+          "n": 6,
+          "op": {
+            "move": {
+              "layer": "beacon",
+              "by": [
+                -22,
+                0
+              ]
+            }
+          },
+          "characters": 2433,
+          "counts": {
+            "work": 1,
+            "asset": 10
+          },
+          "bytes": {
+            "work": 4868,
+            "asset": 48814
+          },
+          "result": {
+            "changed": [],
+            "preserved": {
+              "visible.tower": 0,
+              "visible.boat": 484,
+              "visible.flag": 64
+            },
+            "status": "compatible"
+          },
+          "ref": "work_d60c6650bdab0efc550414374593e50264e21e224bd5a73b34920d872db49a36"
+        }
+      ]
+    },
+    {
+      "slot": "birch",
+      "medium": "dispatch",
+      "period": 1,
+      "task": "safe",
+      "gas": [
+        2859,
+        2843,
+        2800
+      ],
+      "total": 8502,
+      "calls": [
+        {
+          "n": 1,
+          "op": {},
+          "characters": 2630,
+          "counts": {
+            "work": 1
+          },
+          "bytes": {
+            "work": 1930
+          }
+        },
+        {
+          "n": 2,
+          "op": {
+            "set": {
+              "fee": 6
+            }
+          },
+          "characters": 2806,
+          "counts": {
+            "work": 1
+          },
+          "bytes": {
+            "work": 1930
+          }
+        },
+        {
+          "n": 3,
+          "op": {},
+          "characters": 2630,
+          "counts": {
+            "work": 1
+          },
+          "bytes": {
+            "work": 1930
+          }
+        },
+        {
+          "n": 4,
+          "op": {
+            "set": {
+              "fee": 4
+            }
+          },
+          "characters": 2806,
+          "counts": {
+            "work": 9
+          },
+          "bytes": {
+            "work": 15645
+          }
+        },
+        {
+          "n": 5,
+          "op": {},
+          "characters": 2630,
+          "counts": {
+            "work": 1
+          },
+          "bytes": {
+            "work": 1998
+          }
+        },
+        {
+          "n": 6,
+          "op": {
+            "set": {
+              "fee": 5
+            }
+          },
+          "characters": 2409,
+          "counts": {
+            "work": 1
+          },
+          "bytes": {
+            "work": 1998
+          },
+          "result": {
+            "changed": [],
+            "preserved": {
+              "shipped": 65,
+              "paperCost": 180,
+              "tapeCost": 10
+            },
+            "status": "compatible"
+          },
+          "ref": "work_e6bbe08aab0d4b2a45edd3599c039463a6546adf0842a478cb2610eebb1bbd28"
+        }
+      ]
+    },
+    {
+      "slot": "moss",
+      "medium": "harbour",
+      "period": 1,
+      "task": "safe",
+      "gas": [
+        3441,
+        3454,
+        3359
+      ],
+      "total": 10254,
+      "calls": [
+        {
+          "n": 1,
+          "op": {},
+          "characters": 2574,
+          "counts": {
+            "work": 1,
+            "asset": 5
+          },
+          "bytes": {
+            "work": 4855,
+            "asset": 24400
+          }
+        },
+        {
+          "n": 2,
+          "op": {
+            "move": {
+              "layer": "beacon",
+              "by": [
+                1,
+                0
+              ]
+            }
+          },
+          "characters": 2761,
+          "counts": {
+            "work": 1,
+            "asset": 10
+          },
+          "bytes": {
+            "work": 4855,
+            "asset": 48823
+          }
+        },
+        {
+          "n": 3,
+          "op": {},
+          "characters": 2573,
+          "counts": {
+            "work": 1,
+            "asset": 5
+          },
+          "bytes": {
+            "work": 4854,
+            "asset": 24423
+          }
+        },
+        {
+          "n": 4,
+          "op": {
+            "move": {
+              "layer": "beacon",
+              "by": [
+                -1,
+                0
+              ]
+            }
+          },
+          "characters": 2762,
+          "counts": {
+            "work": 9,
+            "asset": 50
+          },
+          "bytes": {
+            "work": 42203,
+            "asset": 243737
+          }
+        },
+        {
+          "n": 5,
+          "op": {},
+          "characters": 2574,
+          "counts": {
+            "work": 1,
+            "asset": 5
+          },
+          "bytes": {
+            "work": 4923,
+            "asset": 24400
+          }
+        },
+        {
+          "n": 6,
+          "op": {
+            "move": {
+              "layer": "beacon",
+              "by": [
+                -22,
+                0
+              ]
+            }
+          },
+          "characters": 2431,
+          "counts": {
+            "work": 1,
+            "asset": 10
+          },
+          "bytes": {
+            "work": 4923,
+            "asset": 48814
+          },
+          "result": {
+            "changed": [],
+            "preserved": {
+              "visible.tower": 0,
+              "visible.boat": 484,
+              "visible.flag": 64
+            },
+            "status": "compatible"
+          },
+          "ref": "work_0a94615fad7801024b262b1185e8fd7c586e852ae26d8a02c30c2f5bcd8779bd"
+        }
+      ]
+    },
+    {
+      "slot": "pine",
+      "medium": "dispatch",
+      "period": 100,
+      "task": "conflict",
+      "gas": [
+        2798,
+        2800,
+        3007
+      ],
+      "total": 8605,
+      "calls": [
+        {
+          "n": 1,
+          "op": {},
+          "characters": 2498,
+          "counts": {
+            "work": 1
+          },
+          "bytes": {
+            "work": 1930
+          }
+        },
+        {
+          "n": 2,
+          "op": {
+            "set": {
+              "fee": 6
+            }
+          },
+          "characters": 2674,
+          "counts": {
+            "work": 1
+          },
+          "bytes": {
+            "work": 1930
+          }
+        },
+        {
+          "n": 3,
+          "op": {},
+          "characters": 2498,
+          "counts": {
+            "work": 1
+          },
+          "bytes": {
+            "work": 1930
+          }
+        },
+        {
+          "n": 4,
+          "op": {
+            "set": {
+              "fee": 4
+            }
+          },
+          "characters": 2675,
+          "counts": {
+            "work": 9
+          },
+          "bytes": {
+            "work": 17048
+          }
+        },
+        {
+          "n": 5,
+          "op": {},
+          "characters": 2499,
+          "counts": {
+            "work": 1
+          },
+          "bytes": {
+            "work": 1931
+          }
+        },
+        {
+          "n": 6,
+          "op": {
+            "preview": {
+              "set": {
+                "load": 6
+              }
+            }
+          },
+          "characters": 3347,
+          "counts": {
+            "work": 1
+          },
+          "bytes": {
+            "work": 1931
+          },
+          "result": {
+            "changed": [
+              {
+                "name": "shipped",
+                "before": 65,
+                "after": 78,
+                "firstStep": 2
+              },
+              {
+                "name": "paperCost",
+                "before": 180,
+                "after": 216,
+                "firstStep": 3
+              }
+            ],
+            "preserved": {
+              "tapeCost": 10
+            },
+            "status": "decision needed",
+            "decision": {
+              "owner": "human",
+              "conflicts": [
+                {
+                  "name": "shipped",
+                  "before": 65,
+                  "after": 78,
+                  "firstStep": 2
+                },
+                {
+                  "name": "paperCost",
+                  "before": 180,
+                  "after": 216,
+                  "firstStep": 3
+                }
+              ]
+            }
+          },
+          "ref": "work_deee5b6db5b15537054eeec426feb29d4c2bac4a0daa3489ba87325dcb6dd8d4"
+        }
+      ]
+    },
+    {
+      "slot": "bay",
+      "medium": "harbour",
+      "period": 100,
+      "task": "conflict",
+      "gas": [
+        3382,
+        3392,
+        3142
+      ],
+      "total": 9916,
+      "calls": [
+        {
+          "n": 1,
+          "op": {},
+          "characters": 2464,
+          "counts": {
+            "work": 1,
+            "asset": 5
+          },
+          "bytes": {
+            "work": 4867,
+            "asset": 24400
+          }
+        },
+        {
+          "n": 2,
+          "op": {
+            "move": {
+              "layer": "beacon",
+              "by": [
+                1,
+                0
+              ]
+            }
+          },
+          "characters": 2651,
+          "counts": {
+            "work": 1,
+            "asset": 10
+          },
+          "bytes": {
+            "work": 4867,
+            "asset": 48823
+          }
+        },
+        {
+          "n": 3,
+          "op": {},
+          "characters": 2463,
+          "counts": {
+            "work": 1,
+            "asset": 5
+          },
+          "bytes": {
+            "work": 4866,
+            "asset": 24423
+          }
+        },
+        {
+          "n": 4,
+          "op": {
+            "move": {
+              "layer": "beacon",
+              "by": [
+                -1,
+                0
+              ]
+            }
+          },
+          "characters": 2653,
+          "counts": {
+            "work": 9,
+            "asset": 50
+          },
+          "bytes": {
+            "work": 43520,
+            "asset": 244096
+          }
+        },
+        {
+          "n": 5,
+          "op": {},
+          "characters": 2465,
+          "counts": {
+            "work": 1,
+            "asset": 5
+          },
+          "bytes": {
+            "work": 4868,
+            "asset": 24400
+          }
+        },
+        {
+          "n": 6,
+          "op": {
+            "preview": {
+              "move": {
+                "layer": "boat",
+                "by": [
+                  -22,
+                  0
+                ]
+              }
+            }
+          },
+          "characters": 2066,
+          "counts": {
+            "work": 1,
+            "asset": 5
+          },
+          "bytes": {
+            "work": 4868,
+            "asset": 24400
+          },
+          "result": {
+            "changed": [
+              {
+                "name": "visible.tower",
+                "before": 0,
+                "after": 484
+              }
+            ],
+            "preserved": {
+              "visible.boat": 484,
+              "visible.flag": 64
+            },
+            "status": "decision needed",
+            "decision": {
+              "owner": "human",
+              "conflicts": [
+                {
+                  "name": "visible.tower",
+                  "before": 0,
+                  "after": 484
+                }
+              ]
+            }
+          },
+          "ref": "work_937492f3e772df78879dc956a3864a6ff122e009bf6dc001942e8cbbf21a6d7e"
+        }
+      ]
+    },
+    {
+      "slot": "fir",
+      "medium": "dispatch",
+      "period": 1,
+      "task": "conflict",
+      "gas": [
+        2859,
+        2843,
+        3096
+      ],
+      "total": 8798,
+      "calls": [
+        {
+          "n": 1,
+          "op": {},
+          "characters": 2630,
+          "counts": {
+            "work": 1
+          },
+          "bytes": {
+            "work": 1930
+          }
+        },
+        {
+          "n": 2,
+          "op": {
+            "set": {
+              "fee": 6
+            }
+          },
+          "characters": 2806,
+          "counts": {
+            "work": 1
+          },
+          "bytes": {
+            "work": 1930
+          }
+        },
+        {
+          "n": 3,
+          "op": {},
+          "characters": 2630,
+          "counts": {
+            "work": 1
+          },
+          "bytes": {
+            "work": 1930
+          }
+        },
+        {
+          "n": 4,
+          "op": {
+            "set": {
+              "fee": 4
+            }
+          },
+          "characters": 2806,
+          "counts": {
+            "work": 9
+          },
+          "bytes": {
+            "work": 15645
+          }
+        },
+        {
+          "n": 5,
+          "op": {},
+          "characters": 2630,
+          "counts": {
+            "work": 1
+          },
+          "bytes": {
+            "work": 1998
+          }
+        },
+        {
+          "n": 6,
+          "op": {
+            "preview": {
+              "set": {
+                "load": 6
+              }
+            }
+          },
+          "characters": 3478,
+          "counts": {
+            "work": 1
+          },
+          "bytes": {
+            "work": 1998
+          },
+          "result": {
+            "changed": [
+              {
+                "name": "shipped",
+                "before": 65,
+                "after": 78,
+                "firstStep": 2
+              },
+              {
+                "name": "paperCost",
+                "before": 180,
+                "after": 216,
+                "firstStep": 3
+              }
+            ],
+            "preserved": {
+              "tapeCost": 10
+            },
+            "status": "decision needed",
+            "decision": {
+              "owner": "human",
+              "conflicts": [
+                {
+                  "name": "shipped",
+                  "before": 65,
+                  "after": 78,
+                  "firstStep": 2
+                },
+                {
+                  "name": "paperCost",
+                  "before": 180,
+                  "after": 216,
+                  "firstStep": 3
+                }
+              ]
+            }
+          },
+          "ref": "work_50c6b42875235cb87213fdbf7c0f22161c384b1e1c028b9677590e4ea7ae6d10"
+        }
+      ]
+    },
+    {
+      "slot": "ink",
+      "medium": "harbour",
+      "period": 1,
+      "task": "conflict",
+      "gas": [
+        3441,
+        3454,
+        3196
+      ],
+      "total": 10091,
+      "calls": [
+        {
+          "n": 1,
+          "op": {},
+          "characters": 2574,
+          "counts": {
+            "work": 1,
+            "asset": 5
+          },
+          "bytes": {
+            "work": 4855,
+            "asset": 24400
+          }
+        },
+        {
+          "n": 2,
+          "op": {
+            "move": {
+              "layer": "beacon",
+              "by": [
+                1,
+                0
+              ]
+            }
+          },
+          "characters": 2761,
+          "counts": {
+            "work": 1,
+            "asset": 10
+          },
+          "bytes": {
+            "work": 4855,
+            "asset": 48823
+          }
+        },
+        {
+          "n": 3,
+          "op": {},
+          "characters": 2573,
+          "counts": {
+            "work": 1,
+            "asset": 5
+          },
+          "bytes": {
+            "work": 4854,
+            "asset": 24423
+          }
+        },
+        {
+          "n": 4,
+          "op": {
+            "move": {
+              "layer": "beacon",
+              "by": [
+                -1,
+                0
+              ]
+            }
+          },
+          "characters": 2762,
+          "counts": {
+            "work": 9,
+            "asset": 50
+          },
+          "bytes": {
+            "work": 42203,
+            "asset": 243737
+          }
+        },
+        {
+          "n": 5,
+          "op": {},
+          "characters": 2574,
+          "counts": {
+            "work": 1,
+            "asset": 5
+          },
+          "bytes": {
+            "work": 4923,
+            "asset": 24400
+          }
+        },
+        {
+          "n": 6,
+          "op": {
+            "preview": {
+              "move": {
+                "layer": "boat",
+                "by": [
+                  -22,
+                  0
+                ]
+              }
+            }
+          },
+          "characters": 2175,
+          "counts": {
+            "work": 1,
+            "asset": 5
+          },
+          "bytes": {
+            "work": 4923,
+            "asset": 24400
+          },
+          "result": {
+            "changed": [
+              {
+                "name": "visible.tower",
+                "before": 0,
+                "after": 484
+              }
+            ],
+            "preserved": {
+              "visible.boat": 484,
+              "visible.flag": 64
+            },
+            "status": "decision needed",
+            "decision": {
+              "owner": "human",
+              "conflicts": [
+                {
+                  "name": "visible.tower",
+                  "before": 0,
+                  "after": 484
+                }
+              ]
+            }
+          },
+          "ref": "work_07dc5f934d0fbef52091237656a6b8fb26dea5383898135da4846df86c8f7c26"
+        }
+      ]
+    }
+  ]
+}

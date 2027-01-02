@@ -96,11 +96,12 @@ export async function seekWork(source,w,ops,owner){
     // Only an accepted proposal starts a watch. Never rebase an existing
     // one during a search, even if a different trial selection is supplied.
     const attach=!prior&&keep.length>0;
-    const follow=prior?.edits>=spanLimit?' Watch exceeds eight edits on the next revision. Check shorter spans.':
+    const follow=prior?.book?' The current commitments carry forward automatically.':
+      prior?.edits>=spanLimit?' Watch exceeds eight edits on the next revision. Check shorter spans.':
       (attach||prior)?' On the new revision ask:{need:"check"} verifies the saved watch.':'';
     return {...result,status:'found',after,evidence:observed.evidence,
       proposal:{work:{from:source.from,...change,...(attach?{watch:{keep:[...keep]}}:{})}},
-      ...(prior?{savedWatch:prior}:{}),
+      ...(prior?.book?savedSelection(source):prior?{savedWatch:prior}:{}),
       // Review only the revision that the owner will actually create. Restrict
       // model evidence to the target and protected outputs for this request.
       review:{work:{from:'NEW_REFERENCE',ask:{need:'review',...(inputs?{outputs:[target,...keep]}:{})}}},

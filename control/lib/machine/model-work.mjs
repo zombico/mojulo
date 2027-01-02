@@ -1,3 +1,4 @@
+import {metacontext} from './books.mjs';
 import {seekWork,seekHelp} from './consequence.mjs';
 import { checkRevision, planRevision, watchNotice, inspectSelection, continuedReceipt } from './watch.mjs';
 import { workGuide } from './work-guidance.mjs';
@@ -88,6 +89,7 @@ export async function modelWork(input,context={}){
     return summary(await retainWork({owner,recipe,observe,measured}));
   }
   const source=await reopenWork(w.from,owner);
+  if(Object.hasOwn(w,'metacontext'))return metacontext(source,w);
   if(Object.hasOwn(w,'ask'))return explainWork(source,w,representations);
   if(only(w,['from']))return {...summary(source),...inspectSelection(source)};
   if(only(w,['from','read','offset'])&&['recipe','full'].includes(w.read))

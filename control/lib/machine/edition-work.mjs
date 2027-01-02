@@ -1,4 +1,5 @@
 import {editionOutcomes,comparePaint,visible,readState} from './edition-outcomes.mjs';
+import {metacontext} from './books.mjs';
 import {seekWork,seekHelp} from './consequence.mjs';
 import { isDeepStrictEqual as equal } from 'node:util';
 import { checkRevision, planRevision, watchNotice, inspectSelection, continuedReceipt } from './watch.mjs';
@@ -181,6 +182,7 @@ export async function editionWork(input,context,execute){
   }
   if(!Object.hasOwn(w,'from'))throw Error(usage);
   const source=await reopenWork(w.from);
+  if(Object.hasOwn(w,'metacontext'))return metacontext(source,w);
   if(Object.hasOwn(w,'ask'))return explainWork(source,w,representations);
   if(only(w,['from']))return {...receipt(source),...inspectSelection(source)};
   if(only(w,['from','read','offset'])&&['recipe','full'].includes(w.read))
