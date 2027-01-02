@@ -1,0 +1,515 @@
+{
+  "dock": [
+    {
+      "form": "dependencies",
+      "exact": true,
+      "changed": {
+        "rate": 5
+      },
+      "effects": {
+        "shipped": {
+          "earliest": 3,
+          "first": {
+            "step": 3,
+            "before": 3,
+            "after": 5
+          },
+          "before": 114,
+          "after": 190
+        },
+        "charges": {
+          "earliest": 3,
+          "first": {
+            "step": 3,
+            "before": 6,
+            "after": 10
+          },
+          "before": 228,
+          "after": 380
+        },
+        "insured": {
+          "earliest": 4,
+          "first": {
+            "step": 4,
+            "before": 12,
+            "after": 20
+          },
+          "before": 444,
+          "after": 740
+        },
+        "overhead": {
+          "earliest": null,
+          "first": null,
+          "before": 320,
+          "after": 320
+        }
+      }
+    },
+    {
+      "form": "update",
+      "exact": true,
+      "replace": {
+        "/changed/rate": 7,
+        "/effects/shipped/first/after": 7,
+        "/effects/shipped/after": 266,
+        "/effects/charges/first/after": 14,
+        "/effects/charges/after": 532,
+        "/effects/insured/first/after": 28,
+        "/effects/insured/after": 1036,
+        "/rules/initial/rate": 7
+      },
+      "remove": [],
+      "changed": {
+        "rate": 7
+      },
+      "effects": {
+        "shipped": {
+          "earliest": 3,
+          "first": {
+            "step": 3,
+            "before": 3,
+            "after": 7
+          },
+          "before": 114,
+          "after": 266
+        },
+        "charges": {
+          "earliest": 3,
+          "first": {
+            "step": 3,
+            "before": 6,
+            "after": 14
+          },
+          "before": 228,
+          "after": 532
+        },
+        "insured": {
+          "earliest": 4,
+          "first": {
+            "step": 4,
+            "before": 12,
+            "after": 28
+          },
+          "before": 444,
+          "after": 1036
+        },
+        "overhead": {
+          "earliest": null,
+          "first": null,
+          "before": 320,
+          "after": 320
+        }
+      }
+    },
+    {
+      "form": "update",
+      "exact": true,
+      "replace": {
+        "/changed/rate": 2,
+        "/effects/shipped/first/after": 2,
+        "/effects/shipped/after": 76,
+        "/effects/charges/first/after": 4,
+        "/effects/charges/after": 152,
+        "/effects/insured/first/after": 8,
+        "/effects/insured/after": 296,
+        "/rules/initial/rate": 2
+      },
+      "remove": [],
+      "changed": {
+        "rate": 2
+      },
+      "effects": {
+        "shipped": {
+          "earliest": 3,
+          "first": {
+            "step": 3,
+            "before": 3,
+            "after": 2
+          },
+          "before": 114,
+          "after": 76
+        },
+        "charges": {
+          "earliest": 3,
+          "first": {
+            "step": 3,
+            "before": 6,
+            "after": 4
+          },
+          "before": 228,
+          "after": 152
+        },
+        "insured": {
+          "earliest": 4,
+          "first": {
+            "step": 4,
+            "before": 12,
+            "after": 8
+          },
+          "before": 444,
+          "after": 296
+        },
+        "overhead": {
+          "earliest": null,
+          "first": null,
+          "before": 320,
+          "after": 320
+        }
+      }
+    }
+  ],
+  "orchard": [
+    {
+      "form": "dependencies",
+      "exact": true,
+      "changed": {
+        "supply": 7
+      },
+      "effects": {
+        "watered": {
+          "earliest": 2,
+          "first": null,
+          "before": true,
+          "after": true
+        },
+        "fruit": {
+          "earliest": 3,
+          "first": null,
+          "before": 66,
+          "after": 66
+        },
+        "storage": {
+          "earliest": 4,
+          "first": null,
+          "before": 126,
+          "after": 126
+        },
+        "fees": {
+          "earliest": 5,
+          "first": null,
+          "before": 258,
+          "after": 258
+        },
+        "boxes": {
+          "earliest": 4,
+          "first": null,
+          "before": 21,
+          "after": 21
+        },
+        "rent": {
+          "earliest": null,
+          "first": null,
+          "before": 144,
+          "after": 144
+        }
+      }
+    },
+    {
+      "form": "update",
+      "exact": true,
+      "replace": {
+        "/changed/supply": 3,
+        "/effects/watered/first": {
+          "step": 2,
+          "before": true,
+          "after": false
+        },
+        "/effects/watered/after": false,
+        "/effects/fruit/first": {
+          "step": 3,
+          "before": 3,
+          "after": 0
+        },
+        "/effects/fruit/after": 0,
+        "/effects/storage/first": {
+          "step": 4,
+          "before": 6,
+          "after": 0
+        },
+        "/effects/storage/after": 0,
+        "/effects/fees/first": {
+          "step": 5,
+          "before": 30,
+          "after": 24
+        },
+        "/effects/fees/after": 138,
+        "/effects/boxes/first": {
+          "step": 4,
+          "before": 1,
+          "after": 0
+        },
+        "/effects/boxes/after": 0,
+        "/rules/initial/supply": 3
+      },
+      "remove": [],
+      "changed": {
+        "supply": 3
+      },
+      "effects": {
+        "watered": {
+          "earliest": 2,
+          "first": {
+            "step": 2,
+            "before": true,
+            "after": false
+          },
+          "before": true,
+          "after": false
+        },
+        "fruit": {
+          "earliest": 3,
+          "first": {
+            "step": 3,
+            "before": 3,
+            "after": 0
+          },
+          "before": 66,
+          "after": 0
+        },
+        "storage": {
+          "earliest": 4,
+          "first": {
+            "step": 4,
+            "before": 6,
+            "after": 0
+          },
+          "before": 126,
+          "after": 0
+        },
+        "fees": {
+          "earliest": 5,
+          "first": {
+            "step": 5,
+            "before": 30,
+            "after": 24
+          },
+          "before": 258,
+          "after": 138
+        },
+        "boxes": {
+          "earliest": 4,
+          "first": {
+            "step": 4,
+            "before": 1,
+            "after": 0
+          },
+          "before": 21,
+          "after": 0
+        },
+        "rent": {
+          "earliest": null,
+          "first": null,
+          "before": 144,
+          "after": 144
+        }
+      }
+    },
+    {
+      "form": "update",
+      "exact": true,
+      "replace": {
+        "/changed/supply": 8,
+        "/effects/watered/first": null,
+        "/effects/watered/after": true,
+        "/effects/fruit/first": null,
+        "/effects/fruit/after": 66,
+        "/effects/storage/first": null,
+        "/effects/storage/after": 126,
+        "/effects/fees/first": null,
+        "/effects/fees/after": 258,
+        "/effects/boxes/first": null,
+        "/effects/boxes/after": 21,
+        "/rules/initial/supply": 8
+      },
+      "remove": [],
+      "changed": {
+        "supply": 8
+      },
+      "effects": {
+        "watered": {
+          "earliest": 2,
+          "first": null,
+          "before": true,
+          "after": true
+        },
+        "fruit": {
+          "earliest": 3,
+          "first": null,
+          "before": 66,
+          "after": 66
+        },
+        "storage": {
+          "earliest": 4,
+          "first": null,
+          "before": 126,
+          "after": 126
+        },
+        "fees": {
+          "earliest": 5,
+          "first": null,
+          "before": 258,
+          "after": 258
+        },
+        "boxes": {
+          "earliest": 4,
+          "first": null,
+          "before": 21,
+          "after": 21
+        },
+        "rent": {
+          "earliest": null,
+          "first": null,
+          "before": 144,
+          "after": 144
+        }
+      }
+    }
+  ],
+  "coast": [
+    {
+      "form": "dependencies",
+      "exact": true,
+      "evidence": {
+        "layer": "light",
+        "by": [
+          380,
+          0
+        ],
+        "before": [
+          301,
+          221
+        ],
+        "after": [
+          681,
+          221
+        ],
+        "visible": 320,
+        "otherRecipeFieldsUnchanged": true,
+        "changedPixels": 3900,
+        "outsideCrops": 0
+      }
+    },
+    {
+      "form": "update",
+      "exact": true,
+      "replace": {
+        "/evidence/by": [
+          120,
+          0
+        ],
+        "/evidence/after": [
+          421,
+          221
+        ]
+      },
+      "remove": [],
+      "evidence": {
+        "layer": "light",
+        "by": [
+          120,
+          0
+        ],
+        "before": [
+          301,
+          221
+        ],
+        "after": [
+          421,
+          221
+        ],
+        "visible": 320,
+        "otherRecipeFieldsUnchanged": true,
+        "changedPixels": 3900,
+        "outsideCrops": 0
+      }
+    },
+    {
+      "form": "update",
+      "exact": true,
+      "replace": {
+        "/evidence/by": [
+          300,
+          0
+        ],
+        "/evidence/after": [
+          601,
+          221
+        ]
+      },
+      "remove": [],
+      "evidence": {
+        "layer": "light",
+        "by": [
+          300,
+          0
+        ],
+        "before": [
+          301,
+          221
+        ],
+        "after": [
+          601,
+          221
+        ],
+        "visible": 320,
+        "otherRecipeFieldsUnchanged": true,
+        "changedPixels": 3900,
+        "outsideCrops": 0
+      }
+    }
+  ],
+  "rain": [
+    {
+      "form": "dependencies",
+      "exact": true,
+      "evidence": {
+        "worldAndOpeningUnchanged": true,
+        "firstLoss": {
+          "tick": 429,
+          "before": 60,
+          "after": 58,
+          "opponent": "One-Eye of the Ford"
+        },
+        "losses": 1
+      }
+    },
+    {
+      "form": "update",
+      "exact": true,
+      "replace": {
+        "/evidence/firstLoss": null,
+        "/evidence/losses": 0
+      },
+      "remove": [],
+      "evidence": {
+        "worldAndOpeningUnchanged": true,
+        "firstLoss": null,
+        "losses": 0
+      }
+    },
+    {
+      "form": "update",
+      "exact": true,
+      "replace": {
+        "/evidence/firstLoss": {
+          "tick": 429,
+          "before": 60,
+          "after": 58,
+          "opponent": "One-Eye of the Ford"
+        },
+        "/evidence/losses": 2
+      },
+      "remove": [],
+      "evidence": {
+        "worldAndOpeningUnchanged": true,
+        "firstLoss": {
+          "tick": 429,
+          "before": 60,
+          "after": 58,
+          "opponent": "One-Eye of the Ford"
+        },
+        "losses": 2
+      }
+    }
+  ]
+}

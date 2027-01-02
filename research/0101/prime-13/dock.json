@@ -1,0 +1,102 @@
+{
+  "start": {
+    "model": {
+      "initial": {
+        "rate": 3,
+        "intake": 0,
+        "belt": 0,
+        "shipped": 0,
+        "overhead": 0,
+        "fee": 8,
+        "clock": 0,
+        "loaded": 0,
+        "remaining": 500,
+        "charges": 0,
+        "insured": 0,
+        "minutes": 0,
+        "open": true,
+        "stock": 500
+      },
+      "next": {
+        "intake": [
+          "if",
+          "open",
+          "rate",
+          0
+        ],
+        "belt": "intake",
+        "shipped": [
+          "+",
+          "shipped",
+          "belt"
+        ],
+        "overhead": [
+          "+",
+          "overhead",
+          "fee"
+        ],
+        "clock": [
+          "+",
+          "clock",
+          1
+        ],
+        "loaded": [
+          "+",
+          "loaded",
+          "intake"
+        ],
+        "remaining": [
+          "-",
+          "remaining",
+          "intake"
+        ],
+        "charges": [
+          "*",
+          "loaded",
+          2
+        ],
+        "insured": [
+          "*",
+          "shipped",
+          4
+        ],
+        "minutes": [
+          "*",
+          "clock",
+          5
+        ]
+      },
+      "steps": 40,
+      "every": 10
+    }
+  },
+  "observe": [
+    "intake",
+    "belt",
+    "shipped",
+    "overhead",
+    "clock",
+    "loaded",
+    "remaining",
+    "charges",
+    "insured",
+    "minutes"
+  ],
+  "edits": [
+    {
+      "rate": 5
+    },
+    {
+      "rate": 7
+    },
+    {
+      "rate": 2
+    }
+  ],
+  "outputs": [
+    "shipped",
+    "charges",
+    "insured",
+    "overhead"
+  ]
+}

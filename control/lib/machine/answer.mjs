@@ -2,11 +2,12 @@
 // two-space JSON text sent by the studio, without assuming a host tokenizer.
 import { only } from './difference.mjs';
 
-const size=value=>Buffer.byteLength(JSON.stringify(value,null,2));
-export const askHelp='Read work:{from,ask:{need:"difference",bytes:1600}} for saved evidence. Need can be final, difference, why or full. Use 512–11000 reply bytes. For ask pages set ask.offset to nextOffset until null. Join json strings, then parse once.';
+export const size=value=>Buffer.byteLength(JSON.stringify(value,null,2));
+export const askHelp='Read work:{from,ask:{need:"difference",bytes:1600}} for saved evidence. Need can be final, difference, why or full. Use 512–11000 reply bytes. For ask pages set ask.offset to nextOffset until null. Join json strings, then parse once.'+
+  ' For related rounds add carry:true to the first ask. While you retain the complete answer, use since:TICKET on the next ask instead. Updates replace or remove listed JSON pointers only. Keep the latest ticket. Omit since to recover. Full reads stay independent.';
 
 export function question(work,observed){
-  if(!only(work,['from','ask'])||!only(work.ask,['need','bytes','outputs','offset']))
+  if(!only(work,['from','ask'])||!only(work.ask,['need','bytes','outputs','offset','carry','since']))
     throw Error('Ask is a read on one reference. '+askHelp);
   const {need,bytes=4096,outputs=observed,offset=0}=work.ask;
   if(!['final','difference','why','full'].includes(need)||
@@ -15,13 +16,21 @@ export function question(work,observed){
   if(Object.hasOwn(work.ask,'outputs')&&(!observed||need==='full'||!Array.isArray(outputs)||
       !outputs.length||outputs.length>observed.length||new Set(outputs).size!==outputs.length||
       outputs.some(k=>!observed.includes(k))))throw Error('Select distinct watched model outputs. Omit outputs for full or for editions.');
-  return {need,bytes,outputs,offset};
+  const wants=Object.hasOwn(work.ask,'carry'),uses=Object.hasOwn(work.ask,'since');
+  const {carry,since}=work.ask;
+  if((wants&&carry!==true)||(uses&&typeof since!=='string')||(uses&&wants)||
+      (need==='full'&&(wants||uses)))throw Error('Use carry:true or since:TICKET on a final, difference or why question. Read full independently.');
+  return {need,bytes,outputs,offset,carry,since};
+}
+
+export function cheapest(options){
+  if(!options.length)throw Error('No comparison on this source. Use a revision reference.');
+  const choices=options.map(value=>({value,price:size(value)}));
+  return choices.reduce((a,b)=>b.price<a.price?b:a);
 }
 
 export function answer({bytes,offset=0},options){
-  if(!options.length)throw Error('No comparison on this source. Use a revision reference.');
-  const choices=options.map(value=>({value,price:size(value)}));
-  const best=choices.reduce((a,b)=>b.price<a.price?b:a);
+  const best=cheapest(options);
   if(best.price<=bytes){
     if(offset)throw Error('Complete reply has no continuation.');
     return best.value;

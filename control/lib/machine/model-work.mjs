@@ -1,4 +1,5 @@
-import { question, answer, askHelp } from './answer.mjs';
+import { askHelp } from './answer.mjs';
+import { explainWork } from './answer-context.mjs';
 import { currentSpaceId } from '../roles/scope.js';
 import { conceptInfluence, conceptRules, simulateConcept, compareConcepts } from '../world/concept.js';
 import { reopenWork, retainWork, workPage } from './work-store.mjs';
@@ -35,18 +36,17 @@ function summary({from,result,evidence}){
     next:'Via maps output to prior-step input on one possible shortest path. Use run_experiment_sweep with work:{from,set:{NAME:VALUE}} for one listed constant. Use work:{from,preview:{set:{NAME:VALUE}}} for possible effects. Use work:{from,read:"changes"}, "recipe" or "full" for detail. For recipe or full reads follow next until null. Work {from} reopens the comparison. '+askHelp+' Limit ask.outputs to the names in question. Use why directly for rules plus measurements. For recovery instructions give the call. Fetch full without outputs when the trace or verification is requested.'};
 }
 
-async function explanation(source,w){
-  const {result:{observe,measured,recipe},evidence}=source;
-  const q=question(w,observe);
+async function representations(source,q){
+  const {result:{measured,recipe},evidence}=source;
   const {steps,every,trace}=measured;
   const {need,outputs}=q;
   const full={ok:true,form:'full',result:measured};
-  if(need==='full')return answer(q,[full]);
+  if(need==='full')return [full];
   if(need==='final'){
     const final={ok:true,form:'final',step:steps,values:pick(outputs,trace.at(-1).state)};
-    return answer(q,[final,full]);
+    return [final,full];
   }
-  if(!evidence)return answer(q,[]);
+  if(!evidence)return [];
   const {parent,changed,checkedSteps,effects}=evidence;
   const {result:base}=await reopenWork(parent,owner);
   const previous=pick(Object.keys(changed),base.recipe.model.initial);
@@ -54,7 +54,7 @@ async function explanation(source,w){
   const selected=pick(outputs,effects);
   if(need==='why'){
     const rules=conceptRules(recipe.model,outputs);
-    return answer(q,[{...facts,form:'dependencies',effects:selected,rules}]);
+    return [{...facts,form:'dependencies',effects:selected,rules}];
   }
   const options=[{...facts,form:'difference',effects:selected}];
   // Complete paired traces can be cheaper on very short dense models.
@@ -63,7 +63,7 @@ async function explanation(source,w){
       outputs.length===Object.keys(recipe.model.initial).length){
     options.push({ok:true,form:'traces',parent,changed,before:base.measured,after:measured});
   }
-  return answer(q,options);
+  return options;
 }
 
 export async function modelWork(input,context={}){
@@ -80,7 +80,7 @@ export async function modelWork(input,context={}){
     return summary(await retainWork({owner,recipe,observe,measured}));
   }
   const source=await reopenWork(w.from,owner);
-  if(Object.hasOwn(w,'ask'))return explanation(source,w);
+  if(Object.hasOwn(w,'ask'))return explainWork(source,w,representations);
   if(only(w,['from']))return summary(source);
   if(only(w,['from','read','offset'])&&['recipe','full'].includes(w.read))
     return workPage(source,w.read,w.offset);

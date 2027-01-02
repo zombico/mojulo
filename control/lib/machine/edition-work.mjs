@@ -1,6 +1,7 @@
 // A shared local receipt with two narrow, owner-validated change operations.
 import { isDeepStrictEqual as equal } from 'node:util';
-import { question, answer, askHelp } from './answer.mjs';
+import { askHelp } from './answer.mjs';
+import { explainWork } from './answer-context.mjs';
 import { currentSpaceId } from '../roles/scope.js';
 import { existingEdition, retainWork, reopenWork, workPage } from './work-store.mjs';
 
@@ -131,24 +132,23 @@ async function continueJourney(source,work,execute,plan){
   return retainWork(result,()=>evidence);
 }
 
-function explanation({result,evidence},w){
-  const q=question(w);
+function representations({result,evidence},q){
   const full={ok:true,form:'full',result};
-  if(q.need==='full')return answer(q,[full]);
+  if(q.need==='full')return [full];
   if(q.need==='final'){
     const state=result.recipe.journey?
       {season:result.recipe.journey.season,state:result.state,identity:result.identity}:
       {size:[result.report.w,result.report.h],layers:result.report.parts.map(p=>p.id)};
-    return answer(q,[{ok:true,form:'final',path:result.path,...state},full]);
+    return [{ok:true,form:'final',path:result.path,...state},full];
   }
-  if(!evidence)return answer(q,[]);
+  if(!evidence)return [];
   const change={ok:true,form:'difference',evidence};
-  if(q.need==='difference')return answer(q,[change]);
+  if(q.need==='difference')return [change];
   const writes=evidence.layer?'rehearse.painting.layers[].offset':evidence.seasons?'journey.season':'journey.checkpoint.inputs';
   const check=evidence.layer?'Compare the rendered pixels inside and outside both layer crops.':
     evidence.seasons?'Check the world, opening state and controller recording.':
     'Replay each input from the inherited checkpoint. Check every loss and match the exported state and recording.';
-  return answer(q,[{...change,form:'dependencies',writes,check}]);
+  return [{...change,form:'dependencies',writes,check}];
 }
 
 export async function editionWork(input,context,execute){
@@ -183,7 +183,7 @@ export async function editionWork(input,context,execute){
   }
   if(!Object.hasOwn(w,'from'))throw Error(usage);
   const source=await reopenWork(w.from);
-  if(Object.hasOwn(w,'ask'))return explanation(source,w);
+  if(Object.hasOwn(w,'ask'))return explainWork(source,w,representations);
   if(only(w,['from']))return receipt(source);
   if(only(w,['from','read','offset'])&&['recipe','full'].includes(w.read))
     return workPage(source,w.read,w.offset);
