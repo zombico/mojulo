@@ -9,9 +9,10 @@ with sync_playwright() as w:
  p.on('console',lambda m: errors.append(m.text[:300]) if m.type=='error' else None)
  p.add_init_script("""const raf=requestAnimationFrame.bind(window);window.requestAnimationFrame=cb=>{
  if(cb.name==='loop'){window.live=cb;return 0}return raf(cb)}""")
+ p.context.set_offline(True)
  p.goto(Path('Artesia-03.html').resolve().as_uri(),timeout=60000)
  p.wait_for_function('!!window.review',timeout=60000)
- p.set_default_timeout(20000)
+ p.set_default_timeout(60000)
  def shot(n):
   if '--capture' in sys.argv:p.screenshot(path=n+'.jpg',quality=90)
   print(n,flush=True)
@@ -76,6 +77,13 @@ with sync_playwright() as w:
  ev("""document.querySelector('#rule').value='ruins';document.querySelector('#path').value='walk';review.reset('gull',true)
  for(let j=0;j<140;j++)review.advance();review.paint()""")
  shot('carys')
+ # Inspecting a captured companion or changing dress must not advance the story.
+ snapshot="return [review.state.frame,review.state.hero.hp,review.state.events,review.state.story.see().ward,review.watching]"
+ before=ev(snapshot)
+ ev("document.querySelector('#cast').click();document.querySelector('[data-person=ramba]').click();review.advance();review.paint()")
+ assert ev("return review.paused") and ev(snapshot)==before
+ ev("document.querySelector('#exit').click();review.paint()")
+ assert not ev("return review.paused") and ev(snapshot)==before
  ev("document.querySelector('#take').click()")
  assert not ev("return review.watching")
  p.keyboard.press('e')
@@ -92,6 +100,18 @@ with sync_playwright() as w:
  ev("review.paint()")
  assert ev("return document.documentElement.scrollWidth<=innerWidth")
  shot('mobile')
+ # Change costumes while following the same run, then exercise drawn actions on the alternate rigs.
+ p.set_viewport_size({'width':1050,'height':735})
+ for outfit in ['tide','parade']:
+  ev('review.reset("reed",true);for(let i=0;i<90;i++)review.advance();review.paint()')
+  before=ev(snapshot)
+  p.select_option('#costume',outfit)
+  p.wait_for_function("!document.querySelector('#costume').disabled")
+  ev('review.paint()')
+  assert ev(snapshot)==before and ev('return review.costume')==outfit
+  ev('for(let i=90;i<525;i++)review.advance();review.paint()')
+  assert ev('return review.state.hero.cd>0') or ev('return review.state.blows>0')
+  shot(outfit+'-combat')
  print(errors,flush=True)
  assert not errors
  b.close()

@@ -17,7 +17,18 @@ The [published Lagoona demo](https://github.com/zombico/fable-of-artesia-mojulo-
 3. **Story.** The AR02 controller still owns combat, inventory and the rescue. A hand carries the light while the captain lives. After the rescue trigger Ramba speaks in person, then travels as light. The journal reads the same events. The guard returns when he finishes speaking. The painted plate stays in the book.
 4. **Camera.** The opening, dialogue, chase, fight, overhead view and cast inspection all draw the same live rigs. Inspection pauses the expedition. Walk or choose Watch route to start. Use Play from here to take over. WASD moves, J cuts, Space rolls, K guards, E interacts and P pauses. See [the route study](../artesia-02/README.md) for the sentry test.
 
-## Rebuild
+## Rebuild from the portable archive
+
+In the AR03 directory of Artesia-03-Study.zip, run these commands with Node 24.
+
+```sh
+node test.mjs
+node build.mjs
+```
+
+Open Artesia-03.html in a WebGL 2 browser. The compact cast, motion, story, painting and Three.js files are included. These two commands run offline without either earlier archive. The original route notes sit beside their JSON layouts. The browser checks require Python Playwright and CHROMIUM set to a Chromium executable.
+
+## Regenerate the fitted characters from source
 
 Use Node 24, Python 3.10 or newer, Git and the checkout's installed control dependencies. Put the original Artesia-02-Study.zip and Game-Studio-C17.zip beside your working directory or supply absolute paths. From the root of this branch run
 
@@ -29,6 +40,8 @@ The script works in a temporary directory, fetches only the required demo figure
 
 ## Evidence and limits
 
-The first offline build was visually checked in Chromium on the shore, running, in conversation with Carys, fighting, freeing Ramba and inspecting each cast member. The workspace disconnected before export. This branch reconstructs the source from the prior study and the inspected implementation. The assembled files and rebuild command still need an end-to-end rerun. The nine demo records were independently checked for matching attribute lengths and pose sizes. Sampling 350 poses across those rigs with Three.js produced finite bone transforms. This check covered idle and action clips, including borrowed actions, without the C17 stride. A separate controller replay with a stand-in for the rescue events reproduced the twelve AR02 event logs and final HP values. That test cannot certify the full story integration or frame rate.
+Two builds were compared byte for byte. One used the packed cast and the other regenerated the figures from the pinned demo, the two earlier archives and the project source. All twelve route records matched AR02 with the original quest code. The Node suite checked sixteen sentry interventions. Chromium ran the standalone page offline and confirmed each route’s final HP and event log, keyboard takeover, guard, journal states and the narrow layout. The tests also opened the cast during dialogue, checked that the story stayed still, and changed apparel during travel before drawing the sword in combat.
 
-This is a research adaptation of the coast expedition using the project's own cast. It leaves the published demo, the main game, Prime and the shared engine unchanged.
+The nine exported records passed geometry and clip length checks. Sampling 350 idle and action poses across those rigs produced finite bone transforms. Visual inspection covered the shore, run, quay, sword fight, rescue, guard and all five cast views. These are functional checks with selected frames. They do not establish frame rate or continuous foot contact on other terrain.
+
+This is a research adaptation of the coast expedition using the project’s own cast. It leaves the published demo, the main game, Prime and the shared engine unchanged.
