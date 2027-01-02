@@ -1,0 +1,783 @@
+{
+  "29": {
+    "arm": "current",
+    "port": "CLI",
+    "unscoredControl": {
+      "seat": "29",
+      "operation": 5,
+      "factor": 0.375,
+      "original": {
+        "estimate": 393096240,
+        "limit": 64000000,
+        "firstOver": {
+          "layer": "Harbor",
+          "mark": 31
+        },
+        "marks": 425,
+        "layers": 9,
+        "size": [
+          1280,
+          720
+        ]
+      },
+      "scaled": {
+        "estimate": 55611090,
+        "limit": 64000000,
+        "firstOver": null,
+        "marks": 425,
+        "layers": 9,
+        "size": [
+          480,
+          270
+        ]
+      },
+      "accent": "LandingFlare",
+      "on": "painting_3437c24bdc1c36d81e53a0e4",
+      "off": "painting_175fa8cc36845ed0d06a5fe0",
+      "pair": {
+        "accent": "LandingFlare",
+        "bounds": [
+          203,
+          143,
+          367,
+          191
+        ],
+        "feet": [
+          267.208,
+          181.601
+        ],
+        "flatChangedPixels": 1565,
+        "flatBounds": [
+          203,
+          143,
+          367,
+          191
+        ],
+        "withinTwoPixels": true,
+        "changedPixels": 1565,
+        "marked": "painting_3437c24bdc1c36d81e53a0e4",
+        "hidden": "painting_175fa8cc36845ed0d06a5fe0",
+        "parts": "26269a620cba0a304d41adeb69c9c0091b1d1bc7037dec548e91720ca3adfb9c",
+        "ground": "fd9f7feee0fe94ac13723be53d14f54005d2b28810b7c66a6958e7d77614e765"
+      },
+      "sha256": [
+        "0ac89459130ebd7b4b433742591911cb0995f3578ac3acc673d4ede781739f94",
+        "424de2e890bd1475f0a0d4baf9e5980e2364ad2c7e58e48c803f83f05fce5d70"
+      ]
+    },
+    "operations": [
+      {
+        "n": 1,
+        "initial": 0,
+        "exit": 0,
+        "seconds": 10.7,
+        "characters": 7699,
+        "request": 0,
+        "operation": "call design_game"
+      },
+      {
+        "n": 2,
+        "initial": 0,
+        "exit": 0,
+        "seconds": 12.36,
+        "characters": 4257,
+        "request": 1,
+        "operation": "call design_game / painting",
+        "cost": {
+          "estimate": 0,
+          "limit": 64000000,
+          "firstOver": null,
+          "marks": 0,
+          "layers": 0,
+          "size": [
+            640,
+            360
+          ]
+        },
+        "observation": "inherited",
+        "landing": {
+          "pilot": "hero",
+          "floor": 2,
+          "sample": 37,
+          "tick": 149,
+          "position": [
+            0,
+            7.1445,
+            0
+          ],
+          "material": {
+            "floor": 2,
+            "status": "observed",
+            "seed": 24,
+            "history": [
+              "rain"
+            ],
+            "contact": false,
+            "marks": 0,
+            "added": 0
+          }
+        },
+        "image": "painting_079ba00df680aef6ce959294"
+      },
+      {
+        "n": 3,
+        "initial": 0,
+        "exit": 0,
+        "seconds": 9.9,
+        "characters": 2890,
+        "request": 2,
+        "operation": "help design_game"
+      },
+      {
+        "n": 4,
+        "initial": 0,
+        "exit": 0,
+        "seconds": 8.94,
+        "characters": 9793,
+        "request": 3,
+        "operation": "call get_sketch_vocab"
+      },
+      {
+        "n": 5,
+        "initial": 1,
+        "exit": 1,
+        "seconds": 13.77,
+        "characters": 62,
+        "request": 4,
+        "operation": "call design_game / painting",
+        "cost": {
+          "estimate": 393096240,
+          "limit": 64000000,
+          "firstOver": {
+            "layer": "Harbor",
+            "mark": 31
+          },
+          "marks": 425,
+          "layers": 9,
+          "size": [
+            1280,
+            720
+          ]
+        },
+        "error": "Painting exceeds the mark budget. Split it into smaller parts."
+      },
+      {
+        "n": 6,
+        "initial": 1,
+        "exit": 1,
+        "seconds": 11.52,
+        "characters": 62,
+        "request": 5,
+        "operation": "call design_game / painting",
+        "cost": {
+          "estimate": 212875920,
+          "limit": 64000000,
+          "firstOver": {
+            "layer": "Crossing",
+            "mark": 70
+          },
+          "marks": 230,
+          "layers": 2,
+          "size": [
+            1280,
+            720
+          ]
+        },
+        "error": "Painting exceeds the mark budget. Split it into smaller parts."
+      }
+    ],
+    "unchanged": 4,
+    "paintings": {
+      "painting_079ba00df680aef6ce959294": {
+        "sha256": "93556a14156aff4d853ed198d2f9e8cbb458c96b19838f55c1aa59fc95f354cf",
+        "timeVerified": true,
+        "feet": [
+          356.277,
+          242.134
+        ],
+        "parts": 0
+      }
+    },
+    "pairs": [],
+    "replyCharacters": 24763,
+    "handoffCharacters": 10897
+  },
+  "34": {
+    "arm": "base",
+    "port": "CLI",
+    "unscoredControl": {
+      "seat": "34",
+      "operation": 4,
+      "factor": 0.25,
+      "original": {
+        "estimate": 646819280,
+        "limit": 64000000,
+        "firstOver": {
+          "layer": "BreakInTheClouds",
+          "mark": 70
+        },
+        "marks": 706,
+        "layers": 9,
+        "size": [
+          1200,
+          760
+        ]
+      },
+      "scaled": {
+        "estimate": 40978440,
+        "limit": 64000000,
+        "firstOver": null,
+        "marks": 706,
+        "layers": 9,
+        "size": [
+          300,
+          190
+        ]
+      },
+      "accent": "FirstContact",
+      "repeatVerticesRemoved": 2,
+      "on": "painting_bbf611125b36f12e41fdfbf6",
+      "off": "painting_698ae87b795f89f1586176dc",
+      "pair": {
+        "accent": "FirstContact",
+        "bounds": [
+          0,
+          0,
+          300,
+          190
+        ],
+        "feet": [
+          181.892,
+          131.811
+        ],
+        "flatChangedPixels": 518,
+        "flatBounds": [
+          146,
+          106,
+          225,
+          141
+        ],
+        "withinTwoPixels": true,
+        "changedPixels": 52508,
+        "marked": "painting_bbf611125b36f12e41fdfbf6",
+        "hidden": "painting_698ae87b795f89f1586176dc",
+        "parts": "33d54223ef187130a8beaac5955567696eb66396df767b327162ad0d410f3918",
+        "ground": "84244a2c0a86109326b0d89968eb4b98927f34699ddf270833b006fc50936b2a"
+      },
+      "sha256": [
+        "861f7929112d2eb8faa07ba298b41a77ba7778e11cc5720331d52f906a0cb9ca",
+        "e8e050d058064ce47d4cf27ef765e885931138b67bdffb3eb4eb63729b669828"
+      ]
+    },
+    "operations": [
+      {
+        "n": 1,
+        "initial": 0,
+        "exit": 0,
+        "seconds": 14.47,
+        "characters": 9324,
+        "request": 0,
+        "operation": "call get_sketch_vocab"
+      },
+      {
+        "n": 2,
+        "initial": 0,
+        "exit": 0,
+        "seconds": 8.81,
+        "characters": 7520,
+        "request": 1,
+        "operation": "call design_game"
+      },
+      {
+        "n": 3,
+        "initial": 0,
+        "exit": 0,
+        "seconds": 25.27,
+        "characters": 3853,
+        "request": 2,
+        "operation": "call design_game / painting",
+        "cost": {
+          "estimate": 0,
+          "limit": 64000000,
+          "firstOver": null,
+          "marks": 0,
+          "layers": 0,
+          "size": [
+            1200,
+            760
+          ]
+        },
+        "observation": null,
+        "image": "painting_e9446816f006bfb87e77fe9d"
+      },
+      {
+        "n": 4,
+        "initial": 1,
+        "exit": 1,
+        "seconds": 24.15,
+        "characters": 62,
+        "request": 3,
+        "operation": "call design_game / painting",
+        "cost": {
+          "estimate": 646819280,
+          "limit": 64000000,
+          "firstOver": {
+            "layer": "BreakInTheClouds",
+            "mark": 70
+          },
+          "marks": 706,
+          "layers": 9,
+          "size": [
+            1200,
+            760
+          ]
+        },
+        "error": "Painting exceeds the mark budget. Split it into smaller parts."
+      },
+      {
+        "n": 5,
+        "initial": 1,
+        "exit": 1,
+        "seconds": 33.95,
+        "characters": 45,
+        "request": 4,
+        "operation": "call design_game / painting",
+        "cost": {
+          "estimate": 230284560,
+          "limit": 64000000,
+          "firstOver": {
+            "layer": "RainGlass",
+            "mark": 4
+          },
+          "marks": 251,
+          "layers": 9,
+          "size": [
+            1200,
+            760
+          ]
+        },
+        "error": "Remove consecutive duplicate points in Basalt"
+      },
+      {
+        "n": 6,
+        "initial": 1,
+        "exit": 1,
+        "seconds": 33.65,
+        "characters": 62,
+        "request": 5,
+        "operation": "call design_game / painting",
+        "cost": {
+          "estimate": 230283040,
+          "limit": 64000000,
+          "firstOver": {
+            "layer": "SignalRun",
+            "mark": 70
+          },
+          "marks": 251,
+          "layers": 2,
+          "size": [
+            1200,
+            760
+          ]
+        },
+        "error": "Painting exceeds the mark budget. Split it into smaller parts."
+      }
+    ],
+    "unchanged": 4,
+    "paintings": {
+      "painting_e9446816f006bfb87e77fe9d": {
+        "sha256": "c0b34e801f21cd3382f8b530c277adc8b719b344a7bbd1ae463423e7ec7a231e",
+        "timeVerified": true,
+        "feet": [
+          727.567,
+          527.242
+        ],
+        "parts": 0
+      }
+    },
+    "pairs": [],
+    "replyCharacters": 20866,
+    "handoffCharacters": 9620
+  },
+  "73": {
+    "arm": "base",
+    "port": "MCP",
+    "unscoredControl": {
+      "seat": "73",
+      "operation": 4,
+      "factor": 0.25,
+      "original": {
+        "estimate": 664529040,
+        "limit": 64000000,
+        "firstOver": {
+          "layer": "Daybreak",
+          "mark": 74
+        },
+        "marks": 766,
+        "layers": 9,
+        "size": [
+          1200,
+          720
+        ]
+      },
+      "scaled": {
+        "estimate": 41973480,
+        "limit": 64000000,
+        "firstOver": null,
+        "marks": 766,
+        "layers": 9,
+        "size": [
+          300,
+          180
+        ]
+      },
+      "accent": "Contact",
+      "repeatVerticesRemoved": 371,
+      "on": "painting_bdbba5afe0c604d16824b268",
+      "off": "painting_31085f6018a213fd016e8262",
+      "pair": {
+        "accent": "Contact",
+        "bounds": [
+          147,
+          102,
+          246,
+          132
+        ],
+        "feet": [
+          190.593,
+          123.467
+        ],
+        "flatChangedPixels": 966,
+        "flatBounds": [
+          147,
+          102,
+          246,
+          132
+        ],
+        "withinTwoPixels": true,
+        "changedPixels": 966,
+        "marked": "painting_bdbba5afe0c604d16824b268",
+        "hidden": "painting_31085f6018a213fd016e8262",
+        "parts": "b3b9b598c8647dd40af9c5e8b44b89026fb0d97d2823a13eef6e7ff8cea7ffbd",
+        "ground": "456aff63a322da48da44b693971a9ac325e50100ea74582c2274ca8fb975fba0"
+      },
+      "sha256": [
+        "24022660dae7779ecf0fe52c56239c5ee9d02f6ccf8e74df9534e51065fb0d71",
+        "d460b99bfaef34f631f27f1be67212d00ba716ff04fac39bd67c4e31c283ca0e"
+      ]
+    },
+    "operations": [
+      {
+        "n": 1,
+        "initial": 0,
+        "exit": 0,
+        "seconds": 12.78,
+        "characters": 9324,
+        "request": 0,
+        "operation": "get_sketch_vocab"
+      },
+      {
+        "n": 2,
+        "initial": 0,
+        "exit": 0,
+        "seconds": 10.95,
+        "characters": 7520,
+        "request": 1,
+        "operation": "design_game"
+      },
+      {
+        "n": 3,
+        "initial": 0,
+        "exit": 0,
+        "seconds": 24.16,
+        "characters": 3873,
+        "request": 2,
+        "operation": "design_game / painting",
+        "cost": {
+          "estimate": 0,
+          "limit": 64000000,
+          "firstOver": null,
+          "marks": 0,
+          "layers": 0,
+          "size": [
+            1200,
+            720
+          ]
+        },
+        "observation": null,
+        "image": "painting_949d0d14b8f44ae3b3da4f86"
+      },
+      {
+        "n": 4,
+        "initial": 1,
+        "exit": 1,
+        "seconds": 28.41,
+        "characters": 92,
+        "request": 3,
+        "operation": "design_game / painting",
+        "cost": {
+          "estimate": 664529040,
+          "limit": 64000000,
+          "firstOver": {
+            "layer": "Daybreak",
+            "mark": 74
+          },
+          "marks": 766,
+          "layers": 9,
+          "size": [
+            1200,
+            720
+          ]
+        },
+        "error": "Remove consecutive duplicate points in Daybreak"
+      },
+      {
+        "n": 5,
+        "initial": 1,
+        "exit": 1,
+        "seconds": 27.99,
+        "characters": 107,
+        "request": 4,
+        "operation": "design_game / painting",
+        "cost": {
+          "estimate": 664261920,
+          "limit": 64000000,
+          "firstOver": {
+            "layer": "Daybreak",
+            "mark": 74
+          },
+          "marks": 766,
+          "layers": 9,
+          "size": [
+            1200,
+            720
+          ]
+        },
+        "error": "Painting exceeds the mark budget. Split it into smaller parts."
+      },
+      {
+        "n": 6,
+        "initial": 1,
+        "exit": 1,
+        "seconds": 27.88,
+        "characters": 107,
+        "request": 5,
+        "operation": "design_game / painting",
+        "cost": {
+          "estimate": 204886080,
+          "limit": 64000000,
+          "firstOver": {
+            "layer": "Still",
+            "mark": 74
+          },
+          "marks": 236,
+          "layers": 2,
+          "size": [
+            1200,
+            720
+          ]
+        },
+        "error": "Painting exceeds the mark budget. Split it into smaller parts."
+      }
+    ],
+    "unchanged": 4,
+    "paintings": {
+      "painting_949d0d14b8f44ae3b3da4f86": {
+        "sha256": "d391c148dad27165deb8994ec7915adaa3f88fdc6967d8070186f5d7967a6b27",
+        "timeVerified": true,
+        "feet": [
+          762.372,
+          493.868
+        ],
+        "parts": 0
+      }
+    },
+    "pairs": [],
+    "replyCharacters": 21023,
+    "handoffCharacters": 9620
+  },
+  "82": {
+    "arm": "current",
+    "port": "MCP",
+    "unscoredControl": {
+      "seat": "82",
+      "operation": 6,
+      "factor": 1,
+      "original": {
+        "estimate": 202326,
+        "limit": 64000000,
+        "firstOver": null,
+        "marks": 46,
+        "layers": 3,
+        "size": [
+          640,
+          360
+        ]
+      },
+      "scaled": {
+        "estimate": 202326,
+        "limit": 64000000,
+        "firstOver": null,
+        "marks": 46,
+        "layers": 3,
+        "size": [
+          640,
+          360
+        ]
+      },
+      "accent": "flash",
+      "repeatVerticesRemoved": 0,
+      "on": "painting_6708017b585a252a33fdc99a",
+      "off": "painting_7adf7b11458936fdd21e5d02",
+      "pair": {
+        "accent": "flash",
+        "bounds": [
+          283,
+          202,
+          442,
+          262
+        ],
+        "feet": [
+          357.068,
+          236.212
+        ],
+        "flatChangedPixels": 1809,
+        "flatBounds": [
+          283,
+          202,
+          442,
+          262
+        ],
+        "withinTwoPixels": true,
+        "changedPixels": 1809,
+        "marked": "painting_6708017b585a252a33fdc99a",
+        "hidden": "painting_7adf7b11458936fdd21e5d02",
+        "parts": "9d51774fef44cf89b570bc1a80e316be46fba31ded602e0f2dc5ee6a36dcc009",
+        "ground": "9efe6351b37a4b4de6566711d8ace95a46bcfd70a8ce2037ff989ecc1b5b7b09"
+      },
+      "sha256": [
+        "13a66273cb4a821e434fa508dbc9289c3986155f91eb06e1f4fb29919af3ab02",
+        "062d398e333285b8eac130624036c1c8a3c66619bd42c67c355eb9b093a5479d"
+      ]
+    },
+    "operations": [
+      {
+        "n": 1,
+        "initial": 0,
+        "exit": 0,
+        "seconds": 13.66,
+        "characters": 7699,
+        "request": 0,
+        "operation": "design_game"
+      },
+      {
+        "n": 2,
+        "initial": 0,
+        "exit": 0,
+        "seconds": 14.03,
+        "characters": 4720,
+        "request": 1,
+        "operation": "design_game / painting",
+        "cost": {
+          "estimate": 0,
+          "limit": 64000000,
+          "firstOver": null,
+          "marks": 0,
+          "layers": 0,
+          "size": [
+            640,
+            360
+          ]
+        },
+        "observation": "inherited",
+        "landing": {
+          "pilot": "hero",
+          "floor": 2,
+          "sample": 37,
+          "tick": 149,
+          "position": [
+            0,
+            7.1445,
+            0
+          ],
+          "material": {
+            "floor": 2,
+            "status": "observed",
+            "seed": 24,
+            "history": [
+              "rain"
+            ],
+            "contact": false,
+            "marks": 0,
+            "added": 0
+          }
+        },
+        "image": "painting_087c4cfd74173d4626dd6a5d"
+      },
+      {
+        "n": 3,
+        "initial": 1,
+        "exit": 1,
+        "seconds": 12.3,
+        "characters": 2622,
+        "request": 2,
+        "operation": "get_game_vocab",
+        "error": "get_game_vocab: unknown card 'game-painting'. Known: earth, game-map, game-decision, fighter-exchange, gameworld-guide, gameworld-studio, gameworld-ledger, gameworld-producer, gameworld-credits, gameworld-main-quest, gam"
+      },
+      {
+        "n": 4,
+        "initial": 0,
+        "exit": 0,
+        "seconds": 19.55,
+        "characters": 2580,
+        "request": 3,
+        "operation": "get_game_vocab"
+      },
+      {
+        "n": 5,
+        "initial": 0,
+        "exit": 0,
+        "seconds": 9.71,
+        "characters": 2108,
+        "request": 4,
+        "operation": "pack_game"
+      },
+      {
+        "n": 6,
+        "initial": 1,
+        "exit": 1,
+        "seconds": 9.16,
+        "characters": 127,
+        "request": 5,
+        "operation": "design_game / painting",
+        "estimateAfterTranslation": {
+          "estimate": 202326,
+          "limit": 64000000,
+          "firstOver": null,
+          "marks": 46,
+          "layers": 3,
+          "size": [
+            640,
+            360
+          ]
+        },
+        "error": "Expected an object using w, h, paper, seed, finish, layers, accent, camera, sample"
+      }
+    ],
+    "unchanged": 4,
+    "paintings": {
+      "painting_087c4cfd74173d4626dd6a5d": {
+        "sha256": "d1fe2b6c192dd55d018a31a5b9ba381e0404585c96e990895c597532e850d11e",
+        "timeVerified": true,
+        "feet": [
+          357.068,
+          236.212
+        ],
+        "parts": 0
+      }
+    },
+    "pairs": [],
+    "replyCharacters": 19856,
+    "handoffCharacters": 10897
+  }
+}

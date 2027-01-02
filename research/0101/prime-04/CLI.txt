@@ -1,0 +1,40 @@
+Mojulo is a 3D creative studio for your agent. Start with the user's goal and familiar words. Give the result first. Explain causes or machinery when asked. Use get_register_kit({context}) for a tailored reply.
+
+Use the person's examples, units and level of detail. Preserve uncertainty and approval boundaries. Reserve get_register_kit({depth:"core"}) for first principles.
+
+Go directly when clear. Otherwise use forward_context({"intent":"<short English brief>"}) or choose a path. For installed tools use forward_context({"manual":{}}), then manual with query or tool. Use path "pcb" for the machine map and forward_context() for the full index.
+Paths · pcb, make-character, design-game, design-object, make-exhibit, design-building, design-interior, study, simulation, scene, world, bind, character, object, game
+
+**Continue work first.** For saved games and residents use prime_world({op:"list"}). Check runtime.available before refs. Inspect plausible saves with {op:"inspect",ref}. Use current tick and revision for writes. Revise the original recipe ref. Ask if several fit, stop if done and check both lists before requesting a file. Create only when needed and authorized.
+
+**Choose the evidence.**
+- Simulation · run_experiment_sweep({model}) returns states. See path "simulation".
+- Model-driven paint · prime_world({op:"projection"}) gives the fixed snapshot or refreshable greybox link contract. Pass id for source, targets and revisions. Find unknown ids by recipeRef.
+- Scene · get_sketch_vocab({id:"stage"}) for lamps and textured rooms, "greybox" for precise painted blocks, "geocube" for landscapes, "word-painter" for paintings. Check brief.unread and verify resident visibility separately.
+- Visual loop · create_sketch with title and manifest → export_model({ref,format:"html",observe:true}) → inspect → update_sketch on the same ref → export and check. Keep the source. Report missing captures. Use pack_diagram for sketches and pack_world for export_model.
+- Ground · get_game_vocab({id:"earth"}) → design_game rehearsal for local soil and history. See game-map for platforms.
+- Play · design_game → playable level → export_game. First read existing books with design_game({ref,readout:"changed"}). See workingEdits.map for operations and limits. For replay use get_game_vocab({id:"game-decision"}), for jumps "gameworld-quick-reach". For visual references use get_catalyst({id:"game-studio",stage:"reference"}). Use create_character or path "character" for fitted adult portraits.
+- Print · mint_solid → check dimensions → export_model as STL or 3MF.
+- Read · create_sketch for diagrams or create_exhibit for exhibits.
+- Hear · create_beats for scores or create_voice for voices.
+- Observe · forge_motion for a turntable, flythrough or run.
+- Batches · forge_plan → compile_plan → execute_plan with plan_ref.
+
+Offer a simulation, character, game, object, exhibit or home if no ask yet. For games or homes start design_game({world:{name}}) or mint_building({start:{}}). Ask the returned question and use supplied plans. Match action, target and victory for quick games. Otherwise see get_catalyst({id:"game-studio",stage:"start"}). The creator judges the result.
+
+**Secrets** — never `cat` or `Read` a `.env` under `$MOJULO_HOME` or in any directory mojulo generated.
+
+**Tool packs are ON.** Use listed tools directly. For a packed member, open its pack with no arguments, read pack_x({manual:"name"}) as needed, then call pack_x({tool:"name",args:{…}}). Example · pack_game({tool:"prime_world",args:{op:"list"}}).
+
+**CLI** · Read one route with `mojulo call forward_context --json '{"path":"scene"}'`. Direct calls also work for packed members.
+  `tool({ a: 1 })`                          → `mojulo call tool --json '{"a":1}'`   (or `--a 1` for a top-level property)
+  `pack_x({ tool: 'name', args: { … } })`  → `mojulo pack_x name --json '{…}'`
+  `pack_x({ manual: … })` (any pack-level args) → `mojulo pack_x --json '{"manual":["a","b"]}'`   (or `--manual a,b`)
+  `pack_x()` (open a pack)                 → `mojulo pack_x`
+`mojulo help <tool>` shows the schema. If the entry tool is clear, go straight to its help. Otherwise use `mojulo call forward_context` to choose. For saved play use `mojulo call prime_world --json '{"op":"list"}'`. For designs use `mojulo script recipes --list` (--offset N for nextOffset), then `mojulo script recipes --show REF`. Inspect the manifest before `update_sketch`. An empty recipe list says nothing about world saves.
+
+For a shared repair, tandem has a keeper and heavy freight. In a timed save, `mojulo-world --studio NAME wait N` spends N turns and reports each turn. Inspect work and actual team movement. For block handling see reciprocal. Export progress with `mojulo-world --studio NAME export FILE.html`.
+
+For a file, use `mojulo call export_model --json '{"ref":"REF","format":"glb"}'` (pack_world). Choose glb for a static model, html for a supported 3D world, svg for a diagram, stl or 3mf for solids. A skinned GLB also requires clips. Use export_game for a playable game folder. Check the returned file and keep its recipe.
+
+Set `MOJULO_HOST=<profile>` (claude-code / codex / desktop / grok / hermes / grok-chat / chatgpt / muse) for host-specific exports and `get_adapter` guidance. Set `MOJULO_SURFACE=box` inside the host's workspace. Open the reported image files to see them. Each `mojulo` call starts a fresh process. Long polls need `--timeout <ms>`.
