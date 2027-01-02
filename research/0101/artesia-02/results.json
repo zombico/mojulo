@@ -1,0 +1,880 @@
+[
+  {
+    "rule": "ruins",
+    "alive": 1,
+    "name": "reed",
+    "key": "walk",
+    "done": true,
+    "meters": 81,
+    "hp": 14,
+    "damage": 6,
+    "blows": 12,
+    "max": 2,
+    "frame": 1611,
+    "tokens": [],
+    "events": [
+      [
+        117,
+        "Carys 2"
+      ],
+      [
+        211,
+        "rumour"
+      ],
+      [
+        524,
+        "hit A"
+      ],
+      [
+        538,
+        "down A"
+      ],
+      [
+        673,
+        "hit B"
+      ],
+      [
+        752,
+        "hit B"
+      ],
+      [
+        757,
+        "down C"
+      ],
+      [
+        780,
+        "down B"
+      ],
+      [
+        780,
+        "speaking"
+      ],
+      [
+        1051,
+        "ward"
+      ],
+      [
+        1342,
+        "block"
+      ],
+      [
+        1351,
+        "down G1"
+      ],
+      [
+        1526,
+        "Carys 1"
+      ],
+      [
+        1611,
+        "home"
+      ]
+    ]
+  },
+  {
+    "rule": "ruins",
+    "alive": 0,
+    "name": "reed",
+    "key": "alternative",
+    "done": true,
+    "meters": 82,
+    "hp": 12,
+    "damage": 8,
+    "blows": 9,
+    "max": 2,
+    "frame": 1541,
+    "tokens": [
+      "hone"
+    ],
+    "events": [
+      [
+        117,
+        "Carys 2"
+      ],
+      [
+        211,
+        "rumour"
+      ],
+      [
+        297,
+        "sealed"
+      ],
+      [
+        334,
+        "hit G1"
+      ],
+      [
+        343,
+        "down G1"
+      ],
+      [
+        433,
+        "hone"
+      ],
+      [
+        579,
+        "down A"
+      ],
+      [
+        592,
+        "hit B"
+      ],
+      [
+        625,
+        "down B"
+      ],
+      [
+        811,
+        "hit C"
+      ],
+      [
+        828,
+        "down C"
+      ],
+      [
+        828,
+        "speaking"
+      ],
+      [
+        1051,
+        "ward"
+      ],
+      [
+        1415,
+        "Carys 1"
+      ],
+      [
+        1541,
+        "home"
+      ]
+    ]
+  },
+  {
+    "rule": "ruins",
+    "alive": 1,
+    "name": "gull",
+    "key": "walk",
+    "done": true,
+    "meters": 77,
+    "hp": 12,
+    "damage": 8,
+    "blows": 11,
+    "max": 1,
+    "frame": 1541,
+    "tokens": [
+      "edge"
+    ],
+    "events": [
+      [
+        108,
+        "Carys 2"
+      ],
+      [
+        211,
+        "rumour"
+      ],
+      [
+        352,
+        "hit A"
+      ],
+      [
+        366,
+        "down A"
+      ],
+      [
+        556,
+        "hit B"
+      ],
+      [
+        570,
+        "down B"
+      ],
+      [
+        643,
+        "edge"
+      ],
+      [
+        784,
+        "hit C"
+      ],
+      [
+        802,
+        "down C"
+      ],
+      [
+        802,
+        "speaking"
+      ],
+      [
+        1051,
+        "ward"
+      ],
+      [
+        1223,
+        "block"
+      ],
+      [
+        1232,
+        "down G1"
+      ],
+      [
+        1434,
+        "Carys 1"
+      ],
+      [
+        1541,
+        "home"
+      ]
+    ]
+  },
+  {
+    "rule": "ruins",
+    "alive": 0,
+    "name": "gull",
+    "key": "alternative",
+    "done": true,
+    "meters": 77,
+    "hp": 12,
+    "damage": 8,
+    "blows": 12,
+    "max": 1,
+    "frame": 1541,
+    "tokens": [
+      "edge"
+    ],
+    "events": [
+      [
+        108,
+        "Carys 2"
+      ],
+      [
+        211,
+        "rumour"
+      ],
+      [
+        324,
+        "sealed"
+      ],
+      [
+        361,
+        "hit G1"
+      ],
+      [
+        370,
+        "down G1"
+      ],
+      [
+        554,
+        "hit C"
+      ],
+      [
+        617,
+        "down C"
+      ],
+      [
+        823,
+        "hit B"
+      ],
+      [
+        836,
+        "down B"
+      ],
+      [
+        869,
+        "edge"
+      ],
+      [
+        1024,
+        "down A"
+      ],
+      [
+        1024,
+        "speaking"
+      ],
+      [
+        1261,
+        "ward"
+      ],
+      [
+        1445,
+        "Carys 1"
+      ],
+      [
+        1541,
+        "home"
+      ]
+    ]
+  },
+  {
+    "rule": "ruins",
+    "alive": 0,
+    "name": "coral",
+    "key": "walk",
+    "done": true,
+    "meters": 89,
+    "hp": 20,
+    "damage": 4,
+    "blows": 5,
+    "max": 2,
+    "frame": 1541,
+    "tokens": [
+      "hone",
+      "flask"
+    ],
+    "events": [
+      [
+        108,
+        "Carys 2"
+      ],
+      [
+        211,
+        "rumour"
+      ],
+      [
+        518,
+        "hone"
+      ],
+      [
+        672,
+        "hit C"
+      ],
+      [
+        688,
+        "down C"
+      ],
+      [
+        869,
+        "flask"
+      ],
+      [
+        951,
+        "down A"
+      ],
+      [
+        951,
+        "down B"
+      ],
+      [
+        951,
+        "speaking"
+      ],
+      [
+        1191,
+        "ward"
+      ],
+      [
+        1418,
+        "Carys 1"
+      ],
+      [
+        1541,
+        "home"
+      ]
+    ]
+  },
+  {
+    "rule": "ruins",
+    "alive": 0,
+    "name": "coral",
+    "key": "alternative",
+    "done": true,
+    "meters": 70,
+    "hp": 16,
+    "damage": 6,
+    "blows": 8,
+    "max": 2,
+    "frame": 1401,
+    "tokens": [
+      "flask"
+    ],
+    "events": [
+      [
+        108,
+        "Carys 2"
+      ],
+      [
+        211,
+        "rumour"
+      ],
+      [
+        325,
+        "hit B"
+      ],
+      [
+        339,
+        "down A"
+      ],
+      [
+        339,
+        "down B"
+      ],
+      [
+        552,
+        "flask"
+      ],
+      [
+        643,
+        "hit C"
+      ],
+      [
+        705,
+        "down C"
+      ],
+      [
+        705,
+        "speaking"
+      ],
+      [
+        981,
+        "ward"
+      ],
+      [
+        1319,
+        "Carys 1"
+      ],
+      [
+        1401,
+        "home"
+      ]
+    ]
+  },
+  {
+    "rule": "early",
+    "alive": 2,
+    "name": "reed",
+    "key": "walk",
+    "done": true,
+    "meters": 81,
+    "hp": 14,
+    "damage": 6,
+    "blows": 12,
+    "max": 2,
+    "frame": 1611,
+    "tokens": [],
+    "events": [
+      [
+        117,
+        "Carys 2"
+      ],
+      [
+        211,
+        "rumour"
+      ],
+      [
+        524,
+        "hit A"
+      ],
+      [
+        538,
+        "down A"
+      ],
+      [
+        673,
+        "hit B"
+      ],
+      [
+        752,
+        "hit B"
+      ],
+      [
+        757,
+        "down C"
+      ],
+      [
+        757,
+        "speaking"
+      ],
+      [
+        981,
+        "ward"
+      ],
+      [
+        990,
+        "down B"
+      ],
+      [
+        1288,
+        "block"
+      ],
+      [
+        1297,
+        "down G1"
+      ],
+      [
+        1471,
+        "Carys 1"
+      ],
+      [
+        1611,
+        "home"
+      ]
+    ]
+  },
+  {
+    "rule": "early",
+    "alive": 0,
+    "name": "reed",
+    "key": "alternative",
+    "done": true,
+    "meters": 82,
+    "hp": 12,
+    "damage": 8,
+    "blows": 9,
+    "max": 2,
+    "frame": 1541,
+    "tokens": [
+      "hone"
+    ],
+    "events": [
+      [
+        117,
+        "Carys 2"
+      ],
+      [
+        211,
+        "rumour"
+      ],
+      [
+        297,
+        "sealed"
+      ],
+      [
+        334,
+        "hit G1"
+      ],
+      [
+        343,
+        "down G1"
+      ],
+      [
+        433,
+        "hone"
+      ],
+      [
+        579,
+        "down A"
+      ],
+      [
+        592,
+        "hit B"
+      ],
+      [
+        625,
+        "down B"
+      ],
+      [
+        811,
+        "hit C"
+      ],
+      [
+        828,
+        "down C"
+      ],
+      [
+        828,
+        "speaking"
+      ],
+      [
+        1051,
+        "ward"
+      ],
+      [
+        1415,
+        "Carys 1"
+      ],
+      [
+        1541,
+        "home"
+      ]
+    ]
+  },
+  {
+    "rule": "early",
+    "alive": 1,
+    "name": "gull",
+    "key": "walk",
+    "done": true,
+    "meters": 77,
+    "hp": 12,
+    "damage": 8,
+    "blows": 11,
+    "max": 1,
+    "frame": 1541,
+    "tokens": [
+      "edge"
+    ],
+    "events": [
+      [
+        108,
+        "Carys 2"
+      ],
+      [
+        211,
+        "rumour"
+      ],
+      [
+        352,
+        "hit A"
+      ],
+      [
+        366,
+        "down A"
+      ],
+      [
+        556,
+        "hit B"
+      ],
+      [
+        570,
+        "down B"
+      ],
+      [
+        643,
+        "edge"
+      ],
+      [
+        784,
+        "hit C"
+      ],
+      [
+        802,
+        "down C"
+      ],
+      [
+        802,
+        "speaking"
+      ],
+      [
+        1051,
+        "ward"
+      ],
+      [
+        1223,
+        "block"
+      ],
+      [
+        1232,
+        "down G1"
+      ],
+      [
+        1434,
+        "Carys 1"
+      ],
+      [
+        1541,
+        "home"
+      ]
+    ]
+  },
+  {
+    "rule": "early",
+    "alive": 2,
+    "name": "gull",
+    "key": "alternative",
+    "done": true,
+    "meters": 77,
+    "hp": 12,
+    "damage": 8,
+    "blows": 12,
+    "max": 1,
+    "frame": 1541,
+    "tokens": [
+      "edge"
+    ],
+    "events": [
+      [
+        108,
+        "Carys 2"
+      ],
+      [
+        211,
+        "rumour"
+      ],
+      [
+        324,
+        "sealed"
+      ],
+      [
+        361,
+        "hit G1"
+      ],
+      [
+        370,
+        "down G1"
+      ],
+      [
+        554,
+        "hit C"
+      ],
+      [
+        617,
+        "down C"
+      ],
+      [
+        617,
+        "speaking"
+      ],
+      [
+        841,
+        "ward"
+      ],
+      [
+        1040,
+        "hit B"
+      ],
+      [
+        1053,
+        "down B"
+      ],
+      [
+        1086,
+        "edge"
+      ],
+      [
+        1241,
+        "down A"
+      ],
+      [
+        1433,
+        "Carys 1"
+      ],
+      [
+        1541,
+        "home"
+      ]
+    ]
+  },
+  {
+    "rule": "early",
+    "alive": 2,
+    "name": "coral",
+    "key": "walk",
+    "done": true,
+    "meters": 89,
+    "hp": 20,
+    "damage": 4,
+    "blows": 5,
+    "max": 2,
+    "frame": 1541,
+    "tokens": [
+      "hone",
+      "flask"
+    ],
+    "events": [
+      [
+        108,
+        "Carys 2"
+      ],
+      [
+        211,
+        "rumour"
+      ],
+      [
+        518,
+        "hone"
+      ],
+      [
+        672,
+        "hit C"
+      ],
+      [
+        688,
+        "down C"
+      ],
+      [
+        688,
+        "speaking"
+      ],
+      [
+        911,
+        "ward"
+      ],
+      [
+        1082,
+        "flask"
+      ],
+      [
+        1164,
+        "down A"
+      ],
+      [
+        1164,
+        "down B"
+      ],
+      [
+        1401,
+        "Carys 1"
+      ],
+      [
+        1541,
+        "home"
+      ]
+    ]
+  },
+  {
+    "rule": "early",
+    "alive": 0,
+    "name": "coral",
+    "key": "alternative",
+    "done": true,
+    "meters": 70,
+    "hp": 16,
+    "damage": 6,
+    "blows": 8,
+    "max": 2,
+    "frame": 1401,
+    "tokens": [
+      "flask"
+    ],
+    "events": [
+      [
+        108,
+        "Carys 2"
+      ],
+      [
+        211,
+        "rumour"
+      ],
+      [
+        325,
+        "hit B"
+      ],
+      [
+        339,
+        "down A"
+      ],
+      [
+        339,
+        "down B"
+      ],
+      [
+        552,
+        "flask"
+      ],
+      [
+        643,
+        "hit C"
+      ],
+      [
+        705,
+        "down C"
+      ],
+      [
+        705,
+        "speaking"
+      ],
+      [
+        981,
+        "ward"
+      ],
+      [
+        1319,
+        "Carys 1"
+      ],
+      [
+        1401,
+        "home"
+      ]
+    ]
+  }
+]
