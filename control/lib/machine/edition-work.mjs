@@ -3,10 +3,10 @@ import { isDeepStrictEqual as equal } from 'node:util';
 import { currentSpaceId } from '../roles/scope.js';
 import { existingEdition, retainWork, reopenWork, workPage } from './work-store.mjs';
 
-const object=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
-const only=(value,keys)=>object(value)&&Object.keys(value).every(k=>keys.includes(k));
+import { only, record as object, planDifference, requestedChange } from './difference.mjs';
+
 const usage='Use work alone. Start with {start:recipe} or {adopt:editionId}, inspect with {from}, or add one of move, season, play, read.';
-const recovery='For complete JSON call design_game with work:{from,read:"full"} or read:"recipe". Follow next until null.';
+const recovery='Use work:{from,read:"changes"} for allowed edits or work:{from,preview:{...one edit}} to check without saving. For complete JSON call design_game with work:{from,read:"full"} or read:"recipe". Follow next until null.';
 
 function receipt({from,result:r,evidence}){
   const common={ok:true,from,path:r.path,url:r.url,recipeFile:r.files['recipe.json'],evidence};
@@ -37,31 +37,67 @@ async function comparePaint(before,after,oldPart,newPart){
   return {changedPixels:changed,outsideCrops};
 }
 
-async function moveLayer(source,move,execute){
-  if(!only(move,['layer','by'])||typeof move.layer!=='string'||!Array.isArray(move.by)||
-      move.by.length!==2||!move.by.every(Number.isSafeInteger)||!move.by.some(Boolean))
-    throw Error('Move one layer by a nonzero integer pair [dx,dy].');
-  const recipe=structuredClone(source.result.recipe);
-  const spec=recipe.rehearse.painting;
-  if(spec.finish)throw Error('Local movement requires finish 0. Keep the original and start a separate flat edition.');
-  const layer=spec.layers.find(row=>row.id===move.layer);
-  if(!layer)throw Error('Unknown layer. Inspect the source with work:{from}.');
-  const prior=layer.offset??[0,0];
-  layer.offset=prior.map((v,i)=>v+move.by[i]);
-  const result=await execute(recipe);
-  if(!result.ok||!equal(result.recipe,recipe))throw Error('The painting could not preserve the requested recipe.');
+// Source-specific operations are executable. The same selectors, limits and
+// pure validators govern a reading, a preview and a dispatched change.
+async function editionOperations(source){
+  const {recipe}=source.result;
+  if(recipe.rehearse){
+    const {layers,finish}=recipe.rehearse.painting;
+    if(finish)return {};
+    const {layerOffsetLimit:limit,requirePainting}=await import('../graph/visual-development/limits.js');
+    return {move:{
+      accepts:{layers:layers.map(l=>({id:l.id,offset:l.offset??[0,0]})),by:'Nonzero integer [dx,dy]',absoluteLimit:limit},
+      resolve(move){
+        if(!only(move,['layer','by'])||typeof move.layer!=='string'||!Array.isArray(move.by)||
+           move.by.length!==2||!move.by.every(Number.isSafeInteger)||!move.by.some(Boolean))
+          throw Error('Move one layer by a nonzero integer pair [dx,dy].');
+        const index=layers.findIndex(l=>l.id===move.layer);
+        if(index<0)throw Error('Unknown layer. Inspect the source with work:{from}.');
+        const prior=layers[index].offset??[0,0];
+        return {path:['rehearse','painting','layers',index,'offset'],value:prior.map((v,i)=>v+move.by[i]),
+          forecast:{layer:move.layer,check:'Compare changed pixels and count changes outside both crops.'}};
+      },
+      project(q){requirePainting(q.rehearse.painting);return q;}
+    }};
+  }
+  const {journeySchema,settings}=await import('../world/journey/contract.mjs');
+  const {compileJourney}=await import('../world/journey/edition.mjs');
+  return {
+    season:{
+      accepts:journeySchema.properties.season,
+      resolve(value){
+        return {path:['journey','season'],value,forecast:{check:'Compare world identity, opening state and recording.'}};
+      },
+      project(q){settings(q.journey);return q;}
+    },
+    play:{
+      accepts:journeySchema.properties.play,
+      resolve(value){
+        if(!Array.isArray(value))throw Error('Use controller runs.');
+        return {path:['journey','play'],value,forecast:{check:'Replay every controller step. Compare first loss and final state.'}};
+      },
+      output:['journey','checkpoint','inputs'],
+      project(q){return compileJourney(q.journey).recipe;}
+    }
+  };
+}
+
+async function moveLayer(source,move,execute,plan){
+  const result=await execute(plan.request);
+  if(!result.ok)throw Error('The painting could not preserve the requested recipe.');
+  plan.verify(result.recipe);
   const part=r=>r.report.parts.find(p=>p.id===move.layer);
   const a=part(source.result),b=part(result);
   return retainWork(result,async image=>({
-    parent:source.from,layer:layer.id,by:move.by,before:a.at,after:b.at,visible:b.visible,
+    parent:source.from,layer:move.layer,by:move.by,before:a.at,after:b.at,visible:b.visible,
     otherRecipeFieldsUnchanged:true,...await comparePaint(source.image,image,a,b)
   }));
 }
 
-async function continueJourney(source,work,execute){
+async function continueJourney(source,work,execute,plan){
   const {journey}=source.result.recipe;
-  const change=Object.hasOwn(work,'play')?{play:work.play}:{season:work.season};
-  const result=await execute({journey:{...structuredClone(journey),...change}});
+  const result=await execute(plan.request);
+  plan.verify(result.recipe);
   if(!result.ok||source.result.identity!==result.identity||!equal(source.result.state,result.inherited)||
       !equal(journey.world,result.recipe.journey.world))throw Error('World, rules or inherited state changed.');
   const evidence={parent:source.from,worldAndOpeningUnchanged:true};
@@ -129,9 +165,13 @@ export async function editionWork(input,context,execute){
   if(only(w,['from']))return receipt(source);
   if(only(w,['from','read','offset'])&&['recipe','full'].includes(w.read))
     return workPage(source,w.read,w.offset);
-  if(source.result.recipe.rehearse&&only(w,['from','move']))
-    return receipt(await moveLayer(source,w.move,execute));
-  if(source.result.recipe.journey&&(only(w,['from','season'])||only(w,['from','play'])))
-    return receipt(await continueJourney(source,w,execute));
-  throw Error(usage);
+  const ops=await editionOperations(source);
+  const {reply,preview,change}=requestedChange(w,ops);
+  if(reply)return reply;
+  if(!ops.move&&change?.move&&source.result.recipe.rehearse)
+    throw Error('Local movement requires finish 0. Keep the original and start a separate flat edition.');
+  const plan=planDifference(source.result.recipe,ops,change);
+  if(preview)return {ok:true,from:w.from,preview:plan.preview};
+  return receipt(plan.preview.operation==='move'?
+    await moveLayer(source,change.move,execute,plan):await continueJourney(source,change,execute,plan));
 }

@@ -182,3 +182,58 @@ export function resumeConcept(input) {
   return { ...result, at, stepUnit, units: pick(units, observe.filter(name => Object.hasOwn(units, name))),
     assumptions: [...assumptions], trace };
 }
+
+// Derive the shortest possible delay from the same reads used to compile
+// simultaneous updates. Both arms of a conditional contribute possible reads.
+export function conceptInfluence(model,observe){
+  const reads=new Map();
+  const {names,steps}=prepare(model,reads);
+  if(!Array.isArray(observe)||!observe.length||observe.length>names.length||
+      new Set(observe).size!==observe.length||observe.some(k=>!names.includes(k)))
+    throw Error('Observe distinct declared variables.');
+  const inputs={};
+  for(const name of names){
+    if(reads.has(name))continue;
+    const delay=new Map([[name,0]]),via={};
+    for(const [source,time] of delay){
+      if(time>=steps)continue;
+      for(const [out,deps] of reads)if(deps.has(source)&&!delay.has(out)){
+        delay.set(out,time+1);
+        via[out]=source;
+      }
+    }
+    if(observe.some(k=>delay.has(k))){
+      // One shortest structural witness per observation, sharing prefixes.
+      const edges={};
+      for(let out of observe)while(Object.hasOwn(via,out)){
+        edges[out]=via[out];
+        out=via[out];
+      }
+      inputs[name]={delay:Object.fromEntries(delay),via:edges};
+    }
+  }
+  return inputs;
+}
+
+// Sampling controls the returned trace, never the verification interval.
+export function compareConcepts(before,after,observe,delay,archived){
+  const baseline=[];
+  const original=run(prepare(before),0,(_,state)=>baseline.push(state));
+  if(JSON.stringify(original)!==JSON.stringify(archived))
+    throw Error('The source trace changed. Start a new comparison from its recipe.');
+  const first=new Map(),names=Object.keys(before.initial);
+  const result=run(prepare(after),0,(step,state)=>{
+    for(const name of names){
+      const a=baseline[step][name],b=state[name];
+      if(a===b)continue;
+      if(!Object.hasOwn(delay,name)||step<delay[name])throw Error('Unexpected difference in '+name+' at step '+step);
+      if(!first.has(name))first.set(name,{step,before:a,after:b});
+    }
+  });
+  const final=result.trace.at(-1).state;
+  const effects=Object.fromEntries(observe.map(name=>[name,{
+    earliest:delay[name]??null,first:first.get(name)??null,
+    before:baseline.at(-1)[name],after:final[name]
+  }]));
+  return {result,effects,checkedSteps:baseline.length};
+}

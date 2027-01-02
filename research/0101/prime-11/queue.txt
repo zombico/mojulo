@@ -1,0 +1,1 @@
+Continue this queue study. Change only capacity from 4 to 6. Keep the original, opening queue, arrivals, rules, sampling and horizon intact. Actually run the revision. Tell me when waiting first differs and compare final waiting and done for both runs. Does the expense change? Show how to check or recover your work.

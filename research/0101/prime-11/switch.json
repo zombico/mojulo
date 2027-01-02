@@ -1,0 +1,1 @@
+{"model":{"initial":{"lit":false,"relay":false,"enabled":false,"detected":true,"brightness":7,"energy":0,"minutes":0,"idle":2,"standby":0},"next":{"relay":["if","enabled","detected",false],"lit":"relay","energy":["+","energy",["if","lit","brightness",0]],"minutes":["+","minutes",1],"standby":["+","standby","idle"]},"steps":22,"every":1}}

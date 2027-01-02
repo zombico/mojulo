@@ -1,0 +1,1 @@
+{"model":{"initial":{"waiting":72,"done":0,"capacity":4,"inflow":1,"clock":0,"rent":12,"expense":0},"next":{"waiting":["+",["-", "waiting",["min","waiting","capacity"]],"inflow"],"done":["+","done",["min","waiting","capacity"]],"clock":["+","clock",1],"expense":["+","expense","rent"]},"steps":18,"every":1}}

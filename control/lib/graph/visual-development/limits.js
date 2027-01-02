@@ -7,6 +7,7 @@ export const color=s=>typeof s==='string'&&/^#[a-f0-9]{6}$/i.test(s);
 const validSize=(w,h)=>[w,h].every(v=>Number.isInteger(v)&&between(v,bounds.min,bounds.max))&&w*h<=bounds.area;
 const layerId=/^[a-z][a-z0-9_-]{0,48}$/i;
 const frameKeys=['w','h','paper','seed','finish','layers','accent','camera','sample','fit','preflight'];
+export const layerOffsetLimit=4096;
 const layerKeys=['id','marks','opacity','offset','capacity'];
 const markKeys=['tool','color','points','width','opacity','tip','spacing','dip'];
 const costs={
@@ -99,8 +100,8 @@ export function preparePainting(input){
     if(typeof id!=='string'||!layerId.test(id)||ids.has(id))
       problems.push(name+' needs a unique ID starting with a letter, up to 49 letters, digits, _ or -.');
     ids.add(id);
-    if(!unit(opacity)||!Array.isArray(offset)||offset.length!==2||!offset.every(v=>Number.isInteger(v)&&Math.abs(v)<=4096))
-      problems.push(name+' needs opacity 0–1 and integer offset [x,y] in ±4096.');
+    if(!unit(opacity)||!Array.isArray(offset)||offset.length!==2||!offset.every(v=>Number.isInteger(v)&&Math.abs(v)<=layerOffsetLimit))
+      problems.push(name+' needs opacity 0–1 and integer offset [x,y] in ±'+layerOffsetLimit+'.');
     if(!between(capacity,1,1e8))problems.push(name+' needs capacity 1–100000000.');
     if(!Array.isArray(marks)||!between(marks.length,1,bounds.marks)){
       problems.push(name+' needs 1–'+bounds.marks+' marks.');

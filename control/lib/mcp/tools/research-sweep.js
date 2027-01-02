@@ -353,6 +353,10 @@ export async function runExperimentSweepHandler(input, _ctx) {
   if (!input || typeof input !== 'object') {
     throw new Error('run_experiment_sweep requires { model } (simulation), { ref, concept, n } (variations in words), { ref, path, values } (one value swept) or { base, param, values } (a quantitative experiment)');
   }
+  if (input.work !== undefined) {
+    const {modelWork}=await import('../../machine/model-work.mjs');
+    return modelWork(input,_ctx);
+  }
   if (input.gameplay !== undefined) {
     if (Object.keys(input).length !== 1) throw Error('Pass gameplay alone.');
     const { rehearseSwordGame } = await import('../../world/sword-game.js');
@@ -509,6 +513,13 @@ export function registerResearchSweepTools() {
         }
       }},
       handoffs: {
+        work:{
+          knowledge:'Local concept comparison. Start with work:{start:{model},observe:[...names]}.',
+          changes:'Use work:{from,read:"changes"} for eligible constants, preview:{set:{NAME:VALUE}} for dependencies, or set to run.',
+          preserve:'All other inputs, simultaneous rules, sampling and horizon stay fixed. Rule targets are protected.',
+          outcome:'Compare first observed changes with the earliest possible steps. Null first means no observed change.',
+          inherit:'Keep from. Read recipe or full for the portable model and ordinary trace.'
+        },
         'play.flight': {
           knowledge:'Start, gate order and vehicle handling come from the chosen scenario. Each trial restarts.',
           limits:{'play.trials':flightTrials},
@@ -549,6 +560,7 @@ export function registerResearchSweepTools() {
           },
         },
         play: { type: 'object', description: 'Rehearse choices. See forward_context with the game intent.' },
+        work:{type:'object',description:'Local model comparison alone. {start:{model},observe:[...names]} or {from} plus read, preview or set. See manual audit.'},
         model: concept,
         inherit: {
           type: 'object', required: Object.keys(handoff), additionalProperties: false, properties: handoff,

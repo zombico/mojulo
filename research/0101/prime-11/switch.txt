@@ -1,0 +1,1 @@
+Continue my lighting simulation. Try only enabled=true. Keep the original, all other starting values, rules, sampling and duration. Run the change. Tell me when lit and energy first differ, compare both final energy totals, and check whether standby changed. Explain the delay and how to recover the full result.

@@ -1,0 +1,571 @@
+{
+  "visits": {
+    "queueA": {
+      "intro": {
+        "bytes": 6585,
+        "tokens": 1603
+      },
+      "handoff": {
+        "bytes": 307,
+        "tokens": 95
+      },
+      "request": 676,
+      "reply": 3682,
+      "combined": 5961,
+      "endToEnd": 7412,
+      "stored": 0,
+      "calls": [
+        {
+          "n": 1,
+          "operation": "path",
+          "exit": 0,
+          "request": {
+            "bytes": 72,
+            "tokens": 20
+          },
+          "reply": {
+            "bytes": 1591,
+            "tokens": 392
+          },
+          "truncated": false,
+          "uncappedCharacters": 1582
+        },
+        {
+          "n": 2,
+          "operation": "inquiry",
+          "exit": 0,
+          "request": {
+            "bytes": 68,
+            "tokens": 23
+          },
+          "reply": {
+            "bytes": 992,
+            "tokens": 226
+          },
+          "truncated": false,
+          "uncappedCharacters": 990
+        },
+        {
+          "n": 3,
+          "operation": "model",
+          "exit": 0,
+          "request": {
+            "bytes": 425,
+            "tokens": 130
+          },
+          "reply": {
+            "bytes": 3962,
+            "tokens": 1321
+          },
+          "truncated": false,
+          "uncappedCharacters": 3962
+        },
+        {
+          "n": 4,
+          "operation": "model",
+          "exit": 0,
+          "request": {
+            "bytes": 425,
+            "tokens": 130
+          },
+          "reply": {
+            "bytes": 3957,
+            "tokens": 1321
+          },
+          "truncated": false,
+          "uncappedCharacters": 3957
+        },
+        {
+          "n": 5,
+          "operation": "inherit",
+          "exit": 1,
+          "request": {
+            "bytes": 517,
+            "tokens": 155
+          },
+          "reply": {
+            "bytes": 72,
+            "tokens": 16
+          },
+          "truncated": false,
+          "uncappedCharacters": 72
+        },
+        {
+          "n": 6,
+          "operation": "inherit",
+          "exit": 0,
+          "request": {
+            "bytes": 808,
+            "tokens": 218
+          },
+          "reply": {
+            "bytes": 1502,
+            "tokens": 406
+          },
+          "truncated": false,
+          "uncappedCharacters": 1502
+        }
+      ],
+      "before": {
+        "n": 1,
+        "operation": "model",
+        "exit": 0,
+        "request": {
+          "bytes": 425,
+          "tokens": 130
+        },
+        "reply": {
+          "bytes": 3962,
+          "tokens": 1321
+        },
+        "truncated": false,
+        "uncappedCharacters": 3962
+      }
+    },
+    "switchA": {
+      "intro": {
+        "bytes": 4777,
+        "tokens": 1102
+      },
+      "handoff": {
+        "bytes": 339,
+        "tokens": 103
+      },
+      "request": 305,
+      "reply": 4310,
+      "combined": 5717,
+      "endToEnd": 7697,
+      "stored": 0,
+      "calls": [
+        {
+          "n": 1,
+          "operation": "path",
+          "exit": 0,
+          "request": {
+            "bytes": 54,
+            "tokens": 13
+          },
+          "reply": {
+            "bytes": 1591,
+            "tokens": 392
+          },
+          "truncated": false,
+          "uncappedCharacters": 1582
+        },
+        {
+          "n": 2,
+          "operation": "inquiry",
+          "exit": 0,
+          "request": {
+            "bytes": 84,
+            "tokens": 24
+          },
+          "reply": {
+            "bytes": 992,
+            "tokens": 226
+          },
+          "truncated": false,
+          "uncappedCharacters": 990
+        },
+        {
+          "n": 3,
+          "operation": "model",
+          "exit": 0,
+          "request": {
+            "bytes": 473,
+            "tokens": 134
+          },
+          "reply": {
+            "bytes": 6109,
+            "tokens": 1846
+          },
+          "truncated": false,
+          "uncappedCharacters": 6109
+        },
+        {
+          "n": 4,
+          "operation": "model",
+          "exit": 0,
+          "request": {
+            "bytes": 472,
+            "tokens": 134
+          },
+          "reply": {
+            "bytes": 6068,
+            "tokens": 1846
+          },
+          "truncated": false,
+          "uncappedCharacters": 6068
+        }
+      ],
+      "before": {
+        "n": 1,
+        "operation": "model",
+        "exit": 0,
+        "request": {
+          "bytes": 473,
+          "tokens": 134
+        },
+        "reply": {
+          "bytes": 6109,
+          "tokens": 1846
+        },
+        "truncated": false,
+        "uncappedCharacters": 6109
+      }
+    },
+    "queueB": {
+      "intro": {
+        "bytes": 6803,
+        "tokens": 1673
+      },
+      "handoff": {
+        "bytes": 525,
+        "tokens": 165
+      },
+      "request": 200,
+      "reply": 858,
+      "combined": 2731,
+      "endToEnd": 3084,
+      "stored": 5243,
+      "calls": [
+        {
+          "n": 1,
+          "operation": "set",
+          "exit": 0,
+          "request": {
+            "bytes": 172,
+            "tokens": 69
+          },
+          "reply": {
+            "bytes": 1291,
+            "tokens": 427
+          },
+          "truncated": false,
+          "uncappedCharacters": 1291
+        },
+        {
+          "n": 2,
+          "operation": "recipe",
+          "exit": 0,
+          "request": {
+            "bytes": 167,
+            "tokens": 64
+          },
+          "reply": {
+            "bytes": 642,
+            "tokens": 214
+          },
+          "truncated": false,
+          "uncappedCharacters": 642
+        },
+        {
+          "n": 3,
+          "operation": "recipe",
+          "exit": 0,
+          "request": {
+            "bytes": 167,
+            "tokens": 67
+          },
+          "reply": {
+            "bytes": 642,
+            "tokens": 217
+          },
+          "truncated": false,
+          "uncappedCharacters": 642
+        }
+      ],
+      "before": {
+        "n": 1,
+        "operation": "start",
+        "exit": 0,
+        "request": {
+          "bytes": 495,
+          "tokens": 146
+        },
+        "reply": {
+          "bytes": 596,
+          "tokens": 207
+        },
+        "truncated": false,
+        "uncappedCharacters": 596
+      }
+    },
+    "switchB": {
+      "intro": {
+        "bytes": 4984,
+        "tokens": 1168
+      },
+      "handoff": {
+        "bytes": 546,
+        "tokens": 169
+      },
+      "request": 211,
+      "reply": 2219,
+      "combined": 3598,
+      "endToEnd": 3960,
+      "stored": 7833,
+      "calls": [
+        {
+          "n": 1,
+          "operation": "path",
+          "exit": 0,
+          "request": {
+            "bytes": 54,
+            "tokens": 13
+          },
+          "reply": {
+            "bytes": 1591,
+            "tokens": 392
+          },
+          "truncated": false,
+          "uncappedCharacters": 1582
+        },
+        {
+          "n": 2,
+          "operation": "set",
+          "exit": 0,
+          "request": {
+            "bytes": 190,
+            "tokens": 68
+          },
+          "reply": {
+            "bytes": 1343,
+            "tokens": 434
+          },
+          "truncated": false,
+          "uncappedCharacters": 1343
+        },
+        {
+          "n": 3,
+          "operation": "full",
+          "exit": 0,
+          "request": {
+            "bytes": 181,
+            "tokens": 65
+          },
+          "reply": {
+            "bytes": 4001,
+            "tokens": 1176
+          },
+          "truncated": false,
+          "uncappedCharacters": 4001
+        },
+        {
+          "n": 4,
+          "operation": "recipe",
+          "exit": 0,
+          "request": {
+            "bytes": 183,
+            "tokens": 65
+          },
+          "reply": {
+            "bytes": 673,
+            "tokens": 217
+          },
+          "truncated": false,
+          "uncappedCharacters": 673
+        }
+      ],
+      "before": {
+        "n": 1,
+        "operation": "start",
+        "exit": 0,
+        "request": {
+          "bytes": 541,
+          "tokens": 151
+        },
+        "reply": {
+          "bytes": 623,
+          "tokens": 211
+        },
+        "truncated": false,
+        "uncappedCharacters": 623
+      }
+    }
+  },
+  "fixed": {
+    "queueA": {
+      "calls": 2,
+      "request": 220,
+      "reply": 2642,
+      "combined": 2862,
+      "replyBytes": 7919
+    },
+    "queueB": {
+      "calls": 2,
+      "request": 190,
+      "reply": 634,
+      "combined": 824,
+      "replyBytes": 1887
+    },
+    "switchA": {
+      "calls": 2,
+      "request": 236,
+      "reply": 3692,
+      "combined": 3928,
+      "replyBytes": 12177
+    },
+    "switchB": {
+      "calls": 2,
+      "request": 198,
+      "reply": 645,
+      "combined": 843,
+      "replyBytes": 1966
+    },
+    "beltA": {
+      "calls": 2,
+      "request": 174,
+      "reply": 424,
+      "combined": 598,
+      "replyBytes": 1192
+    },
+    "beltB": {
+      "calls": 2,
+      "request": 163,
+      "reply": 515,
+      "combined": 678,
+      "replyBytes": 1496
+    },
+    "idleA": {
+      "calls": 2,
+      "request": 174,
+      "reply": 424,
+      "combined": 598,
+      "replyBytes": 1194
+    },
+    "idleB": {
+      "calls": 2,
+      "request": 165,
+      "reply": 499,
+      "combined": 664,
+      "replyBytes": 1423
+    },
+    "queuePreview": {
+      "calls": 1,
+      "request": 69,
+      "reply": 184,
+      "combined": 253,
+      "replyBytes": 600
+    },
+    "switchPreview": {
+      "calls": 1,
+      "request": 68,
+      "reply": 189,
+      "combined": 257,
+      "replyBytes": 619
+    },
+    "beltPreview": {
+      "calls": 1,
+      "request": 69,
+      "reply": 173,
+      "combined": 242,
+      "replyBytes": 548
+    },
+    "idlePreview": {
+      "calls": 1,
+      "request": 71,
+      "reply": 175,
+      "combined": 246,
+      "replyBytes": 548
+    },
+    "queueFull": {
+      "calls": 2,
+      "request": 125,
+      "reply": 1645,
+      "combined": 1770,
+      "replyBytes": 5201
+    },
+    "queueRecipe": {
+      "calls": 2,
+      "request": 125,
+      "reply": 431,
+      "combined": 556,
+      "replyBytes": 1284
+    },
+    "switchFull": {
+      "calls": 2,
+      "request": 124,
+      "reply": 2354,
+      "combined": 2478,
+      "replyBytes": 8043
+    },
+    "switchRecipe": {
+      "calls": 2,
+      "request": 124,
+      "reply": 436,
+      "combined": 560,
+      "replyBytes": 1347
+    },
+    "beltFull": {
+      "calls": 2,
+      "request": 126,
+      "reply": 442,
+      "combined": 568,
+      "replyBytes": 1240
+    },
+    "beltRecipe": {
+      "calls": 2,
+      "request": 126,
+      "reply": 370,
+      "combined": 496,
+      "replyBytes": 1046
+    },
+    "idleFull": {
+      "calls": 2,
+      "request": 130,
+      "reply": 446,
+      "combined": 576,
+      "replyBytes": 1242
+    },
+    "idleRecipe": {
+      "calls": 2,
+      "request": 130,
+      "reply": 374,
+      "combined": 504,
+      "replyBytes": 1048
+    },
+    "every8A": {
+      "calls": 2,
+      "request": 174,
+      "reply": 302,
+      "combined": 476,
+      "replyBytes": 834
+    },
+    "every8B": {
+      "calls": 2,
+      "request": 164,
+      "reply": 512,
+      "combined": 676,
+      "replyBytes": 1496
+    },
+    "every2A": {
+      "calls": 2,
+      "request": 174,
+      "reply": 668,
+      "combined": 842,
+      "replyBytes": 1906
+    },
+    "every2B": {
+      "calls": 2,
+      "request": 169,
+      "reply": 521,
+      "combined": 690,
+      "replyBytes": 1496
+    },
+    "every1A": {
+      "calls": 2,
+      "request": 174,
+      "reply": 1156,
+      "combined": 1330,
+      "replyBytes": 3333
+    },
+    "every1B": {
+      "calls": 2,
+      "request": 167,
+      "reply": 522,
+      "combined": 689,
+      "replyBytes": 1496
+    }
+  }
+}

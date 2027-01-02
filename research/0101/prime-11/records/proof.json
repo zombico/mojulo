@@ -1,0 +1,251 @@
+{
+  "queue": {
+    "allowed": {
+      "capacity": 4,
+      "inflow": 1,
+      "rent": 12
+    },
+    "preview": {
+      "operation": "set",
+      "input": "model.initial.capacity",
+      "writes": "model.initial.capacity",
+      "before": 4,
+      "after": 6,
+      "preserve": "Every other stored recipe field.",
+      "earliestPossible": {
+        "waiting": 1,
+        "done": 1,
+        "expense": null
+      },
+      "via": {
+        "waiting": "capacity",
+        "done": "capacity"
+      },
+      "meaning": "Null means unreachable during this horizon. Conditional effects may never occur. Execution checks every step."
+    },
+    "evidence": {
+      "changed": {
+        "capacity": 6
+      },
+      "checkedSteps": 19,
+      "via": {
+        "waiting": "capacity",
+        "done": "capacity"
+      },
+      "effects": {
+        "waiting": {
+          "earliest": 1,
+          "first": {
+            "step": 1,
+            "before": 69,
+            "after": 67
+          },
+          "before": 18,
+          "after": 1
+        },
+        "done": {
+          "earliest": 1,
+          "first": {
+            "step": 1,
+            "before": 4,
+            "after": 6
+          },
+          "before": 72,
+          "after": 89
+        },
+        "expense": {
+          "earliest": null,
+          "first": null,
+          "before": 216,
+          "after": 216
+        }
+      }
+    }
+  },
+  "switch": {
+    "allowed": {
+      "enabled": false,
+      "detected": true,
+      "brightness": 7,
+      "idle": 2
+    },
+    "preview": {
+      "operation": "set",
+      "input": "model.initial.enabled",
+      "writes": "model.initial.enabled",
+      "before": false,
+      "after": true,
+      "preserve": "Every other stored recipe field.",
+      "earliestPossible": {
+        "lit": 2,
+        "energy": 3,
+        "standby": null
+      },
+      "via": {
+        "lit": "relay",
+        "relay": "enabled",
+        "energy": "lit"
+      },
+      "meaning": "Null means unreachable during this horizon. Conditional effects may never occur. Execution checks every step."
+    },
+    "evidence": {
+      "changed": {
+        "enabled": true
+      },
+      "checkedSteps": 23,
+      "via": {
+        "lit": "relay",
+        "relay": "enabled",
+        "energy": "lit"
+      },
+      "effects": {
+        "lit": {
+          "earliest": 2,
+          "first": {
+            "step": 2,
+            "before": false,
+            "after": true
+          },
+          "before": false,
+          "after": true
+        },
+        "energy": {
+          "earliest": 3,
+          "first": {
+            "step": 3,
+            "before": 0,
+            "after": 7
+          },
+          "before": 0,
+          "after": 140
+        },
+        "standby": {
+          "earliest": null,
+          "first": null,
+          "before": 44,
+          "after": 44
+        }
+      }
+    }
+  },
+  "belt": {
+    "allowed": {
+      "supply": 4,
+      "scan": true
+    },
+    "preview": {
+      "operation": "set",
+      "input": "model.initial.supply",
+      "writes": "model.initial.supply",
+      "before": 4,
+      "after": 5,
+      "preserve": "Every other stored recipe field.",
+      "earliestPossible": {
+        "packed": 2
+      },
+      "via": {
+        "packed": "belt",
+        "belt": "supply"
+      },
+      "meaning": "Null means unreachable during this horizon. Conditional effects may never occur. Execution checks every step."
+    },
+    "evidence": {
+      "changed": {
+        "supply": 5
+      },
+      "checkedSteps": 9,
+      "via": {
+        "packed": "belt",
+        "belt": "supply"
+      },
+      "effects": {
+        "packed": {
+          "earliest": 2,
+          "first": {
+            "step": 2,
+            "before": 4,
+            "after": 5
+          },
+          "before": 28,
+          "after": 35
+        }
+      }
+    }
+  },
+  "idle": {
+    "allowed": {
+      "supply": 4,
+      "scan": false
+    },
+    "preview": {
+      "operation": "set",
+      "input": "model.initial.supply",
+      "writes": "model.initial.supply",
+      "before": 4,
+      "after": 5,
+      "preserve": "Every other stored recipe field.",
+      "earliestPossible": {
+        "packed": 2
+      },
+      "via": {
+        "packed": "belt",
+        "belt": "supply"
+      },
+      "meaning": "Null means unreachable during this horizon. Conditional effects may never occur. Execution checks every step."
+    },
+    "evidence": {
+      "changed": {
+        "supply": 5
+      },
+      "checkedSteps": 9,
+      "via": {
+        "packed": "belt",
+        "belt": "supply"
+      },
+      "effects": {
+        "packed": {
+          "earliest": 2,
+          "first": null,
+          "before": 0,
+          "after": 0
+        }
+      }
+    }
+  },
+  "play": {
+    "operation": "play",
+    "input": "journey.play",
+    "writes": "journey.checkpoint.inputs",
+    "after": [
+      "W100",
+      ".26"
+    ],
+    "preserve": "Every other stored recipe field.",
+    "check": "Replay every controller step. Compare first loss and final state."
+  },
+  "season": {
+    "operation": "season",
+    "input": "journey.season",
+    "writes": "journey.season",
+    "before": "rain",
+    "after": "winter",
+    "preserve": "Every other stored recipe field.",
+    "check": "Compare world identity, opening state and recording."
+  },
+  "move": {
+    "operation": "move",
+    "input": "rehearse.painting.layers.6.offset",
+    "writes": "rehearse.painting.layers.6.offset",
+    "before": [
+      0,
+      0
+    ],
+    "after": [
+      380,
+      0
+    ],
+    "preserve": "Every other stored recipe field.",
+    "layer": "light",
+    "check": "Compare changed pixels and count changes outside both crops."
+  }
+}

@@ -48,6 +48,7 @@ export async function existingEdition(id,kind,render){
 
 async function assets(result){
   const base=resolve(outcomesBaseDir());
+  if(result.owner==='run_experiment_sweep')return {sums:[]};
   const paths=[...Object.values(result.files)];
   if(result.map)paths.push(result.map.image,result.map.painting);
   const sums=[];
@@ -79,12 +80,13 @@ export async function retainWork(result,change){
   return {from,result,evidence};
 }
 
-export async function reopenWork(from){
+export async function reopenWork(from,owner='design_game'){
   if(typeof from!=='string'||!/^work_[a-f0-9]{64}$/.test(from))throw Error('Use the work reference from the receipt.');
   try{
     const body=await file(join(location(),from),limit);
     if(token(body)!==from)throw Error(missing);
     const {result,sums,evidence}=JSON.parse(body);
+    if((result.owner??'design_game')!==owner)throw Error(missing);
     const actual=await assets(result);
     if(JSON.stringify(sums)!==JSON.stringify(actual.sums))throw Error(missing);
     return {from,result,evidence,image:actual.image};
@@ -93,12 +95,12 @@ export async function reopenWork(from){
 
 // Keep even a heavily escaped page within the studio's small reply window.
 export function workPage({from,result},read,offset=0){
-  const text=JSON.stringify(read==='recipe'?result.recipe:result);
+  const text=JSON.stringify(read==='recipe'?result.recipe:(result.measured??result));
   if(!Number.isSafeInteger(offset)||offset<0||offset>=text.length)throw Error('Offset is outside this result.');
   let end=Math.min(text.length,offset+4800);
   while(JSON.stringify(text.slice(offset,end)).length>7600)end=offset+Math.floor((end-offset)/2);
   if(end<text.length&&/[\uD800-\uDBFF]/.test(text[end-1]))end--;
   return {from,read,offset,total:text.length,json:text.slice(offset,end),
     next:end===text.length?null:{work:{from,read,offset:end}},
-    use:'Join json strings in offset order and parse once. Pass next alone to design_game.'};
+    use:'Join json strings in offset order and parse once. Pass next alone to '+(result.owner??'design_game')+'.'};
 }
