@@ -11,7 +11,12 @@ function store7(){
  try{localStorage.setItem(slot,cache)}catch{durable=false}
 }
 function clear7(){input={};tap={};drag=null;previous=bank=0}
+let scenic=false
+function scenery(show){
+ scenic=show;el('hud7').classList.toggle('clear7',show)
+}
 function ui(){
+ scenery(false)
  clear7()
  el('intro7').hidden=!title||menu
  el('hud7').hidden=title||menu||end
@@ -51,7 +56,7 @@ function toggleMenu(){
 }
 const pick=(id,fn)=>el(id).onclick=e=>{e.currentTarget.blur();fn()}
 pick('start7',()=>start());pick('new7',()=>start(true));pick('another7',()=>start(true))
-pick('open7',toggleMenu);pick('field7',toggleMenu);pick('close7',toggleMenu)
+pick('scenic7',()=>scenery(true));pick('open7',toggleMenu);pick('field7',toggleMenu);pick('close7',toggleMenu)
 pick('home7',home);pick('quit7',home);pick('face7',()=>{yaw=bearing();pitch=.28})
 pick('tour7',()=>watch(names[0]));pick('take7',takeover);pick('stop7',()=>{hold=!hold;ui()})
 pick('next7',()=>watch(names[(names.indexOf(replay)+1)%names.length]))
@@ -89,6 +94,7 @@ function press(k){
  if(k==='m'||k==='escape'||k==='p'){if(!end)toggleMenu();else el('wander7').click();return}
  if(menu||end)return
  if(title){if(k==='enter'||k===' ')start();return}
+ if(k==='h'){scenery(!scenic);return}
  if(k==='c'){yaw=bearing();pitch=.28;return}
  if(replay){if(k===' ')el('stop7').click();return}
  input[k]=true
@@ -101,7 +107,7 @@ window.addEventListener('keydown',e=>{
  if(!api.active||e.altKey||e.ctrlKey||e.metaKey)return
  const k=key7(e.key.toLowerCase())
  if((k===' '||k==='enter')&&e.target.tagName==='BUTTON')return
- if(['w','a','s','d',' ','e','x','shift','q','r','m','p','escape','c','enter'].includes(k)){
+ if(['w','a','s','d',' ','e','x','shift','q','r','m','p','escape','c','h','enter'].includes(k)){
   e.preventDefault();if(!e.repeat)press(k)
  }
 })
@@ -115,13 +121,15 @@ for(const b of document.querySelectorAll('#pad7 button')){
 const view7=el('view')
 view7.addEventListener('pointerdown',e=>{
  if(!api.active||title||menu||end)return
- view7.setPointerCapture(e.pointerId);drag={id:e.pointerId,x:e.clientX,y:e.clientY}
+ view7.setPointerCapture(e.pointerId);drag={id:e.pointerId,x:e.clientX,y:e.clientY,d:0}
 })
 view7.addEventListener('pointermove',e=>{
  if(!drag||drag.id!==e.pointerId)return
+ drag.d+=Math.hypot(e.clientX-drag.x,e.clientY-drag.y)
  yaw+=(e.clientX-drag.x)*.005;pitch=cap(pitch+(e.clientY-drag.y)*.004,-.13,.86)
  drag.x=e.clientX;drag.y=e.clientY
 })
+view7.addEventListener('pointerup',e=>{if(scenic&&drag?.id===e.pointerId&&drag.d<5)scenery(false)})
 view7.addEventListener('lostpointercapture',()=>drag=null)
 function step(){
  if(title||menu||hold||end)return

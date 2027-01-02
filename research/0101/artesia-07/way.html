@@ -55,22 +55,39 @@ body.shore7 #cover,body.shore7 #hud,body.shore7 #book,body.shore7 #show{display:
 @media(max-width:850px){#status7{top:12px;left:12px;width:164px;padding:8px}#where7{font-size:17px}#rack7{top:12px;right:12px}#way #rack7 button{padding:8px 11px;min-height:35px}#legend7{display:none}#direction7{top:59px;left:auto;right:12px;transform:none;font-size:12px}#way small{font-size:10px}#intro7 section{width:53vw}#intro7 .caption7{display:none}#intro7 button{font-size:13px;padding:10px 14px}#way #watch7 button{padding:7px;font-size:12px}#watch7 small{display:none}}
 @media(max-width:640px){#intro7{align-items:flex-end;padding:0 6% 4vh;background:linear-gradient(0deg,#0a253ce8 6%,#1029388a 39%, transparent 76%)}#intro7 section{width:100%}#intro7 h2{font-size:45px}#intro7 h2 span{display:inline}#intro7 .sigil{display:none}#menu7>section{display:block}#chart7{max-height:39vh;object-fit:contain}#way article{padding:12px 18px}#guide7{font-size:14px}#wind7{font-size:10px}}
 @media(max-height:530px){#intro7 .sigil,#legend7,#intro7 p{display:none}#intro7 h2{font-size:50px}#guide7{bottom:65px;max-width:50vw;font-size:13px}#status7{padding:6px}#where7{margin:3px 0}}
+#way{--line:#ffeac178;--ink:#152635dc;--sun:#ffe19a}
+#way button{box-shadow:inset 0 0 0 2px #ffdfa014}
+#scenic7 svg{display:block;color:#ffdfa0}
+#way #scenic7{padding:8px 10px}
+#hud7.clear7{display:none}
+#hud7{background:radial-gradient(ellipse at center,transparent 65%,#10233723)}
+#status7{background:linear-gradient(110deg,#101d32e8,#18283899 74%,#18293800);border:0;border-left:2px solid #ffe6ae;box-shadow:none;text-shadow:1px 1px 5px #05132e}
+#where7{letter-spacing:.01em}
+#way .meter7{height:4px;width:93%;background:#0a2038b8}
+#direction7{border:0;border-bottom:1px solid #f6dda1b3;background:linear-gradient(90deg,#15263800,#132234c9 23%,#132234c9 77%,#13223400);box-shadow:none;padding:6px 31px}
+#guide7{background:linear-gradient(90deg,transparent,#132638d6 15%,#132638df 85%,transparent);text-shadow:1px 1px 5px #121928;padding:10px 40px;box-shadow:none;border:0}
+#legend7{background:#132338bd;color:#fff6e5;border:none}
+#way #watch7{background:#112538cd;border-color:#fff7c749}
+#intro7 h2 span{color:#ffe7af}
+#way #intro7 .link7{box-shadow:none}
+#intro7 .caption7{padding:7px 12px;border-bottom:1px solid #ffde99aa}
+@media(max-width:670px){#way #rack7{gap:3px}#way #rack7 button{padding:7px;font-size:11px}#status7{width:145px}#guide7{padding:8px 19px}}
 </style>
 <div id="way">
 <div id="intro7"><section>
 <div id="crest7"></div>
 <small>Fable of Artesia　 /　 The coast</small>
 <h2>Wings <i>of</i> <span>Lagoona</span></h2>
-<p>The last light across the gorge has gone out. Take the old guard’s wing and find your way to the beacon.</p>
+<p>Across the gorge, the Crown light has gone dark. Reach the arch and rekindle the flame.</p>
 <div class="row"><button id="start7" class="gilt">Set out</button><button id="tour7">Watch a crossing</button></div>
 <button class="link7" id="field7">Field chart</button><button class="link7" id="back7">Storm Reef &amp; Ceres　↗</button>
-</section><div class="caption7">South headland　·　The Narrows</div></div>
+</section><div class="caption7">South headland　·　Golden hour</div></div>
 <div id="hud7" hidden>
 <div id="status7"><small id="motion7"></small><div id="where7"></div><div class="meter7"><div id="energy7"></div></div><div id="wind7"></div></div>
 <div id="direction7"></div>
-<div id="rack7"><button id="face7">Face light</button><button id="open7">Chart</button></div>
+<div id="rack7"><button id="scenic7" title="Hide controls (H). Tap to restore." aria-label="Hide controls. Tap the landscape or press H to restore."><svg width="18" height="18" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.6" fill="none"><path d="M2 7V2H7 M13 2H18V7 M18 13V18H13 M7 18H2V13"/><circle cx="10" cy="10" r="3"/></svg></button><button id="face7">Face light</button><button id="open7">Chart</button></div>
 <div id="guide7"></div>
-<div id="legend7"><b>WASD</b> Move　<b>Drag</b> Look　<b>Shift</b> Run　<b>Space</b> Jump / wing　<b>E</b> Use　<b>X</b> Drop　<b>M</b> Chart</div>
+<div id="legend7"><b>WASD</b> Move　<b>Drag</b> Look　<b>Shift</b> Run　<b>Space</b> Jump / wing　<b>E</b> Use　<b>X</b> Drop　<b>M</b> Chart　<b>H</b> Hide HUD</div>
 <div id="watch7" hidden><small id="name7"></small><button id="stop7">Pause</button><button id="next7">Next route</button><button id="take7" class="gilt">Take control</button><button id="quit7">Exit</button></div>
 <div id="pad7"><div><span></span><button data-move="w">▲</button><span></span><button data-move="a">◀</button><button data-move="s">▼</button><button data-move="d">▶</button></div><div><button data-move="shift">Run</button><button data-move="x">Drop</button><button data-move=" ">Jump</button><button data-move="e">Use</button></div></div>
 </div>

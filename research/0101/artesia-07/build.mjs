@@ -15,4 +15,4 @@ page=patch(page,'function loop(ts){','function loop(ts){\n if(shore.active){shor
 page=patch(page,'<button id="survey">','<button id="island">Lagoona</button><button id="survey">')
 const add=[src('crossing.mjs').replaceAll('export ',''),src('headland.js'),'const routes='+src('runs.json'),src('controls.js')].join('\n')
 page=patch(page,'window.review={get game()',"const shore=(()=>{\n"+add+"\n})();\nwindow.review={get game()")
-writeFileSync('Artesia-07.html',page)
+writeFileSync('Artesia-07b.html',page)

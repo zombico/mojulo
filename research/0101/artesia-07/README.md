@@ -4,7 +4,7 @@
 
 The Crown light has gone dark. From the headland Artesia can see its arch across the water, the slope down to a skiff and the stone flank of Gullwatch. The player decides what to try first. Lighting the beacon requires standing within 3.75 metres and using it. The beacon never queries which route you chose.
 
-Open Artesia-07.html offline in a WebGL 2 browser. Choose **Set out** to play, **Watch a crossing** for the tower and wing, or **Field chart** for all four recordings. During a recording, pause, orbit the camera, skip to another route or take control. The most revealing test is to take over the sail route in deep water and leave the boat. You can swim on or turn back and reboard.
+Open Artesia-07b.html offline in a WebGL 2 browser. Choose **Set out** to play, **Watch a crossing** for the tower and wing, or **Field chart** for all four recordings. During a recording, pause, orbit the camera, skip to another route or take control. The most revealing test is to take over the sail route in deep water and leave the boat. You can swim on or turn back and reboard.
 
 | Input | Action |
 | --- | --- |
@@ -17,6 +17,26 @@ Open Artesia-07.html offline in a WebGL 2 browser. Choose **Set out** to play, *
 | Space during replay | Pause or resume. Take control resumes immediately from the current position. |
 
 The chart pauses the crossing. Restart replaces the local Lagoona run. A recording has no effect on your save until you take control. Saves depend on browser storage, with an in-memory fallback. Use **Storm Reef & Ceres** on the title to enter the previous adventure and **Lagoona** on its title to return. The two save slots are independent. The new field is a separate playable study and does not modify campaign progress.
+
+## Golden Hour
+
+AR07b is a visual edition of the same crossing. The field and routes are unchanged. The previous presentation remains available at commit 494e81fa. The standalone editions use the same save key. Browsers can isolate local files from one another, so a prior local save may stay with its original file.
+
+Choose **Watch a crossing**. Press **H** or the viewfinder button to hide the interface. Drag to orbit. Press **H** or tap the landscape to restore it. Pause first to study a still moment. A route ending or a menu opening brings back the interface automatically.
+
+| View | What to look for |
+| --- | --- |
+| South headland | The gap in the ridges frames Crown light. The windmill breaks up the roofline to its right. |
+| Gullwatch | Blue pennons hang between the climbing staples. Ivy follows the bronze courses. |
+| Channel | The water turns jade above the sand. Foam follows the shore as the current moves the boat. |
+| Old road | The rope connects actual posts. Paving gives way to a steep climb between ivy trails. |
+| Crown light | The last stretch runs through the orchard. The halo expands at ignition. |
+
+The fixed sun uses one reusable shadow map for the static landscape. A sampled seabed supplies depth to the water shader. Skiff, swimmer and wing use the original controls. Loose petals sample the same wind function as the wing, using a separate decorative animation. The mill turns at an art-directed speed. The character retains a simple ground shadow. Cloud banks and mountain ridges are distant scenery. The new artwork is generated with geometry, materials and shaders in the standalone file.
+
+### Comparison with AR07
+
+The four recordings together have SHA-256 f6a79a1227501fcfdb1e1c6b0aac984da335546d2ba8a122a25d763b597280ae in runs.json for both editions. The fixed-step arrival counts are 973 for Wing, 1048 for Water, 965 for Sail and 1401 for Ridge. The browser checks include both ways to restore the interface. These checks establish input compatibility. Rendering speed depends on the device.
 
 ## What travels
 

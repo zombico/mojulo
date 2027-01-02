@@ -1,19 +1,29 @@
 function landscape7(renderer){
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(53,1,.067,440)
  scene.background=new T.Color(0xb8e8f5)
- scene.fog=new T.FogExp2(0xafe0f2,.0089)
- const sky=new T.Mesh(new T.SphereGeometry(325,33,18),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,
+ scene.fog=new T.FogExp2(0xffdfc6,.0081)
+ const V=(x,y,z)=>new T.Vector3(x,y,z)
+ const sky=new T.Mesh(new T.SphereGeometry(338,64,36),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,
  vertexShader:'varying vec3 dir; void main(){dir=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
  fragmentShader:`varying vec3 dir;void main(){
- vec3 v=normalize(dir);float h=clamp(v.y*1.45,0.,1.);
- vec3 c=mix(vec3(.84,.959,.977),vec3(.09,.44,.82),sqrt(h));
- float l=max(0.,dot(v,normalize(vec3(.48,.32,-1.))));
- c+=vec3(.32,.23,.085)*pow(l,14.)+vec3(.58,.54,.43)*pow(l,350.)+vec3(1.)*smoothstep(.9994,.9997,l);
- gl_FragColor=vec4(c,1.);}`}))
+  vec3 v=normalize(dir);float h=max(v.y,0.);
+  vec3 c=mix(vec3(1.,.817,.628),vec3(.38,.786,.87),smoothstep(.015,.385,h));
+  c=mix(c,vec3(.094,.363,.669),smoothstep(.23,.94,h));
+  float l=max(0.,dot(v,normalize(vec3(.315,.246,-1.))));
+  c+=vec3(.27,.085,.057)*pow(l,10.)+vec3(.47,.31,.12)*pow(l,110.)+vec3(.52,.53,.29)*pow(l,560.);
+  c+=vec3(1.,.95,.71)*smoothstep(.99944,.99965,l);
+  gl_FragColor=vec4(c,1.);}`}))
  scene.add(sky)
- const V=(x,y,z)=>new T.Vector3(x,y,z)
- scene.add(new T.HemisphereLight(0xfffdf0,0xa8c4ea,1.59))
- const sun=new T.DirectionalLight(0xfff0bd,2.06);sun.position.set(28,36,-17);scene.add(sun)
+ scene.add(new T.HemisphereLight(0xfff3eb,0x8899c7,1.62))
+ const sun=new T.DirectionalLight(0xffdfa8,2.38)
+ sun.position.set(43,55,-66)
+ // The sun and the stonework are fixed. Keep their light-space depth map across frames.
+ renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFShadowMap
+ sun.castShadow=true
+ Object.assign(sun.shadow.camera,{left:-75,right:75,top:68,bottom:-68,near:.4,far:188})
+ sun.shadow.camera.updateProjectionMatrix()
+ sun.shadow.mapSize.set(2048,2048);sun.shadow.normalBias=.084;sun.shadow.bias=-.00021
+ sun.shadow.autoUpdate=false;sun.shadow.needsUpdate=true;scene.add(sun)
  const TAU=Math.PI*2
  let seed=472
  const rnd=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
@@ -47,33 +57,77 @@ function landscape7(renderer){
   p.traverse(o=>{
    if(!o.isMesh)return
    const t=o.matrixWorld.elements
-   const k=o.geometry.uuid+'_'+o.material.uuid+(farAway?'':'/'+Math.floor(t[12]/34)+'/'+Math.floor(t[14]/34))
+   const k=o.geometry.uuid+'_'+(o.material.isMeshLambertMaterial?'mat':o.material.uuid)+(farAway?'':'/'+Math.floor(t[12]/34)+'/'+Math.floor(t[14]/34))
    if(!groups.has(k))groups.set(k,[])
    groups.get(k).push(o)
   })
   for(const arr of groups.values()){
-   const m=new T.InstancedMesh(arr[0].geometry,arr[0].material,arr.length)
-   arr.forEach((o,i)=>m.setMatrixAt(i,o.matrixWorld));scene.add(m)
+   const tinted=arr[0].material.isMeshLambertMaterial
+   const m=new T.InstancedMesh(arr[0].geometry,tinted?paint(0xffffff):arr[0].material,arr.length)
+   if(tinted)arr.forEach((o,i)=>m.setColorAt(i,o.material.color))
+   arr.forEach((o,i)=>m.setMatrixAt(i,o.matrixWorld));m.castShadow=!m.material.transparent;m.receiveShadow=m.castShadow;scene.add(m)
   }
  }
- for(let j=0;j<97;j++){
-  const a=j*2.4,d=102+73*rnd(),x=d*Math.sin(a),z=d*Math.cos(a),h=16+47*rnd(),rad=11+17*rnd()
-  cyl(far,j%2?0x326583:0x598aaa,x,h*.46-5,z,rad*(.049+.117*(j%4)),rad,h,7)
-  nug(far,0x477791,x,h*.94-6,z,rad*.425,h*(.08+.035*(j%5)),rad*.43)
-  if(h>47)nug(far,0xe8f2ee,x,h-3,z,rad*.42,h*.13,rad*.37)
+ // Successive ridgelines share the valley cut that frames Crown light.
+ const colour=(c)=>new T.Color(c)
+ function paintedMesh(p,verts,cols,indices){
+  const g=new T.BufferGeometry()
+  g.setAttribute('position',new T.Float32BufferAttribute(verts,3))
+  g.setAttribute('color',new T.Float32BufferAttribute(cols,3))
+  if(indices)g.setIndex(indices)
+  return put(p,g,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide,fog:false}),0,0,0)
  }
- for(let j=0;j<46;j++){
-  const a=j*2.4,d=134+rnd()*56,x=d*Math.sin(a),z=d*Math.cos(a),h=33+rnd()*45
-  for(let k=0;k<8;k++)nug(far,k%3?'#fffdf3':'#f2fafc',x+k*3,h+Math.sin(k*.5)*4,z,7+rnd()*5,2+rnd()*7,6,1)
+ for(let layer=0;layer<3;layer++){
+  const v=[],rgb=[],tri=[],N=450,peaks=[]
+  const radius=201-54*layer
+  const ink=[0x928ab4,0x506b91,0x285b77][layer],haze=[0xffdcb7,0xffdebb,0x92bbc3][layer]
+  for(let i=0;i<N;i++){
+   const a=i*TAU/N
+   const y=.396+.117*Math.sin(a*7+layer*1.26)+.073*Math.cos(a*12+layer*9)+.065*Math.sin(a*21+layer)+.034*Math.cos(a*51)+.029*(rnd()-.5)
+   const cut=1-.68*Math.exp(-((Math.atan2(Math.sin(a-.17),Math.cos(a-.17)))**2)/.109)
+   peaks.push(Math.max(.054,(y-layer*.115)*cut))
+  }
+  for(let i=0;i<=N;i++){
+   const a=i*TAU/N,y=peaks[i%N],f=peaks[(i+1)%N]-y
+   const lit=cap(f*10+.4)
+   for(let j=0;j<6;j++){
+    const h=[-.1,.12,.53,.81+.15*rnd(),.95,1][j],r=radius*(.79+h*.21+.045*Math.sin(i*.32+layer)+.008*Math.sin(i*2+j))
+    v.push(Math.sin(a)*r,y*radius*h,-Math.cos(a)*r)
+    const c=colour(ink).lerp(colour(0xffcca3),lit*.18)
+    if(layer===0&&h*y>.352)c.lerp(colour(0xfff6e8),.56+lit*.39)
+    c.lerp(colour(haze),cap(.85-h*.62-layer*.132))
+    rgb.push(c.r,c.g,c.b)
+    const k=i*6+j;if(i&&j)tri.push(k-7,k-1,k,k-7,k,k-6)
+   }
+  }
+  paintedMesh(scene,v,rgb,tri)
  }
- batch(far,true)
+ // Layered, scalloped cloud banks. Painterly rims stay on their upper edges.
+ const clouds=root(scene)
+ for(let j=0;j<35;j++){
+  const a=j*2.399,spread=14+rnd()*32,r=248+16*rnd(),y=30+rnd()*104
+  const g=root(clouds,Math.sin(a)*r,y,-Math.cos(a)*r);g.rotation.y=-a
+  const v=[],rgb=[],tri=[],count=74
+  for(let i=0;i<=count;i++){
+   const u=i/count,x=2*u-1
+   const bulge=(.11+.215*(.5+.5*Math.sin(16*u+j))+.071*Math.sin(u*31+j)+.026*Math.sin(u*87)+.27*(1-x*x))*Math.sqrt(1-x*x)
+   for(let k=0;k<4;k++){
+    const t=[-.12,.33,.89,1][k],h=spread*bulge
+    v.push(x*spread,t*h,0)
+    const c=colour([0xf7bb99,0xffdcc2,0xfff3d6,0xfffbe5][k])
+    rgb.push(c.r,c.g,c.b)
+    const n=i*4+k;if(i&&k)tri.push(n-5,n-1,n,n-5,n,n-4)
+   }
+  }
+  paintedMesh(g,v,rgb,tri)
+ }
  // Coordinates of the local paths match the contours underfoot.
  const pathDist=(x,z)=>Math.min(Math.abs(x-(z>8?Math.sin(z*.216)*1.8:Math.sin(z*.24)*3)),z>11?Math.abs(x-(39-z)*.673):99,z>14?Math.abs(x+(39-z)*.588):99)
  function tint(x,z,h){
   const rock=Math.hypot(earth(x+.3,z)-earth(x-.3,z),earth(x,z+.3)-earth(x,z-.3))/.6
   const n=Math.sin(x*1.47+z*.4)+Math.sin(z*1.3)+.64*Math.sin(x*.28-z*.31)
-  let c=h<-.5?0x40bdba:h<1.24+.12*n?0xf8d397:rock>.98?0x81786a:rock>.78?0xa59a74:pathDist(x,z)<1.24+n*.16?0xe7be7b:
-   h<2?0xa0ba58:n>.87?0x93bf4b:n<-.77?0x69a746:0x7db748
+  let c=h<-.5?0x40bdba:h<1.24+.12*n?0xffdeac:rock>.98?0x715b62:rock>.78?0xae8268:pathDist(x,z)<1.24+n*.16?0xe9b47a:
+   h<2?0xa0ba58:n>.87?0xb3c650:n<-.77?0x499347:0x87b745
   if(Math.hypot(x,z+42)<5||Math.hypot(x+15,z-14)<4.2)c=0xe7c582
   return new T.Color(c).multiplyScalar((.9+.041*n+rnd()*.08)*(.96+.055*Math.sin(x*.18-z*.3)))
  }
@@ -86,54 +140,72 @@ function landscape7(renderer){
    if(i&&j)tri.push(k-N-2,k-1,k,k-N-2,k,k-N-1)
   }
   g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setAttribute('color',new T.Float32BufferAttribute(rgb,3));g.setIndex(tri);g.computeVertexNormals()
-  scene.add(new T.Mesh(g,new T.MeshLambertMaterial({vertexColors:true,flatShading:true})))
+  const patch=new T.Mesh(g,new T.MeshLambertMaterial({vertexColors:true,flatShading:true}));patch.receiveShadow=patch.castShadow=true;scene.add(patch)
  }
- const ocean=new T.ShaderMaterial({uniforms:{t:{value:0}},vertexShader:'varying vec3 wp;void main(){wp=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(wp,1.);}',
- fragmentShader:`varying vec3 wp; uniform float t;void main(){
- vec2 p=wp.xz;float d=distance(wp,cameraPosition);
+ // A compact seabed texture pins the translucent shallows and foam line to the actual beach.
+ const bedSize=384,depth=new Uint8Array(bedSize*bedSize)
+ for(let j=0;j<bedSize;j++)for(let i=0;i<bedSize;i++)
+  depth[i+j*bedSize]=Math.round(255*cap((earth((i+.5)*128/bedSize-64,(j+.5)*128/bedSize-64)+4)/5))
+ const bed=new T.DataTexture(depth,bedSize,bedSize,T.RedFormat)
+ bed.minFilter=bed.magFilter=T.LinearFilter;bed.needsUpdate=true
+ const ocean=new T.ShaderMaterial({uniforms:{t:{value:0},bed:{value:bed}},vertexShader:'varying vec3 wp;void main(){wp=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(wp,1.);}',
+ fragmentShader:`varying vec3 wp; uniform float t;uniform sampler2D bed;void main(){
+ vec2 p=wp.xz;vec3 ray=normalize(wp-cameraPosition);float d=distance(wp,cameraPosition);
+ float z=4.-texture2D(bed,p/128.+.5).r*5.;
  float r=sin(p.y*3.+t*1.36+cos(p.x*.69+t)*1.6)+sin(p.y*10.+cos(p.x*2.2+t)*2.-t*1.18)+sin(p.y*16.2+p.x+sin(p.x*1.7-t)*1.5);
- float s=sin(p.x*.19+sin(p.y*.48+t*.8))*.5+.5;
- vec3 c=mix(vec3(.031,.37,.65),vec3(.03,.85,.78),.28+s*.5+r*.053);
- c+=smoothstep(2.17,2.83,r)*vec3(.91,.94,.88);
- c=mix(c,vec3(.72,.885,.96),smoothstep(21.,146.,d));gl_FragColor=vec4(c,1.);}`})
+ float s=.5+.5*sin(p.x*.39+p.y*.75+sin(p.y*.68+t*.8)+sin(p.x*.43+t*.3));
+ vec3 c=mix(vec3(.038,.29,.49),vec3(.045,.68,.725),.19+.46*s+.064*r);
+ c=mix(c,vec3(.179,.8,.752),1.-smoothstep(.5,3.55,z));
+ c=mix(c,vec3(.755,.964,.764),1.-smoothstep(-.3,1.,z+.072*r));
+ float f=pow(1.-abs(ray.y),4.);
+ vec3 air=mix(vec3(.82,.713,.734),vec3(.46,.777,.883),s);
+ c=mix(c,air,f*(.50+.102*r));
+ float surf=smoothstep(.73,1.,sin(z*9.-t*2.+.61*r+1.1*s));
+ c=mix(c,vec3(.94,1.,.948),max(1.-smoothstep(.028,.18,z-.03*r),surf*(1.-smoothstep(0.,.86,z))));
+ float glint=pow(max(0.,dot(normalize(ray.xz),normalize(vec2(.315,-1.)))),23.);
+ c+=glint*(.11+.66*smoothstep(.81,2.4,r))*vec3(1.,.691,.344);
+ c+=smoothstep(2.32,2.85,r)*vec3(.93,.98,.94);
+ c=mix(c,vec3(.977,.803,.682),smoothstep(38.,128.,d));gl_FragColor=vec4(c,1.);}`})
  put(scene,new T.PlaneGeometry(430,430),ocean,0,0,0).rotation.x=-Math.PI/2
+ seed=62082
  const grove=[]
  function tree(x,z,w,pine){
   const y=earth(x,z),g=root(staticGroup,x,y,z)
   g.scale.setScalar(w);g.rotation.y=rnd()*6
-  shade(g,-.4,.075,.25,1.67,1.15)
+
   cyl(g,wood,0,1.37,0,.11,.25,3.4,7)
   if(pine){
-   for(let l=0;l<4;l++)cyl(g,[0x1b5e4c,0x307650,0x449855,0x69a853][l],0,2.28+l*.98,0,.025,1.47-l*.24,2.63,8)
+   for(let l=0;l<4;l++)cyl(g,[0x104049,0x185857,0x367968,0x74a160][l],0,2.28+l*.98,0,.025,1.47-l*.24,2.63,8)
   }else{
    for(let n=0;n<7;n++){
     const a=n*2.39,r=n===6?0:1.06,b=r*Math.cos(a),d=r*Math.sin(a),h=n===6?4.62:3+rnd()
     bar(g,wood,[0,1.76,0],[b,h,d],.096)
-    nug(g,n===6?0xa4c64c:n%2?0x3e884c:0x6ba33d,b,h,d,1.65,1.37,1.56,1)
+    nug(g,n===6?0xbace51:n%2?0x318664:0x83bb4e,b,h,d,1.65,1.37,1.56,1)
    }
   }
   grove.push([x,z,w])
  }
  for(let j=0;j<560;j++){
   const x=rnd()*99-49.5,z=rnd()*116-58,h=earth(x,z)
-  if(h<1.85||Math.abs(x)<8||pathDist(x,z)<3.3||Math.abs(x+29)<4||Math.abs(x+15)<6&&z>0||Math.abs(x-18)<6&&z>0||Math.hypot(x,z+42)<12||grove.some(q=>Math.hypot(q[0]-x,q[1]-z)<5.1))continue
+  if(h<1.85||Math.abs(x)<8||Math.hypot(x-14.8,z+32)<6||pathDist(x,z)<3.3||Math.abs(x+29)<4||Math.abs(x+15)<6&&z>0||Math.abs(x-18)<6&&z>0||Math.hypot(x,z+42)<12||grove.some(q=>Math.hypot(q[0]-x,q[1]-z)<5.1))continue
   tree(x,z,.7+rnd()*.68,z<0||x<-22)
  }
- for(const p of [[-9,38,1.0,0],[6.5,38,1,0],[9,34,.87,1],[-8,46,.92,1],[-8,-40,.83,1],[7,-46,1,1]])tree(...p)
+ for(const p of [[9,34,.87,1],[-8,46,.92,1],[-8,-40,.83,1],[7,-46,1,1]])tree(...p)
  // Painted clumps of grass, seed heads and clusters of coastal wildflowers.
  const blades=[],hues=[]
  function grass(x,z,h,w,y,c){
-  const col=new T.Color(c),q=rnd()*.28
+  const col=new T.Color(c),q=rnd()*.148
   blades.push(x-w,h,z,x+w,h,z+.018,x+q,h+y,z+.06)
   for(let n=0;n<3;n++)hues.push(col.r*(n===2?1.31:.77),col.g*(n===2?1.35:.78),col.b)
  }
  for(let i=0;i<13100;i++){
   const x=rnd()*94-47,z=rnd()*112-56,y=earth(x,z)
-  if(y<1.61||pathDist(x,z)<1.6||Math.hypot(x,z+42)<5||Math.abs(earth(x+.2,z)-y)>.17)continue
-  const flowering=i%10===0,col=flowering?[0xffd763,0xfff5cf,0xef8656,0xc3a3ff][i%4+(i%7===0?1:0)]:0x679331
+  if(y<1.61||pathDist(x,z)<1.6||Math.hypot(x,z+42)<5||Math.abs(earth(x+.3,z)-y)>.18||Math.abs(earth(x,z+.3)-y)>.18)continue
+  const flowering=i%22===0,col=flowering?[0xffd763,0xfff5cf,0xef8656,0xc3a3ff][i%4+(i%7===0?1:0)]:0x679331
   for(let n=0;n<4;n++){
-   const u=x+rnd()*.65,v=z+rnd()*.64,H=earth(u,v),r=.14+rnd()*.27
-   grass(u,v,H-.042,.086,r,n%2?0x629335:0xa1c947)
+   const u=x+rnd()*.65,v=z+rnd()*.64,H=earth(u,v),r=.13+rnd()*.19
+   if(Math.abs(earth(u,v+.22)-H)>.15)continue
+   grass(u,v,H-.042,.044,r,n%2?0x629335:0xa1c947)
    if(flowering)nug(staticGroup,col,u+.07,H+r-.04,v,.088,.092,.087)
   }
  }
@@ -180,6 +252,40 @@ function landscape7(renderer){
   box(tower,chalk,3.14*Math.sin(a),24.45+h/2,3.14*Math.cos(a),.72,h,.56).rotation.y=a
  }
  pennant(-17.45,24.44,13,1.24)
+ // A keeper's ring of patinated bronze and the old blue enamel pennons.
+ for(const y of [10.16,15.15,21.7,24.02]){
+  cyl(tower,0x236366,0,y,0,3.54,3.54,.35,32)
+  for(const k of [-1,1])cyl(tower,honey,0,y+k*.209,0,3.577,3.577,.085,32)
+  for(let j=0;j<30;j++){
+   const a=(j+.5)*TAU/30,g=root(tower,3.54*Math.sin(a),y,3.54*Math.cos(a));g.rotation.y=a
+   box(g,honey,0,0,.014,.145,.145,.069).rotation.z=.785
+  }
+ }
+ for(let j=0;j<10;j++){
+  const a=.59+(j+.5)*TAU/10
+  const g=root(tower,3.51*Math.sin(a),0,3.51*Math.cos(a));g.rotation.y=a
+  if(j%2){
+   box(g,0x1b4b5a,0,19.69,0,1.26,3.46,.09)
+   face(g,'#185466',[[-.63,18,.058],[.63,18,.058],[0,17.28,.058]])
+   for(const k of [-1,1])box(g,honey,k*.52,19.69,.061,.051,3.45,.047)
+   box(g,honey,0,19.72,.07,.65,.65,.06).rotation.z=.785
+   box(g,0x0b5763,0,19.72,.112,.41,.41,.05).rotation.z=.785
+   box(g,honey,0,19.72,.14,.113,1.77,.036)
+   bar(g,wood,[-.87,21.45,.087],[.87,21.45,.087],.083)
+  }else{
+   box(g,0x253041,0,13.1,0,.39,1.24,.11)
+   box(g,0x624733,0,12.42,.05,.74,.15,.21)
+   box(g,0xf9aa52,0,13.12,.067,.11,.79,.064)
+  }
+ }
+ for(let j=0;j<49;j++){
+  const a=j*TAU/49,high=j%3?21.52:15.13
+  if(Math.cos((a-.59)*5)>.76)continue
+  for(let k=0;k<4+rnd()*15;k++){
+   const v=a+.034*Math.sin(.6*k+j)
+   nug(tower,k%3===1?0x326646:k%3?0x487c3b:0x94ac36,3.555*Math.sin(v),high-k*.166,3.555*Math.cos(v),.139,.21,.137)
+  }
+ }
  const beam7=root(scene,0,8.72,-42)
  for(let j=0;j<3;j++)cyl(beam7,j%2?navy:chalk,0,.16+j*.26,0,1.9-j*.36,2.1-j*.36,.29,12)
  cyl(beam7,navy,0,1.3,0,.68,.9,1.24)
@@ -199,8 +305,32 @@ function landscape7(renderer){
  }
  nug(staticGroup,honey,0,19.92,-45,.9,1.6,.88)
  for(const [x,z] of [[-3,34],[6,23],[14,16],[-11,21],[-29,17],[-27,-14],[3,-28]])pennant(x,earth(x,z),z,.82)
+ // Saltmill and keeper's village
+ const millX=14.84,millZ=-32.36,millY=earth(millX,millZ)
+ const mill=root(staticGroup,millX,millY,millZ)
+ cyl(mill,0xfde0b5,0,4.63,0,1.65,2.38,10.34,16)
+ for(const y of [1.34,5.6,9.2])cyl(mill,0x753e34,0,y,0,2.43-y*.069,2.47-y*.069,.24,16)
+ cyl(mill,0x317385,0,11.38,0,.14,2.25,3.52,12)
+ nug(mill,honey,0,13.2,0,.27,.48,.27)
+ for(let j=0;j<10;j++){
+  const a=j*TAU/10
+  const post=root(mill,0,0,0);post.rotation.y=a
+  box(post,navy,0,4.19,2.10,.64,1.49,.108)
+  box(post,0xffb853,0,4.25,2.16,.46,1.22,.07)
+  box(post,wood,0,4.19,2.22,.055,1.3,.064)
+ }
+ const rotor=root(scene,millX,millY+8.04,millZ+2.44)
+ nug(rotor,wood,0,0,0,.63,.63,.93)
+ nug(rotor,honey,0,0,.69,.33)
+ for(let j=0;j<4;j++){
+  const sail=root(rotor);sail.rotation.z=j*Math.PI/2
+  box(sail,wood,0,3.15,0,.18,6.3,.16)
+  box(sail,chalk,.61,4.01,-.04,1.08,4.48,.074)
+  for(let i=0;i<7;i++)box(sail,i===5?red:wood,.52,1.8+i*.732,.03,1.36,i===5?.42:.069,.094)
+ }
  for(let i=0;i<17;i++){
   const x=10+(i%5)*4.86+rnd(),z=-30-6*Math.floor(i/5)+rnd(),y=earth(x,z)
+  if(Math.hypot(x-millX,z-millZ)<5.2)continue
   const house=root(staticGroup,x,y,z);house.rotation.y=rnd()-.5
   box(house,chalk,0,1,0,3.54,3.81,3.68)
   box(house,wood,0,.8,1.88,.89,1.86,.095)
@@ -208,11 +338,109 @@ function landscape7(renderer){
    box(house,navy,1.07*k,1.89,1.876,.57,.79,.094)
    box(house,i%3?red:roof,k*1.05,3.47,0,2.76,.32,4.44).rotation.z=-k*.63
   }
+  box(house,0x6c3933,0,2.82,0,3.81,.17,3.88)
+  for(const k of [-1,1]){
+   box(house,wood,1.75*k,1.02,1.83,.11,3.63,.14)
+   box(house,0xffce7d,1.07*k,1.89,1.933,.44,.59,.046)
+   box(house,wood,1.07*k,1.89,1.973,.052,.59,.032)
+   box(house,0x904b40,1.07*k,1.46,1.996,.77,.16,.21)
+   box(house,wood,2.12*k,2.66,0,.14,.17,4.49)
+  }
+  box(house,0xca7553,-.84,4.1,-.79,.52,1.56,.53)
+  box(house,wood,-.84,4.92,-.79,.66,.16,.67)
   cyl(house,0xca7846,0,3.2,0,1.29,2.34,1.49,4).rotation.y=.78
  }
- for(let j=0;j<10;j++){
-  const x=-29.1+1.6*Math.sin(j*.51-1.4),z=j*1.36-6.1
-  for(const k of [-1,1])cyl(staticGroup,0xc4a074,x+2*k,earth(x,z)-.36,z,.18,.29,2.33,7)
+ // Set the rope to the exact sockets of the posts on the causeway edges.
+ for(const k of [-1,1]){
+  let lastPost=null
+  for(let j=0;j<5;j++){
+   const z=-2.55+1.19*j,x=-29+1.6*Math.sin(z*.27)+1.67*k,h=earth(x,z)
+   cyl(staticGroup,wood,x,h-.14,z,.097,.126,1.94,8)
+   cyl(staticGroup,0xd19650,x,h+.738,z,.116,.116,.069,8)
+   const next=[x,h+.636,z]
+   if(lastPost){
+    const mid=lastPost.map((u,i)=>(u+next[i])*.5-(i===1?.115:0))
+    bar(staticGroup,0xd4a25b,lastPost,mid,.033);bar(staticGroup,0xd4a25b,mid,next,.033)
+   }
+   lastPost=next
+  }
+ }
+ // Wind-bent fruit trees, each with branching sprays above darker foliage.
+ function blossom(x,z,w){
+  const g=root(staticGroup,x,earth(x,z)-.21,z);g.scale.setScalar(w)
+  g.rotation.y=rnd()*6.28
+  cyl(g,wood,0,1.19,0,.156,.315,2.56,9).rotation.z=-.122
+  for(let j=0;j<8;j++){
+   const a=j*2.399,r=1.28+rnd()*.89,dx=Math.cos(a)*r,dz=Math.sin(a)*r,h=3.35+rnd()*.85
+   const crotch=[dx*.64,2.24+rnd()*.52,dz*.61]
+   bar(g,wood,[0,1.23+rnd()*.71,0],crotch,.105)
+   bar(g,wood,crotch,[dx,h,dz],.076)
+   nug(g,0xda4f58,dx,h-.18,dz,1.21,.68,1.06,1)
+   for(let k=0;k<10;k++){
+    const t=k*2.4,r=.321+rnd()*.97,y=.48+.78*(1-r)+rnd()*.4
+    nug(g,y>.85?0xffd7ab:y>.65?0xff9c86:y>.37?0xee6674:0xca4d66,dx+r*Math.sin(t),h+y,dz+r*Math.cos(t),.72,.56,.75)
+   }
+  }
+  for(let k=0;k<14;k++)nug(g,k%2?0xf77c83:0xffbdb0,1.14*Math.sin(k*2.4),4.68+rnd()*.77,1.07*Math.cos(k*2.4),1,.78,.93)
+ }
+ for(const p of [[6.65,36.4,1.2],[-7.9,34.4,1.04],[-17,19,.75],[-29,18,1.11],[8.2,-23,.73],[-9.2,-26,1.21],[-6.4,-42,1.43],[7.3,-39,1.44],[23,-28,1.03],[-23,-18,1.17],[27,21,1.3]])blossom(...p)
+ // Warm clusters of sea thrift and daisies delineate the paths.
+ for(let j=0;j<610;j++){
+  const z=54-rnd()*105,x=Math.sin(z*(z>8?.216:.24))*(z>8?1.8:3)+(j%2?1:-1)*(1.46+rnd()**2*4.55)
+  const y=earth(x,z)
+  if(y<1.2||pathDist(x,z)<1.32||Math.abs(earth(x,z+.37)-y)>.234||Math.hypot(x,z+42)<5)continue
+  const h=.124+rnd()*.247
+  const col=[0xffbd27,0xfff8da,0xff7763,0xfff8da,0xcf94f8][j%5]
+  for(let k=0;k<3;k++){
+   const a=2.4*k+j,x1=x+Math.sin(a)*.145,z1=z+Math.cos(a)*.145
+   const b=earth(x1,z1),t=b+h*(.66+.4*rnd())
+   bar(staticGroup,0x759b3c,[x1,b-.046,z1],[x1+.04,t,z1],.014)
+   nug(staticGroup,col,x1+.04,t,z1,.089,.05,.089)
+   nug(staticGroup,0x82af48,x1+.071,t-.13,z1,.084,.032,.039).rotation.z=.54
+   nug(staticGroup,0xffac32,x1+.04,t+.03,z1,.038)
+  }
+ }
+ for(let j=2;j<12;j++){
+  const z=-3.15+j*.488,x=-29+1.6*Math.sin(z*.27)
+  for(let k=-2;k<=2;k++){
+   const x1=x+k*.631+.14*(j%2)
+   const y=earth(x1,z)
+   if(Math.abs(earth(x1,z+.3)-earth(x1,z-.3))>.32)continue
+   const slab=box(staticGroup,[0xb59575,0xc6aa8a,0xcaa072][(j+k+3)%3],x1,y-.071,z,.61,.198,.47)
+   slab.rotation.z=Math.atan((earth(x1+.24,z)-earth(x1-.24,z))/.48)
+   slab.rotation.x=-Math.atan((earth(x1,z+.2)-earth(x1,z-.2))/.4)
+  }
+ }
+ // Old slate on the paths. Each stone follows the tangent of the hillside.
+ for(let j=0;j<980;j++){
+  const z=54-rnd()*109,x=Math.sin(z*(z>8?.216:.24))*(z>8?1.8:3)+(rnd()-.5)*2.84
+  const h=earth(x,z),r=(j%8?.042:.14)*(1+rnd())
+  if(h<.36||Math.hypot(x,z+42)<4.3)continue
+  const stone=nug(staticGroup,[0xdaa06b,0xe4ba88,0xb98256,0xffdaa2][j%4],x,h+.015,z,r*1.5,.025,r)
+  stone.rotation.x=-Math.atan((earth(x,z+.1)-earth(x,z-.1))*5)
+  stone.rotation.z=Math.atan((earth(x+.1,z)-earth(x-.1,z))*5)
+ }
+ // Two silhouettes on the ridge road and layered seams on the rock face.
+ for(let j=0;j<46;j++){
+  const a=j*TAU/46
+  for(let l=0;l<3;l++){
+   const r=9.33+l*.97,x=-27+r*Math.cos(a),z=-15+r*Math.sin(a)
+   if(earth(x,z)<1.8||Math.abs(x+29)<1.54||z< -16)continue
+   const h=earth(x,z),w=.66+rnd()*.39
+   const rock=nug(staticGroup,[0x644e5c,0x907161,0xa88468][l],x,h-.75,z,w*1.24,1.43,w)
+   rock.rotation.y=-a
+   if(l===0)nug(staticGroup,0x749349,x,h+.43,z,w,.36,w)
+  }
+ }
+ // Trailing ivy and shallow ledges mark the climb beyond the paving.
+ for(let j=0;j<18;j++){
+  const x=-34+j*.52
+  if(Math.abs(x+30.45)<1.14)continue
+  const z0=-15+Math.sqrt(81-(x+27)**2)
+  for(let k=0;k<18+11*Math.sin(j*3.7);k++){
+   const z=z0+.105*k,px=x+.093*Math.cos(j+k*.77),h=earth(px,z)
+   nug(staticGroup,[0x426247,0x639042,0x679744,0x94b749][(k+j)%4],px,h+.054,z,.16,.229,.147)
+  }
  }
  batch(staticGroup)
  const hull=root(scene)
@@ -249,6 +477,48 @@ function landscape7(renderer){
  bar(wing,honey,[-.79,-.38,-.08],[.79,-.38,-.08],.046)
  const shadow=shade(scene,0,0,0,.48,.38)
  const wakes=Array.from({length:6},()=>put(scene,geometry('foam',()=>new T.RingGeometry(.87,1,36,1,.15,2.84)),new T.MeshBasicMaterial({color:0xecffff,side:T.DoubleSide,transparent:true,depthWrite:false}),0,0,0))
+ // Loose petals shed by the fruit trees follow the same air as the wing.
+ const petals=new T.InstancedMesh(new T.OctahedronGeometry(1),new T.MeshBasicMaterial({color:0xffead6,side:T.DoubleSide}),252)
+ const dummy=new T.Object3D(),blooms=[[6,36],[-7.7,34],[-17,19],[-29,18],[8,-23],[-9,-26],[-6,-42],[7,-39],[23,-28],[-23,-18],[27,21]]
+ const fallen=Array.from({length:petals.count},(_,i)=>{
+  const [x,z]=blooms[i%blooms.length]
+  petals.setColorAt(i,colour([0xffb7c1,0xffede0,0xff84a5,0xfffbca][i%4]))
+  return [x+5*rnd()-2.5,z+5*rnd()-2.5,earth(x,z)+3.4+rnd()*2,rnd(),.022+rnd()*.042]
+ })
+ petals.frustumCulled=false;scene.add(petals)
+ function drift(t){
+  const breeze=blooms.map(([x,z])=>air7(x,z,t))
+  for(let i=0;i<fallen.length;i++){
+   const [x,z,y,offset,w]=fallen[i],[u,,v]=breeze[i%blooms.length]
+   const f=(offset+t*.136)%1,a=t*2.1+129.47*i
+   dummy.position.set(x+.62*f*u+Math.cos(a)*.48,y-5.92*f+Math.sin(a)*.32,z+.54*f*v+.54*Math.sin(a*.63))
+   dummy.rotation.set(a,a*1.21,a*1.5)
+   dummy.scale.set(w*.72,w*.22,w*1.56).multiplyScalar(Math.min(1,9*f,6*(1-f)))
+   dummy.updateMatrix();petals.setMatrixAt(i,dummy.matrix)
+  }
+  petals.instanceMatrix.needsUpdate=true
+ }
+ // A hand-painted sail rose and a scalloped wash of gold at the wing tips.
+ for(const k of [-1,1]){
+  face(canvasSail,'#194960',[[0,2.33,.015],[k*.53,2.72,.015],[k*.085,2.62,.015]])
+  face(canvasSail,'#ce5433',[[0,3.38,.016],[k*.13,2.86,.016],[0,2.37,.016]])
+  face(canvasSail,'#d79a3d',[[0,3.10,.017],[k*.061,2.83,.017],[0,2.58,.017]])
+  bar(hull,honey,[k*.21,.52,1.94],[k*.84,.55,1.21],.034)
+  for(let i=1;i<9;i++){
+   const rail=t=>[k*(.24+.77*Math.sin(t*Math.PI)**.59),.62,1.91-t*4.11]
+   bar(hull,0xffcc73,rail(i/11),rail((i+1)/11),.047)
+  }
+  for(let j=0;j<4;j++){
+   const x=.37+j*.39
+   face(wing,'#fff6c6',[[k*x,.132+x*.071,.74-.31*j*.12],[k*(x+.16),.166+x*.063,.68],[k*x,.154+x*.063,.52]])
+  }
+ }
+ const haloTex=document.createElement('canvas');haloTex.width=haloTex.height=96
+ const halo2d=haloTex.getContext('2d'),glow=halo2d.createRadialGradient(48,48,0,48,48,48)
+ glow.addColorStop(0,'#ffffff');glow.addColorStop(.18,'#ffce74a8');glow.addColorStop(.54,'#ff995030');glow.addColorStop(1,'#ff8e5600')
+ halo2d.fillStyle=glow;halo2d.fillRect(0,0,96,96)
+ const flare=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(haloTex),blending:T.AdditiveBlending,depthWrite:false,transparent:true}))
+ beam7.add(flare);flare.position.y=4.66
  const birds=Array.from({length:16},(_,i)=>{
   const g=root(scene)
   const wings=[-1,1].map(k=>{
@@ -322,7 +592,7 @@ function landscape7(renderer){
   const portrait=intro&&camera.aspect<.86
   const q=intro?(portrait?0:-.19):yaw,dist=(intro?5.05:sail?9.6:fly?10.1:wall?5.2:5.85)*scale
   const focus=V(s.x,Math.max(swim?.43:.6,s.y+(sail?1.68:fly?1.16:1.26)),s.z)
-  let tilt=intro?(portrait?.17:.142):cap(pitch+(wall?-.25:fly?.135:0),-.13,.93)
+  let tilt=intro?(portrait?.14:.093):cap(pitch+(wall?-.25:fly?.06:swim?-.13:sail?-.093:-.087),-.13,.93)
   // Rise above an uphill camera obstruction before shortening the boom.
   if(!intro){
    for(let u=.6;u<dist;u+=.28){
@@ -344,9 +614,13 @@ function landscape7(renderer){
   target.y+=wall?1.04:swim?.22:.17
   if(intro&&!portrait){target.x-=2.5;target.y+=.16}
   camera.lookAt(target);camera.updateMatrixWorld()
-  sky.position.copy(pos)
+  sky.position.copy(pos);clouds.position.copy(pos);clouds.rotation.y=.0014*clock
   ocean.uniforms.t.value=clock;meadow.uniforms.t.value=clock
   pose(s,clock)
+  drift(clock)
+  const lightSize=(s.lit?19:5.6)*(1+.075*Math.sin(clock*4.8))
+  flare.scale.set(lightSize,lightSize,1);flare.material.opacity=s.lit?.85:.51
+  rotor.rotation.z=clock*.38
   const boat=s.boat,wind=air7(boat.x,boat.z,s.t/60)
   hull.position.set(boat.x,.044*Math.sin(clock*2.42),boat.z)
   hull.rotation.set(.03*Math.sin(clock*1.96),-boat.a,.033*Math.sin(clock*2.3),'YXZ')

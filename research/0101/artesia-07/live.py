@@ -4,12 +4,12 @@ import os
 from pathlib import Path
 with sync_playwright() as w:
  b=w.chromium.launch(executable_path=os.environ.get('CHROMIUM'),args=['--disable-dev-shm-usage','--enable-unsafe-swiftshader','--use-angle=swiftshader'])
- p=b.new_page(viewport={'width':1100,'height':700},device_scale_factor=.5)
+ p=b.new_page(viewport={'width':1100,'height':700},device_scale_factor=.4)
  p.context.set_offline(True)
  errors=[]
  p.on('pageerror',lambda e:errors.append(str(e)[:250]))
- p.set_default_timeout(120000)
- p.goto(Path('Artesia-07.html').resolve().as_uri())
+ p.set_default_timeout(180000)
+ p.goto(Path('Artesia-07b.html').resolve().as_uri())
  p.wait_for_function('!!window.review')
  p.locator("#tour7").click()
  p.wait_for_function("crossing.cursor>2")
