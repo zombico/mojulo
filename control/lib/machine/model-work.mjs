@@ -96,11 +96,16 @@ export async function modelWork(input,context={}){
   const {reply,preview,change}=requestedChange(w,ops);
   if(reply)return reply;
   const plan=planRevision(source,ops,change);
-  if(preview)return {ok:true,from:w.from,preview:plan.preview};
+  if(preview&&!plan.checkConsent)return {ok:true,from:w.from,preview:plan.preview};
   const name=Object.keys(change.set)[0];
   const {delay,via}=conceptInfluence(recipe.model,observe)[name];
   const {result,effects,checkedSteps}=compareConcepts(recipe.model,plan.request.model,observe,delay,measured);
   plan.verify(plan.request);
+  if(plan.checkConsent){
+    const first=Object.fromEntries(observe.filter(k=>effects[k].first).map(k=>[k,effects[k].first.step]));
+    plan.watch=plan.checkConsent(pick(observe,measured.trace.at(-1).state),pick(observe,result.trace.at(-1).state),first);
+    if(preview)return {ok:true,from:w.from,saved:false,preview:plan.preview};
+  }
   const saved=await retainWork({owner,recipe:plan.request,observe,measured:result},
     ()=>({parent:w.from,changed:change.set,checkedSteps,via,effects}),plan.watch);
   return continuedReceipt(source,saved,summary(saved));

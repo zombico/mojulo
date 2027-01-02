@@ -1,4 +1,4 @@
-import {editionOutcomes,comparePaint,visible} from './edition-outcomes.mjs';
+import {editionOutcomes,comparePaint,visible,readState} from './edition-outcomes.mjs';
 import {seekWork,seekHelp} from './consequence.mjs';
 import { isDeepStrictEqual as equal } from 'node:util';
 import { planRevision, watchNotice, savedSelection, continuedReceipt } from './watch.mjs';
@@ -82,6 +82,7 @@ async function moveLayer(source,move,execute,plan){
   const result=await execute(plan.request);
   if(!result.ok)throw Error('The painting could not preserve the requested recipe.');
   plan.verify(result.recipe);
+  plan.verifyCounts?.(result);
   const part=r=>r.report.parts.find(p=>p.id===move.layer);
   const a=part(source.result),b=part(result);
   return retainWork(result,async image=>({
@@ -94,6 +95,7 @@ async function continueJourney(source,work,execute,plan){
   const {journey}=source.result.recipe;
   const result=await execute(plan.request);
   plan.verify(result.recipe);
+  plan.verifyCounts?.(result);
   if(!result.ok||source.result.identity!==result.identity||!equal(source.result.state,result.inherited)||
       !equal(journey.world,result.recipe.journey.world))throw Error('World, rules or inherited state changed.');
   const evidence={parent:source.from,worldAndOpeningUnchanged:true};
@@ -189,6 +191,17 @@ export async function editionWork(input,context,execute){
   if(!ops.move&&change?.move&&source.result.recipe.rehearse)
     throw Error('Local movement requires finish 0. Keep the original and start a separate flat edition.');
   const plan=planRevision(source,ops,change);
+  if(plan.checkConsent){
+    // Evaluate on a copy before exporting anything, then verify the actual
+    // output again before retaining the edit and its consent history.
+    const owner=editionOutcomes(source,ops);
+    const trial=await owner.evaluate(plan,change);
+    plan.watch=plan.checkConsent(owner.values,trial.values);
+    plan.verifyCounts=result=>{
+      const values=result.recipe.journey?readState(result.state):visible(result.report);
+      if(!equal(values,trial.values))throw Error('Saved measurements differ from the approved trial.');
+    };
+  }
   if(preview)return {ok:true,from:w.from,preview:plan.preview};
   const saved=plan.preview.operation==='move'?
     await moveLayer(source,change.move,execute,plan):await continueJourney(source,change,execute,plan);

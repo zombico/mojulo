@@ -9,4 +9,4 @@
   "check":["effects","checkedSteps"]
 }
 ---
-Inspect inputs. Try seek:{target:OUTPUT,eq:N,keep:[OTHER]}. Limit inputs with using:[INPUT] in seek. Review before applying. A watch carries protected outputs. Verify via ask:{need:"check"}. Compare first change with earliest possible effect. Sparse samples can miss it. Use impact with base for 8 edits. For observed changes, need:"review" picks by cost.
+Try seek:{target:OUTPUT,eq:N,keep:[OTHER],using:[INPUT]}. Review before applying. Edit with set:{INPUT:N}, add watch:{keep:[OUTPUT]} to protect every step. Only for explicit approval add once:{name,before,after} to one edit. Spent exceptions never transfer. Verify via ask:{need:"check"}. Compare first change with earliest effect. For costs use review.

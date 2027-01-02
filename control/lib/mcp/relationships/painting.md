@@ -9,4 +9,4 @@
   "check":["changedPixels","outsideCrops"]
 }
 ---
-Inspect flat layer IDs. Move by pixels. Use seek:{} for counts. Try seek:{target:"visible.ID",atLeast:N,keep:["visible.OTHER"]}. Apply only after review. A watch carries counts. Use ask:{need:"check"} or check exact pixels with box:[x,y,w,h]. Verify both crops. For up to 8 edits use impact with base. For observed changes, need:"review" picks by cost.
+Inspect layer IDs. Use seek:{} for counts or seek:{target:"visible.ID",atLeast:N,keep:["visible.OTHER"]}. Review then move:{layer,by:[dx,dy]}. Add watch:{keep:["visible.ID"]}. Only for explicit approval add once:{name,before,after} to one edit. Spent exceptions never transfer. Verify both crops. Use ask:{need:"check"} or box for exact pixels.

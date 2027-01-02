@@ -22,6 +22,7 @@ export function savedSelection({watch}){
 export async function continuedReceipt(parent,saved,receipt){
   const {watch}=saved;
   if(!watch||watch.edits<2||watch.edits>spanLimit)return receipt;
+  if(watch.spent)receipt={...receipt,...savedSelection(saved)};
   const retry='Use work:{from,ask:{need:"check"}} on this saved reference.';
   try{
     const {impact}=await import('./impact.mjs');
@@ -50,17 +51,49 @@ function startWatch({from,result,watch},selection){
   return {base:from,keep:[...keep],...(box?{box:[...box]}:{}),edits:1};
 }
 
+// An operator records a person's exception on the edit itself. There is
+// no outstanding grant. A spent record describes a transition and is never
+// used to authorize a future change, even an undo on the same field.
+function consent(prior,watch,change){
+  const requested=Object.hasOwn(change,'once');
+  if(!requested&&!prior?.spent)return;
+  const once=change.once;
+  if(!prior||prior.edits>=spanLimit||watch?.base!==prior.base||watch.edits!==prior.edits+1)
+    throw Error('Use a continuing watch within eight edits. Do not remove or rebase its protections.');
+  if(requested&&(!only(once,['name','before','after'])||!prior.keep.includes(once.name)||
+      !Object.hasOwn(once,'before')||!Object.hasOwn(once,'after')||once.before===once.after))
+    throw Error('Use once:{name,before,after} only for one explicitly approved change to an existing protection.');
+  return (before,after,first={})=>{
+    for(const name of prior.keep){
+      if(!Object.hasOwn(before,name)||!Object.hasOwn(after,name)||
+          !['string','boolean','number'].includes(typeof before[name])||typeof before[name]!==typeof after[name])
+        throw Error('A one-time exception requires measurable outcomes for every protection.');
+      if(requested&&name===once.name){
+        if(before[name]!==once.before||after[name]!==once.after)
+          throw Error('The measured change does not match the approved values.');
+      }else if(before[name]!==after[name]||Object.hasOwn(first,name)){
+        throw Error('Protected outcome would change: '+name+'. Ask the person before saving. Past exceptions are spent.');
+      }
+    }
+    if(!requested)return watch;
+    const {name}=once;
+    const entry={edit:watch.edits,name,before:before[name],after:after[name],
+      ...(Object.hasOwn(first,name)?{firstStep:first[name]}:{})};
+    return {...watch,spent:[...(prior.spent??[]),entry]};
+  };
+}
+
 // A preview validates the same edit and selection without saving them.
 export function planRevision(source,ops,change){
   if(!record(change))throw Error('Choose exactly one change.');
-  const {watch:selection,...operation}=change;
+  const {watch:selection,once,...operation}=change;
   const plan=planDifference(source.result.recipe,ops,operation);
   const prior=source.watch;
   const watch=Object.hasOwn(change,'watch')?
     (selection===false?undefined:startWatch(source,selection)):
     prior&&{...prior,edits:prior.edits+1};
   if(watch||prior)plan.preview.watch=watch??false;
-  return {...plan,watch};
+  return {...plan,watch,checkConsent:consent(prior,watch,change)};
 }
 
 // An explicit check remains independent. Only the empty selection invokes
