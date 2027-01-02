@@ -1,0 +1,121 @@
+<style>
+#way{position:absolute;inset:0;z-index:9;pointer-events:none;height:100dvh;color:#fff7df;touch-action:none;--sun:#ffda85;--ink:#102938ee;--line:#ffedac55}
+#way button{pointer-events:auto;border:1px solid var(--line);font:600 13px/1.2 system-ui;letter-spacing:.015em;background:var(--ink);color:#fff9e9;min-height:40px;padding:10px 15px}
+#way button:hover,#way button:focus-visible{background:#326463}
+#way button.gilt{color:#152c36;background:linear-gradient(150deg,#fff2ab,#f7b560);border-color:#ffe595}
+#way button.gilt:hover{background:#ffefa2}
+#way small{font:700 11px/1.4 system-ui;letter-spacing:.19em;text-transform:uppercase;color:var(--sun)}
+#way h2{font:400 clamp(50px,6.35vw,112px)/.91 Georgia;letter-spacing:-.06em;margin:.25em 0}
+#way h2 i{font-size:.54em;color:#ffdf9d}
+#way h2 span{display:block;font-size:1.08em}
+#way p{margin:12px 0 19px;line-height:1.43}
+#intro7,#menu7,#end7{position:absolute;inset:0;display:flex;align-items:center;padding-left:6%;background:linear-gradient(90deg,#0e283ee8, #102c41b5 19%, #14273f00 56%),linear-gradient(0deg,#11203e88,transparent 30%)}
+#intro7 section{width:min(450px,43vw);text-shadow:0 2px 11px #10293888}
+#intro7 p{font-size:clamp(16px,1.44vw,24px);max-width:30ch}
+#intro7 .sigil{width:76px;margin:0 0 14px}
+#intro7 .caption7{position:absolute;bottom:4vh;right:4%;font:italic 17px Georgia;text-shadow:1px 2px 6px #102a3e}
+#intro7 button{padding:13px 21px;font-size:15px}
+#way .link7{border:0;padding:9px 0;background:transparent;color:#fff1c9;text-shadow:0 2px 6px #121828;font-size:13px;margin-right:20px}
+#way .link7:hover{text-decoration:underline}
+#hud7{position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 62%,#07203838)}
+#status7,#rack7,#guide7,#watch7,#legend7,#direction7,#pad7{position:absolute}
+#status7,#guide7,#legend7,#watch7,#direction7{background:var(--ink);border:1px solid #fff3b635;box-shadow:0 5px 14px #0c233224;border-radius:3px}
+#status7{top:22px;left:24px;padding:13px 17px;width:218px;border-left:3px solid #f6cc82}
+#where7{margin:4px 0 10px;font:21px Georgia}
+#way .meter7{height:5px;width:100%;background:#fff3;border-radius:5px;overflow:hidden}
+#energy7{height:100%;background:#8ff4c7}
+#wind7{font:12px system-ui;display:flex;justify-content:space-between;margin-top:8px}
+#rack7{top:22px;right:24px;display:flex;gap:6px}
+#direction7{left:50%;top:22px;transform:translateX(-50%);font:14px system-ui;padding:7px 15px}
+#direction7 b{font-size:19px;display:inline-block;margin-right:8px;color:#ffdf91}
+#guide7,#legend7,#watch7{left:50%;transform:translateX(-50%);max-width:94vw;width:max-content;text-align:center}
+#guide7{bottom:84px;font:17px Georgia;padding:11px 19px;color:#fff2cd}
+#legend7,#watch7{bottom:19px;font:12px system-ui;padding:10px 16px}
+#legend7 b{color:#ffd17e}
+#watch7{display:flex;align-items:center;gap:8px;padding:6px}
+#watch7 small{padding:0 10px}
+#watch7 button{min-height:34px;padding:7px 12px}
+#menu7,#end7{background:#0b2339bd;justify-content:center;padding:12px;pointer-events:auto;backdrop-filter:blur(6px)}
+#menu7>section,#end7>section{border:1px solid #f7ce84a8;background:#102d3cf7;max-height:94dvh;overflow:auto;touch-action:pan-y;box-shadow:0 12px 75px #04152777}
+#menu7>section{display:grid;grid-template-columns:1.12fr 1fr;width:min(930px,94vw);align-items:center}
+#chart7{width:100%;height:auto}
+#way article{color:inherit;padding:25px}
+#way article h3,#end7 h3{font:normal 34px/1.06 Georgia;margin:10px 0}
+#way article p{font-size:15px}
+#way .row{gap:7px}
+#flights7{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0 15px}
+#way #flights7 button{padding:8px 11px}
+#end7>section{width:min(510px,96vw);padding:33px}
+#pad7{display:none}
+body.shore7 #stage{touch-action:none}
+body.shore7 #cover,body.shore7 #hud,body.shore7 #book,body.shore7 #show{display:none!important}
+#way #note7{font:12px/1.45 system-ui;color:#b9d9db}
+#island{pointer-events:auto}
+@media(pointer:coarse){#pad7{display:flex;bottom:17px;left:15px;right:15px;justify-content:space-between;align-items:end}#pad7 div{display:grid;gap:3px;grid-template-columns:repeat(3,46px)}#pad7 div+div{grid-template-columns:repeat(2,63px)}#pad7 button{min-height:46px;padding:4px}#legend7{display:none}#guide7{bottom:132px}}
+@media(max-width:850px){#status7{top:12px;left:12px;width:164px;padding:8px}#where7{font-size:17px}#rack7{top:12px;right:12px}#way #rack7 button{padding:8px 11px;min-height:35px}#legend7{display:none}#direction7{top:59px;left:auto;right:12px;transform:none;font-size:12px}#way small{font-size:10px}#intro7 section{width:53vw}#intro7 .caption7{display:none}#intro7 button{font-size:13px;padding:10px 14px}#way #watch7 button{padding:7px;font-size:12px}#watch7 small{display:none}}
+@media(max-width:640px){#intro7{align-items:flex-end;padding:0 6% 4vh;background:linear-gradient(0deg,#0a253ce8 6%,#1029388a 39%, transparent 76%)}#intro7 section{width:100%}#intro7 h2{font-size:45px}#intro7 h2 span{display:inline}#intro7 .sigil{display:none}#menu7>section{display:block}#chart7{max-height:39vh;object-fit:contain}#way article{padding:12px 18px}#guide7{font-size:14px}#wind7{font-size:10px}}
+@media(max-height:530px){#intro7 .sigil,#legend7,#intro7 p{display:none}#intro7 h2{font-size:50px}#guide7{bottom:65px;max-width:50vw;font-size:13px}#status7{padding:6px}#where7{margin:3px 0}}
+#way{--line:#ffeac178;--ink:#152635dc;--sun:#ffe19a}
+#way button{box-shadow:inset 0 0 0 2px #ffdfa014}
+#scenic7 svg{display:block;color:#ffdfa0}
+#way #scenic7{padding:8px 10px}
+#hud7.clear7{display:none}
+#hud7{background:radial-gradient(ellipse at center,transparent 65%,#10233723)}
+#status7{background:linear-gradient(110deg,#101d32e8,#18283899 74%,#18293800);border:0;border-left:2px solid #ffe6ae;box-shadow:none;text-shadow:1px 1px 5px #05132e}
+#where7{letter-spacing:.01em}
+#way .meter7{height:4px;width:93%;background:#0a2038b8}
+#direction7{border:0;border-bottom:1px solid #f6dda1b3;background:linear-gradient(90deg,#15263800,#132234c9 23%,#132234c9 77%,#13223400);box-shadow:none;padding:6px 31px}
+#guide7{background:linear-gradient(90deg,transparent,#132638d6 15%,#132638df 85%,transparent);text-shadow:1px 1px 5px #121928;padding:10px 40px;box-shadow:none;border:0}
+#legend7{background:#132338bd;color:#fff6e5;border:none}
+#way #watch7{background:#112538cd;border-color:#fff7c749}
+#intro7 h2 span{color:#ffe7af}
+#way #intro7 .link7{box-shadow:none}
+#intro7 .caption7{padding:7px 12px;border-bottom:1px solid #ffde99aa}
+@media(max-width:670px){#way #rack7{gap:3px}#way #rack7 button{padding:7px;font-size:11px}#status7{width:145px}#guide7{padding:8px 19px}}
+#looks7{display:flex;gap:5px;flex-wrap:wrap;margin:0 0 16px}
+#way #looks7 button{padding:9px 10px;min-height:35px;font-size:12px;display:flex;align-items:center;gap:7px;background:#132536a8;white-space:nowrap}
+#way #looks7 button[aria-pressed=true]{background:#0e2739ea;border:1px solid #ffe79e;color:#ffebad;box-shadow:inset 0 -2px #ffe79e}
+#way #looks7 i,#cycle7 i{border-radius:50%;height:13px;width:13px;display:inline-block;box-shadow:0 0 0 1px #fff6}
+#cycle7 i{vertical-align:-2px;margin-right:7px}
+#looks7 i,#way[data-paint="0"] #cycle7 i{background:linear-gradient(150deg,#7bc6fc 44%,#cbef72 45%,#419f5c)}
+#looks7 button:nth-child(2) i,#way[data-paint="1"] #cycle7 i{background:linear-gradient(150deg,#ffc9a6 44%,#fff49a 45%,#e58d46)}
+#looks7 button:nth-child(3) i,#way[data-paint="2"] #cycle7 i{background:linear-gradient(150deg,#6564c3 44%,#94f7fa 45%,#346aaf)}
+#way #start7,#way #tour7{padding:13px 18px}
+#way #intro7 .link7{margin-right:14px}
+#way[data-paint="2"] #intro7 h2 span{color:#adf5ff}
+@media(max-width:970px){#cycle7 span{display:none}#cycle7 i{margin:0}#way #cycle7{padding:7px 10px}}
+@media(max-width:800px){#way #looks7 button{padding:7px;font-size:11px;gap:4px}#way #intro7 .link7{font-size:12px;margin-right:8px}#way #looks7{margin-bottom:9px}#way #start7,#way #tour7{font-size:13px;padding:10px 12px}}
+@media(max-width:435px){#way #intro7 h2{font-size:39px}#way #intro7 p{font-size:15px;margin:7px 0 12px}#way #intro7 .link7{padding:8px 0}#way #status7{max-width:123px}#way #wind7{font-size:9px}}
+@media(max-height:600px){#way #intro7 .sigil{display:none}#way #intro7 h2{font-size:39px}#way #intro7 h2 span{display:inline}}
+</style>
+<div id="way">
+<div id="intro7"><section>
+<div id="crest7"></div>
+<small>Fable of Artesia　 /　 The coast</small>
+<h2>Wings <i>of</i> <span>Lagoona</span></h2>
+<p>The Crown light went out last winter. Tonight, it’s calling across the Narrows.</p>
+<div id="looks7" role="group" aria-label="Landscape style"><button><i></i>Isekai</button><button><i></i>Sunspun</button><button><i></i>Moonbloom</button></div>
+<div class="row"><button id="start7" class="gilt">Set out</button><button id="watch9">Watch crossing</button></div>
+<button class="link7" id="portrait9">Meet the drake</button><button class="link7" id="yardTitle9">Royal Yard</button><button class="link7" id="dress7">Cast</button><button class="link7" id="field7">Field chart</button><button class="link7" id="back7">Storm Reef &amp; Ceres</button>
+</section><div class="caption7"><button id="light9" title="Toggle lighting (L)" aria-pressed="true">Afterlight · L</button></div></div>
+<div id="hud7" hidden>
+<div id="status7"><small id="motion7"></small><div id="where7"></div><div class="meter7"><div id="energy7"></div></div><div id="wind7"></div></div>
+<div id="direction7"></div>
+<div id="rack7"><button id="cycle7" title="Change meadow (V)" aria-label="Change meadow style"><i></i><span>Isekai</span></button><button id="scenic7" title="Hide controls (H). Tap to restore." aria-label="Hide controls. Tap the landscape or press H to restore."><svg width="18" height="18" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.6" fill="none"><path d="M2 7V2H7 M13 2H18V7 M18 13V18H13 M7 18H2V13"/><circle cx="10" cy="10" r="3"/></svg></button><button id="face7">Face light</button><button id="open7">Chart</button></div>
+<div id="aside9" hidden></div><div id="guide7"></div>
+<div id="legend7"><b>WASD</b> Move　<b>Drag</b> Look　<b>Shift</b> Run　<b>Space</b> Jump / wing　<b>E</b> Use　<b>X</b> Drop　<b>M</b> Chart　<b>H</b> Hide HUD　<b>V</b> Style　<b>J</b> Attire　<b>B</b> Artesia</div>
+<div id="watch7" hidden><small id="name7"></small><button id="stop7">Pause</button><button id="next7">Next route</button><button id="take7" class="gilt">Take control</button><button id="quit7">Exit</button></div>
+<div id="pad7"><div><span></span><button data-move="w">▲</button><span></span><button data-move="a">◀</button><button data-move="s">▼</button><button data-move="d">▶</button></div><div><button data-move="shift">Run</button><button data-move="x">Drop</button><button data-move=" ">Jump</button><button data-move="e">Use</button></div></div>
+</div>
+<div id="menu7" hidden><section><canvas width="632" height="710" id="chart7"></canvas><article>
+<small>Royal Guard　 /　 Field chart</small><h3>Across the Narrows</h3>
+<p>Light the north beacon with <b>E</b>. The pale line is your trail. Press <b>V</b> to change the meadow, even with the controls hidden. Climb by moving into steep stone. Swim by walking into deep water. Leave enough stamina to get back to shore.</p>
+<p>On Gullwatch, face the beacon, jump, then tap <b>Space</b> again to open the wing. Steer in flight. Use <b>E</b> near the skiff to board or land. Drag to look around, or turn with <b>Q/R</b>.</p>
+<small>Watch a route　·　V changes style</small>
+<div id="flights7"></div>
+<div id="note7"></div>
+<hr>
+<div class="row"><button class="gilt" id="close7">Back</button><button id="inspect7">Cast</button><button id="new7">Restart</button><button id="home7">Title</button></div>
+</article></section></div>
+<div id="end7" hidden><section><small>Royal Guard　 /　 A signal sent</small><h3>Under Storm Reef</h3><p id="reply9"></p><p>Join Ramba at the Salt Stair with the ward restored. This starts the first dungeon at its entrance.</p><p id="account7"></p><div class="row"><button class="gilt" id="descend9">Descend to Storm Reef</button><button id="wander7">Keep exploring</button><button id="another7">Try another route</button><button id="ceres7">Ceres</button></div></section></div>
+</div>

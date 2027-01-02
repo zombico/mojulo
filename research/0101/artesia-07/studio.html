@@ -1,0 +1,38 @@
+<style>
+#studio8{position:absolute;inset:0;z-index:19;color:#fff7db;cursor:grab;touch-action:none;user-select:none;background:linear-gradient(90deg,#081731ed,#0c213bd6 25%,transparent 61%);font:15px system-ui;text-align:left}
+#studio8 [hidden]{display:none!important}
+#studio8:active{cursor:grabbing}
+#studio8 section{position:absolute;top:50%;left:7%;width:38%;max-width:480px;transform:translateY(-50%)}
+#studio8 h1{font:400 clamp(75px,8.7vw,154px)/1 Georgia;letter-spacing:-.07em;margin:20px 0 0;color:#fff5d3;text-shadow:0 4px 23px #33203a53}
+#studio8 small,#studio8 footer{font:600 11px/1.4 system-ui;letter-spacing:.21em;text-transform:uppercase;color:#ffda89}
+#studio8 p{font:italic clamp(18px,1.8vw,28px)/1.35 Georgia;max-width:18em;margin:12px 0 16px;min-height:2.7em}
+#studio8 button{font:600 14px system-ui;letter-spacing:.01em;cursor:pointer;border:1px solid #e7f7ea61;background:#081f35b8;color:#fff6dc;padding:12px 17px;min-height:42px;border-radius:3px}
+#studio8 button:hover,#studio8 button:focus-visible{background:#3f6072}
+#studio8 button[aria-pressed=true]{background:#96623f52;border-color:#f6ce81;color:#ffe199;box-shadow:inset 0 -2px #ffc975}
+#studio8 nav{background:none;padding:0;position:static;display:flex;gap:7px;margin:10px 0;flex-wrap:wrap}
+#studio8 #coast8{margin-top:22px;background:linear-gradient(125deg,#fff2ba,#ffc270);color:#24253b;border-color:#ffeabb;padding-inline:27px}
+#studio8 #tools8{position:absolute;right:3%;top:3%;display:flex;gap:6px}
+#studio8 footer{position:absolute;bottom:4%;right:4%;color:#fff3cd;font-size:10px;text-shadow:0 1px 5px #001b3a}
+@media(max-width:940px){#studio8 button{font-size:12px;padding:10px}}
+@media(max-width:740px){
+ #studio8{background:linear-gradient(0deg,#07152afc,#0d223bf0 26%,transparent 42%);text-align:center}
+ #studio8 section{transform:none;position:absolute;inset:0;width:100%;max-width:none;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:0 0 3dvh}
+ #studio8 h1{position:absolute;top:2%;left:5%;font-size:clamp(26px,6vh,44px);margin:0}
+ #studio8 small,#studio8 p,#studio8 footer{display:none}
+ #studio8 nav{margin:3px 0;justify-content:center}
+ #studio8 #coast8{margin-top:6px}
+ #studio8 button{min-height:35px;padding:8px 11px}
+}
+@media(max-height:550px){#studio8 p,#studio8 small,#studio8 footer{display:none}#studio8 h1{font-size:36px}#studio8 #coast8{margin-top:2px}#studio8 button{padding:5px 9px;min-height:30px}}
+</style>
+<div id="studio8"><section>
+<small id="credit8">Fable of Artesia　 /　 Royal Guard</small>
+<h1 id="name8">Artesia</h1>
+<p id="line8"></p>
+<nav aria-label="Cast"><button id="hero8">Artesia</button><button id="ferry8">Carys</button><button id="ship8">Morwen</button></nav>
+<nav id="looks8" aria-label="Choose a bearing"><button id="sun8">Wayfinder</button><button id="iron8">Jigsaw Knight</button></nav>
+<nav aria-label="Performance"><button id="idle8" data-pose="idle">Idle</button><button id="run8" data-pose="run">Run</button><button id="salute8" data-pose="salute">Scan horizon</button></nav>
+<button id="yard8">Royal Yard</button> <button id="coast8">To Lagoona　→</button>
+</section>
+<div id="tools8"><button id="zoom8">Full figure</button><button id="play8">Pause</button></div>
+<footer id="help8">Drag to turn　 ·　 J to change attire</footer></div>

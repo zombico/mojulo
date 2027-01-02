@@ -1,0 +1,68 @@
+<style>
+#lesson9{position:absolute;inset:0;z-index:25;height:100dvh;color:#fff6d9;font:500 14px system-ui;touch-action:none;user-select:none;cursor:grab;background:linear-gradient(#0d213bbc,transparent 25%,transparent 70%,#0b2039df)}
+#lesson9:active{cursor:grabbing}
+#lesson9 [hidden],#lesson9[hidden]{display:none!important}
+#lesson9 .row{display:flex;align-items:center;justify-content:center;gap:6px}
+#lesson9 button{font:600 13px system-ui;color:#fff5d8;border:1px solid #fff2be59;border-radius:4px;background:#132e45ef;padding:9px 14px;cursor:pointer;touch-action:none;white-space:nowrap}
+#lesson9 button:hover,#lesson9 button:focus-visible,#lesson9 button.down9{color:#fff;background:#276161;border-color:#fff2c2}
+#lesson9 .sun9{color:#17243b;background:linear-gradient(160deg,#fff0c4,#ffc479);border-color:#ffe6a9}
+#lesson9 small{font:bold 10px system-ui;letter-spacing:.2em;text-transform:uppercase;color:#ffedb5}
+#lesson9 .banner9{position:absolute;top:3.6%;left:3%;text-shadow:0 2px 8px #082538}
+#lesson9 .banner9 div{font:clamp(24px,2.6vw,46px) Georgia;margin-top:3px;letter-spacing:-.03em}
+#lesson9 .nav9{position:absolute;right:3%;top:4%}
+#lesson9 .board9{position:absolute;top:3%;left:50%;transform:translateX(-50%);text-align:center;background:linear-gradient(110deg,#122941ed,#11283fe3);box-shadow:0 4px 20px #1a2c3930;border:1px solid #ffe3a27d;border-radius:5px;padding:8px 14px;gap:16px;white-space:nowrap}
+#lesson9 .board9 span{font:20px Georgia;min-width:94px}
+#lesson9 .board9 b{display:block;font:14px system-ui;letter-spacing:4px;color:#ffd37f}
+#lesson9 #their9{color:#9beada}
+#lesson9 .board9 small{line-height:1.6}
+#lesson9 #call9{position:absolute;top:calc(3% + 74px);left:50%;transform:translateX(-50%);font:italic clamp(20px,2.1vw,34px) Georgia;text-shadow:0 2px 6px #321d2a,0 1px 4px #152232;white-space:nowrap}
+#lesson9 .deck9{position:absolute;bottom:3.2%;left:50%;transform:translateX(-50%);width:min(94%,730px);text-align:center}
+#lesson9 .tray9{border-radius:5px;border:1px solid #ffde9966;padding:11px 13px;background:linear-gradient(105deg,#0c2136ee,#122e43ec);box-shadow:0 4px 24px #16293638}
+#lesson9 #tip9{margin:0 auto 11px;text-shadow:0 2px 4px #081729,0 1px 8px #081729;font:600 13px system-ui;letter-spacing:.018em}
+#lesson9 #line9{accent-color:#fcd584;flex:1;min-width:42px;cursor:ew-resize}
+#lesson9 #review9,#lesson9 #hands9{margin-bottom:9px}
+#lesson9 #desk9 button,#lesson9 #hands9 button{flex:auto}
+#lesson9 #clock9{font:13px system-ui;font-variant-numeric:tabular-nums}
+@media(max-width:940px){
+ #lesson9 .banner9{display:none}
+ #lesson9 .board9{left:3%;transform:none}
+ #lesson9 button{padding:8px;font-size:12px}
+}
+@media(max-width:650px){
+ #lesson9 .nav9{width:94%;justify-content:space-between;top:2%}
+ #lesson9 .board9{top:calc(2% + 44px);left:50%;transform:translateX(-50%);gap:8px;padding:6px}
+ #lesson9 #call9{top:calc(2% + 113px)}
+ #lesson9 .row{flex-wrap:wrap;gap:4px}
+ #lesson9 .tray9{padding:8px}
+ #lesson9 #desk9 button{width:29%}
+ #lesson9 #hands9 button{padding:9px 6px}
+ #lesson9 .deck9{bottom:2%}
+ #lesson9 #tip9{font-size:12px}
+}
+@media(max-height:550px){
+ #lesson9 .board9{padding:3px;top:1%;left:50%;transform:translateX(-50%);gap:4px}
+ #lesson9 .board9 span{font-size:15px;min-width:78px}
+ #lesson9 .board9 b,#lesson9 small{font-size:9px}
+ #lesson9 .nav9{width:96%;right:2%;justify-content:space-between;top:2%}
+ #lesson9 button{font-size:11px;padding:5px 8px}
+ #lesson9 #call9{top:calc(1% + 42px);font-size:17px}
+ #lesson9 .banner9,#lesson9 #tip9{display:none}
+ #lesson9 .deck9{bottom:1%}
+ #lesson9 .tray9{padding:5px}
+ #lesson9 #review9,#lesson9 #hands9{margin-bottom:4px}
+}
+#lesson9 .board9{flex-wrap:nowrap}
+@media(max-height:550px) and (max-width:500px){#lesson9 .board9{top:36px}#lesson9 #call9{top:78px}}
+</style>
+<div id="lesson9" hidden>
+ <div class="banner9"><small>Lagoona　 /　 The Royal Yard</small><div>Trial of the Tideguard</div></div>
+ <div class="row nav9"><button id="drill9">Arms drill</button><button id="journey9">Adventure</button></div>
+ <div class="row board9"><span>Artesia<b id="mine9"></b></span><small>First to<br>three</small><span>Tideguard<b id="their9"></b></span></div>
+ <div id="call9" aria-live="polite"></div>
+ <div class="deck9"><div id="tip9"></div>
+ <div class="tray9">
+ <div class="row" id="review9"><small>Exhibition</small><input type="range" id="line9" min="0" max="659" value="0" aria-label="Scrub the bout"><span id="clock9"></span></div>
+ <div class="row" id="hands9" hidden><button data-hand="w">In</button><button data-hand="s">Out</button><button data-hand="a">Left</button><button data-hand="d">Right</button><button data-hand=" ">Step</button><button data-hand="k">Guard</button><button class="sun9" data-hand="j" id="strike9">Cut</button></div>
+ <div class="row" id="desk9"><button id="kit9" title="Change attire (B)"></button><button id="again9"></button><button id="hold9" title="Pause or resume (P)"></button><button id="pace9" title="Toggle quarter speed"></button><button id="take9">Take over</button><button class="sun9" id="play9">Spar</button></div>
+ </div></div>
+</div>

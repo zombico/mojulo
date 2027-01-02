@@ -1,0 +1,61 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lagoona in Bloom · Fable of Artesia</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#203e41,#0d2028 60%,#091923);color:#fef0d4;min-height:100dvh;display:grid;place-items:center;font:14px system-ui,sans-serif}main{width:min(94vw,1170px,max(730px,calc((100dvh - 224px)*1.686)));padding:18px 0 22px}header,footer,nav,.modes,.mark{display:flex;align-items:center}header,footer{justify-content:space-between;gap:12px;flex-wrap:wrap}header{padding-bottom:16px;align-items:end}footer{color:#b0cfcb;font-size:13px;gap:6px}
+.mark{letter-spacing:.22em;font-size:10px;color:#e9c78d;gap:9px;text-transform:uppercase;font-weight:650}
+h1{font:normal clamp(30px,4vw,48px)/1.05 Georgia,serif;letter-spacing:-.044em;margin:4px 0 0}
+h1 i{color:#f9bdb9;font-weight:normal}
+button{background:none;border:0;color:#c7d7d6;cursor:pointer;padding:10px 15px;font:600 13px system-ui}button:hover{color:white;background:#ffffff12}
+button:focus-visible,figure:focus-visible{outline:2px solid #ffebb5;outline-offset:3px}
+.modes{border:1px solid #8a9e9859;border-radius:5px;overflow:hidden}.modes button[aria-pressed=true]{background:#ffe3ac;color:#11222d}
+figure{margin:0;position:relative;aspect-ratio:816/484;box-shadow:0 14px 44px #040c1190;touch-action:none;user-select:none;cursor:ew-resize;overflow:hidden;border-radius:4px;--cut:36%}
+img{display:block;pointer-events:none}
+figure img{position:absolute;inset:0;width:100%;height:100%}
+#old{clip-path:inset(0 calc(100% - var(--cut)) 0 0)}
+#rail{position:absolute;top:0;bottom:0;left:var(--cut);width:2px;background:#fffbe4;box-shadow:0 0 5px #2227}
+#rail span{display:grid;place-items:center;position:absolute;top:50%;width:38px;height:38px;transform:translate(-50%,-50%);border-radius:50%;background:#102731dc;border:2px solid #fff6c9;font-size:17px;color:#fff6c9}
+figure small{position:absolute;top:12px;padding:6px 10px;font-weight:550;letter-spacing:.05em;background:#0d1e2ac9;border:1px solid #ffffff57;border-radius:3px}
+#before{left:13px}#after{right:13px}
+nav{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin:13px 0 16px}
+nav button{position:relative;padding:6px 6px;display:flex;align-items:center;gap:9px;text-align:left;letter-spacing:.01em;font-size:12px;border:1px solid #a3c8bf40;border-radius:4px}
+nav img{width:37%;max-width:65px;aspect-ratio:1.56;object-fit:cover;border-radius:2px}
+nav button[aria-pressed=true]{border-color:#eabf7b;background:#ffd59513;color:#ffe0a2}
+@media(max-width:760px){main{width:95vw}header{padding:0 3px 12px}.modes button{padding:8px 12px}nav button{display:block;font-size:10px;padding:4px 2px;text-align:center}nav img{width:100%;max-width:none;margin-bottom:6px}nav{gap:3px}footer{font-size:12px}figure small{font-size:10px;padding:4px 6px}#rail span{height:30px;width:30px}.mark{font-size:9px}}
+</style>
+<main>
+<header><div><div class="mark"><svg width="19" height="19" viewBox="-10 -10 20 20" fill="#efc48b"><path id="petal" d="M0 -1Q-6 -7 -1 -9L0 -7.5 1 -9Q6 -7 0 -1"/><use href="#petal" transform="rotate(72)"/><use href="#petal" transform="rotate(144)"/><use href="#petal" transform="rotate(216)"/><use href="#petal" transform="rotate(288)"/></svg>Fable of Artesia　/　Flora</div><h1>Lagoona <i>in Bloom</i></h1></div>
+<div class="modes"><button>Before</button><button>Split</button><button>After</button></div></header>
+<figure tabindex="0" role="slider" aria-label="Share of the original scene shown" aria-valuemin="0" aria-valuemax="100">
+<img id="fresh" alt="Refined flora"><img id="old" alt="Original flora">
+<small id="before">AR07c</small><small id="after">AR07d</small><div id="rail"><span>‹ ›</span></div>
+</figure>
+<nav aria-label="Choose a view"></nav>
+<footer><span>Drag the divider or use the arrow keys.</span><span id="desc" aria-live="polite"></span></footer>
+</main>
+<script>
+const frames=FRAME_PAIRS,views=['Isekai','Sunspun','Moonbloom','Headland','Crossing']
+const desc=['Orchard trail · Isekai','Seed heads · Sunspun','Under the canopy · Moonbloom','Gullwatch · Isekai','Village and shore · Isekai']
+const $=id=>document.getElementById(id),fig=document.querySelector('figure'),buttons=[...document.querySelectorAll('.modes button')]
+let share=36
+function slide(n){
+ share=Math.max(0,Math.min(100,n));fig.style.setProperty('--cut',share+'%')
+ fig.setAttribute('aria-valuenow',Math.round(share))
+ $('rail').hidden=share===0||share===100
+ $('before').hidden=share*fig.clientWidth/100<88;$('after').hidden=(100-share)*fig.clientWidth/100<88
+ buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===(share===0?2:share===100?0:1))))
+}
+buttons.forEach((b,i)=>b.onclick=()=>slide([100,50,0][i]))
+const thumbs=views.map((v,i)=>{
+ const b=document.createElement('button'),im=new Image();im.src=frames[i][1];im.alt=''
+ b.append(im,v);document.querySelector('nav').append(b)
+ b.onclick=()=>{thumbs.forEach((t,j)=>t.setAttribute('aria-pressed',String(i===j)))
+ $('fresh').src=frames[i][1];$('old').src=frames[i][0];$('desc').textContent=desc[i]}
+ return b
+})
+function move(e){const rect=fig.getBoundingClientRect();slide((e.clientX-rect.left)*100/rect.width)}
+fig.onpointerdown=e=>{fig.focus();fig.setPointerCapture(e.pointerId);move(e)}
+fig.onpointermove=e=>{if(fig.hasPointerCapture(e.pointerId))move(e)}
+fig.onkeydown=e=>{const n={ArrowRight:share+3,ArrowLeft:share-3,Home:0,End:100}[e.key];if(n!=null){e.preventDefault();slide(n)}}
+window.onresize=()=>slide(share)
+thumbs[0].click();slide(share)
+</script></html>
