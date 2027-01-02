@@ -4,6 +4,7 @@ import Database from 'better-sqlite3';
 import {closeSync,constants,fstatSync,lstatSync,openSync,readFileSync,readdirSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {join} from 'node:path';
+import {choice,recognitionView,behavior,behaviorTerms,behaviorQuery} from './recognition.mjs';
 import {only} from './difference.mjs';
 
 const receipt=/^work_[a-f0-9]{64}$/;
@@ -29,7 +30,8 @@ function describe({result,evidence,title}){
   const card={kind,title,fields:fields.slice(0,10).filter(s=>JSON.stringify(s).length<=96),
     last:last&&JSON.stringify(last).length<=240?last:undefined};
   const terms=words([kind,observe?'model':'',title,...fields].join(' '));
-  return {owner,card,terms};
+  const counts=behavior(result);
+  return {owner,card,counts,terms:[...terms,...behaviorTerms(counts)]};
 }
 
 function writer(db){
@@ -49,30 +51,42 @@ function writer(db){
   };
 }
 
-// Once for a pre-index studio. Validate content addresses before extracting
-// structural names. No previous reasoning, closing statements or assets needed.
+function readReceipt(dir,ref){
+  if(!receipt.test(ref))throw Error('Invalid work reference.');
+  const fd=openSync(join(dir,ref),constants.O_RDONLY|constants.O_NOFOLLOW|constants.O_NONBLOCK);
+  try{
+    const st=fstatSync(fd);
+    if(!st.isFile()||st.size>16*1024*1024)throw Error('Invalid work record.');
+    const body=readFileSync(fd);
+    if(ref!=='work_'+createHash('sha256').update(body).digest('hex'))throw Error('Changed work record.');
+    return JSON.parse(body);
+  }finally{closeSync(fd)}
+}
+
+// Upgrade an 08 directory from the live receipts only. A new directory still
+// needs all parent edges. Neither path reads reasons, closes or assets.
 function bootstrap(db,dir){
-  if(db.pragma('user_version',{simple:true})===1)return;
+  const version=()=>db.pragma('user_version',{simple:true});
+  if(version()===2)return;
   db.transaction(()=>{
-    if(db.pragma('user_version',{simple:true})===1)return;
-    db.exec(`CREATE TABLE revisions(ref TEXT PRIMARY KEY,parent TEXT) WITHOUT ROWID;
-      CREATE INDEX ancestry ON revisions(parent);
-      CREATE TABLE tips(ref TEXT PRIMARY KEY,owner TEXT,card TEXT) WITHOUT ROWID;
-      CREATE TABLE terms(word TEXT,ref TEXT REFERENCES tips ON DELETE CASCADE,PRIMARY KEY(word,ref)) WITHOUT ROWID;
-      CREATE INDEX by_tip ON terms(ref);
-      PRAGMA user_version=1`);
-    const add=writer(db);
-    for(const ref of readdirSync(dir)){
-      if(!receipt.test(ref))continue;
-      const fd=openSync(join(dir,ref),constants.O_RDONLY|constants.O_NOFOLLOW|constants.O_NONBLOCK);
-      try{
-        const st=fstatSync(fd);
-        if(!st.isFile()||st.size>16*1024*1024)throw Error('Invalid work record.');
-        const body=readFileSync(fd);
-        if(ref!=='work_'+createHash('sha256').update(body).digest('hex'))throw Error('Changed work record.');
-        add(ref,JSON.parse(body));
-      }finally{closeSync(fd)}
-    }
+    const v=version();
+    if(v===2)return;
+    if(v===1){
+      const index=db.prepare('INSERT INTO terms VALUES (?,?)');
+      for(const {ref} of db.prepare('SELECT ref FROM tips').all()){
+        const counts=behavior(readReceipt(dir,ref).result);
+        for(const term of behaviorTerms(counts))index.run(term,ref);
+      }
+    }else if(v===0){
+      db.exec(`CREATE TABLE revisions(ref TEXT PRIMARY KEY,parent TEXT) WITHOUT ROWID;
+        CREATE INDEX ancestry ON revisions(parent);
+        CREATE TABLE tips(ref TEXT PRIMARY KEY,owner TEXT,card TEXT) WITHOUT ROWID;
+        CREATE TABLE terms(word TEXT,ref TEXT REFERENCES tips ON DELETE CASCADE,PRIMARY KEY(word,ref)) WITHOUT ROWID;
+        CREATE INDEX by_tip ON terms(ref)`);
+      const add=writer(db);
+      for(const ref of readdirSync(dir))if(receipt.test(ref))add(ref,readReceipt(dir,ref));
+    }else throw Error('Unsupported work directory version.');
+    db.pragma('user_version=2');
   }).immediate();
 }
 
@@ -97,23 +111,27 @@ export function publishWork(dir,ref,data,publish){
 
 export async function discover(dir,w,owner,reopen,inspect){
   const hint='Use work:{find:"keywords"} alone. All words must occur in the project title, kind, layer or variable names.';
-  if(!only(w,['find'])||typeof w.find!=='string'||w.find.length>192)throw Error(hint);
-  const clues=words(w.find);
+  const named=typeof w.find==='string';
+  if(!only(w,['find'])||(named&&w.find.length>192))throw Error(hint);
+  const clues=named?words(w.find):behaviorQuery(owner,w.find);
   if(!clues.length||clues.length>12)throw Error(hint);
   const rows=lstatSync(dir,{throwIfNoEntry:false})?directory(dir,db=>db.prepare(`
-    SELECT t.ref,t.card FROM terms q JOIN tips t ON t.ref=q.ref
+    SELECT t.ref,t.card,
+      CASE WHEN ? THEN (SELECT json_group_array(word) FROM terms
+        WHERE ref=t.ref AND word GLOB '@*=*') END AS facts
+    FROM terms q JOIN tips t ON t.ref=q.ref
     WHERE t.owner=? AND q.word IN (SELECT value FROM json_each(?))
     GROUP BY t.ref HAVING count(*)=? ORDER BY t.ref LIMIT 6
-  `).all(owner,JSON.stringify(clues),clues.length)):[];
-  const read={saved:false,clues};
-  if(!rows.length)return {...read,status:'no match',next:'Verify the clues or ask the person. Do not guess or create a substitute. '+hint};
+  `).all(named?0:1,owner,JSON.stringify(clues),clues.length)):[];
+  const read={saved:false,clues:named?clues:w.find};
+  if(!rows.length)return {...read,status:'no match',next:'Verify the clues or ask the person. Do not guess or create a substitute.'+(named?' '+hint:'')};
   if(rows.length>1)return {...read,status:'ambiguous',more:rows.length>5,
-    choices:rows.slice(0,5).map(row=>JSON.parse(row.card)),
+    choices:rows.slice(0,5).map(row=>named?JSON.parse(row.card):choice(JSON.parse(row.card),JSON.parse(row.facts))),
     next:'Several current editions match. Narrow only with clues from the request. Otherwise ask which one. No edit made.'};
   const [{ref,card}]=rows;
   const source=await reopen(ref,owner);
   const actual=describe(source);
   if(actual.owner!==owner||JSON.stringify(actual.card)!==card||clues.some(k=>!actual.terms.includes(k)))
     throw Error('Discovery index disagrees with this revision. Inspect the original reference.');
-  return {...read,status:'found',title:source.title,...inspect(source)};
+  return {...read,status:'found',title:source.title,...(named?inspect(source):recognitionView(source,inspect(source),actual.counts,w.find))};
 }

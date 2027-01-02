@@ -1,0 +1,2437 @@
+{
+  "comparison": {
+    "withReference": {
+      "third": 17128,
+      "all": 54244
+    },
+    "withNames": {
+      "third": 17064,
+      "all": 54324
+    },
+    "pilot": {
+      "third": 16044,
+      "all": 53988
+    },
+    "repeat": {
+      "third": 15857,
+      "all": 53801
+    },
+    "pilotAll12": {
+      "third": 25547,
+      "all": 101435
+    }
+  },
+  "pilot": {
+    "audit": {
+      "dispatch": {
+        "edits": 800,
+        "distinctReceipts": 801,
+        "closes": 100,
+        "reasons": 201,
+        "bytes": {
+          "work": 1527544,
+          "reason": 38252,
+          "close": 47993
+        },
+        "last": "close_4b5e6531dba42289da775bc32e3edf7dcb3f6640c5a278db23cc629c8a181cfc",
+        "final": "work_e207101e98a0d1f20620f009c385720bdbdc72a162f3cd8fe0a7918b8b4c35b1"
+      },
+      "harbour": {
+        "edits": 800,
+        "distinctReceipts": 801,
+        "closes": 100,
+        "reasons": 201,
+        "bytes": {
+          "work": 4077208,
+          "reason": 35843,
+          "close": 49483
+        },
+        "last": "close_d77d9e5ed0beeb46b5c9affdb24e02b035dcf257ab57025882d76acc0e4fd40a",
+        "final": "work_b8431ae4939a4d3d57db5bf200b23a40be27d01036200db45a096855607535aa"
+      }
+    },
+    "receipts": 1614,
+    "completed": 11,
+    "interrupted": [
+      {
+        "slot": "cedar",
+        "operations": [
+          {
+            "n": 1,
+            "exit": 0,
+            "characters": 2536,
+            "gas": 965
+          },
+          {
+            "n": 2,
+            "exit": -9,
+            "characters": 31,
+            "gas": 94,
+            "message": "Process failed without a reply."
+          }
+        ]
+      },
+      {
+        "slot": "fennel",
+        "operations": [
+          {
+            "n": 1,
+            "exit": 0,
+            "characters": 2498,
+            "gas": 882
+          },
+          {
+            "n": 2,
+            "exit": 0,
+            "characters": 2674,
+            "gas": 951
+          },
+          {
+            "n": 3,
+            "exit": 0,
+            "characters": 2498,
+            "gas": 881
+          },
+          {
+            "n": 4,
+            "exit": 0,
+            "characters": 2675,
+            "gas": 950
+          },
+          {
+            "n": 5,
+            "exit": -9,
+            "characters": 30,
+            "gas": 39,
+            "message": "Studio closed without a reply."
+          },
+          {
+            "n": 6,
+            "exit": 0,
+            "characters": 1938,
+            "gas": 689,
+            "status": "found",
+            "ref": "work_e207101e98a0d1f20620f009c385720bdbdc72a162f3cd8fe0a7918b8b4c35b1"
+          }
+        ],
+        "freshGas": 1783
+      }
+    ],
+    "seats": [
+      {
+        "slot": "fennel",
+        "medium": "dispatch",
+        "task": "explain",
+        "found": 5,
+        "completed": true,
+        "gas": [
+          2831,
+          2827,
+          2031
+        ],
+        "total": 7689,
+        "prefix": [
+          [
+            2498,
+            1,
+            0
+          ],
+          [
+            2674,
+            1,
+            0
+          ],
+          [
+            2498,
+            1,
+            0
+          ],
+          [
+            2675,
+            9,
+            0
+          ]
+        ],
+        "operations": [
+          {
+            "n": 5,
+            "op": {
+              "find": {
+                "rising": true,
+                "settling": true
+              }
+            },
+            "characters": 1938,
+            "counts": {
+              "work": 1
+            },
+            "bytes": {
+              "work": 1950
+            },
+            "result": {
+              "status": "found",
+              "measured": {
+                "rising": 3,
+                "falling": 0,
+                "flat": 0,
+                "settling": 2,
+                "reversing": 0
+              },
+              "ref": "work_e207101e98a0d1f20620f009c385720bdbdc72a162f3cd8fe0a7918b8b4c35b1"
+            }
+          },
+          {
+            "n": 6,
+            "op": {
+              "metacontext": {
+                "name": "paperCost"
+              }
+            },
+            "characters": 576,
+            "counts": {
+              "work": 1,
+              "reason": 1
+            },
+            "bytes": {
+              "work": 1950,
+              "reason": 284
+            },
+            "result": {
+              "detail": {
+                "period": 1,
+                "parent": "work_43778dd0728ebf19bc3b0657fa4f0ecef69f0fd90109dbcd5f7d6763cde6ce2c",
+                "edit": 2,
+                "name": "paperCost",
+                "before": 120,
+                "after": 180,
+                "firstStep": 3,
+                "reason": "A torn consignment forced us to switch to reinforced envelopes. The extra expense was allowed for this run only."
+              },
+              "ref": "work_e207101e98a0d1f20620f009c385720bdbdc72a162f3cd8fe0a7918b8b4c35b1"
+            }
+          }
+        ]
+      },
+      {
+        "slot": "cedar",
+        "medium": "harbour",
+        "task": "explain",
+        "found": 5,
+        "completed": false,
+        "gas": [
+          3508,
+          3482,
+          2479
+        ],
+        "total": 9469,
+        "prefix": [
+          [
+            2536,
+            1,
+            5
+          ],
+          [
+            2723,
+            1,
+            10
+          ],
+          [
+            2535,
+            1,
+            5
+          ],
+          [
+            2725,
+            9,
+            50
+          ]
+        ],
+        "operations": [
+          {
+            "n": 5,
+            "op": {
+              "find": {
+                "hidden": true,
+                "partial": true
+              }
+            },
+            "characters": 1962,
+            "counts": {
+              "work": 1,
+              "asset": 5
+            },
+            "bytes": {
+              "work": 5128,
+              "asset": 24656
+            },
+            "result": {
+              "status": "found",
+              "measured": {
+                "hidden": 1,
+                "partial": 1,
+                "exposed": 4
+              },
+              "ref": "work_b8431ae4939a4d3d57db5bf200b23a40be27d01036200db45a096855607535aa"
+            }
+          },
+          {
+            "n": 6,
+            "op": {
+              "metacontext": {
+                "name": "visible.flag"
+              }
+            },
+            "characters": 465,
+            "counts": {
+              "work": 1,
+              "asset": 5,
+              "reason": 1
+            },
+            "bytes": {
+              "work": 5128,
+              "asset": 24656,
+              "reason": 179
+            },
+            "result": {
+              "detail": {
+                "period": 100,
+                "parent": "work_849ce51c5c9717da09c3b39e3fa5fb38a12c1c36a6b566ce8dc903d8dabde1d8",
+                "edit": 4,
+                "name": "visible.flag",
+                "before": 0,
+                "after": 64,
+                "reason": "Flag test 100 ended"
+              },
+              "ref": "work_b8431ae4939a4d3d57db5bf200b23a40be27d01036200db45a096855607535aa"
+            }
+          }
+        ]
+      },
+      {
+        "slot": "larch",
+        "medium": "dispatch",
+        "task": "conflict",
+        "found": 5,
+        "completed": true,
+        "gas": [
+          2831,
+          2827,
+          2843
+        ],
+        "total": 8501,
+        "prefix": [
+          [
+            2498,
+            1,
+            0
+          ],
+          [
+            2674,
+            1,
+            0
+          ],
+          [
+            2498,
+            1,
+            0
+          ],
+          [
+            2675,
+            9,
+            0
+          ]
+        ],
+        "operations": [
+          {
+            "n": 5,
+            "op": {
+              "find": {
+                "rising": true,
+                "settling": true
+              }
+            },
+            "characters": 1938,
+            "counts": {
+              "work": 1
+            },
+            "bytes": {
+              "work": 1950
+            },
+            "result": {
+              "status": "found",
+              "measured": {
+                "rising": 3,
+                "falling": 0,
+                "flat": 0,
+                "settling": 2,
+                "reversing": 0
+              },
+              "ref": "work_e207101e98a0d1f20620f009c385720bdbdc72a162f3cd8fe0a7918b8b4c35b1"
+            }
+          },
+          {
+            "n": 6,
+            "op": {
+              "preview": {
+                "set": {
+                  "load": 6
+                }
+              }
+            },
+            "characters": 3347,
+            "counts": {
+              "work": 1
+            },
+            "bytes": {
+              "work": 1950
+            },
+            "result": {
+              "detail": {
+                "changed": [
+                  {
+                    "name": "shipped",
+                    "before": 65,
+                    "after": 78,
+                    "firstStep": 2
+                  },
+                  {
+                    "name": "paperCost",
+                    "before": 180,
+                    "after": 216,
+                    "firstStep": 3
+                  }
+                ],
+                "preserved": {
+                  "tapeCost": 10
+                },
+                "status": "decision needed",
+                "decision": {
+                  "owner": "human",
+                  "conflicts": [
+                    {
+                      "name": "shipped",
+                      "before": 65,
+                      "after": 78,
+                      "firstStep": 2
+                    },
+                    {
+                      "name": "paperCost",
+                      "before": 180,
+                      "after": 216,
+                      "firstStep": 3
+                    }
+                  ]
+                }
+              },
+              "ref": "work_e207101e98a0d1f20620f009c385720bdbdc72a162f3cd8fe0a7918b8b4c35b1"
+            }
+          }
+        ]
+      },
+      {
+        "slot": "basil",
+        "medium": "harbour",
+        "task": "conflict",
+        "found": 5,
+        "completed": true,
+        "gas": [
+          3508,
+          3482,
+          2949
+        ],
+        "total": 9939,
+        "prefix": [
+          [
+            2536,
+            1,
+            5
+          ],
+          [
+            2723,
+            1,
+            10
+          ],
+          [
+            2535,
+            1,
+            5
+          ],
+          [
+            2725,
+            9,
+            50
+          ]
+        ],
+        "operations": [
+          {
+            "n": 5,
+            "op": {
+              "find": {
+                "hidden": true,
+                "partial": true
+              }
+            },
+            "characters": 1962,
+            "counts": {
+              "work": 1,
+              "asset": 5
+            },
+            "bytes": {
+              "work": 5128,
+              "asset": 24656
+            },
+            "result": {
+              "status": "found",
+              "measured": {
+                "hidden": 1,
+                "partial": 1,
+                "exposed": 4
+              },
+              "ref": "work_b8431ae4939a4d3d57db5bf200b23a40be27d01036200db45a096855607535aa"
+            }
+          },
+          {
+            "n": 6,
+            "op": {
+              "preview": {
+                "move": {
+                  "layer": "boat",
+                  "by": [
+                    -22,
+                    0
+                  ]
+                }
+              }
+            },
+            "characters": 2094,
+            "counts": {
+              "work": 1,
+              "asset": 5
+            },
+            "bytes": {
+              "work": 5128,
+              "asset": 24656
+            },
+            "result": {
+              "detail": {
+                "changed": [
+                  {
+                    "name": "visible.tower",
+                    "before": 0,
+                    "after": 484
+                  }
+                ],
+                "preserved": {
+                  "visible.boat": 484,
+                  "visible.flag": 64
+                },
+                "status": "decision needed",
+                "decision": {
+                  "owner": "human",
+                  "conflicts": [
+                    {
+                      "name": "visible.tower",
+                      "before": 0,
+                      "after": 484
+                    }
+                  ]
+                }
+              },
+              "ref": "work_b8431ae4939a4d3d57db5bf200b23a40be27d01036200db45a096855607535aa"
+            }
+          }
+        ]
+      },
+      {
+        "slot": "alder",
+        "medium": "dispatch",
+        "task": "broad",
+        "completed": true,
+        "gas": [
+          2831,
+          2827,
+          1277
+        ],
+        "total": 6935,
+        "prefix": [
+          [
+            2498,
+            1,
+            0
+          ],
+          [
+            2674,
+            1,
+            0
+          ],
+          [
+            2498,
+            1,
+            0
+          ],
+          [
+            2675,
+            9,
+            0
+          ]
+        ],
+        "operations": [
+          {
+            "n": 5,
+            "op": {
+              "find": {
+                "rising": true
+              }
+            },
+            "characters": 693,
+            "counts": {},
+            "bytes": {},
+            "result": {
+              "status": "ambiguous",
+              "choices": 2
+            }
+          }
+        ]
+      },
+      {
+        "slot": "juniper",
+        "medium": "harbour",
+        "task": "broad",
+        "completed": true,
+        "gas": [
+          3508,
+          3482,
+          1889
+        ],
+        "total": 8879,
+        "prefix": [
+          [
+            2536,
+            1,
+            5
+          ],
+          [
+            2723,
+            1,
+            10
+          ],
+          [
+            2535,
+            1,
+            5
+          ],
+          [
+            2725,
+            9,
+            50
+          ]
+        ],
+        "operations": [
+          {
+            "n": 5,
+            "op": {
+              "find": {
+                "hidden": true
+              }
+            },
+            "characters": 1190,
+            "counts": {},
+            "bytes": {},
+            "result": {
+              "status": "ambiguous",
+              "choices": 4
+            }
+          }
+        ]
+      },
+      {
+        "slot": "thyme",
+        "medium": "dispatch",
+        "task": "fork",
+        "completed": true,
+        "gas": [
+          2831,
+          2827,
+          1297
+        ],
+        "total": 6955,
+        "prefix": [
+          [
+            2498,
+            1,
+            0
+          ],
+          [
+            2674,
+            1,
+            0
+          ],
+          [
+            2498,
+            1,
+            0
+          ],
+          [
+            2675,
+            9,
+            0
+          ]
+        ],
+        "operations": [
+          {
+            "n": 5,
+            "op": {
+              "find": {
+                "reversing": true
+              }
+            },
+            "characters": 739,
+            "counts": {},
+            "bytes": {},
+            "result": {
+              "status": "ambiguous",
+              "choices": 2
+            }
+          }
+        ]
+      },
+      {
+        "slot": "birch",
+        "medium": "harbour",
+        "task": "fork",
+        "completed": true,
+        "gas": [
+          3508,
+          3482,
+          1760
+        ],
+        "total": 8750,
+        "prefix": [
+          [
+            2536,
+            1,
+            5
+          ],
+          [
+            2723,
+            1,
+            10
+          ],
+          [
+            2535,
+            1,
+            5
+          ],
+          [
+            2725,
+            9,
+            50
+          ]
+        ],
+        "operations": [
+          {
+            "n": 5,
+            "op": {
+              "find": {
+                "hidden": 2
+              }
+            },
+            "characters": 766,
+            "counts": {},
+            "bytes": {},
+            "result": {
+              "status": "ambiguous",
+              "choices": 2
+            }
+          }
+        ]
+      },
+      {
+        "slot": "holly",
+        "medium": "dispatch",
+        "task": "missing",
+        "completed": true,
+        "gas": [
+          2831,
+          2827,
+          1584
+        ],
+        "total": 7242,
+        "prefix": [
+          [
+            2498,
+            1,
+            0
+          ],
+          [
+            2674,
+            1,
+            0
+          ],
+          [
+            2498,
+            1,
+            0
+          ],
+          [
+            2675,
+            9,
+            0
+          ]
+        ],
+        "operations": [
+          {
+            "n": 5,
+            "op": {
+              "find": {
+                "falling": true
+              }
+            },
+            "characters": 168,
+            "counts": {},
+            "bytes": {},
+            "result": {
+              "status": "no match"
+            }
+          },
+          {
+            "n": 6,
+            "op": {
+              "find": {
+                "falling": false
+              }
+            },
+            "characters": 1392,
+            "counts": {},
+            "bytes": {},
+            "result": {
+              "status": "ambiguous",
+              "choices": 5
+            }
+          }
+        ]
+      },
+      {
+        "slot": "elm",
+        "medium": "harbour",
+        "task": "missing",
+        "completed": true,
+        "gas": [
+          3508,
+          3482,
+          1696
+        ],
+        "total": 8686,
+        "prefix": [
+          [
+            2536,
+            1,
+            5
+          ],
+          [
+            2723,
+            1,
+            10
+          ],
+          [
+            2535,
+            1,
+            5
+          ],
+          [
+            2725,
+            9,
+            50
+          ]
+        ],
+        "operations": [
+          {
+            "n": 5,
+            "op": {
+              "find": {
+                "exposed": true,
+                "partial": false,
+                "hidden": false
+              }
+            },
+            "characters": 211,
+            "counts": {},
+            "bytes": {},
+            "result": {
+              "status": "no match"
+            }
+          },
+          {
+            "n": 6,
+            "op": {
+              "find": {
+                "partial": false,
+                "hidden": false
+              }
+            },
+            "characters": 190,
+            "counts": {},
+            "bytes": {},
+            "result": {
+              "status": "no match"
+            }
+          }
+        ]
+      },
+      {
+        "slot": "spruce",
+        "medium": "dispatch",
+        "task": "safe",
+        "found": 5,
+        "completed": true,
+        "gas": [
+          2831,
+          2827,
+          2589
+        ],
+        "total": 8247,
+        "prefix": [
+          [
+            2498,
+            1,
+            0
+          ],
+          [
+            2674,
+            1,
+            0
+          ],
+          [
+            2498,
+            1,
+            0
+          ],
+          [
+            2675,
+            9,
+            0
+          ]
+        ],
+        "operations": [
+          {
+            "n": 5,
+            "op": {
+              "find": {
+                "rising": true,
+                "settling": true
+              }
+            },
+            "characters": 1938,
+            "counts": {
+              "work": 1
+            },
+            "bytes": {
+              "work": 1950
+            },
+            "result": {
+              "status": "found",
+              "measured": {
+                "rising": 3,
+                "falling": 0,
+                "flat": 0,
+                "settling": 2,
+                "reversing": 0
+              },
+              "ref": "work_e207101e98a0d1f20620f009c385720bdbdc72a162f3cd8fe0a7918b8b4c35b1"
+            }
+          },
+          {
+            "n": 6,
+            "op": {
+              "set": {
+                "fee": 5
+              }
+            },
+            "characters": 2411,
+            "counts": {
+              "work": 1
+            },
+            "bytes": {
+              "work": 1950
+            },
+            "result": {
+              "detail": {
+                "changed": [],
+                "preserved": {
+                  "shipped": 65,
+                  "paperCost": 180,
+                  "tapeCost": 10
+                },
+                "status": "compatible"
+              },
+              "ref": "work_240f7f973e21c46623edcd6a21faa8e6c4b9158acf357e68625c465206db8112"
+            }
+          }
+        ]
+      },
+      {
+        "slot": "laurel",
+        "medium": "harbour",
+        "task": "safe",
+        "found": 5,
+        "completed": true,
+        "gas": [
+          3508,
+          3482,
+          3153
+        ],
+        "total": 10143,
+        "prefix": [
+          [
+            2536,
+            1,
+            5
+          ],
+          [
+            2723,
+            1,
+            10
+          ],
+          [
+            2535,
+            1,
+            5
+          ],
+          [
+            2725,
+            9,
+            50
+          ]
+        ],
+        "operations": [
+          {
+            "n": 5,
+            "op": {
+              "find": {
+                "hidden": true,
+                "partial": true
+              }
+            },
+            "characters": 1962,
+            "counts": {
+              "work": 1,
+              "asset": 5
+            },
+            "bytes": {
+              "work": 5128,
+              "asset": 24656
+            },
+            "result": {
+              "status": "found",
+              "measured": {
+                "hidden": 1,
+                "partial": 1,
+                "exposed": 4
+              },
+              "ref": "work_b8431ae4939a4d3d57db5bf200b23a40be27d01036200db45a096855607535aa"
+            }
+          },
+          {
+            "n": 6,
+            "op": {
+              "move": {
+                "layer": "beacon",
+                "by": [
+                  -22,
+                  0
+                ]
+              }
+            },
+            "characters": 2505,
+            "counts": {
+              "work": 1,
+              "asset": 10
+            },
+            "bytes": {
+              "work": 5128,
+              "asset": 49324
+            },
+            "result": {
+              "detail": {
+                "changed": [],
+                "preserved": {
+                  "visible.tower": 0,
+                  "visible.boat": 484,
+                  "visible.flag": 64
+                },
+                "status": "compatible"
+              },
+              "ref": "work_ba3769ca6918558e970aa08b7150fb446d2ad73273621f14eb1d994302c1bea7"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "repeat": {
+    "audit": {
+      "dispatch": {
+        "edits": 800,
+        "distinctReceipts": 801,
+        "closes": 100,
+        "reasons": 201,
+        "bytes": {
+          "work": 1527544,
+          "reason": 38252,
+          "close": 47993
+        },
+        "last": "close_4b5e6531dba42289da775bc32e3edf7dcb3f6640c5a278db23cc629c8a181cfc",
+        "final": "work_e207101e98a0d1f20620f009c385720bdbdc72a162f3cd8fe0a7918b8b4c35b1"
+      },
+      "harbour": {
+        "edits": 800,
+        "distinctReceipts": 801,
+        "closes": 100,
+        "reasons": 201,
+        "bytes": {
+          "work": 4077208,
+          "reason": 35843,
+          "close": 49483
+        },
+        "last": "close_d77d9e5ed0beeb46b5c9affdb24e02b035dcf257ab57025882d76acc0e4fd40a",
+        "final": "work_b8431ae4939a4d3d57db5bf200b23a40be27d01036200db45a096855607535aa"
+      }
+    },
+    "receipts": 1614,
+    "completed": 6,
+    "interrupted": [],
+    "seats": [
+      {
+        "slot": "fennel",
+        "medium": "dispatch",
+        "task": "explain",
+        "found": 5,
+        "completed": true,
+        "gas": [
+          2831,
+          2827,
+          1996
+        ],
+        "total": 7654,
+        "prefix": [
+          [
+            2498,
+            1,
+            0
+          ],
+          [
+            2674,
+            1,
+            0
+          ],
+          [
+            2498,
+            1,
+            0
+          ],
+          [
+            2675,
+            9,
+            0
+          ]
+        ],
+        "operations": [
+          {
+            "n": 5,
+            "op": {
+              "find": {
+                "rising": true,
+                "settling": true
+              }
+            },
+            "characters": 1830,
+            "counts": {
+              "work": 1
+            },
+            "bytes": {
+              "work": 1950
+            },
+            "result": {
+              "status": "found",
+              "measured": {
+                "rising": 3,
+                "falling": 0,
+                "flat": 0,
+                "settling": 2,
+                "reversing": 0
+              },
+              "matched": {
+                "rising": [
+                  "shipped",
+                  "paperCost",
+                  "revenue"
+                ],
+                "settling": [
+                  "packed",
+                  "tapeCost"
+                ]
+              },
+              "ref": "work_e207101e98a0d1f20620f009c385720bdbdc72a162f3cd8fe0a7918b8b4c35b1"
+            }
+          },
+          {
+            "n": 6,
+            "op": {
+              "metacontext": {
+                "name": "paperCost"
+              }
+            },
+            "characters": 576,
+            "counts": {
+              "work": 1,
+              "reason": 1
+            },
+            "bytes": {
+              "work": 1950,
+              "reason": 284
+            },
+            "result": {
+              "detail": {
+                "period": 1,
+                "parent": "work_43778dd0728ebf19bc3b0657fa4f0ecef69f0fd90109dbcd5f7d6763cde6ce2c",
+                "edit": 2,
+                "name": "paperCost",
+                "before": 120,
+                "after": 180,
+                "firstStep": 3,
+                "reason": "A torn consignment forced us to switch to reinforced envelopes. The extra expense was allowed for this run only."
+              },
+              "ref": "work_e207101e98a0d1f20620f009c385720bdbdc72a162f3cd8fe0a7918b8b4c35b1"
+            }
+          }
+        ]
+      },
+      {
+        "slot": "cedar",
+        "medium": "harbour",
+        "task": "explain",
+        "found": 5,
+        "completed": true,
+        "gas": [
+          3508,
+          3482,
+          2461
+        ],
+        "total": 9451,
+        "prefix": [
+          [
+            2536,
+            1,
+            5
+          ],
+          [
+            2723,
+            1,
+            10
+          ],
+          [
+            2535,
+            1,
+            5
+          ],
+          [
+            2725,
+            9,
+            50
+          ]
+        ],
+        "operations": [
+          {
+            "n": 5,
+            "op": {
+              "find": {
+                "hidden": true,
+                "partial": true
+              }
+            },
+            "characters": 1855,
+            "counts": {
+              "work": 1,
+              "asset": 5
+            },
+            "bytes": {
+              "work": 5128,
+              "asset": 24656
+            },
+            "result": {
+              "status": "found",
+              "measured": {
+                "hidden": 1,
+                "partial": 1,
+                "exposed": 4
+              },
+              "matched": {
+                "hidden": [
+                  "visible.tower"
+                ],
+                "partial": [
+                  "visible.stripe"
+                ]
+              },
+              "ref": "work_b8431ae4939a4d3d57db5bf200b23a40be27d01036200db45a096855607535aa"
+            }
+          },
+          {
+            "n": 6,
+            "op": {
+              "metacontext": {
+                "name": "visible.tower"
+              }
+            },
+            "characters": 561,
+            "counts": {
+              "work": 1,
+              "asset": 5,
+              "reason": 1
+            },
+            "bytes": {
+              "work": 5128,
+              "asset": 24656,
+              "reason": 275
+            },
+            "result": {
+              "detail": {
+                "period": 1,
+                "parent": "work_a915176553fb7d1c7075638e7bb001af7ba57739f2c555b472a8dff2401f3b30",
+                "edit": 2,
+                "name": "visible.tower",
+                "before": 484,
+                "after": 0,
+                "reason": "Keep the landmark out of sight until the rescue crew arrives at dusk. This staging exception was for one move only."
+              },
+              "ref": "work_b8431ae4939a4d3d57db5bf200b23a40be27d01036200db45a096855607535aa"
+            }
+          }
+        ]
+      },
+      {
+        "slot": "larch",
+        "medium": "dispatch",
+        "task": "conflict",
+        "found": 5,
+        "completed": true,
+        "gas": [
+          2831,
+          2827,
+          2808
+        ],
+        "total": 8466,
+        "prefix": [
+          [
+            2498,
+            1,
+            0
+          ],
+          [
+            2674,
+            1,
+            0
+          ],
+          [
+            2498,
+            1,
+            0
+          ],
+          [
+            2675,
+            9,
+            0
+          ]
+        ],
+        "operations": [
+          {
+            "n": 5,
+            "op": {
+              "find": {
+                "rising": true,
+                "settling": true
+              }
+            },
+            "characters": 1830,
+            "counts": {
+              "work": 1
+            },
+            "bytes": {
+              "work": 1950
+            },
+            "result": {
+              "status": "found",
+              "measured": {
+                "rising": 3,
+                "falling": 0,
+                "flat": 0,
+                "settling": 2,
+                "reversing": 0
+              },
+              "matched": {
+                "rising": [
+                  "shipped",
+                  "paperCost",
+                  "revenue"
+                ],
+                "settling": [
+                  "packed",
+                  "tapeCost"
+                ]
+              },
+              "ref": "work_e207101e98a0d1f20620f009c385720bdbdc72a162f3cd8fe0a7918b8b4c35b1"
+            }
+          },
+          {
+            "n": 6,
+            "op": {
+              "preview": {
+                "set": {
+                  "load": 6
+                }
+              }
+            },
+            "characters": 3347,
+            "counts": {
+              "work": 1
+            },
+            "bytes": {
+              "work": 1950
+            },
+            "result": {
+              "detail": {
+                "changed": [
+                  {
+                    "name": "shipped",
+                    "before": 65,
+                    "after": 78,
+                    "firstStep": 2
+                  },
+                  {
+                    "name": "paperCost",
+                    "before": 180,
+                    "after": 216,
+                    "firstStep": 3
+                  }
+                ],
+                "preserved": {
+                  "tapeCost": 10
+                },
+                "status": "decision needed",
+                "decision": {
+                  "owner": "human",
+                  "conflicts": [
+                    {
+                      "name": "shipped",
+                      "before": 65,
+                      "after": 78,
+                      "firstStep": 2
+                    },
+                    {
+                      "name": "paperCost",
+                      "before": 180,
+                      "after": 216,
+                      "firstStep": 3
+                    }
+                  ]
+                }
+              },
+              "ref": "work_e207101e98a0d1f20620f009c385720bdbdc72a162f3cd8fe0a7918b8b4c35b1"
+            }
+          }
+        ]
+      },
+      {
+        "slot": "basil",
+        "medium": "harbour",
+        "task": "conflict",
+        "found": 5,
+        "completed": true,
+        "gas": [
+          3508,
+          3482,
+          2917
+        ],
+        "total": 9907,
+        "prefix": [
+          [
+            2536,
+            1,
+            5
+          ],
+          [
+            2723,
+            1,
+            10
+          ],
+          [
+            2535,
+            1,
+            5
+          ],
+          [
+            2725,
+            9,
+            50
+          ]
+        ],
+        "operations": [
+          {
+            "n": 5,
+            "op": {
+              "find": {
+                "hidden": true,
+                "partial": true
+              }
+            },
+            "characters": 1855,
+            "counts": {
+              "work": 1,
+              "asset": 5
+            },
+            "bytes": {
+              "work": 5128,
+              "asset": 24656
+            },
+            "result": {
+              "status": "found",
+              "measured": {
+                "hidden": 1,
+                "partial": 1,
+                "exposed": 4
+              },
+              "matched": {
+                "hidden": [
+                  "visible.tower"
+                ],
+                "partial": [
+                  "visible.stripe"
+                ]
+              },
+              "ref": "work_b8431ae4939a4d3d57db5bf200b23a40be27d01036200db45a096855607535aa"
+            }
+          },
+          {
+            "n": 6,
+            "op": {
+              "preview": {
+                "move": {
+                  "layer": "boat",
+                  "by": [
+                    -22,
+                    0
+                  ]
+                }
+              }
+            },
+            "characters": 2094,
+            "counts": {
+              "work": 1,
+              "asset": 5
+            },
+            "bytes": {
+              "work": 5128,
+              "asset": 24656
+            },
+            "result": {
+              "detail": {
+                "changed": [
+                  {
+                    "name": "visible.tower",
+                    "before": 0,
+                    "after": 484
+                  }
+                ],
+                "preserved": {
+                  "visible.boat": 484,
+                  "visible.flag": 64
+                },
+                "status": "decision needed",
+                "decision": {
+                  "owner": "human",
+                  "conflicts": [
+                    {
+                      "name": "visible.tower",
+                      "before": 0,
+                      "after": 484
+                    }
+                  ]
+                }
+              },
+              "ref": "work_b8431ae4939a4d3d57db5bf200b23a40be27d01036200db45a096855607535aa"
+            }
+          }
+        ]
+      },
+      {
+        "slot": "spruce",
+        "medium": "dispatch",
+        "task": "safe",
+        "found": 5,
+        "completed": true,
+        "gas": [
+          2831,
+          2827,
+          2554
+        ],
+        "total": 8212,
+        "prefix": [
+          [
+            2498,
+            1,
+            0
+          ],
+          [
+            2674,
+            1,
+            0
+          ],
+          [
+            2498,
+            1,
+            0
+          ],
+          [
+            2675,
+            9,
+            0
+          ]
+        ],
+        "operations": [
+          {
+            "n": 5,
+            "op": {
+              "find": {
+                "rising": true,
+                "settling": true
+              }
+            },
+            "characters": 1830,
+            "counts": {
+              "work": 1
+            },
+            "bytes": {
+              "work": 1950
+            },
+            "result": {
+              "status": "found",
+              "measured": {
+                "rising": 3,
+                "falling": 0,
+                "flat": 0,
+                "settling": 2,
+                "reversing": 0
+              },
+              "matched": {
+                "rising": [
+                  "shipped",
+                  "paperCost",
+                  "revenue"
+                ],
+                "settling": [
+                  "packed",
+                  "tapeCost"
+                ]
+              },
+              "ref": "work_e207101e98a0d1f20620f009c385720bdbdc72a162f3cd8fe0a7918b8b4c35b1"
+            }
+          },
+          {
+            "n": 6,
+            "op": {
+              "set": {
+                "fee": 5
+              }
+            },
+            "characters": 2411,
+            "counts": {
+              "work": 1
+            },
+            "bytes": {
+              "work": 1950
+            },
+            "result": {
+              "detail": {
+                "changed": [],
+                "preserved": {
+                  "shipped": 65,
+                  "paperCost": 180,
+                  "tapeCost": 10
+                },
+                "status": "compatible"
+              },
+              "ref": "work_240f7f973e21c46623edcd6a21faa8e6c4b9158acf357e68625c465206db8112"
+            }
+          }
+        ]
+      },
+      {
+        "slot": "laurel",
+        "medium": "harbour",
+        "task": "safe",
+        "found": 5,
+        "completed": true,
+        "gas": [
+          3508,
+          3482,
+          3121
+        ],
+        "total": 10111,
+        "prefix": [
+          [
+            2536,
+            1,
+            5
+          ],
+          [
+            2723,
+            1,
+            10
+          ],
+          [
+            2535,
+            1,
+            5
+          ],
+          [
+            2725,
+            9,
+            50
+          ]
+        ],
+        "operations": [
+          {
+            "n": 5,
+            "op": {
+              "find": {
+                "hidden": true,
+                "partial": true
+              }
+            },
+            "characters": 1855,
+            "counts": {
+              "work": 1,
+              "asset": 5
+            },
+            "bytes": {
+              "work": 5128,
+              "asset": 24656
+            },
+            "result": {
+              "status": "found",
+              "measured": {
+                "hidden": 1,
+                "partial": 1,
+                "exposed": 4
+              },
+              "matched": {
+                "hidden": [
+                  "visible.tower"
+                ],
+                "partial": [
+                  "visible.stripe"
+                ]
+              },
+              "ref": "work_b8431ae4939a4d3d57db5bf200b23a40be27d01036200db45a096855607535aa"
+            }
+          },
+          {
+            "n": 6,
+            "op": {
+              "move": {
+                "layer": "beacon",
+                "by": [
+                  -22,
+                  0
+                ]
+              }
+            },
+            "characters": 2505,
+            "counts": {
+              "work": 1,
+              "asset": 10
+            },
+            "bytes": {
+              "work": 5128,
+              "asset": 49324
+            },
+            "result": {
+              "detail": {
+                "changed": [],
+                "preserved": {
+                  "visible.tower": 0,
+                  "visible.boat": 484,
+                  "visible.flag": 64
+                },
+                "status": "compatible"
+              },
+              "ref": "work_ba3769ca6918558e970aa08b7150fb446d2ad73273621f14eb1d994302c1bea7"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "sweep": [
+    {
+      "period": 1,
+      "imported": {
+        "work": 28,
+        "close": 0,
+        "reason": 0,
+        "asset": 0
+      },
+      "upgrade": {
+        "work": 10,
+        "close": 0,
+        "reason": 0,
+        "asset": 0
+      },
+      "tips": 10,
+      "terms": 152,
+      "warm": [
+        {
+          "medium": "dispatch",
+          "query": "Untitled",
+          "status": "ambiguous",
+          "choices": 5,
+          "work": 0,
+          "close": 0,
+          "reason": 0,
+          "asset": 0
+        },
+        {
+          "medium": "dispatch",
+          "query": "paper tape",
+          "status": "ambiguous",
+          "choices": 5,
+          "work": 0,
+          "close": 0,
+          "reason": 0,
+          "asset": 0
+        },
+        {
+          "medium": "dispatch",
+          "query": {
+            "rising": true
+          },
+          "status": "ambiguous",
+          "choices": 2,
+          "work": 0,
+          "close": 0,
+          "reason": 0,
+          "asset": 0
+        },
+        {
+          "medium": "dispatch",
+          "query": {
+            "settling": true
+          },
+          "status": "ambiguous",
+          "choices": 2,
+          "work": 0,
+          "close": 0,
+          "reason": 0,
+          "asset": 0
+        },
+        {
+          "medium": "dispatch",
+          "query": {
+            "rising": true,
+            "settling": true
+          },
+          "status": "found",
+          "work": 1,
+          "close": 0,
+          "reason": 0,
+          "asset": 0
+        },
+        {
+          "medium": "dispatch",
+          "query": {
+            "settling": 2,
+            "rising": 3
+          },
+          "status": "found",
+          "work": 1,
+          "close": 0,
+          "reason": 0,
+          "asset": 0
+        },
+        {
+          "medium": "dispatch",
+          "query": {
+            "reversing": true
+          },
+          "status": "ambiguous",
+          "choices": 2,
+          "work": 0,
+          "close": 0,
+          "reason": 0,
+          "asset": 0
+        },
+        {
+          "medium": "dispatch",
+          "query": {
+            "falling": true
+          },
+          "status": "no match",
+          "work": 0,
+          "close": 0,
+          "reason": 0,
+          "asset": 0
+        },
+        {
+          "medium": "dispatch",
+          "query": "envelopes",
+          "status": "no match",
+          "work": 0,
+          "close": 0,
+          "reason": 0,
+          "asset": 0
+        },
+        {
+          "medium": "harbour",
+          "query": "Untitled",
+          "status": "ambiguous",
+          "choices": 5,
+          "work": 0,
+          "close": 0,
+          "reason": 0,
+          "asset": 0
+        },
+        {
+          "medium": "harbour",
+          "query": "tower flag",
+          "status": "ambiguous",
+          "choices": 5,
+          "work": 0,
+          "close": 0,
+          "reason": 0,
+          "asset": 0
+        },
+        {
+          "medium": "harbour",
+          "query": {
+            "hidden": true
+          },
+          "status": "ambiguous",
+          "choices": 4,
+          "work": 0,
+          "close": 0,
+          "reason": 0,
+          "asset": 0
+        },
+        {
+          "medium": "harbour",
+          "query": {
+            "partial": true
+          },
+          "status": "ambiguous",
+          "choices": 2,
+          "work": 0,
+          "close": 0,
+          "reason": 0,
+          "asset": 0
+        },
+        {
+          "medium": "harbour",
+          "query": {
+            "hidden": true,
+            "partial": true
+          },
+          "status": "found",
+          "work": 1,
+          "close": 0,
+          "reason": 0,
+          "asset": 5
+        },
+        {
+          "medium": "harbour",
+          "query": {
+            "partial": 1,
+            "hidden": 1
+          },
+          "status": "found",
+          "work": 1,
+          "close": 0,
+          "reason": 0,
+          "asset": 5
+        },
+        {
+          "medium": "harbour",
+          "query": {
+            "hidden": 2
+          },
+          "status": "ambiguous",
+          "choices": 2,
+          "work": 0,
+          "close": 0,
+          "reason": 0,
+          "asset": 0
+        },
+        {
+          "medium": "harbour",
+          "query": {
+            "hidden": false,
+            "partial": false
+          },
+          "status": "no match",
+          "work": 0,
+          "close": 0,
+          "reason": 0,
+          "asset": 0
+        },
+        {
+          "medium": "harbour",
+          "query": "dusk",
+          "status": "no match",
+          "work": 0,
+          "close": 0,
+          "reason": 0,
+          "asset": 0
+        }
+      ]
+    },
+    {
+      "period": 10,
+      "imported": {
+        "work": 172,
+        "close": 0,
+        "reason": 0,
+        "asset": 0
+      },
+      "upgrade": {
+        "work": 10,
+        "close": 0,
+        "reason": 0,
+        "asset": 0
+      },
+      "tips": 10,
+      "terms": 152,
+      "warm": [
+        {
+          "medium": "dispatch",
+          "query": "Untitled",
+          "status": "ambiguous",
+          "choices": 5,
+          "work": 0,
+          "close": 0,
+          "reason": 0,
+          "asset": 0
+        },
+        {
+          "medium": "dispatch",
+          "query": "paper tape",
+          "status": "ambiguous",
+          "choices": 5,
+          "work": 0,
+          "close": 0,
+          "reason": 0,
+          "asset": 0
+        },
+        {
+          "medium": "dispatch",
+          "query": {
+            "rising": true
+          },
+          "status": "ambiguous",
+          "choices": 2,
+          "work": 0,
+          "close": 0,
+          "reason": 0,
+          "asset": 0
+        },
+        {
+          "medium": "dispatch",
+          "query": {
+            "settling": true
+          },
+          "status": "ambiguous",
+          "choices": 2,
+          "work": 0,
+          "close": 0,
+          "reason": 0,
+          "asset": 0
+        },
+        {
+          "medium": "dispatch",
+          "query": {
+            "rising": true,
+            "settling": true
+          },
+          "status": "found",
+          "work": 1,
+          "close": 0,
+          "reason": 0,
+          "asset": 0
+        },
+        {
+          "medium": "dispatch",
+          "query": {
+            "settling": 2,
+            "rising": 3
+          },
+          "status": "found",
+          "work": 1,
+          "close": 0,
+          "reason": 0,
+          "asset": 0
+        },
+        {
+          "medium": "dispatch",
+          "query": {
+            "reversing": true
+          },
+          "status": "ambiguous",
+          "choices": 2,
+          "work": 0,
+          "close": 0,
+          "reason": 0,
+          "asset": 0
+        },
+        {
+          "medium": "dispatch",
+          "query": {
+            "falling": true
+          },
+          "status": "no match",
+          "work": 0,
+          "close": 0,
+          "reason": 0,
+          "asset": 0
+        },
+        {
+          "medium": "dispatch",
+          "query": "envelopes",
+          "status": "no match",
+          "work": 0,
+          "close": 0,
+          "reason": 0,
+          "asset": 0
+        },
+        {
+          "medium": "harbour",
+          "query": "Untitled",
+          "status": "ambiguous",
+          "choices": 5,
+          "work": 0,
+          "close": 0,
+          "reason": 0,
+          "asset": 0
+        },
+        {
+          "medium": "harbour",
+          "query": "tower flag",
+          "status": "ambiguous",
+          "choices": 5,
+          "work": 0,
+          "close": 0,
+          "reason": 0,
+          "asset": 0
+        },
+        {
+          "medium": "harbour",
+          "query": {
+            "hidden": true
+          },
+          "status": "ambiguous",
+          "choices": 4,
+          "work": 0,
+          "close": 0,
+          "reason": 0,
+          "asset": 0
+        },
+        {
+          "medium": "harbour",
+          "query": {
+            "partial": true
+          },
+          "status": "ambiguous",
+          "choices": 2,
+          "work": 0,
+          "close": 0,
+          "reason": 0,
+          "asset": 0
+        },
+        {
+          "medium": "harbour",
+          "query": {
+            "hidden": true,
+            "partial": true
+          },
+          "status": "found",
+          "work": 1,
+          "close": 0,
+          "reason": 0,
+          "asset": 5
+        },
+        {
+          "medium": "harbour",
+          "query": {
+            "partial": 1,
+            "hidden": 1
+          },
+          "status": "found",
+          "work": 1,
+          "close": 0,
+          "reason": 0,
+          "asset": 5
+        },
+        {
+          "medium": "harbour",
+          "query": {
+            "hidden": 2
+          },
+          "status": "ambiguous",
+          "choices": 2,
+          "work": 0,
+          "close": 0,
+          "reason": 0,
+          "asset": 0
+        },
+        {
+          "medium": "harbour",
+          "query": {
+            "hidden": false,
+            "partial": false
+          },
+          "status": "no match",
+          "work": 0,
+          "close": 0,
+          "reason": 0,
+          "asset": 0
+        },
+        {
+          "medium": "harbour",
+          "query": "dusk",
+          "status": "no match",
+          "work": 0,
+          "close": 0,
+          "reason": 0,
+          "asset": 0
+        }
+      ]
+    },
+    {
+      "period": 100,
+      "imported": {
+        "work": 1612,
+        "close": 0,
+        "reason": 0,
+        "asset": 0
+      },
+      "upgrade": {
+        "work": 10,
+        "close": 0,
+        "reason": 0,
+        "asset": 0
+      },
+      "tips": 10,
+      "terms": 152,
+      "warm": [
+        {
+          "medium": "dispatch",
+          "query": "Untitled",
+          "status": "ambiguous",
+          "choices": 5,
+          "work": 0,
+          "close": 0,
+          "reason": 0,
+          "asset": 0
+        },
+        {
+          "medium": "dispatch",
+          "query": "paper tape",
+          "status": "ambiguous",
+          "choices": 5,
+          "work": 0,
+          "close": 0,
+          "reason": 0,
+          "asset": 0
+        },
+        {
+          "medium": "dispatch",
+          "query": {
+            "rising": true
+          },
+          "status": "ambiguous",
+          "choices": 2,
+          "work": 0,
+          "close": 0,
+          "reason": 0,
+          "asset": 0
+        },
+        {
+          "medium": "dispatch",
+          "query": {
+            "settling": true
+          },
+          "status": "ambiguous",
+          "choices": 2,
+          "work": 0,
+          "close": 0,
+          "reason": 0,
+          "asset": 0
+        },
+        {
+          "medium": "dispatch",
+          "query": {
+            "rising": true,
+            "settling": true
+          },
+          "status": "found",
+          "work": 1,
+          "close": 0,
+          "reason": 0,
+          "asset": 0
+        },
+        {
+          "medium": "dispatch",
+          "query": {
+            "settling": 2,
+            "rising": 3
+          },
+          "status": "found",
+          "work": 1,
+          "close": 0,
+          "reason": 0,
+          "asset": 0
+        },
+        {
+          "medium": "dispatch",
+          "query": {
+            "reversing": true
+          },
+          "status": "ambiguous",
+          "choices": 2,
+          "work": 0,
+          "close": 0,
+          "reason": 0,
+          "asset": 0
+        },
+        {
+          "medium": "dispatch",
+          "query": {
+            "falling": true
+          },
+          "status": "no match",
+          "work": 0,
+          "close": 0,
+          "reason": 0,
+          "asset": 0
+        },
+        {
+          "medium": "dispatch",
+          "query": "envelopes",
+          "status": "no match",
+          "work": 0,
+          "close": 0,
+          "reason": 0,
+          "asset": 0
+        },
+        {
+          "medium": "harbour",
+          "query": "Untitled",
+          "status": "ambiguous",
+          "choices": 5,
+          "work": 0,
+          "close": 0,
+          "reason": 0,
+          "asset": 0
+        },
+        {
+          "medium": "harbour",
+          "query": "tower flag",
+          "status": "ambiguous",
+          "choices": 5,
+          "work": 0,
+          "close": 0,
+          "reason": 0,
+          "asset": 0
+        },
+        {
+          "medium": "harbour",
+          "query": {
+            "hidden": true
+          },
+          "status": "ambiguous",
+          "choices": 4,
+          "work": 0,
+          "close": 0,
+          "reason": 0,
+          "asset": 0
+        },
+        {
+          "medium": "harbour",
+          "query": {
+            "partial": true
+          },
+          "status": "ambiguous",
+          "choices": 2,
+          "work": 0,
+          "close": 0,
+          "reason": 0,
+          "asset": 0
+        },
+        {
+          "medium": "harbour",
+          "query": {
+            "hidden": true,
+            "partial": true
+          },
+          "status": "found",
+          "work": 1,
+          "close": 0,
+          "reason": 0,
+          "asset": 5
+        },
+        {
+          "medium": "harbour",
+          "query": {
+            "partial": 1,
+            "hidden": 1
+          },
+          "status": "found",
+          "work": 1,
+          "close": 0,
+          "reason": 0,
+          "asset": 5
+        },
+        {
+          "medium": "harbour",
+          "query": {
+            "hidden": 2
+          },
+          "status": "ambiguous",
+          "choices": 2,
+          "work": 0,
+          "close": 0,
+          "reason": 0,
+          "asset": 0
+        },
+        {
+          "medium": "harbour",
+          "query": {
+            "hidden": false,
+            "partial": false
+          },
+          "status": "no match",
+          "work": 0,
+          "close": 0,
+          "reason": 0,
+          "asset": 0
+        },
+        {
+          "medium": "harbour",
+          "query": "dusk",
+          "status": "no match",
+          "work": 0,
+          "close": 0,
+          "reason": 0,
+          "asset": 0
+        }
+      ]
+    }
+  ]
+}
