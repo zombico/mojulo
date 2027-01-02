@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 258" font-family="system-ui,sans-serif" role="img" aria-labelledby="title desc">
+<title id="title">Landing on floor two after rain</title>
+<desc id="desc">Along the direction of travel the island begins at 7.077 metres. The runner lands 6.75 centimetres onto it. The soil starts 1.1035 metres farther. Continuing the run makes the first print near its edge.</desc>
+<rect width="860" height="258" rx="12" fill="#121e2b"/>
+<g fill="#b3c7da" font-size="13" letter-spacing="1.5">
+<text x="35" y="32">SIGNAL RUN   /   FLOOR 2</text>
+<text x="825" y="32" text-anchor="end">DISTANCE ALONG COURSE   •   METRES</text>
+</g>
+<!-- 110 px per metre. The near end of floor 2 is x=70. -->
+<rect x="70" y="106" width="719.62" height="56" fill="#465b70"/>
+<rect x="198.81" y="106" width="462" height="56" fill="#236b61"/>
+<path d="M77.425 83V134H202.088V184" stroke="#fce5ae" stroke-width="2" fill="none"/>
+<circle cx="77.425" cy="134" r="6.5" fill="#ffc673" stroke="#121e2b" stroke-width="2"/>
+<circle cx="202.088" cy="134" r="6.5" fill="#9cf4d0" stroke="#121e2b" stroke-width="2"/>
+<g font-size="16" font-weight="600">
+<text x="68" y="73" fill="#ffc673">Landing · tick 149</text>
+<text x="430" y="139" fill="white" text-anchor="middle">4.2 m of soil</text>
+<text x="195" y="205" fill="#9cf4d0">First print · tick 178</text>
+</g>
+<g fill="#c7d7e6" font-size="14">
+<text x="70" y="184">7.077</text>
+<text x="790" y="184" text-anchor="end">13.619</text>
+<text x="195" y="229">The recorded jump ends at tick 161. Only the extended run reaches the patch.</text>
+<text x="352" y="73">1.1035 m from landing to the start of the soil</text>
+</g></svg>

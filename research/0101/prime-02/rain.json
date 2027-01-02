@@ -1,0 +1,212 @@
+{
+  "arm": "rain",
+  "visit": [
+    {
+      "port": "MCP",
+      "tool": "design_game",
+      "characters": 7520
+    },
+    {
+      "port": "MCP",
+      "tool": "get_game_vocab",
+      "characters": 5569
+    },
+    {
+      "port": "rehearse",
+      "tool": "design_game",
+      "study": "decision",
+      "characters": 2543,
+      "calls": {
+        "compareDecision": 4,
+        "withCoursePage": 4
+      }
+    },
+    {
+      "port": "rehearse",
+      "tool": "design_game",
+      "study": "matter",
+      "characters": 1882,
+      "calls": {
+        "earthReport": 1
+      }
+    },
+    {
+      "port": "rehearse",
+      "tool": "design_game",
+      "study": "painting",
+      "characters": 5189,
+      "calls": {
+        "compareDecision": 4,
+        "withCoursePage": 4,
+        "paintingEdition": 8,
+        "placement": 1
+      }
+    },
+    {
+      "port": "rehearse",
+      "tool": "design_game",
+      "study": "painting",
+      "characters": 6584,
+      "calls": {
+        "compareDecision": 4,
+        "withCoursePage": 4,
+        "paintingEdition": 9,
+        "compileSheet": 1,
+        "placement": 1
+      }
+    }
+  ],
+  "return": [
+    {
+      "port": "rehearse",
+      "tool": "design_game",
+      "study": "painting",
+      "characters": 6606,
+      "calls": {
+        "compareDecision": 4,
+        "withCoursePage": 4,
+        "paintingEdition": 9,
+        "compileSheet": 1,
+        "placement": 1
+      }
+    }
+  ],
+  "levelWithoutMatter": "664cb51f6170eaaf887e624354f5ab36623e635c565306f23a48ad17b6a984b6",
+  "settings": {
+    "seed": 24,
+    "history": [
+      "rain"
+    ]
+  },
+  "floor": 2,
+  "bookListsTerrain": false,
+  "levelRevision": "7005e84ca4a19f02",
+  "recording": {
+    "takeoff": 112,
+    "controls": "803cc351bacf90a2c06c1873299a50d9e3b23f4f25005f84087ad79402dcd85a",
+    "sample": 37,
+    "tick": 149,
+    "trace": "96b436f389fa2e07cb53e7917c3223b102905da2280a0c955e4b2ab8c54b4c0b",
+    "bothEnds": [
+      {
+        "landed": true,
+        "end": [
+          0,
+          7.1445,
+          0
+        ]
+      },
+      {
+        "landed": false,
+        "end": [
+          0,
+          6.822,
+          -11.5083
+        ]
+      }
+    ],
+    "target": [
+      [
+        -2.2,
+        7.076999999999999,
+        0
+      ],
+      [
+        2.2,
+        13.619,
+        0
+      ]
+    ],
+    "pose": [
+      0,
+      7.1445,
+      0,
+      1
+    ],
+    "omitted": [
+      0,
+      6.822,
+      -6.6394,
+      0
+    ],
+    "feet": [
+      256.139,
+      121.822
+    ],
+    "reviewContainsTrace": true,
+    "replyContainsTrace": false
+  },
+  "soil": {
+    "origin": [
+      0,
+      10.347999999999999,
+      0
+    ],
+    "edge": 8.248,
+    "contact": 8.258,
+    "centre": {
+      "height": -0.012056180275976658,
+      "wet": 0.6055586338043213,
+      "hard": 0
+    },
+    "applied": [
+      "rain"
+    ],
+    "changed": {
+      "changedOver1mmM2": 1.12604,
+      "wetterOverPoint01M2": 0.71107,
+      "colourChangedM2": 0.93625
+    },
+    "reportKeys": [
+      "conditions",
+      "fieldWidthM",
+      "grid",
+      "pitchMM",
+      "againstEmptyHistory",
+      "waterUnits",
+      "independentTestWalk",
+      "units"
+    ],
+    "independentContacts": 3
+  },
+  "play": {
+    "marksAtLanding": 0,
+    "recordingTicks": 162,
+    "marksAtEnd": 0,
+    "firstContact": {
+      "tick": 178,
+      "state": [
+        0,
+        8.2778,
+        0.0046,
+        1
+      ],
+      "marks": 1,
+      "depth": 9.5054394835332
+    },
+    "continuedTicks": 36,
+    "marksAfterContinuing": 2
+  },
+  "painting": {
+    "guideKeys": [
+      "revision",
+      "camera",
+      "floors",
+      "exit",
+      "pilot",
+      "feet",
+      "position",
+      "sample",
+      "tick",
+      "alternative",
+      "differentLanding",
+      "scope"
+    ],
+    "plain": "396447b3f6e5ef74c652dda52bede70c04d97a0abdecda0044d71986aca0a891",
+    "marked": "742aee98ef00cd41025fe90092bc5f0291a2a742d6194efafb6096e889487c14",
+    "hidden": "396447b3f6e5ef74c652dda52bede70c04d97a0abdecda0044d71986aca0a891",
+    "sheet": "1efe8901469938e153592a7c1e66b8d1f4374436dadb1a50566c093dfa6857a9",
+    "visible": 110
+  },
+  "unchangedRecords": 4
+}
