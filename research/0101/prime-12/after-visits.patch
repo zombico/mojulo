@@ -1,0 +1,10 @@
+--- a/control/lib/machine/answer.mjs
++++ b/control/lib/machine/answer.mjs
+@@ -6 +6 @@
+-export const askHelp='Read work:{from,ask:{need:"difference",bytes:1600}} for saved evidence. Need can be final, difference, why or full. Use 512–11000 reply bytes.';
++export const askHelp='Read work:{from,ask:{need:"difference",bytes:1600}} for saved evidence. Need can be final, difference, why or full. Use 512–11000 reply bytes. For ask pages set ask.offset to nextOffset until null. Join json strings, then parse once.';
+--- a/control/lib/machine/model-work.mjs
++++ b/control/lib/machine/model-work.mjs
+@@ -35 +35 @@
+-    next:'Via maps output to prior-step input on one possible shortest path. Use run_experiment_sweep with work:{from,set:{NAME:VALUE}} for one listed constant. Use work:{from,preview:{set:{NAME:VALUE}}} for possible effects. Use work:{from,read:"changes"}, "recipe" or "full" for detail. Follow next until null. Work {from} reopens the comparison. '+askHelp+' Narrow with ask.outputs:["NAME",...]. Why includes the rules. Omit outputs for full.'};
++    next:'Via maps output to prior-step input on one possible shortest path. Use run_experiment_sweep with work:{from,set:{NAME:VALUE}} for one listed constant. Use work:{from,preview:{set:{NAME:VALUE}}} for possible effects. Use work:{from,read:"changes"}, "recipe" or "full" for detail. For recipe or full reads follow next until null. Work {from} reopens the comparison. '+askHelp+' Limit ask.outputs to the names in question. Use why directly for rules plus measurements. For recovery instructions give the call. Fetch full without outputs when the trace or verification is requested.'};

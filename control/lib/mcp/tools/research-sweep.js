@@ -518,7 +518,7 @@ export function registerResearchSweepTools() {
           changes:'Use work:{from,read:"changes"} for eligible constants, preview:{set:{NAME:VALUE}} for dependencies, or set to run.',
           preserve:'All other inputs, simultaneous rules, sampling and horizon stay fixed. Rule targets are protected.',
           outcome:'Compare first observed changes with the earliest possible steps. Null first means no observed change.',
-          inherit:'Keep from. Read recipe or full for the portable model and ordinary trace.'
+          inherit:'Keep from. Read recipe or full for the portable model and ordinary trace. Work {from} reopens evidence. Use work:{from,ask:{need:"why",outputs:["NAME"],bytes:1600}} for measured effects and supporting rules. Needs: final, difference, why, full. Omit outputs for full.'
         },
         'play.flight': {
           knowledge:'Start, gate order and vehicle handling come from the chosen scenario. Each trial restarts.',
@@ -560,7 +560,7 @@ export function registerResearchSweepTools() {
           },
         },
         play: { type: 'object', description: 'Rehearse choices. See forward_context with the game intent.' },
-        work:{type:'object',description:'Local model comparison alone. {start:{model},observe:[...names]} or {from} plus read, preview or set. See manual audit.'},
+        work:{type:'object',description:'Local model comparison alone. {start:{model},observe:[...names]} or {from} plus read, preview or set. Read {from,ask:{need,outputs?,bytes?}} for final, difference, why or full. Omit outputs for full. See manual audit.'},
         model: concept,
         inherit: {
           type: 'object', required: Object.keys(handoff), additionalProperties: false, properties: handoff,

@@ -1,12 +1,13 @@
 // A shared local receipt with two narrow, owner-validated change operations.
 import { isDeepStrictEqual as equal } from 'node:util';
+import { question, answer, askHelp } from './answer.mjs';
 import { currentSpaceId } from '../roles/scope.js';
 import { existingEdition, retainWork, reopenWork, workPage } from './work-store.mjs';
 
 import { only, record as object, planDifference, requestedChange } from './difference.mjs';
 
 const usage='Use work alone. Start with {start:recipe} or {adopt:editionId}, inspect with {from}, or add one of move, season, play, read.';
-const recovery='Use work:{from,read:"changes"} for allowed edits or work:{from,preview:{...one edit}} to check without saving. For complete JSON call design_game with work:{from,read:"full"} or read:"recipe". Follow next until null.';
+const recovery='Use work:{from,read:"changes"} for allowed edits or work:{from,preview:{...one edit}} to check without saving. For complete JSON call design_game with work:{from,read:"full"} or read:"recipe". Follow next until null. '+askHelp;
 
 function receipt({from,result:r,evidence}){
   const common={ok:true,from,path:r.path,url:r.url,recipeFile:r.files['recipe.json'],evidence};
@@ -130,6 +131,26 @@ async function continueJourney(source,work,execute,plan){
   return retainWork(result,()=>evidence);
 }
 
+function explanation({result,evidence},w){
+  const q=question(w);
+  const full={ok:true,form:'full',result};
+  if(q.need==='full')return answer(q,[full]);
+  if(q.need==='final'){
+    const state=result.recipe.journey?
+      {season:result.recipe.journey.season,state:result.state,identity:result.identity}:
+      {size:[result.report.w,result.report.h],layers:result.report.parts.map(p=>p.id)};
+    return answer(q,[{ok:true,form:'final',path:result.path,...state},full]);
+  }
+  if(!evidence)return answer(q,[]);
+  const change={ok:true,form:'difference',evidence};
+  if(q.need==='difference')return answer(q,[change]);
+  const writes=evidence.layer?'rehearse.painting.layers[].offset':evidence.seasons?'journey.season':'journey.checkpoint.inputs';
+  const check=evidence.layer?'Compare the rendered pixels inside and outside both layer crops.':
+    evidence.seasons?'Check the world, opening state and controller recording.':
+    'Replay each input from the inherited checkpoint. Check every loss and match the exported state and recording.';
+  return answer(q,[{...change,form:'dependencies',writes,check}]);
+}
+
 export async function editionWork(input,context,execute){
   if((context.userRole&&context.userRole!=='admin')||context.userSpaceId||currentSpaceId()!==null)
     throw Error('Local editions are restricted to the studio operator.');
@@ -162,6 +183,7 @@ export async function editionWork(input,context,execute){
   }
   if(!Object.hasOwn(w,'from'))throw Error(usage);
   const source=await reopenWork(w.from);
+  if(Object.hasOwn(w,'ask'))return explanation(source,w);
   if(only(w,['from']))return receipt(source);
   if(only(w,['from','read','offset'])&&['recipe','full'].includes(w.read))
     return workPage(source,w.read,w.offset);

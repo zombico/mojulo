@@ -1,0 +1,255 @@
+{
+  "dock": {
+    "form": "difference",
+    "pages": 1,
+    "budget": 1600,
+    "largest": 545,
+    "answer": {
+      "ok": true,
+      "previous": {
+        "rate": 3
+      },
+      "changed": {
+        "rate": 5
+      },
+      "steps": 40,
+      "every": 10,
+      "checkedSteps": 41,
+      "form": "difference",
+      "effects": {
+        "shipped": {
+          "earliest": 3,
+          "first": {
+            "step": 3,
+            "before": 3,
+            "after": 5
+          },
+          "before": 114,
+          "after": 190
+        },
+        "overhead": {
+          "earliest": null,
+          "first": null,
+          "before": 320,
+          "after": 320
+        }
+      }
+    }
+  },
+  "dockPaged": {
+    "form": "difference",
+    "pages": 2,
+    "budget": 512,
+    "largest": 512
+  },
+  "dockFull": {
+    "form": "full",
+    "pages": 2,
+    "budget": 1024,
+    "largest": 1023
+  },
+  "dockFinal": {
+    "form": "final",
+    "pages": 1,
+    "budget": 512,
+    "largest": 108
+  },
+  "orchard": {
+    "form": "dependencies",
+    "pages": 1,
+    "budget": 2400,
+    "largest": 1450,
+    "answer": {
+      "ok": true,
+      "previous": {
+        "gate": false
+      },
+      "changed": {
+        "gate": true
+      },
+      "steps": 24,
+      "every": 4,
+      "checkedSteps": 25,
+      "form": "dependencies",
+      "effects": {
+        "watered": {
+          "earliest": 2,
+          "first": {
+            "step": 2,
+            "before": false,
+            "after": true
+          },
+          "before": false,
+          "after": true
+        },
+        "fruit": {
+          "earliest": 3,
+          "first": {
+            "step": 3,
+            "before": 0,
+            "after": 3
+          },
+          "before": 0,
+          "after": 66
+        },
+        "rent": {
+          "earliest": null,
+          "first": null,
+          "before": 144,
+          "after": 144
+        }
+      },
+      "rules": {
+        "initial": {
+          "watered": false,
+          "fruit": 0,
+          "rent": 0,
+          "pump": false,
+          "yieldPerStep": 3,
+          "lease": 6,
+          "gate": true,
+          "supply": 9
+        },
+        "next": {
+          "watered": "pump",
+          "fruit": [
+            "+",
+            "fruit",
+            [
+              "if",
+              "watered",
+              "yieldPerStep",
+              0
+            ]
+          ],
+          "rent": [
+            "+",
+            "rent",
+            "lease"
+          ],
+          "pump": [
+            "and",
+            "gate",
+            [
+              ">=",
+              "supply",
+              5
+            ]
+          ]
+        },
+        "meaning": "Each rule reads the previous step. Both conditional arms are possible dependencies. First differences are measured."
+      }
+    }
+  },
+  "orchardPaged": {
+    "form": "dependencies",
+    "pages": 4,
+    "budget": 512,
+    "largest": 512
+  },
+  "orchardFull": {
+    "form": "full",
+    "pages": 2,
+    "budget": 1024,
+    "largest": 1024
+  },
+  "orchardFinal": {
+    "form": "final",
+    "pages": 1,
+    "budget": 512,
+    "largest": 122
+  },
+  "steps1every1": {
+    "form": "traces",
+    "pages": 1,
+    "budget": 11000,
+    "largest": 1342,
+    "traces": 1342,
+    "measured": 1868,
+    "dense": true
+  },
+  "steps2every1": {
+    "form": "traces",
+    "pages": 1,
+    "budget": 11000,
+    "largest": 1850,
+    "traces": 1850,
+    "measured": 1868,
+    "dense": true
+  },
+  "steps4every1": {
+    "form": "difference",
+    "pages": 1,
+    "budget": 11000,
+    "largest": 1868,
+    "traces": 2866,
+    "measured": 1868,
+    "dense": true
+  },
+  "steps12every1": {
+    "form": "difference",
+    "pages": 1,
+    "budget": 11000,
+    "largest": 1870,
+    "traces": 6938,
+    "measured": 1870,
+    "dense": true
+  },
+  "steps12every12": {
+    "form": "difference",
+    "pages": 1,
+    "budget": 11000,
+    "largest": 1871,
+    "traces": 1348,
+    "measured": 1871,
+    "dense": false
+  },
+  "coastdifference": {
+    "form": "difference",
+    "pages": 1,
+    "budget": 800,
+    "largest": 404
+  },
+  "coastwhy": {
+    "form": "dependencies",
+    "pages": 1,
+    "budget": 800,
+    "largest": 534
+  },
+  "coastFull": {
+    "form": "full",
+    "pages": 6,
+    "budget": 2048,
+    "largest": 2048
+  },
+  "coastFinal": {
+    "form": "final",
+    "pages": 1,
+    "budget": 1024,
+    "largest": 271
+  },
+  "raindifference": {
+    "form": "difference",
+    "pages": 1,
+    "budget": 800,
+    "largest": 326
+  },
+  "rainwhy": {
+    "form": "dependencies",
+    "pages": 1,
+    "budget": 800,
+    "largest": 493
+  },
+  "rainFull": {
+    "form": "full",
+    "pages": 2,
+    "budget": 2048,
+    "largest": 2048
+  },
+  "rainFinal": {
+    "form": "final",
+    "pages": 1,
+    "budget": 1024,
+    "largest": 668
+  }
+}

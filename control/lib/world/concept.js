@@ -237,3 +237,19 @@ export function compareConcepts(before,after,observe,delay,archived){
   }]));
   return {result,effects,checkedSteps:baseline.length};
 }
+
+// Walk backwards from the chosen outputs using the compiler's read sets.
+// A rule may read itself, or either arm of a conditional. Include each rule
+// once and label the slice as structural, even if a branch stayed dormant.
+export function conceptRules(model,outputs){
+  const reads=new Map();
+  const {names}=prepare(model,reads);
+  const include=new Set(outputs);
+  for(const name of include){
+    if(!names.includes(name))throw Error('Unknown observation.');
+    for(const input of reads.get(name)??[])include.add(input);
+  }
+  const fields=data=>Object.fromEntries([...include].filter(k=>Object.hasOwn(data,k)).map(k=>[k,data[k]]));
+  return {initial:fields(model.initial),next:fields(model.next),
+    meaning:'Each rule reads the previous step. Both conditional arms are possible dependencies. First differences are measured.'};
+}

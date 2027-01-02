@@ -1,0 +1,101 @@
+{
+  "start": {
+    "model": {
+      "initial": {
+        "gate": false,
+        "supply": 9,
+        "pump": false,
+        "watered": false,
+        "fruit": 0,
+        "yieldPerStep": 3,
+        "rent": 0,
+        "lease": 6,
+        "clock": 0,
+        "humidity": 4,
+        "readings": 0,
+        "storage": 0,
+        "fees": 0,
+        "boxes": 0
+      },
+      "next": {
+        "pump": [
+          "and",
+          "gate",
+          [
+            ">=",
+            "supply",
+            5
+          ]
+        ],
+        "watered": "pump",
+        "fruit": [
+          "+",
+          "fruit",
+          [
+            "if",
+            "watered",
+            "yieldPerStep",
+            0
+          ]
+        ],
+        "rent": [
+          "+",
+          "rent",
+          "lease"
+        ],
+        "clock": [
+          "+",
+          "clock",
+          1
+        ],
+        "humidity": [
+          "+",
+          "humidity",
+          [
+            "if",
+            "watered",
+            1,
+            0
+          ]
+        ],
+        "readings": [
+          "+",
+          "readings",
+          "humidity"
+        ],
+        "storage": [
+          "*",
+          "fruit",
+          2
+        ],
+        "fees": [
+          "+",
+          "rent",
+          "storage"
+        ],
+        "boxes": [
+          "/",
+          "fruit",
+          3
+        ]
+      },
+      "steps": 24,
+      "every": 4
+    }
+  },
+  "observe": [
+    "pump",
+    "watered",
+    "fruit",
+    "rent",
+    "clock",
+    "humidity",
+    "readings",
+    "storage",
+    "fees",
+    "boxes"
+  ],
+  "edit": {
+    "gate": true
+  }
+}

@@ -1,0 +1,1 @@
+For a saved comparison, use difference for timings and totals. Use why directly when rules matter. It includes the same measurements. Limit outputs to the question. If asked how to recover the full result, give the call and paging instructions. Fetch it when the answer needs the trace or the user asks you to verify recovery.
