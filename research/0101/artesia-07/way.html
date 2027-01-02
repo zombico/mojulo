@@ -1,0 +1,88 @@
+<style>
+#way{position:absolute;inset:0;z-index:9;pointer-events:none;height:100dvh;color:#fff7df;touch-action:none;--sun:#ffda85;--ink:#102938ee;--line:#ffedac55}
+#way button{pointer-events:auto;border:1px solid var(--line);font:600 13px/1.2 system-ui;letter-spacing:.015em;background:var(--ink);color:#fff9e9;min-height:40px;padding:10px 15px}
+#way button:hover,#way button:focus-visible{background:#326463}
+#way button.gilt{color:#152c36;background:linear-gradient(150deg,#fff2ab,#f7b560);border-color:#ffe595}
+#way button.gilt:hover{background:#ffefa2}
+#way small{font:700 11px/1.4 system-ui;letter-spacing:.19em;text-transform:uppercase;color:var(--sun)}
+#way h2{font:400 clamp(50px,6.35vw,112px)/.91 Georgia;letter-spacing:-.06em;margin:.25em 0}
+#way h2 i{font-size:.54em;color:#ffdf9d}
+#way h2 span{display:block;font-size:1.08em}
+#way p{margin:12px 0 19px;line-height:1.43}
+#intro7,#menu7,#end7{position:absolute;inset:0;display:flex;align-items:center;padding-left:6%;background:linear-gradient(90deg,#0e283ee8, #102c41b5 19%, #14273f00 56%),linear-gradient(0deg,#11203e88,transparent 30%)}
+#intro7 section{width:min(450px,43vw);text-shadow:0 2px 11px #10293888}
+#intro7 p{font-size:clamp(16px,1.44vw,24px);max-width:30ch}
+#intro7 .sigil{width:76px;margin:0 0 14px}
+#intro7 .caption7{position:absolute;bottom:4vh;right:4%;font:italic 17px Georgia;text-shadow:1px 2px 6px #102a3e}
+#intro7 button{padding:13px 21px;font-size:15px}
+#way .link7{border:0;padding:9px 0;background:transparent;color:#fff1c9;text-shadow:0 2px 6px #121828;font-size:13px;margin-right:20px}
+#way .link7:hover{text-decoration:underline}
+#hud7{position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 62%,#07203838)}
+#status7,#rack7,#guide7,#watch7,#legend7,#direction7,#pad7{position:absolute}
+#status7,#guide7,#legend7,#watch7,#direction7{background:var(--ink);border:1px solid #fff3b635;box-shadow:0 5px 14px #0c233224;border-radius:3px}
+#status7{top:22px;left:24px;padding:13px 17px;width:218px;border-left:3px solid #f6cc82}
+#where7{margin:4px 0 10px;font:21px Georgia}
+#way .meter7{height:5px;width:100%;background:#fff3;border-radius:5px;overflow:hidden}
+#energy7{height:100%;background:#8ff4c7}
+#wind7{font:12px system-ui;display:flex;justify-content:space-between;margin-top:8px}
+#rack7{top:22px;right:24px;display:flex;gap:6px}
+#direction7{left:50%;top:22px;transform:translateX(-50%);font:14px system-ui;padding:7px 15px}
+#direction7 b{font-size:19px;display:inline-block;margin-right:8px;color:#ffdf91}
+#guide7,#legend7,#watch7{left:50%;transform:translateX(-50%);max-width:94vw;width:max-content;text-align:center}
+#guide7{bottom:84px;font:17px Georgia;padding:11px 19px;color:#fff2cd}
+#legend7,#watch7{bottom:19px;font:12px system-ui;padding:10px 16px}
+#legend7 b{color:#ffd17e}
+#watch7{display:flex;align-items:center;gap:8px;padding:6px}
+#watch7 small{padding:0 10px}
+#watch7 button{min-height:34px;padding:7px 12px}
+#menu7,#end7{background:#0b2339bd;justify-content:center;padding:12px;pointer-events:auto;backdrop-filter:blur(6px)}
+#menu7>section,#end7>section{border:1px solid #f7ce84a8;background:#102d3cf7;max-height:94dvh;overflow:auto;touch-action:pan-y;box-shadow:0 12px 75px #04152777}
+#menu7>section{display:grid;grid-template-columns:1.12fr 1fr;width:min(930px,94vw);align-items:center}
+#chart7{width:100%;height:auto}
+#way article{color:inherit;padding:25px}
+#way article h3,#end7 h3{font:normal 34px/1.06 Georgia;margin:10px 0}
+#way article p{font-size:15px}
+#way .row{gap:7px}
+#flights7{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0 15px}
+#way #flights7 button{padding:8px 11px}
+#end7>section{width:min(510px,96vw);padding:33px}
+#pad7{display:none}
+body.shore7 #stage{touch-action:none}
+body.shore7 #cover,body.shore7 #hud,body.shore7 #book,body.shore7 #show{display:none!important}
+#way #note7{font:12px/1.45 system-ui;color:#b9d9db}
+#island{pointer-events:auto}
+@media(pointer:coarse){#pad7{display:flex;bottom:17px;left:15px;right:15px;justify-content:space-between;align-items:end}#pad7 div{display:grid;gap:3px;grid-template-columns:repeat(3,46px)}#pad7 div+div{grid-template-columns:repeat(2,63px)}#pad7 button{min-height:46px;padding:4px}#legend7{display:none}#guide7{bottom:132px}}
+@media(max-width:850px){#status7{top:12px;left:12px;width:164px;padding:8px}#where7{font-size:17px}#rack7{top:12px;right:12px}#way #rack7 button{padding:8px 11px;min-height:35px}#legend7{display:none}#direction7{top:59px;left:auto;right:12px;transform:none;font-size:12px}#way small{font-size:10px}#intro7 section{width:53vw}#intro7 .caption7{display:none}#intro7 button{font-size:13px;padding:10px 14px}#way #watch7 button{padding:7px;font-size:12px}#watch7 small{display:none}}
+@media(max-width:640px){#intro7{align-items:flex-end;padding:0 6% 4vh;background:linear-gradient(0deg,#0a253ce8 6%,#1029388a 39%, transparent 76%)}#intro7 section{width:100%}#intro7 h2{font-size:45px}#intro7 h2 span{display:inline}#intro7 .sigil{display:none}#menu7>section{display:block}#chart7{max-height:39vh;object-fit:contain}#way article{padding:12px 18px}#guide7{font-size:14px}#wind7{font-size:10px}}
+@media(max-height:530px){#intro7 .sigil,#legend7,#intro7 p{display:none}#intro7 h2{font-size:50px}#guide7{bottom:65px;max-width:50vw;font-size:13px}#status7{padding:6px}#where7{margin:3px 0}}
+</style>
+<div id="way">
+<div id="intro7"><section>
+<div id="crest7"></div>
+<small>Fable of Artesia　 /　 The coast</small>
+<h2>Wings <i>of</i> <span>Lagoona</span></h2>
+<p>The last light across the gorge has gone out. Take the old guard’s wing and find your way to the beacon.</p>
+<div class="row"><button id="start7" class="gilt">Set out</button><button id="tour7">Watch a crossing</button></div>
+<button class="link7" id="field7">Field chart</button><button class="link7" id="back7">Storm Reef &amp; Ceres　↗</button>
+</section><div class="caption7">South headland　·　The Narrows</div></div>
+<div id="hud7" hidden>
+<div id="status7"><small id="motion7"></small><div id="where7"></div><div class="meter7"><div id="energy7"></div></div><div id="wind7"></div></div>
+<div id="direction7"></div>
+<div id="rack7"><button id="face7">Face light</button><button id="open7">Chart</button></div>
+<div id="guide7"></div>
+<div id="legend7"><b>WASD</b> Move　<b>Drag</b> Look　<b>Shift</b> Run　<b>Space</b> Jump / wing　<b>E</b> Use　<b>X</b> Drop　<b>M</b> Chart</div>
+<div id="watch7" hidden><small id="name7"></small><button id="stop7">Pause</button><button id="next7">Next route</button><button id="take7" class="gilt">Take control</button><button id="quit7">Exit</button></div>
+<div id="pad7"><div><span></span><button data-move="w">▲</button><span></span><button data-move="a">◀</button><button data-move="s">▼</button><button data-move="d">▶</button></div><div><button data-move="shift">Run</button><button data-move="x">Drop</button><button data-move=" ">Jump</button><button data-move="e">Use</button></div></div>
+</div>
+<div id="menu7" hidden><section><canvas width="632" height="710" id="chart7"></canvas><article>
+<small>Royal Guard　 /　 Field chart</small><h3>Across the Narrows</h3>
+<p>Light the north beacon with <b>E</b>. The pale line is your trail. Climb by moving into steep stone. Swim by walking into deep water. Leave enough stamina to get back to shore.</p>
+<p>On Gullwatch, face the beacon, jump, then tap <b>Space</b> again to open the wing. Steer in flight. Use <b>E</b> near the skiff to board or land. Drag to look around, or turn with <b>Q/R</b>.</p>
+<small>Watch a route　·　Take over anytime</small>
+<div id="flights7"></div>
+<div id="note7"></div>
+<hr>
+<div class="row"><button class="gilt" id="close7">Back</button><button id="new7">Restart</button><button id="home7">Title</button></div>
+</article></section></div>
+<div id="end7" hidden><section><small>Royal Guard　 /　 A signal sent</small><h3>The coast answers</h3><p id="account7"></p><div class="row"><button id="wander7" class="gilt">Keep exploring</button><button id="another7">Try another route</button><button id="ceres7">Ceres</button></div></section></div>
+</div>

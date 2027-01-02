@@ -1,0 +1,187 @@
+const field=landscape7(coastView.renderer),slot='artesia.wings.ar07',names=Object.keys(routes)
+const api={active:true,frame,watch,step,paint,get state(){return s},get route(){return replay},get cursor(){return index}}
+let s=start7(),title=true,menu=false,end=false,replay='',index=0,hold=false,yaw=0,pitch=.28
+let previous=0,bank=0,input={},tap={},drag=null,cache='',durable=true,map=null
+const bearing=()=>Math.atan2(-s.x,s.z+42),diff=a=>Math.atan2(Math.sin(a),Math.cos(a))
+const text7=(id,msg)=>{if(el(id).textContent!==msg)el(id).textContent=msg}
+try{cache=localStorage.getItem(slot)||'';if(cache)reopen7(cache)}catch{cache='';durable=false}
+function store7(){
+ if(title||replay)return
+ cache=save7(s)
+ try{localStorage.setItem(slot,cache)}catch{durable=false}
+}
+function clear7(){input={};tap={};drag=null;previous=bank=0}
+function ui(){
+ clear7()
+ el('intro7').hidden=!title||menu
+ el('hud7').hidden=title||menu||end
+ el('end7').hidden=!end||menu
+ el('menu7').hidden=!menu
+ el('watch7').hidden=!replay
+ el('legend7').hidden=el('pad7').hidden=!!replay
+ text7('name7',replay)
+ text7('stop7',hold?'Resume':'Pause')
+ text7('start7',cache?'Continue':'Set out')
+ text7('note7',durable?'Your crossing saves on this device. Watching a route keeps your save until you take control.':'Saves last for this session only.')
+ if(menu)chart()
+}
+function resetView(){yaw=0;pitch=.28;title=menu=end=hold=false;index=0;replay=''}
+function home(){
+ store7();resetView();title=true;s=start7();ui()
+}
+function start(fresh=false){
+ resetView();s=cache&&!fresh?reopen7(cache):start7()
+ if(s.t)yaw=s.a
+ store7();ui()
+}
+function watch(name){
+ if(!routes[name])return
+ store7();resetView();s=start7();replay=name;ui()
+}
+function takeover(){
+ if(!replay)return
+ replay='';hold=menu=false;store7();ui()
+}
+function ceres(){
+ home();api.active=false;el('way').hidden=true;document.body.classList.remove('shore7')
+ last=acc=0;keys={};draw()
+}
+function toggleMenu(){
+ store7();menu=!menu;ui()
+}
+const pick=(id,fn)=>el(id).onclick=e=>{e.currentTarget.blur();fn()}
+pick('start7',()=>start());pick('new7',()=>start(true));pick('another7',()=>start(true))
+pick('open7',toggleMenu);pick('field7',toggleMenu);pick('close7',toggleMenu)
+pick('home7',home);pick('quit7',home);pick('face7',()=>{yaw=bearing();pitch=.28})
+pick('tour7',()=>watch(names[0]));pick('take7',takeover);pick('stop7',()=>{hold=!hold;ui()})
+pick('next7',()=>watch(names[(names.indexOf(replay)+1)%names.length]))
+pick('wander7',()=>{end=false;replay='';store7();ui()})
+pick('ceres7',ceres);pick('back7',ceres)
+pick('island',()=>{api.active=true;el('way').hidden=false;document.body.classList.add('shore7');home()})
+el('crest7').append(el('cover').querySelector('.sigil').cloneNode(true))
+for(const route of names){
+ const b=document.createElement('button');b.textContent=route;b.onclick=()=>watch(route);el('flights7').append(b)
+}
+function chart(){
+ const c=el('chart7'),ctx=c.getContext('2d'),X=x=>316+x*5.36,Y=z=>355+z*5.36
+ if(!map){
+  map=document.createElement('canvas');map.width=316;map.height=355
+  const m=map.getContext('2d')
+  for(let j=0;j<355;j++)for(let i=0;i<316;i++){
+   const h=floor7((i*2-316)/5.36,(j*2-355)/5.36)
+   m.fillStyle=h<-3?'#1a485e':h<-.55?'#226880':h<.25?'#53aea9':h<1?'#d9b077':h<3?'#819454':h<6?'#648359':h<9?'#416555':'#345155'
+   m.fillRect(i,j,1,1)
+  }
+ }
+ ctx.drawImage(map,0,0,632,710)
+ ctx.beginPath();ctx.strokeStyle='#fff2bc';ctx.lineWidth=3
+ for(const [x,z] of [...s.trail,[s.x,s.z]])ctx.lineTo(X(x),Y(z))
+ ctx.stroke()
+ function dot(x,z,name,color='#ffda82'){
+  ctx.fillStyle=color;ctx.strokeStyle='#0b2938';ctx.lineWidth=5;ctx.font='bold 19px Georgia';ctx.lineJoin='round'
+  ctx.beginPath();ctx.arc(X(x),Y(z),8,0,7);ctx.stroke();ctx.fill()
+  ctx.strokeText(name,X(x)+14,Y(z)+6);ctx.fillText(name,X(x)+14,Y(z)+6)
+ }
+ dot(...FIRE,'Crown light');dot(...TOWER,'Gullwatch');dot(...HOME,'Headland')
+ dot(-29,-3,'Old road');dot(s.boat.x,s.boat.z,'Skiff');dot(s.x,s.z,'','#ff8970')
+}
+function press(k){
+ if(k==='m'||k==='escape'||k==='p'){if(!end)toggleMenu();else el('wander7').click();return}
+ if(menu||end)return
+ if(title){if(k==='enter'||k===' ')start();return}
+ if(k==='c'){yaw=bearing();pitch=.28;return}
+ if(replay){if(k===' ')el('stop7').click();return}
+ input[k]=true
+ if(k===' ')tap.jump=true
+ if(k==='e')tap.use=true
+ if(k==='x')tap.drop=true
+}
+const key7=k=>({arrowup:'w',arrowdown:'s',arrowleft:'a',arrowright:'d'}[k]||k)
+window.addEventListener('keydown',e=>{
+ if(!api.active||e.altKey||e.ctrlKey||e.metaKey)return
+ const k=key7(e.key.toLowerCase())
+ if((k===' '||k==='enter')&&e.target.tagName==='BUTTON')return
+ if(['w','a','s','d',' ','e','x','shift','q','r','m','p','escape','c','enter'].includes(k)){
+  e.preventDefault();if(!e.repeat)press(k)
+ }
+})
+window.addEventListener('keyup',e=>delete input[key7(e.key.toLowerCase())])
+window.addEventListener('blur',()=>{if(api.active){store7();clear7();if(replay){hold=true;ui()}}})
+window.addEventListener('pagehide',()=>{if(api.active)store7()})
+for(const b of document.querySelectorAll('#pad7 button')){
+ b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);press(b.dataset.move)}
+ b.onlostpointercapture=()=>delete input[b.dataset.move]
+}
+const view7=el('view')
+view7.addEventListener('pointerdown',e=>{
+ if(!api.active||title||menu||end)return
+ view7.setPointerCapture(e.pointerId);drag={id:e.pointerId,x:e.clientX,y:e.clientY}
+})
+view7.addEventListener('pointermove',e=>{
+ if(!drag||drag.id!==e.pointerId)return
+ yaw+=(e.clientX-drag.x)*.005;pitch=cap(pitch+(e.clientY-drag.y)*.004,-.13,.86)
+ drag.x=e.clientX;drag.y=e.clientY
+})
+view7.addEventListener('lostpointercapture',()=>drag=null)
+function step(){
+ if(title||menu||hold||end)return
+ const before=s.mode,was=s.lit
+ if(replay){
+  const rec=routes[replay]
+  if(index>=rec.steps.length)return
+  tick7(s,rec.steps[index++])
+  if(!drag){
+   const goal=replay==='Wing'&&index>=rec.marks.lookout?bearing():s.a
+   yaw+=diff(goal-yaw)*.044
+  }
+ }else{
+  const held=k=>+!!input[k],f=held('w')-held('s'),r=held('d')-held('a')
+  yaw+=(held('r')-held('q'))*.036
+  tick7(s,{x:r*Math.cos(yaw)+f*Math.sin(yaw),z:r*Math.sin(yaw)-f*Math.cos(yaw),fast:held('shift'),...tap});tap={}
+ }
+ if(!was&&s.lit){
+  end=true;effect('bell');store7()
+  const deeds={tower:'summit',climb:'climb',sail:'sail',glide:'glide',swim:'swim'}
+  text7('account7',(replay?'Crossing complete. ':'You lit the beacon. ')+(s.log.map(k=>deeds[k]).join(' · ')||'On foot')+'　 /　'+(s.t/60).toFixed(1)+' s　 /　'+s.rescues+' rescues')
+  text7('wander7',replay?'Take control':'Keep exploring');ui()
+ }else if(before!==s.mode){
+  if(s.mode==='glide')effect('blade')
+  else if(s.mode==='sail')effect('glass')
+ }
+ if(s.t%100===0)store7()
+}
+function guidance(){
+ if(replay)return hold?'Paused　·　Drag to look around':''
+ if(!s.lit&&s.mode==='foot'&&d7(s,FIRE)<3.75)return 'E　·　Light the beacon'
+ if(boatDist7(s)<4.2&&['swim','foot'].includes(s.mode))return 'E　·　Take the skiff'
+ if(s.until>s.t)return s.tip
+ if(s.mode==='climb')return 'Push forward to climb　·　X to let go'
+ if(s.mode==='air')return 'Space　·　Open the wing'
+ if(s.mode==='sail')return 'Steer toward shore　·　E to disembark'
+ if(s.mode==='glide')return 'Steer against the drift　·　X to fold'
+ if(s.mode==='swim')return 'Watch your stamina in the current'
+ if(onTower(s.x,s.z))return 'Face light　·　Jump, then tap jump again'
+ if(s.t<260)return 'Light the far beacon　·　Tower to the west, skiff to the east'
+ return ''
+}
+function paint(ts=0){
+ field(s,title?ts*.001:s.t/60,yaw,pitch,title)
+ if(title||menu||end)return
+ text7('where7',describe7(s))
+ text7('motion7',({foot:'On foot',air:'Airborne',swim:'Swimming',climb:'Climbing',glide:'Gliding',sail:'Sailing'})[s.mode])
+ el('energy7').style.width=cap(s.energy,0,100)+'%';el('energy7').style.background=s.energy<23?'#ff986d':'#8ff4c7'
+ const [u,,v]=air7(s.x,s.z,s.t/60)
+ text7('wind7','Wind '+length(u,v).toFixed(1)+' m/s　·　'+Math.round(Math.max(0,s.y))+' m high')
+ el('direction7').innerHTML='<b style="transform:rotate('+diff(bearing()-yaw)+'rad)">↑</b>'+Math.round(d7(s,FIRE))+' m'+(s.lit?'　Lit':'')
+ const msg=guidance();text7('guide7',msg);el('guide7').hidden=!msg
+}
+function frame(ts){
+ const dt=previous?cap(ts-previous,0,220):0;previous=ts
+ if(!hold&&!title&&!menu&&!end){
+  bank+=dt*.06
+  while(bank>=1){bank--;step()}
+ }
+ paint(ts)
+}
+document.body.classList.add('shore7');ui();paint();window.crossing=api
+return api
