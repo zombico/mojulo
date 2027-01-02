@@ -1,8 +1,53 @@
-# 0101 × AR08 · The Inheritance of Bearing
+# 0101 × AR09A and AR09B · The Inheritance of Arms
+
+## The Royal Yard
+
+Open **Artesia-09.html** offline in a WebGL 2 browser. A short exhibition plays on the Lagoona terrace. Artesia draws her sword, severs the rope, follows through with two more strikes, sheathes the blade, takes the bow off her back and shoots a moving target. Select the outfit name to switch between Wayfinder and Jigsaw Knight. Either can perform the full sequence.
+
+Try pausing at 1.37 seconds, just as the rope parts. Drag around the edge of the blade. Scrub forward to the held draw at 7.8 seconds. Look along the string, change attire and check the anchor beside her cheek. Select **Auto camera** to cycle camera views. The film switches outfits once, between the two weapons.
+
+| Control | Effect |
+| --- | --- |
+| Pause or Space, time slider, speed button | Stop at a pose, scrub the demonstration, or play at quarter speed. |
+| Drag, wheel, C | Orbit, change distance or cycle director, downrange and orbit views. |
+| B or attire name | Change attire at the current beat. |
+| Practise, J or Cut | Start a fresh session. J draws the sword and cuts. Press again during recovery to queue the next strike. |
+| Hold K or Hold bow | Fetch the bow if needed, nock and draw. Hold for full reach, then release to shoot. A tap gives a shorter draw. |
+| Arrow keys or a second pointer drag while drawing | Take over aim. The ring marks aim at the plane of the target. Gravity and wind still act after release. The assist button restores lead and elevation. |
+| X or Put away | Let down a drawn bow. Press again to stow it. From sword guard, sheathe the sword. |
+| R | Restart the current mode. Watch demo returns to the exhibition. |
+| Adventure or Escape | Open the AR08 portrait, then select To Lagoona. Royal Yard in that portrait returns to practice. |
+
+### What drives the performance
+
+The two weapons share the previous 77-joint anime figure. The training variant removes the baked blade and open hands from its own geometry index. The fitted gloves, sword, scabbard, bow and arrow are separate objects. Body rotation moves the shoulders first. Two-link solutions give both arms finite reach. The legs take the load, the free arm balances the cut and the cloak follows the torso. Wayfinder has more torso turn and counterbalance, while the knight keeps her left hand closer.
+
+**AR09A · The Weight of the Blade.** arms.js supplies poses and collision at 60 Hz. Each stroke traces a 0.785 m edge. The cut tests thirteen samples between adjacent edge positions against a finite, upright rope. The flash and dropped weight follow the measured crossing. The training rope resets after a short delay when the sword is out. This is an approximation for a narrow practice target.
+
+**AR09B · The Discipline of the String.** The arrow rests just above the bow hand. The other hand brings the nock to the cheek. The limb sections flex and the two visible string segments meet the nock. Full draw spans 0.643 m. On release, the arrow takes its heading from that line. It flies toward a moving disc 9.2 m downrange, with gravity and a simplified drift term from the Lagoona wind function. The yard estimates the arrowhead crossing between samples and measures the distance from the moving centre. Each arrow that sticks retains its local offset on the disc.
+
+The field, campaign and yard have separate action state. The yard is a stationary training study. No bow progression, roaming combat, enemy damage or new campaign save data is introduced here. The grips and feathers are stylised. Intersections can occur during the handoff behind her back, especially with the knight's pauldrons. Neither cloth nor string tension uses a full material simulation.
+
+### Rebuild and test
+
+The archive includes the pinned base. Use Node 24 and, for the browser tests, Python Playwright with CHROMIUM pointing to an executable. The film command needs FFmpeg.
+
+```sh
+node routes.mjs
+node field-check.mjs
+node arms-check.mjs
+node build.mjs
+CHROMIUM=/path/to/chromium python3 check-yard.py
+CHROMIUM=/path/to/chromium python3 film9.py
+```
+
+The motion test samples both performances, checks limb and weapon lengths, moves the rope clear before selected attacks, and exercises draw cancellation, a manual miss and twelve target phases per outfit. The browser test uses the actual controls with a stepped clock. The movie is a silent 15 fps render of the 60 Hz simulation. Its frame rate is independent of real-time performance. On constrained systems run the export and browser tests sequentially.
+
+## Earlier study · The Inheritance of Bearing
 
 ## Two ways to play Artesia
 
-Open **Artesia-08.html** offline in a WebGL 2 browser. The first view shows the playable figure. Select **Scan horizon**, then **Jigsaw Knight** halfway through her gesture. Pause and switch again. Drag to turn the figure, select **Full figure** to inspect her boots and cape, or **Run** to see the arm swing. Select **To Lagoona** for the field and **Storm Reef & Ceres** there for the earlier adventure.
+Select Adventure to inspect the playable figure. Select **Scan horizon**, then **Jigsaw Knight** halfway through her gesture. Pause and switch again. Drag to turn the figure, select **Full figure** to inspect her boots and cape, or **Run** to see the arm swing. Select **To Lagoona** for the field and **Storm Reef & Ceres** there for the earlier adventure.
 
 She wore the winged compass before her exile. In the field she keeps looking for the beacon she remembers. In armour, she still salutes the watchtower. Both performances keep the short golden hair, blue eyes, red uniform, repaired cloak and sword. The two readings are an interpretation of her original character sheet. They add no new story gates.
 

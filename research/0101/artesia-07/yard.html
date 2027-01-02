@@ -1,0 +1,64 @@
+<style>
+#yard9{position:absolute;inset:0;height:100dvh;z-index:22;touch-action:none;user-select:none;cursor:grab;color:#fffce5;font:14px system-ui;background:linear-gradient(#102138a8,transparent 21%,transparent 72%,#0c223cbe)}
+#yard9:active{cursor:grabbing}
+#yard9 [hidden],#yard9[hidden]{display:none!important}
+#yard9 button{font:600 13px system-ui;letter-spacing:.01em;background:#112c42e8;color:#fff6d8;border:1px solid #fff2be68;padding:10px 15px;border-radius:4px;cursor:pointer;min-height:40px;touch-action:none;white-space:nowrap}
+#yard9 button:hover,#yard9 button:focus-visible{color:white;background:#25485b;border-color:#ffe6ad}
+#yard9 .primary9{background:linear-gradient(160deg,#fff0b6,#ffc87a);color:#202640;border:1px solid #ffe1a2}
+#yard9 #bow9{background:linear-gradient(90deg,#88dfca var(--pull,0%),#ffe1a0 var(--pull,0%))}
+#yard9 .flex9{display:flex;align-items:center;justify-content:center;gap:6px}
+#yard9 .mark9{position:absolute;top:4%;left:3.4%;text-shadow:0 2px 10px #152545ab;pointer-events:none}
+#yard9 small{font:bold 10px system-ui;letter-spacing:.23em;text-transform:uppercase;color:#fff0bd}
+#yard9 h1{font:400 clamp(28px,3.45vw,66px)/1 Georgia;letter-spacing:-.047em;margin:7px 0}
+#yard9 .options9{position:absolute;right:3.2%;top:4%}
+#yard9 .console9{position:absolute;bottom:3%;left:50%;transform:translateX(-50%);width:min(94%,870px);text-align:center}
+#yard9 .desk9{background:linear-gradient(115deg,#0a1e35ed,#132c40e6);box-shadow:0 5px 27px #02192d40;border:1px solid #ffe7ae6e;padding:10px 14px;border-radius:6px}
+#yard9 #cue9{font:600 12px system-ui;text-shadow:0 1px 6px #03172b,0 1px 3px #03172b;white-space:pre;letter-spacing:.02em;margin-bottom:10px}
+#yard9 #time9{accent-color:#fed288;flex:1;min-width:50px;cursor:ew-resize;height:15px}
+#yard9 #move9{font:21px Georgia;min-width:115px;text-align:left}
+#yard9 #scrub9,#yard9 #free9{margin-bottom:9px}
+#yard9 #free9{justify-content:space-between}
+#yard9 #controls9{display:flex;justify-content:center;gap:6px;flex-wrap:wrap}
+#yard9 #controls9 button{flex:auto}
+#yard9 #feedback9{position:absolute;top:14%;left:50%;transform:translateX(-50%);font:italic 28px Georgia;text-shadow:0 2px 7px #583121,0 0 20px #3d1736}
+#cross9{position:absolute;transform:translate(-50%,-50%);width:19px;height:19px;border:2px solid ivory;box-shadow:0 0 0 1px #34251b80;border-radius:50%;pointer-events:none}
+#cross9:after{content:'';position:absolute;inset:6px;border-radius:50%;background:white}
+#yard9 #tally9{letter-spacing:.025em;white-space:pre}
+@media(max-width:880px){
+ #yard9 button{font-size:12px;padding:8px}
+ #yard9 .desk9{padding:8px}
+ #yard9 #move9{font-size:17px;min-width:85px}
+}
+@media(max-width:665px){
+ #yard9 .options9{top:2.3%}
+ #yard9 .mark9{top:2%}
+ #yard9 .mark9 small,#yard9 #cue9{display:none}
+ #yard9 h1{font-size:23px}
+ #yard9 .console9{bottom:2.6%}
+ #yard9 #controls9{display:grid;grid-template-columns:repeat(4,1fr)}
+ #yard9 button{font-size:11px;padding:7px 5px;min-height:36px}
+ #yard9 #look9{grid-column:span 2}
+ #yard9 #tally9{font-size:11px}
+ #yard9 small{font-size:9px}
+ #yard9 #feedback9{font-size:22px}
+}
+@media(max-height:530px){
+ #yard9 #cue9,#yard9 .mark9 small{display:none}
+ #yard9 button{font-size:11px;min-height:26px;padding:5px 8px}
+ #yard9 #scrub9,#yard9 #free9{margin-bottom:4px}
+ #yard9 .desk9{padding:5px 8px}
+ #yard9 .console9{bottom:1.5%}
+ #yard9 #feedback9{font-size:19px}
+}
+</style>
+<div id="yard9" hidden>
+<div class="mark9"><small>Fable of Artesia　 /　 Lagoona</small><h1>The Royal Yard</h1></div>
+<div class="options9 flex9"><button id="attire9" title="Change attire (B)">Wayfinder</button><button id="exit9">Adventure ↗</button></div>
+<div id="cross9" hidden></div><div id="feedback9" aria-live="polite"></div>
+<div class="console9">
+<div id="cue9"></div>
+<div class="desk9">
+<div class="flex9" id="scrub9"><small id="tag9">Demonstration</small><input id="time9" type="range" min="0" max="708" value="0" aria-label="Scrub performance"><span id="move9"></span></div>
+<div class="flex9" id="free9" hidden><span id="tally9"></span><button id="assist9">Aim assist on</button><button id="return9">Put away · X</button></div>
+<div id="controls9"><button id="auto9">Replay</button><button id="stop9">Pause</button><button id="speed9">1×</button><button id="reset9">Practise</button><button id="look9">Auto camera</button><button class="primary9" id="cut9">Cut · J</button><button class="primary9" id="bow9">Hold bow · K</button></div>
+</div></div></div>

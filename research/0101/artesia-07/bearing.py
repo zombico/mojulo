@@ -2,7 +2,7 @@
 from pathlib import Path
 import os,sys,tempfile
 from playwright.sync_api import sync_playwright
-src=Path('Artesia-08.html').read_text()
+src=Path('Artesia-09.html').read_text()
 with tempfile.TemporaryDirectory(dir='.') as tmp,sync_playwright() as w:
  game=Path(tmp)/'test.html'
  game.write_text(src.replace('window.crossing=api','window.castCheck={T,castCache,figurePlayer,dress8,motion};window.crossing=api'))
@@ -15,6 +15,7 @@ with tempfile.TemporaryDirectory(dir='.') as tmp,sync_playwright() as w:
  p.add_init_script("const raf=requestAnimationFrame.bind(window);window.requestAnimationFrame=cb=>{if(cb.name==='loop'){window.live=cb;return 0}return raf(cb)}")
  p.goto(game.resolve().as_uri())
  p.wait_for_function('!!window.crossing')
+ p.evaluate("crossing.yard.exit()")
  print(p.evaluate("""()=>{
  const {T,castCache,figurePlayer,dress8,motion}=castCheck
  const road=castCache.get('road'),guard=castCache.get('artesia')

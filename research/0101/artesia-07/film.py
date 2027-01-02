@@ -8,8 +8,9 @@ with TemporaryDirectory(dir='.') as tmp, sync_playwright() as w:
  p=b.new_page(viewport={'width':488,'height':590})
  p.context.set_offline(True)
  p.add_init_script("const raf=requestAnimationFrame.bind(window);window.requestAnimationFrame=cb=>cb.name==='loop'?0:raf(cb)")
- p.goto(Path('Artesia-08.html').resolve().as_uri(),timeout=120000)
+ p.goto(Path('Artesia-09.html').resolve().as_uri(),timeout=120000)
  p.wait_for_function('!!window.crossing',timeout=150000)
+ p.evaluate("crossing.yard.exit()")
  start=time.time()
  p.evaluate("""()=>{
    const film=document.createElement('canvas');film.width=976;film.height=590

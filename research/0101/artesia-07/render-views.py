@@ -12,6 +12,7 @@ with sync_playwright() as w:
  p.add_init_script("const raf=requestAnimationFrame.bind(window);window.requestAnimationFrame=cb=>cb.name==='loop'?0:raf(cb)")
  p.goto(game.resolve().as_uri(),timeout=120000)
  p.wait_for_function('!!window.crossing',timeout=130000)
+ p.evaluate("crossing.yard?.exit()")
  if p.locator("#coast8").count():p.locator("#coast8").click()
  for n in ['title_0','Meadow97_0','Meadow159_1','Meadow235_2','Water0_0']:
   n,mode=n.split("_");key=n.rstrip('0123456789')

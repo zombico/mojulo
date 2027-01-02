@@ -10,9 +10,12 @@ function guard8(player,o,t,drawn){
 }
 const look={value:0},prints=footprint7(),suit8={value:0,rest:0,bank:0,impact:0},slot='artesia.wings.ar07',names=Object.keys(routes)
 let field
-const studio=atelier8(coastView.renderer,suit8,()=>{clear7();text7('coast8','To Lagoona　→')})
-function inspect8(){clear7();text7('coast8',title?'To Lagoona　→':'Return　→');studio.open()}
-const api={active:true,studio,guard8,changeAttire(){suit8.value^=1},setLook,get style(){return look.value},frame,watch,step,paint,get state(){return s},get route(){return replay},get cursor(){return index}}
+let gallery8
+const studio8=()=>gallery8??=atelier8(coastView.renderer,suit8,()=>{clear7();text7('coast8','To Lagoona　→')})
+function inspect8(){clear7();text7('coast8',title?'To Lagoona　→':'Return　→');studio8().open()}
+const yard=school9(coastView.renderer,suit8,()=>{clear7();studio8().open()})
+el("yard8").onclick=e=>{e.currentTarget.blur();clear7();yard.open()}
+const api={active:true,get studio(){return studio8()},yard,guard8,changeAttire(){suit8.value^=1},setLook,get style(){return look.value},frame,watch,step,paint,get state(){return s},get route(){return replay},get cursor(){return index}}
 let s=start7(),title=true,menu=false,end=false,replay='',index=0,hold=false,yaw=0,pitch=.28
 let previous=0,bank=0,input={},tap={},drag=null,cache='',durable=true,map=null
 const bearing=()=>Math.atan2(-s.x,s.z+42),diff=a=>Math.atan2(Math.sin(a),Math.cos(a))
@@ -116,7 +119,7 @@ choices.forEach((b,i)=>b.onclick=()=>{setLook(i);b.blur()})
 const cycleLook=()=>setLook((look.value+1)%3)
 pick('cycle7',cycleLook);setLook(0)
 function press(k){
- if(studio.active){studio.key(k);return}
+ if(studio8().active){studio8().key(k);return}
  if(k==='b'){inspect8();return}
  if(k==='j'){suit8.value^=1;return}
  if(k==='v'){cycleLook();return}
@@ -135,6 +138,7 @@ function press(k){
 const key7=k=>({arrowup:'w',arrowdown:'s',arrowleft:'a',arrowright:'d'}[k]||k)
 window.addEventListener('keydown',e=>{
  if(!api.active||e.altKey||e.ctrlKey||e.metaKey)return
+ if(yard.active){if(e.key==="Tab"||e.target.tagName==="INPUT"||e.target.tagName==="BUTTON"&&[" ","Enter"].includes(e.key))return;e.preventDefault();if(!e.repeat)yard.key(e.key.toLowerCase());return}
  const k=key7(e.key.toLowerCase())
  if((k===' '||k==='enter')&&e.target.tagName==='BUTTON')return
  if(['w','a','s','d',' ','e','x','shift','q','r','m','p','escape','c','h','v','1','2','3','enter','b','j'].includes(k)){
@@ -150,7 +154,7 @@ for(const b of document.querySelectorAll('#pad7 button')){
 }
 const view7=el('view')
 view7.addEventListener('pointerdown',e=>{
- if(!api.active||studio.active||title||menu||end)return
+ if(!api.active||studio8().active||title||menu||end)return
  view7.setPointerCapture(e.pointerId);drag={id:e.pointerId,x:e.clientX,y:e.clientY,d:0}
 })
 view7.addEventListener('pointermove',e=>{
@@ -162,7 +166,7 @@ view7.addEventListener('pointermove',e=>{
 view7.addEventListener('pointerup',e=>{if(scenic&&drag?.id===e.pointerId&&drag.d<5)scenery(false)})
 view7.addEventListener('lostpointercapture',()=>drag=null)
 function step(){
- if(studio.active||title||menu||hold||end)return
+ if(studio8().active||title||menu||hold||end)return
  const heading=s.a,before=s.mode,was=s.lit,vy=s.vy
  if(replay){
   const rec=routes[replay]
@@ -210,7 +214,8 @@ function guidance(){
  return ''
 }
 function paint(ts=0){
- if(studio.active){studio.draw();return}
+ if(yard.active){yard.draw();return}
+ if(studio8().active){studio8().draw();return}
  field??=landscape7(coastView.renderer,look,prints)
  field(s,title?ts*.001:s.t/60,yaw,pitch,title,replay==='Meadow'&&index<340?cap(Math.min(index/88,(340-index)/55)):0)
  if(title||menu||end)return
@@ -223,8 +228,9 @@ function paint(ts=0){
  const msg=guidance();text7('guide7',msg);el('guide7').hidden=!msg
 }
 function frame(ts){
+ if(yard.active){yard.frame(ts);return}
  const dt=previous?cap(ts-previous,0,220):0;previous=ts
- if(studio.active){studio.frame(dt);return}
+ if(studio8().active){studio8().frame(dt);return}
  if(!hold&&!title&&!menu&&!end){
   bank+=dt*.06
   while(bank>=1){bank--;step()}
