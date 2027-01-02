@@ -1,0 +1,95 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Blue Lantern · Fable of Artesia</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;--ink:#162f47;--gold:#c69d55;--rust:#8e3e29;--blue:#1d5270;--line:#d5c8ac;--paper:#fffdf6;--muted:#586475}
+body{background:#efebde;color:var(--ink);margin:0;font:15px/1.46 system-ui,sans-serif}
+main{max-width:1380px;width:94%;margin:auto}
+header,nav,.row,.logo,.bar{display:flex;align-items:center;gap:12px}
+header,nav,.bar{justify-content:space-between}
+header{padding:15px 0;border-bottom:1px solid #b5a586}
+.logo svg{width:34px}
+small,label,.eyebrow{font:bold 11px/1.45 ui-monospace,monospace;letter-spacing:1.5px;text-transform:uppercase}
+.eyebrow{color:var(--rust)}
+.logo{font:small-caps 600 23px Georgia,serif;letter-spacing:1px}
+h1,h2,blockquote{font-family:Georgia,'Times New Roman',serif;font-weight:400}
+h1{font-size:clamp(32px,4.2vw,58px);line-height:1;letter-spacing:-1.7px;margin:0}
+nav{margin:19px 0}
+h2{font-size:30px;line-height:1.12;margin:7px 0 12px;letter-spacing:-.6px}
+p{margin:7px 0 15px}
+button,select{font:600 14px/1.3 system-ui;color:var(--ink);border:1px solid #bcb197;border-radius:5px;background:var(--paper);padding:10px 13px;cursor:pointer}
+button:hover,select:hover{border-color:#8a6732;background:#f5ebce}
+button:disabled{cursor:default;opacity:.66}
+button.primary{width:100%;margin-top:12px;background:#173e55;color:white;border:1px solid #284b5d;padding:13px}
+button.primary:hover{background:#215a79}
+button:focus-visible,select:focus-visible{outline:3px solid #d7931e;outline-offset:2px}
+.wrap{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(362px,1fr);align-items:start;gap:20px}
+.art{position:relative;line-height:0;box-shadow:0 8px 20px #273f521f;border:4px solid var(--paper);outline:1px solid var(--line);overflow:hidden}
+.art img,.art svg{width:100%;display:block}
+.art svg{position:absolute;inset:0;height:100%}
+#caption{position:absolute;left:0;right:0;bottom:0;padding:35px 20px 17px;background:linear-gradient(transparent,#071b31df);color:#fff;display:flex;justify-content:space-between;align-items:end;font:italic 21px Georgia}
+#caption small{color:#ffe3a1}
+.aside{background:var(--paper);border:1px solid var(--line);box-shadow:0 6px 14px #6a5a3410}
+#tabs{display:flex;border-bottom:1px solid var(--line)}
+#tabs button{flex:1;background:#f4efdf;border:0;border-radius:0;padding:15px 5px}
+#tabs .on{color:#fff;background:var(--ink);box-shadow:inset 0 -3px var(--gold)}
+#chapter{padding:22px;min-height:345px}
+#options{display:grid;gap:7px;margin-top:13px}
+#options button{text-align:left;padding:11px 13px;display:flex;justify-content:space-between;align-items:center}
+#options button span{font-size:12px;color:var(--blue)}
+#options button:disabled{text-decoration:line-through}
+#options button.ready{background:#14605e;border-color:#14605e;color:white;text-decoration:none}
+#options button.ready span{color:white}
+#marks{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);background:#faf6e9}
+#marks>div{padding:13px 4px;text-align:center;border-right:1px solid var(--line)}
+#marks>div:last-child{border:0}
+#marks small{display:block;color:#78694e;font-size:10px}
+#marks b{font:600 16px Georgia}
+#marks .yes{color:#08615b}
+blockquote{font-size:clamp(19px,1.6vw,24px);line-height:1.32;font-style:italic;margin:8px 0 10px}
+.quote{padding:21px 6px 0;border-bottom:0}
+#feedback{font-size:14px;padding:10px 0 0;color:#525d68}
+#feedback:empty{display:none}
+#beats{border-left:2px solid var(--gold);padding-left:14px;margin:13px 0 0;font:italic 17px/1.32 Georgia}
+#beats div+div{margin-top:9px}
+#beats:empty{display:none}
+footer{border-top:1px solid #bcad8b;padding:14px 0 30px;margin-top:18px;display:flex;gap:12px;justify-content:space-between;align-items:baseline}
+details{flex:1;max-width:930px;font-size:14px}
+summary{cursor:pointer;font-weight:600}
+#history{font:12px/1.7 monospace;word-break:break-word;color:var(--muted)}
+#health{font-size:23px;letter-spacing:2px;color:#a02e35}
+#health span{font:600 14px system-ui;letter-spacing:0;color:var(--ink)}
+[hidden]{display:none!important}
+@media(max-width:930px){.wrap{grid-template-columns:1fr}.quote{padding-top:14px}#chapter{min-height:0}header,nav,footer{flex-wrap:wrap}.logo{font-size:20px}nav{gap:15px}header small{font-size:10px}#caption{font-size:17px;padding:28px 12px 12px}#caption small{font-size:9px}label{font-size:10px}.row{gap:6px;flex-wrap:wrap}button,select{font-size:13px}main{max-width:750px}}
+</style></head>
+<body><main><header><div class="logo"><svg viewBox="0 0 40 46" fill="#ae8035"><path d="m20 0 6 15-6 21-6-21zM0 12l14 8 4 12-11-7zm40 0-14 8-4 12 11-7zM6 34h28l-3 4H9zm10 6h8l-4 6z"/></svg>Fable of Artesia</div><small>Studies of Ceres　 /　 01</small></header>
+<nav><h1>The Blue Lantern</h1><div class="row"><label for="change">Rescue cue</label><select id="change"><option value="ruins">Whole band · original</option><option value="early">Captain alone · revision</option></select><button id="reset">Reset</button></div></nav>
+<div class="wrap"><section>
+<div class="art"><img src="data:image/png;base64,ART_IMAGE" alt="Artesia facing the drowned ruins across Lagoona, with the distant citadel on the horizon">
+<svg viewBox="0 0 1536 1024" aria-hidden="true">
+<defs>
+<linearGradient id="metal" x2="1" y2=".5"><stop stop-color="#6a392a"/><stop offset=".22" stop-color="#f7d987"/><stop offset=".5" stop-color="#c18938"/><stop offset=".84" stop-color="#84502a"/><stop offset="1" stop-color="#edb969"/></linearGradient>
+<radialGradient id="light"><stop stop-color="white"/><stop offset=".18" stop-color="#e6ffff"/><stop offset=".36" stop-color="#71eaff" stop-opacity=".94"/><stop offset=".68" stop-color="#2685ff" stop-opacity=".48"/><stop offset="1" stop-color="#187cff" stop-opacity="0"/></radialGradient>
+<linearGradient id="glass" x2=".3" y2="1"><stop stop-color="#183557"/><stop offset=".52" stop-color="#358ae1"/><stop offset="1" stop-color="#123260"/></linearGradient>
+</defs>
+<g id="lamp" transform="translate(1146 650)" stroke="#512d23" stroke-width="3" stroke-linejoin="round">
+<ellipse cx="9" cy="1" rx="83" ry="11" fill="#453336" stroke="none" opacity=".45"/>
+<circle cy="-194" r="20" fill="none" stroke="#392324" stroke-width="11"/><circle cy="-194" r="20" fill="none" stroke="url(#metal)" stroke-width="6"/>
+<path d="M-56-135H56L46-24H-46Z" fill="url(#glass)"/>
+<path d="M-51-126-43-25M51-126 43-25M-37-126-33-25M37-126 33-25" stroke="url(#metal)" stroke-width="8" fill="none"/>
+<path fill="url(#metal)" d="M-67-129-59-143-31-158-10-180H10L31-158 59-143 67-129ZM-62-1-56-17-41-28H41L56-17 62-1ZM-11-188H11V-175H-11Z"/>
+<path d="M-55-141H55M-46-22H46M-17-169H17" stroke="#ffde8c" fill="none" stroke-width="4"/>
+<circle r="87" cy="-79" stroke="none" fill="url(#light)"/><path d="M0-121 7-87 26-80 7-74 0-39-7-74-26-80-7-87Z" fill="#efffff" stroke="none"/>
+</g>
+<g id="fairy" transform="translate(581 365)" style="display:none"><circle r="101" fill="url(#light)"/>
+<path fill="#b7f4ff" stroke="#e9ffff" stroke-width="3" d="M-8-5Q-82-75-60-21-47-4-8 3Q-57 5-38 28-22 27-8 8M8-5Q82-75 60-21 47-4 8 3Q57 5 38 28 22 27 8 8"/>
+<circle r="16" fill="white"/><path d="M37-57 39-44 50-41 39-38 37-26 34-38 22-41 34-44ZM-62 27-59 36-51 38-59 40-62 49-64 40-73 38-64 36Z" fill="#fff"/></g>
+</svg>
+<div id="caption"><span>The drowned ruins</span><small id="lightLabel"></small></div></div>
+<div class="quote"><small class="eyebrow">Carys　 /　 Harbour village</small><blockquote id="quote"></blockquote></div></section>
+<section class="aside"><div id="tabs"><button class="on">Rescue</button><button>Ward</button><button>Lair</button></div>
+<div id="chapter" aria-live="polite"><small id="kicker" class="eyebrow"></small><h2 id="title"></h2><p id="lead"></p><div id="health"></div><div id="beats"></div><div id="options"></div><div id="feedback"></div><button id="next" class="primary"></button></div><div id="marks"></div></section>
+</div>
+<footer><details><summary>How the study works</summary><p>Choose defeat events in any order. Switch the rescue cue to replay the same actions under the other rule. A conversation must start before it can finish. The original road exit separately requires 22 foe defeats. The Lair tab is an independent test and skips travel. Its final button supplies the drake’s defeat event.</p>
+<p>The journal, ward permission, Carys’s line and blue light read the same story state. Carys is evaluated on a reopened store, including a hypothetical return after the demo ending. Ward contact values are recorded from the melee engine at 60 Hz. The image is an illustrated view of the ruins. The lantern and light are live overlays.</p>
+<p id="history"></p></details><small>Mojulo　 /　 AR01</small></footer></main>
