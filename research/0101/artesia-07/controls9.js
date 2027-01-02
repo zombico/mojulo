@@ -48,6 +48,7 @@ function school9(renderer,suit,leave){
    'J to cut   ·   Hold K to draw   ·   X to put away')
  }
  function draw(){
+  if(lesson.active)return lesson.draw()
   const info=field.draw(s,view)
   update()
   cross.hidden=!info.front||!['nock','pull','hold'].includes(s.action)
@@ -67,6 +68,7 @@ function school9(renderer,suit,leave){
   A.advance(s)
  }
  function frame(ts){
+  if(lesson.active)return lesson.frame(ts)
   const dt=last?cap(ts-last,0,125):0;last=ts
   if(!paused){
    bank+=dt*.06*rate
@@ -75,6 +77,7 @@ function school9(renderer,suit,leave){
   draw()
  }
  function exit(){
+  lesson.close()
   panel.hidden=true;enabled=false;held={};drag=null
   leave()
  }
@@ -108,10 +111,11 @@ function school9(renderer,suit,leave){
  panel.addEventListener('lostpointercapture',e=>{if(e.target===panel)drag=null})
  panel.onwheel=e=>{e.preventDefault();view.zoom=cap(view.zoom+e.deltaY*.00074,.55,1.65)}
  window.addEventListener('keyup',e=>{
-  const k=e.key.toLowerCase();if(enabled&&k==='k')input('up');delete held[k]
+  const k=e.key.toLowerCase();if(enabled&&!lesson.active&&k==='k')input('up');delete held[k]
  })
- window.addEventListener('blur',()=>{if(enabled){held={};last=0;if(!s.demo){paused=true;input('cancel');paused=true}}})
+ window.addEventListener('blur',()=>{if(enabled&&!lesson.active){held={};last=0;if(!s.demo){paused=true;input('cancel');paused=true}}})
  function key(k){
+  if(lesson.active)return lesson.key(k)
   if(k==='k')input('bow')
   else if(k==='j')input('cut')
   else if(k==='x')input('cancel')
@@ -123,8 +127,10 @@ function school9(renderer,suit,leave){
   else if(k.startsWith('arrow'))held[k]=true
   update()
  }
- panel.hidden=false;el('studio8').hidden=true;el('way').hidden=true
- return {draw,step,key,frame,seek,reset,exit,
+ panel.hidden=true;el('studio8').hidden=true;el('way').hidden=true
+ const lesson=lesson9(field,A,suit,()=>{panel.hidden=false;reset(true)},exit)
+ bind('duel9',()=>{panel.hidden=true;held={};lesson.open()})
+ return {lesson,draw,step,key,frame,seek,reset,exit,
   get active(){return enabled},get state(){return s},
   open(){reset(true);panel.hidden=false;enabled=true;el('studio8').hidden=true;el('way').hidden=true},
   film(t,k){seek(t,k);field.draw(s,{film:true,mode:'director'})}}

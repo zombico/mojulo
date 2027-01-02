@@ -81,8 +81,10 @@ function arms9(){
   const weight=draw*(.022+impact*(k?.084:.111))
   const yaw=-1.07*lift-.31*bow*(1-lift)+draw*.22-torque*(k?.54:.74)*(over?.4:1)
   const dip=.048+.031*draw+.035*bow+.053*impact
-  const base=V(-.024*torque,.026+weight,-dip),hip=V(0,0,.949).add(base)
-  const bend=-.04-.183*impact+.02*Math.sin(time*2.4)-.045*draw
+  const base=V(-.024*torque,.026+weight,-dip)
+  if(s.fight)base.add(V(.112*s.duck*(s.side||1),.102*s.extend-.053*s.recoil,-.136*s.duck-.042*s.recoil-.027*s.extend))
+  const hip=V(0,0,.949).add(base)
+  const bend=(s.fight?.255*s.recoil-.22*s.duck-.09*s.extend-.4*s.bowHead:0)-.04-.183*impact+.02*Math.sin(time*2.4)-.045*draw
   const spine=turn(yaw).multiply(Q().setFromAxisAngle(V(1,0,0),bend))
   const point=(x,y,h)=>V(x,y,h-.949).applyQuaternion(spine).add(hip)
   const head=point(0,0,1.499),S=point(.164,0,1.332),L=point(-.164,0,1.332)
@@ -120,6 +122,41 @@ function arms9(){
   const up=V(0,0,1).addScaledVector(forward,-forward.z).normalize()
   const aligned=along(anchor,aim,.643).addScaledVector(up,-.047)
   left.lerp(aligned,lift)
+  if(s.fight){
+   const guard=s.block||0
+   if(guard){
+    grip.lerp(s.high?V(.31,.45,1.412):V(.318,.498,1.04),guard)
+    blade=unit(blade,(s.high?V(-.91,.39,.29):V(-.82,.38,.38)).normalize(),guard)
+    left.lerp(V(-.21,.29,1.213),guard)
+   }
+   if(s.load){
+    const u=s.extend,chop=s.move==='chop'
+    const start=chop?V(.32,.18,1.78):V(.389,.097,1.226)
+    grip.lerp(start.lerp(V(.01,.711,1.197),u),s.load)
+    blade=unit(blade,axis(.08*(1-u),chop?1.16*(1-u):.21*(1-u)),s.load)
+    left.lerp(V(-.37,.19-.35*u,1.178),s.load)
+   }
+   if(s.foe&&s.move==='ready')left.set(-.078,.487,1.168)
+   if(s.duck){
+    grip.lerp(V(.49,.117,.811),s.duck)
+    blade=unit(blade,V(.72,-.42,-.44),s.duck)
+    left.lerp(V(-.557,.227,.983),s.duck)
+   }
+   if(s.recoil){
+    grip.lerp(V(.476,.18,1.34),s.recoil)
+    blade=unit(blade,V(.72,.1,.68),s.recoil)
+    left.lerp(V(-.429,.122,.91),s.recoil)
+   }
+   if(s.caught&&s.n<10){
+    const keep=1-ease(s.n/10)
+    grip.lerp(s.caught.grip,keep);blade=unit(blade,s.caught.blade,keep)
+   }
+   if(s.salute){
+    grip.lerp(V(.216,.327,1.003),s.salute)
+    blade=unit(blade,V(.13,.16,.981),s.salute)
+    left.lerp(V(.003,.202,1.26),s.salute)
+   }
+  }
   const l=arm(L,left,-1,arch,pull)
   const bowGrip=grab===1?l.grip:rack
   const bowUp=unit(V(.61,0,.792),up,bring),bowDir=unit(V(0,-1,0),forward,bring)

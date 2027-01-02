@@ -98,6 +98,7 @@
  pin(rail,gold,.057,along(A.rope,up,2.67),along(A.rope,up,2.826))
  pack(rail)
  const topCord=rod(scene,0x98502a,.018),bottomCord=rod(scene,0xaf6e38,.018)
+ const rope9=topCord(V(),up),cord9=bottomCord(V(),up),boss9=hanger(V(),up)
  const bob=group()
  oval(bob,0xa33027,V(),.129,.129,.152)
  for(const z of [-.09,0,.09])pin(bob,z?brass:gold,z?.106:.132,V(0,0,z-.012),V(0,0,z+.012))
@@ -162,7 +163,7 @@
   const m=mesh(scene,new T.CircleGeometry(1,32),new T.MeshBasicMaterial({color:0x713447,transparent:true,opacity,depthWrite:false}))
   m.scale.set(w,d,1);m.position.set(x,y,z);return m
  }
- ao(.23,-.036,.009,.753,.285,.14).rotation.z=-.29
+ const shade9=ao(.23,-.036,.009,.753,.285,.14);shade9.rotation.z=-.29
  const feet=[-1,1].map(k=>ao(k*.218,-k*.194+.068,.011,.124,.211,.37))
  const weightShade=ao(0,A.rope.y,.011,.16,.092,.22)
  const flecks=Array.from({length:22},(_,i)=>oval(scene,i%3?cream:gold,V(),.029,.019,.017))

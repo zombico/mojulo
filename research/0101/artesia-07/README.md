@@ -1,8 +1,48 @@
-# 0101 × AR09A and AR09B · The Inheritance of Arms
+# 0101 × AR09C + D · The Commander’s Instinct
+
+## Trial of the Tideguard
+
+Open **Artesia-09CD.html** offline with WebGL 2. Watch the first exchange. Artesia guards early and gives ground. When the next cut comes from above, she lifts her blade later and answers with the point. She slips to the side of the third attack, turns back and cuts through the opening. The first to three touches wins. Each fighter then salutes.
+
+**Try taking over the same exchange twice.** Pause around 3.07 seconds before the overhead cut. Select Take over and wait. The Tideguard scores. Return to Watch demo, scrub back to that moment, select Take over and hold K. Press J when the blades meet. For an easier first try, select ¼× before taking over, or go straight to 3.35 seconds and press J. The earlier Arms drill and Adventure remain available from the top of the screen.
+
+| During a bout | What happens |
+| --- | --- |
+| Spar / Restart | Begin a new first-to-three bout at normal speed. |
+| Take over | Keep the exhibition’s score, stances, current recovery, camera and playback rate. A movement or attack key also takes control. |
+| W / S, A / D | Close, retreat or circle relative to the opponent. The camera follows the line between the swords. |
+| J | Cut. Time a second cut in recovery to chain. After a parry, J becomes a shorter answering thrust. |
+| Hold K | Guard. Her hand rises for an overhead cut. Meet the other edge within 18 ticks of starting guard for a parry. An earlier guard can block but gives ground. |
+| Space with A or D | Step off the line. Space alone goes to her right. The Tideguard still tracks an early step. |
+| B, P, R | Switch attire, pause or restart this mode. Drag to orbit and scroll to change distance. |
+| On-screen buttons | Hold a direction or Guard. Tap Step or Cut. Select Watch demo to review the exchange. |
+| Arms drill / Adventure | Open the sword and bow exercises, or return to the portrait and the road to Lagoona. K draws the bow in Arms drill. |
+
+### AR09C · The Commander’s Instinct
+
+The same arms.js reach solver places the wrist, hilt and point for a guard, cut, recoil and salute. Movement advances each foot separately. The head, free arm and torso react to the step and follow-through. Wayfinder keeps her wider turn and the knight keeps the closer counterbalance. Both have the same rules and a 0.785 m live blade. After contact the struck fighter’s wrist and blade blend back from the caught pose. The ring, sparks and brief pause start at the sampled contact.
+
+### AR09D · The practice ground
+
+spar.js simulates both fighters at 60 ticks per second. The Tideguard alternates thrust and overhead cut, stops tracking 14 ticks before the attack and answers a buckler catch more quickly. A sidestep moves the body clear. It confers no invulnerability. Each active attack samples seven positions between successive blade segments. A raised guard checks the opposing edge. The buckler checks a sphere at the shield hand. Body touches use a simplified torso capsule. These approximations can miss fine contact at the extremities. The arena constrains the roots and does not solve clothing collisions.
+
+lesson.js replaces only the input source at takeover. The score and pause after contact persist. In the recording, 98, 198 and 217 are simulation ticks for the block, first parry and first answering thrust. The slider counts display ticks including hit pauses. The exhibition uses a deterministic partner and a scripted player. This study measures timing and contact in the yard. Storm Reef combat, inventory and saves remain separate.
+
+Run the rebuild commands below, then run these checks and the optional silent film export.
+
+```sh
+node spar-check.mjs
+CHROMIUM=/path/to/chromium python3 check-spar.py
+CHROMIUM=/path/to/chromium python3 spar-film.py
+```
+
+The tests replay both outfits, omit the guard or sidestep, hold guard early, attack repeatedly, stand idle and probe mixed inputs. check-spar.py drives the standalone page offline with a stepped clock. The 11-second film switches outfits at display tick 284. It samples the same performance at 15 fps without the interface.
+
+## Earlier study · The Inheritance of Arms
 
 ## The Royal Yard
 
-Open **Artesia-09.html** offline in a WebGL 2 browser. A short exhibition plays on the Lagoona terrace. Artesia draws her sword, severs the rope, follows through with two more strikes, sheathes the blade, takes the bow off her back and shoots a moving target. Select the outfit name to switch between Wayfinder and Jigsaw Knight. Either can perform the full sequence.
+Select **Arms drill** in the Royal Yard. A short exhibition plays on the Lagoona terrace. Artesia draws her sword, severs the rope, follows through with two more strikes, sheathes the blade, takes the bow off her back and shoots a moving target. Select the outfit name to switch between Wayfinder and Jigsaw Knight. Either can perform the full sequence.
 
 Try pausing at 1.37 seconds, just as the rope parts. Drag around the edge of the blade. Scrub forward to the held draw at 7.8 seconds. Look along the string, change attire and check the anchor beside her cheek. Select **Auto camera** to cycle camera views. The film switches outfits once, between the two weapons.
 
@@ -26,7 +66,7 @@ The two weapons share the previous 77-joint anime figure. The training variant r
 
 **AR09B · The Discipline of the String.** The arrow rests just above the bow hand. The other hand brings the nock to the cheek. The limb sections flex and the two visible string segments meet the nock. Full draw spans 0.643 m. On release, the arrow takes its heading from that line. It flies toward a moving disc 9.2 m downrange, with gravity and a simplified drift term from the Lagoona wind function. The yard estimates the arrowhead crossing between samples and measures the distance from the moving centre. Each arrow that sticks retains its local offset on the disc.
 
-The field, campaign and yard have separate action state. The yard is a stationary training study. No bow progression, roaming combat, enemy damage or new campaign save data is introduced here. The grips and feathers are stylised. Intersections can occur during the handoff behind her back, especially with the knight's pauldrons. Neither cloth nor string tension uses a full material simulation.
+The field, campaign and yard have separate action state. The arms drill is stationary. No bow progression, roaming combat, enemy damage or new campaign save data is introduced here. The grips and feathers are stylised. Intersections can occur during the handoff behind her back, especially with the knight's pauldrons. Neither cloth nor string tension uses a full material simulation.
 
 ### Rebuild and test
 

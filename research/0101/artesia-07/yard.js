@@ -163,7 +163,7 @@ function yard9(renderer,A){
    set(id,a.head.clone().sub(V(0,0,.949)).applyQuaternion(q).add(p.hip),q)
   }
   const look=-Math.atan2(p.sight.x,p.sight.y)*p.focus
-  const nod=.087+p.focus*(Math.asin(p.sight.z)-.035)-.089*p.impact
+  const nod=.087-(s.bowHead||0)+p.focus*(Math.asin(p.sight.z)-.035)-.089*p.impact
   const watch=turn(look+p.torque*(s.k?.085:.17)).multiply(Q().setFromAxisAngle(xAxis,nod))
   set('head',p.head,watch);joint('neck').q.slerp(watch,.6)
   for(const side of ['L','R']){
@@ -171,7 +171,7 @@ function yard9(renderer,A){
    const u=direct('upperArm'+side,arm.start,arm.elbow),l=direct('foreArm'+side,arm.elbow,arm.wrist)
    set('shoulderFold'+side,arm.start,u);set('elbowFold'+side,arm.elbow,u.clone().slerp(l,.5))
    set('hand'+side,arm.wrist,l);hands[side](s,p,arm)
-   const thigh=joint('thigh'+side),ankle=V(k*.218,-k*.194+.057+(k<0?p.draw*.094:0),.048)
+   const thigh=joint('thigh'+side),ankle=s.fight?ankle9(s,k):V(k*.218,-k*.194+.057+(k<0?p.draw*.094:0),.048)
    const [knee]=hinge(thigh.p,ankle,V(k*.46,1,0),.446,.47)
    const qa=direct('thigh'+side,thigh.p,knee),qb=direct('shank'+side,knee,ankle)
    set('hipFold'+side,thigh.p,qa);set('kneeFold'+side,knee,qa.clone().slerp(qb,.5))
@@ -182,7 +182,7 @@ function yard9(renderer,A){
    const j=joint(id),w=cap((1.33-j.head.z)*2.2)
    j.p.x+=w*(p.torque*.17+.022*A.wind(s.t)[0]);j.p.y-=w*(.09+.105*p.impact);j.p.z+=w*.08*p.impact
   }
-  wardrobe.act(s.k,s.t/60,{mode:'guard',clock:30,step:0,vx:0,vz:0},'idle')
+  wardrobe.act(s.k,s.t/60,{mode:'guard',hit:s.move==='hurt',clock:30,step:0,vx:0,vz:0},'idle')
   align(sword,p.pommel,p.blade);align(scabbard,p.mouth,p.scab)
   align(quiver,p.quiver,V(.32,-.06,.945).normalize())
   const x=p.bowDir.clone().cross(p.bowUp).normalize()
@@ -199,8 +199,11 @@ function yard9(renderer,A){
    }
   })
  }
+ const troupe=group();for(const m of [...scene.children])if(m!==troupe)troupe.add(m)
  // SCENERY
+ // SPARRING
  function draw(s,view={}){
+  show9(false)
   const p=A.solve(s);rig(s,p);update(s,p)
   const w=innerWidth,h=innerHeight,ratio=view.film?1:Math.min(devicePixelRatio||1,1.45,1680/w)
   if(renderer.domElement.width!==Math.round(w*ratio)||renderer.domElement.height!==Math.round(h*ratio))renderer.setSize(Math.round(w*ratio),Math.round(h*ratio),false)
@@ -227,5 +230,5 @@ function yard9(renderer,A){
   const spot=s.aim.clone().project(cam)
   return {x:(1+spot.x)*.5*w,y:(1-spot.y)*.5*h,front:forward>.94&&focus<.05&&spot.z<1,draw:p.pull}
  }
- return {draw}
+ return {draw,duel9}
 }
