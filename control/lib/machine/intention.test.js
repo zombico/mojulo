@@ -155,6 +155,9 @@ it('distinguishes a protected goal from a satisfied threshold before trying plac
   const q=await edition({from,seek:{target,eq:0}});
   expect(q).toMatchObject({saved:false,tried:0,decision:{owner:'human',current:484,requested:{eq:0}}});
   expect(q.proposal).toBeUndefined();
+  const repeated=await edition({from,seek:{target,eq:0,keep:['visible.tower','visible.boat']}});
+  expect(repeated.decision).toEqual(q.decision);
+  await expect(edition({from:a.from,seek:{target,eq:0,keep:[target]}})).rejects.toThrow();
   const ok=await edition({from,seek:{target,atLeast:400}});
   expect(ok.status).toBe('already met');
   expect(ok.decision).toBeUndefined();

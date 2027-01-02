@@ -28,7 +28,8 @@ export async function seekWork(source,w,ops,owner){
   // saved watch separately, including any rectangle, on the real revision.
   const prior=source.watch;
   const inherited=prior?.keep.filter(k=>Object.hasOwn(values,k))??[];
-  const {target,keep=inherited.filter(k=>k!==q.target),limit=maximum}=q;
+  const {target,keep=inherited,limit=maximum}=q;
+  const protectedTarget=inherited.includes(target);
   const tests=Object.keys(predicates).filter(k=>Object.hasOwn(q,k));
   const [test]=tests;
   const using=q.using;
@@ -39,17 +40,17 @@ export async function seekWork(source,w,ops,owner){
       typeof target!=='string'||!Object.hasOwn(values,target)||
       !Number.isInteger(limit)||limit<1||limit>maximum||
       !Array.isArray(keep)||keep.length>8||new Set(keep).size!==keep.length||
-      keep.some(k=>typeof k!=='string'||k===target||!Object.hasOwn(values,k))||
+      keep.some(k=>typeof k!=='string'||(k===target&&!protectedTarget)||!Object.hasOwn(values,k))||
       (number(values[target])?!number(q[test]):test!=='eq'||typeof q[test]!==typeof values[target]))
     throw Error(seekHelp);
   const before=values[target],goal=q[test];
   const meets=value=>predicates[test](value,goal);
   const result={...common,target,before,keep,tried:0,rejected:0,conflicts:0};
-  if(meets(before))return {...result,status:'already met'};
+  if(meets(before))return {...result,...savedSelection(source),status:'already met'};
   const active=prior&&prior.edits<=spanLimit;
-  if(prior&&!active&&inherited.includes(target))
+  if(protectedTarget&&!active)
     throw Error('Watch exceeds eight edits. Review the original requirement before changing this target.');
-  if(active&&inherited.includes(target))
+  if(protectedTarget)
     return decision(result,source,{reason:'protected target',name:target,current:before,requested:{[test]:goal}});
   // An explicit trial filter can add constraints. Dropping a name from
   // that filter is not consent to change a saved requirement.
@@ -75,7 +76,8 @@ export async function seekWork(source,w,ops,owner){
     if(typeof after!==typeof before||(number(before)&&!number(after)))throw Error('Missing outcome measurement.');
     feedback=after;
     if(!meets(after))continue;
-    if(required.some(k=>!Object.hasOwn(observed.values,k)||typeof observed.values[k]!==typeof values[k]))
+    if(required.some(k=>!Object.hasOwn(observed.values,k)||typeof observed.values[k]!==typeof values[k]||
+        (number(values[k])&&!number(observed.values[k]))))
       throw Error('Missing protected measurement.');
     const conflicts=required.filter(k=>observed.values[k]!==values[k]||observed.disturbed?.has(k));
     if(conflicts.length){

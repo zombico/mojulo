@@ -1,0 +1,60 @@
+{
+  "1": [
+    {
+      "argv": [
+        "call",
+        "forward_context",
+        "{\"dependencies\":{\"intent\":\"Revise saved work_ dispatch simulation one constant, preserve original and compare all steps shipped, paperCost and revenue.\"}}"
+      ],
+      "digest": "25d14c2e2bd388b8c4e6da8a8685282f343cdf386536ccda8177b78f7de6d555"
+    },
+    {
+      "argv": [
+        "call",
+        "pack_plan",
+        "{\"tool\":\"run_experiment_sweep\",\"args\":{\"work\":{\"from\":\"<seed>\",\"seek\":{\"target\":\"revenue\",\"eq\":240,\"keep\":[\"shipped\",\"paperCost\"]}}}}"
+      ],
+      "digest": "fe956940ecb3edf25504c7311cf973506212149d367cc64195c6f8f5a2cb2da3"
+    },
+    {
+      "argv": [
+        "call",
+        "pack_plan",
+        "{\"tool\":\"run_experiment_sweep\",\"args\":{\"work\":{\"from\":\"<seed>\",\"set\":{\"fee\":4},\"watch\":{\"keep\":[\"shipped\",\"paperCost\"]}}}}"
+      ],
+      "digest": "8553d3171708f295c3b7699315b0caa90c02b42c025b3fc3dfe41e52c73c61e1"
+    }
+  ],
+  "2": [
+    {
+      "argv": [
+        "mojulo",
+        "call",
+        "forward_context",
+        "--json",
+        "{\"dependencies\":{\"intent\":\"Revise a saved layered painting work_ to move hidden beacon layer only, measure visible pixel counts and compare changes outside two crops\"}}"
+      ],
+      "digest": "f989ef14270320d9d2167fa214143d7a4a5fc471dc1ca4e46531f501a1be8011"
+    },
+    {
+      "argv": [
+        "mojulo",
+        "call",
+        "design_game",
+        "--json",
+        "{\"work\":{\"from\":\"<seed>\",\"seek\":{\"target\":\"visible.beacon\",\"atLeast\":400,\"keep\":[\"visible.tower\",\"visible.boat\"]}}}"
+      ],
+      "digest": "27db46cb89d2f16129df99e7e7c45152552d53dd98ebd4ebe1e697ef244aba6e"
+    },
+    {
+      "argv": [
+        "mojulo",
+        "call",
+        "design_game",
+        "--json",
+        "{\"work\":{\"from\":\"<seed>\",\"move\":{\"layer\":\"beacon\",\"by\":[22,0]},\"watch\":{\"keep\":[\"visible.tower\",\"visible.boat\"]}}}"
+      ],
+      "digest": "56953ed0bd5ec6e8895e2aeae92bd560b808a3eb6dfa05d6006415f26d5d5c8b"
+    }
+  ]
+}
