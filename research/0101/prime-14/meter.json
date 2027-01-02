@@ -1,0 +1,36 @@
+{
+  "start": {
+    "model": {
+      "initial": {
+        "tariff": 3,
+        "bill": 0
+      },
+      "next": {
+        "bill": [
+          "+",
+          "bill",
+          "tariff"
+        ]
+      },
+      "steps": 10,
+      "every": 5
+    }
+  },
+  "observe": [
+    "bill"
+  ],
+  "edits": [
+    {
+      "tariff": 5
+    },
+    {
+      "tariff": 2
+    },
+    {
+      "tariff": 7
+    }
+  ],
+  "outputs": [
+    "bill"
+  ]
+}

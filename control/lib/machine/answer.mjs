@@ -4,10 +4,10 @@ import { only } from './difference.mjs';
 
 export const size=value=>Buffer.byteLength(JSON.stringify(value,null,2));
 export const askHelp='Read work:{from,ask:{need:"difference",bytes:1600}} for saved evidence. Need can be final, difference, why or full. Use 512–11000 reply bytes. For ask pages set ask.offset to nextOffset until null. Join json strings, then parse once.'+
-  ' For related rounds add carry:true to the first ask. While you retain the complete answer, use since:TICKET on the next ask instead. Updates replace or remove listed JSON pointers only. Keep the latest ticket. Omit since to recover. Full reads stay independent.';
+  ' For sibling reviews set ask.rounds including now (optional remaining bytes). If given an anchor, keep that first answer and use ask.against:ANCHOR each time. Otherwise read independently. For rolling updates use carry:true then since:TICKET with the latest complete answer. Apply replace/remove pointers to the specified basis. Omit against/since to recover. Full stays independent.';
 
 export function question(work,observed){
-  if(!only(work,['from','ask'])||!only(work.ask,['need','bytes','outputs','offset','carry','since']))
+  if(!only(work,['from','ask'])||!only(work.ask,['need','bytes','outputs','offset','carry','since','rounds','remaining','against','quote']))
     throw Error('Ask is a read on one reference. '+askHelp);
   const {need,bytes=4096,outputs=observed,offset=0}=work.ask;
   if(!['final','difference','why','full'].includes(need)||
@@ -20,7 +20,16 @@ export function question(work,observed){
   const {carry,since}=work.ask;
   if((wants&&carry!==true)||(uses&&typeof since!=='string')||(uses&&wants)||
       (need==='full'&&(wants||uses)))throw Error('Use carry:true or since:TICKET on a final, difference or why question. Read full independently.');
-  return {need,bytes,outputs,offset,carry,since};
+  const {rounds,remaining,against,quote}=work.ask;
+  const series=Object.hasOwn(work.ask,'rounds'),anchored=Object.hasOwn(work.ask,'against');
+  if((series&&(!Number.isSafeInteger(rounds)||rounds<1))||
+      (anchored&&typeof against!=='string')||
+      (Object.hasOwn(work.ask,'quote')&&(!series||quote!==true))||
+      ((series||anchored)&&(need==='full'||wants||uses||(series&&anchored))))
+    throw Error('Use rounds including now, or against:ANCHOR, independently of carry and since. Quote needs rounds.');
+  if(Object.hasOwn(work.ask,'remaining')&&(!Number.isSafeInteger(remaining)||remaining<512))
+    throw Error('Supply at least 512 remaining bytes or omit remaining.');
+  return {need,bytes:Math.min(bytes,remaining??bytes),outputs,offset,carry,since,rounds,remaining,against,quote};
 }
 
 export function cheapest(options){

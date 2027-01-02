@@ -1,0 +1,861 @@
+{
+  "visits": {
+    "meterA": {
+      "intro": {
+        "bytes": 7503,
+        "tokens": 1801
+      },
+      "handoff": {
+        "bytes": 1161,
+        "tokens": 285
+      },
+      "turns": 109,
+      "request": 345,
+      "reply": 451,
+      "combined": 2706,
+      "endToEnd": 4740,
+      "stored": 2224,
+      "calls": [
+        {
+          "n": 1,
+          "operation": "difference",
+          "carry": true,
+          "since": false,
+          "against": false,
+          "exit": 0,
+          "request": {
+            "bytes": 234,
+            "tokens": 85
+          },
+          "reply": {
+            "bytes": 519,
+            "tokens": 223
+          },
+          "truncated": false,
+          "uncappedCharacters": 519
+        },
+        {
+          "n": 2,
+          "operation": "difference",
+          "carry": false,
+          "since": true,
+          "against": false,
+          "exit": 0,
+          "request": {
+            "bytes": 304,
+            "tokens": 128
+          },
+          "reply": {
+            "bytes": 250,
+            "tokens": 115
+          },
+          "truncated": false,
+          "uncappedCharacters": 250
+        },
+        {
+          "n": 3,
+          "operation": "difference",
+          "carry": false,
+          "since": true,
+          "against": false,
+          "exit": 0,
+          "request": {
+            "bytes": 304,
+            "tokens": 132
+          },
+          "reply": {
+            "bytes": 250,
+            "tokens": 113
+          },
+          "truncated": false,
+          "uncappedCharacters": 250
+        }
+      ],
+      "before": [
+        {
+          "n": 1,
+          "operation": "start",
+          "carry": false,
+          "since": false,
+          "against": false,
+          "exit": 0,
+          "request": {
+            "bytes": 222,
+            "tokens": 67
+          },
+          "reply": {
+            "bytes": 1285,
+            "tokens": 338
+          },
+          "truncated": false,
+          "uncappedCharacters": 1283
+        },
+        {
+          "n": 2,
+          "operation": "set",
+          "carry": false,
+          "since": false,
+          "against": false,
+          "exit": 0,
+          "request": {
+            "bytes": 170,
+            "tokens": 66
+          },
+          "reply": {
+            "bytes": 1676,
+            "tokens": 478
+          },
+          "truncated": false,
+          "uncappedCharacters": 1674
+        },
+        {
+          "n": 3,
+          "operation": "set",
+          "carry": false,
+          "since": false,
+          "against": false,
+          "exit": 0,
+          "request": {
+            "bytes": 170,
+            "tokens": 66
+          },
+          "reply": {
+            "bytes": 1676,
+            "tokens": 476
+          },
+          "truncated": false,
+          "uncappedCharacters": 1674
+        },
+        {
+          "n": 4,
+          "operation": "set",
+          "carry": false,
+          "since": false,
+          "against": false,
+          "exit": 0,
+          "request": {
+            "bytes": 170,
+            "tokens": 66
+          },
+          "reply": {
+            "bytes": 1676,
+            "tokens": 477
+          },
+          "truncated": false,
+          "uncappedCharacters": 1674
+        }
+      ],
+      "maxReply": 519,
+      "cap": 4000
+    },
+    "pressA": {
+      "intro": {
+        "bytes": 5831,
+        "tokens": 1327
+      },
+      "handoff": {
+        "bytes": 1161,
+        "tokens": 284
+      },
+      "turns": 112,
+      "request": 376,
+      "reply": 1219,
+      "combined": 3034,
+      "endToEnd": 6520,
+      "stored": 8425,
+      "calls": [
+        {
+          "n": 1,
+          "operation": "why",
+          "carry": true,
+          "since": false,
+          "against": false,
+          "exit": 0,
+          "request": {
+            "bytes": 269,
+            "tokens": 90
+          },
+          "reply": {
+            "bytes": 2241,
+            "tokens": 768
+          },
+          "truncated": false,
+          "uncappedCharacters": 2241
+        },
+        {
+          "n": 2,
+          "operation": "why",
+          "carry": false,
+          "since": true,
+          "against": false,
+          "exit": 0,
+          "request": {
+            "bytes": 346,
+            "tokens": 147
+          },
+          "reply": {
+            "bytes": 588,
+            "tokens": 225
+          },
+          "truncated": false,
+          "uncappedCharacters": 588
+        },
+        {
+          "n": 3,
+          "operation": "why",
+          "carry": false,
+          "since": true,
+          "against": false,
+          "exit": 0,
+          "request": {
+            "bytes": 346,
+            "tokens": 139
+          },
+          "reply": {
+            "bytes": 593,
+            "tokens": 226
+          },
+          "truncated": false,
+          "uncappedCharacters": 593
+        }
+      ],
+      "before": [
+        {
+          "n": 1,
+          "operation": "start",
+          "carry": false,
+          "since": false,
+          "against": false,
+          "exit": 0,
+          "request": {
+            "bytes": 681,
+            "tokens": 199
+          },
+          "reply": {
+            "bytes": 1483,
+            "tokens": 426
+          },
+          "truncated": false,
+          "uncappedCharacters": 1481
+        },
+        {
+          "n": 2,
+          "operation": "set",
+          "carry": false,
+          "since": false,
+          "against": false,
+          "exit": 0,
+          "request": {
+            "bytes": 185,
+            "tokens": 74
+          },
+          "reply": {
+            "bytes": 2959,
+            "tokens": 879
+          },
+          "truncated": false,
+          "uncappedCharacters": 2957
+        },
+        {
+          "n": 3,
+          "operation": "set",
+          "carry": false,
+          "since": false,
+          "against": false,
+          "exit": 0,
+          "request": {
+            "bytes": 185,
+            "tokens": 74
+          },
+          "reply": {
+            "bytes": 2957,
+            "tokens": 882
+          },
+          "truncated": false,
+          "uncappedCharacters": 2955
+        },
+        {
+          "n": 4,
+          "operation": "set",
+          "carry": false,
+          "since": false,
+          "against": false,
+          "exit": 0,
+          "request": {
+            "bytes": 186,
+            "tokens": 74
+          },
+          "reply": {
+            "bytes": 2964,
+            "tokens": 878
+          },
+          "truncated": false,
+          "uncappedCharacters": 2962
+        }
+      ],
+      "maxReply": 2241,
+      "cap": 4000
+    },
+    "meterB": {
+      "intro": {
+        "bytes": 7625,
+        "tokens": 1824
+      },
+      "handoff": {
+        "bytes": 1283,
+        "tokens": 308
+      },
+      "turns": 109,
+      "request": 250,
+      "reply": 516,
+      "combined": 2699,
+      "endToEnd": 4825,
+      "stored": 2224,
+      "calls": [
+        {
+          "n": 1,
+          "operation": "difference",
+          "carry": false,
+          "since": false,
+          "rounds": 3,
+          "against": false,
+          "exit": 0,
+          "request": {
+            "bytes": 232,
+            "tokens": 86
+          },
+          "reply": {
+            "bytes": 433,
+            "tokens": 172
+          },
+          "truncated": false,
+          "uncappedCharacters": 433
+        },
+        {
+          "n": 2,
+          "operation": "difference",
+          "carry": false,
+          "since": false,
+          "rounds": 2,
+          "against": false,
+          "exit": 0,
+          "request": {
+            "bytes": 232,
+            "tokens": 84
+          },
+          "reply": {
+            "bytes": 433,
+            "tokens": 172
+          },
+          "truncated": false,
+          "uncappedCharacters": 433
+        },
+        {
+          "n": 3,
+          "operation": "difference",
+          "carry": false,
+          "since": false,
+          "against": false,
+          "exit": 0,
+          "request": {
+            "bytes": 219,
+            "tokens": 80
+          },
+          "reply": {
+            "bytes": 433,
+            "tokens": 172
+          },
+          "truncated": false,
+          "uncappedCharacters": 433
+        }
+      ],
+      "before": [
+        {
+          "n": 1,
+          "operation": "start",
+          "carry": false,
+          "since": false,
+          "against": false,
+          "exit": 0,
+          "request": {
+            "bytes": 222,
+            "tokens": 67
+          },
+          "reply": {
+            "bytes": 1407,
+            "tokens": 361
+          },
+          "truncated": false,
+          "uncappedCharacters": 1405
+        },
+        {
+          "n": 2,
+          "operation": "set",
+          "carry": false,
+          "since": false,
+          "against": false,
+          "exit": 0,
+          "request": {
+            "bytes": 170,
+            "tokens": 66
+          },
+          "reply": {
+            "bytes": 1798,
+            "tokens": 501
+          },
+          "truncated": false,
+          "uncappedCharacters": 1796
+        },
+        {
+          "n": 3,
+          "operation": "set",
+          "carry": false,
+          "since": false,
+          "against": false,
+          "exit": 0,
+          "request": {
+            "bytes": 170,
+            "tokens": 66
+          },
+          "reply": {
+            "bytes": 1798,
+            "tokens": 499
+          },
+          "truncated": false,
+          "uncappedCharacters": 1796
+        },
+        {
+          "n": 4,
+          "operation": "set",
+          "carry": false,
+          "since": false,
+          "against": false,
+          "exit": 0,
+          "request": {
+            "bytes": 170,
+            "tokens": 66
+          },
+          "reply": {
+            "bytes": 1798,
+            "tokens": 500
+          },
+          "truncated": false,
+          "uncappedCharacters": 1796
+        }
+      ],
+      "maxReply": 433,
+      "cap": 4000
+    },
+    "pressB": {
+      "intro": {
+        "bytes": 5953,
+        "tokens": 1350
+      },
+      "handoff": {
+        "bytes": 1283,
+        "tokens": 307
+      },
+      "turns": 112,
+      "request": 374,
+      "reply": 1119,
+      "combined": 2955,
+      "endToEnd": 6533,
+      "stored": 8425,
+      "calls": [
+        {
+          "n": 1,
+          "operation": "why",
+          "carry": false,
+          "since": false,
+          "rounds": 3,
+          "against": false,
+          "exit": 0,
+          "request": {
+            "bytes": 267,
+            "tokens": 90
+          },
+          "reply": {
+            "bytes": 2241,
+            "tokens": 767
+          },
+          "truncated": false,
+          "uncappedCharacters": 2241
+        },
+        {
+          "n": 2,
+          "operation": "why",
+          "carry": false,
+          "since": false,
+          "against": true,
+          "exit": 0,
+          "request": {
+            "bytes": 348,
+            "tokens": 144
+          },
+          "reply": {
+            "bytes": 516,
+            "tokens": 176
+          },
+          "truncated": false,
+          "uncappedCharacters": 516
+        },
+        {
+          "n": 3,
+          "operation": "why",
+          "carry": false,
+          "since": false,
+          "against": true,
+          "exit": 0,
+          "request": {
+            "bytes": 348,
+            "tokens": 140
+          },
+          "reply": {
+            "bytes": 521,
+            "tokens": 176
+          },
+          "truncated": false,
+          "uncappedCharacters": 521
+        }
+      ],
+      "before": [
+        {
+          "n": 1,
+          "operation": "start",
+          "carry": false,
+          "since": false,
+          "against": false,
+          "exit": 0,
+          "request": {
+            "bytes": 681,
+            "tokens": 199
+          },
+          "reply": {
+            "bytes": 1605,
+            "tokens": 449
+          },
+          "truncated": false,
+          "uncappedCharacters": 1603
+        },
+        {
+          "n": 2,
+          "operation": "set",
+          "carry": false,
+          "since": false,
+          "against": false,
+          "exit": 0,
+          "request": {
+            "bytes": 185,
+            "tokens": 74
+          },
+          "reply": {
+            "bytes": 3081,
+            "tokens": 902
+          },
+          "truncated": false,
+          "uncappedCharacters": 3079
+        },
+        {
+          "n": 3,
+          "operation": "set",
+          "carry": false,
+          "since": false,
+          "against": false,
+          "exit": 0,
+          "request": {
+            "bytes": 185,
+            "tokens": 74
+          },
+          "reply": {
+            "bytes": 3079,
+            "tokens": 905
+          },
+          "truncated": false,
+          "uncappedCharacters": 3077
+        },
+        {
+          "n": 4,
+          "operation": "set",
+          "carry": false,
+          "since": false,
+          "against": false,
+          "exit": 0,
+          "request": {
+            "bytes": 186,
+            "tokens": 74
+          },
+          "reply": {
+            "bytes": 3086,
+            "tokens": 901
+          },
+          "truncated": false,
+          "uncappedCharacters": 3084
+        }
+      ],
+      "maxReply": 2241,
+      "cap": 4000
+    }
+  },
+  "fixed": {
+    "dockIndependent": {
+      "calls": 3,
+      "request": 241,
+      "reply": 1696,
+      "combined": 1937,
+      "perTurn": [
+        642,
+        648,
+        647
+      ],
+      "replyBytes": 5233
+    },
+    "dockRolling": {
+      "calls": 3,
+      "request": 354,
+      "reply": 973,
+      "combined": 1327,
+      "perTurn": [
+        702,
+        313,
+        312
+      ],
+      "replyBytes": 2711
+    },
+    "dockAuto": {
+      "calls": 3,
+      "request": 352,
+      "reply": 873,
+      "combined": 1225,
+      "perTurn": [
+        702,
+        262,
+        261
+      ],
+      "replyBytes": 2573
+    },
+    "orchardIndependent": {
+      "calls": 3,
+      "request": 260,
+      "reply": 1902,
+      "combined": 2162,
+      "perTurn": [
+        684,
+        794,
+        684
+      ],
+      "replyBytes": 5978
+    },
+    "orchardRolling": {
+      "calls": 3,
+      "request": 381,
+      "reply": 1186,
+      "combined": 1567,
+      "perTurn": [
+        748,
+        466,
+        353
+      ],
+      "replyBytes": 3387
+    },
+    "orchardAuto": {
+      "calls": 3,
+      "request": 377,
+      "reply": 976,
+      "combined": 1353,
+      "perTurn": [
+        747,
+        410,
+        196
+      ],
+      "replyBytes": 2903
+    },
+    "meterIndependent": {
+      "calls": 3,
+      "request": 222,
+      "reply": 516,
+      "combined": 738,
+      "perTurn": [
+        247,
+        245,
+        246
+      ],
+      "replyBytes": 1299
+    },
+    "meterRolling": {
+      "calls": 3,
+      "request": 327,
+      "reply": 451,
+      "combined": 778,
+      "perTurn": [
+        302,
+        237,
+        239
+      ],
+      "replyBytes": 1019
+    },
+    "meterAuto": {
+      "calls": 3,
+      "request": 227,
+      "reply": 516,
+      "combined": 743,
+      "perTurn": [
+        252,
+        245,
+        246
+      ],
+      "replyBytes": 1299
+    },
+    "pressIndependent": {
+      "calls": 3,
+      "request": 263,
+      "reply": 2124,
+      "combined": 2387,
+      "perTurn": [
+        795,
+        798,
+        794
+      ],
+      "replyBytes": 6445
+    },
+    "pressRolling": {
+      "calls": 3,
+      "request": 379,
+      "reply": 1219,
+      "combined": 1598,
+      "perTurn": [
+        859,
+        373,
+        366
+      ],
+      "replyBytes": 3422
+    },
+    "pressAuto": {
+      "calls": 3,
+      "request": 382,
+      "reply": 1119,
+      "combined": 1501,
+      "perTurn": [
+        859,
+        323,
+        319
+      ],
+      "replyBytes": 3278
+    },
+    "coastIndependent": {
+      "calls": 3,
+      "request": 200,
+      "reply": 549,
+      "combined": 749,
+      "perTurn": [
+        249,
+        249,
+        251
+      ],
+      "replyBytes": 1602
+    },
+    "coastRolling": {
+      "calls": 3,
+      "request": 307,
+      "reply": 465,
+      "combined": 772,
+      "perTurn": [
+        307,
+        233,
+        232
+      ],
+      "replyBytes": 1133
+    },
+    "coastAuto": {
+      "calls": 3,
+      "request": 205,
+      "reply": 549,
+      "combined": 754,
+      "perTurn": [
+        254,
+        249,
+        251
+      ],
+      "replyBytes": 1602
+    },
+    "rainIndependent": {
+      "calls": 3,
+      "request": 196,
+      "reply": 448,
+      "combined": 644,
+      "perTurn": [
+        225,
+        192,
+        227
+      ],
+      "replyBytes": 1378
+    },
+    "rainRolling": {
+      "calls": 3,
+      "request": 305,
+      "reply": 454,
+      "combined": 759,
+      "perTurn": [
+        282,
+        221,
+        256
+      ],
+      "replyBytes": 1111
+    },
+    "rainAuto": {
+      "calls": 3,
+      "request": 201,
+      "reply": 448,
+      "combined": 649,
+      "perTurn": [
+        230,
+        192,
+        227
+      ],
+      "replyBytes": 1378
+    }
+  },
+  "comparison": {
+    "dock": {
+      "independent": 1937,
+      "rolling": 1327,
+      "auto": 1225,
+      "relativeToBest": -7.7,
+      "withinTarget": true
+    },
+    "orchard": {
+      "independent": 2162,
+      "rolling": 1567,
+      "auto": 1353,
+      "relativeToBest": -13.7,
+      "withinTarget": true
+    },
+    "coast": {
+      "independent": 749,
+      "rolling": 772,
+      "auto": 754,
+      "relativeToBest": 0.7,
+      "withinTarget": true
+    },
+    "rain": {
+      "independent": 644,
+      "rolling": 759,
+      "auto": 649,
+      "relativeToBest": 0.8,
+      "withinTarget": true
+    },
+    "meter": {
+      "independent": 738,
+      "rolling": 778,
+      "auto": 743,
+      "relativeToBest": 0.7,
+      "withinTarget": true
+    },
+    "press": {
+      "independent": 2387,
+      "rolling": 1598,
+      "auto": 1501,
+      "relativeToBest": -6.1,
+      "withinTarget": true
+    }
+  }
+}

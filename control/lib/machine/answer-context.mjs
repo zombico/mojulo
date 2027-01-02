@@ -3,6 +3,7 @@
 import { createHash } from 'node:crypto';
 import { isDeepStrictEqual as equal } from 'node:util';
 import { reopenWork } from './work-store.mjs';
+import { priceContinuity } from './continuity.mjs';
 import { record } from './difference.mjs';
 import { answer, cheapest, question, size } from './answer.mjs';
 
@@ -12,17 +13,17 @@ const owner=source=>source.result.owner??'design_game';
 
 // Portable within the original studio. The checksum detects stale answers
 // and transcription errors. It grants no authority to access the source.
-function ticket(source,q,value){
+function ticket(source,q,value,anchor=false){
   const indices=(q.outputs??[]).map(k=>source.result.observe.indexOf(k));
   const header=Buffer.concat([Buffer.from(source.from.slice(5),'hex'),
     Buffer.from([needs.indexOf(q.need),...indices])]);
-  const check=createHash('sha256').update(owner(source)).update(header)
+  const check=createHash('sha256').update(anchor?'anchor/':'').update(owner(source)).update(header)
     .update(JSON.stringify(value)).digest().subarray(0,16);
-  return 'r1_'+Buffer.concat([header,check]).toString('base64url');
+  return (anchor?'a1_':'r1_')+Buffer.concat([header,check]).toString('base64url');
 }
 
-async function previous(source,token,representations){
-  if(!/^r1_[A-Za-z0-9_-]{66,108}$/.test(token))throw Error(retry);
+async function previous(source,token,representations,anchor=false){
+  if(!/^[ra]1_[A-Za-z0-9_-]{66,108}$/.test(token))throw Error(retry);
   const raw=Buffer.from(token.slice(3),'base64url');
   const from='work_'+raw.subarray(0,32).toString('hex');
   const old=from===source.from?source:await reopenWork(from,owner(source));
@@ -33,7 +34,7 @@ async function previous(source,token,representations){
   if(indices.length)ask.outputs=indices.map(i=>old.result.observe?.[i]);
   const q=question({from,ask},old.result.observe);
   const {value}=cheapest(await representations(old,q));
-  if(ticket(old,q,value)!==token)throw Error(retry);
+  if(ticket(old,q,value,anchor)!==token)throw Error(retry);
   return value;
 }
 
@@ -62,6 +63,24 @@ export function changedAnswer(before,after){
 export async function explainWork(source,w,representations){
   const q=question(w,source.result.observe);
   const options=await representations(source,q);
+  if(q.rounds!==undefined){
+    const {value}=cheapest(options);
+    const anchor=ticket(source,q,value,true);
+    const plan=priceContinuity(w,q,value,anchor);
+    if(q.quote)return answer(q,[{ok:true,form:'quote',...plan}]);
+    return answer(q,plan.policy==='anchor'?[{...value,anchor}]:options);
+  }
+  if(q.against!==undefined){
+    let basis;
+    try{basis=await previous(source,q.against,representations,true);}
+    catch{throw Error('Cannot reuse that anchor. Repeat this ask without against.')}
+    // Every update applies directly to the first answer. No intermediate
+    // answer or extra ticket is needed. An independent answer can still win.
+    const {value}=cheapest(options);
+    const update={...changedAnswer(basis,value),basis:'anchor'};
+    // The original page protocol always reassembles a standalone answer.
+    return answer(q,size(update)<=q.bytes?[value,update]:[value]);
+  }
   if(!q.carry&&q.since===undefined)return answer(q,options);
   const {value}=cheapest(options);
   const next=ticket(source,q,value);

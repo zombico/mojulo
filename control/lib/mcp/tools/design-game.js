@@ -1822,7 +1822,7 @@ export function registerDesignGameTools() {
         changes:'Use read:"changes" for live options and preview:{...one edit} to check without saving. Add move:{layer,by:[dx,dy]} for a painting with finish 0, or season or play for a journey.',
         preserve:'The source stays in the original studio. Use the complete recipe for transfer.',
         outcome:'Check changedPixels and outsideCrops or compare state, firstLoss and losses. Inspect the export separately.',
-        inherit:'Keep from. Use work:{from,read:"full"} or read:"recipe" and follow next to recover every page. Use work:{from,ask:{need:"difference",bytes:1600}} for saved evidence. Needs: final, difference, why, full. For successive answers use ask.carry:true first, then ask.since with the last ticket only while you retain the whole answer. Omit since to recover.'
+        inherit:'Keep from. Use work:{from,read:"full"} or read:"recipe" and follow next to recover every page. Use work:{from,ask:{need:"difference",bytes:1600}} for saved evidence. Needs: final, difference, why, full. For successive answers use ask.carry:true first, then ask.since with the last ticket only while you retain the whole answer. Omit since to recover. For sibling revisions set ask.rounds including now, optional remaining bytes or quote:true. If given an anchor use against:ANCHOR on later asks with that original answer.'
       },
       journey:{
         knowledge:'Read the editable recipe, the controller recording and its replayed state.',
@@ -1857,7 +1857,7 @@ export function registerDesignGameTools() {
       properties: {
         ref: { type: 'string' },
         title: { type: 'string' },
-        work: {type:'object',description:'Local operator only. Use alone. {start:recipe} retains a free painting or journey. {adopt:editionId} verifies a previous local export. {from} inspects it. Add move:{layer,by:[dx,dy]}, season, play or read:"changes", "full" or "recipe". Preview with {from,preview:{...one edit}}. Read {from,ask:{need,bytes?}} for final, difference, why or full. Optional ask.carry:true then ask.since:TICKET for retained answers except full.'},
+        work: {type:'object',description:'Local operator only. Use alone. {start:recipe} retains a free painting or journey. {adopt:editionId} verifies a previous local export. {from} inspects it. Add move:{layer,by:[dx,dy]}, season, play or read:"changes", "full" or "recipe". Preview with {from,preview:{...one edit}}. Read {from,ask:{need,bytes?}} for final, difference, why or full. Optional ask.carry:true then ask.since:TICKET for retained answers except full. For sibling reviews ask.rounds includes now. Use ask.against with the original anchor.'},
         journey: {type:'object',description:'Third-person sword adventure with a bridge, shrine, bandits and a portable checkpoint. Use journey alone. See get_game_vocab id sword-journey.'},
         rehearse: { type:'object', description:'{study,...} alone. See word-painter, earth, game-decision or rehearsal-studio.' },
         world: { type:'object', description:'Game recipe. Set intake:"none" only if the creator explicitly has no materials.' },

@@ -1,0 +1,334 @@
+{
+  "dock": {
+    "quote": {
+      "ok": true,
+      "form": "quote",
+      "policy": "anchor",
+      "reason": "saves",
+      "rounds": 3,
+      "affordable": 3,
+      "breakEven": 2,
+      "depth": 4,
+      "units": {
+        "standalone": 1020,
+        "setup": 171,
+        "later": 532
+      },
+      "bytes": {
+        "opening": 1835,
+        "future": 793
+      },
+      "estimate": "Same question, parent and edit field. Depth is the longest earliest delay. Units are weighted compact bytes."
+    },
+    "turns": [
+      {
+        "form": "dependencies",
+        "exact": true,
+        "changes": null,
+        "removed": null
+      },
+      {
+        "form": "update",
+        "exact": true,
+        "changes": {
+          "/changed/rate": 7,
+          "/effects/shipped/first/after": 7,
+          "/effects/shipped/after": 266,
+          "/effects/charges/first/after": 14,
+          "/effects/charges/after": 532,
+          "/effects/insured/first/after": 28,
+          "/effects/insured/after": 1036,
+          "/rules/initial/rate": 7
+        },
+        "removed": []
+      },
+      {
+        "form": "update",
+        "exact": true,
+        "changes": {
+          "/changed/rate": 2,
+          "/effects/shipped/first/after": 2,
+          "/effects/shipped/after": 76,
+          "/effects/charges/first/after": 4,
+          "/effects/charges/after": 152,
+          "/effects/insured/first/after": 8,
+          "/effects/insured/after": 296,
+          "/rules/initial/rate": 2
+        },
+        "removed": []
+      }
+    ]
+  },
+  "orchard": {
+    "quote": {
+      "ok": true,
+      "form": "quote",
+      "policy": "anchor",
+      "reason": "saves",
+      "rounds": 3,
+      "affordable": 3,
+      "breakEven": 2,
+      "depth": 5,
+      "units": {
+        "standalone": 1090,
+        "setup": 177,
+        "later": 714
+      },
+      "bytes": {
+        "opening": 1977,
+        "future": 1063
+      },
+      "estimate": "Same question, parent and edit field. Depth is the longest earliest delay. Units are weighted compact bytes."
+    },
+    "turns": [
+      {
+        "form": "dependencies",
+        "exact": true,
+        "changes": null,
+        "removed": null
+      },
+      {
+        "form": "update",
+        "exact": true,
+        "changes": {
+          "/changed/supply": 3,
+          "/effects/watered/first": {
+            "step": 2,
+            "before": true,
+            "after": false
+          },
+          "/effects/watered/after": false,
+          "/effects/fruit/first": {
+            "step": 3,
+            "before": 3,
+            "after": 0
+          },
+          "/effects/fruit/after": 0,
+          "/effects/storage/first": {
+            "step": 4,
+            "before": 6,
+            "after": 0
+          },
+          "/effects/storage/after": 0,
+          "/effects/fees/first": {
+            "step": 5,
+            "before": 30,
+            "after": 24
+          },
+          "/effects/fees/after": 138,
+          "/effects/boxes/first": {
+            "step": 4,
+            "before": 1,
+            "after": 0
+          },
+          "/effects/boxes/after": 0,
+          "/rules/initial/supply": 3
+        },
+        "removed": []
+      },
+      {
+        "form": "update",
+        "exact": true,
+        "changes": {
+          "/changed/supply": 8,
+          "/rules/initial/supply": 8
+        },
+        "removed": []
+      }
+    ]
+  },
+  "meter": {
+    "quote": {
+      "ok": true,
+      "form": "quote",
+      "policy": "independent",
+      "reason": "cost",
+      "rounds": 3,
+      "affordable": 3,
+      "breakEven": null,
+      "depth": 1,
+      "units": {
+        "standalone": 295,
+        "setup": 163,
+        "later": 320
+      },
+      "bytes": {
+        "opening": 519,
+        "future": 470
+      },
+      "estimate": "Same question, parent and edit field. Depth is the longest earliest delay. Units are weighted compact bytes."
+    },
+    "turns": [
+      {
+        "form": "difference",
+        "exact": true,
+        "changes": null,
+        "removed": null
+      },
+      {
+        "form": "difference",
+        "exact": true,
+        "changes": null,
+        "removed": null
+      },
+      {
+        "form": "difference",
+        "exact": true,
+        "changes": null,
+        "removed": null
+      }
+    ]
+  },
+  "press": {
+    "quote": {
+      "ok": true,
+      "form": "quote",
+      "policy": "anchor",
+      "reason": "saves",
+      "rounds": 3,
+      "affordable": 3,
+      "breakEven": 2,
+      "depth": 5,
+      "units": {
+        "standalone": 1239,
+        "setup": 177,
+        "later": 711
+      },
+      "bytes": {
+        "opening": 2241,
+        "future": 1067
+      },
+      "estimate": "Same question, parent and edit field. Depth is the longest earliest delay. Units are weighted compact bytes."
+    },
+    "turns": [
+      {
+        "form": "dependencies",
+        "exact": true,
+        "changes": null,
+        "removed": null
+      },
+      {
+        "form": "update",
+        "exact": true,
+        "changes": {
+          "/changed/batch": 4,
+          "/effects/printed/first/after": 4,
+          "/effects/printed/after": 76,
+          "/effects/boxed/first/after": 2,
+          "/effects/boxed/after": 36,
+          "/effects/shipped/first/after": 2,
+          "/effects/shipped/after": 34,
+          "/effects/revenue/first/after": 14,
+          "/effects/revenue/after": 224,
+          "/effects/paperCost/first/after": 8,
+          "/effects/paperCost/after": 144,
+          "/rules/initial/batch": 4
+        },
+        "removed": []
+      },
+      {
+        "form": "update",
+        "exact": true,
+        "changes": {
+          "/changed/batch": 10,
+          "/effects/printed/first/after": 10,
+          "/effects/printed/after": 190,
+          "/effects/boxed/first/after": 5,
+          "/effects/boxed/after": 90,
+          "/effects/shipped/first/after": 5,
+          "/effects/shipped/after": 85,
+          "/effects/revenue/first/after": 35,
+          "/effects/revenue/after": 560,
+          "/effects/paperCost/first/after": 20,
+          "/effects/paperCost/after": 360,
+          "/rules/initial/batch": 10
+        },
+        "removed": []
+      }
+    ]
+  },
+  "coast": {
+    "quote": {
+      "ok": true,
+      "form": "quote",
+      "policy": "independent",
+      "reason": "cost",
+      "rounds": 3,
+      "affordable": 3,
+      "breakEven": null,
+      "depth": 0,
+      "units": {
+        "standalone": 399,
+        "setup": 161,
+        "later": 407
+      },
+      "bytes": {
+        "opening": 619,
+        "future": 584
+      },
+      "estimate": "Same question, parent and edit field. Depth is the longest earliest delay. Units are weighted compact bytes."
+    },
+    "turns": [
+      {
+        "form": "dependencies",
+        "exact": true,
+        "changes": null,
+        "removed": null
+      },
+      {
+        "form": "dependencies",
+        "exact": true,
+        "changes": null,
+        "removed": null
+      },
+      {
+        "form": "dependencies",
+        "exact": true,
+        "changes": null,
+        "removed": null
+      }
+    ]
+  },
+  "rain": {
+    "quote": {
+      "ok": true,
+      "form": "quote",
+      "policy": "independent",
+      "reason": "cost",
+      "rounds": 3,
+      "affordable": 3,
+      "breakEven": 4,
+      "depth": 0,
+      "units": {
+        "standalone": 408,
+        "setup": 161,
+        "later": 331
+      },
+      "bytes": {
+        "opening": 578,
+        "future": 458
+      },
+      "estimate": "Same question, parent and edit field. Depth is the longest earliest delay. Units are weighted compact bytes."
+    },
+    "turns": [
+      {
+        "form": "dependencies",
+        "exact": true,
+        "changes": null,
+        "removed": null
+      },
+      {
+        "form": "dependencies",
+        "exact": true,
+        "changes": null,
+        "removed": null
+      },
+      {
+        "form": "dependencies",
+        "exact": true,
+        "changes": null,
+        "removed": null
+      }
+    ]
+  }
+}

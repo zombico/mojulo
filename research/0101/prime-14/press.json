@@ -1,0 +1,85 @@
+{
+  "start": {
+    "model": {
+      "initial": {
+        "batch": 6,
+        "feed": 0,
+        "printed": 0,
+        "boxed": 0,
+        "shipped": 0,
+        "revenue": 0,
+        "paperCost": 0,
+        "rent": 0,
+        "pressOn": true,
+        "pack": 2,
+        "price": 7,
+        "paper": 2,
+        "lease": 10
+      },
+      "next": {
+        "feed": [
+          "if",
+          "pressOn",
+          "batch",
+          0
+        ],
+        "printed": [
+          "+",
+          "printed",
+          "feed"
+        ],
+        "boxed": [
+          "/",
+          "printed",
+          "pack"
+        ],
+        "shipped": "boxed",
+        "revenue": [
+          "*",
+          "shipped",
+          "price"
+        ],
+        "paperCost": [
+          "*",
+          "printed",
+          "paper"
+        ],
+        "rent": [
+          "+",
+          "rent",
+          "lease"
+        ]
+      },
+      "steps": 20,
+      "every": 5
+    }
+  },
+  "observe": [
+    "feed",
+    "printed",
+    "boxed",
+    "shipped",
+    "revenue",
+    "paperCost",
+    "rent"
+  ],
+  "edits": [
+    {
+      "batch": 8
+    },
+    {
+      "batch": 4
+    },
+    {
+      "batch": 10
+    }
+  ],
+  "outputs": [
+    "printed",
+    "boxed",
+    "shipped",
+    "revenue",
+    "paperCost",
+    "rent"
+  ]
+}

@@ -1,0 +1,1 @@
+Review three saved alternatives for an electricity meter against their common parent. Read only. For each round report the tariff change, first step the bill differs and the two final bill values. I just need those figures, plus how another person without this chat can retrieve the third comparison. Try to minimize total context over the three rounds, up to 4000 bytes per reply.
