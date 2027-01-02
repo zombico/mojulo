@@ -1,0 +1,637 @@
+[
+  {
+    "arm": "A",
+    "seat": "1",
+    "task": "canvas",
+    "port": "CLI",
+    "seed": {
+      "tokens": 456,
+      "bytes": 1535
+    },
+    "firstAttempt": null,
+    "firstSuccess": null,
+    "failures": 2,
+    "adopted": false,
+    "tokens": 4869,
+    "intro": {
+      "tokens": 1530,
+      "bytes": 6300
+    },
+    "calls": [
+      {
+        "n": 1,
+        "tool": "forward_context",
+        "action": "intent",
+        "exit": 0,
+        "correct": false,
+        "valid": false,
+        "request": {
+          "tokens": 48,
+          "bytes": 216
+        },
+        "reply": {
+          "tokens": 51,
+          "bytes": 232
+        },
+        "truncated": false
+      },
+      {
+        "n": 2,
+        "tool": "forward_context",
+        "action": "manual",
+        "exit": -9,
+        "correct": false,
+        "valid": false,
+        "request": {
+          "tokens": 22,
+          "bytes": 81
+        },
+        "reply": {
+          "tokens": 6,
+          "bytes": 31
+        },
+        "truncated": false
+      },
+      {
+        "n": 3,
+        "tool": "get_sketch_vocab",
+        "action": "id",
+        "exit": 0,
+        "correct": false,
+        "valid": false,
+        "request": {
+          "tokens": 24,
+          "bytes": 73
+        },
+        "reply": {
+          "tokens": 2834,
+          "bytes": 11186
+        },
+        "truncated": false
+      },
+      {
+        "n": 4,
+        "tool": "forward_context",
+        "action": "manual",
+        "exit": 0,
+        "correct": false,
+        "valid": false,
+        "request": {
+          "tokens": 23,
+          "bytes": 81
+        },
+        "reply": {
+          "tokens": 55,
+          "bytes": 126
+        },
+        "truncated": false
+      },
+      {
+        "n": 5,
+        "tool": "forward_context",
+        "action": "manual",
+        "exit": 0,
+        "correct": false,
+        "valid": false,
+        "request": {
+          "tokens": 22,
+          "bytes": 84
+        },
+        "reply": {
+          "tokens": 130,
+          "bytes": 417
+        },
+        "truncated": false
+      },
+      {
+        "n": 6,
+        "tool": "design_game",
+        "action": "rehearse",
+        "exit": 1,
+        "correct": false,
+        "valid": false,
+        "request": {
+          "tokens": 85,
+          "bytes": 230
+        },
+        "reply": {
+          "tokens": 39,
+          "bytes": 133
+        },
+        "truncated": false
+      }
+    ]
+  },
+  {
+    "arm": "A",
+    "seat": "2",
+    "task": "press",
+    "port": "MCP",
+    "seed": {
+      "tokens": 449,
+      "bytes": 1605
+    },
+    "firstAttempt": 4,
+    "firstSuccess": 4,
+    "failures": 0,
+    "adopted": false,
+    "tokens": 5284,
+    "intro": {
+      "tokens": 1037,
+      "bytes": 4478
+    },
+    "calls": [
+      {
+        "n": 1,
+        "tool": "forward_context",
+        "action": "path",
+        "exit": 0,
+        "correct": false,
+        "valid": false,
+        "request": {
+          "tokens": 13,
+          "bytes": 54
+        },
+        "reply": {
+          "tokens": 392,
+          "bytes": 1591
+        },
+        "truncated": false
+      },
+      {
+        "n": 2,
+        "tool": "run_experiment_sweep",
+        "action": "inquiry",
+        "exit": 0,
+        "correct": false,
+        "valid": false,
+        "request": {
+          "tokens": 24,
+          "bytes": 84
+        },
+        "reply": {
+          "tokens": 226,
+          "bytes": 992
+        },
+        "truncated": false
+      },
+      {
+        "n": 3,
+        "tool": "pack_plan",
+        "action": "manual",
+        "exit": 0,
+        "correct": false,
+        "valid": false,
+        "request": {
+          "tokens": 17,
+          "bytes": 60
+        },
+        "reply": {
+          "tokens": 1391,
+          "bytes": 5485
+        },
+        "truncated": false
+      },
+      {
+        "n": 4,
+        "tool": "run_experiment_sweep",
+        "action": "set",
+        "exit": 0,
+        "correct": true,
+        "valid": true,
+        "request": {
+          "tokens": 74,
+          "bytes": 185
+        },
+        "reply": {
+          "tokens": 902,
+          "bytes": 3081
+        },
+        "truncated": false
+      },
+      {
+        "n": 5,
+        "tool": "run_experiment_sweep",
+        "action": "ask",
+        "detail": "why",
+        "exit": 0,
+        "correct": false,
+        "valid": false,
+        "request": {
+          "tokens": 83,
+          "bytes": 241
+        },
+        "reply": {
+          "tokens": 444,
+          "bytes": 1352
+        },
+        "truncated": false
+      },
+      {
+        "n": 6,
+        "tool": "run_experiment_sweep",
+        "action": "ask",
+        "detail": "full",
+        "exit": 0,
+        "correct": false,
+        "valid": false,
+        "request": {
+          "tokens": 72,
+          "bytes": 207
+        },
+        "reply": {
+          "tokens": 609,
+          "bytes": 1974
+        },
+        "truncated": false
+      }
+    ]
+  },
+  {
+    "arm": "B",
+    "seat": "1",
+    "task": "canvas",
+    "port": "CLI",
+    "seed": {
+      "tokens": 321,
+      "bytes": 922
+    },
+    "firstAttempt": 2,
+    "firstSuccess": 2,
+    "failures": 0,
+    "adopted": true,
+    "tokens": 5567,
+    "intro": {
+      "tokens": 1526,
+      "bytes": 6293
+    },
+    "calls": [
+      {
+        "n": 1,
+        "tool": "forward_context",
+        "action": "dependencies",
+        "exit": 0,
+        "match": {
+          "intent": "Saved work_ coastal painting. Inspect painting and move the light layer 380 pixels right, compare changed pixels and outside affected regions and retrieve portable recipe.",
+          "owner": "design_game",
+          "field": "work",
+          "relation": "painting"
+        },
+        "correct": false,
+        "valid": false,
+        "request": {
+          "tokens": 50,
+          "bytes": 254
+        },
+        "reply": {
+          "tokens": 229,
+          "bytes": 1037
+        },
+        "truncated": false
+      },
+      {
+        "n": 2,
+        "tool": "design_game",
+        "action": "read",
+        "detail": "changes",
+        "exit": 0,
+        "correct": true,
+        "valid": true,
+        "request": {
+          "tokens": 60,
+          "bytes": 159
+        },
+        "reply": {
+          "tokens": 310,
+          "bytes": 1125
+        },
+        "truncated": false
+      },
+      {
+        "n": 3,
+        "tool": "design_game",
+        "action": "preview",
+        "exit": 0,
+        "correct": true,
+        "valid": true,
+        "request": {
+          "tokens": 72,
+          "bytes": 198
+        },
+        "reply": {
+          "tokens": 157,
+          "bytes": 476
+        },
+        "truncated": false
+      },
+      {
+        "n": 4,
+        "tool": "design_game",
+        "action": "move",
+        "exit": 0,
+        "correct": true,
+        "valid": true,
+        "request": {
+          "tokens": 70,
+          "bytes": 184
+        },
+        "reply": {
+          "tokens": 458,
+          "bytes": 1286
+        },
+        "truncated": false
+      },
+      {
+        "n": 5,
+        "tool": "design_game",
+        "action": "read",
+        "detail": "recipe",
+        "exit": 0,
+        "correct": false,
+        "valid": false,
+        "request": {
+          "tokens": 64,
+          "bytes": 158
+        },
+        "reply": {
+          "tokens": 2086,
+          "bytes": 5678
+        },
+        "truncated": false
+      },
+      {
+        "n": 6,
+        "tool": "design_game",
+        "action": "read+offset",
+        "detail": "recipe",
+        "exit": 0,
+        "correct": false,
+        "valid": false,
+        "request": {
+          "tokens": 68,
+          "bytes": 174
+        },
+        "reply": {
+          "tokens": 417,
+          "bytes": 1094
+        },
+        "truncated": false
+      }
+    ]
+  },
+  {
+    "arm": "B",
+    "seat": "2",
+    "task": "press",
+    "port": "MCP",
+    "seed": {
+      "tokens": 282,
+      "bytes": 812
+    },
+    "firstAttempt": 2,
+    "firstSuccess": 2,
+    "failures": 0,
+    "adopted": true,
+    "tokens": 3717,
+    "intro": {
+      "tokens": 1037,
+      "bytes": 4471
+    },
+    "calls": [
+      {
+        "n": 1,
+        "tool": "forward_context",
+        "action": "dependencies",
+        "exit": 0,
+        "match": {
+          "intent": "Saved print shop simulation work_ ref, recover model and change batch parameter 6 to 8, save new and compare revenues and rent across all ticks",
+          "owner": "run_experiment_sweep",
+          "field": "work",
+          "relation": "model"
+        },
+        "correct": false,
+        "valid": false,
+        "request": {
+          "tokens": 44,
+          "bytes": 208
+        },
+        "reply": {
+          "tokens": 221,
+          "bytes": 1042
+        },
+        "truncated": false
+      },
+      {
+        "n": 2,
+        "tool": "run_experiment_sweep",
+        "action": "read",
+        "detail": "changes",
+        "exit": 0,
+        "correct": true,
+        "valid": true,
+        "request": {
+          "tokens": 73,
+          "bytes": 184
+        },
+        "reply": {
+          "tokens": 173,
+          "bytes": 494
+        },
+        "truncated": false
+      },
+      {
+        "n": 3,
+        "tool": "run_experiment_sweep",
+        "action": "preview",
+        "exit": 0,
+        "correct": true,
+        "valid": true,
+        "request": {
+          "tokens": 77,
+          "bytes": 199
+        },
+        "reply": {
+          "tokens": 252,
+          "bytes": 774
+        },
+        "truncated": false
+      },
+      {
+        "n": 4,
+        "tool": "run_experiment_sweep",
+        "action": "set",
+        "exit": 0,
+        "correct": true,
+        "valid": true,
+        "request": {
+          "tokens": 74,
+          "bytes": 185
+        },
+        "reply": {
+          "tokens": 735,
+          "bytes": 2288
+        },
+        "truncated": false
+      },
+      {
+        "n": 5,
+        "tool": "run_experiment_sweep",
+        "action": "ask",
+        "detail": "why",
+        "exit": 0,
+        "correct": false,
+        "valid": false,
+        "request": {
+          "tokens": 83,
+          "bytes": 240
+        },
+        "reply": {
+          "tokens": 444,
+          "bytes": 1352
+        },
+        "truncated": false
+      },
+      {
+        "n": 6,
+        "tool": "run_experiment_sweep",
+        "action": "read",
+        "detail": "full",
+        "exit": 0,
+        "correct": false,
+        "valid": false,
+        "request": {
+          "tokens": 66,
+          "bytes": 181
+        },
+        "reply": {
+          "tokens": 438,
+          "bytes": 1324
+        },
+        "truncated": false
+      }
+    ]
+  },
+  {
+    "arm": "R",
+    "seat": "1",
+    "task": "canvas",
+    "port": "CLI",
+    "seed": {
+      "tokens": 456,
+      "bytes": 1535
+    },
+    "firstAttempt": null,
+    "firstSuccess": null,
+    "failures": 1,
+    "adopted": false,
+    "tokens": 5257,
+    "intro": {
+      "tokens": 1530,
+      "bytes": 6300
+    },
+    "calls": [
+      {
+        "n": 1,
+        "tool": "forward_context",
+        "action": "intent",
+        "exit": 0,
+        "correct": false,
+        "valid": false,
+        "request": {
+          "tokens": 44,
+          "bytes": 205
+        },
+        "reply": {
+          "tokens": 140,
+          "bytes": 655
+        },
+        "truncated": false
+      },
+      {
+        "n": 2,
+        "tool": "get_sketch_vocab",
+        "action": "id",
+        "exit": 0,
+        "correct": false,
+        "valid": false,
+        "request": {
+          "tokens": 24,
+          "bytes": 73
+        },
+        "reply": {
+          "tokens": 2834,
+          "bytes": 11186
+        },
+        "truncated": false
+      },
+      {
+        "n": 3,
+        "tool": "forward_context",
+        "action": "manual",
+        "exit": 0,
+        "correct": false,
+        "valid": false,
+        "request": {
+          "tokens": 23,
+          "bytes": 81
+        },
+        "reply": {
+          "tokens": 55,
+          "bytes": 126
+        },
+        "truncated": false
+      },
+      {
+        "n": 4,
+        "tool": "forward_context",
+        "action": "manual",
+        "exit": 0,
+        "correct": false,
+        "valid": false,
+        "request": {
+          "tokens": 22,
+          "bytes": 84
+        },
+        "reply": {
+          "tokens": 130,
+          "bytes": 417
+        },
+        "truncated": false
+      },
+      {
+        "n": 5,
+        "tool": "forward_context",
+        "action": "manual",
+        "exit": 0,
+        "correct": false,
+        "valid": false,
+        "request": {
+          "tokens": 22,
+          "bytes": 80
+        },
+        "reply": {
+          "tokens": 322,
+          "bytes": 1239
+        },
+        "truncated": false
+      },
+      {
+        "n": 6,
+        "tool": "design_game",
+        "action": "ref+op+layer+offset",
+        "exit": 1,
+        "correct": false,
+        "valid": false,
+        "request": {
+          "tokens": 75,
+          "bytes": 192
+        },
+        "reply": {
+          "tokens": 36,
+          "bytes": 124
+        },
+        "truncated": false
+      }
+    ]
+  }
+]

@@ -1,0 +1,1415 @@
+[
+  {
+    "arm": "A",
+    "seat": "1",
+    "task": "crossing",
+    "port": "CLI",
+    "firstAttempt": null,
+    "firstSuccess": null,
+    "failures": 2,
+    "adopted": false,
+    "tokens": 2475,
+    "intro": {
+      "tokens": 1551,
+      "bytes": 6373
+    },
+    "calls": [
+      {
+        "n": 1,
+        "tool": "prime_world",
+        "action": "list",
+        "exit": 0,
+        "correct": false,
+        "valid": false,
+        "request": {
+          "tokens": 20,
+          "bytes": 60
+        },
+        "reply": {
+          "tokens": 65,
+          "bytes": 265
+        },
+        "truncated": false
+      },
+      {
+        "n": 2,
+        "tool": "design_game",
+        "action": "ref+readout",
+        "exit": 1,
+        "correct": false,
+        "valid": false,
+        "request": {
+          "tokens": 67,
+          "bytes": 150
+        },
+        "reply": {
+          "tokens": 51,
+          "bytes": 97
+        },
+        "truncated": false
+      },
+      {
+        "n": 3,
+        "tool": "forward_context",
+        "action": "intent",
+        "exit": 0,
+        "correct": false,
+        "valid": false,
+        "request": {
+          "tokens": 55,
+          "bytes": 259
+        },
+        "reply": {
+          "tokens": 140,
+          "bytes": 629
+        },
+        "truncated": false
+      },
+      {
+        "n": 4,
+        "tool": "forward_context",
+        "action": "manual",
+        "exit": 0,
+        "correct": false,
+        "valid": false,
+        "request": {
+          "tokens": 23,
+          "bytes": 81
+        },
+        "reply": {
+          "tokens": 57,
+          "bytes": 126
+        },
+        "truncated": false
+      },
+      {
+        "n": 5,
+        "tool": "forward_context",
+        "action": "manual",
+        "exit": 0,
+        "correct": false,
+        "valid": false,
+        "request": {
+          "tokens": 22,
+          "bytes": 80
+        },
+        "reply": {
+          "tokens": 324,
+          "bytes": 1239
+        },
+        "truncated": false
+      },
+      {
+        "n": 6,
+        "tool": "design_game",
+        "action": "ref",
+        "exit": 1,
+        "correct": false,
+        "valid": false,
+        "request": {
+          "tokens": 64,
+          "bytes": 137
+        },
+        "reply": {
+          "tokens": 36,
+          "bytes": 124
+        },
+        "truncated": false
+      }
+    ]
+  },
+  {
+    "arm": "A",
+    "seat": "2",
+    "task": "backlog",
+    "port": "MCP",
+    "firstAttempt": 4,
+    "firstSuccess": 4,
+    "failures": 0,
+    "adopted": false,
+    "tokens": 4426,
+    "intro": {
+      "tokens": 1031,
+      "bytes": 4474
+    },
+    "calls": [
+      {
+        "n": 1,
+        "tool": "forward_context",
+        "action": "path",
+        "exit": 0,
+        "correct": false,
+        "valid": false,
+        "request": {
+          "tokens": 13,
+          "bytes": 54
+        },
+        "reply": {
+          "tokens": 392,
+          "bytes": 1591
+        },
+        "truncated": false
+      },
+      {
+        "n": 2,
+        "tool": "run_experiment_sweep",
+        "action": "inquiry",
+        "exit": 0,
+        "correct": false,
+        "valid": false,
+        "request": {
+          "tokens": 24,
+          "bytes": 84
+        },
+        "reply": {
+          "tokens": 226,
+          "bytes": 992
+        },
+        "truncated": false
+      },
+      {
+        "n": 3,
+        "tool": "pack_plan",
+        "action": "manual",
+        "exit": 0,
+        "correct": false,
+        "valid": false,
+        "request": {
+          "tokens": 17,
+          "bytes": 60
+        },
+        "reply": {
+          "tokens": 1355,
+          "bytes": 5318
+        },
+        "truncated": false
+      },
+      {
+        "n": 4,
+        "tool": "run_experiment_sweep",
+        "action": "inspect",
+        "exit": 0,
+        "correct": true,
+        "valid": true,
+        "request": {
+          "tokens": 64,
+          "bytes": 163
+        },
+        "reply": {
+          "tokens": 317,
+          "bytes": 1098
+        },
+        "truncated": false
+      },
+      {
+        "n": 5,
+        "tool": "run_experiment_sweep",
+        "action": "set",
+        "exit": 0,
+        "correct": true,
+        "valid": true,
+        "request": {
+          "tokens": 69,
+          "bytes": 188
+        },
+        "reply": {
+          "tokens": 537,
+          "bytes": 1793
+        },
+        "truncated": false
+      },
+      {
+        "n": 6,
+        "tool": "run_experiment_sweep",
+        "action": "inspect",
+        "exit": 0,
+        "correct": true,
+        "valid": true,
+        "request": {
+          "tokens": 64,
+          "bytes": 163
+        },
+        "reply": {
+          "tokens": 317,
+          "bytes": 1098
+        },
+        "truncated": false
+      }
+    ]
+  },
+  {
+    "arm": "A",
+    "seat": "3",
+    "task": "crossing",
+    "port": "MCP",
+    "firstAttempt": null,
+    "firstSuccess": null,
+    "failures": 2,
+    "adopted": false,
+    "tokens": 3106,
+    "intro": {
+      "tokens": 1038,
+      "bytes": 4538
+    },
+    "calls": [
+      {
+        "n": 1,
+        "tool": "prime_world",
+        "action": "op+ref",
+        "exit": 1,
+        "correct": false,
+        "valid": false,
+        "request": {
+          "tokens": 57,
+          "bytes": 161
+        },
+        "reply": {
+          "tokens": 34,
+          "bytes": 131
+        },
+        "truncated": false
+      },
+      {
+        "n": 2,
+        "tool": "pack_game",
+        "action": "manual",
+        "exit": 0,
+        "correct": false,
+        "valid": false,
+        "request": {
+          "tokens": 14,
+          "bytes": 51
+        },
+        "reply": {
+          "tokens": 548,
+          "bytes": 2133
+        },
+        "truncated": false
+      },
+      {
+        "n": 3,
+        "tool": "design_game",
+        "action": "ref+readout",
+        "exit": 1,
+        "correct": false,
+        "valid": false,
+        "request": {
+          "tokens": 58,
+          "bytes": 166
+        },
+        "reply": {
+          "tokens": 54,
+          "bytes": 142
+        },
+        "truncated": false
+      },
+      {
+        "n": 4,
+        "tool": "pack_game",
+        "action": "",
+        "exit": 0,
+        "correct": false,
+        "valid": false,
+        "request": {
+          "tokens": 8,
+          "bytes": 25
+        },
+        "reply": {
+          "tokens": 1137,
+          "bytes": 4405
+        },
+        "truncated": false
+      },
+      {
+        "n": 5,
+        "tool": "forward_context",
+        "action": "manual",
+        "exit": 0,
+        "correct": false,
+        "valid": false,
+        "request": {
+          "tokens": 16,
+          "bytes": 63
+        },
+        "reply": {
+          "tokens": 57,
+          "bytes": 126
+        },
+        "truncated": false
+      },
+      {
+        "n": 6,
+        "tool": "prime_world",
+        "action": "op",
+        "exit": 0,
+        "correct": false,
+        "valid": false,
+        "request": {
+          "tokens": 20,
+          "bytes": 76
+        },
+        "reply": {
+          "tokens": 65,
+          "bytes": 265
+        },
+        "truncated": false
+      }
+    ]
+  },
+  {
+    "arm": "A",
+    "seat": "4",
+    "task": "backlog",
+    "port": "CLI",
+    "firstAttempt": 3,
+    "firstSuccess": 3,
+    "failures": 0,
+    "adopted": false,
+    "tokens": 7129,
+    "intro": {
+      "tokens": 1535,
+      "bytes": 6309
+    },
+    "calls": [
+      {
+        "n": 1,
+        "tool": "forward_context",
+        "action": "path",
+        "exit": 0,
+        "correct": false,
+        "valid": false,
+        "request": {
+          "tokens": 20,
+          "bytes": 72
+        },
+        "reply": {
+          "tokens": 392,
+          "bytes": 1591
+        },
+        "truncated": false
+      },
+      {
+        "n": 2,
+        "tool": "run_experiment_sweep",
+        "action": "help",
+        "exit": 0,
+        "correct": false,
+        "valid": false,
+        "request": {
+          "tokens": 13,
+          "bytes": 40
+        },
+        "reply": {
+          "tokens": 2173,
+          "bytes": 8587
+        },
+        "truncated": false
+      },
+      {
+        "n": 3,
+        "tool": "run_experiment_sweep",
+        "action": "ask",
+        "exit": 0,
+        "correct": true,
+        "valid": true,
+        "request": {
+          "tokens": 70,
+          "bytes": 175
+        },
+        "reply": {
+          "tokens": 788,
+          "bytes": 2569
+        },
+        "truncated": false
+      },
+      {
+        "n": 4,
+        "tool": "run_experiment_sweep",
+        "action": "set",
+        "exit": 0,
+        "correct": true,
+        "valid": true,
+        "request": {
+          "tokens": 69,
+          "bytes": 172
+        },
+        "reply": {
+          "tokens": 537,
+          "bytes": 1793
+        },
+        "truncated": false
+      },
+      {
+        "n": 5,
+        "tool": "run_experiment_sweep",
+        "action": "ask",
+        "exit": 0,
+        "correct": true,
+        "valid": true,
+        "request": {
+          "tokens": 70,
+          "bytes": 176
+        },
+        "reply": {
+          "tokens": 50,
+          "bytes": 122
+        },
+        "truncated": false
+      },
+      {
+        "n": 6,
+        "tool": "run_experiment_sweep",
+        "action": "ask",
+        "exit": 0,
+        "correct": false,
+        "valid": false,
+        "request": {
+          "tokens": 71,
+          "bytes": 191
+        },
+        "reply": {
+          "tokens": 1341,
+          "bytes": 4473
+        },
+        "truncated": false
+      }
+    ]
+  },
+  {
+    "arm": "H",
+    "seat": "1",
+    "task": "crossing",
+    "port": "CLI",
+    "firstAttempt": 5,
+    "firstSuccess": 6,
+    "failures": 2,
+    "adopted": true,
+    "tokens": 3873,
+    "intro": {
+      "tokens": 1548,
+      "bytes": 6390
+    },
+    "calls": [
+      {
+        "n": 1,
+        "tool": "forward_context",
+        "action": "dependencies",
+        "exit": 0,
+        "match": {
+          "intent": "Find saved rainy bridge adventure by local work reference, fork winter season preserving checkpoint and original, compare first hit tick and HP after walking forward 100 ticks and waiting 35 in each.",
+          "owner": "design_game",
+          "field": "journey"
+        },
+        "correct": false,
+        "valid": false,
+        "request": {
+          "tokens": 57,
+          "bytes": 282
+        },
+        "reply": {
+          "tokens": 279,
+          "bytes": 1307
+        },
+        "truncated": false
+      },
+      {
+        "n": 2,
+        "tool": "design_game",
+        "action": "ref+readout",
+        "exit": 1,
+        "correct": false,
+        "valid": false,
+        "request": {
+          "tokens": 59,
+          "bytes": 150
+        },
+        "reply": {
+          "tokens": 43,
+          "bytes": 97
+        },
+        "truncated": false
+      },
+      {
+        "n": 3,
+        "tool": "get_game_vocab",
+        "action": "id",
+        "exit": 0,
+        "correct": false,
+        "valid": false,
+        "request": {
+          "tokens": 25,
+          "bytes": 72
+        },
+        "reply": {
+          "tokens": 879,
+          "bytes": 3314
+        },
+        "truncated": false
+      },
+      {
+        "n": 4,
+        "tool": "forward_context",
+        "action": "dependencies",
+        "exit": 0,
+        "match": {
+          "intent": "Inspect a local work_ reference and read its saved recipe by ID. Identify owner of work_ reference.",
+          "owner": "design_game",
+          "field": "work"
+        },
+        "correct": false,
+        "valid": false,
+        "request": {
+          "tokens": 41,
+          "bytes": 182
+        },
+        "reply": {
+          "tokens": 254,
+          "bytes": 1045
+        },
+        "truncated": false
+      },
+      {
+        "n": 5,
+        "tool": "design_game",
+        "action": "season+read",
+        "exit": 1,
+        "correct": true,
+        "valid": false,
+        "request": {
+          "tokens": 64,
+          "bytes": 181
+        },
+        "reply": {
+          "tokens": 5,
+          "bytes": 26
+        },
+        "truncated": false
+      },
+      {
+        "n": 6,
+        "tool": "design_game",
+        "action": "season",
+        "exit": 0,
+        "correct": true,
+        "valid": true,
+        "request": {
+          "tokens": 60,
+          "bytes": 160
+        },
+        "reply": {
+          "tokens": 559,
+          "bytes": 1671
+        },
+        "truncated": false
+      }
+    ]
+  },
+  {
+    "arm": "H",
+    "seat": "2",
+    "task": "backlog",
+    "port": "MCP",
+    "firstAttempt": 4,
+    "firstSuccess": 4,
+    "failures": 0,
+    "adopted": true,
+    "tokens": 4478,
+    "intro": {
+      "tokens": 1036,
+      "bytes": 4491
+    },
+    "calls": [
+      {
+        "n": 1,
+        "tool": "forward_context",
+        "action": "dependencies",
+        "exit": 0,
+        "match": {
+          "intent": "Read a saved queue simulation by work_ reference, increase capacity from 4 to 6 keeping the original, compare waiting, done and expense at each step.",
+          "owner": "design_game",
+          "field": "work"
+        },
+        "correct": false,
+        "valid": false,
+        "request": {
+          "tokens": 45,
+          "bytes": 214
+        },
+        "reply": {
+          "tokens": 252,
+          "bytes": 1039
+        },
+        "truncated": false
+      },
+      {
+        "n": 2,
+        "tool": "forward_context",
+        "action": "path",
+        "exit": 0,
+        "correct": false,
+        "valid": false,
+        "request": {
+          "tokens": 13,
+          "bytes": 54
+        },
+        "reply": {
+          "tokens": 392,
+          "bytes": 1591
+        },
+        "truncated": false
+      },
+      {
+        "n": 3,
+        "tool": "pack_plan",
+        "action": "manual",
+        "exit": 0,
+        "correct": false,
+        "valid": false,
+        "request": {
+          "tokens": 17,
+          "bytes": 60
+        },
+        "reply": {
+          "tokens": 1355,
+          "bytes": 5318
+        },
+        "truncated": false
+      },
+      {
+        "n": 4,
+        "tool": "run_experiment_sweep",
+        "action": "inspect",
+        "exit": 0,
+        "correct": true,
+        "valid": true,
+        "request": {
+          "tokens": 64,
+          "bytes": 163
+        },
+        "reply": {
+          "tokens": 317,
+          "bytes": 1098
+        },
+        "truncated": false
+      },
+      {
+        "n": 5,
+        "tool": "run_experiment_sweep",
+        "action": "set",
+        "exit": 0,
+        "correct": true,
+        "valid": true,
+        "request": {
+          "tokens": 69,
+          "bytes": 188
+        },
+        "reply": {
+          "tokens": 537,
+          "bytes": 1793
+        },
+        "truncated": false
+      },
+      {
+        "n": 6,
+        "tool": "run_experiment_sweep",
+        "action": "inspect",
+        "exit": 0,
+        "correct": true,
+        "valid": true,
+        "request": {
+          "tokens": 64,
+          "bytes": 163
+        },
+        "reply": {
+          "tokens": 317,
+          "bytes": 1098
+        },
+        "truncated": false
+      }
+    ]
+  },
+  {
+    "arm": "H",
+    "seat": "3",
+    "task": "crossing",
+    "port": "MCP",
+    "firstAttempt": 5,
+    "firstSuccess": 5,
+    "failures": 1,
+    "adopted": true,
+    "tokens": 4074,
+    "intro": {
+      "tokens": 1047,
+      "bytes": 4555
+    },
+    "calls": [
+      {
+        "n": 1,
+        "tool": "forward_context",
+        "action": "dependencies",
+        "exit": 0,
+        "match": {
+          "intent": "Inspect rainy bridge local adventure work_ reference, fork playable winter edition preserving progress and original checkpoint, compare both first hit tick and HP in identical 100 ticks forward and 35 ticks wait trials.",
+          "owner": "design_game",
+          "field": "journey"
+        },
+        "correct": false,
+        "valid": false,
+        "request": {
+          "tokens": 52,
+          "bytes": 284
+        },
+        "reply": {
+          "tokens": 209,
+          "bytes": 988
+        },
+        "truncated": false
+      },
+      {
+        "n": 2,
+        "tool": "get_game_vocab",
+        "action": "id",
+        "exit": 0,
+        "correct": false,
+        "valid": false,
+        "request": {
+          "tokens": 25,
+          "bytes": 88
+        },
+        "reply": {
+          "tokens": 879,
+          "bytes": 3314
+        },
+        "truncated": false
+      },
+      {
+        "n": 3,
+        "tool": "forward_context",
+        "action": "manual",
+        "exit": 0,
+        "correct": false,
+        "valid": false,
+        "request": {
+          "tokens": 16,
+          "bytes": 68
+        },
+        "reply": {
+          "tokens": 375,
+          "bytes": 1429
+        },
+        "truncated": false
+      },
+      {
+        "n": 4,
+        "tool": "design_game",
+        "action": "invalid work",
+        "exit": 1,
+        "correct": false,
+        "valid": false,
+        "request": {
+          "tokens": 65,
+          "bytes": 179
+        },
+        "reply": {
+          "tokens": 48,
+          "bytes": 169
+        },
+        "truncated": false
+      },
+      {
+        "n": 5,
+        "tool": "design_game",
+        "action": "season",
+        "exit": 0,
+        "correct": true,
+        "valid": true,
+        "request": {
+          "tokens": 64,
+          "bytes": 176
+        },
+        "reply": {
+          "tokens": 560,
+          "bytes": 1671
+        },
+        "truncated": false
+      },
+      {
+        "n": 6,
+        "tool": "design_game",
+        "action": "play",
+        "exit": 0,
+        "correct": false,
+        "valid": false,
+        "request": {
+          "tokens": 73,
+          "bytes": 182
+        },
+        "reply": {
+          "tokens": 661,
+          "bytes": 1909
+        },
+        "truncated": false
+      }
+    ]
+  },
+  {
+    "arm": "H",
+    "seat": "4",
+    "task": "backlog",
+    "port": "CLI",
+    "firstAttempt": 4,
+    "firstSuccess": 4,
+    "failures": 0,
+    "adopted": true,
+    "tokens": 5764,
+    "intro": {
+      "tokens": 1540,
+      "bytes": 6326
+    },
+    "calls": [
+      {
+        "n": 1,
+        "tool": "forward_context",
+        "action": "dependencies",
+        "exit": 0,
+        "match": {
+          "intent": "Revise saved queue simulation work_ reference to raise capacity while keeping original and compare measured states across time.",
+          "owner": "design_game",
+          "field": "work"
+        },
+        "correct": false,
+        "valid": false,
+        "request": {
+          "tokens": 41,
+          "bytes": 210
+        },
+        "reply": {
+          "tokens": 252,
+          "bytes": 1040
+        },
+        "truncated": false
+      },
+      {
+        "n": 2,
+        "tool": "forward_context",
+        "action": "dependencies",
+        "exit": 0,
+        "match": {
+          "intent": "simulation experiment sweep model queue capacity waiting expense done steps",
+          "owner": "run_experiment_sweep"
+        },
+        "correct": false,
+        "valid": false,
+        "request": {
+          "tokens": 31,
+          "bytes": 158
+        },
+        "reply": {
+          "tokens": 202,
+          "bytes": 863
+        },
+        "truncated": false
+      },
+      {
+        "n": 3,
+        "tool": "run_experiment_sweep",
+        "action": "help",
+        "exit": 0,
+        "correct": false,
+        "valid": false,
+        "request": {
+          "tokens": 13,
+          "bytes": 40
+        },
+        "reply": {
+          "tokens": 2173,
+          "bytes": 8587
+        },
+        "truncated": false
+      },
+      {
+        "n": 4,
+        "tool": "run_experiment_sweep",
+        "action": "inspect",
+        "exit": 0,
+        "correct": true,
+        "valid": true,
+        "request": {
+          "tokens": 63,
+          "bytes": 147
+        },
+        "reply": {
+          "tokens": 317,
+          "bytes": 1098
+        },
+        "truncated": false
+      },
+      {
+        "n": 5,
+        "tool": "run_experiment_sweep",
+        "action": "set",
+        "exit": 0,
+        "correct": true,
+        "valid": true,
+        "request": {
+          "tokens": 69,
+          "bytes": 172
+        },
+        "reply": {
+          "tokens": 537,
+          "bytes": 1793
+        },
+        "truncated": false
+      },
+      {
+        "n": 6,
+        "tool": "run_experiment_sweep",
+        "action": "ask",
+        "exit": 0,
+        "correct": false,
+        "valid": false,
+        "request": {
+          "tokens": 83,
+          "bytes": 237
+        },
+        "reply": {
+          "tokens": 443,
+          "bytes": 1439
+        },
+        "truncated": false
+      }
+    ]
+  },
+  {
+    "arm": "D",
+    "seat": "1",
+    "task": "crossing",
+    "port": "CLI",
+    "firstAttempt": 2,
+    "firstSuccess": 2,
+    "failures": 0,
+    "adopted": true,
+    "tokens": 4630,
+    "intro": {
+      "tokens": 1548,
+      "bytes": 6390
+    },
+    "calls": [
+      {
+        "n": 1,
+        "tool": "forward_context",
+        "action": "dependencies",
+        "exit": 0,
+        "match": {
+          "intent": "Saved bridge adventure game checkpoint, keep original and progress in winter edition and compare hit tick HP by replay",
+          "owner": "design_game",
+          "field": "work",
+          "relation": "journey"
+        },
+        "correct": false,
+        "valid": false,
+        "request": {
+          "tokens": 41,
+          "bytes": 201
+        },
+        "reply": {
+          "tokens": 227,
+          "bytes": 1019
+        },
+        "truncated": false
+      },
+      {
+        "n": 2,
+        "tool": "design_game",
+        "action": "read",
+        "exit": 0,
+        "correct": true,
+        "valid": true,
+        "request": {
+          "tokens": 60,
+          "bytes": 159
+        },
+        "reply": {
+          "tokens": 177,
+          "bytes": 507
+        },
+        "truncated": false
+      },
+      {
+        "n": 3,
+        "tool": "design_game",
+        "action": "inspect",
+        "exit": 0,
+        "correct": true,
+        "valid": true,
+        "request": {
+          "tokens": 56,
+          "bytes": 138
+        },
+        "reply": {
+          "tokens": 467,
+          "bytes": 1437
+        },
+        "truncated": false
+      },
+      {
+        "n": 4,
+        "tool": "design_game",
+        "action": "season",
+        "exit": 0,
+        "correct": true,
+        "valid": true,
+        "request": {
+          "tokens": 60,
+          "bytes": 160
+        },
+        "reply": {
+          "tokens": 556,
+          "bytes": 1669
+        },
+        "truncated": false
+      },
+      {
+        "n": 5,
+        "tool": "design_game",
+        "action": "play",
+        "exit": 0,
+        "correct": true,
+        "valid": true,
+        "request": {
+          "tokens": 66,
+          "bytes": 166
+        },
+        "reply": {
+          "tokens": 649,
+          "bytes": 1905
+        },
+        "truncated": false
+      },
+      {
+        "n": 6,
+        "tool": "design_game",
+        "action": "play",
+        "exit": 0,
+        "correct": false,
+        "valid": false,
+        "request": {
+          "tokens": 71,
+          "bytes": 166
+        },
+        "reply": {
+          "tokens": 652,
+          "bytes": 1907
+        },
+        "truncated": false
+      }
+    ]
+  },
+  {
+    "arm": "D",
+    "seat": "2",
+    "task": "backlog",
+    "port": "MCP",
+    "firstAttempt": 2,
+    "firstSuccess": 2,
+    "failures": 0,
+    "adopted": true,
+    "tokens": 2484,
+    "intro": {
+      "tokens": 1036,
+      "bytes": 4491
+    },
+    "calls": [
+      {
+        "n": 1,
+        "tool": "forward_context",
+        "action": "dependencies",
+        "exit": 0,
+        "match": {
+          "intent": "Saved queue simulation work_ reference, revise capacity while preserving original, compare waiting, done and expense across steps",
+          "owner": "run_experiment_sweep",
+          "field": "work",
+          "relation": "model"
+        },
+        "correct": false,
+        "valid": false,
+        "request": {
+          "tokens": 35,
+          "bytes": 194
+        },
+        "reply": {
+          "tokens": 210,
+          "bytes": 989
+        },
+        "truncated": false
+      },
+      {
+        "n": 2,
+        "tool": "run_experiment_sweep",
+        "action": "read",
+        "exit": 0,
+        "correct": true,
+        "valid": true,
+        "request": {
+          "tokens": 68,
+          "bytes": 184
+        },
+        "reply": {
+          "tokens": 148,
+          "bytes": 433
+        },
+        "truncated": false
+      },
+      {
+        "n": 3,
+        "tool": "run_experiment_sweep",
+        "action": "set",
+        "exit": 0,
+        "correct": true,
+        "valid": true,
+        "request": {
+          "tokens": 69,
+          "bytes": 188
+        },
+        "reply": {
+          "tokens": 537,
+          "bytes": 1793
+        },
+        "truncated": false
+      },
+      {
+        "n": 4,
+        "tool": "run_experiment_sweep",
+        "action": "inspect",
+        "exit": 0,
+        "correct": true,
+        "valid": true,
+        "request": {
+          "tokens": 64,
+          "bytes": 163
+        },
+        "reply": {
+          "tokens": 317,
+          "bytes": 1098
+        },
+        "truncated": false
+      }
+    ]
+  },
+  {
+    "arm": "D",
+    "seat": "3",
+    "task": "crossing",
+    "port": "MCP",
+    "firstAttempt": 2,
+    "firstSuccess": 2,
+    "failures": 0,
+    "adopted": true,
+    "tokens": 4514,
+    "intro": {
+      "tokens": 1052,
+      "bytes": 4555
+    },
+    "calls": [
+      {
+        "n": 1,
+        "tool": "forward_context",
+        "action": "dependencies",
+        "exit": 0,
+        "match": {
+          "intent": "Make a winter edition of a rainy bridge adventure from a work_ reference, keeping progress and original intact. Compare first hit by walking forward 100 ticks and waiting 35 from the same checkpoint in each season.",
+          "owner": "design_game",
+          "field": "work",
+          "relation": "journey"
+        },
+        "correct": false,
+        "valid": false,
+        "request": {
+          "tokens": 55,
+          "bytes": 279
+        },
+        "reply": {
+          "tokens": 227,
+          "bytes": 1023
+        },
+        "truncated": false
+      },
+      {
+        "n": 2,
+        "tool": "design_game",
+        "action": "inspect",
+        "exit": 0,
+        "correct": true,
+        "valid": true,
+        "request": {
+          "tokens": 65,
+          "bytes": 154
+        },
+        "reply": {
+          "tokens": 475,
+          "bytes": 1437
+        },
+        "truncated": false
+      },
+      {
+        "n": 3,
+        "tool": "design_game",
+        "action": "season",
+        "exit": 0,
+        "correct": true,
+        "valid": true,
+        "request": {
+          "tokens": 69,
+          "bytes": 176
+        },
+        "reply": {
+          "tokens": 566,
+          "bytes": 1669
+        },
+        "truncated": false
+      },
+      {
+        "n": 4,
+        "tool": "design_game",
+        "action": "play",
+        "exit": 0,
+        "correct": true,
+        "valid": true,
+        "request": {
+          "tokens": 75,
+          "bytes": 182
+        },
+        "reply": {
+          "tokens": 656,
+          "bytes": 1905
+        },
+        "truncated": false
+      },
+      {
+        "n": 5,
+        "tool": "design_game",
+        "action": "play",
+        "exit": 0,
+        "correct": false,
+        "valid": false,
+        "request": {
+          "tokens": 74,
+          "bytes": 182
+        },
+        "reply": {
+          "tokens": 660,
+          "bytes": 1907
+        },
+        "truncated": false
+      },
+      {
+        "n": 6,
+        "tool": "design_game",
+        "action": "inspect",
+        "exit": 0,
+        "correct": true,
+        "valid": true,
+        "request": {
+          "tokens": 65,
+          "bytes": 154
+        },
+        "reply": {
+          "tokens": 475,
+          "bytes": 1437
+        },
+        "truncated": false
+      }
+    ]
+  },
+  {
+    "arm": "D",
+    "seat": "4",
+    "task": "backlog",
+    "port": "CLI",
+    "firstAttempt": 2,
+    "firstSuccess": 2,
+    "failures": 0,
+    "adopted": true,
+    "tokens": 2834,
+    "intro": {
+      "tokens": 1540,
+      "bytes": 6326
+    },
+    "calls": [
+      {
+        "n": 1,
+        "tool": "forward_context",
+        "action": "dependencies",
+        "exit": 0,
+        "match": {
+          "intent": "Revise saved queue simulation capacity from 4 to 6 retaining original work_ reference and compare waiting, done and expense at each step.",
+          "owner": "run_experiment_sweep",
+          "field": "work",
+          "relation": "model"
+        },
+        "correct": false,
+        "valid": false,
+        "request": {
+          "tokens": 48,
+          "bytes": 220
+        },
+        "reply": {
+          "tokens": 210,
+          "bytes": 989
+        },
+        "truncated": false
+      },
+      {
+        "n": 2,
+        "tool": "run_experiment_sweep",
+        "action": "read",
+        "exit": 0,
+        "correct": true,
+        "valid": true,
+        "request": {
+          "tokens": 67,
+          "bytes": 168
+        },
+        "reply": {
+          "tokens": 148,
+          "bytes": 433
+        },
+        "truncated": false
+      },
+      {
+        "n": 3,
+        "tool": "run_experiment_sweep",
+        "action": "set",
+        "exit": 0,
+        "correct": true,
+        "valid": true,
+        "request": {
+          "tokens": 69,
+          "bytes": 172
+        },
+        "reply": {
+          "tokens": 537,
+          "bytes": 1793
+        },
+        "truncated": false
+      },
+      {
+        "n": 4,
+        "tool": "run_experiment_sweep",
+        "action": "read",
+        "exit": 0,
+        "correct": true,
+        "valid": true,
+        "request": {
+          "tokens": 67,
+          "bytes": 168
+        },
+        "reply": {
+          "tokens": 148,
+          "bytes": 433
+        },
+        "truncated": false
+      }
+    ]
+  }
+]

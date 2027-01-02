@@ -1,0 +1,116 @@
+[
+  {
+    "kind": "painting",
+    "revision": false,
+    "before": {
+      "tokens": 450,
+      "bytes": 1537
+    },
+    "after": {
+      "tokens": 319,
+      "bytes": 924
+    },
+    "guide": {
+      "tokens": 733,
+      "bytes": 2652
+    },
+    "saved": 131,
+    "guideWithRequest": 792,
+    "breakEven": 7
+  },
+  {
+    "kind": "painting",
+    "revision": true,
+    "before": {
+      "tokens": 584,
+      "bytes": 1901
+    },
+    "after": {
+      "tokens": 453,
+      "bytes": 1288
+    },
+    "guide": {
+      "tokens": 730,
+      "bytes": 2650
+    },
+    "saved": 131,
+    "guideWithRequest": 788,
+    "breakEven": 7
+  },
+  {
+    "kind": "journey",
+    "revision": false,
+    "before": {
+      "tokens": 547,
+      "bytes": 1828
+    },
+    "after": {
+      "tokens": 416,
+      "bytes": 1215
+    },
+    "guide": {
+      "tokens": 627,
+      "bytes": 2115
+    },
+    "saved": 131,
+    "guideWithRequest": 688,
+    "breakEven": 6
+  },
+  {
+    "kind": "journey",
+    "revision": true,
+    "before": {
+      "tokens": 631,
+      "bytes": 2060
+    },
+    "after": {
+      "tokens": 500,
+      "bytes": 1447
+    },
+    "guide": {
+      "tokens": 615,
+      "bytes": 2111
+    },
+    "saved": 131,
+    "guideWithRequest": 672,
+    "breakEven": 6
+  },
+  {
+    "kind": "model",
+    "revision": false,
+    "before": {
+      "tokens": 449,
+      "bytes": 1605
+    },
+    "after": {
+      "tokens": 282,
+      "bytes": 812
+    },
+    "guide": {
+      "tokens": 669,
+      "bytes": 2306
+    },
+    "saved": 167,
+    "guideWithRequest": 738,
+    "breakEven": 5
+  },
+  {
+    "kind": "model",
+    "revision": true,
+    "before": {
+      "tokens": 902,
+      "bytes": 3081
+    },
+    "after": {
+      "tokens": 735,
+      "bytes": 2288
+    },
+    "guide": {
+      "tokens": 648,
+      "bytes": 2302
+    },
+    "saved": 167,
+    "guideWithRequest": 710,
+    "breakEven": 5
+  }
+]

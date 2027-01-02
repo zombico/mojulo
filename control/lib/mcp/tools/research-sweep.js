@@ -29,7 +29,7 @@
  * by plan mode or the views — the one-way discipline holds.
  */
 
-import { flightTrials } from '../../graph/skyscape/flight-limits.js';
+import { flightTrials } from '../../machine/flight-limits.js';
 import { registerTool } from '@/lib/mcp/server';
 import { ResearchRepository } from '@/lib/db/repositories/research';
 import { bindResearchItemHandler } from '@/lib/mcp/tools/research-mode';
@@ -560,7 +560,7 @@ export function registerResearchSweepTools() {
           },
         },
         play: { type: 'object', description: 'Rehearse choices. See forward_context with the game intent.' },
-        work:{type:'object',description:'Local model comparison alone. {start:{model},observe:[...names]} or {from} plus read, preview or set. Read {from,ask:{need,outputs?,bytes?}} for final, difference, why or full. Omit outputs for full. See manual audit. Optional ask.carry:true then ask.since:TICKET for retained answers except full. For sibling reviews ask.rounds includes now. Use ask.against with the original anchor.'},
+        work:{type:'object',description:'Local model comparison alone. {start:{model},observe:[...names]} or {from} with read:"guide", "changes", "recipe" or "full", preview or set. See manual audit. Read {from,ask:{need,outputs?,bytes?}} for final, difference, why or full. Omit outputs for full. Except full, reuse via ask.carry:true then ask.since:TICKET. For siblings ask.rounds includes now, then ask.against uses the original anchor.'},
         model: concept,
         inherit: {
           type: 'object', required: Object.keys(handoff), additionalProperties: false, properties: handoff,

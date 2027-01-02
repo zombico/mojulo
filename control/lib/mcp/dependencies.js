@@ -30,6 +30,9 @@ export async function explainDependencies(request,context){
     return {owner,schema};
   }
   if(Object.hasOwn(request,'intent')){
+    const {relatedWork}=await import('./relationships/index.js');
+    const saved=relatedWork(request.intent,visible,context);
+    if(saved)return saved;
     const {readingFor}=await import('./relevance.js');
     const {getRoutingCardCatalog}=await import('./routing-cards/loader.js');
     const available=Object.fromEntries(Object.entries(topics).filter(([,entry])=>route(entry)));

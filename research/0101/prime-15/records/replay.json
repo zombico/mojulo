@@ -1,0 +1,99 @@
+[
+  {
+    "arm": "H",
+    "seat": "1",
+    "n": 1,
+    "tool": "design_game",
+    "field": "work",
+    "relation": "journey",
+    "right": true,
+    "hasRead": true
+  },
+  {
+    "arm": "H",
+    "seat": "1",
+    "n": 4,
+    "tool": "design_game",
+    "field": "work",
+    "right": true,
+    "hasRead": false
+  },
+  {
+    "arm": "H",
+    "seat": "2",
+    "n": 1,
+    "tool": "run_experiment_sweep",
+    "field": "work",
+    "relation": "model",
+    "right": true,
+    "hasRead": true
+  },
+  {
+    "arm": "H",
+    "seat": "3",
+    "n": 1,
+    "tool": "design_game",
+    "field": "work",
+    "relation": "journey",
+    "right": true,
+    "hasRead": true
+  },
+  {
+    "arm": "H",
+    "seat": "4",
+    "n": 1,
+    "tool": "run_experiment_sweep",
+    "field": "work",
+    "relation": "model",
+    "right": true,
+    "hasRead": true
+  },
+  {
+    "arm": "H",
+    "seat": "4",
+    "n": 2,
+    "tool": "run_experiment_sweep",
+    "right": false,
+    "hasRead": false
+  },
+  {
+    "arm": "D",
+    "seat": "1",
+    "n": 1,
+    "tool": "design_game",
+    "field": "work",
+    "relation": "journey",
+    "right": true,
+    "hasRead": true
+  },
+  {
+    "arm": "D",
+    "seat": "2",
+    "n": 1,
+    "tool": "run_experiment_sweep",
+    "field": "work",
+    "relation": "model",
+    "right": true,
+    "hasRead": true
+  },
+  {
+    "arm": "D",
+    "seat": "3",
+    "n": 1,
+    "tool": "design_game",
+    "field": "work",
+    "relation": "journey",
+    "right": true,
+    "hasRead": true
+  },
+  {
+    "arm": "D",
+    "seat": "4",
+    "n": 1,
+    "tool": "run_experiment_sweep",
+    "field": "work",
+    "relation": "model",
+    "right": true,
+    "hasRead": true
+  }
+]

@@ -102,3 +102,20 @@ it('distinguishes receipt reads from budgeted pages in the model handoff',async(
  expect(next).toContain('ask.offset to nextOffset');
  expect(next).toContain('why directly');
 });
+it('quotes sibling reviews from live instructions without changing a source',async()=>{
+ const base=await call({start,observe});
+ const changed=await call({from:base.from,set:{power:true}});
+ const saved=await files();
+ for(const {from,evidence} of [base,changed]){
+  const guide=await call({from,read:'guide'});
+  expect(guide.outputs).toEqual(observe);
+  expect(guide.changes).toEqual((await call({from,read:'changes'})).changes);
+  expect(guide.next).toContain('since:TICKET');
+  expect(await call(guide.example.work)).toMatchObject({form:evidence?'dependencies':'final'});
+  expect(await call(guide.priceReview.work)).toMatchObject({form:'quote',rounds:3});
+  for(const extra of [{offset:0},{set:{gain:7}},{preview:{set:{gain:7}}},{ask:{need:'why'}}])
+   await expect(call({from,read:'guide',...extra})).rejects.toThrow();
+  await expect(modelWork({work:{from,read:'guide'}},{userSpaceId:'other'})).rejects.toThrow();
+ }
+ expect(await files()).toEqual(saved);
+});

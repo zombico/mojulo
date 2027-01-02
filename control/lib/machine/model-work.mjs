@@ -1,3 +1,4 @@
+import { workGuide } from './work-guidance.mjs';
 import { askHelp } from './answer.mjs';
 import { explainWork } from './answer-context.mjs';
 import { currentSpaceId } from '../roles/scope.js';
@@ -27,13 +28,15 @@ function operations({recipe:{model},observe}){
   }};
 }
 
+const instructions={next:'Via maps output to prior-step input on one possible shortest path. Use run_experiment_sweep with work:{from,set:{NAME:VALUE}} for one listed constant. Use work:{from,preview:{set:{NAME:VALUE}}} for possible effects. Use work:{from,read:"changes"}, "recipe" or "full" for detail. For recipe or full reads follow next until null. Work {from} reopens the comparison. '+askHelp+' Limit ask.outputs to the names in question. Use why directly for rules plus measurements. For recovery instructions give the call. Fetch full without outputs when the trace or verification is requested.'};
+
 function summary({from,result,evidence}){
   const {observe,measured}=result;
   const allowed=operations(result).set?.accepts.oneOf;
   return {ok:true,from,steps:measured.steps,every:measured.every,
     ...(evidence?{evidence}:{final:pick(observe,measured.trace.at(-1).state)}),
     adjustable:allowed??{},
-    next:'Via maps output to prior-step input on one possible shortest path. Use run_experiment_sweep with work:{from,set:{NAME:VALUE}} for one listed constant. Use work:{from,preview:{set:{NAME:VALUE}}} for possible effects. Use work:{from,read:"changes"}, "recipe" or "full" for detail. For recipe or full reads follow next until null. Work {from} reopens the comparison. '+askHelp+' Limit ask.outputs to the names in question. Use why directly for rules plus measurements. For recovery instructions give the call. Fetch full without outputs when the trace or verification is requested.'};
+    next:'Use run_experiment_sweep work:{from,set:{NAME:VALUE}} for one listed constant. Preview with preview:{set:{NAME:VALUE}}. Use read:"changes" or "guide" for limits and review budgets. For read:"recipe" or "full" follow next until null. On revisions use why directly for rules and measurements via ask:{need:"why",outputs:[OUTPUT],bytes:1600}. For pages set ask.offset to nextOffset until null.'};
 }
 
 async function representations(source,q){
@@ -86,6 +89,7 @@ export async function modelWork(input,context={}){
     return workPage(source,w.read,w.offset);
   const {recipe,observe,measured}=source.result;
   const ops=operations(source.result);
+  if(w.read==='guide'&&only(w,['from','read']))return workGuide(source,ops,instructions);
   const {reply,preview,change}=requestedChange(w,ops);
   if(reply)return reply;
   const plan=planDifference(recipe,ops,change);

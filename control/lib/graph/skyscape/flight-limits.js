@@ -1,4 +1,2 @@
-// Shared by gate, landing, formation and pursuit rehearsals and the public manual.
-export const flightTrials = Object.freeze({minItems:1, maxItems:8});
-export const validFlightTrials = rows => Array.isArray(rows) &&
-  rows.length >= flightTrials.minItems && rows.length <= flightTrials.maxItems;
+// Keep the existing import for flight studies. The shared manual can run without graphics.
+export { flightTrials, validFlightTrials } from '../../machine/flight-limits.js';

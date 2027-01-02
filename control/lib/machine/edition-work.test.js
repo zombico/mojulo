@@ -81,3 +81,17 @@ it('adopts an ordinary edition without rewriting it and refuses a modified sourc
  expect(await readFile(r.path,'utf8')).toBe('edited');
  await expect(run({adopt:'../../'+adopt})).rejects.toThrow();
 });
+it('uses verified layer limits and never renders while reading instructions',async()=>{
+ const {from}=await run({start});
+ const create=vi.fn();
+ const guide=await run({from,read:'guide'},create);
+ expect(guide.changes).toEqual((await run({from,read:'changes'},create)).changes);
+ expect(guide.recover).toContain('since:TICKET');
+ expect(await run(guide.example.work,create)).toMatchObject({form:'final'});
+ await expect(run({from,read:'guide',move},create)).rejects.toThrow();
+ await expect(editionWork({work:{from,read:'guide'}},{userRole:'viewer'},create)).rejects.toThrow();
+ expect(guide.example.work.from).toBe(from);
+ await writeFile((await run({from},create)).path,'changed');
+ await expect(run({from,read:'guide'},create)).rejects.toThrow();
+ expect(create).not.toHaveBeenCalled();
+});

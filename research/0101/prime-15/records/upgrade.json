@@ -1,0 +1,70 @@
+[
+  {
+    "kind": "painting",
+    "revision": false,
+    "instructionsExact": true,
+    "receiptFactsExact": true,
+    "changes": [
+      "move"
+    ],
+    "answer": "final",
+    "policy": "independent"
+  },
+  {
+    "kind": "painting",
+    "revision": true,
+    "instructionsExact": true,
+    "receiptFactsExact": true,
+    "changes": [
+      "move"
+    ],
+    "answer": "dependencies",
+    "policy": "independent"
+  },
+  {
+    "kind": "journey",
+    "revision": false,
+    "instructionsExact": true,
+    "receiptFactsExact": true,
+    "changes": [
+      "season",
+      "play"
+    ],
+    "answer": "final",
+    "policy": "independent"
+  },
+  {
+    "kind": "journey",
+    "revision": true,
+    "instructionsExact": true,
+    "receiptFactsExact": true,
+    "changes": [
+      "season",
+      "play"
+    ],
+    "answer": "dependencies",
+    "policy": "independent"
+  },
+  {
+    "kind": "model",
+    "revision": false,
+    "instructionsExact": true,
+    "receiptFactsExact": true,
+    "changes": [
+      "set"
+    ],
+    "answer": "final",
+    "policy": "independent"
+  },
+  {
+    "kind": "model",
+    "revision": true,
+    "instructionsExact": true,
+    "receiptFactsExact": true,
+    "changes": [
+      "set"
+    ],
+    "answer": "page",
+    "policy": "independent"
+  }
+]

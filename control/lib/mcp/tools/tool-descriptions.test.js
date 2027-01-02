@@ -485,7 +485,9 @@ const DESCRIPTION_ALLOWLIST = {
 // and annotations. Preserve the existing allowance for every other flat tool.
 // 0101 game publications add 1,167 characters for the tool including its separator
 // and 133 for the optional game ref on get_game_vocab. Flat list measured 187,001.
-const PAYLOAD_CEILING = 184_300 + 1_796 + 1_300;
+// Prime 14 shipped 188,745 characters after adding work, dependencies and manual
+// fields to existing tools. Cap Prime 15 at that measured baseline, including guide.
+const PAYLOAD_CEILING = 188_745 + 1;
 
 async function listedTools() {
   const { ensureToolsRegistered, listTools } = await import('@/lib/mcp/server');

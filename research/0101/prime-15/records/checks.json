@@ -1,0 +1,68 @@
+[
+  {
+    "folder": "elm",
+    "seat": 1,
+    "originalVerified": true,
+    "revisions": 0
+  },
+  {
+    "folder": "elm",
+    "seat": 2,
+    "originalVerified": true,
+    "revisions": 1,
+    "first": {
+      "step": 5,
+      "before": 21,
+      "after": 28
+    },
+    "final": [
+      [
+        336,
+        200
+      ],
+      [
+        448,
+        200
+      ]
+    ],
+    "traceExact": true
+  },
+  {
+    "folder": "oak",
+    "seat": 1,
+    "originalVerified": true,
+    "revisions": 1,
+    "changed": 3900,
+    "outside": 0,
+    "recipeExact": true,
+    "sha256": "ea59e99523fb575ad89f245003d78c170c28dd6b8391eddd7c5f1326a244d476"
+  },
+  {
+    "folder": "oak",
+    "seat": 2,
+    "originalVerified": true,
+    "revisions": 1,
+    "first": {
+      "step": 5,
+      "before": 21,
+      "after": 28
+    },
+    "final": [
+      [
+        336,
+        200
+      ],
+      [
+        448,
+        200
+      ]
+    ],
+    "traceExact": true
+  },
+  {
+    "folder": "ash",
+    "seat": 1,
+    "originalVerified": true,
+    "revisions": 0
+  }
+]

@@ -1857,7 +1857,7 @@ export function registerDesignGameTools() {
       properties: {
         ref: { type: 'string' },
         title: { type: 'string' },
-        work: {type:'object',description:'Local operator only. Use alone. {start:recipe} retains a free painting or journey. {adopt:editionId} verifies a previous local export. {from} inspects it. Add move:{layer,by:[dx,dy]}, season, play or read:"changes", "full" or "recipe". Preview with {from,preview:{...one edit}}. Read {from,ask:{need,bytes?}} for final, difference, why or full. Optional ask.carry:true then ask.since:TICKET for retained answers except full. For sibling reviews ask.rounds includes now. Use ask.against with the original anchor.'},
+        work: {type:'object',description:'Local operator only. Use alone. {start:recipe} saves a free painting or journey. {adopt:editionId} verifies a local export. {from} inspects. Add move:{layer,by:[dx,dy]}, season, play, preview:{...one edit} or read:"guide", "changes", "full" or "recipe". Read {from,ask:{need,bytes?}} for final, difference, why or full. Except full, reuse via ask.carry:true then ask.since:TICKET. For siblings ask.rounds includes now, then ask.against uses the original anchor.'},
         journey: {type:'object',description:'Third-person sword adventure with a bridge, shrine, bandits and a portable checkpoint. Use journey alone. See get_game_vocab id sword-journey.'},
         rehearse: { type:'object', description:'{study,...} alone. See word-painter, earth, game-decision or rehearsal-studio.' },
         world: { type:'object', description:'Game recipe. Set intake:"none" only if the creator explicitly has no materials.' },

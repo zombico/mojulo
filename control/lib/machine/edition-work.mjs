@@ -1,5 +1,6 @@
 // A shared local receipt with two narrow, owner-validated change operations.
 import { isDeepStrictEqual as equal } from 'node:util';
+import { workGuide } from './work-guidance.mjs';
 import { askHelp } from './answer.mjs';
 import { explainWork } from './answer-context.mjs';
 import { currentSpaceId } from '../roles/scope.js';
@@ -10,17 +11,21 @@ import { only, record as object, planDifference, requestedChange } from './diffe
 const usage='Use work alone. Start with {start:recipe} or {adopt:editionId}, inspect with {from}, or add one of move, season, play, read.';
 const recovery='Use work:{from,read:"changes"} for allowed edits or work:{from,preview:{...one edit}} to check without saving. For complete JSON call design_game with work:{from,read:"full"} or read:"recipe". Follow next until null. '+askHelp;
 
+const brief='Use work:{from,read:"changes"} for edits, preview:{...one edit} to check, read:"guide" for review budgets. For read:"recipe" or "full" follow next until null. On revisions ask:{need:"why",bytes:1600} explains the change.';
+
 function receipt({from,result:r,evidence}){
   const common={ok:true,from,path:r.path,url:r.url,recipeFile:r.files['recipe.json'],evidence};
   if(r.recipe.journey){
     const {world,season}=r.recipe.journey;
     return {...common,season,state:r.state,identity:r.identity,
       next:'design_game with work:{from,season:"winter"} or work:{from,play:["W20",".5"]}. W advances 20 ticks per metre. Dot waits during combat. Guard spacing '+world.spacing+' m. Compare identical runs from each pre-hit reference. See sword-journey for all controls.',
-      recover:recovery};
+      recover:brief};
   }
   return {...common,size:[r.report.w,r.report.h],layers:r.report.parts.map(p=>p.id),
-    next:'design_game with work:{from,move:{layer:"ID",by:[dx,dy]}} in pixels, positive right and down. Keep this reference to branch again. See word-painter for all brushes.',
-    recover:recovery};
+    next:r.recipe.rehearse.painting.finish?
+      'This finish prevents local moves. Keep the original and start a separate flat edition. See word-painter for all brushes.':
+      'design_game with work:{from,move:{layer:"ID",by:[dx,dy]}} in pixels, positive right and down. Keep this reference to branch again. See word-painter for all brushes.',
+    recover:brief};
 }
 
 async function comparePaint(before,after,oldPart,newPart){
@@ -188,6 +193,7 @@ export async function editionWork(input,context,execute){
   if(only(w,['from','read','offset'])&&['recipe','full'].includes(w.read))
     return workPage(source,w.read,w.offset);
   const ops=await editionOperations(source);
+  if(w.read==='guide'&&only(w,['from','read']))return workGuide(source,ops,{next:receipt(source).next,recover:recovery});
   const {reply,preview,change}=requestedChange(w,ops);
   if(reply)return reply;
   if(!ops.move&&change?.move&&source.result.recipe.rehearse)

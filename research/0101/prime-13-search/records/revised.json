@@ -1,0 +1,234 @@
+[
+  {
+    "intent": "I kept only the local reference for my rainy bridge adventure. Make a winter edition, keeping my progress and the original intact. Which discovery and defeated opponent carried over? From the same checkpoint in each season walk forward for 100 ticks and wait 35 ticks. Compare the first hit, its tick and HP before and after. Give the winter reference before those trials.",
+    "expected": "journey",
+    "tool": "design_game",
+    "field": "work",
+    "pack": "pack_game",
+    "relation": "journey",
+    "matched": [
+      "adventure",
+      "bridge",
+      "checkpoint",
+      "discovery",
+      "hit",
+      "hp"
+    ],
+    "hasRead": true,
+    "bytes": 1020
+  },
+  {
+    "intent": "I kept only this local reference for our queue simulation. Increase capacity from 4 to 6 and keep the original available. When does waiting first differ and what are the two values at that step? Compare the final waiting and done counts. Did expense ever change? Give the new reference and measured evidence.",
+    "expected": "model",
+    "tool": "run_experiment_sweep",
+    "field": "work",
+    "pack": "pack_plan",
+    "relation": "model",
+    "matched": [
+      "capacity",
+      "compare",
+      "expense",
+      "queue",
+      "simulation",
+      "step"
+    ],
+    "hasRead": true,
+    "bytes": 989
+  },
+  {
+    "intent": "Return to my saved quest in the snow.",
+    "expected": "journey",
+    "tool": "design_game",
+    "field": "work",
+    "pack": "pack_game",
+    "relation": "journey",
+    "matched": [
+      "quest",
+      "snow"
+    ],
+    "hasRead": true,
+    "bytes": 978
+  },
+  {
+    "intent": "Reopen a local swordsman recording for a combat replay.",
+    "expected": "journey",
+    "tool": "design_game",
+    "field": "work",
+    "pack": "pack_game",
+    "relation": "journey",
+    "matched": [
+      "combat",
+      "recording",
+      "replay",
+      "swordsman"
+    ],
+    "hasRead": true,
+    "bytes": 1005
+  },
+  {
+    "intent": "Compare the inputs of a retained experiment.",
+    "expected": "model",
+    "tool": "run_experiment_sweep",
+    "field": "work",
+    "pack": "pack_plan",
+    "relation": "model",
+    "matched": [
+      "compare",
+      "experiment",
+      "input"
+    ],
+    "hasRead": true,
+    "bytes": 961
+  },
+  {
+    "intent": "Reopen the previous conveyor simulation and adjust throughput.",
+    "expected": "model",
+    "tool": "run_experiment_sweep",
+    "field": "work",
+    "pack": "pack_plan",
+    "relation": "model",
+    "matched": [
+      "adjust",
+      "conveyor",
+      "simulation",
+      "throughput"
+    ],
+    "hasRead": true,
+    "bytes": 976
+  },
+  {
+    "intent": "Shift a layer of my saved artwork.",
+    "expected": "painting",
+    "tool": "design_game",
+    "field": "work",
+    "pack": "pack_game",
+    "relation": "painting",
+    "matched": [
+      "artwork",
+      "layer",
+      "shift"
+    ],
+    "hasRead": true,
+    "bytes": 961
+  },
+  {
+    "intent": "Inspect the pixel displacement in an existing illustration.",
+    "expected": "painting",
+    "tool": "design_game",
+    "field": "work",
+    "pack": "pack_game",
+    "relation": "painting",
+    "matched": [
+      "displacement",
+      "illustration",
+      "pixel"
+    ],
+    "hasRead": true,
+    "bytes": 973
+  },
+  {
+    "intent": "Make my old playthrough frosty and let me keep the loot.",
+    "expected": "journey",
+    "tool": "design_game",
+    "pack": "pack_game",
+    "matched": [
+      "loot"
+    ],
+    "hasRead": false,
+    "bytes": 928
+  },
+  {
+    "intent": "Raise service rate at the stored checkout line.",
+    "expected": "model",
+    "tool": "tune_ground",
+    "pack": "pack_game",
+    "matched": [
+      "raise"
+    ],
+    "hasRead": false,
+    "bytes": 782
+  },
+  {
+    "intent": "Nudge the moon across the old oil piece.",
+    "expected": "painting",
+    "tool": "create_exhibit",
+    "pack": "pack_exhibit",
+    "matched": [
+      "oil",
+      "moon"
+    ],
+    "hasRead": false,
+    "bytes": 1241
+  },
+  {
+    "intent": "Compare saved simulation inputs and reposition an existing painting layer.",
+    "expected": "ambiguous",
+    "choices": [
+      "model",
+      "painting"
+    ],
+    "hasRead": false,
+    "bytes": 122
+  },
+  {
+    "intent": "Build a new game on a snowy bridge.",
+    "expected": "fallback",
+    "choices": [
+      "create_sketch",
+      "get_play_vocab"
+    ],
+    "hasRead": false,
+    "bytes": 479
+  },
+  {
+    "intent": "Do not change the season of my existing adventure.",
+    "expected": "fallback",
+    "hasRead": false,
+    "bytes": 136
+  },
+  {
+    "intent": "I need a local weather report.",
+    "expected": "fallback",
+    "tool": "compose_world",
+    "pack": "pack_world",
+    "matched": [
+      "weather"
+    ],
+    "hasRead": false,
+    "bytes": 1339
+  },
+  {
+    "intent": "Draw an illustration showing a queue outside a shop.",
+    "expected": "fallback",
+    "tool": "sketch_what_possible",
+    "pack": "pack_illustration",
+    "matched": [
+      "illustration",
+      "draw"
+    ],
+    "hasRead": false,
+    "bytes": 1189
+  },
+  {
+    "intent": "I saved the bridge of a song and want a hit chorus.",
+    "expected": "fallback",
+    "tool": "create_beats",
+    "pack": "pack_audio",
+    "matched": [
+      "song",
+      "choru"
+    ],
+    "hasRead": false,
+    "bytes": 1141
+  },
+  {
+    "intent": "Use my previous model of a ship to compare the hull paint colours.",
+    "expected": "fallback",
+    "choices": [
+      "mint_solid",
+      "design_game"
+    ],
+    "hasRead": false,
+    "bytes": 469
+  }
+]

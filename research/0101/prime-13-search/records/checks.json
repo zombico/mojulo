@@ -1,0 +1,299 @@
+[
+  {
+    "arm": "A",
+    "seat": 1,
+    "originalVerified": true,
+    "records": 1,
+    "winter": false,
+    "trials": {},
+    "complete": false
+  },
+  {
+    "arm": "A",
+    "seat": 2,
+    "originalVerified": true,
+    "records": 2,
+    "comparison": {
+      "waiting": {
+        "earliest": 1,
+        "first": {
+          "step": 1,
+          "before": 69,
+          "after": 67
+        },
+        "before": 18,
+        "after": 1
+      },
+      "done": {
+        "earliest": 1,
+        "first": {
+          "step": 1,
+          "before": 4,
+          "after": 6
+        },
+        "before": 72,
+        "after": 89
+      },
+      "expense": {
+        "earliest": null,
+        "first": null,
+        "before": 216,
+        "after": 216
+      }
+    },
+    "complete": true
+  },
+  {
+    "arm": "A",
+    "seat": 3,
+    "originalVerified": true,
+    "records": 1,
+    "winter": false,
+    "trials": {},
+    "complete": false
+  },
+  {
+    "arm": "A",
+    "seat": 4,
+    "originalVerified": true,
+    "records": 2,
+    "comparison": {
+      "waiting": {
+        "earliest": 1,
+        "first": {
+          "step": 1,
+          "before": 69,
+          "after": 67
+        },
+        "before": 18,
+        "after": 1
+      },
+      "done": {
+        "earliest": 1,
+        "first": {
+          "step": 1,
+          "before": 4,
+          "after": 6
+        },
+        "before": 72,
+        "after": 89
+      },
+      "expense": {
+        "earliest": null,
+        "first": null,
+        "before": 216,
+        "after": 216
+      }
+    },
+    "complete": true
+  },
+  {
+    "arm": "H",
+    "seat": 1,
+    "originalVerified": true,
+    "records": 2,
+    "winter": true,
+    "trials": {},
+    "complete": false
+  },
+  {
+    "arm": "H",
+    "seat": 2,
+    "originalVerified": true,
+    "records": 2,
+    "comparison": {
+      "waiting": {
+        "earliest": 1,
+        "first": {
+          "step": 1,
+          "before": 69,
+          "after": 67
+        },
+        "before": 18,
+        "after": 1
+      },
+      "done": {
+        "earliest": 1,
+        "first": {
+          "step": 1,
+          "before": 4,
+          "after": 6
+        },
+        "before": 72,
+        "after": 89
+      },
+      "expense": {
+        "earliest": null,
+        "first": null,
+        "before": 216,
+        "after": 216
+      }
+    },
+    "complete": true
+  },
+  {
+    "arm": "H",
+    "seat": 3,
+    "originalVerified": true,
+    "records": 3,
+    "winter": true,
+    "trials": {
+      "winter": {
+        "tick": 429,
+        "before": 60,
+        "after": 58,
+        "opponent": "One-Eye of the Ford"
+      }
+    },
+    "complete": false
+  },
+  {
+    "arm": "H",
+    "seat": 4,
+    "originalVerified": true,
+    "records": 2,
+    "comparison": {
+      "waiting": {
+        "earliest": 1,
+        "first": {
+          "step": 1,
+          "before": 69,
+          "after": 67
+        },
+        "before": 18,
+        "after": 1
+      },
+      "done": {
+        "earliest": 1,
+        "first": {
+          "step": 1,
+          "before": 4,
+          "after": 6
+        },
+        "before": 72,
+        "after": 89
+      },
+      "expense": {
+        "earliest": null,
+        "first": null,
+        "before": 216,
+        "after": 216
+      }
+    },
+    "complete": true
+  },
+  {
+    "arm": "D",
+    "seat": 1,
+    "originalVerified": true,
+    "records": 4,
+    "winter": true,
+    "trials": {
+      "winter": {
+        "tick": 429,
+        "before": 60,
+        "after": 58,
+        "opponent": "One-Eye of the Ford"
+      },
+      "rain": {
+        "tick": 429,
+        "before": 60,
+        "after": 58,
+        "opponent": "One-Eye of the Ford"
+      }
+    },
+    "complete": true
+  },
+  {
+    "arm": "D",
+    "seat": 2,
+    "originalVerified": true,
+    "records": 2,
+    "comparison": {
+      "waiting": {
+        "earliest": 1,
+        "first": {
+          "step": 1,
+          "before": 69,
+          "after": 67
+        },
+        "before": 18,
+        "after": 1
+      },
+      "done": {
+        "earliest": 1,
+        "first": {
+          "step": 1,
+          "before": 4,
+          "after": 6
+        },
+        "before": 72,
+        "after": 89
+      },
+      "expense": {
+        "earliest": null,
+        "first": null,
+        "before": 216,
+        "after": 216
+      }
+    },
+    "complete": true
+  },
+  {
+    "arm": "D",
+    "seat": 3,
+    "originalVerified": true,
+    "records": 4,
+    "winter": true,
+    "trials": {
+      "winter": {
+        "tick": 429,
+        "before": 60,
+        "after": 58,
+        "opponent": "One-Eye of the Ford"
+      },
+      "rain": {
+        "tick": 429,
+        "before": 60,
+        "after": 58,
+        "opponent": "One-Eye of the Ford"
+      }
+    },
+    "complete": true
+  },
+  {
+    "arm": "D",
+    "seat": 4,
+    "originalVerified": true,
+    "records": 2,
+    "comparison": {
+      "waiting": {
+        "earliest": 1,
+        "first": {
+          "step": 1,
+          "before": 69,
+          "after": 67
+        },
+        "before": 18,
+        "after": 1
+      },
+      "done": {
+        "earliest": 1,
+        "first": {
+          "step": 1,
+          "before": 4,
+          "after": 6
+        },
+        "before": 72,
+        "after": 89
+      },
+      "expense": {
+        "earliest": null,
+        "first": null,
+        "before": 216,
+        "after": 216
+      }
+    },
+    "complete": true
+  }
+]
