@@ -1,12 +1,13 @@
-# Mojulo
+# Mojulo 3D Studio for Claude
 
-**A 3D creative studio for Claude.** Make 3D objects, characters, environments, interactive worlds
-and even playable games, just by asking, and take them to your desktop: play them in the browser or
-as a desktop app, print them at true size as STL or 3MF, or open them in Godot, Unity, Unreal or
-Blender, with glTF and OpenUSD for everything else. Start small and go as far as you like: a mug,
-then a hero to hold it, a room to put them in, a town to walk through, a game to play in it. Change
-anything by asking, and everything that uses it changes too. Everything stays on your machine
-under `~/.mojulo/`.
+Design a part for your 3D printer, animate a character or build a game you can play in your browser. Ask Claude to change one detail and keep the rest of your project.
+
+> Build a loft with tall windows and a timber floor. Let me walk through it.
+
+> Put an easel by the window. Keep the furniture where it is and show me the room at dusk.
+
+Ask for a preview and the editable project so you can return to it later.
+Local projects live under `~/.mojulo/` by default. [See examples](https://mojulo.ai).
 
 **Runs on the Claude you already use.** Mojulo holds the recipes and does the geometry; the
 thinking is Claude's, in your session. It needs no account, no API key and no GPU. Nothing is sent

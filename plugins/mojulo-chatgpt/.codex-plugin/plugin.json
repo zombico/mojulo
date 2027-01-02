@@ -1,21 +1,22 @@
 {
   "name": "mojulo-chatgpt",
   "version": "0.1.0",
-  "description": "Build, edit, export and resume Mojulo recipes through connected MCP or a ChatGPT Work box.",
+  "description": "Use Mojulo 3D Studio with ChatGPT to make, revise and export models, scenes and playable games.",
   "author": {
     "name": "Franz Ombico"
   },
   "skills": "./skills/",
   "interface": {
-    "displayName": "Mojulo for ChatGPT",
-    "shortDescription": "Create and resume 3D recipes with Mojulo.",
-    "longDescription": "Uses connected Mojulo MCP tools when available, or a pinned workspace-local CLI in a shell-enabled Work box. Includes portable recipe recovery guidance. This development package does not provision a box or host a public MCP endpoint.",
+    "displayName": "Mojulo 3D Studio",
+    "shortDescription": "Make 3D models, walkable spaces and playable games.",
+    "longDescription": "Design a part for your 3D printer, walk through a room or direct a character in motion. Ask ChatGPT to revise the same project and save an editable copy. Requires a connected Mojulo server or a workspace that can run the Mojulo command.",
     "developerName": "Franz Ombico",
     "category": "Productivity",
     "capabilities": [],
     "defaultPrompt": [
-      "Make a small 3D object with Mojulo and give me the editable recipe.",
-      "Resume my saved Mojulo recipe and change its proportions."
+      "Make a 3D camera with a removable lens. Give me a preview I can rotate and an editable copy.",
+      "Build a sunlit loft I can walk through. Put an easel by the window.",
+      "Reopen my saved scene. Keep the camera in place and show me the same view at dusk."
     ]
   },
   "homepage": "https://mojulo.ai",

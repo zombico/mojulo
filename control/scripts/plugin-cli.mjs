@@ -136,27 +136,33 @@ export function mainSkill(version) {
 // `mcpServers` stay behind, and so does any field added there later.
 export const PLUGIN_FIELDS = Object.freeze(['name', 'displayName', 'description', 'version', 'author', 'homepage', 'repository', 'license', 'keywords']);
 
+function readPluginManifest() {
+  return JSON.parse(readFileSync(join(MCP_PLUGIN, '.claude-plugin/plugin.json'), 'utf8'));
+}
+
 export function pluginJson(version) {
-  const mcp = JSON.parse(readFileSync(join(MCP_PLUGIN, '.claude-plugin/plugin.json'), 'utf8'));
+  const mcp = readPluginManifest();
   const picked = { ...mcp, version, keywords: mcp.keywords.filter((k) => k !== 'mcp') };
   const plugin = Object.fromEntries(PLUGIN_FIELDS.filter((k) => k in picked).map((k) => [k, picked[k]]));
   return `${JSON.stringify(plugin, null, 2)}\n`;
 }
 
 export function pluginReadme(version) {
+  const { displayName, description } = readPluginManifest();
   return [
-    '# Mojulo for Claude',
+    `# ${displayName} for Claude`,
     '',
-    'Turn Claude into a 3D creative studio: 3D objects, characters, environments, interactive worlds and even playable',
-    'games, made by asking and kept on your machine. Play them in the browser or on your desktop, print them as STL or',
-    '3MF, or open them in Godot, Unity, Unreal or Blender. No account, no external telemetry.',
+    description,
+    '',
+    '> Build a loft with tall windows. Let me walk through it.',
+    '',
+    '> Put an easel by the window. Keep the furniture in place and show me the room at dusk.',
     '',
     '## How it runs',
     '',
     `This plugin is skills only. When you ask for something, Claude runs mojulo ${version} from npm in your terminal`,
     `(\`npx -y mojulo@${version} …\`), asking you before each command. npm downloads it the first time; your work is kept`,
-    'in `~/.mojulo/` on your computer. It needs Claude Code (or a Cowork session) and Node.js 22 or later; a claude.ai',
-    'chat has no terminal, so there Claude will tell you it cannot run.',
+    'in `~/.mojulo/` on your computer. Use Claude Code or a Cowork workspace with terminal access and Node.js 22.14 or newer.',
     '',
     'Start by asking for a character, a game, an object, a 3D exhibit, or a home or a room.',
     '',
@@ -205,10 +211,9 @@ export function makerAgent(version) {
 
 export function marketplaceJson() {
   const mp = JSON.parse(readFileSync(join(REPO, '.claude-plugin/marketplace.json'), 'utf8'));
-  const mcpPlugin = JSON.parse(readFileSync(join(MCP_PLUGIN, '.claude-plugin/plugin.json'), 'utf8'));
+  const mcpPlugin = readPluginManifest();
   return `${JSON.stringify({
     ...mp,
-    description: 'The mojulo plugin, published by Franz Ombico from the zombico/mojulo repository: skills that run mojulo, a 3D creative studio, from your terminal.',
     plugins: mp.plugins.map((p) => ({ ...p, description: mcpPlugin.description })),
   }, null, 2)}\n`;
 }

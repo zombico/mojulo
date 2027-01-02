@@ -1,4 +1,14 @@
-# Mojulo for ChatGPT — development package
+# Mojulo 3D Studio for ChatGPT
+
+Make an object you can turn in your hands, a room you can walk through or a game you can play in a browser.
+
+> Make a 3D camera with a removable lens. Give me a preview I can rotate and an editable copy.
+
+> Keep the camera body still. Slide the lens forward so I can see the mount.
+
+Download the project and its source files before leaving a temporary workspace.
+
+## Development package
 
 A separate skills-only plugin for the ChatGPT workflow. It uses an existing Mojulo
 MCP connection or runs a pinned package in a shell-enabled Work box. It does not

@@ -24,6 +24,21 @@ describe('the Claude plugin\'s CLI shape', () => {
     expect(tree['plugins/mojulo/.claude-plugin/icon.png'].subarray(1, 4).toString()).toBe('PNG');
   });
 
+  it('keeps the studio name and project description across both Claude distributions', () => {
+    const listing = JSON.parse(tree['.claude-plugin/marketplace.json']);
+    const source = JSON.parse(readFileSync(resolve(import.meta.dirname, '../../.claude-plugin/marketplace.json'), 'utf8'));
+    const plugin = JSON.parse(tree['plugins/mojulo/.claude-plugin/plugin.json']);
+    expect(plugin.displayName).toBe('Mojulo 3D Studio');
+    expect(plugin.displayName).toBe(MCP_JSON.displayName);
+    expect(listing.description).toBe(source.description);
+    expect(listing.plugins[0].description).toBe(MCP_JSON.description);
+    expect(source.plugins[0].description).toBe(MCP_JSON.description);
+    for (const p of ['README.md', 'plugins/mojulo/README.md']) {
+      expect(tree[p]).toContain(plugin.displayName);
+      expect(tree[p]).toContain(plugin.description);
+    }
+  });
+
   it('runs every start from the shell at its own version', () => {
     for (const start of STARTS) {
       const skill = tree[`plugins/mojulo/skills/${start.name}/SKILL.md`];
