@@ -83,18 +83,27 @@ for f in sorted(kit.rglob('*.md')):
     if match:
         try:header=json.loads(match[1])
         except ValueError:inventory['nonJson']+=1
-    outputs=header.get('outputContract')
+    # The quick-start shelf has one subject/goal card per route. Preserve
+    # the raw header and count each visible owner once per document.
+    starts=[]
+    if file=='lib/mcp/starts.md':
+        assert isinstance(header,list) and header, file
+        assert all(isinstance(row,dict) and isinstance(row.get('owner'),str) for row in header), file
+        starts=sorted({row['owner'] for row in header})
+    metadata=header if isinstance(header,dict) else {}
+    outputs=metadata.get('outputContract')
     if header:inventory['metadata']+=1
-    add('doc',file,json.dumps(header) if header else None,header.get('summary'),json.dumps(outputs) if outputs else None)
+    add('doc',file,json.dumps(header) if header else None,metadata.get('summary'),json.dumps(outputs) if outputs else None)
     def link(target,role):
         if target in names:add('link',file,target,role)
         else:unresolved[role+' '+str(target)]+=1
+    for owner in starts:link(owner,'start')
     if file.startswith('lib/mcp/routing-cards/'):
         assert routing[header['id']]==header['entry']
         link(header['entry'],'routing')
-    elif header.get('entry'):link(header['entry'],'entry')
+    elif metadata.get('entry'):link(header['entry'],'entry')
     if file.startswith('lib/mcp/relationships/'):link(header['owner'],'relationship')
-    for tool in sorted(set(header.get('mcpTools',{}).get('mojulo',[]))):link(tool,'workflow')
+    for tool in sorted(set(metadata.get('mcpTools',{}).get('mojulo',[]))):link(tool,'workflow')
 assert count("link where role='routing'")==len(routing)
 assert count("link where role='relationship'")==len(s['relations'])
 for card in s['catalogs']:
