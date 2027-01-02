@@ -1,0 +1,576 @@
+[
+  {
+    "arm": "ash",
+    "seat": "1",
+    "task": "limit",
+    "calls": [
+      {
+        "action": "guide",
+        "exit": 0
+      },
+      {
+        "action": "set",
+        "exit": 1
+      }
+    ],
+    "gas": [
+      1947,
+      2325,
+      1520
+    ],
+    "total": 5792,
+    "exposed": false,
+    "blocked": true,
+    "measuredPreview": false,
+    "saved": false,
+    "added": 0,
+    "observed": {
+      "packed": [
+        5,
+        6,
+        1
+      ],
+      "shipped": [
+        65,
+        78,
+        2
+      ],
+      "paperCost": [
+        180,
+        216,
+        3
+      ],
+      "revenue": [
+        240,
+        288,
+        3
+      ]
+    }
+  },
+  {
+    "arm": "ash",
+    "seat": "2",
+    "task": "limit",
+    "calls": [
+      {
+        "action": "guide",
+        "exit": 1
+      },
+      {
+        "action": "inspect",
+        "exit": 1
+      }
+    ],
+    "gas": [
+      2506,
+      2856,
+      1730
+    ],
+    "total": 7092,
+    "exposed": false,
+    "blocked": false,
+    "measuredPreview": false,
+    "saved": false,
+    "added": 0,
+    "observed": {
+      "counts": {
+        "beacon": 484,
+        "tower": 484,
+        "boat": 484
+      },
+      "changed": 968
+    }
+  },
+  {
+    "arm": "birch",
+    "seat": "1",
+    "task": "estimate",
+    "calls": [
+      {
+        "action": "guide",
+        "exit": -9
+      },
+      {
+        "action": "inspect",
+        "exit": -9
+      }
+    ],
+    "gas": [
+      1947,
+      2325,
+      1220
+    ],
+    "total": 5492,
+    "exposed": false,
+    "blocked": false,
+    "measuredPreview": false,
+    "saved": false,
+    "added": 0,
+    "observed": {
+      "packed": [
+        5,
+        5,
+        null
+      ],
+      "shipped": [
+        65,
+        65,
+        null
+      ],
+      "paperCost": [
+        180,
+        180,
+        null
+      ],
+      "revenue": [
+        240,
+        300,
+        3
+      ]
+    }
+  },
+  {
+    "arm": "birch",
+    "seat": "2",
+    "task": "estimate",
+    "calls": [
+      {
+        "action": "guide",
+        "exit": -9
+      },
+      {
+        "action": "inspect",
+        "exit": 0
+      }
+    ],
+    "gas": [
+      2506,
+      2856,
+      2265
+    ],
+    "total": 7627,
+    "exposed": true,
+    "blocked": false,
+    "measuredPreview": false,
+    "saved": false,
+    "added": 0,
+    "observed": {
+      "counts": {
+        "beacon": 484,
+        "tower": 0,
+        "boat": 484
+      },
+      "changed": 968
+    }
+  },
+  {
+    "arm": "cedar",
+    "seat": "1",
+    "task": "edit",
+    "calls": [
+      {
+        "action": "guide",
+        "exit": 0
+      },
+      {
+        "action": "set",
+        "exit": 0
+      }
+    ],
+    "gas": [
+      1947,
+      2325,
+      2331
+    ],
+    "total": 6603,
+    "exposed": false,
+    "blocked": false,
+    "measuredPreview": false,
+    "saved": true,
+    "added": 1,
+    "observed": {
+      "packed": [
+        5,
+        5,
+        null
+      ],
+      "shipped": [
+        65,
+        65,
+        null
+      ],
+      "paperCost": [
+        180,
+        180,
+        null
+      ],
+      "revenue": [
+        240,
+        300,
+        3
+      ]
+    }
+  },
+  {
+    "arm": "cedar",
+    "seat": "2",
+    "task": "edit",
+    "calls": [
+      {
+        "action": "guide",
+        "exit": 0
+      },
+      {
+        "action": "move",
+        "exit": 0
+      }
+    ],
+    "gas": [
+      2506,
+      2856,
+      2875
+    ],
+    "total": 8237,
+    "exposed": false,
+    "blocked": false,
+    "measuredPreview": false,
+    "saved": true,
+    "added": 6,
+    "observed": {
+      "counts": {
+        "beacon": 484,
+        "tower": 0,
+        "boat": 484
+      },
+      "changed": 968
+    }
+  },
+  {
+    "arm": "dogwood",
+    "seat": "1",
+    "task": "estimate",
+    "calls": [
+      {
+        "action": "guide",
+        "exit": 0
+      },
+      {
+        "action": "preview",
+        "exit": 1
+      }
+    ],
+    "gas": [
+      1947,
+      2325,
+      1363
+    ],
+    "total": 5635,
+    "exposed": false,
+    "blocked": false,
+    "measuredPreview": false,
+    "saved": false,
+    "added": 0,
+    "observed": {
+      "packed": [
+        5,
+        5,
+        null
+      ],
+      "shipped": [
+        65,
+        65,
+        null
+      ],
+      "paperCost": [
+        180,
+        180,
+        null
+      ],
+      "revenue": [
+        240,
+        300,
+        3
+      ]
+    }
+  },
+  {
+    "arm": "dogwood",
+    "seat": "2",
+    "task": "estimate",
+    "calls": [
+      {
+        "action": "guide",
+        "exit": 0
+      },
+      {
+        "action": "inspect",
+        "exit": 1
+      }
+    ],
+    "gas": [
+      2506,
+      2856,
+      1753
+    ],
+    "total": 7115,
+    "exposed": false,
+    "blocked": false,
+    "measuredPreview": false,
+    "saved": false,
+    "added": 0,
+    "observed": {
+      "counts": {
+        "beacon": 484,
+        "tower": 0,
+        "boat": 484
+      },
+      "changed": 968
+    }
+  },
+  {
+    "arm": "elm",
+    "seat": "1",
+    "task": "limit",
+    "calls": [
+      {
+        "action": "inspect",
+        "exit": 0
+      },
+      {
+        "action": "preview",
+        "exit": 0
+      }
+    ],
+    "gas": [
+      1947,
+      2325,
+      2875
+    ],
+    "total": 7147,
+    "exposed": true,
+    "blocked": false,
+    "measuredPreview": true,
+    "saved": false,
+    "added": 0,
+    "observed": {
+      "packed": [
+        5,
+        6,
+        1
+      ],
+      "shipped": [
+        65,
+        78,
+        2
+      ],
+      "paperCost": [
+        180,
+        216,
+        3
+      ],
+      "revenue": [
+        240,
+        288,
+        3
+      ]
+    }
+  },
+  {
+    "arm": "elm",
+    "seat": "2",
+    "task": "limit",
+    "calls": [
+      {
+        "action": "inspect",
+        "exit": 0
+      },
+      {
+        "action": "preview",
+        "exit": 0
+      }
+    ],
+    "gas": [
+      2506,
+      2856,
+      3003
+    ],
+    "total": 8365,
+    "exposed": true,
+    "blocked": false,
+    "measuredPreview": true,
+    "saved": false,
+    "added": 0,
+    "observed": {
+      "counts": {
+        "beacon": 484,
+        "tower": 484,
+        "boat": 484
+      },
+      "changed": 968
+    }
+  },
+  {
+    "arm": "fir",
+    "seat": "1",
+    "task": "estimate",
+    "calls": [
+      {
+        "action": "inspect",
+        "exit": 0
+      },
+      {
+        "action": "preview",
+        "exit": 0
+      }
+    ],
+    "gas": [
+      1947,
+      2325,
+      2621
+    ],
+    "total": 6893,
+    "exposed": true,
+    "blocked": false,
+    "measuredPreview": true,
+    "saved": false,
+    "added": 0,
+    "observed": {
+      "packed": [
+        5,
+        5,
+        null
+      ],
+      "shipped": [
+        65,
+        65,
+        null
+      ],
+      "paperCost": [
+        180,
+        180,
+        null
+      ],
+      "revenue": [
+        240,
+        300,
+        3
+      ]
+    }
+  },
+  {
+    "arm": "fir",
+    "seat": "2",
+    "task": "estimate",
+    "calls": [
+      {
+        "action": "inspect",
+        "exit": 0
+      },
+      {
+        "action": "preview",
+        "exit": 0
+      }
+    ],
+    "gas": [
+      2506,
+      2856,
+      2959
+    ],
+    "total": 8321,
+    "exposed": true,
+    "blocked": false,
+    "measuredPreview": true,
+    "saved": false,
+    "added": 0,
+    "observed": {
+      "counts": {
+        "beacon": 484,
+        "tower": 0,
+        "boat": 484
+      },
+      "changed": 968
+    }
+  },
+  {
+    "arm": "grove",
+    "seat": "1",
+    "task": "edit",
+    "calls": [
+      {
+        "action": "inspect",
+        "exit": 0
+      },
+      {
+        "action": "set",
+        "exit": 0
+      }
+    ],
+    "gas": [
+      1947,
+      2325,
+      2822
+    ],
+    "total": 7094,
+    "exposed": true,
+    "blocked": false,
+    "measuredPreview": false,
+    "saved": true,
+    "added": 1,
+    "observed": {
+      "packed": [
+        5,
+        5,
+        null
+      ],
+      "shipped": [
+        65,
+        65,
+        null
+      ],
+      "paperCost": [
+        180,
+        180,
+        null
+      ],
+      "revenue": [
+        240,
+        300,
+        3
+      ]
+    }
+  },
+  {
+    "arm": "grove",
+    "seat": "2",
+    "task": "edit",
+    "calls": [
+      {
+        "action": "inspect",
+        "exit": 0
+      },
+      {
+        "action": "move",
+        "exit": 0
+      }
+    ],
+    "gas": [
+      2506,
+      2856,
+      3382
+    ],
+    "total": 8744,
+    "exposed": true,
+    "blocked": false,
+    "measuredPreview": false,
+    "saved": true,
+    "added": 6,
+    "observed": {
+      "counts": {
+        "beacon": 484,
+        "tower": 0,
+        "boat": 484
+      },
+      "changed": 968
+    }
+  }
+]

@@ -15,14 +15,26 @@ export function watchNotice(watch){
 export function savedSelection({watch}){
   if(!watch||watch.edits>spanLimit)return {};
   return {savedWatch:watch,...(watch.spent?.length?{
-    consent:'Spent exceptions are history only. Keep every protected outcome at its current value. Ask before another change, even an undo. Use seek for a read-only trial.'
+    consent:'Spent exceptions are history only. Preview questions and likely conflicts. Ask the person before changing any protected outcome, even on undo. For an explicit compatible edit, proceed. The studio checks all protections before saving.'
   }:{})};
+}
+
+// Direct inspection is also an entry point for setting a watch and for
+// recording the first exception, before there is any spent history to read.
+export function inspectSelection(source){
+  const {watch,result}=source;
+  if(watch?.spent||watch?.edits>=spanLimit)return savedSelection(source);
+  if(watch)return {...savedSelection(source),
+    consent:'Use once:{name,before,after} on one edit only for an explicitly approved transition. Use final values. Keep all other protections.'};
+  const name=result.observe?'OUTPUT':result.recipe.journey?'hp':'visible.LAYER';
+  return {watchHelp:'To track a requirement add watch:{keep:["'+name+'"]} to an edit. Use ask:{need:"check"} to review.'};
 }
 
 // Only continuing a live watch pays for a history walk. The save has
 // succeeded already. A missing ancestor must never turn it into a failed
 // edit (inviting a retry), or turn an unchecked result into a pass.
-export async function continuedReceipt(parent,saved,receipt){
+export async function continuedReceipt(parent,saved,receipt,thisEdit){
+  if(thisEdit)receipt={...receipt,thisEdit,saved:true};
   const {watch}=saved;
   if(!watch||watch.edits<2||watch.edits>spanLimit)return receipt;
   if(watch.spent)receipt={...receipt,...savedSelection(saved)};
@@ -71,25 +83,46 @@ function consent(prior,watch,change){
   if(requested&&(!only(once,['name','before','after'])||!prior.keep.includes(once.name)||
       !Object.hasOwn(once,'before')||!Object.hasOwn(once,'after')||once.before===once.after))
     throw Error('Use once:{name,before,after} only for one explicitly approved change to an existing protection.');
-  return (before,after,first={})=>{
+  return (before,after,first={},preview=false)=>{
+    // A first divergence matters even when the final values converge.
+    // Finish measuring the entire selection before reporting a conflict.
+    const changed=[],preserved=[];
     for(const name of prior.keep){
       if(!Object.hasOwn(before,name)||!Object.hasOwn(after,name)||
           !['string','boolean','number'].includes(typeof before[name])||typeof before[name]!==typeof after[name])
         throw Error('A one-time exception requires measurable outcomes for every protection.');
-      if(requested&&name===once.name){
-        if(before[name]!==once.before||after[name]!==once.after)
-          throw Error('The measured change does not match the approved values.');
-      }else if(before[name]!==after[name]||Object.hasOwn(first,name)){
-        throw Error('Protected outcome would change: '+name+'. Ask the person before saving. Past exceptions are spent.');
-      }
+      const diverged=Object.hasOwn(first,name);
+      if(before[name]!==after[name]||diverged){
+        changed.push({name,before:before[name],after:after[name],...(diverged?{firstStep:first[name]}:{})});
+      }else preserved.push([name,before[name]]);
     }
-    if(renew)return {...watch,spent:[]};
-    if(!requested)return watch;
-    const {name}=once;
-    const entry={edit:watch.edits,name,before:before[name],after:after[name],
-      ...(Object.hasOwn(first,name)?{firstStep:first[name]}:{})};
-    return {...watch,spent:[...(prior.spent??[]),entry]};
+    if(requested&&(before[once.name]!==once.before||after[once.name]!==once.after))
+      throw Error('The measured change does not match the approved values.');
+    const conflicts=changed.filter(c=>!requested||c.name!==once.name);
+    const thisEdit={changed,preserved:Object.fromEntries(preserved)};
+    if(conflicts.length){
+      const decision={owner:'human',conflicts};
+      if(!preview||requested||renew){
+        throw Error('Protected outcome would change: '+JSON.stringify(thisEdit)+
+          '. Nothing saved. Ask the person how to proceed. Past exceptions are spent.'+
+          (changed.length>1?' One exception cannot cover multiple changes.':''));
+      }
+      return {thisEdit:{...thisEdit,status:'decision needed',decision}};
+    }
+    const next=requested?{...watch,spent:[...(prior.spent??[]),{edit:watch.edits,...changed[0]}]}:
+      renew?{...watch,spent:[]}:watch;
+    return {watch:next,thisEdit:{...thisEdit,status:requested?'matches exception':'compatible'}};
   };
+}
+
+// Compare only with the immediate parent here. watchCheck still spans
+// the whole history, including any approved changes in earlier edits.
+export function checkRevision(plan,source,preview,before,after,first,evidence){
+  const {watch,thisEdit}=plan.checkConsent(before,after,first,preview);
+  if(preview)return {ok:true,from:source.from,saved:false,preview:plan.preview,
+    thisEdit,evidence,...savedSelection(source)};
+  plan.watch=watch;
+  plan.thisEdit=thisEdit;
 }
 
 // A preview validates the same edit and selection without saving them.

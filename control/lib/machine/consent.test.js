@@ -32,6 +32,8 @@ async function dispatch(){
 it('records exactly the measured transition, preserves the raw verdict and leaves siblings alone',async()=>{
   const {base,from}=await dispatch();
   const before=await files();
+  expect((await model({from:base})).watchHelp).toContain('watch:{keep:');
+  expect((await model({from})).consent).toContain('once:{name,before,after}');
   const preview=await model({from,preview:edit});
   expect(preview.saved).toBe(false);
   expect(preview.preview.watch.spent).toBeUndefined();
@@ -44,7 +46,7 @@ it('records exactly the measured transition, preserves the raw verdict and leave
   expect(await model(check(c.from))).toEqual(c.watchCheck);
   const opened=await model({from:c.from});
   expect(opened.savedWatch).toEqual(c.savedWatch);
-  expect(opened.consent).toContain('even an undo');
+  expect(opened.consent).toMatch(/ask the person.*undo/i);
   expect((await model({from:c.from,ask:{need:'check',base,keep:['shipped']}})).spent).toBeUndefined();
   expect((await model({from,...edit})).from).toBe(c.from);
   const sibling=await model({from,set:edit.set});
@@ -97,6 +99,31 @@ it('keeps both facts protected on later searches, edits and undos and accepts a 
   expect(e.watchCheck.changed.paperCost.edit).toBe(2);
 });
 
+it('shows all conflicts or a compatible result against the current state without spending another exception',async()=>{
+  const b=await dispatch();
+  const c=await model({from:b.from,...edit});
+  const from=c.from,before=await files();
+  expect((await model({from})).couldAffectProtected).toEqual({fee:[],load:keep,paper:['paperCost']});
+  const conflicts=[{name:'shipped',before:65,after:78,firstStep:2},
+    {name:'paperCost',before:180,after:216,firstStep:3}];
+  const blocked={set:{load:6}};
+  const review=await model({from,preview:blocked});
+  expect(review).toMatchObject({saved:false,from,savedWatch:c.savedWatch,
+    thisEdit:{status:'decision needed',decision:{owner:'human',conflicts}},
+    evidence:{checkedSteps:15,effects:{revenue:{before:240,after:288}}}});
+  await expect(model({from,...blocked})).rejects.toThrow(/shipped.*paperCost.*Nothing saved/);
+  const compatible={set:{fee:5}};
+  const estimate=await model({from,preview:compatible});
+  expect(estimate).toMatchObject({saved:false,from,
+    thisEdit:{status:'compatible',changed:[],preserved:{shipped:65,paperCost:180}},
+    evidence:{checkedSteps:15,effects:{revenue:{before:240,after:300}}}});
+  expect(await files()).toEqual(before);
+  const d=await model({from,...compatible});
+  expect(d).toMatchObject({saved:true,thisEdit:estimate.thisEdit,watchCheck:{verdict:'changed'},
+    savedWatch:{...c.savedWatch,edits:3}});
+  expect(d.evidence.effects).toEqual(estimate.evidence.effects);
+});
+
 it('renews a full span without resetting its protections on a conflicting edit',async()=>{
   const {from}=await dispatch();
   let c=await model({from,...edit});
@@ -127,9 +154,21 @@ it('checks painting counts before export, even on a return to the original image
   const c=await edition({...change,once,watch:{keep}});
   expect(c.savedWatch.spent).toEqual([{edit:2,...once}]);
   expect(c.watchCheck.sameThisRun).toEqual(['visible.boat']);
+  expect((await edition({from:c.from})).layerBoundsXYWH).toEqual({
+    beacon:[62,18,22,22],tower:[116,18,22,22],boat:[116,18,22,22]});
+  const prior=await files();
+  const trial=layer=>edition({from:c.from,preview:{move:{layer,by:[-22,0]}}},render);
+  expect(await trial('boat')).toMatchObject({saved:false,from:c.from,
+    thisEdit:{status:'decision needed',preserved:{'visible.boat':484},
+      changed:[{name:'visible.tower',before:0,after:484}]}});
+  const estimate=await trial('beacon');
+  expect(estimate).toMatchObject({saved:false,thisEdit:{status:'compatible'},
+    evidence:{before:[62,18],after:[40,18],changedPixels:968,outsideCrops:0}});
+  expect(await files()).toEqual(prior);
   await expect(edition({from:c.from,move:{layer:'tower',by:[-76,0]}},render)).rejects.toThrow(/visible.tower/);
   expect(render).not.toHaveBeenCalled();
   const d=await edition({from:c.from,move:{layer:'beacon',by:[-22,0]}});
+  expect(d.thisEdit).toEqual(estimate.thisEdit);
   expect(d.watchCheck).toEqual(await edition(check(d.from)));
   expect(d.savedWatch.spent).toEqual(c.savedWatch.spent);
 });
