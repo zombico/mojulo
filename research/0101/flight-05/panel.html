@@ -1,0 +1,60 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Flight 05 · The Inheritance of Pursuit</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--blue:#6ae7ff;--red:#ff876e;--faint:#9babbd;--line:#273546;--gold:#ffcc70}
+body{margin:0;background:#070d16;color:#edf5ff;font:14px system-ui,sans-serif}
+main{width:min(1480px,96%);margin:15px auto}
+header,nav,.row,.bar,.buttons,footer{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+header,nav,footer{justify-content:space-between}
+h1{letter-spacing:-1px;font-size:clamp(21px,2.3vw,30px);margin:2px 0 0}
+small,label,b.code,.mono{font:600 11px/1.4 ui-monospace,monospace;letter-spacing:1.4px;color:var(--faint);text-transform:uppercase}
+header small,.blue{color:var(--blue)}.red{color:var(--red)}.gold{color:var(--gold)}
+svg{width:49px}nav{margin:13px 0}
+button,select{font:600 13px system-ui;color:#ecf5fd;background:#142233;border:1px solid #2a4157;border-radius:6px;padding:8px 12px;cursor:pointer}
+label{display:flex;align-items:center;gap:6px}
+button:hover,select:hover,button.active{border-color:var(--blue);background:#153847}
+button:disabled{opacity:.38;cursor:default}
+button.on,#play{background:var(--blue);color:#071320}#take{color:var(--gold);border-color:var(--gold)}#take.on{background:var(--gold);color:#0a1420}
+nav>div{display:flex;gap:6px;flex-wrap:wrap}
+#screen{position:relative;background:#050918;height:clamp(345px,42vw,670px);border-radius:10px 10px 0 0;overflow:hidden}
+canvas{display:block;width:100%;height:100%;position:absolute;inset:0}
+#station{border-radius:10px;background:#0e1928;border:1px solid var(--line);overflow:hidden}
+.bar{padding:10px 13px}.bar+.bar{border-top:1px solid var(--line)}
+#slider{flex:1;min-width:80px;accent-color:var(--blue)}
+#time{letter-spacing:0;width:104px}#play{min-width:80px}
+#seats,#cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+#seats button,#cards button{text-align:left;min-width:0}
+#seats button{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:9px;padding:11px;background:#0e1927}
+#seats span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#seats button b{color:var(--blue)}
+#seats button.dead{opacity:.55}
+#seats em{color:var(--faint);font-style:normal}
+#seats i{height:3px;display:block;background:var(--blue);margin-top:5px}
+#cards button{padding:12px 15px}
+#cards strong{font-size:17px}
+#cards span{color:#b0bfd0;font-weight:400;display:block;margin-top:6px}
+#cards b{float:right}
+footer,details{font-size:13px;color:var(--faint);margin:14px 0}
+.summary{margin:16px 0 8px}
+summary{cursor:pointer}
+#status{margin-left:auto;letter-spacing:.3px}
+@media(max-width:850px){main{width:97%}#seats button{grid-template-columns:1fr;gap:3px}#cards button,#seats button{padding:8px;font-size:11px}#cards b{float:none;display:block}button,select{padding:7px;font-size:12px}svg{display:none}#status{width:100%}.bar{padding:7px;gap:5px}nav{gap:7px}label,small,.mono{font-size:10px;letter-spacing:.4px}#screen{height:clamp(320px,60vw,448px)}}
+</style></head><body><main>
+<header><div class="row"><svg viewBox="0 0 60 54" fill="#6ae7ff"><path d="M30 1 42 34 30 26 18 34Z"/><path opacity=".54" d="M12 18 24 51 12 43 0 51ZM48 18 60 51 48 43 36 51Z"/></svg>
+<div><small>Mojulo　 /　 Flight 05　 /　 Orison Belt</small><h1>The Inheritance of Pursuit</h1></div></div>
+<div class="buttons" id="names"></div></header>
+<nav><div>
+<label>Rival<select id="red"><option value="split">Split pairs</option><option value="nearest">Nearest</option><option value="focus">Focus lead</option></select></label>
+<label>Spacing<select id="spacing"><option>86 m</option><option>150 m</option></select></label>
+<label>Setup<select id="entry"><option>Wedge</option><option>Crossing</option><option>Line</option><option>Wide fire</option><option>Range only</option><option>Throttle only</option></select></label>
+<label>Wings<select id="wings"><option value="team">Agent orders</option><option value="assist">Follow lead</option><option value="free">Independent</option><option value="solo">Absent</option></select></label></div>
+<div><button id="version">Revised</button><button id="view">View · Chase</button></div></nav>
+<div id="station"><div id="screen"><canvas id="sky"></canvas><canvas id="glass"></canvas></div>
+<div class="bar"><button id="play">Play</button><input id="slider" aria-label="Time" type="range" min="0" max="1080" value="0"><span id="time" class="mono"></span><button id="rate">½×</button><button id="take">Take control</button></div>
+<div class="bar"><small>Jump to</small><button id="start">Start</button><button id="hit">First hit</button><button id="kill">First loss</button><button id="turn">Turn</button><button id="end">End</button><span class="mono gold" id="status"></span></div></div>
+<div class="summary row"><small>Choose a pilot</small></div><div id="seats"></div>
+<div class="summary row"><small>Compare reference flights　 /　 select a squad</small></div><div id="cards"></div>
+<footer><span>W / S throttle　 A / D yaw　 ↑ / ↓ pitch　 Q / E roll　 F fire　 T target　 G call wings　 P power</span><span>V camera　 B squad　 Space pause　 ← / → step</span></footer>
+<details><summary>How the engagement works</summary><p>Eliminate the coral squad within 36 seconds and keep at least one blue craft flying. A timeout stays unresolved. Your agent flies three ships using separate controls. Change the orders for both wingmen, remove them or fly one ship yourself. Leaving live control returns to the reference at that time. The comparison cards always show autonomous flights.</p>
+<p>Close pursuit uses a 255 m automatic firing window and 42% minimum automatic throttle. Wide fire allows the full 1,800 m range with no throttle floor. Range only increases the firing window while holding the 42% floor. Throttle only removes the floor at 255 m. Live pilots fire manually along the nose. Bolts pass through friendly ships. Dotted rings show predicted intercepts. Asteroids and the station are scenery. Craft can pass through each other. The simulation stops at the first tick with a squad eliminated.</p></details>

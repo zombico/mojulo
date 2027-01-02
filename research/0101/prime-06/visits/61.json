@@ -1,0 +1,232 @@
+[
+  {
+    "n": 1,
+    "argv": [
+      "mojulo",
+      "call",
+      "forward_context",
+      "--json",
+      "{\"intent\":\"Measure a rehearsal of an original three-gate flying lesson on Earth using two aircraft, then replay the first aircraft controls in the second and compare gate clearances.\"}"
+    ],
+    "initial": 0,
+    "exit": 0,
+    "seconds": 11.58,
+    "characters": 231
+  },
+  {
+    "n": 2,
+    "argv": [
+      "mojulo",
+      "call",
+      "forward_context",
+      "--json",
+      "{\"manual\":{\"query\":\"flight\"}}"
+    ],
+    "initial": 0,
+    "exit": 0,
+    "seconds": 14.37,
+    "characters": 737
+  },
+  {
+    "n": 3,
+    "argv": [
+      "mojulo",
+      "call",
+      "get_game_vocab",
+      "--json",
+      "{\"id\":\"flight-handling\"}"
+    ],
+    "initial": 0,
+    "exit": 0,
+    "seconds": 19.43,
+    "characters": 8680
+  },
+  {
+    "n": 4,
+    "argv": [
+      "mojulo",
+      "call",
+      "run_experiment_sweep",
+      "--json",
+      "{\"play\":{\"flight\":{\"realm\":\"earth\",\"pos\":[0,0,240],\"speed\":70,\"seconds\":90,\"targets\":[[1100,160,285,100],[2600,-195,385,110],[4250,115,250,100]]},\"trials\":[{\"craft\":\"trainer\",\"cruise\":70,\"bank\":30,\"corner\":0.35},{\"craft\":\"transport\",\"replay\":0},{\"craft\":\"transport\",\"cruise\":70,\"bank\":30,\"corner\":0.35},{\"craft\":\"trainer\",\"cruise\":58,\"bank\":30,\"corner\":0.15},{\"craft\":\"transport\",\"cruise\":74,\"bank\":35,\"corner\":0.15},{\"craft\":\"transport\",\"cruise\":75,\"bank\":30,\"corner\":0.6}]}}"
+    ],
+    "initial": 0,
+    "exit": 0,
+    "seconds": 14.59,
+    "characters": 1986,
+    "result": {
+      "ok": true,
+      "saved": false,
+      "realm": "earth",
+      "trials": [
+        {
+          "craft": "trainer",
+          "end": "finish",
+          "seconds": 61.067,
+          "reached": 3,
+          "of": 3,
+          "gateSeconds": [
+            14.667,
+            37.367,
+            61.067
+          ],
+          "endSpeed": 76.154,
+          "peakBankDegrees": 21.806,
+          "stallSeconds": 0,
+          "peakLateralG": 0.4
+        },
+        {
+          "craft": "transport",
+          "end": "timeout",
+          "seconds": 90,
+          "reached": 1,
+          "of": 3,
+          "gateSeconds": [
+            14.933
+          ],
+          "endSpeed": 130.874,
+          "peakBankDegrees": 21.806,
+          "stallSeconds": 0,
+          "peakLateralG": 0.4,
+          "nextGate": 2,
+          "closestMetres": 183.245,
+          "radius": 110
+        },
+        {
+          "craft": "transport",
+          "end": "finish",
+          "seconds": 60.167,
+          "reached": 3,
+          "of": 3,
+          "gateSeconds": [
+            14.6,
+            37.4,
+            60.167
+          ],
+          "endSpeed": 84.578,
+          "peakBankDegrees": 25.911,
+          "stallSeconds": 0,
+          "peakLateralG": 0.486
+        },
+        {
+          "craft": "trainer",
+          "end": "finish",
+          "seconds": 71.333,
+          "reached": 3,
+          "of": 3,
+          "gateSeconds": [
+            16.133,
+            43.167,
+            71.333
+          ],
+          "endSpeed": 65.665,
+          "peakBankDegrees": 17.885,
+          "stallSeconds": 0,
+          "peakLateralG": 0.323
+        },
+        {
+          "craft": "transport",
+          "end": "finish",
+          "seconds": 58.733,
+          "reached": 3,
+          "of": 3,
+          "gateSeconds": [
+            14.3,
+            36.367,
+            58.733
+          ],
+          "endSpeed": 87.972,
+          "peakBankDegrees": 29.887,
+          "stallSeconds": 0,
+          "peakLateralG": 0.575
+        },
+        {
+          "craft": "transport",
+          "end": "finish",
+          "seconds": 57.033,
+          "reached": 3,
+          "of": 3,
+          "gateSeconds": [
+            14.5,
+            36.033,
+            57.033
+          ],
+          "endSpeed": 88.835,
+          "peakBankDegrees": 25.353,
+          "stallSeconds": 0,
+          "peakLateralG": 0.474
+        }
+      ]
+    }
+  },
+  {
+    "n": 5,
+    "argv": [
+      "mojulo",
+      "call",
+      "run_experiment_sweep",
+      "--json",
+      "{\"play\":{\"flight\":{\"realm\":\"earth\",\"pos\":[0,0,240],\"speed\":70,\"seconds\":90,\"targets\":[[1100,160,285,100],[2600,-195,385,110],[4250,115,250,100]]},\"trials\":[{\"craft\":\"trainer\",\"cruise\":70,\"bank\":30,\"corner\":0.35},{\"craft\":\"transport\",\"replay\":0},{\"craft\":\"transport\",\"cruise\":70,\"bank\":30,\"corner\":0.35}]}}"
+    ],
+    "initial": 0,
+    "exit": 0,
+    "seconds": 11.37,
+    "characters": 1047,
+    "result": {
+      "ok": true,
+      "saved": false,
+      "realm": "earth",
+      "trials": [
+        {
+          "craft": "trainer",
+          "end": "finish",
+          "seconds": 61.067,
+          "reached": 3,
+          "of": 3,
+          "gateSeconds": [
+            14.667,
+            37.367,
+            61.067
+          ],
+          "endSpeed": 76.154,
+          "peakBankDegrees": 21.806,
+          "stallSeconds": 0,
+          "peakLateralG": 0.4
+        },
+        {
+          "craft": "transport",
+          "end": "timeout",
+          "seconds": 90,
+          "reached": 1,
+          "of": 3,
+          "gateSeconds": [
+            14.933
+          ],
+          "endSpeed": 130.874,
+          "peakBankDegrees": 21.806,
+          "stallSeconds": 0,
+          "peakLateralG": 0.4,
+          "nextGate": 2,
+          "closestMetres": 183.245,
+          "radius": 110
+        },
+        {
+          "craft": "transport",
+          "end": "finish",
+          "seconds": 60.167,
+          "reached": 3,
+          "of": 3,
+          "gateSeconds": [
+            14.6,
+            37.4,
+            60.167
+          ],
+          "endSpeed": 84.578,
+          "peakBankDegrees": 25.911,
+          "stallSeconds": 0,
+          "peakLateralG": 0.486
+        }
+      ]
+    }
+  }
+]

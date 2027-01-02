@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Fable of Artesia · The return to Lagoona</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#071822;color:#fff4d8;font:15px system-ui,sans-serif}
+main{max-width:1550px;margin:auto}
+header,nav,footer,.row,.tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header,footer{padding:15px 22px;justify-content:space-between}
+h1,h2,p{margin:0}h1{font:normal 27px Georgia;letter-spacing:-.7px}h1 span{font:italic 20px Georgia;color:#d2be94}
+small,#place,dt{font: bold 10.5px ui-monospace,monospace;text-transform:uppercase;letter-spacing:1.8px;color:#edce8e}
+button,select{font:600 13px system-ui;color:inherit;background:#122e3b;border:1px solid #48606b;border-radius:5px;padding:10px 15px;cursor:pointer}
+button:hover,select:hover{border-color:#ffe0a8;background:#214456}
+button.live,#next{background:#f6d08c;color:#172e38;border-color:transparent}
+#routes{display:flex;gap:0}#routes button{border-radius:0;padding:10px 18px}
+#routes button:first-child{border-radius:5px 0 0 5px}#routes button:last-child{border-radius:0 5px 5px 0}
+#stage{height:clamp(455px,calc(100dvh - 204px),870px);position:relative;overflow:hidden;isolation:isolate;background:#194455;touch-action:none;user-select:none}
+canvas{width:100%;height:100%;display:block}
+#stage:after{content:"";pointer-events:none;position:absolute;inset:0;box-shadow:inset 0 0 115px #122b4040;z-index:0}
+#hero,#goal,#dialog,#prompt,#notice,#author,#map{position:absolute;background:#091e2ce8;box-shadow:0 5px 16px #102c4026;z-index:2}
+#hero,#goal{left:20px;padding:12px 16px;border-radius:4px}
+#hero{top:19px;display:flex;gap:15px;align-items:center;font-size:13px}
+#goal{top:76px;max-width:300px;border-left:3px solid #f6bb59;font:18px/1.26 Georgia}#goal small{display:block;margin-bottom:5px}
+#hp{color:#ff7567;letter-spacing:3px;font-size:17px;line-height:1}#ward{color:#aad9f2}
+#map{right:20px;top:19px;border-radius:6px;padding:7px;width:142px;border:1px solid #9ab6b7a6}
+svg{display:block;width:100%}#place{display:block;font-size:10px;text-align:center;padding:1px;letter-spacing:.8px}
+#author{left:20px;bottom:19px;max-width:min(365px,47%);padding:14px 18px;background:linear-gradient(95deg,#092031ee,#143747df);border:1px solid #efd9b036;border-radius:4px}
+#author h2{font:25px Georgia;margin:3px 0 6px}#author p{font:14px/1.45 system-ui;color:#e7e6da}
+#dialog{bottom:20px;left:50%;transform:translateX(-50%);width:min(650px,91%);padding:19px 22px;border:1px solid #f2cf91;border-radius:5px}
+#dialog p{font:21px/1.36 Georgia;margin:6px 0 13px}
+#dialog .row{justify-content:space-between}
+#prompt,#notice{padding:9px 15px;border-radius:4px;left:50%;transform:translateX(-50%);font-weight:600;white-space:nowrap}
+#prompt{bottom:18px;color:#ffe3a0;cursor:pointer}#notice{top:20px;color:#fff}
+#labels{position:absolute;inset:0;pointer-events:none}
+.tag{position:absolute;transform:translate(-50%,-105%);white-space:nowrap;background:#0d263ae0;border-radius:3px;padding:4px 7px;font-size:11px;font-weight:650;box-shadow:0 2px 4px #1c283332}
+.tag i{display:block;margin-top:3px;height:3px;background:#ff7154}
+footer{gap:14px;padding-bottom:13px}footer p{color:#bcd2d7;font-size:13px}kbd{font:600 12px system-ui;padding:3px 5px;border-radius:3px;background:#25414e;color:white;margin:0 3px}
+#readout{font:12px ui-monospace,monospace;color:#cbd9d9}
+details{margin:0 22px;padding:13px 0 25px;border-top:1px solid #264350;line-height:1.6;color:#b7ccd1}summary{cursor:pointer;font-size:13px}details p{max-width:870px;margin:10px 0}table{width:100%;max-width:900px;font-size:13px;text-align:left}td,th{border-bottom:1px solid #244452;padding:5px}
+#touch{display:none;position:absolute;inset:auto 0 12px;justify-content:space-between;padding:0 12px;pointer-events:none;z-index:3}
+#touch div{display:grid;grid-template-columns:repeat(3,44px);gap:3px}#touch button{padding:0;height:42px;pointer-events:auto;background:#092236ca;touch-action:none}
+#touch button[data-key=w]{grid-column:2}#touch button[data-key=a]{grid-column:1}
+[hidden]{display:none!important}
+@media(max-width:850px){h1 span{display:none}#stage{height:62dvh;min-height:440px}header,footer{padding:10px 12px}#goal,#hero{left:9px;padding:8px 10px}#hero{top:10px;font-size:11px;gap:5px}#goal{top:53px;font-size:15px;max-width:200px}#map{width:96px;top:10px;right:9px}#place{font-size:9px}#notice{top:135px;font-size:12px}#routes button,button,select{padding:9px}#author{max-width:90%;left:9px;bottom:10px;padding:9px 12px}#author h2{font-size:20px}#author p{font-size:12px}#dialog p{font-size:17px}#dialog{bottom:9px}#readout{font-size:10px}#hp{font-size:14px;letter-spacing:1px}table{font-size:11px}td,th{padding:2px}}
+@media(pointer:coarse){#touch{display:flex}#author,#prompt{bottom:114px}#keys{display:none}#stage{height:70dvh}}
+
+#journal{background:#f4ebd6;color:#233945;padding:17px;border:1px solid #c8a66c;width:min(94%,760px);max-height:95dvh;overflow:auto}
+#journal::backdrop{background:#04121cd6}#journal .row{justify-content:space-between;margin-bottom:12px}
+#journal button{color:#fff4d8}#journal h2{font:25px Georgia}#journal p{font:17px/1.42 Georgia;margin-top:10px}#journal small{color:#844525}
+.art{position:relative;max-width:min(100%,76vh);margin:auto}.art svg{position:absolute;inset:0}
+.art img{width:100%;display:block}
+</style></head><body><main>
+<header><h1>Fable of Artesia <span>· The return to Lagoona</span></h1><nav><small>Route</small><div id="routes"></div><button id="book">Journal</button><button id="wide">Overview</button><button id="reset">Restart</button></nav></header>
+<section id="stage"><canvas id="view"></canvas><div id="labels"></div>
+<div id="hero"><b id="hp"></b><span id="ward"></span><span id="sword"></span></div>
+<div id="goal"></div><div id="map"><svg viewBox="-22 -44 34 50" id="chart"></svg><span id="place"></span></div>
+<div id="notice" hidden></div><div id="author"></div><button id="prompt" hidden></button>
+<div id="dialog" hidden><small id="who"></small><p id="line"></p><div class="row"><span id="hint"></span><button id="next">Continue　E</button></div></div>
+<div id="touch"><div><button data-key="w">▲</button><button data-key="a">◀</button><button data-key="s">▼</button><button data-key="d">▶</button></div><div><button data-key="j">Cut</button><button data-key="k">Ward</button><button data-key=" ">Roll</button></div></div></section>
+<footer><div class="tools"><select id="rule" aria-label="Rescue cue"><option value="ruins">Whole band</option><option value="early">Captain alone</option></select><select id="path" aria-label="Walk"><option value="walk">Western crossing</option><option value="alternative">Stone road</option></select><button id="watch" class="live">▶ Watch route</button><button id="test">Sentry test</button><button id="pause">Pause</button><button id="take">Play from here</button></div><span id="readout"></span>
+<p id="keys"><kbd>WASD</kbd> Move　<kbd>J</kbd> Sword　<kbd>Space</kbd> Roll　<kbd>K</kbd> Guard　<kbd>E</kbd> Interact　<kbd>P</kbd> Pause</p></footer>
+<details><summary>About this study　 ·　 AR02　 /　 The Inheritance of Adventure</summary>
+<p>Three designers received the same coast, harbour and rescue premise. They chose where to put the paths, the people and the risks. Move to start, or watch a walk and take control at any point. Changing the rescue cue or designer resets the journey. The original cue requires the captain and both escorts. Captain alone starts the conversation earlier if an escort survives. The table follows the selected cue. Overview changes only the camera. On Reed and Gull, the sentry test runs the selected walk until 18 ticks before the sentry strikes. Hold K to start with guard raised, or press Space to roll. Compare the same encounter on the other path.</p>
+<p>Gold marks Carys. Orange marks enemies, white marks supplies and blue marks you. Approach supplies and press E. Hold J to chain cuts. Dodge a shrinking attack circle or raise the ward just before contact to parry. The ward returns after Ramba finishes speaking. Return to Carys to hear what changed.</p>
+<div id="report"></div>
+<p>The table shows deterministic walks at 60 simulation steps per second. Each pilot attempts to guard the sentry’s first blow. Damage counts all hits before healing. The ward column shows how many living foes remained when Ramba joined. The map and character models are original studies. The rescue, journal, guard permission and Carys’s words come from the Lagoona event data and Mojulo kernels. Combat, travel and these island layouts are specific to this experiment.</p>
+</details><dialog id="journal"><div class="row"><h2>The blue lantern</h2><button id="close">Back to the coast</button></div>
+ART_SLOT
+<p><small id="entry"></small></p><p id="memory"></p><p id="equipment"></p></dialog></main>

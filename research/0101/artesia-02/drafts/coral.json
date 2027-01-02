@@ -1,0 +1,73 @@
+{
+  "name": "The Long Pier",
+  "thesis": "Rush both escorts or follow the pier left to sharpen your sword and duel the captain.",
+  "accent": "#ff906b",
+  "sun": "sunset",
+  "start": [0,0],
+  "carys": [0,-10],
+  "islands": [
+    {"id":"cape","name":"Marigold Cape","at":[0,0],"r":4.4,"ground":"grass"},
+    {"id":"quay","name":"Lantern Quay","at":[0,-10],"r":5,"ground":"sand"},
+    {"id":"slip","name":"The Slipway","at":[-13,-16],"r":4.2,"ground":"sand"},
+    {"id":"forge","name":"Smith's Point","at":[-15,-31],"r":4,"ground":"grass"},
+    {"id":"court","name":"Drowned Court","at":[0,-34],"r":7.5,"ground":"stone"},
+    {"id":"steps","name":"The Twin Steps","at":[0,-20],"r":4.8,"ground":"stone"}
+  ],
+  "bridges": [
+    {"from":"cape","to":"quay","width":4.2,"kind":"stone"},
+    {"from":"quay","to":"slip","width":3.6,"kind":"wood"},
+    {"from":"slip","to":"forge","width":3.6,"kind":"wood"},
+    {"from":"forge","to":"court","width":3.6,"kind":"wood"},
+    {"from":"court","to":"steps","width":5.6,"kind":"stone"},
+    {"from":"steps","to":"quay","width":5.6,"kind":"stone"}
+  ],
+  "tokens": [
+    {"id":"hone","at":[-15,-31],"name":"Whetstone","hint":"Sharpen your sword for the rest of the crossing (+1 damage).","effect":"power"},
+    {"id":"flask","at":[0,-28],"name":"Harbour draught","hint":"Restore all hearts once between the two fights.","effect":"heal"}
+  ],
+  "foes": [
+    {"id":"C","at":[-2,-36]},
+    {"id":"A","at":[-2,-20]},
+    {"id":"B","at":[2,-20]}
+  ],
+  "props": [
+    ["boulder",-3.2,0.8,0.88],
+    ["flowers",-2.2,0.4,1],
+    ["flowers",2.8,-0.8,1.15],
+    ["palm",-3,-2,0.93],
+    ["flag",3,-2,0.85],
+    ["boat",-6,-5.4,0.92],
+    ["house",-3.35,-9,0.74],
+    ["market",3.2,-8.5,0.77],
+    ["tower",3.55,-12,0.9],
+    ["crate",-2.6,-10.2,0.68],
+    ["flag",-3.85,-13,0.8],
+    ["boat",7.8,-14.2,1.03],
+    ["palm",-16,-14.7,1.03],
+    ["crate",-15.5,-16,0.83],
+    ["crate",-15.8,-16.9,0.64],
+    ["flag",-11,-18.8,0.8],
+    ["boat",-8,-22,1.17],
+    ["boat",-19.6,-25,0.96],
+    ["house",-16.55,-33.15,0.68],
+    ["brazier",-17.5,-31,0.9],
+    ["flowers",-12.65,-29.45,0.95],
+    ["cypress",-13.8,-34.25,0.87],
+    ["ruin",-3.75,-19.2,0.73],
+    ["ruin",3.75,-19.2,0.73],
+    ["ruin",-3.45,-22.4,1.16],
+    ["ruin",3.45,-22.4,1.16],
+    ["brazier",-3.4,-29.9,0.8],
+    ["brazier",3.4,-29.9,0.8],
+    ["ruin",-5.95,-36,0.92],
+    ["arch",-1.9,-39.45,1.1],
+    ["cypress",1.1,-40.1,0.98],
+    ["cypress",2.7,-39.6,0.67],
+    ["ruin",5.15,-37.7,1.38],
+    ["ruin",6.4,-34.8,0.82],
+    ["boulder",5.7,-31.2,0.85],
+    ["flowers",4.8,-31.6,1.25]
+  ],
+  "walk": [[0,-5],[0,-10],[-13,-16],[-15,-31],[0,-34],[-2,-36],[0,-34],[0,-28],[0,-20],[-2,-20],[2,-20],[0,-20],[0,-10]],
+  "alternative": [[0,-5],[0,-10],[0,-20],[-2,-20],[2,-20],[0,-20],[0,-28],[0,-34],[-2,-36],[0,-34],[0,-20],[0,-10]]
+}

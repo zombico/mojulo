@@ -520,6 +520,9 @@ describe('Ceres\'s demo runs on to the storm dragon', () => {
     const hero = m.entities.find((e) => e.pilotable), boss = m.entities.find((e) => e.id === 'foe-boss-1');
     expect(hero.transform.pos.slice(0, 2)).toEqual(LAIR_RUN.hero);
     expect(hero.body).toMatchObject({ hittable: true });
+    expect(hero.rule).toMatchObject({ guardHeld: 'flag-' + RAMBA.joins, guardTint: RAMBA.glow.colour });
+    expect(m.play.held).toContain(RAMBA.joins);
+    expect(m.play.carry).toBe('story');
     const band = m.entities.filter((e) => /^foe-grunt-/.test(e.id));
     expect(band.length).toBe(ISLAND_LAIR[R.id].run.grunt);
     for (const e of band) expect(Math.hypot(e.transform.pos[0] - LAIR_RUN.hall[0], e.transform.pos[1] - LAIR_RUN.hall[1])).toBeLessThan(LAIR_RUN.chambers.find((c) => c.id === 'hall').radius);

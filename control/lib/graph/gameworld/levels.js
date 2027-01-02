@@ -3271,9 +3271,11 @@ function lairLevelOrder(G, stage, { ref, heroRef, heroGaits = null, heroStature 
   // `wins`, into the bag; a freed dragon's shard, the next region's way in: artesia.js. A lair that keeps none, as before)
   const keys = map?.keys ?? [];
   if (keys.length) Object.assign(game, { wins: keys.map((item) => ({ type: 'grant', slice: 'bag', item, count: 1 })), produces: { events: [{ type: 'grant', slice: 'bag' }] } });
-  const play0 = X?.play ? mergePlay(mechanics?.play, X.play) : mechanics?.play, play = inv ? mergePlay(play0, inv.play) : play0;
+  const play0 = X?.play ? mergePlay(mechanics?.play, X.play) : mechanics?.play, inventoryPlay = inv ? mergePlay(play0, inv.play) : play0;
+  // A direct lair entry must honor the same story restriction as the approach.
+  const { pilotPart, play } = withHeldGear(G, { entities: [hero] }, inventoryPlay);
   let manifest = armLevel(G, { ...stage.manifest, title: name, ...(play ? { play } : {}), ...(audio ? { audio } : {}),
-    figures: { ...(fighter ? fighter.figures : P.figures), ...part.figures, ...(X?.figures ?? {}) }, entities: [hero, ...part.entities, ...(X?.entities ?? [])], camera, events, ...(actionOrbit ? { lock: true } : {}),
+    figures: { ...(fighter ? fighter.figures : P.figures), ...part.figures, ...(X?.figures ?? {}) }, entities: [...pilotPart.entities, ...part.entities, ...(X?.entities ?? [])], camera, events, ...(actionOrbit ? { lock: true } : {}),
     game, ...juiceOf(G), ...tempoOf(G), ...keyingOf(G), ...meterOf(G), ...gradeOf(G), ...figuresOf() });
   if (!manifest.manaHud && !manifest.events?.grammar) manifest = { ...manifest, manaHud: levelHud(interfaceLook(G).theme, { screen: G.screen ?? null, vitals: vitalsOf(G) }) };
   return { tool: 'create_sketch', args: { title: name, manifest }, ends: { spawn, heading, exit: spawn.slice() } };

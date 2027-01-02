@@ -1,0 +1,178 @@
+[
+  {
+    "n": 1,
+    "argv": [
+      "call",
+      "forward_context",
+      "{\"intent\":\"Design a three-gate flying lesson on Earth and rehearse two aircraft with exact control replays, measuring gate clearances.\"}"
+    ],
+    "initial": 0,
+    "exit": 0,
+    "seconds": 11.9,
+    "characters": 231
+  },
+  {
+    "n": 2,
+    "argv": [
+      "call",
+      "pack_game",
+      "{\"tool\":\"get_game_vocab\",\"args\":{\"id\":\"earth\"}}"
+    ],
+    "initial": 0,
+    "exit": 0,
+    "seconds": 9.62,
+    "characters": 1511
+  },
+  {
+    "n": 3,
+    "argv": [
+      "call",
+      "pack_game",
+      "{\"manual\":\"design_game\"}"
+    ],
+    "initial": 0,
+    "exit": 0,
+    "seconds": 14.34,
+    "characters": 2108
+  },
+  {
+    "n": 4,
+    "argv": [
+      "call",
+      "pack_game",
+      "{\"tool\":\"get_game_vocab\",\"args\":{\"id\":\"rehearsal-studio\"}}"
+    ],
+    "initial": 1,
+    "exit": 1,
+    "seconds": 16.29,
+    "characters": 2642
+  },
+  {
+    "n": 5,
+    "argv": [
+      "call",
+      "pack_game",
+      "{\"tool\":\"get_game_vocab\",\"args\":{\"id\":\"flight-handling\"}}"
+    ],
+    "initial": 0,
+    "exit": 0,
+    "seconds": 14.73,
+    "characters": 8680
+  },
+  {
+    "n": 6,
+    "argv": [
+      "call",
+      "run_experiment_sweep",
+      "{\"play\":{\"flight\":{\"realm\":\"earth\",\"pos\":[0,0,190],\"speed\":65,\"seconds\":110,\"targets\":[[900,-90,225,95],[2200,150,295,110],[3800,-120,210,120]]},\"trials\":[{\"craft\":\"trainer\",\"cruise\":60,\"bank\":28,\"corner\":0.35},{\"craft\":\"jet\",\"replay\":0},{\"craft\":\"jet\",\"cruise\":75,\"bank\":35,\"corner\":0.4},{\"craft\":\"jet\",\"cruise\":65,\"bank\":28,\"corner\":0.35},{\"craft\":\"trainer\",\"cruise\":55,\"bank\":35,\"corner\":0.15},{\"craft\":\"jet\",\"cruise\":80,\"bank\":45,\"corner\":0.15}]}}"
+    ],
+    "initial": 0,
+    "exit": 0,
+    "seconds": 12.01,
+    "characters": 1955,
+    "result": {
+      "ok": true,
+      "saved": false,
+      "realm": "earth",
+      "trials": [
+        {
+          "craft": "trainer",
+          "end": "finish",
+          "seconds": 60,
+          "reached": 3,
+          "of": 3,
+          "gateSeconds": [
+            13.067,
+            34.8,
+            60
+          ],
+          "endSpeed": 66.161,
+          "peakBankDegrees": 12.363,
+          "stallSeconds": 0,
+          "peakLateralG": 0.219
+        },
+        {
+          "craft": "jet",
+          "end": "timeout",
+          "seconds": 110,
+          "reached": 1,
+          "of": 3,
+          "gateSeconds": [
+            11.3
+          ],
+          "endSpeed": 191.153,
+          "peakBankDegrees": 12.363,
+          "stallSeconds": 0,
+          "peakLateralG": 0.219,
+          "nextGate": 2,
+          "closestMetres": 269.438,
+          "radius": 110
+        },
+        {
+          "craft": "jet",
+          "end": "finish",
+          "seconds": 47.033,
+          "reached": 3,
+          "of": 3,
+          "gateSeconds": [
+            11.5,
+            28.3,
+            47.033
+          ],
+          "endSpeed": 91.056,
+          "peakBankDegrees": 21.631,
+          "stallSeconds": 0,
+          "peakLateralG": 0.397
+        },
+        {
+          "craft": "jet",
+          "end": "finish",
+          "seconds": 52.067,
+          "reached": 3,
+          "of": 3,
+          "gateSeconds": [
+            12.033,
+            30.833,
+            52.067
+          ],
+          "endSpeed": 80.892,
+          "peakBankDegrees": 18.076,
+          "stallSeconds": 0,
+          "peakLateralG": 0.326
+        },
+        {
+          "craft": "trainer",
+          "end": "finish",
+          "seconds": 64.733,
+          "reached": 3,
+          "of": 3,
+          "gateSeconds": [
+            13.533,
+            37.133,
+            64.733
+          ],
+          "endSpeed": 61.626,
+          "peakBankDegrees": 12.554,
+          "stallSeconds": 0,
+          "peakLateralG": 0.223
+        },
+        {
+          "craft": "jet",
+          "end": "finish",
+          "seconds": 45.5,
+          "reached": 3,
+          "of": 3,
+          "gateSeconds": [
+            11.167,
+            27.267,
+            45.5
+          ],
+          "endSpeed": 96.033,
+          "peakBankDegrees": 28.665,
+          "stallSeconds": 0,
+          "peakLateralG": 0.547
+        }
+      ]
+    }
+  }
+]

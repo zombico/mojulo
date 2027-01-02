@@ -23,6 +23,7 @@ import { getClientInfo } from '@/lib/mcp/client-bindings';
 import { shareForContext, workshopForContext } from '@/lib/mcp/hosts/handoff';
 import { shareBrief } from '@/lib/graph/game/share-offer.js';
 import { RENDER_TOOL_TIMEOUT_MS } from '@/lib/mcp/telemetry';
+import { paintingGuide } from '../../graph/visual-development/limits.js';
 import { rehearse, rehearseSchema } from './rehearsal';
 import { SketchRepository } from '@/lib/db/repositories/sketches';
 import { SketchRevisionRepository } from '@/lib/db/repositories/sketch-revisions';
@@ -1806,7 +1807,23 @@ function changedOnly(full, prev) {
 export function registerDesignGameTools() {
   registerTool({
     name: 'design_game',
-    manual: { fields: { rehearse: rehearseSchema } },
+    manual: { fields: { rehearse: rehearseSchema }, handoffs: {
+      'rehearse.decision': {
+        knowledge:'The built course, route and omitted input determine the comparison.',
+        changes:'Vary the omitted press or route.',
+        preserve:'Keep the book revision and recording fixed when comparing outcomes.',
+        outcome:'Inspect both runs, landing and material contact separately. Verify footprints independently of landing.',
+        inherit:'Keep recipe.rehearse.decision with the book for another camera or painting.'
+      },
+      'rehearse.painting': {
+        knowledge:'Use the inherited decision and landing sample for a recorded scene. Free painting needs neither.',
+        limits:paintingGuide().limits,
+        changes:'Use named layers and opacity for local edits. Preflight checks paths and work. Fit can change dimensions.',
+        preserve:'Keep the recording and fitted dimensions fixed. Use finish 0 for local edits.',
+        outcome:'Inspect the rendered image and compare the changed area. Preflight alone produces no painting.',
+        inherit:'Reuse files.recipe.json from the fitted edition. Retain the original alongside the revision.'
+      }
+    } },
     // a run mints the hero, the systems world and the gear in one call
     timeoutMs: RENDER_TOOL_TIMEOUT_MS,
     description:

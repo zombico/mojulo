@@ -26,8 +26,8 @@ export function publicFaculties(context) {
 
 function validate(request) {
   if (!request || typeof request !== 'object' || Array.isArray(request) ||
-      Object.keys(request).some(k => !['pack','query','tool','field','offset','digest'].includes(k)))
-    throw Error('Use manual {} or supply pack, query, tool, field, offset or digest.');
+      Object.keys(request).some(k => !['pack','query','tool','field','offset','digest','audit'].includes(k)))
+    throw Error('Use manual {} or supply pack, query, tool, field, offset, digest or audit.');
   for (const k of ['pack','query','tool','field','digest']) {
     const v = request[k];
     if (v !== undefined && (typeof v !== 'string' || !v.trim() || v.length > 160))
@@ -35,6 +35,8 @@ function validate(request) {
   }
   if (request.tool && (request.pack || request.query || request.offset !== undefined))
     throw Error('Inspect a tool separately from a search or pack.');
+  if (request.audit !== undefined && (typeof request.audit !== 'boolean' || !request.tool || request.field))
+    throw Error('Use audit with a tool name alone and an optional digest.');
   if (request.field && !request.tool) throw Error('Choose a tool before a field.');
   if (request.offset !== undefined && (!Number.isSafeInteger(request.offset) || request.offset < 0))
     throw Error('Use a nonnegative integer offset.');
@@ -128,6 +130,40 @@ function match(item,words,items) {
   return {score,entry:{...row(item),field,guide:links.get(field)}};
 }
 
+// A declared contract is not a world observation. Never infer safety from an
+// input name, treat an undeclared output as empty, or invoke a worker here.
+const bounds = ['minimum','maximum','exclusiveMinimum','exclusiveMaximum','multipleOf',
+  'minItems','maxItems','minLength','maxLength','minProperties','maxProperties'];
+function audit(item) {
+  const {face,extra} = item;
+  const fields = properties(item);
+  const limits = [];
+  function walk(schema,path) {
+    const range = Object.fromEntries(bounds.filter(k => typeof schema[k] === 'number').map(k=>[k,schema[k]]));
+    if (schema.enum) range.choices = schema.enum.length;
+    if (Object.hasOwn(schema,'const')) range.choices = 1;
+    if (schema.pattern) range.pattern = true;
+    if (Object.keys(range).length) limits.push({field:path,...range});
+    for (const [key,value] of Object.entries(schema.properties ?? {})) walk(value,path ? path+'.'+key : key);
+    if (schema.items) walk(schema.items,path+'.[]');
+  }
+  walk({...face.inputSchema,properties:fields},'');
+  const scoped = key => {
+    const rows = Object.entries(extra?.handoffs ?? {}).filter(([,notes])=>notes[key] !== undefined);
+    return rows.length ? Object.fromEntries(rows.map(([path,notes])=>[path,notes[key]])) : null;
+  };
+  return {
+    capability:face.name,
+    inputs:{required:face.inputSchema.required ?? [],fields:Object.keys(fields)},
+    knowledge:scoped('knowledge'),
+    limits:{boundedFields:limits.length,examples:limits.slice(0,5),byMode:scoped('limits')},
+    changes:{readOnlyHint:face.annotations?.readOnlyHint ?? null,byMode:scoped('changes')},
+    preserve:scoped('preserve'),
+    outcome:{declared:face.outputSchema ? Object.keys(face.outputSchema.properties ?? {}) : null,check:scoped('outcome')},
+    inherit:scoped('inherit')
+  };
+}
+
 export function operatingManual(request,context) {
   validate(request);
   const items = publicFaculties(context);
@@ -139,7 +175,12 @@ export function operatingManual(request,context) {
     return {...header,stale:true,restart:{manual:{}}};
   if (request.tool) {
     const target = items.find(t => t.face.name === request.tool);
-    return {...header,entry:target ? detail(target,request.field,items) : null};
+    const entry = target ? detail(target,request.field,items) : null;
+    if (entry && request.audit) {
+      entry.audit = audit(target);
+      entry.basis = 'No execution. Null means undeclared here. Mode notes are guidance. Bounds cover direct schema paths only. Check the result in the world. The model proposes, the user decides what to keep.';
+    }
+    return {...header,entry};
   }
   if (!request.pack && !request.query && request.offset === undefined) {
     const packs = {};
@@ -147,7 +188,7 @@ export function operatingManual(request,context) {
     return {...header,packs,declaredOutputs:items.filter(t => t.face.outputSchema).length,
       basis:'Public installed handlers for this caller. Workers and actual outcomes untested. No tools executed.',
       browse:'Use forward_context with manual {pack}, {query} for literal keywords, or {offset:0} for all. Pass digest with next offset to detect drift.',
-      inspect:'Use manual {tool} then {tool,field}. CLI uses mojulo call NAME --json ARGS. Packed MCP uses PACK({tool:NAME,args:ARGS}). Direct tools take ARGS. Flat-only tools need CLI or flat MCP.'};
+      inspect:'Use manual {tool} then {tool,field}. CLI uses mojulo call NAME --json ARGS. Packed MCP uses PACK({tool:NAME,args:ARGS}). Direct tools take ARGS. Flat-only tools need CLI or flat MCP. Use {tool,audit:true} for constraints, checks and inheritance.'};
   }
   const words = request.query?.toLowerCase().trim().split(/\s+/);
   const pool = items.filter(t => !request.pack || group(t) === request.pack);

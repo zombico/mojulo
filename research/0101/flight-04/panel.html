@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Flight 04 · The Inheritance of Formation</title>
+<style>
+:root{--bg:#090f19;--panel:#111e2c;--edge:#293b4e;--muted:#a9bbce;--aqua:#61e4d5;--amber:#ffbe64;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:#f0f6ff;font:14px/1.4 system-ui,sans-serif}
+main{width:min(96%,1560px);margin:18px auto}
+header,.row,.brand,nav,.timeline,.controls,footer,.status{display:flex;align-items:center;gap:9px}
+header,.row,footer,.status{justify-content:space-between}
+header{margin-bottom:14px}
+.brand{gap:14px}
+h1,h2,p{margin:0}
+h1{font-weight:650;font-size:clamp(22px,2.2vw,35px);letter-spacing:-.043em}
+h2{font-size:19px;letter-spacing:-.02em}
+svg{width:52px}
+small,.mono,output{font:600 11px/1.4 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.075em;color:var(--muted)}
+button,select{font:600 13px system-ui;color:#f0f6ff;border-radius:5px;background:#17293b;border:1px solid #334a60;cursor:pointer;padding:8px 12px}
+button:hover,select:hover{border-color:var(--aqua)}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:2px solid var(--amber)}
+nav{background:var(--panel);padding:4px;border-radius:8px;border:1px solid var(--edge);gap:4px}
+nav button{border:0;background:none;padding:10px 25px}
+button.on,#play{color:#071a20;background:var(--aqua)}
+.aqua,.good{color:var(--aqua)}.warn{color:var(--amber)}
+.controls{flex-wrap:wrap;margin-bottom:10px;gap:15px}
+.controls label{display:flex;align-items:center;gap:8px}
+#case{margin-left:auto;color:var(--amber);border-color:#ab814d}
+section{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:13px}
+article,aside,#summary{border-radius:9px;overflow:hidden;background:var(--panel);border:1px solid var(--edge)}
+article{display:flex;flex-direction:column}
+#screen{position:relative;aspect-ratio:2.12;flex:1;min-height:395px;background:#132535;isolation:isolate}
+#sky,#glass{position:absolute;inset:0;width:100%;height:100%;display:block}
+#glass{pointer-events:none}
+#camera,#badge{position:absolute;top:12px;border:1px solid #ffffff38;background:#0a1829dc;color:#fff;padding:7px 11px;border-radius:5px}
+#camera{right:12px}
+#badge{left:12px}
+.timeline{padding:11px 12px}
+#play{min-width:68px}#slider{min-width:45px;flex:1;accent-color:var(--aqua)}
+#take{border-color:var(--amber);color:var(--amber)}
+#take.on{background:var(--amber);color:var(--bg)}
+#events{border-bottom:1px solid var(--edge);padding:9px 12px;display:flex;gap:5px;align-items:center;flex-wrap:wrap}
+#events small{margin-right:auto}#events button{font-size:12px;padding:6px 9px}
+aside{display:flex;flex-direction:column;gap:11px;padding:15px}
+#seats{display:grid;gap:5px}
+#seats button{display:grid;grid-template-columns:27px 1fr auto;text-align:left;align-items:center;padding:7px 9px;border:1px solid var(--edge);background:#0e1926}
+#seats button.active{border-color:var(--aqua);background:#1a3340}
+#seats small{display:block;font-size:10px;letter-spacing:.02em}
+#seats span:last-child{text-align:right;font:600 13px monospace}
+#intent{color:#d0deed;font-size:13px;min-height:38px}
+#scope{width:100%;height:152px;background:#0b1521;border-radius:6px;display:block}
+#detail{color:var(--muted);font-size:12px}
+.status{margin-bottom:6px}
+#comparison{margin:16px 0 8px}
+#summary button,#summary .head{display:grid;grid-template-columns:1.45fr repeat(6,1fr);width:100%;text-align:left;padding:8px 13px;align-items:center;gap:5px}
+#summary button{font:13px monospace;background:none;border:0;border-top:1px solid var(--edge);border-radius:0;border-left:3px solid transparent}
+#summary button.active{background:#16323b;border-left-color:var(--aqua)}
+#summary button:hover{background:#263c4b}
+#summary b{font:600 13px system-ui}
+#summary .head{padding-left:16px}
+footer,details{color:var(--muted);font-size:12px;margin:12px 0}
+summary{font-weight:bold;cursor:pointer}
+details{border-top:1px solid var(--edge);padding-top:10px}
+details p{max-width:1050px;margin:9px 0}
+@media(max-width:1080px){section{grid-template-columns:minmax(0,1fr) 264px;gap:8px}aside{padding:10px;gap:9px}#scope{height:134px}#events small{display:none}.controls{gap:6px}button,select{padding:8px}.timeline{gap:5px;flex-wrap:wrap}}
+@media(max-width:880px){header,footer,.row{flex-wrap:wrap}nav button{padding:8px 16px}section{grid-template-columns:1fr}#screen{flex:auto;aspect-ratio:1.7;min-height:0}aside{display:grid;grid-template-columns:1fr 1fr}#leadText,#detail{grid-column:span 2}#scope{height:145px}#intent{min-height:0}#summary button,#summary .head{grid-template-columns:1.4fr repeat(4,1fr)}#summary span:nth-child(n+6),#summary small:nth-child(n+6){display:none}#events small{display:inline}}
+@media(max-width:610px){main{margin:10px auto}nav{width:100%}nav button{flex:1}svg{width:38px}.brand{gap:7px}.controls small,#events small{display:none}button,select{font-size:11px;padding:7px 6px}#case{margin-left:0}#screen{aspect-ratio:1.12}#camera,#badge{font-size:10px;top:7px;padding:5px 7px}#events button{padding:6px;font-size:11px}#slider{min-width:40%}#time{font-size:10px}aside{grid-template-columns:1fr}#leadText,#detail{grid-column:auto}#summary button,#summary .head{grid-template-columns:1.3fr 1fr 1fr 1fr;font-size:11px;padding:8px 6px}#summary span:nth-child(n+5),#summary small:nth-child(n+5){display:none}#summary small,#summary b{font-size:10px}#comparison small{font-size:10px}}
+</style></head>
+<body><main>
+<header>
+<div class="brand"><svg viewBox="0 0 56 56" fill="#62e4d5"><path d="M28 2 40 28 28 22 16 28Z"/><path d="M12 21 23 48 12 42 1 48ZM44 21 55 48 44 42 33 48Z" opacity=".65"/></svg><div><small class="aqua">Mojulo &nbsp; / &nbsp; Flight 04</small><h1>The Inheritance of Formation</h1></div></div>
+<nav><button id="earth">Coast</button><button id="space">Orbit</button></nav>
+</header>
+<div class="controls">
+<label><small>Formation</small><select id="shape" aria-label="Formation"><option value="wedge">Wedge</option><option value="line">Line</option><option value="column">Column</option></select></label>
+<label><small>Spacing</small><select id="spacing" aria-label="Spacing"><option value="36">36 m</option><option selected value="48">48 m</option><option value="72">72 m</option></select></label>
+<label><small>Throttle cut</small><select id="loss" aria-label="Throttle cut"><option value="left">Wing 1</option><option value="right">Wing 2</option><option value="none">None</option></select></label>
+<label><small>Response</small><select id="mode" aria-label="Response"><option value="echo">Copy inputs</option><option value="point">Hold position</option><option value="follow">Follow turn</option><option value="pace">Ease off</option><option value="yield" selected>Make room</option></select></label>
+<button id="case">Inspect close pass</button><button id="stress">Test limits</button>
+</div>
+<section>
+<article>
+<div id="screen"><canvas id="sky"></canvas><canvas id="glass"></canvas><span class="mono" id="badge"></span><button id="camera">View · Formation</button></div>
+<div id="events"><small>Jump to</small><button id="start">Start</button><button id="cut">Power cut</button><button id="restore">Restore</button><button id="near">Closest</button><button id="join">Regroup</button><button id="end">End</button></div>
+<div class="timeline"><button id="play">Play</button><input id="slider" type="range" min="0" max="1200" value="0" aria-label="Flight time"><output id="time"></output><button id="rate">1×</button><button id="take">Take control</button></div>
+</article>
+<aside>
+<div id="leadText"><div class="row"><h2 id="headline"></h2><small id="clock"></small></div><p id="intent"></p></div>
+<div><div class="status"><small>Choose a pilot</small><small>Slot error</small></div><div id="seats"></div></div>
+<div><div class="status"><small>Relative position</small><small id="scale"></small></div><canvas id="scope"></canvas></div>
+<div id="detail">The dashed circles mark the two assigned positions. Select a pilot and take control while the others keep flying.</div>
+</aside>
+</section>
+<div id="comparison" class="row"><small>Compare responses · select a row</small><small id="caption"></small></div>
+<div id="summary"></div>
+<footer><span>W / S throttle &nbsp; · &nbsp; A / D bank or yaw &nbsp; · &nbsp; ↑ / ↓ pitch &nbsp; · &nbsp; Q / E space roll</span><span>V camera &nbsp; · &nbsp; ← → step &nbsp; · &nbsp; Space play / pause</span></footer>
+<details><summary>What counts as a clean finish?</summary>
+<p>Both wings must finish within 8 m of their assigned positions after 40 seconds, with no overlapping clearance buffers at any point. A rejoin requires a full second in formation after power returns. Forward distance is measured along the starting axis. The table shows the original flights for the current conditions.</p>
+<p>Normally at 7 seconds, the selected wing pulls the throttle down for three seconds. On Earth the controls also brake at idle. Each pilot flies its own handling model. The lead changes course twice. The wings follow moving Group positions with a small height difference. Make room lets the third pilot descend when the wings are closing on each other. Buffer gaps are approximate, measured between gameplay spheres throughout each step. Overlaps are scored without collision response.</p>
+<p>Coast normally uses a north wind at 6 m/s. Test limits switches to a 9 m/s south wind and a late cut over the coast, or a tight column and a cut at 13 s in space. Orbit uses the native starfighter controls in open space. The scenery is visual. No wake, terrain impact or orbital gravity is simulated. In live mode you replace one pilot’s commands. The scheduled throttle cut still applies. Exit live returns to the recorded run.</p>
+</details></main>

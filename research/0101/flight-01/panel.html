@@ -1,0 +1,50 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Flight 01 · The Inheritance of Handling</title>
+<style>
+:root{--bg:#0b1119;--panel:#131e2b;--dark:#0e1722;--line:#293849;--cyan:#65e6d0;--gray:#acbbcd;--gold:#ffbf5a;color-scheme:dark}
+*{box-sizing:border-box} body{margin:0;background:var(--bg);color:#f1f5fe;font:14px/1.42 system-ui,sans-serif}main{max-width:1560px;width:96%;margin:0 auto;padding:20px 0}
+button,select{border:1px solid var(--line);background:#1b2838;color:inherit;font:600 13px system-ui;padding:9px 12px;border-radius:5px;cursor:pointer}
+button:hover,select:hover{border-color:var(--cyan)}button.on,#play,#take.on{background:var(--cyan);color:#062724;border-color:transparent}
+button:disabled{opacity:.45;cursor:default}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--gold)}
+h1,h2,p{margin:0}h1{font-size:clamp(23px,2.2vw,34px);letter-spacing:-.05em;font-weight:650}h2{font-size:19px;letter-spacing:-.025em}
+small,.mono,output{font:600 11px/1.4 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.08em;color:var(--gray)}small{display:block}
+header,nav,.row,.tools,.foot,.brand,.group{display:flex;align-items:center;gap:8px}header,.row,.foot{justify-content:space-between}
+header{margin-bottom:16px}header small,#label,.green{color:var(--cyan)}.brand{gap:16px}
+.emblem{width:47px;height:47px;border:1px solid #324957;border-radius:50%;display:grid;place-items:center;background:var(--dark)}
+nav{gap:4px;padding:3px;background:#15202d;border:1px solid var(--line);border-radius:7px}nav button{padding:10px 21px;background:none;border:none}
+section{display:grid;grid-template-columns:minmax(0,1fr) clamp(302px,25vw,348px);gap:14px}
+article,aside{background:var(--panel);border-radius:9px;overflow:hidden;border:1px solid var(--line)}
+article{display:flex;flex-direction:column}#screen{position:relative;isolation:isolate;flex:1;min-height:380px;aspect-ratio:1.85;background:#142439}#sky,#glass{position:absolute;inset:0;width:100%;height:100%;display:block}
+#glass{pointer-events:none}#read{position:absolute;top:14px;left:14px;background:#061424db;padding:8px 11px;border-radius:4px;border-left:3px solid var(--cyan);color:white}
+#view{position:absolute;top:14px;right:14px;background:#08182aca;border-color:#ffffff50;color:white;padding:7px 11px}
+.tools{padding:12px;gap:9px}#play{min-width:72px}#slider{min-width:45px;width:100%;flex:1;accent-color:var(--cyan)}output{letter-spacing:0;white-space:nowrap;color:white}
+#take{color:var(--gold);border-color:#b08549;background:var(--dark)}#take.on{color:#092326;background:var(--cyan)}
+aside{padding:16px;display:flex;flex-direction:column;gap:13px}aside select{width:100%;font-size:15px}#intent{color:#c4d1df;margin-top:4px;font-size:13px;min-height:37px}
+.group{gap:4px}.group button{flex:1;font-size:12px;padding:8px 3px}#mode{display:grid;grid-template-columns:repeat(2,1fr)}
+#help{color:var(--gray);font-size:12px;min-height:35px}.case{background:var(--dark);border-radius:5px;padding:11px 12px;border-top:2px solid var(--cyan)}
+#result{color:var(--cyan);font-weight:700}#stats{font:12px/1.5 monospace;color:#e1eaf2;margin-top:4px}#map{width:100%;height:100px;display:block;background:#0d1723;margin-top:6px;border-radius:5px}
+#scores{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:7px}#scores button{padding:8px 0;text-align:center}#scores b{display:block;font:600 15px monospace;margin-top:5px}
+footer,.foot{color:var(--gray);font-size:12px}.foot{padding:10px 1px;flex-wrap:wrap}b{color:inherit}#footnote{border-top:1px solid var(--line);padding-top:10px}
+@media(max-height:800px) and (min-width:901px){main{padding:10px 0}header{margin-bottom:9px}aside{gap:9px;padding:12px}#map{height:81px}#screen{aspect-ratio:2.05}#intent{min-height:0}#help{min-height:0}}
+@media(max-width:1050px){.tools{flex-wrap:wrap}.tools button{padding:8px}.tools input{order:5;flex-basis:100%!important}}
+@media(max-width:900px){section{grid-template-columns:1fr}#screen{flex:auto;min-height:0;aspect-ratio:1.62}main{padding:10px 0}header{flex-wrap:wrap;gap:12px}nav{flex:1}nav button{flex:1;padding:9px}.tools{padding:8px;gap:5px}aside{gap:10px}#intent,#help{min-height:0}#play{min-width:52px}#read,#view{font-size:10px;top:8px}#read{left:8px}#view{right:8px}.emblem{display:none}#map{height:95px}}
+</style></head>
+<body><main><header><div class="brand"><div class="emblem"><svg viewBox="0 0 46 46" width="37" fill="none" stroke="#65e6d0" stroke-width="2"><path d="M3 26h12l8 8 8-8h12M23 8v11M14 13l9-5 9 5M10 21h26"/></svg></div><div><small>Mojulo &nbsp; / &nbsp; Flight 01</small><h1>The Inheritance of Handling</h1></div></div>
+<nav><button id="earth">Island airfield</button><button id="space">Orbital rendezvous</button></nav></header>
+<section><article>
+<div id="screen"><canvas id="sky"></canvas><canvas id="glass"></canvas><div class="mono" id="read"></div><button id="view">View · Chase</button></div>
+<div class="tools"><button id="play">Play</button><button id="reset" title="Restart">↺</button><input type="range" id="slider" aria-label="Recording frame" min="0" value="0"><output></output><button id="speed">1×</button><button id="next">Gate ›</button><button id="take">Take control</button></div>
+</article>
+<aside>
+<div class="row"><small id="label">Pilot &nbsp; / &nbsp; objective</small><small id="number"></small></div>
+<select id="pilot" aria-label="Pilot"></select>
+<div><h2 id="title"></h2><p id="intent"></p></div>
+<div class="group"><button id="original">Original course</button><button id="divert">Diverted course</button></div>
+<div class="group" id="mode"><button id="adaptive">Revised pilot</button><button id="fixed">Fixed inputs</button><button id="first">First draft</button><button id="even">Even power</button></div>
+<p id="help"></p>
+<div class="case"><div class="row"><small id="caption">Recording</small><span id="result"></span></div><div id="stats"></div></div>
+<div><div class="row"><small>Flight path</small><small>Plan view · metres</small></div><canvas id="map"></canvas></div>
+<div><small>Switch vehicle · recorded result</small><div id="scores"></div></div>
+</aside></section>
+<footer><div class="foot"><span id="keys"></span><span>V &nbsp; view &nbsp; · &nbsp; ← → &nbsp; step &nbsp; · &nbsp; Space &nbsp; play / pause</span></div>
+<div id="footnote"></div></footer></main>

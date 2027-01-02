@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flight 03 · The Inheritance of Scale</title>
+<style>
+:root{--paper:#edf0ef;--ink:#132537;--navy:#13283c;--focus:#064b71;--gold:#ffbd56;--aqua:#5fe5dc;--line:#c5d0d3;--muted:#465e70;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.38 system-ui,sans-serif}
+main{width:min(96%,1560px);margin:18px auto}
+header,.brand,.row,nav,.filters,.timeline,.events,.metrics,footer{display:flex;align-items:center;gap:10px}
+header,.row,footer{justify-content:space-between}
+.brand{gap:15px}
+svg{width:49px;height:49px;color:var(--focus)}
+h1{margin:2px 0;font-size:clamp(23px,2.3vw,34px);letter-spacing:-.045em;line-height:1.14}
+small,.mono,output,.tag{font:600 11px/1.3 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.07em}
+small{color:var(--muted)}
+button,select{cursor:pointer;font:600 13px system-ui;border:1px solid var(--line);border-radius:5px;background:#fff;color:var(--ink);padding:9px 13px;white-space:nowrap}
+button:hover,select:hover{border-color:#3795b5}
+:focus-visible{outline:3px solid #ed8b28;outline-offset:2px}
+nav{gap:3px;border:1px solid var(--line);border-radius:7px;padding:3px;background:#e0e6e6}
+nav button{background:none;border:1px solid transparent}
+button.on{background:var(--navy);color:#fff}
+.filters{margin:14px 0 10px;flex-wrap:wrap}
+.filters label{display:flex;align-items:center;gap:9px}
+#rule{margin-left:auto;color:var(--muted);font-size:13px}
+#wall{position:relative;aspect-ratio:2.75;background:var(--navy);border-radius:8px 8px 0 0;overflow:hidden}
+#sky{width:100%;height:100%;display:block}
+.view{position:absolute;overflow:hidden;box-shadow:inset 0 0 0 1px #102535;color:white}
+#main{left:0;top:0;width:67%;height:100%}
+#second,#third{left:67%;width:33%;height:50%;border-left:3px solid var(--navy);cursor:pointer}
+#second{top:0;border-bottom:2px solid var(--navy)}
+#third{top:50%;border-top:2px solid var(--navy)}
+.view .row{position:absolute;left:12px;right:12px;top:10px}
+.view button,.tag{color:#fff;background:#0c2034e8;border:1px solid #ffffff50;padding:7px 10px}
+.view button:hover{background:#155871}
+.tag{border-radius:5px}
+.view strong{color:var(--gold)}
+#sock{position:absolute;top:53px;left:12px;border:1px solid #fff;pointer-events:none}
+#wind{position:absolute;bottom:-21px;left:-1px;width:calc(100% + 2px);background:#0b1d30ec;padding:3px;text-align:center;font-size:10px}
+.metrics{justify-content:space-around;position:absolute;bottom:0;width:100%;padding:38px 5px 10px;background:linear-gradient(transparent,#071625eb);gap:1px;text-align:center;pointer-events:none}
+.metrics div{font:700 clamp(12px,1.2vw,19px) monospace;white-space:nowrap}
+.metrics small{display:block;color:#d8eeef;font-size:10px;margin-bottom:3px}
+.side .metrics{padding:22px 4px 8px}
+.side .metrics div{font-size:13px}
+.side .metrics small{font-size:9px}
+.timeline{background:var(--navy);color:#fff;gap:9px;padding:11px 13px;border-radius:0 0 8px 8px}
+.timeline button,.timeline select{color:white;background:#21394f;border-color:#435967;font-size:12px;padding:8px 10px}
+.timeline button:hover{border-color:var(--aqua)}
+#play{min-width:70px;background:var(--aqua);color:var(--navy)}
+#take{color:var(--gold);border-color:#bb9357}
+#slider{min-width:60px;flex:1;accent-color:var(--aqua)}
+output{min-width:75px;text-align:center}
+.events{gap:4px}
+#comparison{margin:16px 0 8px}
+#hint{font-size:13px;color:var(--muted)}
+#results{border:1px solid var(--line);border-radius:7px;background:#fff;overflow:hidden}
+.record{display:grid;grid-template-columns:1.6fr 1.32fr repeat(7,1fr);text-align:left;width:100%;align-items:center;gap:3px;padding:8px 16px;border:0;border-radius:0;border-left:4px solid transparent}
+button.record{font:500 13px monospace;border-top:1px solid #dae0e1}
+.record b{font:650 14px system-ui}
+.record.active{background:#dfedf2;border-left-color:var(--focus)}
+.record:hover{background:#edf5f7}
+.good{color:#007468;font-weight:bold}.bad{color:#aa4107;font-weight:bold}
+footer,#notes{color:var(--muted);font-size:12px}
+footer{margin:10px 0}
+details{border-top:1px solid var(--line);padding-top:9px}
+summary{cursor:pointer;font-weight:600}
+[hidden]{display:none!important}
+@media(max-width:1100px){header,.timeline,footer,#comparison{flex-wrap:wrap}#rule{display:none}.metrics small{font-size:9px}#wall{aspect-ratio:2.4}.record{padding:8px}.side .metrics div{font-size:11px}.view .row{top:6px;left:6px;right:6px}}
+@media(max-width:850px){main{margin:10px auto}header{gap:10px}nav{width:100%}nav button{flex:1;padding:8px 4px}#wall{aspect-ratio:1.16}#main{width:100%;height:65%}#second,#third{top:65%;width:50%;height:35%;border:0;border-top:3px solid var(--navy)}#second{left:0;border-right:2px solid var(--navy)}#third{left:50%;border-left:2px solid var(--navy)}.filters{gap:6px}.filters select{padding:8px}.filters small{display:none}.record{grid-template-columns:1.3fr 1.3fr 1fr 1fr 1fr}.record>*:nth-child(n+6){display:none}.events{order:5}.tag,.view button{font-size:10px;padding:6px}.view .row{gap:2px}#wind{font-size:9px}.metrics div{font-size:11px}}
+@media(max-width:560px){nav button,button.record,.record b{font-size:11px}.timeline{padding:8px;gap:6px}.timeline button,.timeline select{padding:7px 6px;font-size:11px}.filters select{font-size:11px;padding:7px 5px}.side .metrics div:nth-child(2),.side .metrics div:nth-child(3),.side .tag,#main .metrics div:nth-child(5){display:none}.metrics small,.side .metrics small{font-size:8px}.metrics div,.side .metrics div{font-size:10px}.record{grid-template-columns:1.2fr 1.3fr 1fr 1fr}.record>*:nth-child(n+5){display:none}#wall{aspect-ratio:.96}.view .row{top:5px}#main .tag{font-size:9px}#sock{top:53px}svg{width:37px}.brand{gap:8px}.events{order:0}#slider{min-width:38%}output{font-size:10px}#hint{font-size:12px}}
+#pair{border:1px solid var(--line);background:#fff;border-radius:7px;padding:12px 15px;margin:12px 0}
+#pair .row{flex-wrap:wrap;margin-bottom:9px}
+#pair .row small{margin-right:auto}
+#pair .row span{font-size:12px;color:var(--muted)}
+#pair .row button{font-size:12px;padding:5px 8px;color:var(--focus)}
+.timing{display:grid;grid-template-columns:120px repeat(24,1fr);gap:4px;align-items:center;margin:4px 0}
+.timing b{font-size:12px}
+.timing button{padding:5px 0;background:#ffe0c8;color:#853709;border:0;font:600 12px monospace}
+.timing button.hit{color:#075254;background:#a8e5d9}
+.timing button:hover,.timing button.chosen{outline:2px solid var(--navy)}
+@media(max-width:780px){.timing{grid-template-columns:repeat(12,1fr)}.timing b{grid-column:1/-1;margin-top:6px}}
+</style>
+</head>
+<body><main>
+<header>
+<div class="brand"><svg viewBox="0 0 52 52" fill="none" stroke="currentColor" stroke-width="2"><circle cx="26" cy="26" r="24"/><path d="M5 28l18-5 3-14 3 14 18 5-18 1-2 9 6 3H19l6-3-2-9Z" fill="currentColor"/></svg><div><small>Mojulo &nbsp; / &nbsp; Flight 03 &nbsp; · &nbsp; Runway 09</small><h1>The Inheritance of Scale</h1></div></div>
+<nav id="weather"><button>Calm</button><button>North · 6 m/s</button><button>South · 6 m/s</button><button>Gusting NNE</button></nav>
+</header>
+<div class="filters">
+<label><small>Pilot</small><select id="pilot" aria-label="Pilot"><option>Tide</option><option>Cirrus</option><option selected>Ember</option></select></label>
+<label><small>Approach</small><select id="mode" aria-label="Approach"><option value="fit">Adapted</option><option value="tape">Trainer inputs</option><option value="raw">Original pilot</option><option value="power">Power only</option><option value="descent">Descent only</option><option value="low">Wing low</option><option value="calm">Calm inputs</option></select></label>
+<label><small>Gust clock</small><select id="delay" aria-label="Gust clock"></select></label>
+<div id="rule"></div>
+</div>
+<div id="wall"><canvas id="sky"></canvas>
+<div id="main" class="view"><div class="row"><span class="tag" id="name"></span><button id="camera">Chase</button></div><div id="sock"><span class="mono" id="wind"></span></div><div class="metrics"></div></div>
+<div id="second" class="view side"><div class="row"><button></button><span class="tag"></span></div><div class="metrics"></div></div>
+<div id="third" class="view side"><div class="row"><button></button><span class="tag"></span></div><div class="metrics"></div></div>
+</div>
+<div class="timeline">
+<button id="play">Play</button><input type="range" id="slider" aria-label="Flight time"><output id="time"></output><button id="rate">1×</button>
+<select id="sync" aria-label="Synchronize"><option value="contact">To contact</option><option value="clock">Same clock</option></select>
+<div class="events"><button id="start">Start</button><button id="threshold">Threshold</button><button id="flare">7 m high</button><button id="contact">Contact</button></div>
+<button id="take">Take control</button></div>
+<div class="row" id="comparison"><small>Touchdown &nbsp; / &nbsp; choose an aircraft</small><span id="hint"></span></div>
+<div id="results"></div>
+<footer><span>W / S throttle &nbsp; · &nbsp; ↑ / ↓ pitch &nbsp; · &nbsp; A / D bank &nbsp; · &nbsp; Q / E rudder</span><span>V camera &nbsp; · &nbsp; ← → step &nbsp; · &nbsp; Space play / pause</span></footer>
+<div id="pair">
+<div class="row"><small id="pairTitle"></small><span>Gust start in seconds · teal meets precision · orange misses</span><button id="reverse">Inspect Tide’s jet</button></div>
+<div class="timing" id="descent"></div><div class="timing" id="fit"></div>
+</div>
+<details id="notes"><summary>How to read these flights</summary>
+<p>These are independent flights through the same horizontal wind. The inset shows the main flight’s windsock. “To contact” aligns the final seconds of each recording. “Same clock” starts them together and holds each at touchdown. Switch views to compare scale. Overhead uses a common height. Other cameras adjust for aircraft size.</p>
+<p>Precision means contact 100–480 m along the strip, within 5 m of center, sink and sideways speed up to 1.5 m/s, nose within 5°, bank within 6° and airspeed from stall to 1.6 times stall. Stall is 25, 50 and 52 m/s for trainer, transport and jet. Positive offset and sideways motion mean left. Positive bank means right. Each plane starts at 1.48 times its stall speed.</p>
+<p>Take control switches the main aircraft to live keyboard input and freezes the other recordings. Exit live returns to the comparison. The simulation ends at first contact, with no rollout or building collisions. These simplified controls are for a game.</p></details>
+</main>

@@ -1291,7 +1291,7 @@ export function registerContextTools() {
       properties: {
         context: contextField,
         path: { type: 'string', enum: MACHINE_PATHS },
-        manual: { type: 'object', description: 'Live inventory. Use {} or {pack,query,offset,digest} or {tool,field}. Supply manual alone.' },
+        manual: { type: 'object', description: 'Live inventory. Use {} or {pack,query,offset,digest} or {tool,field}. Try {tool,audit:true} for limits, evidence and handoff. Supply manual alone.' },
         intent: { type: 'string', minLength: 1, maxLength: 2000 },
         mode: {
           type: 'string',

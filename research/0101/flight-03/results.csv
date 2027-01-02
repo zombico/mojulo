@@ -1,0 +1,1702 @@
+wind,start_s,pilot,craft,mode,outcome,seconds,along_m,offset_m,sink_mps,drift_mps,nose_deg,bank_deg,speed_mps,missed
+calm,0,tide,trainer,fit,Precision,35.367,274.773,0.000,1.022,0.000,0.000,0.000,37.320,
+calm,0,tide,trainer,tape,Precision,35.367,274.773,0.000,1.022,0.000,0.000,0.000,37.320,
+calm,0,tide,trainer,raw,Precision,35.367,274.773,0.000,1.022,0.000,0.000,0.000,37.320,
+calm,0,tide,trainer,power,Precision,35.367,274.773,0.000,1.022,0.000,0.000,0.000,37.320,
+calm,0,tide,trainer,descent,Precision,35.367,274.773,0.000,1.022,0.000,0.000,0.000,37.320,
+calm,0,tide,trainer,low,Precision,35.300,272.688,0.000,1.022,0.000,0.000,0.000,37.327,
+calm,0,tide,trainer,calm,Precision,35.367,274.773,0.000,1.022,0.000,0.000,0.000,37.320,
+calm,0,tide,transport,fit,Precision,18.300,272.449,0.000,1.011,0.000,0.000,0.000,72.022,
+calm,0,tide,transport,tape,Hard landing,15.667,134.350,0.000,4.820,0.000,0.000,0.000,77.630,sink
+calm,0,tide,transport,raw,On runway,17.500,272.422,0.000,2.056,0.000,0.000,0.000,77.002,sink
+calm,0,tide,transport,power,On runway,18.533,272.302,0.000,1.909,0.000,0.000,0.000,71.397,sink
+calm,0,tide,transport,descent,Precision,17.400,270.682,0.000,1.063,0.000,0.000,0.000,76.951,
+calm,0,tide,transport,low,Precision,18.300,272.449,0.000,1.011,0.000,0.000,0.000,72.022,
+calm,0,tide,transport,calm,Precision,18.300,272.449,0.000,1.011,0.000,0.000,0.000,72.022,
+calm,0,tide,jet,fit,Precision,17.600,273.125,0.000,1.006,0.000,0.000,0.000,74.906,
+calm,0,tide,jet,tape,Hard landing,15.100,134.558,0.000,4.988,0.000,0.000,0.000,80.325,sink
+calm,0,tide,jet,raw,On runway,16.867,272.479,0.000,2.126,0.000,0.000,0.000,79.700,sink
+calm,0,tide,jet,power,On runway,17.800,272.128,0.000,1.986,0.000,0.000,0.000,74.322,sink
+calm,0,tide,jet,descent,Precision,16.767,270.428,0.000,1.065,0.000,0.000,0.000,79.646,
+calm,0,tide,jet,low,Precision,17.600,273.125,0.000,1.006,0.000,0.000,0.000,74.906,
+calm,0,tide,jet,calm,Precision,17.600,273.125,0.000,1.006,0.000,0.000,0.000,74.906,
+calm,0,cirrus,trainer,fit,Precision,38.133,274.161,0.000,1.064,0.000,0.000,0.000,34.190,
+calm,0,cirrus,trainer,tape,Precision,38.133,274.161,0.000,1.064,0.000,0.000,0.000,34.190,
+calm,0,cirrus,trainer,raw,Precision,38.133,274.161,0.000,1.064,0.000,0.000,0.000,34.190,
+calm,0,cirrus,trainer,power,Precision,38.133,274.161,0.000,1.064,0.000,0.000,0.000,34.190,
+calm,0,cirrus,trainer,descent,Precision,38.133,274.161,0.000,1.064,0.000,0.000,0.000,34.190,
+calm,0,cirrus,trainer,low,Precision,38.133,274.161,0.000,1.064,0.000,0.000,0.000,34.190,
+calm,0,cirrus,trainer,calm,Precision,38.133,274.161,0.000,1.064,0.000,0.000,0.000,34.190,
+calm,0,cirrus,transport,fit,Precision,18.300,272.449,0.000,1.011,0.000,0.000,0.000,72.022,
+calm,0,cirrus,transport,tape,Hard landing,16.333,161.428,0.000,4.409,0.000,0.000,0.000,75.029,sink
+calm,0,cirrus,transport,raw,On runway,21.233,273.013,0.000,1.712,0.000,0.000,0.000,53.644,sink
+calm,0,cirrus,transport,power,On runway,18.533,271.194,0.000,2.347,0.000,0.000,0.000,71.336,sink
+calm,0,cirrus,transport,descent,Precision,21.133,274.290,0.000,0.757,0.000,0.000,0.000,53.221,
+calm,0,cirrus,transport,low,Precision,18.300,272.449,0.000,1.011,0.000,0.000,0.000,72.022,
+calm,0,cirrus,transport,calm,Precision,18.300,272.449,0.000,1.011,0.000,0.000,0.000,72.022,
+calm,0,cirrus,jet,fit,Precision,17.600,273.125,0.000,1.006,0.000,0.000,0.000,74.906,
+calm,0,cirrus,jet,tape,Hard landing,15.800,163.729,0.000,4.546,0.000,0.000,0.000,77.354,sink
+calm,0,cirrus,jet,raw,On runway,20.533,272.509,0.000,1.767,0.000,0.000,0.000,55.091,sink
+calm,0,cirrus,jet,power,On runway,17.800,271.339,0.000,2.449,0.000,0.000,0.000,74.268,sink
+calm,0,cirrus,jet,descent,Precision,20.433,273.535,0.000,0.748,0.000,0.000,0.000,54.635,
+calm,0,cirrus,jet,low,Precision,17.600,273.125,0.000,1.006,0.000,0.000,0.000,74.906,
+calm,0,cirrus,jet,calm,Precision,17.600,273.125,0.000,1.006,0.000,0.000,0.000,74.906,
+calm,0,ember,trainer,fit,Precision,35.400,275.639,0.000,1.064,0.000,0.000,0.000,37.254,
+calm,0,ember,trainer,tape,Precision,35.400,275.639,0.000,1.064,0.000,0.000,0.000,37.254,
+calm,0,ember,trainer,raw,Precision,35.400,275.639,0.000,1.064,0.000,0.000,0.000,37.254,
+calm,0,ember,trainer,power,Precision,35.400,275.639,0.000,1.064,0.000,0.000,0.000,37.254,
+calm,0,ember,trainer,descent,Precision,35.400,275.639,0.000,1.064,0.000,0.000,0.000,37.254,
+calm,0,ember,trainer,low,Precision,35.400,275.639,0.000,1.064,0.000,0.000,0.000,37.254,
+calm,0,ember,trainer,calm,Precision,35.400,275.639,0.000,1.064,0.000,0.000,0.000,37.254,
+calm,0,ember,transport,fit,Precision,18.300,272.449,0.000,1.011,0.000,0.000,0.000,72.022,
+calm,0,ember,transport,tape,Hard landing,15.500,124.166,0.000,4.687,0.000,0.000,0.000,77.642,sink
+calm,0,ember,transport,raw,On runway,26.733,931.390,0.000,2.650,0.000,0.000,0.000,74.250,zone|sink
+calm,0,ember,transport,power,On runway,26.767,829.479,0.000,2.650,0.000,0.000,0.000,69.648,zone|sink
+calm,0,ember,transport,descent,Precision,17.400,270.802,0.000,1.062,0.000,0.000,0.000,76.942,
+calm,0,ember,transport,low,Precision,18.300,272.449,0.000,1.011,0.000,0.000,0.000,72.022,
+calm,0,ember,transport,calm,Precision,18.300,272.449,0.000,1.011,0.000,0.000,0.000,72.022,
+calm,0,ember,jet,fit,Precision,17.600,273.125,0.000,1.006,0.000,0.000,0.000,74.906,
+calm,0,ember,jet,tape,Hard landing,14.933,123.972,0.000,4.850,0.000,0.000,0.000,80.331,sink
+calm,0,ember,jet,raw,On runway,26.733,1003.369,0.000,2.650,0.000,0.000,0.000,76.619,zone|sink
+calm,0,ember,jet,power,On runway,26.767,908.820,0.000,2.650,0.000,0.000,0.000,72.623,zone|sink
+calm,0,ember,jet,descent,Precision,16.767,270.803,0.000,1.062,0.000,0.000,0.000,79.624,
+calm,0,ember,jet,low,Precision,17.600,273.125,0.000,1.006,0.000,0.000,0.000,74.906,
+calm,0,ember,jet,calm,Precision,17.600,273.125,0.000,1.006,0.000,0.000,0.000,74.906,
+north,0,tide,trainer,fit,Precision,35.933,275.161,0.029,1.005,-0.061,0.249,-0.681,37.209,
+north,0,tide,trainer,tape,Precision,35.933,275.161,0.029,1.005,-0.061,0.249,-0.681,37.209,
+north,0,tide,trainer,raw,Precision,35.933,275.161,0.029,1.005,-0.061,0.249,-0.681,37.209,
+north,0,tide,trainer,power,Precision,35.933,275.161,0.029,1.005,-0.061,0.249,-0.681,37.209,
+north,0,tide,trainer,descent,Precision,35.933,275.161,0.029,1.005,-0.061,0.249,-0.681,37.209,
+north,0,tide,trainer,low,Precision,35.867,273.093,-0.127,1.007,-0.467,-0.088,-2.915,37.213,
+north,0,tide,trainer,calm,Off runway,35.367,274.773,-212.200,1.022,-6.000,0.000,0.000,37.320,offset|drift
+north,0,tide,transport,fit,Precision,18.367,272.508,0.223,1.004,-0.122,0.273,-0.590,72.022,
+north,0,tide,transport,tape,Hard landing,16.200,169.282,2.038,4.666,0.233,4.624,0.025,77.469,sink
+north,0,tide,transport,raw,On runway,17.567,272.959,0.309,2.048,-0.283,0.082,-0.567,76.983,sink
+north,0,tide,transport,power,On runway,18.600,272.137,0.326,1.902,-0.198,0.145,-0.565,71.393,sink
+north,0,tide,transport,descent,Precision,17.467,271.284,0.232,1.067,-0.120,0.319,-0.584,76.930,
+north,0,tide,transport,low,Precision,18.367,272.510,-0.096,1.005,-0.447,-0.046,-2.957,72.022,
+north,0,tide,transport,calm,Off runway,18.300,272.449,-109.800,1.011,-6.000,0.000,0.000,72.022,offset|drift
+north,0,tide,jet,fit,Precision,17.633,271.239,0.227,0.996,-0.102,0.325,-0.587,74.906,
+north,0,tide,jet,tape,Hard landing,15.633,171.408,1.720,4.829,0.201,4.444,0.026,80.168,sink
+north,0,tide,jet,raw,On runway,16.900,270.887,0.313,2.121,-0.208,0.156,-0.556,79.685,sink
+north,0,tide,jet,power,On runway,17.867,272.521,0.323,1.979,-0.234,0.108,-0.559,74.320,sink
+north,0,tide,jet,descent,Precision,16.833,271.559,0.230,1.053,-0.169,0.210,-0.585,79.627,
+north,0,tide,jet,low,Precision,17.633,271.242,-0.092,0.997,-0.424,-0.045,-3.155,74.906,
+north,0,tide,jet,calm,Off runway,17.600,273.125,-105.600,1.006,-6.000,0.000,0.000,74.906,offset|drift
+north,0,cirrus,trainer,fit,Precision,38.767,274.611,0.214,1.044,-0.523,1.570,-3.759,34.169,
+north,0,cirrus,trainer,tape,Precision,38.767,274.611,0.214,1.044,-0.523,1.570,-3.759,34.169,
+north,0,cirrus,trainer,raw,Precision,38.767,274.611,0.214,1.044,-0.523,1.570,-3.759,34.169,
+north,0,cirrus,trainer,power,Precision,38.767,274.611,0.214,1.044,-0.523,1.570,-3.759,34.169,
+north,0,cirrus,trainer,descent,Precision,38.767,274.611,0.214,1.044,-0.523,1.570,-3.759,34.169,
+north,0,cirrus,trainer,low,Precision,38.767,274.596,-0.245,1.046,-0.728,1.317,-4.351,34.169,
+north,0,cirrus,trainer,calm,Off runway,38.133,274.161,-228.800,1.064,-6.000,0.000,0.000,34.190,offset|drift
+north,0,cirrus,transport,fit,Precision,18.367,272.487,0.531,1.004,-0.165,1.537,-3.539,72.022,
+north,0,cirrus,transport,tape,Hard landing,16.967,202.223,5.487,4.239,0.535,5.016,-0.018,74.863,offset|sink|nose
+north,0,cirrus,transport,raw,On runway,21.367,273.359,0.145,1.693,-0.358,1.499,-3.708,53.530,sink
+north,0,cirrus,transport,power,On runway,18.600,271.007,0.410,2.340,-0.163,1.479,-3.613,71.332,sink
+north,0,cirrus,transport,descent,Precision,21.233,272.993,0.146,0.751,-0.228,1.631,-3.654,53.138,
+north,0,cirrus,transport,low,Precision,18.367,272.507,-0.217,1.005,-0.663,0.676,-4.418,72.022,
+north,0,cirrus,transport,calm,Off runway,18.300,272.449,-109.800,1.011,-6.000,0.000,0.000,72.022,offset|drift
+north,0,cirrus,jet,fit,Precision,17.633,271.217,0.554,0.996,-0.105,1.575,-3.447,74.906,
+north,0,cirrus,jet,tape,Hard landing,16.400,203.955,4.733,4.370,0.473,4.819,-0.018,77.178,sink
+north,0,cirrus,jet,raw,On runway,20.667,273.497,0.131,1.740,-0.360,1.493,-3.710,54.967,sink
+north,0,cirrus,jet,power,On runway,17.867,271.719,0.404,2.434,-0.159,1.471,-3.617,74.267,sink
+north,0,cirrus,jet,descent,Precision,20.533,272.819,0.142,0.741,-0.235,1.614,-3.654,54.539,
+north,0,cirrus,jet,low,Precision,17.633,271.238,-0.215,0.997,-0.644,0.664,-4.452,74.906,
+north,0,cirrus,jet,calm,Off runway,17.600,273.125,-105.600,1.006,-6.000,0.000,0.000,74.906,offset|drift
+north,0,ember,trainer,fit,Precision,35.933,274.705,0.115,1.042,-0.035,0.799,-0.580,37.105,
+north,0,ember,trainer,tape,Precision,35.933,274.705,0.115,1.042,-0.035,0.799,-0.580,37.105,
+north,0,ember,trainer,raw,Precision,35.933,274.705,0.115,1.042,-0.035,0.799,-0.580,37.105,
+north,0,ember,trainer,power,Precision,35.933,274.705,0.115,1.042,-0.035,0.799,-0.580,37.105,
+north,0,ember,trainer,descent,Precision,35.933,274.705,0.115,1.042,-0.035,0.799,-0.580,37.105,
+north,0,ember,trainer,low,Precision,35.933,274.699,0.036,1.041,-0.006,-0.176,-0.854,37.105,
+north,0,ember,trainer,calm,Off runway,35.400,275.639,-212.400,1.064,-6.000,0.000,0.000,37.254,offset|drift
+north,0,ember,transport,fit,Precision,18.367,272.496,0.304,1.004,-0.110,0.741,-0.376,72.022,
+north,0,ember,transport,tape,Hard landing,16.033,159.231,2.075,4.535,0.237,4.626,0.017,77.477,sink
+north,0,ember,transport,raw,On runway,26.733,924.727,0.201,2.650,-0.058,0.734,-0.228,74.250,zone|sink
+north,0,ember,transport,power,On runway,26.767,822.456,0.197,2.650,-0.128,0.724,-0.176,69.650,zone|sink
+north,0,ember,transport,descent,Precision,17.467,271.392,0.349,1.066,-0.100,0.750,-0.348,76.921,
+north,0,ember,transport,low,Precision,18.367,272.498,0.169,1.004,-0.096,-0.088,-0.704,72.022,
+north,0,ember,transport,calm,Off runway,18.300,272.449,-109.800,1.011,-6.000,0.000,0.000,72.022,offset|drift
+north,0,ember,jet,fit,Precision,17.633,271.226,0.336,0.996,-0.073,0.755,-0.364,74.906,
+north,0,ember,jet,tape,Hard landing,15.433,158.274,1.723,4.692,0.201,4.444,0.018,80.161,sink
+north,0,ember,jet,raw,On runway,26.733,996.941,0.196,2.650,-0.064,0.729,-0.238,76.619,zone|sink
+north,0,ember,jet,power,On runway,26.767,902.074,0.195,2.650,-0.145,0.719,-0.156,72.623,zone|sink
+north,0,ember,jet,descent,Precision,16.833,271.910,0.348,1.064,-0.114,0.744,-0.309,79.603,
+north,0,ember,jet,low,Precision,17.633,271.228,0.194,0.996,-0.089,-0.085,-0.816,74.906,
+north,0,ember,jet,calm,Off runway,17.600,273.125,-105.600,1.006,-6.000,0.000,0.000,74.906,offset|drift
+south,0,tide,trainer,fit,Precision,35.933,275.161,-0.029,1.005,0.061,-0.249,0.681,37.209,
+south,0,tide,trainer,tape,Precision,35.933,275.161,-0.029,1.005,0.061,-0.249,0.681,37.209,
+south,0,tide,trainer,raw,Precision,35.933,275.161,-0.029,1.005,0.061,-0.249,0.681,37.209,
+south,0,tide,trainer,power,Precision,35.933,275.161,-0.029,1.005,0.061,-0.249,0.681,37.209,
+south,0,tide,trainer,descent,Precision,35.933,275.161,-0.029,1.005,0.061,-0.249,0.681,37.209,
+south,0,tide,trainer,low,Precision,35.867,273.093,0.127,1.007,0.467,0.088,2.915,37.213,
+south,0,tide,trainer,calm,Off runway,35.367,274.773,212.200,1.022,6.000,0.000,0.000,37.320,offset|drift
+south,0,tide,transport,fit,Precision,18.367,272.508,-0.223,1.004,0.122,-0.273,0.590,72.022,
+south,0,tide,transport,tape,Hard landing,16.200,169.282,-2.038,4.666,-0.233,-4.624,-0.025,77.469,sink
+south,0,tide,transport,raw,On runway,17.567,272.959,-0.309,2.048,0.283,-0.082,0.567,76.983,sink
+south,0,tide,transport,power,On runway,18.600,272.137,-0.326,1.902,0.198,-0.145,0.565,71.393,sink
+south,0,tide,transport,descent,Precision,17.467,271.284,-0.232,1.067,0.120,-0.319,0.584,76.930,
+south,0,tide,transport,low,Precision,18.367,272.510,0.096,1.005,0.447,0.046,2.957,72.022,
+south,0,tide,transport,calm,Off runway,18.300,272.449,109.800,1.011,6.000,0.000,0.000,72.022,offset|drift
+south,0,tide,jet,fit,Precision,17.633,271.239,-0.227,0.996,0.102,-0.325,0.587,74.906,
+south,0,tide,jet,tape,Hard landing,15.633,171.408,-1.720,4.829,-0.201,-4.444,-0.026,80.168,sink
+south,0,tide,jet,raw,On runway,16.900,270.887,-0.313,2.121,0.208,-0.156,0.556,79.685,sink
+south,0,tide,jet,power,On runway,17.867,272.521,-0.323,1.979,0.234,-0.108,0.559,74.320,sink
+south,0,tide,jet,descent,Precision,16.833,271.559,-0.230,1.053,0.169,-0.210,0.585,79.627,
+south,0,tide,jet,low,Precision,17.633,271.242,0.092,0.997,0.424,0.045,3.155,74.906,
+south,0,tide,jet,calm,Off runway,17.600,273.125,105.600,1.006,6.000,0.000,0.000,74.906,offset|drift
+south,0,cirrus,trainer,fit,Precision,38.767,274.611,-0.214,1.044,0.523,-1.570,3.759,34.169,
+south,0,cirrus,trainer,tape,Precision,38.767,274.611,-0.214,1.044,0.523,-1.570,3.759,34.169,
+south,0,cirrus,trainer,raw,Precision,38.767,274.611,-0.214,1.044,0.523,-1.570,3.759,34.169,
+south,0,cirrus,trainer,power,Precision,38.767,274.611,-0.214,1.044,0.523,-1.570,3.759,34.169,
+south,0,cirrus,trainer,descent,Precision,38.767,274.611,-0.214,1.044,0.523,-1.570,3.759,34.169,
+south,0,cirrus,trainer,low,Precision,38.767,274.596,0.245,1.046,0.728,-1.317,4.351,34.169,
+south,0,cirrus,trainer,calm,Off runway,38.133,274.161,228.800,1.064,6.000,0.000,0.000,34.190,offset|drift
+south,0,cirrus,transport,fit,Precision,18.367,272.487,-0.531,1.004,0.165,-1.537,3.539,72.022,
+south,0,cirrus,transport,tape,Hard landing,16.967,202.223,-5.487,4.239,-0.535,-5.016,0.018,74.863,offset|sink|nose
+south,0,cirrus,transport,raw,On runway,21.367,273.359,-0.145,1.693,0.358,-1.499,3.708,53.530,sink
+south,0,cirrus,transport,power,On runway,18.600,271.007,-0.410,2.340,0.163,-1.479,3.613,71.332,sink
+south,0,cirrus,transport,descent,Precision,21.233,272.993,-0.146,0.751,0.228,-1.631,3.654,53.138,
+south,0,cirrus,transport,low,Precision,18.367,272.507,0.217,1.005,0.663,-0.676,4.418,72.022,
+south,0,cirrus,transport,calm,Off runway,18.300,272.449,109.800,1.011,6.000,0.000,0.000,72.022,offset|drift
+south,0,cirrus,jet,fit,Precision,17.633,271.217,-0.554,0.996,0.105,-1.575,3.447,74.906,
+south,0,cirrus,jet,tape,Hard landing,16.400,203.955,-4.733,4.370,-0.473,-4.819,0.018,77.178,sink
+south,0,cirrus,jet,raw,On runway,20.667,273.497,-0.131,1.740,0.360,-1.493,3.710,54.967,sink
+south,0,cirrus,jet,power,On runway,17.867,271.719,-0.404,2.434,0.159,-1.471,3.617,74.267,sink
+south,0,cirrus,jet,descent,Precision,20.533,272.819,-0.142,0.741,0.235,-1.614,3.654,54.539,
+south,0,cirrus,jet,low,Precision,17.633,271.238,0.215,0.997,0.644,-0.664,4.452,74.906,
+south,0,cirrus,jet,calm,Off runway,17.600,273.125,105.600,1.006,6.000,0.000,0.000,74.906,offset|drift
+south,0,ember,trainer,fit,Precision,35.933,274.705,-0.115,1.042,0.035,-0.799,0.580,37.105,
+south,0,ember,trainer,tape,Precision,35.933,274.705,-0.115,1.042,0.035,-0.799,0.580,37.105,
+south,0,ember,trainer,raw,Precision,35.933,274.705,-0.115,1.042,0.035,-0.799,0.580,37.105,
+south,0,ember,trainer,power,Precision,35.933,274.705,-0.115,1.042,0.035,-0.799,0.580,37.105,
+south,0,ember,trainer,descent,Precision,35.933,274.705,-0.115,1.042,0.035,-0.799,0.580,37.105,
+south,0,ember,trainer,low,Precision,35.933,274.699,-0.036,1.041,0.006,0.176,0.854,37.105,
+south,0,ember,trainer,calm,Off runway,35.400,275.639,212.400,1.064,6.000,0.000,0.000,37.254,offset|drift
+south,0,ember,transport,fit,Precision,18.367,272.496,-0.304,1.004,0.110,-0.741,0.376,72.022,
+south,0,ember,transport,tape,Hard landing,16.033,159.231,-2.075,4.535,-0.237,-4.626,-0.017,77.477,sink
+south,0,ember,transport,raw,On runway,26.733,924.727,-0.201,2.650,0.058,-0.734,0.228,74.250,zone|sink
+south,0,ember,transport,power,On runway,26.767,822.456,-0.197,2.650,0.128,-0.724,0.176,69.650,zone|sink
+south,0,ember,transport,descent,Precision,17.467,271.392,-0.349,1.066,0.100,-0.750,0.348,76.921,
+south,0,ember,transport,low,Precision,18.367,272.498,-0.169,1.004,0.096,0.088,0.704,72.022,
+south,0,ember,transport,calm,Off runway,18.300,272.449,109.800,1.011,6.000,0.000,0.000,72.022,offset|drift
+south,0,ember,jet,fit,Precision,17.633,271.226,-0.336,0.996,0.073,-0.755,0.364,74.906,
+south,0,ember,jet,tape,Hard landing,15.433,158.274,-1.723,4.692,-0.201,-4.444,-0.018,80.161,sink
+south,0,ember,jet,raw,On runway,26.733,996.941,-0.196,2.650,0.064,-0.729,0.238,76.619,zone|sink
+south,0,ember,jet,power,On runway,26.767,902.074,-0.195,2.650,0.145,-0.719,0.156,72.623,zone|sink
+south,0,ember,jet,descent,Precision,16.833,271.910,-0.348,1.064,0.114,-0.744,0.309,79.603,
+south,0,ember,jet,low,Precision,17.633,271.228,-0.194,0.996,0.089,0.085,0.816,74.906,
+south,0,ember,jet,calm,Off runway,17.600,273.125,105.600,1.006,6.000,0.000,0.000,74.906,offset|drift
+gust,0,tide,trainer,fit,Precision,37.867,274.953,-0.082,0.936,0.670,0.331,-0.693,37.040,
+gust,0,tide,trainer,tape,Precision,37.867,274.953,-0.082,0.936,0.670,0.331,-0.693,37.040,
+gust,0,tide,trainer,raw,Precision,37.867,274.953,-0.082,0.936,0.670,0.331,-0.693,37.040,
+gust,0,tide,trainer,power,Precision,37.867,274.953,-0.082,0.936,0.670,0.331,-0.693,37.040,
+gust,0,tide,trainer,descent,Precision,37.867,274.953,-0.082,0.936,0.670,0.331,-0.693,37.040,
+gust,0,tide,trainer,low,Precision,37.800,273.531,-1.193,0.939,0.206,-0.094,-2.775,37.039,
+gust,0,tide,trainer,calm,Off runway,35.367,214.061,-166.816,1.022,-3.606,0.000,0.000,37.320,offset|drift
+gust,0,tide,transport,fit,Precision,18.833,272.639,1.527,1.003,1.317,0.307,0.730,72.020,
+gust,0,tide,transport,tape,Hard landing,18.333,291.847,2.713,4.339,1.198,3.108,23.589,76.834,sink|bank
+gust,0,tide,transport,raw,On runway,18.000,271.598,1.477,2.000,2.806,0.160,0.671,76.843,sink|drift
+gust,0,tide,transport,power,On runway,19.100,273.917,1.633,1.896,0.809,0.073,0.636,71.388,sink
+gust,0,tide,transport,descent,On runway,17.933,272.780,0.941,1.037,2.568,0.166,0.684,76.784,drift
+gust,0,tide,transport,low,Precision,18.833,272.966,0.605,1.002,1.440,0.011,2.625,72.020,
+gust,0,tide,transport,calm,Off runway,18.300,238.717,-92.686,1.011,-3.059,0.000,0.000,72.022,offset|drift
+gust,0,tide,jet,fit,On runway,18.100,273.252,1.182,0.982,2.692,0.174,0.685,74.903,drift
+gust,0,tide,jet,tape,Hard landing,17.700,297.532,1.721,4.050,1.654,5.008,22.658,79.622,sink|drift|nose|bank
+gust,0,tide,jet,raw,On runway,17.333,272.237,0.236,2.038,1.347,0.103,-0.455,79.549,sink
+gust,0,tide,jet,power,On runway,18.333,273.668,1.988,1.950,2.921,0.076,0.636,74.318,sink|drift
+gust,0,tide,jet,descent,Precision,17.233,270.682,-0.159,1.021,1.393,0.429,-0.433,79.494,
+gust,0,tide,jet,low,On runway,18.067,271.203,-0.953,0.979,2.415,-0.022,-1.917,74.903,drift
+gust,0,tide,jet,calm,Off runway,17.600,240.476,-89.710,1.006,-5.695,0.000,0.000,74.906,offset|drift
+gust,0,cirrus,trainer,fit,On runway,40.833,275.441,0.843,0.998,2.033,0.909,-3.146,34.109,drift
+gust,0,cirrus,trainer,tape,On runway,40.833,275.441,0.843,0.998,2.033,0.909,-3.146,34.109,drift
+gust,0,cirrus,trainer,raw,On runway,40.833,275.441,0.843,0.998,2.033,0.909,-3.146,34.109,drift
+gust,0,cirrus,trainer,power,On runway,40.833,275.441,0.843,0.998,2.033,0.909,-3.146,34.109,drift
+gust,0,cirrus,trainer,descent,On runway,40.833,275.441,0.843,0.998,2.033,0.909,-3.146,34.109,drift
+gust,0,cirrus,trainer,low,On runway,40.800,274.508,0.374,1.003,2.006,3.489,1.308,34.110,drift
+gust,0,cirrus,trainer,calm,Off runway,38.133,207.487,-183.196,1.064,-5.799,0.000,0.000,34.190,offset|drift
+gust,0,cirrus,transport,fit,On runway,18.833,272.661,3.072,0.999,4.213,0.610,3.781,72.020,drift
+gust,0,cirrus,transport,tape,Hard landing,19.367,339.306,7.670,4.135,0.971,2.399,10.904,74.265,offset|sink|bank
+gust,0,cirrus,transport,raw,On runway,22.100,273.455,0.105,1.625,-0.623,1.183,-3.783,52.939,sink
+gust,0,cirrus,transport,power,On runway,19.100,272.773,3.182,2.296,2.951,0.470,3.797,71.325,sink|drift
+gust,0,cirrus,transport,descent,Precision,21.967,273.565,1.788,0.726,-0.946,1.241,-3.781,52.579,
+gust,0,cirrus,transport,low,On runway,18.833,272.879,1.009,1.001,2.645,2.065,4.335,72.020,drift
+gust,0,cirrus,transport,calm,Off runway,18.300,238.717,-92.686,1.011,-3.059,0.000,0.000,72.022,offset|drift
+gust,0,cirrus,jet,fit,On runway,18.067,271.310,-3.056,0.980,2.334,1.121,-3.464,74.903,drift
+gust,0,cirrus,jet,tape,Hard landing,18.767,344.997,6.129,4.140,2.592,3.511,19.382,76.525,offset|sink|drift|bank
+gust,0,cirrus,jet,raw,On runway,21.333,272.267,0.303,1.689,-1.173,1.184,-3.784,54.362,sink
+gust,0,cirrus,jet,power,On runway,18.333,272.985,0.992,2.368,3.543,0.729,3.796,74.263,sink|drift
+gust,0,cirrus,jet,descent,On runway,21.233,273.308,6.707,0.714,-0.535,1.119,0.370,53.890,offset
+gust,0,cirrus,jet,low,On runway,18.067,271.123,-0.801,0.979,3.037,2.320,2.723,74.903,drift
+gust,0,cirrus,jet,calm,Off runway,17.600,240.476,-89.710,1.006,-5.695,0.000,0.000,74.906,offset|drift
+gust,0,ember,trainer,fit,Precision,37.967,275.555,-0.533,0.964,0.763,0.796,-0.418,36.581,
+gust,0,ember,trainer,tape,Precision,37.967,275.555,-0.533,0.964,0.763,0.796,-0.418,36.581,
+gust,0,ember,trainer,raw,Precision,37.967,275.555,-0.533,0.964,0.763,0.796,-0.418,36.581,
+gust,0,ember,trainer,power,Precision,37.967,275.555,-0.533,0.964,0.763,0.796,-0.418,36.581,
+gust,0,ember,trainer,descent,Precision,37.967,275.555,-0.533,0.964,0.763,0.796,-0.418,36.581,
+gust,0,ember,trainer,low,Precision,37.933,274.917,-0.720,0.962,0.827,-0.212,-0.859,36.588,
+gust,0,ember,trainer,calm,Off runway,35.400,214.881,-166.940,1.064,-3.728,0.000,0.000,37.254,offset|drift
+gust,0,ember,transport,fit,Precision,18.833,272.614,1.816,1.003,1.405,0.715,0.535,72.020,
+gust,0,ember,transport,tape,Hard landing,18.233,286.476,2.818,4.115,2.124,4.030,24.627,76.790,sink|drift|bank
+gust,0,ember,transport,raw,On runway,26.733,878.901,1.919,2.650,0.718,0.705,0.332,74.250,zone|sink
+gust,0,ember,transport,power,On runway,26.767,777.090,1.929,2.651,0.640,0.697,0.232,69.678,zone|sink
+gust,0,ember,transport,descent,On runway,17.933,272.927,0.538,1.035,2.610,0.711,0.041,76.775,drift
+gust,0,ember,transport,low,On runway,18.833,272.804,1.285,1.002,1.691,-0.009,0.183,72.020,drift
+gust,0,ember,transport,calm,Off runway,18.300,238.717,-92.686,1.011,-3.059,0.000,0.000,72.022,offset|drift
+gust,0,ember,jet,fit,On runway,18.100,273.274,0.856,0.981,2.681,0.713,0.187,74.903,drift
+gust,0,ember,jet,tape,Hard landing,17.567,287.887,1.086,3.799,2.194,5.801,16.790,79.476,sink|drift|nose|bank
+gust,0,ember,jet,raw,On runway,26.733,951.068,1.915,2.650,0.715,0.704,0.337,76.619,zone|sink
+gust,0,ember,jet,power,On runway,26.767,856.542,1.934,2.650,0.655,0.697,0.213,72.624,zone|sink
+gust,0,ember,jet,descent,Precision,17.233,271.106,-0.815,1.019,1.464,0.777,-0.552,79.470,
+gust,0,ember,jet,low,On runway,18.067,270.991,0.316,0.979,2.843,-0.075,-0.237,74.903,drift
+gust,0,ember,jet,calm,Off runway,17.600,240.476,-89.710,1.006,-5.695,0.000,0.000,74.906,offset|drift
+gust,1,tide,trainer,fit,Precision,37.867,275.497,-0.066,0.943,-0.102,0.217,-0.670,37.039,
+gust,1,tide,trainer,tape,Precision,37.867,275.497,-0.066,0.943,-0.102,0.217,-0.670,37.039,
+gust,1,tide,trainer,raw,Precision,37.867,275.497,-0.066,0.943,-0.102,0.217,-0.670,37.039,
+gust,1,tide,trainer,power,Precision,37.867,275.497,-0.066,0.943,-0.102,0.217,-0.670,37.039,
+gust,1,tide,trainer,descent,Precision,37.867,275.497,-0.066,0.943,-0.102,0.217,-0.670,37.039,
+gust,1,tide,trainer,low,Precision,37.767,272.827,-0.638,0.944,-0.120,-0.089,-3.309,37.040,
+gust,1,tide,trainer,calm,Off runway,35.367,214.512,-165.576,1.022,-6.393,0.000,0.000,37.320,offset|drift
+gust,1,tide,transport,fit,Precision,18.800,272.175,0.741,0.995,-1.183,0.269,-0.692,72.020,
+gust,1,tide,transport,tape,Hard landing,18.200,284.021,2.929,4.590,-0.196,1.340,5.361,76.878,sink
+gust,1,tide,transport,raw,On runway,18.000,273.450,1.843,2.036,1.266,0.069,0.632,76.848,sink
+gust,1,tide,transport,power,On runway,19.067,273.368,0.348,1.882,-1.347,0.088,-0.636,71.380,sink
+gust,1,tide,transport,descent,Precision,17.900,271.983,1.552,1.056,1.004,0.235,0.702,76.794,
+gust,1,tide,transport,low,Precision,18.800,272.426,0.862,0.993,-0.717,-0.011,-2.754,72.019,
+gust,1,tide,transport,calm,Off runway,18.300,240.275,-88.404,1.011,-2.066,0.000,0.000,72.022,offset|drift
+gust,1,tide,jet,fit,Precision,18.067,272.569,1.397,0.997,0.413,0.227,0.701,74.903,
+gust,1,tide,jet,tape,Hard landing,17.600,291.068,2.679,4.631,0.768,2.235,19.846,79.622,sink|bank
+gust,1,tide,jet,raw,On runway,17.333,273.069,1.986,2.087,2.920,0.075,0.633,79.550,sink|drift
+gust,1,tide,jet,power,On runway,18.300,273.174,1.230,1.972,-0.118,0.079,0.639,74.308,sink
+gust,1,tide,jet,descent,On runway,17.233,271.384,1.322,1.042,2.618,0.301,0.726,79.494,drift
+gust,1,tide,jet,low,Precision,18.067,272.815,0.859,0.996,0.871,0.009,2.408,74.903,
+gust,1,tide,jet,calm,Off runway,17.600,241.469,-86.982,1.006,-2.333,0.000,0.000,74.906,offset|drift
+gust,1,cirrus,trainer,fit,On runway,40.767,275.350,3.728,1.034,3.034,0.267,3.782,34.108,drift
+gust,1,cirrus,trainer,tape,On runway,40.767,275.350,3.728,1.034,3.034,0.267,3.782,34.108,drift
+gust,1,cirrus,trainer,raw,On runway,40.767,275.350,3.728,1.034,3.034,0.267,3.782,34.108,drift
+gust,1,cirrus,trainer,power,On runway,40.767,275.350,3.728,1.034,3.034,0.267,3.782,34.108,drift
+gust,1,cirrus,trainer,descent,On runway,40.767,275.350,3.728,1.034,3.034,0.267,3.782,34.108,drift
+gust,1,cirrus,trainer,low,On runway,40.767,275.518,2.382,1.039,1.826,2.772,4.255,34.108,drift
+gust,1,cirrus,trainer,calm,Off runway,38.133,207.696,-182.621,1.064,-6.112,0.000,0.000,34.190,offset|drift
+gust,1,cirrus,transport,fit,On runway,18.800,271.868,7.670,0.990,2.877,0.760,3.782,72.019,offset|drift
+gust,1,cirrus,transport,tape,Hard landing,19.200,329.259,6.858,4.015,-0.806,2.068,-3.633,74.308,offset|sink
+gust,1,cirrus,transport,raw,On runway,22.067,272.559,-0.753,1.615,-1.868,1.539,-3.782,52.962,sink|drift
+gust,1,cirrus,transport,power,On runway,19.067,272.236,2.123,2.295,-0.919,0.860,-2.742,71.318,sink
+gust,1,cirrus,transport,descent,On runway,21.933,272.893,-1.344,0.719,-2.006,1.519,-3.782,52.602,drift
+gust,1,cirrus,transport,low,Precision,18.800,272.287,2.076,0.993,-0.522,0.360,-2.907,72.019,
+gust,1,cirrus,transport,calm,Off runway,18.300,240.275,-88.404,1.011,-2.066,0.000,0.000,72.022,offset|drift
+gust,1,cirrus,jet,fit,On runway,18.067,272.458,4.681,0.993,4.228,0.563,3.782,74.903,drift
+gust,1,cirrus,jet,tape,Hard landing,18.600,334.692,6.637,4.251,0.254,2.025,6.381,76.573,offset|sink|bank
+gust,1,cirrus,jet,raw,On runway,21.333,273.373,0.010,1.671,-0.756,1.197,-3.769,54.361,sink
+gust,1,cirrus,jet,power,On runway,18.300,272.324,3.254,2.408,2.261,0.524,3.802,74.250,sink|drift
+gust,1,cirrus,jet,descent,Precision,21.200,273.138,0.481,0.716,-1.147,1.261,-3.781,53.921,
+gust,1,cirrus,jet,low,On runway,18.067,272.745,1.279,0.996,2.024,1.667,4.342,74.903,drift
+gust,1,cirrus,jet,calm,Off runway,17.600,241.469,-86.982,1.006,-2.333,0.000,0.000,74.906,offset|drift
+gust,1,ember,trainer,fit,Precision,37.933,275.266,-0.192,0.967,0.023,0.783,-0.520,36.580,
+gust,1,ember,trainer,tape,Precision,37.933,275.266,-0.192,0.967,0.023,0.783,-0.520,36.580,
+gust,1,ember,trainer,raw,Precision,37.933,275.266,-0.192,0.967,0.023,0.783,-0.520,36.580,
+gust,1,ember,trainer,power,Precision,37.933,275.266,-0.192,0.967,0.023,0.783,-0.520,36.580,
+gust,1,ember,trainer,descent,Precision,37.933,275.266,-0.192,0.967,0.023,0.783,-0.520,36.580,
+gust,1,ember,trainer,low,Precision,37.933,275.601,-0.293,0.966,0.048,-0.168,-0.568,36.580,
+gust,1,ember,trainer,calm,Off runway,35.400,215.300,-165.790,1.064,-6.434,0.000,0.000,37.254,offset|drift
+gust,1,ember,transport,fit,Precision,18.800,272.145,1.427,0.994,-1.179,0.719,-0.063,72.019,
+gust,1,ember,transport,tape,Hard landing,18.067,276.207,3.627,4.435,0.384,1.739,13.415,76.832,sink|bank
+gust,1,ember,transport,raw,On runway,26.733,880.854,0.756,2.650,-2.024,0.710,-0.211,74.250,zone|sink|drift
+gust,1,ember,transport,power,On runway,26.767,778.993,0.694,2.650,-2.101,0.706,-0.160,69.677,zone|sink|drift
+gust,1,ember,transport,descent,Precision,17.900,272.073,1.960,1.055,1.156,0.707,0.435,76.785,
+gust,1,ember,transport,low,Precision,18.800,272.302,1.108,0.994,-0.940,-0.005,-0.259,72.019,
+gust,1,ember,transport,calm,Off runway,18.300,240.275,-88.404,1.011,-2.066,0.000,0.000,72.022,offset|drift
+gust,1,ember,jet,fit,Precision,18.067,272.538,1.937,0.997,0.711,0.719,0.407,74.903,
+gust,1,ember,jet,tape,Hard landing,17.467,281.667,2.802,4.398,1.719,3.128,23.629,79.493,sink|drift|bank
+gust,1,ember,jet,raw,On runway,26.733,953.007,0.753,2.650,-2.023,0.708,-0.216,76.619,zone|sink|drift
+gust,1,ember,jet,power,On runway,26.767,858.450,0.689,2.650,-2.112,0.703,-0.142,72.624,zone|sink|drift
+gust,1,ember,jet,descent,On runway,17.233,271.763,1.138,1.040,2.537,0.708,0.314,79.470,drift
+gust,1,ember,jet,low,Precision,18.067,272.686,1.416,0.996,1.007,0.002,0.121,74.903,
+gust,1,ember,jet,calm,Off runway,17.600,241.469,-86.982,1.006,-2.333,0.000,0.000,74.906,offset|drift
+gust,2,tide,trainer,fit,Precision,37.833,275.268,-0.011,0.941,0.335,0.271,-0.690,37.037,
+gust,2,tide,trainer,tape,Precision,37.833,275.268,-0.011,0.941,0.335,0.271,-0.690,37.037,
+gust,2,tide,trainer,raw,Precision,37.833,275.268,-0.011,0.941,0.335,0.271,-0.690,37.037,
+gust,2,tide,trainer,power,Precision,37.833,275.268,-0.011,0.941,0.335,0.271,-0.690,37.037,
+gust,2,tide,trainer,descent,Precision,37.833,275.268,-0.011,0.941,0.335,0.271,-0.690,37.037,
+gust,2,tide,trainer,low,Precision,37.733,272.629,-0.459,0.942,-0.057,-0.098,-3.564,37.038,
+gust,2,tide,trainer,calm,Off runway,35.367,214.965,-164.332,1.022,-6.303,0.000,0.000,37.320,offset|drift
+gust,2,tide,transport,fit,Precision,18.767,271.757,-0.078,0.990,-0.880,0.414,-0.760,72.020,
+gust,2,tide,transport,tape,Hard landing,18.000,271.864,2.190,4.470,-0.788,1.758,-10.440,76.922,sink|bank
+gust,2,tide,transport,raw,On runway,17.933,270.941,0.502,2.029,-1.233,0.180,-0.668,76.863,sink
+gust,2,tide,transport,power,On runway,19.033,272.778,-0.151,1.865,-0.637,0.114,-0.653,71.382,sink
+gust,2,tide,transport,descent,Precision,17.867,272.006,0.680,1.052,-1.273,0.197,-0.678,76.804,
+gust,2,tide,transport,low,Precision,18.767,271.938,-0.023,0.990,-1.143,-0.043,-3.359,72.020,
+gust,2,tide,transport,calm,Off runway,18.300,242.075,-83.459,1.011,-3.639,0.000,0.000,72.022,offset|drift
+gust,2,tide,jet,fit,Precision,18.033,272.428,0.496,0.991,-1.368,0.222,-0.693,74.903,
+gust,2,tide,jet,tape,Hard landing,17.400,277.929,2.485,4.745,-0.482,1.217,0.136,79.644,sink
+gust,2,tide,jet,raw,On runway,17.300,273.069,1.264,2.109,-0.095,0.063,0.630,79.561,sink
+gust,2,tide,jet,power,On runway,18.267,272.890,0.162,1.954,-1.399,0.093,-0.640,74.303,sink
+gust,2,tide,jet,descent,Precision,17.200,271.259,1.296,1.053,-0.154,0.259,0.722,79.505,
+gust,2,tide,jet,low,Precision,18.033,272.624,0.672,0.990,-1.056,-0.021,-2.774,74.903,
+gust,2,tide,jet,calm,Off runway,17.600,243.535,-81.304,1.006,-2.448,0.000,0.000,74.906,offset|drift
+gust,2,cirrus,trainer,fit,Precision,40.667,275.041,4.768,1.030,0.245,0.611,3.150,34.109,
+gust,2,cirrus,trainer,tape,Precision,40.667,275.041,4.768,1.030,0.245,0.611,3.150,34.109,
+gust,2,cirrus,trainer,raw,Precision,40.667,275.041,4.768,1.030,0.245,0.611,3.150,34.109,
+gust,2,cirrus,trainer,power,Precision,40.667,275.041,4.768,1.030,0.245,0.611,3.150,34.109,
+gust,2,cirrus,trainer,descent,Precision,40.667,275.041,4.768,1.030,0.245,0.611,3.150,34.109,
+gust,2,cirrus,trainer,low,On runway,40.667,275.235,2.321,1.033,-1.508,-0.417,-3.527,34.109,drift
+gust,2,cirrus,trainer,calm,Off runway,38.133,208.390,-180.715,1.064,-5.207,0.000,0.000,34.190,offset|drift
+gust,2,cirrus,transport,fit,On runway,18.800,273.896,5.735,0.990,-0.365,1.062,0.776,72.020,offset
+gust,2,cirrus,transport,tape,Hard landing,19.033,319.647,5.234,3.871,-0.702,2.743,-6.740,74.348,offset|sink|bank
+gust,2,cirrus,transport,raw,On runway,22.067,273.034,-2.656,1.580,-2.776,1.841,-3.783,52.956,sink|drift
+gust,2,cirrus,transport,power,On runway,19.033,271.643,0.821,2.284,-1.304,1.104,-3.793,71.316,sink
+gust,2,cirrus,transport,descent,On runway,21.933,273.462,-3.131,0.706,-3.314,1.901,-3.781,52.595,drift
+gust,2,cirrus,transport,low,On runway,18.767,271.808,0.895,0.991,-1.927,-0.464,-4.438,72.020,drift
+gust,2,cirrus,transport,calm,Off runway,18.300,242.075,-83.459,1.011,-3.639,0.000,0.000,72.022,offset|drift
+gust,2,cirrus,jet,fit,On runway,18.033,272.068,8.167,0.988,2.208,0.812,3.782,74.903,offset|drift
+gust,2,cirrus,jet,tape,Hard landing,18.400,322.370,5.399,4.096,-1.010,2.074,-5.615,76.625,offset|sink
+gust,2,cirrus,jet,raw,On runway,21.300,272.773,-1.165,1.653,-2.278,1.668,-3.783,54.385,sink|drift
+gust,2,cirrus,jet,power,On runway,18.267,272.074,1.832,2.396,-1.196,0.938,-3.561,74.246,sink
+gust,2,cirrus,jet,descent,On runway,21.167,272.695,-1.554,0.706,-2.365,1.650,-3.782,53.948,drift
+gust,2,cirrus,jet,low,Precision,18.033,272.487,1.940,0.991,-1.092,0.062,-3.897,74.903,
+gust,2,cirrus,jet,calm,Off runway,17.600,243.535,-81.304,1.006,-2.448,0.000,0.000,74.906,offset|drift
+gust,2,ember,trainer,fit,Precision,37.900,275.604,-0.017,0.968,0.430,0.783,-0.430,36.578,
+gust,2,ember,trainer,tape,Precision,37.900,275.604,-0.017,0.968,0.430,0.783,-0.430,36.578,
+gust,2,ember,trainer,raw,Precision,37.900,275.604,-0.017,0.968,0.430,0.783,-0.430,36.578,
+gust,2,ember,trainer,power,Precision,37.900,275.604,-0.017,0.968,0.430,0.783,-0.430,36.578,
+gust,2,ember,trainer,descent,Precision,37.900,275.604,-0.017,0.968,0.430,0.783,-0.430,36.578,
+gust,2,ember,trainer,low,Precision,37.867,274.745,-0.125,0.966,0.497,-0.185,-0.941,36.584,
+gust,2,ember,trainer,calm,Off runway,35.400,215.754,-164.542,1.064,-6.272,0.000,0.000,37.254,offset|drift
+gust,2,ember,transport,fit,Precision,18.767,271.738,0.254,0.991,-1.135,0.754,-0.488,72.020,
+gust,2,ember,transport,tape,Hard landing,17.867,264.326,2.958,4.368,-1.015,1.410,-5.524,76.894,sink
+gust,2,ember,transport,raw,On runway,26.733,882.352,-0.513,2.650,-1.418,0.733,-0.407,74.250,zone|sink
+gust,2,ember,transport,power,On runway,26.767,780.377,-0.553,2.650,-1.459,0.722,-0.305,69.677,zone|sink
+gust,2,ember,transport,descent,Precision,17.867,272.092,1.365,1.051,-1.301,0.715,-0.080,76.795,
+gust,2,ember,transport,low,Precision,18.767,271.824,0.159,0.990,-1.161,-0.058,-0.842,72.020,
+gust,2,ember,transport,calm,Off runway,18.300,242.075,-83.459,1.011,-3.639,0.000,0.000,72.022,offset|drift
+gust,2,ember,jet,fit,Precision,18.033,272.397,1.126,0.991,-1.460,0.725,-0.180,74.903,
+gust,2,ember,jet,tape,Hard landing,17.267,269.214,3.168,4.602,-0.110,1.391,8.393,79.555,sink|bank
+gust,2,ember,jet,raw,On runway,26.733,954.493,-0.516,2.650,-1.417,0.731,-0.415,76.619,zone|sink
+gust,2,ember,jet,power,On runway,26.767,859.842,-0.559,2.650,-1.480,0.718,-0.272,72.624,zone|sink
+gust,2,ember,jet,descent,Precision,17.200,271.589,1.994,1.051,0.232,0.708,0.338,79.480,
+gust,2,ember,jet,low,Precision,18.033,272.499,0.972,0.991,-1.349,-0.015,-0.338,74.903,
+gust,2,ember,jet,calm,Off runway,17.600,243.535,-81.304,1.006,-2.448,0.000,0.000,74.906,offset|drift
+gust,3,tide,trainer,fit,On runway,37.833,275.697,0.693,0.973,1.670,0.178,0.688,37.034,drift
+gust,3,tide,trainer,tape,On runway,37.833,275.697,0.693,0.973,1.670,0.178,0.688,37.034,drift
+gust,3,tide,trainer,raw,On runway,37.833,275.697,0.693,0.973,1.670,0.178,0.688,37.034,drift
+gust,3,tide,trainer,power,On runway,37.833,275.697,0.693,0.973,1.670,0.178,0.688,37.034,drift
+gust,3,tide,trainer,descent,On runway,37.833,275.697,0.693,0.973,1.670,0.178,0.688,37.034,drift
+gust,3,tide,trainer,low,Precision,37.733,272.931,0.442,0.970,1.317,-0.034,-1.709,37.036,
+gust,3,tide,trainer,calm,Off runway,35.367,214.903,-164.501,1.022,-5.801,0.000,0.000,37.320,offset|drift
+gust,3,tide,transport,fit,Precision,18.767,272.421,-0.105,0.983,0.004,0.283,-0.600,72.020,
+gust,3,tide,transport,tape,Hard landing,17.933,267.943,1.483,4.270,-0.181,3.018,-7.455,76.944,sink|bank
+gust,3,tide,transport,raw,On runway,17.933,271.875,-0.156,2.009,-0.804,0.119,-0.654,76.866,sink
+gust,3,tide,transport,power,On runway,19.033,273.433,-0.015,1.863,-0.193,0.092,-0.566,71.389,sink
+gust,3,tide,transport,descent,Precision,17.833,270.501,-0.096,1.039,-0.813,0.352,-0.746,76.814,
+gust,3,tide,transport,low,Precision,18.767,272.611,-0.390,0.983,-0.384,-0.041,-2.915,72.020,
+gust,3,tide,transport,calm,Off runway,18.300,242.684,-81.785,1.011,-4.278,0.000,0.000,72.022,offset|drift
+gust,3,tide,jet,fit,Precision,18.000,270.862,-0.124,0.981,-0.543,0.431,-0.763,74.904,
+gust,3,tide,jet,tape,Hard landing,17.300,271.300,1.638,4.551,-0.718,2.104,-11.730,79.665,sink|bank
+gust,3,tide,jet,raw,On runway,17.267,271.778,0.168,2.092,-1.409,0.104,-0.647,79.569,sink
+gust,3,tide,jet,power,On runway,18.233,271.203,-0.117,1.941,-0.314,0.213,-0.679,74.299,sink
+gust,3,tide,jet,descent,Precision,17.200,272.640,0.322,1.049,-1.432,0.164,-0.681,79.506,
+gust,3,tide,jet,low,Precision,18.000,271.031,-0.182,0.981,-0.945,-0.043,-3.405,74.904,
+gust,3,tide,jet,calm,Off runway,17.600,244.432,-78.840,1.006,-4.007,0.000,0.000,74.906,offset|drift
+gust,3,cirrus,trainer,fit,On runway,40.633,274.968,-0.085,0.986,-4.400,1.610,-3.781,34.115,drift
+gust,3,cirrus,trainer,tape,On runway,40.633,274.968,-0.085,0.986,-4.400,1.610,-3.781,34.115,drift
+gust,3,cirrus,trainer,raw,On runway,40.633,274.968,-0.085,0.986,-4.400,1.610,-3.781,34.115,drift
+gust,3,cirrus,trainer,power,On runway,40.633,274.968,-0.085,0.986,-4.400,1.610,-3.781,34.115,drift
+gust,3,cirrus,trainer,descent,On runway,40.633,274.968,-0.085,0.986,-4.400,1.610,-3.781,34.115,drift
+gust,3,cirrus,trainer,low,On runway,40.633,275.008,-0.648,0.986,-5.007,-4.124,-4.301,34.115,drift
+gust,3,cirrus,trainer,calm,Off runway,38.133,209.152,-178.621,1.064,-2.164,0.000,0.000,34.190,offset|drift
+gust,3,cirrus,transport,fit,Precision,18.767,272.507,-0.160,0.984,-1.132,1.165,-3.782,72.020,
+gust,3,cirrus,transport,tape,Hard landing,18.967,315.748,4.354,3.827,-0.080,3.304,-3.089,74.363,sink
+gust,3,cirrus,transport,raw,On runway,22.100,273.913,-2.010,1.582,0.847,1.495,-3.783,52.923,sink
+gust,3,cirrus,transport,power,On runway,19.033,272.300,0.340,2.270,-0.452,1.141,-3.739,71.326,sink
+gust,3,cirrus,transport,descent,Precision,21.967,274.492,-4.900,0.712,-1.151,1.635,-3.782,52.564,
+gust,3,cirrus,transport,low,Precision,18.767,272.502,-0.017,0.984,-1.136,-0.013,-4.423,72.020,
+gust,3,cirrus,transport,calm,Off runway,18.300,242.684,-81.785,1.011,-4.278,0.000,0.000,72.022,offset|drift
+gust,3,cirrus,jet,fit,Precision,18.000,270.729,4.192,0.981,-0.919,1.201,-1.888,74.904,
+gust,3,cirrus,jet,tape,Hard landing,18.333,318.359,4.093,3.968,-0.472,2.850,-5.442,76.647,sink
+gust,3,cirrus,jet,raw,On runway,21.333,273.776,-2.952,1.616,-2.332,1.827,-3.783,54.349,sink|drift
+gust,3,cirrus,jet,power,On runway,18.267,272.835,0.617,2.368,-1.089,1.088,-3.795,74.256,sink
+gust,3,cirrus,jet,descent,On runway,21.200,273.811,-3.908,0.697,-3.287,1.862,-3.781,53.911,drift
+gust,3,cirrus,jet,low,On runway,18.000,270.906,0.580,0.981,-1.845,-0.429,-4.475,74.904,drift
+gust,3,cirrus,jet,calm,Off runway,17.600,244.432,-78.840,1.006,-4.007,0.000,0.000,74.906,offset|drift
+gust,3,ember,trainer,fit,On runway,37.867,275.172,0.892,1.001,1.808,0.725,0.020,36.579,drift
+gust,3,ember,trainer,tape,On runway,37.867,275.172,0.892,1.001,1.808,0.725,0.020,36.579,drift
+gust,3,ember,trainer,raw,On runway,37.867,275.172,0.892,1.001,1.808,0.725,0.020,36.579,drift
+gust,3,ember,trainer,power,On runway,37.867,275.172,0.892,1.001,1.808,0.725,0.020,36.579,drift
+gust,3,ember,trainer,descent,On runway,37.867,275.172,0.892,1.001,1.808,0.725,0.020,36.579,drift
+gust,3,ember,trainer,low,On runway,37.867,275.438,0.833,1.000,1.862,-0.106,-0.143,36.580,drift
+gust,3,ember,trainer,calm,Off runway,35.400,215.699,-164.695,1.064,-5.808,0.000,0.000,37.254,offset|drift
+gust,3,ember,transport,fit,Precision,18.767,272.418,-0.114,0.983,-0.134,0.735,-0.281,72.020,
+gust,3,ember,transport,tape,Hard landing,17.800,260.576,1.792,4.174,-0.714,2.573,-9.902,76.926,sink|bank
+gust,3,ember,transport,raw,On runway,26.733,882.485,-0.577,2.650,0.059,0.727,-0.279,74.250,zone|sink
+gust,3,ember,transport,power,On runway,26.767,780.449,-0.575,2.650,0.001,0.718,-0.212,69.677,zone|sink
+gust,3,ember,transport,descent,Precision,17.867,273.097,0.165,1.052,-1.107,0.728,-0.311,76.795,
+gust,3,ember,transport,low,Precision,18.767,272.503,-0.216,0.983,-0.188,-0.074,-0.583,72.020,
+gust,3,ember,transport,calm,Off runway,18.300,242.684,-81.785,1.011,-4.278,0.000,0.000,72.022,offset|drift
+gust,3,ember,jet,fit,Precision,18.000,270.846,0.097,0.981,-0.827,0.761,-0.470,74.904,
+gust,3,ember,jet,tape,Hard landing,17.167,262.970,2.237,4.451,-1.161,1.636,-9.519,79.598,sink|bank
+gust,3,ember,jet,raw,On runway,26.733,954.625,-0.580,2.650,0.056,0.725,-0.288,76.619,zone|sink
+gust,3,ember,jet,power,On runway,26.767,859.927,-0.578,2.650,-0.018,0.715,-0.189,72.624,zone|sink
+gust,3,ember,jet,descent,On runway,17.167,270.374,0.954,1.046,-1.511,0.730,-0.321,79.490,drift
+gust,3,ember,jet,low,Precision,18.000,270.927,0.003,0.981,-0.889,-0.065,-0.874,74.904,
+gust,3,ember,jet,calm,Off runway,17.600,244.432,-78.840,1.006,-4.007,0.000,0.000,74.906,offset|drift
+gust,4,tide,trainer,fit,Precision,37.800,275.415,1.063,1.008,0.945,0.228,0.699,37.034,
+gust,4,tide,trainer,tape,Precision,37.800,275.415,1.063,1.008,0.945,0.228,0.699,37.034,
+gust,4,tide,trainer,raw,Precision,37.800,275.415,1.063,1.008,0.945,0.228,0.699,37.034,
+gust,4,tide,trainer,power,Precision,37.800,275.415,1.063,1.008,0.945,0.228,0.699,37.034,
+gust,4,tide,trainer,descent,Precision,37.800,275.415,1.063,1.008,0.945,0.228,0.699,37.034,
+gust,4,tide,trainer,low,Precision,37.733,273.702,1.629,1.007,0.721,0.038,2.648,37.034,
+gust,4,tide,trainer,calm,Off runway,35.367,214.259,-166.273,1.022,-6.132,0.000,0.000,37.320,offset|drift
+gust,4,tide,transport,fit,Precision,18.767,272.213,-0.256,0.975,-0.754,0.283,-0.699,72.020,
+gust,4,tide,transport,tape,Hard landing,17.933,267.784,1.450,4.230,0.201,3.391,-1.092,76.942,sink
+gust,4,tide,transport,raw,On runway,17.933,271.828,-0.027,2.007,-0.126,0.122,-0.569,76.866,sink
+gust,4,tide,transport,power,On runway,19.033,273.131,-0.330,1.848,-1.208,0.103,-0.642,71.392,sink
+gust,4,tide,transport,descent,Precision,17.867,272.953,-0.102,1.048,-0.052,0.177,-0.587,76.805,
+gust,4,tide,transport,low,Precision,18.767,272.410,-0.656,0.975,-1.112,-0.044,-2.916,72.020,
+gust,4,tide,transport,calm,Off runway,18.300,242.634,-81.921,1.011,-4.653,0.000,0.000,72.022,offset|drift
+gust,4,tide,jet,fit,Precision,18.033,273.276,-0.093,0.988,-0.097,0.202,-0.581,74.903,
+gust,4,tide,jet,tape,Hard landing,17.300,271.158,1.195,4.390,0.075,3.137,-3.504,79.666,sink
+gust,4,tide,jet,raw,On runway,17.267,271.833,-0.129,2.078,-0.359,0.110,-0.645,79.570,sink
+gust,4,tide,jet,power,On runway,18.267,273.570,-0.028,1.938,-0.373,0.076,-0.587,74.312,sink
+gust,4,tide,jet,descent,Precision,17.200,272.739,-0.157,1.041,-0.381,0.165,-0.677,79.507,
+gust,4,tide,jet,low,Precision,18.033,273.456,-0.412,0.988,-0.418,-0.037,-2.735,74.903,
+gust,4,tide,jet,calm,Off runway,17.600,244.431,-78.843,1.006,-4.271,0.000,0.000,74.906,offset|drift
+gust,4,cirrus,trainer,fit,On runway,40.667,275.065,-5.426,0.961,-4.739,1.896,-3.782,34.119,offset|drift
+gust,4,cirrus,trainer,tape,On runway,40.667,275.065,-5.426,0.961,-4.739,1.896,-3.782,34.119,offset|drift
+gust,4,cirrus,trainer,raw,On runway,40.667,275.065,-5.426,0.961,-4.739,1.896,-3.782,34.119,offset|drift
+gust,4,cirrus,trainer,power,On runway,40.667,275.065,-5.426,0.961,-4.739,1.896,-3.782,34.119,offset|drift
+gust,4,cirrus,trainer,descent,On runway,40.667,275.065,-5.426,0.961,-4.739,1.896,-3.782,34.119,offset|drift
+gust,4,cirrus,trainer,low,On runway,40.667,274.920,-3.722,0.959,-4.206,-3.850,-4.340,34.119,drift
+gust,4,cirrus,trainer,calm,Off runway,38.133,210.206,-175.726,1.064,-1.274,0.000,0.000,34.190,offset
+gust,4,cirrus,transport,fit,Precision,18.767,272.299,-0.342,0.976,-1.329,1.407,-3.782,72.020,
+gust,4,cirrus,transport,tape,Hard landing,19.000,317.755,3.604,3.648,-0.843,4.012,-8.982,74.360,sink|bank
+gust,4,cirrus,transport,raw,On runway,22.100,273.710,1.858,1.640,3.813,0.488,3.783,52.921,sink|drift
+gust,4,cirrus,transport,power,On runway,19.033,271.953,-0.488,2.255,-1.612,1.487,-3.787,71.327,sink|drift
+gust,4,cirrus,transport,descent,On runway,21.967,274.126,-1.222,0.733,3.143,0.740,1.859,52.566,drift
+gust,4,cirrus,transport,low,On runway,18.767,272.313,-0.662,0.976,-1.776,0.008,-4.408,72.020,drift
+gust,4,cirrus,transport,calm,Off runway,18.300,242.634,-81.921,1.011,-4.653,0.000,0.000,72.022,offset|drift
+gust,4,cirrus,jet,fit,Precision,18.033,273.355,-0.334,0.989,-1.009,1.191,-3.782,74.903,
+gust,4,cirrus,jet,tape,Hard landing,18.333,318.227,3.571,3.914,-0.255,3.326,-3.765,76.649,sink
+gust,4,cirrus,jet,raw,On runway,21.333,272.426,-0.962,1.655,2.166,1.288,-3.692,54.342,sink|drift
+gust,4,cirrus,jet,power,On runway,18.267,272.798,0.224,2.365,-0.589,1.149,-3.727,74.259,sink
+gust,4,cirrus,jet,descent,Precision,21.233,274.360,-4.601,0.707,0.093,1.413,-3.782,53.877,
+gust,4,cirrus,jet,low,Precision,18.033,273.346,-0.133,0.989,-1.050,0.105,-4.381,74.903,
+gust,4,cirrus,jet,calm,Off runway,17.600,244.431,-78.843,1.006,-4.271,0.000,0.000,74.906,offset|drift
+gust,4,ember,trainer,fit,Precision,37.833,274.970,1.668,1.036,0.788,0.710,0.454,36.589,
+gust,4,ember,trainer,tape,Precision,37.833,274.970,1.668,1.036,0.788,0.710,0.454,36.589,
+gust,4,ember,trainer,raw,Precision,37.833,274.970,1.668,1.036,0.788,0.710,0.454,36.589,
+gust,4,ember,trainer,power,Precision,37.833,274.970,1.668,1.036,0.788,0.710,0.454,36.589,
+gust,4,ember,trainer,descent,Precision,37.833,274.970,1.668,1.036,0.788,0.710,0.454,36.589,
+gust,4,ember,trainer,low,Precision,37.833,275.229,1.672,1.035,0.802,0.019,0.240,36.589,
+gust,4,ember,trainer,calm,Off runway,35.400,215.050,-166.477,1.064,-6.126,0.000,0.000,37.254,offset|drift
+gust,4,ember,transport,fit,Precision,18.767,272.207,-0.323,0.975,-0.829,0.751,-0.388,72.020,
+gust,4,ember,transport,tape,Hard landing,17.800,260.469,1.432,4.113,0.117,3.293,-2.257,76.929,sink
+gust,4,ember,transport,raw,On runway,26.733,881.846,-0.472,2.650,-0.382,0.731,-0.281,74.250,zone|sink
+gust,4,ember,transport,power,On runway,26.767,779.759,-0.485,2.650,-0.488,0.723,-0.216,69.677,zone|sink
+gust,4,ember,transport,descent,Precision,17.867,273.066,-0.111,1.047,-0.154,0.727,-0.185,76.796,
+gust,4,ember,transport,low,Precision,18.767,272.299,-0.439,0.975,-0.877,-0.077,-0.721,72.020,
+gust,4,ember,transport,calm,Off runway,18.300,242.634,-81.921,1.011,-4.653,0.000,0.000,72.022,offset|drift
+gust,4,ember,jet,fit,Precision,18.033,273.271,-0.123,0.988,-0.151,0.731,-0.201,74.903,
+gust,4,ember,jet,tape,Hard landing,17.133,260.392,1.292,4.280,-0.364,2.818,-7.148,79.604,sink|bank
+gust,4,ember,jet,raw,On runway,26.733,953.990,-0.476,2.650,-0.385,0.729,-0.291,76.619,zone|sink
+gust,4,ember,jet,power,On runway,26.767,859.255,-0.489,2.650,-0.510,0.718,-0.193,72.624,zone|sink
+gust,4,ember,jet,descent,Precision,17.167,270.502,0.008,1.038,-0.608,0.760,-0.386,79.491,
+gust,4,ember,jet,low,Precision,18.033,273.355,-0.230,0.988,-0.219,-0.069,-0.459,74.903,
+gust,4,ember,jet,calm,Off runway,17.600,244.431,-78.843,1.006,-4.271,0.000,0.000,74.906,offset|drift
+gust,5,tide,trainer,fit,On runway,37.767,275.202,0.076,0.992,-1.822,0.242,-0.692,37.035,drift
+gust,5,tide,trainer,tape,On runway,37.767,275.202,0.076,0.992,-1.822,0.242,-0.692,37.035,drift
+gust,5,tide,trainer,raw,On runway,37.767,275.202,0.076,0.992,-1.822,0.242,-0.692,37.035,drift
+gust,5,tide,trainer,power,On runway,37.767,275.202,0.076,0.992,-1.822,0.242,-0.692,37.035,drift
+gust,5,tide,trainer,descent,On runway,37.767,275.202,0.076,0.992,-1.822,0.242,-0.692,37.035,drift
+gust,5,tide,trainer,low,On runway,37.700,273.269,1.136,0.995,-1.714,-0.029,-2.776,37.035,drift
+gust,5,tide,trainer,calm,Off runway,35.367,213.691,-167.832,1.022,-4.591,0.000,0.000,37.320,offset|drift
+gust,5,tide,transport,fit,Precision,18.767,271.059,-0.706,0.959,-1.074,0.469,-0.769,72.020,
+gust,5,tide,transport,tape,Hard landing,17.967,269.725,1.208,4.056,-0.348,4.186,-12.031,76.938,sink|bank
+gust,5,tide,transport,raw,On runway,17.933,271.406,-0.277,1.993,-1.053,0.155,-0.663,76.865,sink
+gust,5,tide,transport,power,On runway,19.033,271.744,-0.589,1.820,-0.845,0.205,-0.681,71.389,sink
+gust,5,tide,transport,descent,Precision,17.867,272.565,-0.308,1.039,-0.927,0.200,-0.682,76.805,
+gust,5,tide,transport,low,On runway,18.800,273.592,-1.600,0.970,-1.963,-0.053,-2.784,72.020,drift
+gust,5,tide,transport,calm,Off runway,18.300,242.040,-83.554,1.011,-6.791,0.000,0.000,72.022,offset|drift
+gust,5,tide,jet,fit,Precision,18.033,272.812,-0.398,0.978,-1.080,0.233,-0.693,74.904,
+gust,5,tide,jet,tape,Hard landing,17.300,270.932,1.217,4.356,0.012,3.362,-3.677,79.672,sink
+gust,5,tide,jet,raw,On runway,17.267,271.651,-0.036,2.076,-0.334,0.117,-0.598,79.569,sink
+gust,5,tide,jet,power,On runway,18.267,272.936,-0.482,1.917,-1.434,0.097,-0.639,74.312,sink
+gust,5,tide,jet,descent,Precision,17.200,272.561,-0.106,1.037,-0.223,0.158,-0.608,79.507,
+gust,5,tide,jet,low,On runway,18.033,272.999,-0.866,0.978,-1.507,-0.044,-2.809,74.904,drift
+gust,5,tide,jet,calm,Off runway,17.600,244.237,-79.375,1.006,-5.134,0.000,0.000,74.906,offset|drift
+gust,5,cirrus,trainer,fit,On runway,40.700,274.874,-5.417,0.976,-1.180,1.510,-3.782,34.119,offset
+gust,5,cirrus,trainer,tape,On runway,40.700,274.874,-5.417,0.976,-1.180,1.510,-3.782,34.119,offset
+gust,5,cirrus,trainer,raw,On runway,40.700,274.874,-5.417,0.976,-1.180,1.510,-3.782,34.119,offset
+gust,5,cirrus,trainer,power,On runway,40.700,274.874,-5.417,0.976,-1.180,1.510,-3.782,34.119,offset
+gust,5,cirrus,trainer,descent,On runway,40.700,274.874,-5.417,0.976,-1.180,1.510,-3.782,34.119,offset
+gust,5,cirrus,trainer,low,Precision,40.700,274.314,-1.938,0.968,0.782,2.985,-4.437,34.118,
+gust,5,cirrus,trainer,calm,Off runway,38.133,210.667,-174.459,1.064,-4.567,0.000,0.000,34.190,offset|drift
+gust,5,cirrus,transport,fit,On runway,18.767,271.239,-2.216,0.962,-2.943,1.894,-3.781,72.020,drift
+gust,5,cirrus,transport,tape,Hard landing,19.100,323.379,2.280,3.270,-0.454,5.803,-11.716,74.324,sink|nose|bank
+gust,5,cirrus,transport,raw,On runway,22.067,272.902,4.260,1.672,2.250,0.432,3.784,52.951,sink|drift
+gust,5,cirrus,transport,power,On runway,19.033,270.657,-2.053,2.240,-2.181,1.835,-3.797,71.323,sink|drift
+gust,5,cirrus,transport,descent,On runway,21.967,274.507,5.956,0.739,3.805,0.492,3.781,52.571,offset|drift
+gust,5,cirrus,transport,low,On runway,18.767,271.243,-2.374,0.962,-3.321,-0.679,-4.508,72.020,drift
+gust,5,cirrus,transport,calm,Off runway,18.300,242.040,-83.554,1.011,-6.791,0.000,0.000,72.022,offset|drift
+gust,5,cirrus,jet,fit,On runway,18.033,272.883,-0.599,0.978,-1.753,1.542,-3.781,74.904,drift
+gust,5,cirrus,jet,tape,Hard landing,18.400,322.315,2.506,3.613,-1.124,4.423,-12.246,76.635,sink|bank
+gust,5,cirrus,jet,raw,On runway,21.333,272.566,2.736,1.711,4.004,0.410,3.784,54.345,sink|drift
+gust,5,cirrus,jet,power,On runway,18.267,272.170,-0.845,2.348,-1.962,1.615,-3.793,74.259,sink|drift
+gust,5,cirrus,jet,descent,On runway,21.233,274.201,0.483,0.727,3.723,0.546,3.781,53.877,drift
+gust,5,cirrus,jet,low,On runway,18.033,272.903,-1.037,0.979,-2.318,-0.192,-4.394,74.904,drift
+gust,5,cirrus,jet,calm,Off runway,17.600,244.237,-79.375,1.006,-5.134,0.000,0.000,74.906,offset|drift
+gust,5,ember,trainer,fit,On runway,37.833,275.781,0.625,1.017,-2.221,0.733,-0.222,36.601,drift
+gust,5,ember,trainer,tape,On runway,37.833,275.781,0.625,1.017,-2.221,0.733,-0.222,36.601,drift
+gust,5,ember,trainer,raw,On runway,37.833,275.781,0.625,1.017,-2.221,0.733,-0.222,36.601,drift
+gust,5,ember,trainer,power,On runway,37.833,275.781,0.625,1.017,-2.221,0.733,-0.222,36.601,drift
+gust,5,ember,trainer,descent,On runway,37.833,275.781,0.625,1.017,-2.221,0.733,-0.222,36.601,drift
+gust,5,ember,trainer,low,On runway,37.800,274.853,0.761,1.022,-2.089,-0.020,-0.552,36.605,drift
+gust,5,ember,trainer,calm,Off runway,35.400,214.502,-167.982,1.064,-4.492,0.000,0.000,37.254,offset|drift
+gust,5,ember,transport,fit,Precision,18.767,271.053,-0.956,0.960,-1.096,0.805,-0.896,72.020,
+gust,5,ember,transport,tape,Hard landing,17.800,259.954,1.201,3.985,-0.421,3.835,-8.615,76.918,sink|bank
+gust,5,ember,transport,raw,On runway,26.733,880.618,-0.660,2.650,-0.399,0.740,-0.416,74.250,zone|sink
+gust,5,ember,transport,power,On runway,26.767,778.477,-0.669,2.650,-0.452,0.730,-0.308,69.679,zone|sink
+gust,5,ember,transport,descent,Precision,17.867,272.666,-0.363,1.038,-1.004,0.742,-0.321,76.796,
+gust,5,ember,transport,low,On runway,18.767,271.173,-1.375,0.960,-1.605,-0.107,-2.093,72.020,drift
+gust,5,ember,transport,calm,Off runway,18.300,242.040,-83.554,1.011,-6.791,0.000,0.000,72.022,offset|drift
+gust,5,ember,jet,fit,Precision,18.033,272.798,-0.485,0.978,-1.140,0.755,-0.424,74.904,
+gust,5,ember,jet,tape,Hard landing,17.167,262.660,1.145,4.238,0.021,3.265,-2.621,79.605,sink
+gust,5,ember,jet,raw,On runway,26.733,952.770,-0.666,2.650,-0.405,0.736,-0.428,76.619,zone|sink
+gust,5,ember,jet,power,On runway,26.767,857.977,-0.675,2.650,-0.484,0.724,-0.278,72.624,zone|sink
+gust,5,ember,jet,descent,Precision,17.167,270.326,-0.122,1.033,-0.179,0.749,-0.258,79.492,
+gust,5,ember,jet,low,Precision,18.033,272.887,-0.611,0.977,-1.205,-0.081,-0.849,74.904,
+gust,5,ember,jet,calm,Off runway,17.600,244.237,-79.375,1.006,-5.134,0.000,0.000,74.906,offset|drift
+gust,6,tide,trainer,fit,On runway,37.767,274.522,-1.393,0.943,-2.713,0.380,-0.748,37.037,drift
+gust,6,tide,trainer,tape,On runway,37.767,274.522,-1.393,0.943,-2.713,0.380,-0.748,37.037,drift
+gust,6,tide,trainer,raw,On runway,37.767,274.522,-1.393,0.943,-2.713,0.380,-0.748,37.037,drift
+gust,6,tide,trainer,power,On runway,37.767,274.522,-1.393,0.943,-2.713,0.380,-0.748,37.037,drift
+gust,6,tide,trainer,descent,On runway,37.767,274.522,-1.393,0.943,-2.713,0.380,-0.748,37.037,drift
+gust,6,tide,trainer,low,On runway,37.700,272.630,-1.017,0.947,-3.114,-0.110,-3.280,37.037,drift
+gust,6,tide,trainer,calm,Off runway,35.367,213.701,-167.805,1.022,-1.576,0.000,0.000,37.320,offset|drift
+gust,6,tide,transport,fit,Precision,18.833,273.528,-0.015,0.964,1.148,0.173,-0.547,72.020,
+gust,6,tide,transport,tape,Hard landing,18.100,277.462,0.823,3.648,0.264,6.148,-8.271,76.896,sink|nose|bank
+gust,6,tide,transport,raw,On runway,17.967,272.041,-0.677,1.964,-1.115,0.117,-0.652,76.856,sink
+gust,6,tide,transport,power,On runway,19.067,272.021,0.552,1.835,1.615,0.188,0.431,71.391,sink|drift
+gust,6,tide,transport,descent,Precision,17.900,273.264,-0.750,1.027,-1.125,0.150,-0.675,76.795,
+gust,6,tide,transport,low,Precision,18.800,271.552,-1.650,0.963,0.310,-0.060,-3.458,72.020,
+gust,6,tide,transport,calm,Off runway,18.300,240.351,-88.194,1.011,-7.869,0.000,0.000,72.022,offset|drift
+gust,6,tide,jet,fit,Precision,18.067,273.372,-0.686,0.966,-0.749,0.193,-0.685,74.903,
+gust,6,tide,jet,tape,Hard landing,17.400,277.630,0.812,4.029,-0.382,4.791,-15.025,79.683,sink|bank
+gust,6,tide,jet,raw,On runway,17.267,270.509,-0.483,2.055,-1.344,0.206,-0.675,79.567,sink
+gust,6,tide,jet,power,On runway,18.300,273.332,-0.416,1.894,-0.332,0.086,-0.636,74.318,sink
+gust,6,tide,jet,descent,Precision,17.200,271.470,-0.494,1.027,-1.222,0.270,-0.704,79.507,
+gust,6,tide,jet,low,On runway,18.033,271.238,-1.753,0.966,-1.655,-0.058,-3.602,74.904,drift
+gust,6,tide,jet,calm,Off runway,17.600,243.024,-82.708,1.006,-7.450,0.000,0.000,74.906,offset|drift
+gust,6,cirrus,trainer,fit,Precision,40.767,275.005,0.105,0.982,0.681,1.295,-3.652,34.113,
+gust,6,cirrus,trainer,tape,Precision,40.767,275.005,0.105,0.982,0.681,1.295,-3.652,34.113,
+gust,6,cirrus,trainer,raw,Precision,40.767,275.005,0.105,0.982,0.681,1.295,-3.652,34.113,
+gust,6,cirrus,trainer,power,Precision,40.767,275.005,0.105,0.982,0.681,1.295,-3.652,34.113,
+gust,6,cirrus,trainer,descent,Precision,40.767,275.005,0.105,0.982,0.681,1.295,-3.652,34.113,
+gust,6,cirrus,trainer,low,Precision,40.767,275.119,-0.375,0.983,0.722,3.156,-4.185,34.113,
+gust,6,cirrus,trainer,calm,Off runway,38.133,209.453,-177.794,1.064,-7.462,0.000,0.000,34.190,offset|drift
+gust,6,cirrus,transport,fit,Precision,18.800,271.629,-3.751,0.966,-1.126,1.788,-3.782,72.020,
+gust,6,cirrus,transport,tape,Hard landing,19.333,337.831,3.734,3.486,2.859,5.920,12.570,74.263,sink|drift|nose|bank
+gust,6,cirrus,transport,raw,On runway,22.067,273.068,1.261,1.643,-2.344,1.103,-3.771,52.960,sink|drift
+gust,6,cirrus,transport,power,On runway,19.067,271.023,-1.231,2.247,1.512,1.506,-3.757,71.327,sink|drift
+gust,6,cirrus,transport,descent,On runway,21.967,274.435,8.359,0.728,0.431,0.955,3.782,52.576,offset
+gust,6,cirrus,transport,low,Precision,18.800,271.542,-2.793,0.965,-0.678,0.492,-4.520,72.020,
+gust,6,cirrus,transport,calm,Off runway,18.300,240.351,-88.194,1.011,-7.869,0.000,0.000,72.022,offset|drift
+gust,6,cirrus,jet,fit,On runway,18.067,273.610,-2.970,0.969,-3.008,1.853,-3.782,74.903,drift
+gust,6,cirrus,jet,tape,On runway,18.600,334.631,1.880,3.327,0.799,6.136,-4.212,76.572,sink|nose
+gust,6,cirrus,jet,raw,On runway,21.333,273.133,3.886,1.713,0.830,0.528,3.784,54.356,sink
+gust,6,cirrus,jet,power,On runway,18.300,272.648,-2.237,2.313,-1.662,1.818,-3.797,74.264,sink|drift
+gust,6,cirrus,jet,descent,On runway,21.233,274.218,7.235,0.728,3.092,0.550,3.782,53.882,offset|drift
+gust,6,cirrus,jet,low,On runway,18.067,273.606,-2.921,0.969,-3.313,-0.746,-4.389,74.903,drift
+gust,6,cirrus,jet,calm,Off runway,17.600,243.024,-82.708,1.006,-7.450,0.000,0.000,74.906,offset|drift
+gust,6,ember,trainer,fit,On runway,37.867,275.624,-1.217,0.966,-2.487,0.813,-0.638,36.602,drift
+gust,6,ember,trainer,tape,On runway,37.867,275.624,-1.217,0.966,-2.487,0.813,-0.638,36.602,drift
+gust,6,ember,trainer,raw,On runway,37.867,275.624,-1.217,0.966,-2.487,0.813,-0.638,36.602,drift
+gust,6,ember,trainer,power,On runway,37.867,275.624,-1.217,0.966,-2.487,0.813,-0.638,36.602,drift
+gust,6,ember,trainer,descent,On runway,37.867,275.624,-1.217,0.966,-2.487,0.813,-0.638,36.602,drift
+gust,6,ember,trainer,low,On runway,37.833,274.813,-1.388,0.968,-2.819,-0.187,-1.757,36.609,drift
+gust,6,ember,trainer,calm,Off runway,35.400,214.548,-167.855,1.064,-1.507,0.000,0.000,37.254,offset|drift
+gust,6,ember,transport,fit,Precision,18.833,273.542,-0.537,0.963,1.254,0.754,-0.371,72.020,
+gust,6,ember,transport,tape,Hard landing,17.967,270.119,0.489,3.576,-0.152,5.806,-12.365,76.875,sink|nose|bank
+gust,6,ember,transport,raw,On runway,26.733,879.043,0.131,2.650,1.674,0.720,-0.165,74.250,zone|sink|drift
+gust,6,ember,transport,power,On runway,26.767,776.985,0.184,2.650,1.702,0.713,-0.123,69.680,zone|sink|drift
+gust,6,ember,transport,descent,Precision,17.867,270.913,-0.985,1.025,-1.010,0.794,-0.834,76.794,
+gust,6,ember,transport,low,Precision,18.800,271.401,-1.253,0.962,0.699,-0.119,-2.236,72.020,
+gust,6,ember,transport,calm,Off runway,18.300,240.351,-88.194,1.011,-7.869,0.000,0.000,72.022,offset|drift
+gust,6,ember,jet,fit,Precision,18.067,273.371,-1.071,0.966,-0.853,0.750,-0.581,74.903,
+gust,6,ember,jet,tape,Hard landing,17.233,266.320,0.668,3.974,-0.669,4.298,-13.200,79.578,sink|bank
+gust,6,ember,jet,raw,On runway,26.733,951.204,0.146,2.650,1.716,0.729,-0.120,76.619,zone|sink|drift
+gust,6,ember,jet,power,On runway,26.767,856.461,0.183,2.650,1.686,0.710,-0.111,72.624,zone|sink|drift
+gust,6,ember,jet,descent,Precision,17.200,271.816,-0.582,1.025,-1.311,0.754,-0.469,79.482,
+gust,6,ember,jet,low,On runway,18.067,273.514,-1.698,0.967,-1.602,-0.104,-1.237,74.903,drift
+gust,6,ember,jet,calm,Off runway,17.600,243.024,-82.708,1.006,-7.450,0.000,0.000,74.906,offset|drift
+gust,7,tide,trainer,fit,Precision,37.867,275.344,-0.512,0.914,0.464,0.329,-0.694,37.040,
+gust,7,tide,trainer,tape,Precision,37.867,275.344,-0.512,0.914,0.464,0.329,-0.694,37.040,
+gust,7,tide,trainer,raw,Precision,37.867,275.344,-0.512,0.914,0.464,0.329,-0.694,37.040,
+gust,7,tide,trainer,power,Precision,37.867,275.344,-0.512,0.914,0.464,0.329,-0.694,37.040,
+gust,7,tide,trainer,descent,Precision,37.867,275.344,-0.512,0.914,0.464,0.329,-0.694,37.040,
+gust,7,tide,trainer,low,Precision,37.767,272.917,-2.596,0.924,-1.399,-0.113,-3.089,37.040,
+gust,7,tide,trainer,calm,Off runway,35.367,214.071,-166.787,1.022,-1.756,0.000,0.000,37.320,offset|drift
+gust,7,tide,transport,fit,On runway,18.833,272.395,1.390,0.993,2.713,0.330,0.740,72.020,drift
+gust,7,tide,transport,tape,Hard landing,18.333,292.120,1.995,3.999,1.585,4.766,22.737,76.843,sink|drift|bank
+gust,7,tide,transport,raw,On runway,18.000,272.021,0.419,1.975,1.405,0.121,-0.287,76.845,sink
+gust,7,tide,transport,power,On runway,19.100,273.611,2.142,1.888,2.881,0.089,0.642,71.393,sink|drift
+gust,7,tide,transport,descent,Precision,17.900,270.765,0.047,1.022,1.343,0.367,-0.308,76.793,
+gust,7,tide,transport,low,On runway,18.833,272.719,0.388,0.993,2.164,-0.004,2.504,72.020,drift
+gust,7,tide,transport,calm,Off runway,18.300,238.766,-92.549,1.011,-4.932,0.000,0.000,72.022,offset|drift
+gust,7,tide,jet,fit,On runway,18.067,271.109,0.273,0.967,1.738,0.426,0.762,74.903,drift
+gust,7,tide,jet,tape,Hard landing,17.633,293.220,0.998,3.783,1.006,5.991,6.129,79.652,sink|nose|bank
+gust,7,tide,jet,raw,On runway,17.300,270.613,-0.413,2.032,-0.181,0.206,-0.677,79.556,sink
+gust,7,tide,jet,power,On runway,18.333,273.750,1.028,1.925,2.217,0.071,0.634,74.321,sink|drift
+gust,7,tide,jet,descent,Precision,17.233,271.622,-0.576,1.020,-0.237,0.296,-0.716,79.495,
+gust,7,tide,jet,low,Precision,18.067,271.477,-1.221,0.967,1.283,-0.053,-3.300,74.903,
+gust,7,tide,jet,calm,Off runway,17.600,241.024,-88.203,1.006,-7.378,0.000,0.000,74.906,offset|drift
+gust,7,cirrus,trainer,fit,Precision,40.800,274.854,0.553,0.993,0.412,1.240,-3.637,34.109,
+gust,7,cirrus,trainer,tape,Precision,40.800,274.854,0.553,0.993,0.412,1.240,-3.637,34.109,
+gust,7,cirrus,trainer,raw,Precision,40.800,274.854,0.553,0.993,0.412,1.240,-3.637,34.109,
+gust,7,cirrus,trainer,power,Precision,40.800,274.854,0.553,0.993,0.412,1.240,-3.637,34.109,
+gust,7,cirrus,trainer,descent,Precision,40.800,274.854,0.553,0.993,0.412,1.240,-3.637,34.109,
+gust,7,cirrus,trainer,low,Precision,40.800,274.981,0.199,0.992,0.401,2.182,-4.283,34.109,
+gust,7,cirrus,trainer,calm,Off runway,38.133,207.622,-182.825,1.064,-6.684,0.000,0.000,34.190,offset|drift
+gust,7,cirrus,transport,fit,On runway,18.833,272.598,0.419,0.991,3.467,0.794,3.779,72.020,drift
+gust,7,cirrus,transport,tape,Hard landing,19.400,341.693,7.207,4.123,2.631,3.116,20.367,74.255,offset|sink|drift|bank
+gust,7,cirrus,transport,raw,On runway,22.100,273.708,-1.140,1.610,-2.571,1.402,-3.783,52.939,sink|drift
+gust,7,cirrus,transport,power,On runway,19.100,272.533,2.067,2.288,3.982,0.517,3.795,71.327,sink|drift
+gust,7,cirrus,transport,descent,On runway,21.967,273.571,5.119,0.720,-1.914,1.484,-3.646,52.578,offset|drift
+gust,7,cirrus,transport,low,On runway,18.833,272.634,0.176,0.992,3.205,2.310,3.879,72.020,drift
+gust,7,cirrus,transport,calm,Off runway,18.300,238.766,-92.549,1.011,-4.932,0.000,0.000,72.022,offset|drift
+gust,7,cirrus,jet,fit,Precision,18.067,271.552,-3.343,0.969,0.169,1.605,-3.782,74.903,
+gust,7,cirrus,jet,tape,Hard landing,18.767,344.993,4.769,3.880,3.331,4.769,19.561,76.520,sink|drift|bank
+gust,7,cirrus,jet,raw,On runway,21.333,272.737,0.565,1.684,-2.740,1.239,-3.781,54.363,sink|drift
+gust,7,cirrus,jet,power,On runway,18.300,270.694,-0.680,2.369,2.362,1.301,-3.403,74.253,sink|drift
+gust,7,cirrus,jet,descent,On runway,21.233,273.738,8.004,0.716,-0.477,1.126,2.193,53.889,offset
+gust,7,cirrus,jet,low,Precision,18.067,271.464,-2.167,0.968,0.826,1.237,-4.504,74.903,
+gust,7,cirrus,jet,calm,Off runway,17.600,241.024,-88.203,1.006,-7.378,0.000,0.000,74.906,offset|drift
+gust,7,ember,trainer,fit,Precision,37.933,274.815,-1.231,0.941,0.753,1.034,-0.864,36.590,
+gust,7,ember,trainer,tape,Precision,37.933,274.815,-1.231,0.941,0.753,1.034,-0.864,36.590,
+gust,7,ember,trainer,raw,Precision,37.933,274.815,-1.231,0.941,0.753,1.034,-0.864,36.590,
+gust,7,ember,trainer,power,Precision,37.933,274.815,-1.231,0.941,0.753,1.034,-0.864,36.590,
+gust,7,ember,trainer,descent,Precision,37.933,274.815,-1.231,0.941,0.753,1.034,-0.864,36.590,
+gust,7,ember,trainer,low,Precision,37.933,275.456,-2.426,0.949,-0.565,-0.227,-1.411,36.590,
+gust,7,ember,trainer,calm,Off runway,35.400,214.915,-166.849,1.064,-1.845,0.000,0.000,37.254,offset|drift
+gust,7,ember,transport,fit,On runway,18.833,272.394,1.242,0.993,2.598,0.707,0.405,72.020,drift
+gust,7,ember,transport,tape,Hard landing,18.200,284.357,1.695,3.765,2.093,5.568,17.167,76.799,sink|drift|nose|bank
+gust,7,ember,transport,raw,On runway,26.733,878.573,1.667,2.650,2.256,0.707,0.381,74.250,zone|sink|drift
+gust,7,ember,transport,power,On runway,26.767,776.726,1.725,2.650,2.236,0.699,0.268,69.679,zone|sink|drift
+gust,7,ember,transport,descent,Precision,17.900,270.913,-0.425,1.021,1.481,0.766,-0.472,76.784,
+gust,7,ember,transport,low,On runway,18.833,272.539,1.075,0.992,2.692,-0.048,0.056,72.020,drift
+gust,7,ember,transport,calm,Off runway,18.300,238.766,-92.549,1.011,-4.932,0.000,0.000,72.022,offset|drift
+gust,7,ember,jet,fit,On runway,18.067,271.138,-0.174,0.967,1.931,0.764,-0.346,74.903,drift
+gust,7,ember,jet,tape,Hard landing,17.467,281.149,0.372,3.635,0.768,6.083,-2.701,79.506,sink|nose
+gust,7,ember,jet,raw,On runway,26.733,950.741,1.661,2.650,2.251,0.705,0.386,76.619,zone|sink|drift
+gust,7,ember,jet,power,On runway,26.767,856.174,1.731,2.650,2.250,0.698,0.245,72.624,zone|sink|drift
+gust,7,ember,jet,descent,Precision,17.233,272.017,-1.013,1.018,-0.394,0.773,-0.619,79.471,
+gust,7,ember,jet,low,On runway,18.067,271.303,-0.564,0.966,1.824,-0.114,-1.662,74.903,drift
+gust,7,ember,jet,calm,Off runway,17.600,241.024,-88.203,1.006,-7.378,0.000,0.000,74.906,offset|drift
+gust,8,tide,trainer,fit,Precision,37.867,274.631,0.196,0.942,1.108,0.485,-0.452,37.040,
+gust,8,tide,trainer,tape,Precision,37.867,274.631,0.196,0.942,1.108,0.485,-0.452,37.040,
+gust,8,tide,trainer,raw,Precision,37.867,274.631,0.196,0.942,1.108,0.485,-0.452,37.040,
+gust,8,tide,trainer,power,Precision,37.867,274.631,0.196,0.942,1.108,0.485,-0.452,37.040,
+gust,8,tide,trainer,descent,Precision,37.867,274.631,0.196,0.942,1.108,0.485,-0.452,37.040,
+gust,8,tide,trainer,low,Precision,37.800,273.214,-1.598,0.941,1.136,-0.093,-2.970,37.040,
+gust,8,tide,trainer,calm,Off runway,35.367,214.458,-165.724,1.022,-5.499,0.000,0.000,37.320,offset|drift
+gust,8,tide,transport,fit,Precision,18.833,273.707,1.372,1.003,-0.100,0.112,0.677,72.019,
+gust,8,tide,transport,tape,Hard landing,18.267,287.797,3.042,4.573,0.720,1.731,20.103,76.855,sink|bank
+gust,8,tide,transport,raw,On runway,18.000,272.270,2.055,2.025,2.969,0.111,0.655,76.845,sink|drift
+gust,8,tide,transport,power,On runway,19.067,272.671,1.027,1.901,-0.806,0.081,-0.355,71.378,sink
+gust,8,tide,transport,descent,On runway,17.900,270.863,1.469,1.050,2.618,0.365,0.757,76.793,drift
+gust,8,tide,transport,low,Precision,18.800,271.556,1.668,1.000,0.294,0.020,3.051,72.019,
+gust,8,tide,transport,calm,Off runway,18.300,239.382,-90.858,1.011,-1.540,0.000,0.000,72.022,offset|drift
+gust,8,tide,jet,fit,On runway,18.067,271.491,1.606,0.994,2.472,0.359,0.754,74.903,drift
+gust,8,tide,jet,tape,Hard landing,17.667,295.442,2.301,4.388,1.467,3.514,25.394,79.625,sink|bank
+gust,8,tide,jet,raw,On runway,17.333,272.290,1.002,2.062,2.235,0.098,0.645,79.548,sink|drift
+gust,8,tide,jet,power,On runway,18.300,272.090,2.178,1.971,2.497,0.144,0.669,74.307,sink|drift
+gust,8,tide,jet,descent,On runway,17.267,273.243,0.584,1.034,2.073,0.142,0.677,79.485,drift
+gust,8,tide,jet,low,On runway,18.067,271.742,0.859,0.993,1.960,0.012,3.012,74.903,drift
+gust,8,tide,jet,calm,Off runway,17.600,240.673,-89.170,1.006,-3.674,0.000,0.000,74.906,offset|drift
+gust,8,cirrus,trainer,fit,On runway,40.800,275.486,1.724,1.016,1.573,0.620,0.900,34.108,drift
+gust,8,cirrus,trainer,tape,On runway,40.800,275.486,1.724,1.016,1.573,0.620,0.900,34.108,drift
+gust,8,cirrus,trainer,raw,On runway,40.800,275.486,1.724,1.016,1.573,0.620,0.900,34.108,drift
+gust,8,cirrus,trainer,power,On runway,40.800,275.486,1.724,1.016,1.573,0.620,0.900,34.108,drift
+gust,8,cirrus,trainer,descent,On runway,40.800,275.486,1.724,1.016,1.573,0.620,0.900,34.108,drift
+gust,8,cirrus,trainer,low,Precision,40.767,274.533,1.265,1.023,1.384,2.384,2.794,34.109,
+gust,8,cirrus,trainer,calm,Off runway,38.133,207.214,-183.947,1.064,-5.120,0.000,0.000,34.190,offset|drift
+gust,8,cirrus,transport,fit,On runway,18.833,273.507,6.294,0.998,4.373,0.416,3.782,72.019,offset|drift
+gust,8,cirrus,transport,tape,Hard landing,19.267,333.192,7.913,4.195,-0.102,1.542,4.679,74.293,offset|sink
+gust,8,cirrus,transport,raw,On runway,22.100,273.451,-1.113,1.607,-0.858,1.402,-3.783,52.938,sink
+gust,8,cirrus,transport,power,On runway,19.067,271.498,3.799,2.325,1.745,0.434,3.800,71.314,sink|drift
+gust,8,cirrus,transport,descent,On runway,21.967,273.848,-2.778,0.719,-2.368,1.447,-3.782,52.577,drift
+gust,8,cirrus,transport,low,On runway,18.800,271.490,2.325,1.000,1.627,1.379,4.465,72.019,drift
+gust,8,cirrus,transport,calm,Off runway,18.300,239.382,-90.858,1.011,-1.540,0.000,0.000,72.022,offset|drift
+gust,8,cirrus,jet,fit,On runway,18.067,271.555,2.012,0.991,4.264,0.689,3.781,74.903,drift
+gust,8,cirrus,jet,tape,Hard landing,18.700,341.036,7.015,4.338,1.724,2.248,16.680,76.550,offset|sink|drift|bank
+gust,8,cirrus,jet,raw,On runway,21.333,272.681,-1.328,1.667,-2.100,1.420,-3.784,54.362,sink|drift
+gust,8,cirrus,jet,power,On runway,18.300,271.276,2.676,2.420,3.950,0.419,3.804,74.247,sink|drift
+gust,8,cirrus,jet,descent,On runway,21.233,273.948,3.614,0.708,-1.947,1.435,-3.780,53.890,drift
+gust,8,cirrus,jet,low,On runway,18.067,271.698,0.796,0.992,3.287,2.208,4.234,74.903,drift
+gust,8,cirrus,jet,calm,Off runway,17.600,240.673,-89.170,1.006,-3.674,0.000,0.000,74.906,offset|drift
+gust,8,ember,trainer,fit,Precision,37.967,275.278,-0.063,0.971,1.393,0.769,-0.327,36.575,
+gust,8,ember,trainer,tape,Precision,37.967,275.278,-0.063,0.971,1.393,0.769,-0.327,36.575,
+gust,8,ember,trainer,raw,Precision,37.967,275.278,-0.063,0.971,1.393,0.769,-0.327,36.575,
+gust,8,ember,trainer,power,Precision,37.967,275.278,-0.063,0.971,1.393,0.769,-0.327,36.575,
+gust,8,ember,trainer,descent,Precision,37.967,275.278,-0.063,0.971,1.393,0.769,-0.327,36.575,
+gust,8,ember,trainer,low,On runway,37.967,275.700,-0.517,0.968,1.545,-0.185,-0.436,36.576,drift
+gust,8,ember,trainer,calm,Off runway,35.400,215.256,-165.912,1.064,-5.624,0.000,0.000,37.254,offset|drift
+gust,8,ember,transport,fit,Precision,18.833,273.677,2.063,1.002,0.234,0.710,0.303,72.019,
+gust,8,ember,transport,tape,Hard landing,18.167,282.371,3.500,4.375,1.581,2.527,23.734,76.807,sink|drift|bank
+gust,8,ember,transport,raw,On runway,26.733,880.099,1.595,2.650,-0.769,0.681,0.121,74.250,zone|sink
+gust,8,ember,transport,power,On runway,26.767,778.304,1.565,2.650,-0.861,0.684,0.080,69.677,zone|sink
+gust,8,ember,transport,descent,On runway,17.900,270.984,1.420,1.049,2.499,0.709,0.502,76.783,drift
+gust,8,ember,transport,low,Precision,18.800,271.450,1.840,1.000,0.442,0.020,0.279,72.019,
+gust,8,ember,transport,calm,Off runway,18.300,239.382,-90.858,1.011,-1.540,0.000,0.000,72.022,offset|drift
+gust,8,ember,jet,fit,On runway,18.067,271.486,1.641,0.993,2.329,0.712,0.635,74.903,drift
+gust,8,ember,jet,tape,Hard landing,17.533,285.690,2.030,4.123,2.237,4.470,23.037,79.475,sink|drift|bank
+gust,8,ember,jet,raw,On runway,26.733,952.258,1.591,2.650,-0.771,0.680,0.122,76.619,zone|sink
+gust,8,ember,jet,power,On runway,26.767,857.756,1.564,2.650,-0.856,0.684,0.075,72.624,zone|sink
+gust,8,ember,jet,descent,On runway,17.233,271.067,0.136,1.029,2.204,0.736,-0.164,79.469,drift
+gust,8,ember,jet,low,On runway,18.067,271.608,1.437,0.993,2.416,-0.023,0.249,74.903,drift
+gust,8,ember,jet,calm,Off runway,17.600,240.673,-89.170,1.006,-3.674,0.000,0.000,74.906,offset|drift
+gust,9,tide,trainer,fit,Precision,37.833,275.109,0.194,0.958,0.138,0.311,-0.611,37.038,
+gust,9,tide,trainer,tape,Precision,37.833,275.109,0.194,0.958,0.138,0.311,-0.611,37.038,
+gust,9,tide,trainer,raw,Precision,37.833,275.109,0.194,0.958,0.138,0.311,-0.611,37.038,
+gust,9,tide,trainer,power,Precision,37.833,275.109,0.194,0.958,0.138,0.311,-0.611,37.038,
+gust,9,tide,trainer,descent,Precision,37.833,275.109,0.194,0.958,0.138,0.311,-0.611,37.038,
+gust,9,tide,trainer,low,Precision,37.767,273.452,-0.511,0.957,0.453,-0.065,-2.836,37.039,
+gust,9,tide,trainer,calm,Off runway,35.367,214.803,-164.776,1.022,-7.581,0.000,0.000,37.320,offset|drift
+gust,9,tide,transport,fit,On runway,18.767,271.472,0.226,0.989,-1.933,0.296,-0.745,72.020,drift
+gust,9,tide,transport,tape,Hard landing,18.067,276.105,2.789,4.653,-0.649,0.766,-2.285,76.914,sink
+gust,9,tide,transport,raw,On runway,17.967,272.738,1.254,2.045,-0.355,0.065,0.639,76.857,sink
+gust,9,tide,transport,power,On runway,19.033,272.566,-0.252,1.872,-2.123,0.111,-0.657,71.375,sink|drift
+gust,9,tide,transport,descent,Precision,17.867,271.225,1.344,1.060,-0.331,0.208,0.726,76.803,
+gust,9,tide,transport,low,On runway,18.767,271.601,0.843,0.988,-1.818,-0.029,-3.206,72.020,drift
+gust,9,tide,transport,calm,Off runway,18.300,241.687,-84.525,1.011,-2.177,0.000,0.000,72.022,offset|drift
+gust,9,tide,jet,fit,Precision,18.033,271.794,1.154,1.000,-0.836,0.194,-0.279,74.903,
+gust,9,tide,jet,tape,Hard landing,17.467,282.325,2.794,4.801,0.337,1.204,15.603,79.637,sink|bank
+gust,9,tide,jet,raw,On runway,17.300,272.008,2.218,2.109,2.522,0.106,0.650,79.557,sink|drift
+gust,9,tide,jet,power,On runway,18.267,272.411,0.816,1.973,-1.192,0.079,-0.605,74.301,sink
+gust,9,tide,jet,descent,On runway,17.233,272.863,1.759,1.053,2.123,0.148,0.679,79.495,drift
+gust,9,tide,jet,low,Precision,18.033,271.932,1.650,0.999,-0.320,0.015,0.118,74.903,
+gust,9,tide,jet,calm,Off runway,17.600,242.768,-83.413,1.006,-1.267,0.000,0.000,74.906,offset
+gust,9,cirrus,trainer,fit,Precision,40.700,275.196,3.258,1.035,1.298,0.381,3.782,34.110,
+gust,9,cirrus,trainer,tape,Precision,40.700,275.196,3.258,1.035,1.298,0.381,3.782,34.110,
+gust,9,cirrus,trainer,raw,Precision,40.700,275.196,3.258,1.035,1.298,0.381,3.782,34.110,
+gust,9,cirrus,trainer,power,Precision,40.700,275.196,3.258,1.035,1.298,0.381,3.782,34.110,
+gust,9,cirrus,trainer,descent,Precision,40.700,275.196,3.258,1.035,1.298,0.381,3.782,34.110,
+gust,9,cirrus,trainer,low,Precision,40.700,275.259,2.217,1.038,0.253,1.052,3.314,34.110,
+gust,9,cirrus,trainer,calm,Off runway,38.133,208.265,-181.060,1.064,-4.918,0.000,0.000,34.190,offset|drift
+gust,9,cirrus,transport,fit,On runway,18.767,271.104,8.695,0.985,1.432,0.891,3.782,72.020,offset
+gust,9,cirrus,transport,tape,Hard landing,19.067,321.556,6.091,3.948,-1.698,1.967,-10.731,74.346,offset|sink|drift|bank
+gust,9,cirrus,transport,raw,On runway,22.067,272.753,-1.153,1.601,-1.183,1.646,-3.782,52.957,sink
+gust,9,cirrus,transport,power,On runway,19.033,271.398,1.518,2.296,-2.245,1.050,-3.765,71.312,sink|drift
+gust,9,cirrus,transport,descent,On runway,21.933,273.328,-4.400,0.716,-2.381,1.668,-3.782,52.597,drift
+gust,9,cirrus,transport,low,On runway,18.767,271.501,1.969,0.988,-2.009,-0.419,-4.104,72.020,drift
+gust,9,cirrus,transport,calm,Off runway,18.300,241.687,-84.525,1.011,-2.177,0.000,0.000,72.022,offset|drift
+gust,9,cirrus,jet,fit,On runway,18.033,271.527,7.223,0.995,4.041,0.504,3.782,74.903,offset|drift
+gust,9,cirrus,jet,tape,Hard landing,18.467,326.725,6.479,4.277,-0.758,1.388,-0.038,76.615,offset|sink
+gust,9,cirrus,jet,raw,On runway,21.333,273.857,-0.898,1.648,-0.681,1.417,-3.783,54.357,sink
+gust,9,cirrus,jet,power,On runway,18.267,271.569,3.400,2.425,0.562,0.518,3.756,74.245,sink
+gust,9,cirrus,jet,descent,On runway,21.200,273.909,-3.840,0.708,-2.384,1.466,-3.782,53.917,drift
+gust,9,cirrus,jet,low,Precision,18.033,271.862,2.459,0.998,0.601,0.801,4.416,74.903,
+gust,9,cirrus,jet,calm,Off runway,17.600,242.768,-83.413,1.006,-1.267,0.000,0.000,74.906,offset
+gust,9,ember,trainer,fit,Precision,37.900,275.170,0.415,0.984,0.268,0.763,-0.328,36.578,
+gust,9,ember,trainer,tape,Precision,37.900,275.170,0.415,0.984,0.268,0.763,-0.328,36.578,
+gust,9,ember,trainer,raw,Precision,37.900,275.170,0.415,0.984,0.268,0.763,-0.328,36.578,
+gust,9,ember,trainer,power,Precision,37.900,275.170,0.415,0.984,0.268,0.763,-0.328,36.578,
+gust,9,ember,trainer,descent,Precision,37.900,275.170,0.415,0.984,0.268,0.763,-0.328,36.578,
+gust,9,ember,trainer,low,Precision,37.900,275.379,0.157,0.982,0.452,-0.124,-0.487,36.578,
+gust,9,ember,trainer,calm,Off runway,35.400,215.577,-165.029,1.064,-7.580,0.000,0.000,37.254,offset|drift
+gust,9,ember,transport,fit,On runway,18.767,271.444,0.847,0.989,-2.071,0.729,-0.409,72.020,drift
+gust,9,ember,transport,tape,Hard landing,17.933,268.381,3.657,4.526,-0.310,0.863,7.023,76.875,sink|bank
+gust,9,ember,transport,raw,On runway,26.733,882.241,-0.120,2.650,-2.668,0.731,-0.416,74.250,zone|sink|drift
+gust,9,ember,transport,power,On runway,26.767,780.311,-0.199,2.650,-2.755,0.721,-0.309,69.676,zone|sink|drift
+gust,9,ember,transport,descent,Precision,17.867,271.306,2.104,1.058,0.013,0.698,0.381,76.794,
+gust,9,ember,transport,low,On runway,18.767,271.500,0.884,0.989,-2.064,-0.018,-0.618,72.020,drift
+gust,9,ember,transport,calm,Off runway,18.300,241.687,-84.525,1.011,-2.177,0.000,0.000,72.022,offset|drift
+gust,9,ember,jet,fit,Precision,18.033,271.759,1.930,0.999,-0.516,0.696,0.254,74.903,
+gust,9,ember,jet,tape,Hard landing,17.367,275.864,3.263,4.613,1.103,1.836,21.015,79.534,sink|bank
+gust,9,ember,jet,raw,On runway,26.733,954.383,-0.122,2.650,-2.666,0.730,-0.424,76.619,zone|sink|drift
+gust,9,ember,jet,power,On runway,26.767,859.775,-0.206,2.650,-2.775,0.717,-0.277,72.624,zone|sink|drift
+gust,9,ember,jet,descent,On runway,17.200,270.586,1.872,1.049,2.036,0.713,0.680,79.479,drift
+gust,9,ember,jet,low,Precision,18.033,271.851,1.750,0.999,-0.329,0.019,0.093,74.903,
+gust,9,ember,jet,calm,Off runway,17.600,242.768,-83.413,1.006,-1.267,0.000,0.000,74.906,offset
+gust,10,tide,trainer,fit,Precision,37.800,275.079,0.192,0.962,0.350,0.312,-0.619,37.035,
+gust,10,tide,trainer,tape,Precision,37.800,275.079,0.192,0.962,0.350,0.312,-0.619,37.035,
+gust,10,tide,trainer,raw,Precision,37.800,275.079,0.192,0.962,0.350,0.312,-0.619,37.035,
+gust,10,tide,trainer,power,Precision,37.800,275.079,0.192,0.962,0.350,0.312,-0.619,37.035,
+gust,10,tide,trainer,descent,Precision,37.800,275.079,0.192,0.962,0.350,0.312,-0.619,37.035,
+gust,10,tide,trainer,low,Precision,37.733,273.423,-0.073,0.962,0.268,-0.069,-2.846,37.036,
+gust,10,tide,trainer,calm,Off runway,35.367,214.925,-164.441,1.022,-6.229,0.000,0.000,37.320,offset|drift
+gust,10,tide,transport,fit,Precision,18.767,272.750,-0.621,0.979,-1.085,0.252,-0.701,72.020,
+gust,10,tide,transport,tape,Hard landing,17.900,266.037,1.734,4.399,-1.038,2.074,-17.703,76.954,sink|bank
+gust,10,tide,transport,raw,On runway,17.933,272.384,-0.122,2.018,-2.140,0.091,-0.641,76.867,sink|drift
+gust,10,tide,transport,power,On runway,19.033,273.625,-0.555,1.850,-0.715,0.084,-0.635,71.388,sink
+gust,10,tide,transport,descent,On runway,17.867,273.475,0.064,1.058,-2.086,0.122,-0.673,76.805,drift
+gust,10,tide,transport,low,On runway,18.767,272.861,-0.662,0.979,-1.719,-0.050,-2.875,72.020,drift
+gust,10,tide,transport,calm,Off runway,18.300,243.078,-80.702,1.011,-4.755,0.000,0.000,72.022,offset|drift
+gust,10,tide,jet,fit,On runway,18.000,271.330,-0.098,0.985,-2.035,0.310,-0.738,74.904,drift
+gust,10,tide,jet,tape,Hard landing,17.300,271.576,2.231,4.768,-0.938,0.893,-8.717,79.662,sink|bank
+gust,10,tide,jet,raw,On runway,17.267,272.009,0.825,2.111,-1.208,0.071,-0.600,79.569,sink
+gust,10,tide,jet,power,On runway,18.233,271.683,-0.475,1.942,-2.070,0.151,-0.668,74.298,sink|drift
+gust,10,tide,jet,descent,Precision,17.200,272.822,1.011,1.055,-1.175,0.079,-0.590,79.506,
+gust,10,tide,jet,low,On runway,18.000,271.425,0.448,0.984,-2.055,-0.037,-3.164,74.904,drift
+gust,10,tide,jet,calm,Off runway,17.600,244.765,-77.926,1.006,-2.981,0.000,0.000,74.906,offset|drift
+gust,10,cirrus,trainer,fit,On runway,40.600,274.241,1.981,1.018,-2.153,1.230,-3.581,34.114,drift
+gust,10,cirrus,trainer,tape,On runway,40.600,274.241,1.981,1.018,-2.153,1.230,-3.581,34.114,drift
+gust,10,cirrus,trainer,raw,On runway,40.600,274.241,1.981,1.018,-2.153,1.230,-3.581,34.114,drift
+gust,10,cirrus,trainer,power,On runway,40.600,274.241,1.981,1.018,-2.153,1.230,-3.581,34.114,drift
+gust,10,cirrus,trainer,descent,On runway,40.600,274.241,1.981,1.018,-2.153,1.230,-3.581,34.114,drift
+gust,10,cirrus,trainer,low,On runway,40.600,274.290,1.137,1.019,-2.870,-1.553,-4.244,34.114,drift
+gust,10,cirrus,trainer,calm,Off runway,38.133,209.309,-178.190,1.064,-3.806,0.000,0.000,34.190,offset|drift
+gust,10,cirrus,transport,fit,On runway,18.767,272.688,2.476,0.980,-2.234,1.381,-3.779,72.020,drift
+gust,10,cirrus,transport,tape,Hard landing,18.933,313.683,3.924,3.710,-1.056,3.399,-11.616,74.369,sink|bank
+gust,10,cirrus,transport,raw,On runway,22.067,272.954,-1.720,1.586,-0.820,1.744,-3.783,52.950,sink
+gust,10,cirrus,transport,power,On runway,19.033,272.500,-0.561,2.253,-2.235,1.359,-3.795,71.326,sink|drift
+gust,10,cirrus,transport,descent,Precision,21.933,273.354,-2.396,0.708,-1.465,1.809,-3.781,52.592,
+gust,10,cirrus,transport,low,On runway,18.767,272.798,-0.391,0.980,-3.211,-1.160,-4.416,72.020,drift
+gust,10,cirrus,transport,calm,Off runway,18.300,243.078,-80.702,1.011,-4.755,0.000,0.000,72.022,offset|drift
+gust,10,cirrus,jet,fit,On runway,18.000,270.976,8.108,0.982,0.390,1.045,3.782,74.904,offset
+gust,10,cirrus,jet,tape,Hard landing,18.300,316.403,4.470,3.989,-1.798,2.214,-12.636,76.658,sink|drift|bank
+gust,10,cirrus,jet,raw,On runway,21.300,272.659,-1.347,1.645,-1.351,1.711,-3.783,54.379,sink
+gust,10,cirrus,jet,power,On runway,18.233,270.856,1.037,2.400,-2.531,1.128,-3.790,74.243,sink|drift
+gust,10,cirrus,jet,descent,On runway,21.167,272.806,-4.311,0.704,-2.381,1.758,-3.782,53.943,drift
+gust,10,cirrus,jet,low,On runway,18.000,271.334,1.463,0.984,-2.606,-0.703,-4.320,74.904,drift
+gust,10,cirrus,jet,calm,Off runway,17.600,244.765,-77.926,1.006,-2.981,0.000,0.000,74.906,offset|drift
+gust,10,ember,trainer,fit,Precision,37.867,275.754,0.525,0.990,0.387,0.751,-0.228,36.580,
+gust,10,ember,trainer,tape,Precision,37.867,275.754,0.525,0.990,0.387,0.751,-0.228,36.580,
+gust,10,ember,trainer,raw,Precision,37.867,275.754,0.525,0.990,0.387,0.751,-0.228,36.580,
+gust,10,ember,trainer,power,Precision,37.867,275.754,0.525,0.990,0.387,0.751,-0.228,36.580,
+gust,10,ember,trainer,descent,Precision,37.867,275.754,0.525,0.990,0.387,0.751,-0.228,36.580,
+gust,10,ember,trainer,low,Precision,37.867,275.911,0.382,0.992,0.478,-0.123,-0.373,36.579,
+gust,10,ember,trainer,calm,Off runway,35.400,215.716,-164.647,1.064,-6.165,0.000,0.000,37.254,offset|drift
+gust,10,ember,transport,fit,Precision,18.767,272.737,-0.519,0.979,-1.302,0.742,-0.573,72.020,
+gust,10,ember,transport,tape,Hard landing,17.767,258.656,2.440,4.322,-1.577,1.398,-14.062,76.935,sink|drift|bank
+gust,10,ember,transport,raw,On runway,26.733,882.864,-1.145,2.650,-0.999,0.736,-0.488,74.250,zone|sink
+gust,10,ember,transport,power,On runway,26.767,780.796,-1.171,2.650,-1.036,0.726,-0.353,69.677,zone|sink
+gust,10,ember,transport,descent,On runway,17.833,271.048,0.733,1.057,-2.112,0.733,-0.469,76.804,drift
+gust,10,ember,transport,low,Precision,18.767,272.778,-0.566,0.979,-1.371,-0.089,-1.214,72.020,
+gust,10,ember,transport,calm,Off runway,18.300,243.078,-80.702,1.011,-4.755,0.000,0.000,72.022,offset|drift
+gust,10,ember,jet,fit,On runway,18.000,271.298,0.456,0.985,-2.162,0.739,-0.528,74.904,drift
+gust,10,ember,jet,tape,Hard landing,17.167,263.273,3.063,4.654,-0.872,0.721,-0.019,79.598,sink
+gust,10,ember,jet,raw,On runway,26.733,954.999,-1.128,2.650,-0.937,0.750,-0.469,76.619,zone|sink
+gust,10,ember,jet,power,On runway,26.767,860.272,-1.155,2.650,-1.003,0.733,-0.303,72.624,zone|sink
+gust,10,ember,jet,descent,Precision,17.167,270.523,1.831,1.052,-0.969,0.682,0.133,79.490,
+gust,10,ember,jet,low,On runway,18.000,271.340,0.486,0.984,-2.203,-0.035,-0.771,74.904,drift
+gust,10,ember,jet,calm,Off runway,17.600,244.765,-77.926,1.006,-2.981,0.000,0.000,74.906,offset|drift
+gust,11,tide,trainer,fit,Precision,37.800,275.222,0.665,0.988,1.143,0.267,0.711,37.033,
+gust,11,tide,trainer,tape,Precision,37.800,275.222,0.665,0.988,1.143,0.267,0.711,37.033,
+gust,11,tide,trainer,raw,Precision,37.800,275.222,0.665,0.988,1.143,0.267,0.711,37.033,
+gust,11,tide,trainer,power,Precision,37.800,275.222,0.665,0.988,1.143,0.267,0.711,37.033,
+gust,11,tide,trainer,descent,Precision,37.800,275.222,0.665,0.988,1.143,0.267,0.711,37.033,
+gust,11,tide,trainer,low,Precision,37.733,273.448,0.702,0.986,0.938,-0.021,0.691,37.034,
+gust,11,tide,trainer,calm,Off runway,35.367,214.516,-165.566,1.022,-4.990,0.000,0.000,37.320,offset|drift
+gust,11,tide,transport,fit,Precision,18.767,272.218,-0.278,0.972,0.225,0.282,-0.586,72.020,
+gust,11,tide,transport,tape,Hard landing,17.900,265.705,1.016,4.079,-0.014,4.055,-9.249,76.947,sink|bank
+gust,11,tide,transport,raw,On runway,17.933,272.145,-0.632,1.993,-0.945,0.110,-0.647,76.867,sink
+gust,11,tide,transport,power,On runway,19.033,273.133,-0.070,1.849,-0.004,0.104,-0.546,71.392,sink
+gust,11,tide,transport,descent,Precision,17.867,273.299,-0.628,1.043,-0.937,0.146,-0.674,76.805,
+gust,11,tide,transport,low,Precision,18.767,272.376,-0.913,0.972,-0.356,-0.049,-2.935,72.020,
+gust,11,tide,transport,calm,Off runway,18.300,242.717,-81.693,1.011,-5.494,0.000,0.000,72.022,offset|drift
+gust,11,tide,jet,fit,Precision,18.000,271.082,-0.546,0.971,-0.477,0.356,-0.745,74.904,
+gust,11,tide,jet,tape,Hard landing,17.267,269.051,1.114,4.408,-0.779,2.818,-17.297,79.670,sink|bank
+gust,11,tide,jet,raw,On runway,17.267,272.381,-0.537,2.079,-2.162,0.088,-0.635,79.571,sink|drift
+gust,11,tide,jet,power,On runway,18.233,271.289,-0.394,1.924,-0.167,0.205,-0.679,74.302,sink
+gust,11,tide,jet,descent,On runway,17.167,270.689,-0.287,1.042,-1.986,0.335,-0.747,79.516,drift
+gust,11,tide,jet,low,Precision,18.000,271.200,-0.826,0.971,-1.297,-0.052,-3.239,74.904,
+gust,11,tide,jet,calm,Off runway,17.600,244.778,-77.888,1.006,-5.215,0.000,0.000,74.906,offset|drift
+gust,11,cirrus,trainer,fit,On runway,40.633,274.755,-3.130,0.964,-5.488,1.916,-3.782,34.118,drift
+gust,11,cirrus,trainer,tape,On runway,40.633,274.755,-3.130,0.964,-5.488,1.916,-3.782,34.118,drift
+gust,11,cirrus,trainer,raw,On runway,40.633,274.755,-3.130,0.964,-5.488,1.916,-3.782,34.118,drift
+gust,11,cirrus,trainer,power,On runway,40.633,274.755,-3.130,0.964,-5.488,1.916,-3.782,34.118,drift
+gust,11,cirrus,trainer,descent,On runway,40.633,274.755,-3.130,0.964,-5.488,1.916,-3.782,34.118,drift
+gust,11,cirrus,trainer,low,On runway,40.633,274.727,-2.689,0.964,-5.716,-5.031,-4.338,34.118,drift|nose
+gust,11,cirrus,trainer,calm,Off runway,38.133,209.915,-176.525,1.064,-1.725,0.000,0.000,34.190,offset|drift
+gust,11,cirrus,transport,fit,On runway,18.767,272.432,-2.915,0.975,-2.323,1.404,-3.782,72.020,drift
+gust,11,cirrus,transport,tape,Hard landing,19.000,317.954,3.270,3.633,0.206,4.393,-3.466,74.358,sink
+gust,11,cirrus,transport,raw,On runway,22.100,273.833,0.067,1.611,2.412,1.031,-3.484,52.921,sink|drift
+gust,11,cirrus,transport,power,On runway,19.033,272.006,-0.618,2.256,-0.406,1.368,-3.795,71.328,sink
+gust,11,cirrus,transport,descent,On runway,21.967,274.144,-1.310,0.721,1.733,1.233,-3.704,52.564,drift
+gust,11,cirrus,transport,low,Precision,18.767,272.352,-1.282,0.974,-1.443,-0.045,-4.441,72.020,
+gust,11,cirrus,transport,calm,Off runway,18.300,242.717,-81.693,1.011,-5.494,0.000,0.000,72.022,offset|drift
+gust,11,cirrus,jet,fit,On runway,18.000,271.107,0.334,0.973,-2.610,1.418,-3.781,74.904,drift
+gust,11,cirrus,jet,tape,Hard landing,18.300,315.996,2.917,3.777,-0.506,3.736,-8.471,76.652,sink|bank
+gust,11,cirrus,jet,raw,On runway,21.333,273.115,-1.542,1.635,-0.118,1.622,-3.783,54.345,sink
+gust,11,cirrus,jet,power,On runway,18.233,270.531,-0.657,2.383,-1.696,1.410,-3.804,74.247,sink|drift
+gust,11,cirrus,jet,descent,Precision,21.200,273.091,-2.429,0.700,-0.984,1.737,-3.781,53.908,
+gust,11,cirrus,jet,low,On runway,18.000,271.143,-0.784,0.973,-2.887,-0.947,-4.487,74.904,drift
+gust,11,cirrus,jet,calm,Off runway,17.600,244.778,-77.888,1.006,-5.215,0.000,0.000,74.906,offset|drift
+gust,11,ember,trainer,fit,Precision,37.833,274.909,1.084,1.019,1.173,0.723,0.149,36.587,
+gust,11,ember,trainer,tape,Precision,37.833,274.909,1.084,1.019,1.173,0.723,0.149,36.587,
+gust,11,ember,trainer,raw,Precision,37.833,274.909,1.084,1.019,1.173,0.723,0.149,36.587,
+gust,11,ember,trainer,power,Precision,37.833,274.909,1.084,1.019,1.173,0.723,0.149,36.587,
+gust,11,ember,trainer,descent,Precision,37.833,274.909,1.084,1.019,1.173,0.723,0.149,36.587,
+gust,11,ember,trainer,low,Precision,37.833,275.067,1.003,1.018,1.235,-0.065,-0.068,36.587,
+gust,11,ember,trainer,calm,Off runway,35.400,215.321,-165.732,1.064,-4.979,0.000,0.000,37.254,offset|drift
+gust,11,ember,transport,fit,Precision,18.767,272.225,-0.574,0.972,0.167,0.754,-0.373,72.020,
+gust,11,ember,transport,tape,Hard landing,17.733,256.017,1.034,4.010,-0.708,3.460,-14.126,76.935,sink|bank
+gust,11,ember,transport,raw,On runway,26.733,881.903,-0.633,2.650,0.752,0.734,-0.250,74.250,zone|sink
+gust,11,ember,transport,power,On runway,26.767,779.805,-0.609,2.650,0.697,0.725,-0.188,69.678,zone|sink
+gust,11,ember,transport,descent,Precision,17.833,270.915,-0.554,1.041,-1.079,0.763,-0.687,76.804,
+gust,11,ember,transport,low,Precision,18.767,272.274,-0.699,0.972,0.082,-0.100,-0.808,72.020,
+gust,11,ember,transport,calm,Off runway,18.300,242.717,-81.693,1.011,-5.494,0.000,0.000,72.022,offset|drift
+gust,11,ember,jet,fit,Precision,18.000,271.077,-0.632,0.971,-0.792,0.754,-0.656,74.904,
+gust,11,ember,jet,tape,Hard landing,17.100,258.479,1.587,4.349,-1.539,2.009,-17.159,79.619,sink|drift|bank
+gust,11,ember,jet,raw,On runway,26.733,954.047,-0.638,2.650,0.744,0.730,-0.262,76.619,zone|sink
+gust,11,ember,jet,power,On runway,26.767,859.296,-0.612,2.650,0.674,0.720,-0.170,72.624,zone|sink
+gust,11,ember,jet,descent,On runway,17.167,271.028,0.185,1.040,-2.097,0.752,-0.550,79.491,drift
+gust,11,ember,jet,low,Precision,18.000,271.117,-0.700,0.971,-0.854,-0.095,-1.742,74.904,
+gust,11,ember,jet,calm,Off runway,17.600,244.778,-77.888,1.006,-5.215,0.000,0.000,74.906,offset|drift
+gust,12,tide,trainer,fit,Precision,37.800,275.758,0.542,1.002,-0.422,0.147,-0.302,37.034,
+gust,12,tide,trainer,tape,Precision,37.800,275.758,0.542,1.002,-0.422,0.147,-0.302,37.034,
+gust,12,tide,trainer,raw,Precision,37.800,275.758,0.542,1.002,-0.422,0.147,-0.302,37.034,
+gust,12,tide,trainer,power,Precision,37.800,275.758,0.542,1.002,-0.422,0.147,-0.302,37.034,
+gust,12,tide,trainer,descent,Precision,37.800,275.758,0.542,1.002,-0.422,0.147,-0.302,37.034,
+gust,12,tide,trainer,low,Precision,37.733,273.706,1.223,1.003,-0.196,0.021,-1.545,37.034,
+gust,12,tide,trainer,calm,Off runway,35.367,213.820,-167.479,1.022,-4.837,0.000,0.000,37.320,offset|drift
+gust,12,tide,transport,fit,Precision,18.800,273.375,-0.210,0.978,-0.449,0.228,-0.670,72.020,
+gust,12,tide,transport,tape,Hard landing,18.000,271.753,1.267,4.041,0.415,4.403,0.249,76.926,sink
+gust,12,tide,transport,raw,On runway,17.933,270.985,-0.111,1.992,0.092,0.201,-0.535,76.863,sink
+gust,12,tide,transport,power,On runway,19.033,271.918,-0.130,1.839,-0.649,0.189,-0.667,71.389,sink
+gust,12,tide,transport,descent,Precision,17.867,272.142,-0.256,1.038,0.191,0.252,-0.554,76.804,
+gust,12,tide,transport,low,Precision,18.800,273.541,-0.879,0.979,-0.842,-0.046,-2.805,72.020,
+gust,12,tide,transport,calm,Off runway,18.300,241.815,-84.173,1.011,-5.660,0.000,0.000,72.022,offset|drift
+gust,12,tide,jet,fit,Precision,18.033,272.430,-0.211,0.979,0.152,0.281,-0.538,74.904,
+gust,12,tide,jet,tape,Hard landing,17.333,273.152,0.850,4.180,0.343,4.205,-2.839,79.667,sink
+gust,12,tide,jet,raw,On runway,17.267,271.346,-0.402,2.062,-0.188,0.127,-0.657,79.569,sink
+gust,12,tide,jet,power,On runway,18.267,272.632,-0.037,1.925,-0.145,0.109,-0.553,74.312,sink
+gust,12,tide,jet,descent,Precision,17.200,272.283,-0.490,1.032,-0.200,0.203,-0.688,79.507,
+gust,12,tide,jet,low,Precision,18.033,272.588,-0.863,0.979,-0.295,-0.045,-2.933,74.904,
+gust,12,tide,jet,calm,Off runway,17.600,243.893,-80.321,1.006,-5.453,0.000,0.000,74.906,offset|drift
+gust,12,cirrus,trainer,fit,On runway,40.700,274.903,-6.859,0.960,-3.444,1.834,-3.782,34.119,offset|drift
+gust,12,cirrus,trainer,tape,On runway,40.700,274.903,-6.859,0.960,-3.444,1.834,-3.782,34.119,offset|drift
+gust,12,cirrus,trainer,raw,On runway,40.700,274.903,-6.859,0.960,-3.444,1.834,-3.782,34.119,offset|drift
+gust,12,cirrus,trainer,power,On runway,40.700,274.903,-6.859,0.960,-3.444,1.834,-3.782,34.119,offset|drift
+gust,12,cirrus,trainer,descent,On runway,40.700,274.903,-6.859,0.960,-3.444,1.834,-3.782,34.119,offset|drift
+gust,12,cirrus,trainer,low,On runway,40.700,274.546,-4.140,0.955,-2.253,-1.472,-4.397,34.119,drift
+gust,12,cirrus,trainer,calm,Off runway,38.133,210.347,-175.339,1.064,-2.636,0.000,0.000,34.190,offset|drift
+gust,12,cirrus,transport,fit,Precision,18.800,273.580,-2.039,0.980,-1.401,1.574,-3.782,72.020,
+gust,12,cirrus,transport,tape,Hard landing,19.100,323.497,3.205,3.487,-0.196,5.019,-6.400,74.327,sink|nose|bank
+gust,12,cirrus,transport,raw,On runway,22.100,273.953,3.445,1.659,3.687,0.289,3.783,52.925,sink|drift
+gust,12,cirrus,transport,power,On runway,19.033,270.773,-0.886,2.260,-0.876,1.617,-3.784,71.323,sink
+gust,12,cirrus,transport,descent,On runway,21.967,273.971,3.238,0.740,4.028,0.424,3.781,52.570,drift
+gust,12,cirrus,transport,low,Precision,18.800,273.533,-1.445,0.980,-1.389,0.368,-4.394,72.020,
+gust,12,cirrus,transport,calm,Off runway,18.300,241.815,-84.173,1.011,-5.660,0.000,0.000,72.022,offset|drift
+gust,12,cirrus,jet,fit,On runway,18.033,272.659,-3.007,0.981,-1.976,1.430,-3.782,74.904,drift
+gust,12,cirrus,jet,tape,Hard landing,18.400,322.044,2.831,3.717,0.121,4.402,-3.318,76.625,sink
+gust,12,cirrus,jet,raw,On runway,21.367,273.860,0.899,1.673,2.988,0.707,2.582,54.316,sink|drift
+gust,12,cirrus,jet,power,On runway,18.267,271.894,-0.608,2.360,-0.339,1.391,-3.769,74.258,sink
+gust,12,cirrus,jet,descent,On runway,21.233,273.679,-0.431,0.714,2.493,0.955,-2.632,53.877,drift
+gust,12,cirrus,jet,low,Precision,18.033,272.567,-1.272,0.981,-1.113,0.236,-4.435,74.904,
+gust,12,cirrus,jet,calm,Off runway,17.600,243.893,-80.321,1.006,-5.453,0.000,0.000,74.906,offset|drift
+gust,12,ember,trainer,fit,Precision,37.833,275.162,1.164,1.029,-0.404,0.713,0.100,36.597,
+gust,12,ember,trainer,tape,Precision,37.833,275.162,1.164,1.029,-0.404,0.713,0.100,36.597,
+gust,12,ember,trainer,raw,Precision,37.833,275.162,1.164,1.029,-0.404,0.713,0.100,36.597,
+gust,12,ember,trainer,power,Precision,37.833,275.162,1.164,1.029,-0.404,0.713,0.100,36.597,
+gust,12,ember,trainer,descent,Precision,37.833,275.162,1.164,1.029,-0.404,0.713,0.100,36.597,
+gust,12,ember,trainer,low,Precision,37.833,275.313,1.159,1.032,-0.383,-0.001,-0.050,36.595,
+gust,12,ember,trainer,calm,Off runway,35.400,214.627,-167.639,1.064,-4.818,0.000,0.000,37.254,offset|drift
+gust,12,ember,transport,fit,Precision,18.767,271.053,-0.408,0.968,-0.337,0.767,-0.577,72.020,
+gust,12,ember,transport,tape,Hard landing,17.833,261.989,0.975,3.919,0.472,4.420,-1.243,76.908,sink
+gust,12,ember,transport,raw,On runway,26.733,880.656,-0.144,2.650,0.148,0.722,-0.230,74.250,zone|sink
+gust,12,ember,transport,power,On runway,26.767,778.561,-0.143,2.651,0.058,0.715,-0.178,69.678,zone|sink
+gust,12,ember,transport,descent,Precision,17.867,272.265,-0.535,1.038,0.156,0.743,-0.319,76.795,
+gust,12,ember,transport,low,Precision,18.800,273.423,-0.569,0.978,-0.452,-0.092,-0.758,72.020,
+gust,12,ember,transport,calm,Off runway,18.300,241.815,-84.173,1.011,-5.660,0.000,0.000,72.022,offset|drift
+gust,12,ember,jet,fit,Precision,18.033,272.436,-0.490,0.979,0.184,0.748,-0.334,74.904,
+gust,12,ember,jet,tape,Hard landing,17.167,262.364,0.600,4.078,-0.062,3.924,-8.174,79.600,sink|bank
+gust,12,ember,jet,raw,On runway,26.733,952.806,-0.129,2.650,0.194,0.732,-0.189,76.619,zone|sink
+gust,12,ember,jet,power,On runway,26.767,858.059,-0.145,2.650,0.040,0.711,-0.158,72.624,zone|sink
+gust,12,ember,jet,descent,Precision,17.200,272.654,-0.679,1.031,-0.499,0.746,-0.348,79.483,
+gust,12,ember,jet,low,Precision,18.033,272.485,-0.619,0.979,0.115,-0.092,-0.705,74.904,
+gust,12,ember,jet,calm,Off runway,17.600,243.893,-80.321,1.006,-5.453,0.000,0.000,74.906,offset|drift
+gust,13,tide,trainer,fit,On runway,37.767,274.830,-0.631,0.969,-2.498,0.318,-0.719,37.037,drift
+gust,13,tide,trainer,tape,On runway,37.767,274.830,-0.631,0.969,-2.498,0.318,-0.719,37.037,drift
+gust,13,tide,trainer,raw,On runway,37.767,274.830,-0.631,0.969,-2.498,0.318,-0.719,37.037,drift
+gust,13,tide,trainer,power,On runway,37.767,274.830,-0.631,0.969,-2.498,0.318,-0.719,37.037,drift
+gust,13,tide,trainer,descent,On runway,37.767,274.830,-0.631,0.969,-2.498,0.318,-0.719,37.037,drift
+gust,13,tide,trainer,low,On runway,37.700,272.778,0.031,0.972,-2.502,-0.081,-3.146,37.037,drift
+gust,13,tide,trainer,calm,Off runway,35.367,213.556,-168.203,1.022,-3.284,0.000,0.000,37.320,offset|drift
+gust,13,tide,transport,fit,Precision,18.800,271.868,-0.242,0.964,-0.153,0.346,-0.735,72.020,
+gust,13,tide,transport,tape,Hard landing,18.100,277.856,1.258,3.907,-0.050,4.961,-7.952,76.906,sink|bank
+gust,13,tide,transport,raw,On runway,17.967,272.362,-0.140,1.983,-0.702,0.107,-0.636,76.857,sink
+gust,13,tide,transport,power,On runway,19.067,272.624,-0.011,1.829,0.119,0.126,-0.640,71.393,sink
+gust,13,tide,transport,descent,Precision,17.867,271.071,-0.210,1.034,-0.436,0.364,-0.725,76.803,
+gust,13,tide,transport,low,Precision,18.800,272.065,-1.144,0.964,-0.834,-0.056,-3.127,72.020,
+gust,13,tide,transport,calm,Off runway,18.300,240.787,-86.998,1.011,-6.941,0.000,0.000,72.022,offset|drift
+gust,13,tide,jet,fit,Precision,18.033,271.350,-0.244,0.974,-0.492,0.430,-0.749,74.904,
+gust,13,tide,jet,tape,Hard landing,17.400,277.488,1.138,4.169,0.192,4.285,-2.362,79.667,sink
+gust,13,tide,jet,raw,On runway,17.300,272.973,-0.058,2.062,-0.221,0.076,-0.559,79.562,sink
+gust,13,tide,jet,power,On runway,18.267,271.459,-0.180,1.912,-0.683,0.198,-0.673,74.308,sink
+gust,13,tide,jet,descent,Precision,17.200,271.338,-0.193,1.030,0.047,0.280,-0.545,79.506,
+gust,13,tide,jet,low,Precision,18.033,271.515,-0.938,0.974,-0.956,-0.050,-3.415,74.904,
+gust,13,tide,jet,calm,Off runway,17.600,243.118,-82.451,1.006,-5.984,0.000,0.000,74.906,offset|drift
+gust,13,cirrus,trainer,fit,Precision,40.767,275.381,-2.992,0.982,1.452,1.218,-3.782,34.116,
+gust,13,cirrus,trainer,tape,Precision,40.767,275.381,-2.992,0.982,1.452,1.218,-3.782,34.116,
+gust,13,cirrus,trainer,raw,Precision,40.767,275.381,-2.992,0.982,1.452,1.218,-3.782,34.116,
+gust,13,cirrus,trainer,power,Precision,40.767,275.381,-2.992,0.982,1.452,1.218,-3.782,34.116,
+gust,13,cirrus,trainer,descent,Precision,40.767,275.381,-2.992,0.982,1.452,1.218,-3.782,34.116,
+gust,13,cirrus,trainer,low,On runway,40.767,274.956,-0.878,0.980,2.278,4.662,-0.485,34.116,drift
+gust,13,cirrus,trainer,calm,Off runway,38.133,209.934,-176.474,1.064,-6.547,0.000,0.000,34.190,offset|drift
+gust,13,cirrus,transport,fit,Precision,18.800,272.064,-1.647,0.965,-1.276,1.796,-3.781,72.020,
+gust,13,cirrus,transport,tape,Hard landing,19.267,333.524,3.232,3.360,1.042,5.889,-0.716,74.282,sink|nose
+gust,13,cirrus,transport,raw,On runway,22.067,273.065,3.571,1.666,-0.175,0.639,1.728,52.958,sink
+gust,13,cirrus,transport,power,On runway,19.067,271.556,-1.311,2.236,-0.412,1.703,-3.794,71.329,sink
+gust,13,cirrus,transport,descent,On runway,21.933,272.862,7.331,0.738,2.476,0.666,3.782,52.604,offset|drift
+gust,13,cirrus,transport,low,On runway,18.800,272.096,-2.190,0.966,-1.729,0.172,-4.466,72.020,drift
+gust,13,cirrus,transport,calm,Off runway,18.300,240.787,-86.998,1.011,-6.941,0.000,0.000,72.022,offset|drift
+gust,13,cirrus,jet,fit,Precision,18.033,271.510,-1.441,0.975,-1.221,1.661,-3.782,74.904,
+gust,13,cirrus,jet,tape,On runway,18.533,330.327,2.530,3.501,-0.159,5.233,-7.176,76.590,sink|nose|bank
+gust,13,cirrus,jet,raw,On runway,21.333,272.701,3.904,1.726,3.239,0.320,3.784,54.352,sink|drift
+gust,13,cirrus,jet,power,On runway,18.267,270.721,-1.044,2.360,-1.005,1.683,-3.790,74.253,sink
+gust,13,cirrus,jet,descent,On runway,21.233,273.989,4.536,0.732,3.998,0.337,3.781,53.881,drift
+gust,13,cirrus,jet,low,On runway,18.033,271.512,-1.615,0.975,-1.580,0.311,-4.488,74.904,drift
+gust,13,cirrus,jet,calm,Off runway,17.600,243.118,-82.451,1.006,-5.984,0.000,0.000,74.906,offset|drift
+gust,13,ember,trainer,fit,On runway,37.833,274.984,-0.310,0.994,-2.644,0.797,-0.692,36.607,drift
+gust,13,ember,trainer,tape,On runway,37.833,274.984,-0.310,0.994,-2.644,0.797,-0.692,36.607,drift
+gust,13,ember,trainer,raw,On runway,37.833,274.984,-0.310,0.994,-2.644,0.797,-0.692,36.607,drift
+gust,13,ember,trainer,power,On runway,37.833,274.984,-0.310,0.994,-2.644,0.797,-0.692,36.607,drift
+gust,13,ember,trainer,descent,On runway,37.833,274.984,-0.310,0.994,-2.644,0.797,-0.692,36.607,drift
+gust,13,ember,trainer,low,On runway,37.833,275.155,-0.324,0.994,-2.701,-0.112,-0.925,36.607,drift
+gust,13,ember,trainer,calm,Off runway,35.400,214.383,-168.310,1.064,-3.206,0.000,0.000,37.254,offset|drift
+gust,13,ember,transport,fit,Precision,18.800,271.865,-0.528,0.964,-0.229,0.780,-0.665,72.020,
+gust,13,ember,transport,tape,Hard landing,17.933,268.010,1.127,3.817,-0.049,4.784,-5.986,76.879,sink
+gust,13,ember,transport,raw,On runway,26.733,879.516,0.002,2.650,0.239,0.739,-0.234,74.250,zone|sink
+gust,13,ember,transport,power,On runway,26.767,777.442,-0.012,2.650,0.156,0.716,-0.215,69.680,zone|sink
+gust,13,ember,transport,descent,Precision,17.867,271.179,-0.397,1.034,-0.475,0.754,-0.516,76.794,
+gust,13,ember,transport,low,Precision,18.800,271.938,-0.867,0.964,-0.459,-0.108,-1.869,72.020,
+gust,13,ember,transport,calm,Off runway,18.300,240.787,-86.998,1.011,-6.941,0.000,0.000,72.022,offset|drift
+gust,13,ember,jet,fit,Precision,18.033,271.343,-0.448,0.974,-0.531,0.766,-0.631,74.904,
+gust,13,ember,jet,tape,Hard landing,17.267,268.843,0.854,4.043,0.333,4.305,-1.291,79.574,sink
+gust,13,ember,jet,raw,On runway,26.733,951.675,-0.004,2.650,0.232,0.734,-0.244,76.619,zone|sink
+gust,13,ember,jet,power,On runway,26.767,856.927,0.007,2.650,0.188,0.722,-0.160,72.624,zone|sink
+gust,13,ember,jet,descent,Precision,17.200,271.705,-0.432,1.028,0.062,0.738,-0.296,79.482,
+gust,13,ember,jet,low,Precision,18.033,271.393,-0.592,0.973,-0.511,-0.094,-1.514,74.904,
+gust,13,ember,jet,calm,Off runway,17.600,243.118,-82.451,1.006,-5.984,0.000,0.000,74.906,offset|drift
+gust,14,tide,trainer,fit,On runway,37.800,274.503,-1.533,0.916,-1.994,0.417,-0.756,37.040,drift
+gust,14,tide,trainer,tape,On runway,37.800,274.503,-1.533,0.916,-1.994,0.417,-0.756,37.040,drift
+gust,14,tide,trainer,raw,On runway,37.800,274.503,-1.533,0.916,-1.994,0.417,-0.756,37.040,drift
+gust,14,tide,trainer,power,On runway,37.800,274.503,-1.533,0.916,-1.994,0.417,-0.756,37.040,drift
+gust,14,tide,trainer,descent,On runway,37.800,274.503,-1.533,0.916,-1.994,0.417,-0.756,37.040,drift
+gust,14,tide,trainer,low,On runway,37.733,272.761,-2.243,0.924,-3.086,-0.112,-3.162,37.039,drift
+gust,14,tide,trainer,calm,Off runway,35.367,213.941,-167.144,1.022,-1.545,0.000,0.000,37.320,offset|drift
+gust,14,tide,transport,fit,On runway,18.833,272.810,0.552,0.980,1.668,0.275,0.712,72.020,drift
+gust,14,tide,transport,tape,Hard landing,18.233,285.800,1.382,3.796,0.781,5.550,5.099,76.866,sink|nose
+gust,14,tide,transport,raw,On runway,18.000,273.110,-0.082,1.971,-0.090,0.084,-0.626,76.848,sink
+gust,14,tide,transport,power,On runway,19.100,273.821,1.181,1.863,2.171,0.079,0.638,71.396,sink|drift
+gust,14,tide,transport,descent,Precision,17.900,271.850,-0.207,1.033,-0.023,0.322,-0.720,76.793,
+gust,14,tide,transport,low,Precision,18.833,273.030,-0.228,0.979,1.434,-0.038,-2.878,72.020,
+gust,14,tide,transport,calm,Off runway,18.300,239.427,-90.733,1.011,-6.497,0.000,0.000,72.022,offset|drift
+gust,14,tide,jet,fit,Precision,18.067,272.094,-0.132,0.963,0.241,0.278,-0.674,74.903,
+gust,14,tide,jet,tape,Hard landing,17.533,286.598,1.037,3.950,0.073,5.199,-7.035,79.668,sink|nose|bank
+gust,14,tide,jet,raw,On runway,17.300,271.609,-0.213,2.049,-0.755,0.121,-0.651,79.558,sink
+gust,14,tide,jet,power,On runway,18.300,272.208,0.159,1.909,0.546,0.129,-0.571,74.313,sink
+gust,14,tide,jet,descent,Precision,17.233,272.583,-0.289,1.026,-0.693,0.179,-0.679,79.496,
+gust,14,tide,jet,low,Precision,18.067,272.322,-1.083,0.963,-0.413,-0.052,-2.905,74.903,
+gust,14,tide,jet,calm,Off runway,17.600,241.880,-85.852,1.006,-7.166,0.000,0.000,74.906,offset|drift
+gust,14,cirrus,trainer,fit,Precision,40.800,275.268,2.265,0.999,1.449,0.950,-2.290,34.110,
+gust,14,cirrus,trainer,tape,Precision,40.800,275.268,2.265,0.999,1.449,0.950,-2.290,34.110,
+gust,14,cirrus,trainer,raw,Precision,40.800,275.268,2.265,0.999,1.449,0.950,-2.290,34.110,
+gust,14,cirrus,trainer,power,Precision,40.800,275.268,2.265,0.999,1.449,0.950,-2.290,34.110,
+gust,14,cirrus,trainer,descent,Precision,40.800,275.268,2.265,0.999,1.449,0.950,-2.290,34.110,
+gust,14,cirrus,trainer,low,Precision,40.767,274.475,0.706,1.009,0.767,2.754,-2.293,34.111,
+gust,14,cirrus,trainer,calm,Off runway,38.133,208.303,-180.955,1.064,-8.143,0.000,0.000,34.190,offset|drift
+gust,14,cirrus,transport,fit,On runway,18.833,273.014,-0.732,0.979,1.638,1.311,-3.491,72.020,drift
+gust,14,cirrus,transport,tape,Hard landing,19.367,339.552,5.624,3.839,3.058,4.484,18.265,74.253,offset|sink|drift|bank
+gust,14,cirrus,transport,raw,On runway,22.067,272.802,-0.361,1.623,-3.907,1.438,-3.783,52.964,sink|drift
+gust,14,cirrus,transport,power,On runway,19.100,272.764,0.373,2.255,2.631,1.003,-1.822,71.331,sink|drift
+gust,14,cirrus,transport,descent,On runway,21.967,274.343,6.621,0.719,-1.969,1.406,-2.587,52.578,offset|drift
+gust,14,cirrus,transport,low,On runway,18.833,273.030,-1.005,0.979,1.673,1.711,-4.429,72.020,drift
+gust,14,cirrus,transport,calm,Off runway,18.300,239.427,-90.733,1.011,-6.497,0.000,0.000,72.022,offset|drift
+gust,14,cirrus,jet,fit,Precision,18.067,272.323,-1.758,0.964,-0.884,1.752,-3.781,74.903,
+gust,14,cirrus,jet,tape,On runway,18.700,340.772,3.388,3.585,2.023,5.496,7.264,76.539,sink|drift|nose|bank
+gust,14,cirrus,jet,raw,On runway,21.333,273.334,2.378,1.700,-1.748,0.900,-3.238,54.362,sink|drift
+gust,14,cirrus,jet,power,On runway,18.300,271.498,-1.128,2.343,0.282,1.616,-3.797,74.257,sink
+gust,14,cirrus,jet,descent,On runway,21.200,272.666,7.731,0.724,1.291,0.780,3.782,53.919,offset
+gust,14,cirrus,jet,low,Precision,18.067,272.351,-2.216,0.965,-1.270,0.319,-4.430,74.903,
+gust,14,cirrus,jet,calm,Off runway,17.600,241.880,-85.852,1.006,-7.166,0.000,0.000,74.906,offset|drift
+gust,14,ember,trainer,fit,On runway,37.900,275.176,-1.888,0.940,-1.637,0.966,-0.801,36.598,drift
+gust,14,ember,trainer,tape,On runway,37.900,275.176,-1.888,0.940,-1.637,0.966,-0.801,36.598,drift
+gust,14,ember,trainer,raw,On runway,37.900,275.176,-1.888,0.940,-1.637,0.966,-0.801,36.598,drift
+gust,14,ember,trainer,power,On runway,37.900,275.176,-1.888,0.940,-1.637,0.966,-0.801,36.598,drift
+gust,14,ember,trainer,descent,On runway,37.900,275.176,-1.888,0.940,-1.637,0.966,-0.801,36.598,drift
+gust,14,ember,trainer,low,On runway,37.900,275.526,-2.671,0.946,-2.767,-0.212,-1.199,36.598,drift
+gust,14,ember,trainer,calm,Off runway,35.400,214.788,-167.195,1.064,-1.537,0.000,0.000,37.254,offset|drift
+gust,14,ember,transport,fit,On runway,18.833,272.800,0.354,0.979,1.853,0.734,-0.131,72.020,drift
+gust,14,ember,transport,tape,Hard landing,18.100,278.212,1.148,3.657,0.686,5.661,-0.429,76.830,sink|nose
+gust,14,ember,transport,raw,On runway,26.733,878.792,0.842,2.650,1.739,0.711,0.065,74.250,zone|sink|drift
+gust,14,ember,transport,power,On runway,26.767,776.853,0.892,2.650,1.759,0.704,0.040,69.680,zone|sink|drift
+gust,14,ember,transport,descent,Precision,17.900,271.964,-0.490,1.032,-0.125,0.763,-0.608,76.784,
+gust,14,ember,transport,low,On runway,18.833,272.875,0.181,0.979,1.889,-0.094,-0.480,72.020,drift
+gust,14,ember,transport,calm,Off runway,18.300,239.427,-90.733,1.011,-6.497,0.000,0.000,72.022,offset|drift
+gust,14,ember,jet,fit,Precision,18.067,272.096,-0.443,0.963,0.152,0.749,-0.585,74.903,
+gust,14,ember,jet,tape,Hard landing,17.367,274.771,0.778,3.854,-0.100,4.990,-7.628,79.534,sink|bank
+gust,14,ember,jet,raw,On runway,26.733,950.957,0.837,2.650,1.734,0.709,0.062,76.619,zone|sink|drift
+gust,14,ember,jet,power,On runway,26.767,856.308,0.895,2.650,1.757,0.703,0.037,72.624,zone|sink|drift
+gust,14,ember,jet,descent,Precision,17.200,270.386,-0.455,1.023,-0.639,0.759,-0.651,79.481,
+gust,14,ember,jet,low,Precision,18.067,272.186,-0.804,0.963,-0.074,-0.105,-1.629,74.903,
+gust,14,ember,jet,calm,Off runway,17.600,241.880,-85.852,1.006,-7.166,0.000,0.000,74.906,offset|drift
+gust,15,tide,trainer,fit,On runway,37.900,275.518,0.027,0.916,1.573,0.216,-0.676,37.040,drift
+gust,15,tide,trainer,tape,On runway,37.900,275.518,0.027,0.916,1.573,0.216,-0.676,37.040,drift
+gust,15,tide,trainer,raw,On runway,37.900,275.518,0.027,0.916,1.573,0.216,-0.676,37.040,drift
+gust,15,tide,trainer,power,On runway,37.900,275.518,0.027,0.916,1.573,0.216,-0.676,37.040,drift
+gust,15,tide,trainer,descent,On runway,37.900,275.518,0.027,0.916,1.573,0.216,-0.676,37.040,drift
+gust,15,tide,trainer,low,Precision,37.800,273.306,-3.162,0.924,-0.198,-0.109,-2.905,37.040,
+gust,15,tide,trainer,calm,Off runway,35.367,214.474,-165.680,1.022,-3.441,0.000,0.000,37.320,offset|drift
+gust,15,tide,transport,fit,On runway,18.833,273.074,1.620,0.998,1.998,0.207,0.694,72.019,drift
+gust,15,tide,transport,tape,Hard landing,18.300,289.880,2.501,4.312,1.312,3.211,23.535,76.848,sink|bank
+gust,15,tide,transport,raw,On runway,18.000,272.030,1.006,2.001,1.986,0.117,0.659,76.845,sink|drift
+gust,15,tide,transport,power,On runway,19.067,272.036,1.903,1.903,1.780,0.179,0.679,71.377,sink|drift
+gust,15,tide,transport,descent,On runway,17.933,273.185,0.687,1.039,1.797,0.138,0.676,76.785,drift
+gust,15,tide,transport,low,Precision,18.833,273.318,1.482,1.006,1.500,0.021,2.825,72.020,
+gust,15,tide,transport,calm,Off runway,18.300,239.000,-91.907,1.011,-2.986,0.000,0.000,72.022,offset|drift
+gust,15,tide,jet,fit,On runway,18.067,271.185,0.842,0.982,2.094,0.452,0.771,74.903,drift
+gust,15,tide,jet,tape,Hard landing,17.667,295.578,1.632,4.084,1.192,4.766,15.283,79.643,sink|bank
+gust,15,tide,jet,raw,On runway,17.333,272.620,0.158,2.047,0.532,0.091,-0.549,79.550,sink
+gust,15,tide,jet,power,On runway,18.300,271.626,1.459,1.949,2.512,0.192,0.681,74.308,sink|drift
+gust,15,tide,jet,descent,Precision,17.233,271.032,-0.033,1.028,0.566,0.367,-0.600,79.494,
+gust,15,tide,jet,low,On runway,18.067,271.458,0.167,0.981,1.747,-0.021,-1.783,74.903,drift
+gust,15,tide,jet,calm,Off runway,17.600,240.767,-88.911,1.006,-5.644,0.000,0.000,74.906,offset|drift
+gust,15,cirrus,trainer,fit,Precision,40.800,275.352,2.158,1.005,0.396,0.990,-3.289,34.107,
+gust,15,cirrus,trainer,tape,Precision,40.800,275.352,2.158,1.005,0.396,0.990,-3.289,34.107,
+gust,15,cirrus,trainer,raw,Precision,40.800,275.352,2.158,1.005,0.396,0.990,-3.289,34.107,
+gust,15,cirrus,trainer,power,Precision,40.800,275.352,2.158,1.005,0.396,0.990,-3.289,34.107,
+gust,15,cirrus,trainer,descent,Precision,40.800,275.352,2.158,1.005,0.396,0.990,-3.289,34.107,
+gust,15,cirrus,trainer,low,Precision,40.767,274.587,0.957,1.012,0.008,1.368,-4.221,34.108,
+gust,15,cirrus,trainer,calm,Off runway,38.133,207.029,-184.455,1.064,-5.838,0.000,0.000,34.190,offset|drift
+gust,15,cirrus,transport,fit,On runway,18.833,273.088,3.245,0.995,4.217,0.500,3.781,72.019,drift
+gust,15,cirrus,transport,tape,Hard landing,19.333,337.593,7.975,4.260,1.549,1.953,15.621,74.279,offset|sink|drift|bank
+gust,15,cirrus,transport,raw,On runway,22.100,273.496,-3.023,1.595,-2.936,1.638,-3.783,52.939,sink|drift
+gust,15,cirrus,transport,power,On runway,19.100,273.291,3.425,2.299,3.552,0.293,3.796,71.327,sink|drift
+gust,15,cirrus,transport,descent,On runway,21.967,273.669,-0.111,0.713,-3.389,1.702,-3.781,52.577,drift
+gust,15,cirrus,transport,low,On runway,18.833,273.289,1.689,1.005,2.914,1.961,4.291,72.020,drift
+gust,15,cirrus,transport,calm,Off runway,18.300,239.000,-91.907,1.011,-2.986,0.000,0.000,72.022,offset|drift
+gust,15,cirrus,jet,fit,On runway,18.067,271.376,0.082,0.981,2.417,1.119,-1.323,74.903,drift
+gust,15,cirrus,jet,tape,Hard landing,18.733,342.992,6.137,4.176,2.875,3.355,20.416,76.535,offset|sink|drift|bank
+gust,15,cirrus,jet,raw,On runway,21.333,272.932,-1.281,1.659,-4.066,1.553,-3.783,54.364,sink|drift
+gust,15,cirrus,jet,power,On runway,18.300,270.896,0.946,2.398,3.062,0.782,3.489,74.248,sink|drift
+gust,15,cirrus,jet,descent,On runway,21.233,274.123,5.586,0.706,-2.662,1.554,-3.574,53.891,offset|drift
+gust,15,cirrus,jet,low,On runway,18.067,271.477,-0.414,0.981,2.430,1.941,-0.331,74.903,drift
+gust,15,cirrus,jet,calm,Off runway,17.600,240.767,-88.911,1.006,-5.644,0.000,0.000,74.906,offset|drift
+gust,15,ember,trainer,fit,On runway,37.967,274.950,-0.727,0.941,1.949,0.968,-0.530,36.581,drift
+gust,15,ember,trainer,tape,On runway,37.967,274.950,-0.727,0.941,1.949,0.968,-0.530,36.581,drift
+gust,15,ember,trainer,raw,On runway,37.967,274.950,-0.727,0.941,1.949,0.968,-0.530,36.581,drift
+gust,15,ember,trainer,power,On runway,37.967,274.950,-0.727,0.941,1.949,0.968,-0.530,36.581,drift
+gust,15,ember,trainer,descent,On runway,37.967,274.950,-0.727,0.941,1.949,0.968,-0.530,36.581,drift
+gust,15,ember,trainer,low,Precision,37.967,275.734,-2.390,0.952,0.914,-0.231,-1.341,36.579,
+gust,15,ember,trainer,calm,Off runway,35.400,215.297,-165.799,1.064,-3.568,0.000,0.000,37.254,offset|drift
+gust,15,ember,transport,fit,On runway,18.833,273.055,1.864,0.998,1.958,0.714,0.505,72.019,drift
+gust,15,ember,transport,tape,Hard landing,18.200,284.465,2.635,4.100,1.955,3.981,21.532,76.801,sink|drift|bank
+gust,15,ember,transport,raw,On runway,26.733,879.459,1.733,2.650,1.140,0.710,0.337,74.250,zone|sink
+gust,15,ember,transport,power,On runway,26.767,777.668,1.758,2.650,1.089,0.700,0.238,69.678,zone|sink
+gust,15,ember,transport,descent,On runway,17.900,270.813,0.486,1.036,1.947,0.737,-0.050,76.783,drift
+gust,15,ember,transport,low,On runway,18.833,273.206,1.733,0.997,1.962,-0.007,0.217,72.019,drift
+gust,15,ember,transport,calm,Off runway,18.300,239.000,-91.907,1.011,-2.986,0.000,0.000,72.022,offset|drift
+gust,15,ember,jet,fit,On runway,18.067,271.190,0.727,0.982,2.184,0.726,0.108,74.903,drift
+gust,15,ember,jet,tape,Hard landing,17.533,285.789,1.263,3.883,1.350,5.209,9.070,79.487,sink|nose|bank
+gust,15,ember,jet,raw,On runway,26.733,951.623,1.729,2.650,1.137,0.709,0.342,76.619,zone|sink
+gust,15,ember,jet,power,On runway,26.767,857.112,1.762,2.650,1.105,0.700,0.218,72.624,zone|sink
+gust,15,ember,jet,descent,Precision,17.233,271.420,-0.309,1.025,0.547,0.759,-0.504,79.470,
+gust,15,ember,jet,low,On runway,18.067,271.334,0.576,0.981,2.246,-0.074,-0.346,74.903,drift
+gust,15,ember,jet,calm,Off runway,17.600,240.767,-88.911,1.006,-5.644,0.000,0.000,74.906,offset|drift
+gust,16,tide,trainer,fit,Precision,37.867,275.210,0.640,0.962,1.491,0.287,0.722,37.038,
+gust,16,tide,trainer,tape,Precision,37.867,275.210,0.640,0.962,1.491,0.287,0.722,37.038,
+gust,16,tide,trainer,raw,Precision,37.867,275.210,0.640,0.962,1.491,0.287,0.722,37.038,
+gust,16,tide,trainer,power,Precision,37.867,275.210,0.640,0.962,1.491,0.287,0.722,37.038,
+gust,16,tide,trainer,descent,Precision,37.867,275.210,0.640,0.962,1.491,0.287,0.722,37.038,
+gust,16,tide,trainer,low,On runway,37.800,273.667,-1.251,0.958,1.842,-0.053,-2.678,37.039,drift
+gust,16,tide,trainer,calm,Off runway,35.367,214.765,-164.880,1.022,-7.312,0.000,0.000,37.320,offset|drift
+gust,16,tide,transport,fit,Precision,18.800,272.984,0.942,1.000,-1.205,0.109,-0.602,72.019,
+gust,16,tide,transport,tape,Hard landing,18.167,282.216,3.031,4.689,0.188,0.863,12.932,76.895,sink|bank
+gust,16,tide,transport,raw,On runway,17.967,271.386,1.968,2.043,2.086,0.170,0.673,76.853,sink|drift
+gust,16,tide,transport,power,On runway,19.033,271.892,0.550,1.893,-1.652,0.113,-0.664,71.372,sink|drift
+gust,16,tide,transport,descent,On runway,17.900,272.447,1.658,1.060,1.806,0.196,0.692,76.794,drift
+gust,16,tide,transport,low,Precision,18.800,273.090,1.726,1.000,-0.914,0.012,-1.993,72.019,
+gust,16,tide,transport,calm,Off runway,18.300,240.721,-87.177,1.011,-0.965,0.000,0.000,72.022,offset
+gust,16,tide,jet,fit,Precision,18.067,273.063,1.630,1.002,1.365,0.185,0.690,74.903,
+gust,16,tide,jet,tape,Hard landing,17.567,289.066,2.548,4.631,1.080,2.265,23.145,79.639,sink|bank
+gust,16,tide,jet,raw,On runway,17.300,270.854,1.449,2.087,2.502,0.193,0.677,79.555,sink|drift
+gust,16,tide,jet,power,On runway,18.300,273.733,1.749,1.982,0.960,0.063,0.633,74.309,sink
+gust,16,tide,jet,descent,On runway,17.233,271.751,1.076,1.044,2.254,0.278,0.715,79.494,drift
+gust,16,tide,jet,low,Precision,18.067,273.168,1.747,1.002,1.064,0.024,2.711,74.903,
+gust,16,tide,jet,calm,Off runway,17.600,241.715,-86.306,1.006,-1.961,0.000,0.000,74.906,offset|drift
+gust,16,cirrus,trainer,fit,Precision,40.733,275.102,1.632,1.022,0.538,0.747,-2.556,34.110,
+gust,16,cirrus,trainer,tape,Precision,40.733,275.102,1.632,1.022,0.538,0.747,-2.556,34.110,
+gust,16,cirrus,trainer,raw,Precision,40.733,275.102,1.632,1.022,0.538,0.747,-2.556,34.110,
+gust,16,cirrus,trainer,power,Precision,40.733,275.102,1.632,1.022,0.538,0.747,-2.556,34.110,
+gust,16,cirrus,trainer,descent,Precision,40.733,275.102,1.632,1.022,0.538,0.747,-2.556,34.110,
+gust,16,cirrus,trainer,low,Precision,40.733,275.164,1.341,1.022,0.502,1.430,-1.867,34.110,
+gust,16,cirrus,trainer,calm,Off runway,38.133,207.651,-182.747,1.064,-3.837,0.000,0.000,34.190,offset|drift
+gust,16,cirrus,transport,fit,On runway,18.800,272.729,7.576,0.997,3.206,0.550,3.782,72.019,offset|drift
+gust,16,cirrus,transport,tape,Hard landing,19.133,325.381,7.343,4.147,-1.153,1.246,-3.134,74.330,offset|sink
+gust,16,cirrus,transport,raw,On runway,22.100,273.587,-1.397,1.596,0.052,1.475,-3.778,52.933,sink
+gust,16,cirrus,transport,power,On runway,19.067,273.064,3.002,2.297,-0.772,0.623,-0.456,71.321,sink
+gust,16,cirrus,transport,descent,On runway,21.967,274.291,-7.025,0.718,-2.710,1.538,-3.782,52.572,offset|drift
+gust,16,cirrus,transport,low,Precision,18.800,273.047,2.762,0.999,-0.357,0.272,2.556,72.019,
+gust,16,cirrus,transport,calm,Off runway,18.300,240.721,-87.177,1.011,-0.965,0.000,0.000,72.022,offset
+gust,16,cirrus,jet,fit,On runway,18.067,272.959,4.458,0.999,4.413,0.392,3.782,74.903,drift
+gust,16,cirrus,jet,tape,Hard landing,18.533,330.395,7.050,4.404,0.812,1.493,11.810,76.587,offset|sink|bank
+gust,16,cirrus,jet,raw,On runway,21.333,273.148,-2.947,1.646,-2.157,1.592,-3.783,54.358,sink|drift
+gust,16,cirrus,jet,power,On runway,18.300,272.863,3.697,2.414,3.009,0.278,3.801,74.252,sink|drift
+gust,16,cirrus,jet,descent,On runway,21.200,273.012,-2.182,0.705,-3.380,1.706,-3.781,53.920,drift
+gust,16,cirrus,jet,low,On runway,18.067,273.142,2.192,1.000,2.576,1.711,4.338,74.903,drift
+gust,16,cirrus,jet,calm,Off runway,17.600,241.715,-86.306,1.006,-1.961,0.000,0.000,74.906,offset|drift
+gust,16,ember,trainer,fit,On runway,37.933,274.976,0.650,0.990,1.626,0.736,-0.049,36.573,drift
+gust,16,ember,trainer,tape,On runway,37.933,274.976,0.650,0.990,1.626,0.736,-0.049,36.573,drift
+gust,16,ember,trainer,raw,On runway,37.933,274.976,0.650,0.990,1.626,0.736,-0.049,36.573,drift
+gust,16,ember,trainer,power,On runway,37.933,274.976,0.650,0.990,1.626,0.736,-0.049,36.573,drift
+gust,16,ember,trainer,descent,On runway,37.933,274.976,0.650,0.990,1.626,0.736,-0.049,36.573,drift
+gust,16,ember,trainer,low,On runway,37.933,275.304,-0.057,0.987,2.004,-0.129,-0.279,36.574,drift
+gust,16,ember,trainer,calm,Off runway,35.400,215.541,-165.127,1.064,-7.405,0.000,0.000,37.254,offset|drift
+gust,16,ember,transport,fit,Precision,18.800,272.958,1.671,1.000,-1.113,0.676,0.081,72.019,
+gust,16,ember,transport,tape,Hard landing,18.033,274.323,3.675,4.514,0.917,1.478,19.148,76.846,sink|bank
+gust,16,ember,transport,raw,On runway,26.733,881.579,0.815,2.650,-2.005,0.693,-0.150,74.250,zone|sink|drift
+gust,16,ember,transport,power,On runway,26.767,779.732,0.751,2.650,-2.113,0.696,-0.117,69.676,zone|sink|drift
+gust,16,ember,transport,descent,On runway,17.900,272.547,1.975,1.059,1.770,0.703,0.472,76.785,drift
+gust,16,ember,transport,low,Precision,18.800,273.024,1.674,1.000,-1.014,0.020,0.002,72.019,
+gust,16,ember,transport,calm,Off runway,18.300,240.721,-87.177,1.011,-0.965,0.000,0.000,72.022,offset
+gust,16,ember,jet,fit,Precision,18.067,273.041,2.038,1.002,1.392,0.711,0.483,74.903,
+gust,16,ember,jet,tape,Hard landing,17.433,279.564,2.618,4.391,1.839,3.135,23.249,79.505,sink|drift|bank
+gust,16,ember,jet,raw,On runway,26.733,953.726,0.812,2.650,-2.004,0.692,-0.153,76.619,zone|sink|drift
+gust,16,ember,jet,power,On runway,26.767,859.190,0.747,2.650,-2.123,0.693,-0.103,72.624,zone|sink|drift
+gust,16,ember,jet,descent,On runway,17.233,272.121,1.061,1.042,2.338,0.723,0.258,79.470,drift
+gust,16,ember,jet,low,Precision,18.067,273.103,1.917,1.002,1.416,0.009,0.254,74.903,
+gust,16,ember,jet,calm,Off runway,17.600,241.715,-86.306,1.006,-1.961,0.000,0.000,74.906,offset|drift
+gust,17,tide,trainer,fit,Precision,37.800,275.097,0.364,0.977,-0.081,0.310,-0.450,37.036,
+gust,17,tide,trainer,tape,Precision,37.800,275.097,0.364,0.977,-0.081,0.310,-0.450,37.036,
+gust,17,tide,trainer,raw,Precision,37.800,275.097,0.364,0.977,-0.081,0.310,-0.450,37.036,
+gust,17,tide,trainer,power,Precision,37.800,275.097,0.364,0.977,-0.081,0.310,-0.450,37.036,
+gust,17,tide,trainer,descent,Precision,37.800,275.097,0.364,0.977,-0.081,0.310,-0.450,37.036,
+gust,17,tide,trainer,low,Precision,37.733,273.343,-0.082,0.975,0.506,-0.035,-2.765,37.037,
+gust,17,tide,trainer,calm,Off runway,35.367,214.836,-164.686,1.022,-7.847,0.000,0.000,37.320,offset|drift
+gust,17,tide,transport,fit,On runway,18.767,272.824,-0.611,0.986,-2.644,0.243,-0.701,72.020,drift
+gust,17,tide,transport,tape,Hard landing,17.933,268.118,2.398,4.620,-1.031,0.807,-11.041,76.948,sink|bank
+gust,17,tide,transport,raw,On runway,17.933,272.002,0.702,2.040,-1.456,0.059,-0.629,76.866,sink
+gust,17,tide,transport,power,On runway,19.000,271.444,-1.019,1.854,-2.664,0.217,-0.684,71.376,sink|drift
+gust,17,tide,transport,descent,Precision,17.867,273.041,0.876,1.068,-1.369,0.092,-0.636,76.804,
+gust,17,tide,transport,low,On runway,18.767,272.845,-0.001,0.986,-2.756,-0.045,-2.906,72.020,drift
+gust,17,tide,transport,calm,Off runway,18.300,242.999,-80.919,1.011,-3.363,0.000,0.000,72.022,offset|drift
+gust,17,tide,jet,fit,On runway,18.000,271.014,0.695,0.994,-1.629,0.181,-0.732,74.904,drift
+gust,17,tide,jet,tape,Hard landing,17.367,276.261,2.648,4.876,-0.203,0.574,7.022,79.662,sink|bank
+gust,17,tide,jet,raw,On runway,17.267,271.209,1.763,2.120,1.055,0.135,0.665,79.566,sink
+gust,17,tide,jet,power,On runway,18.233,271.532,0.231,1.962,-2.082,0.129,-0.670,74.296,sink|drift
+gust,17,tide,jet,descent,Precision,17.200,272.022,1.578,1.057,0.831,0.186,0.695,79.505,
+gust,17,tide,jet,low,Precision,18.000,271.047,1.491,0.994,-1.412,-0.004,-3.041,74.904,
+gust,17,tide,jet,calm,Off runway,17.600,244.253,-79.331,1.006,-1.291,0.000,0.000,74.906,offset
+gust,17,cirrus,trainer,fit,Precision,40.633,274.658,1.699,1.027,-0.572,0.852,-2.836,34.113,
+gust,17,cirrus,trainer,tape,Precision,40.633,274.658,1.699,1.027,-0.572,0.852,-2.836,34.113,
+gust,17,cirrus,trainer,raw,Precision,40.633,274.658,1.699,1.027,-0.572,0.852,-2.836,34.113,
+gust,17,cirrus,trainer,power,Precision,40.633,274.658,1.699,1.027,-0.572,0.852,-2.836,34.113,
+gust,17,cirrus,trainer,descent,Precision,40.633,274.658,1.699,1.027,-0.572,0.852,-2.836,34.113,
+gust,17,cirrus,trainer,low,Precision,40.633,274.667,1.379,1.027,-0.748,0.451,-3.956,34.113,
+gust,17,cirrus,trainer,calm,Off runway,38.133,209.261,-178.324,1.064,-3.817,0.000,0.000,34.190,offset|drift
+gust,17,cirrus,transport,fit,On runway,18.767,272.582,6.201,0.985,-1.487,1.274,-1.336,72.020,offset
+gust,17,cirrus,transport,tape,Hard landing,18.933,313.568,4.793,3.798,-2.307,2.466,-16.989,74.373,sink|drift|bank
+gust,17,cirrus,transport,raw,On runway,22.067,272.945,-0.781,1.603,-0.237,1.525,-3.681,52.951,sink
+gust,17,cirrus,transport,power,On runway,19.033,272.527,0.020,2.257,-3.680,1.367,-3.793,71.321,sink|drift
+gust,17,cirrus,transport,descent,On runway,21.933,273.699,-5.932,0.717,-1.484,1.579,-3.782,52.593,offset
+gust,17,cirrus,transport,low,On runway,18.767,272.810,0.777,0.986,-3.739,-1.284,-4.362,72.020,drift
+gust,17,cirrus,transport,calm,Off runway,18.300,242.999,-80.919,1.011,-3.363,0.000,0.000,72.022,offset|drift
+gust,17,cirrus,jet,fit,On runway,18.033,273.166,8.169,0.992,2.298,0.652,3.782,74.903,offset|drift
+gust,17,cirrus,jet,tape,Hard landing,18.300,316.114,5.751,4.210,-1.669,1.268,-7.172,76.651,offset|sink|drift|bank
+gust,17,cirrus,jet,raw,On runway,21.300,272.291,-1.018,1.659,0.225,1.464,-3.685,54.379,sink
+gust,17,cirrus,jet,power,On runway,18.233,270.699,2.306,2.428,-1.739,0.763,-3.331,74.240,sink|drift
+gust,17,cirrus,jet,descent,On runway,21.167,272.634,-7.212,0.707,-2.432,1.531,-3.782,53.944,offset|drift
+gust,17,cirrus,jet,low,Precision,18.000,271.006,2.600,0.994,-1.118,-0.042,-2.553,74.904,
+gust,17,cirrus,jet,calm,Off runway,17.600,244.253,-79.331,1.006,-1.291,0.000,0.000,74.906,offset
+gust,17,ember,trainer,fit,Precision,37.867,275.509,0.941,1.002,-0.019,0.735,-0.111,36.579,
+gust,17,ember,trainer,tape,Precision,37.867,275.509,0.941,1.002,-0.019,0.735,-0.111,36.579,
+gust,17,ember,trainer,raw,Precision,37.867,275.509,0.941,1.002,-0.019,0.735,-0.111,36.579,
+gust,17,ember,trainer,power,Precision,37.867,275.509,0.941,1.002,-0.019,0.735,-0.111,36.579,
+gust,17,ember,trainer,descent,Precision,37.867,275.509,0.941,1.002,-0.019,0.735,-0.111,36.579,
+gust,17,ember,trainer,low,Precision,37.867,275.673,0.568,1.004,0.266,-0.069,-0.271,36.578,
+gust,17,ember,trainer,calm,Off runway,35.400,215.607,-164.946,1.064,-7.787,0.000,0.000,37.254,offset|drift
+gust,17,ember,transport,fit,On runway,18.767,272.793,-0.099,0.986,-2.634,0.742,-0.600,72.020,drift
+gust,17,ember,transport,tape,Hard landing,17.800,260.543,3.289,4.518,-0.994,0.553,-1.879,76.920,sink
+gust,17,ember,transport,raw,On runway,26.733,883.098,-1.017,2.650,-2.650,0.739,-0.551,74.250,zone|sink|drift
+gust,17,ember,transport,power,On runway,26.767,781.065,-1.094,2.650,-2.740,0.727,-0.392,69.676,zone|sink|drift
+gust,17,ember,transport,descent,Precision,17.867,273.122,1.600,1.067,-1.343,0.674,0.029,76.795,
+gust,17,ember,transport,low,On runway,18.767,272.805,-0.087,0.986,-2.700,-0.055,-0.884,72.020,drift
+gust,17,ember,transport,calm,Off runway,18.300,242.999,-80.919,1.011,-3.363,0.000,0.000,72.022,offset|drift
+gust,17,ember,jet,fit,On runway,18.000,270.975,1.386,0.994,-1.727,0.670,-0.136,74.904,drift
+gust,17,ember,jet,tape,Hard landing,17.233,267.592,3.310,4.715,0.395,0.973,14.995,79.578,sink|bank
+gust,17,ember,jet,raw,On runway,26.733,955.232,-1.019,2.650,-2.649,0.737,-0.559,76.619,zone|sink|drift
+gust,17,ember,jet,power,On runway,26.767,860.542,-1.103,2.650,-2.769,0.723,-0.357,72.624,zone|sink|drift
+gust,17,ember,jet,descent,Precision,17.200,272.353,2.124,1.055,0.944,0.698,0.416,79.481,
+gust,17,ember,jet,low,On runway,18.000,270.993,1.440,0.994,-1.639,0.010,-0.262,74.904,drift
+gust,17,ember,jet,calm,Off runway,17.600,244.253,-79.331,1.006,-1.291,0.000,0.000,74.906,offset
+gust,18,tide,trainer,fit,Precision,37.767,274.611,0.201,0.975,0.053,0.441,-0.600,37.034,
+gust,18,tide,trainer,tape,Precision,37.767,274.611,0.201,0.975,0.053,0.441,-0.600,37.034,
+gust,18,tide,trainer,raw,Precision,37.767,274.611,0.201,0.975,0.053,0.441,-0.600,37.034,
+gust,18,tide,trainer,power,Precision,37.767,274.611,0.201,0.975,0.053,0.441,-0.600,37.034,
+gust,18,tide,trainer,descent,Precision,37.767,274.611,0.201,0.975,0.053,0.441,-0.600,37.034,
+gust,18,tide,trainer,low,Precision,37.700,272.898,0.144,0.975,0.040,-0.058,-3.152,37.035,
+gust,18,tide,trainer,calm,Off runway,35.367,214.629,-165.254,1.022,-5.180,0.000,0.000,37.320,offset|drift
+gust,18,tide,transport,fit,Precision,18.767,272.757,-0.880,0.965,-0.629,0.223,-0.694,72.020,
+gust,18,tide,transport,tape,Hard landing,17.833,261.731,1.135,4.212,-1.028,3.122,-22.505,76.965,sink|bank
+gust,18,tide,transport,raw,On runway,17.933,272.993,-1.004,1.999,-2.903,0.077,-0.632,76.869,sink|drift
+gust,18,tide,transport,power,On runway,19.033,273.500,-0.530,1.833,-0.064,0.089,-0.638,71.392,sink
+gust,18,tide,transport,descent,On runway,17.833,271.640,-0.696,1.046,-2.609,0.290,-0.719,76.814,drift
+gust,18,tide,transport,low,On runway,18.767,272.842,-1.518,0.967,-1.725,-0.054,-2.821,72.020,drift
+gust,18,tide,transport,calm,Off runway,18.300,243.331,-80.006,1.011,-6.298,0.000,0.000,72.022,offset|drift
+gust,18,tide,jet,fit,On runway,18.000,271.877,-0.899,0.973,-2.515,0.261,-0.704,74.904,drift
+gust,18,tide,jet,tape,Hard landing,17.233,267.116,1.716,4.666,-1.270,1.334,-18.039,79.673,sink|bank
+gust,18,tide,jet,raw,On runway,17.267,272.978,0.164,2.098,-2.228,0.052,-0.627,79.572,sink|drift
+gust,18,tide,jet,power,On runway,18.233,272.059,-1.240,1.923,-2.453,0.123,-0.658,74.303,sink|drift
+gust,18,tide,jet,descent,On runway,17.167,271.218,0.438,1.050,-1.989,0.186,-0.710,79.516,drift
+gust,18,tide,jet,low,On runway,18.000,271.888,-0.487,0.973,-2.787,-0.048,-2.940,74.904,drift
+gust,18,tide,jet,calm,Off runway,17.600,245.417,-76.133,1.006,-4.447,0.000,0.000,74.906,offset|drift
+gust,18,cirrus,trainer,fit,On runway,40.600,274.421,-0.414,0.990,-3.575,1.607,-3.781,34.117,drift
+gust,18,cirrus,trainer,tape,On runway,40.600,274.421,-0.414,0.990,-3.575,1.607,-3.781,34.117,drift
+gust,18,cirrus,trainer,raw,On runway,40.600,274.421,-0.414,0.990,-3.575,1.607,-3.781,34.117,drift
+gust,18,cirrus,trainer,power,On runway,40.600,274.421,-0.414,0.990,-3.575,1.607,-3.781,34.117,drift
+gust,18,cirrus,trainer,descent,On runway,40.600,274.421,-0.414,0.990,-3.575,1.607,-3.781,34.117,drift
+gust,18,cirrus,trainer,low,On runway,40.600,274.455,-0.632,0.991,-4.021,-2.553,-4.349,34.117,drift
+gust,18,cirrus,trainer,calm,Off runway,38.133,210.118,-175.969,1.064,-3.201,0.000,0.000,34.190,offset|drift
+gust,18,cirrus,transport,fit,On runway,18.767,272.905,-2.587,0.969,-4.174,1.618,-3.781,72.020,drift
+gust,18,cirrus,transport,tape,Hard landing,18.933,313.805,2.533,3.491,-0.611,4.634,-11.803,74.369,sink|bank
+gust,18,cirrus,transport,raw,On runway,22.067,272.864,-0.414,1.608,0.544,1.397,-3.701,52.946,sink
+gust,18,cirrus,transport,power,On runway,19.033,272.444,-2.049,2.235,-2.326,1.614,-3.795,71.330,sink|drift
+gust,18,cirrus,transport,descent,Precision,21.933,273.164,-0.978,0.715,0.411,1.493,-3.731,52.591,
+gust,18,cirrus,transport,low,On runway,18.767,272.881,-2.118,0.969,-3.892,-1.531,-4.413,72.020,drift
+gust,18,cirrus,transport,calm,Off runway,18.300,243.331,-80.006,1.011,-6.298,0.000,0.000,72.022,offset|drift
+gust,18,cirrus,jet,fit,On runway,18.000,271.678,4.626,0.973,-2.427,1.421,-3.530,74.904,drift
+gust,18,cirrus,jet,tape,Hard landing,18.233,311.929,3.127,3.788,-2.118,3.046,-17.829,76.671,sink|drift|bank
+gust,18,cirrus,jet,raw,On runway,21.333,273.928,-0.757,1.638,-0.287,1.532,-3.713,54.346,sink
+gust,18,cirrus,jet,power,On runway,18.233,271.229,-0.566,2.371,-3.701,1.484,-3.801,74.248,sink|drift
+gust,18,cirrus,jet,descent,On runway,21.200,274.209,-5.328,0.705,-1.245,1.573,-3.782,53.908,offset
+gust,18,cirrus,jet,low,On runway,18.000,271.859,0.005,0.974,-4.202,-1.497,-4.411,74.904,drift
+gust,18,cirrus,jet,calm,Off runway,17.600,245.417,-76.133,1.006,-4.447,0.000,0.000,74.906,offset|drift
+gust,18,ember,trainer,fit,Precision,37.833,275.551,0.695,1.005,-0.054,0.746,-0.202,36.586,
+gust,18,ember,trainer,tape,Precision,37.833,275.551,0.695,1.005,-0.054,0.746,-0.202,36.586,
+gust,18,ember,trainer,raw,Precision,37.833,275.551,0.695,1.005,-0.054,0.746,-0.202,36.586,
+gust,18,ember,trainer,power,Precision,37.833,275.551,0.695,1.005,-0.054,0.746,-0.202,36.586,
+gust,18,ember,trainer,descent,Precision,37.833,275.551,0.695,1.005,-0.054,0.746,-0.202,36.586,
+gust,18,ember,trainer,low,Precision,37.833,275.694,0.508,1.004,0.056,-0.092,-0.332,36.587,
+gust,18,ember,trainer,calm,Off runway,35.400,215.433,-165.424,1.064,-5.092,0.000,0.000,37.254,offset|drift
+gust,18,ember,transport,fit,Precision,18.767,272.759,-1.147,0.966,-0.781,0.767,-0.586,72.020,
+gust,18,ember,transport,tape,Hard landing,17.700,254.525,1.583,4.165,-1.847,2.194,-21.350,76.957,sink|drift|bank
+gust,18,ember,transport,raw,On runway,26.733,882.439,-1.384,2.650,0.044,0.756,-0.466,74.250,zone|sink
+gust,18,ember,transport,power,On runway,26.767,780.298,-1.402,2.650,-0.041,0.729,-0.362,69.678,zone|sink
+gust,18,ember,transport,descent,On runway,17.833,271.722,-0.213,1.045,-2.582,0.745,-0.669,76.805,drift
+gust,18,ember,transport,low,Precision,18.767,272.804,-1.640,0.967,-1.499,-0.106,-1.437,72.020,
+gust,18,ember,transport,calm,Off runway,18.300,243.331,-80.006,1.011,-6.298,0.000,0.000,72.022,offset|drift
+gust,18,ember,jet,fit,On runway,18.000,271.842,-0.481,0.973,-2.414,0.762,-0.669,74.904,drift
+gust,18,ember,jet,tape,Hard landing,17.067,256.564,2.557,4.593,-1.532,0.726,-9.966,79.625,sink|drift|bank
+gust,18,ember,jet,raw,On runway,26.733,954.579,-1.388,2.650,0.036,0.750,-0.477,76.619,zone|sink
+gust,18,ember,jet,power,On runway,26.767,859.787,-1.382,2.650,-0.012,0.734,-0.308,72.624,zone|sink
+gust,18,ember,jet,descent,On runway,17.167,271.544,1.099,1.048,-2.149,0.678,-0.232,79.492,drift
+gust,18,ember,jet,low,On runway,18.000,271.850,-0.498,0.973,-2.509,-0.073,-1.486,74.904,drift
+gust,18,ember,jet,calm,Off runway,17.600,245.417,-76.133,1.006,-4.447,0.000,0.000,74.906,offset|drift
+gust,19,tide,trainer,fit,Precision,37.800,275.418,0.403,0.989,0.385,0.215,0.347,37.033,
+gust,19,tide,trainer,tape,Precision,37.800,275.418,0.403,0.989,0.385,0.215,0.347,37.033,
+gust,19,tide,trainer,raw,Precision,37.800,275.418,0.403,0.989,0.385,0.215,0.347,37.033,
+gust,19,tide,trainer,power,Precision,37.800,275.418,0.403,0.989,0.385,0.215,0.347,37.033,
+gust,19,tide,trainer,descent,Precision,37.800,275.418,0.403,0.989,0.385,0.215,0.347,37.033,
+gust,19,tide,trainer,low,Precision,37.733,273.465,0.512,0.988,0.393,-0.020,-2.414,37.034,
+gust,19,tide,trainer,calm,Off runway,35.367,214.064,-166.807,1.022,-3.726,0.000,0.000,37.320,offset|drift
+gust,19,tide,transport,fit,Precision,18.800,273.427,-0.131,0.976,0.618,0.218,-0.440,72.020,
+gust,19,tide,transport,tape,Hard landing,17.967,269.655,0.762,3.841,0.520,5.317,-3.762,76.930,sink|nose
+gust,19,tide,transport,raw,On runway,17.933,271.323,-0.683,1.976,-0.288,0.162,-0.668,76.864,sink
+gust,19,tide,transport,power,On runway,19.033,272.013,0.196,1.844,0.432,0.184,-0.421,71.394,sink
+gust,19,tide,transport,descent,Precision,17.867,272.511,-0.790,1.031,-0.322,0.216,-0.692,76.805,
+gust,19,tide,transport,low,Precision,18.800,273.561,-1.174,0.977,0.213,-0.048,-2.799,72.020,
+gust,19,tide,transport,calm,Off runway,18.300,241.921,-83.882,1.011,-6.362,0.000,0.000,72.022,offset|drift
+gust,19,tide,jet,fit,Precision,18.033,272.675,-0.618,0.972,0.165,0.261,-0.702,74.904,
+gust,19,tide,jet,tape,Hard landing,17.267,268.474,0.567,4.148,-0.480,4.155,-18.220,79.666,sink|bank
+gust,19,tide,jet,raw,On runway,17.267,272.012,-1.303,2.059,-2.496,0.101,-0.639,79.571,sink|drift
+gust,19,tide,jet,power,On runway,18.267,272.769,-0.322,1.910,0.310,0.104,-0.615,74.313,sink
+gust,19,tide,jet,descent,On runway,17.167,270.381,-1.012,1.033,-2.177,0.404,-0.759,79.516,drift
+gust,19,tide,jet,low,Precision,18.033,272.791,-1.595,0.974,-1.083,-0.054,-2.901,74.904,
+gust,19,tide,jet,calm,Off runway,17.600,244.268,-79.291,1.006,-6.603,0.000,0.000,74.906,offset|drift
+gust,19,cirrus,trainer,fit,On runway,40.667,274.544,-5.077,0.952,-5.028,1.902,-3.782,34.119,offset|drift
+gust,19,cirrus,trainer,tape,On runway,40.667,274.544,-5.077,0.952,-5.028,1.902,-3.782,34.119,offset|drift
+gust,19,cirrus,trainer,raw,On runway,40.667,274.544,-5.077,0.952,-5.028,1.902,-3.782,34.119,offset|drift
+gust,19,cirrus,trainer,power,On runway,40.667,274.544,-5.077,0.952,-5.028,1.902,-3.782,34.119,offset|drift
+gust,19,cirrus,trainer,descent,On runway,40.667,274.544,-5.077,0.952,-5.028,1.902,-3.782,34.119,offset|drift
+gust,19,cirrus,trainer,low,On runway,40.667,274.453,-4.105,0.950,-4.904,-4.237,-4.382,34.119,drift
+gust,19,cirrus,trainer,calm,Off runway,38.133,210.126,-175.946,1.064,-2.376,0.000,0.000,34.190,offset|drift
+gust,19,cirrus,transport,fit,On runway,18.800,273.841,-5.408,0.981,-2.346,1.508,-3.782,72.020,offset|drift
+gust,19,cirrus,transport,tape,Hard landing,19.100,323.801,3.022,3.518,0.999,5.259,1.256,74.327,sink|nose
+gust,19,cirrus,transport,raw,On runway,22.100,273.851,1.520,1.638,2.611,0.594,3.782,52.923,sink|drift
+gust,19,cirrus,transport,power,On runway,19.033,270.895,-0.953,2.261,0.442,1.459,-3.661,71.325,sink
+gust,19,cirrus,transport,descent,On runway,21.967,273.969,1.114,0.731,2.333,0.756,2.085,52.568,drift
+gust,19,cirrus,transport,low,Precision,18.800,273.635,-2.007,0.978,-0.635,0.546,-4.408,72.020,
+gust,19,cirrus,transport,calm,Off runway,18.300,241.921,-83.882,1.011,-6.362,0.000,0.000,72.022,offset|drift
+gust,19,cirrus,jet,fit,On runway,18.033,272.919,-4.235,0.976,-4.005,1.604,-3.782,74.904,drift
+gust,19,cirrus,jet,tape,On runway,18.400,322.314,2.059,3.577,0.355,4.967,-5.044,76.630,sink
+gust,19,cirrus,jet,raw,On runway,21.333,272.509,-0.122,1.666,1.094,1.242,-3.610,54.345,sink
+gust,19,cirrus,jet,power,On runway,18.267,272.086,-1.888,2.343,-1.443,1.571,-3.799,74.259,sink
+gust,19,cirrus,jet,descent,Precision,21.233,274.041,-0.379,0.709,0.890,1.335,-3.638,53.877,
+gust,19,cirrus,jet,low,On runway,18.033,272.846,-2.419,0.976,-3.132,-1.058,-4.429,74.904,drift
+gust,19,cirrus,jet,calm,Off runway,17.600,244.268,-79.291,1.006,-6.603,0.000,0.000,74.906,offset|drift
+gust,19,ember,trainer,fit,Precision,37.833,275.046,0.832,1.019,0.436,0.743,0.032,36.593,
+gust,19,ember,trainer,tape,Precision,37.833,275.046,0.832,1.019,0.436,0.743,0.032,36.593,
+gust,19,ember,trainer,raw,Precision,37.833,275.046,0.832,1.019,0.436,0.743,0.032,36.593,
+gust,19,ember,trainer,power,Precision,37.833,275.046,0.832,1.019,0.436,0.743,0.032,36.593,
+gust,19,ember,trainer,descent,Precision,37.833,275.046,0.832,1.019,0.436,0.743,0.032,36.593,
+gust,19,ember,trainer,low,Precision,37.833,275.199,0.713,1.019,0.482,-0.066,-0.191,36.594,
+gust,19,ember,trainer,calm,Off runway,35.400,214.885,-166.931,1.064,-3.719,0.000,0.000,37.254,offset|drift
+gust,19,ember,transport,fit,Precision,18.800,273.440,-0.587,0.976,0.779,0.741,-0.322,72.020,
+gust,19,ember,transport,tape,Hard landing,17.800,260.076,0.339,3.762,-0.021,4.946,-11.379,76.922,sink|bank
+gust,19,ember,transport,raw,On runway,26.733,880.700,-0.214,2.650,1.498,0.723,-0.144,74.250,zone|sink
+gust,19,ember,transport,power,On runway,26.767,778.594,-0.170,2.650,1.450,0.716,-0.110,69.679,zone|sink
+gust,19,ember,transport,descent,Precision,17.867,272.634,-1.157,1.031,-0.547,0.760,-0.531,76.796,
+gust,19,ember,transport,low,Precision,18.800,273.465,-0.789,0.976,0.740,-0.109,-0.782,72.020,
+gust,19,ember,transport,calm,Off runway,18.300,241.921,-83.882,1.011,-6.362,0.000,0.000,72.022,offset|drift
+gust,19,ember,jet,fit,Precision,18.033,272.693,-1.120,0.973,-0.148,0.754,-0.607,74.904,
+gust,19,ember,jet,tape,Hard landing,17.100,258.007,0.655,4.118,-1.429,3.238,-21.524,79.618,sink|bank
+gust,19,ember,jet,raw,On runway,26.733,952.852,-0.220,2.650,1.490,0.719,-0.154,76.619,zone|sink
+gust,19,ember,jet,power,On runway,26.767,858.090,-0.171,2.650,1.432,0.711,-0.100,72.624,zone|sink
+gust,19,ember,jet,descent,On runway,17.167,270.719,-0.730,1.031,-2.137,0.753,-0.800,79.492,drift
+gust,19,ember,jet,low,Precision,18.033,272.744,-1.657,0.973,-0.807,-0.107,-1.564,74.904,
+gust,19,ember,jet,calm,Off runway,17.600,244.268,-79.291,1.006,-6.603,0.000,0.000,74.906,offset|drift
+gust,20,tide,trainer,fit,Precision,37.800,275.447,0.050,0.985,-1.009,0.206,-0.663,37.036,
+gust,20,tide,trainer,tape,Precision,37.800,275.447,0.050,0.985,-1.009,0.206,-0.663,37.036,
+gust,20,tide,trainer,raw,Precision,37.800,275.447,0.050,0.985,-1.009,0.206,-0.663,37.036,
+gust,20,tide,trainer,power,Precision,37.800,275.447,0.050,0.985,-1.009,0.206,-0.663,37.036,
+gust,20,tide,trainer,descent,Precision,37.800,275.447,0.050,0.985,-1.009,0.206,-0.663,37.036,
+gust,20,tide,trainer,low,Precision,37.733,273.381,0.429,0.986,-0.924,-0.041,-2.752,37.036,
+gust,20,tide,trainer,calm,Off runway,35.367,213.567,-168.173,1.022,-3.807,0.000,0.000,37.320,offset|drift
+gust,20,tide,transport,fit,Precision,18.800,271.938,0.090,0.972,-0.073,0.333,-0.561,72.020,
+gust,20,tide,transport,tape,Hard landing,18.133,279.922,1.497,3.971,0.614,4.790,4.969,76.893,sink
+gust,20,tide,transport,raw,On runway,17.967,271.984,0.147,1.986,0.431,0.120,-0.443,76.855,sink
+gust,20,tide,transport,power,On runway,19.067,272.831,0.203,1.845,-0.314,0.118,-0.589,71.394,sink
+gust,20,tide,transport,descent,Precision,17.900,273.160,-0.091,1.036,0.555,0.157,-0.428,76.795,
+gust,20,tide,transport,low,Precision,18.800,272.046,-0.610,0.972,-0.164,-0.045,-3.125,72.020,
+gust,20,tide,transport,calm,Off runway,18.300,240.619,-87.459,1.011,-5.792,0.000,0.000,72.022,offset|drift
+gust,20,tide,jet,fit,Precision,18.067,273.435,-0.017,0.977,0.483,0.183,-0.420,74.903,
+gust,20,tide,jet,tape,Hard landing,17.433,279.562,0.853,4.004,0.801,5.079,3.889,79.653,sink|nose
+gust,20,tide,jet,raw,On runway,17.300,272.646,-0.324,2.048,0.299,0.086,-0.599,79.561,sink
+gust,20,tide,jet,power,On runway,18.300,273.612,0.256,1.923,0.147,0.078,-0.484,74.319,sink
+gust,20,tide,jet,descent,Precision,17.200,271.046,-0.520,1.024,0.446,0.325,-0.682,79.506,
+gust,20,tide,jet,low,Precision,18.067,273.566,-0.972,0.977,0.254,-0.042,-2.720,74.903,
+gust,20,tide,jet,calm,Off runway,17.600,242.793,-83.344,1.006,-6.093,0.000,0.000,74.906,offset|drift
+gust,20,cirrus,trainer,fit,On runway,40.733,274.318,-5.681,0.973,-0.670,1.552,-3.782,34.118,offset
+gust,20,cirrus,trainer,tape,On runway,40.733,274.318,-5.681,0.973,-0.670,1.552,-3.782,34.118,offset
+gust,20,cirrus,trainer,raw,On runway,40.733,274.318,-5.681,0.973,-0.670,1.552,-3.782,34.118,offset
+gust,20,cirrus,trainer,power,On runway,40.733,274.318,-5.681,0.973,-0.670,1.552,-3.782,34.118,offset
+gust,20,cirrus,trainer,descent,On runway,40.733,274.318,-5.681,0.973,-0.670,1.552,-3.782,34.118,offset
+gust,20,cirrus,trainer,low,Precision,40.767,274.814,-2.579,0.959,1.241,3.070,-4.391,34.117,
+gust,20,cirrus,trainer,calm,Off runway,38.133,209.837,-176.741,1.064,-4.523,0.000,0.000,34.190,offset|drift
+gust,20,cirrus,transport,fit,Precision,18.800,272.210,-2.304,0.972,-0.213,1.525,-3.782,72.020,
+gust,20,cirrus,transport,tape,Hard landing,19.267,333.676,3.936,3.511,0.560,5.177,-0.758,74.289,sink|nose
+gust,20,cirrus,transport,raw,On runway,22.100,274.151,3.663,1.664,2.014,0.294,3.783,52.931,sink|drift
+gust,20,cirrus,transport,power,On runway,19.067,271.706,-0.536,2.251,-0.033,1.498,-3.572,71.329,sink
+gust,20,cirrus,transport,descent,On runway,21.967,274.109,4.510,0.743,3.119,0.427,3.781,52.575,drift
+gust,20,cirrus,transport,low,Precision,18.800,272.125,-1.418,0.972,-0.181,1.097,-4.429,72.020,
+gust,20,cirrus,transport,calm,Off runway,18.300,240.619,-87.459,1.011,-5.792,0.000,0.000,72.022,offset|drift
+gust,20,cirrus,jet,fit,On runway,18.033,271.439,-5.050,0.979,-1.698,1.549,-3.782,74.904,offset|drift
+gust,20,cirrus,jet,tape,Hard landing,18.567,332.641,3.055,3.645,0.799,4.994,1.253,76.585,sink
+gust,20,cirrus,jet,raw,On runway,21.367,273.816,2.224,1.697,2.907,0.411,3.783,54.322,sink|drift
+gust,20,cirrus,jet,power,On runway,18.267,270.508,-0.819,2.373,0.435,1.433,-3.556,74.252,sink
+gust,20,cirrus,jet,descent,On runway,21.233,273.445,1.870,0.726,2.858,0.595,3.781,53.881,drift
+gust,20,cirrus,jet,low,Precision,18.067,273.642,-1.719,0.978,-0.167,0.881,-4.389,74.903,
+gust,20,cirrus,jet,calm,Off runway,17.600,242.793,-83.344,1.006,-6.093,0.000,0.000,74.906,offset|drift
+gust,20,ember,trainer,fit,Precision,37.867,275.715,0.352,1.012,-1.300,0.732,-0.206,36.597,
+gust,20,ember,trainer,tape,Precision,37.867,275.715,0.352,1.012,-1.300,0.732,-0.206,36.597,
+gust,20,ember,trainer,raw,Precision,37.867,275.715,0.352,1.012,-1.300,0.732,-0.206,36.597,
+gust,20,ember,trainer,power,Precision,37.867,275.715,0.352,1.012,-1.300,0.732,-0.206,36.597,
+gust,20,ember,trainer,descent,Precision,37.867,275.715,0.352,1.012,-1.300,0.732,-0.206,36.597,
+gust,20,ember,trainer,low,Precision,37.833,274.699,0.348,1.012,-1.137,-0.063,-0.580,36.604,
+gust,20,ember,trainer,calm,Off runway,35.400,214.387,-168.300,1.064,-3.799,0.000,0.000,37.254,offset|drift
+gust,20,ember,transport,fit,Precision,18.800,271.927,-0.026,0.971,0.092,0.745,-0.384,72.020,
+gust,20,ember,transport,tape,Hard landing,17.967,270.084,1.118,3.814,0.985,5.107,4.881,76.869,sink|nose
+gust,20,ember,transport,raw,On runway,26.733,879.525,0.477,2.650,0.443,0.719,-0.070,74.250,zone|sink
+gust,20,ember,transport,power,On runway,26.767,777.484,0.484,2.650,0.364,0.711,-0.065,69.679,zone|sink
+gust,20,ember,transport,descent,Precision,17.900,273.294,-0.487,1.035,0.711,0.727,-0.244,76.786,
+gust,20,ember,transport,low,Precision,18.800,271.947,-0.241,0.971,0.186,-0.087,-0.800,72.020,
+gust,20,ember,transport,calm,Off runway,18.300,240.619,-87.459,1.011,-5.792,0.000,0.000,72.022,offset|drift
+gust,20,ember,jet,fit,Precision,18.067,273.449,-0.377,0.977,0.697,0.728,-0.256,74.903,
+gust,20,ember,jet,tape,Hard landing,17.267,268.512,0.259,3.867,0.716,5.131,-2.102,79.568,sink|nose
+gust,20,ember,jet,raw,On runway,26.733,951.684,0.472,2.650,0.438,0.716,-0.077,76.619,zone|sink
+gust,20,ember,jet,power,On runway,26.767,856.973,0.484,2.650,0.355,0.708,-0.055,72.624,zone|sink
+gust,20,ember,jet,descent,Precision,17.200,271.442,-1.054,1.023,0.182,0.748,-0.572,79.482,
+gust,20,ember,jet,low,Precision,18.067,273.469,-0.530,0.977,0.703,-0.095,-0.522,74.903,
+gust,20,ember,jet,calm,Off runway,17.600,242.793,-83.344,1.006,-6.093,0.000,0.000,74.906,offset|drift
+gust,21,tide,trainer,fit,On runway,37.800,275.134,-1.159,0.941,-2.632,0.250,-0.695,37.039,drift
+gust,21,tide,trainer,tape,On runway,37.800,275.134,-1.159,0.941,-2.632,0.250,-0.695,37.039,drift
+gust,21,tide,trainer,raw,On runway,37.800,275.134,-1.159,0.941,-2.632,0.250,-0.695,37.039,drift
+gust,21,tide,trainer,power,On runway,37.800,275.134,-1.159,0.941,-2.632,0.250,-0.695,37.039,drift
+gust,21,tide,trainer,descent,On runway,37.800,275.134,-1.159,0.941,-2.632,0.250,-0.695,37.039,drift
+gust,21,tide,trainer,low,On runway,37.733,273.201,-1.122,0.946,-2.895,-0.099,-2.854,37.039,drift
+gust,21,tide,trainer,calm,Off runway,35.367,213.717,-167.762,1.022,-2.900,0.000,0.000,37.320,offset|drift
+gust,21,tide,transport,fit,Precision,18.833,273.266,0.192,0.977,0.201,0.227,-0.572,72.020,
+gust,21,tide,transport,tape,Hard landing,18.200,283.792,1.636,3.969,0.149,4.690,-1.879,76.875,sink
+gust,21,tide,transport,raw,On runway,17.967,271.039,0.205,1.989,-0.256,0.206,-0.569,76.853,sink
+gust,21,tide,transport,power,On runway,19.067,271.873,0.378,1.848,0.493,0.204,-0.396,71.387,sink
+gust,21,tide,transport,descent,Precision,17.900,272.214,0.108,1.040,-0.178,0.273,-0.587,76.794,
+gust,21,tide,transport,low,Precision,18.833,273.394,-0.410,0.976,-0.019,-0.045,-2.810,72.020,
+gust,21,tide,transport,calm,Off runway,18.300,239.845,-89.585,1.011,-6.137,0.000,0.000,72.022,offset|drift
+gust,21,tide,jet,fit,Precision,18.067,272.526,0.093,0.979,-0.199,0.292,-0.619,74.903,
+gust,21,tide,jet,tape,Hard landing,17.533,286.583,1.428,4.141,0.322,4.448,1.681,79.655,sink
+gust,21,tide,jet,raw,On runway,17.300,271.619,0.234,2.060,0.182,0.121,-0.443,79.558,sink
+gust,21,tide,jet,power,On runway,18.300,272.703,0.183,1.920,-0.302,0.110,-0.597,74.313,sink
+gust,21,tide,jet,descent,Precision,17.233,272.574,0.016,1.029,0.335,0.170,-0.424,79.496,
+gust,21,tide,jet,low,Precision,18.067,272.647,-0.571,0.978,-0.343,-0.044,-2.966,74.903,
+gust,21,tide,jet,calm,Off runway,17.600,242.059,-85.359,1.006,-5.874,0.000,0.000,74.906,offset|drift
+gust,21,cirrus,trainer,fit,On runway,40.800,275.171,1.535,1.004,2.996,0.637,3.781,34.112,drift
+gust,21,cirrus,trainer,tape,On runway,40.800,275.171,1.535,1.004,2.996,0.637,3.781,34.112,drift
+gust,21,cirrus,trainer,raw,On runway,40.800,275.171,1.535,1.004,2.996,0.637,3.781,34.112,drift
+gust,21,cirrus,trainer,power,On runway,40.800,275.171,1.535,1.004,2.996,0.637,3.781,34.112,drift
+gust,21,cirrus,trainer,descent,On runway,40.800,275.171,1.535,1.004,2.996,0.637,3.781,34.112,drift
+gust,21,cirrus,trainer,low,On runway,40.800,275.340,0.700,1.008,2.447,4.355,4.165,34.112,drift
+gust,21,cirrus,trainer,calm,Off runway,38.133,208.899,-179.318,1.064,-7.963,0.000,0.000,34.190,offset|drift
+gust,21,cirrus,transport,fit,Precision,18.833,273.403,-0.201,0.976,0.348,1.519,-3.570,72.020,
+gust,21,cirrus,transport,tape,Hard landing,19.333,337.358,4.782,3.628,1.691,4.932,6.882,74.263,sink|drift|bank
+gust,21,cirrus,transport,raw,On runway,22.067,273.078,1.356,1.646,-2.726,1.061,-3.752,52.963,sink|drift
+gust,21,cirrus,transport,power,On runway,19.100,273.085,-0.136,2.237,0.735,1.332,-3.623,71.332,sink
+gust,21,cirrus,transport,descent,On runway,21.933,273.006,5.993,0.733,-0.288,0.999,2.599,52.606,offset
+gust,21,cirrus,transport,low,Precision,18.833,273.474,-1.113,0.977,-0.142,0.924,-4.389,72.020,
+gust,21,cirrus,transport,calm,Off runway,18.300,239.845,-89.585,1.011,-6.137,0.000,0.000,72.022,offset|drift
+gust,21,cirrus,jet,fit,Precision,18.067,272.694,-0.776,0.978,0.037,1.553,-3.530,74.903,
+gust,21,cirrus,jet,tape,Hard landing,18.667,338.830,3.540,3.618,0.712,5.018,0.073,76.556,sink|nose
+gust,21,cirrus,jet,raw,On runway,21.333,273.069,3.527,1.721,1.026,0.421,3.784,54.359,sink
+gust,21,cirrus,jet,power,On runway,18.300,271.968,-0.512,2.350,-0.068,1.506,-3.622,74.258,sink
+gust,21,cirrus,jet,descent,On runway,21.233,274.327,5.357,0.731,2.543,0.445,3.782,53.886,offset|drift
+gust,21,cirrus,jet,low,Precision,18.067,272.732,-1.445,0.979,-0.366,0.962,-4.403,74.903,
+gust,21,cirrus,jet,calm,Off runway,17.600,242.059,-85.359,1.006,-5.874,0.000,0.000,74.906,offset|drift
+gust,21,ember,trainer,fit,On runway,37.867,274.864,-1.101,0.965,-2.397,0.857,-0.885,36.604,drift
+gust,21,ember,trainer,tape,On runway,37.867,274.864,-1.101,0.965,-2.397,0.857,-0.885,36.604,drift
+gust,21,ember,trainer,raw,On runway,37.867,274.864,-1.101,0.965,-2.397,0.857,-0.885,36.604,drift
+gust,21,ember,trainer,power,On runway,37.867,274.864,-1.101,0.965,-2.397,0.857,-0.885,36.604,drift
+gust,21,ember,trainer,descent,On runway,37.867,274.864,-1.101,0.965,-2.397,0.857,-0.885,36.604,drift
+gust,21,ember,trainer,low,On runway,37.867,275.051,-1.286,0.965,-2.643,-0.186,-1.586,36.604,drift
+gust,21,ember,trainer,calm,Off runway,35.400,214.548,-167.857,1.064,-2.857,0.000,0.000,37.254,offset|drift
+gust,21,ember,transport,fit,Precision,18.833,273.247,0.166,0.976,0.293,0.744,-0.317,72.020,
+gust,21,ember,transport,tape,Hard landing,18.067,276.236,1.627,3.842,0.259,4.746,-0.558,76.841,sink
+gust,21,ember,transport,raw,On runway,26.733,879.085,0.564,2.650,0.296,0.724,-0.108,74.250,zone|sink
+gust,21,ember,transport,power,On runway,26.767,777.106,0.572,2.650,0.279,0.715,-0.089,69.679,zone|sink
+gust,21,ember,transport,descent,Precision,17.900,272.318,0.026,1.038,-0.052,0.732,-0.345,76.785,
+gust,21,ember,transport,low,Precision,18.833,273.279,-0.048,0.976,0.333,-0.090,-0.610,72.020,
+gust,21,ember,transport,calm,Off runway,18.300,239.845,-89.585,1.011,-6.137,0.000,0.000,72.022,offset|drift
+gust,21,ember,jet,fit,Precision,18.067,272.514,0.014,0.978,-0.098,0.738,-0.402,74.903,
+gust,21,ember,jet,tape,Hard landing,17.367,274.902,1.127,3.984,0.694,4.690,3.907,79.531,sink
+gust,21,ember,jet,raw,On runway,26.733,951.248,0.560,2.650,0.293,0.721,-0.113,76.619,zone|sink
+gust,21,ember,jet,power,On runway,26.767,856.573,0.570,2.650,0.267,0.711,-0.078,72.624,zone|sink
+gust,21,ember,jet,descent,Precision,17.200,270.378,-0.236,1.025,0.677,0.759,-0.271,79.481,
+gust,21,ember,jet,low,Precision,18.067,272.540,-0.233,0.978,0.016,-0.083,-0.754,74.903,
+gust,21,ember,jet,calm,Off runway,17.600,242.059,-85.359,1.006,-5.874,0.000,0.000,74.906,offset|drift
+gust,22,tide,trainer,fit,Precision,37.867,275.426,-0.882,0.901,-0.311,0.352,-0.688,37.040,
+gust,22,tide,trainer,tape,Precision,37.867,275.426,-0.882,0.901,-0.311,0.352,-0.688,37.040,
+gust,22,tide,trainer,raw,Precision,37.867,275.426,-0.882,0.901,-0.311,0.352,-0.688,37.040,
+gust,22,tide,trainer,power,Precision,37.867,275.426,-0.882,0.901,-0.311,0.352,-0.688,37.040,
+gust,22,tide,trainer,descent,Precision,37.867,275.426,-0.882,0.901,-0.311,0.352,-0.688,37.040,
+gust,22,tide,trainer,low,On runway,37.767,273.060,-3.007,0.913,-2.293,-0.110,-2.972,37.040,drift
+gust,22,tide,trainer,calm,Off runway,35.367,214.364,-165.982,1.022,-2.553,0.000,0.000,37.320,offset|drift
+gust,22,tide,transport,fit,On runway,18.833,273.081,0.904,0.985,1.607,0.202,0.692,72.019,drift
+gust,22,tide,transport,tape,Hard landing,18.267,287.973,1.904,4.074,0.828,4.258,11.048,76.861,sink|bank
+gust,22,tide,transport,raw,On runway,18.000,272.718,0.326,1.990,0.320,0.098,-0.482,76.847,sink
+gust,22,tide,transport,power,On runway,19.067,271.900,1.289,1.882,1.901,0.199,0.683,71.378,sink|drift
+gust,22,tide,transport,descent,Precision,17.900,271.399,0.223,1.032,0.290,0.310,-0.492,76.793,
+gust,22,tide,transport,low,Precision,18.833,273.290,0.591,0.994,1.357,-0.017,0.468,72.020,
+gust,22,tide,transport,calm,Off runway,18.300,239.340,-90.974,1.011,-4.780,0.000,0.000,72.022,offset|drift
+gust,22,tide,jet,fit,Precision,18.067,271.768,0.294,0.975,0.526,0.331,-0.354,74.903,
+gust,22,tide,jet,tape,Hard landing,17.600,291.167,1.485,4.103,0.290,4.558,0.462,79.655,sink
+gust,22,tide,jet,raw,On runway,17.300,270.848,0.173,2.058,-0.256,0.189,-0.605,79.556,sink
+gust,22,tide,jet,power,On runway,18.300,272.066,0.543,1.931,0.846,0.143,-0.156,74.309,sink
+gust,22,tide,jet,descent,Precision,17.233,271.800,0.108,1.031,-0.234,0.272,-0.638,79.495,
+gust,22,tide,jet,low,Precision,18.067,271.988,-0.260,0.974,0.377,-0.044,-3.036,74.903,
+gust,22,tide,jet,calm,Off runway,17.600,241.416,-87.126,1.006,-6.032,0.000,0.000,74.906,offset|drift
+gust,22,cirrus,trainer,fit,On runway,40.767,274.441,4.598,1.017,1.763,0.715,3.782,34.107,drift
+gust,22,cirrus,trainer,tape,On runway,40.767,274.441,4.598,1.017,1.763,0.715,3.782,34.107,drift
+gust,22,cirrus,trainer,raw,On runway,40.767,274.441,4.598,1.017,1.763,0.715,3.782,34.107,drift
+gust,22,cirrus,trainer,power,On runway,40.767,274.441,4.598,1.017,1.763,0.715,3.782,34.107,drift
+gust,22,cirrus,trainer,descent,On runway,40.767,274.441,4.598,1.017,1.763,0.715,3.782,34.107,drift
+gust,22,cirrus,trainer,low,Precision,40.767,274.904,1.699,1.023,-0.047,1.433,-2.567,34.107,
+gust,22,cirrus,trainer,calm,Off runway,38.133,207.465,-183.257,1.064,-7.671,0.000,0.000,34.190,offset|drift
+gust,22,cirrus,transport,fit,On runway,18.833,273.212,1.155,0.993,2.217,0.864,1.732,72.020,drift
+gust,22,cirrus,transport,tape,Hard landing,19.333,337.598,6.794,4.074,2.419,3.145,17.265,74.271,offset|sink|drift|bank
+gust,22,cirrus,transport,raw,On runway,22.067,272.564,-2.469,1.602,-4.804,1.803,-3.783,52.965,sink|drift
+gust,22,cirrus,transport,power,On runway,19.100,273.202,1.718,2.277,2.657,0.576,3.791,71.329,sink|drift
+gust,22,cirrus,transport,descent,On runway,21.933,272.702,2.052,0.711,-3.955,1.853,-3.780,52.605,drift
+gust,22,cirrus,transport,low,On runway,18.833,273.267,0.454,0.993,2.030,1.632,1.986,72.020,drift
+gust,22,cirrus,transport,calm,Off runway,18.300,239.340,-90.974,1.011,-4.780,0.000,0.000,72.022,offset|drift
+gust,22,cirrus,jet,fit,Precision,18.067,271.937,-0.025,0.974,0.717,1.418,-3.416,74.903,
+gust,22,cirrus,jet,tape,Hard landing,18.700,340.815,4.804,3.888,2.182,4.292,11.971,76.540,sink|drift|bank
+gust,22,cirrus,jet,raw,On runway,21.333,273.608,0.436,1.672,-3.651,1.298,-3.779,54.365,sink|drift
+gust,22,cirrus,jet,power,On runway,18.300,271.338,0.093,2.371,1.189,1.232,-3.418,74.250,sink
+gust,22,cirrus,jet,descent,On runway,21.200,273.146,5.485,0.716,-1.585,1.240,-1.955,53.922,offset|drift
+gust,22,cirrus,jet,low,Precision,18.067,272.002,-0.867,0.975,0.348,1.062,-4.442,74.903,
+gust,22,cirrus,jet,calm,Off runway,17.600,241.416,-87.126,1.006,-6.032,0.000,0.000,74.906,offset|drift
+gust,22,ember,trainer,fit,Precision,37.933,274.918,-1.589,0.923,0.247,1.298,-0.970,36.590,
+gust,22,ember,trainer,tape,Precision,37.933,274.918,-1.589,0.923,0.247,1.298,-0.970,36.590,
+gust,22,ember,trainer,raw,Precision,37.933,274.918,-1.589,0.923,0.247,1.298,-0.970,36.590,
+gust,22,ember,trainer,power,Precision,37.933,274.918,-1.589,0.923,0.247,1.298,-0.970,36.590,
+gust,22,ember,trainer,descent,Precision,37.933,274.918,-1.589,0.923,0.247,1.298,-0.970,36.590,
+gust,22,ember,trainer,low,On runway,37.933,275.569,-2.994,0.939,-1.533,-0.226,-1.355,36.588,drift
+gust,22,ember,trainer,calm,Off runway,35.400,215.199,-166.069,1.064,-2.596,0.000,0.000,37.254,offset|drift
+gust,22,ember,transport,fit,On runway,18.833,273.063,1.052,0.985,1.773,0.720,0.161,72.019,drift
+gust,22,ember,transport,tape,Hard landing,18.133,280.218,1.955,3.903,0.907,4.571,6.780,76.816,sink|bank
+gust,22,ember,transport,raw,On runway,26.733,879.365,1.108,2.650,1.240,0.711,0.147,74.250,zone|sink
+gust,22,ember,transport,power,On runway,26.767,777.507,1.140,2.650,1.239,0.703,0.098,69.679,zone|sink
+gust,22,ember,transport,descent,Precision,17.900,271.508,0.241,1.031,0.401,0.754,-0.307,76.784,
+gust,22,ember,transport,low,On runway,18.833,273.166,0.905,0.994,1.786,-0.055,-0.162,72.020,drift
+gust,22,ember,transport,calm,Off runway,18.300,239.340,-90.974,1.011,-4.780,0.000,0.000,72.022,offset|drift
+gust,22,ember,jet,fit,Precision,18.067,271.758,0.314,0.975,0.699,0.758,-0.265,74.903,
+gust,22,ember,jet,tape,Hard landing,17.467,281.611,1.376,3.961,0.274,4.608,-0.586,79.509,sink
+gust,22,ember,jet,raw,On runway,26.733,951.529,1.103,2.650,1.237,0.710,0.149,76.619,zone|sink
+gust,22,ember,jet,power,On runway,26.767,856.953,1.143,2.650,1.245,0.702,0.092,72.624,zone|sink
+gust,22,ember,jet,descent,Precision,17.233,272.162,0.094,1.029,-0.154,0.746,-0.296,79.471,
+gust,22,ember,jet,low,Precision,18.067,271.855,0.137,0.974,0.694,-0.085,-0.718,74.903,
+gust,22,ember,jet,calm,Off runway,17.600,241.416,-87.126,1.006,-6.032,0.000,0.000,74.906,offset|drift
+gust,23,tide,trainer,fit,On runway,37.900,275.610,0.480,0.939,2.096,0.202,0.694,37.038,drift
+gust,23,tide,trainer,tape,On runway,37.900,275.610,0.480,0.939,2.096,0.202,0.694,37.038,drift
+gust,23,tide,trainer,raw,On runway,37.900,275.610,0.480,0.939,2.096,0.202,0.694,37.038,drift
+gust,23,tide,trainer,power,On runway,37.900,275.610,0.480,0.939,2.096,0.202,0.694,37.038,drift
+gust,23,tide,trainer,descent,On runway,37.900,275.610,0.480,0.939,2.096,0.202,0.694,37.038,drift
+gust,23,tide,trainer,low,On runway,37.800,273.295,-2.363,0.935,1.729,-0.107,-2.960,37.040,drift
+gust,23,tide,trainer,calm,Off runway,35.367,214.828,-164.709,1.022,-5.409,0.000,0.000,37.320,offset|drift
+gust,23,tide,transport,fit,Precision,18.800,272.152,1.292,1.001,0.650,0.263,0.725,72.020,
+gust,23,tide,transport,tape,Hard landing,18.200,283.827,2.646,4.495,0.896,2.147,19.496,76.875,sink|bank
+gust,23,tide,transport,raw,On runway,18.000,273.198,1.249,2.022,1.840,0.078,0.635,76.848,sink|drift
+gust,23,tide,transport,power,On runway,19.067,273.490,1.172,1.904,-0.053,0.064,0.640,71.381,sink
+gust,23,tide,transport,descent,On runway,17.900,271.774,0.964,1.050,1.650,0.278,0.715,76.793,drift
+gust,23,tide,transport,low,Precision,18.800,272.292,1.674,1.000,0.560,0.020,2.832,72.019,
+gust,23,tide,transport,calm,Off runway,18.300,240.030,-89.078,1.011,-1.727,0.000,0.000,72.022,offset|drift
+gust,23,tide,jet,fit,On runway,18.067,272.326,1.108,0.993,1.751,0.279,0.716,74.903,drift
+gust,23,tide,jet,tape,Hard landing,17.600,291.294,1.982,4.359,0.996,3.506,16.347,79.647,sink|bank
+gust,23,tide,jet,raw,On runway,17.333,273.259,0.558,2.069,0.831,0.069,-0.193,79.551,sink
+gust,23,tide,jet,power,On runway,18.300,272.883,1.499,1.967,1.907,0.098,0.648,74.305,sink|drift
+gust,23,tide,jet,descent,Precision,17.233,271.591,0.393,1.039,0.753,0.309,-0.109,79.494,
+gust,23,tide,jet,low,Precision,18.067,272.487,0.914,0.993,1.398,-0.004,2.332,74.903,
+gust,23,tide,jet,calm,Off runway,17.600,241.392,-87.192,1.006,-3.867,0.000,0.000,74.906,offset|drift
+gust,23,cirrus,trainer,fit,Precision,40.733,274.590,2.590,1.013,-0.549,1.065,-3.184,34.108,
+gust,23,cirrus,trainer,tape,Precision,40.733,274.590,2.590,1.013,-0.549,1.065,-3.184,34.108,
+gust,23,cirrus,trainer,raw,Precision,40.733,274.590,2.590,1.013,-0.549,1.065,-3.184,34.108,
+gust,23,cirrus,trainer,power,Precision,40.733,274.590,2.590,1.013,-0.549,1.065,-3.184,34.108,
+gust,23,cirrus,trainer,descent,Precision,40.733,274.590,2.590,1.013,-0.549,1.065,-3.184,34.108,
+gust,23,cirrus,trainer,low,Precision,40.733,274.879,1.080,1.013,-1.057,-0.039,-4.277,34.108,
+gust,23,cirrus,trainer,calm,Off runway,38.133,207.151,-184.121,1.064,-4.209,0.000,0.000,34.190,offset|drift
+gust,23,cirrus,transport,fit,On runway,18.800,272.085,4.472,0.998,3.502,0.400,3.782,72.020,drift
+gust,23,cirrus,transport,tape,Hard landing,19.200,329.456,7.739,4.257,0.477,1.439,8.721,74.311,offset|sink|bank
+gust,23,cirrus,transport,raw,On runway,22.100,273.460,-4.108,1.586,-2.044,1.700,-3.783,52.935,sink|drift
+gust,23,cirrus,transport,power,On runway,19.067,272.353,3.463,2.318,1.844,0.316,3.798,71.319,sink|drift
+gust,23,cirrus,transport,descent,On runway,21.967,273.932,-6.356,0.712,-4.162,1.811,-3.782,52.573,offset|drift
+gust,23,cirrus,transport,low,On runway,18.800,272.274,2.404,1.000,1.690,1.226,4.358,72.019,drift
+gust,23,cirrus,transport,calm,Off runway,18.300,240.030,-89.078,1.011,-1.727,0.000,0.000,72.022,offset|drift
+gust,23,cirrus,jet,fit,On runway,18.067,272.384,1.796,0.992,2.767,0.727,3.781,74.903,drift
+gust,23,cirrus,jet,tape,Hard landing,18.633,337.022,6.579,4.317,1.961,2.333,16.629,76.569,offset|sink|drift|bank
+gust,23,cirrus,jet,raw,On runway,21.333,273.208,-3.343,1.635,-4.501,1.844,-3.783,54.361,sink|drift
+gust,23,cirrus,jet,power,On runway,18.300,272.090,2.193,2.406,2.895,0.466,3.800,74.250,sink|drift
+gust,23,cirrus,jet,descent,On runway,21.200,272.970,0.221,0.701,-4.379,1.871,-3.781,53.922,drift
+gust,23,cirrus,jet,low,On runway,18.067,272.498,0.943,0.992,2.233,1.554,3.782,74.903,drift
+gust,23,cirrus,jet,calm,Off runway,17.600,241.392,-87.192,1.006,-3.867,0.000,0.000,74.906,offset|drift
+gust,23,ember,trainer,fit,On runway,37.967,275.243,0.115,0.965,2.624,0.798,-0.144,36.573,drift
+gust,23,ember,trainer,tape,On runway,37.967,275.243,0.115,0.965,2.624,0.798,-0.144,36.573,drift
+gust,23,ember,trainer,raw,On runway,37.967,275.243,0.115,0.965,2.624,0.798,-0.144,36.573,drift
+gust,23,ember,trainer,power,On runway,37.967,275.243,0.115,0.965,2.624,0.798,-0.144,36.573,drift
+gust,23,ember,trainer,descent,On runway,37.967,275.243,0.115,0.965,2.624,0.798,-0.144,36.573,drift
+gust,23,ember,trainer,low,On runway,37.967,275.861,-1.001,0.967,2.642,-0.210,-0.448,36.572,drift
+gust,23,ember,trainer,calm,Off runway,35.400,215.626,-164.894,1.064,-5.538,0.000,0.000,37.254,offset|drift
+gust,23,ember,transport,fit,Precision,18.800,272.129,1.824,1.001,0.822,0.718,0.484,72.020,
+gust,23,ember,transport,tape,Hard landing,18.100,278.451,3.009,4.306,1.432,2.759,19.273,76.831,sink|bank
+gust,23,ember,transport,raw,On runway,26.733,880.828,1.265,2.650,-0.110,0.701,0.146,74.250,zone|sink
+gust,23,ember,transport,power,On runway,26.767,779.018,1.258,2.650,-0.173,0.704,0.103,69.677,zone|sink
+gust,23,ember,transport,descent,On runway,17.900,271.882,1.159,1.049,1.806,0.727,0.261,76.784,drift
+gust,23,ember,transport,low,Precision,18.800,272.228,1.790,1.001,0.821,0.010,0.254,72.020,
+gust,23,ember,transport,calm,Off runway,18.300,240.030,-89.078,1.011,-1.727,0.000,0.000,72.022,offset|drift
+gust,23,ember,jet,fit,On runway,18.067,272.313,1.324,0.993,1.851,0.716,0.344,74.903,drift
+gust,23,ember,jet,tape,Hard landing,17.467,281.670,1.915,4.154,1.230,3.987,12.342,79.503,sink|bank
+gust,23,ember,jet,raw,On runway,26.733,952.982,1.264,2.650,-0.097,0.712,0.153,76.619,zone|sink
+gust,23,ember,jet,power,On runway,26.767,858.468,1.259,2.650,-0.167,0.703,0.096,72.624,zone|sink
+gust,23,ember,jet,descent,Precision,17.233,271.956,0.450,1.036,0.934,0.741,-0.158,79.470,
+gust,23,ember,jet,low,On runway,18.067,272.411,1.217,0.993,1.848,-0.036,0.000,74.903,drift
+gust,23,ember,jet,calm,Off runway,17.600,241.392,-87.192,1.006,-3.867,0.000,0.000,74.906,offset|drift

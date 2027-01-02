@@ -1,0 +1,48 @@
+{
+  "name": "The Last Sentry",
+  "thesis": "Face the sentry for a sharper sword, or go west and try your new guard on the way home.",
+  "accent": "#f5b751",
+  "sun": "noon",
+  "start": [0,0],
+  "carys": [0,-11],
+  "islands": [
+    {"id":"cape","name":"Coast Road","at":[0,0],"r":4.5,"ground":"grass"},
+    {"id":"quay","name":"Saffron Quay","at":[0,-11],"r":5.8,"ground":"sand"},
+    {"id":"post","name":"The Armoury","at":[0,-23],"r":4.6,"ground":"stone"},
+    {"id":"orchard","name":"West Garden","at":[-12,-23],"r":5,"ground":"grass"},
+    {"id":"court","name":"Drowned Court","at":[0,-36],"r":8,"ground":"stone"}
+  ],
+  "bridges": [
+    {"from":"cape","to":"quay","width":4.5,"kind":"wood"},
+    {"from":"quay","to":"post","width":4.8,"kind":"stone"},
+    {"from":"post","to":"court","width":4.8,"kind":"stone"},
+    {"from":"quay","to":"orchard","width":3.8,"kind":"wood"},
+    {"from":"orchard","to":"court","width":3.8,"kind":"wood"}
+  ],
+  "tokens": [
+    {"id":"hone","at":[2.65,-23.85],"name":"Whetstone","hint":"Sharpen your sword for +1 damage","effect":"power"}
+  ],
+  "foes": [
+    {"id":"G1","at":[0,-22]},
+    {"id":"A","at":[-4,-33]},
+    {"id":"B","at":[4,-33]},
+    {"id":"C","at":[0,-38.5]}
+  ],
+  "props": [
+    ["palm",-3,-1.4,1.05],["boulder",-2.9,-0.4,0.72],["flowers",-2.2,0.2,1.2],
+    ["flowers",2,-1.7,1.05],["palm",3.4,-1.6,0.78],
+    ["boat",-5.4,-5.6,0.95],["boat",7.6,-12,0.9],
+    ["market",-3.5,-9.4,0.9],["crate",-2.5,-8.3,0.8],["crate",-4,-8.4,0.65],
+    ["house",3.5,-10,0.92],["tower",3.7,-13.5,0.86],["flag",2.1,-14.9,0.85],
+    ["brazier",-3.3,-21.6,0.9],["crate",3.1,-22.2,1.05],["crate",3.6,-23.4,0.74],
+    ["ruin",3.1,-25.2,0.85],["ruin",-3.1,-25.2,0.6],
+    ["cypress",-15.8,-24.7,1.12],["cypress",-14.4,-26.3,0.77],["flowers",-14.5,-24.8,1.45],
+    ["flowers",-13.9,-21.3,1.3],["boulder",-14.8,-20.7,0.7],["flag",-9.1,-23,0.83],
+    ["flowers",-9.6,-22.2,0.94],["boat",-6,-22.9,0.77],
+    ["ruin",-7,-36.2,0.76],["ruin",-6.1,-39.7,1.17],["ruin",-4.2,-41.7,0.8],
+    ["arch",1.8,-42,1.18],["ruin",5.2,-40.2,1.05],["ruin",6.8,-37.7,0.62],
+    ["brazier",-2.4,-40.3,0.95],["brazier",2.4,-40.3,0.95],["boulder",6.2,-33.1,0.82]
+  ],
+  "walk": [[0,-11],[-12,-23],[-4,-33],[4,-33],[0,-38.5],[0,-36],[0,-23],[0,-11]],
+  "alternative": [[0,-11],[0,-23],[2.65,-23.85],[0,-23],[0,-31],[-4,-33],[4,-33],[0,-38.5],[0,-36],[0,-23],[0,-11]]
+}

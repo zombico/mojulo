@@ -19,7 +19,9 @@ Use `4.0-prime-0101` for integration. Keep the recorded [0101 experiments](0101.
 | Integrated | [Prime 03 · The Inheritance of Understanding](../../research/0101/prime-03/README.md) | Read first arrival and material contact from the decision. Use `painting.sample="landing"` with the recording to reuse a matching local observation. Explicit decision studies run again. |
 | Observed | [Prime 04 · The Inheritance of Orientation](../../research/0101/prime-04/README.md) | Four fresh agents found the landing. Both Prime 03 agents resolved the footprint question. None delivered both paintings in six calls. The recovery tests isolate limits, field names and finishing effects. |
 | Integrated | [Prime 05 · The Inheritance of Limits](../../research/0101/prime-05/README.md) | The manual and placement guide share the painter’s checks. Both fresh visitors using CLI and packed MCP delivered editable pairs in six calls with verified local changes. |
-| Open studies | Flight and broader terrain integration | Existing modules remain available. Establish how a fresh author can reach them in the installed package and what they change in a saved world. |
+| Fixed reference | [Prime 05 · 83209999](https://github.com/zombico/mojulo/commit/832099990cc6b72e46e59f440b2d3f8cf18fecf8) | Recover the recorded Signal Run checkpoint and its two editable paintings before integrating Flight. |
+| Integrated | [Prime 06 · The Inheritance of Faculties](../../research/0101/prime-06/README.md) | Audit any visible handler. [Installed manual](../../research/0101/prime-06/MANUAL.md) · [Eight questions](../../research/0101/prime-06/INVENTORY.md). Flight includes gates, landing, formation and pursuit. Direct Artesia lair entry carries the story guard. |
+| Open studies | Broader terrain, kingdom design and saved gameplay | Measure transfers into a persistent world separately. Flight trials return measurements without saving a level. |
 
 The first parent follows Prime. The other parents retain the published game and inquiry histories. The [×22B transfer](../../research/0101/22b/README.md) originally used local commits. The corresponding public Fighter 02 and B02 revisions in the transfer tally have matching source trees.
 
@@ -28,6 +30,8 @@ The first parent follows Prime. The other parents retain the published game and 
 | Intent | First action | Check |
 | --- | --- | --- |
 | Find a faculty | `forward_context({"manual":{}})` then `forward_context({"manual":{"query":"rain soil"}})` | Follow a field to its guide. Check the result separately. |
+| Inspect the limits of a faculty | `forward_context({"manual":{"tool":"design_game","audit":true}})` | A mode note identifies a check. Run the operation and inspect the result. A missing declaration leaves the answer open. |
+| Rehearse a flight | `get_game_vocab({"id":"flight-handling"})` then `run_experiment_sweep` with the card’s `play` | Compare individual steering with exact replay on a second vehicle. Keep the full request and the measurements. |
 | Understand or edit a built island course | `design_game` with the book ref and `readout:"changed"`. Follow `workingEdits.map` or `workingEdits.practice`. | Read the live level and replay the same controls with one press omitted. Export with the game ref. |
 | Draw the decision | `forward_context({"path":"scene"})`, then `get_sketch_vocab({"id":"word-painter"})` and `design_game` with `rehearse.study="painting"` | Keep the level revision, time, viewpoint, actor and landing. Verify placement and legibility separately. |
 | Study terrain | `get_game_vocab({"id":"earth"})`, then run its `design_game` example with `rehearse.study="matter"` | Compare with the same seed and empty history. Attaching conditions to a saved level is a separate edit. |
@@ -57,7 +61,13 @@ Give a fresh creator the ordinary brief below through the installed package. Kee
 
 Compare the same player decision before and after. Did the player keep their discovery? Can the same bridge and opponents be identified? Can a painting of the crossing use the actual scene and moment? Report changes in appearance separately from changes in traction or tactics. This commission is proposed and unscored.
 
-## Evidence for this checkpoint
+## What the PCB can establish
+
+The user sets the aim, priorities and acceptance criteria. The model interprets them, proposes a change and adapts. The world supplies the current relationships, history and measured consequences. The PCB connects that work to the available faculties, checks their contracts and carries evidence forward when its dependencies still match.
+
+Prime 06 inspects all 104 public handlers of the installed creative profile. Five modes across three handlers now publish explicit guidance for a successor. See the [checkpoint and retest](../../research/0101/prime-06/README.md) for the coverage gaps, fresh visits and clean installation.
+
+## Evidence at initial integration
 
 The initial Prime package passed the source and extracted-package MCP checks below on Node 24 with local dependencies. The CLI returned the expected synthetic report change. Both examples on the painter card ran from the extracted package. Replaying Market Street produced the same [crowd results](../../research/0101/brawl-02/results.csv). The format replay covered both seat orders. The two Beacon Run fixtures reproduced the limits above.
 

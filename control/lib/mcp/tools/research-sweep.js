@@ -29,6 +29,7 @@
  * by plan mode or the views — the one-way discipline holds.
  */
 
+import { flightTrials } from '../../graph/skyscape/flight-limits.js';
 import { registerTool } from '@/lib/mcp/server';
 import { ResearchRepository } from '@/lib/db/repositories/research';
 import { bindResearchItemHandler } from '@/lib/mcp/tools/research-mode';
@@ -359,6 +360,10 @@ export async function runExperimentSweepHandler(input, _ctx) {
   }
   if (input.play !== undefined) {
     if (Object.keys(input).length !== 1) throw Error('Pass play alone.');
+    if (input.play?.flight !== undefined) {
+      const { rehearseFlight } = await import('../../graph/skyscape/flight-study.js');
+      return rehearseFlight(input.play);
+    }
     if (input.play?.versus !== undefined) {
       const { rehearseExchange } = await import('../../graph/versus/exchange.js');
       return rehearseExchange(input.play);
@@ -491,6 +496,36 @@ export function registerResearchSweepTools() {
   };
   registerTool({
     name: 'run_experiment_sweep',
+    manual: {
+      fields: {play: {
+        type:'object', description:'Rehearse choices. See forward_context with the game intent. For flight use play alone with flight and trials.',
+        properties:{
+          flight:{type:'object',description:`Fly gates, land, keep formation or rehearse pursuit. Use ${flightTrials.minItems}–${flightTrials.maxItems} play.trials for flight only.`,
+            guide:{tool:'get_game_vocab',args:{id:'flight-handling'}},
+            properties:{realm:{enum:['earth','space']},landing:{const:true},formation:{const:true},pursuit:{const:true}}},
+          trials:{type:'array',description:'For flight, choose the trial shape in the flight-handling card.'},
+          versus:{guide:{tool:'get_game_vocab',args:{id:'fighter-exchange'}}},
+          tabletop:{guide:{tool:'get_game_vocab',args:{id:'tabletop'}}}
+        }
+      }},
+      handoffs: {
+        'play.flight': {
+          knowledge:'Start, gate order and vehicle handling come from the chosen scenario. Each trial restarts.',
+          limits:{'play.trials':flightTrials},
+          changes:'For gates vary craft, speed plan or steering. Use replay with an earlier trial index to hold controls fixed.',
+          preserve:'Keep the same course and start for a handling comparison. Replay indices refer to this call only.',
+          outcome:'For gates check reached against of, gateSeconds and end. Other exercises have their own measures.',
+          inherit:'Flights are unsaved. Keep the complete play request, including the source trial, with the returned measurements.'
+        },
+        inherit: {
+          knowledge:'Supply the model, observation step, variable names, units and assumptions.',
+          changes:'Choose which observations to carry forward.',
+          preserve:'Keep step units and assumptions with the retained rules and values.',
+          outcome:'Check retained values against the source model at the handoff step.',
+          inherit:'Carry the returned model and its observation context together.'
+        }
+      }
+    },
     description:
       '{model} simulates rules. {inquiry:{}} explains comparisons. See forward_context({path:"simulation"}). '
       + 'design:{lab:"biology"} lists routes. Add route and preview:true to plan. '

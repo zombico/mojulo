@@ -1,0 +1,73 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Flight 02 · The Inheritance of Air</title>
+<style>
+:root{--bg:#0b1119;--panel:#131e2b;--dark:#0e1722;--line:#293849;--cyan:#65e6d0;--gray:#acbbcd;--gold:#ffbf5a;color-scheme:dark}
+*{box-sizing:border-box} body{margin:0;background:var(--bg);color:#f1f5fe;font:14px/1.42 system-ui,sans-serif}main{max-width:1560px;width:96%;margin:0 auto;padding:20px 0}
+button,select{border:1px solid var(--line);background:#1b2838;color:inherit;font:600 13px system-ui;padding:9px 12px;border-radius:5px;cursor:pointer}
+button:hover,select:hover{border-color:var(--cyan)}button.on,#play,#take.on{background:var(--cyan);color:#062724;border-color:transparent}
+button:disabled{opacity:.45;cursor:default}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--gold)}
+h1,h2,p{margin:0}h1{font-size:clamp(23px,2.2vw,34px);letter-spacing:-.05em;font-weight:650}h2{font-size:19px;letter-spacing:-.025em}
+small,.mono,output{font:600 11px/1.4 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.08em;color:var(--gray)}small{display:block}
+header,nav,.row,.tools,.foot,.brand,.group{display:flex;align-items:center;gap:8px}header,.row,.foot{justify-content:space-between}
+header{margin-bottom:16px}header small,#label,.green{color:var(--cyan)}.brand{gap:16px}
+.emblem{width:47px;height:47px;border:1px solid #324957;border-radius:50%;display:grid;place-items:center;background:var(--dark)}
+nav{gap:4px;padding:3px;background:#15202d;border:1px solid var(--line);border-radius:7px}nav button{padding:10px 21px;background:none;border:none}
+section{display:grid;grid-template-columns:minmax(0,1fr) clamp(302px,25vw,348px);gap:14px}
+article,aside{background:var(--panel);border-radius:9px;overflow:hidden;border:1px solid var(--line)}
+article{display:flex;flex-direction:column}#screen{position:relative;isolation:isolate;flex:1;min-height:380px;aspect-ratio:1.85;background:#142439}#sky,#glass{position:absolute;inset:0;width:100%;height:100%;display:block}
+#glass{pointer-events:none}#read{position:absolute;top:14px;left:14px;background:#061424db;padding:8px 11px;border-radius:4px;border-left:3px solid var(--cyan);color:white}
+#view{position:absolute;top:14px;right:14px;background:#08182aca;border-color:#ffffff50;color:white;padding:7px 11px}
+.tools{padding:12px;gap:9px}#play{min-width:72px}#slider{min-width:45px;width:100%;flex:1;accent-color:var(--cyan)}output{letter-spacing:0;white-space:nowrap;color:white}
+#take{color:var(--gold);border-color:#b08549;background:var(--dark)}#take.on{color:#092326;background:var(--cyan)}
+aside{padding:16px;display:flex;flex-direction:column;gap:13px}aside select{width:100%;font-size:15px}#intent{color:#c4d1df;margin-top:4px;font-size:13px;min-height:37px}
+.group{gap:4px}.group button{flex:1;font-size:12px;padding:8px 3px}#mode{display:grid;grid-template-columns:repeat(2,1fr)}
+#help{color:var(--gray);font-size:12px;min-height:35px}.case{background:var(--dark);border-radius:5px;padding:11px 12px;border-top:2px solid var(--cyan)}
+#result{color:var(--cyan);font-weight:700}#stats{font:12px/1.5 monospace;color:#e1eaf2;margin-top:4px}#map{width:100%;height:100px;display:block;background:#0d1723;margin-top:6px;border-radius:5px}
+#scores{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:7px}#scores button{padding:8px 0;text-align:center}#scores b{display:block;font:600 15px monospace;margin-top:5px}
+footer,.foot{color:var(--gray);font-size:12px}.foot{padding:10px 1px;flex-wrap:wrap}b{color:inherit}#footnote{border-top:1px solid var(--line);padding-top:10px}
+@media(max-height:800px) and (min-width:901px){main{padding:10px 0}header{margin-bottom:9px}aside{gap:9px;padding:12px}#map{height:81px}#screen{aspect-ratio:2.05}#intent{min-height:0}#help{min-height:0}}
+@media(max-width:1050px){.tools{flex-wrap:wrap}.tools button{padding:8px}.tools input{order:5;flex-basis:100%!important}}
+@media(max-width:900px){section{grid-template-columns:1fr}#screen{flex:auto;min-height:0;aspect-ratio:1.62}main{padding:10px 0}header{flex-wrap:wrap;gap:12px}nav{flex:1}nav button{flex:1;padding:9px}.tools{padding:8px;gap:5px}aside{gap:10px}#intent,#help{min-height:0}#play{min-width:52px}#read,#view{font-size:10px;top:8px}#read{left:8px}#view{right:8px}.emblem{display:none}#map{height:95px}}
+#screen{aspect-ratio:1.72}#read{font-size:12px}#intent{min-height:54px}#map{height:93px}
+#mode{grid-template-columns:repeat(2,minmax(0,1fr))}
+#mode button{font-size:12px}
+#title{font-size:18px}#stats{font-size:12px}#pilot{width:auto;min-width:110px}
+#summary{margin-top:12px;background:var(--panel);border:1px solid var(--line);border-radius:7px;display:grid;grid-template-columns:1.2fr repeat(7,1fr);color:#c5d2de}
+#summary button{font-size:14px;text-align:left;background:none;border:0;border-radius:0;padding:11px 14px;display:contents}
+#summary button span{display:flex;align-items:center;padding:8px 10px;gap:6px;font:13px monospace;border-top:1px solid var(--line)}
+#summary button:hover span{background:#20354a}
+#summary button.active span{background:#163439;color:white}
+#summary button span:first-child{font:600 14px system-ui}#summary small{padding:10px}
+#summary .warn{color:var(--gold)}#summary .ok{color:var(--cyan)}
+#windnote{color:var(--gray);font-size:12px;margin-top:5px}#comparison{margin-top:17px}
+#events button{font-size:12px;background:var(--dark);padding:7px 9px;color:#dfedf5}
+#events button:disabled{color:#869ab0}nav button{padding:10px 14px}
+#events{padding:9px 12px 0;gap:5px;display:flex;align-items:center;flex-wrap:wrap}#events small{flex:1}
+#tools{padding-top:8px}aside{gap:11px}.case{padding:10px 12px}#result{font-size:16px}#help{min-height:0}
+#footnote{line-height:1.6}#focus{color:var(--gold)}
+@media(max-width:1130px){header{flex-wrap:wrap;gap:12px}nav{flex-wrap:wrap}nav button{padding:9px 8px}}
+@media(max-width:900px){#screen{aspect-ratio:1.5}#summary small,#summary button span{padding:7px 4px;font-size:11px}#summary{grid-template-columns:1fr 1fr 1fr 1fr 1fr}#summary small:nth-child(n+6),#summary button span:nth-child(n+6){display:none}#intent{min-height:0}nav{display:grid;grid-template-columns:1fr 1fr;width:100%;flex-basis:100%}#events small{display:none}#events{padding:7px}#events button{font-size:11px;padding:7px 5px}#read,#view{font-size:10px;padding:6px}#tools{justify-content:space-between}#comparison{align-items:flex-start}#comparison small{max-width:50%}}
+</style></head>
+<body><main>
+<header><div class="brand"><div class="emblem"><svg width="34" viewBox="0 0 38 38" stroke="#65e6d0" stroke-width="1.8" fill="none"><path d="M3 13H24a5 5 0 1 0-5-5M8 19H30a4 4 0 1 0-4-4M3 25H21a4 4 0 1 1-4 4"/></svg></div>
+<div><small>Mojulo &nbsp; / &nbsp; Flight 02</small><h1>The Inheritance of Air</h1></div></div>
+<nav id="weather"><button>Calm</button><button>North · 6 m/s</button><button>South · 6 m/s</button><button>Gusting NNE</button></nav></header>
+<section><article>
+<div id="screen"><canvas id="sky"></canvas><canvas id="glass"></canvas><div class="mono" id="read"></div><button id="view">View · Chase</button></div>
+<div id="events"><small>Jump to</small><button id="start">Start</button><button id="threshold">Threshold</button><button id="flare">7 m high</button><button id="rudder">Rudder</button><button id="contact">Contact</button></div>
+<div class="tools" id="tools"><button id="play">Play</button><input type="range" id="slider" aria-label="Frame" min="0"><output id="time"></output><button id="speed">1×</button><button id="take">Take control</button></div>
+</article>
+<aside>
+<div class="row"><small id="label">Runway 09 · Trainer</small><select id="pilot" aria-label="Pilot"><option>Tide</option><option>Cirrus</option><option>Ember</option></select></div>
+<div><h2 id="title"></h2><p id="intent"></p></div>
+<div class="group" id="mode"><button id="final">Revised pilot</button><button id="contrast">Alternative</button><button id="first">First draft</button><button id="locked">Rudder locked</button><button id="calm">Calm inputs</button><button id="north">North inputs</button></div>
+<div class="case"><div class="row"><small id="caption">Touchdown</small><span id="result"></span></div><div id="stats"></div></div>
+<div><div class="row"><small>Centerline error</small><span id="focus" class="mono"></span></div><canvas id="map"></canvas><div id="windnote"></div></div>
+<p id="help">The windsock inset looks east along the runway. The wind moves toward its narrow end.</p>
+<div id="gustBox" hidden><label class="row"><small>Gust clock</small><select id="delay"></select></label><p>Try +6 s to shift the same gusts for all pilots.</p></div>
+</aside></section>
+<div id="comparison" class="row"><small>Compare touchdowns · select a pilot</small><small id="tableMode"></small></div>
+<div id="summary"></div>
+<footer><div class="foot"><span>W / S throttle &nbsp; · &nbsp; ↑ / ↓ pitch &nbsp; · &nbsp; A / D bank &nbsp; · &nbsp; Q / E rudder</span><span>V camera &nbsp; · &nbsp; ← → step &nbsp; · &nbsp; Space play / pause</span></div>
+<div id="footnote">Precision target &nbsp; · &nbsp; 100–480 m down the runway, within 5 m of center, sink and drift ≤ 1.5 m/s, nose within 5°, bank within 6° and airspeed 25–40 m/s. Positive offset and drift mean left. Positive bank means right. This simplified flight model is for gameplay.</div></footer>
+</main>

@@ -65,6 +65,16 @@ export function buildRulesFly(E) {
 
   const G = 9.81;
 
+  // Opt-in horizontal air mass. dir points downwind (flightSky convention).
+  // The same clock drives the pilot's sample, scenery and integrated ground displacement.
+  function airAt(air, t) {
+    const gust = air.gust || 0;
+    t += air.start || 0;
+    const k = Math.max(0, air.speed + gust * (0.65 * Math.sin(t * 0.87) + 0.35 * Math.sin(t * 1.61)));
+    return [air.dir[0] * k, air.dir[1] * k];
+  }
+  E.airAt = airAt;
+
   function fly(e, input, dt, world) {
     const r = e.rule;
     const t = e.transform;
@@ -156,9 +166,25 @@ export function buildRulesFly(E) {
     // ── integrate the flight path. The path pitch is 0 while ROLLING below rotation speed; at
     // vTakeoff the held pitch takes and the climb-out lifts off the runway (the rotation).
     const pathPitch = onGround && v < vTakeoff ? 0 : (t.pitch || 0);
-    const dir = fwd3(t.heading, pathPitch);
+    // A rudder pulse turns the nose first. The air-relative path catches up as slip decays.
+    // The kinematic model omits yaw inertia, tyre forces and vertical wind.
+    const air = grav && lifts && r.air;
+    if (air) {
+      const clock = e.airTime || 0, wind = airAt(air, clock);
+      e.airTime = clock + dt;
+      const yaw = onGround ? 0 : 0.42 * clamp(input.rudder || 0, -1, 1) * dt;
+      t.heading -= yaw;
+      e.slip = onGround ? 0 : clamp(((e.slip || 0) + yaw) * Math.exp(-dt / 1.6), -0.3, 0.3);
+      e.wind = onGround ? [0, 0] : wind;
+    }
+    const dir = fwd3(air ? t.heading + e.slip : t.heading, pathPitch);
     t.pos[0] += dir[0] * v * dt;
     t.pos[1] += dir[1] * v * dt;
+    if (air) {
+      t.pos[0] += e.wind[0] * dt;
+      t.pos[1] += e.wind[1] * dt;
+      e.groundVelocity = [dir[0] * v + e.wind[0], dir[1] * v + e.wind[1]];
+    }
     let vz = onGround && pathPitch <= 0 ? 0 : dir[2] * v;     // a grounded nose-down path stays rolling
     if (!onGround && stalled && grav) vz -= (r.sinkRate ?? 6) * (1 - v / vStall);   // the mush: sink by the deficit
     t.pos[2] += vz * dt;
