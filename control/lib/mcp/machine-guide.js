@@ -159,6 +159,13 @@ export function guideForIntent({ path, mode, withEffects = false, rehearse = fal
       steps.push(...ports(['design_game'],lookup),'Use design_game with rehearse.study "interface". Check what the screen reads and emits before choosing its look. The preview does not edit a game.');
     return steps.join('\n');
   }
+  if(path==='game'&&mode==='journey'){
+    if(!lookup('get_game_vocab')||!lookup('design_game')?.schema?.properties?.journey)
+      return 'PCB · unavailable\nStandalone journey unavailable here. No changes.';
+    return [heading,...ports(['get_game_vocab','design_game'],lookup),
+      'For a standalone third-person crossing use get_game_vocab({"id":"sword-journey"}) then design_game with journey alone.',
+      'Use the editable recipe and keep the player recording. Revise the season and compare the same decision. For campaign planning use the game book.'].join('\n');
+  }
   if (path === 'game' && mode === 'flight') {
     if (!lookup('get_game_vocab')) return 'PCB · unavailable\nFlight vocabulary unavailable here. No changes.';
     const steps=[heading,...ports(['get_game_vocab'],lookup),

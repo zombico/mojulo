@@ -1,0 +1,58 @@
+[
+  {
+    "n": 1,
+    "argv": [
+      "call",
+      "pack_game",
+      "{\"tool\":\"prime_world\",\"args\":{\"op\":\"list\"}}"
+    ],
+    "initial": 0,
+    "exit": 0,
+    "seconds": 17.9,
+    "characters": 265
+  },
+  {
+    "n": 2,
+    "argv": [
+      "call",
+      "pack_game",
+      "{\"tool\":\"get_game_vocab\",\"args\":{\"id\":\"sword-journey\"}}"
+    ],
+    "initial": 0,
+    "exit": 0,
+    "seconds": 15.25,
+    "characters": 2865
+  },
+  {
+    "n": 3,
+    "argv": [
+      "call",
+      "pack_game",
+      "{\"tool\":\"design_game\",\"args\":{\"journey\":{\"world\":{\"id\":\"last-rain-at-kasane\",\"title\":\"The Last Rain at Kasane\",\"village\":\"Kasane\",\"bridge\":\"Cloudfall Bridge\",\"relic\":\"Rainkeeper’s Bell\",\"guards\":[\"Reed the Toll Thief\",\"One-Eye of the Ford\",\"Kuro the Bandit Chief\"],\"side\":\"left\",\"power\":\"ward\",\"health\":60,\"toughness\":8,\"spacing\":5},\"season\":\"winter\",\"checkpoint\":{\"identity\":\"e3191e476e0429ece3a7fb0e\",\"inputs\":[\"W40\",\"A60\",\"D60\",\"W90\",\"F53\"]}}}}"
+    ],
+    "initial": 0,
+    "exit": 0,
+    "seconds": 9.51,
+    "characters": 3353,
+    "edition": "journey_d6b8242678a7ad616fcf46e0",
+    "state": {
+      "mode": "walk",
+      "tick": 303,
+      "position": [
+        6.5,
+        0
+      ],
+      "hp": 60,
+      "discovery": "Rainkeeper’s Bell",
+      "cleared": [
+        "Reed the Toll Thief"
+      ],
+      "remaining": [
+        "One-Eye of the Ford",
+        "Kuro the Bandit Chief"
+      ],
+      "duel": null
+    },
+    "hash": "52dd6e8ee17f9d7e53aa5f4776f785565ff39b41b8b7f807bf2ff720b8d45cf7"
+  }
+]

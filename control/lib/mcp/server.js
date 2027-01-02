@@ -83,7 +83,7 @@ Paths · ${manualPaths}
 - Visual loop · create_sketch with title and manifest → export_model({ref,format:"html",observe:true}) → inspect → update_sketch on the same ref → export and check. Keep the source. Report missing captures. Use pack_diagram for sketches and pack_world for export_model.
 - Flight · get_game_vocab({id:"flight-handling"}) → run_experiment_sweep with play.flight.
 - Ground · get_game_vocab({id:"earth"}) → design_game rehearsal for local soil and history. See game-map for platforms.
-- Play · design_game → playable level → export_game. First read existing books with design_game({ref,readout:"changed"}). See workingEdits.map for operations and limits. For replay use get_game_vocab({id:"game-decision"}), for jumps "gameworld-quick-reach". For visual references use get_catalyst({id:"game-studio",stage:"reference"}). Use create_character or path "character" for fitted adult portraits.
+- Play · design_game → playable level → export_game. First read existing books with design_game({ref,readout:"changed"}). See workingEdits.map for operations and limits. Replay via get_game_vocab({id:"game-decision"}), jumps "gameworld-quick-reach", crossings "sword-journey". Visual references via get_catalyst({id:"game-studio",stage:"reference"}). Use create_character or path "character" for fitted adult portraits.
 - Print · mint_solid → check dimensions → export_model as STL or 3MF.
 - Read · create_sketch for diagrams or create_exhibit for exhibits.
 - Hear · create_beats for scores or create_voice for voices.

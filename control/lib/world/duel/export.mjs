@@ -27,7 +27,7 @@ export async function exportDuel(recipe, {budget = Infinity, measure = headroom,
     const defaultPace = ${pace};
     ${startSwordGame.toString()}
   `;
-  const js = ['import * as T from "three";', start, read('stage.mjs'),read('fighters.mjs'),read('play.mjs')].join('\n');
+  const js = ['import * as T from "three";', start, read('primitives.mjs')+read('stage.mjs').replace('/*lamps*/',()=>read('lamps.mjs')).replace('/*halls*/',()=>read('halls.mjs')),read('fighters.mjs'),read('play.mjs')].join('\n');
   const html = read('page.html')
     .replace('<!--vendor-->',()=> '<!--'+read(root+'LICENSE')+'-->\n<script type="importmap">'+JSON.stringify({imports})+'</script>')
     .replace('/*game*/',()=> js.replace(/<\/script/ig,'<\\/script'));

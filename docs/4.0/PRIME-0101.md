@@ -21,6 +21,7 @@ Use `4.0-prime-0101` for integration. Keep the recorded [0101 experiments](0101.
 | Integrated | [Prime 05 · The Inheritance of Limits](../../research/0101/prime-05/README.md) | The manual and placement guide share the painter’s checks. Both fresh visitors using CLI and packed MCP delivered editable pairs in six calls with verified local changes. |
 | Fixed reference | [Prime 05 · 83209999](https://github.com/zombico/mojulo/commit/832099990cc6b72e46e59f440b2d3f8cf18fecf8) | Recover the recorded Signal Run checkpoint and its two editable paintings before integrating Flight. |
 | Integrated | [Prime 06 · The Inheritance of Faculties](../../research/0101/prime-06/README.md) | Audit any visible handler. [Installed manual](../../research/0101/prime-06/MANUAL.md) · [Eight questions](../../research/0101/prime-06/INVENTORY.md). Flight includes gates, landing, formation and pursuit. Direct Artesia lair entry carries the story guard. |
+| Integrated | [Prime 07 · The Inheritance of a Journey](../../research/0101/prime-07/README.md) | Use a portable sword adventure recipe and replay a newer player recording across seasons. Continue a measured encounter and keep an editable plan painting. |
 | Open studies | Broader terrain, kingdom design and saved gameplay | Measure transfers into a persistent world separately. Flight trials return measurements without saving a level. |
 
 The first parent follows Prime. The other parents retain the published game and inquiry histories. The [×22B transfer](../../research/0101/22b/README.md) originally used local commits. The corresponding public Fighter 02 and B02 revisions in the transfer tally have matching source trees.
@@ -51,7 +52,7 @@ The first parent follows Prime. The other parents retain the published game and 
 3. Rehearse through the package. Keep the save or a reproducible fixture, change one cause, and observe the result. Record which parts depended on a human or access to source.
 4. Merge a coherent advance with its comparison. Keep the previous checkpoint addressable. Promote a tested behaviour only as far as the evidence reaches. Track release readiness separately through package CI.
 
-## A joint test for the next checkpoint
+## Joint test · Prime 07
 
 Give a fresh creator the ordinary brief below through the installed package. Keep the first export and its editable source. Record calls after orientation, including retries. Start a second visit with only the saved work and follow-up.
 
@@ -60,6 +61,8 @@ Give a fresh creator the ordinary brief below through the installed package. Kee
 > Make it winter. Keep what I have already accomplished.
 
 Compare the same player decision before and after. Did the player keep their discovery? Can the same bridge and opponents be identified? Can a painting of the crossing use the actual scene and moment? Report changes in appearance separately from changes in traction or tactics. This commission is proposed and unscored.
+
+[Kasane results](../../research/0101/prime-07/README.md) cover a standalone crossing and two fresh authors linked by a browser play session. The live plan painting is an overhead view. Camera-matched illustration, native resident saves and arbitrary campaign revisions remain open.
 
 ## What the PCB can establish
 

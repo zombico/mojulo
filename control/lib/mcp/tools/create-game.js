@@ -433,6 +433,10 @@ export async function getGameVocabHandler(input) {
     return {ok:true,card:courseMap(input.ref,m),_telemetrySignal:{id_requested:true,found:true}};
   }
   if (id === 'game-decision') return { ok:true, card:decisionCard(), _telemetrySignal:{ id_requested:true, found:true } };
+  if (id === 'sword-journey') {
+    const {journeyCard}=await import('../../world/journey/contract.mjs');
+    return {ok:true,card:journeyCard(),_telemetrySignal:{id_requested:true,found:true}};
+  }
   if (id === 'flight-handling') {
     const { flightCard } = await import('@/lib/graph/skyscape/flight-study');
     return { ok: true, card: flightCard(), _telemetrySignal: { id_requested: true, found: true } };
@@ -480,7 +484,7 @@ export async function getGameVocabHandler(input) {
   if (id) {
     const card = slices.get(id) || mechanics.get(id) || kits.get(id) || glyphs.get(id) || sfx.get(id) || hud.get(id) || idioms.get(id);
     if (!card) {
-      throw new Error(`get_game_vocab: unknown card '${id}'. Known: ${['earth', 'game-map', 'game-decision', 'flight-handling', 'fighter-exchange', ...rail.keys(), 'tabletop', 'table-rpg', 'contest-arcade', 'contest-arcade-<family>', 'gameworld-quick-<goal>', 'gameworld-intent-<genre>', ...slices.keys(), ...mechanics.keys(), ...kits.keys(), ...glyphs.keys(), ...sfx.keys(), ...hud.keys(), ...idioms.keys()].join(', ')}. Find one by intent via semantic_search({ kinds: ['game_vocab', 'game_mechanic', 'game_kit', 'game_hud', 'game_idiom'], query: '<your ask>' }).`);
+      throw new Error(`get_game_vocab: unknown card '${id}'. Known: ${['earth', 'game-map', 'game-decision', 'sword-journey', 'flight-handling', 'fighter-exchange', ...rail.keys(), 'tabletop', 'table-rpg', 'contest-arcade', 'contest-arcade-<family>', 'gameworld-quick-<goal>', 'gameworld-intent-<genre>', ...slices.keys(), ...mechanics.keys(), ...kits.keys(), ...glyphs.keys(), ...sfx.keys(), ...hud.keys(), ...idioms.keys()].join(', ')}. Find one by intent via semantic_search({ kinds: ['game_vocab', 'game_mechanic', 'game_kit', 'game_hud', 'game_idiom'], query: '<your ask>' }).`);
     }
     return { ok: true, card, _telemetrySignal: { id_requested: true, found: true } };
   }
@@ -619,7 +623,7 @@ export function registerGameTools() {
       properties: {
         detail: DETAIL_PROPERTY,
         ref: { type: 'string', description: 'Level for game-map or public source for game-publications.' },
-        id: { type: 'string', description: 'earth, game-map, game-decision, flight-handling, game-publications, fighter-exchange, battle-city, tabletop, gameworld-guide, gameworld-<page> or machinery card.' },
+        id: { type: 'string', description: 'earth, game-map, game-decision, sword-journey, flight-handling, game-publications, fighter-exchange, battle-city, tabletop, gameworld-guide, gameworld-<page> or machinery card.' },
         scope: { type: 'string', enum: ['rail', 'slice', 'mechanic', 'kit', 'glyph', 'sfx', 'hud', 'idiom'], description: 'List only one family of rows.' },
         samples: { type: 'string', enum: ['direction', 'actions', 'motion', 'gear'], description: 'Sample fragments and consequences.' },
         n: { type: 'integer', minimum: 1, maximum: 12, description: 'How many samples (default 6).' },

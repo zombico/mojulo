@@ -1,0 +1,164 @@
+[
+  {
+    "n": 1,
+    "argv": [
+      "mojulo",
+      "call",
+      "get_game_vocab",
+      "--json",
+      "{\"id\":\"sword-journey\"}"
+    ],
+    "initial": 0,
+    "exit": 0,
+    "seconds": 9.55,
+    "characters": 2865
+  },
+  {
+    "n": 2,
+    "argv": [
+      "mojulo",
+      "call",
+      "design_game",
+      "--json",
+      "{\"journey\":{\"world\":{\"id\":\"last-rain-at-kasane\",\"title\":\"The Last Rain at Kasane\",\"village\":\"Kasane\",\"bridge\":\"Cloudfall Bridge\",\"relic\":\"Rainkeeper’s Bell\",\"guards\":[\"Reed the Toll Thief\",\"One-Eye of the Ford\",\"Kuro the Bandit Chief\"],\"side\":\"left\",\"power\":\"ward\",\"health\":60,\"toughness\":8,\"spacing\":5},\"season\":\"rain\"}}"
+    ],
+    "initial": 0,
+    "exit": 0,
+    "seconds": 11.06,
+    "characters": 2750,
+    "edition": "journey_5ae04fddde26e3d7f13c7e50",
+    "state": {
+      "mode": "walk",
+      "tick": 0,
+      "position": [
+        0,
+        0
+      ],
+      "hp": 60,
+      "discovery": null,
+      "cleared": [],
+      "remaining": [
+        "Reed the Toll Thief",
+        "One-Eye of the Ford",
+        "Kuro the Bandit Chief"
+      ],
+      "duel": null
+    },
+    "hash": "f2f0e3c04630edd2401aad5ce6d3f2967090a96bc4fc3c0e40bc772e2ce929aa"
+  },
+  {
+    "n": 3,
+    "argv": [
+      "mojulo",
+      "call",
+      "design_game",
+      "--json",
+      "{\"journey\":{\"world\":{\"id\":\"last-rain-at-kasane\",\"title\":\"The Last Rain at Kasane\",\"village\":\"Kasane\",\"bridge\":\"Cloudfall Bridge\",\"relic\":\"Rainkeeper’s Bell\",\"guards\":[\"Reed the Toll Thief\",\"One-Eye of the Ford\",\"Kuro the Bandit Chief\"],\"side\":\"left\",\"power\":\"ward\",\"health\":60,\"toughness\":8,\"spacing\":5},\"season\":\"rain\",\"checkpoint\":{\"identity\":\"e3191e476e0429ece3a7fb0e\",\"inputs\":[]},\"play\":\"W40 A60 D60 W120 F180 W100 F180 W100 F180 W60\"}}"
+    ],
+    "initial": 1,
+    "exit": 1,
+    "seconds": 8.39,
+    "characters": 30,
+    "error": "Expected an array of key runs."
+  },
+  {
+    "n": 4,
+    "argv": [
+      "mojulo",
+      "call",
+      "design_game",
+      "--json",
+      "{\"journey\":{\"world\":{\"id\":\"last-rain-at-kasane\",\"title\":\"The Last Rain at Kasane\",\"village\":\"Kasane\",\"bridge\":\"Cloudfall Bridge\",\"relic\":\"Rainkeeper’s Bell\",\"guards\":[\"Reed the Toll Thief\",\"One-Eye of the Ford\",\"Kuro the Bandit Chief\"],\"side\":\"left\",\"power\":\"ward\",\"health\":60,\"toughness\":8,\"spacing\":5},\"season\":\"rain\",\"checkpoint\":{\"identity\":\"e3191e476e0429ece3a7fb0e\",\"inputs\":[]},\"play\":[\"W40\",\"A60\",\"D60\",\"W120\",\"F180\",\"W100\",\"F180\",\"W100\",\"F180\",\"W60\"]}}"
+    ],
+    "initial": 0,
+    "exit": 0,
+    "seconds": 9.59,
+    "characters": 3695,
+    "edition": "journey_ea4029130a8a1ad37db2c970",
+    "state": {
+      "mode": "walk",
+      "tick": 900,
+      "position": [
+        13.9,
+        0
+      ],
+      "hp": 50,
+      "discovery": "Rainkeeper’s Bell",
+      "cleared": [
+        "Reed the Toll Thief",
+        "One-Eye of the Ford"
+      ],
+      "remaining": [
+        "Kuro the Bandit Chief"
+      ],
+      "duel": null
+    },
+    "hash": "767f9154ae0a52f04fa5b64885a558d6759546e482486dd53c419530eaf3c966"
+  },
+  {
+    "n": 5,
+    "argv": [
+      "mojulo",
+      "call",
+      "design_game",
+      "--json",
+      "{\"journey\":{\"world\":{\"id\":\"last-rain-at-kasane\",\"title\":\"The Last Rain at Kasane\",\"village\":\"Kasane\",\"bridge\":\"Cloudfall Bridge\",\"relic\":\"Rainkeeper’s Bell\",\"guards\":[\"Reed the Toll Thief\",\"One-Eye of the Ford\",\"Kuro the Bandit Chief\"],\"side\":\"left\",\"power\":\"ward\",\"health\":60,\"toughness\":8,\"spacing\":5},\"season\":\"rain\",\"checkpoint\":{\"identity\":\"e3191e476e0429ece3a7fb0e\",\"inputs\":[]},\"play\":[\"W40\",\"A60\",\"D60\",\"W90\",\"F360\",\"W100\",\"F360\",\"W100\",\"F360\",\"W100\"]}}"
+    ],
+    "initial": 0,
+    "exit": 0,
+    "seconds": 16.13,
+    "characters": 4039,
+    "edition": "journey_fd094b58dfb422b0780675db",
+    "state": {
+      "mode": "walk",
+      "tick": 709,
+      "position": [
+        21.5,
+        0
+      ],
+      "hp": 60,
+      "discovery": "Rainkeeper’s Bell",
+      "cleared": [
+        "Reed the Toll Thief",
+        "One-Eye of the Ford",
+        "Kuro the Bandit Chief"
+      ],
+      "remaining": [],
+      "duel": null
+    },
+    "hash": "14ede87ce63a4d6be57b779669ceafc3c570ab3ade05b90fe953079f919d9556"
+  },
+  {
+    "n": 6,
+    "argv": [
+      "mojulo",
+      "call",
+      "design_game",
+      "--json",
+      "{\"journey\":{\"world\":{\"id\":\"last-rain-at-kasane\",\"title\":\"The Last Rain at Kasane\",\"village\":\"Kasane\",\"bridge\":\"Cloudfall Bridge\",\"relic\":\"Rainkeeper’s Bell\",\"guards\":[\"Reed the Toll Thief\",\"One-Eye of the Ford\",\"Kuro the Bandit Chief\"],\"side\":\"left\",\"power\":\"ward\",\"health\":60,\"toughness\":8,\"spacing\":5},\"season\":\"rain\",\"checkpoint\":{\"identity\":\"e3191e476e0429ece3a7fb0e\",\"inputs\":[]},\"play\":[\"W160\",\"F180\",\"W100\",\"F180\",\"W100\",\"F180\",\"W112\",\"F360\",\"W100\"]}}"
+    ],
+    "initial": 0,
+    "exit": 0,
+    "seconds": 19.29,
+    "characters": 3825,
+    "edition": "journey_b1d564114088540077b36596",
+    "state": {
+      "mode": "walk",
+      "tick": 985,
+      "position": [
+        21.5,
+        0
+      ],
+      "hp": 10,
+      "discovery": null,
+      "cleared": [
+        "Reed the Toll Thief",
+        "One-Eye of the Ford",
+        "Kuro the Bandit Chief"
+      ],
+      "remaining": [],
+      "duel": null
+    },
+    "hash": "3cfd5a5323382a05202a30ff07d4c2456d043b0f0fc01f73555c30d4e7b89a69"
+  }
+]

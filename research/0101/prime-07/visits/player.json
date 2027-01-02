@@ -1,0 +1,62 @@
+{
+  "state": {
+    "mode": "walk",
+    "tick": 303,
+    "position": [
+      6.5,
+      0
+    ],
+    "hp": 60,
+    "discovery": "Rainkeeper’s Bell",
+    "cleared": [
+      "Reed the Toll Thief"
+    ],
+    "remaining": [
+      "One-Eye of the Ford",
+      "Kuro the Bandit Chief"
+    ],
+    "duel": null
+  },
+  "checkpoint": {
+    "identity": "e3191e476e0429ece3a7fb0e",
+    "inputs": [
+      "W40",
+      "A60",
+      "D60",
+      "W90",
+      "F53"
+    ]
+  },
+  "events": [
+    {
+      "type": "found",
+      "name": "Rainkeeper’s Bell",
+      "tick": 84,
+      "hp": 60,
+      "at": [
+        2,
+        -2.2
+      ]
+    },
+    {
+      "type": "faced",
+      "name": "Reed the Toll Thief",
+      "tick": 250,
+      "hp": 60,
+      "at": [
+        6.5,
+        0
+      ]
+    },
+    {
+      "type": "defeated",
+      "name": "Reed the Toll Thief",
+      "tick": 303,
+      "hp": 60,
+      "at": [
+        6.5,
+        0
+      ]
+    }
+  ]
+}

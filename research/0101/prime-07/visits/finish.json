@@ -1,0 +1,116 @@
+{
+  "state": {
+    "mode": "won",
+    "tick": 739,
+    "position": [
+      23,
+      0
+    ],
+    "hp": 60,
+    "discovery": "Rainkeeper’s Bell",
+    "cleared": [
+      "Reed the Toll Thief",
+      "One-Eye of the Ford",
+      "Kuro the Bandit Chief"
+    ],
+    "remaining": [],
+    "duel": null
+  },
+  "checkpoint": {
+    "identity": "e3191e476e0429ece3a7fb0e",
+    "inputs": [
+      "W40",
+      "A60",
+      "D60",
+      "W90",
+      "F53",
+      "W100",
+      "F53",
+      "W100",
+      "F53",
+      "W130"
+    ]
+  },
+  "events": [
+    {
+      "type": "found",
+      "name": "Rainkeeper’s Bell",
+      "tick": 84,
+      "hp": 60,
+      "at": [
+        2,
+        -2.2
+      ]
+    },
+    {
+      "type": "faced",
+      "name": "Reed the Toll Thief",
+      "tick": 250,
+      "hp": 60,
+      "at": [
+        6.5,
+        0
+      ]
+    },
+    {
+      "type": "defeated",
+      "name": "Reed the Toll Thief",
+      "tick": 303,
+      "hp": 60,
+      "at": [
+        6.5,
+        0
+      ]
+    },
+    {
+      "type": "faced",
+      "name": "One-Eye of the Ford",
+      "tick": 403,
+      "hp": 60,
+      "at": [
+        11.5,
+        0
+      ]
+    },
+    {
+      "type": "defeated",
+      "name": "One-Eye of the Ford",
+      "tick": 456,
+      "hp": 60,
+      "at": [
+        11.5,
+        0
+      ]
+    },
+    {
+      "type": "faced",
+      "name": "Kuro the Bandit Chief",
+      "tick": 556,
+      "hp": 60,
+      "at": [
+        16.5,
+        0
+      ]
+    },
+    {
+      "type": "defeated",
+      "name": "Kuro the Bandit Chief",
+      "tick": 609,
+      "hp": 60,
+      "at": [
+        16.5,
+        0
+      ]
+    },
+    {
+      "type": "arrived",
+      "name": "Kasane",
+      "tick": 739,
+      "hp": 60,
+      "at": [
+        23,
+        0
+      ]
+    }
+  ]
+}

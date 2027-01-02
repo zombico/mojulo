@@ -87,6 +87,13 @@ export function discernIntent(brief) {
       !/\b(?:no|not|without|or|with|and then|recreate|copy)\b/.test(action.split(screen)[0]) &&
       !asks.slice(1).some(s=>writing.test(s.trim()) || request.test(s.trim())))
     return {path:'game',mode:'interface',rehearse:rehearsalAllowed};
+  if(!veto && !document && writing.test(action) && /\b(?:third|3rd)[ -]person\b/.test(action) &&
+     /\b(?:swords?|swordsman|swordswoman|swordplay)\b/.test(asks[0]) &&
+     /\b(?:bridges?|bandits?|crossing|shrine)\b/.test(positive) &&
+     !/\b(?:no|not|without|avoid|never|poster|portrait|paint|illustration|first[ -]person|top[ -]down|or|copy|recreate)\b/.test(text) &&
+     !asks.slice(1).some(s=>!/^give me a reason to (?:explore|look around)\b/.test(s.trim())&&
+       (writing.test(s.trim())||request.test(s.trim()))))
+    return {path:'game',mode:'journey'};
   const flightGame = /\b(?:flight sim(?:ulator)?|pilot school|space combat (?:sim(?:ulator)?|game)|space dogfight|flight game|flying game|starfighter game|rebel storm|x[- ]?wing[- ](?:like|style) game)\b/;
   // A handling lesson may ask for a measurement without requesting a game.
   const lesson = /\b(?:flight|flying|pilot) (?:lesson|exercise|training|course)s?\b/.test(action) &&

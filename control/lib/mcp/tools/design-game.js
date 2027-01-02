@@ -23,6 +23,7 @@ import { getClientInfo } from '@/lib/mcp/client-bindings';
 import { shareForContext, workshopForContext } from '@/lib/mcp/hosts/handoff';
 import { shareBrief } from '@/lib/graph/game/share-offer.js';
 import { RENDER_TOOL_TIMEOUT_MS } from '@/lib/mcp/telemetry';
+import { journeySchema } from '../../world/journey/contract.mjs';
 import { paintingGuide } from '../../graph/visual-development/limits.js';
 import { rehearse, rehearseSchema } from './rehearsal';
 import { SketchRepository } from '@/lib/db/repositories/sketches';
@@ -880,6 +881,10 @@ export function heroWordsChecked(world, heroes) {
 }
 
 export async function designGameHandler(input, context = {}) {
+  if (input?.journey !== undefined) {
+    const {journeyEdition}=await import('../../world/journey/edition.mjs');
+    return journeyEdition(input);
+  }
   if (input?.rehearse !== undefined) return rehearse(input, {heroRefOf, game(ref) {
     const row = SketchRepository.getByRef(ref);
     if (!isGameworldKind(row?.manifest?.kind)) throw Error('Rehearsal needs a gameworld ref');
@@ -1807,7 +1812,14 @@ function changedOnly(full, prev) {
 export function registerDesignGameTools() {
   registerTool({
     name: 'design_game',
-    manual: { fields: { rehearse: rehearseSchema }, handoffs: {
+    manual: { fields: { rehearse: rehearseSchema, journey:journeySchema }, handoffs: {
+      journey:{
+        knowledge:'Read the editable recipe, the controller recording and its replayed state.',
+        changes:'Change season to rain, clear or winter. Supply play to advance from the checkpoint.',
+        preserve:'Keep the original export and world. A different world or rule identity invalidates the recording.',
+        outcome:'Compare position, HP, discovery, defeated and remaining opponents, then try the same next controls.',
+        inherit:'Hand on recipe.json plus any newer player recording. The map is editable through its separate painting recipe.'
+      },
       'rehearse.decision': {
         knowledge:'The built course, route and omitted input determine the comparison.',
         changes:'Vary the omitted press or route.',
@@ -1834,6 +1846,7 @@ export function registerDesignGameTools() {
       properties: {
         ref: { type: 'string' },
         title: { type: 'string' },
+        journey: {type:'object',description:'Third-person sword adventure with a bridge, shrine, bandits and a portable checkpoint. Use journey alone. See get_game_vocab id sword-journey.'},
         rehearse: { type:'object', description:'{study,...} alone. See word-painter, earth, game-decision or rehearsal-studio.' },
         world: { type:'object', description:'Game recipe. Set intake:"none" only if the creator explicitly has no materials.' },
         patch: { type: 'array', items: { type: 'object' }, description: '{op:"set",path:"/field",value:...} creates or replaces.' },

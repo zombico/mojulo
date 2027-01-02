@@ -1,0 +1,85 @@
+[
+  {
+    "n": 1,
+    "argv": [
+      "mojulo",
+      "help",
+      "design_game"
+    ],
+    "initial": 0,
+    "exit": 0,
+    "seconds": 7.95,
+    "characters": 2890
+  },
+  {
+    "n": 2,
+    "argv": [
+      "mojulo",
+      "call",
+      "get_game_vocab",
+      "--json",
+      "{\"id\":\"gameworld-guide\"}"
+    ],
+    "initial": 0,
+    "exit": 0,
+    "seconds": 6.79,
+    "characters": 5125
+  },
+  {
+    "n": 3,
+    "argv": [
+      "mojulo",
+      "call",
+      "get_catalyst",
+      "--json",
+      "{\"id\":\"game-studio\",\"stage\":\"start\"}"
+    ],
+    "initial": 0,
+    "exit": 0,
+    "seconds": 5.99,
+    "characters": 451
+  },
+  {
+    "n": 4,
+    "argv": [
+      "mojulo",
+      "call",
+      "get_catalyst",
+      "--json",
+      "{\"id\":\"shape-game\",\"stage\":\"start\"}"
+    ],
+    "initial": 0,
+    "exit": 0,
+    "seconds": 7.09,
+    "characters": 394
+  },
+  {
+    "n": 5,
+    "argv": [
+      "mojulo",
+      "call",
+      "design_game",
+      "--json",
+      "{\"compose\":{\"name\":\"Rain at Kiri Pass\",\"prompt\":\"Third-person 3D adventure. A travelling swordsman enters a mountain village after rain. Start on a wet stone path among cedar trees below a cluster of wooden houses. Ahead a narrow bridge is guarded by three bandits. Defeat the three bandits with a sword and reach the village gate across the bridge. Before the bridge, turn left at the red lantern and follow the optional uphill side path behind the first house to a little shrine. Collect a golden healing charm there to restore health before the fight. Return downhill to the lantern and cross the bridge. Misty mountain valley, rain-dark timbers, silver puddles, warm amber windows. Give the swordsman a blue travelling coat and a curved blade.\",\"levels\":1,\"seed\":71},\"run\":true}"
+    ],
+    "initial": 0,
+    "exit": 0,
+    "seconds": 26.07,
+    "characters": 11425,
+    "book": "sk_r2yn2qrw39"
+  },
+  {
+    "n": 6,
+    "argv": [
+      "mojulo",
+      "call",
+      "export_game",
+      "--json",
+      "{\"ref\":\"sk_r2yn2qrw39-game\"}"
+    ],
+    "initial": 0,
+    "exit": 0,
+    "seconds": 26.58,
+    "characters": 2476
+  }
+]
