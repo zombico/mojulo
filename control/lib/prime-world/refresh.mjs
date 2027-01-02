@@ -77,7 +77,13 @@ export async function refreshStudio(input,lookup,invoke){
   if(op==='previewRefresh'){
     const {manual}=await import('./manual.mjs')
     const pin=snapshot.definition.recipes[review.regions[0]]
-    const evidence=await manual(row,{ref,recipeRef,change:invitation(source(pin))})
+    const request={ref,recipeRef,change:invitation(source(pin))}
+    if(input.change!==undefined){
+      if(review.status!=='current')throw Error('Source already changed. Review previewRefresh without change first.')
+      const {impact}=await import('./impact.mjs')
+      return impact(snapshot,row,request,input.change,planRefresh)
+    }
+    const evidence=await manual(row,request)
     return {...review,motionProof:snapshot.motionProof,...evidence}
   }
   need(input.tick===snapshot.tick&&input.revision===snapshot.revision,'Stale world. Preview again.')

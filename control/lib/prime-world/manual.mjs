@@ -19,7 +19,7 @@ function observe(object,onRead,parts=[],read){
 }
 // Observe what the installed resident actually reads, including during a landing.
 // Source digests and copies of unused metadata are never evidence of effect.
-function outputs(d,api){
+export function outputs(d,api){
   const data={links:d.links,time:d.time??null}
   for(const [name,pin] of Object.entries(d.recipes)){
     const {inheritance,...scene}=pin.manifest

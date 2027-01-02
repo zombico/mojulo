@@ -1297,7 +1297,7 @@ export function registerContextTools() {
       properties: {
         context: contextField,
         path: { type: 'string', enum: MACHINE_PATHS },
-        dependencies: { type:'object', description:'Use {intent} to find relevant guidance, {} for topics or {topic} for dependencies, checks and the full link. Supply alone.' },
+        dependencies: { type:'object', description:'Alone: {}, {intent}, {topic} or {tool,field}. Add carry:true for a ticket, since:ticket if holding full guidance.' },
         manual: { type: 'object', description: 'Live inventory. Use {} or {pack,query,offset,digest} or {tool,field}. Try {tool,audit:true} for limits, evidence and handoff. Supply manual alone.' },
         intent: { type: 'string', minLength: 1, maxLength: 2000 },
         mode: {

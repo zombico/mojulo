@@ -14,10 +14,50 @@ function next(topic,when){
     mcp:{tool:'forward_context',args}};
 }
 export async function explainDependencies(request,context){
-  if(!request||typeof request!=='object'||Array.isArray(request)||
-    Object.keys(request).some(k=>k!=='topic'&&k!=='intent')||Object.keys(request).length>1)
-    throw Error('Use dependencies alone with {}, {intent} or {topic}.');
+  if(!request||typeof request!=='object'||Array.isArray(request))
+    throw Error('Use dependencies alone with {}, {intent}, {topic} or {tool,field}.');
+  const {carry,since,...query}=request;
+  const keys=Object.keys(query);
+  const single=keys.length===1&&['intent','topic'].includes(keys[0]);
+  const pair=keys.length===2&&keys.includes('tool')&&keys.includes('field');
+  if(keys.length&&!single&&!pair)
+    throw Error('Use dependencies alone with {}, {intent}, {topic} or {tool,field}.');
+  if((carry!==undefined&&carry!==true)||(since!==undefined&&
+      (typeof since!=='string'||!/^[a-f0-9]{64}$/.test(since)))||
+      (carry&&since)||(!keys.length&&(carry||since)))
+    throw Error('Add carry:true to one lookup or since:ticket while holding the complete guidance.');
   const visible=publicFaculties(context);
+  // The saved-work field is local to the operator. Exclude its notes from
+  // both the direct lookup and the lexical fallback in other spaces.
+  if(pair||Object.hasOwn(query,'intent')){
+    const {localWorkAllowed}=await import('./relationships/index.js');
+    if(!localWorkAllowed(context))for(const item of visible){
+      if(!item.extra?.handoffs?.work)continue;
+      const {work,...handoffs}=item.extra.handoffs;
+      item.extra={...item.extra,handoffs};
+    }
+  }
+  const answer=await resolve(query,context,visible);
+  if(!carry&&!since)return answer;
+  const {reviewGuidance}=await import('./relationships/review.js');
+  return reviewGuidance(answer,visible,since);
+}
+
+async function resolve(request,context,visible){
+  if(Object.hasOwn(request,'tool')){
+    const {tool,field}=request;
+    if([tool,field].some(k=>typeof k!=='string'||!k.trim()||k.length>160))
+      throw Error('Use one tool and field name of up to 160 characters each.');
+    const {handoffFor}=await import('./relevance.js');
+    const entries=new Map(visible.map(t=>[t.face.name,t]));
+    const owner=entries.get(tool);
+    const link=handoffFor(owner,field,entries);
+    if(!link)return {basis:'No published handoff here. Try a manual search. No operation run.',more:{tool:'forward_context',args:{manual:{}}}};
+    const {note,schema}=link;
+    return {tool,field,pack:owner.pack,basis:'Declared guidance only. Inspect the actual work. No operation run.',
+      knowledge:note.knowledge,change:note.changes,limits:note.limits,keep:note.preserve,check:note.outcome,
+      inherit:note.inherit,full:schema.guide,more:{tool:'forward_context',args:{manual:{tool,field}}}};
+  }
   const find=name=>visible.find(t=>t.face.name===name);
   const vocab=find('get_game_vocab');
   function route([name,path,id]){
@@ -37,11 +77,11 @@ export async function explainDependencies(request,context){
     const {getRoutingCardCatalog}=await import('./routing-cards/loader.js');
     const available=Object.fromEntries(Object.entries(topics).filter(([,entry])=>route(entry)));
     return readingFor(request.intent,visible,getRoutingCardCatalog().values(),available,
-      topic=>explainDependencies({topic},context));
+      topic=>resolve({topic},context,visible));
   }
   const {topic}=request;
   if(topic===undefined)return {topics:Object.keys(topics).filter(k=>route(topics[k])),
-    use:'Use forward_context with dependencies:{topic}. For other tasks use manual:{query}. No operations run.'};
+    use:'Use dependencies:{topic}, {intent} or {tool,field} for one handoff. Add carry:true for a ticket. Use since:ticket only with the complete previous guidance. Omit both to recover. No operations run.'};
   if(typeof topic!=='string'||!Object.hasOwn(topics,topic)||!route(topics[topic]))
     throw Error('Dependency guide unavailable. Read dependencies:{} for available topics.');
   const [tool,field,id]=topics[topic];

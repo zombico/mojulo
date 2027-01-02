@@ -1,0 +1,48 @@
+[
+  {
+    "tool": "run_experiment_sweep",
+    "calls": 6,
+    "before": {
+      "packed": 5,
+      "shipped": 65,
+      "paperCost": 120,
+      "revenue": 180
+    },
+    "after": {
+      "packed": 5,
+      "shipped": 65,
+      "paperCost": 120,
+      "revenue": 240
+    },
+    "edit": {
+      "set": {
+        "fee": 4
+      }
+    },
+    "review": "impact"
+  },
+  {
+    "tool": "design_game",
+    "calls": 6,
+    "before": {
+      "visible.beacon": 0,
+      "visible.tower": 484,
+      "visible.boat": 484
+    },
+    "after": {
+      "visible.beacon": 484,
+      "visible.tower": 484,
+      "visible.boat": 484
+    },
+    "edit": {
+      "move": {
+        "layer": "beacon",
+        "by": [
+          22,
+          0
+        ]
+      }
+    },
+    "review": "difference"
+  }
+]

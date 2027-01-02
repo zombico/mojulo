@@ -9,4 +9,4 @@
   "check":["effects","checkedSteps"]
 }
 ---
-For a retained model, inspect adjustable inputs. Compare the measured first difference with the earliest possible effect. Sparse samples can miss a change.
+For a retained model, inspect adjustable inputs. Compare the measured first difference with the earliest possible effect. Sparse samples can miss a change. Recheck up to 8 edits via work:{from,ask:{need:"impact",base:REF}}. For observed changes, need:"review" picks by cost.
