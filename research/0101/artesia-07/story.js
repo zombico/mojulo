@@ -68,7 +68,23 @@ function direct9(){
  function move(){if(shot)advance(shot.t-shot.local+shot.shotLength+.00001)}
  function bind(id,fn){el(id).onclick=e=>{e.currentTarget.blur();fn()}}
  bind('beat9',move);bind('skip9',stop);bind('rest9',()=>pause(!paused))
+ function relight(){
+  const on=lighting9.enabled.value^=1
+  for(const id of ['light9','compare9']){
+   el(id).textContent=(on?'Afterlight':'Original')+(id==='light9'?' · L':'')
+   el(id).setAttribute('aria-pressed',String(!!on))
+  }
+  if(shot)shot.paint()
+  else if(shore.active)shore.paint()
+  else window.review.paint()
+ }
+ bind('light9',relight);bind('compare9',relight)
  window.addEventListener('keydown',e=>{
+  if(e.key.toLowerCase()==='l'&&!e.metaKey&&!e.ctrlKey&&!e.altKey){
+   e.stopImmediatePropagation();e.preventDefault()
+   if(!e.repeat)relight()
+   return
+  }
   if(!shot||e.metaKey||e.ctrlKey||e.altKey||e.key==='Tab')return
   e.stopImmediatePropagation()
   if(panel.contains(e.target)&&[' ','Enter'].includes(e.key))return

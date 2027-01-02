@@ -1,16 +1,16 @@
-"""Step the shipping HTML offline. Optionally render four game views to a canvas with --frames."""
+"""Step the shipping HTML offline. Optionally render in-engine views and matched pairs with --frames."""
 from playwright.sync_api import sync_playwright
 from pathlib import Path
 import os,sys
 with sync_playwright() as w:
  b=w.chromium.launch(executable_path=os.environ['CHROMIUM'],args=['--disable-accelerated-2d-canvas','--disable-gpu-compositing','--disable-extensions','--disable-site-isolation-trials','--renderer-process-limit=1','--no-zygote','--disable-background-networking','--disable-extensions','--enable-unsafe-swiftshader','--use-angle=swiftshader','--disable-dev-shm-usage','--js-flags=--optimize-for-size','--disable-gpu-shader-disk-cache'])
- p=b.new_page(viewport={'width':960,'height':540},device_scale_factor=.56)
+ p=b.new_page(viewport={'width':960,'height':540},device_scale_factor=.8)
  p.context.set_offline(True);p.set_default_timeout(150000)
  errors=[]
  p.on('pageerror',lambda e:(errors.append(str(e)[:270]),print(str(e)[:270],flush=True)))
  p.on('console',lambda e:errors.append(e.text[:400]) if e.type=='error' else None)
  p.add_init_script("const raf=requestAnimationFrame.bind(window);window.requestAnimationFrame=cb=>{if(cb.name==='loop'){window.live=cb;return 0}return raf(cb)}")
- p.goto(Path('Artesia-09E.html').resolve().as_uri())
+ p.goto(Path('Artesia-09F.html').resolve().as_uri())
  p.wait_for_function('!!window.crossing && !!window.live')
  import json,base64
  doc=Path('base/Artesia-06.html').read_text()
@@ -22,6 +22,18 @@ with sync_playwright() as w:
   panel.width=1552;panel.height=916
   const g=panel.getContext("2d",{willReadFrequently:true})
   g.fillStyle="#091825";g.fillRect(0,0,panel.width,panel.height)
+  window.pair=document.createElement('canvas')
+  pair.width=1552;pair.height=1816
+  const h=pair.getContext('2d',{willReadFrequently:true})
+  h.fillStyle='#091825';h.fillRect(0,0,pair.width,pair.height)
+  h.fillStyle='#e2eff7';h.font='bold 17px sans-serif'
+  h.fillText('O R I G I N A L',22,40)
+  h.fillStyle='#ffda98';h.fillText('A F T E R L I G H T',794,40)
+  h.textAlign='right';h.font='italic 21px Georgia'
+  h.fillText('Fable of Artesia    /    The Third Flash',1530,40)
+  window.sample=(row,side)=>{
+   h.drawImage(document.getElementById('view'),8+772*side,64+438*row,764,430)
+  }
   window.savePanel=(i)=>{
    const x=8+i%2*772,y=8+Math.floor(i/2)*452
    g.drawImage(document.getElementById('view'),x,y,764,415)
@@ -37,10 +49,28 @@ with sync_playwright() as w:
  def moment(t,i=-1):
   check('!window.lost')
   p.evaluate('([t,i])=>{story.advance(t);if(i>=0)savePanel(i)}',[t,i])
+ def compare(row):
+  stamp="JSON.stringify([story.shot.t,crossing.cursor,crossing.state,review.game?.saveData()])"
+  p.keyboard.press('p')
+  check('story.paused')
+  frozen=p.evaluate(stamp)
+  p.evaluate('row=>sample(row,1)',row)
+  p.keyboard.press('l')
+  check("document.querySelector('#compare9').textContent==='Original'")
+  p.evaluate('row=>sample(row,0)',row)
+  check('story.paused&&!window.lost')
+  click('compare9')
+  check("document.querySelector('#compare9').textContent==='Afterlight'")
+  assert p.evaluate(stamp)==frozen
+  p.keyboard.press('p')
+  check('!story.paused')
  def snap(n):
   print(n,flush=True)
   if '--shots' in sys.argv:p.screenshot(path=n+'.jpg',quality=94)
  check('!story.shot&&!document.getElementById("intro7").hidden')
+ click('light9')
+ check("document.querySelector('#light9').getAttribute('aria-pressed')==='false'")
+ p.keyboard.press('l')
  click('start7')
  check("story.shot.id==='signal'")
  p.keyboard.press('p')
@@ -56,9 +86,10 @@ with sync_playwright() as w:
  assert saved
  click('watch9')
  moment(1.24,0);moment(4.4,1)
- snap('signal')
+ snap('signal');compare(1)
  check('crossing.cursor===0&&crossing.state.t===0')
  p.keyboard.press('Space');check('story.shot.n===2')
+ moment(7.8);compare(0)
  moment(9.5)
  check('!story.shot')
  p.evaluate('for(let i=0;i<974;i++)crossing.step()')
@@ -71,10 +102,10 @@ with sync_playwright() as w:
  click('descend9')
  check("story.shot.id==='salt'&&review.game.reef.inside&&review.game.has('ramba')")
  before=p.evaluate('review.game.saveData()')
- moment(1.8,2);moment(4.85,3)
+ moment(1.8,2);moment(4.85,3);compare(2)
  if '--frames' in sys.argv:
   data=p.evaluate("panel.toDataURL('image/jpeg',.965).split(',')[1]")
-  Path('Artesia-Storyboards.jpg').write_bytes(base64.b64decode(data))
+  Path('Artesia-Afterlight.jpg').write_bytes(base64.b64decode(data))
  moment(8.64)
  p.keyboard.press('k')
  p.evaluate("review.tick({guard:true});live(716)")
@@ -104,7 +135,11 @@ with sync_playwright() as w:
  assert [s[0] for s in stops]==['salt','freed']
  check("review.game.has('storm')&&review.game.dialog&&review.game.stage('storm')===3")
  moment(1.65);snap('knot')
- moment(4.32);snap('free')
+ moment(4.32);snap('free');compare(3)
+ print('Four lighting comparisons held story time, crossing state, replay cursor and campaign save.',flush=True)
+ if '--frames' in sys.argv:
+  data=p.evaluate("pair.toDataURL('image/jpeg',.963).split(',')[1]")
+  Path('Artesia-Light-Study.jpg').write_bytes(base64.b64decode(data))
  moment(5.27);snap('above')
  moment(6)
  check('!story.shot&&!!review.game.dialog')

@@ -23,14 +23,14 @@ function meadow7(scene,pathDist,grove,look,prints){
  bend.format=T.RGFormat;bend.minFilter=bend.magFilter=T.LinearFilter;bend.needsUpdate=true
  const n=prints.bed.N,marks=new T.DataTexture(new Uint8Array(n*n*4),n,n)
  marks.minFilter=marks.magFilter=T.LinearFilter
- const u={look,bend:{value:bend},marks:{value:marks},origin:{value:new T.Vector2()},time7:{value:0},
+ const u={look,drama:lighting9.enabled,bend:{value:bend},marks:{value:marks},origin:{value:new T.Vector2()},time7:{value:0},
  span:{value:n*prints.bed.cell},pulses:{value:[new T.Vector4(),new T.Vector4()]}}
  const mat=new T.ShaderMaterial({uniforms:u,side:T.DoubleSide,
  vertexShader:`
  precision highp sampler3D;
  attribute vec4 stem7;attribute vec4 trait7;
  uniform sampler3D bend;uniform sampler2D marks;
- uniform vec2 origin;uniform float time7,span,look;uniform vec4 pulses[2];
+ uniform vec2 origin;uniform float time7,span,look,drama;uniform vec4 pulses[2];
  varying vec3 ink; varying vec3 vein;
  vec2 wave(vec4 event7, vec2 base,float t){
   if(event7.w<.001)return vec2(0.);
@@ -89,6 +89,11 @@ function meadow7(scene,pathDist,grove,look,prints){
   if(look>1.5)c+=vec3(55.,34.,91.)*smoothstep(.94,1.,v)*h;
   vec3 farInk=look<.5?vec3(132.,190.,101.):look<1.5?vec3(237.,176.,102.):vec3(45.,73.,133.);
   ink=mix(c,farInk,smoothstep(7.,37.,dist)*.57)/255.;
+  if(drama>.5&&look<1.5){
+   float band=.5+.28*sin(p.x*.31+p.z*.29)+.22*sin(.72*p.z-.29*p.x);
+   ink*=mix(vec3(.37,.35,.63),vec3(1.26,.86,.46),smoothstep(.31,.84,band*.59+h*.41));
+   ink+=vec3(.18,.078,.036)*h*h;
+  }
   gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);
  }`,
  fragmentShader:`varying vec3 ink;varying vec3 vein;

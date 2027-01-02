@@ -3,9 +3,10 @@ function landscape7(renderer,look,prints){
  scene.background=new T.Color(0xb8e8f5)
  scene.fog=new T.FogExp2(0xffdfc6,.0081)
  const V=(x,y,z)=>new T.Vector3(x,y,z)
- const sky=new T.Mesh(new T.SphereGeometry(338,64,36),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:{look},
+ const duskSky9={value:0}
+ const sky=new T.Mesh(new T.SphereGeometry(338,64,36),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:{look,drama:lighting9.enabled,eclipse9:duskSky9},
  vertexShader:'varying vec3 dir; void main(){dir=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
- fragmentShader:`uniform float look; varying vec3 dir;void main(){
+ fragmentShader:`uniform float look,drama,eclipse9; varying vec3 dir;void main(){
   vec3 v=normalize(dir);float h=max(v.y,0.);
   vec3 c=mix(vec3(1.,.817,.628),vec3(.38,.786,.87),smoothstep(.015,.385,h));
   c=mix(c,vec3(.094,.363,.669),smoothstep(.23,.94,h));
@@ -26,6 +27,17 @@ function landscape7(renderer,look,prints){
    c+=vec3(.082,.239,.272)*pow(l,84.)+vec3(.234,.336,.36)*pow(l,550.);
    float eclipse=dot(v,normalize(vec3(.304,.266,-1.)));
    c=mix(c,vec3(1.,.996,.823),smoothstep(.99868,.99887,l)*(1.-smoothstep(.99907,.99925,eclipse)));
+  }
+  if(drama>.5&&look<1.5){
+   float rose=smoothstep(.0,.18,h);
+   c=mix(vec3(1.,.77,.56),vec3(.88,.45,.55),rose);
+   c=mix(c,vec3(.19,.205,.471),smoothstep(.09,.39,h));
+   c=mix(c,vec3(.039,.077,.204),smoothstep(.3,.77,h));
+   float fire=max(0.,dot(v,normalize(vec3(.293,.173,-1.))));
+   c+=vec3(.79,.41,.098)*pow(fire,14.)+vec3(.42,.43,.18)*pow(fire,144.);
+   c+=vec3(1.,1.,.9)*smoothstep(.9993,.9995,fire);
+   if(look<.5)c=mix(c,vec3(.017,.19,.381),.23*smoothstep(.11,.44,h));
+   c=mix(c,vec3(.28,.19,.44)+vec3(.38,.125,.08)*(1.-smoothstep(.0,.19,h)),eclipse9);
   }
   gl_FragColor=vec4(c,1.);}`}))
  scene.add(sky)
@@ -166,8 +178,8 @@ function landscape7(renderer,look,prints){
   depth[i+j*bedSize]=Math.round(255*cap((earth((i+.5)*128/bedSize-64,(j+.5)*128/bedSize-64)+4)/5))
  const bed=new T.DataTexture(depth,bedSize,bedSize,T.RedFormat)
  bed.minFilter=bed.magFilter=T.LinearFilter;bed.needsUpdate=true
- const ocean=new T.ShaderMaterial({uniforms:{look,t:{value:0},bed:{value:bed}},vertexShader:'varying vec3 wp;void main(){wp=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(wp,1.);}',
- fragmentShader:`varying vec3 wp; uniform float t,look;uniform sampler2D bed;void main(){
+ const ocean=new T.ShaderMaterial({uniforms:{look,drama:lighting9.enabled,t:{value:0},bed:{value:bed}},vertexShader:'varying vec3 wp;void main(){wp=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(wp,1.);}',
+ fragmentShader:`varying vec3 wp; uniform float t,look,drama;uniform sampler2D bed;void main(){
  vec2 p=wp.xz;vec3 ray=normalize(wp-cameraPosition);float d=distance(wp,cameraPosition);
  float z=4.-texture2D(bed,p/128.+.5).r*5.;
  float r=sin(p.y*3.+t*1.36+cos(p.x*.69+t)*1.6)+sin(p.y*10.+cos(p.x*2.2+t)*2.-t*1.18)+sin(p.y*16.2+p.x+sin(p.x*1.7-t)*1.5);
@@ -189,6 +201,10 @@ function landscape7(renderer,look,prints){
    c+=vec3(.4,.67,.79)*glint*smoothstep(1.06,2.67,r);
    c=mix(c,vec3(.36,.33,.62),smoothstep(36.,145.,d));
  }else c=mix(c,vec3(.977,.803,.682),smoothstep(38.,128.,d));
+ if(drama>.5&&look<1.5){
+   c=c*vec3(.39,.46,.72)+vec3(.05,.014,.075);
+   c+=glint*(.25+.66*smoothstep(.68,1.87,r))*vec3(1.,.53,.14);
+  }
  gl_FragColor=vec4(c,1.);}`})
  put(scene,new T.PlaneGeometry(430,430),ocean,0,0,0).rotation.x=-Math.PI/2
  seed=62082
@@ -600,6 +616,7 @@ function landscape7(renderer,look,prints){
  }
  function recolour(m){
   painted=m
+  const dusk=lighting9.enabled.value&&m!==2
   hemi.color.setHex([0xc6ebff,0xfff3eb,0x719eff][m])
   hemi.groundColor.setHex([0x7c99ce,0x8899c7,0x685196][m])
   hemi.intensity=[1.63,1.62,.93][m]
@@ -607,10 +624,24 @@ function landscape7(renderer,look,prints){
   sun.intensity=[2.31,2.4,1.24][m]
   scene.fog.color.setHex([0xbadef4,0xffe1b7,0x6561ac][m])
   scene.fog.density=m===2?.0102:.0081
+  if(dusk){
+   hemi.color.setHex(0x919fff);hemi.groundColor.setHex(0x895687);hemi.intensity=.97
+   sun.color.setHex(0xffad61);sun.intensity=3.14
+   scene.fog.color.setHex(0xc47b89);scene.fog.density=.0103
+  }
+  sun.position.set(dusk?34:43,dusk?28:55,dusk?-85:-66);sun.shadow.needsUpdate=true
   for(let i=0;i<layers.length;i++){
    const [attr,original]=layers[i]
    const a=attr.array
-   if(m===1)a.set(original)
+   if(dusk){
+    const low=colour([0xb4768a,0x665586,0x313768,0x70496f][Math.min(i,3)])
+    const high=colour([0xffb688,0xd98781,0x9d6281,0xffbe84][Math.min(i,3)])
+    for(let q=0;q<a.length;q+=3){
+     const f=i<3?cap((original[q]*.56+original[q+1]*.44-.06)*1.23):((q/3)%4)/3
+     for(let n=0;n<3;n++)a[q+n]=mix(low['rgb'[n]],high['rgb'[n]],f)
+    }
+   }
+   else if(m===1)a.set(original)
    else{
     const from=colour((m===0?[0x70a4d2,0x68a8a6,0x437d93,0x84a8d8]:[0x463f88,0x383b79,0x253361,0x393673])[Math.min(i,3)])
     const to=colour((m===0?[0xc4def2,0xa0c8e8,0x91cee0,0xffffff]:[0xb495cc,0x9f7ebd,0x6a6da4,0x967ab9])[Math.min(i,3)])
@@ -635,9 +666,10 @@ function landscape7(renderer,look,prints){
    attr.needsUpdate=true
   }
   flies.visible=m===2
-  lamps.forEach(o=>o.visible=m===2)
+  lamps.forEach(o=>o.visible=dusk||m===2)
   petals.material.color.setHex([0xffeed4,0xffc987,0x9affff][m])
  }
+ let lastLight=-1
  // SIGNAL LENSES
  function render7(s,clock,yaw,pitch,intro=false,close=0){
   const can=renderer.domElement
@@ -674,7 +706,7 @@ function landscape7(renderer,look,prints){
   if(shot){compose9(shot,s,pos,target);camera.position.copy(pos);camera.updateProjectionMatrix()}
   camera.lookAt(target);camera.updateMatrixWorld()
   sky.position.copy(pos);clouds.position.copy(pos);clouds.rotation.y=.0014*clock
-  if(painted!==look.value)recolour(look.value)
+  if(painted!==look.value||lastLight!==lighting9.enabled.value){lastLight=lighting9.enabled.value;recolour(look.value)}
   ocean.uniforms.t.value=clock;meadow.update(s,clock,pos);shine(clock,pos)
   if(shot){
    const angle=shot.id==='answer'?Math.atan2(-s.x,s.z+42):0
@@ -710,7 +742,7 @@ function landscape7(renderer,look,prints){
    g.rotation.y=a-1.571
    wings[0].rotation.z=.3*Math.sin(clock*4+i);wings[1].rotation.z=-wings[0].rotation.z
   })
-  renderer.render(scene,camera)
+  lighting9.pass9(renderer,scene,camera,look.value===2?[.92,1.02,1.11]:shot?[1.037,.965,.96]:[1.1,.983,.93],shot?.28:.47,shot?.34:.27)
  }
  // Release the coast before allocating the campaign. Cached rig geometry
  // belongs to the shared cast and can be reused by the dungeon.
@@ -729,7 +761,7 @@ function landscape7(renderer,look,prints){
    }
   })
   for(const resource of trash)resource.dispose()
-  renderer.renderLists.dispose()
+  sun.shadow.dispose();renderer.renderLists.dispose()
  }
  return render7
 }

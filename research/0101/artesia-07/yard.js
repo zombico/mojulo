@@ -202,6 +202,15 @@ function yard9(renderer,A){
  const troupe=group();for(const m of [...scene.children])if(m!==troupe)troupe.add(m)
  // SCENERY
  // SPARRING
+ lighting9.bind(scene)
+ function lightYard9(s){
+  const flash=s.flash
+  const impact=flash?Math.max(0,1-(s.frame-flash.frame)/15):0
+  scene.fog.color.setHex(lighting9.enabled.value?0xc28894:0xffefc9)
+  lighting9.focus(cam,[-.91,.31,.42],[1.49,1.03,.63],[.53,.44,.68],
+   impact?flash.at.toArray():[0,0,0],[.69,.92,1.28],.56*impact)
+  lighting9.pass9(renderer,scene,cam,[1.08,.974,.93],.29,.24)
+ }
  function draw(s,view={}){
   show9(false)
   const p=A.solve(s);rig(s,p);update(s,p)
@@ -226,7 +235,7 @@ function yard9(renderer,A){
   }
   cam.aspect=w/h;cam.fov=34;cam.updateProjectionMatrix()
   cam.position.copy(eye);cam.lookAt(aim)
-  renderer.render(scene,cam)
+  lightYard9(s)
   const spot=s.aim.clone().project(cam)
   return {x:(1+spot.x)*.5*w,y:(1-spot.y)*.5*h,front:forward>.94&&focus<.05&&spot.z<1,draw:p.pull}
  }

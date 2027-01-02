@@ -8,7 +8,10 @@ function patch(doc,a,b){
  if(doc.split(a).length!==2)throw Error('Unexpected base '+a.slice(0,72))
  return doc.replace(a,()=>b)
 }
-let page=patch(base,'<title>Fable of Artesia · Storm Reef</title>','<title>Fable of Artesia · The Third Flash</title>')
+let page=patch(base,'<title>Fable of Artesia · Storm Reef</title>','<title>Fable of Artesia · Afterlight</title>')
+page=patch(page,'function coast(canvas){',src('light.js')+'\nfunction coast(canvas){')
+page=patch(page,'function renderVault(s,mode,clock,title){',src('stormlight.js')+'\nfunction renderVault(s,mode,clock,title){')
+page=patch(page,' renderer.render(vault,camera)',' lightReef9(s,clock,done,title,bright)')
 // Defer construction of the two earlier campaign worlds until the first visit.
 page=patch(page,"function coast(canvas){\n const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:false,preserveDrawingBuffer:true})",
  `function coast(canvas){
@@ -67,6 +70,6 @@ window.review={get game()`)
 page=patch(page,'function begin(resume=false,dive=false){','function begin(resume=false,dive=false,confirmed=false){')
 page=patch(page,'if(!resume&&stored&&!confirm(', 'if(!resume&&!confirmed&&stored&&!confirm(')
 page=patch(page,'Lightning drains from the last brass chain. The drake unfurls its wings. You take the storm shard. A current rises south of the broken knot.', 'The three flashes fall silent. A storm shard lies in the opened clasp. A current rises south of the broken knot.')
-const add=['const flexData='+JSON.stringify(Array.from(bendTable().data,x=>Math.round(x*255))),src('grass-contact.mjs').replaceAll('export ',''),src('flora.js'),src('meadow.js'),src('crossing.mjs').replaceAll('export ',''),src('mold.js'),src('dress.js'),src('acting.js'),src('atelier.js'),src('headland.js').replace('// SIGNAL LENSES',src('lenses.js')),'const routes='+src('runs.json'),src('arms.js'),src('spar.js'),src('yard.js').replace('// SPARRING',src('tideguard.js')).replace('// SCENERY',src('yard-scene.js')),src('lesson.js'),src('controls9.js'),src('controls.js')].join('\n')
+const add=['const flexData='+JSON.stringify(Array.from(bendTable().data,x=>Math.round(x*255))),src('grass-contact.mjs').replaceAll('export ',''),src('flora.js'),src('meadow.js'),src('crossing.mjs').replaceAll('export ',''),src('mold.js'),src('dress.js'),src('acting.js'),src('atelier.js'),src('headland.js').replace('// SIGNAL LENSES',src('lenses.js')+'\n'+src('dusk.js')),'const routes='+src('runs.json'),src('arms.js'),src('spar.js'),src('yard.js').replace('// SPARRING',src('tideguard.js')).replace('// SCENERY',src('yard-scene.js')),src('lesson.js'),src('controls9.js'),src('controls.js')].join('\n')
 page=patch(page,'window.review={get game()',"const shore=(()=>{\n"+add+"\n})();\nwindow.review={get game()")
-writeFileSync('Artesia-09E.html',page.replace(/__BUNDLE_(\d+)__/g,(_,i)=>payload[+i]))
+writeFileSync('Artesia-09F.html',page.replace(/__BUNDLE_(\d+)__/g,(_,i)=>payload[+i]))

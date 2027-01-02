@@ -202,5 +202,5 @@
   cam.lookAt(center)
   radiance.visible=u<.72
   if(radiance.visible){radiance.position.copy(flash.at);radiance.quaternion.copy(cam.quaternion);radiance.scale.setScalar(.23+u*1.16)}
-  renderer.render(scene,cam)
+  lightYard9(s)
  }

@@ -1,8 +1,29 @@
-# 0101 × AR09E · The Third Flash
+# 0101 × AR09F · Afterlight
+
+## Afterlight
+
+Open **Artesia-09F.html** in a WebGL 2 browser. Choose **Watch crossing**, then **Descend** at the Crown to follow the signal to its source. During a shot, **P** pauses and **L** changes the light at that exact moment. The lighting button shows the current setting. Use **Space** for the next shot and **Escape** to return to play.
+
+The three distress flashes should be the coldest lights on the coast. Artesia answers them in gold. The same blue travels along the drake’s chains under Storm Reef. When the last chain breaks, the light above the wheel warms and rises with the drake.
+
+| Place | What to look for | Where to revise it |
+| --- | --- | --- |
+| Lagoona | Low sun across the strait, grazing light on grass, signal in the arch and a cool reflection on Artesia | headland.js, meadow.js, flora.js, dusk.js, lenses.js |
+| Royal Yard | A warm edge on both fighters, a cold glint centered at the contact point and a clear bow silhouette | yard-scene.js, yard.js, tideguard.js |
+| Storm Reef | The wisp and first plate, separate moving glints on the chains and the rising light at release | stormlight.js, reef-shots.js |
+| Shared presentation | Colour on the lit and unlit sides of painted meshes, depth-tested shafts, glow around highlights and edge falloff | light.js |
+
+Keep each scene’s own vertical axis. Transform the light direction and source into the camera’s frame before shading the final animated surfaces. This lets a skinned face and an assembled helmet use the same lighting without repacking the meshes. Derivatives recover a flat normal per visible triangle. Very small triangles can sparkle in motion.
+
+The beams are translucent strips anchored in the scene. Geometry hides them by depth. They approximate light in mist. The finishing pass samples the existing frame and blurs highlights at one fifth of each screen dimension. **Original** bypasses the finishing pass and restores the earlier light values with the current framing. The reply shot was widened for both settings to fit the flame. Moonbloom retains its night sky. The fitting room and older Ceres overworld keep their earlier lighting.
+
+Run the checks below to review the coast and dungeon. **check-spar.py** and **check-yard.py** exercise the Royal Yard in the same offline browser. The comparisons hold four shots, change lighting both ways and compare story time, crossing state, replay position and campaign save. The captures come directly from the WebGL canvas, before subtitles and controls. These checks do not measure hardware frame rate or player comprehension.
+
+## AR09E · The Third Flash
 
 ## The third flash
 
-Open **Artesia-09E.html** offline in a WebGL 2 browser. **Set out** plays the opening on a fresh crossing. **Watch crossing** always starts at the first shot, then plays the recorded Gullwatch flight. Choose **Take control** to fly it yourself. The field chart still holds all five routes, including Meadow. Choose **Royal Yard** on the title screen to spar or practise archery.
+Open **Artesia-09F.html** offline in a WebGL 2 browser. **Set out** plays the opening on a fresh crossing. **Watch crossing** always starts at the first shot, then plays the recorded Gullwatch flight. Choose **Take control** to fly it yourself. The field chart still holds all five routes, including Meadow. Choose **Royal Yard** on the title screen to spar or practise archery.
 
 The Crown light went out last winter. Three blue flashes pass through its empty brazier. Artesia knows the signal. She still has to reach the arch and light it before she can find out who sent it.
 
@@ -25,7 +46,7 @@ The shot list in story.js carries duration, setting, speaker and dialogue. The s
 
 ### Rebuild the standalone game
 
-The archive contains the pinned base and generated character assets. Run the following inside AR09E with Node 24. The browser check uses Python Playwright and a Chromium executable with WebGL 2. Add --frames to render the four-panel board directly from the game canvas.
+The archive contains the pinned base and generated character assets. Run the following inside AR09F with Node 24. The browser check uses Python Playwright and a Chromium executable with WebGL 2. Add --frames to render the story board and matched lighting pairs directly from the game canvas.
 
 ```sh
 node routes.mjs

@@ -1,13 +1,18 @@
  scene.background=new T.Color(0xfee2ae)
  scene.fog=new T.FogExp2(0xffefc9,.028)
  const sky=new T.Mesh(new T.SphereGeometry(91,48,24),new T.ShaderMaterial({
-  side:T.BackSide,depthWrite:false,
+  side:T.BackSide,depthWrite:false,uniforms:{drama:lighting9.enabled},
   vertexShader:'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader:`varying vec3 d;void main(){
+  fragmentShader:`uniform float drama;varying vec3 d;void main(){
    vec3 v=normalize(d);float h=max(0.,v.z);
    vec3 col=mix(vec3(1.,.924,.74),vec3(.375,.82,.908),smoothstep(-.02,.26,h));
    col=mix(col,vec3(.12,.337,.667),smoothstep(.18,.80,h));
    float glow=max(0.,dot(v,normalize(vec3(-.91,.31,.215))));
+   if(drama>.5){
+    col=mix(vec3(.98,.66,.52),vec3(.79,.36,.48),smoothstep(.0,.19,h));
+    col=mix(col,vec3(.15,.16,.4),smoothstep(.1,.46,h));
+    col+=vec3(.6,.26,.078)*pow(glow,9.);
+   }
    col+=vec3(1.,.64,.17)*(.8*pow(glow,36.)+.45*pow(glow,150.)+step(.9984,glow));
    gl_FragColor=vec4(col,1.);}`}))
  scene.add(sky)

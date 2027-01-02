@@ -222,20 +222,24 @@ function flora7(scene,look){
     const map=b.kind==='bark'?null:foliageMap(b.kind)
     const mat=new T.MeshBasicMaterial({map,vertexColors:true,side:T.DoubleSide,alphaTest:map?.34:0})
     mat.onBeforeCompile=shader=>{
-     shader.uniforms.timeF=clock;shader.uniforms.lookF=look
-     shader.vertexShader='uniform float timeF;attribute float spring;\n'+shader.vertexShader.replace('#include <begin_vertex>',`
+     shader.uniforms.timeF=clock;shader.uniforms.lookF=look;shader.uniforms.duskF=lighting9.enabled
+     shader.vertexShader='varying vec3 worldF;uniform float timeF;attribute float spring;\n'+shader.vertexShader.replace('#include <begin_vertex>',`
       #include <begin_vertex>
       float t=timeF;
-      vec2 b=position.xz;
+      worldF=position;vec2 b=position.xz;
       float g=1.+.28*sin(t*.54+b.x*.051)+.13*sin(t*1.37+b.y*.16);
       vec2 breeze=vec2(2.2*g+sin(b.y*.08),-3.65*g);
       float ripple=sin(dot(b,vec2(.54,-.73))-3.35*t+sin(.62*b.x+.31*b.y-.7*t)*1.27);
       transformed.xz+=spring*breeze*(.18+.158*ripple);
       transformed.y+=spring*.38*sin(.8*b.y+timeF*3.4+.75*b.x);
      `)
-     shader.fragmentShader='uniform float lookF;\n'+shader.fragmentShader.replace('#include <color_fragment>',`
+     shader.fragmentShader='varying vec3 worldF;uniform float lookF,duskF;\n'+shader.fragmentShader.replace('#include <color_fragment>',`
       #include <color_fragment>
       diffuseColor.rgb*=lookF<.5?vec3(1.):lookF<1.5?vec3(1.09,.84,.66):vec3(.198,.286,.60);
+      if(duskF>.5&&lookF<1.5){
+       float lit=smoothstep(.23,.93,.4+.06*(worldF.y-11.)+.18*sin(.82*worldF.x+.44*worldF.z)+.23*sin(.61*worldF.z-.26*worldF.x));
+       diffuseColor.rgb*=mix(vec3(.26,.17,.39),vec3(1.36,.65,.44),lit);
+      }
      `)
     }
     materials.set(b.kind,mat)
