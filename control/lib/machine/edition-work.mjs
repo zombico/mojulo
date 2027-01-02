@@ -171,7 +171,11 @@ export async function editionWork(input,context,execute){
     });
     return receipt(await retainWork(result));
   }
-  if(Object.hasOwn(w,'find'))return findWork(w,'design_game',source=>({...receipt(source),...inspectSelection(source)}));
+  if(Object.hasOwn(w,'find'))return findWork(w,'design_game',source=>({...receipt(source),...inspectSelection(source)}),
+    async source=>{
+      const ops=await editionOperations(source);
+      return {ops,outcomes:editionOutcomes(source,ops)};
+    });
   if(Object.hasOwn(w,'start')){
     const title=workTitle(w);
     const q=w.start;

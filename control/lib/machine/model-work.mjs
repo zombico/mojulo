@@ -81,7 +81,10 @@ export async function modelWork(input,context={}){
     throw Error('Local comparisons are restricted to the studio operator.');
   const w=input.work;
   if(!only(input,['work'])||!record(w))throw Error('Use work alone.');
-  if(Object.hasOwn(w,'find'))return findWork(w,owner,source=>({...summary(source),...inspectSelection(source)}));
+  if(Object.hasOwn(w,'find'))return findWork(w,owner,source=>({...summary(source),...inspectSelection(source)}),
+    source=>({
+      ops:operations(source.result),outcomes:modelOutcomes(source.result)
+    }));
   if(Object.hasOwn(w,'start')){
     const title=workTitle(w);
     if(!only(w,['start','observe','title'])||!only(w.start,['model'])||!record(w.start.model))

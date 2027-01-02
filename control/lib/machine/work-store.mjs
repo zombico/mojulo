@@ -116,8 +116,8 @@ export async function reopenWork(from,owner='design_game'){
   }catch{throw Error(missing)}
 }
 
-export function findWork(work,owner,inspect){
-  return discover(location(),work,owner,reopenWork,inspect);
+export function findWork(work,owner,inspect,trials){
+  return discover(location(),work,owner,reopenWork,inspect,trials);
 }
 
 // Keep even a heavily escaped page within the studio's small reply window.

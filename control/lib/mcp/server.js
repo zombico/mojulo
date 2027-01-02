@@ -116,7 +116,7 @@ export function serverInstructions(env = process.env) {
 // through their pack); this teaches the one new mechanic.
 export const PACKS_INSTRUCTIONS_ADDENDUM = `
 
-Retained work · simulations pack_plan/run_experiment_sweep, paintings or journeys pack_game/design_game. Inspect work:{from:"REF"}. Combine clues in ONE work:{find:"name keywords"} or, for behavior, work:{find:{PROPERTY:true,...}}. Sampled numeric outputs · rising, falling, flat, settling (ends level after changing), reversing. Painted layers · hidden, partial, exposed (fully visible). Use true for presence, false for absence or an exact count. One hit includes inspection. Ask on ties.
+Retained work · simulations pack_plan/run_experiment_sweep, paintings or journeys pack_game/design_game. Inspect work:{from:"REF"}. Combine clues in ONE work:{find:"name keywords"} or, for behavior, work:{find:{PROPERTY:true,...}}. Sampled numeric outputs · rising, falling, flat, settling (ends level after changing), reversing. Painted layers · hidden, partial, exposed (fully visible). Use true for presence, false for absence or an exact count. For a hypothetical change use work:{find:{set:[OLD,NEW],effect:[BEFORE,AFTER]}} (one matching setting, final reading) or replace set with move:[DX,DY] (one visible layer, another layer’s visible pixels). Trials never save. One hit includes inspection. Ask on ties.
 
 **Tool packs are ON.** Use listed tools directly. For a packed member, open its pack with no arguments, read pack_x({manual:"name"}) as needed, then call pack_x({tool:"name",args:{…}}). Example · pack_game({tool:"prime_world",args:{op:"list",compact:true}}).`;
 

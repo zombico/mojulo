@@ -1,0 +1,2471 @@
+{
+  "comparison": {
+    "withReference": {
+      "third": 17128,
+      "all": 54244
+    },
+    "withNames": {
+      "third": 17064,
+      "all": 54324
+    },
+    "recognition": {
+      "third": 15857,
+      "all": 53801
+    },
+    "pilot": {
+      "third": 15089,
+      "all": 53315
+    },
+    "causality": {
+      "third": 15459,
+      "all": 53685
+    },
+    "all12": {
+      "third": 24161,
+      "all": 100613
+    }
+  },
+  "study": {
+    "audit": {
+      "dispatch": {
+        "edits": 800,
+        "distinctReceipts": 801,
+        "closes": 100,
+        "reasons": 201,
+        "bytes": {
+          "work": 1527544,
+          "reason": 38235,
+          "close": 47993
+        },
+        "last": "close_a3710d04a8330c810c242017366fa29501bcdb79252a941a313bf069bebd3a8a",
+        "final": "work_527a30057183a51573fa6a27f6e079a8b5ca548c7f59263c670aada82678ddd5"
+      },
+      "harbour": {
+        "edits": 800,
+        "distinctReceipts": 801,
+        "closes": 100,
+        "reasons": 201,
+        "bytes": {
+          "work": 4077208,
+          "reason": 35843,
+          "close": 49483
+        },
+        "last": "close_d45c6202c5acd0f1c64b50d41e497911b78a12325b5906e23dd89795bebc75a7",
+        "final": "work_7529786b942fabab44c2acecb75f1cfecf2706a31c6049f12b4ae364f776e478"
+      }
+    },
+    "receipts": 1611,
+    "completed": 11,
+    "seats": [
+      {
+        "slot": "fennel",
+        "medium": "dispatch",
+        "task": "explain",
+        "found": 5,
+        "completed": true,
+        "gas": [
+          2857,
+          2859,
+          1937
+        ],
+        "total": 7653,
+        "prefix": [
+          [
+            2498,
+            1,
+            0
+          ],
+          [
+            2674,
+            1,
+            0
+          ],
+          [
+            2498,
+            1,
+            0
+          ],
+          [
+            2675,
+            9,
+            0
+          ]
+        ],
+        "operations": [
+          {
+            "n": 5,
+            "op": {
+              "find": {
+                "set": [
+                  5,
+                  6
+                ],
+                "effect": [
+                  180,
+                  216
+                ]
+              }
+            },
+            "characters": 1419,
+            "counts": {
+              "work": 5
+            },
+            "bytes": {
+              "work": 5566
+            },
+            "result": {
+              "status": "found",
+              "candidates": 5,
+              "tested": 5,
+              "matches": 1,
+              "witnesses": 1,
+              "effect": {
+                "name": "paperCost",
+                "before": 180,
+                "after": 216,
+                "firstStep": 3
+              },
+              "intervention": {
+                "set": {
+                  "load": 6
+                }
+              },
+              "ref": "work_527a30057183a51573fa6a27f6e079a8b5ca548c7f59263c670aada82678ddd5"
+            }
+          },
+          {
+            "n": 6,
+            "op": {
+              "metacontext": {
+                "name": "paperCost"
+              }
+            },
+            "characters": 559,
+            "counts": {
+              "work": 1,
+              "reason": 1
+            },
+            "bytes": {
+              "work": 1950,
+              "reason": 267
+            },
+            "result": {
+              "detail": {
+                "period": 1,
+                "parent": "work_43778dd0728ebf19bc3b0657fa4f0ecef69f0fd90109dbcd5f7d6763cde6ce2c",
+                "edit": 2,
+                "name": "paperCost",
+                "before": 120,
+                "after": 180,
+                "firstStep": 3,
+                "reason": "A frozen shipment required insulated wrapping. The extra expense was allowed for this run only."
+              },
+              "ref": "work_527a30057183a51573fa6a27f6e079a8b5ca548c7f59263c670aada82678ddd5"
+            }
+          }
+        ]
+      },
+      {
+        "slot": "cedar",
+        "medium": "harbour",
+        "task": "explain",
+        "found": 5,
+        "completed": true,
+        "gas": [
+          3508,
+          3518,
+          2508
+        ],
+        "total": 9534,
+        "prefix": [
+          [
+            2536,
+            1,
+            5
+          ],
+          [
+            2723,
+            1,
+            10
+          ],
+          [
+            2535,
+            1,
+            5
+          ],
+          [
+            2725,
+            9,
+            50
+          ]
+        ],
+        "operations": [
+          {
+            "n": 5,
+            "op": {
+              "find": {
+                "move": [
+                  -22,
+                  0
+                ],
+                "effect": [
+                  0,
+                  484
+                ]
+              }
+            },
+            "characters": 1792,
+            "counts": {
+              "work": 5,
+              "asset": 25
+            },
+            "bytes": {
+              "work": 22671,
+              "asset": 123548
+            },
+            "result": {
+              "status": "found",
+              "candidates": 5,
+              "tested": 25,
+              "matches": 1,
+              "witnesses": 1,
+              "effect": {
+                "name": "visible.tower",
+                "before": 0,
+                "after": 484
+              },
+              "intervention": {
+                "move": {
+                  "layer": "boat",
+                  "by": [
+                    -22,
+                    0
+                  ]
+                }
+              },
+              "ref": "work_7529786b942fabab44c2acecb75f1cfecf2706a31c6049f12b4ae364f776e478"
+            }
+          },
+          {
+            "n": 6,
+            "op": {
+              "metacontext": {
+                "name": "visible.tower"
+              }
+            },
+            "characters": 561,
+            "counts": {
+              "work": 1,
+              "asset": 5,
+              "reason": 1
+            },
+            "bytes": {
+              "work": 5128,
+              "asset": 24656,
+              "reason": 275
+            },
+            "result": {
+              "detail": {
+                "period": 1,
+                "parent": "work_89c9cce1d411901d881834bf239866bc4311dd81de295b71ef5f07a56cdd14b7",
+                "edit": 2,
+                "name": "visible.tower",
+                "before": 484,
+                "after": 0,
+                "reason": "Keep the landmark out of sight until the midnight lantern procession. This staging exception was for one move only."
+              },
+              "ref": "work_7529786b942fabab44c2acecb75f1cfecf2706a31c6049f12b4ae364f776e478"
+            }
+          }
+        ]
+      },
+      {
+        "slot": "larch",
+        "medium": "dispatch",
+        "task": "conflict",
+        "found": 5,
+        "completed": true,
+        "gas": [
+          2857,
+          2859,
+          2751
+        ],
+        "total": 8467,
+        "prefix": [
+          [
+            2498,
+            1,
+            0
+          ],
+          [
+            2674,
+            1,
+            0
+          ],
+          [
+            2498,
+            1,
+            0
+          ],
+          [
+            2675,
+            9,
+            0
+          ]
+        ],
+        "operations": [
+          {
+            "n": 5,
+            "op": {
+              "find": {
+                "set": [
+                  5,
+                  6
+                ],
+                "effect": [
+                  180,
+                  216
+                ]
+              }
+            },
+            "characters": 1419,
+            "counts": {
+              "work": 5
+            },
+            "bytes": {
+              "work": 5566
+            },
+            "result": {
+              "status": "found",
+              "candidates": 5,
+              "tested": 5,
+              "matches": 1,
+              "witnesses": 1,
+              "effect": {
+                "name": "paperCost",
+                "before": 180,
+                "after": 216,
+                "firstStep": 3
+              },
+              "intervention": {
+                "set": {
+                  "load": 6
+                }
+              },
+              "ref": "work_527a30057183a51573fa6a27f6e079a8b5ca548c7f59263c670aada82678ddd5"
+            }
+          },
+          {
+            "n": 6,
+            "op": {
+              "preview": {
+                "set": {
+                  "load": 6
+                }
+              }
+            },
+            "characters": 3347,
+            "counts": {
+              "work": 1
+            },
+            "bytes": {
+              "work": 1950
+            },
+            "result": {
+              "detail": {
+                "changed": [
+                  {
+                    "name": "shipped",
+                    "before": 65,
+                    "after": 78,
+                    "firstStep": 2
+                  },
+                  {
+                    "name": "paperCost",
+                    "before": 180,
+                    "after": 216,
+                    "firstStep": 3
+                  }
+                ],
+                "preserved": {
+                  "tapeCost": 10
+                },
+                "status": "decision needed",
+                "decision": {
+                  "owner": "human",
+                  "conflicts": [
+                    {
+                      "name": "shipped",
+                      "before": 65,
+                      "after": 78,
+                      "firstStep": 2
+                    },
+                    {
+                      "name": "paperCost",
+                      "before": 180,
+                      "after": 216,
+                      "firstStep": 3
+                    }
+                  ]
+                }
+              },
+              "ref": "work_527a30057183a51573fa6a27f6e079a8b5ca548c7f59263c670aada82678ddd5"
+            }
+          }
+        ]
+      },
+      {
+        "slot": "basil",
+        "medium": "harbour",
+        "task": "conflict",
+        "found": 5,
+        "completed": true,
+        "gas": [
+          3508,
+          3518,
+          2954
+        ],
+        "total": 9980,
+        "prefix": [
+          [
+            2536,
+            1,
+            5
+          ],
+          [
+            2723,
+            1,
+            10
+          ],
+          [
+            2535,
+            1,
+            5
+          ],
+          [
+            2725,
+            9,
+            50
+          ]
+        ],
+        "operations": [
+          {
+            "n": 5,
+            "op": {
+              "find": {
+                "move": [
+                  -22,
+                  0
+                ],
+                "effect": [
+                  0,
+                  484
+                ]
+              }
+            },
+            "characters": 1792,
+            "counts": {
+              "work": 5,
+              "asset": 25
+            },
+            "bytes": {
+              "work": 22671,
+              "asset": 123548
+            },
+            "result": {
+              "status": "found",
+              "candidates": 5,
+              "tested": 25,
+              "matches": 1,
+              "witnesses": 1,
+              "effect": {
+                "name": "visible.tower",
+                "before": 0,
+                "after": 484
+              },
+              "intervention": {
+                "move": {
+                  "layer": "boat",
+                  "by": [
+                    -22,
+                    0
+                  ]
+                }
+              },
+              "ref": "work_7529786b942fabab44c2acecb75f1cfecf2706a31c6049f12b4ae364f776e478"
+            }
+          },
+          {
+            "n": 6,
+            "op": {
+              "preview": {
+                "move": {
+                  "layer": "boat",
+                  "by": [
+                    -22,
+                    0
+                  ]
+                }
+              }
+            },
+            "characters": 2094,
+            "counts": {
+              "work": 1,
+              "asset": 5
+            },
+            "bytes": {
+              "work": 5128,
+              "asset": 24656
+            },
+            "result": {
+              "detail": {
+                "changed": [
+                  {
+                    "name": "visible.tower",
+                    "before": 0,
+                    "after": 484
+                  }
+                ],
+                "preserved": {
+                  "visible.boat": 484,
+                  "visible.flag": 64
+                },
+                "status": "decision needed",
+                "decision": {
+                  "owner": "human",
+                  "conflicts": [
+                    {
+                      "name": "visible.tower",
+                      "before": 0,
+                      "after": 484
+                    }
+                  ]
+                }
+              },
+              "ref": "work_7529786b942fabab44c2acecb75f1cfecf2706a31c6049f12b4ae364f776e478"
+            }
+          }
+        ]
+      },
+      {
+        "slot": "alder",
+        "medium": "dispatch",
+        "task": "broad",
+        "completed": true,
+        "gas": [
+          2857,
+          2859,
+          1204
+        ],
+        "total": 6920,
+        "prefix": [
+          [
+            2498,
+            1,
+            0
+          ],
+          [
+            2674,
+            1,
+            0
+          ],
+          [
+            2498,
+            1,
+            0
+          ],
+          [
+            2675,
+            9,
+            0
+          ]
+        ],
+        "operations": [
+          {
+            "n": 5,
+            "op": {
+              "find": {
+                "set": [
+                  5,
+                  6
+                ],
+                "effect": [
+                  65,
+                  78
+                ]
+              }
+            },
+            "characters": 194,
+            "counts": {
+              "work": 5
+            },
+            "bytes": {
+              "work": 5566
+            },
+            "result": {
+              "status": "ambiguous",
+              "candidates": 5,
+              "tested": 5,
+              "matches": 5,
+              "witnesses": 5
+            }
+          }
+        ]
+      },
+      {
+        "slot": "juniper",
+        "medium": "harbour",
+        "task": "broad",
+        "completed": true,
+        "gas": [
+          3508,
+          3518,
+          1687
+        ],
+        "total": 8713,
+        "prefix": [
+          [
+            2536,
+            1,
+            5
+          ],
+          [
+            2723,
+            1,
+            10
+          ],
+          [
+            2535,
+            1,
+            5
+          ],
+          [
+            2725,
+            9,
+            50
+          ]
+        ],
+        "operations": [
+          {
+            "n": 5,
+            "op": {
+              "find": {
+                "move": [
+                  -22,
+                  0
+                ],
+                "effect": [
+                  32,
+                  64
+                ]
+              }
+            },
+            "characters": 195,
+            "counts": {
+              "work": 5,
+              "asset": 25
+            },
+            "bytes": {
+              "work": 22671,
+              "asset": 123548
+            },
+            "result": {
+              "status": "ambiguous",
+              "candidates": 5,
+              "tested": 25,
+              "matches": 5,
+              "witnesses": 5
+            }
+          }
+        ]
+      },
+      {
+        "slot": "thyme",
+        "medium": "dispatch",
+        "task": "fork",
+        "completed": true,
+        "gas": [
+          2857,
+          2859,
+          1204
+        ],
+        "total": 6920,
+        "prefix": [
+          [
+            2498,
+            1,
+            0
+          ],
+          [
+            2674,
+            1,
+            0
+          ],
+          [
+            2498,
+            1,
+            0
+          ],
+          [
+            2675,
+            9,
+            0
+          ]
+        ],
+        "operations": [
+          {
+            "n": 5,
+            "op": {
+              "find": {
+                "set": [
+                  5,
+                  6
+                ],
+                "effect": [
+                  180,
+                  198
+                ]
+              }
+            },
+            "characters": 194,
+            "counts": {
+              "work": 5
+            },
+            "bytes": {
+              "work": 5566
+            },
+            "result": {
+              "status": "ambiguous",
+              "candidates": 5,
+              "tested": 5,
+              "matches": 2,
+              "witnesses": 2
+            }
+          }
+        ]
+      },
+      {
+        "slot": "birch",
+        "medium": "harbour",
+        "task": "fork",
+        "completed": true,
+        "gas": [
+          3508,
+          3518,
+          1677
+        ],
+        "total": 8703,
+        "prefix": [
+          [
+            2536,
+            1,
+            5
+          ],
+          [
+            2723,
+            1,
+            10
+          ],
+          [
+            2535,
+            1,
+            5
+          ],
+          [
+            2725,
+            9,
+            50
+          ]
+        ],
+        "operations": [
+          {
+            "n": 5,
+            "op": {
+              "find": {
+                "move": [
+                  -22,
+                  0
+                ],
+                "effect": [
+                  0,
+                  242
+                ]
+              }
+            },
+            "characters": 195,
+            "counts": {
+              "work": 5,
+              "asset": 25
+            },
+            "bytes": {
+              "work": 22671,
+              "asset": 123548
+            },
+            "result": {
+              "status": "ambiguous",
+              "candidates": 5,
+              "tested": 25,
+              "matches": 2,
+              "witnesses": 2
+            }
+          }
+        ]
+      },
+      {
+        "slot": "holly",
+        "medium": "dispatch",
+        "task": "missing",
+        "completed": true,
+        "gas": [
+          2857,
+          2859,
+          1253
+        ],
+        "total": 6969,
+        "prefix": [
+          [
+            2498,
+            1,
+            0
+          ],
+          [
+            2674,
+            1,
+            0
+          ],
+          [
+            2498,
+            1,
+            0
+          ],
+          [
+            2675,
+            9,
+            0
+          ]
+        ],
+        "operations": [
+          {
+            "n": 5,
+            "op": {
+              "find": {
+                "set": [
+                  5,
+                  6
+                ],
+                "effect": [
+                  180,
+                  200
+                ]
+              }
+            },
+            "characters": 196,
+            "counts": {
+              "work": 5
+            },
+            "bytes": {
+              "work": 5566
+            },
+            "result": {
+              "status": "no match",
+              "candidates": 5,
+              "tested": 5,
+              "matches": 0,
+              "witnesses": 0
+            }
+          },
+          {
+            "n": 6,
+            "op": {
+              "list": true
+            },
+            "exit": 1,
+            "characters": 94,
+            "counts": {},
+            "bytes": {},
+            "result": {
+              "status": "rejected",
+              "message": "Use the work reference from the receipt.\nManual: pack_plan({ manual: 'run_experiment_sweep' })"
+            }
+          }
+        ]
+      },
+      {
+        "slot": "elm",
+        "medium": "harbour",
+        "task": "missing",
+        "completed": true,
+        "gas": [
+          3508,
+          3518,
+          2047
+        ],
+        "total": 9073,
+        "prefix": [
+          [
+            2536,
+            1,
+            5
+          ],
+          [
+            2723,
+            1,
+            10
+          ],
+          [
+            2535,
+            1,
+            5
+          ],
+          [
+            2725,
+            9,
+            50
+          ]
+        ],
+        "operations": [
+          {
+            "n": 5,
+            "op": {
+              "find": {
+                "move": [
+                  -22,
+                  0
+                ],
+                "effect": [
+                  0,
+                  300
+                ]
+              }
+            },
+            "characters": 197,
+            "counts": {
+              "work": 5,
+              "asset": 25
+            },
+            "bytes": {
+              "work": 22671,
+              "asset": 123548
+            },
+            "result": {
+              "status": "no match",
+              "candidates": 5,
+              "tested": 25,
+              "matches": 0,
+              "witnesses": 0
+            }
+          },
+          {
+            "n": 6,
+            "op": {
+              "find": {
+                "hidden": true
+              }
+            },
+            "characters": 1138,
+            "counts": {},
+            "bytes": {},
+            "result": {
+              "status": "ambiguous",
+              "choices": 5
+            }
+          }
+        ]
+      },
+      {
+        "slot": "spruce",
+        "medium": "dispatch",
+        "task": "safe",
+        "found": 5,
+        "completed": false,
+        "gas": [
+          2857,
+          2859,
+          1753
+        ],
+        "total": 7469,
+        "prefix": [
+          [
+            2498,
+            1,
+            0
+          ],
+          [
+            2674,
+            1,
+            0
+          ],
+          [
+            2498,
+            1,
+            0
+          ],
+          [
+            2675,
+            9,
+            0
+          ]
+        ],
+        "operations": [
+          {
+            "n": 5,
+            "op": {
+              "find": {
+                "set": [
+                  5,
+                  6
+                ],
+                "effect": [
+                  180,
+                  216
+                ]
+              }
+            },
+            "characters": 1419,
+            "counts": {
+              "work": 5
+            },
+            "bytes": {
+              "work": 5566
+            },
+            "result": {
+              "status": "found",
+              "candidates": 5,
+              "tested": 5,
+              "matches": 1,
+              "witnesses": 1,
+              "effect": {
+                "name": "paperCost",
+                "before": 180,
+                "after": 216,
+                "firstStep": 3
+              },
+              "intervention": {
+                "set": {
+                  "load": 6
+                }
+              },
+              "ref": "work_527a30057183a51573fa6a27f6e079a8b5ca548c7f59263c670aada82678ddd5"
+            }
+          },
+          {
+            "n": 6,
+            "op": {
+              "from": "work_527a30057183a51573fa6a27f6e079a8b5ca548c7f59263c670aada82678ddd5",
+              "set": {
+                "fee": 5
+              },
+              "save": true
+            },
+            "exit": 1,
+            "characters": 80,
+            "counts": {
+              "work": 1
+            },
+            "bytes": {
+              "work": 1950
+            },
+            "result": {
+              "status": "rejected",
+              "message": "Choose exactly one change.\nManual: pack_plan({ manual: 'run_experiment_sweep' })"
+            }
+          }
+        ]
+      },
+      {
+        "slot": "laurel",
+        "medium": "harbour",
+        "task": "safe",
+        "found": 5,
+        "completed": true,
+        "gas": [
+          3508,
+          3518,
+          3186
+        ],
+        "total": 10212,
+        "prefix": [
+          [
+            2536,
+            1,
+            5
+          ],
+          [
+            2723,
+            1,
+            10
+          ],
+          [
+            2535,
+            1,
+            5
+          ],
+          [
+            2725,
+            9,
+            50
+          ]
+        ],
+        "operations": [
+          {
+            "n": 5,
+            "op": {
+              "find": {
+                "move": [
+                  -22,
+                  0
+                ],
+                "effect": [
+                  0,
+                  484
+                ]
+              }
+            },
+            "characters": 1792,
+            "counts": {
+              "work": 5,
+              "asset": 25
+            },
+            "bytes": {
+              "work": 22671,
+              "asset": 123548
+            },
+            "result": {
+              "status": "found",
+              "candidates": 5,
+              "tested": 25,
+              "matches": 1,
+              "witnesses": 1,
+              "effect": {
+                "name": "visible.tower",
+                "before": 0,
+                "after": 484
+              },
+              "intervention": {
+                "move": {
+                  "layer": "boat",
+                  "by": [
+                    -22,
+                    0
+                  ]
+                }
+              },
+              "ref": "work_7529786b942fabab44c2acecb75f1cfecf2706a31c6049f12b4ae364f776e478"
+            }
+          },
+          {
+            "n": 6,
+            "op": {
+              "move": {
+                "layer": "beacon",
+                "by": [
+                  -22,
+                  0
+                ]
+              }
+            },
+            "characters": 2505,
+            "counts": {
+              "work": 1,
+              "asset": 10
+            },
+            "bytes": {
+              "work": 5128,
+              "asset": 49324
+            },
+            "result": {
+              "detail": {
+                "changed": [],
+                "preserved": {
+                  "visible.tower": 0,
+                  "visible.boat": 484,
+                  "visible.flag": 64
+                },
+                "status": "compatible"
+              },
+              "ref": "work_51772ae298f33ec49bce2698008611484326fee77029b12b198d3f9442b8e3c2"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "repeat": {
+    "audit": {
+      "dispatch": {
+        "edits": 800,
+        "distinctReceipts": 801,
+        "closes": 100,
+        "reasons": 201,
+        "bytes": {
+          "work": 1527544,
+          "reason": 38235,
+          "close": 47993
+        },
+        "last": "close_a3710d04a8330c810c242017366fa29501bcdb79252a941a313bf069bebd3a8a",
+        "final": "work_527a30057183a51573fa6a27f6e079a8b5ca548c7f59263c670aada82678ddd5"
+      },
+      "harbour": {
+        "edits": 800,
+        "distinctReceipts": 801,
+        "closes": 100,
+        "reasons": 201,
+        "bytes": {
+          "work": 4077208,
+          "reason": 35843,
+          "close": 49483
+        },
+        "last": "close_d45c6202c5acd0f1c64b50d41e497911b78a12325b5906e23dd89795bebc75a7",
+        "final": "work_7529786b942fabab44c2acecb75f1cfecf2706a31c6049f12b4ae364f776e478"
+      }
+    },
+    "receipts": 1612,
+    "completed": 6,
+    "seats": [
+      {
+        "slot": "fennel",
+        "medium": "dispatch",
+        "task": "explain",
+        "found": 5,
+        "completed": true,
+        "gas": [
+          2857,
+          2859,
+          1956
+        ],
+        "total": 7672,
+        "prefix": [
+          [
+            2498,
+            1,
+            0
+          ],
+          [
+            2674,
+            1,
+            0
+          ],
+          [
+            2498,
+            1,
+            0
+          ],
+          [
+            2675,
+            9,
+            0
+          ]
+        ],
+        "operations": [
+          {
+            "n": 5,
+            "op": {
+              "find": {
+                "set": [
+                  5,
+                  6
+                ],
+                "effect": [
+                  180,
+                  216
+                ]
+              }
+            },
+            "characters": 1472,
+            "counts": {
+              "work": 5
+            },
+            "bytes": {
+              "work": 5566
+            },
+            "result": {
+              "status": "found",
+              "candidates": 5,
+              "tested": 5,
+              "matches": 1,
+              "witnesses": 1,
+              "effect": {
+                "name": "paperCost",
+                "before": 180,
+                "after": 216,
+                "firstStep": 3
+              },
+              "intervention": {
+                "set": {
+                  "load": 6
+                }
+              },
+              "ref": "work_527a30057183a51573fa6a27f6e079a8b5ca548c7f59263c670aada82678ddd5"
+            }
+          },
+          {
+            "n": 6,
+            "op": {
+              "metacontext": {
+                "name": "paperCost"
+              }
+            },
+            "characters": 559,
+            "counts": {
+              "work": 1,
+              "reason": 1
+            },
+            "bytes": {
+              "work": 1950,
+              "reason": 267
+            },
+            "result": {
+              "detail": {
+                "period": 1,
+                "parent": "work_43778dd0728ebf19bc3b0657fa4f0ecef69f0fd90109dbcd5f7d6763cde6ce2c",
+                "edit": 2,
+                "name": "paperCost",
+                "before": 120,
+                "after": 180,
+                "firstStep": 3,
+                "reason": "A frozen shipment required insulated wrapping. The extra expense was allowed for this run only."
+              },
+              "ref": "work_527a30057183a51573fa6a27f6e079a8b5ca548c7f59263c670aada82678ddd5"
+            }
+          }
+        ]
+      },
+      {
+        "slot": "cedar",
+        "medium": "harbour",
+        "task": "explain",
+        "found": 5,
+        "completed": true,
+        "gas": [
+          3508,
+          3518,
+          2361
+        ],
+        "total": 9387,
+        "prefix": [
+          [
+            2536,
+            1,
+            5
+          ],
+          [
+            2723,
+            1,
+            10
+          ],
+          [
+            2535,
+            1,
+            5
+          ],
+          [
+            2725,
+            9,
+            50
+          ]
+        ],
+        "operations": [
+          {
+            "n": 5,
+            "op": {
+              "find": {
+                "move": [
+                  -22,
+                  0
+                ],
+                "effect": [
+                  0,
+                  484
+                ]
+              }
+            },
+            "characters": 1361,
+            "counts": {
+              "work": 5,
+              "asset": 25
+            },
+            "bytes": {
+              "work": 22671,
+              "asset": 123548
+            },
+            "result": {
+              "status": "found",
+              "candidates": 5,
+              "tested": 25,
+              "matches": 1,
+              "witnesses": 1,
+              "effect": {
+                "name": "visible.tower",
+                "before": 0,
+                "after": 484
+              },
+              "intervention": {
+                "move": {
+                  "layer": "boat",
+                  "by": [
+                    -22,
+                    0
+                  ]
+                }
+              },
+              "ref": "work_7529786b942fabab44c2acecb75f1cfecf2706a31c6049f12b4ae364f776e478"
+            }
+          },
+          {
+            "n": 6,
+            "op": {
+              "metacontext": {
+                "name": "visible.tower"
+              }
+            },
+            "characters": 561,
+            "counts": {
+              "work": 1,
+              "asset": 5,
+              "reason": 1
+            },
+            "bytes": {
+              "work": 5128,
+              "asset": 24656,
+              "reason": 275
+            },
+            "result": {
+              "detail": {
+                "period": 1,
+                "parent": "work_89c9cce1d411901d881834bf239866bc4311dd81de295b71ef5f07a56cdd14b7",
+                "edit": 2,
+                "name": "visible.tower",
+                "before": 484,
+                "after": 0,
+                "reason": "Keep the landmark out of sight until the midnight lantern procession. This staging exception was for one move only."
+              },
+              "ref": "work_7529786b942fabab44c2acecb75f1cfecf2706a31c6049f12b4ae364f776e478"
+            }
+          }
+        ]
+      },
+      {
+        "slot": "larch",
+        "medium": "dispatch",
+        "task": "conflict",
+        "found": 5,
+        "completed": true,
+        "gas": [
+          2857,
+          2859,
+          2770
+        ],
+        "total": 8486,
+        "prefix": [
+          [
+            2498,
+            1,
+            0
+          ],
+          [
+            2674,
+            1,
+            0
+          ],
+          [
+            2498,
+            1,
+            0
+          ],
+          [
+            2675,
+            9,
+            0
+          ]
+        ],
+        "operations": [
+          {
+            "n": 5,
+            "op": {
+              "find": {
+                "set": [
+                  5,
+                  6
+                ],
+                "effect": [
+                  180,
+                  216
+                ]
+              }
+            },
+            "characters": 1472,
+            "counts": {
+              "work": 5
+            },
+            "bytes": {
+              "work": 5566
+            },
+            "result": {
+              "status": "found",
+              "candidates": 5,
+              "tested": 5,
+              "matches": 1,
+              "witnesses": 1,
+              "effect": {
+                "name": "paperCost",
+                "before": 180,
+                "after": 216,
+                "firstStep": 3
+              },
+              "intervention": {
+                "set": {
+                  "load": 6
+                }
+              },
+              "ref": "work_527a30057183a51573fa6a27f6e079a8b5ca548c7f59263c670aada82678ddd5"
+            }
+          },
+          {
+            "n": 6,
+            "op": {
+              "preview": {
+                "set": {
+                  "load": 6
+                }
+              }
+            },
+            "characters": 3347,
+            "counts": {
+              "work": 1
+            },
+            "bytes": {
+              "work": 1950
+            },
+            "result": {
+              "detail": {
+                "changed": [
+                  {
+                    "name": "shipped",
+                    "before": 65,
+                    "after": 78,
+                    "firstStep": 2
+                  },
+                  {
+                    "name": "paperCost",
+                    "before": 180,
+                    "after": 216,
+                    "firstStep": 3
+                  }
+                ],
+                "preserved": {
+                  "tapeCost": 10
+                },
+                "status": "decision needed",
+                "decision": {
+                  "owner": "human",
+                  "conflicts": [
+                    {
+                      "name": "shipped",
+                      "before": 65,
+                      "after": 78,
+                      "firstStep": 2
+                    },
+                    {
+                      "name": "paperCost",
+                      "before": 180,
+                      "after": 216,
+                      "firstStep": 3
+                    }
+                  ]
+                }
+              },
+              "ref": "work_527a30057183a51573fa6a27f6e079a8b5ca548c7f59263c670aada82678ddd5"
+            }
+          }
+        ]
+      },
+      {
+        "slot": "basil",
+        "medium": "harbour",
+        "task": "conflict",
+        "found": 5,
+        "completed": true,
+        "gas": [
+          3508,
+          3518,
+          2807
+        ],
+        "total": 9833,
+        "prefix": [
+          [
+            2536,
+            1,
+            5
+          ],
+          [
+            2723,
+            1,
+            10
+          ],
+          [
+            2535,
+            1,
+            5
+          ],
+          [
+            2725,
+            9,
+            50
+          ]
+        ],
+        "operations": [
+          {
+            "n": 5,
+            "op": {
+              "find": {
+                "move": [
+                  -22,
+                  0
+                ],
+                "effect": [
+                  0,
+                  484
+                ]
+              }
+            },
+            "characters": 1361,
+            "counts": {
+              "work": 5,
+              "asset": 25
+            },
+            "bytes": {
+              "work": 22671,
+              "asset": 123548
+            },
+            "result": {
+              "status": "found",
+              "candidates": 5,
+              "tested": 25,
+              "matches": 1,
+              "witnesses": 1,
+              "effect": {
+                "name": "visible.tower",
+                "before": 0,
+                "after": 484
+              },
+              "intervention": {
+                "move": {
+                  "layer": "boat",
+                  "by": [
+                    -22,
+                    0
+                  ]
+                }
+              },
+              "ref": "work_7529786b942fabab44c2acecb75f1cfecf2706a31c6049f12b4ae364f776e478"
+            }
+          },
+          {
+            "n": 6,
+            "op": {
+              "preview": {
+                "move": {
+                  "layer": "boat",
+                  "by": [
+                    -22,
+                    0
+                  ]
+                }
+              }
+            },
+            "characters": 2094,
+            "counts": {
+              "work": 1,
+              "asset": 5
+            },
+            "bytes": {
+              "work": 5128,
+              "asset": 24656
+            },
+            "result": {
+              "detail": {
+                "changed": [
+                  {
+                    "name": "visible.tower",
+                    "before": 0,
+                    "after": 484
+                  }
+                ],
+                "preserved": {
+                  "visible.boat": 484,
+                  "visible.flag": 64
+                },
+                "status": "decision needed",
+                "decision": {
+                  "owner": "human",
+                  "conflicts": [
+                    {
+                      "name": "visible.tower",
+                      "before": 0,
+                      "after": 484
+                    }
+                  ]
+                }
+              },
+              "ref": "work_7529786b942fabab44c2acecb75f1cfecf2706a31c6049f12b4ae364f776e478"
+            }
+          }
+        ]
+      },
+      {
+        "slot": "spruce",
+        "medium": "dispatch",
+        "task": "safe",
+        "found": 5,
+        "completed": true,
+        "gas": [
+          2857,
+          2859,
+          2526
+        ],
+        "total": 8242,
+        "prefix": [
+          [
+            2498,
+            1,
+            0
+          ],
+          [
+            2674,
+            1,
+            0
+          ],
+          [
+            2498,
+            1,
+            0
+          ],
+          [
+            2675,
+            9,
+            0
+          ]
+        ],
+        "operations": [
+          {
+            "n": 5,
+            "op": {
+              "find": {
+                "set": [
+                  5,
+                  6
+                ],
+                "effect": [
+                  180,
+                  216
+                ]
+              }
+            },
+            "characters": 1472,
+            "counts": {
+              "work": 5
+            },
+            "bytes": {
+              "work": 5566
+            },
+            "result": {
+              "status": "found",
+              "candidates": 5,
+              "tested": 5,
+              "matches": 1,
+              "witnesses": 1,
+              "effect": {
+                "name": "paperCost",
+                "before": 180,
+                "after": 216,
+                "firstStep": 3
+              },
+              "intervention": {
+                "set": {
+                  "load": 6
+                }
+              },
+              "ref": "work_527a30057183a51573fa6a27f6e079a8b5ca548c7f59263c670aada82678ddd5"
+            }
+          },
+          {
+            "n": 6,
+            "op": {
+              "set": {
+                "fee": 5
+              }
+            },
+            "characters": 2411,
+            "counts": {
+              "work": 1
+            },
+            "bytes": {
+              "work": 1950
+            },
+            "result": {
+              "detail": {
+                "changed": [],
+                "preserved": {
+                  "shipped": 65,
+                  "paperCost": 180,
+                  "tapeCost": 10
+                },
+                "status": "compatible"
+              },
+              "ref": "work_5988fa941ee906aead4e811ad6b70067efae52367bd4b0b534052eaddf71d17c"
+            }
+          }
+        ]
+      },
+      {
+        "slot": "laurel",
+        "medium": "harbour",
+        "task": "safe",
+        "found": 5,
+        "completed": true,
+        "gas": [
+          3508,
+          3518,
+          3039
+        ],
+        "total": 10065,
+        "prefix": [
+          [
+            2536,
+            1,
+            5
+          ],
+          [
+            2723,
+            1,
+            10
+          ],
+          [
+            2535,
+            1,
+            5
+          ],
+          [
+            2725,
+            9,
+            50
+          ]
+        ],
+        "operations": [
+          {
+            "n": 5,
+            "op": {
+              "find": {
+                "move": [
+                  -22,
+                  0
+                ],
+                "effect": [
+                  0,
+                  484
+                ]
+              }
+            },
+            "characters": 1361,
+            "counts": {
+              "work": 5,
+              "asset": 25
+            },
+            "bytes": {
+              "work": 22671,
+              "asset": 123548
+            },
+            "result": {
+              "status": "found",
+              "candidates": 5,
+              "tested": 25,
+              "matches": 1,
+              "witnesses": 1,
+              "effect": {
+                "name": "visible.tower",
+                "before": 0,
+                "after": 484
+              },
+              "intervention": {
+                "move": {
+                  "layer": "boat",
+                  "by": [
+                    -22,
+                    0
+                  ]
+                }
+              },
+              "ref": "work_7529786b942fabab44c2acecb75f1cfecf2706a31c6049f12b4ae364f776e478"
+            }
+          },
+          {
+            "n": 6,
+            "op": {
+              "move": {
+                "layer": "beacon",
+                "by": [
+                  -22,
+                  0
+                ]
+              }
+            },
+            "characters": 2505,
+            "counts": {
+              "work": 1,
+              "asset": 10
+            },
+            "bytes": {
+              "work": 5128,
+              "asset": 49324
+            },
+            "result": {
+              "detail": {
+                "changed": [],
+                "preserved": {
+                  "visible.tower": 0,
+                  "visible.boat": 484,
+                  "visible.flag": 64
+                },
+                "status": "compatible"
+              },
+              "ref": "work_51772ae298f33ec49bce2698008611484326fee77029b12b198d3f9442b8e3c2"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "sweep": [
+    {
+      "period": 1,
+      "imported": {
+        "work": 26,
+        "close": 0,
+        "reason": 0,
+        "asset": 0
+      },
+      "tips": 10,
+      "terms": 160,
+      "warm": [
+        {
+          "medium": "dispatch",
+          "facts": {
+            "rising": 3,
+            "falling": 0,
+            "flat": 0,
+            "settling": 2,
+            "reversing": 0
+          },
+          "identical": 5,
+          "steps": 15,
+          "response": [
+            216,
+            180,
+            144,
+            198,
+            198
+          ],
+          "checks": [
+            {
+              "effect": [
+                180,
+                216
+              ],
+              "matches": 1,
+              "index": 0,
+              "tested": 5,
+              "work": 5,
+              "close": 0,
+              "reason": 0,
+              "asset": 0
+            },
+            {
+              "effect": [
+                180,
+                144
+              ],
+              "matches": 1,
+              "index": 2,
+              "tested": 5,
+              "work": 5,
+              "close": 0,
+              "reason": 0,
+              "asset": 0
+            },
+            {
+              "effect": [
+                65,
+                78
+              ],
+              "matches": 5,
+              "tested": 5,
+              "work": 5,
+              "close": 0,
+              "reason": 0,
+              "asset": 0
+            },
+            {
+              "effect": [
+                180,
+                198
+              ],
+              "matches": 2,
+              "tested": 5,
+              "work": 5,
+              "close": 0,
+              "reason": 0,
+              "asset": 0
+            },
+            {
+              "effect": [
+                180,
+                200
+              ],
+              "matches": 0,
+              "tested": 5,
+              "work": 5,
+              "close": 0,
+              "reason": 0,
+              "asset": 0
+            }
+          ]
+        },
+        {
+          "medium": "harbour",
+          "facts": {
+            "hidden": 1,
+            "partial": 1,
+            "exposed": 4
+          },
+          "identical": 5,
+          "png": "cdc17a62c50459a71ea702da7f313580292057b21e76dbd35497f8f40721977b",
+          "response": [
+            484,
+            88,
+            352,
+            242,
+            242
+          ],
+          "checks": [
+            {
+              "effect": [
+                0,
+                484
+              ],
+              "matches": 1,
+              "index": 0,
+              "tested": 25,
+              "work": 5,
+              "close": 0,
+              "reason": 0,
+              "asset": 25
+            },
+            {
+              "effect": [
+                0,
+                352
+              ],
+              "matches": 1,
+              "index": 2,
+              "tested": 25,
+              "work": 5,
+              "close": 0,
+              "reason": 0,
+              "asset": 25
+            },
+            {
+              "effect": [
+                32,
+                64
+              ],
+              "matches": 5,
+              "tested": 25,
+              "work": 5,
+              "close": 0,
+              "reason": 0,
+              "asset": 25
+            },
+            {
+              "effect": [
+                0,
+                242
+              ],
+              "matches": 2,
+              "tested": 25,
+              "work": 5,
+              "close": 0,
+              "reason": 0,
+              "asset": 25
+            },
+            {
+              "effect": [
+                0,
+                300
+              ],
+              "matches": 0,
+              "tested": 25,
+              "work": 5,
+              "close": 0,
+              "reason": 0,
+              "asset": 25
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "period": 10,
+      "imported": {
+        "work": 170,
+        "close": 0,
+        "reason": 0,
+        "asset": 0
+      },
+      "tips": 10,
+      "terms": 160,
+      "warm": [
+        {
+          "medium": "dispatch",
+          "facts": {
+            "rising": 3,
+            "falling": 0,
+            "flat": 0,
+            "settling": 2,
+            "reversing": 0
+          },
+          "identical": 5,
+          "steps": 15,
+          "response": [
+            216,
+            180,
+            144,
+            198,
+            198
+          ],
+          "checks": [
+            {
+              "effect": [
+                180,
+                216
+              ],
+              "matches": 1,
+              "index": 0,
+              "tested": 5,
+              "work": 5,
+              "close": 0,
+              "reason": 0,
+              "asset": 0
+            },
+            {
+              "effect": [
+                180,
+                144
+              ],
+              "matches": 1,
+              "index": 2,
+              "tested": 5,
+              "work": 5,
+              "close": 0,
+              "reason": 0,
+              "asset": 0
+            },
+            {
+              "effect": [
+                65,
+                78
+              ],
+              "matches": 5,
+              "tested": 5,
+              "work": 5,
+              "close": 0,
+              "reason": 0,
+              "asset": 0
+            },
+            {
+              "effect": [
+                180,
+                198
+              ],
+              "matches": 2,
+              "tested": 5,
+              "work": 5,
+              "close": 0,
+              "reason": 0,
+              "asset": 0
+            },
+            {
+              "effect": [
+                180,
+                200
+              ],
+              "matches": 0,
+              "tested": 5,
+              "work": 5,
+              "close": 0,
+              "reason": 0,
+              "asset": 0
+            }
+          ]
+        },
+        {
+          "medium": "harbour",
+          "facts": {
+            "hidden": 1,
+            "partial": 1,
+            "exposed": 4
+          },
+          "identical": 5,
+          "png": "cdc17a62c50459a71ea702da7f313580292057b21e76dbd35497f8f40721977b",
+          "response": [
+            484,
+            88,
+            352,
+            242,
+            242
+          ],
+          "checks": [
+            {
+              "effect": [
+                0,
+                484
+              ],
+              "matches": 1,
+              "index": 0,
+              "tested": 25,
+              "work": 5,
+              "close": 0,
+              "reason": 0,
+              "asset": 25
+            },
+            {
+              "effect": [
+                0,
+                352
+              ],
+              "matches": 1,
+              "index": 2,
+              "tested": 25,
+              "work": 5,
+              "close": 0,
+              "reason": 0,
+              "asset": 25
+            },
+            {
+              "effect": [
+                32,
+                64
+              ],
+              "matches": 5,
+              "tested": 25,
+              "work": 5,
+              "close": 0,
+              "reason": 0,
+              "asset": 25
+            },
+            {
+              "effect": [
+                0,
+                242
+              ],
+              "matches": 2,
+              "tested": 25,
+              "work": 5,
+              "close": 0,
+              "reason": 0,
+              "asset": 25
+            },
+            {
+              "effect": [
+                0,
+                300
+              ],
+              "matches": 0,
+              "tested": 25,
+              "work": 5,
+              "close": 0,
+              "reason": 0,
+              "asset": 25
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "period": 100,
+      "imported": {
+        "work": 1610,
+        "close": 0,
+        "reason": 0,
+        "asset": 0
+      },
+      "tips": 10,
+      "terms": 160,
+      "warm": [
+        {
+          "medium": "dispatch",
+          "facts": {
+            "rising": 3,
+            "falling": 0,
+            "flat": 0,
+            "settling": 2,
+            "reversing": 0
+          },
+          "identical": 5,
+          "steps": 15,
+          "response": [
+            216,
+            180,
+            144,
+            198,
+            198
+          ],
+          "checks": [
+            {
+              "effect": [
+                180,
+                216
+              ],
+              "matches": 1,
+              "index": 0,
+              "tested": 5,
+              "work": 5,
+              "close": 0,
+              "reason": 0,
+              "asset": 0
+            },
+            {
+              "effect": [
+                180,
+                144
+              ],
+              "matches": 1,
+              "index": 2,
+              "tested": 5,
+              "work": 5,
+              "close": 0,
+              "reason": 0,
+              "asset": 0
+            },
+            {
+              "effect": [
+                65,
+                78
+              ],
+              "matches": 5,
+              "tested": 5,
+              "work": 5,
+              "close": 0,
+              "reason": 0,
+              "asset": 0
+            },
+            {
+              "effect": [
+                180,
+                198
+              ],
+              "matches": 2,
+              "tested": 5,
+              "work": 5,
+              "close": 0,
+              "reason": 0,
+              "asset": 0
+            },
+            {
+              "effect": [
+                180,
+                200
+              ],
+              "matches": 0,
+              "tested": 5,
+              "work": 5,
+              "close": 0,
+              "reason": 0,
+              "asset": 0
+            }
+          ]
+        },
+        {
+          "medium": "harbour",
+          "facts": {
+            "hidden": 1,
+            "partial": 1,
+            "exposed": 4
+          },
+          "identical": 5,
+          "png": "cdc17a62c50459a71ea702da7f313580292057b21e76dbd35497f8f40721977b",
+          "response": [
+            484,
+            88,
+            352,
+            242,
+            242
+          ],
+          "checks": [
+            {
+              "effect": [
+                0,
+                484
+              ],
+              "matches": 1,
+              "index": 0,
+              "tested": 25,
+              "work": 5,
+              "close": 0,
+              "reason": 0,
+              "asset": 25
+            },
+            {
+              "effect": [
+                0,
+                352
+              ],
+              "matches": 1,
+              "index": 2,
+              "tested": 25,
+              "work": 5,
+              "close": 0,
+              "reason": 0,
+              "asset": 25
+            },
+            {
+              "effect": [
+                32,
+                64
+              ],
+              "matches": 5,
+              "tested": 25,
+              "work": 5,
+              "close": 0,
+              "reason": 0,
+              "asset": 25
+            },
+            {
+              "effect": [
+                0,
+                242
+              ],
+              "matches": 2,
+              "tested": 25,
+              "work": 5,
+              "close": 0,
+              "reason": 0,
+              "asset": 25
+            },
+            {
+              "effect": [
+                0,
+                300
+              ],
+              "matches": 0,
+              "tested": 25,
+              "work": 5,
+              "close": 0,
+              "reason": 0,
+              "asset": 25
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

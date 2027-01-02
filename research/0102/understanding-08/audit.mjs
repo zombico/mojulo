@@ -15,7 +15,7 @@ try{
     writeFileSync(resolve(dir,'seed.json'),JSON.stringify({refs:history.refs,times:[0]}));
     symlinkSync(resolve(root,'studio/work-v1'),resolve(dir,'work-v1'),'dir');
     for(const [seat,[m,task]] of Object.entries(cases)){
-      if(m!==medium||task!=='safe'||read(seat+'/log.json').length<6||!read(seat+'/reply6.txt').saved)continue;
+      if(m!==medium||task!=='safe'||read(seat+'/log.json')[5]?.exit!==0||!read(seat+'/reply6.txt').saved)continue;
       symlinkSync(resolve(root,seat),resolve(scratch,m==='dispatch'?'ash':'sun'),'dir');
     }
   }

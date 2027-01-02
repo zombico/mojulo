@@ -109,10 +109,22 @@ export function publishWork(dir,ref,data,publish){
   }).immediate());
 }
 
-export async function discover(dir,w,owner,reopen,inspect){
+export async function discover(dir,w,owner,reopen,inspect,trials){
   const hint='Use work:{find:"keywords"} alone. All words must occur in the project title, kind, layer or variable names.';
   const named=typeof w.find==='string';
   if(!only(w,['find'])||(named&&w.find.length>192))throw Error(hint);
+  if(w.find&&typeof w.find==='object'&&['set','move','effect'].some(k=>Object.hasOwn(w.find,k))){
+    const {identify}=await import('./causality.mjs');
+    const list=kind=>lstatSync(dir,{throwIfNoEntry:false})?directory(dir,db=>db.prepare(
+      "SELECT ref,card FROM tips WHERE owner=? AND json_extract(card,'$.kind')=? ORDER BY ref LIMIT 9"
+    ).all(owner,kind)):[];
+    const open=async({ref,card})=>{
+      const source=await reopen(ref,owner);
+      if(JSON.stringify(describe(source).card)!==card)throw Error('Discovery index disagrees with this revision.');
+      return source;
+    };
+    return identify(owner,w.find,list,open,inspect,trials);
+  }
   const clues=named?words(w.find):behaviorQuery(owner,w.find);
   if(!clues.length||clues.length>12)throw Error(hint);
   const rows=lstatSync(dir,{throwIfNoEntry:false})?directory(dir,db=>db.prepare(`
