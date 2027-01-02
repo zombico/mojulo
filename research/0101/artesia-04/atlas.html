@@ -1,0 +1,115 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fable of Artesia · The roads of Ceres</title>
+<style>
+:root{--ink:#302437;--plum:#382339;--gold:#edd197;--paper:#faf2df;--red:#98342b;--line:#d7c29a;--soft:#705c50;--serif:Georgia,'Times New Roman',serif}
+*{box-sizing:border-box}body{margin:0;background:#efe4ce;color:var(--ink);font:16px/1.49 var(--serif)}main{max-width:1550px;margin:auto;padding:0 3.4vw 42px}h1,h2,h3,p{margin:0}button{cursor:pointer;font:inherit;color:inherit;border:none;background:none;padding:0}button:focus-visible,summary:focus-visible{outline:3px solid #1da6c1;outline-offset:3px}button:disabled{opacity:.42;cursor:default}header,.bar,.controls,nav,.chapter,.head,.route{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header{background:var(--plum);color:var(--paper);padding:14px 3.4vw;border-bottom:3px double #b98751}.brand{display:flex;align-items:center;gap:14px;font-size:27px;letter-spacing:-.8px}.seal{width:52px;fill:var(--gold)}nav{gap:26px}nav button{color:#decaae;font:600 13px system-ui;padding:10px 0;border-bottom:2px solid transparent}nav button:hover,nav button.active{color:white;border-color:var(--gold)}
+.head{padding:22px 0 17px}.eyebrow,.small,.key,.badge{font:700 10px/1.45 system-ui;letter-spacing:1.75px;text-transform:uppercase;color:var(--red)}.head p{font-size:16px;color:var(--soft);font-style:italic}h1{font-size:clamp(29px,3vw,48px);font-weight:400;letter-spacing:-1.3px;line-height:1.15;margin:5px 0}h2{font-weight:400;font-size:clamp(28px,2.45vw,40px);letter-spacing:-1px;line-height:1.07;margin:6px 0 15px}h3{font-size:21px;font-weight:400;line-height:1.2;margin-bottom:9px}
+[hidden]{display:none!important}.spread{display:grid;grid-template-columns:minmax(0,2.21fr) minmax(315px,1fr);align-items:start;border:1px solid #b49b70;background:var(--paper);box-shadow:0 10px 26px #3b233414}.art{position:relative;isolation:isolate;align-self:start}.painting{width:100%;display:block;aspect-ratio:1.5}.pin{position:absolute;transform:translate(-50%,-50%);width:31px;height:31px;display:grid;place-items:center;z-index:1}.pin i{width:14px;height:14px;transform:rotate(45deg);background:#352038;border:2px solid #ffe9b1;box-shadow:0 1px 5px #100e21;display:block}.pin b{position:absolute;bottom:26px;color:#fff4ce;font:normal clamp(12px,1.07vw,18px) var(--serif);padding:4px 9px 5px;background:#271a2df2;white-space:nowrap;border:1px solid #f2db9aa6;box-shadow:0 2px 6px #10233157}.pin.open i{background:#c33a29;outline:1px solid #a62c1e}.pin.done i{background:#24796d}.pin:hover,.pin.current{z-index:3}.pin:hover b,.pin.current b{background:#fff0c0;color:#391d30;border-color:#893726}.pin.current i{outline:2px solid #fff3be;outline-offset:4px;background:#ad3025}.maplines{width:100%;position:absolute;inset:0;pointer-events:none}.maplines path{fill:none;stroke-width:5;stroke-dasharray:5 12;stroke-linecap:round;stroke:#ffea9f;filter:drop-shadow(0px 2px 2px #281525)}.maplines path.back{stroke:#62ffff}.key{color:#6a5243;display:flex;gap:16px;align-items:center;flex-wrap:wrap;letter-spacing:1px;background:#f4e7cd;padding:13px 17px;border-bottom:1px solid var(--line)}.key span:before{content:'◆';margin-right:5px;color:#382339}.key .now:before{color:var(--red)}.key .saved:before{color:#24796d}.key button{font:600 12px system-ui;margin-left:auto;text-decoration:underline;text-underline-offset:3px}.notes{padding:clamp(18px,2vw,34px);border-left:1px solid var(--line);align-self:stretch}.notes p,.leaf p{margin:0 0 14px}.notes p:first-of-type{font-size:17px}.callout{border-top:1px solid var(--line);padding-top:15px;margin:17px 0 5px}.callout p{font-size:16px!important;margin-top:5px}.small{color:#72542b}.primary,.quiet,.chip{border:1px solid #c6ab80;padding:9px 13px;font:600 13px/1.3 system-ui;background:#fff8e8;color:var(--ink);border-radius:3px}.primary{background:var(--red);color:#fff5de;border:1px solid #842c20;padding:12px 16px}.primary:hover{background:#702637}.quiet:hover:not(:disabled),.chip:hover{background:#f4d9a3}.bar{border-top:1px solid var(--line);background:#f8efd9;padding:16px 21px;gap:12px}.bar .small{display:block;margin-bottom:4px}.route{flex:1;justify-content:flex-start;gap:7px}.chip{background:#f6ead0;padding:7px 10px}.chip.done{background:#d8e7db;border-color:#9bb6a0}.chip.open{border-color:#aa483b;color:var(--red)}.chip[aria-pressed=true]{background:#382339;color:#fff6d5}.trail{color:var(--soft);font-size:14px}.explain{display:flex;justify-content:space-between;gap:22px;padding:12px 0;color:#6e5745;font:12px/1.55 system-ui}.atlasUnder{grid-column:1/-1}.legend{margin-bottom:5px;color:var(--soft);font:13px/1.5 system-ui}.textlink{font:bold 14px system-ui;text-align:left;color:var(--red);text-decoration:underline;text-underline-offset:4px;padding:6px 0}.sheet{border:1px solid #b6986b}.leaf{padding:24px 30px;background:#fbf3df}.columns{display:grid;grid-template-columns:repeat(3,1fr);gap:28px}.columns h3{margin-top:8px}.banner{background:var(--plum);color:var(--paper);padding:28px 32px;display:grid;grid-template-columns:1.05fr 1fr;align-items:center;gap:20px}.banner h2{margin:0}.banner .small{color:var(--gold)}.leaf+.leaf{border-top:1px solid var(--line)}.index{display:none}.chapter{gap:6px;justify-content:flex-start;margin-bottom:12px}.copy{max-width:70ch}.rule{font-style:italic;color:var(--red);font-size:19px}.places{padding:14px 17px}.places p{font:14px/1.55 system-ui;color:var(--soft);margin-top:5px}.brand em{font-style:italic;color:#d6ac6a}.controls{gap:7px}.count{font-size:17px}.wide{grid-column:1/-1}.badge{color:var(--soft)}.go{margin-top:13px}
+@media(min-width:1550px){main{padding-inline:48px}}
+@media(max-width:1050px){.spread{grid-template-columns:minmax(0,1.85fr) minmax(283px,1fr)}.notes{padding:18px}.brand{font-size:23px}.notes p,.notes p:first-of-type{font-size:15px}.pin b{font-size:12px;padding:3px 5px}.head{padding:17px 0}.head p{font-size:15px}.columns{gap:16px}.bar{padding:12px}}
+@media(max-width:820px){.spread,.banner,.columns{grid-template-columns:1fr}.notes{border-left:0;border-top:1px solid var(--line)}.places{display:none}.head{gap:3px}header{gap:5px;justify-content:center;padding-block:8px}nav{gap:19px}.pin b{font-size:12px}.explain{display:block}.key{gap:9px;font-size:9px;padding:9px}.bar{align-items:flex-start}.banner,.leaf{padding:20px}.head p{font-size:14px}.index{display:block;padding:8px 10px;width:100%;background:#fbf3df;color:var(--ink);font:600 14px system-ui;border:0;border-top:1px solid #d4c4a8}.notes h2{margin-bottom:8px}.chapter{margin-top:8px}}
+@media(max-width:600px){main{padding-inline:10px}.pin b{display:none}.pin.current b{display:block;bottom:24px;font-size:11px}.pin.current[data-id=letzo] b{bottom:auto;top:26px}.pin.current[data-id=cove] b{left:-18px}.pin i{width:13px;height:13px}.pin{width:28px;height:28px}.brand{font-size:22px}.seal{width:40px}.route{flex-basis:100%}.head p{display:none}h1{font-size:28px}.head{padding:11px 2px}.key{letter-spacing:.5px}.explain{font-size:11px}nav button{font-size:12px;padding:7px 0}.bar{padding:12px 14px}.pin.current[data-id=khabar] b{right:0}}
+</style></head>
+<body><header><div class="brand"><svg viewBox="0 0 94 52" aria-hidden="true" class="seal"><circle cx="47" cy="26" r="17" fill="none" stroke="#edd197" stroke-width="2"/><path d="M47 0l4 21 19 5-19 4-4 22-4-22-19-4 19-5zM0 9l27 9 2 8L9 20zm10 15 18 5 3 6-13-4zM94 9l-27 9-2 8 20-6zm-10 15-18 5-3 6 13-4z"/></svg>Fable <em>of</em> Artesia</div>
+<nav aria-label="Chapters"><button data-page="atlas" class="active">Ceres</button><button data-page="hero">Artesia</button><button data-page="book">Adventure design</button></nav></header>
+<main>
+<section id="atlas">
+<div class="head"><div><div class="eyebrow">The royal survey　 /　 AR04</div><h1>The roads of Ceres</h1></div><p>Choose a landmark. Preview a change. Return to an earlier place.</p></div>
+<div class="spread"><div>
+<div class="art"><img class="painting" alt="Ceres seen from the south, with the palace high above Lagoona and three mountain countries beyond." src="data:image/png;base64,__KINGDOM__"><svg class="maplines" viewBox="0 0 1536 1024" id="lines"></svg><div id="pins"></div></div>
+<select class="index" id="pick" aria-label="Select a place"></select>
+<div class="key"><span>Landmark</span><span class="now">Next change</span><span class="saved">Restored</span><button id="marks">Hide marks</button></div>
+<div class="places"><span class="small">The return journey</span><p id="back"></p></div></div>
+<article class="notes" id="notes" aria-live="polite"></article>
+<div class="bar wide"><div><span class="small">Preview history</span><span class="count" id="count"></span></div><div class="route" id="trail"></div><div class="controls"><button class="quiet" id="undo">Undo</button><button class="quiet" id="reset">Start over</button></div></div></div>
+<div class="explain"><span>Concept atlas · The painting stays fixed. The paths, accounts and available actions follow your choices.</span><span>Gold marks the way out. Blue marks a reason to come back.</span></div>
+</section>
+<section hidden id="hero">
+<div class="head"><div><div class="eyebrow">Commander of the royal guard　 /　 Character design</div><h1>Artesia, in exile</h1></div><p>She has kept the uniform. Somebody else gives the orders.</p></div>
+<div class="spread"><div><img class="painting" alt="Artesia’s portrait, front stance and travelling silhouette in a repaired plum cape." src="data:image/png;base64,__HEROINE__">
+<div class="places"><span class="small">In motion</span><p>When she stops, her boots plant before the cape settles. At a fork she checks the old mark, then the ground ahead. When Ramba calls her Commander, the hand on her sword relaxes.</p></div></div>
+<article class="notes"><span class="eyebrow">One person, three distances</span><h2>The winged compass</h2>
+<h3>From the hill</h3><p>Gold hair, a wedge of plum, a red split coat and dark boots. The short cape keeps her leading knee and sword hand visible from the high adventure camera.</p>
+<h3>At a crossroads</h3><p>The embroidery on her back matches a sign on the stones. The wings point along the old patrol road. Sometimes a wing points straight into the sea.</p>
+<h3>Across a table</h3><p>A brass grip holds back the unruly side of her bob. Repairs follow the edge of the cape. Carys recognizes the stitches before she recognizes the officer.</p>
+<button class="primary go" data-jump="cove">Find the first waystone →</button></article></div>
+<div class="leaf columns"><div><div class="small">Form</div><h3>A working swordswoman</h3><p>Use the athletic cel body as the starting form. Fit the boots, cowl and scabbard to her moving joints. Keep the sword on her left and the map case on her right in every view.</p></div><div><div class="small">Acting</div><h3>A silent lead</h3><p>Let the player approach, lower the blade or turn away. A held look and a small smile carry the reply. Ramba can speak for himself. He never narrates what she feels.</p></div><div><div class="small">Costume</div><h3>What stays hers</h3><p>Parade restores the intact formal braids. Tidewalker ties the cape back for wet work. The compass, bob, sword side and hand signals survive both changes.</p></div></div>
+</section>
+<section id="book" hidden>
+<div class="head"><div><div class="eyebrow">Design proposal　 /　 The Inheritance of a Kingdom</div><h1>She knows the way home.</h1></div><p>The player discovers why she can no longer take it.</p></div>
+<div class="banner"><div><div class="small">The first minute</div><h2>Follow the road into the water.</h2></div><p>On the beach the camera faces the distant palace. The first steps lift the view until the player sees the road under the water. One paving stone bears the mark on Artesia’s back. She kneels, takes out a creased guard chart and puts a single line through the road. The player makes the next correction.</p></div>
+<div class="leaf columns"><div><div class="small">Remember</div><h3>The old survey</h3><p>The guard chart records duty posts, crossings and the palace. It belongs to Artesia before the player touches it. A flooded road is still worth following. It proves something about where the ground used to be.</p></div>
+<div><div class="small">Look</div><h3>The country today</h3><p>At the ford a heron walks between two pillars. Carys can lend you a pole, but the bird already gave you the answer. The journal records observations in ink. Untested guesses stay in pencil.</p></div>
+<div><div class="small">Return</div><h3>The player’s knowledge</h3><p>Give each find a second use somewhere familiar. A new sound, visitor or changed waterline is the invitation. Leave the route unmarked until the player chooses to draw it.</p></div></div>
+<div class="leaf"><div class="eyebrow">A day in Lagoona</div><h2>Where would you go first?</h2>
+<div class="chapter" id="paths"><button class="chip" data-choice="0">Help Carys</button><button class="chip" data-choice="1">Follow the birds</button><button class="chip" data-choice="2">Climb the headland</button></div>
+<div id="choice" class="copy" aria-live="polite"></div></div>
+<div class="leaf columns"><div><div class="small">Overworld</div><h3>Keep your bearings</h3><p>Walk in one direction through a camera change and keep going that way. High oblique framing shows exits, enemies and footing together. At a lookout let the horizon back in. The citadel stays on the same bearing.</p></div>
+<div><div class="small">Lairs</div><h3>Learn the fight outside</h3><p>The sea gate teaches the timing of the next surge. The cave teaches how brass carries a charge. In the fight, the drake supplies the force. A sword cuts a tether. The creature lives.</p></div>
+<div><div class="small">Homecoming</div><h3>Who uses the road?</h3><p>Free Storm and return on foot. Carys is gone. Her ferry is halfway across the bay. Miss it and you can walk the old road, explore a newly dry recess or wait for her return.</p></div></div>
+<div class="leaf"><div class="eyebrow">The proposed change to Ceres</div><h2>One shared coast. Six possible journeys.</h2>
+<div class="columns"><div><h3>What carries forward</h3><p>Olric holds Casval in crystal and seats a double on the throne. Ramba restores guard. Amara restores magic. Four dragons give up the shards of the Royal Amber. The hydra guards the capital.</p></div><div><h3>What changes</h3><p>The earlier design passes each dragon’s shard to the next gate. Here Storm opens travel to all three countries. Each has a local solution and an easier approach with another country’s gift. Only the capital requires the whole Amber.</p></div><div><h3>What the model tests</h3><p>The atlas evaluates order, access, testimony and return clues. It previews story outcomes without playing a fight. The patrol signs, tools, puzzles and new routes are proposals. Terrain, combat timing and whether a player notices a clue need a future 3D test.</p></div></div>
+<button data-jump="ruins" class="primary">Trace a journey in Ceres →</button></div>
+</section>
+</main>
+<script type="module">
+__MODEL__
+const $=id=>document.getElementById(id)
+let visited=[],selected='cove',marked=true
+function page(p){
+ for(const section of document.querySelectorAll('main>section'))section.hidden=section.id!==p
+ for(const el of document.querySelectorAll('[data-page]')){el.classList.toggle('active',el.dataset.page===p);el.setAttribute('aria-pressed',el.dataset.page===p)}
+ window.scrollTo(0,0)
+}
+function jump(id){selected=id;marked=true;paint();page('atlas')}
+const leads={cove:'harbour',harbour:'ruins',ruins:'town',town:'reef',reef:'athlan',athlan:'ruins',letzo:'reef',khabar:'cove',city:'cove'}
+const verbs={ramba:'Hear Ramba out',storm:'Free the storm drake',athlan:'Free the venom drake',letzo:'Free the rime drake',khabar:'Free the ember drake',crown:'Break the crystal'}
+const here=id=>locations[id][0].replace(/^The /,'the ')
+const roads={ruins:'M196 844Q222 750 337 648Q442 732 592 809',reef:'M592 809Q910 586 1109 501Q1280 569 1203 714',athlan:'M337 648Q136 518 245 139',letzo:'M1109 501Q888 403 826 115',khabar:'M1109 501Q1287 508 1347 242',city:'M245 139Q397 326 731 256'}
+const traces={athlan:'M245 139Q209 600 592 809',letzo:'M826 115Q1190 240 1203 714',khabar:'M1347 242Q1169 918 196 844'}
+$('pick').innerHTML=order.map(k=>'<option value="'+k+'">'+locations[k][0]+'</option>').join('')
+$('pick').onchange=e=>{selected=e.target.value;marked=true;paint()}
+function show(id){selected=id;marked=true;paint()}
+function paint(){
+ const s=read(visited),k=selected,[name,zone,x,y,title,intro,solve,topic]=locations[k],cause=at[k],isOpen=s.next.includes(cause),done=visited.includes(cause)
+ const pending=s.next.map(e=>site[e]),recent=visited.at(-1)
+ $('pick').value=k
+ $('marks').textContent=marked?'Hide marks':'Show marks'
+ $('pins').hidden=!marked
+ $('pins').innerHTML=order.map(id=>{
+ const [label,,x,y]=locations[id]
+ return '<button type="button" class="pin '+s.state(id)+(id===k?' current':'')+'" data-id="'+id+'" aria-pressed="'+(id===k)+'" aria-label="'+label+'" style="left:'+x/15.36+'%;top:'+y/10.24+'%"><i></i><b>'+label+'</b></button>'
+ }).join('')
+ const trace=outer.find(e=>visited.includes(e)&&(k===e||k===lessons[e].returnTo))
+ $('lines').innerHTML=marked?pending.filter(id=>roads[id]).map(id=>'<path d="'+roads[id]+'"/>').join('')+(trace?'<path class="back" d="'+traces[trace]+'"/>':''):''
+ let target=leads[k]
+ if(k==='reef'&&done)target='harbour'
+ const link=(id,caption)=>'<button class="textlink" data-id="'+id+'">'+caption+' →</button>'
+ const btn=isOpen?'<button class="primary" id="effect">'+verbs[cause]+' →</button>':cause&&!done?'<p class="legend">'+(cause==='crown'?'Requires the four shards of the Royal Amber.':cause==='storm'?'Finish the rescue to conduct lightning.':'Free Storm to open the outer roads.')+'</p>'+link(pending[0],'Visit '+here(pending[0])):''
+ $('notes').innerHTML='<div class="eyebrow">'+zone+'</div><h2>'+name+'</h2><h3>'+title+'</h3><p>'+intro+'</p><p>'+solve+'</p><div class="callout"><div class="small">'+topic+'　 /　 '+(done?'Restored':s.shortcuts.includes(cause)?'Shortcut available':'Current account')+'</div><p>'+s.changes[k]+'</p></div>'+btn+(!cause||done?'<div>'+link(target,'Visit '+here(target))+'</div>':'')
+ if(isOpen)$('effect').onclick=()=>{visited=advance(visited,cause);paint()}
+ $('back').textContent=trace?locations[lessons[trace].returnTo][0]+' · '+lessons[trace].use:recent==='crown'?'Walk back from the palace to the beach. The road belongs to everyone again.':outer.includes(recent)?s.changes[recent]:s.count?'Check the quay where you met Carys. Who is missing? Then choose any of the three outer countries.':recent==='ramba'?'Take the road past the sentry. A blow that forced you to roll can now be caught.':'The skiff, the arch and the sea bell are worth remembering. Each has a use long after you leave this shore.'
+ $('count').textContent=s.count+' of 4 shards'
+ $('trail').innerHTML=visited.map(e=>'<button class="chip done" data-id="'+site[e]+'">✓ '+names[e]+'</button>').join('')+pending.map(id=>'<button class="chip open" data-id="'+id+'">'+locations[id][0]+' →</button>').join('')+(visited.length===6?'<span class="trail">The gates are open.</span>':'')
+ $('undo').disabled=!visited.length
+}
+document.addEventListener('click',e=>{
+ const a=e.target.closest('button')
+ if(!a)return
+ if(a.dataset.page)page(a.dataset.page)
+ if(a.dataset.jump)jump(a.dataset.jump)
+ if(a.dataset.id)show(a.dataset.id)
+})
+$('marks').onclick=()=>{marked=!marked;paint()}
+$('undo').onclick=()=>{if(visited.length)show(site[visited.pop()])}
+$('reset').onclick=()=>{visited=[];show('cove')}
+const options=[
+ ['The sounding pole','Take the weight of the hull while Carys drives a wedge under the keel. She lends you her pole. The first deep pool makes a hollow knock. Later that same note gives away the false floor in the cave.','You learn a sound. You leave the sentry on the road home.'],
+ ['The heron’s ford','Wait at the edge and watch a white heron step between drowned paving stones. Walk where its knees stay dry. The tide carries you out behind the captain’s hanging sail. Cut it to separate him from the escorts.','You gain surprise. On the way back, the tide has covered your footprints.'],
+ ['The watch stair','Climb the exposed stair above the sentry. Dodge his first blow and reach the whetstone. From the parapet the temple roof hides the captain but his lantern traces a blue arc on the water.','You gain a sharper blade. If you defeat the sentry now, the road home is quiet.']
+]
+function choice(i){const [title,text,why]=options[i];$('choice').innerHTML='<h3>'+title+'</h3><p>'+text+'</p><p class="rule">'+why+'</p>';for(const b of document.querySelectorAll('[data-choice]'))b.setAttribute('aria-pressed',+b.dataset.choice===i)}
+for(const b of document.querySelectorAll('[data-choice]'))b.onclick=()=>choice(+b.dataset.choice)
+paint();choice(0);page('atlas')
+</script></body></html>
