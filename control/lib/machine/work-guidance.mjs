@@ -9,7 +9,7 @@ export function workGuide(source,operations,instructions){
   const selection=observe?'keep:[OUTPUT]':source.result.recipe.journey?'keep:["state.hp"]':'box:[x,y,w,h]';
   return {ok:true,from,changes:availableChanges(operations),
     ...instructions,
-    watchHelp:'Add watch:{'+selection+'} to an edit. Use ask:{need:"check"} for up to 8 edits. A new watch resets the base. Stop with watch:false. Checks are read-only.',
+    watchHelp:'Add watch:{'+selection+'} to an edit. Use ask:{need:"check"} for up to 8 edits. Repeat or omit the same watch to carry it. Change the selection or add restart:true inside watch to reset. Stop with watch:false. Checks are read-only.',
     ...(source.watch?{watch:source.watch}:{}),
     ...(observe?{outputs:observe}:{}),
     example:{work:{from,ask}},

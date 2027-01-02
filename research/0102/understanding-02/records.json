@@ -1,0 +1,630 @@
+[
+  {
+    "build": "01",
+    "task": "dispatch",
+    "calls": 6,
+    "tokens": 4043,
+    "bothEdits": true,
+    "onTime": true,
+    "turns": [
+      {
+        "turn": 1,
+        "intro": 1055,
+        "calls": [
+          {
+            "op": "forward_context",
+            "exit": 0,
+            "tokens": 317
+          },
+          {
+            "op": "guide",
+            "exit": 0,
+            "tokens": 746
+          },
+          {
+            "op": "seek",
+            "exit": 0,
+            "tokens": 450
+          },
+          {
+            "op": "set",
+            "exit": 0,
+            "tokens": 519
+          }
+        ],
+        "saves": [
+          {
+            "watchEdits": 0,
+            "fee": 4,
+            "revenue": 240,
+            "first": {
+              "step": 3,
+              "before": 15,
+              "after": 20
+            },
+            "stepsChecked": 15,
+            "shipped": 65,
+            "paperCost": 120
+          }
+        ],
+        "tokens": 3087
+      },
+      {
+        "turn": 2,
+        "intro": 60,
+        "calls": [
+          {
+            "op": "set",
+            "exit": 0,
+            "tokens": 525
+          },
+          {
+            "op": "impact",
+            "exit": 0,
+            "tokens": 371
+          }
+        ],
+        "saves": [
+          {
+            "watchEdits": 0,
+            "fee": 5,
+            "revenue": 300,
+            "first": {
+              "step": 3,
+              "before": 20,
+              "after": 25
+            },
+            "stepsChecked": 15,
+            "shipped": 65,
+            "paperCost": 120
+          }
+        ],
+        "tokens": 956
+      }
+    ]
+  },
+  {
+    "build": "01",
+    "task": "beacon",
+    "calls": 6,
+    "tokens": 4178,
+    "bothEdits": true,
+    "onTime": false,
+    "turns": [
+      {
+        "turn": 1,
+        "intro": 1543,
+        "calls": [
+          {
+            "op": "forward_context",
+            "exit": 0,
+            "tokens": 389
+          },
+          {
+            "op": "guide",
+            "exit": 0,
+            "tokens": 762
+          },
+          {
+            "op": "seek",
+            "exit": 1,
+            "tokens": 138
+          },
+          {
+            "op": "values",
+            "exit": 0,
+            "tokens": 255
+          }
+        ],
+        "saves": [],
+        "tokens": 3087
+      },
+      {
+        "turn": 2,
+        "intro": 58,
+        "calls": [
+          {
+            "op": "move",
+            "exit": 0,
+            "tokens": 515
+          },
+          {
+            "op": "move",
+            "exit": 0,
+            "tokens": 518
+          }
+        ],
+        "saves": [
+          {
+            "watchEdits": 0,
+            "by": [
+              20,
+              0
+            ],
+            "offset": [
+              20,
+              0
+            ],
+            "visible": {
+              "beacon": [
+                0,
+                440
+              ],
+              "tower": [
+                484,
+                484
+              ],
+              "boat": [
+                484,
+                484
+              ]
+            },
+            "changed": 440,
+            "outside": 0,
+            "originalPixels": false
+          },
+          {
+            "watchEdits": 0,
+            "by": [
+              -20,
+              0
+            ],
+            "offset": [
+              0,
+              0
+            ],
+            "visible": {
+              "beacon": [
+                440,
+                0
+              ],
+              "tower": [
+                484,
+                484
+              ],
+              "boat": [
+                484,
+                484
+              ]
+            },
+            "changed": 440,
+            "outside": 0,
+            "originalPixels": true
+          }
+        ],
+        "tokens": 1091
+      }
+    ]
+  },
+  {
+    "build": "02 trial",
+    "task": "dispatch",
+    "calls": 6,
+    "tokens": 3761,
+    "bothEdits": true,
+    "onTime": true,
+    "turns": [
+      {
+        "turn": 1,
+        "intro": 1055,
+        "calls": [
+          {
+            "op": "forward_context",
+            "exit": 0,
+            "tokens": 320
+          },
+          {
+            "op": "seek",
+            "exit": 0,
+            "tokens": 473
+          },
+          {
+            "op": "set",
+            "exit": 0,
+            "tokens": 551
+          }
+        ],
+        "saves": [
+          {
+            "watchEdits": 1,
+            "fee": 4,
+            "revenue": 240,
+            "first": {
+              "step": 3,
+              "before": 15,
+              "after": 20
+            },
+            "stepsChecked": 15,
+            "shipped": 65,
+            "paperCost": 120,
+            "fromOriginal": true,
+            "reopened": [
+              "paperCost",
+              "shipped"
+            ]
+          }
+        ],
+        "tokens": 2399
+      },
+      {
+        "turn": 2,
+        "intro": 60,
+        "calls": [
+          {
+            "op": "seek",
+            "exit": 0,
+            "tokens": 552
+          },
+          {
+            "op": "set",
+            "exit": 0,
+            "tokens": 550
+          },
+          {
+            "op": "check",
+            "exit": 0,
+            "tokens": 200
+          }
+        ],
+        "saves": [
+          {
+            "watchEdits": 2,
+            "fee": 5,
+            "revenue": 300,
+            "first": {
+              "step": 3,
+              "before": 20,
+              "after": 25
+            },
+            "stepsChecked": 15,
+            "shipped": 65,
+            "paperCost": 120,
+            "fromOriginal": true,
+            "reopened": [
+              "paperCost",
+              "shipped"
+            ]
+          }
+        ],
+        "tokens": 1362
+      }
+    ]
+  },
+  {
+    "build": "02 trial",
+    "task": "beacon",
+    "calls": 6,
+    "tokens": 4095,
+    "bothEdits": true,
+    "onTime": true,
+    "turns": [
+      {
+        "turn": 1,
+        "intro": 1541,
+        "calls": [
+          {
+            "op": "forward_context",
+            "exit": 0,
+            "tokens": 366
+          },
+          {
+            "op": "seek",
+            "exit": 0,
+            "tokens": 481
+          },
+          {
+            "op": "move",
+            "exit": 0,
+            "tokens": 581
+          }
+        ],
+        "saves": [
+          {
+            "watchEdits": 1,
+            "by": [
+              22,
+              0
+            ],
+            "offset": [
+              22,
+              0
+            ],
+            "visible": {
+              "beacon": [
+                0,
+                484
+              ],
+              "tower": [
+                484,
+                484
+              ],
+              "boat": [
+                484,
+                484
+              ]
+            },
+            "changed": 484,
+            "outside": 0,
+            "originalPixels": false,
+            "fromOriginal": true,
+            "reopened": [
+              "visible.boat",
+              "visible.tower"
+            ]
+          }
+        ],
+        "tokens": 2969
+      },
+      {
+        "turn": 2,
+        "intro": 58,
+        "calls": [
+          {
+            "op": "move",
+            "exit": 0,
+            "tokens": 585
+          },
+          {
+            "op": "values",
+            "exit": 0,
+            "tokens": 251
+          },
+          {
+            "op": "check",
+            "exit": 0,
+            "tokens": 232
+          }
+        ],
+        "saves": [
+          {
+            "watchEdits": 1,
+            "by": [
+              -22,
+              0
+            ],
+            "offset": [
+              0,
+              0
+            ],
+            "visible": {
+              "beacon": [
+                484,
+                0
+              ],
+              "tower": [
+                484,
+                484
+              ],
+              "boat": [
+                484,
+                484
+              ]
+            },
+            "changed": 484,
+            "outside": 0,
+            "originalPixels": true,
+            "fromOriginal": false,
+            "reopened": [
+              "visible.boat",
+              "visible.tower"
+            ]
+          }
+        ],
+        "tokens": 1126
+      }
+    ]
+  },
+  {
+    "build": "02 final",
+    "task": "dispatch",
+    "calls": 5,
+    "tokens": 3240,
+    "bothEdits": true,
+    "onTime": true,
+    "turns": [
+      {
+        "turn": 1,
+        "intro": 1055,
+        "calls": [
+          {
+            "op": "forward_context",
+            "exit": 0,
+            "tokens": 337
+          },
+          {
+            "op": "seek",
+            "exit": 0,
+            "tokens": 473
+          },
+          {
+            "op": "set",
+            "exit": 0,
+            "tokens": 551
+          }
+        ],
+        "saves": [
+          {
+            "watchEdits": 1,
+            "fee": 4,
+            "revenue": 240,
+            "first": {
+              "step": 3,
+              "before": 15,
+              "after": 20
+            },
+            "stepsChecked": 15,
+            "shipped": 65,
+            "paperCost": 120,
+            "fromOriginal": true,
+            "reopened": [
+              "paperCost",
+              "shipped"
+            ]
+          }
+        ],
+        "tokens": 2416
+      },
+      {
+        "turn": 2,
+        "intro": 60,
+        "calls": [
+          {
+            "op": "set",
+            "exit": 0,
+            "tokens": 564
+          },
+          {
+            "op": "check",
+            "exit": 0,
+            "tokens": 200
+          }
+        ],
+        "saves": [
+          {
+            "watchEdits": 2,
+            "fee": 5,
+            "revenue": 300,
+            "first": {
+              "step": 3,
+              "before": 20,
+              "after": 25
+            },
+            "stepsChecked": 15,
+            "shipped": 65,
+            "paperCost": 120,
+            "fromOriginal": true,
+            "reopened": [
+              "paperCost",
+              "shipped"
+            ]
+          }
+        ],
+        "tokens": 824
+      }
+    ]
+  },
+  {
+    "build": "02 final",
+    "task": "beacon",
+    "calls": 6,
+    "tokens": 4132,
+    "bothEdits": true,
+    "onTime": true,
+    "turns": [
+      {
+        "turn": 1,
+        "intro": 1545,
+        "calls": [
+          {
+            "op": "forward_context",
+            "exit": 0,
+            "tokens": 406
+          },
+          {
+            "op": "seek",
+            "exit": 0,
+            "tokens": 493
+          },
+          {
+            "op": "move",
+            "exit": 0,
+            "tokens": 586
+          }
+        ],
+        "saves": [
+          {
+            "watchEdits": 1,
+            "by": [
+              22,
+              0
+            ],
+            "offset": [
+              22,
+              0
+            ],
+            "visible": {
+              "beacon": [
+                0,
+                484
+              ],
+              "tower": [
+                484,
+                484
+              ],
+              "boat": [
+                484,
+                484
+              ]
+            },
+            "changed": 484,
+            "outside": 0,
+            "originalPixels": false,
+            "fromOriginal": true,
+            "reopened": [
+              "visible.boat",
+              "visible.tower"
+            ]
+          }
+        ],
+        "tokens": 3030
+      },
+      {
+        "turn": 2,
+        "intro": 58,
+        "calls": [
+          {
+            "op": "move",
+            "exit": 0,
+            "tokens": 559
+          },
+          {
+            "op": "check",
+            "exit": 0,
+            "tokens": 226
+          },
+          {
+            "op": "values",
+            "exit": 0,
+            "tokens": 259
+          }
+        ],
+        "saves": [
+          {
+            "watchEdits": 2,
+            "by": [
+              -22,
+              0
+            ],
+            "offset": [
+              0,
+              0
+            ],
+            "visible": {
+              "beacon": [
+                484,
+                0
+              ],
+              "tower": [
+                484,
+                484
+              ],
+              "boat": [
+                484,
+                484
+              ]
+            },
+            "changed": 484,
+            "outside": 0,
+            "originalPixels": true,
+            "fromOriginal": true,
+            "reopened": [
+              "visible.boat",
+              "visible.tower"
+            ]
+          }
+        ],
+        "tokens": 1102
+      }
+    ]
+  }
+]

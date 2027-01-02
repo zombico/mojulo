@@ -34,7 +34,7 @@ In the replay the box changed on the first edit at pixel (14, 14). Comparing onl
 
 - Preview the same edit inside `work.preview` alongside `work.from`. It validates the selection without saving it. An invalid box fails before rendering.
 - Read `work:{from,read:"guide"}` for the selection, original base and edit count. A normal watched receipt gives only the count in `watchEdits`. No watch is attached to the original or an independent sibling.
-- Give a new watch on an edit to start at its immediate parent. Use `watch:false` on an edit to stop carrying it. A one-off check with its own facts or rectangle remains independent and defaults to the last edit.
+- In Understanding 02, repeating an active selection carries the original baseline. Change the selection or use `restart:true` inside the watch to start at the immediate parent. Use `watch:false` on an edit to stop carrying it. A one-off check with its own facts or rectangle remains independent and defaults to the last edit.
 - The ninth edit can proceed. Its receipt shows `watchExpired:true`. A bare check refuses to claim coverage. Check shorter spans explicitly using intermediate references or begin a new watch for subsequent work.
 - A check uses ordinary reply paging. Pass `ask.offset` set to `nextOffset` until null and join the JSON fragments. The selection stays fixed across pages.
 

@@ -86,3 +86,29 @@ it('preserves journey measurement types and distinguishes a direction from the w
   expect(answer.changed['state.position'].edit).toBe(1);
   expect(answer.sameThisRun).toEqual(['right','discovered']);
 },90000);
+
+it('does not erase a change when an operator repeats the same protection on undo',async()=>{
+  const a=await paint();
+  const keep=['visible.beacon','visible.tower'];
+  const b=await edition({from:a.from,move:move(22),watch:{keep}});
+  const undo={from:b.from,move:move(-22)};
+  const c=await edition({...undo,watch:{keep:[...keep].reverse()}});
+  expect(c.from).toBe((await edition(undo)).from);
+  expect(await edition(check(c.from))).toMatchObject({edits:2,base:a.from,verdict:'changed',
+    changed:{'visible.beacon':{edit:1,before:0,after:484}}});
+  const reset=await edition({...undo,watch:{keep,restart:true}});
+  expect(await edition(check(reset.from))).toMatchObject({edits:1,base:b.from,
+    changed:{'visible.beacon':{edit:1,before:484,after:0}}});
+  await expect(edition({...undo,watch:{keep,restart:'yes'}})).rejects.toThrow();
+});
+
+it('distinguishes identical boxes from a new region',async()=>{
+  const a=await paint();
+  const box=[63,20,3,3];
+  const b=await edition({from:a.from,move:move(22),watch:{box}});
+  const undo={from:b.from,move:move(-22)};
+  const c=await edition({...undo,watch:{box:[...box]}});
+  expect(await edition(check(c.from))).toMatchObject({base:a.from,edits:2,changed:{box:{edit:1}}});
+  const other=await edition({...undo,watch:{box:[40,20,3,3]}});
+  expect(await edition(check(other.from))).toMatchObject({base:b.from,edits:1,verdict:'unchanged'});
+});

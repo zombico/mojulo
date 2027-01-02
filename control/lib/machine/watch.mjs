@@ -1,5 +1,6 @@
 // A watch records a question alongside one branch of local work. It never
 // grants permission to edit, changes the recipe or caches a verdict.
+import { isDeepStrictEqual as equal } from 'node:util';
 import { only, planDifference, record } from './difference.mjs';
 import { question } from './answer.mjs';
 import { kindOf, validateProtection, spanLimit } from './protection.mjs';
@@ -9,11 +10,18 @@ export function watchNotice(watch){
   return watch.edits>spanLimit?{watchExpired:true}:{watchEdits:watch.edits};
 }
 
-function startWatch({from,result},selection){
-  if(!only(selection,['keep','box']))throw Error('Use watch:{keep:[NAME]} or a painting box. Use watch:false to stop.');
-  const {keep,box}=question({from,ask:{need:'check',...selection}},result.observe);
+function startWatch({from,result,watch},selection){
+  if(!only(selection,['keep','box','restart'])||
+      (Object.hasOwn(selection,'restart')&&selection.restart!==true))throw Error('Use watch:{keep:[NAME]} or a painting box. Use watch:false to stop.');
+  const {restart,...facts}=selection;
+  const {keep,box}=question({from,ask:{need:'check',...facts}},result.observe);
   const kind=kindOf({result});
   validateProtection(kind,result,keep,box);
+  // Restating the same promise, even in another order, must not erase an
+  // earlier change. Expired watches can explicitly start again as in 05.
+  if(watch&&watch.edits<=spanLimit&&!restart&&equal(box,watch.box)&&
+      keep.length===watch.keep.length&&keep.every(k=>watch.keep.includes(k)))
+    return {...watch,edits:watch.edits+1};
   return {base:from,keep:[...keep],...(box?{box:[...box]}:{}),edits:1};
 }
 
