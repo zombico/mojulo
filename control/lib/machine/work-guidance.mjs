@@ -11,6 +11,10 @@ export function workGuide(source,operations,instructions){
     ...(observe?{outputs:observe}:{}),
     example:{work:{from,ask}},
     ...(evidence?{
+      check:'Use ask:{need:"check",keep:[NAME]} for up to eight facts. Optional base as for impact. '+
+        (observe?'Choose watched outputs.':source.result.recipe.journey?
+          'Choose world, rules, recording, season, appearance or state.FIELD at checkpoints.':
+          'Choose image or canvasSize. For pixels use ask:{need:"check",box:[x,y,w,h]}. Include "box" in keep when combining.'),
       review:'For observed changes use ask:{need:"review"}. Selects difference or impact by coverage, calls and bytes. Same base, outputs and box options as impact. Add quote:true for costs only.',
       impact:'Use ask:{need:"impact"} for one edit. Add base:EARLIER_WORK for up to eight. Check changed, inherit, sameThisRun and review.'+
       (observe?' Select watched outputs with ask.outputs.':source.result.recipe.rehearse?' Optional ask.box is [x,y,width,height] in pixels.':'')}:{}),

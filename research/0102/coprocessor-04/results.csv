@@ -1,0 +1,9 @@
+case,verdict,edits,pixelChecks,check_bytes,impact_bytes
+rent and bonus,unchanged,2,,543,817
+queue restored,changed,2,,603,879
+outside,unchanged,2,0,613,943
+overlap,unchanged,2,2,609,941
+lamp restored,changed,2,2,736,941
+world and HP,unchanged,2,,572,1026
+player moved,changed,2,,584,1026
+appearance,unresolved,2,,554,1026

@@ -1,6 +1,7 @@
 // A receipt proves one transition. Traverse only verified parent links, never
 // a caller's list of observations. Keep one summary while walking the chain.
 import { isDeepStrictEqual as equal } from 'node:util';
+import { protection } from './protection.mjs';
 import { reopenWork } from './work-store.mjs';
 
 const limit=8;
@@ -95,10 +96,11 @@ export function minimumImpact(source){
     {inherit:[],sameThisRun:[],changed:{},review:[]});
 }
 
-export async function impact(source,{base,outputs,box},verifiedParent){
+export async function impact(source,{base,outputs,box,keep},verifiedParent){
   const owner=source.result.owner??'design_game';
   const kind=kindOf(source);
   if(box&&kind!=='painting')throw Error('Use box only for a painting.');
+  const check=keep&&protection(kind,source.result,keep,box);
   const target=base??source.evidence?.parent;
   const edits=[],facts=new Map();
   const rank={inherit:0,sameThisRun:1,review:2,changed:3};
@@ -108,16 +110,28 @@ export async function impact(source,{base,outputs,box},verifiedParent){
     if(!e?.parent||edits.length===limit)break;
     const previous=edits.length===0&&verifiedParent?.from===e.parent?
       verifiedParent:await reopenWork(e.parent,owner);
+    const back=edits.length;
+    let inspectBox=false;
     const mark=(name,status,detail)=>{
+      if(check){
+        if(!keep.includes(name))return;
+        if(name==='box'&&box&&status==='review'){inspectBox=true;return;}
+      }
       const prior=facts.get(name);
       // Walking backwards. Keep the earliest witness at the strongest level.
       if(!prior||rank[status]>=rank[prior.status])
-        facts.set(name,{status,back:edits.length,detail});
+        facts.set(name,{status,back,detail});
     };
     const a=previous.result,b=current.result;
     if(kind==='model')edits.push(model(a,b,e,outputs,mark));
     else if(kind==='journey')edits.push(journey(a,b,e,mark));
     else edits.push(painting(a,b,e,box,mark));
+    // A crop overlap is inconclusive. Inspect the two verified images only
+    // for an exact check. Keep ordinary impact and review reads inexpensive.
+    if(inspectBox){
+      const witness=await check.pixels(previous,current);
+      mark('box',witness?'changed':'sameThisRun',witness);
+    }
     current=previous;
   }
   if(!edits.length||current.from!==target)
@@ -127,5 +141,6 @@ export async function impact(source,{base,outputs,box},verifiedParent){
     if(status==='changed')groups.changed[name]={edit:edits.length-back,...detail};
     else groups[status].push(name);
   }
+  if(check)return check.report(target,edits.length,groups);
   return report(kind,target,edits.reverse(),box,groups);
 }

@@ -66,7 +66,7 @@ export async function explainWork(source,w,representations){
     const {review}=await import('./review.mjs');
     return review(source,w,q,representations);
   }
-  if(q.need==='impact'){
+  if(q.need==='impact'||q.need==='check'){
     const {impact}=await import('./impact.mjs');
     return answer(q,[await impact(source,q)]);
   }
