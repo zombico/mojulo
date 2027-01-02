@@ -57,10 +57,13 @@ export function relationIndex(rows) {
     ({row:byId.get(id),matched:hits.split(',').sort().slice(0,6)}));
 }
 
+export function localWorkAllowed(context) {
+  return (!context?.userRole || context.userRole==='admin') && !context?.userSpaceId && currentSpaceId()===null;
+}
+
 export function relatedWork(text, visible, context, find) {
   if (typeof text !== 'string' || !text.trim() || text.length > 2000 ||
-      (context?.userRole && context.userRole !== 'admin') || context?.userSpaceId ||
-      currentSpaceId() !== null || !marker.test(text) ||
+      !localWorkAllowed(context) || !marker.test(text) ||
       /\b(?:not|no|without|except|never|avoid|instead|read.only|inspect only|report only|\w+n['’]t)\b/i.test(text))
     return null;
   const hits = (find ?? (lookup ??= relationIndex(shippedRelations())))(text);
