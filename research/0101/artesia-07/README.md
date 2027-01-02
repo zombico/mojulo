@@ -1,10 +1,37 @@
-# 0101 × AR07 · The Inheritance of Freedom
+# 0101 × AR08 · The Inheritance of Bearing
+
+## Two ways to play Artesia
+
+Open **Artesia-08.html** offline in a WebGL 2 browser. The first view shows the playable figure. Select **Scan horizon**, then **Jigsaw Knight** halfway through her gesture. Pause and switch again. Drag to turn the figure, select **Full figure** to inspect her boots and cape, or **Run** to see the arm swing. Select **To Lagoona** for the field and **Storm Reef & Ceres** there for the earlier adventure.
+
+She wore the winged compass before her exile. In the field she keeps looking for the beacon she remembers. In armour, she still salutes the watchtower. Both performances keep the short golden hair, blue eyes, red uniform, repaired cloak and sword. The two readings are an interpretation of her original character sheet. They add no new story gates.
+
+| Where | Input | Result |
+| --- | --- | --- |
+| Portrait | J, Space, A or D, Enter | Change attire, pause, turn, enter the coast. |
+| Lagoona | J, B | Change attire in place, or pause the crossing to inspect Artesia. Use B again to return. |
+| Ceres and Storm Reef | B, C, J | Change attire, cycle camera, use the sword. The second camera change brings the figure close. |
+
+The look follows her between regions for this session. It does not enter a save or change speed, reach, damage or protection. A download opened from a new file path may have a different browser storage area. The two existing save formats and keys are unchanged.
+
+### How the performance travels
+
+- **Identity.** dress.js clones the body geometry, keeps the rig and replaces the head on the head joint. The portrait is painted onto a shaped surface. Her gaze, eyelids and expression update at discrete beats. Tapered, curved locks give the hair a silhouette in profile and at the back.
+- **Armour.** mold.js carries the Jigsaw Sand sweepMold function from control/lib/graph/jigsaw-sand/surface-mold.js at cb193000. The adapter joins adjacent steel samples, picks cel bands and binds each plate to its own limb. This uses Jigsaw surface construction. It does not simulate plate collisions or run the full historical knight renderer.
+- **Acting.** acting.js starts from a freshly sampled pose. An arm solve locates the elbow, wrist and fingers. The field passes in turn and landing history. Wayfinder looks farther into the turn and her cloak lifts higher. The knight holds a narrower swing and folds farther on a hard landing. The arm layer yields to gripping, swimming, sailing, gliding, attacks and defence.
+- **Staging.** atelier.js and headland.js share the same tailoring and acting code, with separate pose buffers. The dressing view stops the field clock. The game samples an idle gesture after coming to rest. The two exported campaign uniforms use identical 77-joint bind data. The guard adapter reuses the same head and plates on the sword mesh.
+
+The close view can reveal intersections between glove and hilt, hair and circlet, or shoulder plates and cape. The cloak and hair have animated follow-through, with no cloth collision solver. The study does not measure hardware frame rates.
+
+### Evidence
+
+bearing.py compares leg matrices before and after the acting layer on 528 sampled poses. It also checks arm matrices on the sword mesh for guard, roll, cut and hit reactions, verifies finite transforms, opens the two looks inside the dungeon, checks the sword key, and advances the existing recording through the release of the Storm drake. The checks exercise the two actual mesh exports. They do not certify every intermediate frame. browser.py covers the five Lagoona routes and a wardrobe change while paused. The silent motion film pairs both figures at the same time and viewing angle.
 
 ## Wings of Lagoona
 
 The Crown light has gone dark. From the headland Artesia can see its arch across the water, the slope down to a skiff and the stone flank of Gullwatch. The player decides what to try first. Lighting the beacon requires standing within 3.75 metres and using it. The beacon never queries which route you chose.
 
-Open Artesia-07d.html offline in a WebGL 2 browser. Choose **Set out** to play, **Meadow walk** to cross the orchard, or **Field chart** for all five recordings, including the tower and wing. During a recording, pause, orbit the camera, skip to another route or take control. The most revealing test is to take over the sail route in deep water and leave the boat. You can swim on or turn back and reboard.
+From the Lagoona title, choose **Set out** to play, **Meadow walk** to cross the orchard, or **Field chart** for all five recordings, including the tower and wing. During a recording, pause, orbit the camera, skip to another route or take control. The most revealing test is to take over the sail route in deep water and leave the boat. You can swim on or turn back and reboard.
 
 | Input | Action |
 | --- | --- |
@@ -33,7 +60,7 @@ The [3.3 sakura reference](https://github.com/zombico/mojulo/blob/33bfcca6064909
 
 ### Rebuild the comparison
 
-After building AR07d, provide the previous standalone AR07c release for the left side. Its source is in commit 6b824156. Set CHROMIUM to a Chromium executable and install Python Playwright. Run these commands in the study folder.
+For this historical comparison, build AR07d at cb193000 and provide the previous standalone AR07c release for the left side. Its source is in commit 6b824156. Set CHROMIUM to a Chromium executable and install Python Playwright. Run these commands in the study folder.
 
 ```sh
 python3 render-views.py Artesia-07c.html before
@@ -105,9 +132,10 @@ The study archive includes the previous standalone build in base/Artesia-06.html
 node routes.mjs
 node field-check.mjs
 node build.mjs
+CHROMIUM=/path/to/chromium python3 bearing.py
 CHROMIUM=/path/to/chromium python3 browser.py
 CHROMIUM=/path/to/chromium python3 live.py
 CHROMIUM=/path/to/chromium python3 film.py
 ```
 
-browser.py uses a controlled frame clock. Add --shots for stills. live.py runs the normal animation loop and checks the transition into the older game. film.py captures the meadow walk from the WebGL canvas at 12 fps, changing style every 17 frames. The recorded inputs know the terrain. Timing in simulation steps demonstrates reachability and does not establish that a first-time player will find these routes.
+browser.py uses a controlled frame clock. Add --shots for stills. live.py runs the normal animation loop and checks the transition into the older game. film.py renders a seven-second comparison at 20 fps from the two WebGL performances. The recorded inputs know the terrain. Timing in simulation steps demonstrates reachability and does not establish that a first-time player will find these routes.

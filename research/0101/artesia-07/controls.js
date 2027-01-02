@@ -1,5 +1,18 @@
-const look={value:0},prints=footprint7(),field=landscape7(coastView.renderer,look,prints),slot='artesia.wings.ar07',names=Object.keys(routes)
-const api={active:true,setLook,get style(){return look.value},frame,watch,step,paint,get state(){return s},get route(){return replay},get cursor(){return index}}
+// Guard and travel are separate meshes exported on the same skeleton.
+// Let authored combat own the wrists and weapon. B changes clothes here, J cuts.
+const guardKits8=new WeakMap()
+function guard8(player,o,t,drawn){
+ if(!guardKits8.has(player))guardKits8.set(player,dress8(player))
+ const locked=drawn||o.flash||o.talking||o.hp<=0
+ const s={mode:locked?'guard':'foot',clock:60,step:2.5*t/motion.frames.length,
+          vx:0,vz:o.run?-5:0,hit:!!o.flash||o.hp<=0}
+ guardKits8.get(player).act(suit8.value,t/60,s,'idle')
+}
+const look={value:0},prints=footprint7(),suit8={value:0,rest:0,bank:0,impact:0},slot='artesia.wings.ar07',names=Object.keys(routes)
+let field
+const studio=atelier8(coastView.renderer,suit8,()=>{clear7();text7('coast8','To Lagoona　→')})
+function inspect8(){clear7();text7('coast8',title?'To Lagoona　→':'Return　→');studio.open()}
+const api={active:true,studio,guard8,changeAttire(){suit8.value^=1},setLook,get style(){return look.value},frame,watch,step,paint,get state(){return s},get route(){return replay},get cursor(){return index}}
 let s=start7(),title=true,menu=false,end=false,replay='',index=0,hold=false,yaw=0,pitch=.28
 let previous=0,bank=0,input={},tap={},drag=null,cache='',durable=true,map=null
 const bearing=()=>Math.atan2(-s.x,s.z+42),diff=a=>Math.atan2(Math.sin(a),Math.cos(a))
@@ -30,7 +43,7 @@ function ui(){
  text7('note7',durable?'Your crossing saves on this device. Watching a route keeps your save until you take control.':'Saves last for this session only.')
  if(menu)chart()
 }
-function resetView(){prints.reset();yaw=0;pitch=.28;title=menu=end=hold=false;index=0;replay=''}
+function resetView(){suit8.bank=suit8.impact=suit8.rest=0;prints.reset();yaw=0;pitch=.28;title=menu=end=hold=false;index=0;replay=''}
 function home(){
  store7();resetView();title=true;s=start7();ui()
 }
@@ -55,6 +68,7 @@ function toggleMenu(){
  store7();menu=!menu;ui()
 }
 const pick=(id,fn)=>el(id).onclick=e=>{e.currentTarget.blur();fn()}
+pick('dress7',inspect8);pick('inspect7',inspect8)
 pick('start7',()=>start());pick('new7',()=>start(true));pick('another7',()=>start(true))
 pick('scenic7',()=>scenery(true));pick('open7',toggleMenu);pick('field7',toggleMenu);pick('close7',toggleMenu)
 pick('home7',home);pick('quit7',home);pick('face7',()=>{yaw=bearing();pitch=.28})
@@ -102,6 +116,9 @@ choices.forEach((b,i)=>b.onclick=()=>{setLook(i);b.blur()})
 const cycleLook=()=>setLook((look.value+1)%3)
 pick('cycle7',cycleLook);setLook(0)
 function press(k){
+ if(studio.active){studio.key(k);return}
+ if(k==='b'){inspect8();return}
+ if(k==='j'){suit8.value^=1;return}
  if(k==='v'){cycleLook();return}
  if(['1','2','3'].includes(k)){setLook(+k-1);return}
  if(k==='m'||k==='escape'||k==='p'){if(!end)toggleMenu();else el('wander7').click();return}
@@ -120,7 +137,7 @@ window.addEventListener('keydown',e=>{
  if(!api.active||e.altKey||e.ctrlKey||e.metaKey)return
  const k=key7(e.key.toLowerCase())
  if((k===' '||k==='enter')&&e.target.tagName==='BUTTON')return
- if(['w','a','s','d',' ','e','x','shift','q','r','m','p','escape','c','h','v','1','2','3','enter'].includes(k)){
+ if(['w','a','s','d',' ','e','x','shift','q','r','m','p','escape','c','h','v','1','2','3','enter','b','j'].includes(k)){
   e.preventDefault();if(!e.repeat)press(k)
  }
 })
@@ -133,7 +150,7 @@ for(const b of document.querySelectorAll('#pad7 button')){
 }
 const view7=el('view')
 view7.addEventListener('pointerdown',e=>{
- if(!api.active||title||menu||end)return
+ if(!api.active||studio.active||title||menu||end)return
  view7.setPointerCapture(e.pointerId);drag={id:e.pointerId,x:e.clientX,y:e.clientY,d:0}
 })
 view7.addEventListener('pointermove',e=>{
@@ -145,8 +162,8 @@ view7.addEventListener('pointermove',e=>{
 view7.addEventListener('pointerup',e=>{if(scenic&&drag?.id===e.pointerId&&drag.d<5)scenery(false)})
 view7.addEventListener('lostpointercapture',()=>drag=null)
 function step(){
- if(title||menu||hold||end)return
- const before=s.mode,was=s.lit,vy=s.vy
+ if(studio.active||title||menu||hold||end)return
+ const heading=s.a,before=s.mode,was=s.lit,vy=s.vy
  if(replay){
   const rec=routes[replay]
   if(index>=rec.steps.length)return
@@ -162,6 +179,10 @@ function step(){
   yaw+=(held('r')-held('q'))*.036
   tick7(s,{x:r*Math.cos(yaw)+f*Math.sin(yaw),z:r*Math.sin(yaw)-f*Math.cos(yaw),fast:held('shift'),...tap});tap={}
  }
+ suit8.rest=s.mode==='foot'&&Math.hypot(s.vx,s.vz)<=.26?suit8.rest+1:0
+ const rate=cap(diff(s.a-heading)/.18,-1,1)
+ suit8.bank+=.28*(rate-suit8.bank)
+ suit8.impact=before==='air'&&s.mode==='foot'?cap(-vy/9):suit8.impact*.91
  prints.step(s,vy)
  if(!was&&s.lit){
   end=true;effect('bell');store7()
@@ -189,6 +210,8 @@ function guidance(){
  return ''
 }
 function paint(ts=0){
+ if(studio.active){studio.draw();return}
+ field??=landscape7(coastView.renderer,look,prints)
  field(s,title?ts*.001:s.t/60,yaw,pitch,title,replay==='Meadow'&&index<340?cap(Math.min(index/88,(340-index)/55)):0)
  if(title||menu||end)return
  text7('where7',describe7(s))
@@ -201,6 +224,7 @@ function paint(ts=0){
 }
 function frame(ts){
  const dt=previous?cap(ts-previous,0,220):0;previous=ts
+ if(studio.active){studio.frame(dt);return}
  if(!hold&&!title&&!menu&&!end){
   bank+=dt*.06
   while(bank>=1){bank--;step()}

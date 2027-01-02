@@ -449,6 +449,7 @@ function landscape7(renderer,look,prints){
  face(hull,'#ffa847',[[0,4.81,-1.03],[0,4.39,-1.03],[1.1,4.66,-1.03]])
  const body=root(scene),pivot=root(body,0,.98,0),base=root(pivot,0,-.98,0)
  const actor=figurePlayer(base,'road')
+ const kit=dress8(actor)
  const wing=root(body,0,2.09,0)
  for(const side of [-1,1]){
   const vs=[[0,.38,-1.39],[1.18,.43,-1.13],[2.35,.28,-.65],[3.47,.015,.61],[2.21,.14,.4],[1.57,.19,1.02],[.62,.25,.74],[0,.32,1.46]]
@@ -568,6 +569,7 @@ function landscape7(renderer,look,prints){
     a.bone.matrix.compose(off,a.q,V(1,1,1));a.bone.matrixWorldNeedsUpdate=true
    }
   }
+  kit.act(suit8.value,clock,s,null,suit8.rest/60,suit8)
   shadow.position.set(s.x,Math.max(.033,floor7(s.x,s.z)+.062),s.z);shadow.visible=!(swim||sail||wall)
  }
  // Repaint the shared geometry only when the player changes register.
