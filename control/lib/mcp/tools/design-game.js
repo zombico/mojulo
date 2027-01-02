@@ -881,6 +881,10 @@ export function heroWordsChecked(world, heroes) {
 }
 
 export async function designGameHandler(input, context = {}) {
+  if (input?.work !== undefined) {
+    const {editionWork}=await import('../../machine/edition-work.mjs');
+    return editionWork(input,context,recipe=>designGameHandler(recipe,context));
+  }
   if (input?.journey !== undefined) {
     const {journeyEdition}=await import('../../world/journey/edition.mjs');
     return journeyEdition(input);
@@ -1813,6 +1817,13 @@ export function registerDesignGameTools() {
   registerTool({
     name: 'design_game',
     manual: { fields: { rehearse: rehearseSchema, journey:journeySchema }, handoffs: {
+      work:{
+        knowledge:'An operator can retain a free painting or journey with work:{start:recipe}. Use work:{adopt:editionId} for an existing local painting_ or journey_ edition. Pass work:{from} to inspect.',
+        changes:'Add move:{layer,by:[dx,dy]} for a painting with finish 0, or season or play for a journey.',
+        preserve:'The source stays in the original studio. Use the complete recipe for transfer.',
+        outcome:'Check changedPixels and outsideCrops or compare state, firstLoss and losses. Inspect the export separately.',
+        inherit:'Keep from. Use work:{from,read:"full"} or read:"recipe" and follow next to recover every page.'
+      },
       journey:{
         knowledge:'Read the editable recipe, the controller recording and its replayed state.',
         changes:'Change season to rain, clear or winter. Supply play to advance from the checkpoint.',
@@ -1846,6 +1857,7 @@ export function registerDesignGameTools() {
       properties: {
         ref: { type: 'string' },
         title: { type: 'string' },
+        work: {type:'object',description:'Local operator only. Use alone. {start:recipe} retains a free painting or journey. {adopt:editionId} verifies a previous local export. {from} inspects it. Add move:{layer,by:[dx,dy]}, season, play or read:"full" or "recipe".'},
         journey: {type:'object',description:'Third-person sword adventure with a bridge, shrine, bandits and a portable checkpoint. Use journey alone. See get_game_vocab id sword-journey.'},
         rehearse: { type:'object', description:'{study,...} alone. See word-painter, earth, game-decision or rehearsal-studio.' },
         world: { type:'object', description:'Game recipe. Set intake:"none" only if the creator explicitly has no materials.' },

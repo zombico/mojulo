@@ -1,0 +1,32 @@
+{
+  "journey": {
+    "world": {
+      "id": "last-rain-at-kasane",
+      "title": "The Last Rain at Kasane",
+      "village": "Kasane",
+      "bridge": "Cloudfall Bridge",
+      "relic": "Rainkeeper’s Bell",
+      "guards": [
+        "Reed the Toll Thief",
+        "One-Eye of the Ford",
+        "Kuro the Bandit Chief"
+      ],
+      "side": "left",
+      "power": "ward",
+      "health": 60,
+      "toughness": 8,
+      "spacing": 5
+    },
+    "season": "rain",
+    "checkpoint": {
+      "identity": "e3191e476e0429ece3a7fb0e",
+      "inputs": [
+        "W40",
+        "A60",
+        "D60",
+        "W90",
+        "F53"
+      ]
+    }
+  }
+}

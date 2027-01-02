@@ -1,6 +1,6 @@
 // A plan drawing from the measured state, with independently editable layers.
 import {paintingEdition} from '../../graph/visual-development/edition.js';
-export async function chart({season,world},{route,state}){
+export async function chart({season,world},{route,state},verifyFile){
   const winter=season==='winter',w=640,h=384;
   const X=x=>Math.round(52+x*524/(route.exit+3)),Y=y=>Math.round(190+y*30);
   const layers=[];
@@ -33,5 +33,5 @@ export async function chart({season,world},{route,state}){
   layer('traveller');
   const [a,b]=state.position;
   diamond(X(a),Y(b),11,ink);diamond(X(a),Y(b),8,'#fff5d4');
-  return paintingEdition({rehearse:{study:'painting',painting:{w,h,finish:0,paper:winter?'#477792':'#28616b',layers}}});
+  return paintingEdition({rehearse:{study:'painting',painting:{w,h,finish:0,paper:winter?'#477792':'#28616b',layers}}},undefined,verifyFile);
 }

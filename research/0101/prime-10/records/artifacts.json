@@ -1,0 +1,58 @@
+[
+  {
+    "painting": {
+      "changed": 3900,
+      "outside": 0,
+      "sha256": "ea59e99523fb575ad89f245003d78c170c28dd6b8391eddd7c5f1326a244d476"
+    },
+    "checkpoint": {
+      "mode": "walk",
+      "tick": 303,
+      "position": [
+        6.5,
+        0
+      ],
+      "hp": 60,
+      "discovery": "Rainkeeper\u2019s Bell",
+      "cleared": [
+        "Reed the Toll Thief"
+      ],
+      "remaining": [
+        "One-Eye of the Ford",
+        "Kuro the Bandit Chief"
+      ],
+      "duel": null
+    },
+    "matchedControls": {
+      "W100,.60": 463
+    }
+  },
+  {
+    "painting": {
+      "changed": 3900,
+      "outside": 0,
+      "sha256": "ea59e99523fb575ad89f245003d78c170c28dd6b8391eddd7c5f1326a244d476"
+    },
+    "checkpoint": {
+      "mode": "walk",
+      "tick": 303,
+      "position": [
+        6.5,
+        0
+      ],
+      "hp": 60,
+      "discovery": "Rainkeeper\u2019s Bell",
+      "cleared": [
+        "Reed the Toll Thief"
+      ],
+      "remaining": [
+        "One-Eye of the Ford",
+        "Kuro the Bandit Chief"
+      ],
+      "duel": null
+    },
+    "matchedControls": {
+      "W100,.26": 429
+    }
+  }
+]

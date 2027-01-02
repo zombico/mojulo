@@ -1,0 +1,1 @@
+Continue my layered coast painting. Move only the layer named light 380 pixels to the right, with no vertical change. Render the new PNG and keep the original. Tell me how to reopen the editable result, what moved and what you actually verified about other pixels or layers. Do not make any other creative edits.

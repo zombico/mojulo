@@ -9,7 +9,7 @@ import { paint } from './paint.js';
 import { preparePainting, requirePainting, paintingGuide } from './limits.js';
 import { lens, placement } from './placement.js';
 
-export async function paintingEdition(input,level){
+export async function paintingEdition(input,level,verifyFile){
   const {painting,decision}=input.rehearse;
   if(painting?.preflight===true){
     const {check}=preparePainting(painting);
@@ -52,11 +52,11 @@ export async function paintingEdition(input,level){
   for(const [name,data] of Object.entries(files)) hash.update(name).update(data);
   const id='painting_'+hash.digest('hex').slice(0,24);
   const dir=outcomeDirFor(id);
-  await mkdir(dir,{recursive:true});
+  if(!verifyFile)await mkdir(dir,{recursive:true});
   const paths={};
   for(const [name,data] of Object.entries(files)){
     paths[name]=join(dir,name);
-    await writeFile(paths[name],data);
+    await (verifyFile??writeFile)(paths[name],data);
   }
   return {ok:true,study:'painting',saved:false,path:paths['painting.png'],url:outcomeUrlFor(id)+'painting.png',
     files:paths,preflight:check,...(observation?{observation}:{}),paintingGuide:paintingGuide(w,h),report,recipe};

@@ -50,19 +50,23 @@ function page({logic,recipe}){
     .replace('/*play*/',()=>js.replace(/<\/script/ig,'<\\/script'));
 }
 
-export async function journeyEdition(input){
+export async function journeyEdition(input,verifyFile,priorOpening){
   if(Object.keys(input).length!==1)throw Error('Use journey alone. Book edits and standalone journeys are separate.');
   const compiled=compileJourney(input.journey);
   const {recipe,report}=compiled;
+  // For an older edition the saved recipe starts at the end of its run.
+  // Keep the original opening in the historical report when checking all
+  // files. It never replaces the controller state used for continuation.
+  if(verifyFile&&priorOpening)report.inherited=priorOpening;
   const html=page(compiled);
-  const map=await chart(recipe.journey,report);
+  const map=await chart(recipe.journey,report,verifyFile);
   const id='journey_'+hash(html+data(report)+map.path.split('/').at(-2));
   const dir=outcomeDirFor(id);
-  await mkdir(dir,{recursive:true});
+  if(!verifyFile)await mkdir(dir,{recursive:true});
   const paths={};
   for(const [name,body] of Object.entries({'game.html':html,'recipe.json':data(recipe),'recording.json':data(recipe.journey.checkpoint),'report.json':data(report)})){
     paths[name]=join(dir,name);
-    await writeFile(paths[name],body);
+    await (verifyFile??writeFile)(paths[name],body);
   }
   return {ok:true,edition:id,path:paths['game.html'],url:outcomeUrlFor(id)+'game.html',files:paths,
     map:{image:map.path,painting:map.files['recipe.json'],view:'Plan view at the recorded tick. The marker shows approach position during a duel.'},
