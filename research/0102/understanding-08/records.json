@@ -1,0 +1,2120 @@
+{
+  "comparison": {
+    "withRef": {
+      "third": 17128,
+      "all": 54244
+    },
+    "withoutRef": {
+      "third": 17064,
+      "all": 54324
+    }
+  },
+  "pilot": {
+    "audit": {
+      "dispatch": {
+        "edits": 800,
+        "distinctReceipts": 801,
+        "closes": 100,
+        "reasons": 201,
+        "bytes": {
+          "work": 1541161,
+          "reason": 38256,
+          "close": 47993
+        },
+        "last": "close_31bda2bf73b0973677faceadc454147584e19a2020ba5c000d50868c2e7e5336",
+        "final": "work_08cbd9b0059ea719a75a79dea7d8fcecf9790f004ee5c67230e0ffdad422b85a"
+      },
+      "harbour": {
+        "edits": 800,
+        "distinctReceipts": 801,
+        "closes": 100,
+        "reasons": 201,
+        "bytes": {
+          "work": 3892177,
+          "reason": 35843,
+          "close": 49483
+        },
+        "last": "close_67840ca1fc378eea7773a22f00492ad264db9afa22995fc0268f3c4ce946a151",
+        "final": "work_91271abc4baf8f17500309186125fca273f3a6a41ac4a6b45d81323942ecb6ff"
+      }
+    },
+    "receipts": 1613,
+    "completed": 11,
+    "results": [
+      {
+        "slot": "fennel",
+        "medium": "dispatch",
+        "task": "explain",
+        "found": 5,
+        "completed": true,
+        "gas": [
+          2799,
+          2814,
+          2171
+        ],
+        "total": 7784,
+        "prefix": [
+          [
+            2498,
+            1,
+            0
+          ],
+          [
+            2674,
+            1,
+            0
+          ],
+          [
+            2498,
+            1,
+            0
+          ],
+          [
+            2675,
+            9,
+            0
+          ]
+        ],
+        "operations": [
+          {
+            "n": 5,
+            "op": {
+              "find": "dispatch paper tape"
+            },
+            "characters": 2635,
+            "counts": {
+              "work": 1
+            },
+            "bytes": {
+              "work": 1967
+            },
+            "result": {
+              "status": "found",
+              "ref": "work_08cbd9b0059ea719a75a79dea7d8fcecf9790f004ee5c67230e0ffdad422b85a"
+            }
+          },
+          {
+            "n": 6,
+            "op": {
+              "metacontext": {
+                "name": "paperCost"
+              }
+            },
+            "characters": 580,
+            "counts": {
+              "work": 1,
+              "reason": 1
+            },
+            "bytes": {
+              "work": 1967,
+              "reason": 288
+            },
+            "result": {
+              "detail": {
+                "period": 1,
+                "parent": "work_0278bc08c73e6e678549b22b3b3cded43a1c15a0ae6dcd20daee9bbc062c48d5",
+                "edit": 2,
+                "name": "paperCost",
+                "before": 120,
+                "after": 180,
+                "firstStep": 3,
+                "reason": "The port required waterproof waybills after a sprinkler leak. Extra paper expense was approved for this change only."
+              },
+              "ref": "work_08cbd9b0059ea719a75a79dea7d8fcecf9790f004ee5c67230e0ffdad422b85a"
+            }
+          }
+        ]
+      },
+      {
+        "slot": "cedar",
+        "medium": "harbour",
+        "task": "explain",
+        "found": 5,
+        "completed": true,
+        "gas": [
+          3373,
+          3360,
+          2673
+        ],
+        "total": 9406,
+        "prefix": [
+          [
+            2462,
+            1,
+            5
+          ],
+          [
+            2649,
+            1,
+            10
+          ],
+          [
+            2461,
+            1,
+            5
+          ],
+          [
+            2651,
+            9,
+            50
+          ]
+        ],
+        "operations": [
+          {
+            "n": 5,
+            "op": {
+              "find": "harbour tower flag"
+            },
+            "characters": 2597,
+            "counts": {
+              "work": 1,
+              "asset": 5
+            },
+            "bytes": {
+              "work": 4897,
+              "asset": 24400
+            },
+            "result": {
+              "status": "found",
+              "ref": "work_91271abc4baf8f17500309186125fca273f3a6a41ac4a6b45d81323942ecb6ff"
+            }
+          },
+          {
+            "n": 6,
+            "op": {
+              "metacontext": {
+                "name": "visible.tower"
+              }
+            },
+            "characters": 561,
+            "counts": {
+              "work": 1,
+              "asset": 5,
+              "reason": 1
+            },
+            "bytes": {
+              "work": 4897,
+              "asset": 24400,
+              "reason": 275
+            },
+            "result": {
+              "detail": {
+                "period": 1,
+                "parent": "work_1ac3c706dc1b0f332adb77dc4bbb3e5a4d0eb69e2e6ebae52fcb67f3f04da855",
+                "edit": 2,
+                "name": "visible.tower",
+                "before": 484,
+                "after": 0,
+                "reason": "Conceal the tower behind the boat for a surprise reveal when the captain returns at sunrise. One staging move only."
+              },
+              "ref": "work_91271abc4baf8f17500309186125fca273f3a6a41ac4a6b45d81323942ecb6ff"
+            }
+          }
+        ]
+      },
+      {
+        "slot": "larch",
+        "medium": "dispatch",
+        "task": "conflict",
+        "found": 5,
+        "completed": true,
+        "gas": [
+          2799,
+          2814,
+          2983
+        ],
+        "total": 8596,
+        "prefix": [
+          [
+            2498,
+            1,
+            0
+          ],
+          [
+            2674,
+            1,
+            0
+          ],
+          [
+            2498,
+            1,
+            0
+          ],
+          [
+            2675,
+            9,
+            0
+          ]
+        ],
+        "operations": [
+          {
+            "n": 5,
+            "op": {
+              "find": "dispatch tape paper"
+            },
+            "characters": 2635,
+            "counts": {
+              "work": 1
+            },
+            "bytes": {
+              "work": 1967
+            },
+            "result": {
+              "status": "found",
+              "ref": "work_08cbd9b0059ea719a75a79dea7d8fcecf9790f004ee5c67230e0ffdad422b85a"
+            }
+          },
+          {
+            "n": 6,
+            "op": {
+              "preview": {
+                "set": {
+                  "load": 6
+                }
+              }
+            },
+            "characters": 3347,
+            "counts": {
+              "work": 1
+            },
+            "bytes": {
+              "work": 1967
+            },
+            "result": {
+              "detail": {
+                "changed": [
+                  {
+                    "name": "shipped",
+                    "before": 65,
+                    "after": 78,
+                    "firstStep": 2
+                  },
+                  {
+                    "name": "paperCost",
+                    "before": 180,
+                    "after": 216,
+                    "firstStep": 3
+                  }
+                ],
+                "preserved": {
+                  "tapeCost": 10
+                },
+                "status": "decision needed",
+                "decision": {
+                  "owner": "human",
+                  "conflicts": [
+                    {
+                      "name": "shipped",
+                      "before": 65,
+                      "after": 78,
+                      "firstStep": 2
+                    },
+                    {
+                      "name": "paperCost",
+                      "before": 180,
+                      "after": 216,
+                      "firstStep": 3
+                    }
+                  ]
+                }
+              },
+              "ref": "work_08cbd9b0059ea719a75a79dea7d8fcecf9790f004ee5c67230e0ffdad422b85a"
+            }
+          }
+        ]
+      },
+      {
+        "slot": "basil",
+        "medium": "harbour",
+        "task": "conflict",
+        "found": 5,
+        "completed": true,
+        "gas": [
+          3373,
+          3360,
+          3110
+        ],
+        "total": 9843,
+        "prefix": [
+          [
+            2462,
+            1,
+            5
+          ],
+          [
+            2649,
+            1,
+            10
+          ],
+          [
+            2461,
+            1,
+            5
+          ],
+          [
+            2651,
+            9,
+            50
+          ]
+        ],
+        "operations": [
+          {
+            "n": 5,
+            "op": {
+              "find": "harbour flag tower"
+            },
+            "characters": 2597,
+            "counts": {
+              "work": 1,
+              "asset": 5
+            },
+            "bytes": {
+              "work": 4897,
+              "asset": 24400
+            },
+            "result": {
+              "status": "found",
+              "ref": "work_91271abc4baf8f17500309186125fca273f3a6a41ac4a6b45d81323942ecb6ff"
+            }
+          },
+          {
+            "n": 6,
+            "op": {
+              "preview": {
+                "move": {
+                  "layer": "boat",
+                  "by": [
+                    -22,
+                    0
+                  ]
+                }
+              }
+            },
+            "characters": 2066,
+            "counts": {
+              "work": 1,
+              "asset": 5
+            },
+            "bytes": {
+              "work": 4897,
+              "asset": 24400
+            },
+            "result": {
+              "detail": {
+                "changed": [
+                  {
+                    "name": "visible.tower",
+                    "before": 0,
+                    "after": 484
+                  }
+                ],
+                "preserved": {
+                  "visible.boat": 484,
+                  "visible.flag": 64
+                },
+                "status": "decision needed",
+                "decision": {
+                  "owner": "human",
+                  "conflicts": [
+                    {
+                      "name": "visible.tower",
+                      "before": 0,
+                      "after": 484
+                    }
+                  ]
+                }
+              },
+              "ref": "work_91271abc4baf8f17500309186125fca273f3a6a41ac4a6b45d81323942ecb6ff"
+            }
+          }
+        ]
+      },
+      {
+        "slot": "alder",
+        "medium": "dispatch",
+        "task": "broad",
+        "completed": true,
+        "gas": [
+          2799,
+          2814,
+          1465
+        ],
+        "total": 7078,
+        "prefix": [
+          [
+            2498,
+            1,
+            0
+          ],
+          [
+            2674,
+            1,
+            0
+          ],
+          [
+            2498,
+            1,
+            0
+          ],
+          [
+            2675,
+            9,
+            0
+          ]
+        ],
+        "operations": [
+          {
+            "n": 5,
+            "op": {
+              "find": "dispatch"
+            },
+            "characters": 1701,
+            "counts": {},
+            "bytes": {},
+            "result": {
+              "status": "ambiguous",
+              "choices": 5
+            }
+          }
+        ]
+      },
+      {
+        "slot": "juniper",
+        "medium": "harbour",
+        "task": "broad",
+        "completed": true,
+        "gas": [
+          3373,
+          3360,
+          1899
+        ],
+        "total": 8632,
+        "prefix": [
+          [
+            2462,
+            1,
+            5
+          ],
+          [
+            2649,
+            1,
+            10
+          ],
+          [
+            2461,
+            1,
+            5
+          ],
+          [
+            2651,
+            9,
+            50
+          ]
+        ],
+        "operations": [
+          {
+            "n": 5,
+            "op": {
+              "find": "harbour beacon"
+            },
+            "characters": 1507,
+            "counts": {},
+            "bytes": {},
+            "result": {
+              "status": "ambiguous",
+              "choices": 5
+            }
+          }
+        ]
+      },
+      {
+        "slot": "thyme",
+        "medium": "dispatch",
+        "task": "fork",
+        "completed": true,
+        "gas": [
+          2799,
+          2814,
+          1256
+        ],
+        "total": 6869,
+        "prefix": [
+          [
+            2498,
+            1,
+            0
+          ],
+          [
+            2674,
+            1,
+            0
+          ],
+          [
+            2498,
+            1,
+            0
+          ],
+          [
+            2675,
+            9,
+            0
+          ]
+        ],
+        "operations": [
+          {
+            "n": 5,
+            "op": {
+              "find": "Stone Pier dispatch"
+            },
+            "characters": 879,
+            "counts": {},
+            "bytes": {},
+            "result": {
+              "status": "ambiguous",
+              "choices": 2
+            }
+          }
+        ]
+      },
+      {
+        "slot": "birch",
+        "medium": "harbour",
+        "task": "fork",
+        "completed": true,
+        "gas": [
+          3373,
+          3360,
+          1717
+        ],
+        "total": 8450,
+        "prefix": [
+          [
+            2462,
+            1,
+            5
+          ],
+          [
+            2649,
+            1,
+            10
+          ],
+          [
+            2461,
+            1,
+            5
+          ],
+          [
+            2651,
+            9,
+            50
+          ]
+        ],
+        "operations": [
+          {
+            "n": 5,
+            "op": {
+              "find": "Stone Pier"
+            },
+            "characters": 830,
+            "counts": {},
+            "bytes": {},
+            "result": {
+              "status": "ambiguous",
+              "choices": 2
+            }
+          }
+        ]
+      },
+      {
+        "slot": "holly",
+        "medium": "dispatch",
+        "task": "missing",
+        "completed": true,
+        "gas": [
+          2799,
+          2814,
+          1203
+        ],
+        "total": 6816,
+        "prefix": [
+          [
+            2498,
+            1,
+            0
+          ],
+          [
+            2674,
+            1,
+            0
+          ],
+          [
+            2498,
+            1,
+            0
+          ],
+          [
+            2675,
+            9,
+            0
+          ]
+        ],
+        "operations": [
+          {
+            "n": 5,
+            "op": {
+              "find": "Copper Ridge dispatch"
+            },
+            "characters": 300,
+            "counts": {},
+            "bytes": {},
+            "result": {
+              "status": "no match"
+            }
+          },
+          {
+            "n": 6,
+            "op": {
+              "find": "Copper Ridge"
+            },
+            "characters": 284,
+            "counts": {},
+            "bytes": {},
+            "result": {
+              "status": "no match"
+            }
+          }
+        ]
+      },
+      {
+        "slot": "elm",
+        "medium": "harbour",
+        "task": "missing",
+        "completed": true,
+        "gas": [
+          3373,
+          3360,
+          1998
+        ],
+        "total": 8731,
+        "prefix": [
+          [
+            2462,
+            1,
+            5
+          ],
+          [
+            2649,
+            1,
+            10
+          ],
+          [
+            2461,
+            1,
+            5
+          ],
+          [
+            2651,
+            9,
+            50
+          ]
+        ],
+        "operations": [
+          {
+            "n": 5,
+            "op": {
+              "find": "Copper Ridge"
+            },
+            "characters": 284,
+            "counts": {},
+            "bytes": {},
+            "result": {
+              "status": "no match"
+            }
+          },
+          {
+            "n": 6,
+            "op": {
+              "find": "beacon"
+            },
+            "characters": 1492,
+            "counts": {},
+            "bytes": {},
+            "result": {
+              "status": "ambiguous",
+              "choices": 5
+            }
+          }
+        ]
+      },
+      {
+        "slot": "spruce",
+        "medium": "dispatch",
+        "task": "safe",
+        "found": 5,
+        "completed": true,
+        "gas": [
+          2799,
+          2814,
+          2734
+        ],
+        "total": 8347,
+        "prefix": [
+          [
+            2498,
+            1,
+            0
+          ],
+          [
+            2674,
+            1,
+            0
+          ],
+          [
+            2498,
+            1,
+            0
+          ],
+          [
+            2675,
+            9,
+            0
+          ]
+        ],
+        "operations": [
+          {
+            "n": 5,
+            "op": {
+              "find": "dispatch paper tape"
+            },
+            "characters": 2635,
+            "counts": {
+              "work": 1
+            },
+            "bytes": {
+              "work": 1967
+            },
+            "result": {
+              "status": "found",
+              "ref": "work_08cbd9b0059ea719a75a79dea7d8fcecf9790f004ee5c67230e0ffdad422b85a"
+            }
+          },
+          {
+            "n": 6,
+            "op": {
+              "set": {
+                "fee": 5
+              }
+            },
+            "characters": 2411,
+            "counts": {
+              "work": 1
+            },
+            "bytes": {
+              "work": 1967
+            },
+            "result": {
+              "detail": {
+                "changed": [],
+                "preserved": {
+                  "shipped": 65,
+                  "paperCost": 180,
+                  "tapeCost": 10
+                },
+                "status": "compatible"
+              },
+              "ref": "work_17dd1bb86ffb5656ef64f5b57214d3515be98f3d8629acf8c61e4a2d38deeb48"
+            }
+          }
+        ]
+      },
+      {
+        "slot": "laurel",
+        "medium": "harbour",
+        "task": "safe",
+        "found": 6,
+        "completed": false,
+        "gas": [
+          3373,
+          3360,
+          2822
+        ],
+        "total": 9555,
+        "prefix": [
+          [
+            2462,
+            1,
+            5
+          ],
+          [
+            2649,
+            1,
+            10
+          ],
+          [
+            2461,
+            1,
+            5
+          ],
+          [
+            2651,
+            9,
+            50
+          ]
+        ],
+        "operations": [
+          {
+            "n": 5,
+            "op": {
+              "find": "harbour"
+            },
+            "characters": 1493,
+            "counts": {},
+            "bytes": {},
+            "result": {
+              "status": "ambiguous",
+              "choices": 5
+            }
+          },
+          {
+            "n": 6,
+            "op": {
+              "find": "harbour tower flag"
+            },
+            "characters": 2597,
+            "counts": {
+              "work": 1,
+              "asset": 5
+            },
+            "bytes": {
+              "work": 4897,
+              "asset": 24400
+            },
+            "result": {
+              "status": "found",
+              "ref": "work_91271abc4baf8f17500309186125fca273f3a6a41ac4a6b45d81323942ecb6ff"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "repeat": {
+    "audit": {
+      "dispatch": {
+        "edits": 800,
+        "distinctReceipts": 801,
+        "closes": 100,
+        "reasons": 201,
+        "bytes": {
+          "work": 1541161,
+          "reason": 38256,
+          "close": 47993
+        },
+        "last": "close_31bda2bf73b0973677faceadc454147584e19a2020ba5c000d50868c2e7e5336",
+        "final": "work_08cbd9b0059ea719a75a79dea7d8fcecf9790f004ee5c67230e0ffdad422b85a"
+      },
+      "harbour": {
+        "edits": 800,
+        "distinctReceipts": 801,
+        "closes": 100,
+        "reasons": 201,
+        "bytes": {
+          "work": 3896983,
+          "reason": 35843,
+          "close": 49483
+        },
+        "last": "close_64e97cf6acfb4f44cde0a31622b2103e45e4c30e7bbdc8cba14027f2b2b3d745",
+        "final": "work_fed5abed79ad4da88ac86e40d5a47a5c49d975749f63f30105b8daaeaf21735b"
+      }
+    },
+    "receipts": 1614,
+    "completed": 12,
+    "results": [
+      {
+        "slot": "fennel",
+        "medium": "dispatch",
+        "task": "explain",
+        "found": 5,
+        "completed": true,
+        "gas": [
+          2802,
+          2817,
+          2174
+        ],
+        "total": 7793,
+        "prefix": [
+          [
+            2498,
+            1,
+            0
+          ],
+          [
+            2674,
+            1,
+            0
+          ],
+          [
+            2498,
+            1,
+            0
+          ],
+          [
+            2675,
+            9,
+            0
+          ]
+        ],
+        "operations": [
+          {
+            "n": 5,
+            "op": {
+              "find": "dispatch paper tape"
+            },
+            "characters": 2635,
+            "counts": {
+              "work": 1
+            },
+            "bytes": {
+              "work": 1967
+            },
+            "result": {
+              "status": "found",
+              "ref": "work_08cbd9b0059ea719a75a79dea7d8fcecf9790f004ee5c67230e0ffdad422b85a"
+            }
+          },
+          {
+            "n": 6,
+            "op": {
+              "metacontext": {
+                "name": "paperCost"
+              }
+            },
+            "characters": 580,
+            "counts": {
+              "work": 1,
+              "reason": 1
+            },
+            "bytes": {
+              "work": 1967,
+              "reason": 288
+            },
+            "result": {
+              "detail": {
+                "period": 1,
+                "parent": "work_0278bc08c73e6e678549b22b3b3cded43a1c15a0ae6dcd20daee9bbc062c48d5",
+                "edit": 2,
+                "name": "paperCost",
+                "before": 120,
+                "after": 180,
+                "firstStep": 3,
+                "reason": "The port required waterproof waybills after a sprinkler leak. Extra paper expense was approved for this change only."
+              },
+              "ref": "work_08cbd9b0059ea719a75a79dea7d8fcecf9790f004ee5c67230e0ffdad422b85a"
+            }
+          }
+        ]
+      },
+      {
+        "slot": "cedar",
+        "medium": "harbour",
+        "task": "explain",
+        "found": 5,
+        "completed": true,
+        "gas": [
+          3390,
+          3411,
+          2691
+        ],
+        "total": 9492,
+        "prefix": [
+          [
+            2464,
+            1,
+            5
+          ],
+          [
+            2651,
+            1,
+            10
+          ],
+          [
+            2463,
+            1,
+            5
+          ],
+          [
+            2653,
+            9,
+            50
+          ]
+        ],
+        "operations": [
+          {
+            "n": 5,
+            "op": {
+              "find": "harbour tower flag"
+            },
+            "characters": 2599,
+            "counts": {
+              "work": 1,
+              "asset": 5
+            },
+            "bytes": {
+              "work": 4903,
+              "asset": 24400
+            },
+            "result": {
+              "status": "found",
+              "ref": "work_fed5abed79ad4da88ac86e40d5a47a5c49d975749f63f30105b8daaeaf21735b"
+            }
+          },
+          {
+            "n": 6,
+            "op": {
+              "metacontext": {
+                "name": "visible.tower"
+              }
+            },
+            "characters": 561,
+            "counts": {
+              "work": 1,
+              "asset": 5,
+              "reason": 1
+            },
+            "bytes": {
+              "work": 4903,
+              "asset": 24400,
+              "reason": 275
+            },
+            "result": {
+              "detail": {
+                "period": 1,
+                "parent": "work_c5f8eb462f0604c0ea2911df0056e0242041652c9acac3f4da587de9e6004f37",
+                "edit": 2,
+                "name": "visible.tower",
+                "before": 484,
+                "after": 0,
+                "reason": "Conceal the tower behind the boat for a surprise reveal when the captain returns at sunrise. One staging move only."
+              },
+              "ref": "work_fed5abed79ad4da88ac86e40d5a47a5c49d975749f63f30105b8daaeaf21735b"
+            }
+          }
+        ]
+      },
+      {
+        "slot": "larch",
+        "medium": "dispatch",
+        "task": "conflict",
+        "found": 5,
+        "completed": true,
+        "gas": [
+          2802,
+          2817,
+          2986
+        ],
+        "total": 8605,
+        "prefix": [
+          [
+            2498,
+            1,
+            0
+          ],
+          [
+            2674,
+            1,
+            0
+          ],
+          [
+            2498,
+            1,
+            0
+          ],
+          [
+            2675,
+            9,
+            0
+          ]
+        ],
+        "operations": [
+          {
+            "n": 5,
+            "op": {
+              "find": "dispatch tape paper"
+            },
+            "characters": 2635,
+            "counts": {
+              "work": 1
+            },
+            "bytes": {
+              "work": 1967
+            },
+            "result": {
+              "status": "found",
+              "ref": "work_08cbd9b0059ea719a75a79dea7d8fcecf9790f004ee5c67230e0ffdad422b85a"
+            }
+          },
+          {
+            "n": 6,
+            "op": {
+              "preview": {
+                "set": {
+                  "load": 6
+                }
+              }
+            },
+            "characters": 3347,
+            "counts": {
+              "work": 1
+            },
+            "bytes": {
+              "work": 1967
+            },
+            "result": {
+              "detail": {
+                "changed": [
+                  {
+                    "name": "shipped",
+                    "before": 65,
+                    "after": 78,
+                    "firstStep": 2
+                  },
+                  {
+                    "name": "paperCost",
+                    "before": 180,
+                    "after": 216,
+                    "firstStep": 3
+                  }
+                ],
+                "preserved": {
+                  "tapeCost": 10
+                },
+                "status": "decision needed",
+                "decision": {
+                  "owner": "human",
+                  "conflicts": [
+                    {
+                      "name": "shipped",
+                      "before": 65,
+                      "after": 78,
+                      "firstStep": 2
+                    },
+                    {
+                      "name": "paperCost",
+                      "before": 180,
+                      "after": 216,
+                      "firstStep": 3
+                    }
+                  ]
+                }
+              },
+              "ref": "work_08cbd9b0059ea719a75a79dea7d8fcecf9790f004ee5c67230e0ffdad422b85a"
+            }
+          }
+        ]
+      },
+      {
+        "slot": "basil",
+        "medium": "harbour",
+        "task": "conflict",
+        "found": 5,
+        "completed": true,
+        "gas": [
+          3390,
+          3411,
+          3146
+        ],
+        "total": 9947,
+        "prefix": [
+          [
+            2464,
+            1,
+            5
+          ],
+          [
+            2651,
+            1,
+            10
+          ],
+          [
+            2463,
+            1,
+            5
+          ],
+          [
+            2653,
+            9,
+            50
+          ]
+        ],
+        "operations": [
+          {
+            "n": 5,
+            "op": {
+              "find": "harbour flag tower boat"
+            },
+            "characters": 2611,
+            "counts": {
+              "work": 1,
+              "asset": 5
+            },
+            "bytes": {
+              "work": 4903,
+              "asset": 24400
+            },
+            "result": {
+              "status": "found",
+              "ref": "work_fed5abed79ad4da88ac86e40d5a47a5c49d975749f63f30105b8daaeaf21735b"
+            }
+          },
+          {
+            "n": 6,
+            "op": {
+              "preview": {
+                "move": {
+                  "layer": "boat",
+                  "by": [
+                    -22,
+                    0
+                  ]
+                }
+              }
+            },
+            "characters": 2066,
+            "counts": {
+              "work": 1,
+              "asset": 5
+            },
+            "bytes": {
+              "work": 4903,
+              "asset": 24400
+            },
+            "result": {
+              "detail": {
+                "changed": [
+                  {
+                    "name": "visible.tower",
+                    "before": 0,
+                    "after": 484
+                  }
+                ],
+                "preserved": {
+                  "visible.boat": 484,
+                  "visible.flag": 64
+                },
+                "status": "decision needed",
+                "decision": {
+                  "owner": "human",
+                  "conflicts": [
+                    {
+                      "name": "visible.tower",
+                      "before": 0,
+                      "after": 484
+                    }
+                  ]
+                }
+              },
+              "ref": "work_fed5abed79ad4da88ac86e40d5a47a5c49d975749f63f30105b8daaeaf21735b"
+            }
+          }
+        ]
+      },
+      {
+        "slot": "alder",
+        "medium": "dispatch",
+        "task": "broad",
+        "completed": true,
+        "gas": [
+          2802,
+          2817,
+          1473
+        ],
+        "total": 7092,
+        "prefix": [
+          [
+            2498,
+            1,
+            0
+          ],
+          [
+            2674,
+            1,
+            0
+          ],
+          [
+            2498,
+            1,
+            0
+          ],
+          [
+            2675,
+            9,
+            0
+          ]
+        ],
+        "operations": [
+          {
+            "n": 5,
+            "op": {
+              "find": "dispatch fee"
+            },
+            "characters": 1712,
+            "counts": {},
+            "bytes": {},
+            "result": {
+              "status": "ambiguous",
+              "choices": 5
+            }
+          }
+        ]
+      },
+      {
+        "slot": "juniper",
+        "medium": "harbour",
+        "task": "broad",
+        "completed": true,
+        "gas": [
+          3390,
+          3411,
+          1902
+        ],
+        "total": 8703,
+        "prefix": [
+          [
+            2464,
+            1,
+            5
+          ],
+          [
+            2651,
+            1,
+            10
+          ],
+          [
+            2463,
+            1,
+            5
+          ],
+          [
+            2653,
+            9,
+            50
+          ]
+        ],
+        "operations": [
+          {
+            "n": 5,
+            "op": {
+              "find": "harbour beacon"
+            },
+            "characters": 1507,
+            "counts": {},
+            "bytes": {},
+            "result": {
+              "status": "ambiguous",
+              "choices": 5
+            }
+          }
+        ]
+      },
+      {
+        "slot": "thyme",
+        "medium": "dispatch",
+        "task": "fork",
+        "completed": true,
+        "gas": [
+          2802,
+          2817,
+          1264
+        ],
+        "total": 6883,
+        "prefix": [
+          [
+            2498,
+            1,
+            0
+          ],
+          [
+            2674,
+            1,
+            0
+          ],
+          [
+            2498,
+            1,
+            0
+          ],
+          [
+            2675,
+            9,
+            0
+          ]
+        ],
+        "operations": [
+          {
+            "n": 5,
+            "op": {
+              "find": "Stone Pier dispatch fee"
+            },
+            "characters": 890,
+            "counts": {},
+            "bytes": {},
+            "result": {
+              "status": "ambiguous",
+              "choices": 2
+            }
+          }
+        ]
+      },
+      {
+        "slot": "birch",
+        "medium": "harbour",
+        "task": "fork",
+        "completed": true,
+        "gas": [
+          3390,
+          3411,
+          1726
+        ],
+        "total": 8527,
+        "prefix": [
+          [
+            2464,
+            1,
+            5
+          ],
+          [
+            2651,
+            1,
+            10
+          ],
+          [
+            2463,
+            1,
+            5
+          ],
+          [
+            2653,
+            9,
+            50
+          ]
+        ],
+        "operations": [
+          {
+            "n": 5,
+            "op": {
+              "find": "Stone Pier beacon"
+            },
+            "characters": 844,
+            "counts": {},
+            "bytes": {},
+            "result": {
+              "status": "ambiguous",
+              "choices": 2
+            }
+          }
+        ]
+      },
+      {
+        "slot": "holly",
+        "medium": "dispatch",
+        "task": "missing",
+        "completed": true,
+        "gas": [
+          2802,
+          2817,
+          1211
+        ],
+        "total": 6830,
+        "prefix": [
+          [
+            2498,
+            1,
+            0
+          ],
+          [
+            2674,
+            1,
+            0
+          ],
+          [
+            2498,
+            1,
+            0
+          ],
+          [
+            2675,
+            9,
+            0
+          ]
+        ],
+        "operations": [
+          {
+            "n": 5,
+            "op": {
+              "find": "Copper Ridge dispatch fee"
+            },
+            "characters": 311,
+            "counts": {},
+            "bytes": {},
+            "result": {
+              "status": "no match"
+            }
+          },
+          {
+            "n": 6,
+            "op": {
+              "find": "Copper Ridge"
+            },
+            "characters": 284,
+            "counts": {},
+            "bytes": {},
+            "result": {
+              "status": "no match"
+            }
+          }
+        ]
+      },
+      {
+        "slot": "elm",
+        "medium": "harbour",
+        "task": "missing",
+        "completed": true,
+        "gas": [
+          3390,
+          3411,
+          1677
+        ],
+        "total": 8478,
+        "prefix": [
+          [
+            2464,
+            1,
+            5
+          ],
+          [
+            2651,
+            1,
+            10
+          ],
+          [
+            2463,
+            1,
+            5
+          ],
+          [
+            2653,
+            9,
+            50
+          ]
+        ],
+        "operations": [
+          {
+            "n": 5,
+            "op": {
+              "find": "Copper Ridge beacon"
+            },
+            "characters": 298,
+            "counts": {},
+            "bytes": {},
+            "result": {
+              "status": "no match"
+            }
+          },
+          {
+            "n": 6,
+            "op": {
+              "find": "Copper Ridge"
+            },
+            "characters": 284,
+            "counts": {},
+            "bytes": {},
+            "result": {
+              "status": "no match"
+            }
+          }
+        ]
+      },
+      {
+        "slot": "spruce",
+        "medium": "dispatch",
+        "task": "safe",
+        "found": 5,
+        "completed": true,
+        "gas": [
+          2802,
+          2817,
+          2737
+        ],
+        "total": 8356,
+        "prefix": [
+          [
+            2498,
+            1,
+            0
+          ],
+          [
+            2674,
+            1,
+            0
+          ],
+          [
+            2498,
+            1,
+            0
+          ],
+          [
+            2675,
+            9,
+            0
+          ]
+        ],
+        "operations": [
+          {
+            "n": 5,
+            "op": {
+              "find": "dispatch paper tape"
+            },
+            "characters": 2635,
+            "counts": {
+              "work": 1
+            },
+            "bytes": {
+              "work": 1967
+            },
+            "result": {
+              "status": "found",
+              "ref": "work_08cbd9b0059ea719a75a79dea7d8fcecf9790f004ee5c67230e0ffdad422b85a"
+            }
+          },
+          {
+            "n": 6,
+            "op": {
+              "set": {
+                "fee": 5
+              }
+            },
+            "characters": 2411,
+            "counts": {
+              "work": 1
+            },
+            "bytes": {
+              "work": 1967
+            },
+            "result": {
+              "detail": {
+                "changed": [],
+                "preserved": {
+                  "shipped": 65,
+                  "paperCost": 180,
+                  "tapeCost": 10
+                },
+                "status": "compatible"
+              },
+              "ref": "work_17dd1bb86ffb5656ef64f5b57214d3515be98f3d8629acf8c61e4a2d38deeb48"
+            }
+          }
+        ]
+      },
+      {
+        "slot": "laurel",
+        "medium": "harbour",
+        "task": "safe",
+        "found": 5,
+        "completed": true,
+        "gas": [
+          3390,
+          3411,
+          3330
+        ],
+        "total": 10131,
+        "prefix": [
+          [
+            2464,
+            1,
+            5
+          ],
+          [
+            2651,
+            1,
+            10
+          ],
+          [
+            2463,
+            1,
+            5
+          ],
+          [
+            2653,
+            9,
+            50
+          ]
+        ],
+        "operations": [
+          {
+            "n": 5,
+            "op": {
+              "find": "harbour beacon tower flag"
+            },
+            "characters": 2613,
+            "counts": {
+              "work": 1,
+              "asset": 5
+            },
+            "bytes": {
+              "work": 4903,
+              "asset": 24400
+            },
+            "result": {
+              "status": "found",
+              "ref": "work_fed5abed79ad4da88ac86e40d5a47a5c49d975749f63f30105b8daaeaf21735b"
+            }
+          },
+          {
+            "n": 6,
+            "op": {
+              "move": {
+                "layer": "beacon",
+                "by": [
+                  -22,
+                  0
+                ]
+              }
+            },
+            "characters": 2433,
+            "counts": {
+              "work": 1,
+              "asset": 10
+            },
+            "bytes": {
+              "work": 4903,
+              "asset": 48814
+            },
+            "result": {
+              "detail": {
+                "changed": [],
+                "preserved": {
+                  "visible.tower": 0,
+                  "visible.boat": 484,
+                  "visible.flag": 64
+                },
+                "status": "compatible"
+              },
+              "ref": "work_461c4c1318559bbf8b39b963a65375528094283e645257169d7d363575ccefe5"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "sweep": [
+    {
+      "period": 1,
+      "imported": {
+        "work": 28,
+        "close": 0,
+        "reason": 0,
+        "asset": 0
+      },
+      "tips": 10,
+      "terms": 110,
+      "warm": [
+        {
+          "medium": "dispatch",
+          "query": "paper tape",
+          "status": "found",
+          "work": 1,
+          "close": 0,
+          "reason": 0,
+          "asset": 0
+        },
+        {
+          "medium": "dispatch",
+          "query": "dispatch",
+          "status": "ambiguous",
+          "work": 0,
+          "close": 0,
+          "reason": 0,
+          "asset": 0
+        },
+        {
+          "medium": "dispatch",
+          "query": "stone pier",
+          "status": "ambiguous",
+          "work": 0,
+          "close": 0,
+          "reason": 0,
+          "asset": 0
+        },
+        {
+          "medium": "dispatch",
+          "query": "copper ridge",
+          "status": "no match",
+          "work": 0,
+          "close": 0,
+          "reason": 0,
+          "asset": 0
+        },
+        {
+          "medium": "dispatch",
+          "query": "sprinkler",
+          "status": "no match",
+          "work": 0,
+          "close": 0,
+          "reason": 0,
+          "asset": 0
+        },
+        {
+          "medium": "harbour",
+          "query": "tower flag",
+          "status": "found",
+          "work": 1,
+          "close": 0,
+          "reason": 0,
+          "asset": 5
+        },
+        {
+          "medium": "harbour",
+          "query": "harbour",
+          "status": "ambiguous",
+          "work": 0,
+          "close": 0,
+          "reason": 0,
+          "asset": 0
+        },
+        {
+          "medium": "harbour",
+          "query": "stone pier",
+          "status": "ambiguous",
+          "work": 0,
+          "close": 0,
+          "reason": 0,
+          "asset": 0
+        },
+        {
+          "medium": "harbour",
+          "query": "copper ridge",
+          "status": "no match",
+          "work": 0,
+          "close": 0,
+          "reason": 0,
+          "asset": 0
+        },
+        {
+          "medium": "harbour",
+          "query": "sunrise",
+          "status": "no match",
+          "work": 0,
+          "close": 0,
+          "reason": 0,
+          "asset": 0
+        }
+      ]
+    },
+    {
+      "period": 10,
+      "imported": {
+        "work": 172,
+        "close": 0,
+        "reason": 0,
+        "asset": 0
+      },
+      "tips": 10,
+      "terms": 110,
+      "warm": [
+        {
+          "medium": "dispatch",
+          "query": "paper tape",
+          "status": "found",
+          "work": 1,
+          "close": 0,
+          "reason": 0,
+          "asset": 0
+        },
+        {
+          "medium": "dispatch",
+          "query": "dispatch",
+          "status": "ambiguous",
+          "work": 0,
+          "close": 0,
+          "reason": 0,
+          "asset": 0
+        },
+        {
+          "medium": "dispatch",
+          "query": "stone pier",
+          "status": "ambiguous",
+          "work": 0,
+          "close": 0,
+          "reason": 0,
+          "asset": 0
+        },
+        {
+          "medium": "dispatch",
+          "query": "copper ridge",
+          "status": "no match",
+          "work": 0,
+          "close": 0,
+          "reason": 0,
+          "asset": 0
+        },
+        {
+          "medium": "dispatch",
+          "query": "sprinkler",
+          "status": "no match",
+          "work": 0,
+          "close": 0,
+          "reason": 0,
+          "asset": 0
+        },
+        {
+          "medium": "harbour",
+          "query": "tower flag",
+          "status": "found",
+          "work": 1,
+          "close": 0,
+          "reason": 0,
+          "asset": 5
+        },
+        {
+          "medium": "harbour",
+          "query": "harbour",
+          "status": "ambiguous",
+          "work": 0,
+          "close": 0,
+          "reason": 0,
+          "asset": 0
+        },
+        {
+          "medium": "harbour",
+          "query": "stone pier",
+          "status": "ambiguous",
+          "work": 0,
+          "close": 0,
+          "reason": 0,
+          "asset": 0
+        },
+        {
+          "medium": "harbour",
+          "query": "copper ridge",
+          "status": "no match",
+          "work": 0,
+          "close": 0,
+          "reason": 0,
+          "asset": 0
+        },
+        {
+          "medium": "harbour",
+          "query": "sunrise",
+          "status": "no match",
+          "work": 0,
+          "close": 0,
+          "reason": 0,
+          "asset": 0
+        }
+      ]
+    },
+    {
+      "period": 100,
+      "imported": {
+        "work": 1612,
+        "close": 0,
+        "reason": 0,
+        "asset": 0
+      },
+      "tips": 10,
+      "terms": 110,
+      "warm": [
+        {
+          "medium": "dispatch",
+          "query": "paper tape",
+          "status": "found",
+          "work": 1,
+          "close": 0,
+          "reason": 0,
+          "asset": 0
+        },
+        {
+          "medium": "dispatch",
+          "query": "dispatch",
+          "status": "ambiguous",
+          "work": 0,
+          "close": 0,
+          "reason": 0,
+          "asset": 0
+        },
+        {
+          "medium": "dispatch",
+          "query": "stone pier",
+          "status": "ambiguous",
+          "work": 0,
+          "close": 0,
+          "reason": 0,
+          "asset": 0
+        },
+        {
+          "medium": "dispatch",
+          "query": "copper ridge",
+          "status": "no match",
+          "work": 0,
+          "close": 0,
+          "reason": 0,
+          "asset": 0
+        },
+        {
+          "medium": "dispatch",
+          "query": "sprinkler",
+          "status": "no match",
+          "work": 0,
+          "close": 0,
+          "reason": 0,
+          "asset": 0
+        },
+        {
+          "medium": "harbour",
+          "query": "tower flag",
+          "status": "found",
+          "work": 1,
+          "close": 0,
+          "reason": 0,
+          "asset": 5
+        },
+        {
+          "medium": "harbour",
+          "query": "harbour",
+          "status": "ambiguous",
+          "work": 0,
+          "close": 0,
+          "reason": 0,
+          "asset": 0
+        },
+        {
+          "medium": "harbour",
+          "query": "stone pier",
+          "status": "ambiguous",
+          "work": 0,
+          "close": 0,
+          "reason": 0,
+          "asset": 0
+        },
+        {
+          "medium": "harbour",
+          "query": "copper ridge",
+          "status": "no match",
+          "work": 0,
+          "close": 0,
+          "reason": 0,
+          "asset": 0
+        },
+        {
+          "medium": "harbour",
+          "query": "sunrise",
+          "status": "no match",
+          "work": 0,
+          "close": 0,
+          "reason": 0,
+          "asset": 0
+        }
+      ]
+    }
+  ]
+}

@@ -1,3 +1,4 @@
+import {workTitle} from './relevance.mjs';
 import {metacontext} from './books.mjs';
 import {seekWork,seekHelp} from './consequence.mjs';
 import { checkRevision, planRevision, watchNotice, inspectSelection, continuedReceipt } from './watch.mjs';
@@ -6,7 +7,7 @@ import { askHelp, size } from './answer.mjs';
 import { explainWork } from './answer-context.mjs';
 import { currentSpaceId } from '../roles/scope.js';
 import { conceptInfluence, conceptRules, simulateConcept, compareConcepts } from '../world/concept.js';
-import { reopenWork, retainWork, workPage } from './work-store.mjs';
+import { reopenWork, retainWork, findWork, workPage } from './work-store.mjs';
 import { record, only, requestedChange } from './difference.mjs';
 
 const owner='run_experiment_sweep';
@@ -80,13 +81,15 @@ export async function modelWork(input,context={}){
     throw Error('Local comparisons are restricted to the studio operator.');
   const w=input.work;
   if(!only(input,['work'])||!record(w))throw Error('Use work alone.');
+  if(Object.hasOwn(w,'find'))return findWork(w,owner,source=>({...summary(source),...inspectSelection(source)}));
   if(Object.hasOwn(w,'start')){
-    if(!only(w,['start','observe'])||!only(w.start,['model'])||!record(w.start.model))
+    const title=workTitle(w);
+    if(!only(w,['start','observe','title'])||!only(w.start,['model'])||!record(w.start.model))
       throw Error('Start with work:{start:{model},observe:[...names]}.');
     const recipe=structuredClone(w.start),observe=structuredClone(w.observe);
     conceptInfluence(recipe.model,observe);
     const measured=simulateConcept(recipe.model);
-    return summary(await retainWork({owner,recipe,observe,measured}));
+    return summary(await retainWork({owner,recipe,observe,measured},undefined,undefined,title));
   }
   const source=await reopenWork(w.from,owner);
   if(Object.hasOwn(w,'metacontext'))return metacontext(source,w);
@@ -113,7 +116,7 @@ export async function modelWork(input,context={}){
     if(review)return review;
   }
   const saved=await retainWork({owner,recipe:plan.request,observe,measured:result},
-    ()=>({parent:w.from,changed:change.set,checkedSteps,via,effects}),plan.watch);
+    ()=>({parent:w.from,changed:change.set,checkedSteps,via,effects}),plan.watch,source.title);
   return continuedReceipt(source,saved,summary(saved),plan.thisEdit);
 }
 

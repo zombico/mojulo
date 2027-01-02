@@ -116,7 +116,7 @@ export function serverInstructions(env = process.env) {
 // through their pack); this teaches the one new mechanic.
 export const PACKS_INSTRUCTIONS_ADDENDUM = `
 
-For work_ references inspect with only {"work":{"from":"REF"}}. Simulations use pack_plan/run_experiment_sweep. Paintings and journeys use pack_game/design_game. If unsure use forward_context({"dependencies":{"intent":"<saved kind and goal>"}}).
+Retained work · pack_plan/run_experiment_sweep for simulations, pack_game/design_game for paintings or journeys. Inspect {"work":{"from":"REF"}}. No ref? Combine distinctive title, layer and variable names in ONE {"work":{"find":"keywords"}}. All words must match. One hit includes inspection. Ask on ties.
 
 **Tool packs are ON.** Use listed tools directly. For a packed member, open its pack with no arguments, read pack_x({manual:"name"}) as needed, then call pack_x({tool:"name",args:{…}}). Example · pack_game({tool:"prime_world",args:{op:"list",compact:true}}).`;
 
