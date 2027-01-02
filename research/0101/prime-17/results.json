@@ -1,0 +1,123 @@
+[
+  {
+    "ref": "floor",
+    "effect": "links",
+    "path": "/rooms/1/x",
+    "value": 11,
+    "widerProbes": 0,
+    "changed": [
+      "links",
+      "Lounge geometry",
+      "Kitchen geometry"
+    ],
+    "unchanged": [
+      "time"
+    ],
+    "consequences": {
+      "kind": "room",
+      "removed": [
+        "Kitchen → Lounge"
+      ],
+      "added": []
+    },
+    "bytes": {
+      "full": 1827,
+      "menu": 325,
+      "firstPage": 552,
+      "exact": 538
+    },
+    "result": {
+      "wider": [
+        "Kitchen geometry"
+      ],
+      "overlap": "refused"
+    }
+  },
+  {
+    "ref": "trail",
+    "effect": "collection inputs",
+    "path": "/game/mechanics/0/pickups/0/radius",
+    "value": 0.75,
+    "widerProbes": 8,
+    "changed": [
+      "collection inputs"
+    ],
+    "unchanged": [
+      "links",
+      "time",
+      "Trail geometry"
+    ],
+    "consequences": {
+      "kind": "collection",
+      "slotsMoved": [
+        1
+      ],
+      "carried": [
+        2
+      ]
+    },
+    "bytes": {
+      "full": 2281,
+      "menu": 315,
+      "firstPage": 721,
+      "exact": 547
+    },
+    "result": {
+      "move": {
+        "op": "move",
+        "x": 0.5,
+        "y": 0
+      },
+      "motionUnchanged": true,
+      "unlocked": [
+        false,
+        true
+      ]
+    }
+  },
+  {
+    "ref": "clock",
+    "effect": "Near periodSeconds",
+    "path": "/length",
+    "value": 4,
+    "widerProbes": 1,
+    "changed": [
+      "time",
+      "Near periodSeconds",
+      "Near playbackSeconds",
+      "Near halfPeriodSeconds"
+    ],
+    "unchanged": [
+      "links",
+      "Near geometry"
+    ],
+    "consequences": {
+      "kind": "pendulum",
+      "simulatedSeconds": [
+        2.8495999999999473,
+        4.030399999999817
+      ],
+      "playbackSeconds": [
+        2.8495999999999473,
+        4.030399999999817
+      ],
+      "halfPeriodTicks": [
+        4,
+        6
+      ]
+    },
+    "bytes": {
+      "full": 1248,
+      "menu": 358,
+      "firstPage": 670,
+      "exact": 668
+    },
+    "result": {
+      "withinClamp": [],
+      "smallChange": [
+        4,
+        4
+      ]
+    }
+  }
+]

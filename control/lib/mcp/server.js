@@ -95,7 +95,7 @@ Offer a simulation, character, game, object, exhibit or home if no ask yet. For 
 **Secrets** — never \`cat\` or \`Read\` a \`.env\` under \`$MOJULO_HOME\` or in any directory mojulo generated.`;
 
 export const PLUGIN_PROFILE_INSTRUCTIONS = `${MACHINE_INTRO}
-The plugin's skills route matching requests. For live tools use forward_context({manual:{}}). Without a start skill use \`forward_context()\`.
+The plugin's skills route requests. Live tools via forward_context({manual:{}}). No start skill? Use \`forward_context()\`.
 Paths · ${manualPaths}
 Model-driven paint · prime_world({op:"projection"}) gives the snapshot and link contract.
 Play · prime_world({op:"list"}). Check runtime, inspect and use current clocks. Use compact:true for create, inspect and act. Ask if ambiguous. Stop if done. Edit the same ref. For visuals check export_model({ref,format:"html",observe:true}) before and after. Report missing images.
@@ -116,7 +116,7 @@ export function serverInstructions(env = process.env) {
 // through their pack); this teaches the one new mechanic.
 export const PACKS_INSTRUCTIONS_ADDENDUM = `
 
-For focused help or a work_ owner try forward_context({"dependencies":{"intent":"<saved kind and goal>"}}). Check the match.
+For work_ references first use forward_context({"dependencies":{"intent":"<saved kind and goal>"}}). Check the owner and use work:{from:REF}. Saved work_ paintings and journeys use design_game. Simulations use run_experiment_sweep.
 
 **Tool packs are ON.** Use listed tools directly. For a packed member, open its pack with no arguments, read pack_x({manual:"name"}) as needed, then call pack_x({tool:"name",args:{…}}). Example · pack_game({tool:"prime_world",args:{op:"list",compact:true}}).`;
 

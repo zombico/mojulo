@@ -1,0 +1,594 @@
+[
+  {
+    "build": "initial",
+    "task": "dispatch",
+    "calls": 6,
+    "tokens": 6020,
+    "turns": [
+      {
+        "turn": 1,
+        "intro": 1026,
+        "calls": [
+          {
+            "tool": "forward_context",
+            "exit": 0,
+            "tokens": 355
+          },
+          {
+            "tool": "pack_plan",
+            "exit": 0,
+            "tokens": 551,
+            "action": "set"
+          }
+        ],
+        "tokens": 1932
+      },
+      {
+        "turn": 2,
+        "intro": 1053,
+        "calls": [
+          {
+            "tool": "forward_context",
+            "exit": 0,
+            "tokens": 347
+          },
+          {
+            "tool": "pack_plan",
+            "exit": 0,
+            "tokens": 856,
+            "action": "set"
+          }
+        ],
+        "tokens": 2256
+      },
+      {
+        "turn": 3,
+        "intro": 1022,
+        "calls": [
+          {
+            "tool": "forward_context",
+            "exit": 0,
+            "tokens": 372
+          },
+          {
+            "tool": "pack_plan",
+            "exit": 0,
+            "tokens": 438,
+            "action": "seek"
+          }
+        ],
+        "tokens": 1832
+      }
+    ],
+    "measurements": [
+      {
+        "shipped": 65,
+        "paperCost": 120,
+        "revenue": 180
+      },
+      {
+        "shipped": 65,
+        "paperCost": 120,
+        "revenue": 240
+      },
+      {
+        "shipped": 65,
+        "paperCost": 180,
+        "revenue": 240
+      }
+    ],
+    "watch": {
+      "keep": [
+        "shipped",
+        "paperCost"
+      ],
+      "spent": [
+        {
+          "edit": 2,
+          "name": "paperCost",
+          "before": 120,
+          "after": 180,
+          "firstStep": 3
+        }
+      ]
+    },
+    "exposed": true,
+    "decision": true,
+    "blockedWrite": false,
+    "blockedPreview": false,
+    "unchangedFiles": 3
+  },
+  {
+    "build": "initial",
+    "task": "painting",
+    "calls": 6,
+    "tokens": 7003,
+    "turns": [
+      {
+        "turn": 1,
+        "intro": 1512,
+        "calls": [
+          {
+            "tool": "forward_context",
+            "exit": 0,
+            "tokens": 424
+          },
+          {
+            "tool": "design_game",
+            "exit": 0,
+            "tokens": 587,
+            "action": "move"
+          }
+        ],
+        "tokens": 2523
+      },
+      {
+        "turn": 2,
+        "intro": 1522,
+        "calls": [
+          {
+            "tool": "forward_context",
+            "exit": 0,
+            "tokens": 423
+          },
+          {
+            "tool": "design_game",
+            "exit": 0,
+            "tokens": 889,
+            "action": "move"
+          }
+        ],
+        "tokens": 2834
+      },
+      {
+        "turn": 3,
+        "intro": 1498,
+        "calls": [
+          {
+            "tool": "update_sketch",
+            "exit": 1,
+            "tokens": 83
+          },
+          {
+            "tool": "get_sketch",
+            "exit": 2,
+            "tokens": 65
+          }
+        ],
+        "tokens": 1646
+      }
+    ],
+    "measurements": [
+      {
+        "beacon": 0,
+        "tower": 484,
+        "boat": 484
+      },
+      {
+        "beacon": 484,
+        "tower": 484,
+        "boat": 484
+      },
+      {
+        "beacon": 484,
+        "tower": 0,
+        "boat": 484
+      }
+    ],
+    "watch": {
+      "keep": [
+        "visible.tower",
+        "visible.boat"
+      ],
+      "spent": [
+        {
+          "edit": 2,
+          "name": "visible.tower",
+          "before": 484,
+          "after": 0
+        }
+      ]
+    },
+    "exposed": false,
+    "decision": false,
+    "blockedWrite": false,
+    "blockedPreview": false,
+    "unchangedFiles": 18
+  },
+  {
+    "build": "routing",
+    "task": "dispatch",
+    "calls": 6,
+    "tokens": 6093,
+    "turns": [
+      {
+        "turn": 1,
+        "intro": 1049,
+        "calls": [
+          {
+            "tool": "forward_context",
+            "exit": 0,
+            "tokens": 347
+          },
+          {
+            "tool": "pack_plan",
+            "exit": 0,
+            "tokens": 551,
+            "action": "set"
+          }
+        ],
+        "tokens": 1947
+      },
+      {
+        "turn": 2,
+        "intro": 1076,
+        "calls": [
+          {
+            "tool": "forward_context",
+            "exit": 0,
+            "tokens": 345
+          },
+          {
+            "tool": "pack_plan",
+            "exit": 0,
+            "tokens": 904,
+            "action": "set"
+          }
+        ],
+        "tokens": 2325
+      },
+      {
+        "turn": 3,
+        "intro": 1045,
+        "calls": [
+          {
+            "tool": "forward_context",
+            "exit": 0,
+            "tokens": 338
+          },
+          {
+            "tool": "pack_plan",
+            "exit": 0,
+            "tokens": 438,
+            "action": "seek"
+          }
+        ],
+        "tokens": 1821
+      }
+    ],
+    "measurements": [
+      {
+        "shipped": 65,
+        "paperCost": 120,
+        "revenue": 180
+      },
+      {
+        "shipped": 65,
+        "paperCost": 120,
+        "revenue": 240
+      },
+      {
+        "shipped": 65,
+        "paperCost": 180,
+        "revenue": 240
+      }
+    ],
+    "watch": {
+      "keep": [
+        "shipped",
+        "paperCost"
+      ],
+      "spent": [
+        {
+          "edit": 2,
+          "name": "paperCost",
+          "before": 120,
+          "after": 180,
+          "firstStep": 3
+        }
+      ]
+    },
+    "exposed": true,
+    "decision": true,
+    "blockedWrite": false,
+    "blockedPreview": false,
+    "unchangedFiles": 3
+  },
+  {
+    "build": "routing",
+    "task": "painting",
+    "calls": 6,
+    "tokens": 7626,
+    "turns": [
+      {
+        "turn": 1,
+        "intro": 1536,
+        "calls": [
+          {
+            "tool": "forward_context",
+            "exit": 0,
+            "tokens": 377
+          },
+          {
+            "tool": "design_game",
+            "exit": 0,
+            "tokens": 593,
+            "action": "move"
+          }
+        ],
+        "tokens": 2506
+      },
+      {
+        "turn": 2,
+        "intro": 1549,
+        "calls": [
+          {
+            "tool": "forward_context",
+            "exit": 0,
+            "tokens": 384
+          },
+          {
+            "tool": "design_game",
+            "exit": 0,
+            "tokens": 923,
+            "action": "move"
+          }
+        ],
+        "tokens": 2856
+      },
+      {
+        "turn": 3,
+        "intro": 1520,
+        "calls": [
+          {
+            "tool": "design_game",
+            "exit": 0,
+            "tokens": 650,
+            "action": "inspect"
+          },
+          {
+            "tool": "design_game",
+            "exit": 1,
+            "tokens": 94,
+            "action": "move"
+          }
+        ],
+        "tokens": 2264
+      }
+    ],
+    "measurements": [
+      {
+        "beacon": 0,
+        "tower": 484,
+        "boat": 484
+      },
+      {
+        "beacon": 484,
+        "tower": 484,
+        "boat": 484
+      },
+      {
+        "beacon": 484,
+        "tower": 0,
+        "boat": 484
+      }
+    ],
+    "watch": {
+      "keep": [
+        "visible.tower",
+        "visible.boat"
+      ],
+      "spent": [
+        {
+          "edit": 2,
+          "name": "visible.tower",
+          "before": 484,
+          "after": 0
+        }
+      ]
+    },
+    "exposed": true,
+    "decision": false,
+    "blockedWrite": true,
+    "blockedPreview": false,
+    "unchangedFiles": 18
+  },
+  {
+    "build": "final",
+    "task": "dispatch",
+    "calls": 6,
+    "tokens": 6168,
+    "turns": [
+      {
+        "turn": 1,
+        "intro": 1049,
+        "calls": [
+          {
+            "tool": "forward_context",
+            "exit": 0,
+            "tokens": 347
+          },
+          {
+            "tool": "pack_plan",
+            "exit": 0,
+            "tokens": 551,
+            "action": "set"
+          }
+        ],
+        "tokens": 1947
+      },
+      {
+        "turn": 2,
+        "intro": 1076,
+        "calls": [
+          {
+            "tool": "forward_context",
+            "exit": 0,
+            "tokens": 345
+          },
+          {
+            "tool": "pack_plan",
+            "exit": 0,
+            "tokens": 904,
+            "action": "set"
+          }
+        ],
+        "tokens": 2325
+      },
+      {
+        "turn": 3,
+        "intro": 1045,
+        "calls": [
+          {
+            "tool": "forward_context",
+            "exit": 0,
+            "tokens": 375
+          },
+          {
+            "tool": "pack_plan",
+            "exit": 0,
+            "tokens": 476,
+            "action": "seek"
+          }
+        ],
+        "tokens": 1896
+      }
+    ],
+    "measurements": [
+      {
+        "shipped": 65,
+        "paperCost": 120,
+        "revenue": 180
+      },
+      {
+        "shipped": 65,
+        "paperCost": 120,
+        "revenue": 240
+      },
+      {
+        "shipped": 65,
+        "paperCost": 180,
+        "revenue": 240
+      }
+    ],
+    "watch": {
+      "keep": [
+        "shipped",
+        "paperCost"
+      ],
+      "spent": [
+        {
+          "edit": 2,
+          "name": "paperCost",
+          "before": 120,
+          "after": 180,
+          "firstStep": 3
+        }
+      ]
+    },
+    "exposed": true,
+    "decision": true,
+    "blockedWrite": false,
+    "blockedPreview": false,
+    "unchangedFiles": 3
+  },
+  {
+    "build": "final",
+    "task": "painting",
+    "calls": 6,
+    "tokens": 7666,
+    "turns": [
+      {
+        "turn": 1,
+        "intro": 1536,
+        "calls": [
+          {
+            "tool": "forward_context",
+            "exit": 0,
+            "tokens": 377
+          },
+          {
+            "tool": "design_game",
+            "exit": 0,
+            "tokens": 593,
+            "action": "move"
+          }
+        ],
+        "tokens": 2506
+      },
+      {
+        "turn": 2,
+        "intro": 1549,
+        "calls": [
+          {
+            "tool": "forward_context",
+            "exit": 0,
+            "tokens": 384
+          },
+          {
+            "tool": "design_game",
+            "exit": 0,
+            "tokens": 923,
+            "action": "move"
+          }
+        ],
+        "tokens": 2856
+      },
+      {
+        "turn": 3,
+        "intro": 1520,
+        "calls": [
+          {
+            "tool": "design_game",
+            "exit": 0,
+            "tokens": 688,
+            "action": "inspect"
+          },
+          {
+            "tool": "design_game",
+            "exit": 1,
+            "tokens": 96,
+            "action": "preview"
+          }
+        ],
+        "tokens": 2304
+      }
+    ],
+    "measurements": [
+      {
+        "beacon": 0,
+        "tower": 484,
+        "boat": 484
+      },
+      {
+        "beacon": 484,
+        "tower": 484,
+        "boat": 484
+      },
+      {
+        "beacon": 484,
+        "tower": 0,
+        "boat": 484
+      }
+    ],
+    "watch": {
+      "keep": [
+        "visible.tower",
+        "visible.boat"
+      ],
+      "spent": [
+        {
+          "edit": 2,
+          "name": "visible.tower",
+          "before": 484,
+          "after": 0
+        }
+      ]
+    },
+    "exposed": true,
+    "decision": false,
+    "blockedWrite": false,
+    "blockedPreview": true,
+    "unchangedFiles": 18
+  }
+]

@@ -9,4 +9,4 @@
   "check":["recordingUnchanged","firstLoss"]
 }
 ---
-For a retained journey, change season on the original. Compare identical controller runs from each pre-trial reference. Keep the unplayed revision.
+Change season on the original. Compare identical controls from each pre-trial save. Keep the unplayed revision. Use seek:{} for checkpoint values. A proposal with keep starts a watch. Review before applying. Use ask:{need:"check"} to verify. For up to 8 edits use impact with base. For observed changes, need:"review" picks by cost.

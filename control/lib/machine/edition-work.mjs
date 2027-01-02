@@ -1,47 +1,36 @@
-// A shared local receipt with two narrow, owner-validated change operations.
+import {editionOutcomes,comparePaint,visible,readState} from './edition-outcomes.mjs';
+import {seekWork,seekHelp} from './consequence.mjs';
 import { isDeepStrictEqual as equal } from 'node:util';
+import { planRevision, watchNotice, savedSelection, continuedReceipt } from './watch.mjs';
 import { workGuide } from './work-guidance.mjs';
 import { askHelp } from './answer.mjs';
 import { explainWork } from './answer-context.mjs';
 import { currentSpaceId } from '../roles/scope.js';
 import { existingEdition, retainWork, reopenWork, workPage } from './work-store.mjs';
 
-import { only, record as object, planDifference, requestedChange } from './difference.mjs';
+import { only, record as object, requestedChange } from './difference.mjs';
 
 const usage='Use work alone. Start with {start:recipe} or {adopt:editionId}, inspect with {from}, or add one of move, season, play, read.';
 const recovery='Use work:{from,read:"changes"} for allowed edits or work:{from,preview:{...one edit}} to check without saving. For complete JSON call design_game with work:{from,read:"full"} or read:"recipe". Follow next until null. '+askHelp;
 
 const brief='Use work:{from,read:"changes"} for edits, preview:{...one edit} to check, read:"guide" for review budgets. For read:"recipe" or "full" follow next until null. On revisions ask:{need:"why",bytes:1600} explains the change.';
 
-function receipt({from,result:r,evidence}){
-  const common={ok:true,from,path:r.path,url:r.url,recipeFile:r.files['recipe.json'],evidence};
+function receipt({from,result:r,evidence,watch}){
+  const common={ok:true,from,...watchNotice(watch),path:r.path,url:r.url,recipeFile:r.files['recipe.json'],evidence};
   if(r.recipe.journey){
     const {world,season}=r.recipe.journey;
     return {...common,season,state:r.state,identity:r.identity,
       next:'design_game with work:{from,season:"winter"} or work:{from,play:["W20",".5"]}. W advances 20 ticks per metre. Dot waits during combat. Guard spacing '+world.spacing+' m. Compare identical runs from each pre-hit reference. See sword-journey for all controls.',
       recover:brief};
   }
-  return {...common,size:[r.report.w,r.report.h],layers:r.report.parts.map(p=>p.id),
+  const counts=visible(r.report);
+  const selected=watch?.keep.filter(k=>Object.hasOwn(counts,k))??[];
+  const names=selected.length?[...new Set(['visible.'+evidence.layer,...selected])]:[];
+  return {...common,...(names.length?{values:Object.fromEntries(names.map(k=>[k,counts[k]]))}:{}),size:[r.report.w,r.report.h],layers:r.report.parts.map(p=>p.id),
     next:r.recipe.rehearse.painting.finish?
       'This finish prevents local moves. Keep the original and start a separate flat edition. See word-painter for all brushes.':
       'design_game with work:{from,move:{layer:"ID",by:[dx,dy]}} in pixels, positive right and down. Keep this reference to branch again. See word-painter for all brushes.',
     recover:brief};
-}
-
-async function comparePaint(before,after,oldPart,newPart){
-  const {decodePng}=await import('../graph/era/tone.js');
-  const read=b=>decodePng('data:image/png;base64,'+b.toString('base64'));
-  const a=read(before),b=read(after);
-  if(!a||!b||a.W!==b.W||a.H!==b.H)throw Error('Cannot compare different painting sizes.');
-  const inside=(part,x,y)=>x>=part.at[0]&&x<part.at[0]+part.mw&&y>=part.at[1]&&y<part.at[1]+part.mh;
-  let changed=0,outsideCrops=0;
-  for(let i=0;i<a.px.length;i+=4){
-    if(a.px.readUInt32LE(i)===b.px.readUInt32LE(i))continue;
-    const x=i/4%a.W,y=Math.floor(i/4/a.W);
-    changed++;
-    if(!inside(oldPart,x,y)&&!inside(newPart,x,y))outsideCrops++;
-  }
-  return {changedPixels:changed,outsideCrops};
 }
 
 // Source-specific operations are executable. The same selectors, limits and
@@ -93,18 +82,20 @@ async function moveLayer(source,move,execute,plan){
   const result=await execute(plan.request);
   if(!result.ok)throw Error('The painting could not preserve the requested recipe.');
   plan.verify(result.recipe);
+  plan.verifyCounts?.(result);
   const part=r=>r.report.parts.find(p=>p.id===move.layer);
   const a=part(source.result),b=part(result);
   return retainWork(result,async image=>({
     parent:source.from,layer:move.layer,by:move.by,before:a.at,after:b.at,visible:b.visible,
     otherRecipeFieldsUnchanged:true,...await comparePaint(source.image,image,a,b)
-  }));
+  }),plan.watch);
 }
 
 async function continueJourney(source,work,execute,plan){
   const {journey}=source.result.recipe;
   const result=await execute(plan.request);
   plan.verify(result.recipe);
+  plan.verifyCounts?.(result);
   if(!result.ok||source.result.identity!==result.identity||!equal(source.result.state,result.inherited)||
       !equal(journey.world,result.recipe.journey.world))throw Error('World, rules or inherited state changed.');
   const evidence={parent:source.from,worldAndOpeningUnchanged:true};
@@ -134,7 +125,7 @@ async function continueJourney(source,work,execute,plan){
       throw Error('Step trace disagrees with the exported recording.');
     Object.assign(evidence,{firstLoss,losses});
   }
-  return retainWork(result,()=>evidence);
+  return retainWork(result,()=>evidence,plan.watch);
 }
 
 function representations({result,evidence},q){
@@ -189,17 +180,30 @@ export async function editionWork(input,context,execute){
   if(!Object.hasOwn(w,'from'))throw Error(usage);
   const source=await reopenWork(w.from);
   if(Object.hasOwn(w,'ask'))return explainWork(source,w,representations);
-  if(only(w,['from']))return receipt(source);
+  if(only(w,['from']))return {...receipt(source),...savedSelection(source)};
   if(only(w,['from','read','offset'])&&['recipe','full'].includes(w.read))
     return workPage(source,w.read,w.offset);
   const ops=await editionOperations(source);
-  if(w.read==='guide'&&only(w,['from','read']))return workGuide(source,ops,{next:receipt(source).next,recover:recovery});
+  if(Object.hasOwn(w,'seek'))return seekWork(source,w,ops,editionOutcomes(source,ops));
+  if(w.read==='guide'&&only(w,['from','read']))return workGuide(source,ops,{next:receipt(source).next,recover:recovery,seek:seekHelp});
   const {reply,preview,change}=requestedChange(w,ops);
   if(reply)return reply;
   if(!ops.move&&change?.move&&source.result.recipe.rehearse)
     throw Error('Local movement requires finish 0. Keep the original and start a separate flat edition.');
-  const plan=planDifference(source.result.recipe,ops,change);
+  const plan=planRevision(source,ops,change);
+  if(plan.checkConsent){
+    // Evaluate on a copy before exporting anything, then verify the actual
+    // output again before retaining the edit and its consent history.
+    const owner=editionOutcomes(source,ops);
+    const trial=await owner.evaluate(plan,change);
+    plan.watch=plan.checkConsent(owner.values,trial.values);
+    plan.verifyCounts=result=>{
+      const values=result.recipe.journey?readState(result.state):visible(result.report);
+      if(!equal(values,trial.values))throw Error('Saved measurements differ from the approved trial.');
+    };
+  }
   if(preview)return {ok:true,from:w.from,preview:plan.preview};
-  return receipt(plan.preview.operation==='move'?
-    await moveLayer(source,change.move,execute,plan):await continueJourney(source,change,execute,plan));
+  const saved=plan.preview.operation==='move'?
+    await moveLayer(source,change.move,execute,plan):await continueJourney(source,change,execute,plan);
+  return continuedReceipt(source,saved,receipt(saved));
 }

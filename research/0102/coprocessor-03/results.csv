@@ -1,0 +1,13 @@
+case,limit,selected,reason,calls,bytes,impact_calls,impact_bytes,simple_calls,simple_bytes,guide_added_bytes,quote_bytes
+model-1,4096,difference,lower bound,1,552,1,709,1,556,53,425
+model-1,512,difference,lower bound,1,551,2,1140,1,555,53,424
+model-3,4096,impact,bytes,1,731,1,731,1,756,53,433
+model-3,512,difference,bytes,2,1110,2,1153,2,1118,53,438
+model-12,4096,impact,bytes,1,1060,1,1060,1,1841,53,435
+model-12,512,impact,calls,3,1695,3,1695,4,2481,53,434
+one-output,4096,difference,lower bound,1,569,1,726,1,573,53,442
+reversal,4096,impact,history,1,1218,1,1218,1,1218,53,459
+move,4096,difference,lower bound,1,523,1,711,1,527,53,425
+crop,4096,impact,region,1,787,1,787,1,787,53,396
+season,4096,difference,lower bound,1,396,1,828,1,400,53,425
+play,4096,impact,play,1,897,1,897,1,897,53,376

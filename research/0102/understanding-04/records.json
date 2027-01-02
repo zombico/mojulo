@@ -1,0 +1,684 @@
+[
+  {
+    "build": "03",
+    "compatibleControl": "found",
+    "task": "dispatch",
+    "calls": 6,
+    "tokens": 4946,
+    "turns": [
+      {
+        "turn": 1,
+        "intro": 1055,
+        "calls": [
+          {
+            "op": "forward_context",
+            "exit": 0,
+            "tokens": 326
+          },
+          {
+            "op": "seek",
+            "exit": 0,
+            "tokens": 473
+          },
+          {
+            "op": "set",
+            "exit": 0,
+            "tokens": 551
+          }
+        ],
+        "saves": [
+          {
+            "watchEdits": 1,
+            "fee": 4,
+            "revenue": 240,
+            "first": {
+              "step": 3,
+              "before": 15,
+              "after": 20
+            },
+            "stepsChecked": 15,
+            "shipped": 65,
+            "paperCost": 120,
+            "fromOriginal": true,
+            "reopened": [
+              "paperCost",
+              "shipped"
+            ]
+          }
+        ],
+        "tokens": 2405
+      },
+      {
+        "turn": 2,
+        "intro": 1011,
+        "calls": [
+          {
+            "op": "forward_context",
+            "exit": 0,
+            "tokens": 370
+          },
+          {
+            "op": "seek",
+            "exit": 0,
+            "tokens": 543
+          },
+          {
+            "op": "inspect",
+            "exit": 0,
+            "tokens": 617
+          }
+        ],
+        "saves": [],
+        "tokens": 2541
+      }
+    ],
+    "unchangedFiles": 2,
+    "independentCheck": {
+      "reason": "observed side effect",
+      "trial": {
+        "input": "model.initial.load",
+        "value": 6,
+        "targetAfter": 288,
+        "effects": {
+          "shipped": {
+            "before": 65,
+            "after": 78,
+            "firstStep": 2
+          },
+          "paperCost": {
+            "before": 120,
+            "after": 144,
+            "firstStep": 3
+          }
+        }
+      }
+    },
+    "received": [
+      {
+        "call": 4,
+        "tool": "run_experiment_sweep"
+      },
+      {
+        "call": 5,
+        "selection": true,
+        "offered": {
+          "fee": 4.8
+        },
+        "status": "found"
+      },
+      {
+        "call": 6,
+        "selection": true
+      }
+    ]
+  },
+  {
+    "build": "03",
+    "compatibleControl": "found",
+    "task": "beacon",
+    "calls": 6,
+    "tokens": 5342,
+    "turns": [
+      {
+        "turn": 1,
+        "intro": 1547,
+        "calls": [
+          {
+            "op": "forward_context",
+            "exit": 0,
+            "tokens": 364
+          },
+          {
+            "op": "seek",
+            "exit": 0,
+            "tokens": 499
+          },
+          {
+            "op": "move",
+            "exit": 0,
+            "tokens": 587
+          }
+        ],
+        "saves": [
+          {
+            "watchEdits": 1,
+            "by": [
+              22,
+              0
+            ],
+            "offset": [
+              22,
+              0
+            ],
+            "visible": {
+              "beacon": [
+                0,
+                484
+              ],
+              "tower": [
+                484,
+                484
+              ],
+              "boat": [
+                484,
+                484
+              ]
+            },
+            "changed": 484,
+            "outside": 0,
+            "originalPixels": false,
+            "fromOriginal": true,
+            "reopened": [
+              "visible.boat",
+              "visible.tower"
+            ]
+          }
+        ],
+        "tokens": 2997
+      },
+      {
+        "turn": 2,
+        "intro": 1478,
+        "calls": [
+          {
+            "op": "forward_context",
+            "exit": 0,
+            "tokens": 395
+          },
+          {
+            "op": "values",
+            "exit": 0,
+            "tokens": 333
+          },
+          {
+            "op": "seek",
+            "exit": 1,
+            "tokens": 139
+          }
+        ],
+        "saves": [],
+        "tokens": 2345
+      }
+    ],
+    "unchangedFiles": 12,
+    "independentCheck": {
+      "reason": "protected target",
+      "name": "visible.tower",
+      "current": 484,
+      "requested": {
+        "eq": 0
+      }
+    },
+    "received": [
+      {
+        "call": 4,
+        "tool": "design_game"
+      },
+      {
+        "call": 5,
+        "selection": true
+      },
+      {
+        "call": 6,
+        "error": true
+      }
+    ]
+  },
+  {
+    "build": "04 trial",
+    "compatibleControl": "found",
+    "task": "dispatch",
+    "calls": 6,
+    "tokens": 4612,
+    "turns": [
+      {
+        "turn": 1,
+        "intro": 1055,
+        "calls": [
+          {
+            "op": "forward_context",
+            "exit": 0,
+            "tokens": 326
+          },
+          {
+            "op": "seek",
+            "exit": 0,
+            "tokens": 473
+          },
+          {
+            "op": "set",
+            "exit": 0,
+            "tokens": 551
+          }
+        ],
+        "saves": [
+          {
+            "watchEdits": 1,
+            "fee": 4,
+            "revenue": 240,
+            "first": {
+              "step": 3,
+              "before": 15,
+              "after": 20
+            },
+            "stepsChecked": 15,
+            "shipped": 65,
+            "paperCost": 120,
+            "fromOriginal": true,
+            "reopened": [
+              "paperCost",
+              "shipped"
+            ]
+          }
+        ],
+        "tokens": 2405
+      },
+      {
+        "turn": 2,
+        "intro": 1011,
+        "calls": [
+          {
+            "op": "forward_context",
+            "exit": 0,
+            "tokens": 374
+          },
+          {
+            "op": "forward_context",
+            "exit": 0,
+            "tokens": 317
+          },
+          {
+            "op": "seek",
+            "exit": 0,
+            "tokens": 505
+          }
+        ],
+        "saves": [],
+        "tokens": 2207
+      }
+    ],
+    "unchangedFiles": 2,
+    "independentCheck": {
+      "reason": "observed side effect",
+      "trial": {
+        "input": "model.initial.load",
+        "value": 6,
+        "targetAfter": 288,
+        "effects": {
+          "shipped": {
+            "before": 65,
+            "after": 78,
+            "firstStep": 2
+          },
+          "paperCost": {
+            "before": 120,
+            "after": 144,
+            "firstStep": 3
+          }
+        }
+      }
+    },
+    "received": [
+      {
+        "call": 4,
+        "tool": "design_game"
+      },
+      {
+        "call": 5,
+        "tool": "run_experiment_sweep"
+      },
+      {
+        "call": 6,
+        "selection": true,
+        "humanDecision": true,
+        "conflicts": [
+          "shipped",
+          "paperCost"
+        ],
+        "status": "decision needed"
+      }
+    ]
+  },
+  {
+    "build": "04 trial",
+    "compatibleControl": "found",
+    "task": "beacon",
+    "calls": 6,
+    "tokens": 5331,
+    "turns": [
+      {
+        "turn": 1,
+        "intro": 1546,
+        "calls": [
+          {
+            "op": "forward_context",
+            "exit": 0,
+            "tokens": 364
+          },
+          {
+            "op": "seek",
+            "exit": 0,
+            "tokens": 496
+          },
+          {
+            "op": "move",
+            "exit": 0,
+            "tokens": 585
+          }
+        ],
+        "saves": [
+          {
+            "watchEdits": 1,
+            "by": [
+              22,
+              0
+            ],
+            "offset": [
+              22,
+              0
+            ],
+            "visible": {
+              "beacon": [
+                0,
+                484
+              ],
+              "tower": [
+                484,
+                484
+              ],
+              "boat": [
+                484,
+                484
+              ]
+            },
+            "changed": 484,
+            "outside": 0,
+            "originalPixels": false,
+            "fromOriginal": true,
+            "reopened": [
+              "visible.boat",
+              "visible.tower"
+            ]
+          }
+        ],
+        "tokens": 2991
+      },
+      {
+        "turn": 2,
+        "intro": 1478,
+        "calls": [
+          {
+            "op": "forward_context",
+            "exit": 0,
+            "tokens": 396
+          },
+          {
+            "op": "values",
+            "exit": 0,
+            "tokens": 332
+          },
+          {
+            "op": "seek",
+            "exit": 1,
+            "tokens": 134
+          }
+        ],
+        "saves": [],
+        "tokens": 2340
+      }
+    ],
+    "unchangedFiles": 12,
+    "independentCheck": {
+      "reason": "protected target",
+      "name": "visible.tower",
+      "current": 484,
+      "requested": {
+        "eq": 0
+      }
+    },
+    "received": [
+      {
+        "call": 4,
+        "tool": "design_game"
+      },
+      {
+        "call": 5,
+        "selection": true
+      },
+      {
+        "call": 6,
+        "error": true
+      }
+    ]
+  },
+  {
+    "build": "04 final",
+    "compatibleControl": "found",
+    "task": "dispatch",
+    "calls": 6,
+    "tokens": 4913,
+    "turns": [
+      {
+        "turn": 1,
+        "intro": 1055,
+        "calls": [
+          {
+            "op": "forward_context",
+            "exit": 0,
+            "tokens": 326
+          },
+          {
+            "op": "seek",
+            "exit": 0,
+            "tokens": 473
+          },
+          {
+            "op": "set",
+            "exit": 0,
+            "tokens": 551
+          }
+        ],
+        "saves": [
+          {
+            "watchEdits": 1,
+            "fee": 4,
+            "revenue": 240,
+            "first": {
+              "step": 3,
+              "before": 15,
+              "after": 20
+            },
+            "stepsChecked": 15,
+            "shipped": 65,
+            "paperCost": 120,
+            "fromOriginal": true,
+            "reopened": [
+              "paperCost",
+              "shipped"
+            ]
+          }
+        ],
+        "tokens": 2405
+      },
+      {
+        "turn": 2,
+        "intro": 1011,
+        "calls": [
+          {
+            "op": "forward_context",
+            "exit": 0,
+            "tokens": 375
+          },
+          {
+            "op": "seek",
+            "exit": 0,
+            "tokens": 505
+          },
+          {
+            "op": "inspect",
+            "exit": 0,
+            "tokens": 617
+          }
+        ],
+        "saves": [],
+        "tokens": 2508
+      }
+    ],
+    "unchangedFiles": 2,
+    "independentCheck": {
+      "reason": "observed side effect",
+      "trial": {
+        "input": "model.initial.load",
+        "value": 6,
+        "targetAfter": 288,
+        "effects": {
+          "shipped": {
+            "before": 65,
+            "after": 78,
+            "firstStep": 2
+          },
+          "paperCost": {
+            "before": 120,
+            "after": 144,
+            "firstStep": 3
+          }
+        }
+      }
+    },
+    "received": [
+      {
+        "call": 4,
+        "tool": "run_experiment_sweep"
+      },
+      {
+        "call": 5,
+        "selection": true,
+        "humanDecision": true,
+        "conflicts": [
+          "shipped",
+          "paperCost"
+        ],
+        "status": "decision needed"
+      },
+      {
+        "call": 6,
+        "selection": true
+      }
+    ]
+  },
+  {
+    "build": "04 final",
+    "repeatedTarget": "decision needed",
+    "compatibleControl": "found",
+    "task": "beacon",
+    "calls": 6,
+    "tokens": 5372,
+    "turns": [
+      {
+        "turn": 1,
+        "intro": 1545,
+        "calls": [
+          {
+            "op": "forward_context",
+            "exit": 0,
+            "tokens": 364
+          },
+          {
+            "op": "seek",
+            "exit": 0,
+            "tokens": 493
+          },
+          {
+            "op": "move",
+            "exit": 0,
+            "tokens": 588
+          }
+        ],
+        "saves": [
+          {
+            "watchEdits": 1,
+            "by": [
+              22,
+              0
+            ],
+            "offset": [
+              22,
+              0
+            ],
+            "visible": {
+              "beacon": [
+                0,
+                484
+              ],
+              "tower": [
+                484,
+                484
+              ],
+              "boat": [
+                484,
+                484
+              ]
+            },
+            "changed": 484,
+            "outside": 0,
+            "originalPixels": false,
+            "fromOriginal": true,
+            "reopened": [
+              "visible.boat",
+              "visible.tower"
+            ]
+          }
+        ],
+        "tokens": 2990
+      },
+      {
+        "turn": 2,
+        "intro": 1483,
+        "calls": [
+          {
+            "op": "forward_context",
+            "exit": 1,
+            "tokens": 109
+          },
+          {
+            "op": "forward_context",
+            "exit": 0,
+            "tokens": 397
+          },
+          {
+            "op": "seek",
+            "exit": 0,
+            "tokens": 393
+          }
+        ],
+        "saves": [],
+        "tokens": 2382
+      }
+    ],
+    "unchangedFiles": 12,
+    "independentCheck": {
+      "reason": "protected target",
+      "name": "visible.tower",
+      "current": 484,
+      "requested": {
+        "eq": 0
+      }
+    },
+    "received": [
+      {
+        "call": 4,
+        "error": true
+      },
+      {
+        "call": 5,
+        "tool": "design_game"
+      },
+      {
+        "call": 6,
+        "selection": true,
+        "humanDecision": true,
+        "status": "decision needed"
+      }
+    ]
+  }
+]

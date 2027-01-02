@@ -7,6 +7,22 @@ function terms(text=''){
 }
 const intersect=(a,b)=>[...a].filter(k=>b.has(k));
 
+// Resolve only explicit handoffs on the current public face. A nested field
+// can have a separate guide whose reader must also be visible.
+export function handoffFor(item, field, entries) {
+  const [root,...tail]=field.split('.');
+  const fields=item?.face.inputSchema.properties??{};
+  const notes=item?.extra?.handoffs??{};
+  if(!Object.hasOwn(fields,root)||!Object.hasOwn(notes,field))return null;
+  let schema=item.extra.fields?.[root]??fields[root];
+  for(const key of tail){
+    if(!Object.hasOwn(schema?.properties??{},key))return null;
+    schema=schema.properties[key];
+  }
+  if(!schema||(schema.guide&&!entries.has(schema.guide.tool)))return null;
+  return {field,note:notes[field],schema};
+}
+
 export function rankReadings(intent,visible,cards,topics={}){
   const query=terms(intent);
   const entries=new Map(visible.map(item=>[item.face.name,item]));
@@ -22,16 +38,14 @@ export function rankReadings(intent,visible,cards,topics={}){
     const {face,extra}=item;
     const fields=face.inputSchema.properties??{};
     add(item,null,null,[[6,face.name],[4,face.title],[2,face.description],[1,Object.keys(fields).join(' ')]]);
-    for(const [field,note] of Object.entries(extra?.handoffs??{})){
-      const [root,...tail]=field.split('.');
-      if(!Object.hasOwn(fields,root))continue;
-      let schema=extra.fields?.[root]??fields[root];
-      for(const key of tail)schema=schema?.properties?.[key];
-      if(!schema||(schema.guide&&!entries.has(schema.guide.tool)))continue;
+    for(const field of Object.keys(extra?.handoffs??{})){
+      const handoff=handoffFor(item,field,entries);
+      if(!handoff)continue;
+      const {schema,note}=handoff;
       const inputs=Object.entries(schema.properties??{}).map(([k,s])=>[k,...(s.enum??[])].join(' '));
       const labels=Object.entries(topics).filter(([, [name,path]])=>name===face.name&&path===field)
         .map(([id])=>id.split('.').at(-1));
-      add(item,{field,note,schema},null,[[9,labels.join(' ')],[8,field],[6,schema.guide?.args?.id],[5,inputs.join(' ')],
+      add(item,handoff,null,[[9,labels.join(' ')],[8,field],[6,schema.guide?.args?.id],[5,inputs.join(' ')],
         [3,schema.description],[3,Object.values(note).filter(n=>typeof n==='string').join(' ')]]);
     }
   }

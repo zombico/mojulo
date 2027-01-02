@@ -1,0 +1,9 @@
+outputs,limit,selected,review_ms,impact_ms,difference_ms
+1,4096,difference,2.111,2.607,4.712
+1,512,difference,2.068,6.750,1.979
+3,4096,impact,1.718,1.632,1.560
+3,512,difference,3.834,3.806,2.794
+12,4096,impact,1.115,0.942,0.701
+12,512,impact,5.754,6.453,6.429
+31,4096,impact,0.807,0.724,0.585
+31,512,impact,7.262,4.899,10.582

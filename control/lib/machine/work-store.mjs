@@ -65,10 +65,10 @@ async function assets(result){
   return {sums,image};
 }
 
-export async function retainWork(result,change){
+export async function retainWork(result,change,watch){
   const {sums,image}=await assets(result);
   const evidence=await change?.(image);
-  const body=JSON.stringify({result,sums,evidence});
+  const body=JSON.stringify({result,sums,evidence,watch});
   if(Buffer.byteLength(body)>limit)throw Error('Work exceeds local receipt storage. Use the complete recipe directly.');
   const from=token(body),dir=location();
   await mkdir(dir,{recursive:true,mode:0o700});
@@ -77,7 +77,8 @@ export async function retainWork(result,change){
     await writeFile(join(tmp,'body'),body,{mode:0o600});
     await rename(join(tmp,'body'),join(dir,from));
   }finally{await rm(tmp,{recursive:true,force:true})}
-  return {from,result,evidence};
+  // The verified bytes are reused in memory only, as on reopen.
+  return {from,result,evidence,watch,image};
 }
 
 export async function reopenWork(from,owner='design_game'){
@@ -85,11 +86,11 @@ export async function reopenWork(from,owner='design_game'){
   try{
     const body=await file(join(location(),from),limit);
     if(token(body)!==from)throw Error(missing);
-    const {result,sums,evidence}=JSON.parse(body);
+    const {result,sums,evidence,watch}=JSON.parse(body);
     if((result.owner??'design_game')!==owner)throw Error(missing);
     const actual=await assets(result);
     if(JSON.stringify(sums)!==JSON.stringify(actual.sums))throw Error(missing);
-    return {from,result,evidence,image:actual.image};
+    return {from,result,evidence,watch,image:actual.image};
   }catch{throw Error(missing)}
 }
 

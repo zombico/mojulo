@@ -2,6 +2,7 @@
 // operator. No implicit session state, user profile, or second copy on disk.
 import { createHash } from 'node:crypto';
 import { isDeepStrictEqual as equal } from 'node:util';
+import { resolveWatch } from './watch.mjs';
 import { reopenWork } from './work-store.mjs';
 import { priceContinuity } from './continuity.mjs';
 import { record } from './difference.mjs';
@@ -61,7 +62,15 @@ export function changedAnswer(before,after){
 }
 
 export async function explainWork(source,w,representations){
-  const q=question(w,source.result.observe);
+  const q=question(resolveWatch(source,w),source.result.observe);
+  if(q.need==='review'){
+    const {review}=await import('./review.mjs');
+    return review(source,w,q,representations);
+  }
+  if(q.need==='impact'||q.need==='check'){
+    const {impact}=await import('./impact.mjs');
+    return answer(q,[await impact(source,q)]);
+  }
   const options=await representations(source,q);
   if(q.rounds!==undefined){
     const {value}=cheapest(options);

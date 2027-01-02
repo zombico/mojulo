@@ -1,0 +1,269 @@
+[
+  {
+    "name": "print shop",
+    "seek": {
+      "target": "printed",
+      "eq": 152,
+      "keep": [
+        "rent"
+      ]
+    },
+    "edit": {
+      "set": {
+        "batch": 8
+      }
+    },
+    "bytes": 802,
+    "saved": false,
+    "scope": "Observed final values. Keep protects every simulated step. Only single constant changes are tried. Check real-world input limits separately.",
+    "target": "printed",
+    "before": 114,
+    "keep": [
+      "rent"
+    ],
+    "tried": 2,
+    "rejected": 0,
+    "conflicts": 0,
+    "status": "found",
+    "after": 152,
+    "evidence": {
+      "checkedSteps": 21,
+      "via": {
+        "feed": "batch",
+        "printed": "feed",
+        "boxed": "printed",
+        "shipped": "boxed",
+        "revenue": "shipped",
+        "paperCost": "printed"
+      },
+      "firstChanges": {
+        "feed": 1,
+        "printed": 2,
+        "boxed": 3,
+        "shipped": 4,
+        "revenue": 5,
+        "paperCost": 3
+      }
+    },
+    "verified": 152
+  },
+  {
+    "name": "revenue with fixed paper cost",
+    "seek": {
+      "target": "revenue",
+      "eq": 384,
+      "keep": [
+        "paperCost",
+        "shipped"
+      ]
+    },
+    "edit": {
+      "set": {
+        "price": 8
+      }
+    },
+    "bytes": 668,
+    "saved": false,
+    "scope": "Observed final values. Keep protects every simulated step. Only single constant changes are tried. Check real-world input limits separately.",
+    "target": "revenue",
+    "before": 336,
+    "keep": [
+      "paperCost",
+      "shipped"
+    ],
+    "tried": 1,
+    "rejected": 0,
+    "conflicts": 0,
+    "status": "found",
+    "after": 384,
+    "evidence": {
+      "checkedSteps": 21,
+      "via": {
+        "revenue": "price"
+      },
+      "firstChanges": {
+        "revenue": 5
+      }
+    },
+    "verified": 384
+  },
+  {
+    "name": "conflicting goal",
+    "seek": {
+      "target": "printed",
+      "eq": 152,
+      "keep": [
+        "paperCost"
+      ]
+    },
+    "status": "no match found",
+    "conflicts": 1,
+    "tried": 4
+  },
+  {
+    "name": "occluded lamp",
+    "seek": {
+      "target": "visible.lamp",
+      "atLeast": 300,
+      "keep": [
+        "visible.wall",
+        "visible.tree"
+      ]
+    },
+    "edit": {
+      "move": {
+        "layer": "lamp",
+        "by": [
+          20,
+          0
+        ]
+      }
+    },
+    "bytes": 675,
+    "saved": false,
+    "scope": "Visible pixel counts by layer after compositing. Keep checks counts, not positions or colours. No source file is changed.",
+    "target": "visible.lamp",
+    "before": 0,
+    "keep": [
+      "visible.wall",
+      "visible.tree"
+    ],
+    "tried": 1,
+    "rejected": 0,
+    "conflicts": 0,
+    "status": "found",
+    "after": 400,
+    "evidence": {
+      "changedPixels": 400,
+      "outsideCrops": 0,
+      "before": [
+        12,
+        12
+      ],
+      "after": [
+        32,
+        12
+      ]
+    },
+    "verified": 400
+  },
+  {
+    "name": "left shrine",
+    "seek": {
+      "target": "discovered",
+      "eq": true,
+      "keep": [
+        "hp",
+        "cleared"
+      ]
+    },
+    "edit": {
+      "play": [
+        "W20",
+        "A60"
+      ]
+    },
+    "bytes": 603,
+    "saved": false,
+    "scope": "Final controller state. Keep protects the named final values. Earlier recording and rules stay fixed.",
+    "target": "discovered",
+    "before": false,
+    "keep": [
+      "hp",
+      "cleared"
+    ],
+    "tried": 1,
+    "rejected": 0,
+    "conflicts": 0,
+    "status": "found",
+    "after": true,
+    "evidence": {
+      "ticks": 80,
+      "hp": 24,
+      "mode": "walk",
+      "cleared": 0
+    },
+    "verified": true
+  },
+  {
+    "name": "right shrine",
+    "seek": {
+      "target": "discovered",
+      "eq": true,
+      "keep": [
+        "hp",
+        "cleared"
+      ]
+    },
+    "edit": {
+      "play": [
+        "W20",
+        "D60"
+      ]
+    },
+    "bytes": 603,
+    "saved": false,
+    "scope": "Final controller state. Keep protects the named final values. Earlier recording and rules stay fixed.",
+    "target": "discovered",
+    "before": false,
+    "keep": [
+      "hp",
+      "cleared"
+    ],
+    "tried": 1,
+    "rejected": 0,
+    "conflicts": 0,
+    "status": "found",
+    "after": true,
+    "evidence": {
+      "ticks": 80,
+      "hp": 24,
+      "mode": "walk",
+      "cleared": 0
+    },
+    "verified": true
+  },
+  {
+    "name": "win with health intact",
+    "seek": {
+      "target": "mode",
+      "eq": "won",
+      "keep": [
+        "hp",
+        "discovered"
+      ]
+    },
+    "edit": {
+      "play": [
+        "W110",
+        "F180",
+        "W100",
+        "F180",
+        "W100",
+        "F180",
+        "W130"
+      ]
+    },
+    "bytes": 639,
+    "saved": false,
+    "scope": "Final controller state. Keep protects the named final values. Earlier recording and rules stay fixed.",
+    "target": "mode",
+    "before": "walk",
+    "keep": [
+      "hp",
+      "discovered"
+    ],
+    "tried": 1,
+    "rejected": 0,
+    "conflicts": 0,
+    "status": "found",
+    "after": "won",
+    "evidence": {
+      "ticks": 599,
+      "hp": 24,
+      "mode": "won",
+      "cleared": 3
+    },
+    "verified": "won"
+  }
+]

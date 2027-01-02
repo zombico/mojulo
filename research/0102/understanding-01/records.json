@@ -1,0 +1,192 @@
+[
+  {
+    "build": "base",
+    "task": "dispatch",
+    "intro": 1015,
+    "calls": [
+      {
+        "operation": "dependencies",
+        "tokens": 265
+      },
+      {
+        "operation": "inspect",
+        "tokens": 295
+      },
+      {
+        "operation": "set",
+        "tokens": 519
+      }
+    ],
+    "total": 2094,
+    "verified": {
+      "fee": [
+        3,
+        4
+      ],
+      "checkedSteps": 15,
+      "revenue": 240,
+      "first": {
+        "step": 3,
+        "before": 15,
+        "after": 20
+      },
+      "unchanged": {
+        "shipped": 65,
+        "paperCost": 120
+      }
+    }
+  },
+  {
+    "build": "base",
+    "task": "beacon",
+    "intro": 1501,
+    "calls": [
+      {
+        "operation": "dependencies",
+        "tokens": 273
+      },
+      {
+        "operation": "changes",
+        "tokens": 268
+      },
+      {
+        "operation": "inspect",
+        "tokens": 358
+      },
+      {
+        "operation": "recipe",
+        "tokens": 314
+      },
+      {
+        "operation": "preview",
+        "tokens": 220
+      },
+      {
+        "operation": "move",
+        "tokens": 523
+      }
+    ],
+    "total": 3457,
+    "verified": {
+      "by": [
+        38,
+        0
+      ],
+      "visible": {
+        "beacon": [
+          0,
+          484
+        ],
+        "tower": [
+          484,
+          484
+        ],
+        "boat": [
+          484,
+          484
+        ]
+      },
+      "changed": 484,
+      "outside": 0
+    }
+  },
+  {
+    "build": "combined",
+    "task": "dispatch",
+    "intro": 1015,
+    "calls": [
+      {
+        "operation": "dependencies",
+        "tokens": 314
+      },
+      {
+        "operation": "guide",
+        "tokens": 746
+      },
+      {
+        "operation": "seek",
+        "tokens": 450
+      },
+      {
+        "operation": "set",
+        "tokens": 519
+      },
+      {
+        "operation": "review",
+        "tokens": 299
+      }
+    ],
+    "total": 3343,
+    "verified": {
+      "fee": [
+        3,
+        4
+      ],
+      "checkedSteps": 15,
+      "revenue": 240,
+      "first": {
+        "step": 3,
+        "before": 15,
+        "after": 20
+      },
+      "unchanged": {
+        "shipped": 65,
+        "paperCost": 120
+      }
+    }
+  },
+  {
+    "build": "combined",
+    "task": "beacon",
+    "intro": 1507,
+    "calls": [
+      {
+        "operation": "dependencies",
+        "tokens": 332
+      },
+      {
+        "operation": "inspect",
+        "tokens": 370
+      },
+      {
+        "operation": "changes",
+        "tokens": 280
+      },
+      {
+        "operation": "recipe",
+        "tokens": 326
+      },
+      {
+        "operation": "move",
+        "tokens": 531
+      },
+      {
+        "operation": "impact",
+        "tokens": 312
+      }
+    ],
+    "total": 3658,
+    "verified": {
+      "by": [
+        38,
+        0
+      ],
+      "visible": {
+        "beacon": [
+          0,
+          484
+        ],
+        "tower": [
+          484,
+          484
+        ],
+        "boat": [
+          484,
+          484
+        ]
+      },
+      "changed": 484,
+      "outside": 0
+    }
+  }
+]

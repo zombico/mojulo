@@ -18,6 +18,12 @@ it('links shipped docs to live, visible fields and owner checks',()=>{
     inspect:{work:{from:'REFERENCE'}},change:'live change',preserve:'live constraint',verify:'live test'});
   expect(relatedWork('shift pixels of the existing artwork',visible).relation).toBe('painting');
   expect(relatedWork('compare stored simulations',visible).relation).toBe('model');
+  for(const goal of ['revise my saved simulation','saved simulation changing only load']){
+    const result=relatedWork(goal,visible);
+    expect(result.tool).toBe('run_experiment_sweep');
+    expect(result.guide).toContain('using:[INPUT]');
+  }
+  expect(relatedWork('revise a saved model of a ship',visible)).toBeNull();
 });
 it('does not read operator-only notes in a restricted space or with a reduced contract',()=>{
   for (const ctx of [{userRole:'privileged'},{userSpaceId:'office'}])
